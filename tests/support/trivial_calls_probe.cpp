@@ -4,6 +4,7 @@
 #include <caocao/native/character_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/image_memory.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
@@ -1149,6 +1150,17 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040E48A:
       initialize_fixed_text_layout_40e48a();
       return {address, kVoid, 0};
+    case 0x004269A5: return {address, kU16,
+        round_up_word_multiple_4269a5(vector.argument0, vector.argument1)};
+    case 0x00426EFE: return {address, kU16,
+        find_state_slot_426efe(vector.argument0)};
+    case 0x00479694: return {address, kU16,
+        find_dword_table_index_479694(vector.argument0)};
+    case 0x00482F90: return {address, kU32,
+        font_attribute_test_482f90(
+            vector.argument0, vector.argument1, vector.argument2) ? 1U : 0U};
+    case 0x0040AF14: return {address, kPtrModuleOffset,
+        initialization_block_pointer_offset_40af14(vector.argument0)};
     case 0x00433340:
       call_cleanup_43334a_433340();
       return {address, kVoid, 0};
@@ -1595,6 +1607,28 @@ int main(int argc, char** argv) {
                renderer.text_lead_byte_2_4bcffc,
                renderer.text_lead_byte_3_4bd000}) {
         std::cout << std::setw(8) << value;
+      }
+    }
+    if (vector.address == 0x00426EFEU) {
+      const auto lookup = caocao::native::game_lookup_table_snapshot();
+      for (const std::uint8_t value : lookup.state_slots_49efb0) {
+        std::cout << std::setw(2) << static_cast<unsigned>(value);
+      }
+    }
+    if (vector.address == 0x00479694U) {
+      const auto lookup = caocao::native::game_lookup_table_snapshot();
+      for (const std::uint32_t value : lookup.dword_table_4b6cf0) {
+        std::cout << std::setw(8) << value;
+      }
+    }
+    if (vector.address == 0x00482F90U) {
+      for (const std::uint8_t value :
+           renderer.text_conversion_block_4bcde8) {
+        std::cout << std::setw(2) << static_cast<unsigned>(value);
+      }
+      const auto lookup = caocao::native::game_lookup_table_snapshot();
+      for (const std::uint16_t value : lookup.font_mask_words_49159a) {
+        std::cout << std::setw(4) << value;
       }
     }
     std::cout << '\n';

@@ -1,0 +1,147 @@
+#include <caocao/native/game_lookup_tables.hpp>
+
+#include <caocao/native/game_globals.hpp>
+
+#include <cstddef>
+#include <cstring>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::uint32_t kStateSlotBase = 0x0049efb0U;
+constexpr std::uint32_t kFontMaskBase = 0x0049159aU;
+constexpr std::uint32_t kDwordTableBase = 0x004b6cf0U;
+
+std::array<std::uint8_t, 15> state_slots_49efb0{};
+std::array<std::uint16_t, 256> font_mask_words_49159a{{
+  0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020,
+  0x0020, 0x0028, 0x0028, 0x0028, 0x0028, 0x0028, 0x0020, 0x0020,
+  0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020,
+  0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020,
+  0x0048, 0x0010, 0x0010, 0x0010, 0x0010, 0x0010, 0x0010, 0x0010,
+  0x0010, 0x0010, 0x0010, 0x0010, 0x0010, 0x0010, 0x0010, 0x0010,
+  0x0084, 0x0084, 0x0084, 0x0084, 0x0084, 0x0084, 0x0084, 0x0084,
+  0x0084, 0x0084, 0x0010, 0x0010, 0x0010, 0x0010, 0x0010, 0x0010,
+  0x0010, 0x0081, 0x0081, 0x0081, 0x0081, 0x0081, 0x0081, 0x0001,
+  0x0001, 0x0001, 0x0001, 0x0001, 0x0001, 0x0001, 0x0001, 0x0001,
+  0x0001, 0x0001, 0x0001, 0x0001, 0x0001, 0x0001, 0x0001, 0x0001,
+  0x0001, 0x0001, 0x0001, 0x0010, 0x0010, 0x0010, 0x0010, 0x0010,
+  0x0010, 0x0082, 0x0082, 0x0082, 0x0082, 0x0082, 0x0082, 0x0002,
+  0x0002, 0x0002, 0x0002, 0x0002, 0x0002, 0x0002, 0x0002, 0x0002,
+  0x0002, 0x0002, 0x0002, 0x0002, 0x0002, 0x0002, 0x0002, 0x0002,
+  0x0002, 0x0002, 0x0002, 0x0010, 0x0010, 0x0010, 0x0010, 0x0020,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+  0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+}};
+std::array<std::uint32_t, 512> dword_table_4b6cf0{};
+
+template <typename State>
+bool contains(const State& state, std::uint32_t base,
+              std::uint32_t address, std::size_t width) noexcept {
+  return address >= base &&
+      address - base <= (state.size() * sizeof(state[0])) - width;
+}
+
+}  // namespace
+
+std::uint16_t round_up_word_multiple_4269a5(
+    std::uint32_t divisor, std::uint32_t value) noexcept {
+  const auto word_divisor = static_cast<std::uint32_t>(
+      static_cast<std::uint16_t>(divisor));
+  const auto word_value = static_cast<std::uint32_t>(
+      static_cast<std::uint16_t>(value));
+  // The native callers guarantee a non-zero divisor.
+  if (word_divisor == 0) return static_cast<std::uint16_t>(word_value);
+  const auto remainder = word_value % word_divisor;
+  if (remainder != 0) {
+    return static_cast<std::uint16_t>(
+        word_value - remainder + word_divisor);
+  }
+  return static_cast<std::uint16_t>(word_value);
+}
+
+std::uint16_t find_state_slot_426efe(std::uint32_t value) noexcept {
+  const auto expected = static_cast<std::uint16_t>(value);
+  for (std::uint16_t index = 0; index < 15; ++index) {
+    if (state_slots_49efb0[index] ==
+        static_cast<std::uint8_t>(expected)) {
+      return index;
+    }
+  }
+  return 15;
+}
+
+std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept {
+  for (std::uint16_t index = 0; index < 0x200; ++index) {
+    if (dword_table_4b6cf0[index] == value) return index;
+  }
+  return 0xffffU;
+}
+
+bool font_attribute_test_482f90(
+    std::uint32_t encoded_index, std::uint32_t mask,
+    std::uint32_t required_bits) noexcept {
+  const auto index = static_cast<std::uint8_t>(encoded_index);
+  const auto required = static_cast<std::uint8_t>(required_bits);
+  if ((text_conversion_byte_4bcde8(static_cast<std::size_t>(index) + 1U) &
+       required) != 0) {
+    return true;
+  }
+  if (mask == 0) return false;
+  return (static_cast<std::uint32_t>(font_mask_words_49159a[index]) & mask) != 0;
+}
+
+std::uint32_t initialization_block_pointer_offset_40af14(
+    std::uint32_t selector) noexcept {
+  switch (static_cast<std::uint8_t>(selector)) {
+    case 0: return 0x00086430U;
+    case 1: return 0x00086438U;
+    case 2: return 0x00086440U;
+    case 3: return 0x00086448U;
+    default: return 0x00086450U;
+  }
+}
+
+GameLookupTableSnapshot game_lookup_table_snapshot() noexcept {
+  return {state_slots_49efb0, font_mask_words_49159a, dword_table_4b6cf0};
+}
+
+void set_differential_game_lookup_value(std::uint32_t address,
+                                        std::uint32_t value) noexcept {
+  if (contains(state_slots_49efb0, kStateSlotBase, address, sizeof(value))) {
+    const auto offset = static_cast<std::size_t>(address - kStateSlotBase);
+    std::memcpy(state_slots_49efb0.data() + offset, &value, sizeof(value));
+    return;
+  }
+  if (contains(font_mask_words_49159a, kFontMaskBase, address,
+               sizeof(value))) {
+    const auto offset = static_cast<std::size_t>(address - kFontMaskBase);
+    std::memcpy(reinterpret_cast<std::uint8_t*>(font_mask_words_49159a.data()) +
+                    offset,
+                &value, sizeof(value));
+    return;
+  }
+  if (contains(dword_table_4b6cf0, kDwordTableBase, address,
+               sizeof(value))) {
+    const auto offset = static_cast<std::size_t>(address - kDwordTableBase);
+    std::memcpy(reinterpret_cast<std::uint8_t*>(dword_table_4b6cf0.data()) +
+                    offset,
+                &value, sizeof(value));
+  }
+}
+
+}  // namespace caocao::native

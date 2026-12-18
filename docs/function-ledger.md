@@ -69,6 +69,11 @@
 | `0x0041FEB0` | Call the fixed `0x497AF8` identity wrapper | `fixed_identity_497af8_41feb0` | `differential-verified` |
 | `0x0041FEBA` | Query identity at fixed object `0x497AF8` plus `0x2CB` | `fixed_identity_497af8_41feba` | `differential-verified` |
 | `0x00483790` | Clear the 257-byte text conversion block and six code-page state fields | `clear_text_conversion_state_483790` | `differential-verified` |
+| `0x004269A5` | Round a low-word value up to a low-word multiple with x86 division semantics | `round_up_word_multiple_4269a5` | `differential-verified` |
+| `0x00426EFE` | Find the low-byte value in the 15-entry state table or return `15` | `find_state_slot_426efe` | `differential-verified` |
+| `0x00479694` | Find a dword in the 512-entry table or return `0xFFFF` | `find_dword_table_index_479694` | `differential-verified` |
+| `0x00482F90` | Test indexed font bytes and mask words against required attribute bits | `font_attribute_test_482f90` | `differential-verified` |
+| `0x0040AF14` | Select an initialization descriptor by the low argument byte | `initialization_block_pointer_offset_40af14` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
 The text-layout group has also passed 51 native differential vectors recorded
@@ -401,6 +406,11 @@ setters compare the selected secondary-surface arrays and all three color/state
 bytes after the nested renderer call. The complete text-layout suite now
 passes 51 snapshots with output SHA-256
 `0BF16C1955C43015BDF6F7AABD34C59046D8EA498F58562E1C757A7B8004A1A2`.
-The complete scalar-call suite now passes 1,989 native/C++ snapshots with
-output SHA-256
-`091CB7B105E569095AEE1FA2CD50C81B2EBEC59EAAC9003677E79D68864E7BE2`.
+The five lookup and state helpers `0x004269A5`, `0x00426EFE`, `0x00479694`,
+`0x00482F90` and `0x0040AF14` add 28 targeted native differential vectors.
+They compare zero-extension and x86 `IDIV` rounding, all 15 state slots, all
+512 dword entries, the complete 257-byte font-byte area and all 256 font-mask
+words, plus every initialization-descriptor branch. Module-relative descriptor
+returns are normalized only at the probe boundary. The complete scalar-call
+suite now passes 2,017 native/C++ snapshots with output SHA-256
+`2E601F44D81D1FDE9E316825E896FF2D7BAAD239A7E0F083E8FD3069B3194CB9`.

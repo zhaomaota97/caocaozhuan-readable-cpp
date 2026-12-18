@@ -3,6 +3,11 @@ address	state	source	behaviour
 0x0040EB97	differential-verified	src/native/text_layout_cursor.cpp	Clamp the unsigned text-layout Y coordinate to the bottom bound
 0x0040EBD7	differential-verified	src/native/text_layout_cursor.cpp	Move the text-layout cursor to X then Y
 0x0040EBFC	differential-verified	src/native/text_layout_cursor.cpp	Wrap the saved start-of-line X coordinate into the horizontal range
+0x004269A5	differential-verified	src/native/game_lookup_tables.cpp	Round the low-word value up to the next low-word multiple with x86 division semantics
+0x00426EFE	differential-verified	src/native/game_lookup_tables.cpp	Find the low-byte value in the 15-entry state table or return the sentinel 15
+0x00479694	differential-verified	src/native/game_lookup_tables.cpp	Find a dword in the 512-entry table or return the sentinel 0xFFFF
+0x00482F90	differential-verified	src/native/game_lookup_tables.cpp	Test indexed font bytes and mask words against the required attribute bits
+0x0040AF14	differential-verified	src/native/game_lookup_tables.cpp	Select one of five four-byte initialization descriptors by the low argument byte
 0x0040EC3F	differential-verified	src/native/text_layout_cursor.cpp	Commit line-start X and advance Y when the bottom bound permits it
 0x0040ECF4	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow palette index
 0x0040ED0A	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow-enable flag

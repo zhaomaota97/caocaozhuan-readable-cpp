@@ -6,6 +6,7 @@ add_library(caocao_core
   src/native/exact_helpers.cpp
   src/native/character_output.cpp
   src/native/game_globals.cpp
+  src/native/game_lookup_tables.cpp
   src/native/game_record.cpp
   src/native/image_memory.cpp
   src/native/input_queue.cpp
@@ -139,6 +140,10 @@ if(BUILD_TESTING)
   add_executable(exact_helpers_test tests/exact_helpers_test.cpp)
   target_link_libraries(exact_helpers_test PRIVATE caocao_core)
   add_test(NAME exact_helpers COMMAND exact_helpers_test)
+
+  add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)
+  target_link_libraries(game_lookup_tables_test PRIVATE caocao_core)
+  add_test(NAME game_lookup_tables COMMAND game_lookup_tables_test)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # These cases exercise native 32-bit object-pointer layouts directly.

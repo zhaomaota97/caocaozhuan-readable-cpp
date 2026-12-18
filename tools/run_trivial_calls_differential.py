@@ -578,6 +578,11 @@ CALL_SPECS = {
     0x0040EC84: (True, 1, 4, V),
     0x0040ECBC: (True, 1, 4, V),
     0x0040ED36: (True, 1, 4, V),
+    0x004269A5: (False, 2, 0, U16),
+    0x00426EFE: (False, 1, 0, U16),
+    0x00479694: (False, 1, 0, U16),
+    0x00482F90: (False, 3, 0, U32),
+    0x0040AF14: (False, 1, 0, PTR_MODULE_OFFSET),
 }
 
 
@@ -971,6 +976,28 @@ function snapshot(vector) {
     for (const address of [0x4BCFF0, 0x4BD884, 0x4BCFF4, 0x4BCFF8,
                            0x4BCFFC, 0x4BD000]) {
       memory += hex8(moduleBase.add(address - 0x400000).readU32());
+    }
+  }
+  if (vector.address === 0x426EFE) {
+    for (let index = 0; index < 15; index++) {
+      memory += moduleBase.add(0x49EFB0 - 0x400000 + index).readU8()
+          .toString(16).padStart(2, '0');
+    }
+  }
+  if (vector.address === 0x479694) {
+    for (let index = 0; index < 0x200; index++) {
+      memory += hex8(moduleBase.add(0x4B6CF0 - 0x400000 + index * 4)
+          .readU32());
+    }
+  }
+  if (vector.address === 0x482F90) {
+    for (let index = 0; index < 0x101; index++) {
+      memory += moduleBase.add(0x4BCDE8 - 0x400000 + index).readU8()
+          .toString(16).padStart(2, '0');
+    }
+    for (let index = 0; index < 0x100; index++) {
+      memory += moduleBase.add(0x49159A - 0x400000 + index * 2).readU16()
+          .toString(16).padStart(4, '0');
     }
   }
   return hex8(vector.address) + '\t' + spec[3] + '\t' +

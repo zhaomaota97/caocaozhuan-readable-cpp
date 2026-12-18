@@ -1,0 +1,42 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+
+namespace caocao::native {
+
+struct GameLookupTableSnapshot {
+  std::array<std::uint8_t, 15> state_slots_49efb0;
+  std::array<std::uint16_t, 256> font_mask_words_49159a;
+  std::array<std::uint32_t, 512> dword_table_4b6cf0;
+};
+
+// Native function 0x004269A5. Both operands are truncated to unsigned words;
+// x86 IDIV sees those zero-extended words as positive signed integers.
+std::uint16_t round_up_word_multiple_4269a5(
+    std::uint32_t divisor, std::uint32_t value) noexcept;
+
+// Native function 0x00426EFE. Returns 15 when no byte in the 15-entry state
+// table matches the low word of the argument.
+std::uint16_t find_state_slot_426efe(std::uint32_t value) noexcept;
+
+// Native function 0x00479694. Searches the fixed 512-entry dword table and
+// returns 0xFFFF when the value is absent.
+std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept;
+
+// Native function 0x00482F90. The low argument byte indexes both tables. A
+// non-zero masked font byte or masked table word makes the predicate true.
+bool font_attribute_test_482f90(
+    std::uint32_t encoded_index, std::uint32_t mask,
+    std::uint32_t required_bits) noexcept;
+
+// Native function 0x0040AF14. Returns the native module offset of the selected
+// four-byte descriptor; the fallback descriptor is used for indices above 3.
+std::uint32_t initialization_block_pointer_offset_40af14(
+    std::uint32_t selector) noexcept;
+
+GameLookupTableSnapshot game_lookup_table_snapshot() noexcept;
+void set_differential_game_lookup_value(std::uint32_t address,
+                                        std::uint32_t value) noexcept;
+
+}  // namespace caocao::native

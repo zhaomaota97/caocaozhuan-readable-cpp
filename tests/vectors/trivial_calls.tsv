@@ -1988,3 +1988,31 @@ fixed-text-layout-40e48a-clear-tail	0x0040E48A	0	0	0	0	0	0	0	0	0	0	0	0	0x00492F7
 text-surface-color-40ec84	0x0040EC84	0x000000BC	0	0
 text-surface-tail-color-40ecbc	0x0040ECBC	0x000000DE	0	0
 text-surface-state-40ed36	0x0040ED36	0x000000AA	0	0
+round-up-4269a5-zero	0x004269A5	0x0000000A	0x00000000	0x00000000
+round-up-4269a5-before	0x004269A5	0x0000000A	0x00000009	0x00000000
+round-up-4269a5-equal	0x004269A5	0x0000000A	0x0000000A	0x00000000
+round-up-4269a5-after	0x004269A5	0x0000000A	0x0000000B	0x00000000
+round-up-4269a5-max-word	0x004269A5	0x0000FFFF	0x0000FFFF	0x00000000
+round-up-4269a5-low16-only	0x004269A5	0x00010010	0x00012345	0x00000000
+state-slot-426efe-first-zero	0x00426EFE	0x00000000	0	0
+state-slot-426efe-missing	0x00426EFE	0x00000011	0	0
+state-slot-426efe-seed-index-three	0x00426EFE	0x00000011	0	0	0	0	0	0	0	0	0	0	0	0x0049EFB3	0xAABBCC11
+state-slot-426efe-low16-index-three	0x00426EFE	0x00010011	0	0
+dword-table-479694-first-zero	0x00479694	0x00000000	0	0
+dword-table-479694-missing	0x00479694	0x11223344	0	0
+dword-table-479694-seed-index-five	0x00479694	0x11223344	0	0	0	0	0	0	0	0	0	0	0	0x004B6D04	0x11223344
+dword-table-479694-seed-last-index	0x00479694	0x55667788	0	0	0	0	0	0	0	0	0	0	0	0x004B74EC	0x55667788
+dword-table-479694-missing-after-seeds	0x00479694	0x99AABBCC	0	0
+font-attribute-482f90-required-hardware-bit	0x00482F90	0x00000007	0x00000000	0x00000004	0	0	0	0	0	0	0	0	0x004BCDF0	0x00000004
+font-attribute-482f90-no-mask-no-hardware-bit	0x00482F90	0x00000008	0x00000000	0x00000000
+font-attribute-482f90-default-bit-three	0x00482F90	0x00000009	0x00000008	0x00000000
+font-attribute-482f90-no-word-overlap	0x00482F90	0x0000008C	0xFFFF0001	0x00000000
+font-attribute-482f90-low-word-overlap	0x00482F90	0x0000000B	0x00000002	0x00000000	0	0	0	0	0	0	0	0	0x004915B0	0x00030002
+font-attribute-482f90-zero-required	0x00482F90	0x0000000C	0x00000000	0x00000000
+font-attribute-482f90-required-bit-two	0x00482F90	0x0000000E	0x00000000	0x00000002	0	0	0	0	0	0	0	0	0x004BCDF6	0x00000200
+initialization-block-40af14-zero	0x0040AF14	0x00000000	0	0
+initialization-block-40af14-one	0x0040AF14	0x00000001	0	0
+initialization-block-40af14-two	0x0040AF14	0x00000002	0	0
+initialization-block-40af14-three	0x0040AF14	0x00000003	0	0
+initialization-block-40af14-fallback	0x0040AF14	0x00000004	0	0
+initialization-block-40af14-low-byte	0x0040AF14	0x00000100	0	0

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 namespace caocao::native {
@@ -118,6 +119,7 @@ void expand_draw_palette_47d38d(
     const std::uint8_t* source) noexcept;
 void reset_differential_draw_palette_state() noexcept;
 void clear_text_conversion_state_483790() noexcept;
+std::uint8_t text_conversion_byte_4bcde8(std::size_t index) noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
 GlobalStateSnapshot global_state_snapshot() noexcept;
