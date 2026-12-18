@@ -272,6 +272,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(clear_first_u32_403320(self)), self)};
     case 0x0040B8C0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(clear_first_u32_40b8c0(self)), self)};
+    case 0x00409BF2: return {address, kU32,
+        nested_word_value_409bf2(self)};
+    case 0x0040A778: return {address, kU32,
+        nested_word_is_positive_40a778(self)};
     case 0x0040B0B8: return {address, kU32,
         first_u32_equals_one_40b0b8(self)};
     case 0x0040B0E8: return {address, kU32, selector_value_40b0e8(self)};
@@ -309,6 +313,15 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x004735FE:
       decrement_nonzero_u8_4735fe(self);
       return {address, kVoid, 0};
+    case 0x0042697E: return {address, kU32,
+        round_up_multiple_42697e(vector.argument0, vector.argument1)};
+    case 0x0043FC1A: return {address, kU8,
+        byte_if_at_most_three_43fc1a(self)};
+    case 0x0044171E: return {address, kU8,
+        range_class_2_or_3_44171e(vector.argument0)};
+    case 0x00461C40: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_three_fields_461c40(self)),
+        self)};
     case 0x0040BE00: store_u8_40be00(self, vector.argument0); return {address, kVoid, 0};
     case 0x0040BE20: store_u8_40be20(self, vector.argument0); return {address, kVoid, 0};
     case 0x0040BE40: return {address, kU32, field_u32_40be40(self)};

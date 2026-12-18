@@ -49,7 +49,7 @@ test object before comparison. The suite also compares complete object state aft
 the contiguous 32-bit stores, the byte and 16-bit truncating stores, and
 `0x0047FA78` writes.
 
-One hundred twenty-nine additional scalar fields in `src/native/scalar_fields.cpp` pass the
+One hundred thirty-five additional scalar fields in `src/native/scalar_fields.cpp` pass the
 same native oracle. They cover byte, 16-bit and 32-bit stores, large object
 offsets, indexed writes, zero-initialisation, pointer-return offsets, high-nibble
 masking and signed nonnegative classification. The expanded object snapshot is
@@ -108,6 +108,13 @@ object-field equality checks, a range-limited byte store, a 32-bit pair copy,
 C string length/copy and the two global operations at `0x00415C46` and
 `0x0041F690`. Vector-level global injection exercises both outcomes of the
 global flag checks without sharing state between unrelated cases.
+
+Six further scalar functions pass the 491-vector suite. They verify nested
+32-bit field reads through an injected parent pointer, signed positivity of a
+nested word, unsigned round-up with 32-bit wraparound, a byte-only bounded
+return, low-byte range classification and the exact three-field initialization
+write order. Full object snapshots prove that the nested readers do not mutate
+the outer object and that the initializer writes only the intended fields.
 
 The generator also treats recovered assembly access width as authoritative for
 absolute globals. A hardware write watchpoint proved that `FUN_0041E050`

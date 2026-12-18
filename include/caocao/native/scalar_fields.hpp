@@ -6,6 +6,8 @@ namespace caocao::native {
 
 void* clear_first_u32_403320(void* object) noexcept;
 void* clear_first_u32_40b8c0(void* object) noexcept;
+std::uint32_t nested_word_value_409bf2(const void* object) noexcept;
+std::uint32_t nested_word_is_positive_40a778(const void* object) noexcept;
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept;
 std::uint32_t selector_value_40b0e8(const void* object) noexcept;
 std::uint8_t keyboard_byte_40d9c4(std::uint32_t value) noexcept;
@@ -24,6 +26,11 @@ std::uint32_t byte_in_27_2b_449c55(std::uint32_t value) noexcept;
 std::uint32_t byte_in_2c_2d_449c7a(std::uint32_t value) noexcept;
 void decrement_positive_u32_46a75c(void* object) noexcept;
 void decrement_nonzero_u8_4735fe(void* object) noexcept;
+std::uint32_t round_up_multiple_42697e(std::uint32_t divisor,
+                                      std::uint32_t value) noexcept;
+std::uint8_t byte_if_at_most_three_43fc1a(const void* object) noexcept;
+std::uint8_t range_class_2_or_3_44171e(std::uint32_t value) noexcept;
+void* initialize_three_fields_461c40(void* object) noexcept;
 void* initialize_u32_pair_40b73e(void* object, std::uint32_t first,
                                  std::uint32_t second) noexcept;
 

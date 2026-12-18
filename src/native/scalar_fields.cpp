@@ -67,6 +67,22 @@ void* clear_first_u32_40b8c0(void* object) noexcept {
   return object;
 }
 
+std::uint32_t nested_word_value_409bf2(const void* object) noexcept {
+  const auto nested = load_pointer(object, 0x00);
+  if (nested == 0) return 0;
+  std::uint32_t value = 0;
+  std::memcpy(&value, reinterpret_cast<const void*>(nested + 4U), sizeof(value));
+  return value;
+}
+
+std::uint32_t nested_word_is_positive_40a778(const void* object) noexcept {
+  const auto nested = load_pointer(object, 0x00);
+  if (nested == 0) return 0;
+  std::uint32_t value = 0;
+  std::memcpy(&value, reinterpret_cast<const void*>(nested + 8U), sizeof(value));
+  return static_cast<std::int32_t>(value) > 0 ? 1U : 0U;
+}
+
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept {
   return load_u32(object, 0x00) == 1 ? 1U : 0U;
 }
@@ -146,6 +162,29 @@ void decrement_positive_u32_46a75c(void* object) noexcept {
 void decrement_nonzero_u8_4735fe(void* object) noexcept {
   const auto value = load_u8(object, 0x78);
   if (value != 0) store_u8(object, 0x78, value - 1U);
+}
+
+std::uint32_t round_up_multiple_42697e(std::uint32_t divisor,
+                                      std::uint32_t value) noexcept {
+  const auto remainder = value % divisor;
+  return remainder == 0 ? value : value - remainder + divisor;
+}
+
+std::uint8_t byte_if_at_most_three_43fc1a(const void* object) noexcept {
+  const auto value = load_u8(object, 0x05);
+  return value <= 3U ? value : 0U;
+}
+
+std::uint8_t range_class_2_or_3_44171e(std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return byte >= 0x27U && byte <= 0x39U ? 3U : 2U;
+}
+
+void* initialize_three_fields_461c40(void* object) noexcept {
+  store_u32(object, 0x08, 1);
+  store_u32(object, 0x00, 0);
+  store_u32(object, 0x04, 0);
+  return object;
 }
 
 void* initialize_u32_pair_40b73e(void* object, std::uint32_t first,
