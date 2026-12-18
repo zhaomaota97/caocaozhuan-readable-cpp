@@ -491,3 +491,8 @@ address	state	source	behaviour
 0x00449B27	differential-verified	src/native/exact_helpers.cpp	Map low argument byte kinds zero through three to flags 0x20, 0x08, 0x40 and 0x10, defaulting to 0x40
 0x0044F7F0	differential-verified	src/native/scalar_fields.cpp	Return whether object word zero has bit zero set and the low argument word equals object word 0x02
 0x00455C3A	differential-verified	src/native/exact_helpers.cpp	Return one for command bytes 0x05, 0x06 and 0x19 through 0x1D
+0x00427F04	differential-verified	src/native/exact_helpers.cpp	Look up the input byte in the native text table, store its byte result as a 16-bit word and return the original input byte
+0x00427F2E	differential-verified	src/native/exact_helpers.cpp	Advance a byte pointer by the native lookup-table entry for its first byte
+0x00427F54	differential-verified	src/native/exact_helpers.cpp	Return the low word of an unsigned division by 10000 or its remainder according to the low selector word
+0x0042852F	differential-verified	src/native/game_globals.cpp	Clear one bit of global 0x498070 when the low input word is below 32
+0x00435CD1	differential-verified	src/native/game_globals.cpp	Return one when both coordinate bytes are strictly below their byte globals at 0x4B422C and 0x4B422D

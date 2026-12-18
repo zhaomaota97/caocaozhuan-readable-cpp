@@ -30,6 +30,9 @@ struct GlobalStateSnapshot {
   std::uint8_t value_4aeb60;
   std::uint8_t value_4af488;
   std::uint8_t value_4a1120;
+  std::uint32_t value_498070;
+  std::uint8_t value_4b422c;
+  std::uint8_t value_4b422d;
 };
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
@@ -55,6 +58,9 @@ void clear_global_byte_4af488_42b3ca() noexcept;
 void clear_global_byte_4a1120_42b3e3() noexcept;
 std::uint32_t consume_global_4ae4c0() noexcept;
 std::uint32_t global_497ae0_is_not_ffff() noexcept;
+void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept;
+std::uint32_t coordinate_within_global_limits_435cd1(
+    const std::uint8_t* coordinate) noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
 GlobalStateSnapshot global_state_snapshot() noexcept;

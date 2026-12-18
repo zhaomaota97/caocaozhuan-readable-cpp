@@ -38,6 +38,13 @@ void store_u16(void* object, std::size_t offset, std::uint16_t value) noexcept {
               sizeof(value));
 }
 
+std::uint8_t lookup_text_byte(std::uint8_t value) noexcept {
+  if (value < 8U || (value >= 16U && value < 24U) || value == 0xEFU) {
+    return 1;
+  }
+  return value == 0xE0U ? 2 : 0xFF;
+}
+
 }  // namespace
 
 std::uint32_t ascii_digit_40fac0(std::uint32_t value) noexcept {
@@ -259,6 +266,38 @@ std::uint32_t command_is_five_or_six_455c3a(
     std::uint32_t value) noexcept {
   const auto byte = static_cast<std::uint8_t>(value);
   return byte == 5U || byte == 6U || (byte >= 25U && byte <= 29U) ? 1U : 0U;
+}
+
+std::uint8_t lookup_input_byte_427f04(const std::uint8_t* input,
+                                      std::uint16_t* output) noexcept {
+  const auto input_byte = *input;
+  *output = lookup_text_byte(input_byte);
+  return input_byte;
+}
+
+std::uintptr_t advance_by_lookup_byte_427f2e(
+    const std::uint8_t* input) noexcept {
+  return reinterpret_cast<std::uintptr_t>(input + lookup_text_byte(*input));
+}
+
+std::uint16_t quotient_or_remainder_word_427f54(
+    std::uint32_t value, std::uint32_t use_remainder) noexcept {
+  const auto remainder = static_cast<std::uint16_t>(value % 10000U);
+  return static_cast<std::uint16_t>(use_remainder) == 0U
+             ? static_cast<std::uint16_t>(value / 10000U)
+             : remainder;
+}
+
+void initialize_six_fields_42f840(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t fourth,
+    std::uint32_t fifth) noexcept {
+  store_u32(object, 0x00, first << 3U);
+  store_u32(object, 0x04, second);
+  store_u32(object, 0x08, third);
+  store_u32(object, 0x0C, fourth);
+  store_u32(object, 0x10, fifth);
+  store_u32(object, 0x14, 0);
 }
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept {

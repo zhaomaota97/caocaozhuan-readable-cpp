@@ -36,6 +36,16 @@ std::uint8_t priority_kind_449ae8(std::uint32_t value) noexcept;
 std::uint32_t kind_flag_449b27(std::uint32_t value) noexcept;
 std::uint32_t command_is_five_or_six_455c3a(
     std::uint32_t value) noexcept;
+std::uint8_t lookup_input_byte_427f04(const std::uint8_t* input,
+                                      std::uint16_t* output) noexcept;
+std::uintptr_t advance_by_lookup_byte_427f2e(
+    const std::uint8_t* input) noexcept;
+std::uint16_t quotient_or_remainder_word_427f54(
+    std::uint32_t value, std::uint32_t use_remainder) noexcept;
+void initialize_six_fields_42f840(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t fourth,
+    std::uint32_t fifth) noexcept;
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept;
 std::uint32_t record_index_42689a(std::uint32_t record_address) noexcept;

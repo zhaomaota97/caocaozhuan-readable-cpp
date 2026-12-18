@@ -29,6 +29,9 @@ std::uint8_t global_4af4a0 = 0x5aU;
 std::uint8_t global_4aeb60 = 0x5aU;
 std::uint8_t global_4af488 = 0x5aU;
 std::uint8_t global_4a1120 = 0x5aU;
+std::uint32_t global_498070 = 0;
+std::uint8_t global_4b422c = 0;
+std::uint8_t global_4b422d = 0;
 
 }  // namespace
 
@@ -106,11 +109,31 @@ std::uint32_t global_497ae0_is_not_ffff() noexcept {
   return global_497ae0 != 0xffffU ? 1U : 0U;
 }
 
+void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept {
+  const auto word = static_cast<std::uint16_t>(bit);
+  if (word < 0x20U) {
+    global_498070 &= ~(1U << (word & 0x1fU));
+  }
+}
+
+std::uint32_t coordinate_within_global_limits_435cd1(
+    const std::uint8_t* coordinate) noexcept {
+  return coordinate[0] < global_4b422c && coordinate[1] < global_4b422d
+             ? 1U
+             : 0U;
+}
+
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
   switch (address) {
     case 0x004ae4c0U: global_4ae4c0 = value; break;
     case 0x00497ae0U: global_497ae0 = static_cast<std::uint16_t>(value); break;
+    case 0x00498070U: global_498070 = value; break;
+    case 0x004b422cU:
+      global_4b422c = static_cast<std::uint8_t>(value);
+      global_4b422d = static_cast<std::uint8_t>(value >> 8U);
+      break;
+    case 0x004b422dU: global_4b422d = static_cast<std::uint8_t>(value); break;
     default: break;
   }
 }
@@ -122,7 +145,8 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_4b69b0, global_4b69b4, global_4b0772,
           global_4ae4b8, global_4aab90, global_4aeb48, global_4aab78,
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
-          global_4af488, global_4a1120};
+          global_4af488, global_4a1120, global_498070, global_4b422c,
+          global_4b422d};
 }
 
 }  // namespace caocao::native

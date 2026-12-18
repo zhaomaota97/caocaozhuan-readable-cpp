@@ -631,6 +631,22 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         word_bit_and_value_44f7f0(self, vector.argument0)};
     case 0x00455C3A: return {address, kU32,
         command_is_five_or_six_455c3a(vector.argument0)};
+    case 0x00427F04: return {address, kU8, lookup_input_byte_427f04(
+        static_cast<const std::uint8_t*>(argument_buffers[0]),
+        static_cast<std::uint16_t*>(argument_buffers[1]))};
+    case 0x00427F2E: return {address, kArgumentPointerOffset, pointer_delta(
+        advance_by_lookup_byte_427f2e(
+            static_cast<const std::uint8_t*>(argument_buffers[0])),
+        argument_buffers[0])};
+    case 0x00427F54: return {address, kU16,
+        quotient_or_remainder_word_427f54(
+            vector.argument0, vector.argument1)};
+    case 0x0042852F:
+      clear_global_bit_498070_42852f(vector.argument0);
+      return {address, kVoid, 0};
+    case 0x00435CD1: return {address, kU32,
+        coordinate_within_global_limits_435cd1(
+            static_cast<const std::uint8_t*>(argument_buffers[0]))};
     case 0x0040948A: return {address, kArgumentPointerOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(copy_two_blocks_40948a(
             self, static_cast<const std::uint8_t*>(argument_buffers[0]))),
@@ -940,6 +956,9 @@ int main(int argc, char** argv) {
              globals.value_4af488, globals.value_4a1120}) {
       std::cout << std::setw(2) << static_cast<unsigned>(value);
     }
+    std::cout << std::setw(8) << globals.value_498070;
+    std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422c);
+    std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422d);
     if (has_injected_pointer) {
       std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
       std::cout << std::setw(8) << pointer_offset_after_call;

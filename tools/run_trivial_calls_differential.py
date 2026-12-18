@@ -138,6 +138,11 @@ CALL_SPECS = {
     0x00449B27: (False, 1, 0, U32),
     0x0044F7F0: (True, 1, 4, U32),
     0x00455C3A: (False, 1, 0, U32),
+    0x00427F04: (False, 2, 0, U8),
+    0x00427F2E: (False, 1, 0, PTR_ARGUMENT0),
+    0x00427F54: (False, 2, 0, U16),
+    0x0042852F: (False, 1, 0, V),
+    0x00435CD1: (False, 1, 0, U32),
     0x0040948A: (True, 1, 4, PTR_ARGUMENT0),
     0x0040FD4A: (True, 0, 0, PTR_OBJECT_POINTER),
     0x0047FD13: (False, 3, 0, V),
@@ -693,6 +698,11 @@ function snapshot(vector) {
     memory += moduleBase.add(address - 0x400000).readU8()
         .toString(16).padStart(2, '0');
   }
+  memory += hex8(moduleBase.add(0x498070 - 0x400000).readU32());
+  memory += moduleBase.add(0x4B422C - 0x400000).readU8()
+      .toString(16).padStart(2, '0');
+  memory += moduleBase.add(0x4B422D - 0x400000).readU8()
+      .toString(16).padStart(2, '0');
   if (objectPointerBuffer !== null) {
     memory += pointerPreserved;
     memory += hex8(pointerOffsetAfterCall);
@@ -731,6 +741,9 @@ for (const address of [0x4AE4B8, 0x4AAB90, 0x4AEB48, 0x4AAB78,
                        0x4AF488, 0x4A1120]) {
   moduleBase.add(address - 0x400000).writeU8(0x5a);
 }
+moduleBase.add(0x498070 - 0x400000).writeU32(0);
+moduleBase.add(0x4B422C - 0x400000).writeU8(0);
+moduleBase.add(0x4B422D - 0x400000).writeU8(0);
 setImmediate(() => {
   const output = [];
   try {

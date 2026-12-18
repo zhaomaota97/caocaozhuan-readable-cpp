@@ -184,3 +184,13 @@ jump-table mappings and the full command-byte set 0x05, 0x06 and 0x19 through
 The vectors also verify truncation to the low byte or word, unsigned
 multiplication wraparound before division, branch priority when multiple flags
 are set, and exact object writes through complete snapshots.
+
+Five further helpers pass the 1,580-vector suite. Two text-table entry points
+verify every distinct native lookup result, including the default value and
+the returned input byte; the pointer variant also checks its exact advance.
+The divide-by-10,000 entry distinguishes the quotient and remainder branches
+using only the low selector word, including `0xFFFFFFFF` unsigned arithmetic.
+Two global-state entries verify guarded bit clearing at `0x498070` and strict
+comparison of both coordinate bytes against `0x4B422C` and `0x4B422D`. The
+native worker now snapshots and injects those globals so an incorrect mask,
+branch direction, address width or equality boundary cannot pass.
