@@ -458,5 +458,115 @@ int main() {
   expect_byte(object, 0x14, 0xee);
   expect_byte(object, 0x15, 0x00);
   expect_byte(object, 0x16, 0xcc);
+
+  object.fill(0xcc);
+  if (initialize_seven_dwords_40b830(object.data()) != object.data()) {
+    std::abort();
+  }
+  for (std::size_t offset = 0; offset < 0x1c; ++offset) {
+    expect_byte(object, offset, 0x00);
+  }
+  expect_byte(object, 0x1c, 0xcc);
+
+  object.fill(0xcc);
+  put_u32(object, 0x18, 0x12345678);
+  expect_equal(find_stride_twelve_entry_432aa1(object.data(), 0x12345678), 2);
+  expect_equal(find_stride_twelve_entry_432aa1(object.data(), 0x87654321), 0xff);
+
+  object.fill(0x00);
+  expect_equal(any_nonzero_byte_40d9ee(object.data()), 0);
+  object[0x26b + 0x10] = 1;
+  expect_equal(any_nonzero_byte_40d9ee(object.data()), 1);
+
+  object.fill(0xcc);
+  clear_list_state_45d7f4(object.data());
+  expect_byte(object, 0x28, 0xff);
+  expect_byte(object, 0x36, 0xff);
+  expect_byte(object, 0x37, 0xcc);
+  expect_byte(object, 0x8c, 0x00);
+  expect_byte(object, 0x103, 0x00);
+  expect_byte(object, 0x104, 0xcc);
+  expect_byte(object, 0x108, 0x00);
+  expect_byte(object, 0x10b, 0x00);
+  expect_byte(object, 0x10c, 0xcc);
+
+  object.fill(0xcc);
+  clear_six_stride_state_473179(object.data());
+  expect_byte(object, 0x00, 0x00);
+  expect_byte(object, 0x14, 0x00);
+  expect_byte(object, 0x18, 0x00);
+  expect_byte(object, 0x2c, 0x00);
+  expect_byte(object, 0x30, 0x00);
+  expect_byte(object, 0x74, 0x00);
+  expect_byte(object, 0x78, 0x00);
+  expect_byte(object, 0x79, 0xcc);
+
+  object.fill(0xcc);
+  object[0x15] = 0x10;
+  object[0x16] = 0x11;
+  object[0x17] = 0x12;
+  object[0x18] = 0x13;
+  object[0x19] = 0x14;
+  put_u32(object, 0x1c, 0xa1b2c3d4);
+  object[0x20] = 0x20;
+  expect_equal(selector_byte_or_word_406d87(object.data(), 0x100), 0x10);
+  expect_equal(selector_byte_or_word_406d87(object.data(), 4), 0x14);
+  expect_equal(selector_byte_or_word_406d87(object.data(), 5), 0xa1b2c3d4);
+  expect_equal(selector_byte_or_word_406d87(object.data(), 6), 0x20);
+  expect_equal(selector_byte_or_word_406d87(object.data(), 7), 0);
+
+  object[0x21] = 0x81;
+  object[0x25] = 0x7f;
+  expect_equal(doubled_selector_byte_40709a(object.data(), 0, 0), 0x81);
+  expect_equal(doubled_selector_byte_40709a(object.data(), 0, 1), 0x02);
+  expect_equal(doubled_selector_byte_40709a(object.data(), 4, 0), 0x7f);
+  expect_equal(doubled_selector_byte_40709a(object.data(), 5, 1), 0);
+
+  object.fill(0x00);
+  const char mixed[] = {'a', '1', 'b', '2', 'c', '\0'};
+  std::memcpy(object.data() + 8, mixed, sizeof(mixed));
+  auto* nondigits = copy_nondigits_407757(object.data());
+  if (nondigits != object.data() + 0x37) std::abort();
+  expect_byte(object, 0x37, 'a');
+  expect_byte(object, 0x38, 'b');
+  expect_byte(object, 0x39, 'c');
+  expect_byte(object, 0x3a, 0x00);
+
+  std::array<std::uint8_t, 4> source{1, 9, 2, 9};
+  std::array<std::uint8_t, 4> output{0xaa, 0xbb, 0xcc, 0xdd};
+  masked_byte_copy_430a07(output.data(), source.data(), 2, 2, 9);
+  expect_equal(output[0], 9);
+  expect_equal(output[1], 0xbb);
+  expect_equal(output[2], 9);
+  expect_equal(output[3], 0xdd);
+  expect_equal(source[0], 1);
+  expect_equal(source[3], 9);
+
+  object.fill(0x00);
+  put_u32(object, 0x04, 0x30);
+  put_u32(object, 0x08, 0x70);
+  put_u32(object, 0x0c, 0x10);
+  put_u32(object, 0x10, 0x30);
+  expect_equal(clamped_progress_4742c0(object.data(), 0x70), 24);
+  expect_equal(clamped_progress_4742c0(object.data(), 0x100), 32);
+
+  std::array<std::uint8_t, 0x30> nested{};
+  std::memcpy(object.data(), nested.data(), sizeof(nested));
+  put_u32(object, 0x00, 0);
+  expect_equal(nested_allocation_size_409c47(object.data()), 0);
+  put_u32(object, 0x00, static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(nested.data())));
+  const std::uint32_t nested_width_bytes = 10;
+  const std::uint32_t nested_rows = 7;
+  const std::uint16_t nested_width = 3;
+  const std::uint32_t zero_size = 0;
+  std::memcpy(nested.data() + 0x04, &nested_width_bytes, sizeof(nested_width_bytes));
+  std::memcpy(nested.data() + 0x08, &nested_rows, sizeof(nested_rows));
+  std::memcpy(nested.data() + 0x0e, &nested_width, sizeof(nested_width));
+  std::memcpy(nested.data() + 0x14, &zero_size, sizeof(zero_size));
+  expect_equal(nested_allocation_size_409c47(object.data()), 28);
+  const std::uint32_t explicit_size = 123;
+  std::memcpy(nested.data() + 0x14, &explicit_size, sizeof(explicit_size));
+  expect_equal(nested_allocation_size_409c47(object.data()), 123);
   return 0;
 }

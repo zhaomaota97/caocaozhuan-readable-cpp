@@ -281,4 +281,25 @@ void initialize_rectangle_42fab0(
     std::uint32_t third, std::uint32_t fourth, std::uint32_t fifth,
     std::uint32_t sixth, std::uint32_t seventh) noexcept;
 
+void* initialize_seven_dwords_40b830(void* object) noexcept;
+std::uint8_t find_stride_twelve_entry_432aa1(
+    const void* object, std::uint32_t value) noexcept;
+std::uint32_t any_nonzero_byte_40d9ee(const void* object) noexcept;
+void clear_list_state_45d7f4(void* object) noexcept;
+void clear_six_stride_state_473179(void* object) noexcept;
+std::uint32_t selector_byte_or_word_406d87(
+    const void* object, std::uint32_t selector) noexcept;
+std::uint8_t doubled_selector_byte_40709a(
+    const void* object, std::uint32_t selector,
+    std::uint32_t double_value) noexcept;
+std::uint8_t* copy_nondigits_407757(void* object) noexcept;
+void masked_byte_copy_430a07(
+    std::uint8_t* output, const std::uint8_t* source,
+    std::uint32_t width, std::uint32_t rows,
+    std::uint32_t replacement) noexcept;
+std::uint32_t clamped_progress_4742c0(
+    const void* object, std::uint32_t position) noexcept;
+std::uint32_t nested_allocation_size_409c47(
+    const void* object) noexcept;
+
 }  // namespace caocao::native

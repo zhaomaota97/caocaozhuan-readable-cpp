@@ -515,3 +515,14 @@ address	state	source	behaviour
 0x0045D305	differential-verified	src/native/scalar_fields.cpp	Find a byte in the count-prefixed table at offset 0x28 or return 0xFF
 0x00474A70	differential-verified	src/native/scalar_fields.cpp	Initialize the window state fields and return the object pointer
 0x0042FAB0	differential-verified	src/native/scalar_fields.cpp	Initialize five dwords and two bytes with shifts on the first and third arguments
+0x0040B830	differential-verified	src/native/scalar_fields.cpp	Clear seven consecutive dwords and return the object pointer
+0x00432AA1	differential-verified	src/native/scalar_fields.cpp	Find a dword in eight twelve-byte-stride entries or return 0xFF
+0x0040D9EE	differential-verified	src/native/scalar_fields.cpp	Return one when any of seventeen consecutive object bytes is nonzero
+0x0045D7F4	differential-verified	src/native/scalar_fields.cpp	Clear thirty dwords, initialize fifteen bytes to 0xFF and zero the count
+0x00473179	differential-verified	src/native/scalar_fields.cpp	Clear five groups of six strided dwords and the trailing byte
+0x00406D87	differential-verified	src/native/scalar_fields.cpp	Read a selected object byte or dword with a zero default
+0x0040709A	differential-verified	src/native/scalar_fields.cpp	Read a selector byte and optionally double it with byte truncation
+0x00407757	differential-verified	src/native/scalar_fields.cpp	Extract up to fifteen non-digit bytes from an object string
+0x00430A07	differential-verified	src/native/scalar_fields.cpp	Replace every source byte unequal to the fill byte in row-major output
+0x004742C0	differential-verified	src/native/scalar_fields.cpp	Scale a position with unsigned native division and clamp to the range
+0x00409C47	differential-verified	src/native/scalar_fields.cpp	Return an explicit nested allocation size or compute the 32-bit aligned byte count

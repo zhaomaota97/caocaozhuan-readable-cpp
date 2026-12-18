@@ -217,3 +217,10 @@ object initializers, every state-class boundary, masked indexed triplet stores,
 both indexed byte scans with match/miss/empty cases, and seven-argument
 rectangle initialization with shift wraparound. Complete object snapshots make
 unexpected fields and incorrect store offsets observable.
+
+Ten additional helpers pass 27 native vectors. Coverage includes two object
+initializers, fixed-stride and selector-table searches, selector-based byte or
+dword reads, bounded non-digit extraction, a two-buffer replacement copy, and
+clamped progress arithmetic using native unsigned division. The nested
+allocation helper verifies both explicit-size and bit-aligned computed paths,
+including the 16-bit row width and 32-bit multiply wraparound.

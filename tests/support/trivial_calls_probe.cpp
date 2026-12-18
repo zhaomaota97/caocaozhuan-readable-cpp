@@ -910,6 +910,36 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           vector.argument3, vector.argument4, vector.argument5,
           vector.argument6);
       return {address, kVoid, 0};
+    case 0x0040B830: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_seven_dwords_40b830(self)),
+        self)};
+    case 0x00432AA1: return {address, kU8,
+        find_stride_twelve_entry_432aa1(self, vector.argument0)};
+    case 0x0040D9EE: return {address, kU32,
+        any_nonzero_byte_40d9ee(self)};
+    case 0x0045D7F4:
+      clear_list_state_45d7f4(self);
+      return {address, kVoid, 0};
+    case 0x00473179:
+      clear_six_stride_state_473179(self);
+      return {address, kVoid, 0};
+    case 0x00406D87: return {address, kU32,
+        selector_byte_or_word_406d87(self, vector.argument0)};
+    case 0x0040709A: return {address, kU8,
+        doubled_selector_byte_40709a(self, vector.argument0,
+                                     vector.argument1)};
+    case 0x00407757: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(copy_nondigits_407757(self)), self)};
+    case 0x00430A07:
+      masked_byte_copy_430a07(
+          static_cast<std::uint8_t*>(argument_buffers[0]),
+          static_cast<const std::uint8_t*>(argument_buffers[1]),
+          vector.argument2, vector.argument3, vector.argument4);
+      return {address, kVoid, 0};
+    case 0x004742C0: return {address, kU32,
+        clamped_progress_4742c0(self, vector.argument0)};
+    case 0x00409C47: return {address, kU32,
+        nested_allocation_size_409c47(self)};
     default: throw 1;
   }
 }
