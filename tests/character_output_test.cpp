@@ -78,5 +78,46 @@ int main() {
   expect(format_number_47fee2(append_character, 0xab, 0x30, 6, 0, 16, 0) == 4);
   const std::vector<std::uint8_t> upper_hex{' ', ' ', '0', 'X', 'A', 'b'};
   expect(output == upper_hex);
+
+  output.clear();
+  const char field_text[] = {'A', 'B', 'C', '\0'};
+  expect(write_string_field_480061(
+      append_character, field_text, 0, 5, 0) == 5);
+  const std::vector<std::uint8_t> default_field{' ', ' ', 'A', 'B', 'C'};
+  expect(output == default_field);
+
+  output.clear();
+  expect(write_string_field_480061(
+      append_character, field_text, 0, 5, 2) == 5);
+  const std::vector<std::uint8_t> truncated_field{
+      ' ', ' ', ' ', 'A', 'B'};
+  expect(output == truncated_field);
+
+  output.clear();
+  expect(write_string_field_480061(
+      append_character, field_text, 1, 5, 0) == 5);
+  const std::vector<std::uint8_t> left_field{
+      'A', 'B', 'C', ' ', ' '};
+  expect(output == left_field);
+
+  output.clear();
+  expect(write_string_field_480061(
+      append_character, field_text, 4, 5, 0) == 5);
+  const std::vector<std::uint8_t> zero_field{'0', '0', 'A', 'B', 'C'};
+  expect(output == zero_field);
+
+  output.clear();
+  expect(write_string_field_480061(
+      append_character, field_text, 0x80, 7, 0) == 7);
+  const std::vector<std::uint8_t> centered_field{
+      ' ', ' ', 'A', 'B', 'C', ' ', ' '};
+  expect(output == centered_field);
+
+  output.clear();
+  expect(write_string_field_480061(
+      append_character, field_text, 0, 10, 8) == 10);
+  const std::vector<std::uint8_t> long_precision_field{
+      ' ', ' ', ' ', ' ', ' ', ' ', ' ', 'A', 'B', 'C'};
+  expect(output == long_precision_field);
   return 0;
 }

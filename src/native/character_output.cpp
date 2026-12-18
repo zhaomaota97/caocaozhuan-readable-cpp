@@ -105,4 +105,40 @@ std::int32_t format_number_47fee2(CharacterSink sink, std::uint32_t value,
   return static_cast<std::int32_t>(emitted);
 }
 
+std::uint32_t write_string_field_480061(CharacterSink sink, const char* text,
+                                        std::uint32_t flags,
+                                        std::int32_t width,
+                                        std::uint32_t precision) noexcept {
+  const auto length = string_length_47fc5a(text);
+  if (precision == 0 || length < precision) precision = length;
+
+  width = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(width) - precision);
+  if (width < 0) width = 0;
+
+  if ((flags & 1U) != 0) {
+    auto emitted = precision;
+    for (std::uint32_t index = 0; index < precision; ++index) {
+      sink(static_cast<std::uint8_t>(*text++));
+    }
+    return emitted + static_cast<std::uint32_t>(
+        repeat_character_47feb5(sink, width, ' '));
+  }
+
+  const bool centered = (flags & 0x80U) != 0;
+  const std::int32_t leading_padding = centered ? width / 2 : width;
+  auto emitted = static_cast<std::uint32_t>(repeat_character_47feb5(
+      sink, leading_padding, (flags & 4U) != 0 ? '0' : ' '));
+  emitted += precision;
+  for (std::uint32_t index = 0; index < precision; ++index) {
+    sink(static_cast<std::uint8_t>(*text++));
+  }
+  if (!centered) return emitted;
+  width = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(width) -
+      static_cast<std::uint32_t>(leading_padding));
+  return emitted + static_cast<std::uint32_t>(
+      repeat_character_47feb5(sink, width, ' '));
+}
+
 }  // namespace caocao::native

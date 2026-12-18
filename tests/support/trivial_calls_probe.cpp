@@ -952,6 +952,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             static_cast<std::int32_t>(vector.argument3),
             static_cast<std::int32_t>(vector.argument4), vector.argument5,
             static_cast<std::int32_t>(vector.argument6)))};
+    case 0x00480061: return {address, kU32, write_string_field_480061(
+        enqueue_input_byte_47f210,
+        static_cast<const char*>(argument_buffers[1]), vector.argument2,
+        static_cast<std::int32_t>(vector.argument3), vector.argument4)};
     case 0x0047FBF4: return {address, kArgument1PointerOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(format_radix_47fbf4(
             vector.argument0,

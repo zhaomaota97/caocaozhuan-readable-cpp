@@ -18,5 +18,9 @@ std::int32_t format_number_47fee2(CharacterSink sink, std::uint32_t value,
                                   std::uint32_t flags, std::int32_t width,
                                   std::int32_t precision, std::uint32_t radix,
                                   std::int32_t hex_alpha_base) noexcept;
+std::uint32_t write_string_field_480061(CharacterSink sink, const char* text,
+                                        std::uint32_t flags,
+                                        std::int32_t width,
+                                        std::uint32_t precision) noexcept;
 
 }  // namespace caocao::native

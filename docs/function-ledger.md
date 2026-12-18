@@ -41,6 +41,7 @@
 | `0x0047FE3C` | Emit zero padding followed by a string and return the total width | `write_padded_string_47fe3c` | `differential-verified` |
 | `0x0047FE77` | Emit an optional sign prefix and formatted leading digit | `write_sign_prefix_47fe77` | `differential-verified` |
 | `0x0047FEE2` | Format an integer field with native width, precision, sign and alignment rules | `format_number_47fee2` | `differential-verified` |
+| `0x00480061` | Format and truncate a string field with native width and alignment rules | `write_string_field_480061` | `differential-verified` |
 | `0x004819E0` | Move overlapping bytes and return the destination | `move_bytes_4819e0` | `differential-verified` |
 | `0x004807F0` | Move overlapping bytes and return the destination | `move_bytes_4807f0` | `differential-verified` |
 | `0x0040B900` | Write the low argument byte to global byte `0x4AC63C` | `write_global_byte_4ac63c_40b900` | `differential-verified` |
@@ -309,3 +310,9 @@ suite to 1,833 vectors. Coverage includes decimal, octal and hexadecimal radix,
 precision padding, plus, space, zero and overridden prefixes, left and centered
 alignment, zero-width and under-width returns, alternate radix prefixes, and the
 native rule that uppercasing changes only the first unprefixed hex letter.
+
+The string-field formatter `0x00480061` passes 13 targeted vectors, bringing the
+suite to 1,846 vectors. Coverage includes automatic length selection, precision
+truncation and reset above the string length, empty strings, left, centered and
+combined alignment flags, zero padding, odd center widths, and under-width
+fields.
