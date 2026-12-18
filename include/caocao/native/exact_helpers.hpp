@@ -53,6 +53,12 @@ void reverse_copy_u16_41edf7(
     std::uint32_t count) noexcept;
 std::uint32_t bounded_string_length_4848c0(
     const char* text, std::uint32_t capacity) noexcept;
+std::uint8_t* copy_c_string_481190(
+    std::uint8_t* destination, const std::uint8_t* source) noexcept;
+std::uint32_t parse_digits_advancing_40ea71(
+    const std::uint8_t** cursor) noexcept;
+std::uint32_t map_code_page_to_windows_codepage_483730(
+    std::uint32_t code_page) noexcept;
 std::uint32_t parse_integer_47fb4c(const char* text) noexcept;
 void unpack_nibbles_47f905(
     std::uint32_t width, std::uint32_t rows,

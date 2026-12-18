@@ -323,3 +323,11 @@ suite to 1,864 vectors. Coverage includes literal and escaped text, `%c`, signed
 decimal, unsigned decimal, octal, lower and upper hexadecimal, alternate
 prefixes, leading and trailing literals, space and plus signs, zero padding,
 left and centered alignment, and numeric precision.
+
+The cursor digit parser `0x0040EA71`, global-word thiscall predicate
+`0x0041F480`, terminated byte-string copier `0x00481190`, and code-page mapper
+`0x00483730` pass 17 additional native differential vectors, bringing the suite
+to 1,881 vectors. Coverage includes empty and multi-digit input, advancing the
+caller cursor, matching and failing global/flag combinations, preservation of
+the object field on failure, empty and embedded-zero strings, high source bytes,
+and each mapped and unmapped code-page branch.

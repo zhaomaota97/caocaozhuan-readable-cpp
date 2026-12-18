@@ -69,6 +69,36 @@ int main() {
                static_cast<std::uint32_t>(
                    reinterpret_cast<std::uintptr_t>(pair) + 4));
 
+  const std::uint8_t empty_digits[] = {0};
+  const std::uint8_t* digit_cursor = empty_digits;
+  expect_equal(parse_digits_advancing_40ea71(&digit_cursor), 0);
+  if (digit_cursor != empty_digits) std::abort();
+  const std::uint8_t digits[] = {'0', '0', '1', '2', '3', '4', 'x'};
+  digit_cursor = digits;
+  expect_equal(parse_digits_advancing_40ea71(&digit_cursor), 1234);
+  if (digit_cursor != digits + 6) std::abort();
+  const std::uint8_t overflowing_digits[] = {
+      '4', '2', '9', '4', '9', '6', '7', '2', '9', '7', ':'};
+  digit_cursor = overflowing_digits;
+  expect_equal(parse_digits_advancing_40ea71(&digit_cursor), 1);
+  if (digit_cursor != overflowing_digits + 10) std::abort();
+
+  std::array<std::uint8_t, 8> copied{{0xcc, 0xcc, 0xcc, 0xcc,
+                                       0xcc, 0xcc, 0xcc, 0xcc}};
+  const std::uint8_t source_string[] = {0x80, 0x7f, 'A', 0, 0x55};
+  if (copy_c_string_481190(copied.data(), source_string) != copied.data()) {
+    std::abort();
+  }
+  const std::uint8_t expected_copy[] = {0x80, 0x7f, 'A', 0, 0xcc};
+  if (std::memcmp(copied.data(), expected_copy, sizeof(expected_copy)) != 0) {
+    std::abort();
+  }
+  expect_equal(map_code_page_to_windows_codepage_483730(0x3a4), 0x411);
+  expect_equal(map_code_page_to_windows_codepage_483730(0x3a8), 0x804);
+  expect_equal(map_code_page_to_windows_codepage_483730(0x3b5), 0x412);
+  expect_equal(map_code_page_to_windows_codepage_483730(0x3b6), 0x404);
+  expect_equal(map_code_page_to_windows_codepage_483730(0x3a5), 0);
+
   std::array<std::uint8_t, 128> stores{};
   stores.fill(0xcc);
   store_u32_455d93(stores.data(), 0x11223344U);
@@ -114,6 +144,21 @@ int main() {
   expect_equal(consume_global_4ae4c0(), 0);
   set_differential_global_value(0x00497ae0U, 0xffffU);
   expect_equal(global_497ae0_is_not_ffff(), 0);
+  std::array<std::uint8_t, 32> match_object{};
+  match_object.fill(0xcc);
+  expect_equal(match_one_and_global_word_41f480(
+                   match_object.data(), 1, 0x5678), 0);
+  expect_equal(match_object[0x14], 0xcc);
+  set_differential_global_value(0x00497ae0U, 0x5678);
+  expect_equal(match_one_and_global_word_41f480(
+                   match_object.data(), 2, 0x5678), 0);
+  expect_equal(match_object[0x14], 0xcc);
+  expect_equal(match_one_and_global_word_41f480(
+                   match_object.data(), 1, 0x5678), 1);
+  expect_equal(match_object[0x14], 0);
+  expect_equal(match_object[0x15], 0);
+  expect_equal(match_object[0x16], 0);
+  expect_equal(match_object[0x17], 0);
   set_differential_global_value(0x00497ae0U, 0);
   expect_equal(global_497ae0_is_not_ffff(), 1);
   clear_initialization_globals_4297a8();

@@ -337,6 +337,38 @@ std::uint32_t bounded_string_length_4848c0(
              : capacity;
 }
 
+std::uint8_t* copy_c_string_481190(
+    std::uint8_t* destination, const std::uint8_t* source) noexcept {
+  std::uint8_t* const result = destination;
+  for (;;) {
+    const std::uint8_t value = *source++;
+    *destination++ = value;
+    if (value == 0U) return result;
+  }
+}
+
+std::uint32_t parse_digits_advancing_40ea71(
+    const std::uint8_t** cursor) noexcept {
+  std::uint32_t result = 0;
+  for (;;) {
+    const auto digit = static_cast<std::uint32_t>(**cursor) - 0x30U;
+    if (digit >= 10U) return result;
+    result = result * 10U + digit;
+    ++*cursor;
+  }
+}
+
+std::uint32_t map_code_page_to_windows_codepage_483730(
+    std::uint32_t code_page) noexcept {
+  switch (code_page) {
+    case 0x3a4U: return 0x411U;
+    case 0x3a8U: return 0x804U;
+    case 0x3b5U: return 0x412U;
+    case 0x3b6U: return 0x404U;
+    default: return 0;
+  }
+}
+
 std::uint32_t parse_integer_47fb4c(const char* text) noexcept {
   const auto* cursor = reinterpret_cast<const std::uint8_t*>(text);
   std::uint32_t radix = 10;

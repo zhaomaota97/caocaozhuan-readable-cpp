@@ -580,3 +580,7 @@ address	state	source	behaviour
 0x0047FEE2	differential-verified	src/native/character_output.cpp	Format an integer field with native width, precision, sign and alignment rules
 0x00480061	differential-verified	src/native/character_output.cpp	Format and truncate a string field with native width and alignment rules
 0x00480138	differential-verified	src/native/character_output.cpp	Dispatch native percent message formatting to numeric and string field helpers
+0x0040EA71	differential-verified	src/native/exact_helpers.cpp	Parse consecutive decimal digits while advancing a byte cursor
+0x0041F480	differential-verified	src/native/game_globals.cpp	Clear object field 0x14 and succeed only for flag one and the matching global word
+0x00481190	differential-verified	src/native/exact_helpers.cpp	Copy a zero-terminated byte string and return the destination
+0x00483730	differential-verified	src/native/exact_helpers.cpp	Map native East Asian code-page identifiers to Windows code pages

@@ -117,6 +117,18 @@ std::uint32_t consume_global_4ae4c0() noexcept {
   return was_set ? 1U : 0U;
 }
 
+std::uint32_t match_one_and_global_word_41f480(
+    void* object, std::uint32_t expected_one,
+    std::uint32_t expected_word) noexcept {
+  if (expected_word != global_497ae0 || expected_one != 1U) return 0U;
+  auto* const field = static_cast<std::uint8_t*>(object) + 0x14;
+  field[0] = 0;
+  field[1] = 0;
+  field[2] = 0;
+  field[3] = 0;
+  return 1U;
+}
+
 std::uint32_t global_497ae0_is_not_ffff() noexcept {
   return global_497ae0 != 0xffffU ? 1U : 0U;
 }

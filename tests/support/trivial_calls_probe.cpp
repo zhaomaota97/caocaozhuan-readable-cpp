@@ -730,6 +730,25 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         bounded_string_length_4848c0(
             static_cast<const char*>(argument_buffers[0]),
             vector.argument1)};
+    case 0x0040EA71: {
+      auto* const pointer_field =
+          static_cast<std::uint8_t*>(argument_buffers[0]);
+      const std::uint8_t* cursor = nullptr;
+      std::memcpy(&cursor, pointer_field, sizeof(cursor));
+      const auto result = parse_digits_advancing_40ea71(&cursor);
+      std::memcpy(pointer_field, &cursor, sizeof(cursor));
+      return {address, kU32, result};
+    }
+    case 0x0041F480: return {address, kU32,
+        match_one_and_global_word_41f480(
+            self, vector.argument0, vector.argument1)};
+    case 0x00481190: return {address, kArgumentPointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(copy_c_string_481190(
+            static_cast<std::uint8_t*>(argument_buffers[0]),
+            static_cast<const std::uint8_t*>(argument_buffers[1]))),
+        argument_buffers[0])};
+    case 0x00483730: return {address, kU32,
+        map_code_page_to_windows_codepage_483730(vector.argument0)};
     case 0x0047FB4C: return {address, kU32,
         parse_integer_47fb4c(
             static_cast<const char*>(argument_buffers[0]))};
