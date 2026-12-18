@@ -224,3 +224,11 @@ dword reads, bounded non-digit extraction, a two-buffer replacement copy, and
 clamped progress arithmetic using native unsigned division. The nested
 allocation helper verifies both explicit-size and bit-aligned computed paths,
 including the 16-bit row width and 32-bit multiply wraparound.
+
+Ten further grid, record and buffer helpers pass the 1,700-vector suite. They
+cover two fixed-cell lookup grids, decimal appending, palette byte conversion,
+five signed-word import/export fields, row reversal, a 200-entry triplet scan,
+surface initialization, and a 27-byte record-prefix copy. The decimal helper is
+tested through its recovered eight-digit buffer boundary; larger values overwrite
+native stack state and are not valid reconstruction inputs. Complete object and
+caller-buffer snapshots verify the exact writes and returned pointer offsets.

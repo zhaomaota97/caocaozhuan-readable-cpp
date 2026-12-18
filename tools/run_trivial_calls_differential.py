@@ -173,6 +173,16 @@ CALL_SPECS = {
     0x00430A07: (False, 5, 0, V),
     0x004742C0: (True, 1, 4, U32),
     0x00409C47: (True, 0, 0, U32),
+    0x0045C614: (True, 2, 8, U8),
+    0x0042F090: (False, 2, 0, V),
+    0x0042E42B: (False, 4, 0, V),
+    0x00410506: (True, 1, 4, U32),
+    0x00410470: (True, 1, 4, U32),
+    0x0041ED5C: (False, 3, 0, V),
+    0x0040D623: (True, 3, 12, U8),
+    0x0041F8E0: (True, 0, 0, PTR_OFFSET),
+    0x004093EF: (True, 1, 4, PTR_ARGUMENT0),
+    0x0045C57A: (True, 2, 8, U8),
     0x0040948A: (True, 1, 4, PTR_ARGUMENT0),
     0x0040FD4A: (True, 0, 0, PTR_OBJECT_POINTER),
     0x0047FD13: (False, 3, 0, V),
@@ -856,9 +866,12 @@ def run_native(vectors, executable, working_directory):
         device.kill(pid)
 
 
-def run_cxx(probe, vectors_path):
+def run_cxx(probe, vectors_path, case=None):
+    command = [str(probe), str(vectors_path)]
+    if case:
+        command.append(case)
     completed = subprocess.run(
-        [str(probe), str(vectors_path)], check=True, capture_output=True,
+        command, check=True, capture_output=True,
         text=True, encoding='utf-8')
     return completed.stdout.splitlines()
 
@@ -869,6 +882,7 @@ def main():
     parser.add_argument('--working-directory', type=Path)
     parser.add_argument('--cxx-probe', type=Path, required=True)
     parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+    parser.add_argument('--case')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
 
@@ -876,12 +890,16 @@ def main():
     working_directory = (args.working_directory or executable.parent).resolve()
     probe = args.cxx_probe.resolve()
     vectors = load_vectors(args.vectors)
+    if args.case:
+        vectors = [vector for vector in vectors if vector['case'] == args.case]
+        if not vectors:
+            raise ValueError('differential case was not found: ' + args.case)
     reference = load_reference_image()
     actual_digest = sha256(executable)
     if actual_digest != reference['sha256']:
         raise ValueError('Ekd5.exe digest does not match the reference manifest')
 
-    cxx_rows = run_cxx(probe, args.vectors.resolve())
+    cxx_rows = run_cxx(probe, args.vectors.resolve(), args.case)
     native_rows = run_native(vectors, executable, working_directory)
     if cxx_rows != native_rows:
         for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):

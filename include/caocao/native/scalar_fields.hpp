@@ -302,4 +302,26 @@ std::uint32_t clamped_progress_4742c0(
 std::uint32_t nested_allocation_size_409c47(
     const void* object) noexcept;
 
+std::uint8_t grid_byte_45c614(
+    const void* object, std::uint32_t x, std::uint32_t y) noexcept;
+void append_decimal_42f090(char* text, std::uint32_t value) noexcept;
+void transform_palette_bytes_42e42b(
+    std::uint8_t* bytes, std::uint32_t width,
+    std::uint32_t rows, std::uint32_t mode) noexcept;
+std::uint32_t import_short_fields_410506(
+    void* object, const std::int16_t* fields) noexcept;
+std::uint32_t export_short_fields_410470(
+    const void* object, std::uint16_t* fields) noexcept;
+void reverse_rows_41ed5c(
+    std::uint8_t* bytes, std::uint32_t width,
+    std::uint32_t rows) noexcept;
+std::uint8_t find_triplet_40d623(
+    const void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept;
+void* initialize_surface_state_41f8e0(void* object) noexcept;
+std::uint8_t* copy_record_prefix_4093ef(
+    void* object, const std::uint8_t* source) noexcept;
+std::uint8_t grid_byte_45c57a(
+    const void* object, std::uint32_t x, std::uint32_t y) noexcept;
+
 }  // namespace caocao::native

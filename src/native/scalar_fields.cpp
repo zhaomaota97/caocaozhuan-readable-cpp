@@ -1269,4 +1269,138 @@ std::uint32_t nested_allocation_size_409c47(
          load_u32(nested, 0x08);
 }
 
+std::uint8_t grid_byte_45c614(
+    const void* object, std::uint32_t x, std::uint32_t y) noexcept {
+  const auto column = x / 0x32U;
+  const auto row = y >> 6U;
+  if (column >= 8U || row >= 2U) return 0xffU;
+  const auto index = column + row * 8U;
+  if (index >= load_u32(object, 0x108)) return 0xffU;
+  return load_u8(object, index + 0x28U);
+}
+
+void append_decimal_42f090(char* text, std::uint32_t value) noexcept {
+  while (*text != '\0') ++text;
+  char digits[10]{};
+  std::uint32_t count = 0;
+  do {
+    digits[count++] = static_cast<char>('0' + value % 10U);
+    value /= 10U;
+  } while (value != 0);
+  do {
+    *text++ = digits[--count];
+  } while (count != 0);
+  *text = '\0';
+}
+
+void transform_palette_bytes_42e42b(
+    std::uint8_t* bytes, std::uint32_t width,
+    std::uint32_t rows, std::uint32_t mode) noexcept {
+  const auto enabled = mode != 0;
+  const auto source_value = enabled ? 0x12U : 0x1fU;
+  const auto output_value = enabled ? 0x28U : 0x3aU;
+  for (std::uint32_t row = 0; row < rows; ++row) {
+    for (std::uint32_t column = 0; column < width; ++column) {
+      if (*bytes == source_value) {
+        *bytes = 0x12;
+      } else {
+        *bytes = static_cast<std::uint8_t>(output_value);
+      }
+      ++bytes;
+    }
+  }
+}
+
+std::uint32_t import_short_fields_410506(
+    void* object, const std::int16_t* fields) noexcept {
+  if (fields == nullptr) return 0x400U;
+  store_u32(object, 0x04, static_cast<std::uint32_t>(fields[0]));
+  store_u32(object, 0x08, static_cast<std::uint32_t>(fields[1]));
+  store_u16(object, 0x10, static_cast<std::uint16_t>(fields[2]));
+  store_u32(object, 0x14, static_cast<std::uint32_t>(fields[3]));
+  store_u32(object, 0x24, static_cast<std::uint32_t>(fields[4]));
+  return 10;
+}
+
+std::uint32_t export_short_fields_410470(
+    const void* object, std::uint16_t* fields) noexcept {
+  if (fields == nullptr) return 0x400U;
+  fields[0] = load_u16(object, 0x04);
+  fields[1] = load_u16(object, 0x08);
+  fields[2] = load_u16(object, 0x10);
+  fields[3] = load_u16(object, 0x14);
+  fields[4] = load_u16(object, 0x24);
+  return 10;
+}
+
+void reverse_rows_41ed5c(
+    std::uint8_t* bytes, std::uint32_t width,
+    std::uint32_t rows) noexcept {
+  for (std::uint32_t row = rows / 2U; row-- > 0;) {
+    const auto opposite = rows - row - 1U;
+    for (std::uint32_t column = 0; column < width; ++column) {
+      const auto first_index = column + row * width;
+      const auto second_index = column + opposite * width;
+      const auto value = bytes[first_index];
+      bytes[first_index] = bytes[second_index];
+      bytes[second_index] = value;
+    }
+  }
+}
+
+std::uint8_t find_triplet_40d623(
+    const void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  const auto expected_first = static_cast<std::uint8_t>(first);
+  const auto expected_second = static_cast<std::uint8_t>(second);
+  const auto expected_third = static_cast<std::uint8_t>(third);
+  for (std::uint8_t index = 0; index < 200; ++index) {
+    const auto offset = static_cast<std::size_t>(index) * 3U + 0x13U;
+    if (load_u8(object, offset) == expected_first &&
+        load_u8(object, offset + 1U) == expected_second &&
+        load_u8(object, offset + 2U) == expected_third) {
+      return index;
+    }
+  }
+  return 200;
+}
+
+void* initialize_surface_state_41f8e0(void* object) noexcept {
+  store_u32(object, 0x08, 0);
+  store_u32(object, 0x0c, 0);
+  store_u32(object, 0x18, 0x140);
+  store_u32(object, 0x1c, 0xf0);
+  store_u32(object, 0x10, 0x140);
+  store_u32(object, 0x14, 0xf0);
+  for (std::uint32_t offset = 0x20U; offset <= 0x3cU; offset += 4U) {
+    store_u32(object, offset, 0);
+  }
+  return object;
+}
+
+std::uint8_t* copy_record_prefix_4093ef(
+    void* object, const std::uint8_t* source) noexcept {
+  auto* output = static_cast<std::uint8_t*>(object);
+  output[0] = source[0];
+  output[1] = source[1];
+  source += 2;
+  for (std::uint32_t index = 0; index < 7; ++index) {
+    output[index + 2U] = *source++;
+  }
+  for (std::uint32_t index = 0; index < 0x12U; ++index) {
+    output[index + 9U] = *source++;
+  }
+  return const_cast<std::uint8_t*>(source);
+}
+
+std::uint8_t grid_byte_45c57a(
+    const void* object, std::uint32_t x, std::uint32_t y) noexcept {
+  const auto column = (x - 8U) / 0x38U;
+  const auto row = (y - 8U) / 0x48U;
+  if (column >= 7U || row >= 4U) return 0xffU;
+  const auto index = column + row * 7U;
+  if (index >= load_u32(object, 0x04)) return 0xffU;
+  return load_u8(object, index + 0x0aU);
+}
+
 }  // namespace caocao::native

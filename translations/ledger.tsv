@@ -526,3 +526,13 @@ address	state	source	behaviour
 0x00430A07	differential-verified	src/native/scalar_fields.cpp	Replace every source byte unequal to the fill byte in row-major output
 0x004742C0	differential-verified	src/native/scalar_fields.cpp	Scale a position with unsigned native division and clamp to the range
 0x00409C47	differential-verified	src/native/scalar_fields.cpp	Return an explicit nested allocation size or compute the 32-bit aligned byte count
+0x0045C614	differential-verified	src/native/scalar_fields.cpp	Read a byte from the fixed 8x2 coordinate grid or return 0xFF
+0x0042F090	differential-verified	src/native/scalar_fields.cpp	Append an unsigned decimal value to a C string within the native eight-digit boundary
+0x0042E42B	differential-verified	src/native/scalar_fields.cpp	Transform a two-dimensional palette byte buffer using the native selector mask
+0x00410506	differential-verified	src/native/scalar_fields.cpp	Import five signed 16-bit fields into the native object layout
+0x00410470	differential-verified	src/native/scalar_fields.cpp	Export five unsigned 16-bit fields from the native object layout
+0x0041ED5C	differential-verified	src/native/scalar_fields.cpp	Reverse the row order of a two-dimensional byte buffer
+0x0040D623	differential-verified	src/native/scalar_fields.cpp	Find a complete byte triplet in the 200-entry table or return 200
+0x0041F8E0	differential-verified	src/native/scalar_fields.cpp	Initialize the surface dimensions and clear the following dwords
+0x004093EF	differential-verified	src/native/scalar_fields.cpp	Copy a 27-byte record prefix and return the advanced source pointer
+0x0045C57A	differential-verified	src/native/scalar_fields.cpp	Read a byte from the fixed 7x4 coordinate grid or return 0xFF

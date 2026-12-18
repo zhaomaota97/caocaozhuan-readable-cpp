@@ -568,5 +568,114 @@ int main() {
   const std::uint32_t explicit_size = 123;
   std::memcpy(nested.data() + 0x14, &explicit_size, sizeof(explicit_size));
   expect_equal(nested_allocation_size_409c47(object.data()), 123);
+
+  object.fill(0x00);
+  put_u32(object, 0x108, 16);
+  object[0x28 + 9] = 0x5a;
+  expect_equal(grid_byte_45c614(object.data(), 0x32, 0x40), 0x5a);
+  expect_equal(grid_byte_45c614(object.data(), 0x190, 0), 0xff);
+  expect_equal(grid_byte_45c614(object.data(), 0, 0x80), 0xff);
+  put_u32(object, 0x108, 9);
+  expect_equal(grid_byte_45c614(object.data(), 0x32, 0x40), 0xff);
+
+  std::array<char, 24> appended{'a', 'b', 'c', '\0'};
+  append_decimal_42f090(appended.data(), 0);
+  expect_equal(appended[3], '0');
+  expect_equal(appended[4], 0);
+  append_decimal_42f090(appended.data(), 99999999U);
+  expect_equal(appended[4], '9');
+  expect_equal(appended[11], '9');
+  expect_equal(appended[12], 0);
+
+  std::array<std::uint8_t, 8> palette{0x12, 0x00, 0x1f, 0xee,
+                                      0x12, 0x1f, 0x28, 0x3a};
+  transform_palette_bytes_42e42b(palette.data(), 2, 2, 1);
+  expect_equal(palette[0], 0x12);
+  expect_equal(palette[1], 0x28);
+  expect_equal(palette[2], 0x28);
+  expect_equal(palette[3], 0x28);
+  transform_palette_bytes_42e42b(palette.data() + 4, 2, 2, 0);
+  expect_equal(palette[4], 0x3a);
+  expect_equal(palette[5], 0x12);
+  expect_equal(palette[6], 0x3a);
+  expect_equal(palette[7], 0x3a);
+
+  object.fill(0xcc);
+  const std::int16_t imported[5] = {-2, -3, 0x1234, -5, -6};
+  expect_equal(import_short_fields_410506(object.data(), nullptr), 0x400);
+  expect_equal(import_short_fields_410506(object.data(), imported), 10);
+  expect_byte(object, 0x04, 0xfe);
+  expect_byte(object, 0x07, 0xff);
+  expect_byte(object, 0x08, 0xfd);
+  expect_byte(object, 0x10, 0x34);
+  expect_byte(object, 0x11, 0x12);
+  expect_byte(object, 0x14, 0xfb);
+  expect_byte(object, 0x24, 0xfa);
+
+  put_u32(object, 0x04, 0x11223344);
+  put_u32(object, 0x08, 0x55667788);
+  object[0x10] = 0xaa;
+  object[0x11] = 0xbb;
+  put_u32(object, 0x14, 0xccddeeff);
+  put_u32(object, 0x24, 0x01020304);
+  std::array<std::uint16_t, 5> exported{};
+  expect_equal(export_short_fields_410470(object.data(), nullptr), 0x400);
+  expect_equal(export_short_fields_410470(object.data(), exported.data()), 10);
+  expect_equal(exported[0], 0x3344);
+  expect_equal(exported[1], 0x7788);
+  expect_equal(exported[2], 0xbbaa);
+  expect_equal(exported[3], 0xeeff);
+  expect_equal(exported[4], 0x0304);
+
+  std::array<std::uint8_t, 12> rows{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+  reverse_rows_41ed5c(rows.data(), 4, 3);
+  expect_equal(rows[0], 8);
+  expect_equal(rows[3], 11);
+  expect_equal(rows[4], 4);
+  expect_equal(rows[7], 7);
+  expect_equal(rows[8], 0);
+  expect_equal(rows[11], 3);
+
+  object.fill(0xcc);
+  object[0x13 + 5 * 3] = 0x81;
+  object[0x14 + 5 * 3] = 0x82;
+  object[0x15 + 5 * 3] = 0x83;
+  expect_equal(find_triplet_40d623(object.data(), 0x81, 0x82, 0x83), 5);
+  expect_equal(find_triplet_40d623(object.data(), 0x81, 0x82, 0x84), 200);
+
+  object.fill(0xcc);
+  if (initialize_surface_state_41f8e0(object.data()) != object.data()) {
+    std::abort();
+  }
+  expect_byte(object, 0x08, 0x00);
+  expect_byte(object, 0x10, 0x40);
+  expect_byte(object, 0x11, 0x01);
+  expect_byte(object, 0x18, 0x40);
+  expect_byte(object, 0x19, 0x01);
+  expect_byte(object, 0x1c, 0xf0);
+  expect_byte(object, 0x20, 0x00);
+  expect_byte(object, 0x3c, 0x00);
+  expect_byte(object, 0x40, 0xcc);
+
+  object.fill(0xcc);
+  std::array<std::uint8_t, 32> prefix{};
+  for (std::size_t index = 0; index < prefix.size(); ++index) {
+    prefix[index] = static_cast<std::uint8_t>(index + 1);
+  }
+  auto* prefix_end = copy_record_prefix_4093ef(object.data(), prefix.data());
+  if (prefix_end != prefix.data() + 27) std::abort();
+  for (std::size_t index = 0; index < 27; ++index) {
+    expect_byte(object, index, static_cast<std::uint8_t>(index + 1));
+  }
+  expect_byte(object, 27, 0xcc);
+
+  object.fill(0x00);
+  put_u32(object, 0x04, 28);
+  object[0x0a + 8] = 0x77;
+  expect_equal(grid_byte_45c57a(object.data(), 8 + 0x38, 8 + 0x48), 0x77);
+  expect_equal(grid_byte_45c57a(object.data(), 8 + 7 * 0x38, 8), 0xff);
+  expect_equal(grid_byte_45c57a(object.data(), 8, 8 + 4 * 0x48), 0xff);
+  put_u32(object, 0x04, 8);
+  expect_equal(grid_byte_45c57a(object.data(), 8 + 0x38, 8 + 0x48), 0xff);
   return 0;
 }

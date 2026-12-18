@@ -940,6 +940,40 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         clamped_progress_4742c0(self, vector.argument0)};
     case 0x00409C47: return {address, kU32,
         nested_allocation_size_409c47(self)};
+    case 0x0045C614: return {address, kU8,
+        grid_byte_45c614(self, vector.argument0, vector.argument1)};
+    case 0x0042F090:
+      append_decimal_42f090(static_cast<char*>(argument_buffers[0]),
+                            vector.argument1);
+      return {address, kVoid, 0};
+    case 0x0042E42B:
+      transform_palette_bytes_42e42b(
+          static_cast<std::uint8_t*>(argument_buffers[0]),
+          vector.argument1, vector.argument2, vector.argument3);
+      return {address, kVoid, 0};
+    case 0x00410506: return {address, kU32,
+        import_short_fields_410506(
+            self, static_cast<const std::int16_t*>(argument_buffers[0]))};
+    case 0x00410470: return {address, kU32,
+        export_short_fields_410470(
+            self, static_cast<std::uint16_t*>(argument_buffers[0]))};
+    case 0x0041ED5C:
+      reverse_rows_41ed5c(
+          static_cast<std::uint8_t*>(argument_buffers[0]),
+          vector.argument1, vector.argument2);
+      return {address, kVoid, 0};
+    case 0x0040D623: return {address, kU8,
+        find_triplet_40d623(self, vector.argument0, vector.argument1,
+                            vector.argument2)};
+    case 0x0041F8E0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_surface_state_41f8e0(self)),
+        self)};
+    case 0x004093EF: return {address, kArgumentPointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(copy_record_prefix_4093ef(
+            self, static_cast<const std::uint8_t*>(argument_buffers[0]))),
+        argument_buffers[0])};
+    case 0x0045C57A: return {address, kU8,
+        grid_byte_45c57a(self, vector.argument0, vector.argument1)};
     default: throw 1;
   }
 }
