@@ -480,6 +480,10 @@ CALL_SPECS = {
     0x00480FF0: (False, 1, 0, U32),
     0x0047D1A5: (False, 2, 0, V),
     0x0047D1CA: (False, 1, 0, V),
+    0x0047D1F1: (False, 3, 0, V),
+    0x0047D239: (False, 3, 0, V),
+    0x0047D281: (False, 4, 0, V),
+    0x0047D308: (False, 2, 0, U32),
     0x00483790: (False, 0, 0, V),
     0x0040B73E: (True, 2, 8, PTR_OFFSET),
     0x0040D28F: (True, 0, 0, U32),
@@ -906,6 +910,22 @@ function snapshot(vector) {
       .add(surfaceIndex * 4).readU32());
   memory += hex8(moduleBase.add(0x4B8278 - 0x400000)
       .add(surfaceIndex * 4).readU32());
+  memory += hex8(moduleBase.add(0x4BA3E0 - 0x400000)
+      .add(surfaceIndex * 4).readU32());
+  memory += hex8(moduleBase.add(0x4B75C0 - 0x400000)
+      .add(surfaceIndex * 4).readU32());
+  for (const address of [0x4B9C70, 0x4B93B8, 0x4B80E8, 0x4B8408]) {
+    memory += hex8(moduleBase.add(address - 0x400000)
+        .add(surfaceIndex * 4).readU32());
+  }
+  const clipBase = moduleBase.add(0x4BD120 - 0x400000)
+      .add(surfaceIndex * 16);
+  for (const offset of [0, 4, 8, 12]) {
+    memory += hex8(clipBase.add(offset).readU32());
+  }
+  memory += hex8(moduleBase.add(0x4B8A48 - 0x400000)
+      .add(surfaceIndex * 4).readU32());
+  memory += hex8(moduleBase.add(0x4BA21C - 0x400000).readU32());
   if (vector.address === 0x483790) {
     for (let index = 0; index < 0x101; index++) {
       memory += moduleBase.add(0x4BCDE8 - 0x400000).add(index).readU8()

@@ -43,6 +43,18 @@ struct RendererGlobalSnapshot {
   std::uint32_t surface_height_4b9ae0;
   std::uint32_t surface_mode_4b88b8;
   std::uint32_t surface_mask_4b8278;
+  std::uint32_t primary_surface_state_4ba3e0;
+  std::uint32_t secondary_surface_state_4b75c0;
+  std::uint32_t primary_color_4b9c70;
+  std::uint32_t primary_tail_color_4b93b8;
+  std::uint32_t secondary_color_4b80e8;
+  std::uint32_t secondary_tail_color_4b8408;
+  std::uint32_t clip_left_4bd120;
+  std::uint32_t clip_top_4bd124;
+  std::uint32_t clip_right_4bd128;
+  std::uint32_t clip_bottom_4bd12c;
+  std::uint32_t vertical_orientation_4b8a48;
+  std::uint32_t draw_base_4ba21c;
   std::array<std::uint8_t, 0x101> text_conversion_block_4bcde8;
   std::uint32_t text_codepage_4bcff0;
   std::uint32_t text_wide_encoding_4bd884;
@@ -88,6 +100,15 @@ std::uint32_t coordinate_within_global_limits_435cd1(
 void read_selected_surface_dimensions_47d1a5(
     std::uint32_t* width, std::uint32_t* height) noexcept;
 void set_selected_surface_mode_47d1ca(std::uint32_t value) noexcept;
+void configure_selected_primary_surface_47d1f1(
+    std::uint32_t state, std::uint32_t color, std::uint32_t tail_color) noexcept;
+void configure_selected_secondary_surface_47d239(
+    std::uint32_t state, std::uint32_t color, std::uint32_t tail_color) noexcept;
+void calculate_selected_surface_clip_47d281(
+    std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height) noexcept;
+std::uint32_t selected_surface_pixel_address_47d308(
+    std::uint32_t offset, std::uint32_t y) noexcept;
 void clear_text_conversion_state_483790() noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;

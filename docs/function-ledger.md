@@ -49,6 +49,10 @@
 | `0x0040B922` | Test whether global byte `0x4AC63C` equals three | `global_byte_4ac63c_equals_3_40b922` | `differential-verified` |
 | `0x0047D1A5` | Read the selected surface width and height from two native renderer arrays | `read_selected_surface_dimensions_47d1a5` | `differential-verified` |
 | `0x0047D1CA` | Store the selected surface mode and derive its mask with the native five-bit shift count | `set_selected_surface_mode_47d1ca` | `differential-verified` |
+| `0x0047D1F1` | Configure the selected primary surface state and mode-dependent colors | `configure_selected_primary_surface_47d1f1` | `differential-verified` |
+| `0x0047D239` | Configure the selected secondary surface state and mode-dependent colors | `configure_selected_secondary_surface_47d239` | `differential-verified` |
+| `0x0047D281` | Calculate the selected surface clip rectangle with signed bounds and 32-bit wraparound | `calculate_selected_surface_clip_47d281` | `differential-verified` |
+| `0x0047D308` | Calculate the selected surface pixel offset with optional vertical orientation | `selected_surface_pixel_address_47d308` | `differential-verified` |
 | `0x00483790` | Clear the 257-byte text conversion block and six code-page state fields | `clear_text_conversion_state_483790` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
@@ -348,3 +352,10 @@ unrelated C++ containers. Coverage includes several non-zero indices, two
 output pointers, signed mode branches, `SAR` values around zero and negative
 arguments, the x86 five-bit shift-count mask, and the complete 257-byte clear
 region plus all six adjacent code-page fields.
+
+The adjacent renderer functions `0x0047D1F1`, `0x0047D239`, `0x0047D281` and
+`0x0047D308` pass 48 additional targeted native differential vectors, bringing
+the suite to 1,964 vectors. Coverage includes both surface color modes, signed
+and wrapped indices, primary and secondary parallel arrays, complete 16-byte
+clip structures, negative and overflowing origins, signed right/bottom bounds,
+both vertical-orientation branches and 32-bit multiply/add wraparound.

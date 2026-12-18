@@ -612,6 +612,24 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047D1CA:
       set_selected_surface_mode_47d1ca(vector.argument0);
       return {address, kVoid, 0};
+    case 0x0047D1F1:
+      configure_selected_primary_surface_47d1f1(
+          vector.argument0, vector.argument1, vector.argument2);
+      return {address, kVoid, 0};
+    case 0x0047D239:
+      configure_selected_secondary_surface_47d239(
+          vector.argument0, vector.argument1, vector.argument2);
+      return {address, kVoid, 0};
+    case 0x0047D281:
+      calculate_selected_surface_clip_47d281(
+          static_cast<std::int32_t>(vector.argument0),
+          static_cast<std::int32_t>(vector.argument1),
+          static_cast<std::int32_t>(vector.argument2),
+          static_cast<std::int32_t>(vector.argument3));
+      return {address, kVoid, 0};
+    case 0x0047D308:
+      return {address, kU32, selected_surface_pixel_address_47d308(
+          vector.argument0, vector.argument1)};
     case 0x00483790:
       clear_text_conversion_state_483790();
       return {address, kVoid, 0};
@@ -1484,6 +1502,18 @@ int main(int argc, char** argv) {
     std::cout << std::setw(8) << renderer.surface_height_4b9ae0;
     std::cout << std::setw(8) << renderer.surface_mode_4b88b8;
     std::cout << std::setw(8) << renderer.surface_mask_4b8278;
+    std::cout << std::setw(8) << renderer.primary_surface_state_4ba3e0;
+    std::cout << std::setw(8) << renderer.secondary_surface_state_4b75c0;
+    std::cout << std::setw(8) << renderer.primary_color_4b9c70;
+    std::cout << std::setw(8) << renderer.primary_tail_color_4b93b8;
+    std::cout << std::setw(8) << renderer.secondary_color_4b80e8;
+    std::cout << std::setw(8) << renderer.secondary_tail_color_4b8408;
+    std::cout << std::setw(8) << renderer.clip_left_4bd120;
+    std::cout << std::setw(8) << renderer.clip_top_4bd124;
+    std::cout << std::setw(8) << renderer.clip_right_4bd128;
+    std::cout << std::setw(8) << renderer.clip_bottom_4bd12c;
+    std::cout << std::setw(8) << renderer.vertical_orientation_4b8a48;
+    std::cout << std::setw(8) << renderer.draw_base_4ba21c;
     if (vector.address == 0x00483790U) {
       for (const std::uint8_t byte :
            renderer.text_conversion_block_4bcde8) {

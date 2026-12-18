@@ -402,6 +402,10 @@ address	state	source	behaviour
 0x00480FF0	differential-verified	src/native/game_globals.cpp	Exchange global 0x4BCC48 and return its previous value
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count
+0x0047D1F1	differential-verified	src/native/game_globals.cpp	Configure the selected primary surface state and mode-dependent colors
+0x0047D239	differential-verified	src/native/game_globals.cpp	Configure the selected secondary surface state and mode-dependent colors
+0x0047D281	differential-verified	src/native/game_globals.cpp	Calculate the selected surface clip rectangle with signed bounds and 32-bit wraparound
+0x0047D308	differential-verified	src/native/game_globals.cpp	Calculate the selected surface pixel offset with optional vertical orientation
 0x00483790	differential-verified	src/native/game_globals.cpp	Clear the 257-byte text conversion block and six code-page state fields
 0x0040B73E	differential-verified	src/native/scalar_fields.cpp	Store two arguments in the first two 32-bit fields and return the object
 0x0040D28F	differential-verified	src/native/scalar_fields.cpp	Return the unsigned byte at offset 0x07 divided by two

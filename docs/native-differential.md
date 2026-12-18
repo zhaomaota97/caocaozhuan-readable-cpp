@@ -86,3 +86,10 @@ those arrays in one shared address window so index arithmetic and adjacent
 layout match the native image. The text-conversion clear vector additionally
 compares all 257 bytes beginning at `0x4BCDE8` and the six following code-page
 fields after the call.
+
+The renderer-surface extension also snapshots primary and secondary state and
+color arrays, each selected surface's complete 16-byte clip structure,
+vertical-orientation state and the draw base at `0x4BA21C`. It verifies the
+surface configuration functions at `0x0047D1F1` and `0x0047D239`, clip
+calculation at `0x0047D281`, and pixel-address calculation at `0x0047D308`
+against the shipped executable.

@@ -49,6 +49,10 @@ constexpr std::uint32_t kRendererBssBase = 0x004b75c0U;
 constexpr std::size_t kRendererBssSize = 0x3000U;
 std::array<std::uint8_t, kRendererBssSize> renderer_bss{};
 
+constexpr std::uint32_t kClipBssBase = 0x004bd120U;
+constexpr std::size_t kClipBssSize = 0x640U;
+std::array<std::uint8_t, kClipBssSize> clip_bss{};
+
 constexpr std::uint32_t kTextConversionBlockBase = 0x004bcde8U;
 constexpr std::size_t kTextConversionBlockSize = 0x101U;
 std::array<std::uint8_t, kTextConversionBlockSize> text_conversion_block{};
@@ -79,6 +83,26 @@ void write_renderer_u32(std::uint32_t address,
   if (!renderer_bss_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(address - kRendererBssBase);
   std::memcpy(renderer_bss.data() + offset, &value, sizeof(value));
+}
+
+bool clip_bss_contains(std::uint32_t address,
+                       std::size_t width) noexcept {
+  const std::uint32_t delta = address - kClipBssBase;
+  return delta <= kClipBssSize - width;
+}
+
+std::uint32_t read_clip_u32(std::uint32_t address) noexcept {
+  if (!clip_bss_contains(address, sizeof(std::uint32_t))) return 0;
+  const auto offset = static_cast<std::size_t>(address - kClipBssBase);
+  std::uint32_t value = 0;
+  std::memcpy(&value, clip_bss.data() + offset, sizeof(value));
+  return value;
+}
+
+void write_clip_u32(std::uint32_t address, std::uint32_t value) noexcept {
+  if (!clip_bss_contains(address, sizeof(value))) return;
+  const auto offset = static_cast<std::size_t>(address - kClipBssBase);
+  std::memcpy(clip_bss.data() + offset, &value, sizeof(value));
 }
 
 std::uint32_t advance_address(std::uint32_t base,
@@ -232,6 +256,82 @@ void set_selected_surface_mode_47d1ca(std::uint32_t value) noexcept {
   }
 }
 
+void configure_selected_primary_surface_47d1f1(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept {
+  const std::uint32_t index = global_4bd044;
+  write_renderer_u32(advance_address(0x004ba3e0U, index), state);
+  if (std::bit_cast<std::int32_t>(
+          read_renderer_u32(advance_address(0x004b88b8U, index))) <= 3) {
+    color = (color & 0x0fU) + 0x10U;
+    tail_color = (tail_color & 0x0fU) + 0x10U;
+  }
+  write_renderer_u32(advance_address(0x004b9c70U, index), color);
+  write_renderer_u32(advance_address(0x004b93b8U, index), tail_color);
+}
+
+void configure_selected_secondary_surface_47d239(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept {
+  const std::uint32_t index = global_4bd044;
+  write_renderer_u32(advance_address(0x004b75c0U, index), state);
+  if (std::bit_cast<std::int32_t>(
+          read_renderer_u32(advance_address(0x004b88b8U, index))) <= 3) {
+    color = (color & 0x0fU) + 0x10U;
+    tail_color = (tail_color & 0x0fU) + 0x10U;
+  }
+  write_renderer_u32(advance_address(0x004b80e8U, index), color);
+  write_renderer_u32(advance_address(0x004b8408U, index), tail_color);
+}
+
+void calculate_selected_surface_clip_47d281(
+    std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height) noexcept {
+  const std::uint32_t index = global_4bd044;
+  const std::uint32_t x_offset = read_renderer_u32(
+      0x004b8598U + index * 2U * sizeof(std::uint32_t));
+  const std::uint32_t y_offset = read_renderer_u32(
+      0x004b859cU + index * 2U * sizeof(std::uint32_t));
+
+  const std::uint32_t left = static_cast<std::uint32_t>(x) + x_offset;
+  write_clip_u32(advance_address(0x004bd120U, index * 4U),
+                 std::bit_cast<std::int32_t>(left) < 0 ? 0U : left);
+
+  const std::uint32_t right = x_offset + static_cast<std::uint32_t>(width);
+  const std::uint32_t right_bound =
+      read_renderer_u32(advance_address(0x004b9220U, index)) - 1U;
+  write_clip_u32(advance_address(0x004bd128U, index * 4U),
+                 std::bit_cast<std::int32_t>(right) <
+                         std::bit_cast<std::int32_t>(right_bound)
+                     ? right
+                     : right_bound);
+
+  const std::uint32_t top = static_cast<std::uint32_t>(y) + y_offset;
+  write_clip_u32(advance_address(0x004bd124U, index * 4U),
+                 std::bit_cast<std::int32_t>(top) < 0 ? 0U : top);
+
+  const std::uint32_t bottom = y_offset + static_cast<std::uint32_t>(height);
+  const std::uint32_t bottom_bound =
+      read_renderer_u32(advance_address(0x004b9ae0U, index)) - 1U;
+  write_clip_u32(advance_address(0x004bd12cU, index * 4U),
+                 std::bit_cast<std::int32_t>(bottom) <
+                         std::bit_cast<std::int32_t>(bottom_bound)
+                     ? bottom
+                     : bottom_bound);
+}
+
+std::uint32_t selected_surface_pixel_address_47d308(
+    std::uint32_t offset, std::uint32_t y) noexcept {
+  const std::uint32_t index = global_4bd044;
+  if (std::bit_cast<std::int32_t>(
+          read_renderer_u32(advance_address(0x004b8a48U, index))) >= 0) {
+    y = read_renderer_u32(advance_address(0x004b9ae0U, index)) - y + 15U;
+  }
+  const std::uint32_t width =
+      read_renderer_u32(advance_address(0x004b9220U, index));
+  return width * y + offset + read_renderer_u32(0x004ba21cU);
+}
+
 void clear_text_conversion_state_483790() noexcept {
   text_conversion_block.fill(0);
   global_4bcff0 = 0;
@@ -250,6 +350,10 @@ void set_differential_global_value(std::uint32_t address,
   }
   if (renderer_bss_contains(address, sizeof(value))) {
     write_renderer_u32(address, value);
+    return;
+  }
+  if (clip_bss_contains(address, sizeof(value))) {
+    write_clip_u32(address, value);
     return;
   }
   if (address >= kTextConversionBlockBase &&
@@ -305,6 +409,18 @@ RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
           read_renderer_u32(advance_address(0x004b9ae0U, index)),
           read_renderer_u32(advance_address(0x004b88b8U, index)),
           read_renderer_u32(advance_address(0x004b8278U, index)),
+          read_renderer_u32(advance_address(0x004ba3e0U, index)),
+          read_renderer_u32(advance_address(0x004b75c0U, index)),
+          read_renderer_u32(advance_address(0x004b9c70U, index)),
+          read_renderer_u32(advance_address(0x004b93b8U, index)),
+          read_renderer_u32(advance_address(0x004b80e8U, index)),
+          read_renderer_u32(advance_address(0x004b8408U, index)),
+          read_clip_u32(advance_address(0x004bd120U, index * 4U)),
+          read_clip_u32(advance_address(0x004bd124U, index * 4U)),
+          read_clip_u32(advance_address(0x004bd128U, index * 4U)),
+          read_clip_u32(advance_address(0x004bd12cU, index * 4U)),
+          read_renderer_u32(advance_address(0x004b8a48U, index)),
+          read_renderer_u32(0x004ba21cU),
           text_conversion_block,
           global_4bcff0,
           global_4bd884,
