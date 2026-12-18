@@ -1,7 +1,18 @@
 #include <caocao/native/text_layout_cursor.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
+
+#include <cstddef>
+
 namespace caocao::native {
 namespace {
+
+void store_u32_le(std::uint8_t* bytes, std::size_t offset,
+                  std::uint32_t value) noexcept {
+  for (unsigned shift = 0; shift != 32; shift += 8) {
+    bytes[offset++] = static_cast<std::uint8_t>(value >> shift);
+  }
+}
 
 // Precondition retained from the native object: right >= left, so the
 // inclusive width is non-zero. A malformed range makes the original loop
@@ -16,6 +27,25 @@ namespace {
 }
 
 }  // namespace
+
+void* initialize_text_layout_40eab7(void* object) noexcept {
+  auto* bytes = static_cast<std::uint8_t*>(object);
+  store_u32_le(bytes, 0x04, 0);
+  store_u32_le(bytes, 0x08, 0);
+  store_u32_le(bytes, 0x0C, 0);
+  store_u32_le(bytes, 0x10, 0x9F);
+  store_u32_le(bytes, 0x14, 0);
+  store_u32_le(bytes, 0x18, 0x3D8);
+  store_u32_le(bytes, 0x1C, 8);
+  store_u32_le(bytes, 0x20, 0);
+  bytes[0x24] = 0x12;
+  bytes[0x25] = 0;
+  store_u32_le(bytes, 0x34, 0);
+  store_u32_le(bytes, 0x38, 0);
+  store_u32_le(bytes, 0x3C, 0);
+  fill_u32_47fd13(bytes + 0x40, 10, 0);
+  return object;
+}
 
 void move_text_x(TextLayoutCursor& cursor, std::uint32_t x) noexcept {
   cursor.cursor_x = wrap_x(cursor, x) + cursor.left;

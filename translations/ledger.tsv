@@ -593,3 +593,10 @@ address	state	source	behaviour
 0x00481190	differential-verified	src/native/exact_helpers.cpp	Copy a zero-terminated byte string and return the destination
 0x00483730	differential-verified	src/native/exact_helpers.cpp	Map native East Asian code-page identifiers to Windows code pages
 0x004826F0	differential-verified	src/native/exact_helpers.cpp	Resolve a base plus an optionally indexed nested-member address
+0x0040EAB7	differential-verified	src/native/text_layout_cursor.cpp	Initialize the native text-layout fields and clear its ten-byte tail
+0x00473160	differential-verified	src/native/wrapper_helpers.cpp	Clear the fixed six-stride object at 0x4B6930 through the original wrapper chain
+0x0047316A	differential-verified	src/native/wrapper_helpers.cpp	Clear and return the fixed six-stride object at 0x4B6930
+0x004036E0	differential-verified	src/native/wrapper_helpers.cpp	Call the fixed 0x4927F0 identity wrapper
+0x004036EA	differential-verified	src/native/wrapper_helpers.cpp	Query identity at fixed object 0x4927F0 plus offset 0x425
+0x0041FEB0	differential-verified	src/native/wrapper_helpers.cpp	Call the fixed 0x497AF8 identity wrapper
+0x0041FEBA	differential-verified	src/native/wrapper_helpers.cpp	Query identity at fixed object 0x497AF8 plus offset 0x2CB

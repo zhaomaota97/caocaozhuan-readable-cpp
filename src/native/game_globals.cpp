@@ -2,6 +2,7 @@
 
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <algorithm>
 #include <array>
@@ -395,6 +396,10 @@ void clear_text_conversion_state_483790() noexcept {
 
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
+  if (address >= 0x004b6930U && address < 0x004b69a9U) {
+    set_differential_fixed_six_stride_value(address, value);
+    return;
+  }
   if (address >= 0x004ba3c0U && address < 0x004ba3e0U) {
     set_differential_input_queue_value(address, value);
     return;
@@ -454,7 +459,8 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_4ae4b8, global_4aab90, global_4aeb48, global_4aab78,
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
           global_4af488, global_4a1120, global_498070, global_4b422c,
-          global_4b422d, global_4ac63c};
+          global_4b422d, global_4ac63c,
+          fixed_six_stride_state_snapshot()};
 }
 
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {

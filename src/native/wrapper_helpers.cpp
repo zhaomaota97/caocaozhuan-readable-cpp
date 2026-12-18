@@ -3,11 +3,61 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
+#include <cstring>
+
 namespace caocao::native {
+
+namespace {
+
+std::array<std::uint8_t, 0x79> fixed_six_stride_state_4b6930{};
+
+}  // namespace
 
 void* clear_six_stride_and_return_4731ec(void* object) noexcept {
   clear_six_stride_state_473179(object);
   return object;
+}
+
+void* clear_fixed_six_stride_47316a() noexcept {
+  return clear_six_stride_and_return_4731ec(
+      fixed_six_stride_state_4b6930.data());
+}
+
+void clear_fixed_six_stride_473160() noexcept {
+  (void)clear_fixed_six_stride_47316a();
+}
+
+void fixed_identity_4927f0_4036ea() noexcept {
+  static std::array<std::uint8_t, 0x426> object_4927f0{};
+  (void)identity_offset_425_and_return_406580(object_4927f0.data());
+}
+
+void fixed_identity_4927f0_4036e0() noexcept {
+  fixed_identity_4927f0_4036ea();
+}
+
+void fixed_identity_497af8_41feba() noexcept {
+  static std::array<std::uint8_t, 0x2cc> object_497af8{};
+  (void)identity_offset_2cb_and_return_425a90(object_497af8.data());
+}
+
+void fixed_identity_497af8_41feb0() noexcept {
+  fixed_identity_497af8_41feba();
+}
+
+std::array<std::uint8_t, 0x79> fixed_six_stride_state_snapshot() noexcept {
+  return fixed_six_stride_state_4b6930;
+}
+
+void set_differential_fixed_six_stride_value(
+    std::uint32_t address, std::uint32_t value) noexcept {
+  constexpr std::uint32_t base = 0x004b6930U;
+  if (address < base ||
+      address - base > fixed_six_stride_state_4b6930.size() - sizeof(value)) {
+    return;
+  }
+  std::memcpy(fixed_six_stride_state_4b6930.data() + (address - base),
+              &value, sizeof(value));
 }
 
 void* identity_and_return_44f940(void* object) noexcept {

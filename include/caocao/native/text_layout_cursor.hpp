@@ -32,6 +32,10 @@ struct TextLayoutCursor {
   std::uint32_t render_mode{0};
 };
 
+// Native function 0x0040EAB7. Initializes the native text-layout object while
+// preserving the fields not named by the original instruction sequence.
+void* initialize_text_layout_40eab7(void* object) noexcept;
+
 // Native function 0x0040EB54. The original subtracts an unsigned inclusive
 // width until the coordinate is smaller than that width, then adds the left
 // bound with 32-bit wraparound.

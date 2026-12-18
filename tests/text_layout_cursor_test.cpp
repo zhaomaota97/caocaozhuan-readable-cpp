@@ -1,10 +1,12 @@
 #include <caocao/native/text_layout_cursor.hpp>
 
+#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <limits>
 
 using caocao::native::advance_text_line;
+using caocao::native::initialize_text_layout_40eab7;
 using caocao::native::move_text_line_start_x;
 using caocao::native::move_text_to;
 using caocao::native::move_text_x;
@@ -37,6 +39,23 @@ TextLayoutCursor make_cursor() {
 }  // namespace
 
 int main() {
+  {
+    std::array<std::uint8_t, 0x60> object{};
+    object.fill(0xCC);
+    check(initialize_text_layout_40eab7(object.data()) == object.data());
+    check(object[0x04] == 0 && object[0x08] == 0 &&
+          object[0x0C] == 0 && object[0x14] == 0);
+    check(object[0x10] == 0x9F && object[0x18] == 0xD8 &&
+          object[0x19] == 0x03 && object[0x1C] == 8);
+    check(object[0x20] == 0 && object[0x24] == 0x12 &&
+          object[0x25] == 0 && object[0x34] == 0 &&
+          object[0x38] == 0 && object[0x3C] == 0);
+    for (std::size_t offset = 0x40; offset < 0x4A; ++offset) {
+      check(object[offset] == 0);
+    }
+    check(object[0x03] == 0xCC && object[0x26] == 0xCC &&
+          object[0x4A] == 0xCC);
+  }
   {
     auto cursor = make_cursor();
     move_text_x(cursor, 10);

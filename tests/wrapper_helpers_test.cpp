@@ -42,6 +42,18 @@ int main() {
   expect_byte(object, 0x78, 0);
   expect_byte(object, 0x79, 0xcc);
 
+  set_differential_fixed_six_stride_value(0x004b6930U, 0x11223344U);
+  clear_fixed_six_stride_473160();
+  for (const std::uint8_t byte : fixed_six_stride_state_snapshot()) {
+    if (byte != 0) std::abort();
+  }
+
+  set_differential_fixed_six_stride_value(0x004b6990U, 0x55667788U);
+  (void)clear_fixed_six_stride_47316a();
+  for (const std::uint8_t byte : fixed_six_stride_state_snapshot()) {
+    if (byte != 0) std::abort();
+  }
+
   object.fill(0xcc);
   if (identity_and_return_44f940(object.data()) != object.data()) {
     std::abort();
@@ -74,6 +86,14 @@ int main() {
     std::abort();
   }
   expect_byte(object, 0x425, 0xcc);
+
+  object.fill(0xcc);
+  fixed_identity_4927f0_4036e0();
+  fixed_identity_4927f0_4036ea();
+  fixed_identity_497af8_41feb0();
+  fixed_identity_497af8_41feba();
+  expect_byte(object, 0, 0xcc);
+  expect_byte(object, 0x3fff, 0xcc);
 
   object.fill(0xcc);
   if (set_word_ffff_and_clear_byte_42b4b0(object.data()) != object.data()) {

@@ -54,6 +54,13 @@
 | `0x0047D281` | Calculate the selected surface clip rectangle with signed bounds and 32-bit wraparound | `calculate_selected_surface_clip_47d281` | `differential-verified` |
 | `0x0047D308` | Calculate the selected surface pixel offset with optional vertical orientation | `selected_surface_pixel_address_47d308` | `differential-verified` |
 | `0x0047D38D` | Expand packed nibbles or copy mode-7 palette bytes into the native draw buffer | `expand_draw_palette_47d38d` | `differential-verified` |
+| `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
+| `0x00473160` | Clear the fixed six-stride object through the original wrapper chain | `clear_fixed_six_stride_473160` | `differential-verified` |
+| `0x0047316A` | Clear and return the fixed six-stride object | `clear_fixed_six_stride_47316a` | `differential-verified` |
+| `0x004036E0` | Call the fixed `0x4927F0` identity wrapper | `fixed_identity_4927f0_4036e0` | `differential-verified` |
+| `0x004036EA` | Query identity at fixed object `0x4927F0` plus `0x425` | `fixed_identity_4927f0_4036ea` | `differential-verified` |
+| `0x0041FEB0` | Call the fixed `0x497AF8` identity wrapper | `fixed_identity_497af8_41feb0` | `differential-verified` |
+| `0x0041FEBA` | Query identity at fixed object `0x497AF8` plus `0x2CB` | `fixed_identity_497af8_41feba` | `differential-verified` |
 | `0x00483790` | Clear the 257-byte text conversion block and six code-page state fields | `clear_text_conversion_state_483790` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
@@ -367,3 +374,12 @@ packed-nibble expansion, zero and wrapped shift counts, and the exact 192-byte
 range `0x4BD060..0x4BD11F`. That range deliberately stops before the adjacent
 clip array at `0x4BD120`; treating the palette as a larger block corrupts clip
 state and was caught by the full-suite snapshot.
+
+The text-layout initializer `0x0040EAB7` and six fixed-object wrapper entries
+pass seven targeted native vectors. The initializer preserves all fields not
+named by the original stores and clears exactly ten bytes at offset `0x40`.
+The differential model now snapshots the 121-byte object at `0x4B6930`, so the
+wrapper chain is verified against non-zero input and a byte-for-byte zeroed
+result rather than merely observing that the calls return. The complete suite
+now passes 1,984 native/C++ snapshots with output SHA-256
+`9003AD8992C1A6B0008B8DE5AC097457111C326411912139618D32986A8A234D`.

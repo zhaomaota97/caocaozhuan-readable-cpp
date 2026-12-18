@@ -10,6 +10,7 @@
 #include <caocao/native/pixel_operations.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_scanning.hpp>
+#include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/window_placement.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 #include <cstdint>
@@ -1124,6 +1125,24 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0042C88D:
       discard_word_4b0772_42c88d();
       return {address, kVoid, 0};
+    case 0x004036E0:
+      fixed_identity_4927f0_4036e0();
+      return {address, kVoid, 0};
+    case 0x004036EA:
+      fixed_identity_4927f0_4036ea();
+      return {address, kVoid, 0};
+    case 0x0041FEB0:
+      fixed_identity_497af8_41feb0();
+      return {address, kVoid, 0};
+    case 0x0041FEBA:
+      fixed_identity_497af8_41feba();
+      return {address, kVoid, 0};
+    case 0x00473160:
+      clear_fixed_six_stride_473160();
+      return {address, kVoid, 0};
+    case 0x0047316A:
+      (void)clear_fixed_six_stride_47316a();
+      return {address, kVoid, 0};
     case 0x00433340:
       call_cleanup_43334a_433340();
       return {address, kVoid, 0};
@@ -1260,6 +1279,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
                             vector.argument2)};
     case 0x0041F8E0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_surface_state_41f8e0(self)),
+        self)};
+    case 0x0040EAB7: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_text_layout_40eab7(self)),
         self)};
     case 0x004093EF: return {address, kArgumentPointerOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(copy_record_prefix_4093ef(
@@ -1485,6 +1507,10 @@ int main(int argc, char** argv) {
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422c);
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422d);
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4ac63c);
+    for (const std::uint8_t value :
+         globals.fixed_six_stride_state_4b6930) {
+      std::cout << std::setw(2) << static_cast<unsigned>(value);
+    }
     const auto queue = caocao::native::input_queue_state_snapshot();
     std::cout << std::setw(8) << queue.count;
     std::cout << std::setw(8) << queue.write_index;
