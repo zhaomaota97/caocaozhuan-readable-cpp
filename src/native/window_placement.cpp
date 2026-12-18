@@ -1,6 +1,7 @@
 #include <caocao/native/window_placement.hpp>
 
 #include <cstdint>
+#include <cstring>
 
 namespace caocao::native {
 
@@ -35,6 +36,15 @@ Point32 place_floating_window(
     origin.y = maximum_y;
   }
   return origin;
+}
+
+void set_pane_borders_44a842(void* object,
+                             const std::int32_t* rectangle) noexcept {
+  auto* destination = static_cast<std::uint8_t*>(object);
+  std::memcpy(destination + 0x50C, rectangle + 0, sizeof(std::int32_t));
+  std::memcpy(destination + 0x514, rectangle + 2, sizeof(std::int32_t));
+  std::memcpy(destination + 0x510, rectangle + 1, sizeof(std::int32_t));
+  std::memcpy(destination + 0x518, rectangle + 3, sizeof(std::int32_t));
 }
 
 }  // namespace caocao::native

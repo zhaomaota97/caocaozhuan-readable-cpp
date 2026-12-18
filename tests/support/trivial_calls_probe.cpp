@@ -4,6 +4,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/window_placement.hpp>
 #include <cstdint>
 #include <cstring>
 #include <cstdlib>
@@ -43,6 +44,12 @@ struct Vector {
   std::uint32_t object_edit_value{};
   std::uint32_t global_edit_address{};
   std::uint32_t global_edit_value{};
+  std::uint32_t object_edit2_enabled{};
+  std::uint32_t object_edit2_offset{};
+  std::uint32_t object_edit2_value{};
+  std::uint32_t object_pointer_edit_enabled{};
+  std::uint32_t object_pointer_edit_offset{};
+  std::uint32_t object_pointer_edit_value{};
 };
 
 std::uint32_t parse_hex(const std::string& text) {
@@ -92,6 +99,12 @@ std::vector<Vector> load_vectors(const char* path) {
         optional_field(fields, 12),
         optional_field(fields, 13),
         optional_field(fields, 14),
+        optional_field(fields, 15),
+        optional_field(fields, 16),
+        optional_field(fields, 17),
+        optional_field(fields, 18),
+        optional_field(fields, 19),
+        optional_field(fields, 20),
     });
   }
   return vectors;
@@ -276,6 +289,14 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         nested_word_value_409bf2(self)};
     case 0x0040A778: return {address, kU32,
         nested_word_is_positive_40a778(self)};
+    case 0x00409C11: return {address, kU32,
+        nested_signed_absolute_409c11(self)};
+    case 0x0045C0EE: return {address, kU32,
+        field_reaches_two_thirds_45c0ee(self)};
+    case 0x0044A842:
+      set_pane_borders_44a842(
+          self, static_cast<const std::int32_t*>(argument_buffers[0]));
+      return {address, kVoid, 0};
     case 0x0040B0B8: return {address, kU32,
         first_u32_equals_one_40b0b8(self)};
     case 0x0040B0E8: return {address, kU32, selector_value_40b0e8(self)};
@@ -674,6 +695,10 @@ int main(int argc, char** argv) {
       std::memcpy(object.data() + vector.object_edit_offset,
                   &vector.object_edit_value, sizeof(vector.object_edit_value));
     }
+    if (vector.object_edit2_enabled != 0) {
+      std::memcpy(object.data() + vector.object_edit2_offset,
+                  &vector.object_edit2_value, sizeof(vector.object_edit2_value));
+    }
     if (vector.global_edit_address != 0) {
       caocao::native::set_differential_global_value(
           vector.global_edit_address, vector.global_edit_value);
@@ -685,6 +710,12 @@ int main(int argc, char** argv) {
     for (std::size_t index = 0; index < object_pointer_buffer.size(); ++index) {
       object_pointer_buffer[index] =
           static_cast<std::uint8_t>((index * 11 + 5) & 0xff);
+    }
+    if (vector.object_pointer_edit_enabled != 0) {
+      std::memcpy(object_pointer_buffer.data() +
+                      vector.object_pointer_edit_offset,
+                  &vector.object_pointer_edit_value,
+                  sizeof(vector.object_pointer_edit_value));
     }
     if (!object_pointer_buffer.empty()) {
       const auto pointer = reinterpret_cast<std::uintptr_t>(

@@ -1,4 +1,4 @@
-case	address	argument0	argument1	argument2	object_pointer_offset	object_pointer_size	argument0_buffer_size	argument1_buffer_size	argument2_buffer_size	object_edit_enabled	object_edit_offset	object_edit_value	global_edit_address	global_edit_value
+case	address	argument0	argument1	argument2	object_pointer_offset	object_pointer_size	argument0_buffer_size	argument1_buffer_size	argument2_buffer_size	object_edit_enabled	object_edit_offset	object_edit_value	global_edit_address	global_edit_value	object_edit2_enabled	object_edit2_offset	object_edit2_value	object_pointer_edit_enabled	object_pointer_edit_offset	object_pointer_edit_value
 empty-40e240	0x0040E240	0x00000000	0x00000000	0x00000000
 empty-41799a	0x0041799A	0x00000000	0x00000000	0x00000000
 empty-42b510	0x0042B510	0x00000000	0x00000000	0x00000000
@@ -515,3 +515,9 @@ initialize-global-4af478-42b3ca	0x0042B3CA	0x00000000	0x00000000	0x00000000
 initialize-global-4af478-42b3c0	0x0042B3C0	0x00000000	0x00000000	0x00000000
 initialize-global-4a1110-42b3e3	0x0042B3E3	0x00000000	0x00000000	0x00000000
 initialize-global-4a1110-42b3d9	0x0042B3D9	0x00000000	0x00000000	0x00000000
+absolute-nested-409c11-null	0x00409C11	0x00000000	0x00000000	0x00000000	0	0	0	0	0	1	0x00000000	0x00000000
+absolute-nested-409c11-positive	0x00409C11	0x00000000	0x00000000	0x00000000	0x00000000	0x00000020	0	0	0	0	0	0	0	0	0	0	0	1	0x00000008	0x00000007
+absolute-nested-409c11-negative	0x00409C11	0x00000000	0x00000000	0x00000000	0x00000000	0x00000020	0	0	0	0	0	0	0	0	0	0	0	1	0x00000008	0xfffffff0
+two-thirds-45c0ee-below	0x0045C0EE	0x00000000	0x00000000	0x00000000	0	0	0	0	0	1	0x0000010C	0xffffffff
+two-thirds-45c0ee-equal	0x0045C0EE	0x00000000	0x00000000	0x00000000	0	0	0	0	0	1	0x0000010C	0x00000000
+set-pane-borders-44a842	0x0044A842	0x00000000	0x00000000	0x00000000	0	0	0x00000010

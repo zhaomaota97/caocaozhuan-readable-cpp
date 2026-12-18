@@ -49,7 +49,7 @@ test object before comparison. The suite also compares complete object state aft
 the contiguous 32-bit stores, the byte and 16-bit truncating stores, and
 `0x0047FA78` writes.
 
-One hundred thirty-five additional scalar fields in `src/native/scalar_fields.cpp` pass the
+One hundred thirty-seven additional scalar fields in `src/native/scalar_fields.cpp` pass the
 same native oracle. They cover byte, 16-bit and 32-bit stores, large object
 offsets, indexed writes, zero-initialisation, pointer-return offsets, high-nibble
 masking and signed nonnegative classification. The expanded object snapshot is
@@ -122,6 +122,13 @@ an object initializer that clears byte `0x10` while returning its original
 pointer. Ten fixed-object constructor wrappers and their ten callees are also
 checked independently; the native and C++ snapshots include the exact byte
 changed by every pair, so a mismatched object base or write width cannot pass.
+
+Three further behavior helpers pass the 522-vector suite. `0x00409C11` verifies
+the wrapped absolute value of a nested signed word, including the
+`0x80000000` negation behavior. `0x0045C0EE` verifies the unsigned doubled-field
+division and threshold comparison. `0x0044A842` verifies the MFC pane border
+copy at offsets `0x50C`, `0x514`, `0x510` and `0x518`, including non-sequential
+source-to-destination order and the callee's four-byte argument cleanup.
 
 The generator also treats recovered assembly access width as authoritative for
 absolute globals. A hardware write watchpoint proved that `FUN_0041E050`

@@ -95,6 +95,9 @@ CALL_SPECS = {
     0x004735FE: (True, 0, 0, V),
     0x00409BF2: (True, 0, 0, U32),
     0x0040A778: (True, 0, 0, U32),
+    0x00409C11: (True, 0, 0, U32),
+    0x0045C0EE: (True, 0, 0, U32),
+    0x0044A842: (True, 1, 4, V),
     0x0042697E: (False, 2, 0, U32),
     0x0043FC1A: (True, 0, 0, U8),
     0x0044171E: (False, 1, 0, U8),
@@ -454,6 +457,18 @@ def load_vectors(path):
                     row.get('global_edit_address') or '0', 16),
                 'global_edit_value': int(
                     row.get('global_edit_value') or '0', 16),
+                'object_edit2_enabled': int(
+                    row.get('object_edit2_enabled') or '0', 16),
+                'object_edit2_offset': int(
+                    row.get('object_edit2_offset') or '0', 16),
+                'object_edit2_value': int(
+                    row.get('object_edit2_value') or '0', 16),
+                'object_pointer_edit_enabled': int(
+                    row.get('object_pointer_edit_enabled') or '0', 16),
+                'object_pointer_edit_offset': int(
+                    row.get('object_pointer_edit_offset') or '0', 16),
+                'object_pointer_edit_value': int(
+                    row.get('object_pointer_edit_value') or '0', 16),
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -519,6 +534,9 @@ function snapshot(vector) {
   if (vector.object_edit_enabled !== 0) {
     object.add(vector.object_edit_offset).writeU32(vector.object_edit_value);
   }
+  if (vector.object_edit2_enabled !== 0) {
+    object.add(vector.object_edit2_offset).writeU32(vector.object_edit2_value);
+  }
   if (vector.global_edit_address !== 0) {
     moduleBase.add(vector.global_edit_address - 0x400000)
         .writeU32(vector.global_edit_value);
@@ -530,6 +548,10 @@ function snapshot(vector) {
       objectPointerPattern.push((index * 11 + 5) & 0xFF);
     objectPointerBuffer = Memory.alloc(vector.object_pointer_size);
     objectPointerBuffer.writeByteArray(objectPointerPattern);
+    if (vector.object_pointer_edit_enabled !== 0) {
+      objectPointerBuffer.add(vector.object_pointer_edit_offset)
+          .writeU32(vector.object_pointer_edit_value);
+    }
     object.add(vector.object_pointer_offset).writePointer(objectPointerBuffer);
   }
   const argumentBuffers = [];

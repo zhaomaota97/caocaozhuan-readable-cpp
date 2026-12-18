@@ -8,6 +8,8 @@ void* clear_first_u32_403320(void* object) noexcept;
 void* clear_first_u32_40b8c0(void* object) noexcept;
 std::uint32_t nested_word_value_409bf2(const void* object) noexcept;
 std::uint32_t nested_word_is_positive_40a778(const void* object) noexcept;
+std::uint32_t nested_signed_absolute_409c11(const void* object) noexcept;
+std::uint32_t field_reaches_two_thirds_45c0ee(const void* object) noexcept;
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept;
 std::uint32_t selector_value_40b0e8(const void* object) noexcept;
 std::uint8_t keyboard_byte_40d9c4(std::uint32_t value) noexcept;

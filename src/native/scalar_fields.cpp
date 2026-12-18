@@ -83,6 +83,19 @@ std::uint32_t nested_word_is_positive_40a778(const void* object) noexcept {
   return static_cast<std::int32_t>(value) > 0 ? 1U : 0U;
 }
 
+std::uint32_t nested_signed_absolute_409c11(const void* object) noexcept {
+  const auto nested = load_pointer(object, 0x00);
+  if (nested == 0) return 0;
+  std::uint32_t value = 0;
+  std::memcpy(&value, reinterpret_cast<const void*>(nested + 8U), sizeof(value));
+  return static_cast<std::int32_t>(value) < 0 ? 0U - value : value;
+}
+
+std::uint32_t field_reaches_two_thirds_45c0ee(const void* object) noexcept {
+  const auto doubled = load_u32(object, 0x10C) << 1U;
+  return load_u32(object, 0x108) >= doubled / 3U ? 1U : 0U;
+}
+
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept {
   return load_u32(object, 0x00) == 1 ? 1U : 0U;
 }
