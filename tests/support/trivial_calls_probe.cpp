@@ -229,6 +229,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(initialize_text_layout_object_40e250(self)), self)};
     case 0x0040E210: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_text_base_object_40e210(self)), self)};
+    case 0x0040E410: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_text_subobject_40e410(self)), self)};
+    case 0x0040E3E0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_text_composite_40e3e0(self)), self)};
     case 0x00462650: {
       std::uintptr_t head = 0;
       std::memcpy(&head, self, sizeof(head));
@@ -1700,7 +1704,8 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x00462765U || vector.address == 0x0040E290U ||
         vector.address == 0x00472820U || vector.address == 0x00463BADU ||
-        vector.address == 0x0040E250U || vector.address == 0x0040E210U) {
+        vector.address == 0x0040E250U || vector.address == 0x0040E210U ||
+        vector.address == 0x0040E410U || vector.address == 0x0040E3E0U) {
       std::cout << std::setw(8)
                 << caocao::native::global_object_count_4b68c8();
     }

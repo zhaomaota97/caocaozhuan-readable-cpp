@@ -18,6 +18,8 @@ address	state	source	behaviour
 0x00463BAD	differential-verified	src/native/native_object.cpp	Construct the main and 0x40-offset subobjects and initialize layout fields
 0x0040E250	differential-verified	src/native/native_object.cpp	Install the text-layout vtable and copy the paired default-field values
 0x0040E210	differential-verified	src/native/native_object.cpp	Run the text-layout constructor and install the text-base vtable
+0x0040E410	differential-verified	src/native/native_object.cpp	Construct the subobject and install its vtable while clearing fields 0x0C through 0x14
+0x0040E3E0	differential-verified	src/native/native_object.cpp	Construct the outer object and its 0x0C-offset subobject then install the composite vtable
 0x0040EC3F	differential-verified	src/native/text_layout_cursor.cpp	Commit line-start X and advance Y when the bottom bound permits it
 0x0040ECF4	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow palette index
 0x0040ED0A	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow-enable flag

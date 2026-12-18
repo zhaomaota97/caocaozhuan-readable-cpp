@@ -1,4 +1,5 @@
 #include <caocao/native/native_object.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -14,6 +15,8 @@ constexpr std::uint32_t kSubobjectVtable = 0x00486f78U;
 constexpr std::uint32_t kLayoutVtable = 0x00486f20U;
 constexpr std::uint32_t kTextLayoutVtable = 0x00486528U;
 constexpr std::uint32_t kTextBaseVtable = 0x004864d0U;
+constexpr std::uint32_t kTextSubobjectVtable = 0x004865e0U;
+constexpr std::uint32_t kTextCompositeVtable = 0x004865b8U;
 
 std::uint32_t object_count_4b68c8 = 0;
 
@@ -110,6 +113,22 @@ void* initialize_text_layout_object_40e250(void* object) noexcept {
 void* initialize_text_base_object_40e210(void* object) noexcept {
   initialize_text_layout_object_40e250(object);
   store_u32(object, 0x00, kTextBaseVtable);
+  return object;
+}
+
+void* initialize_text_subobject_40e410(void* object) noexcept {
+  initialize_native_object_462765(object);
+  store_u32(object, 0x00, kTextSubobjectVtable);
+  store_u32(object, 0x0c, 0);
+  store_u32(object, 0x10, 0);
+  store_u32(object, 0x14, 0);
+  return object;
+}
+
+void* initialize_text_composite_40e3e0(void* object) noexcept {
+  initialize_vtable_40e3a0(object);
+  initialize_text_subobject_40e410(static_cast<std::uint8_t*>(object) + 0x0c);
+  store_u32(object, 0x00, kTextCompositeVtable);
   return object;
 }
 

@@ -92,5 +92,36 @@ int main() {
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x004864d0U);
   check(global_object_count_4b68c8(), 104U);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 10U);
+  initialize_text_subobject_40e410(object.data());
+  check(global_object_count_4b68c8(), 11U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x004865e0U);
+  for (const std::size_t offset : {0x04U, 0x08U, 0x0cU, 0x10U, 0x14U}) {
+    std::memcpy(&word, object.data() + offset, sizeof(word));
+    check(word, 0U);
+  }
+  check(object[0x18], 0x5aU);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 20U);
+  initialize_text_composite_40e3e0(object.data());
+  check(global_object_count_4b68c8(), 21U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x004865b8U);
+  std::memcpy(&word, object.data() + 4, sizeof(word));
+  check(word, 0U);
+  std::memcpy(&word, object.data() + 8, sizeof(word));
+  check(word, 1U);
+  std::memcpy(&word, object.data() + 0x0c, sizeof(word));
+  check(word, 0x004865e0U);
+  for (const std::size_t offset :
+       {0x10U, 0x14U, 0x18U, 0x1cU, 0x20U}) {
+    std::memcpy(&word, object.data() + offset, sizeof(word));
+    check(word, 0U);
+  }
+  check(object[0x24], 0x5aU);
   return 0;
 }
