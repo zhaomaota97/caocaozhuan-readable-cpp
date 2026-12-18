@@ -42,6 +42,7 @@
 | `0x0047FE77` | Emit an optional sign prefix and formatted leading digit | `write_sign_prefix_47fe77` | `differential-verified` |
 | `0x0047FEE2` | Format an integer field with native width, precision, sign and alignment rules | `format_number_47fee2` | `differential-verified` |
 | `0x00480061` | Format and truncate a string field with native width and alignment rules | `write_string_field_480061` | `differential-verified` |
+| `0x00480138` | Dispatch native `%` message formatting to numeric and string field helpers | `format_message_480138` | `differential-verified` |
 | `0x004819E0` | Move overlapping bytes and return the destination | `move_bytes_4819e0` | `differential-verified` |
 | `0x004807F0` | Move overlapping bytes and return the destination | `move_bytes_4807f0` | `differential-verified` |
 | `0x0040B900` | Write the low argument byte to global byte `0x4AC63C` | `write_global_byte_4ac63c_40b900` | `differential-verified` |
@@ -316,3 +317,9 @@ suite to 1,846 vectors. Coverage includes automatic length selection, precision
 truncation and reset above the string length, empty strings, left, centered and
 combined alignment flags, zero padding, odd center widths, and under-width
 fields.
+
+The message dispatcher `0x00480138` passes 18 targeted vectors, bringing the
+suite to 1,864 vectors. Coverage includes literal and escaped text, `%c`, signed
+decimal, unsigned decimal, octal, lower and upper hexadecimal, alternate
+prefixes, leading and trailing literals, space and plus signs, zero padding,
+left and centered alignment, and numeric precision.

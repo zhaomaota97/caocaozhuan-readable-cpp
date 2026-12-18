@@ -537,6 +537,7 @@ CALL_SPECS = {
     0x0047FE77: (False, 4, 0, U8),
     0x0047FEE2: (False, 7, 0, U32),
     0x00480061: (False, 5, 0, U32),
+    0x00480138: (False, 3, 0, U32),
     0x0047FBF4: (False, 3, 0, PTR_ARGUMENT1),
     0x0047FB32: (False, 1, 0, U8),
     0x0047FCA0: (False, 2, 0, PTR_ARGUMENT0),
@@ -626,6 +627,8 @@ def load_vectors(path):
                     row.get('argument0_indirect_target') or '0', 16),
                 'argument1_indirect_argument0_offset': int(
                     row.get('argument1_indirect_argument0_offset') or '0', 16),
+                'argument1_zero_offset': int(
+                    row.get('argument1_zero_offset') or '0', 16),
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -739,6 +742,10 @@ function snapshot(vector) {
       buffer.add(vector.argument_edit_offset[argument])
           .writeU32(vector.argument_edit_value[argument]);
     }
+  }
+  if (vector.argument1_zero_offset !== 0 &&
+      vector.argument1_zero_offset <= vector.argument_buffer_sizes[1]) {
+    argumentBuffers[1].add(vector.argument1_zero_offset - 1).writeU8(0);
   }
   const hasIndirectArgument0 = vector.argument0_indirect_target !== 0;
   if (hasIndirectArgument0) {

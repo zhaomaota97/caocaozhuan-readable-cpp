@@ -69,6 +69,7 @@ struct Vector {
   std::array<std::uint32_t, 7> argument_edit_value{};
   std::uint32_t argument0_indirect_target{};
   std::uint32_t argument1_indirect_argument0_offset{};
+  std::uint32_t argument1_zero_offset{};
 };
 
 std::uint32_t parse_hex(const std::string& text) {
@@ -144,6 +145,7 @@ std::vector<Vector> load_vectors(const char* path) {
          optional_field(fields, 49)},
         optional_field(fields, 50),
         optional_field(fields, 51),
+        optional_field(fields, 52),
     });
   }
   return vectors;
@@ -956,6 +958,11 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         enqueue_input_byte_47f210,
         static_cast<const char*>(argument_buffers[1]), vector.argument2,
         static_cast<std::int32_t>(vector.argument3), vector.argument4)};
+    case 0x00480138: return {address, kU32, static_cast<std::uint32_t>(
+        format_message_480138(
+            enqueue_input_byte_47f210,
+            static_cast<const char*>(argument_buffers[1]),
+            static_cast<const std::uint32_t*>(argument_buffers[2])))};
     case 0x0047FBF4: return {address, kArgument1PointerOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(format_radix_47fbf4(
             vector.argument0,
@@ -1263,6 +1270,10 @@ int main(int argc, char** argv) {
         }
         argument_pointers[argument] = argument_buffers[argument].data();
       }
+    }
+    if (vector.argument1_zero_offset != 0 &&
+        vector.argument1_zero_offset <= argument_buffers[1].size()) {
+      argument_buffers[1][vector.argument1_zero_offset - 1] = 0;
     }
     const bool has_indirect_argument0 = vector.argument0_indirect_target != 0;
     if (has_indirect_argument0) {

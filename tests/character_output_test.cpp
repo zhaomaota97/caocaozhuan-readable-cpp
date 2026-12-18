@@ -119,5 +119,63 @@ int main() {
   const std::vector<std::uint8_t> long_precision_field{
       ' ', ' ', ' ', ' ', ' ', ' ', ' ', 'A', 'B', 'C'};
   expect(output == long_precision_field);
+
+  const char literal_message[] = {'A', 'B', 'C', '\0'};
+  const char percent_message[] = {'%', '%', '\0'};
+  const char char_message[] = {'%', 'c', '\0'};
+  const char decimal_message[] = {'%', '3', 'd', '\0'};
+  const char hex_message[] = {'%', '#', 'x', '\0'};
+  const char string_message[] = {'%', 's', '\0'};
+  const char star_message[] = {'%', '*', 'd', '\0'};
+  std::uint32_t arguments[2] = {42, 0};
+
+  output.clear();
+  expect(format_message_480138(
+      append_character, literal_message, arguments) == 3);
+  const std::vector<std::uint8_t> literal_output{'A', 'B', 'C'};
+  expect(output == literal_output);
+
+  output.clear();
+  expect(format_message_480138(
+      append_character, percent_message, arguments) == 1);
+  const std::vector<std::uint8_t> percent_output{'%'};
+  expect(output == percent_output);
+
+  output.clear();
+  arguments[0] = 'Z';
+  expect(format_message_480138(
+      append_character, char_message, arguments) == 1);
+  const std::vector<std::uint8_t> char_output{'Z'};
+  expect(output == char_output);
+
+  output.clear();
+  arguments[0] = 42;
+  expect(format_message_480138(
+      append_character, decimal_message, arguments) == 1);
+  const std::vector<std::uint8_t> decimal_output{' ', '4', '2'};
+  expect(output == decimal_output);
+
+  output.clear();
+  arguments[0] = 0xab;
+  expect(format_message_480138(
+      append_character, hex_message, arguments) == -2);
+  const std::vector<std::uint8_t> hex_output{'0', 'x', 'a', 'b'};
+  expect(output == hex_output);
+
+  output.clear();
+  arguments[0] = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(field_text));
+  expect(format_message_480138(
+      append_character, string_message, arguments) == 3);
+  const std::vector<std::uint8_t> string_output{'A', 'B', 'C'};
+  expect(output == string_output);
+
+  output.clear();
+  arguments[0] = 4;
+  arguments[1] = 42;
+  expect(format_message_480138(
+      append_character, star_message, arguments) == 2);
+  const std::vector<std::uint8_t> star_output{' ', ' ', '4', '2'};
+  expect(output == star_output);
   return 0;
 }

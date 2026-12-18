@@ -579,3 +579,4 @@ address	state	source	behaviour
 0x0047FE77	differential-verified	src/native/character_output.cpp	Emit an optional sign prefix and formatted leading digit
 0x0047FEE2	differential-verified	src/native/character_output.cpp	Format an integer field with native width, precision, sign and alignment rules
 0x00480061	differential-verified	src/native/character_output.cpp	Format and truncate a string field with native width and alignment rules
+0x00480138	differential-verified	src/native/character_output.cpp	Dispatch native percent message formatting to numeric and string field helpers

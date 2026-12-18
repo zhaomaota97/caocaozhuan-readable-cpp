@@ -22,5 +22,7 @@ std::uint32_t write_string_field_480061(CharacterSink sink, const char* text,
                                         std::uint32_t flags,
                                         std::int32_t width,
                                         std::uint32_t precision) noexcept;
+std::int32_t format_message_480138(CharacterSink sink, const char* format,
+                                   const std::uint32_t* arguments) noexcept;
 
 }  // namespace caocao::native

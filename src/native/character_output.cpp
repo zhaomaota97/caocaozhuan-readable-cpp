@@ -141,4 +141,85 @@ std::uint32_t write_string_field_480061(CharacterSink sink, const char* text,
       repeat_character_47feb5(sink, width, ' '));
 }
 
+std::int32_t format_message_480138(CharacterSink sink, const char* format,
+                                   const std::uint32_t* arguments) noexcept {
+  std::uint32_t emitted = 0;
+  const auto add = [&emitted](std::uint32_t count) { emitted += count; };
+  const char* cursor = format;
+  const std::uint32_t* next_argument = arguments;
+
+  while (*cursor != '\0') {
+    if (*cursor != '%') {
+      sink(static_cast<std::uint8_t>(*cursor++));
+      ++emitted;
+      continue;
+    }
+    ++cursor;
+    if (*cursor == '%') {
+      sink('%');
+      ++cursor;
+      ++emitted;
+      continue;
+    }
+
+    const auto flags = scan_option_flags_47fd40(&cursor);
+    auto width = scan_decimal_or_star_47fda3(&cursor);
+    if (width == -1) width = static_cast<std::int32_t>(*next_argument++);
+    auto precision = scan_optional_dot_decimal_47fde2(&cursor);
+    if (precision == -1) {
+      precision = static_cast<std::int32_t>(*next_argument++);
+    }
+    scan_single_suffix_47fdff(&cursor);
+    const auto conversion = static_cast<std::uint8_t>(*cursor);
+    if (conversion == 0) break;
+    ++cursor;
+
+    switch (conversion) {
+      case 'c':
+        sink(static_cast<std::uint8_t>(*next_argument++));
+        ++emitted;
+        break;
+      case 'd':
+      case 'i': {
+        auto value = *next_argument++;
+        auto numeric_flags = flags & ~0x10U;
+        if (static_cast<std::int32_t>(value) < 0) {
+          value = 0U - value;
+          numeric_flags = (numeric_flags & ~0x12U) | 0x40U;
+        }
+        add(static_cast<std::uint32_t>(format_number_47fee2(
+            sink, value, numeric_flags, width, precision, 10, 0)));
+        break;
+      }
+      case 'o':
+        add(static_cast<std::uint32_t>(format_number_47fee2(
+            sink, *next_argument++, flags & ~0x0aU, width, precision, 8, 0)));
+        break;
+      case 's':
+        add(write_string_field_480061(
+            sink, reinterpret_cast<const char*>(
+                      static_cast<std::uintptr_t>(*next_argument++)),
+            flags, width, static_cast<std::uint32_t>(precision)));
+        break;
+      case 'u':
+        add(static_cast<std::uint32_t>(format_number_47fee2(
+            sink, *next_argument++, flags & ~0x10U, width, precision, 10, 0)));
+        break;
+      case 'x':
+      case 'X': {
+        auto numeric_flags = flags & ~0x0aU;
+        if ((flags & 0x10U) != 0) numeric_flags |= 0x20U;
+        const auto value = *next_argument++;
+        add(static_cast<std::uint32_t>(format_number_47fee2(
+            sink, value, numeric_flags, width, precision, 16,
+            conversion == 'x' ? 0x20 : 0)));
+        break;
+      }
+      default:
+        break;
+    }
+  }
+  return static_cast<std::int32_t>(emitted);
+}
+
 }  // namespace caocao::native
