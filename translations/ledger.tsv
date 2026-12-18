@@ -62,6 +62,7 @@ address	state	source	behaviour
 0x0040B913	differential-verified	src/native/trivial_calls.cpp	Call the verified first-byte reader on a fixed global and discard the result
 0x00426806	differential-verified	src/native/trivial_calls.cpp	Call the adjacent verified fixed-object cleanup wrapper
 0x0040B118	differential-verified	src/native/trivial_calls.cpp	Clear fixed 32-bit global 0x492E20 and discard the object return
+0x0040B10E	differential-verified	src/native/trivial_calls.cpp	Call wrapper that clears fixed 32-bit global 0x492E20
 0x0040B592	differential-verified	src/native/trivial_calls.cpp	Clear fixed 32-bit global 0x492E08 and discard the object return
 0x0040E3D0	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a thiscall
 0x00410598	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 5 from a thiscall
@@ -71,6 +72,9 @@ address	state	source	behaviour
 0x004143A4	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 8 from a cdecl function
 0x0041947E	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a standalone function
 0x0041C3B0	differential-verified	src/native/trivial_calls.cpp	Return unsigned byte 5 from AL while preserving the upper EAX bits
+0x0041C4D0	differential-verified	src/native/trivial_calls.cpp	Call identity wrapper 0x0041C4DA on fixed global 0x497750
+0x0041C4DA	differential-verified	src/native/trivial_calls.cpp	Apply the identity helper to fixed object offset 0x497769 and return void
+0x0041DD50	differential-verified	src/native/trivial_calls.cpp	Apply the identity helper to object offset 0x19 and return the original object pointer
 0x004758A0	differential-verified	src/native/trivial_calls.cpp	Return zero and consume three thiscall arguments
 0x004805C9	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a standalone function
 0x00480612	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 0 from a standalone function
@@ -99,6 +103,27 @@ address	state	source	behaviour
 0x0042B0A0	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0042B2C8	differential-verified	src/native/trivial_calls.cpp	Call the verified identity helper on a fixed global and discard the result
 0x0042B2E9	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x0042B2F8	differential-verified	src/native/trivial_calls.cpp	Call the byte initializer for fixed object 0x4AE4A8
+0x0042B302	differential-verified	src/native/trivial_calls.cpp	Clear fixed byte 0x4AE4B8 and discard the object return
+0x0042B311	differential-verified	src/native/trivial_calls.cpp	Call the byte initializer for fixed object 0x4AAB80
+0x0042B31B	differential-verified	src/native/trivial_calls.cpp	Clear fixed byte 0x4AAB90 and discard the object return
+0x0042B32A	differential-verified	src/native/trivial_calls.cpp	Call the byte initializer for fixed object 0x4AEB38
+0x0042B334	differential-verified	src/native/trivial_calls.cpp	Clear fixed byte 0x4AEB48 and discard the object return
+0x0042B343	differential-verified	src/native/trivial_calls.cpp	Call the byte initializer for fixed object 0x4AAB68
+0x0042B34D	differential-verified	src/native/trivial_calls.cpp	Clear fixed byte 0x4AAB78 and discard the object return
+0x0042B35C	differential-verified	src/native/trivial_calls.cpp	Call the byte initializer for fixed object 0x4AF4A8
+0x0042B366	differential-verified	src/native/trivial_calls.cpp	Clear fixed byte 0x4AF4B8 and discard the object return
+0x0042B375	differential-verified	src/native/trivial_calls.cpp	Call the byte initializer for fixed object 0x4AE4C8
+0x0042B37F	differential-verified	src/native/trivial_calls.cpp	Clear fixed byte 0x4AE4D8 and discard the object return
+0x0042B38E	differential-verified	src/native/trivial_calls.cpp	Call the byte initializer for fixed object 0x4AF490
+0x0042B398	differential-verified	src/native/trivial_calls.cpp	Clear fixed byte 0x4AF4A0 and discard the object return
+0x0042B3A7	differential-verified	src/native/trivial_calls.cpp	Call the byte initializer for fixed object 0x4AEB50
+0x0042B3B1	differential-verified	src/native/trivial_calls.cpp	Clear fixed byte 0x4AEB60 and discard the object return
+0x0042B3C0	differential-verified	src/native/trivial_calls.cpp	Call the byte initializer for fixed object 0x4AF478
+0x0042B3CA	differential-verified	src/native/trivial_calls.cpp	Clear fixed byte 0x4AF488 and discard the object return
+0x0042B3D9	differential-verified	src/native/trivial_calls.cpp	Call the byte initializer for fixed object 0x4A1110
+0x0042B3E3	differential-verified	src/native/trivial_calls.cpp	Clear fixed byte 0x4A1120 and discard the object return
+0x0042B520	differential-verified	src/native/trivial_calls.cpp	Clear object byte 0x10 and return the original object pointer
 0x0042B4D0	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0042B47F	differential-verified	src/native/trivial_calls.cpp	Clear fixed 32-bit global 0x4AE4BC and discard the object return
 0x0042C88D	differential-verified	src/native/trivial_calls.cpp	Read fixed 16-bit global 0x4B0772 and discard the result

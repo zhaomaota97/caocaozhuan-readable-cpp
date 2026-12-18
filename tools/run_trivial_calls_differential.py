@@ -100,6 +100,7 @@ CALL_SPECS = {
     0x0044171E: (False, 1, 0, U8),
     0x00461C40: (True, 0, 0, PTR_OFFSET),
     0x0040B118: (False, 0, 0, V),
+    0x0040B10E: (False, 0, 0, V),
     0x0040B592: (False, 0, 0, V),
     0x0042B47F: (False, 0, 0, V),
     0x0042C88D: (False, 0, 0, V),
@@ -108,6 +109,30 @@ CALL_SPECS = {
     0x00435169: (False, 0, 0, V),
     0x00449ACF: (False, 0, 0, V),
     0x0047439E: (False, 0, 0, V),
+    0x0041C4D0: (False, 0, 0, V),
+    0x0041C4DA: (False, 0, 0, V),
+    0x0041DD50: (True, 0, 0, PTR_OFFSET),
+    0x0042B520: (True, 0, 0, PTR_OFFSET),
+    0x0042B302: (False, 0, 0, V),
+    0x0042B2F8: (False, 0, 0, V),
+    0x0042B31B: (False, 0, 0, V),
+    0x0042B311: (False, 0, 0, V),
+    0x0042B334: (False, 0, 0, V),
+    0x0042B32A: (False, 0, 0, V),
+    0x0042B34D: (False, 0, 0, V),
+    0x0042B343: (False, 0, 0, V),
+    0x0042B366: (False, 0, 0, V),
+    0x0042B35C: (False, 0, 0, V),
+    0x0042B37F: (False, 0, 0, V),
+    0x0042B375: (False, 0, 0, V),
+    0x0042B398: (False, 0, 0, V),
+    0x0042B38E: (False, 0, 0, V),
+    0x0042B3B1: (False, 0, 0, V),
+    0x0042B3A7: (False, 0, 0, V),
+    0x0042B3CA: (False, 0, 0, V),
+    0x0042B3C0: (False, 0, 0, V),
+    0x0042B3E3: (False, 0, 0, V),
+    0x0042B3D9: (False, 0, 0, V),
     0x004284BC: (False, 0, 0, U16),
     0x0040B8B0: (True, 0, 0, U8),
     0x0040E230: (True, 0, 0, U32),
@@ -563,6 +588,12 @@ function snapshot(vector) {
   }
   memory += moduleBase.add(0x4B0772 - 0x400000).readU16()
       .toString(16).padStart(4, '0');
+  for (const address of [0x4AE4B8, 0x4AAB90, 0x4AEB48, 0x4AAB78,
+                         0x4AF4B8, 0x4AE4D8, 0x4AF4A0, 0x4AEB60,
+                         0x4AF488, 0x4A1120]) {
+    memory += moduleBase.add(address - 0x400000).readU8()
+        .toString(16).padStart(2, '0');
+  }
   memory += pointerPreserved;
   if (objectPointerBuffer !== null) {
     for (let index = 0; index < vector.object_pointer_size; index++)
@@ -593,6 +624,11 @@ moduleBase.add(0x4AE4BC - 0x400000).writeU32(0x4AE4BC);
 moduleBase.add(0x4B69B0 - 0x400000).writeU32(0x4B69B0);
 moduleBase.add(0x4B69B4 - 0x400000).writeU32(0x69B4);
 moduleBase.add(0x4B0772 - 0x400000).writeU16(0x0772);
+for (const address of [0x4AE4B8, 0x4AAB90, 0x4AEB48, 0x4AAB78,
+                       0x4AF4B8, 0x4AE4D8, 0x4AF4A0, 0x4AEB60,
+                       0x4AF488, 0x4A1120]) {
+  moduleBase.add(address - 0x400000).writeU8(0x5a);
+}
 send({rows: vectors.map(snapshot)});
 '''
 

@@ -116,6 +116,13 @@ return, low-byte range classification and the exact three-field initialization
 write order. Full object snapshots prove that the nested readers do not mutate
 the outer object and that the initializer writes only the intended fields.
 
+Twenty-five further CRT cleanup and global initialization entries pass the
+516-vector suite. They cover forwarding wrappers, two identity-only calls and
+an object initializer that clears byte `0x10` while returning its original
+pointer. Ten fixed-object constructor wrappers and their ten callees are also
+checked independently; the native and C++ snapshots include the exact byte
+changed by every pair, so a mismatched object base or write width cannot pass.
+
 The generator also treats recovered assembly access width as authoritative for
 absolute globals. A hardware write watchpoint proved that `FUN_0041E050`
 initialises the palette table at `0x004B1B28` through byte writes emitted by

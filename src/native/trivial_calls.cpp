@@ -48,6 +48,7 @@ void empty_cdecl_45f8bf() noexcept {}
 void empty_cdecl_47c50e() noexcept {}
 void empty_cdecl_47c638() noexcept {}
 void clear_global_492e20_40b118() noexcept { clear_global_492e20(); }
+void clear_global_492e20_40b10e() noexcept { clear_global_492e20_40b118(); }
 void clear_global_492e08_40b592() noexcept { clear_global_492e08(); }
 void clear_global_4ae4bc_42b47f() noexcept { clear_global_4ae4bc(); }
 void discard_word_4b0772_42c88d() noexcept {
@@ -59,6 +60,83 @@ void call_cleanup_435173_435169() noexcept { empty_cdecl_435173(); }
 void call_cleanup_449ad9_449acf() noexcept { empty_cdecl_449ad9(); }
 void initialize_global_4b69b0_47439e() noexcept {
   initialize_global_pair_4b69b0();
+}
+
+void identity_global_497750_41c4d0() noexcept {
+  identity_global_497750_41c4da();
+}
+
+void identity_global_497750_41c4da() noexcept {
+  static std::uint8_t object_497750 = 0;
+  (void)identity_41dd50(&object_497750);
+}
+
+void* identity_41dd50(void* object) noexcept { return object; }
+
+void* initialize_byte_10_42b520(void* object) noexcept {
+  static_cast<std::uint8_t*>(object)[0x10] = 0;
+  return object;
+}
+
+void initialize_global_4ae4a8_42b302() noexcept {
+  clear_global_byte_4ae4b8_42b302();
+}
+void initialize_global_4ae4a8_42b2f8() noexcept {
+  initialize_global_4ae4a8_42b302();
+}
+void initialize_global_4aab80_42b31b() noexcept {
+  clear_global_byte_4aab90_42b31b();
+}
+void initialize_global_4aab80_42b311() noexcept {
+  initialize_global_4aab80_42b31b();
+}
+void initialize_global_4aeb38_42b334() noexcept {
+  clear_global_byte_4aeb48_42b334();
+}
+void initialize_global_4aeb38_42b32a() noexcept {
+  initialize_global_4aeb38_42b334();
+}
+void initialize_global_4aab68_42b34d() noexcept {
+  clear_global_byte_4aab78_42b34d();
+}
+void initialize_global_4aab68_42b343() noexcept {
+  initialize_global_4aab68_42b34d();
+}
+void initialize_global_4af4a8_42b366() noexcept {
+  clear_global_byte_4af4b8_42b366();
+}
+void initialize_global_4af4a8_42b35c() noexcept {
+  initialize_global_4af4a8_42b366();
+}
+void initialize_global_4ae4c8_42b37f() noexcept {
+  clear_global_byte_4ae4d8_42b37f();
+}
+void initialize_global_4ae4c8_42b375() noexcept {
+  initialize_global_4ae4c8_42b37f();
+}
+void initialize_global_4af490_42b398() noexcept {
+  clear_global_byte_4af4a0_42b398();
+}
+void initialize_global_4af490_42b38e() noexcept {
+  initialize_global_4af490_42b398();
+}
+void initialize_global_4aeb50_42b3b1() noexcept {
+  clear_global_byte_4aeb60_42b3b1();
+}
+void initialize_global_4aeb50_42b3a7() noexcept {
+  initialize_global_4aeb50_42b3b1();
+}
+void initialize_global_4af478_42b3ca() noexcept {
+  clear_global_byte_4af488_42b3ca();
+}
+void initialize_global_4af478_42b3c0() noexcept {
+  initialize_global_4af478_42b3ca();
+}
+void initialize_global_4a1110_42b3e3() noexcept {
+  clear_global_byte_4a1120_42b3e3();
+}
+void initialize_global_4a1110_42b3d9() noexcept {
+  initialize_global_4a1110_42b3e3();
 }
 
 std::uint32_t constant_40e3d0(const void* object) noexcept {

@@ -20,6 +20,16 @@ struct GlobalStateSnapshot {
   std::uint32_t value_4b69b0;
   std::uint32_t value_4b69b4;
   std::uint16_t value_4b0772;
+  std::uint8_t value_4ae4b8;
+  std::uint8_t value_4aab90;
+  std::uint8_t value_4aeb48;
+  std::uint8_t value_4aab78;
+  std::uint8_t value_4af4b8;
+  std::uint8_t value_4ae4d8;
+  std::uint8_t value_4af4a0;
+  std::uint8_t value_4aeb60;
+  std::uint8_t value_4af488;
+  std::uint8_t value_4a1120;
 };
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
@@ -33,6 +43,16 @@ void clear_global_492e08() noexcept;
 void clear_global_4ae4bc() noexcept;
 void discard_global_word_4b0772() noexcept;
 void initialize_global_pair_4b69b0() noexcept;
+void clear_global_byte_4ae4b8_42b302() noexcept;
+void clear_global_byte_4aab90_42b31b() noexcept;
+void clear_global_byte_4aeb48_42b334() noexcept;
+void clear_global_byte_4aab78_42b34d() noexcept;
+void clear_global_byte_4af4b8_42b366() noexcept;
+void clear_global_byte_4ae4d8_42b37f() noexcept;
+void clear_global_byte_4af4a0_42b398() noexcept;
+void clear_global_byte_4aeb60_42b3b1() noexcept;
+void clear_global_byte_4af488_42b3ca() noexcept;
+void clear_global_byte_4a1120_42b3e3() noexcept;
 std::uint32_t consume_global_4ae4c0() noexcept;
 std::uint32_t global_497ae0_is_not_ffff() noexcept;
 void set_differential_global_value(std::uint32_t address,

@@ -595,6 +595,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040B118:
       clear_global_492e20_40b118();
       return {address, kVoid, 0};
+    case 0x0040B10E:
+      clear_global_492e20_40b10e();
+      return {address, kVoid, 0};
     case 0x0040B592:
       clear_global_492e08_40b592();
       return {address, kVoid, 0};
@@ -619,6 +622,37 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047439E:
       initialize_global_4b69b0_47439e();
       return {address, kVoid, 0};
+    case 0x0041C4D0:
+      identity_global_497750_41c4d0();
+      return {address, kVoid, 0};
+    case 0x0041C4DA:
+      identity_global_497750_41c4da();
+      return {address, kVoid, 0};
+    case 0x0041DD50: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(identity_41dd50(self)), self)};
+    case 0x0042B520: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_byte_10_42b520(self)),
+        self)};
+    case 0x0042B302: initialize_global_4ae4a8_42b302(); return {address, kVoid, 0};
+    case 0x0042B2F8: initialize_global_4ae4a8_42b2f8(); return {address, kVoid, 0};
+    case 0x0042B31B: initialize_global_4aab80_42b31b(); return {address, kVoid, 0};
+    case 0x0042B311: initialize_global_4aab80_42b311(); return {address, kVoid, 0};
+    case 0x0042B334: initialize_global_4aeb38_42b334(); return {address, kVoid, 0};
+    case 0x0042B32A: initialize_global_4aeb38_42b32a(); return {address, kVoid, 0};
+    case 0x0042B34D: initialize_global_4aab68_42b34d(); return {address, kVoid, 0};
+    case 0x0042B343: initialize_global_4aab68_42b343(); return {address, kVoid, 0};
+    case 0x0042B366: initialize_global_4af4a8_42b366(); return {address, kVoid, 0};
+    case 0x0042B35C: initialize_global_4af4a8_42b35c(); return {address, kVoid, 0};
+    case 0x0042B37F: initialize_global_4ae4c8_42b37f(); return {address, kVoid, 0};
+    case 0x0042B375: initialize_global_4ae4c8_42b375(); return {address, kVoid, 0};
+    case 0x0042B398: initialize_global_4af490_42b398(); return {address, kVoid, 0};
+    case 0x0042B38E: initialize_global_4af490_42b38e(); return {address, kVoid, 0};
+    case 0x0042B3B1: initialize_global_4aeb50_42b3b1(); return {address, kVoid, 0};
+    case 0x0042B3A7: initialize_global_4aeb50_42b3a7(); return {address, kVoid, 0};
+    case 0x0042B3CA: initialize_global_4af478_42b3ca(); return {address, kVoid, 0};
+    case 0x0042B3C0: initialize_global_4af478_42b3c0(); return {address, kVoid, 0};
+    case 0x0042B3E3: initialize_global_4a1110_42b3e3(); return {address, kVoid, 0};
+    case 0x0042B3D9: initialize_global_4a1110_42b3d9(); return {address, kVoid, 0};
     default: throw 1;
   }
 }
@@ -714,6 +748,14 @@ int main(int argc, char** argv) {
     std::cout << std::setw(8) << globals.value_4b69b4;
     std::cout << std::setw(4) << static_cast<unsigned>(
         globals.value_4b0772);
+    for (const std::uint8_t value : {
+             globals.value_4ae4b8, globals.value_4aab90,
+             globals.value_4aeb48, globals.value_4aab78,
+             globals.value_4af4b8, globals.value_4ae4d8,
+             globals.value_4af4a0, globals.value_4aeb60,
+             globals.value_4af488, globals.value_4a1120}) {
+      std::cout << std::setw(2) << static_cast<unsigned>(value);
+    }
     if (has_injected_pointer) {
       std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
     }

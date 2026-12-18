@@ -19,6 +19,16 @@ std::uint32_t global_4ae4bc = 0x004ae4bcU;
 std::uint32_t global_4b69b0 = 0x004b69b0U;
 std::uint32_t global_4b69b4 = 0x000069b4U;
 std::uint16_t global_4b0772 = 0x0772U;
+std::uint8_t global_4ae4b8 = 0x5aU;
+std::uint8_t global_4aab90 = 0x5aU;
+std::uint8_t global_4aeb48 = 0x5aU;
+std::uint8_t global_4aab78 = 0x5aU;
+std::uint8_t global_4af4b8 = 0x5aU;
+std::uint8_t global_4ae4d8 = 0x5aU;
+std::uint8_t global_4af4a0 = 0x5aU;
+std::uint8_t global_4aeb60 = 0x5aU;
+std::uint8_t global_4af488 = 0x5aU;
+std::uint8_t global_4a1120 = 0x5aU;
 
 }  // namespace
 
@@ -75,6 +85,17 @@ void initialize_global_pair_4b69b0() noexcept {
   global_4b69b4 = 0;
 }
 
+void clear_global_byte_4ae4b8_42b302() noexcept { global_4ae4b8 = 0; }
+void clear_global_byte_4aab90_42b31b() noexcept { global_4aab90 = 0; }
+void clear_global_byte_4aeb48_42b334() noexcept { global_4aeb48 = 0; }
+void clear_global_byte_4aab78_42b34d() noexcept { global_4aab78 = 0; }
+void clear_global_byte_4af4b8_42b366() noexcept { global_4af4b8 = 0; }
+void clear_global_byte_4ae4d8_42b37f() noexcept { global_4ae4d8 = 0; }
+void clear_global_byte_4af4a0_42b398() noexcept { global_4af4a0 = 0; }
+void clear_global_byte_4aeb60_42b3b1() noexcept { global_4aeb60 = 0; }
+void clear_global_byte_4af488_42b3ca() noexcept { global_4af488 = 0; }
+void clear_global_byte_4a1120_42b3e3() noexcept { global_4a1120 = 0; }
+
 std::uint32_t consume_global_4ae4c0() noexcept {
   const bool was_set = global_4ae4c0 != 0;
   global_4ae4c0 = 0;
@@ -98,7 +119,10 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
   return {global_4bc014, global_4bcb88, global_48ecd4, global_4bcc48,
           global_4abf98, global_4af4bc, global_498074, global_4ae4c0,
           global_497ae0, global_492e20, global_492e08, global_4ae4bc,
-          global_4b69b0, global_4b69b4, global_4b0772};
+          global_4b69b0, global_4b69b4, global_4b0772,
+          global_4ae4b8, global_4aab90, global_4aeb48, global_4aab78,
+          global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
+          global_4af488, global_4a1120};
 }
 
 }  // namespace caocao::native
