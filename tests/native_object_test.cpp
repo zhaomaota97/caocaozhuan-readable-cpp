@@ -18,7 +18,7 @@ void check(std::uint32_t actual, std::uint32_t expected) {
 
 int main() {
   using namespace caocao::native;
-  std::array<std::uint8_t, 0x80> object{};
+  std::array<std::uint8_t, 0x800> object{};
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 0xffffffffU);
   check(reinterpret_cast<std::uintptr_t>(
@@ -123,5 +123,24 @@ int main() {
     check(word, 0U);
   }
   check(object[0x24], 0x5aU);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 30U);
+  initialize_text_window_object_40e0b0(object.data());
+  check(global_object_count_4b68c8(), 33U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x004864a8U);
+  std::memcpy(&word, object.data() + 4, sizeof(word));
+  check(word, 0U);
+  std::memcpy(&word, object.data() + 8, sizeof(word));
+  check(word, 1U);
+  check(object[0x0c], 0x5aU);
+  std::memcpy(&word, object.data() + 0x14, sizeof(word));
+  check(word, 0x004864d0U);
+  std::memcpy(&word, object.data() + 0x6a8, sizeof(word));
+  check(word, 0x00486580U);
+  std::memcpy(&word, object.data() + 0x6ac, sizeof(word));
+  check(word, 0U);
+  check(object[0x6b0], 0U);
   return 0;
 }
