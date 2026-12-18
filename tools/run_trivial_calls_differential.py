@@ -583,6 +583,10 @@ CALL_SPECS = {
     0x00426C32: (False, 0, 0, V),
     0x00462765: (True, 0, 0, PTR_OFFSET),
     0x0040E290: (True, 0, 0, PTR_OFFSET),
+    0x00472820: (True, 0, 0, PTR_OFFSET),
+    0x00463BAD: (True, 0, 0, PTR_OFFSET),
+    0x0040E250: (True, 0, 0, PTR_OFFSET),
+    0x0040E210: (True, 0, 0, PTR_OFFSET),
     0x00462650: (True, 2, 8, U32),
     0x004269A5: (False, 2, 0, U16),
     0x00426EFE: (False, 1, 0, U16),
@@ -1086,7 +1090,9 @@ function snapshot(vector) {
     memory += moduleBase.add(0x49CEE4 - 0x400000).readU16()
         .toString(16).padStart(4, '0');
   }
-  if (vector.address === 0x462765 || vector.address === 0x40E290) {
+  if (vector.address === 0x462765 || vector.address === 0x40E290 ||
+      vector.address === 0x472820 || vector.address === 0x463BAD ||
+      vector.address === 0x40E250 || vector.address === 0x40E210) {
     memory += hex8(moduleBase.add(0x4B68C8 - 0x400000).readU32());
   }
   return hex8(vector.address) + '\t' + spec[3] + '\t' +

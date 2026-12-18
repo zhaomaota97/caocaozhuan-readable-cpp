@@ -80,6 +80,10 @@
 | `0x00462650` | Search a native linked list by key and copy the matched value | `lookup_linked_list_value_462650` | `differential-verified` |
 | `0x00462765` | Install the base vtable and maintain the live-object count | `initialize_native_object_462765` | `differential-verified` |
 | `0x0040E290` | Construct a native base object and install the text-object vtable | `initialize_text_object_40e290` | `differential-verified` |
+| `0x00472820` | Construct a native subobject and install its vtable | `initialize_native_subobject_472820` | `differential-verified` |
+| `0x00463BAD` | Construct main/subobjects and initialize native layout fields | `initialize_native_layout_object_463bad` | `differential-verified` |
+| `0x0040E250` | Install the text-layout vtable and paired default fields | `initialize_text_layout_object_40e250` | `differential-verified` |
+| `0x0040E210` | Run the text-layout constructor and install the text-base vtable | `initialize_text_base_object_40e210` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
 The text-layout group has also passed 51 native differential vectors recorded
@@ -440,3 +444,12 @@ replacing the `0x486F00` vtable with `0x486580`.
 The complete scalar-call suite now passes 2,029 native/C++ snapshots with
 output SHA-256
 `EE5AB21A54991930356FE9D689F07564BB394BA18346B554BD5292012F1A696D`.
+
+The constructor chain `0x00472820`, `0x00463BAD`, `0x0040E250` and
+`0x0040E210` adds four full-object differential vectors. They cover main and
+`+0x40` subobject vtables, the native object counter across wrap and non-zero
+starts, every initialized layout field, the byte-width clear at `+0x14`, and
+the paired default values copied by the text-layout constructor.
+The complete scalar-call suite now passes 2,033 native/C++ snapshots with
+output SHA-256
+`1DADBC41104499A6CDA8E43FF290EF9F108DAFB1AA34EC439CECE314F9B20ED7`.

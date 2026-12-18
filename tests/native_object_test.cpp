@@ -18,7 +18,8 @@ void check(std::uint32_t actual, std::uint32_t expected) {
 
 int main() {
   using namespace caocao::native;
-  std::array<std::uint8_t, 16> object{};
+  std::array<std::uint8_t, 0x80> object{};
+  object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 0xffffffffU);
   check(reinterpret_cast<std::uintptr_t>(
             initialize_native_object_462765(object.data())) ==
@@ -50,5 +51,46 @@ int main() {
   check(global_object_count_4b68c8(), 8U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00486580U);
+
+  set_differential_native_object_value(0x004b68c8U, 5U);
+  initialize_native_subobject_472820(object.data());
+  check(global_object_count_4b68c8(), 6U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00486f78U);
+
+  set_differential_native_object_value(0x004b68c8U, 0xffffffffU);
+  initialize_native_layout_object_463bad(object.data());
+  check(global_object_count_4b68c8(), 1U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00486f20U);
+  check(object[0x14], 0U);
+  check(object[0x15], 0x5aU);
+  check(object[0x16], 0x5aU);
+  check(object[0x17], 0x5aU);
+  std::memcpy(&word, object.data() + 0x28, sizeof(word));
+  check(word, 0x01000013U);
+  std::memcpy(&word, object.data() + 0x30, sizeof(word));
+  check(word, 0x0100001eU);
+  std::memcpy(&word, object.data() + 0x38, sizeof(word));
+  check(word, 0x010000aaU);
+  std::memcpy(&word, object.data() + 0x40, sizeof(word));
+  check(word, 0x00486f78U);
+  std::memcpy(&word, object.data() + 0x44, sizeof(word));
+  check(word, 0U);
+
+  set_differential_native_object_value(0x004b68c8U, 100U);
+  initialize_text_layout_object_40e250(object.data());
+  check(global_object_count_4b68c8(), 102U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00486528U);
+  std::memcpy(&word, object.data() + 0x2c, sizeof(word));
+  check(word, 0x01000013U);
+  std::memcpy(&word, object.data() + 0x34, sizeof(word));
+  check(word, 0x0100001eU);
+
+  initialize_text_base_object_40e210(object.data());
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x004864d0U);
+  check(global_object_count_4b68c8(), 104U);
   return 0;
 }

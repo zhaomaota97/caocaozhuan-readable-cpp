@@ -10,6 +10,10 @@ namespace {
 constexpr std::uint32_t kObjectCountAddress = 0x004b68c8U;
 constexpr std::uint32_t kBaseVtable = 0x00486f00U;
 constexpr std::uint32_t kTextObjectVtable = 0x00486580U;
+constexpr std::uint32_t kSubobjectVtable = 0x00486f78U;
+constexpr std::uint32_t kLayoutVtable = 0x00486f20U;
+constexpr std::uint32_t kTextLayoutVtable = 0x00486528U;
+constexpr std::uint32_t kTextBaseVtable = 0x004864d0U;
 
 std::uint32_t object_count_4b68c8 = 0;
 
@@ -17,6 +21,13 @@ void store_u32(void* object, std::size_t offset,
                std::uint32_t value) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
               sizeof(value));
+}
+
+std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
 }
 
 std::uintptr_t load_pointer(const void* address) noexcept {
@@ -58,6 +69,47 @@ std::uint32_t lookup_linked_list_value_462650(
 void* initialize_text_object_40e290(void* object) noexcept {
   initialize_native_object_462765(object);
   store_u32(object, 0, kTextObjectVtable);
+  return object;
+}
+
+void* initialize_native_subobject_472820(void* object) noexcept {
+  initialize_native_object_462765(object);
+  store_u32(object, 0, kSubobjectVtable);
+  return object;
+}
+
+void* initialize_native_layout_object_463bad(void* object) noexcept {
+  initialize_native_object_462765(object);
+  auto* subobject = static_cast<std::uint8_t*>(object) + 0x40;
+  initialize_native_subobject_472820(subobject);
+  store_u32(object, 0x00, kLayoutVtable);
+  store_u32(object, 0x0c, 0);
+  store_u32(object, 0x10, 0);
+  static_cast<std::uint8_t*>(object)[0x14] = 0;
+  store_u32(object, 0x18, 0);
+  store_u32(object, 0x1c, 0xffffffffU);
+  store_u32(object, 0x20, 0);
+  store_u32(object, 0x24, 0);
+  store_u32(object, 0x28, 0x01000013U);
+  store_u32(object, 0x2c, 0x01000015U);
+  store_u32(object, 0x30, 0x0100001eU);
+  store_u32(object, 0x34, 0);
+  store_u32(object, 0x38, 0x010000aaU);
+  store_u32(object, 0x4c, 0);
+  return object;
+}
+
+void* initialize_text_layout_object_40e250(void* object) noexcept {
+  initialize_native_layout_object_463bad(object);
+  store_u32(object, 0x00, kTextLayoutVtable);
+  store_u32(object, 0x2c, load_u32(object, 0x28));
+  store_u32(object, 0x34, load_u32(object, 0x30));
+  return object;
+}
+
+void* initialize_text_base_object_40e210(void* object) noexcept {
+  initialize_text_layout_object_40e250(object);
+  store_u32(object, 0x00, kTextBaseVtable);
   return object;
 }
 

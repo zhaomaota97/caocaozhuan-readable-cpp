@@ -14,6 +14,10 @@ address	state	source	behaviour
 0x00462650	differential-verified	src/native/native_object.cpp	Search a native linked list by key and copy the matched value to the output pointer
 0x00462765	differential-verified	src/native/native_object.cpp	Install the base vtable, increment the live-object count and clear two fields
 0x0040E290	differential-verified	src/native/native_object.cpp	Construct the native base object and install the text-object vtable
+0x00472820	differential-verified	src/native/native_object.cpp	Construct a base object then install the native subobject vtable
+0x00463BAD	differential-verified	src/native/native_object.cpp	Construct the main and 0x40-offset subobjects and initialize layout fields
+0x0040E250	differential-verified	src/native/native_object.cpp	Install the text-layout vtable and copy the paired default-field values
+0x0040E210	differential-verified	src/native/native_object.cpp	Run the text-layout constructor and install the text-base vtable
 0x0040EC3F	differential-verified	src/native/text_layout_cursor.cpp	Commit line-start X and advance Y when the bottom bound permits it
 0x0040ECF4	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow palette index
 0x0040ED0A	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow-enable flag
