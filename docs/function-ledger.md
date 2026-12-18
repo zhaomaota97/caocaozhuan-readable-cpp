@@ -13,6 +13,16 @@
 | `0x0040ED6D` | Store a checked and truncated line height | `set_text_line_height` | `differential-verified` |
 | `0x0040ED8C` | Store the checked text right limit | `set_text_right_limit` | `differential-verified` |
 | `0x0040EDAB` | Reset the text right limit to `0x9F` | `reset_text_right_limit` | `differential-verified` |
+| `0x0047F677` | AND source pixels into a strided destination | `and_pixels_47f677` | `differential-verified` |
+| `0x0047F6B7` | OR source pixels into a strided destination | `or_pixels_47f6b7` | `differential-verified` |
+| `0x0047F6F7` | XOR source pixels using the native mode-7 mask rule | `xor_pixels_47f6f7` | `differential-verified` |
+| `0x0047F740` | Copy nonzero source pixels using the native mode-7 mask rule | `copy_nonzero_pixels_47f740` | `differential-verified` |
+| `0x0047F7C2` | Expand packed bits to paired foreground and background bytes | `expand_bits_pair_47f7c2` | `differential-verified` |
+| `0x0047F83B` | Expand packed set bits while retaining other destination bytes | `expand_bits_single_47f83b` | `differential-verified` |
+| `0x0047F8AC` | Pack low nibbles into bytes and emit the high-nibble tail | `pack_nibbles_47f8ac` | `differential-verified` |
+| `0x0047FB13` | Return zero for a limit below two or apply unsigned PRNG modulo | `random_modulo_47fb13` | `differential-verified` |
+| `0x0040B900` | Write the low argument byte to global byte `0x4AC63C` | `write_global_byte_4ac63c_40b900` | `differential-verified` |
+| `0x0040B922` | Test whether global byte `0x4AC63C` equals three | `global_byte_4ac63c_equals_3_40b922` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
 The text-layout group has also passed 40 native differential vectors recorded
@@ -240,3 +250,11 @@ verify word predicate queries against object offsets `0x3D04` and `0x3D08`.
 One entry verifies a two-field initialization followed by a byte clear, and
 one verifies the complete 32-bit `0x68` boundary for the 25-byte fixed-record
 table rather than truncating the index to a byte.
+
+Seven pixel-operation helpers and three global-state helpers pass 19 targeted
+native vectors, bringing the scalar-call suite to 1,732 vectors. Coverage
+includes multi-row source and destination strides, XOR and nonzero-copy mode 7
+versus negative 32-bit modes, whole and partial packed-bit expansion, odd
+source widths, zero/one/general PRNG limits, byte truncation at `0x103`, and
+the exact three-valued global-byte predicate. Native snapshots include the new
+global byte and both caller buffers.

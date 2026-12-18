@@ -518,6 +518,16 @@ CALL_SPECS = {
     0x0041F690: (True, 0, 0, U32),
     0x0047FC5A: (False, 1, 0, U32),
     0x0047FC7D: (False, 2, 0, PTR_ARGUMENT0),
+    0x0047FB13: (False, 1, 0, U32),
+    0x0040B900: (False, 1, 0, V),
+    0x0040B922: (False, 0, 0, U8),
+    0x0047F677: (False, 6, 0, V),
+    0x0047F6B7: (False, 6, 0, V),
+    0x0047F6F7: (False, 7, 0, V),
+    0x0047F740: (False, 7, 0, V),
+    0x0047F7C2: (False, 7, 0, V),
+    0x0047F83B: (False, 7, 0, V),
+    0x0047F8AC: (False, 4, 0, V),
 }
 
 
@@ -659,8 +669,13 @@ function snapshot(vector) {
     object.add(vector.object_edit2_offset).writeU32(vector.object_edit2_value);
   }
   if (vector.global_edit_address !== 0) {
-    moduleBase.add(vector.global_edit_address - 0x400000)
-        .writeU32(vector.global_edit_value);
+    const globalAddress = moduleBase.add(
+        vector.global_edit_address - 0x400000);
+    if (vector.global_edit_address === 0x4AC63C) {
+      globalAddress.writeU8(vector.global_edit_value & 0xFF);
+    } else {
+      globalAddress.writeU32(vector.global_edit_value);
+    }
   }
   let objectPointerBuffer = null;
   if (vector.object_pointer_size !== 0) {
@@ -762,6 +777,8 @@ function snapshot(vector) {
   memory += moduleBase.add(0x4B422C - 0x400000).readU8()
       .toString(16).padStart(2, '0');
   memory += moduleBase.add(0x4B422D - 0x400000).readU8()
+      .toString(16).padStart(2, '0');
+  memory += moduleBase.add(0x4AC63C - 0x400000).readU8()
       .toString(16).padStart(2, '0');
   if (objectPointerBuffer !== null) {
     memory += pointerPreserved;

@@ -546,3 +546,13 @@ address	state	source	behaviour
 0x0044F860	differential-verified	src/native/wrapper_helpers.cpp	Query the word predicate from object offset 0x3D08
 0x0044F7D0	differential-verified	src/native/wrapper_helpers.cpp	Query the word predicate from object offset 0x3D04
 0x0040BEB8	differential-verified	src/native/wrapper_helpers.cpp	Return a 25-byte fixed-record entry using the full unsigned 0x68 bound
+0x0047F677	differential-verified	src/native/pixel_operations.cpp	AND source pixels into a strided destination
+0x0047F6B7	differential-verified	src/native/pixel_operations.cpp	OR source pixels into a strided destination
+0x0047F6F7	differential-verified	src/native/pixel_operations.cpp	XOR source pixels using the native mode-7 mask rule
+0x0047F740	differential-verified	src/native/pixel_operations.cpp	Copy nonzero source pixels using the native mode-7 mask rule
+0x0047F7C2	differential-verified	src/native/pixel_operations.cpp	Expand packed bits to paired foreground and background bytes
+0x0047F83B	differential-verified	src/native/pixel_operations.cpp	Expand packed set bits while retaining other destination bytes
+0x0047F8AC	differential-verified	src/native/pixel_operations.cpp	Pack low nibbles into bytes and emit the high-nibble tail
+0x0047FB13	differential-verified	src/native/game_globals.cpp	Return zero below two or apply unsigned PRNG modulo
+0x0040B900	differential-verified	src/native/game_globals.cpp	Write the low argument byte to global byte 0x4AC63C
+0x0040B922	differential-verified	src/native/game_globals.cpp	Test whether global byte 0x4AC63C equals three

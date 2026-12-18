@@ -32,6 +32,7 @@ std::uint8_t global_4a1120 = 0x5aU;
 std::uint32_t global_498070 = 0;
 std::uint8_t global_4b422c = 0;
 std::uint8_t global_4b422d = 0;
+std::uint8_t global_4ac63c = 0;
 
 }  // namespace
 
@@ -59,6 +60,11 @@ std::uint32_t exchange_global_4bcc48(std::uint32_t value) noexcept {
 std::uint32_t next_random_47fae7() noexcept {
   global_48ecd4 = global_48ecd4 * 0x41c64e6dU + 0x3039U;
   return (global_48ecd4 & 0x7fff0000U) >> 16U;
+}
+
+std::uint32_t random_modulo_47fb13(std::uint32_t limit) noexcept {
+  if (limit <= 1U) return 0;
+  return next_random_47fae7() % limit;
 }
 
 void clear_initialization_globals_4297a8() noexcept {
@@ -116,6 +122,14 @@ void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept {
   }
 }
 
+void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept {
+  global_4ac63c = value;
+}
+
+bool global_byte_4ac63c_equals_3_40b922() noexcept {
+  return global_4ac63c == 3;
+}
+
 std::uint32_t coordinate_within_global_limits_435cd1(
     const std::uint8_t* coordinate) noexcept {
   return coordinate[0] < global_4b422c && coordinate[1] < global_4b422d
@@ -126,6 +140,7 @@ std::uint32_t coordinate_within_global_limits_435cd1(
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
   switch (address) {
+    case 0x0048ecd4U: global_48ecd4 = value; break;
     case 0x004ae4c0U: global_4ae4c0 = value; break;
     case 0x00497ae0U: global_497ae0 = static_cast<std::uint16_t>(value); break;
     case 0x00498070U: global_498070 = value; break;
@@ -134,6 +149,7 @@ void set_differential_global_value(std::uint32_t address,
       global_4b422d = static_cast<std::uint8_t>(value >> 8U);
       break;
     case 0x004b422dU: global_4b422d = static_cast<std::uint8_t>(value); break;
+    case 0x004ac63cU: global_4ac63c = static_cast<std::uint8_t>(value); break;
     default: break;
   }
 }
@@ -146,7 +162,7 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_4ae4b8, global_4aab90, global_4aeb48, global_4aab78,
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
           global_4af488, global_4a1120, global_498070, global_4b422c,
-          global_4b422d};
+          global_4b422d, global_4ac63c};
 }
 
 }  // namespace caocao::native

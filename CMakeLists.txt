@@ -6,6 +6,7 @@ add_library(caocao_core
   src/native/exact_helpers.cpp
   src/native/game_globals.cpp
   src/native/game_record.cpp
+  src/native/pixel_operations.cpp
   src/native/scalar_fields.cpp
   src/native/trivial_calls.cpp
   src/native/text_layout_cursor.cpp
@@ -141,4 +142,8 @@ if(BUILD_TESTING)
   add_executable(wrapper_helpers_test tests/wrapper_helpers_test.cpp)
   target_link_libraries(wrapper_helpers_test PRIVATE caocao_core)
   add_test(NAME wrapper_helpers COMMAND wrapper_helpers_test)
+
+  add_executable(pixel_operations_test tests/pixel_operations_test.cpp)
+  target_link_libraries(pixel_operations_test PRIVATE caocao_core)
+  add_test(NAME pixel_operations COMMAND pixel_operations_test)
 endif()

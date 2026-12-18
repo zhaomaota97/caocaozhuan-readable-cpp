@@ -3,6 +3,7 @@
 #include <array>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/pixel_operations.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_placement.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -571,6 +572,14 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047C260: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(clear_u32_5_47c260(self)), self)};
     case 0x0047FAE7: return {address, kU32, next_random_47fae7()};
+    case 0x0047FB13: return {address, kU32,
+        random_modulo_47fb13(vector.argument0)};
+    case 0x0040B900:
+      write_global_byte_4ac63c_40b900(
+          static_cast<std::uint8_t>(vector.argument0));
+      return {address, kVoid, 0};
+    case 0x0040B922: return {address, kU8,
+        global_byte_4ac63c_equals_3_40b922() ? 1U : 0U};
     case 0x0040FD82: return {address, kU8,
         byte_from_object_pointer_40fd82(self, vector.argument0)};
     case 0x0040BE60: {
@@ -692,6 +701,71 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047F905:
       unpack_nibbles_47f905(
           vector.argument0, vector.argument1,
+          static_cast<const std::uint8_t*>(argument_buffers[2]),
+          static_cast<std::uint8_t*>(argument_buffers[3]));
+      return {address, kVoid, 0};
+    case 0x0047F677:
+      and_pixels_47f677(
+          static_cast<std::int32_t>(vector.argument0),
+          static_cast<std::int32_t>(vector.argument1),
+          static_cast<std::int32_t>(vector.argument2),
+          static_cast<std::int32_t>(vector.argument3),
+          static_cast<const std::uint8_t*>(argument_buffers[4]),
+          static_cast<std::uint8_t*>(argument_buffers[5]));
+      return {address, kVoid, 0};
+    case 0x0047F6B7:
+      or_pixels_47f6b7(
+          static_cast<std::int32_t>(vector.argument0),
+          static_cast<std::int32_t>(vector.argument1),
+          static_cast<std::int32_t>(vector.argument2),
+          static_cast<std::int32_t>(vector.argument3),
+          static_cast<const std::uint8_t*>(argument_buffers[4]),
+          static_cast<std::uint8_t*>(argument_buffers[5]));
+      return {address, kVoid, 0};
+    case 0x0047F6F7:
+      xor_pixels_47f6f7(
+          static_cast<std::int32_t>(vector.argument0),
+          static_cast<std::int32_t>(vector.argument1),
+          static_cast<std::int32_t>(vector.argument2),
+          static_cast<std::int32_t>(vector.argument3),
+          static_cast<const std::uint8_t*>(argument_buffers[4]),
+          static_cast<std::uint8_t*>(argument_buffers[5]),
+          static_cast<std::int32_t>(vector.argument6));
+      return {address, kVoid, 0};
+    case 0x0047F740:
+      copy_nonzero_pixels_47f740(
+          static_cast<std::int32_t>(vector.argument0),
+          static_cast<std::int32_t>(vector.argument1),
+          static_cast<std::int32_t>(vector.argument2),
+          static_cast<std::int32_t>(vector.argument3),
+          static_cast<const std::uint8_t*>(argument_buffers[4]),
+          static_cast<std::uint8_t*>(argument_buffers[5]),
+          static_cast<std::int32_t>(vector.argument6));
+      return {address, kVoid, 0};
+    case 0x0047F7C2:
+      expand_bits_pair_47f7c2(
+          vector.argument0,
+          static_cast<std::int32_t>(vector.argument1),
+          static_cast<std::int32_t>(vector.argument2),
+          static_cast<std::uint8_t>(vector.argument3),
+          static_cast<std::uint8_t>(vector.argument4),
+          static_cast<const std::uint8_t*>(argument_buffers[5]),
+          static_cast<std::uint8_t*>(argument_buffers[6]));
+      return {address, kVoid, 0};
+    case 0x0047F83B:
+      expand_bits_single_47f83b(
+          vector.argument0,
+          static_cast<std::int32_t>(vector.argument1),
+          static_cast<std::int32_t>(vector.argument2),
+          static_cast<std::uint8_t>(vector.argument3),
+          vector.argument4,
+          static_cast<const std::uint8_t*>(argument_buffers[5]),
+          static_cast<std::uint8_t*>(argument_buffers[6]));
+      return {address, kVoid, 0};
+    case 0x0047F8AC:
+      pack_nibbles_47f8ac(
+          vector.argument0,
+          static_cast<std::int32_t>(vector.argument1),
           static_cast<const std::uint8_t*>(argument_buffers[2]),
           static_cast<std::uint8_t*>(argument_buffers[3]));
       return {address, kVoid, 0};
@@ -1143,6 +1217,7 @@ int main(int argc, char** argv) {
     std::cout << std::setw(8) << globals.value_498070;
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422c);
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422d);
+    std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4ac63c);
     if (has_injected_pointer) {
       std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
       std::cout << std::setw(8) << pointer_offset_after_call;
