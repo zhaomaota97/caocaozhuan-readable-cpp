@@ -380,6 +380,50 @@ std::uint32_t parse_integer_47fb4c(const char* text) noexcept {
   return negative ? 0U - value : value;
 }
 
+void unpack_nibbles_47f905(
+    std::uint32_t width, std::uint32_t rows,
+    const std::uint8_t* source, std::uint8_t* output) noexcept {
+  const auto signed_width = static_cast<std::int32_t>(width);
+  const auto byte_count = signed_width >> 1;
+  const bool has_odd_nibble = (width & 1U) != 0U;
+  for (std::int32_t row = 0; row < static_cast<std::int32_t>(rows); ++row) {
+    for (std::int32_t index = 0; index < byte_count; ++index) {
+      const auto byte = *source++;
+      *output++ = static_cast<std::uint8_t>((byte >> 4U) | 0x10U);
+      *output++ = static_cast<std::uint8_t>((byte & 0x0fU) | 0x10U);
+    }
+    if (has_odd_nibble) {
+      *output++ = static_cast<std::uint8_t>((*source++ >> 4U) | 0x10U);
+    }
+  }
+}
+
+void expand_bits_47e621(
+    std::uint32_t width, std::uint32_t rows,
+    const std::uint8_t* source, std::uint8_t* output,
+    std::uint32_t foreground, std::uint32_t background) noexcept {
+  const auto full_bytes = static_cast<std::int32_t>(width) >> 3;
+  const auto remaining_bits = static_cast<std::int32_t>(width & 7U);
+  const auto on = static_cast<std::uint8_t>(foreground);
+  const auto off = static_cast<std::uint8_t>(background);
+  for (std::int32_t row = 0; row < static_cast<std::int32_t>(rows); ++row) {
+    for (std::int32_t byte_index = 0; byte_index < full_bytes; ++byte_index) {
+      auto bits = *source++;
+      for (int bit = 0; bit < 8; ++bit) {
+        *output++ = (bits & 0x80U) != 0U ? on : off;
+        bits = static_cast<std::uint8_t>(bits << 1U);
+      }
+    }
+    if (remaining_bits != 0) {
+      auto bits = *source++;
+      for (std::int32_t bit = 0; bit < remaining_bits; ++bit) {
+        *output++ = (bits & 0x80U) != 0U ? on : off;
+        bits = static_cast<std::uint8_t>(bits << 1U);
+      }
+    }
+  }
+}
+
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept {
   return (encoded_index & 0xffffU) * 9U + 0x0048B920U;
 }

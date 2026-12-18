@@ -54,6 +54,13 @@ void reverse_copy_u16_41edf7(
 std::uint32_t bounded_string_length_4848c0(
     const char* text, std::uint32_t capacity) noexcept;
 std::uint32_t parse_integer_47fb4c(const char* text) noexcept;
+void unpack_nibbles_47f905(
+    std::uint32_t width, std::uint32_t rows,
+    const std::uint8_t* source, std::uint8_t* output) noexcept;
+void expand_bits_47e621(
+    std::uint32_t width, std::uint32_t rows,
+    const std::uint8_t* source, std::uint8_t* output,
+    std::uint32_t foreground, std::uint32_t background) noexcept;
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept;
 std::uint32_t record_index_42689a(std::uint32_t record_address) noexcept;

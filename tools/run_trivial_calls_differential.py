@@ -149,6 +149,9 @@ CALL_SPECS = {
     0x0041EDF7: (False, 3, 0, V),
     0x004848C0: (False, 2, 0, U32),
     0x0047FB4C: (False, 1, 0, U32),
+    0x0042F840: (True, 5, 20, V),
+    0x0047F905: (False, 4, 0, V),
+    0x0047E621: (False, 6, 0, V),
     0x0040948A: (True, 1, 4, PTR_ARGUMENT0),
     0x0040FD4A: (True, 0, 0, PTR_OBJECT_POINTER),
     0x0047FD13: (False, 3, 0, V),
@@ -498,13 +501,16 @@ def load_vectors(path):
                 'argument0': int(row.get('argument0') or '0', 16),
                 'argument1': int(row.get('argument1') or '0', 16),
                 'argument2': int(row.get('argument2') or '0', 16),
+                'argument3': int(row.get('argument3') or '0', 16),
+                'argument4': int(row.get('argument4') or '0', 16),
+                'argument5': int(row.get('argument5') or '0', 16),
                 'object_pointer_offset': int(
                     row.get('object_pointer_offset') or '0', 16),
                 'object_pointer_size': int(
                     row.get('object_pointer_size') or '0', 16),
                 'argument_buffer_sizes': [
                     int(row.get('argument%d_buffer_size' % index) or '0', 16)
-                    for index in range(3)
+                    for index in range(6)
                 ],
                 'object_edit_enabled': int(
                     row.get('object_edit_enabled') or '0', 16),
@@ -530,15 +536,15 @@ def load_vectors(path):
                     row.get('object_pointer_edit_value') or '0', 16),
                 'argument_edit_enabled': [
                     int(row.get('argument%d_edit_enabled' % index) or '0', 16)
-                    for index in range(3)
+                    for index in range(6)
                 ],
                 'argument_edit_offset': [
                     int(row.get('argument%d_edit_offset' % index) or '0', 16)
-                    for index in range(3)
+                    for index in range(6)
                 ],
                 'argument_edit_value': [
                     int(row.get('argument%d_edit_value' % index) or '0', 16)
-                    for index in range(3)
+                    for index in range(6)
                 ],
             })
     if not rows:
@@ -582,7 +588,8 @@ function makeWrapper(address, thiscall, argc, calleeCleanup) {
   trampoline.add(callOffset + 1).writeS32(
       target.sub(trampoline.add(nextOffset)).toInt32());
   const wrapper = new NativeFunction(
-      trampoline, 'uint32', ['pointer', 'uint32', 'uint32', 'uint32']);
+      trampoline, 'uint32',
+      ['pointer', 'uint32', 'uint32', 'uint32', 'uint32', 'uint32', 'uint32']);
   keepAlive.push(wrapper);
   return wrapper;
 }
@@ -626,8 +633,9 @@ function snapshot(vector) {
     object.add(vector.object_pointer_offset).writePointer(objectPointerBuffer);
   }
   const argumentBuffers = [];
-  const callArguments = [vector.argument0, vector.argument1, vector.argument2];
-  for (let argument = 0; argument < 3; argument++) {
+  const callArguments = [vector.argument0, vector.argument1, vector.argument2,
+                         vector.argument3, vector.argument4, vector.argument5];
+  for (let argument = 0; argument < 6; argument++) {
     const size = vector.argument_buffer_sizes[argument];
     if (size === 0) {
       argumentBuffers.push(null);
@@ -646,7 +654,8 @@ function snapshot(vector) {
     }
   }
   const returned = spec[4](object, callArguments[0], callArguments[1],
-                           callArguments[2]);
+                           callArguments[2], callArguments[3],
+                           callArguments[4], callArguments[5]);
   let pointerPreserved = '';
   let pointerOffsetAfterCall = 0xFFFFFFFF;
   if (objectPointerBuffer !== null) {
@@ -717,7 +726,7 @@ function snapshot(vector) {
     for (let index = 0; index < vector.object_pointer_size; index++)
       memory += objectPointerBuffer.add(index).readU8().toString(16).padStart(2, '0');
   }
-  for (let argument = 0; argument < 3; argument++) {
+  for (let argument = 0; argument < 6; argument++) {
     const buffer = argumentBuffers[argument];
     if (buffer === null) continue;
     for (let index = 0; index < vector.argument_buffer_sizes[argument]; index++)

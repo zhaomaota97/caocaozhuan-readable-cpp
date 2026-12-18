@@ -502,3 +502,6 @@ address	state	source	behaviour
 0x0041EDF7	differential-verified	src/native/exact_helpers.cpp	Reverse-copy a source buffer to a destination using the low 16 bits of the count
 0x004848C0	differential-verified	src/native/exact_helpers.cpp	Return the NUL-terminated string length bounded by the caller capacity
 0x0047FB4C	differential-verified	src/native/exact_helpers.cpp	Parse decimal, signed decimal, octal and hexadecimal ASCII integers with native 32-bit wraparound
+0x0042F840	differential-verified	src/native/exact_helpers.cpp	Initialize six object dwords, scaling the first argument by eight and clearing the sixth field
+0x0047F905	differential-verified	src/native/exact_helpers.cpp	Unpack packed nibbles into two bytes per source byte with the native 0x10 palette bias
+0x0047E621	differential-verified	src/native/exact_helpers.cpp	Expand packed bits row-by-row into foreground and background palette bytes

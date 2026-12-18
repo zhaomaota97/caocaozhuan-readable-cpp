@@ -202,3 +202,10 @@ a low-16-bit reverse copy, bounded C-string length at zero and every
 null-boundary case, and decimal/sign/octal/hexadecimal integer parsing with
 wrap-preserving 32-bit arithmetic. Complete object and caller-buffer snapshots
 make extra writes and incorrect traversal endpoints observable.
+
+Three wide-call helpers pass 18 targeted native vectors. The differential
+supports six external arguments and six caller-owned buffers, including
+callee stack cleanup of five arguments. The vectors verify six-field object
+initialization and shift wraparound, nibble expansion at even and odd widths,
+and bit expansion at partial-byte boundaries across multiple rows, with the
+foreground/background bytes and complete output buffers compared exactly.
