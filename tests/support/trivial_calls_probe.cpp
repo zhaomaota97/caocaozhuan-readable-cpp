@@ -630,6 +630,14 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047FA78: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_u32_pair_47fa78(
             self, vector.argument0)), self)};
+    case 0x0047F9E2: return {address, kU32,
+        block_slice_offset_47f9e2(
+            self, vector.argument0, vector.argument1, vector.argument2)};
+    case 0x0047FA40: return {address, kU32,
+        container_extent_pointer_47fa40(
+            self, vector.argument0, vector.argument1, vector.argument2)};
+    case 0x0040E090: return {address, kU32,
+        container_initial_probe_40e090(self)};
     case 0x004112DF: return {address, kU32, constant_4112df()};
     case 0x0042AAD0: return {address, kPtrOffset, pointer_delta(
         pointer_offset_42aad0(self), self)};

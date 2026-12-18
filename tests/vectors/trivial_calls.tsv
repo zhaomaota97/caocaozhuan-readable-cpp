@@ -2035,3 +2035,12 @@ text-base-object-40e210	0x0040E210	0	0	0	0	0	0	0	0	0	0	0	0x004B68C8	0x80000000
 text-subobject-40e410	0x0040E410	0	0	0	0	0	0	0	0	0	0	0	0x004B68C8	0x12345678
 text-composite-40e3e0	0x0040E3E0	0	0	0	0	0	0	0	0	0	0	0	0x004B68C8	0xFFFFFFFF
 text-window-object-40e0b0	0x0040E0B0	0	0	0	0	0	0	0	0	0	0	0	0x004B68C8	0x0000001E
+block-slice-47f9e2-small	0x0047F9E2	0x3FFF	0	4	0	0	0	0	0
+block-slice-47f9e2-boundary	0x0047F9E2	0x4000	0	4	0	0	0	0	0
+block-slice-47f9e2-large	0x0047F9E2	0x8001	0	4	0	0	0	0	0
+container-extent-47fa40-type1	0x0047FA40	0x10	0	4	0	0	0	0	0	1	0x10	0x00000001
+container-extent-47fa40-type1-clamped	0x0047FA40	0x20	0	4	0	0	0	0	0	1	0x10	0x00000001	0	0	1	0x04	0x00000010
+container-extent-47fa40-type2	0x0047FA40	0x4001	0	4	0	0	0	0	0	1	0x10	0x00000002
+container-extent-47fa40-type3	0x0047FA40	0x10	0	4	0	0	0	0	0	1	0x10	0x00000003
+container-extent-47fa40-type4	0x0047FA40	0x10	0	4	0	0	0	0	0	1	0x10	0x00000004
+container-initial-probe-40e090-type1	0x0040E090	0	0	0	0	0	0	0	0	1	0x10	0x00000001

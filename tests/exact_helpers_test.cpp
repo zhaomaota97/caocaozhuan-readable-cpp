@@ -65,6 +65,33 @@ int main() {
   std::memcpy(&second, pair + 4, sizeof(second));
   expect_equal(first, 0x11223344U);
   expect_equal(second, 0x11223344U);
+  expect_equal(block_slice_offset_47f9e2(pair, 0x4001U, 0, 4), 1U);
+  expect_equal(block_slice_offset_47f9e2(pair, 0x8000U, 0, 4), 0U);
+  std::array<std::uint8_t, 0x20> container{};
+  container.fill(0xccU);
+  std::uint32_t capacity = 0x100U;
+  std::uint32_t data = 0x12345000U;
+  std::memcpy(container.data() + 0x04, &capacity, sizeof(capacity));
+  std::memcpy(container.data() + 0x0c, &data, sizeof(data));
+  container[0x10] = 1U;
+  expect_equal(container_extent_pointer_47fa40(
+                   container.data(), 0x10U, 0, 0), 0x12345010U);
+  expect_equal(container_extent_pointer_47fa40(
+                   container.data(), 0x200U, 0, 0), 0x12345100U);
+  expect_equal(container_initial_probe_40e090(container.data()),
+               0x12345000U);
+  container[0x10] = 2U;
+  expect_equal(container_extent_pointer_47fa40(
+                   container.data(), 0x4001U, 0, 4), 0x100U);
+  container[0x10] = 3U;
+  expect_equal(container_extent_pointer_47fa40(
+                   container.data(), 0x10U, 0, 0), 0U);
+  container[0x10] = 4U;
+  expect_equal(container_extent_pointer_47fa40(
+                   container.data(), 0x10U, 0, 0), 0x12345010U);
+  container[0x10] = 0U;
+  expect_equal(container_extent_pointer_47fa40(
+                   container.data(), 0x10U, 0, 0), 0U);
   expect_equal(constant_4112df(), 6);
   expect_equal(static_cast<std::uint32_t>(pointer_self_45f710(pair)),
                static_cast<std::uint32_t>(

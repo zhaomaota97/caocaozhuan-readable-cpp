@@ -21,6 +21,9 @@ address	state	source	behaviour
 0x0040E410	differential-verified	src/native/native_object.cpp	Construct the subobject and install its vtable while clearing fields 0x0C through 0x14
 0x0040E3E0	differential-verified	src/native/native_object.cpp	Construct the outer object and its 0x0C-offset subobject then install the composite vtable
 0x0040E0B0	differential-verified	src/native/native_object.cpp	Construct the text window outer object, its 0x14-offset text base and 0x6A8-offset text object
+0x0047F9E2	differential-verified	src/native/exact_helpers.cpp	Compute the residual 0x4000-byte block offset after issuing up to four native block lookups
+0x0047FA40	differential-verified	src/native/exact_helpers.cpp	Clamp an offset to object capacity then dispatch by object kind to a data pointer or block slice
+0x0040E090	differential-verified	src/native/exact_helpers.cpp	Probe the object extent with native arguments zero, zero and four
 0x0040EC3F	differential-verified	src/native/text_layout_cursor.cpp	Commit line-start X and advance Y when the bottom bound permits it
 0x0040ECF4	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow palette index
 0x0040ED0A	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow-enable flag

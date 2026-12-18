@@ -1,4 +1,5 @@
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <cstring>
 
@@ -910,6 +911,44 @@ void* initialize_u32_pair_47fa78(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x00, value);
   store_u32(object, 0x04, value);
   return object;
+}
+
+std::uint32_t block_slice_offset_47f9e2(
+    void* object, std::uint32_t span, std::uint32_t first_index,
+    std::uint32_t count) noexcept {
+  (void)object;
+  std::uint32_t block = 0;
+  while (span >= 0x4000U) {
+    span -= 0x4000U;
+    ++block;
+  }
+  auto index = first_index;
+  while (count != 0 && index < 4U) {
+    ignored_return_47f96c(block, index);
+    ++block;
+    ++index;
+    --count;
+  }
+  return constant_480612() + span;
+}
+
+std::uint32_t container_extent_pointer_47fa40(
+    void* object, std::uint32_t offset, std::uint32_t first_index,
+    std::uint32_t count) noexcept {
+  if (offset > load_u32(object, 0x04)) offset = load_u32(object, 0x04);
+  switch (load_u8(object, 0x10)) {
+    case 1:
+    case 4:
+      return load_u32(object, 0x0c) + offset;
+    case 2:
+      return block_slice_offset_47f9e2(object, offset, first_index, count);
+    default:
+      return 0;
+  }
+}
+
+std::uint32_t container_initial_probe_40e090(void* object) noexcept {
+  return container_extent_pointer_47fa40(object, 0, 0, 4);
 }
 
 std::uintptr_t pointer_self_45f710(const void* object) noexcept {
