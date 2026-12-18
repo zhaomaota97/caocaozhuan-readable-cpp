@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.24)
+
+project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES CXX)
+
+add_library(caocao_core
+  src/native/window_placement.cpp
+)
+
+target_include_directories(caocao_core PUBLIC include)
+target_compile_features(caocao_core PUBLIC cxx_std_20)
+
+if(MSVC)
+  target_compile_options(caocao_core PRIVATE /W4 /WX /permissive-)
+else()
+  target_compile_options(caocao_core PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(window_placement_test tests/window_placement_test.cpp)
+  target_link_libraries(window_placement_test PRIVATE caocao_core)
+  add_test(NAME window_placement COMMAND window_placement_test)
+endif()

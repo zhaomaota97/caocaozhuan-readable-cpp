@@ -1,0 +1,55 @@
+# Cao Cao Zhuan readable C++ reconstruction
+
+This repository is a Windows desktop reconstruction of the native
+Three Kingdoms Cao Cao Zhuan runtime into readable, portable C++.
+
+The project deliberately does not continue the previous Web port. Its first
+deliverable is a desktop application whose observable behaviour matches the
+recovered native runtime.
+
+## Source authority
+
+Behaviour is established in this order:
+
+1. The shipped Windows binary and its resources.
+2. The byte-exact recovered x86 assembly.
+3. Differential traces captured from the native runtime.
+4. Readable C++ translated from those sources.
+5. Ghidra output is only a reading aid and is never treated as source truth.
+
+Every translated function is tracked by its original image address. A function
+is not considered verified merely because it compiles or looks plausible.
+
+## Architecture
+
+- `game_core`: portable game state, timing, menus, battle, story and persistence.
+- `platform_api`: narrow interfaces for input, window geometry, rendering,
+  audio, files and time.
+- `desktop_win32`: a Win32 backend that preserves native window, GDI, MFC,
+  cursor and message-loop behaviour.
+- `reference`: external, non-shipped oracle data used only by differential
+  tests.
+
+The core must not call Win32 directly. This separation preserves native
+behaviour while allowing another host backend to be introduced later without
+rewriting the game logic again.
+
+## Current status
+
+The repository is at the reconstruction baseline, not a completed game. The
+first readable translation is the floating-window placement used by native
+function `0x46F9BA`. It has deterministic boundary tests, but differential
+verification against the original runtime is still required before it can be
+marked verified.
+
+See `docs/translation-policy.md` and `docs/function-ledger.md`.
+
+## Build
+
+```powershell
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+Only CMake and a C++20 compiler are required for the portable baseline.
