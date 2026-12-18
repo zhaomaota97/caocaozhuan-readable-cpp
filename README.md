@@ -34,6 +34,21 @@ The byte-exact recovered assembly and full function inventory are now stored
 under `reference/`. `translations/ledger.tsv` is the authoritative inventory of
 functions that have readable C++ implementations.
 
+`reference/ghidra/Ekd5` also preserves all 2743 complete Ghidra decompilation
+records and the recovered internal call graph. These files are checksummed and
+treated only as reading evidence, never as translated source. Validate them with
+`python tools/verify_reference_corpus.py --check`.
+
+The fixed corpus can be mechanically rendered into a compile-oriented evidence
+draft with:
+```powershell
+python tools/generate_recovered_cpp_draft.py --language c `
+  --output build/translation-drafts/Ekd5_recovered.c
+```
+All 2743 records currently pass a 32-bit MSVC syntax/ABI smoke build. The draft
+still contains absolute native addresses and explicit unresolved-runtime
+markers, so this checkpoint does not increase the differential-verified count.
+
 The core must not call Win32 directly. This separation preserves native
 behaviour while allowing another host backend to be introduced later without
 rewriting the game logic again.

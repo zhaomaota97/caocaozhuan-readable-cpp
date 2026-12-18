@@ -23,6 +23,19 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  find_package(Python3 COMPONENTS Interpreter QUIET)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME reference_corpus
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/verify_reference_corpus.py --check)
+    add_test(NAME inferred_return_signatures
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/infer_void_return_overrides.py --check)
+    add_test(NAME mechanical_draft
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/mechanical_draft_test.py)
+  endif()
+
   add_executable(window_placement_test tests/window_placement_test.cpp)
   target_link_libraries(window_placement_test PRIVATE caocao_core)
   add_test(NAME window_placement COMMAND window_placement_test)

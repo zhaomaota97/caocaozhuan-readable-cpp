@@ -1,0 +1,26 @@
+/* Ghidra pseudocode, not original source. Address: 0046ce1c */
+
+uint FUN_0046ce1c(HWND param_1,uint param_2,uint param_3,HWND param_4)
+
+{
+  uint uVar1;
+  
+  if (param_2 == 0x110) {
+    DAT_004b68d8 = param_4;
+    FUN_0045f650(param_4,param_1);
+  }
+  else if (param_2 == 2) {
+    FUN_0046aa02(DAT_004b68d8,param_1,2,param_3,param_4);
+    FUN_0045f650(DAT_004b68d8,0);
+    DAT_004b68d8 = (HWND)0x0;
+    return 0;
+  }
+  if (DAT_004b68d8 == (HWND)0x0) {
+    uVar1 = 0;
+  }
+  else {
+    uVar1 = FUN_0046aa02(DAT_004b68d8,param_1,param_2,param_3,param_4);
+  }
+  return uVar1;
+}
+

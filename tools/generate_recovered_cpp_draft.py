@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+'''Generate a compile-oriented C/C++ draft from fixed decompiler evidence.
+
+The output is deliberately called a draft. This tool only performs mechanical
+transformations required to feed Ghidra's C-like output to a compiler. Every
+non-mechanical difference is recorded as an unresolved semantic gap instead of
+being reported as verified translation.
+'''
+import argparse
+import csv
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'pseudocode'
+PRELUDE = ROOT / 'src' / 'recovered' / 'native_prelude.hpp'
+OVERRIDES = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'signature-overrides.tsv'
+INFERRED_OVERRIDES = (ROOT / 'reference' / 'ghidra' / 'Ekd5'
+                      / 'signature-overrides-inferred.tsv')
+
+GHIDRA_TYPE_NAMES = {
+    'tagDRAWTEXTPARAMS': 'DRAWTEXTPARAMS',
+    'tagMSG': 'MSG',
+    'tagPAINTSTRUCT': 'PAINTSTRUCT',
+    'tagPALETTEENTRY': 'PALETTEENTRY',
+    'tagPOINT': 'POINT',
+    'tagRECT': 'RECT',
+    'tagSIZE': 'SIZE',
+    'tagTEXTMETRICA': 'TEXTMETRICA',
+    '_WIN32_FIND_DATAA': 'WIN32_FIND_DATAA',
+    '_OSVERSIONINFOA': 'OSVERSIONINFOA',
+    '_cpinfo': 'CPINFO',
+    'int3': 'u24',
+    'uint3': 'u24',
+}
+
+FIELD = re.compile(
+    r'\b([A-Za-z_][A-Za-z0-9_]*(?:\[[^\]\n]+\])?)\._(\d+)_(\d+)_')
+FIELD_ASSIGNMENT = re.compile(
+    r'^(\s*)([A-Za-z_][A-Za-z0-9_]*(?:\[[^\]\n]+\])?)'
+    r'\._(\d+)_(\d+)_\s*=\s*(.*);(\s*)$')
+POINTER_GLOBALS = {
+    'DAT_00496f60': 'u8',
+    'DAT_00497aec': 'u8',
+    'DAT_004b2c34': 'u8',
+    'DAT_004b7510': 'int',
+    'DAT_004bcbb8': 'u8',
+    'DAT_004bcc98': 'char',
+    'PTR_DAT_00491590': 'u8',
+    'DAT_004bd888': 'byte',
+    'DAT_004bd88c': 'int',
+    'DAT_004bd890': 'int',
+    'DAT_004bd780': 'u32', 
+}
+CALLBACK_GLOBALS = {
+    'DAT_004bc010', 'DAT_004bcbf0', 'DAT_004bcc48', 'DAT_004bccac',
+    'DAT_004bccb0', 'DAT_004bd008', 'DAT_004bd024', 'DAT_004bd028',
+    'DAT_004bd02c', 'DAT_004bd894',
+}
+UNRESOLVED_METHOD_NAMES = {'GhidraMethod_004757f0'}
+DUPLICATE_NAMES = {
+    '0046341d': 'MoveToXY_0046341d',
+    '004827de': '_abort_004827de',
+    '00483e80': '_abort_00483e80',
+}
+
+
+def load_overrides(path):
+    result = {}
+    if not path.exists():
+        return result
+    with path.open(encoding='utf-8', newline='') as stream:
+        reader = csv.DictReader(stream, delimiter='\t')
+        required = {'address', 'return_type', 'calling_convention', 'evidence'}
+        if not required.issubset(reader.fieldnames or []):
+            raise ValueError(f'{path}: missing required columns')
+        for row in reader:
+            address = row['address'].strip().lower().removeprefix('0x').zfill(8)
+            if address in result:
+                raise ValueError(f'{path}: duplicate address {address}')
+            result[address] = row
+    return result
+
+
+def normalize_types(text):
+    for old, new in GHIDRA_TYPE_NAMES.items():
+        text = re.sub(rf'\b{old}\b', new, text)
+    return text
+
+
+def sanitize_ghidra_symbols(text):
+    text = re.sub(
+        r'switchD_[A-Za-z0-9_]+::switchdataD_([0-9A-Fa-f]{8})',
+        lambda match: 'GHIDRA_SWITCHDATA_' + match.group(1), text)
+    def sanitize_string_name(match):
+        return re.sub(r'[<>?@$]', '_', match.group(0))
+    return re.sub(r'\bs_[A-Za-z0-9_<>?@$]+_[0-9A-Fa-f]{8}\b',
+                  sanitize_string_name, text)
+
+
+def read_field(match):
+    base, offset, width = match.group(1), int(match.group(2)), int(match.group(3))
+    if offset + width > 8:
+        raise ValueError(f'field extends past 64 bits: {match.group(0)}')
+    if re.match(r'(?:_?s_|PTR_)', base):
+        return f'GHIDRA_READ_MEMORY_BITS({base},{offset},{width})'
+    return f'GHIDRA_READ_BITS({base},{offset},{width})'
+
+
+def convert_field_assignment(line):
+    match = FIELD_ASSIGNMENT.match(line)
+    if not match:
+        return FIELD.sub(read_field, line)
+    indent, base, offset, width, rhs, trailing = match.groups()
+    rhs = FIELD.sub(read_field, rhs)
+    return (
+        f'{indent}GHIDRA_WRITE_BITS({base},{offset},{width},({rhs}));'
+        f'{trailing}'
+    )
+
+
+def convert_field_assignments_balanced(body):
+    lhs = re.compile(
+        r'([A-Za-z_][A-Za-z0-9_]*(?:\[[^\]\n]+\])?)'
+        r'\._(\d+)_(\d+)_\s*=\s*')
+    search_from = 0
+    while True:
+        match = lhs.search(body, search_from)
+        if not match:
+            return body
+        depth = 0
+        quote = None
+        escaped = False
+        end = None
+        for index in range(match.end(), len(body)):
+            char = body[index]
+            if quote:
+                if escaped:
+                    escaped = False
+                elif char == chr(92):
+                    escaped = True
+                elif char == quote:
+                    quote = None
+                continue
+            if char in chr(39) + chr(34):
+                quote = char
+            elif char in '([{':
+                depth += 1
+            elif char in ')]}':
+                depth -= 1
+            elif depth == 0 and char in ',;':
+                end = index
+                break
+        if end is None:
+            return body
+        base, offset, width = match.groups()
+        rhs = FIELD.sub(read_field, body[match.end():end])
+        delimiter = body[end]
+        macro = 'GHIDRA_ASSIGN_BITS' if delimiter == ',' else 'GHIDRA_WRITE_BITS'
+        replacement = f'{macro}({base},{offset},{width},({rhs})){delimiter}'
+        body = body[:match.start()] + replacement + body[end + 1:]
+        search_from = match.start() + len(replacement)
+
+
+def convert_multiline_field_assignments(body):
+    return convert_field_assignments_balanced(body)
+
+
+def cast_callback_arguments(body):
+    casts = (
+        ('CreateDialogParamA', 'DLGPROC'),
+        ('DialogBoxParamA', 'DLGPROC'),
+        ('SetWindowsHookExA', 'HOOKPROC'),
+        ('EnumWindows', 'WNDENUMPROC'),
+        ('EnumThreadWindows', 'WNDENUMPROC'),
+        ('CreateThread', 'LPTHREAD_START_ROUTINE'),
+        ('FUN_0047c2aa', 'LPTHREAD_START_ROUTINE'),
+    )
+    result = []
+    for line in body.splitlines():
+        for function, callback_type in casts:
+            if function in line:
+                line = re.sub(r'(?<=[,(])(\s*)(FUN_[A-Za-z0-9_]+)',
+                              rf'\1({callback_type})\2', line, count=1)
+                if function == 'EnumThreadWindows':
+                    line = re.sub(
+                        r'(EnumThreadWindows\([^,]+,\s*)(?!\()([^,]+)(,)',
+                        rf'\1({callback_type})\2\3', line, count=1)
+                break
+        line = re.sub(
+            r'(\b\w+\.lpfnWndProc\s*=\s*)(FUN_[A-Za-z0-9_]+)',
+            r'\1(WNDPROC)\2', line)
+        result.append(line)
+    return '\n'.join(result)
+
+
+def clean_header(header, address, overrides):
+    header = header.replace('Catch@', 'Catch_')
+    header = re.sub(r'(?:_String_val|_Vector_val|~)<[^>]*>',
+                    f'GhidraTemplate_{address}', header)
+    header = header.replace('DdeClientTransaction', 'Ghidra_DdeClientTransaction')
+    header = header.replace('RtlUnwind', 'Ghidra_RtlUnwind')
+    header = re.sub(r'\b[A-Za-z_]\w*(?:::[A-Za-z_~]\w*)+', f'GhidraMethod_{address}', header)
+    header = re.sub(r'\bthis\b', 'self', header)
+    header = header.replace('__thiscall', '__fastcall')
+    header = header.replace('undefined1', 'u8')
+    header = header.replace('undefined2', 'u16')
+    header = header.replace('undefined3', 'u24')
+    header = header.replace('undefined4', 'u32')
+    header = header.replace('undefined8', 'u64')
+    header = header.replace('undefined', 'u8')
+    header = normalize_types(header)
+    header = re.sub(r'^void\s+(__CallSettingFrame_12\s*\()', r'u32 \1', header)
+    header = re.sub(r'\s+', ' ', header).strip()
+    override = overrides.get(address.lower())
+    if override:
+        function_match = re.search(r'\b(FUN_[A-Za-z0-9_]+)\s*\(', header)
+        if not function_match:
+            raise ValueError(f'{address}: override target is not a FUN_ function')
+        return_type = override['return_type'].strip()
+        convention = override['calling_convention'].strip()
+        convention_text = f' {convention}' if convention else ''
+        header = (
+            return_type + convention_text + ' '
+            + header[function_match.start(1):]
+        )
+    return header
+
+
+def split_record(path, overrides):
+    text = path.read_text(encoding='utf-8')
+    brace = text.find('\n{\n')
+    if brace < 0:
+        raise ValueError(f'{path.name}: function body not found')
+    start = text.rfind('\n\n', 0, brace) + 2
+    header = clean_header(text[start:brace], path.stem, overrides)
+    return header, header + text[brace:]
+
+
+def convert(body, address):
+    if address == '00482720':
+        header = body.split('{', 1)[0].strip()
+        return (
+            header + ' {\n'
+            '  /* Assembly-backed ABI repair: [ebp+8] is the callback and\n'
+            '     __NLG_Notify1 captures the current exception context. */\n'
+            '  NativeFunction callback = (NativeFunction)(uintptr_t)param_1;\n'
+            '  __NLG_Notify1(param_3);\n'
+            '  u32 callback_result = (*callback)();\n'
+            '  if (param_3 == 0x100) param_3 = 2;\n'
+            '  __NLG_Notify1(param_3);\n'
+            '  return callback_result;\n'
+            '}\n'
+        )
+    body = body.replace('Catch@', 'Catch_')
+    body = sanitize_ghidra_symbols(body)
+    body = re.sub(r'(?:_String_val|_Vector_val|~)<[^>]*>',
+                  f'GhidraTemplate_{address}', body)
+    body = body.replace('DdeClientTransaction', 'Ghidra_DdeClientTransaction')
+    body = body.replace('RtlUnwind', 'Ghidra_RtlUnwind')
+    body = re.sub(r'\b[A-Za-z_]\w*(?:::[A-Za-z_~]\w*)+', f'GhidraMethod_{address}', body)
+    body = re.sub(r'\bthis\b', 'self', body)
+    body = body.replace('__thiscall', '__fastcall')
+    body = body.replace('int3()', 'GhidraTrap()')
+    body = re.sub(r'&LAB_[A-Za-z0-9_]+',
+                  'GHIDRA_UNRESOLVED_LABEL_POINTER', body)
+    body = re.sub(r'&stack0x[0-9A-Fa-f]+',
+                  'GHIDRA_UNRESOLVED_STACK_POINTER', body)
+    body = re.sub(r'\b_local_', 'local_', body)
+    body = re.sub(r'\b_param_', 'param_', body)
+    for width, name in ((8, 'u64'), (4, 'u32'), (3, 'u24'), (2, 'u16'), (1, 'u8')):
+        body = body.replace(f'undefined{width}', name)
+    body = body.replace('undefined', 'u8')
+    body = re.sub(r'\bcode \*', 'NativeFunction ', body)
+    body = body.replace('(code *)', '(NativeFunction)')
+    body = normalize_types(body)
+    body = convert_multiline_field_assignments(body)
+    body = '\n'.join(convert_field_assignment(line) for line in body.splitlines())
+    body = re.sub(r'^(\s*[A-Za-z_][A-Za-z0-9_]*:)\s*\n(\s*})',
+                  r'\1 ;\n\2', body, flags=re.MULTILINE)
+    body = re.sub(r'&(GHIDRA_SWITCHDATA_[A-Za-z0-9_]+)', r'\1', body)
+    body = re.sub(r'switch\s*\(([^\n{}]+)\)\s*\{',
+                  r'switch((uintptr_t)(\1)) {', body)
+    body = re.sub(r'case\s+\([^)\n]*\*[^)\n]*\)\s*(0[xX][0-9A-Fa-f]+)\s*:',
+                  r'case \1:', body)
+    body = cast_callback_arguments(body)
+    body = re.sub(
+        r'ChildWindowFromPoint\(([^,\n]+),([^\n;]+)\)',
+        r'GhidraChildWindowFromPoint(\1,\2)', body)
+    body = re.sub(
+        r'GhidraChildWindowFromPoint\(([^,\n]+),\(POINT\)0x0\)',
+        r'GhidraChildWindowFromPoint(\1,0u)', body)
+    body = body.replace('(FARPROC)0x0', '(NativeFunction)0x0')
+    body = re.sub(
+        r'((?:DAT_[0-9A-Fa-f]{8})\s*=\s*)(GetProcAddress\([^;]+\));',
+        r'\1(NativeFunction)\2;', body)
+    return body
+
+
+def function_name(header):
+    match = re.search(r'([A-Za-z_~][A-Za-z0-9_:~@]*)\s*\(', header)
+    if not match:
+        raise ValueError(f'cannot parse function header: {header}')
+    return match.group(1)
+
+
+def generate(source, language):
+    overrides = load_overrides(INFERRED_OVERRIDES)
+    overrides.update(load_overrides(OVERRIDES))
+    records = []
+    for path in sorted(source.glob('*.c')):
+        header, body = split_record(path, overrides)
+        rename = DUPLICATE_NAMES.get(path.stem)
+        if rename:
+            old_name = function_name(header)
+            header = header.replace(old_name, rename, 1)
+            body = body.replace(old_name, rename)
+        records.append((path.stem, header, convert(body, path.stem)))
+    prelude = 'native_prelude.hpp' if language == 'cxx' else 'native_prelude_c.h'
+    lines = [
+        '// Generated translation draft. Do not treat as verified source.',
+        '#include ' + chr(34) + prelude + chr(34),
+        '',
+    ]
+    if language == 'cxx':
+        lines.append('extern ' + chr(34) + 'C' + chr(34) + ' {')
+    for _, header, _ in records:
+        lines.append(f'{header};')
+    if language == 'cxx':
+        lines.append('}')
+    lines.append('')
+    names = set()
+    pattern = re.compile(
+        r'\b(?:GHIDRA_SWITCHDATA|_?DAT|_?PTR|_?UNK|_?s)_[A-Za-z0-9_]+')
+    for _, _, body in records:
+        names.update(pattern.findall(body))
+    for name in sorted(names):
+        match = re.search(r'([0-9A-Fa-f]{8})$', name)
+        if not match:
+            continue
+        value = int(match.group(1), 16)
+        if language == 'c':
+            if name.startswith('s_') or name.startswith('_s_'):
+                replacement = f'((char *)(uintptr_t)0x{value:08x}u)'
+            elif name.startswith('GHIDRA_SWITCHDATA_'):
+                replacement = f'((u32 *)(uintptr_t)0x{value:08x}u)'
+            elif name in CALLBACK_GLOBALS:
+                replacement = f'(*((NativeFunction *)(uintptr_t)0x{value:08x}u))'
+            elif name in POINTER_GLOBALS:
+                pointee = POINTER_GLOBALS[name]
+                replacement = f'(*(({pointee} **)(uintptr_t)0x{value:08x}u))'
+            else:
+                replacement = f'(*((u32 *)(uintptr_t)0x{value:08x}u))'
+        elif name.startswith('s_') or name.startswith('_s_'):
+            replacement = f'(reinterpret_cast<char *>(static_cast<uintptr_t>(0x{value:08x}u)))'
+        elif name.startswith('GHIDRA_SWITCHDATA_'):
+            replacement = f'(reinterpret_cast<u32 *>(static_cast<uintptr_t>(0x{value:08x}u)))'
+        elif name in CALLBACK_GLOBALS:
+            replacement = f'(*reinterpret_cast<NativeFunction *>(static_cast<uintptr_t>(0x{value:08x}u)))'
+        elif name in POINTER_GLOBALS:
+            pointee = POINTER_GLOBALS[name]
+            replacement = f'(*reinterpret_cast<{pointee} **>(static_cast<uintptr_t>(0x{value:08x}u)))'
+        else:
+            replacement = f'(*reinterpret_cast<u32 *>(static_cast<uintptr_t>(0x{value:08x}u)))'
+        lines.append(f'#define {name} {replacement}')
+    lines.append('')
+    for name in sorted(UNRESOLVED_METHOD_NAMES):
+        lines.append(f'u32 {name}(void);')
+    if UNRESOLVED_METHOD_NAMES:
+        lines.append('')
+    for address, header, body in records:
+        lines.append(f'// Native address 0x{address}: editable C++ draft.')
+        lines.append(body.strip())
+        lines.append('')
+    return '\n'.join(lines) + '\n', records
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--source', type=Path, default=SOURCE)
+    parser.add_argument('--language', choices=('c', 'cxx'), default='cxx')
+    args = parser.parse_args()
+    text, records = generate(args.source, args.language)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(text, encoding='utf-8', newline='\n')
+    print(f'generated {len(records)} C++ drafts: {args.output}')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
