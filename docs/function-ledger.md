@@ -7,8 +7,14 @@
 | `0x0040EBD7` | Move the text-layout cursor to X then Y | `move_text_to` | `differential-verified` |
 | `0x0040EBFC` | Wrap the saved start-of-line X coordinate | `move_text_line_start_x` | `differential-verified` |
 | `0x0040EC3F` | Commit the line start and conditionally advance Y | `advance_text_line` | `differential-verified` |
+| `0x0040ECF4` | Store the shadow palette index | `set_text_shadow_index` | `differential-verified` |
+| `0x0040ED0A` | Store the shadow-enable flag | `set_text_shadow_enabled` | `differential-verified` |
+| `0x0040ED20` | Store the glyph render mode | `set_text_render_mode` | `differential-verified` |
+| `0x0040ED6D` | Store a checked and truncated line height | `set_text_line_height` | `differential-verified` |
+| `0x0040ED8C` | Store the checked text right limit | `set_text_right_limit` | `differential-verified` |
+| `0x0040EDAB` | Reset the text right limit to `0x9F` | `reset_text_right_limit` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
-The text-layout group has also passed 25 native differential vectors recorded
+The text-layout group has also passed 40 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window function
 still has boundary tests only and remains a draft.

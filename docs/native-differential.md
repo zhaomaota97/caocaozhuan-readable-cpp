@@ -2,8 +2,9 @@
 
 The C++ implementation is tested against the shipped 32-bit Windows executable,
 not against Ghidra pseudocode. The first suite covers the text-layout cursor
-functions at `0x0040EB54`, `0x0040EB97`, `0x0040EBD7`, `0x0040EBFC` and
-`0x0040EC3F`.
+and option functions at `0x0040EB54`, `0x0040EB97`, `0x0040EBD7`,
+`0x0040EBFC`, `0x0040EC3F`, `0x0040ECF4`, `0x0040ED0A`, `0x0040ED20`,
+`0x0040ED6D`, `0x0040ED8C` and `0x0040EDAB`.
 
 The runner starts a suspended copy of `Ekd5.exe` in its normal resource
 directory, installs small x86 thiscall trampolines with Frida, invokes the

@@ -22,8 +22,14 @@ struct TextLayoutCursor {
   std::uint32_t bottom{0};
   // +0x1C
   std::uint32_t line_start_x{0};
+  // +0x20, consumed as the shadow palette index when shadowing is enabled.
+  std::uint32_t shadow_index{0};
   // +0x24
   std::uint8_t line_height{0};
+  // +0x34, non-zero enables the shadow pass in native text drawing.
+  std::uint32_t shadow_enabled{0};
+  // +0x38, passed through to the native glyph renderer.
+  std::uint32_t render_mode{0};
 };
 
 // Native function 0x0040EB54. The original subtracts an unsigned inclusive
@@ -46,5 +52,29 @@ void move_text_line_start_x(TextLayoutCursor& cursor,
 // Native function 0x0040EC3F. Commits the line-start X and advances Y by the
 // unsigned byte at +0x24 only when the result does not exceed the bottom.
 void advance_text_line(TextLayoutCursor& cursor) noexcept;
+
+// Native function 0x0040ECF4.
+void set_text_shadow_index(TextLayoutCursor& cursor,
+                           std::uint32_t index) noexcept;
+
+// Native function 0x0040ED0A.
+void set_text_shadow_enabled(TextLayoutCursor& cursor,
+                             std::uint32_t enabled) noexcept;
+
+// Native function 0x0040ED20.
+void set_text_render_mode(TextLayoutCursor& cursor,
+                          std::uint32_t mode) noexcept;
+
+// Native function 0x0040ED6D. Values above 0x3C8 are ignored; accepted values
+// are truncated to the native one-byte field.
+void set_text_line_height(TextLayoutCursor& cursor,
+                          std::uint32_t height) noexcept;
+
+// Native function 0x0040ED8C. Values above 0x9F are ignored.
+void set_text_right_limit(TextLayoutCursor& cursor,
+                          std::uint32_t right) noexcept;
+
+// Native function 0x0040EDAB.
+void reset_text_right_limit(TextLayoutCursor& cursor) noexcept;
 
 }  // namespace caocao::native

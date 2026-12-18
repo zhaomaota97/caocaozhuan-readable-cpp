@@ -4,4 +4,10 @@ address	state	source	behaviour
 0x0040EBD7	differential-verified	src/native/text_layout_cursor.cpp	Move the text-layout cursor to X then Y
 0x0040EBFC	differential-verified	src/native/text_layout_cursor.cpp	Wrap the saved start-of-line X coordinate into the horizontal range
 0x0040EC3F	differential-verified	src/native/text_layout_cursor.cpp	Commit line-start X and advance Y when the bottom bound permits it
+0x0040ECF4	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow palette index
+0x0040ED0A	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow-enable flag
+0x0040ED20	differential-verified	src/native/text_layout_cursor.cpp	Store the glyph render mode
+0x0040ED6D	differential-verified	src/native/text_layout_cursor.cpp	Store a checked and truncated line height
+0x0040ED8C	differential-verified	src/native/text_layout_cursor.cpp	Store the checked text right limit
+0x0040EDAB	differential-verified	src/native/text_layout_cursor.cpp	Reset the text right limit to 0x9F
 0x0046F9BA	cxx-draft	src/native/window_placement.cpp	Place a floating window from cursor and desktop metrics

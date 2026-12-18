@@ -73,6 +73,12 @@ const moveY = makeThiscallWrapper(0xEB97, 4);
 const moveTo = makeThiscallWrapper(0xEBD7, 0);
 const lineStart = makeThiscallWrapper(0xEBFC, 4);
 const advance = makeThiscallWrapper(0xEC3F, 8);
+const setShadowIndex = makeThiscallWrapper(0xECF4, 4);
+const setShadowEnabled = makeThiscallWrapper(0xED0A, 4);
+const setRenderMode = makeThiscallWrapper(0xED20, 4);
+const setLineHeight = makeThiscallWrapper(0xED6D, 4);
+const setRightLimit = makeThiscallWrapper(0xED8C, 4);
+const resetRightLimit = makeThiscallWrapper(0xEDAB, 8);
 
 function makeState(vector) {
   const state = Memory.alloc(0x100);
@@ -106,11 +112,29 @@ function snapshot(vector) {
     case 'advance':
       advance(state, 0, 0);
       break;
+    case 'set_line_height':
+      setLineHeight(state, vector.argument_x, 0);
+      break;
+    case 'set_right_limit':
+      setRightLimit(state, vector.argument_x, 0);
+      break;
+    case 'reset_right_limit':
+      resetRightLimit(state, 0, 0);
+      break;
+    case 'set_shadow_index':
+      setShadowIndex(state, vector.argument_x, 0);
+      break;
+    case 'set_shadow_enabled':
+      setShadowEnabled(state, vector.argument_x, 0);
+      break;
+    case 'set_render_mode':
+      setRenderMode(state, vector.argument_x, 0);
+      break;
     default:
       throw new Error('unknown operation: ' + vector.operation);
   }
   let bytes = '';
-  for (let i = 0; i < 0x28; i++) {
+  for (let i = 0; i < 0x40; i++) {
     bytes += state.add(i).readU8().toString(16).padStart(2, '0');
   }
   return vector.case + '\t' + vector.operation + '\t' +
@@ -209,7 +233,9 @@ def main():
         'outputSha256': output_digest,
         'functions': [
             '0x0040EB54', '0x0040EB97', '0x0040EBD7',
-            '0x0040EBFC', '0x0040EC3F',
+            '0x0040EBFC', '0x0040EC3F', '0x0040ECF4',
+            '0x0040ED0A', '0x0040ED20', '0x0040ED6D',
+            '0x0040ED8C', '0x0040EDAB',
         ],
     }
     if args.output:

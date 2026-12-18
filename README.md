@@ -40,8 +40,8 @@ rewriting the game logic again.
 
 ## Current status
 
-The repository is at the reconstruction baseline, not a completed game. Five
-text-layout cursor functions have passed native differential snapshots against
+The repository is at the reconstruction baseline, not a completed game. Eleven
+text-layout state functions have passed native differential snapshots against
 the shipped executable. The floating-window placement used by native function
 `0x46F9BA` has deterministic boundary tests but still requires native
 differential verification.

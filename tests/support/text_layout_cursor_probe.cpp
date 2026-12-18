@@ -27,7 +27,7 @@ void write_u32(std::uint8_t* bytes, std::size_t offset,
 }
 
 void print_snapshot(const Vector& vector) {
-  std::uint8_t bytes[0x28]{};
+  std::uint8_t bytes[0x40]{};
   write_u32(bytes, 0x04, vector.cursor.cursor_x);
   write_u32(bytes, 0x08, vector.cursor.cursor_y);
   write_u32(bytes, 0x0C, vector.cursor.left);
@@ -35,7 +35,10 @@ void print_snapshot(const Vector& vector) {
   write_u32(bytes, 0x14, vector.cursor.top);
   write_u32(bytes, 0x18, vector.cursor.bottom);
   write_u32(bytes, 0x1C, vector.cursor.line_start_x);
+  write_u32(bytes, 0x20, vector.cursor.shadow_index);
   bytes[0x24] = vector.cursor.line_height;
+  write_u32(bytes, 0x34, vector.cursor.shadow_enabled);
+  write_u32(bytes, 0x38, vector.cursor.render_mode);
 
   std::cout << vector.name << '\t' << vector.operation << '\t'
             << vector.cursor.cursor_x << '\t' << vector.cursor.cursor_y << '\t'
@@ -81,6 +84,24 @@ int main(int argc, char* argv[]) {
                                              vector.argument_x);
     } else if (vector.operation[0] == 'a') {
       caocao::native::advance_text_line(vector.cursor);
+    } else if (vector.operation[0] == 'r') {
+      caocao::native::reset_text_right_limit(vector.cursor);
+    } else if (vector.operation[4] == 'l') {
+      caocao::native::set_text_line_height(vector.cursor,
+                                           vector.argument_x);
+    } else if (vector.operation[4] == 'r' &&
+               vector.operation[5] == 'i') {
+      caocao::native::set_text_right_limit(vector.cursor,
+                                           vector.argument_x);
+    } else if (vector.operation[4] == 'r') {
+      caocao::native::set_text_render_mode(vector.cursor,
+                                           vector.argument_x);
+    } else if (vector.operation[11] == 'i') {
+      caocao::native::set_text_shadow_index(vector.cursor,
+                                            vector.argument_x);
+    } else if (vector.operation[11] == 'e') {
+      caocao::native::set_text_shadow_enabled(vector.cursor,
+                                              vector.argument_x);
     } else {
       return 2;
     }

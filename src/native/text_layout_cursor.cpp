@@ -46,4 +46,37 @@ void advance_text_line(TextLayoutCursor& cursor) noexcept {
   }
 }
 
+void set_text_shadow_index(TextLayoutCursor& cursor,
+                           std::uint32_t index) noexcept {
+  cursor.shadow_index = index;
+}
+
+void set_text_shadow_enabled(TextLayoutCursor& cursor,
+                             std::uint32_t enabled) noexcept {
+  cursor.shadow_enabled = enabled;
+}
+
+void set_text_render_mode(TextLayoutCursor& cursor,
+                          std::uint32_t mode) noexcept {
+  cursor.render_mode = mode;
+}
+
+void set_text_line_height(TextLayoutCursor& cursor,
+                          std::uint32_t height) noexcept {
+  if (height <= 0x3C8U) {
+    cursor.line_height = static_cast<std::uint8_t>(height);
+  }
+}
+
+void set_text_right_limit(TextLayoutCursor& cursor,
+                          std::uint32_t right) noexcept {
+  if (right < 0xA0U) {
+    cursor.right = right;
+  }
+}
+
+void reset_text_right_limit(TextLayoutCursor& cursor) noexcept {
+  cursor.right = 0x9FU;
+}
+
 }  // namespace caocao::native

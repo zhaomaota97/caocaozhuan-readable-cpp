@@ -9,6 +9,12 @@ using caocao::native::move_text_line_start_x;
 using caocao::native::move_text_to;
 using caocao::native::move_text_x;
 using caocao::native::move_text_y;
+using caocao::native::reset_text_right_limit;
+using caocao::native::set_text_line_height;
+using caocao::native::set_text_render_mode;
+using caocao::native::set_text_right_limit;
+using caocao::native::set_text_shadow_enabled;
+using caocao::native::set_text_shadow_index;
 using caocao::native::TextLayoutCursor;
 
 namespace {
@@ -82,6 +88,31 @@ int main() {
     cursor.cursor_y = 67;
     advance_text_line(cursor);
     check(cursor.cursor_y == 67);
+  }
+  {
+    auto cursor = make_cursor();
+    set_text_shadow_index(cursor, 0x2AU);
+    set_text_shadow_enabled(cursor, 1);
+    set_text_render_mode(cursor, 0x43U);
+    check(cursor.shadow_index == 0x2AU);
+    check(cursor.shadow_enabled == 1);
+    check(cursor.render_mode == 0x43U);
+  }
+  {
+    auto cursor = make_cursor();
+    set_text_line_height(cursor, 0x3C8U);
+    check(cursor.line_height == 0xC8U);
+    set_text_line_height(cursor, 0x3C9U);
+    check(cursor.line_height == 0xC8U);
+  }
+  {
+    auto cursor = make_cursor();
+    set_text_right_limit(cursor, 0x9FU);
+    check(cursor.right == 0x9FU);
+    set_text_right_limit(cursor, 0xA0U);
+    check(cursor.right == 0x9FU);
+    reset_text_right_limit(cursor);
+    check(cursor.right == 0x9FU);
   }
   return 0;
 }
