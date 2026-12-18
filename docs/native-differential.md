@@ -79,3 +79,10 @@ Rows may also inject a modeled global value before the call. Native and C++
 snapshots then compare the global after the function, allowing consume/clear
 and flag predicates to exercise both branches while preserving the same state
 model on both sides.
+
+Renderer vectors snapshot the selected entries from the native parallel BSS
+arrays at `0x4B9220`, `0x4B9AE0`, `0x4B88B8` and `0x4B8278`. The C++ model keeps
+those arrays in one shared address window so index arithmetic and adjacent
+layout match the native image. The text-conversion clear vector additionally
+compares all 257 bytes beginning at `0x4BCDE8` and the six following code-page
+fields after the call.

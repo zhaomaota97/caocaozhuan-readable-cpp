@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 
 namespace caocao::native {
@@ -36,6 +37,21 @@ struct GlobalStateSnapshot {
   std::uint8_t value_4ac63c;
 };
 
+struct RendererGlobalSnapshot {
+  std::uint32_t current_surface_index;
+  std::uint32_t surface_width_4b9220;
+  std::uint32_t surface_height_4b9ae0;
+  std::uint32_t surface_mode_4b88b8;
+  std::uint32_t surface_mask_4b8278;
+  std::array<std::uint8_t, 0x101> text_conversion_block_4bcde8;
+  std::uint32_t text_codepage_4bcff0;
+  std::uint32_t text_wide_encoding_4bd884;
+  std::uint32_t text_default_char_4bcff4;
+  std::uint32_t text_lead_byte_1_4bcff8;
+  std::uint32_t text_lead_byte_2_4bcffc;
+  std::uint32_t text_lead_byte_3_4bd000;
+};
+
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 std::uint32_t clear_global_4bcb88() noexcept;
 std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept;
@@ -69,8 +85,13 @@ void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept;
 bool global_byte_4ac63c_equals_3_40b922() noexcept;
 std::uint32_t coordinate_within_global_limits_435cd1(
     const std::uint8_t* coordinate) noexcept;
+void read_selected_surface_dimensions_47d1a5(
+    std::uint32_t* width, std::uint32_t* height) noexcept;
+void set_selected_surface_mode_47d1ca(std::uint32_t value) noexcept;
+void clear_text_conversion_state_483790() noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
 GlobalStateSnapshot global_state_snapshot() noexcept;
+RendererGlobalSnapshot renderer_global_state_snapshot() noexcept;
 
 }  // namespace caocao::native

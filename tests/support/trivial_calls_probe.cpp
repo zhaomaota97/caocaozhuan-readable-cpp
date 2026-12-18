@@ -604,6 +604,17 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         vector.argument0)};
     case 0x00480FF0: return {address, kU32, exchange_global_4bcc48(
         vector.argument0)};
+    case 0x0047D1A5:
+      read_selected_surface_dimensions_47d1a5(
+          static_cast<std::uint32_t*>(argument_buffers[0]),
+          static_cast<std::uint32_t*>(argument_buffers[1]));
+      return {address, kVoid, 0};
+    case 0x0047D1CA:
+      set_selected_surface_mode_47d1ca(vector.argument0);
+      return {address, kVoid, 0};
+    case 0x00483790:
+      clear_text_conversion_state_483790();
+      return {address, kVoid, 0};
     case 0x0040B73E: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_u32_pair_40b73e(
             self, vector.argument0, vector.argument1)), self)};
@@ -1465,6 +1476,27 @@ int main(int argc, char** argv) {
     for (const auto& buffer : argument_buffers) {
       for (const std::uint8_t byte : buffer) {
         std::cout << std::setw(2) << static_cast<unsigned>(byte);
+      }
+    }
+    const auto renderer = caocao::native::renderer_global_state_snapshot();
+    std::cout << std::setw(8) << renderer.current_surface_index;
+    std::cout << std::setw(8) << renderer.surface_width_4b9220;
+    std::cout << std::setw(8) << renderer.surface_height_4b9ae0;
+    std::cout << std::setw(8) << renderer.surface_mode_4b88b8;
+    std::cout << std::setw(8) << renderer.surface_mask_4b8278;
+    if (vector.address == 0x00483790U) {
+      for (const std::uint8_t byte :
+           renderer.text_conversion_block_4bcde8) {
+        std::cout << std::setw(2) << static_cast<unsigned>(byte);
+      }
+      for (const std::uint32_t value : {
+               renderer.text_codepage_4bcff0,
+               renderer.text_wide_encoding_4bd884,
+               renderer.text_default_char_4bcff4,
+               renderer.text_lead_byte_1_4bcff8,
+               renderer.text_lead_byte_2_4bcffc,
+               renderer.text_lead_byte_3_4bd000}) {
+        std::cout << std::setw(8) << value;
       }
     }
     std::cout << '\n';

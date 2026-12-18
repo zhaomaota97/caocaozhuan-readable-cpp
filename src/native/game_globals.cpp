@@ -2,6 +2,11 @@
 
 #include <caocao/native/input_queue.hpp>
 
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstring>
+
 namespace caocao::native {
 
 namespace {
@@ -35,6 +40,51 @@ std::uint32_t global_498070 = 0;
 std::uint8_t global_4b422c = 0;
 std::uint8_t global_4b422d = 0;
 std::uint8_t global_4ac63c = 0;
+std::uint32_t global_4bd044 = 0;
+
+// The renderer keeps parallel arrays in one zero-initialized native BSS range.
+// Preserve that shared address space so indexing one array cannot accidentally
+// diverge from the adjacent arrays used by later reconstructed functions.
+constexpr std::uint32_t kRendererBssBase = 0x004b75c0U;
+constexpr std::size_t kRendererBssSize = 0x3000U;
+std::array<std::uint8_t, kRendererBssSize> renderer_bss{};
+
+constexpr std::uint32_t kTextConversionBlockBase = 0x004bcde8U;
+constexpr std::size_t kTextConversionBlockSize = 0x101U;
+std::array<std::uint8_t, kTextConversionBlockSize> text_conversion_block{};
+
+std::uint32_t global_4bcff0 = 0;
+std::uint32_t global_4bd884 = 0;
+std::uint32_t global_4bcff4 = 0;
+std::uint32_t global_4bcff8 = 0;
+std::uint32_t global_4bcffc = 0;
+std::uint32_t global_4bd000 = 0;
+
+bool renderer_bss_contains(std::uint32_t address,
+                           std::size_t width) noexcept {
+  const std::uint32_t delta = address - kRendererBssBase;
+  return delta <= kRendererBssSize - width;
+}
+
+std::uint32_t read_renderer_u32(std::uint32_t address) noexcept {
+  if (!renderer_bss_contains(address, sizeof(std::uint32_t))) return 0;
+  const auto offset = static_cast<std::size_t>(address - kRendererBssBase);
+  std::uint32_t value = 0;
+  std::memcpy(&value, renderer_bss.data() + offset, sizeof(value));
+  return value;
+}
+
+void write_renderer_u32(std::uint32_t address,
+                        std::uint32_t value) noexcept {
+  if (!renderer_bss_contains(address, sizeof(value))) return;
+  const auto offset = static_cast<std::size_t>(address - kRendererBssBase);
+  std::memcpy(renderer_bss.data() + offset, &value, sizeof(value));
+}
+
+std::uint32_t advance_address(std::uint32_t base,
+                              std::uint32_t index) noexcept {
+  return base + index * sizeof(std::uint32_t);
+}
 
 }  // namespace
 
@@ -155,10 +205,59 @@ std::uint32_t coordinate_within_global_limits_435cd1(
              : 0U;
 }
 
+void read_selected_surface_dimensions_47d1a5(
+    std::uint32_t* width, std::uint32_t* height) noexcept {
+  const std::uint32_t width_index = global_4bd044;
+  *width = read_renderer_u32(
+      advance_address(0x004b9220U, width_index));
+
+  // The native function reloads the index before reading the second parallel
+  // array. Keep both loads instead of assuming the global cannot change.
+  const std::uint32_t height_index = global_4bd044;
+  *height = read_renderer_u32(
+      advance_address(0x004b9ae0U, height_index));
+}
+
+void set_selected_surface_mode_47d1ca(std::uint32_t value) noexcept {
+  const std::uint32_t index = global_4bd044;
+  write_renderer_u32(advance_address(0x004b88b8U, index), value);
+
+  const std::int32_t signed_value = std::bit_cast<std::int32_t>(value);
+  if (signed_value <= 3) {
+    // x86 masks the CL shift count to five bits. The recovered instruction is
+    // SAR on the positive constant 0x0f, after a 32-bit subtraction.
+    const std::uint32_t shift_count = (3U - value) & 0x1fU;
+    const std::uint32_t mask = 0x0fU >> shift_count;
+    write_renderer_u32(advance_address(0x004b8278U, index), mask);
+  }
+}
+
+void clear_text_conversion_state_483790() noexcept {
+  text_conversion_block.fill(0);
+  global_4bcff0 = 0;
+  global_4bd884 = 0;
+  global_4bcff4 = 0;
+  global_4bcff8 = 0;
+  global_4bcffc = 0;
+  global_4bd000 = 0;
+}
+
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
   if (address >= 0x004ba3c0U && address < 0x004ba3e0U) {
     set_differential_input_queue_value(address, value);
+    return;
+  }
+  if (renderer_bss_contains(address, sizeof(value))) {
+    write_renderer_u32(address, value);
+    return;
+  }
+  if (address >= kTextConversionBlockBase &&
+      address - kTextConversionBlockBase <=
+          kTextConversionBlockSize - sizeof(value)) {
+    const auto offset = static_cast<std::size_t>(
+        address - kTextConversionBlockBase);
+    std::memcpy(text_conversion_block.data() + offset, &value, sizeof(value));
     return;
   }
   switch (address) {
@@ -172,6 +271,13 @@ void set_differential_global_value(std::uint32_t address,
       break;
     case 0x004b422dU: global_4b422d = static_cast<std::uint8_t>(value); break;
     case 0x004ac63cU: global_4ac63c = static_cast<std::uint8_t>(value); break;
+    case 0x004bd044U: global_4bd044 = value; break;
+    case 0x004bcff0U: global_4bcff0 = value; break;
+    case 0x004bd884U: global_4bd884 = value; break;
+    case 0x004bcff4U: global_4bcff4 = value; break;
+    case 0x004bcff8U: global_4bcff8 = value; break;
+    case 0x004bcffcU: global_4bcffc = value; break;
+    case 0x004bd000U: global_4bd000 = value; break;
     case 0x004bc01cU:
     case 0x004bc020U:
     case 0x004bc024U:
@@ -190,6 +296,22 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
           global_4af488, global_4a1120, global_498070, global_4b422c,
           global_4b422d, global_4ac63c};
+}
+
+RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
+  const std::uint32_t index = global_4bd044;
+  return {index,
+          read_renderer_u32(advance_address(0x004b9220U, index)),
+          read_renderer_u32(advance_address(0x004b9ae0U, index)),
+          read_renderer_u32(advance_address(0x004b88b8U, index)),
+          read_renderer_u32(advance_address(0x004b8278U, index)),
+          text_conversion_block,
+          global_4bcff0,
+          global_4bd884,
+          global_4bcff4,
+          global_4bcff8,
+          global_4bcffc,
+          global_4bd000};
 }
 
 }  // namespace caocao::native

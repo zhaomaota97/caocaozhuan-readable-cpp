@@ -2,6 +2,7 @@
 #include <caocao/native/game_globals.hpp>
 
 #include <array>
+#include <cstdio>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -9,7 +10,10 @@
 namespace {
 
 void expect_equal(std::uint32_t actual, std::uint32_t expected) {
-  if (actual != expected) std::abort();
+  if (actual != expected) {
+    std::fprintf(stderr, "expected 0x%08x, got 0x%08x\n", expected, actual);
+    std::abort();
+  }
 }
 
 void expect_byte(const std::array<std::uint8_t, 128>& object, std::size_t offset,
@@ -186,5 +190,51 @@ int main() {
   expect_equal(global_state_snapshot().value_4abf98, 0);
   expect_equal(global_state_snapshot().value_4af4bc, 0);
   expect_equal(global_state_snapshot().value_498074, 0);
+
+  set_differential_global_value(0x004bd044U, 70);
+  set_differential_global_value(0x004b9220U + 70U * 4U, 0x11223344U);
+  set_differential_global_value(0x004b9ae0U + 70U * 4U, 0x55667788U);
+  std::uint32_t surface_width = 0;
+  std::uint32_t surface_height = 0;
+  read_selected_surface_dimensions_47d1a5(&surface_width, &surface_height);
+  expect_equal(surface_width, 0x11223344U);
+  expect_equal(surface_height, 0x55667788U);
+
+  set_selected_surface_mode_47d1ca(0);
+  auto renderer_state = renderer_global_state_snapshot();
+  expect_equal(renderer_state.surface_mode_4b88b8, 0);
+  expect_equal(renderer_state.surface_mask_4b8278, 1);
+  set_selected_surface_mode_47d1ca(1);
+  expect_equal(renderer_global_state_snapshot().surface_mask_4b8278, 3);
+  set_selected_surface_mode_47d1ca(2);
+  expect_equal(renderer_global_state_snapshot().surface_mask_4b8278, 7);
+  set_selected_surface_mode_47d1ca(3);
+  expect_equal(renderer_global_state_snapshot().surface_mask_4b8278, 15);
+  set_selected_surface_mode_47d1ca(4);
+  renderer_state = renderer_global_state_snapshot();
+  expect_equal(renderer_state.surface_mode_4b88b8, 4);
+  expect_equal(renderer_state.surface_mask_4b8278, 15);
+  set_selected_surface_mode_47d1ca(0x80000000U);
+  expect_equal(renderer_global_state_snapshot().surface_mask_4b8278, 1);
+
+  set_differential_global_value(0x004bcde8U, 0x11111111U);
+  set_differential_global_value(0x004bcee4U, 0x22222222U);
+  set_differential_global_value(0x004bcff0U, 0x33333333U);
+  set_differential_global_value(0x004bd884U, 0x44444444U);
+  set_differential_global_value(0x004bcff4U, 0x55555555U);
+  set_differential_global_value(0x004bcff8U, 0x66666666U);
+  set_differential_global_value(0x004bcffcU, 0x77777777U);
+  set_differential_global_value(0x004bd000U, 0x88888888U);
+  clear_text_conversion_state_483790();
+  renderer_state = renderer_global_state_snapshot();
+  for (const std::uint8_t byte : renderer_state.text_conversion_block_4bcde8) {
+    expect_equal(byte, 0);
+  }
+  expect_equal(renderer_state.text_codepage_4bcff0, 0);
+  expect_equal(renderer_state.text_wide_encoding_4bd884, 0);
+  expect_equal(renderer_state.text_default_char_4bcff4, 0);
+  expect_equal(renderer_state.text_lead_byte_1_4bcff8, 0);
+  expect_equal(renderer_state.text_lead_byte_2_4bcffc, 0);
+  expect_equal(renderer_state.text_lead_byte_3_4bd000, 0);
   return 0;
 }

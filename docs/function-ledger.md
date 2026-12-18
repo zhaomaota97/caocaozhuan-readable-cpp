@@ -47,6 +47,9 @@
 | `0x004807F0` | Move overlapping bytes and return the destination | `move_bytes_4807f0` | `differential-verified` |
 | `0x0040B900` | Write the low argument byte to global byte `0x4AC63C` | `write_global_byte_4ac63c_40b900` | `differential-verified` |
 | `0x0040B922` | Test whether global byte `0x4AC63C` equals three | `global_byte_4ac63c_equals_3_40b922` | `differential-verified` |
+| `0x0047D1A5` | Read the selected surface width and height from two native renderer arrays | `read_selected_surface_dimensions_47d1a5` | `differential-verified` |
+| `0x0047D1CA` | Store the selected surface mode and derive its mask with the native five-bit shift count | `set_selected_surface_mode_47d1ca` | `differential-verified` |
+| `0x00483790` | Clear the 257-byte text conversion block and six code-page state fields | `clear_text_conversion_state_483790` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
 The text-layout group has also passed 40 native differential vectors recorded
@@ -336,3 +339,12 @@ The indexed member-address resolver `0x004826F0` passes three targeted native
 differential vectors, bringing the suite to 1,884 vectors. Coverage includes an
 active nested member, a negative index sentinel, zero-valued member data, and a
 large base delta whose 32-bit result wraps.
+
+The renderer-state pair `0x0047D1A5`/`0x0047D1CA` and text-conversion clear
+`0x00483790` pass 32 targeted native differential vectors, bringing the suite
+to 1,916 vectors. The differential model now preserves the relative layout of
+the renderer's zero-initialized BSS arrays instead of rebuilding them as
+unrelated C++ containers. Coverage includes several non-zero indices, two
+output pointers, signed mode branches, `SAR` values around zero and negative
+arguments, the x86 five-bit shift-count mask, and the complete 257-byte clear
+region plus all six adjacent code-page fields.
