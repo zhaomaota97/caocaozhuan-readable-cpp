@@ -36,5 +36,12 @@ int main() {
   for (std::size_t index = 0; index < overlap.size(); ++index) {
     expect(overlap[index] == backward[index]);
   }
+
+  overlap = {1, 2, 3, 4, 5, 6, 7, 8};
+  expect(move_bytes_4807f0(overlap.data(), overlap.data() + 2, 5) ==
+         overlap.data());
+  for (std::size_t index = 0; index < overlap.size(); ++index) {
+    expect(overlap[index] == backward[index]);
+  }
   return 0;
 }

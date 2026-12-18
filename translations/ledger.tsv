@@ -567,3 +567,9 @@ address	state	source	behaviour
 0x0047FDFF	differential-verified	src/native/text_scanning.cpp	Consume a recognized numeric suffix
 0x0047FCFD	differential-verified	src/native/memory_copy.cpp	Copy bytes through the native move helper argument order
 0x004819E0	differential-verified	src/native/memory_copy.cpp	Move overlapping bytes and return the destination pointer
+0x0047F5F9	differential-verified	src/native/image_memory.cpp	Fill an image with zero or 0x10 according to mode 7
+0x0047F61D	differential-verified	src/native/image_memory.cpp	Fill a fixed number of strided rows with one byte
+0x0047F649	differential-verified	src/native/image_memory.cpp	Copy strided rows using native destination-then-source order
+0x0047F794	differential-verified	src/native/image_memory.cpp	Copy strided rows using the reversed stride argument mapping
+0x0047FBC3	differential-verified	src/native/text_scanning.cpp	Format a signed value with a decimal sign before formatting
+0x004807F0	differential-verified	src/native/memory_copy.cpp	Move overlapping bytes and return the destination pointer

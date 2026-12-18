@@ -17,6 +17,18 @@ std::uint8_t* format_radix_47fbf4(std::uint32_t value, std::uint8_t* output,
   return output + 1;
 }
 
+std::uint8_t* format_signed_radix_47fbc3(std::uint32_t value,
+                                        std::uint8_t* output,
+                                        std::uint32_t radix) noexcept {
+  auto* result = output;
+  if (static_cast<std::int32_t>(value) < 0 && radix == 10) {
+    *output++ = '-';
+    value = 0U - value;
+  }
+  format_radix_47fbf4(value, output, radix);
+  return result;
+}
+
 char* append_zero_string_47fca0(char* output, const char* source) noexcept {
   const auto length = string_length_47fc5a(output);
   string_copy_47fc7d(output + length, source);

@@ -23,6 +23,19 @@ int main() {
   expect(std::strcmp(reinterpret_cast<const char*>(formatted.data()),
                      expected_number.data()) == 0);
 
+  std::array<std::uint8_t, 16> signed_format{};
+  expect(format_signed_radix_47fbc3(
+             0xffffffffU, signed_format.data(), 10) == signed_format.data());
+  const std::array<char, 3> expected_signed_negative{'-', '1', 0};
+  expect(std::strcmp(reinterpret_cast<const char*>(signed_format.data()),
+                     expected_signed_negative.data()) == 0);
+  expect(format_signed_radix_47fbc3(
+             0xffffffffU, signed_format.data(), 16) == signed_format.data());
+  const std::array<char, 9> expected_signed_hex{
+      'f', 'f', 'f', 'f', 'f', 'f', 'f', 'f', 0};
+  expect(std::strcmp(reinterpret_cast<const char*>(signed_format.data()),
+                     expected_signed_hex.data()) == 0);
+
   std::array<char, 32> appended{'a', 'b', 0};
   const std::array<char, 3> append_source{'c', 'd', 0};
   expect(append_zero_string_47fca0(appended.data(), append_source.data()) ==

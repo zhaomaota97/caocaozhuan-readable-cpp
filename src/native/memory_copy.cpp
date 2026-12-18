@@ -14,4 +14,9 @@ void* move_bytes_4819e0(void* destination, const void* source,
   return std::memmove(destination, source, size);
 }
 
+void* move_bytes_4807f0(void* destination, const void* source,
+                        std::uint32_t size) noexcept {
+  return std::memmove(destination, source, size);
+}
+
 }  // namespace caocao::native

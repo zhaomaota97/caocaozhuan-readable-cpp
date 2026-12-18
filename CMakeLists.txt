@@ -6,6 +6,7 @@ add_library(caocao_core
   src/native/exact_helpers.cpp
   src/native/game_globals.cpp
   src/native/game_record.cpp
+  src/native/image_memory.cpp
   src/native/input_queue.cpp
   src/native/memory_copy.cpp
   src/native/pixel_operations.cpp
@@ -161,4 +162,8 @@ if(BUILD_TESTING)
   add_executable(memory_copy_test tests/memory_copy_test.cpp)
   target_link_libraries(memory_copy_test PRIVATE caocao_core)
   add_test(NAME memory_copy COMMAND memory_copy_test)
+
+  add_executable(image_memory_test tests/image_memory_test.cpp)
+  target_link_libraries(image_memory_test PRIVATE caocao_core)
+  add_test(NAME image_memory COMMAND image_memory_test)
 endif()

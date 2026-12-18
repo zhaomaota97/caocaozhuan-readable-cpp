@@ -22,9 +22,14 @@
 | `0x0047F8AC` | Pack low nibbles into bytes and emit the high-nibble tail | `pack_nibbles_47f8ac` | `differential-verified` |
 | `0x0047F210` | Truncate the argument byte and enqueue it as a word | `enqueue_input_byte_47f210` | `differential-verified` |
 | `0x0047F220` | Enqueue a word into the 16-entry input ring below capacity | `enqueue_input_word_47f220` | `differential-verified` |
+| `0x0047F5F9` | Fill an image with zero or `0x10` according to mode | `fill_image_47f5f9` | `differential-verified` |
+| `0x0047F61D` | Fill a fixed number of strided rows | `fill_rows_47f61d` | `differential-verified` |
+| `0x0047F649` | Copy strided rows using destination-then-source order | `copy_rows_47f649` | `differential-verified` |
+| `0x0047F794` | Copy strided rows using reversed stride arguments | `copy_rows_swapped_stride_47f794` | `differential-verified` |
 | `0x0047FB13` | Return zero for a limit below two or apply unsigned PRNG modulo | `random_modulo_47fb13` | `differential-verified` |
 | `0x0047FB32` | Compare the PRNG value modulo 100 with a threshold | `random_less_than_47fb32` | `differential-verified` |
 | `0x0047FBF4` | Format an unsigned value into uppercase radix digits | `format_radix_47fbf4` | `differential-verified` |
+| `0x0047FBC3` | Format a signed value with a decimal sign | `format_signed_radix_47fbc3` | `differential-verified` |
 | `0x0047FCA0` | Append a NUL-terminated source string | `append_zero_string_47fca0` | `differential-verified` |
 | `0x0047FCFD` | Copy bytes through the native move helper order | `copy_bytes_47fcfd` | `differential-verified` |
 | `0x0047FD40` | Scan and normalize textual option flags | `scan_option_flags_47fd40` | `differential-verified` |
@@ -32,6 +37,7 @@
 | `0x0047FDE2` | Scan an optional decimal fraction after a dot | `scan_optional_dot_decimal_47fde2` | `differential-verified` |
 | `0x0047FDFF` | Consume a recognized numeric suffix | `scan_single_suffix_47fdff` | `differential-verified` |
 | `0x004819E0` | Move overlapping bytes and return the destination | `move_bytes_4819e0` | `differential-verified` |
+| `0x004807F0` | Move overlapping bytes and return the destination | `move_bytes_4807f0` | `differential-verified` |
 | `0x0040B900` | Write the low argument byte to global byte `0x4AC63C` | `write_global_byte_4ac63c_40b900` | `differential-verified` |
 | `0x0040B922` | Test whether global byte `0x4AC63C` equals three | `global_byte_4ac63c_equals_3_40b922` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
@@ -279,3 +285,10 @@ string appending, and overlapping forward moves. Native and C++ snapshots now
 include all queue counters and entries, restore injected pointer-machine bytes
 after recording their normalized displacement, and can point the second
 argument into the first caller buffer to verify overlap behavior directly.
+
+Six further image-memory and signed-formatting helpers pass 15 targeted
+vectors, bringing the suite to 1,792 vectors. They verify mode-dependent image
+clearing, zero-row handling, high-byte truncation in strided fills, the
+opposite destination/source stride mappings at `0x0047F649` and
+`0x0047F794`, decimal sign emission for negative and minimum signed values,
+hex formatting without a sign, and overlapping moves through `0x004807F0`.

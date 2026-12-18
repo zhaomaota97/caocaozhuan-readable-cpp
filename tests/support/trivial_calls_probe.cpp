@@ -3,6 +3,7 @@
 #include <array>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/image_memory.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/pixel_operations.hpp>
@@ -584,6 +585,32 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         random_modulo_47fb13(vector.argument0)};
     case 0x0047FB32: return {address, kU8,
         random_less_than_47fb32(vector.argument0)};
+    case 0x0047F5F9:
+      fill_image_47f5f9(
+          static_cast<std::int32_t>(vector.argument0),
+          static_cast<std::int32_t>(vector.argument1),
+          argument_buffers[2], static_cast<std::int32_t>(vector.argument3));
+      return {address, kVoid, 0};
+    case 0x0047F61D:
+      fill_rows_47f61d(
+          vector.argument0, static_cast<std::int32_t>(vector.argument1),
+          static_cast<std::int32_t>(vector.argument2),
+          static_cast<std::uint8_t>(vector.argument3), argument_buffers[4]);
+      return {address, kVoid, 0};
+    case 0x0047F649:
+      copy_rows_47f649(
+          vector.argument0, static_cast<std::int32_t>(vector.argument1),
+          static_cast<std::int32_t>(vector.argument2),
+          static_cast<std::int32_t>(vector.argument3), argument_buffers[4],
+          argument_buffers[5]);
+      return {address, kVoid, 0};
+    case 0x0047F794:
+      copy_rows_swapped_stride_47f794(
+          vector.argument0, static_cast<std::int32_t>(vector.argument1),
+          static_cast<std::int32_t>(vector.argument2),
+          static_cast<std::int32_t>(vector.argument3), argument_buffers[4],
+          argument_buffers[5]);
+      return {address, kVoid, 0};
     case 0x0040B900:
       write_global_byte_4ac63c_40b900(
           static_cast<std::uint8_t>(vector.argument0));
@@ -911,6 +938,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             static_cast<char*>(argument_buffers[0]),
             static_cast<const char*>(argument_buffers[1]))),
         argument_buffers[0])};
+    case 0x0047FBC3: return {address, kArgument1PointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(format_signed_radix_47fbc3(
+            vector.argument0,
+            static_cast<std::uint8_t*>(argument_buffers[1]),
+            vector.argument2)),
+        argument_buffers[1])};
     case 0x0047FD40: return {address, kU32,
         scan_option_flags_47fd40(
             static_cast<const char**>(argument_buffers[0]))};
@@ -929,6 +962,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       return {address, kVoid, 0};
     case 0x004819E0: return {address, kArgumentPointerOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(move_bytes_4819e0(
+            argument_buffers[0], argument_buffers[1], vector.argument2)),
+        argument_buffers[0])};
+    case 0x004807F0: return {address, kArgumentPointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(move_bytes_4807f0(
             argument_buffers[0], argument_buffers[1], vector.argument2)),
         argument_buffers[0])};
     case 0x0047FC5A: return {address, kU32,
