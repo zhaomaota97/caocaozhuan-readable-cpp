@@ -300,6 +300,86 @@ void initialize_six_fields_42f840(
   store_u32(object, 0x14, 0);
 }
 
+std::uint32_t threshold_from_remainder_468c7d(
+    std::uint32_t value, std::uint32_t threshold) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  if (byte >= 0x27U) return 0;
+  const auto remainder = byte % 3U;
+  if (remainder >= 2U) return 0;
+  const auto limit = (remainder + 1U) * 15U;
+  return limit <= static_cast<std::uint8_t>(threshold) ? 1U : 0U;
+}
+
+void reverse_copy_u16_41edf7(
+    const std::uint8_t* source, std::uint8_t* output,
+    std::uint32_t count) noexcept {
+  const auto word_count = static_cast<std::uint16_t>(count);
+  for (std::uint16_t index = 0; index < word_count; ++index) {
+    output[index] = source[word_count - index - 1U];
+  }
+}
+
+std::uint32_t bounded_string_length_4848c0(
+    const char* text, std::uint32_t capacity) noexcept {
+  const char* cursor = text;
+  std::uint32_t remaining = capacity;
+  if (remaining != 0U) {
+    std::uint32_t previous = remaining - 1U;
+    while (*cursor != '\0') {
+      ++cursor;
+      remaining = previous;
+      --previous;
+      if (remaining == 0U) break;
+    }
+  }
+  return *cursor == '\0'
+             ? static_cast<std::uint32_t>(cursor - text)
+             : capacity;
+}
+
+std::uint32_t parse_integer_47fb4c(const char* text) noexcept {
+  const auto* cursor = reinterpret_cast<const std::uint8_t*>(text);
+  std::uint32_t radix = 10;
+  bool negative = false;
+  auto first = *cursor;
+  if (first == 0x2bU) {
+    ++cursor;
+  } else if (first == 0x2dU) {
+    negative = true;
+    ++cursor;
+  } else if (first == 0x30U) {
+    radix = 8;
+    ++cursor;
+    if (*cursor == 0x78U || *cursor == 0x58U) radix = 16;
+    if (radix == 16U) ++cursor;
+    first = *cursor;
+    if (first == 0) return 0;
+    std::uint32_t value = 0;
+    while (*cursor != 0) {
+      auto digit = static_cast<std::int32_t>(*cursor) - 0x30;
+      if (digit > 9) {
+        digit -= 7;
+        if (digit > 15) digit -= 0x20;
+      }
+      value = value * radix + static_cast<std::uint32_t>(digit);
+      ++cursor;
+    }
+    return value;
+  }
+
+  std::uint32_t value = 0;
+  while (*cursor != 0) {
+    auto digit = static_cast<std::int32_t>(*cursor) - 0x30;
+    if (digit > 9) {
+      digit -= 7;
+      if (digit > 15) digit -= 0x20;
+    }
+    value = value * radix + static_cast<std::uint32_t>(digit);
+    ++cursor;
+  }
+  return negative ? 0U - value : value;
+}
+
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept {
   return (encoded_index & 0xffffU) * 9U + 0x0048B920U;
 }

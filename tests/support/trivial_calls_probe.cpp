@@ -647,6 +647,26 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00435CD1: return {address, kU32,
         coordinate_within_global_limits_435cd1(
             static_cast<const std::uint8_t*>(argument_buffers[0]))};
+    case 0x0040D6E0: return {address, kU8,
+        count_non_ff_entries_40d6e0(self)};
+    case 0x0040D73B: return {address, kU8,
+        count_matching_entries_40d73b(self, vector.argument0)};
+    case 0x00468C7D: return {address, kU32,
+        threshold_from_remainder_468c7d(
+            vector.argument0, vector.argument1)};
+    case 0x0041EDF7:
+      reverse_copy_u16_41edf7(
+          static_cast<const std::uint8_t*>(argument_buffers[0]),
+          static_cast<std::uint8_t*>(argument_buffers[1]),
+          vector.argument2);
+      return {address, kVoid, 0};
+    case 0x004848C0: return {address, kU32,
+        bounded_string_length_4848c0(
+            static_cast<const char*>(argument_buffers[0]),
+            vector.argument1)};
+    case 0x0047FB4C: return {address, kU32,
+        parse_integer_47fb4c(
+            static_cast<const char*>(argument_buffers[0]))};
     case 0x0040948A: return {address, kArgumentPointerOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(copy_two_blocks_40948a(
             self, static_cast<const std::uint8_t*>(argument_buffers[0]))),

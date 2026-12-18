@@ -194,3 +194,11 @@ Two global-state entries verify guarded bit clearing at `0x498070` and strict
 comparison of both coordinate bytes against `0x4B422C` and `0x4B422D`. The
 native worker now snapshots and injects those globals so an incorrect mask,
 branch direction, address width or equality boundary cannot pass.
+
+Six further helpers pass 32 targeted native vectors. Two object scans exercise
+all 200 three-byte entries, including the 0xFF sentinel and both table
+boundaries. The remaining entries cover the modulo-three threshold classifier,
+a low-16-bit reverse copy, bounded C-string length at zero and every
+null-boundary case, and decimal/sign/octal/hexadecimal integer parsing with
+wrap-preserving 32-bit arithmetic. Complete object and caller-buffer snapshots
+make extra writes and incorrect traversal endpoints observable.

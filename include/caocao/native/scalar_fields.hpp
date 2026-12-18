@@ -257,5 +257,8 @@ std::uint8_t indexed_byte_472c30(const void* object,
 std::uint8_t indexed_byte_472c50(const void* object,
                                  std::uint32_t index) noexcept;
 std::uint32_t all_bits_480619() noexcept;
+std::uint8_t count_non_ff_entries_40d6e0(const void* object) noexcept;
+std::uint8_t count_matching_entries_40d73b(
+    const void* object, std::uint32_t value) noexcept;
 
 }  // namespace caocao::native

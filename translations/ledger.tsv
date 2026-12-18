@@ -496,3 +496,9 @@ address	state	source	behaviour
 0x00427F54	differential-verified	src/native/exact_helpers.cpp	Return the low word of an unsigned division by 10000 or its remainder according to the low selector word
 0x0042852F	differential-verified	src/native/game_globals.cpp	Clear one bit of global 0x498070 when the low input word is below 32
 0x00435CD1	differential-verified	src/native/game_globals.cpp	Return one when both coordinate bytes are strictly below their byte globals at 0x4B422C and 0x4B422D
+0x0040D6E0	differential-verified	src/native/scalar_fields.cpp	Count the 200 three-byte table entries whose first byte is not 0xFF
+0x0040D73B	differential-verified	src/native/scalar_fields.cpp	Count the 200 three-byte table entries whose first byte equals the low argument byte
+0x00468C7D	differential-verified	src/native/exact_helpers.cpp	Classify a low byte by its remainder modulo three and compare the derived 15- or 30-unit threshold
+0x0041EDF7	differential-verified	src/native/exact_helpers.cpp	Reverse-copy a source buffer to a destination using the low 16 bits of the count
+0x004848C0	differential-verified	src/native/exact_helpers.cpp	Return the NUL-terminated string length bounded by the caller capacity
+0x0047FB4C	differential-verified	src/native/exact_helpers.cpp	Parse decimal, signed decimal, octal and hexadecimal ASCII integers with native 32-bit wraparound

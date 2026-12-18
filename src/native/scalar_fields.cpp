@@ -1011,4 +1011,26 @@ std::uint8_t indexed_byte_472c50(const void* object,
 
 std::uint32_t all_bits_480619() noexcept { return 0xffffffffU; }
 
+std::uint8_t count_non_ff_entries_40d6e0(const void* object) noexcept {
+  std::uint8_t count = 0;
+  for (std::uint32_t index = 0; index < 200U; ++index) {
+    if (load_u8(object, 0x13U + index * 3U) != 0xffU) {
+      ++count;
+    }
+  }
+  return count;
+}
+
+std::uint8_t count_matching_entries_40d73b(
+    const void* object, std::uint32_t value) noexcept {
+  const auto expected = static_cast<std::uint8_t>(value);
+  std::uint8_t count = 0;
+  for (std::uint32_t index = 0; index < 200U; ++index) {
+    if (load_u8(object, 0x13U + index * 3U) == expected) {
+      ++count;
+    }
+  }
+  return count;
+}
+
 }  // namespace caocao::native

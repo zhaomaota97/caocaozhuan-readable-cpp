@@ -46,6 +46,14 @@ void initialize_six_fields_42f840(
     void* object, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept;
+std::uint32_t threshold_from_remainder_468c7d(
+    std::uint32_t value, std::uint32_t threshold) noexcept;
+void reverse_copy_u16_41edf7(
+    const std::uint8_t* source, std::uint8_t* output,
+    std::uint32_t count) noexcept;
+std::uint32_t bounded_string_length_4848c0(
+    const char* text, std::uint32_t capacity) noexcept;
+std::uint32_t parse_integer_47fb4c(const char* text) noexcept;
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept;
 std::uint32_t record_index_42689a(std::uint32_t record_address) noexcept;
