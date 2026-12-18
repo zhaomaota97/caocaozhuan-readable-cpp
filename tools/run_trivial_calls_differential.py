@@ -153,6 +153,7 @@ CALL_SPECS = {
     0x0041F480: (True, 2, 8, U32),
     0x00481190: (False, 2, 0, PTR_ARGUMENT0),
     0x00483730: (False, 1, 0, U32),
+    0x004826F0: (False, 2, 0, PTR_ARGUMENT0),
     0x0047FB4C: (False, 1, 0, U32),
     0x0042F840: (True, 5, 20, V),
     0x0047F905: (False, 4, 0, V),
@@ -633,6 +634,7 @@ def load_vectors(path):
                     row.get('argument1_indirect_argument0_offset') or '0', 16),
                 'argument1_zero_offset': int(
                     row.get('argument1_zero_offset') or '0', 16),
+                'argument_buffer_edits': row.get('argument_buffer_edits') or '',
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -750,6 +752,20 @@ function snapshot(vector) {
   if (vector.argument1_zero_offset !== 0 &&
       vector.argument1_zero_offset <= vector.argument_buffer_sizes[1]) {
     argumentBuffers[1].add(vector.argument1_zero_offset - 1).writeU8(0);
+  }
+  if (vector.argument_buffer_edits) {
+    for (const edit of vector.argument_buffer_edits.split('|')) {
+      const parts = edit.split(':');
+      const argument = parseInt(parts[0], 10);
+      const offset = parseInt(parts[1], 10);
+      const value = parseInt(parts[2], 16);
+      if (!argumentBuffers[argument] ||
+          offset > vector.argument_buffer_sizes[argument] ||
+          offset + 4 > vector.argument_buffer_sizes[argument]) {
+        throw new Error('invalid argument buffer edit');
+      }
+      argumentBuffers[argument].add(offset).writeU32(value);
+    }
   }
   const hasIndirectArgument0 = vector.argument0_indirect_target !== 0;
   if (hasIndirectArgument0) {

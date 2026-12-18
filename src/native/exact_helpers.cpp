@@ -369,6 +369,28 @@ std::uint32_t map_code_page_to_windows_codepage_483730(
   }
 }
 
+std::uintptr_t indexed_member_address_4826f0(
+    std::uintptr_t base, const std::uint8_t* parameters) noexcept {
+  std::uint32_t base_delta = 0;
+  std::uint32_t member_index = 0;
+  std::uint32_t member_delta = 0;
+  std::memcpy(&base_delta, parameters, sizeof(base_delta));
+  std::memcpy(&member_index, parameters + 4, sizeof(member_index));
+  std::memcpy(&member_delta, parameters + 8, sizeof(member_delta));
+  std::uintptr_t result = base + base_delta;
+  if (static_cast<std::int32_t>(member_index) < 0) return result;
+
+  std::uintptr_t member_base = 0;
+  std::memcpy(&member_base,
+              reinterpret_cast<const void*>(base + member_index),
+              sizeof(member_base));
+  std::uint32_t member_value = 0;
+  std::memcpy(&member_value,
+              reinterpret_cast<const void*>(member_base + member_delta),
+              sizeof(member_value));
+  return result + member_value + member_index;
+}
+
 std::uint32_t parse_integer_47fb4c(const char* text) noexcept {
   const auto* cursor = reinterpret_cast<const std::uint8_t*>(text);
   std::uint32_t radix = 10;

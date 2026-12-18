@@ -98,6 +98,27 @@ int main() {
   expect_equal(map_code_page_to_windows_codepage_483730(0x3b5), 0x412);
   expect_equal(map_code_page_to_windows_codepage_483730(0x3b6), 0x404);
   expect_equal(map_code_page_to_windows_codepage_483730(0x3a5), 0);
+  std::array<std::uint8_t, 64> indexed_member{};
+  const auto nested_pointer = reinterpret_cast<std::uintptr_t>(
+      indexed_member.data() + 32);
+  std::memcpy(indexed_member.data(), &nested_pointer, sizeof(nested_pointer));
+  const std::uint32_t active_parameters[] = {10, 0, 20};
+  std::memcpy(indexed_member.data() + 32, active_parameters,
+              sizeof(active_parameters));
+  const std::uint32_t nested_value = 7;
+  std::memcpy(indexed_member.data() + 52, &nested_value,
+              sizeof(nested_value));
+  expect_equal(indexed_member_address_4826f0(
+                   reinterpret_cast<std::uintptr_t>(indexed_member.data()),
+                   indexed_member.data() + 32),
+               reinterpret_cast<std::uintptr_t>(indexed_member.data()) + 17);
+  const std::uint32_t inactive_parameters[] = {10, 0xffffffffU, 20};
+  std::memcpy(indexed_member.data() + 32, inactive_parameters,
+              sizeof(inactive_parameters));
+  expect_equal(indexed_member_address_4826f0(
+                   reinterpret_cast<std::uintptr_t>(indexed_member.data()),
+                   indexed_member.data() + 32),
+               reinterpret_cast<std::uintptr_t>(indexed_member.data()) + 10);
 
   std::array<std::uint8_t, 128> stores{};
   stores.fill(0xcc);

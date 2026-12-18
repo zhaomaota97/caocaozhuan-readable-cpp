@@ -59,6 +59,8 @@ std::uint32_t parse_digits_advancing_40ea71(
     const std::uint8_t** cursor) noexcept;
 std::uint32_t map_code_page_to_windows_codepage_483730(
     std::uint32_t code_page) noexcept;
+std::uintptr_t indexed_member_address_4826f0(
+    std::uintptr_t base, const std::uint8_t* parameters) noexcept;
 std::uint32_t parse_integer_47fb4c(const char* text) noexcept;
 void unpack_nibbles_47f905(
     std::uint32_t width, std::uint32_t rows,

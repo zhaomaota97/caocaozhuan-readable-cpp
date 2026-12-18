@@ -584,3 +584,4 @@ address	state	source	behaviour
 0x0041F480	differential-verified	src/native/game_globals.cpp	Clear object field 0x14 and succeed only for flag one and the matching global word
 0x00481190	differential-verified	src/native/exact_helpers.cpp	Copy a zero-terminated byte string and return the destination
 0x00483730	differential-verified	src/native/exact_helpers.cpp	Map native East Asian code-page identifiers to Windows code pages
+0x004826F0	differential-verified	src/native/exact_helpers.cpp	Resolve a base plus an optionally indexed nested-member address

@@ -70,6 +70,7 @@ struct Vector {
   std::uint32_t argument0_indirect_target{};
   std::uint32_t argument1_indirect_argument0_offset{};
   std::uint32_t argument1_zero_offset{};
+  std::string argument_buffer_edits;
 };
 
 std::uint32_t parse_hex(const std::string& text) {
@@ -88,6 +89,44 @@ std::uint32_t optional_field(const std::vector<std::string>& fields,
                              std::size_t index) {
   if (index >= fields.size() || fields[index].empty()) return 0;
   return parse_hex(fields[index]);
+}
+
+std::string optional_text(const std::vector<std::string>& fields,
+                          std::size_t index) {
+  if (index >= fields.size()) return {};
+  return fields[index];
+}
+
+void apply_argument_buffer_edits(
+    const std::string& specification,
+    std::array<std::vector<std::uint8_t>, 7>& buffers) {
+  std::size_t item_begin = 0;
+  while (item_begin < specification.size()) {
+    const auto item_end = specification.find('|', item_begin);
+    const auto item = specification.substr(
+        item_begin, item_end == std::string::npos
+                        ? std::string::npos
+                        : item_end - item_begin);
+    const auto argument_end = item.find(':');
+    const auto offset_end = item.find(':', argument_end + 1);
+    if (argument_end == std::string::npos || offset_end == std::string::npos) {
+      throw 2;
+    }
+    const auto argument = static_cast<std::uint32_t>(std::stoul(
+        item.substr(0, argument_end), nullptr, 10));
+    const auto offset = static_cast<std::uint32_t>(std::stoul(
+        item.substr(argument_end + 1, offset_end - argument_end - 1),
+        nullptr, 10));
+    const auto value = parse_hex(item.substr(offset_end + 1));
+    if (argument >= buffers.size() ||
+        offset > buffers[argument].size() ||
+        sizeof(value) > buffers[argument].size() - offset) {
+      throw 2;
+    }
+    std::memcpy(buffers[argument].data() + offset, &value, sizeof(value));
+    if (item_end == std::string::npos) break;
+    item_begin = item_end + 1;
+  }
 }
 
 std::vector<Vector> load_vectors(const char* path) {
@@ -146,6 +185,7 @@ std::vector<Vector> load_vectors(const char* path) {
         optional_field(fields, 50),
         optional_field(fields, 51),
         optional_field(fields, 52),
+        optional_text(fields, 53),
     });
   }
   return vectors;
@@ -749,6 +789,11 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         argument_buffers[0])};
     case 0x00483730: return {address, kU32,
         map_code_page_to_windows_codepage_483730(vector.argument0)};
+    case 0x004826F0: return {address, kArgumentPointerOffset, pointer_delta(
+        indexed_member_address_4826f0(
+            reinterpret_cast<std::uintptr_t>(argument_buffers[0]),
+            static_cast<const std::uint8_t*>(argument_buffers[1])),
+        argument_buffers[0])};
     case 0x0047FB4C: return {address, kU32,
         parse_integer_47fb4c(
             static_cast<const char*>(argument_buffers[0]))};
@@ -1294,6 +1339,8 @@ int main(int argc, char** argv) {
         vector.argument1_zero_offset <= argument_buffers[1].size()) {
       argument_buffers[1][vector.argument1_zero_offset - 1] = 0;
     }
+    apply_argument_buffer_edits(vector.argument_buffer_edits,
+                                argument_buffers);
     const bool has_indirect_argument0 = vector.argument0_indirect_target != 0;
     if (has_indirect_argument0) {
       if (argument_buffers[0].size() < sizeof(std::uintptr_t) ||

@@ -66,10 +66,10 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Five hundred eighty-four native functions have passed differential snapshots against
+Five hundred eighty-five native functions have passed differential snapshots against
 the shipped executable. By reconstructed module they comprise eleven text-layout
 functions, forty record/configuration accessors, eighty-five small entry points,
-one hundred sixty-nine exact scalar helpers, two hundred twenty-three
+one hundred seventy exact scalar helpers, two hundred twenty-three
 scalar-field/buffer helpers, ten wrapper/return helpers, fifteen global-state functions, seven
 pixel-operation helpers, seven text-scanning helpers, three input-queue helpers,
 six character-output helpers, three caller-buffer memory helpers, four image-memory helpers and one verified

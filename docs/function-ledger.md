@@ -331,3 +331,8 @@ to 1,881 vectors. Coverage includes empty and multi-digit input, advancing the
 caller cursor, matching and failing global/flag combinations, preservation of
 the object field on failure, empty and embedded-zero strings, high source bytes,
 and each mapped and unmapped code-page branch.
+
+The indexed member-address resolver `0x004826F0` passes three targeted native
+differential vectors, bringing the suite to 1,884 vectors. Coverage includes an
+active nested member, a negative index sentinel, zero-valued member data, and a
+large base delta whose 32-bit result wraps.

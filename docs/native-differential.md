@@ -10,12 +10,14 @@ The runner starts a suspended copy of `Ekd5.exe` in its normal resource
 directory, installs small x86 thiscall trampolines with Frida, invokes the
 original function, and captures the documented state bytes. The matching C++
 probe consumes the same vector file. A test passes only when every output row
-and the complete `0x28` byte state snapshot are identical.
+and the complete `0x28` byte state snapshot are identical. Differential probes
+must be built by the Win32 generator because the oracle and its pointer fields
+use the native 32-bit ABI.
 
 ```powershell
 python tools/run_native_differential.py `
   --exe path\to\Ekd5.exe `
-  --cxx-probe build\Release\text_layout_cursor_probe.exe `
+  --cxx-probe build-win32\Release\text_layout_cursor_probe.exe `
   --output verification\native-text-layout-cursor.json
 ```
 
@@ -30,7 +32,7 @@ entire post-call buffer:
 ```powershell
 python tools/run_game_record_differential.py `
   --exe path\to\Ekd5.exe `
-  --cxx-probe build\Release\game_record_probe.exe `
+  --cxx-probe build-win32\Release\game_record_probe.exe `
   --output verification\native-game-record.json
 ```
 
@@ -44,7 +46,7 @@ two 16-bit globals:
 ```powershell
 python tools/run_trivial_calls_differential.py `
   --exe path\to\Ekd5.exe `
-  --cxx-probe build\Release\trivial_calls_probe.exe `
+  --cxx-probe build-win32\Release\trivial_calls_probe.exe `
   --output verification\native-trivial-calls.json
 ```
 
@@ -67,6 +69,11 @@ Both probes apply that edit after constructing the identical object pattern, so
 the suite can exercise both outcomes of byte predicates and zero a selected
 indexed field. Native and C++ snapshots still compare the entire post-call
 object, preventing the edit from hiding unrelated writes.
+
+Rows that need arbitrary multi-field argument edits use the
+`argument_buffer_edits` field. Its entries are `argument:offset:value` and are
+separated by `|`; offsets are decimal and values are 32-bit hexadecimal. This
+keeps pointer-bearing fixtures from overlapping fields that are written later.
 
 Rows may also inject a modeled global value before the call. Native and C++
 snapshots then compare the global after the function, allowing consume/clear
