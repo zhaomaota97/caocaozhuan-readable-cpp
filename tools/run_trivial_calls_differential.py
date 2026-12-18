@@ -18,6 +18,7 @@ U16 = 4
 PTR_OFFSET = 5
 PTR_ARGUMENT0 = 6
 PTR_MODULE_OFFSET = 7
+PTR_OBJECT_POINTER = 8
 OBJECT_SIZE = 0x4000
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
@@ -119,6 +120,15 @@ CALL_SPECS = {
     0x0045C052: (True, 0, 0, V),
     0x00426A3C: (False, 3, 0, V),
     0x00426A71: (False, 3, 0, V),
+    0x0040C63A: (True, 0, 0, U8),
+    0x0040C6EA: (True, 0, 0, U8),
+    0x0040948A: (True, 1, 4, PTR_ARGUMENT0),
+    0x0040FD4A: (True, 0, 0, PTR_OBJECT_POINTER),
+    0x0047FD13: (False, 3, 0, V),
+    0x0047FCC3: (False, 2, 0, U32),
+    0x00420AB6: (False, 1, 0, U8),
+    0x00420B42: (False, 1, 0, U8),
+    0x00449BAC: (False, 1, 0, U8),
     0x0044A842: (True, 1, 4, V),
     0x0042697E: (False, 2, 0, U32),
     0x0043FC1A: (True, 0, 0, U8),
@@ -491,6 +501,18 @@ def load_vectors(path):
                     row.get('object_pointer_edit_offset') or '0', 16),
                 'object_pointer_edit_value': int(
                     row.get('object_pointer_edit_value') or '0', 16),
+                'argument_edit_enabled': [
+                    int(row.get('argument%d_edit_enabled' % index) or '0', 16)
+                    for index in range(3)
+                ],
+                'argument_edit_offset': [
+                    int(row.get('argument%d_edit_offset' % index) or '0', 16)
+                    for index in range(3)
+                ],
+                'argument_edit_value': [
+                    int(row.get('argument%d_edit_value' % index) or '0', 16)
+                    for index in range(3)
+                ],
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -591,6 +613,10 @@ function snapshot(vector) {
     buffer.writeByteArray(bufferPattern);
     argumentBuffers.push(buffer);
     callArguments[argument] = buffer.toUInt32();
+    if (vector.argument_edit_enabled[argument] !== 0) {
+      buffer.add(vector.argument_edit_offset[argument])
+          .writeU32(vector.argument_edit_value[argument]);
+    }
   }
   const returned = spec[4](object, callArguments[0], callArguments[1],
                            callArguments[2]);
@@ -621,6 +647,9 @@ function snapshot(vector) {
   if (spec[3] === 7) {
     value = (returned >>> 0) === 0 ? 0 :
         ptr(returned >>> 0).sub(moduleBase).toInt32() >>> 0;
+  }
+  if (spec[3] === 8) {
+    value = ptr(returned >>> 0).sub(objectPointerBuffer).toInt32() >>> 0;
   }
   let memory = '';
   for (let index = 0; index < __OBJECT_SIZE__; index++) {
@@ -741,7 +770,7 @@ def run_native(vectors, executable, working_directory):
         script = session.create_script(source)
         script.on('message', on_message)
         script.load()
-        if not finished.wait(60):
+        if not finished.wait(300):
             raise RuntimeError('native differential worker produced no snapshot')
         if worker_errors:
             raise RuntimeError(worker_errors[0])

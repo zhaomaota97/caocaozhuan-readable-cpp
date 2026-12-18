@@ -23,6 +23,7 @@ constexpr int kU16 = 4;
 constexpr int kPtrOffset = 5;
 constexpr int kArgumentPointerOffset = 6;
 constexpr int kPtrModuleOffset = 7;
+constexpr int kObjectPointerOffset = 8;
 constexpr std::size_t kObjectSize = 0x4000;
 
 struct Row {
@@ -51,6 +52,9 @@ struct Vector {
   std::uint32_t object_pointer_edit_enabled{};
   std::uint32_t object_pointer_edit_offset{};
   std::uint32_t object_pointer_edit_value{};
+  std::array<std::uint32_t, 3> argument_edit_enabled{};
+  std::array<std::uint32_t, 3> argument_edit_offset{};
+  std::array<std::uint32_t, 3> argument_edit_value{};
 };
 
 std::uint32_t parse_hex(const std::string& text) {
@@ -106,6 +110,12 @@ std::vector<Vector> load_vectors(const char* path) {
         optional_field(fields, 18),
         optional_field(fields, 19),
         optional_field(fields, 20),
+        {optional_field(fields, 21), optional_field(fields, 24),
+         optional_field(fields, 27)},
+        {optional_field(fields, 22), optional_field(fields, 25),
+         optional_field(fields, 28)},
+        {optional_field(fields, 23), optional_field(fields, 26),
+         optional_field(fields, 29)},
     });
   }
   return vectors;
@@ -579,6 +589,35 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       fill_word_426a71(static_cast<std::uint16_t*>(argument_buffers[0]),
                        vector.argument1, vector.argument2);
       return {address, kVoid, 0};
+    case 0x0040C63A: return {address, kU8,
+        nested_state_class_40c63a(self)};
+    case 0x0040C6EA: return {address, kU8,
+        nested_state_band_40c6ea(self)};
+    case 0x0040948A: return {address, kArgumentPointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(copy_two_blocks_40948a(
+            self, static_cast<const std::uint8_t*>(argument_buffers[0]))),
+        argument_buffers[0])};
+    case 0x0040FD4A: {
+      std::uintptr_t source = 0;
+      std::memcpy(&source, object.data() + 0x0C, sizeof(source));
+      return {address, kObjectPointerOffset, pointer_delta(
+          reinterpret_cast<std::uintptr_t>(scan_zero_and_advance_40fd4a(self)),
+          reinterpret_cast<const void*>(source))};
+    }
+    case 0x0047FD13:
+      fill_u32_47fd13(static_cast<std::uint8_t*>(argument_buffers[0]),
+                      vector.argument1, vector.argument2);
+      return {address, kVoid, 0};
+    case 0x0047FCC3: return {address, kU32, static_cast<std::uint32_t>(
+        compare_zero_strings_47fcc3(
+            static_cast<const std::uint8_t*>(argument_buffers[0]),
+            static_cast<const std::uint8_t*>(argument_buffers[1])))};
+    case 0x00420AB6: return {address, kU8,
+        first_range_is_enabled_420ab6(vector.argument0)};
+    case 0x00420B42: return {address, kU8,
+        second_range_is_enabled_420b42(vector.argument0)};
+    case 0x00449BAC: return {address, kU8,
+        third_range_is_enabled_449bac(vector.argument0)};
     case 0x0043B490: {
       auto* output = static_cast<std::uint16_t*>(argument_buffers[0]);
       return {address, kArgumentPointerOffset, pointer_delta(
@@ -791,6 +830,12 @@ int main(int argc, char** argv) {
             static_cast<std::uint8_t>((index * 11 + 5) & 0xff);
       }
       if (!argument_buffers[argument].empty()) {
+        if (vector.argument_edit_enabled[argument] != 0) {
+          std::memcpy(argument_buffers[argument].data() +
+                          vector.argument_edit_offset[argument],
+                      &vector.argument_edit_value[argument],
+                      sizeof(vector.argument_edit_value[argument]));
+        }
         argument_pointers[argument] = argument_buffers[argument].data();
       }
     }

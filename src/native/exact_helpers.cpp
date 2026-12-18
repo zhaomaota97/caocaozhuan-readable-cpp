@@ -81,6 +81,110 @@ void fill_word_426a71(std::uint16_t* output, std::uint32_t count,
   }
 }
 
+void fill_u32_47fd13(std::uint8_t* output, std::uint32_t count,
+                     std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  const std::uint32_t word = byte * 0x01010101U;
+  std::uint32_t remaining = count;
+  while (remaining >= 4U) {
+    std::memcpy(output, &word, sizeof(word));
+    output += 4;
+    remaining -= 4U;
+  }
+  while (remaining != 0U) {
+    *output++ = byte;
+    --remaining;
+  }
+}
+
+std::int32_t compare_zero_strings_47fcc3(const std::uint8_t* left,
+                                         const std::uint8_t* right) noexcept {
+  std::uint8_t left_byte = *left;
+  while (left_byte != 0U) {
+    const auto right_byte = *right;
+    if (right_byte > left_byte) return -1;
+    if (right_byte < left_byte) return 1;
+    ++left;
+    ++right;
+    left_byte = *left;
+  }
+  return *right == 0U ? 0 : 1;
+}
+
+std::uint8_t first_range_is_enabled_420ab6(std::uint32_t value) noexcept {
+  switch (static_cast<std::uint8_t>(value)) {
+    case 0x00:
+    case 0x01:
+    case 0x02:
+    case 0x08:
+    case 0x10:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0x18:
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+std::uint8_t second_range_is_enabled_420b42(std::uint32_t value) noexcept {
+  switch (static_cast<std::uint8_t>(value)) {
+    case 0x00:
+    case 0x01:
+    case 0x03:
+    case 0x04:
+    case 0x07:
+    case 0x08:
+    case 0x09:
+    case 0x0A:
+    case 0x0D:
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+std::uint8_t third_range_is_enabled_449bac(std::uint32_t value) noexcept {
+  switch (static_cast<std::uint8_t>(value)) {
+    case 0x00:
+    case 0x01:
+    case 0x02:
+    case 0x03:
+    case 0x04:
+    case 0x05:
+    case 0x06:
+    case 0x07:
+    case 0x08:
+    case 0x09:
+    case 0x0A:
+    case 0x0B:
+    case 0x0C:
+    case 0x0D:
+    case 0x0E:
+    case 0x0F:
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+    case 0x21:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+    case 0x26:
+    case 0x40:
+    case 0x41:
+      return 1;
+    default:
+      return 0;
+  }
+}
+
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept {
   return (encoded_index & 0xffffU) * 9U + 0x0048B920U;
 }

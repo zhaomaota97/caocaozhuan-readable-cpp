@@ -13,6 +13,13 @@ void fill_byte_426a3c(std::uint8_t* output, std::uint32_t count,
                       std::uint32_t value) noexcept;
 void fill_word_426a71(std::uint16_t* output, std::uint32_t count,
                       std::uint32_t value) noexcept;
+void fill_u32_47fd13(std::uint8_t* output, std::uint32_t count,
+                     std::uint32_t value) noexcept;
+std::int32_t compare_zero_strings_47fcc3(const std::uint8_t* left,
+                                         const std::uint8_t* right) noexcept;
+std::uint8_t first_range_is_enabled_420ab6(std::uint32_t value) noexcept;
+std::uint8_t second_range_is_enabled_420b42(std::uint32_t value) noexcept;
+std::uint8_t third_range_is_enabled_449bac(std::uint32_t value) noexcept;
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept;
 std::uint32_t record_index_42689a(std::uint32_t record_address) noexcept;

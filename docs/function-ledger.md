@@ -165,3 +165,12 @@ draft scaled every index by four, wrote four bytes per element and eventually
 overwrote the map-record global at `0x004B4250`. `DAT_004B1B28`,
 `DAT_004B422C` and `DAT_004B422D` now use byte storage; the generated draft and
 the full-corpus regression test enforce those widths.
+
+Nine further helpers pass the 1,442-vector suite. They cover a low-byte dword
+fill, signed three-way C-string comparison, two nested-state classifiers, a
+two-block 0x1E-byte copy, and a NUL scan that advances its stored pointer. Three
+jump-table predicates are tested for every low argument byte from 0x00 through
+0xFF with nonzero high bits, proving that each native selected set and the
+masking rule match. State vectors include 0x0D, 0x0E, 0x11, 0x12, 0x3E, 0x3F
+and 0xFF. Full object and caller-buffer snapshots distinguish the exact writes
+and returned pointer offsets.

@@ -213,6 +213,42 @@ void* initialize_vtable_40e3a0(void* object) noexcept {
   return object;
 }
 
+std::uint8_t* copy_two_blocks_40948a(
+    void* object, const std::uint8_t* source) noexcept {
+  for (std::uint32_t index = 0; index < 0x1EU; ++index) {
+    store_u8(object, index, source[index]);
+  }
+  source += 0x1EU;
+  for (std::uint32_t index = 0; index < 0x1EU; ++index) {
+    store_u8(object, index + 0x1EU, source[index]);
+  }
+  return const_cast<std::uint8_t*>(source + 0x1EU);
+}
+
+const std::uint8_t* scan_zero_and_advance_40fd4a(void* object) noexcept {
+  auto source = load_pointer(object, 0x0C);
+  const auto first = source;
+  do {
+    ++source;
+  } while (load_u8(reinterpret_cast<const void*>(source - 1U), 0x00) != 0U);
+  store_pointer(object, 0x0C, source);
+  return reinterpret_cast<const std::uint8_t*>(first);
+}
+
+std::uint8_t nested_state_class_40c63a(const void* object) noexcept {
+  const auto state = load_u8(object, 0x11);
+  if (state < 0x12U) return static_cast<std::uint8_t>(state >> 1U);
+  return state < 0x3FU ? 9U : 10U;
+}
+
+std::uint8_t nested_state_band_40c6ea(const void* object) noexcept {
+  const auto state = load_u8(object, 0x11);
+  if (state < 0x0EU) return 0;
+  if (state < 0x12U) return 1;
+  if (state < 0x3FU) return 2;
+  return 3;
+}
+
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept {
   return load_u32(object, 0x00) == 1 ? 1U : 0U;
 }

@@ -28,6 +28,11 @@ std::uint32_t nested_record_offset_42b010(const void* object) noexcept;
 std::uint32_t progress_position_474290(const void* object) noexcept;
 void saturate_field_45c052(void* object) noexcept;
 void* initialize_vtable_40e3a0(void* object) noexcept;
+std::uint8_t* copy_two_blocks_40948a(void* object,
+                                     const std::uint8_t* source) noexcept;
+const std::uint8_t* scan_zero_and_advance_40fd4a(void* object) noexcept;
+std::uint8_t nested_state_class_40c63a(const void* object) noexcept;
+std::uint8_t nested_state_band_40c6ea(const void* object) noexcept;
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept;
 std::uint32_t selector_value_40b0e8(const void* object) noexcept;
 std::uint8_t keyboard_byte_40d9c4(std::uint32_t value) noexcept;
