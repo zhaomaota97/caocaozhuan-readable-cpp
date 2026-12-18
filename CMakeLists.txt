@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES CXX)
+project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 
 add_library(caocao_core
   src/native/exact_helpers.cpp
@@ -21,6 +21,54 @@ else()
   target_compile_options(caocao_core PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+  find_package(Python3 COMPONENTS Interpreter REQUIRED)
+  set(RECOVERED_DRAFT
+      ${CMAKE_CURRENT_BINARY_DIR}/translation-drafts/Ekd5_recovered.c)
+  add_custom_command(
+    OUTPUT ${RECOVERED_DRAFT}
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_recovered_cpp_draft.py
+      --language c --output ${RECOVERED_DRAFT}
+    DEPENDS
+      ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_recovered_cpp_draft.py
+      ${CMAKE_CURRENT_SOURCE_DIR}/reference/ghidra/Ekd5/calls.tsv
+      ${CMAKE_CURRENT_SOURCE_DIR}/reference/ghidra/Ekd5/functions.tsv
+      ${CMAKE_CURRENT_SOURCE_DIR}/src/recovered/native_prelude_c.h
+    VERBATIM)
+  add_executable(caocao_remake
+    src/native/desktop_host.c
+    ${RECOVERED_DRAFT})
+  set(IMPORT_LIBRARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/import-libraries)
+  set(KOEICDA_IMPORT_LIBRARY ${IMPORT_LIBRARY_DIR}/koeicda.lib)
+  set(AUTODLL_IMPORT_LIBRARY ${IMPORT_LIBRARY_DIR}/autodll.lib)
+  add_custom_command(
+    OUTPUT ${KOEICDA_IMPORT_LIBRARY}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${IMPORT_LIBRARY_DIR}
+    COMMAND ${CMAKE_AR} /nologo /machine:x86
+      /def:${CMAKE_CURRENT_SOURCE_DIR}/reference/imports/koeicda.def
+      /out:${KOEICDA_IMPORT_LIBRARY}
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/reference/imports/koeicda.def
+    VERBATIM)
+  add_custom_command(
+    OUTPUT ${AUTODLL_IMPORT_LIBRARY}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${IMPORT_LIBRARY_DIR}
+    COMMAND ${CMAKE_AR} /nologo /machine:x86
+      /def:${CMAKE_CURRENT_SOURCE_DIR}/reference/imports/autodll.def
+      /out:${AUTODLL_IMPORT_LIBRARY}
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/reference/imports/autodll.def
+    VERBATIM)
+  add_custom_target(caocao_import_libraries
+    DEPENDS ${KOEICDA_IMPORT_LIBRARY} ${AUTODLL_IMPORT_LIBRARY})
+  add_dependencies(caocao_remake caocao_import_libraries)
+  set_source_files_properties(${RECOVERED_DRAFT} PROPERTIES LANGUAGE C)
+  target_include_directories(caocao_remake PRIVATE src/recovered)
+  target_link_options(caocao_remake PRIVATE /BASE:0x10000000)
+  target_link_libraries(caocao_remake PRIVATE
+    comctl32 gdi32 shell32 user32 winmm
+    ${KOEICDA_IMPORT_LIBRARY} ${AUTODLL_IMPORT_LIBRARY})
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
   find_package(Python3 COMPONENTS Interpreter QUIET)
@@ -37,6 +85,9 @@ if(BUILD_TESTING)
     add_test(NAME native_pe
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_pe_test.py)
+    add_test(NAME native_imports
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_imports_test.py)
   endif()
 
   add_executable(window_placement_test tests/window_placement_test.cpp)

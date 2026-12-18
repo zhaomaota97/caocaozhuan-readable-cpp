@@ -1,0 +1,5 @@
+LIBRARY AutoDLL.dll
+
+EXPORTS
+    ASave
+    dummy

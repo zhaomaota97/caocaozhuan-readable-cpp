@@ -18,6 +18,7 @@ OVERRIDES = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'signature-overrides.tsv'
 INFERRED_OVERRIDES = (ROOT / 'reference' / 'ghidra' / 'Ekd5'
                       / 'signature-overrides-inferred.tsv')
 CALLS = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'calls.tsv'
+FUNCTIONS = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'functions.tsv'
 
 GHIDRA_TYPE_NAMES = {
     'tagDRAWTEXTPARAMS': 'DRAWTEXTPARAMS',
@@ -58,12 +59,49 @@ CALLBACK_GLOBALS = {
     'DAT_004bccb0', 'DAT_004bd008', 'DAT_004bd024', 'DAT_004bd028',
     'DAT_004bd02c', 'DAT_004bd894',
 }
-UNRESOLVED_METHOD_NAMES = {'GhidraMethod_004757f0'}
 DUPLICATE_NAMES = {
     '0046341d': 'MoveToXY_0046341d',
     '004827de': '_abort_004827de',
     '00483e80': '_abort_00483e80',
 }
+
+
+def load_native_function_names():
+    addresses_by_name = {}
+    with FUNCTIONS.open(encoding='utf-8', newline='') as stream:
+        reader = csv.DictReader(stream, delimiter='\t')
+        for row in reader:
+            name = row.get('name', '').strip()
+            address = row.get('address', '').strip().lower().removeprefix('0x').zfill(8)
+            if name:
+                addresses_by_name.setdefault(name, set()).add(address)
+    # A name is safe to recover only when every body carrying that name has the
+    # same entry address. Ghidra exposes several duplicate aliases this way.
+    return {
+        name: next(iter(addresses))
+        for name, addresses in addresses_by_name.items()
+        if len(addresses) == 1
+    }
+
+
+NATIVE_FUNCTION_NAMES = load_native_function_names()
+
+
+def replace_cpp_symbols(text, caller_address):
+    def replacement(symbol):
+        address = NATIVE_FUNCTION_NAMES.get(symbol.rsplit('::', 1)[-1])
+        if address is None:
+            address = NATIVE_FUNCTION_NAMES.get(symbol)
+        if address is None:
+            return f'GhidraMethod_{caller_address}'
+        return f'Native_{address}'
+
+    # Ghidra's source excerpts spell the concrete MSVC templates as `<>`.
+    # The corresponding body names in functions.tsv include the same marker.
+    text = re.sub(r'(?<![A-Za-z0-9_])(?:~|_String_val|_Vector_val)<>',
+                  lambda match: replacement(match.group(0)), text)
+    return re.sub(r'\b(?:[A-Za-z_]\w*::)+[A-Za-z_~]\w*',
+                  lambda match: replacement(match.group(0)), text)
 
 
 def load_overrides(path):
@@ -197,11 +235,9 @@ def cast_callback_arguments(body):
 
 def clean_header(header, address, overrides):
     header = header.replace('Catch@', 'Catch_')
-    header = re.sub(r'(?:_String_val|_Vector_val|~)<[^>]*>',
-                    f'GhidraTemplate_{address}', header)
+    header = replace_cpp_symbols(header, address)
     header = header.replace('DdeClientTransaction', 'Ghidra_DdeClientTransaction')
     header = header.replace('RtlUnwind', 'Ghidra_RtlUnwind')
-    header = re.sub(r'\b[A-Za-z_]\w*(?:::[A-Za-z_~]\w*)+', f'GhidraMethod_{address}', header)
     header = re.sub(r'\bthis\b', 'self', header)
     header = header.replace('__thiscall', '__fastcall')
     header = header.replace('undefined1', 'u8')
@@ -213,6 +249,10 @@ def clean_header(header, address, overrides):
     header = normalize_types(header)
     header = re.sub(r'^void\s+(__CallSettingFrame_12\s*\()', r'u32 \1', header)
     header = re.sub(r'\s+', ' ', header).strip()
+    if address == '00480fbd':
+        header = header.replace('__fastcall ', '__stdcall ', 1)
+    if address == '00482720':
+        header = header.replace('u32 __CallSettingFrame_12', 'u32 __stdcall __CallSettingFrame_12', 1)
     override = overrides.get(address.lower())
     if override:
         function_match = re.search(r'\b(FUN_[A-Za-z0-9_]+)\s*\(', header)
@@ -239,27 +279,88 @@ def split_record(path, overrides):
 
 
 def convert(body, address):
-    if address == '00482720':
-        header = body.split('{', 1)[0].strip()
+    if address == '00480bd0':
+        header = '__declspec(naked) ' + body.split('{', 1)[0].strip()
         return (
             header + ' {\n'
-            '  /* Assembly-backed ABI repair: [ebp+8] is the callback and\n'
-            '     __NLG_Notify1 captures the current exception context. */\n'
-            '  NativeFunction callback = (NativeFunction)(uintptr_t)param_1;\n'
-            '  __NLG_Notify1(param_3);\n'
-            '  u32 callback_result = (*callback)();\n'
-            '  if (param_3 == 0x100) param_3 = 2;\n'
-            '  __NLG_Notify1(param_3);\n'
-            '  return callback_result;\n'
+            '  /* The native body is an exception-dispatch tail splice, not a\n'
+            '     lock operation. Ghidra misread its pop/xchg/jmp sequence. */\n'
+            '  __asm {\n'
+            '    pop eax\n'
+            '    pop ecx\n'
+            '    xchg dword ptr [esp], eax\n'
+            '    jmp eax\n'
+            '  }\n'
+            '}\n'
+        )
+    if address == '00480fbd':
+        header = '__declspec(naked) ' + body.split('{', 1)[0].strip()
+        return (
+            header + ' {\n'
+            '  /* __NLG_Notify1: preserve its native register-context capture. */\n'
+            '  __asm {\n'
+            '    push ebx\n'
+            '    push ecx\n'
+            '    mov ebx, dword ptr [GhidraImageBase]\n'
+            '    mov dword ptr [ebx + 0x8f308], ecx\n'
+            '    mov dword ptr [ebx + 0x8f304], eax\n'
+            '    mov dword ptr [ebx + 0x8f30c], ebp\n'
+            '    pop ecx\n'
+            '    pop ebx\n'
+            '    ret 4\n'
+            '  }\n'
+            '}\n'
+        )
+    if address == '00482720':
+        header = '__declspec(naked) ' + body.split('{', 1)[0].strip()
+        return (
+            header + ' {\n'
+            '  /* Exact native ABI for __CallSettingFrame@12. The callback is\n'
+            '     [ebp+8]; __NLG_Notify1 records the caller exception context. */\n'
+            '  __asm {\n'
+            '    push ebp\n'
+            '    mov ebp, esp\n'
+            '    sub esp, 4\n'
+            '    push ebx\n'
+            '    push ecx\n'
+            '    mov eax, dword ptr [ebp + 0xc]\n'
+            '    add eax, 0xc\n'
+            '    mov dword ptr [ebp - 4], eax\n'
+            '    mov eax, dword ptr [ebp + 8]\n'
+            '    push ebp\n'
+            '    push dword ptr [ebp + 0x10]\n'
+            '    mov ecx, dword ptr [ebp + 0x10]\n'
+            '    mov ebp, dword ptr [ebp - 4]\n'
+            '    call Native_00480fbd\n'
+            '    push esi\n'
+            '    push edi\n'
+            '    call eax\n'
+            '    pop edi\n'
+            '    pop esi\n'
+            '    mov ebx, ebp\n'
+            '    pop ebp\n'
+            '    mov ecx, dword ptr [ebp + 0x10]\n'
+            '    push ebp\n'
+            '    mov ebp, ebx\n'
+            '    cmp ecx, 0100h\n'
+            '    jne notify_done\n'
+            '    mov ecx, 2\n'
+            '  notify_done:\n'
+            '    push ecx\n'
+            '    call Native_00480fbd\n'
+            '    pop ebp\n'
+            '    pop ecx\n'
+            '    pop ebx\n'
+            '    leave\n'
+            '    ret 0xc\n'
+            '  }\n'
             '}\n'
         )
     body = body.replace('Catch@', 'Catch_')
     body = sanitize_ghidra_symbols(body)
-    body = re.sub(r'(?:_String_val|_Vector_val|~)<[^>]*>',
-                  f'GhidraTemplate_{address}', body)
+    body = replace_cpp_symbols(body, address)
     body = body.replace('DdeClientTransaction', 'Ghidra_DdeClientTransaction')
     body = body.replace('RtlUnwind', 'Ghidra_RtlUnwind')
-    body = re.sub(r'\b[A-Za-z_]\w*(?:::[A-Za-z_~]\w*)+', f'GhidraMethod_{address}', body)
     body = re.sub(r'\bthis\b', 'self', body)
     body = body.replace('__thiscall', '__fastcall')
     body = body.replace('int3()', 'GhidraTrap()')
@@ -299,7 +400,8 @@ def convert(body, address):
 
 
 def function_name(header):
-    match = re.search(r'([A-Za-z_~][A-Za-z0-9_:~@]*)\s*\(', header)
+    name_text = re.sub(r'__declspec\s*\([^)]*\)', '', header)
+    match = re.search(r'([A-Za-z_~][A-Za-z0-9_:~@]*)\s*\(', name_text)
     if not match:
         raise ValueError(f'cannot parse function header: {header}')
     return match.group(1)
@@ -412,10 +514,6 @@ def generate(source, language):
             replacement = f'(*static_cast<u32 *>(GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
         lines.append(f'#define {name} {replacement}')
     lines.append('')
-    for name in sorted(UNRESOLVED_METHOD_NAMES):
-        lines.append(f'u32 {name}(void);')
-    if UNRESOLVED_METHOD_NAMES:
-        lines.append('')
     for address, header, body in records:
         lines.append(f'// Native address 0x{address}: editable C++ draft.')
         lines.append(body.strip())

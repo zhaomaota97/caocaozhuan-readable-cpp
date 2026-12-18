@@ -28,6 +28,25 @@ typedef long double float10;
 typedef void code;
 typedef u32 (__cdecl *NativeFunction)();
 
+typedef HRESULT (WINAPI *GhidraDdeClientTransactionFunction)(
+    LPBYTE, DWORD, void *, void *, UINT, UINT, DWORD, DWORD *);
+typedef void (WINAPI *GhidraRtlUnwindFunction)(
+    PVOID, PVOID, PEXCEPTION_RECORD, PVOID);
+
+static const char GhidraUser32Name[] = {
+    0x55, 0x53, 0x45, 0x52, 0x33, 0x32, 0x2e, 0x64, 0x6c, 0x6c, 0
+};
+static const char GhidraDdeClientTransactionName[] = {
+    0x44, 0x64, 0x65, 0x43, 0x6c, 0x69, 0x65, 0x6e, 0x74,
+    0x54, 0x72, 0x61, 0x6e, 0x73, 0x61, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0
+};
+static const char GhidraKernel32Name[] = {
+    0x4b, 0x45, 0x52, 0x4e, 0x45, 0x4c, 0x33, 0x32, 0x2e, 0x64, 0x6c, 0x6c, 0
+};
+static const char GhidraRtlUnwindName[] = {
+    0x52, 0x74, 0x6c, 0x55, 0x6e, 0x77, 0x69, 0x6e, 0x64, 0
+};
+
 typedef u8 CAtlWinModule;
 typedef u8 CPane;
 typedef u8 CCommandManager;
@@ -41,7 +60,7 @@ static u32 GhidraUnresolvedStackWord = 0;
 static void* GhidraImageBase = (void *)(uintptr_t)0x00400000u;
 static const uintptr_t GhidraPreferredImageBase = 0x00400000u;
 
-static void GhidraSetNativeImageBase(void *base)
+void GhidraSetNativeImageBase(void *base)
 {
     GhidraImageBase = base;
 }
@@ -59,6 +78,38 @@ static __forceinline void GhidraTrap(void)
 {
     __debugbreak();
 }
+
+static HRESULT Ghidra_DdeClientTransaction(
+    LPBYTE data, DWORD size, void *conversation, void *item,
+    UINT format, UINT transaction_type, DWORD timeout, DWORD *result)
+{
+    static GhidraDdeClientTransactionFunction function;
+    if (function == NULL) {
+        function = (GhidraDdeClientTransactionFunction)(uintptr_t)
+            GetProcAddress(GetModuleHandleA(GhidraUser32Name),
+                           GhidraDdeClientTransactionName);
+    }
+    if (function == NULL) return 0;
+    return function(data, size, conversation, item, format,
+                    transaction_type, timeout, result);
+}
+
+static void Ghidra_RtlUnwind(
+    PVOID target_frame, PVOID target_ip,
+    PEXCEPTION_RECORD exception_record, PVOID return_value)
+{
+    static GhidraRtlUnwindFunction function;
+    if (function == NULL) {
+        function = (GhidraRtlUnwindFunction)(uintptr_t)
+            GetProcAddress(GetModuleHandleA(GhidraKernel32Name),
+                           GhidraRtlUnwindName);
+    }
+    if (function != NULL) {
+        function(target_frame, target_ip, exception_record, return_value);
+    }
+}
+
+#define builtin_memcpy memcpy
 
 static __forceinline HWND GhidraChildWindowFromPoint(HWND parent, u32 packed)
 {

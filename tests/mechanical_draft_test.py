@@ -58,6 +58,13 @@ class MechanicalDraftTest(unittest.TestCase):
         self.assertNotIn('_strncpy(', text)
         self.assertNotIn('MoveToXY(', text)
         self.assertNotIn('*)(uintptr_t)0x004', text)
+        self.assertNotIn('GhidraMethod_', text)
+        self.assertNotIn('GhidraTemplate_', text)
+        self.assertNotIn('LOCK();', text)
+        self.assertNotIn('UNLOCK();', text)
+        self.assertIn('Native_004746ad', text)
+        self.assertIn('Native_0040133e', text)
+        self.assertIn('Native_0047c4da', text)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,23 @@
+LIBRARY KOEICDA.dll
+
+EXPORTS
+    CDAudioClose
+    CDAudioEjectMedia
+    CDAudioGetDriveLetter
+    CDAudioGetNumDrives
+    CDAudioGetNumTracks
+    CDAudioGetPlayingPos
+    CDAudioGetStartPos
+    CDAudioGetTrackLength
+    CDAudioInitialize
+    CDAudioIsInserted
+    CDAudioIsPlaying
+    CDAudioNextPlay
+    CDAudioNextPlayTrack
+    CDAudioOpen
+    CDAudioPause
+    CDAudioPlay
+    CDAudioPlayTrack
+    CDAudioResume
+    CDAudioStop
+    CDAudioTerminate
