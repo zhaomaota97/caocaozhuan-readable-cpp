@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES CXX)
 
 add_library(caocao_core
+  src/native/exact_helpers.cpp
   src/native/game_record.cpp
   src/native/trivial_calls.cpp
   src/native/text_layout_cursor.cpp
@@ -41,4 +42,8 @@ if(BUILD_TESTING)
 
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
+
+  add_executable(exact_helpers_test tests/exact_helpers_test.cpp)
+  target_link_libraries(exact_helpers_test PRIVATE caocao_core)
+  add_test(NAME exact_helpers COMMAND exact_helpers_test)
 endif()

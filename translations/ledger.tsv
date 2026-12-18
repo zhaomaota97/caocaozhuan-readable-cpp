@@ -72,3 +72,9 @@ address	state	source	behaviour
 0x00480612	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 0 from a standalone function
 0x0048061D	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 0 from a standalone function
 0x0047F96C	differential-verified	src/native/trivial_calls.cpp	Return zero and consume two cdecl arguments
+0x00426871	differential-verified	src/native/exact_helpers.cpp	Mask a 16-bit index, multiply by 9 and add byte-table base 0x48B920
+0x0042689A	differential-verified	src/native/exact_helpers.cpp	Subtract record base 0x49CF68 and perform a 32-bit arithmetic right shift by 6
+0x004268AA	differential-verified	src/native/exact_helpers.cpp	Extract the high nibble of the low 16-bit value
+0x004268BC	differential-verified	src/native/exact_helpers.cpp	Extract the low twelve bits
+0x00426AA8	differential-verified	src/native/exact_helpers.cpp	Mask a 16-bit record index, shift left by 6 and add base 0x49CF68
+0x00406906	differential-verified	src/native/exact_helpers.cpp	Classify a low byte into quotient or offset ranges

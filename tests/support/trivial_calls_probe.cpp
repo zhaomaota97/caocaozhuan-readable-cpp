@@ -1,6 +1,7 @@
 ﻿#include <caocao/native/trivial_calls.hpp>
 
 #include <array>
+#include <caocao/native/exact_helpers.hpp>
 #include <cstdint>
 #include <cstdlib>
 #include <fstream>
@@ -21,6 +22,13 @@ struct Row {
   std::uint32_t value{};
 };
 
+struct Vector {
+  std::uint32_t address{};
+  std::uint32_t argument0{};
+  std::uint32_t argument1{};
+  std::uint32_t argument2{};
+};
+
 std::uint32_t parse_hex(const std::string& text) {
   std::size_t used = 0;
   const auto value = std::stoul(text, &used, 16);
@@ -28,23 +36,50 @@ std::uint32_t parse_hex(const std::string& text) {
   return static_cast<std::uint32_t>(value);
 }
 
-std::vector<std::uint32_t> load_addresses(const char* path) {
+std::uint32_t optional_hex(const std::string& line, std::size_t start) {
+  if (start >= line.size()) return 0;
+  const auto end = line.find('\t', start);
+  return parse_hex(line.substr(start, end - start));
+}
+
+std::vector<Vector> load_vectors(const char* path) {
   std::ifstream stream(path);
   std::string line;
   std::getline(stream, line);
-  std::vector<std::uint32_t> addresses;
+  std::vector<Vector> vectors;
   while (std::getline(stream, line)) {
-    const auto tab = line.find('\t');
-    addresses.push_back(parse_hex(line.substr(tab + 1)));
+    const auto address_begin = line.find('\t') + 1;
+    const auto address_end = line.find('\t', address_begin);
+    const auto address_size = (address_end == std::string::npos
+                                   ? line.size()
+                                   : address_end) - address_begin;
+    const auto argument_begin = address_end == std::string::npos
+                                    ? line.size()
+                                    : address_end + 1;
+    const auto argument_end = line.find('\t', argument_begin);
+    const auto argument1_begin = argument_end == std::string::npos
+                                     ? line.size()
+                                     : argument_end + 1;
+    const auto argument1_end = line.find('\t', argument1_begin);
+    const auto argument2_begin = argument1_end == std::string::npos
+                                     ? line.size()
+                                     : argument1_end + 1;
+    vectors.push_back({
+        parse_hex(line.substr(address_begin, address_size)),
+        optional_hex(line, argument_begin),
+        optional_hex(line, argument1_begin),
+        optional_hex(line, argument2_begin),
+    });
   }
-  return addresses;
+  return vectors;
 }
 
-Row invoke(std::uint32_t address, std::array<std::uint8_t, 64>& object) {
+Row invoke(const Vector& vector, std::array<std::uint8_t, 64>& object) {
+  const auto address = vector.address;
   void* self = object.data();
   using namespace caocao::native;
   switch (address) {
-    case 0x0040E240: empty_thiscall_40e240(self, 0xA5A5A5A5U); return {address, kVoid, 0};
+    case 0x0040E240: empty_thiscall_40e240(self, vector.argument0); return {address, kVoid, 0};
     case 0x0041799A: empty_thiscall_41799a(self); return {address, kVoid, 0};
     case 0x0042B510: empty_thiscall_42b510(self); return {address, kVoid, 0};
     case 0x00451A44: empty_thiscall_451a44(self); return {address, kVoid, 0};
@@ -54,17 +89,25 @@ Row invoke(std::uint32_t address, std::array<std::uint8_t, 64>& object) {
     case 0x0047F96B: empty_cdecl_47f96b(); return {address, kVoid, 0};
     case 0x0040E3D0: return {address, kU32, constant_40e3d0(self)};
     case 0x00410598: return {address, kU32, constant_410598(self)};
-    case 0x004108E9: return {address, kU32, constant_4108e9(self, 0xA5A5A5A5U)};
+    case 0x004108E9: return {address, kU32, constant_4108e9(self, vector.argument0)};
     case 0x004108FB: return {address, kU32, constant_4108fb(self)};
     case 0x00413EF1: return {address, kU32, constant_413ef1()};
     case 0x004143A4: return {address, kU32, constant_4143a4()};
     case 0x0041947E: return {address, kU32, constant_41947e()};
     case 0x0041C3B0: return {address, kU8, constant_41c3b0()};
-    case 0x004758A0: return {address, kU32, ignored_return_4758a0(self, 1, 2, 3)};
+    case 0x004758A0: return {address, kU32, ignored_return_4758a0(
+        self, vector.argument0, vector.argument1, vector.argument2)};
     case 0x004805C9: return {address, kU32, constant_4805c9()};
     case 0x00480612: return {address, kU32, constant_480612()};
     case 0x0048061D: return {address, kU32, constant_48061d()};
-    case 0x0047F96C: return {address, kU32, ignored_return_47f96c(1, 2)};
+    case 0x0047F96C: return {address, kU32, ignored_return_47f96c(
+        vector.argument0, vector.argument1)};
+    case 0x00426871: return {address, kU32, byte_table_426871(vector.argument0)};
+    case 0x0042689A: return {address, kU32, record_index_42689a(vector.argument0)};
+    case 0x004268AA: return {address, kU32, high_nibble_4268aa(vector.argument0)};
+    case 0x004268BC: return {address, kU32, low_twelve_bits_4268bc(vector.argument0)};
+    case 0x00426AA8: return {address, kU32, record_address_426aa8(vector.argument0)};
+    case 0x00406906: return {address, kU32, classify_byte_406906(vector.argument0)};
     default: throw 1;
   }
 }
@@ -73,12 +116,15 @@ Row invoke(std::uint32_t address, std::array<std::uint8_t, 64>& object) {
 
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
-  const auto addresses = load_addresses(argv[1]);
-  for (std::uint32_t address : addresses) {
+  const auto vectors = load_vectors(argv[1]);
+  for (const Vector& vector : vectors) {
     std::array<std::uint8_t, 64> object{};
-    const Row row = invoke(address, object);
+    const Row row = invoke(vector, object);
     std::cout << std::hex << std::setfill('0') << std::setw(8) << row.address;
     std::cout << '\t' << std::dec << row.kind << '\t' << std::hex
+              << std::setw(8) << vector.argument0 << '\t'
+              << std::setw(8) << vector.argument1 << '\t'
+              << std::setw(8) << vector.argument2 << '\t'
               << std::setw(8) << row.value << '\t';
     for (const std::uint8_t byte : object) {
       std::cout << std::setw(2) << static_cast<unsigned>(byte);

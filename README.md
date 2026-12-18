@@ -41,14 +41,15 @@ rewriting the game logic again.
 ## Current status
 
 The repository is at the reconstruction baseline, not a completed game.
-Seventy-two native functions have passed differential snapshots against the
+Seventy-eight native functions have passed differential snapshots against the
 shipped executable: eleven text-layout functions, forty record/configuration
-accessors, and twenty-one exact trivial entry points. The record suite compares
-return values, returned object offsets and the complete 15,632-byte record
-buffer. The trivial-call suite checks thiscall/cdecl stack behavior, return
-width and the complete post-call object buffer. The floating-window placement
-used by native function `0x46F9BA` has deterministic boundary tests but still
-requires native differential verification.
+accessors, twenty-one exact trivial entry points, and six scalar address/byte
+helpers. The record suite compares return values, returned object offsets and
+the complete 15,632-byte record buffer. The scalar-call suite checks
+thiscall/cdecl stack behavior, argument widths, return width and the complete
+post-call object buffer. The floating-window placement used by native function
+`0x46F9BA` has deterministic boundary tests but still requires native
+differential verification.
 
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.

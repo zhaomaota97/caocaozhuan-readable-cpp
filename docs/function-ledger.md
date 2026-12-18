@@ -33,3 +33,9 @@ both thiscall and cdecl wrappers, including one-, two- and three-argument
 forms, callee stack cleanup, void and 32-bit constants, and the observable
 unsigned-byte return at `0x0041C3B0`. Each vector also compares the complete
 64-byte object buffer after the call.
+
+Six scalar address and byte helpers in `src/native/exact_helpers.cpp` are
+covered by the same 59-vector suite. The vectors verify low-16-bit truncation,
+32-bit wraparound and signed shifts for record indexing, nibble and twelve-bit
+masks, table-address multiplication, and every classification boundary from
+`0x26` through `0x35`, including high-bit and masked-byte inputs.

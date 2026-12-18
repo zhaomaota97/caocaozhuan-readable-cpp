@@ -38,6 +38,12 @@ CALL_SPECS = {
     0x00480612: (False, 0, 0, U32),
     0x0048061D: (False, 0, 0, U32),
     0x0047F96C: (False, 2, 8, U32),
+    0x00426871: (False, 1, 0, U32),
+    0x0042689A: (False, 1, 0, U32),
+    0x004268AA: (False, 1, 0, U32),
+    0x004268BC: (False, 1, 0, U32),
+    0x00426AA8: (False, 1, 0, U32),
+    0x00406906: (False, 1, 0, U32),
 }
 
 
@@ -56,7 +62,13 @@ def load_vectors(path):
             address = int(row['address'], 16)
             if address not in CALL_SPECS:
                 raise ValueError(f'no native call specification for {address:08X}')
-            rows.append({'case': row['case'], 'address': address})
+            rows.append({
+                'case': row['case'],
+                'address': address,
+                'argument0': int(row.get('argument0') or '0', 16),
+                'argument1': int(row.get('argument1') or '0', 16),
+                'argument2': int(row.get('argument2') or '0', 16),
+            })
     if not rows:
         raise ValueError('differential vector file is empty')
     return rows
@@ -116,7 +128,8 @@ function snapshot(vector) {
   if (!spec) throw new Error('missing native wrapper');
   const object = Memory.alloc(64);
   object.writeByteArray(new Array(64).fill(0));
-  const returned = spec[4](object, 0xA5A5A5A5, 0xA5A5A5A5, 0xA5A5A5A5);
+  const returned = spec[4](object, vector.argument0, vector.argument1,
+                           vector.argument2);
   let value = 0;
   if (spec[3] === 2) value = returned & 0xFF;
   if (spec[3] === 3) value = returned >>> 0;
@@ -125,7 +138,8 @@ function snapshot(vector) {
     memory += object.add(index).readU8().toString(16).padStart(2, '0');
   }
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
-      hex8(value) + '\t' + memory;
+      hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +
+      hex8(vector.argument2) + '\t' + hex8(value) + '\t' + memory;
 }
 
 send({rows: vectors.map(snapshot)});
