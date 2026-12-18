@@ -30,6 +30,10 @@ is not considered verified merely because it compiles or looks plausible.
 - `reference`: external, non-shipped oracle data used only by differential
   tests.
 
+The byte-exact recovered assembly and full function inventory are now stored
+under `reference/`. `translations/ledger.tsv` is the authoritative inventory of
+functions that have readable C++ implementations.
+
 The core must not call Win32 directly. This separation preserves native
 behaviour while allowing another host backend to be introduced later without
 rewriting the game logic again.
@@ -53,3 +57,13 @@ ctest --test-dir build -C Release --output-on-failure
 ```
 
 Only CMake and a C++20 compiler are required for the portable baseline.
+
+## Translation progress
+
+```powershell
+python tools/report_translation_progress.py --check
+```
+
+This command cross-checks translated addresses against the complete native
+function inventory, verifies source paths and prints the number of untranslated,
+draft, verified and blocked functions.

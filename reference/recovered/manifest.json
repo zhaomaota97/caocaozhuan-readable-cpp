@@ -1,0 +1,83 @@
+{
+  "kind": "recovered-instruction-source",
+  "modules": {
+    "AutoDLL.dll": {
+      "instructionRecords": 9359,
+      "moduleSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+      "rawSize": 24576,
+      "source": "recovered/AutoDLL/text.asm",
+      "template": "recovered/templates/AutoDLL.template.bin",
+      "textFileOffset": 4096,
+      "textSha256": "d49bafc7024477313c84057069ed85448f6b9d189bbefb3618ecfdfe46dadda6",
+      "virtualAddress": 4096,
+      "virtualSize": 20644
+    },
+    "Cmdicon.dll": {
+      "instructionRecords": 4359,
+      "moduleSha256": "353bd6e96af0c3afc611bd65ce2c81ddb85487cc4a267a32183f6449481b335d",
+      "rawSize": 11264,
+      "source": "recovered/Cmdicon/text.asm",
+      "template": "recovered/templates/Cmdicon.template.bin",
+      "textFileOffset": 1024,
+      "textSha256": "e48333d5c7e7e1fc3e420d4070c8b94f25f258cf14be84d46582b9ecc3c002ff",
+      "virtualAddress": 4096,
+      "virtualSize": 10978
+    },
+    "Ekd5.exe": {
+      "instructionRecords": 171328,
+      "moduleSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+      "rawSize": 544256,
+      "source": "recovered/Ekd5/text.asm",
+      "template": "recovered/templates/Ekd5.template.bin",
+      "textFileOffset": 1024,
+      "textSha256": "2091ca4b8191a3ffade7dc7fe969bcbfe79219ea1400472402ffc8d93fcff79b",
+      "virtualAddress": 4096,
+      "virtualSize": 544211
+    },
+    "Itemicon.dll": {
+      "instructionRecords": 4359,
+      "moduleSha256": "7ce1d150f6d57d16efccd6abf9cd0dc00270b72081e6d8e89a80590de904328d",
+      "rawSize": 11264,
+      "source": "recovered/Itemicon/text.asm",
+      "template": "recovered/templates/Itemicon.template.bin",
+      "textFileOffset": 1024,
+      "textSha256": "e48333d5c7e7e1fc3e420d4070c8b94f25f258cf14be84d46582b9ecc3c002ff",
+      "virtualAddress": 4096,
+      "virtualSize": 10978
+    },
+    "Koeicda.dll": {
+      "instructionRecords": 7387,
+      "moduleSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+      "rawSize": 20480,
+      "source": "recovered/Koeicda/text.asm",
+      "template": "recovered/templates/Koeicda.template.bin",
+      "textFileOffset": 4096,
+      "textSha256": "e4e4a7aa19a41fd5a9d7efef742a7e0883f41b0d4e94a31f2a79bce52d1a15e2",
+      "virtualAddress": 4096,
+      "virtualSize": 20196
+    },
+    "Mapatr.dll": {
+      "instructionRecords": 4359,
+      "moduleSha256": "a0400358ad6cecd9c7af7adb2a67c83da939fb69f9e2e7797ec1ab3c0aeb01dc",
+      "rawSize": 11264,
+      "source": "recovered/Mapatr/text.asm",
+      "template": "recovered/templates/Mapatr.template.bin",
+      "textFileOffset": 1024,
+      "textSha256": "e48333d5c7e7e1fc3e420d4070c8b94f25f258cf14be84d46582b9ecc3c002ff",
+      "virtualAddress": 4096,
+      "virtualSize": 10978
+    },
+    "Mgcicon.dll": {
+      "instructionRecords": 4359,
+      "moduleSha256": "692c937524a93531786b26176fc0147807d5d3d511003012979001cf22f86490",
+      "rawSize": 11264,
+      "source": "recovered/Mgcicon/text.asm",
+      "template": "recovered/templates/Mgcicon.template.bin",
+      "textFileOffset": 1024,
+      "textSha256": "e48333d5c7e7e1fc3e420d4070c8b94f25f258cf14be84d46582b9ecc3c002ff",
+      "virtualAddress": 4096,
+      "virtualSize": 10978
+    }
+  },
+  "schemaVersion": 1
+}

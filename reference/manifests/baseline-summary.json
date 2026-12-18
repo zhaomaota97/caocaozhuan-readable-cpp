@@ -1,0 +1,17 @@
+{
+  "codeCoveragePercent": 97.1061,
+  "completionClaim": false,
+  "dllFunctionCount": 515,
+  "gameLogicModuleCount": 3,
+  "inputDigests": {
+    "analysis/dll-rizin-inventory.json": "33c39535ae91bfe5824877e93f503c3c60f97277755787ee1a150d222fcf37ef",
+    "data/native/function-index.json": "80e49c14037a667c8c04e2cecbf3208d75778ed76d5908d205900ca82765bf36",
+    "data/native/native-code-region-audit.json": "03681aa179441b02329f1317a22099be7c99fed15bf718b98de4ecd724103571"
+  },
+  "mainFunctionCount": 2749,
+  "moduleCount": 7,
+  "resourceModuleCount": 4,
+  "schemaVersion": 1,
+  "unassignedCodeGapCount": 299,
+  "verifiedFunctionCount": 0
+}
