@@ -147,6 +147,16 @@ counter and its stored buffer pointer; the snapshot now records the normalized
 post-call pointer displacement, so a preserve-only check cannot hide an
 incorrect `+1` advance.
 
+Eleven more helpers pass the 638-vector suite. Two table-base functions verify
+their module-relative addresses, exact record strides, unsigned bounds and
+low-byte truncation. The object entries cover vtable initialization, signed
+count clamping, wrapped counters, multi-byte field arithmetic and an unsigned
+threshold branch. `0x00474290` checks the native unsigned divide after the
+multiply wrap and the final `0x10` bias. The remaining entries exercise the
+low-two-bit reordering and exact byte/word fill counts for zero, partial and
+full caller buffers. Module-relative return addresses are normalized against
+the loaded native image, while null returns remain zero.
+
 The generator also treats recovered assembly access width as authoritative for
 absolute globals. A hardware write watchpoint proved that `FUN_0041E050`
 initialises the palette table at `0x004B1B28` through byte writes emitted by

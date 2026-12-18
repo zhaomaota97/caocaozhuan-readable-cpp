@@ -22,6 +22,7 @@ constexpr int kU32 = 3;
 constexpr int kU16 = 4;
 constexpr int kPtrOffset = 5;
 constexpr int kArgumentPointerOffset = 6;
+constexpr int kPtrModuleOffset = 7;
 constexpr std::size_t kObjectSize = 0x4000;
 
 struct Row {
@@ -545,6 +546,39 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047FAE7: return {address, kU32, next_random_47fae7()};
     case 0x0040FD82: return {address, kU8,
         byte_from_object_pointer_40fd82(self, vector.argument0)};
+    case 0x0040BE60: {
+      const auto entry = record_table_entry_40be60(vector.argument0);
+      return {address, kPtrModuleOffset,
+              entry == 0 ? 0U : entry - 0x00400000U};
+    }
+    case 0x0040BE92: {
+      const auto entry = small_record_table_entry_40be92(vector.argument0);
+      return {address, kPtrModuleOffset,
+              entry == 0 ? 0U : entry - 0x00400000U};
+    }
+    case 0x0040E3A0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_vtable_40e3a0(self)),
+        self)};
+    case 0x00402544: return {address, kU32,
+        increment_and_read_402544(self, vector.argument0)};
+    case 0x004262A2:
+      configure_4262a2(self, vector.argument0, vector.argument1);
+      return {address, kVoid, 0};
+    case 0x0042B010: return {address, kU32, nested_record_offset_42b010(self)};
+    case 0x00474290: return {address, kU32, progress_position_474290(self)};
+    case 0x00449B7B: return {address, kU8,
+        pack_low_two_bits_449b7b(vector.argument0)};
+    case 0x0045C052:
+      saturate_field_45c052(self);
+      return {address, kVoid, 0};
+    case 0x00426A3C:
+      fill_byte_426a3c(static_cast<std::uint8_t*>(argument_buffers[0]),
+                       vector.argument1, vector.argument2);
+      return {address, kVoid, 0};
+    case 0x00426A71:
+      fill_word_426a71(static_cast<std::uint16_t*>(argument_buffers[0]),
+                       vector.argument1, vector.argument2);
+      return {address, kVoid, 0};
     case 0x0043B490: {
       auto* output = static_cast<std::uint16_t*>(argument_buffers[0]);
       return {address, kArgumentPointerOffset, pointer_delta(

@@ -173,6 +173,46 @@ std::uint8_t increment_state_and_consume_byte_40fcb1(
   return value;
 }
 
+std::uint32_t increment_and_read_402544(
+    void* object, std::uint32_t amount) noexcept {
+  const auto previous = load_u32(object, 0x18);
+  store_u32(object, 0x18, previous + amount);
+  return load_u32(object, 0x10) + previous;
+}
+
+void configure_4262a2(void* object, std::uint32_t first,
+                      std::uint32_t second) noexcept {
+  const auto signed_second = static_cast<std::int32_t>(second);
+  store_u32(object, 0x0C, signed_second < 0x18 ? second : 0x0CU);
+  store_u32(object, 0x00, first);
+}
+
+std::uint32_t nested_record_offset_42b010(const void* object) noexcept {
+  const auto row = static_cast<std::uint32_t>(load_u16(object, 0x2E));
+  const auto column = static_cast<std::uint32_t>(load_u16(object, 0x2A));
+  return load_u32(object, 0x10) + (row * 0x14U + column) * 0xC00U;
+}
+
+std::uint32_t progress_position_474290(const void* object) noexcept {
+  const auto numerator = (load_u32(object, 0x08) - 0x30U) *
+                         load_u32(object, 0x14);
+  const auto denominator = load_u32(object, 0x10) - load_u32(object, 0x0C);
+  return numerator / denominator + 0x10U;
+}
+
+void saturate_field_45c052(void* object) noexcept {
+  const auto value = load_u8(object, 0x08);
+  store_u8(object, 0x09,
+           value < load_u32(object, 0x110) ? 0xFFU : value);
+}
+
+void* initialize_vtable_40e3a0(void* object) noexcept {
+  store_u32(object, 0x00, 0x00486590U);
+  store_u32(object, 0x04, 0);
+  store_u32(object, 0x08, 1);
+  return object;
+}
+
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept {
   return load_u32(object, 0x00) == 1 ? 1U : 0U;
 }

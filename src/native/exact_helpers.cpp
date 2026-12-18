@@ -52,6 +52,35 @@ std::uint8_t uppercase_ascii_40fb00(std::uint32_t value) noexcept {
              : byte;
 }
 
+std::uint32_t record_table_entry_40be60(std::uint32_t index) noexcept {
+  return index < 0x200U ? 0x004A1B68U + index * 0x48U : 0U;
+}
+
+std::uint32_t small_record_table_entry_40be92(std::uint32_t index) noexcept {
+  const auto byte_index = static_cast<std::uint8_t>(index);
+  return byte_index < 0x68U ? 0x004A1140U + byte_index * 0x19U : 0U;
+}
+
+std::uint32_t pack_low_two_bits_449b7b(std::uint32_t value) noexcept {
+  return ((value & 1U) << 1U) | ((value & 2U) >> 1U);
+}
+
+void fill_byte_426a3c(std::uint8_t* output, std::uint32_t count,
+                      std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    output[index] = byte;
+  }
+}
+
+void fill_word_426a71(std::uint16_t* output, std::uint32_t count,
+                      std::uint32_t value) noexcept {
+  const auto word = static_cast<std::uint16_t>(value);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    output[index] = word;
+  }
+}
+
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept {
   return (encoded_index & 0xffffU) * 9U + 0x0048B920U;
 }

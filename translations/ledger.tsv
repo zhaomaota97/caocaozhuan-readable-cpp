@@ -455,3 +455,14 @@ address	state	source	behaviour
 0x0040FCB1	differential-verified	src/native/scalar_fields.cpp	Increment object counter 0x08, consume one byte through pointer 0x0C and advance that pointer by one
 0x0040DC60	differential-verified	src/native/scalar_fields.cpp	Copy two caller bytes to object bytes 0x00 and 0x01 and return the caller pointer advanced by two
 0x0040DC97	differential-verified	src/native/scalar_fields.cpp	Copy object bytes 0x00 and 0x01 to the caller buffer and return that pointer advanced by two
+0x0040BE60	differential-verified	src/native/exact_helpers.cpp	Return the module-relative record-table entry at 0x4A1B68 with 0x48-byte stride when the index is below 0x200
+0x0040BE92	differential-verified	src/native/exact_helpers.cpp	Return the module-relative byte-indexed record-table entry at 0x4A1140 with 0x19-byte stride when the low index byte is below 0x68
+0x0040E3A0	differential-verified	src/native/scalar_fields.cpp	Initialize vtable pointer 0x486590 and object fields 0x04 and 0x08, returning the object pointer
+0x00402544	differential-verified	src/native/scalar_fields.cpp	Return object field 0x10 plus the previous field 0x18 after adding the argument to field 0x18
+0x004262A2	differential-verified	src/native/scalar_fields.cpp	Store a signed-checked row count capped at 0x0C and then store the first argument at object offset zero
+0x0042B010	differential-verified	src/native/scalar_fields.cpp	Add object field 0x10 to a 0xC00-byte record offset calculated from unsigned words 0x2E and 0x2A
+0x00474290	differential-verified	src/native/scalar_fields.cpp	Divide a wrapped signed-derived product by the unsigned field difference and bias the quotient by 0x10
+0x00449B7B	differential-verified	src/native/exact_helpers.cpp	Map input bits zero and one to the two-bit output order 0, 2, 1, 3
+0x0045C052	differential-verified	src/native/scalar_fields.cpp	Store byte 0x08 at 0x09 or saturate it to 0xFF according to the unsigned threshold at 0x110
+0x00426A3C	differential-verified	src/native/exact_helpers.cpp	Fill a caller byte buffer with the low fill byte for the requested count
+0x00426A71	differential-verified	src/native/exact_helpers.cpp	Fill a caller word buffer with the low fill word for the requested count

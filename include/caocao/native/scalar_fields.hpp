@@ -20,6 +20,14 @@ std::uint8_t* copy_two_object_bytes_40dc97(
 std::uint32_t nested_indexed_u32_40fb50(const void* object) noexcept;
 std::uint32_t nested_word_count_40fc87(const void* object) noexcept;
 std::uint8_t increment_state_and_consume_byte_40fcb1(void* object) noexcept;
+std::uint32_t increment_and_read_402544(void* object,
+                                        std::uint32_t amount) noexcept;
+void configure_4262a2(void* object, std::uint32_t first,
+                      std::uint32_t second) noexcept;
+std::uint32_t nested_record_offset_42b010(const void* object) noexcept;
+std::uint32_t progress_position_474290(const void* object) noexcept;
+void saturate_field_45c052(void* object) noexcept;
+void* initialize_vtable_40e3a0(void* object) noexcept;
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept;
 std::uint32_t selector_value_40b0e8(const void* object) noexcept;
 std::uint8_t keyboard_byte_40d9c4(std::uint32_t value) noexcept;

@@ -17,6 +17,7 @@ U32 = 3
 U16 = 4
 PTR_OFFSET = 5
 PTR_ARGUMENT0 = 6
+PTR_MODULE_OFFSET = 7
 OBJECT_SIZE = 0x4000
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
@@ -107,6 +108,17 @@ CALL_SPECS = {
     0x0040FC87: (True, 0, 0, U32),
     0x0040FCB1: (True, 0, 0, U8),
     0x0040FD82: (True, 1, 4, U8),
+    0x0040BE60: (False, 1, 0, PTR_MODULE_OFFSET),
+    0x0040BE92: (False, 1, 0, PTR_MODULE_OFFSET),
+    0x0040E3A0: (True, 0, 0, PTR_OFFSET),
+    0x00402544: (True, 1, 4, U32),
+    0x004262A2: (True, 2, 8, V),
+    0x0042B010: (True, 0, 0, U32),
+    0x00474290: (True, 0, 0, U32),
+    0x00449B7B: (False, 1, 0, U8),
+    0x0045C052: (True, 0, 0, V),
+    0x00426A3C: (False, 3, 0, V),
+    0x00426A71: (False, 3, 0, V),
     0x0044A842: (True, 1, 4, V),
     0x0042697E: (False, 2, 0, U32),
     0x0043FC1A: (True, 0, 0, U8),
@@ -605,6 +617,10 @@ function snapshot(vector) {
   if (spec[3] === 5) value = ptr(returned >>> 0).sub(object).toInt32() >>> 0;
   if (spec[3] === 6) {
     value = ptr(returned >>> 0).sub(argumentBuffers[0]).toInt32() >>> 0;
+  }
+  if (spec[3] === 7) {
+    value = (returned >>> 0) === 0 ? 0 :
+        ptr(returned >>> 0).sub(moduleBase).toInt32() >>> 0;
   }
   let memory = '';
   for (let index = 0; index < __OBJECT_SIZE__; index++) {

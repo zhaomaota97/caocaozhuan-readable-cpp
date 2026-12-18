@@ -6,6 +6,13 @@ namespace caocao::native {
 
 std::uint32_t ascii_digit_40fac0(std::uint32_t value) noexcept;
 std::uint8_t uppercase_ascii_40fb00(std::uint32_t value) noexcept;
+std::uint32_t record_table_entry_40be60(std::uint32_t index) noexcept;
+std::uint32_t small_record_table_entry_40be92(std::uint32_t index) noexcept;
+std::uint32_t pack_low_two_bits_449b7b(std::uint32_t value) noexcept;
+void fill_byte_426a3c(std::uint8_t* output, std::uint32_t count,
+                      std::uint32_t value) noexcept;
+void fill_word_426a71(std::uint16_t* output, std::uint32_t count,
+                      std::uint32_t value) noexcept;
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept;
 std::uint32_t record_index_42689a(std::uint32_t record_address) noexcept;
