@@ -232,3 +232,11 @@ surface initialization, and a 27-byte record-prefix copy. The decimal helper is
 tested through its recovered eight-digit buffer boundary; larger values overwrite
 native stack state and are not valid reconstruction inputs. Complete object and
 caller-buffer snapshots verify the exact writes and returned pointer offsets.
+
+Ten wrapper and return-value helpers pass the 1,713-vector suite. Six entries
+verify object return identity, fixed-offset subobject queries and the exact
+clear operations performed before returning the original pointer. Two entries
+verify word predicate queries against object offsets `0x3D04` and `0x3D08`.
+One entry verifies a two-field initialization followed by a byte clear, and
+one verifies the complete 32-bit `0x68` boundary for the 25-byte fixed-record
+table rather than truncating the index to a byte.

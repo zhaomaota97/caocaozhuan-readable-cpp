@@ -5,6 +5,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_placement.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 #include <cstdint>
 #include <cstring>
 #include <cstdlib>
@@ -974,6 +975,38 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         argument_buffers[0])};
     case 0x0045C57A: return {address, kU8,
         grid_byte_45c57a(self, vector.argument0, vector.argument1)};
+    case 0x004731EC: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(
+            clear_six_stride_and_return_4731ec(self)), self)};
+    case 0x0044F940: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(
+            identity_and_return_44f940(self)), self)};
+    case 0x004032B0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(
+            clear_first_u32_and_return_4032b0(self)), self)};
+    case 0x00418AC0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(
+            identity_offset_four_and_return_418ac0(self)), self)};
+    case 0x00425A90: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(
+            identity_offset_2cb_and_return_425a90(self)), self)};
+    case 0x00406580: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(
+            identity_offset_425_and_return_406580(self)), self)};
+    case 0x0042B4B0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(
+            set_word_ffff_and_clear_byte_42b4b0(self)), self)};
+    case 0x0044F860:
+      query_word_bit_44f860(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x0044F7D0:
+      query_word_bit_44f7d0(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x0040BEB8: {
+      const auto entry = small_record_entry_40beb8(vector.argument0);
+      return {address, kPtrModuleOffset,
+              entry == 0 ? 0U : entry - 0x00400000U};
+    }
     default: throw 1;
   }
 }

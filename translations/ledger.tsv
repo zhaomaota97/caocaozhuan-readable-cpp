@@ -536,3 +536,13 @@ address	state	source	behaviour
 0x0041F8E0	differential-verified	src/native/scalar_fields.cpp	Initialize the surface dimensions and clear the following dwords
 0x004093EF	differential-verified	src/native/scalar_fields.cpp	Copy a 27-byte record prefix and return the advanced source pointer
 0x0045C57A	differential-verified	src/native/scalar_fields.cpp	Read a byte from the fixed 7x4 coordinate grid or return 0xFF
+0x004731EC	differential-verified	src/native/wrapper_helpers.cpp	Clear the six-group object state and return the original object pointer
+0x0044F940	differential-verified	src/native/wrapper_helpers.cpp	Return the original object after its identity helper
+0x004032B0	differential-verified	src/native/wrapper_helpers.cpp	Clear the first dword and return the original object pointer
+0x00418AC0	differential-verified	src/native/wrapper_helpers.cpp	Query the identity helper at object offset 0x04 and return the original pointer
+0x00425A90	differential-verified	src/native/wrapper_helpers.cpp	Query the identity helper at object offset 0x2CB and return the original pointer
+0x00406580	differential-verified	src/native/wrapper_helpers.cpp	Query the identity helper at object offset 0x425 and return the original pointer
+0x0042B4B0	differential-verified	src/native/wrapper_helpers.cpp	Set the first word to 0xFFFF, clear byte 8 and return the object pointer
+0x0044F860	differential-verified	src/native/wrapper_helpers.cpp	Query the word predicate from object offset 0x3D08
+0x0044F7D0	differential-verified	src/native/wrapper_helpers.cpp	Query the word predicate from object offset 0x3D04
+0x0040BEB8	differential-verified	src/native/wrapper_helpers.cpp	Return a 25-byte fixed-record entry using the full unsigned 0x68 bound
