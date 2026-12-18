@@ -14,10 +14,14 @@ void empty_thiscall_46d42f(const void* object) noexcept { (void)object; }
 void empty_thiscall_47c29f(const void* object) noexcept { (void)object; }
 void empty_thiscall_47c5a9(const void* object) noexcept { (void)object; }
 void empty_cdecl_47f96b() noexcept {}
+void empty_cdecl_40b913() noexcept {}
 // The following native cleanup entries load a fixed object into ECX and call
 // an empty thiscall. There are no arguments, return values or state changes.
 void empty_cdecl_4195a0() noexcept {}
+void empty_cdecl_426806() noexcept {}
 void empty_cdecl_42b0a0() noexcept {}
+void empty_cdecl_42b07f() noexcept {}
+void empty_cdecl_42b2c8() noexcept {}
 void empty_cdecl_42b2e9() noexcept {}
 void empty_cdecl_4327e0() noexcept { empty_cdecl_4327ea(); }
 void empty_cdecl_42b4d0() noexcept {}
@@ -31,11 +35,16 @@ void empty_cdecl_45418a() noexcept {}
 void empty_cdecl_4544ce() noexcept {}
 void empty_cdecl_449ac0() noexcept {}
 void empty_cdecl_44fa10() noexcept {}
+void empty_cdecl_43334a() noexcept {}
+void empty_cdecl_449ad9() noexcept {}
+void empty_cdecl_43515a() noexcept {}
+void empty_cdecl_435173() noexcept {}
 void empty_cdecl_455fd0() noexcept { empty_cdecl_455fda(); }
 void empty_cdecl_455fda() noexcept {}
 void empty_cdecl_45f880() noexcept {}
 void empty_cdecl_45f8bf() noexcept {}
 void empty_cdecl_47c50e() noexcept {}
+void empty_cdecl_47c638() noexcept {}
 
 std::uint32_t constant_40e3d0(const void* object) noexcept {
   (void)object;
