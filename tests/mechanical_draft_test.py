@@ -34,6 +34,16 @@ class MechanicalDraftTest(unittest.TestCase):
             draft.read_field(match),
             'GHIDRA_READ_MEMORY_BITS(s_SOUND_00400000,4,4)')
 
+    def test_global_address_arithmetic_is_byte_addressed(self):
+        source = (
+            'p = &DAT_004a1b68 + index * 0x48;\n'
+            'q = (&DAT_004bbe80)[index];\n')
+        converted = draft.use_byte_addresses_for_global_arithmetic(source)
+        self.assertIn(
+            'p = (u8 *)GHIDRA_IMAGE_ADDRESS(0x004a1b68u) + index * 0x48;',
+            converted)
+        self.assertIn('q = (&DAT_004bbe80)[index];', converted)
+
     def test_callback_argument_casts_do_not_recast_function_header(self):
         source = (
             'void FUN_0047c2aa(void *self, LPTHREAD_START_ROUTINE fn);\n'
@@ -85,6 +95,7 @@ class MechanicalDraftTest(unittest.TestCase):
         self.assertIn('#define DAT_004bcbb8', text)
         self.assertIn('NativeFunction *', text)
         self.assertIn('GHIDRA_IMAGE_ADDRESS', text)
+        self.assertNotRegex(text, r'&_?DAT_[0-9A-Fa-f]{8}\s*\+')
         self.assertIn('Native_004817e0', text)
         self.assertNotIn('_strncpy(', text)
         self.assertNotIn('MoveToXY(', text)

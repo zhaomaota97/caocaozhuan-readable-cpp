@@ -365,6 +365,21 @@ NOT_A_DECLARATION = {
 }
 
 
+def use_byte_addresses_for_global_arithmetic(body):
+    '''Retain Ghidra's byte offsets for &DAT_x + offset expressions.
+
+    Generated global macros expose scalar storage as u32 lvalues. Applying C
+    pointer arithmetic directly to &DAT_x therefore scales byte offsets by
+    four. Array-style (&DAT_x)[index] accesses remain unchanged.
+    '''
+    pattern = re.compile(r'&_?DAT_([0-9A-Fa-f]{8})(?=\s*\+)')
+    return pattern.sub(
+        lambda match:
+            '(u8 *)GHIDRA_IMAGE_ADDRESS(0x'
+            + match.group(1).lower() + 'u)',
+        body)
+
+
 def preserve_ghidra_stack_layout(body, address):
     '''Keep Ghidra's fake stack variables at their native relative offsets.
 
@@ -766,6 +781,7 @@ def convert(body, address):
             body)
     if address == '0041fb35':
         body = body.replace('int iVar1;', 'int iVar1;\n  GhidraTraceCString("41fb35-path",param_1);', 1)
+    body = use_byte_addresses_for_global_arithmetic(body)
     body = preserve_ghidra_stack_layout(body, address)
     brace = body.find('{')
     if brace < 0:
