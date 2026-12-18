@@ -96,6 +96,10 @@ int main() {
   expect_equal(write_global_48ecd4(0x22222222U), 0x22222222U);
   expect_equal(exchange_global_4bcc48(0x33333333U), 0);
   expect_equal(exchange_global_4bcc48(0x44444444U), 0x33333333U);
+  expect_equal(write_global_48ecd4(0), 0);
+  expect_equal(next_random_47fae7(), 0);
+  expect_equal(global_state_snapshot().value_48ecd4, 0x00003039U);
+  expect_equal(write_global_48ecd4(0x22222222U), 0x22222222U);
   const auto globals = global_state_snapshot();
   expect_equal(globals.value_4bc014, 0x11111111U);
   expect_equal(globals.value_4bcb88, 0);

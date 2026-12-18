@@ -395,6 +395,26 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object) 
         vector.argument0)};
     case 0x00480FF0: return {address, kU32, exchange_global_4bcc48(
         vector.argument0)};
+    case 0x0040B73E: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_u32_pair_40b73e(
+            self, vector.argument0, vector.argument1)), self)};
+    case 0x0040D28F: return {address, kU32,
+        unsigned_byte_half_40d28f(self)};
+    case 0x0040DB83: return {address, kU32,
+        word_mask_nonzero_40db83(self, vector.argument0)};
+    case 0x0041023C: return {address, kU32,
+        initialize_fields_41023c(self)};
+    case 0x00410910: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_fields_410910(self)),
+        self)};
+    case 0x00461448: return {address, kU32, initialize_three_461448(
+        self, vector.argument0, vector.argument1, vector.argument2)};
+    case 0x004624A4: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_three_4624a4(
+            self, vector.argument0, vector.argument1)), self)};
+    case 0x0047C260: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(clear_u32_5_47c260(self)), self)};
+    case 0x0047FAE7: return {address, kU32, next_random_47fae7()};
     default: throw 1;
   }
 }

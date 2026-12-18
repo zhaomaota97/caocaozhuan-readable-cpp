@@ -56,6 +56,13 @@ void* clear_first_u32_40b8c0(void* object) noexcept {
   return object;
 }
 
+void* initialize_u32_pair_40b73e(void* object, std::uint32_t first,
+                                 std::uint32_t second) noexcept {
+  store_u32(object, 0x00, first);
+  store_u32(object, 0x04, second);
+  return object;
+}
+
 void store_u8_40be00(void* object, std::uint32_t value) noexcept {
   store_u8(object, 0x00, value);
 }
@@ -71,6 +78,13 @@ std::uint16_t field_u16_40d261(const void* object) noexcept {
 }
 void store_u16_40d277(void* object, std::uint32_t value) noexcept {
   store_u16(object, 0x02, value);
+}
+std::uint32_t unsigned_byte_half_40d28f(const void* object) noexcept {
+  return load_u8(object, 0x07) / 2U;
+}
+std::uint32_t word_mask_nonzero_40db83(const void* object,
+                                      std::uint32_t mask) noexcept {
+  return (load_u16(object, 0x00) & mask) != 0 ? 1U : 0U;
 }
 void store_u8_40dfb0(void* object, std::uint32_t value) noexcept {
   store_u8(object, 0x2a, value);
@@ -105,6 +119,23 @@ std::uint32_t field_u32_418531(const void* object) noexcept {
 void* clear_u32_pair_41f980(void* object) noexcept {
   store_u32(object, 0x10, 0);
   store_u32(object, 0x14, 0);
+  return object;
+}
+
+std::uint32_t initialize_fields_41023c(void* object) noexcept {
+  store_u32(object, 0x04, 0);
+  store_u32(object, 0x08, 0);
+  store_u16(object, 0x10, 0xffffU);
+  store_u32(object, 0x14, 0xffffffffU);
+  return 1;
+}
+
+void* initialize_fields_410910(void* object) noexcept {
+  store_u32(object, 0x00, 0xffffffffU);
+  store_u32(object, 0x04, 0xffffffffU);
+  store_u32(object, 0x08, 0);
+  store_u16(object, 0x0c, 0xffffU);
+  store_u32(object, 0x10, 0xffffffffU);
   return object;
 }
 
@@ -185,6 +216,15 @@ void store_u32_47c593(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x20, value);
 }
 
+void* clear_u32_5_47c260(void* object) noexcept {
+  store_u32(object, 0x00, 0);
+  store_u32(object, 0x08, 0);
+  store_u32(object, 0x0c, 0);
+  store_u32(object, 0x10, 0);
+  store_u32(object, 0x14, 0);
+  return object;
+}
+
 void store_u32_4350f0(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x68, value);
 }
@@ -245,6 +285,23 @@ void store_u8_45b8d0(void* object, std::uint32_t value) noexcept {
 }
 void store_u8_45b8f0(void* object, std::uint32_t value) noexcept {
   store_u8(object, 0x1d, value);
+}
+
+std::uint32_t initialize_three_461448(void* object, std::uint32_t first,
+                                     std::uint32_t second,
+                                     std::uint32_t third) noexcept {
+  store_u32(object, 0x00, first);
+  store_u32(object, 0x04, second);
+  store_u32(object, 0x08, third);
+  return second;
+}
+
+void* initialize_three_4624a4(void* object, std::uint32_t first,
+                             std::uint32_t second) noexcept {
+  store_u32(object, 0x00, 0);
+  store_u32(object, 0x04, first);
+  store_u32(object, 0x08, second);
+  return object;
 }
 
 void store_u16_42aa60(void* object, std::uint32_t value) noexcept {

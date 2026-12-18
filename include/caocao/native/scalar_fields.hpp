@@ -6,6 +6,8 @@ namespace caocao::native {
 
 void* clear_first_u32_403320(void* object) noexcept;
 void* clear_first_u32_40b8c0(void* object) noexcept;
+void* initialize_u32_pair_40b73e(void* object, std::uint32_t first,
+                                 std::uint32_t second) noexcept;
 
 void store_u8_40be00(void* object, std::uint32_t value) noexcept;
 void store_u8_40be20(void* object, std::uint32_t value) noexcept;
@@ -13,6 +15,9 @@ std::uint32_t field_u32_40be40(const void* object) noexcept;
 
 std::uint16_t field_u16_40d261(const void* object) noexcept;
 void store_u16_40d277(void* object, std::uint32_t value) noexcept;
+std::uint32_t unsigned_byte_half_40d28f(const void* object) noexcept;
+std::uint32_t word_mask_nonzero_40db83(const void* object,
+                                      std::uint32_t mask) noexcept;
 void store_u8_40dfb0(void* object, std::uint32_t value) noexcept;
 void store_u8_40dff0(void* object, std::uint32_t value) noexcept;
 void store_u8_40e010(void* object, std::uint32_t value) noexcept;
@@ -25,6 +30,8 @@ std::uint32_t field_u32_418504(const void* object) noexcept;
 void store_u32_418518(void* object, std::uint32_t value) noexcept;
 std::uint32_t field_u32_418531(const void* object) noexcept;
 void* clear_u32_pair_41f980(void* object) noexcept;
+std::uint32_t initialize_fields_41023c(void* object) noexcept;
+void* initialize_fields_410910(void* object) noexcept;
 
 std::uint16_t field_u16_42a910(const void* object) noexcept;
 std::uint32_t high_nibble_42a930(const void* object) noexcept;
@@ -52,6 +59,7 @@ void* initialize_u32_pair_474ac0(void* object) noexcept;
 void store_u32_47c567(void* object, std::uint32_t value) noexcept;
 void store_u32_47c57d(void* object, std::uint32_t value) noexcept;
 void store_u32_47c593(void* object, std::uint32_t value) noexcept;
+void* clear_u32_5_47c260(void* object) noexcept;
 
 void store_u32_4350f0(void* object, std::uint32_t value) noexcept;
 void store_u32_435110(void* object, std::uint32_t value) noexcept;
@@ -74,6 +82,11 @@ void store_u8_45b890(void* object, std::uint32_t value) noexcept;
 void store_u8_45b8b0(void* object, std::uint32_t value) noexcept;
 void store_u8_45b8d0(void* object, std::uint32_t value) noexcept;
 void store_u8_45b8f0(void* object, std::uint32_t value) noexcept;
+std::uint32_t initialize_three_461448(void* object, std::uint32_t first,
+                                     std::uint32_t second,
+                                     std::uint32_t third) noexcept;
+void* initialize_three_4624a4(void* object, std::uint32_t first,
+                             std::uint32_t second) noexcept;
 
 void store_u16_42aa60(void* object, std::uint32_t value) noexcept;
 void store_u16_42ac10(void* object, std::uint32_t value) noexcept;

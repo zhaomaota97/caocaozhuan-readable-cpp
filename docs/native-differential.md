@@ -46,3 +46,9 @@ python tools/run_trivial_calls_differential.py `
   --cxx-probe build\Release\trivial_calls_probe.exe `
   --output verification\native-trivial-calls.json
 ```
+
+The suite also verifies multi-field initialization through complete object
+snapshots and the native seeded PRNG through consecutive vectors. Consecutive
+PRNG rows share the modeled `0x48ECD4` state exactly as they do in the native
+process, so an incorrect multiplier, addend, truncation or returned bit range
+cannot pass.

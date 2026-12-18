@@ -15,6 +15,7 @@ std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 std::uint32_t clear_global_4bcb88() noexcept;
 std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept;
 std::uint32_t exchange_global_4bcc48(std::uint32_t value) noexcept;
+std::uint32_t next_random_47fae7() noexcept;
 GlobalStateSnapshot global_state_snapshot() noexcept;
 
 }  // namespace caocao::native

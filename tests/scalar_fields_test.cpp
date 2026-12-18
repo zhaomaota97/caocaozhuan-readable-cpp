@@ -94,6 +94,90 @@ int main() {
   expect_byte(object, 0x07, 0x00);
   expect_byte(object, 0x08, 0x5a);
 
+  object.fill(0xcc);
+  if (initialize_u32_pair_40b73e(object.data(), 0x11223344U,
+                                 0xa1b2c3d4U) != object.data()) {
+    std::abort();
+  }
+  std::memcpy(&value, object.data() + 0x00, sizeof(value));
+  expect_equal(value, 0x11223344U);
+  std::memcpy(&value, object.data() + 0x04, sizeof(value));
+  expect_equal(value, 0xa1b2c3d4U);
+  expect_byte(object, 0x08, 0xcc);
+
+  object[0x07] = 0xff;
+  expect_equal(unsigned_byte_half_40d28f(object.data()), 0x7fU);
+  object[0x00] = 0x34;
+  object[0x01] = 0x12;
+  expect_equal(word_mask_nonzero_40db83(object.data(), 0x0200U), 1U);
+  expect_equal(word_mask_nonzero_40db83(object.data(), 0x1234U), 1U);
+  expect_equal(word_mask_nonzero_40db83(object.data(), 0x0800U), 0U);
+
+  object.fill(0xcc);
+  expect_equal(initialize_fields_41023c(object.data()), 1U);
+  expect_byte(object, 0x04, 0x00);
+  expect_byte(object, 0x07, 0x00);
+  expect_byte(object, 0x08, 0x00);
+  expect_byte(object, 0x0b, 0x00);
+  expect_byte(object, 0x0c, 0xcc);
+  expect_byte(object, 0x10, 0xff);
+  expect_byte(object, 0x11, 0xff);
+  expect_byte(object, 0x12, 0xcc);
+  expect_byte(object, 0x14, 0xff);
+  expect_byte(object, 0x17, 0xff);
+  expect_byte(object, 0x18, 0xcc);
+
+  object.fill(0xcc);
+  if (initialize_fields_410910(object.data()) != object.data()) std::abort();
+  expect_byte(object, 0x00, 0xff);
+  expect_byte(object, 0x07, 0xff);
+  expect_byte(object, 0x08, 0x00);
+  expect_byte(object, 0x0b, 0x00);
+  expect_byte(object, 0x0c, 0xff);
+  expect_byte(object, 0x0d, 0xff);
+  expect_byte(object, 0x0e, 0xcc);
+  expect_byte(object, 0x10, 0xff);
+  expect_byte(object, 0x13, 0xff);
+  expect_byte(object, 0x14, 0xcc);
+
+  object.fill(0xcc);
+  expect_equal(initialize_three_461448(object.data(), 0x11111111U,
+                                       0x22222222U, 0x33333333U),
+               0x22222222U);
+  std::memcpy(&value, object.data() + 0x00, sizeof(value));
+  expect_equal(value, 0x11111111U);
+  std::memcpy(&value, object.data() + 0x04, sizeof(value));
+  expect_equal(value, 0x22222222U);
+  std::memcpy(&value, object.data() + 0x08, sizeof(value));
+  expect_equal(value, 0x33333333U);
+
+  object.fill(0xcc);
+  if (initialize_three_4624a4(object.data(), 0x44444444U, 0x55555555U) !=
+      object.data()) {
+    std::abort();
+  }
+  std::memcpy(&value, object.data() + 0x00, sizeof(value));
+  expect_equal(value, 0);
+  std::memcpy(&value, object.data() + 0x04, sizeof(value));
+  expect_equal(value, 0x44444444U);
+  std::memcpy(&value, object.data() + 0x08, sizeof(value));
+  expect_equal(value, 0x55555555U);
+
+  object.fill(0xcc);
+  if (clear_u32_5_47c260(object.data()) != object.data()) std::abort();
+  expect_byte(object, 0x00, 0x00);
+  expect_byte(object, 0x03, 0x00);
+  expect_byte(object, 0x04, 0xcc);
+  expect_byte(object, 0x08, 0x00);
+  expect_byte(object, 0x0b, 0x00);
+  expect_byte(object, 0x0c, 0x00);
+  expect_byte(object, 0x0f, 0x00);
+  expect_byte(object, 0x10, 0x00);
+  expect_byte(object, 0x13, 0x00);
+  expect_byte(object, 0x14, 0x00);
+  expect_byte(object, 0x17, 0x00);
+  expect_byte(object, 0x18, 0xcc);
+
   expect_equal(static_cast<std::uint32_t>(pointer_offset_461c70(object.data())),
                static_cast<std::uint32_t>(
                    reinterpret_cast<std::uintptr_t>(object.data()) + 0x508));

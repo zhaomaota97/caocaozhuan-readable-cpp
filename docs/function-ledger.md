@@ -35,7 +35,7 @@ unsigned-byte return at `0x0041C3B0`. Each vector also compares the complete
 16,384-byte object buffer after the call.
 
 One hundred thirty-four scalar accessors and helpers in
-`src/native/exact_helpers.cpp` are covered by the same 306-vector suite. The
+`src/native/exact_helpers.cpp` are covered by the same 318-vector suite. The
 vectors verify low-16-bit truncation, 32-bit wraparound and signed shifts for
 record indexing, nibble and twelve-bit masks, table-address multiplication, and
 every classification boundary from `0x26` through `0x35`, including high-bit and
@@ -59,3 +59,16 @@ same suite. The native worker clears the four modeled executable globals before
 the vectors run, and every row snapshots all four afterward. This verifies
 stores, clearing and the read-before-write exchange at `0x00480FF0`, including
 the second exchange vector that must return the first exchange's value.
+
+The next native group verifies eight small initialization and arithmetic
+functions in `src/native/scalar_fields.cpp`: two-field and three-field stores,
+unsigned byte division by two, 16-bit mask classification, two sentinel field
+initializers and a five-field clear. The full-object snapshots distinguish
+correct writes from extra or missing bytes. `0x00461448` is especially covered
+to prove that it returns its second argument rather than the object pointer.
+
+The PRNG at `0x0047FAE7` is verified with three consecutive vectors. It advances
+global `0x48ECD4` with multiplier `0x41C64E6D` and addend `0x3039`, truncates to
+32 bits, and returns bits 16 through 30. Consecutive vectors are required
+because the native worker initializes globals only once per suite, matching the
+C++ probe's process state.

@@ -288,6 +288,15 @@ CALL_SPECS = {
     0x0047F961: (False, 0, 0, U32),
     0x0047FB05: (False, 1, 0, U32),
     0x00480FF0: (False, 1, 0, U32),
+    0x0040B73E: (True, 2, 8, PTR_OFFSET),
+    0x0040D28F: (True, 0, 0, U32),
+    0x0040DB83: (True, 1, 4, U32),
+    0x0041023C: (True, 0, 0, U32),
+    0x00410910: (True, 0, 0, PTR_OFFSET),
+    0x00461448: (True, 3, 12, U32),
+    0x004624A4: (True, 2, 8, PTR_OFFSET),
+    0x0047C260: (True, 0, 0, PTR_OFFSET),
+    0x0047FAE7: (False, 0, 0, U32),
 }
 
 

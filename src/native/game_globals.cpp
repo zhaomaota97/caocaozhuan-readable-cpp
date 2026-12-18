@@ -32,6 +32,11 @@ std::uint32_t exchange_global_4bcc48(std::uint32_t value) noexcept {
   return previous;
 }
 
+std::uint32_t next_random_47fae7() noexcept {
+  global_48ecd4 = global_48ecd4 * 0x41c64e6dU + 0x3039U;
+  return (global_48ecd4 & 0x7fff0000U) >> 16U;
+}
+
 GlobalStateSnapshot global_state_snapshot() noexcept {
   return {global_4bc014, global_4bcb88, global_48ecd4, global_4bcc48};
 }
