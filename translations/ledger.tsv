@@ -475,3 +475,19 @@ address	state	source	behaviour
 0x00420AB6	differential-verified	src/native/exact_helpers.cpp	Return one for the first native jump-table set of low argument bytes
 0x00420B42	differential-verified	src/native/exact_helpers.cpp	Return one for the second native jump-table set of low argument bytes
 0x00449BAC	differential-verified	src/native/exact_helpers.cpp	Return one for the third native jump-table set of low argument bytes
+0x0041A130	differential-verified	src/native/scalar_fields.cpp	Clear object dwords 0x00 through 0x0C and byte 0x10, returning the object pointer
+0x0041C460	differential-verified	src/native/scalar_fields.cpp	Return whether a nonnegative indexed dword at 0x50 is positive or the dword at 0x26C is nonzero
+0x004269F6	differential-verified	src/native/exact_helpers.cpp	Round the low argument word down to the unsigned low-word multiple supplied first
+0x00427837	differential-verified	src/native/exact_helpers.cpp	Divide an unsigned word by eight and round upward
+0x0042A9B0	differential-verified	src/native/scalar_fields.cpp	Replace masked low word bits at object offset 0x00 with the corresponding value bits
+0x0042AE10	differential-verified	src/native/scalar_fields.cpp	Replace masked low word bits at object offset 0x28 with the corresponding value bits
+0x00435182	differential-verified	src/native/exact_helpers.cpp	Return whether the low argument byte is in the inclusive range 0x12 through 0x16
+0x00439576	differential-verified	src/native/exact_helpers.cpp	Return whether the low argument byte exceeds 0x26 while excluding 0x40 through 0x43
+0x0043B420	differential-verified	src/native/exact_helpers.cpp	Compare the first two bytes of two caller buffers and return one when both match
+0x0043D0B1	differential-verified	src/native/exact_helpers.cpp	Map low argument bytes 0x12 through 0x16 through the native jump table to 0x19, 0x14 or 0x0F
+0x0043F54C	differential-verified	src/native/exact_helpers.cpp	Multiply by seven or twelve according to the low class byte, or preserve it for class three, with unsigned division by ten
+0x00442718	differential-verified	src/native/scalar_fields.cpp	Set every byte bit requested by the low argument byte at object offset 0x0D
+0x00449AE8	differential-verified	src/native/exact_helpers.cpp	Classify argument flag bits into priority kinds 1, 3, 0 or 2
+0x00449B27	differential-verified	src/native/exact_helpers.cpp	Map low argument byte kinds zero through three to flags 0x20, 0x08, 0x40 and 0x10, defaulting to 0x40
+0x0044F7F0	differential-verified	src/native/scalar_fields.cpp	Return whether object word zero has bit zero set and the low argument word equals object word 0x02
+0x00455C3A	differential-verified	src/native/exact_helpers.cpp	Return one for command bytes 0x05, 0x06 and 0x19 through 0x1D

@@ -249,6 +249,59 @@ std::uint8_t nested_state_band_40c6ea(const void* object) noexcept {
   return 3;
 }
 
+void* initialize_zero_state_41a130(void* object) noexcept {
+  for (std::uint32_t index = 0; index < 4U; ++index) {
+    store_u32(object, index * 4U, 0);
+  }
+  store_u8(object, 0x10, 0);
+  return object;
+}
+
+std::uint32_t indexed_positive_or_tail_41c460(
+    const void* object, std::uint32_t index) noexcept {
+  const auto signed_index = static_cast<std::int32_t>(index);
+  if (signed_index >= 0 &&
+      static_cast<std::int32_t>(load_u32(
+          object, 0x50U + static_cast<std::uint32_t>(signed_index) * 4U)) > 0) {
+    return 1;
+  }
+  return load_u32(object, 0x26cU) != 0U ? 1U : 0U;
+}
+
+void set_word_bits_zero_42a9b0(void* object, std::uint32_t value,
+                               std::uint32_t mask) noexcept {
+  const auto word_mask = static_cast<std::uint16_t>(mask);
+  const auto word =
+      static_cast<std::uint16_t>((load_u16(object, 0x00) & ~word_mask) |
+                                 (static_cast<std::uint16_t>(value) &
+                                  word_mask));
+  store_u16(object, 0x00, word);
+}
+
+void set_word_bits_28_42ae10(void* object, std::uint32_t value,
+                             std::uint32_t mask) noexcept {
+  const auto word_mask = static_cast<std::uint16_t>(mask);
+  const auto word =
+      static_cast<std::uint16_t>((load_u16(object, 0x28) & ~word_mask) |
+                                 (static_cast<std::uint16_t>(value) &
+                                  word_mask));
+  store_u16(object, 0x28, word);
+}
+
+void set_byte_bits_442718(void* object, std::uint32_t bits) noexcept {
+  const auto mask = static_cast<std::uint8_t>(bits);
+  store_u8(object, 0x0d,
+           static_cast<std::uint8_t>(load_u8(object, 0x0d) | mask));
+}
+
+std::uint32_t word_bit_and_value_44f7f0(
+    const void* object, std::uint32_t value) noexcept {
+  return (load_u16(object, 0x00) & 1U) != 0U &&
+                 static_cast<std::uint16_t>(value) == load_u16(object, 0x02)
+             ? 1U
+             : 0U;
+}
+
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept {
   return load_u32(object, 0x00) == 1 ? 1U : 0U;
 }

@@ -185,6 +185,82 @@ std::uint8_t third_range_is_enabled_449bac(std::uint32_t value) noexcept {
   }
 }
 
+std::uint16_t round_word_down_to_multiple_4269f6(
+    std::uint32_t multiple, std::uint32_t value) noexcept {
+  const auto divisor = static_cast<std::uint16_t>(multiple);
+  auto result = static_cast<std::uint16_t>(value);
+  const auto remainder = static_cast<std::uint16_t>(result % divisor);
+  if (remainder != 0U) {
+    result = static_cast<std::uint16_t>(result - remainder);
+  }
+  return result;
+}
+
+std::uint16_t ceil_unsigned_word_div_eight_427837(
+    std::uint32_t value) noexcept {
+  const auto word = static_cast<std::uint16_t>(value);
+  return static_cast<std::uint16_t>((static_cast<std::uint32_t>(word) + 7U) /
+                                    8U);
+}
+
+std::uint32_t byte_in_12_16_435182(std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return byte >= 0x12U && byte <= 0x16U ? 1U : 0U;
+}
+
+std::uint8_t byte_above_26_outside_40_43_439576(
+    std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return byte > 0x26U && !(byte >= 0x40U && byte <= 0x43U) ? 1U : 0U;
+}
+
+std::uint32_t equal_first_two_bytes_43b420(
+    const std::uint8_t* left, const std::uint8_t* right) noexcept {
+  return left[0] == right[0] && left[1] == right[1] ? 1U : 0U;
+}
+
+std::uint32_t mapped_value_43d0b1(std::uint32_t value) noexcept {
+  switch (static_cast<std::uint8_t>(value)) {
+    case 0x12: return 0x19U;
+    case 0x13:
+    case 0x14:
+    case 0x16: return 0x14U;
+    case 0x15: return 0x0fU;
+    default: return 0;
+  }
+}
+
+std::uint32_t adjusted_value_43f54c(std::uint32_t value,
+                                    std::uint32_t class_code) noexcept {
+  const auto code = static_cast<std::uint8_t>(class_code);
+  if (code >= 4U) return value * 12U / 10U;
+  if (code <= 2U) return value * 7U / 10U;
+  return value;
+}
+
+std::uint8_t priority_kind_449ae8(std::uint32_t value) noexcept {
+  if ((value & 0x08U) != 0U) return 1;
+  if ((value & 0x10U) != 0U) return 3;
+  if ((value & 0x20U) != 0U) return 0;
+  return 2;
+}
+
+std::uint32_t kind_flag_449b27(std::uint32_t value) noexcept {
+  switch (static_cast<std::uint8_t>(value)) {
+    case 0: return 0x20U;
+    case 1: return 0x08U;
+    case 2: return 0x40U;
+    case 3: return 0x10U;
+    default: return 0x40U;
+  }
+}
+
+std::uint32_t command_is_five_or_six_455c3a(
+    std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return byte == 5U || byte == 6U || (byte >= 25U && byte <= 29U) ? 1U : 0U;
+}
+
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept {
   return (encoded_index & 0xffffU) * 9U + 0x0048B920U;
 }

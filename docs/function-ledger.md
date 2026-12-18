@@ -174,3 +174,13 @@ jump-table predicates are tested for every low argument byte from 0x00 through
 masking rule match. State vectors include 0x0D, 0x0E, 0x11, 0x12, 0x3E, 0x3F
 and 0xFF. Full object and caller-buffer snapshots distinguish the exact writes
 and returned pointer offsets.
+
+Sixteen further pure and object helpers pass the 1,542-vector suite. They cover
+word rounding through the native argument order, unsigned ceiling division,
+masked word and byte updates, indexed positivity with a fallback field, two
+jump-table mappings and the full command-byte set 0x05, 0x06 and 0x19 through
+0x1D. Native execution corrected an initial argument-order assumption in
+0x004269F6: the first argument is the multiple and the second is the value.
+The vectors also verify truncation to the low byte or word, unsigned
+multiplication wraparound before division, branch priority when multiple flags
+are set, and exact object writes through complete snapshots.

@@ -593,6 +593,44 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         nested_state_class_40c63a(self)};
     case 0x0040C6EA: return {address, kU8,
         nested_state_band_40c6ea(self)};
+    case 0x0041A130: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_zero_state_41a130(self)),
+        self)};
+    case 0x0041C460: return {address, kU32,
+        indexed_positive_or_tail_41c460(self, vector.argument0)};
+    case 0x004269F6: return {address, kU16,
+        round_word_down_to_multiple_4269f6(
+            vector.argument0, vector.argument1)};
+    case 0x00427837: return {address, kU16,
+        ceil_unsigned_word_div_eight_427837(vector.argument0)};
+    case 0x0042A9B0:
+      set_word_bits_zero_42a9b0(self, vector.argument0, vector.argument1);
+      return {address, kVoid, 0};
+    case 0x0042AE10:
+      set_word_bits_28_42ae10(self, vector.argument0, vector.argument1);
+      return {address, kVoid, 0};
+    case 0x00435182: return {address, kU32,
+        byte_in_12_16_435182(vector.argument0)};
+    case 0x00439576: return {address, kU8,
+        byte_above_26_outside_40_43_439576(vector.argument0)};
+    case 0x0043B420: return {address, kU32, equal_first_two_bytes_43b420(
+        static_cast<const std::uint8_t*>(argument_buffers[0]),
+        static_cast<const std::uint8_t*>(argument_buffers[1]))};
+    case 0x0043D0B1: return {address, kU32,
+        mapped_value_43d0b1(vector.argument0)};
+    case 0x0043F54C: return {address, kU32,
+        adjusted_value_43f54c(vector.argument0, vector.argument1)};
+    case 0x00442718:
+      set_byte_bits_442718(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x00449AE8: return {address, kU8,
+        priority_kind_449ae8(vector.argument0)};
+    case 0x00449B27: return {address, kU32,
+        kind_flag_449b27(vector.argument0)};
+    case 0x0044F7F0: return {address, kU32,
+        word_bit_and_value_44f7f0(self, vector.argument0)};
+    case 0x00455C3A: return {address, kU32,
+        command_is_five_or_six_455c3a(vector.argument0)};
     case 0x0040948A: return {address, kArgumentPointerOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(copy_two_blocks_40948a(
             self, static_cast<const std::uint8_t*>(argument_buffers[0]))),

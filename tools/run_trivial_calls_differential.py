@@ -122,6 +122,22 @@ CALL_SPECS = {
     0x00426A71: (False, 3, 0, V),
     0x0040C63A: (True, 0, 0, U8),
     0x0040C6EA: (True, 0, 0, U8),
+    0x0041A130: (True, 0, 0, PTR_OFFSET),
+    0x0041C460: (True, 1, 4, U32),
+    0x004269F6: (False, 2, 0, U16),
+    0x00427837: (False, 1, 0, U16),
+    0x0042A9B0: (True, 2, 8, V),
+    0x0042AE10: (True, 2, 8, V),
+    0x00435182: (False, 1, 0, U32),
+    0x00439576: (False, 1, 0, U8),
+    0x0043B420: (False, 2, 0, U32),
+    0x0043D0B1: (False, 1, 0, U32),
+    0x0043F54C: (False, 2, 0, U32),
+    0x00442718: (True, 1, 4, V),
+    0x00449AE8: (False, 1, 0, U8),
+    0x00449B27: (False, 1, 0, U32),
+    0x0044F7F0: (True, 1, 4, U32),
+    0x00455C3A: (False, 1, 0, U32),
     0x0040948A: (True, 1, 4, PTR_ARGUMENT0),
     0x0040FD4A: (True, 0, 0, PTR_OBJECT_POINTER),
     0x0047FD13: (False, 3, 0, V),
@@ -718,7 +734,13 @@ for (const address of [0x4AE4B8, 0x4AAB90, 0x4AEB48, 0x4AAB78,
 setImmediate(() => {
   const output = [];
   try {
-    for (const vector of vectors) output.push(snapshot(vector));
+    for (const vector of vectors) {
+      try {
+        output.push(snapshot(vector));
+      } catch (error) {
+        throw new Error(vector.case + ': ' + String(error));
+      }
+    }
   } catch (error) {
     send({error: String(error && error.stack || error)});
     return;

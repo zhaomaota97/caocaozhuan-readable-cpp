@@ -20,6 +20,22 @@ std::int32_t compare_zero_strings_47fcc3(const std::uint8_t* left,
 std::uint8_t first_range_is_enabled_420ab6(std::uint32_t value) noexcept;
 std::uint8_t second_range_is_enabled_420b42(std::uint32_t value) noexcept;
 std::uint8_t third_range_is_enabled_449bac(std::uint32_t value) noexcept;
+std::uint16_t round_word_down_to_multiple_4269f6(
+    std::uint32_t multiple, std::uint32_t value) noexcept;
+std::uint16_t ceil_unsigned_word_div_eight_427837(
+    std::uint32_t value) noexcept;
+std::uint32_t byte_in_12_16_435182(std::uint32_t value) noexcept;
+std::uint8_t byte_above_26_outside_40_43_439576(
+    std::uint32_t value) noexcept;
+std::uint32_t equal_first_two_bytes_43b420(
+    const std::uint8_t* left, const std::uint8_t* right) noexcept;
+std::uint32_t mapped_value_43d0b1(std::uint32_t value) noexcept;
+std::uint32_t adjusted_value_43f54c(std::uint32_t value,
+                                    std::uint32_t class_code) noexcept;
+std::uint8_t priority_kind_449ae8(std::uint32_t value) noexcept;
+std::uint32_t kind_flag_449b27(std::uint32_t value) noexcept;
+std::uint32_t command_is_five_or_six_455c3a(
+    std::uint32_t value) noexcept;
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept;
 std::uint32_t record_index_42689a(std::uint32_t record_address) noexcept;
