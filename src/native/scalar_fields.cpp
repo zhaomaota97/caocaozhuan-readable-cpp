@@ -44,6 +44,13 @@ std::uintptr_t pointer_after(const void* object, std::size_t offset) noexcept {
       static_cast<const std::uint8_t*>(object) + offset);
 }
 
+std::uintptr_t load_pointer(const void* object, std::size_t offset) noexcept {
+  std::uintptr_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
 }  // namespace
 
 void* clear_first_u32_403320(void* object) noexcept {
@@ -362,6 +369,20 @@ std::uint32_t byte_times_100_40e070(const void* object) noexcept {
   return static_cast<std::uint32_t>(load_u8(object, 0x12)) * 100U;
 }
 
+std::uint8_t byte_from_object_pointer_40fd82(const void* object,
+                                             std::uint32_t index) noexcept {
+  const auto pointer = load_pointer(object, 0x0c);
+  return *reinterpret_cast<const std::uint8_t*>(pointer + index);
+}
+
+std::uint8_t* copy_three_40e030(const void* object, std::uint8_t* output,
+                                std::uint32_t index) noexcept {
+  const auto* source = static_cast<const std::uint8_t*>(object) +
+                       (index & 0xffU) * 3U + 0x2eU;
+  std::memcpy(output, source, 3);
+  return output;
+}
+
 void increment_byte_418e30(void* object) noexcept {
   store_u8(object, 0x07, static_cast<std::uint32_t>(
                              static_cast<std::uint8_t>(load_u8(object, 0x07) + 1U)));
@@ -418,6 +439,13 @@ void* initialize_u32_pair_ffff_455fdf(void* object) noexcept {
   return object;
 }
 
+std::uint16_t* copy_word_43b490(const void* object,
+                                std::uint16_t* output) noexcept {
+  std::memcpy(output, static_cast<const std::uint8_t*>(object) + 0x09,
+              sizeof(*output));
+  return output;
+}
+
 std::uint32_t record_stride_45d415(std::uint32_t value) noexcept {
   return ((value >> 3U) << 6U) + 1U;
 }
@@ -439,6 +467,16 @@ std::uint32_t indexed_u32_45f7f0(const void* object,
 void store_indexed_u32_45f810(void* object, std::uint32_t index,
                               std::uint32_t value) noexcept {
   store_u32(object, index * 4U + 0x8cU, value);
+}
+
+std::uint32_t u32_from_object_pointer_45f830(const void* object,
+                                             std::uint32_t index) noexcept {
+  const auto pointer = load_pointer(object, 0x00);
+  std::uint32_t value = 0;
+  std::memcpy(&value,
+              reinterpret_cast<const std::uint8_t*>(pointer + index * 4U),
+              sizeof(value));
+  return value;
 }
 
 namespace {

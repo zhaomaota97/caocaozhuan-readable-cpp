@@ -5,6 +5,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <cstdint>
+#include <cstring>
 #include <cstdlib>
 #include <fstream>
 #include <iomanip>
@@ -19,6 +20,7 @@ constexpr int kU8 = 2;
 constexpr int kU32 = 3;
 constexpr int kU16 = 4;
 constexpr int kPtrOffset = 5;
+constexpr int kArgumentPointerOffset = 6;
 constexpr std::size_t kObjectSize = 0x4000;
 
 struct Row {
@@ -32,6 +34,9 @@ struct Vector {
   std::uint32_t argument0{};
   std::uint32_t argument1{};
   std::uint32_t argument2{};
+  std::uint32_t object_pointer_offset{};
+  std::uint32_t object_pointer_size{};
+  std::array<std::uint32_t, 3> argument_buffer_sizes{};
 };
 
 std::uint32_t parse_hex(const std::string& text) {
@@ -46,10 +51,10 @@ std::uint32_t pointer_delta(std::uintptr_t pointer, const void* object) {
       pointer - reinterpret_cast<std::uintptr_t>(object));
 }
 
-std::uint32_t optional_hex(const std::string& line, std::size_t start) {
-  if (start >= line.size()) return 0;
-  const auto end = line.find('\t', start);
-  return parse_hex(line.substr(start, end - start));
+std::uint32_t optional_field(const std::vector<std::string>& fields,
+                             std::size_t index) {
+  if (index >= fields.size() || fields[index].empty()) return 0;
+  return parse_hex(fields[index]);
 }
 
 std::vector<Vector> load_vectors(const char* path) {
@@ -58,33 +63,30 @@ std::vector<Vector> load_vectors(const char* path) {
   std::getline(stream, line);
   std::vector<Vector> vectors;
   while (std::getline(stream, line)) {
-    const auto address_begin = line.find('\t') + 1;
-    const auto address_end = line.find('\t', address_begin);
-    const auto address_size = (address_end == std::string::npos
-                                   ? line.size()
-                                   : address_end) - address_begin;
-    const auto argument_begin = address_end == std::string::npos
-                                    ? line.size()
-                                    : address_end + 1;
-    const auto argument_end = line.find('\t', argument_begin);
-    const auto argument1_begin = argument_end == std::string::npos
-                                     ? line.size()
-                                     : argument_end + 1;
-    const auto argument1_end = line.find('\t', argument1_begin);
-    const auto argument2_begin = argument1_end == std::string::npos
-                                     ? line.size()
-                                     : argument1_end + 1;
+    std::vector<std::string> fields;
+    std::size_t begin = 0;
+    while (begin <= line.size()) {
+      const auto end = line.find('\t', begin);
+      fields.push_back(line.substr(begin, end - begin));
+      if (end == std::string::npos) break;
+      begin = end + 1;
+    }
     vectors.push_back({
-        parse_hex(line.substr(address_begin, address_size)),
-        optional_hex(line, argument_begin),
-        optional_hex(line, argument1_begin),
-        optional_hex(line, argument2_begin),
+        optional_field(fields, 1),
+        optional_field(fields, 2),
+        optional_field(fields, 3),
+        optional_field(fields, 4),
+        optional_field(fields, 5),
+        optional_field(fields, 6),
+        {optional_field(fields, 7), optional_field(fields, 8),
+         optional_field(fields, 9)},
     });
   }
   return vectors;
 }
 
-Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object) {
+Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
+           const std::array<void*, 3>& argument_buffers) {
   const auto address = vector.address;
   void* self = object.data();
   using namespace caocao::native;
@@ -415,6 +417,22 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object) 
     case 0x0047C260: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(clear_u32_5_47c260(self)), self)};
     case 0x0047FAE7: return {address, kU32, next_random_47fae7()};
+    case 0x0040FD82: return {address, kU8,
+        byte_from_object_pointer_40fd82(self, vector.argument0)};
+    case 0x0043B490: {
+      auto* output = static_cast<std::uint16_t*>(argument_buffers[0]);
+      return {address, kArgumentPointerOffset, pointer_delta(
+          reinterpret_cast<std::uintptr_t>(copy_word_43b490(self, output)),
+          output)};
+    }
+    case 0x0040E030: {
+      auto* output = static_cast<std::uint8_t*>(argument_buffers[0]);
+      return {address, kArgumentPointerOffset, pointer_delta(
+          reinterpret_cast<std::uintptr_t>(copy_three_40e030(
+              self, output, vector.argument1)), output)};
+    }
+    case 0x0045F830: return {address, kU32,
+        u32_from_object_pointer_45f830(self, vector.argument0)};
     default: throw 1;
   }
 }
@@ -429,7 +447,48 @@ int main(int argc, char** argv) {
     for (std::size_t index = 0; index < object.size(); ++index) {
       object[index] = static_cast<std::uint8_t>((index * 7 + 3) & 0xff);
     }
-    const Row row = invoke(vector, object);
+    std::vector<std::uint8_t> object_pointer_buffer(
+        vector.object_pointer_size);
+    std::array<std::uint8_t, sizeof(std::uintptr_t)> injected_pointer{};
+    bool has_injected_pointer = false;
+    for (std::size_t index = 0; index < object_pointer_buffer.size(); ++index) {
+      object_pointer_buffer[index] =
+          static_cast<std::uint8_t>((index * 11 + 5) & 0xff);
+    }
+    if (!object_pointer_buffer.empty()) {
+      const auto pointer = reinterpret_cast<std::uintptr_t>(
+          object_pointer_buffer.data());
+      std::memcpy(injected_pointer.data(), &pointer, sizeof(pointer));
+      std::memcpy(object.data() + vector.object_pointer_offset,
+                  injected_pointer.data(), injected_pointer.size());
+      has_injected_pointer = true;
+    }
+    std::array<std::vector<std::uint8_t>, 3> argument_buffers;
+    std::array<void*, 3> argument_pointers{};
+    for (std::size_t argument = 0; argument < 3; ++argument) {
+      argument_buffers[argument].resize(vector.argument_buffer_sizes[argument]);
+      for (std::size_t index = 0;
+           index < argument_buffers[argument].size(); ++index) {
+        argument_buffers[argument][index] =
+            static_cast<std::uint8_t>((index * 11 + 5) & 0xff);
+      }
+      if (!argument_buffers[argument].empty()) {
+        argument_pointers[argument] = argument_buffers[argument].data();
+      }
+    }
+    const Row row = invoke(vector, object, argument_pointers);
+    bool pointer_preserved = true;
+    if (has_injected_pointer) {
+      pointer_preserved =
+          std::memcmp(object.data() + vector.object_pointer_offset,
+                      injected_pointer.data(), injected_pointer.size()) == 0;
+      for (std::size_t index = 0; index < injected_pointer.size(); ++index) {
+        object[vector.object_pointer_offset + index] =
+            static_cast<std::uint8_t>(((vector.object_pointer_offset + index) *
+                                       7U + 3U) &
+                                      0xffU);
+      }
+    }
     std::cout << std::hex << std::setfill('0') << std::setw(8) << row.address;
     std::cout << '\t' << std::dec << row.kind << '\t' << std::hex
               << std::setw(8) << vector.argument0 << '\t'
@@ -444,6 +503,17 @@ int main(int argc, char** argv) {
              globals.value_4bc014, globals.value_4bcb88,
              globals.value_48ecd4, globals.value_4bcc48}) {
       std::cout << std::setw(8) << value;
+    }
+    if (has_injected_pointer) {
+      std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
+    }
+    for (const std::uint8_t byte : object_pointer_buffer) {
+      std::cout << std::setw(2) << static_cast<unsigned>(byte);
+    }
+    for (const auto& buffer : argument_buffers) {
+      for (const std::uint8_t byte : buffer) {
+        std::cout << std::setw(2) << static_cast<unsigned>(byte);
+      }
     }
     std::cout << '\n';
   }

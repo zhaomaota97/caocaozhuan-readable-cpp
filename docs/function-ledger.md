@@ -35,7 +35,7 @@ unsigned-byte return at `0x0041C3B0`. Each vector also compares the complete
 16,384-byte object buffer after the call.
 
 One hundred thirty-four scalar accessors and helpers in
-`src/native/exact_helpers.cpp` are covered by the same 318-vector suite. The
+`src/native/exact_helpers.cpp` are covered by the same 327-vector suite. The
 vectors verify low-16-bit truncation, 32-bit wraparound and signed shifts for
 record indexing, nibble and twelve-bit masks, table-address multiplication, and
 every classification boundary from `0x26` through `0x35`, including high-bit and
@@ -47,7 +47,7 @@ test object before comparison. The suite also compares complete object state aft
 the contiguous 32-bit stores, the byte and 16-bit truncating stores, and
 `0x0047FA78` writes.
 
-One hundred one additional scalar fields in `src/native/scalar_fields.cpp` pass the
+One hundred thirteen additional scalar fields in `src/native/scalar_fields.cpp` pass the
 same native oracle. They cover byte, 16-bit and 32-bit stores, large object
 offsets, indexed writes, zero-initialisation, pointer-return offsets, high-nibble
 masking and signed nonnegative classification. The expanded object snapshot is
@@ -72,3 +72,12 @@ global `0x48ECD4` with multiplier `0x41C64E6D` and addend `0x3039`, truncates to
 32 bits, and returns bits 16 through 30. Consecutive vectors are required
 because the native worker initializes globals only once per suite, matching the
 C++ probe's process state.
+
+The differential runner can now inject a buffer through an object pointer and
+can substitute caller-owned buffers for external pointer arguments. It compares
+every auxiliary byte, requires the injected object pointer to remain unchanged,
+and normalizes only the process-specific pointer value after recording that
+check. This verifies indirect byte and 32-bit array reads at `0x0040FD82` and
+`0x0045F830`, three-byte indexed copies at `0x0040E030`, and the caller-buffer
+word copy at `0x0043B490`. For the two copy functions, the returned pointer is
+normalized relative to the output buffer and must be exactly the supplied base.

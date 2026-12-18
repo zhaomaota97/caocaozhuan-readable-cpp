@@ -178,6 +178,57 @@ int main() {
   expect_byte(object, 0x17, 0x00);
   expect_byte(object, 0x18, 0xcc);
 
+  std::array<std::uint8_t, 16> indirect{};
+  for (std::size_t index = 0; index < indirect.size(); ++index) {
+    indirect[index] = static_cast<std::uint8_t>(index * 11U + 5U);
+  }
+  object.fill(0xcc);
+  auto indirect_address =
+      reinterpret_cast<std::uintptr_t>(indirect.data());
+  std::memcpy(object.data() + 0x0c, &indirect_address,
+              sizeof(indirect_address));
+  expect_equal(byte_from_object_pointer_40fd82(object.data(), 0),
+               indirect[0]);
+  expect_equal(byte_from_object_pointer_40fd82(object.data(), 15),
+               indirect[15]);
+
+  object[0x2e] = 0x11;
+  object[0x2f] = 0x22;
+  object[0x30] = 0x33;
+  object[0x31] = 0x44;
+  std::array<std::uint8_t, 4> copied_bytes{0xcc, 0xcc, 0xcc, 0xcc};
+  if (copy_three_40e030(object.data(), copied_bytes.data(), 0) !=
+      copied_bytes.data()) {
+    std::abort();
+  }
+  expect_equal(copied_bytes[0], 0x11);
+  expect_equal(copied_bytes[1], 0x22);
+  expect_equal(copied_bytes[2], 0x33);
+  expect_equal(copied_bytes[3], 0xcc);
+
+  object[0x09] = 0x34;
+  object[0x0a] = 0x12;
+  std::array<std::uint8_t, 4> copied_word{0xcc, 0xcc, 0xcc, 0xcc};
+  auto* copied_word_start =
+      reinterpret_cast<std::uint16_t*>(copied_word.data());
+  if (copy_word_43b490(object.data(), copied_word_start) !=
+      copied_word_start) {
+    std::abort();
+  }
+  expect_equal(copied_word[0], 0x34);
+  expect_equal(copied_word[1], 0x12);
+  expect_equal(copied_word[2], 0xcc);
+
+  const std::array<std::uint32_t, 4> indirect_words = {
+      0x11223344U, 0xa1b2c3d4U, 0x01020304U, 0xdeadbeefU,
+  };
+  indirect_address =
+      reinterpret_cast<std::uintptr_t>(indirect_words.data());
+  std::memcpy(object.data() + 0x00, &indirect_address,
+              sizeof(indirect_address));
+  expect_equal(u32_from_object_pointer_45f830(object.data(), 2),
+               0x01020304U);
+
   expect_equal(static_cast<std::uint32_t>(pointer_offset_461c70(object.data())),
                static_cast<std::uint32_t>(
                    reinterpret_cast<std::uintptr_t>(object.data()) + 0x508));

@@ -328,3 +328,7 @@ address	state	source	behaviour
 0x004624A4	differential-verified	src/native/scalar_fields.cpp	Clear the first field, store two arguments and return the object
 0x0047C260	differential-verified	src/native/scalar_fields.cpp	Clear five non-contiguous 32-bit fields and return the object
 0x0047FAE7	differential-verified	src/native/game_globals.cpp	Advance the native 32-bit linear congruential generator and return a 15-bit value
+0x0040FD82	differential-verified	src/native/scalar_fields.cpp	Read a byte through the pointer stored at object offset 0x0C
+0x0040E030	differential-verified	src/native/scalar_fields.cpp	Copy a three-byte element selected by an 8-bit index and return the output pointer
+0x0043B490	differential-verified	src/native/scalar_fields.cpp	Copy the word at object offset 0x09 to a caller buffer and return the buffer
+0x0045F830	differential-verified	src/native/scalar_fields.cpp	Read a 32-bit array element through the pointer stored at object offset 0x00

@@ -52,3 +52,11 @@ snapshots and the native seeded PRNG through consecutive vectors. Consecutive
 PRNG rows share the modeled `0x48ECD4` state exactly as they do in the native
 process, so an incorrect multiplier, addend, truncation or returned bit range
 cannot pass.
+
+Vectors may also provide an object-pointer injection offset and size, plus an
+independent size for each of the three external arguments. The native worker
+and C++ probe create identically patterned auxiliary buffers, substitute the
+same argument positions, compare every post-call byte, and verify that the
+embedded object pointer was not overwritten. The raw process address is
+normalized only after that preservation check. Pointer-returning copy functions
+are normalized relative to their caller buffer, not the object.

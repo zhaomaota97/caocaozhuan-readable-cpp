@@ -107,6 +107,10 @@ std::uint8_t field_u8_451eb9(const void* object) noexcept;
 std::uint32_t product_fields_4036c0(const void* object) noexcept;
 std::uint32_t record_divisor_40be7d(std::uint32_t record_address) noexcept;
 std::uint32_t byte_times_100_40e070(const void* object) noexcept;
+std::uint8_t byte_from_object_pointer_40fd82(const void* object,
+                                             std::uint32_t index) noexcept;
+std::uint8_t* copy_three_40e030(const void* object, std::uint8_t* output,
+                                std::uint32_t index) noexcept;
 void increment_byte_418e30(void* object) noexcept;
 
 void* clear_word_42a970(void* object) noexcept;
@@ -123,6 +127,8 @@ std::uint8_t field_u8_44f900(const void* object) noexcept;
 void set_byte_ff_451cd8(void* object) noexcept;
 void set_byte_ff_451dab(void* object) noexcept;
 void* initialize_u32_pair_ffff_455fdf(void* object) noexcept;
+std::uint16_t* copy_word_43b490(const void* object,
+                                std::uint16_t* output) noexcept;
 
 std::uint32_t record_stride_45d415(std::uint32_t value) noexcept;
 void store_u32_45f650(void* object, std::uint32_t value) noexcept;
@@ -132,6 +138,8 @@ std::uint32_t indexed_u32_45f7f0(const void* object,
                                  std::uint32_t index) noexcept;
 void store_indexed_u32_45f810(void* object, std::uint32_t index,
                               std::uint32_t value) noexcept;
+std::uint32_t u32_from_object_pointer_45f830(const void* object,
+                                             std::uint32_t index) noexcept;
 
 std::uint8_t indexed_byte_472bd0(const void* object,
                                  std::uint32_t index) noexcept;

@@ -16,6 +16,7 @@ U8 = 2
 U32 = 3
 U16 = 4
 PTR_OFFSET = 5
+PTR_ARGUMENT0 = 6
 OBJECT_SIZE = 0x4000
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
@@ -297,6 +298,10 @@ CALL_SPECS = {
     0x004624A4: (True, 2, 8, PTR_OFFSET),
     0x0047C260: (True, 0, 0, PTR_OFFSET),
     0x0047FAE7: (False, 0, 0, U32),
+    0x0040FD82: (True, 1, 4, U8),
+    0x0040E030: (True, 2, 8, PTR_ARGUMENT0),
+    0x0043B490: (True, 1, 4, PTR_ARGUMENT0),
+    0x0045F830: (True, 1, 4, U32),
 }
 
 
@@ -321,6 +326,14 @@ def load_vectors(path):
                 'argument0': int(row.get('argument0') or '0', 16),
                 'argument1': int(row.get('argument1') or '0', 16),
                 'argument2': int(row.get('argument2') or '0', 16),
+                'object_pointer_offset': int(
+                    row.get('object_pointer_offset') or '0', 16),
+                'object_pointer_size': int(
+                    row.get('object_pointer_size') or '0', 16),
+                'argument_buffer_sizes': [
+                    int(row.get('argument%d_buffer_size' % index) or '0', 16)
+                    for index in range(3)
+                ],
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -383,19 +396,68 @@ function snapshot(vector) {
   const pattern = [];
   for (let index = 0; index < __OBJECT_SIZE__; index++) pattern.push((index * 7 + 3) & 0xFF);
   object.writeByteArray(pattern);
-  const returned = spec[4](object, vector.argument0, vector.argument1,
-                           vector.argument2);
+  let objectPointerBuffer = null;
+  if (vector.object_pointer_size !== 0) {
+    const objectPointerPattern = [];
+    for (let index = 0; index < vector.object_pointer_size; index++)
+      objectPointerPattern.push((index * 11 + 5) & 0xFF);
+    objectPointerBuffer = Memory.alloc(vector.object_pointer_size);
+    objectPointerBuffer.writeByteArray(objectPointerPattern);
+    object.add(vector.object_pointer_offset).writePointer(objectPointerBuffer);
+  }
+  const argumentBuffers = [];
+  const callArguments = [vector.argument0, vector.argument1, vector.argument2];
+  for (let argument = 0; argument < 3; argument++) {
+    const size = vector.argument_buffer_sizes[argument];
+    if (size === 0) {
+      argumentBuffers.push(null);
+      continue;
+    }
+    const bufferPattern = [];
+    for (let index = 0; index < size; index++)
+      bufferPattern.push((index * 11 + 5) & 0xFF);
+    const buffer = Memory.alloc(size);
+    buffer.writeByteArray(bufferPattern);
+    argumentBuffers.push(buffer);
+    callArguments[argument] = buffer.toUInt32();
+  }
+  const returned = spec[4](object, callArguments[0], callArguments[1],
+                           callArguments[2]);
+  let pointerPreserved = '';
+  if (objectPointerBuffer !== null) {
+    const preserved = object.add(vector.object_pointer_offset).readU32() ===
+                      objectPointerBuffer.toUInt32();
+    pointerPreserved = preserved ? '01' : '00';
+    for (let index = 0; index < 8; index++) {
+      object.add(vector.object_pointer_offset + index).writeU8(
+          ((vector.object_pointer_offset + index) * 7 + 3) & 0xFF);
+    }
+  }
   let value = 0;
   if (spec[3] === 2) value = returned & 0xFF;
   if (spec[3] === 3) value = returned >>> 0;
   if (spec[3] === 4) value = returned & 0xFFFF;
   if (spec[3] === 5) value = ptr(returned >>> 0).sub(object).toInt32() >>> 0;
+  if (spec[3] === 6) {
+    value = ptr(returned >>> 0).sub(argumentBuffers[0]).toInt32() >>> 0;
+  }
   let memory = '';
   for (let index = 0; index < __OBJECT_SIZE__; index++) {
     memory += object.add(index).readU8().toString(16).padStart(2, '0');
   }
   for (const address of [0x4BC014, 0x4BCB88, 0x48ECD4, 0x4BCC48]) {
     memory += hex8(moduleBase.add(address - 0x400000).readU32());
+  }
+  memory += pointerPreserved;
+  if (objectPointerBuffer !== null) {
+    for (let index = 0; index < vector.object_pointer_size; index++)
+      memory += objectPointerBuffer.add(index).readU8().toString(16).padStart(2, '0');
+  }
+  for (let argument = 0; argument < 3; argument++) {
+    const buffer = argumentBuffers[argument];
+    if (buffer === null) continue;
+    for (let index = 0; index < vector.argument_buffer_sizes[argument]; index++)
+      memory += buffer.add(index).readU8().toString(16).padStart(2, '0');
   }
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
       hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +
@@ -479,8 +541,15 @@ def main():
         for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):
             if expected != actual:
                 print('mismatch at vector ' + str(index))
-                print('C++:    ' + expected)
-                print('native: ' + actual)
+                mismatch = next(
+                    position for position, pair in enumerate(zip(expected, actual))
+                    if pair[0] != pair[1])
+                field = expected[:mismatch].count('\t')
+                start = max(0, mismatch - 24)
+                end = min(max(len(expected), len(actual)), mismatch + 25)
+                print('byte offset ' + str(mismatch) + ', field ' + str(field))
+                print('C++:    ' + expected[start:end])
+                print('native: ' + actual[start:end])
                 break
         if len(cxx_rows) != len(native_rows):
             print('row count mismatch: C++=' + str(len(cxx_rows)) +
