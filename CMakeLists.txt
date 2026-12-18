@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES CXX)
 
 add_library(caocao_core
+  src/native/text_layout_cursor.cpp
   src/native/window_placement.cpp
 )
 
@@ -20,4 +21,12 @@ if(BUILD_TESTING)
   add_executable(window_placement_test tests/window_placement_test.cpp)
   target_link_libraries(window_placement_test PRIVATE caocao_core)
   add_test(NAME window_placement COMMAND window_placement_test)
+
+  add_executable(text_layout_cursor_test tests/text_layout_cursor_test.cpp)
+  target_link_libraries(text_layout_cursor_test PRIVATE caocao_core)
+  add_test(NAME text_layout_cursor COMMAND text_layout_cursor_test)
+
+  add_executable(text_layout_cursor_probe
+    tests/support/text_layout_cursor_probe.cpp)
+  target_link_libraries(text_layout_cursor_probe PRIVATE caocao_core)
 endif()

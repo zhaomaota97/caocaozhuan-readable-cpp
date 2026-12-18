@@ -40,11 +40,14 @@ rewriting the game logic again.
 
 ## Current status
 
-The repository is at the reconstruction baseline, not a completed game. The
-first readable translation is the floating-window placement used by native
-function `0x46F9BA`. It has deterministic boundary tests, but differential
-verification against the original runtime is still required before it can be
-marked verified.
+The repository is at the reconstruction baseline, not a completed game. Five
+text-layout cursor functions have passed native differential snapshots against
+the shipped executable. The floating-window placement used by native function
+`0x46F9BA` has deterministic boundary tests but still requires native
+differential verification.
+
+Run `tools/run_native_differential.py` with a legally obtained copy of the game
+to reproduce native comparisons; the shipped binary is not stored in Git.
 
 See `docs/translation-policy.md` and `docs/function-ledger.md`.
 

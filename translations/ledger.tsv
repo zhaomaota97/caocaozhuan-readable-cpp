@@ -1,2 +1,7 @@
 address	state	source	behaviour
+0x0040EB54	differential-verified	src/native/text_layout_cursor.cpp	Wrap a text-layout X coordinate into the inclusive horizontal range
+0x0040EB97	differential-verified	src/native/text_layout_cursor.cpp	Clamp the unsigned text-layout Y coordinate to the bottom bound
+0x0040EBD7	differential-verified	src/native/text_layout_cursor.cpp	Move the text-layout cursor to X then Y
+0x0040EBFC	differential-verified	src/native/text_layout_cursor.cpp	Wrap the saved start-of-line X coordinate into the horizontal range
+0x0040EC3F	differential-verified	src/native/text_layout_cursor.cpp	Commit line-start X and advance Y when the bottom bound permits it
 0x0046F9BA	cxx-draft	src/native/window_placement.cpp	Place a floating window from cursor and desktop metrics
