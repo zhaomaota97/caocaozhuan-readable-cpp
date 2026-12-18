@@ -24,6 +24,8 @@ address	state	source	behaviour
 0x0047F9E2	differential-verified	src/native/exact_helpers.cpp	Compute the residual 0x4000-byte block offset after issuing up to four native block lookups
 0x0047FA40	differential-verified	src/native/exact_helpers.cpp	Clamp an offset to object capacity then dispatch by object kind to a data pointer or block slice
 0x0040E090	differential-verified	src/native/exact_helpers.cpp	Probe the object extent with native arguments zero, zero and four
+0x0040DBED	differential-verified	src/native/scalar_fields.cpp	Add a value to field 0x0C with signed overflow wrapping and saturate to 999999
+0x0040DC23	differential-verified	src/native/scalar_fields.cpp	Subtract a value from field 0x0C with unsigned saturation at zero and store the clamped result
 0x0040EC3F	differential-verified	src/native/text_layout_cursor.cpp	Commit line-start X and advance Y when the bottom bound permits it
 0x0040ECF4	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow palette index
 0x0040ED0A	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow-enable flag

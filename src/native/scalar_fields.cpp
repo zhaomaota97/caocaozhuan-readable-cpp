@@ -321,6 +321,20 @@ void store_clamped_u32_40e1a0(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x0c, value > 999999U ? 999999U : value);
 }
 
+void add_to_clamped_value_40dbed(void* object,
+                                 std::uint32_t value) noexcept {
+  store_clamped_u32_40e1a0(
+      object, signed_saturating_sum_47fa89(
+                  load_u32(object, 0x0c), value, 0x000f423fU));
+}
+
+void subtract_from_clamped_value_40dc23(void* object,
+                                        std::uint32_t value) noexcept {
+  store_clamped_u32_40e1a0(
+      object, unsigned_saturating_subtract_47fa9e(
+                  load_u32(object, 0x0c), value));
+}
+
 void add_to_u32_pair_40fc3b(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x08, load_u32(object, 0x08) + value);
   store_u32(object, 0x0c, load_u32(object, 0x0c) + value);

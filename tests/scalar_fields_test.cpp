@@ -38,6 +38,32 @@ int main() {
   expect_byte(object, 0x09, 0xc3);
   expect_byte(object, 0x0a, 0xcc);
 
+  std::uint32_t clamped_value = 0;
+  put_u32(object, 0x0c, 100U);
+  add_to_clamped_value_40dbed(object.data(), 23U);
+  std::memcpy(&clamped_value, object.data() + 0x0c, sizeof(clamped_value));
+  expect_equal(clamped_value, 123U);
+  put_u32(object, 0x0c, 999998U);
+  add_to_clamped_value_40dbed(object.data(), 10U);
+  std::memcpy(&clamped_value, object.data() + 0x0c, sizeof(clamped_value));
+  expect_equal(clamped_value, 999999U);
+  put_u32(object, 0x0c, 0xfffffffeU);
+  add_to_clamped_value_40dbed(object.data(), 10U);
+  std::memcpy(&clamped_value, object.data() + 0x0c, sizeof(clamped_value));
+  expect_equal(clamped_value, 8U);
+
+  put_u32(object, 0x0c, 100U);
+  subtract_from_clamped_value_40dc23(object.data(), 40U);
+  std::memcpy(&clamped_value, object.data() + 0x0c, sizeof(clamped_value));
+  expect_equal(clamped_value, 60U);
+  subtract_from_clamped_value_40dc23(object.data(), 60U);
+  std::memcpy(&clamped_value, object.data() + 0x0c, sizeof(clamped_value));
+  expect_equal(clamped_value, 0U);
+  put_u32(object, 0x0c, 40U);
+  subtract_from_clamped_value_40dc23(object.data(), 50U);
+  std::memcpy(&clamped_value, object.data() + 0x0c, sizeof(clamped_value));
+  expect_equal(clamped_value, 0U);
+
   store_indexed_u32_4184d1(object.data(), 3, 0x11223344U);
   std::uint32_t value = 0;
   std::memcpy(&value, object.data() + 0x44, sizeof(value));
@@ -554,8 +580,9 @@ int main() {
   std::memcpy(object.data(), nested.data(), sizeof(nested));
   put_u32(object, 0x00, 0);
   expect_equal(nested_allocation_size_409c47(object.data()), 0);
-  put_u32(object, 0x00, static_cast<std::uint32_t>(
-      reinterpret_cast<std::uintptr_t>(nested.data())));
+  const auto nested_address =
+      reinterpret_cast<std::uintptr_t>(nested.data());
+  std::memcpy(object.data() + 0x00, &nested_address, sizeof(nested_address));
   const std::uint32_t nested_width_bytes = 10;
   const std::uint32_t nested_rows = 7;
   const std::uint16_t nested_width = 3;

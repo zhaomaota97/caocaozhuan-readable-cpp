@@ -87,6 +87,8 @@ CALL_SPECS = {
     0x0041A058: (True, 1, 4, V),
     0x0041A07F: (True, 1, 4, V),
     0x0040E1A0: (True, 1, 4, V),
+    0x0040DBED: (True, 1, 4, V),
+    0x0040DC23: (True, 1, 4, V),
     0x0040FC3B: (True, 1, 4, V),
     0x00420B17: (False, 1, 0, U32),
     0x00420B98: (False, 1, 0, U32),

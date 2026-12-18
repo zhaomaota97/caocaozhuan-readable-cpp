@@ -446,6 +446,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040E1A0:
       store_clamped_u32_40e1a0(self, vector.argument0);
       return {address, kVoid, 0};
+    case 0x0040DBED:
+      add_to_clamped_value_40dbed(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x0040DC23:
+      subtract_from_clamped_value_40dc23(self, vector.argument0);
+      return {address, kVoid, 0};
     case 0x0040FC3B:
       add_to_u32_pair_40fc3b(self, vector.argument0);
       return {address, kVoid, 0};

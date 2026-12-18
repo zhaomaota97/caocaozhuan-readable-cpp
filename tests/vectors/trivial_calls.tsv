@@ -2044,3 +2044,9 @@ container-extent-47fa40-type2	0x0047FA40	0x4001	0	4	0	0	0	0	0	1	0x10	0x00000002
 container-extent-47fa40-type3	0x0047FA40	0x10	0	4	0	0	0	0	0	1	0x10	0x00000003
 container-extent-47fa40-type4	0x0047FA40	0x10	0	4	0	0	0	0	0	1	0x10	0x00000004
 container-initial-probe-40e090-type1	0x0040E090	0	0	0	0	0	0	0	0	1	0x10	0x00000001
+add-clamped-40dbed-normal	0x0040DBED	0x17	0	0	0	0	0	0	0	1	0x0C	0x00000064
+add-clamped-40dbed-limit	0x0040DBED	0x0A	0	0	0	0	0	0	0	1	0x0C	0x000F423E
+add-clamped-40dbed-wrap	0x0040DBED	0x0A	0	0	0	0	0	0	0	1	0x0C	0xFFFFFFFE
+subtract-clamped-40dc23-normal	0x0040DC23	0x28	0	0	0	0	0	0	0	1	0x0C	0x00000064
+subtract-clamped-40dc23-equal	0x0040DC23	0x28	0	0	0	0	0	0	0	1	0x0C	0x00000028
+subtract-clamped-40dc23-greater	0x0040DC23	0x32	0	0	0	0	0	0	0	1	0x0C	0x00000028

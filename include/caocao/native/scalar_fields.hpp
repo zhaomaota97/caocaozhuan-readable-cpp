@@ -47,6 +47,9 @@ std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept;
 std::uint32_t selector_value_40b0e8(const void* object) noexcept;
 std::uint8_t keyboard_byte_40d9c4(std::uint32_t value) noexcept;
 void store_clamped_u32_40e1a0(void* object, std::uint32_t value) noexcept;
+void add_to_clamped_value_40dbed(void* object, std::uint32_t value) noexcept;
+void subtract_from_clamped_value_40dc23(void* object,
+                                        std::uint32_t value) noexcept;
 void add_to_u32_pair_40fc3b(void* object, std::uint32_t value) noexcept;
 std::uint32_t object_bit_is_clear_41a028(const void* object,
                                         std::uint32_t bit) noexcept;
