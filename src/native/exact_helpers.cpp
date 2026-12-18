@@ -31,4 +31,30 @@ std::uint32_t classify_byte_406906(std::uint32_t value) noexcept {
   return 0x1bU;
 }
 
+std::uint16_t constant_u16_4284bc() noexcept { return 1; }
+
+std::uint8_t first_byte_40b8b0(const std::uint8_t* object) noexcept {
+  return *object;
+}
+
+std::uint32_t constant_pointer_40e230(const void* object) noexcept {
+  (void)object;
+  return 0x00486988U;
+}
+
+std::uint32_t constant_pointer_40e2b0(const void* object) noexcept {
+  (void)object;
+  return 0x00486978U;
+}
+
+std::uint32_t constant_pointer_40e450(const void* object) noexcept {
+  (void)object;
+  return 0x00486A98U;
+}
+
+std::uint16_t constant_u16_42a4e7(const void* object) noexcept {
+  (void)object;
+  return 0;
+}
+
 }  // namespace caocao::native

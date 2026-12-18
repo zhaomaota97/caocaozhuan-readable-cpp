@@ -14,6 +14,7 @@ REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
 V = 1  # void return; C++ and native snapshots both normalize it to zero.
 U8 = 2
 U32 = 3
+U16 = 4
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
 CALL_SPECS = {
@@ -44,6 +45,20 @@ CALL_SPECS = {
     0x004268BC: (False, 1, 0, U32),
     0x00426AA8: (False, 1, 0, U32),
     0x00406906: (False, 1, 0, U32),
+    0x0042C45A: (False, 0, 0, V),
+    0x004327EA: (False, 0, 0, V),
+    0x00435AA8: (False, 0, 0, V),
+    0x004431AA: (False, 0, 0, V),
+    0x00453FFE: (False, 0, 0, V),
+    0x0045418A: (False, 0, 0, V),
+    0x004544CE: (False, 0, 0, V),
+    0x00455FDA: (False, 0, 0, V),
+    0x004284BC: (False, 0, 0, U16),
+    0x0040B8B0: (True, 0, 0, U8),
+    0x0040E230: (True, 0, 0, U32),
+    0x0040E2B0: (True, 0, 0, U32),
+    0x0040E450: (True, 0, 0, U32),
+    0x0042A4E7: (True, 0, 0, U16),
 }
 
 
@@ -127,12 +142,13 @@ function snapshot(vector) {
   const spec = specs[vector.address];
   if (!spec) throw new Error('missing native wrapper');
   const object = Memory.alloc(64);
-  object.writeByteArray(new Array(64).fill(0));
+  object.writeByteArray(new Array(64).fill(0xA5));
   const returned = spec[4](object, vector.argument0, vector.argument1,
                            vector.argument2);
   let value = 0;
   if (spec[3] === 2) value = returned & 0xFF;
   if (spec[3] === 3) value = returned >>> 0;
+  if (spec[3] === 4) value = returned & 0xFFFF;
   let memory = '';
   for (let index = 0; index < 64; index++) {
     memory += object.add(index).readU8().toString(16).padStart(2, '0');

@@ -15,6 +15,7 @@ namespace {
 constexpr int kVoid = 1;
 constexpr int kU8 = 2;
 constexpr int kU32 = 3;
+constexpr int kU16 = 4;
 
 struct Row {
   std::uint32_t address{};
@@ -87,6 +88,14 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, 64>& object) {
     case 0x0047C29F: empty_thiscall_47c29f(self); return {address, kVoid, 0};
     case 0x0047C5A9: empty_thiscall_47c5a9(self); return {address, kVoid, 0};
     case 0x0047F96B: empty_cdecl_47f96b(); return {address, kVoid, 0};
+    case 0x0042C45A: empty_cdecl_42c45a(); return {address, kVoid, 0};
+    case 0x004327EA: empty_cdecl_4327ea(); return {address, kVoid, 0};
+    case 0x00435AA8: empty_cdecl_435aa8(); return {address, kVoid, 0};
+    case 0x004431AA: empty_cdecl_4431aa(); return {address, kVoid, 0};
+    case 0x00453FFE: empty_cdecl_453ffe(); return {address, kVoid, 0};
+    case 0x0045418A: empty_cdecl_45418a(); return {address, kVoid, 0};
+    case 0x004544CE: empty_cdecl_4544ce(); return {address, kVoid, 0};
+    case 0x00455FDA: empty_cdecl_455fda(); return {address, kVoid, 0};
     case 0x0040E3D0: return {address, kU32, constant_40e3d0(self)};
     case 0x00410598: return {address, kU32, constant_410598(self)};
     case 0x004108E9: return {address, kU32, constant_4108e9(self, vector.argument0)};
@@ -108,6 +117,13 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, 64>& object) {
     case 0x004268BC: return {address, kU32, low_twelve_bits_4268bc(vector.argument0)};
     case 0x00426AA8: return {address, kU32, record_address_426aa8(vector.argument0)};
     case 0x00406906: return {address, kU32, classify_byte_406906(vector.argument0)};
+    case 0x004284BC: return {address, kU16, constant_u16_4284bc()};
+    case 0x0040B8B0: return {address, kU8, first_byte_40b8b0(
+        static_cast<const std::uint8_t*>(self))};
+    case 0x0040E230: return {address, kU32, constant_pointer_40e230(self)};
+    case 0x0040E2B0: return {address, kU32, constant_pointer_40e2b0(self)};
+    case 0x0040E450: return {address, kU32, constant_pointer_40e450(self)};
+    case 0x0042A4E7: return {address, kU16, constant_u16_42a4e7(self)};
     default: throw 1;
   }
 }
@@ -119,6 +135,7 @@ int main(int argc, char** argv) {
   const auto vectors = load_vectors(argv[1]);
   for (const Vector& vector : vectors) {
     std::array<std::uint8_t, 64> object{};
+    object.fill(0xA5);
     const Row row = invoke(vector, object);
     std::cout << std::hex << std::setfill('0') << std::setw(8) << row.address;
     std::cout << '\t' << std::dec << row.kind << '\t' << std::hex

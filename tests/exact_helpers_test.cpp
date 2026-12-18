@@ -35,5 +35,12 @@ int main() {
   expect_equal(classify_byte_406906(128), 27);
   expect_equal(classify_byte_406906(255), 27);
   expect_equal(classify_byte_406906(256), 0);
+  expect_equal(constant_u16_4284bc(), 1);
+  const std::uint8_t object[] = {0xa5};
+  expect_equal(first_byte_40b8b0(object), 0xa5);
+  expect_equal(constant_pointer_40e230(nullptr), 0x00486988U);
+  expect_equal(constant_pointer_40e2b0(nullptr), 0x00486978U);
+  expect_equal(constant_pointer_40e450(nullptr), 0x00486a98U);
+  expect_equal(constant_u16_42a4e7(nullptr), 0);
   return 0;
 }

@@ -14,6 +14,14 @@ void empty_thiscall_46d42f(const void* object) noexcept { (void)object; }
 void empty_thiscall_47c29f(const void* object) noexcept { (void)object; }
 void empty_thiscall_47c5a9(const void* object) noexcept { (void)object; }
 void empty_cdecl_47f96b() noexcept {}
+void empty_cdecl_42c45a() noexcept {}
+void empty_cdecl_4327ea() noexcept {}
+void empty_cdecl_435aa8() noexcept {}
+void empty_cdecl_4431aa() noexcept {}
+void empty_cdecl_453ffe() noexcept {}
+void empty_cdecl_45418a() noexcept {}
+void empty_cdecl_4544ce() noexcept {}
+void empty_cdecl_455fda() noexcept {}
 
 std::uint32_t constant_40e3d0(const void* object) noexcept {
   (void)object;
