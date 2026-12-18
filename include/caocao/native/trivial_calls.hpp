@@ -41,6 +41,15 @@ void empty_cdecl_45f880() noexcept;
 void empty_cdecl_45f8bf() noexcept;
 void empty_cdecl_47c50e() noexcept;
 void empty_cdecl_47c638() noexcept;
+void clear_global_492e20_40b118() noexcept;
+void clear_global_492e08_40b592() noexcept;
+void clear_global_4ae4bc_42b47f() noexcept;
+void discard_word_4b0772_42c88d() noexcept;
+void call_cleanup_43334a_433340() noexcept;
+void call_cleanup_43515a_435150() noexcept;
+void call_cleanup_435173_435169() noexcept;
+void call_cleanup_449ad9_449acf() noexcept;
+void initialize_global_4b69b0_47439e() noexcept;
 
 std::uint32_t constant_40e3d0(const void* object) noexcept;
 std::uint32_t constant_410598(const void* object) noexcept;

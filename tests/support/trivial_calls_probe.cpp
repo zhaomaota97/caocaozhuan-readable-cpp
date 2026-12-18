@@ -542,6 +542,33 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             static_cast<char*>(argument_buffers[0]),
             static_cast<const char*>(argument_buffers[1]))),
         argument_buffers[0])};
+    case 0x0040B118:
+      clear_global_492e20_40b118();
+      return {address, kVoid, 0};
+    case 0x0040B592:
+      clear_global_492e08_40b592();
+      return {address, kVoid, 0};
+    case 0x0042B47F:
+      clear_global_4ae4bc_42b47f();
+      return {address, kVoid, 0};
+    case 0x0042C88D:
+      discard_word_4b0772_42c88d();
+      return {address, kVoid, 0};
+    case 0x00433340:
+      call_cleanup_43334a_433340();
+      return {address, kVoid, 0};
+    case 0x00435150:
+      call_cleanup_43515a_435150();
+      return {address, kVoid, 0};
+    case 0x00435169:
+      call_cleanup_435173_435169();
+      return {address, kVoid, 0};
+    case 0x00449ACF:
+      call_cleanup_449ad9_449acf();
+      return {address, kVoid, 0};
+    case 0x0047439E:
+      initialize_global_4b69b0_47439e();
+      return {address, kVoid, 0};
     default: throw 1;
   }
 }
@@ -630,6 +657,13 @@ int main(int argc, char** argv) {
     std::cout << std::setw(8) << globals.value_4ae4c0;
     std::cout << std::setw(4) << static_cast<unsigned>(
         globals.value_497ae0);
+    std::cout << std::setw(8) << globals.value_492e20;
+    std::cout << std::setw(8) << globals.value_492e08;
+    std::cout << std::setw(8) << globals.value_4ae4bc;
+    std::cout << std::setw(8) << globals.value_4b69b0;
+    std::cout << std::setw(8) << globals.value_4b69b4;
+    std::cout << std::setw(4) << static_cast<unsigned>(
+        globals.value_4b0772);
     if (has_injected_pointer) {
       std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
     }

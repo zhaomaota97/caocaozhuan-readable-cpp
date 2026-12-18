@@ -77,6 +77,15 @@ CALL_SPECS = {
     0x0045F8BF: (False, 0, 0, V),
     0x0047C50E: (False, 0, 0, V),
     0x0047C638: (False, 0, 0, V),
+    0x0040B118: (False, 0, 0, V),
+    0x0040B592: (False, 0, 0, V),
+    0x0042B47F: (False, 0, 0, V),
+    0x0042C88D: (False, 0, 0, V),
+    0x00433340: (False, 0, 0, V),
+    0x00435150: (False, 0, 0, V),
+    0x00435169: (False, 0, 0, V),
+    0x00449ACF: (False, 0, 0, V),
+    0x0047439E: (False, 0, 0, V),
     0x004284BC: (False, 0, 0, U16),
     0x0040B8B0: (True, 0, 0, U8),
     0x0040E230: (True, 0, 0, U32),
@@ -527,6 +536,11 @@ function snapshot(vector) {
   memory += hex8(moduleBase.add(0x4AE4C0 - 0x400000).readU32());
   memory += moduleBase.add(0x497AE0 - 0x400000).readU16()
       .toString(16).padStart(4, '0');
+  for (const address of [0x492E20, 0x492E08, 0x4AE4BC, 0x4B69B0, 0x4B69B4]) {
+    memory += hex8(moduleBase.add(address - 0x400000).readU32());
+  }
+  memory += moduleBase.add(0x4B0772 - 0x400000).readU16()
+      .toString(16).padStart(4, '0');
   memory += pointerPreserved;
   if (objectPointerBuffer !== null) {
     for (let index = 0; index < vector.object_pointer_size; index++)
@@ -551,6 +565,12 @@ moduleBase.add(0x4AF4BC - 0x400000).writeU32(0x4AF4BC);
 moduleBase.add(0x498074 - 0x400000).writeU16(0x8074);
 moduleBase.add(0x4AE4C0 - 0x400000).writeU32(1);
 moduleBase.add(0x497AE0 - 0x400000).writeU16(0);
+moduleBase.add(0x492E20 - 0x400000).writeU32(0x492E20);
+moduleBase.add(0x492E08 - 0x400000).writeU32(0x492E08);
+moduleBase.add(0x4AE4BC - 0x400000).writeU32(0x4AE4BC);
+moduleBase.add(0x4B69B0 - 0x400000).writeU32(0x4B69B0);
+moduleBase.add(0x4B69B4 - 0x400000).writeU32(0x69B4);
+moduleBase.add(0x4B0772 - 0x400000).writeU16(0x0772);
 send({rows: vectors.map(snapshot)});
 '''
 

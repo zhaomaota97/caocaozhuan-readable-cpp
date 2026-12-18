@@ -61,6 +61,8 @@ address	state	source	behaviour
 0x0047F96B	differential-verified	src/native/trivial_calls.cpp	Standalone ret instruction with no observable result
 0x0040B913	differential-verified	src/native/trivial_calls.cpp	Call the verified first-byte reader on a fixed global and discard the result
 0x00426806	differential-verified	src/native/trivial_calls.cpp	Call the adjacent verified fixed-object cleanup wrapper
+0x0040B118	differential-verified	src/native/trivial_calls.cpp	Clear fixed 32-bit global 0x492E20 and discard the object return
+0x0040B592	differential-verified	src/native/trivial_calls.cpp	Clear fixed 32-bit global 0x492E08 and discard the object return
 0x0040E3D0	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a thiscall
 0x00410598	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 5 from a thiscall
 0x004108E9	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 and consume one argument
@@ -98,16 +100,23 @@ address	state	source	behaviour
 0x0042B2C8	differential-verified	src/native/trivial_calls.cpp	Call the verified identity helper on a fixed global and discard the result
 0x0042B2E9	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0042B4D0	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x0042B47F	differential-verified	src/native/trivial_calls.cpp	Clear fixed 32-bit global 0x4AE4BC and discard the object return
+0x0042C88D	differential-verified	src/native/trivial_calls.cpp	Read fixed 16-bit global 0x4B0772 and discard the result
 0x0043334A	differential-verified	src/native/trivial_calls.cpp	Call the verified identity helper on a fixed global and discard the result
+0x00433340	differential-verified	src/native/trivial_calls.cpp	Call the adjacent verified empty global cleanup wrapper
 0x00449AD9	differential-verified	src/native/trivial_calls.cpp	Call the verified identity helper on a fixed global and discard the result
+0x00449ACF	differential-verified	src/native/trivial_calls.cpp	Call the adjacent verified empty global cleanup wrapper
 0x0043515A	differential-verified	src/native/trivial_calls.cpp	Call the verified identity helper on a fixed global and discard the result
+0x00435150	differential-verified	src/native/trivial_calls.cpp	Call the adjacent verified empty global cleanup wrapper
 0x00435173	differential-verified	src/native/trivial_calls.cpp	Call the verified identity helper on a fixed global and discard the result
+0x00435169	differential-verified	src/native/trivial_calls.cpp	Call the adjacent verified empty global cleanup wrapper
 0x00449AC0	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0044FA10	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0045F880	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0045F8BF	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0047C50E	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0047C638	differential-verified	src/native/trivial_calls.cpp	Call the adjacent verified fixed-object cleanup wrapper
+0x0047439E	differential-verified	src/native/trivial_calls.cpp	Initialize fixed global pair 0x4B69B0 to -1 and zero and discard the object return
 0x004284BC	differential-verified	src/native/exact_helpers.cpp	Return unsigned 16-bit constant 1 through AX
 0x0040B8B0	differential-verified	src/native/exact_helpers.cpp	Return the first object byte through AL
 0x0040E230	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x486988 from a thiscall

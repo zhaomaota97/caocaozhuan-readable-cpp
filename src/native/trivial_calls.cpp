@@ -1,5 +1,7 @@
 #include <caocao/native/trivial_calls.hpp>
 
+#include <caocao/native/game_globals.hpp>
+
 namespace caocao::native {
 
 void empty_thiscall_40e240(const void* object, std::uint32_t argument) noexcept {
@@ -45,6 +47,19 @@ void empty_cdecl_45f880() noexcept {}
 void empty_cdecl_45f8bf() noexcept {}
 void empty_cdecl_47c50e() noexcept {}
 void empty_cdecl_47c638() noexcept {}
+void clear_global_492e20_40b118() noexcept { clear_global_492e20(); }
+void clear_global_492e08_40b592() noexcept { clear_global_492e08(); }
+void clear_global_4ae4bc_42b47f() noexcept { clear_global_4ae4bc(); }
+void discard_word_4b0772_42c88d() noexcept {
+  discard_global_word_4b0772();
+}
+void call_cleanup_43334a_433340() noexcept { empty_cdecl_43334a(); }
+void call_cleanup_43515a_435150() noexcept { empty_cdecl_43515a(); }
+void call_cleanup_435173_435169() noexcept { empty_cdecl_435173(); }
+void call_cleanup_449ad9_449acf() noexcept { empty_cdecl_449ad9(); }
+void initialize_global_4b69b0_47439e() noexcept {
+  initialize_global_pair_4b69b0();
+}
 
 std::uint32_t constant_40e3d0(const void* object) noexcept {
   (void)object;
