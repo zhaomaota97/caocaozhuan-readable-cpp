@@ -79,13 +79,17 @@ address	state	source	behaviour
 0x00426AA8	differential-verified	src/native/exact_helpers.cpp	Mask a 16-bit record index, shift left by 6 and add base 0x49CF68
 0x00406906	differential-verified	src/native/exact_helpers.cpp	Classify a low byte into quotient or offset ranges
 0x0042C45A	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
+0x0042C450	differential-verified	src/native/trivial_calls.cpp	Call the adjacent empty standalone function and return void
 0x004327EA	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
+0x004327E0	differential-verified	src/native/trivial_calls.cpp	Call the adjacent empty standalone function and return void
 0x00435AA8	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
 0x004431AA	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
+0x004431A0	differential-verified	src/native/trivial_calls.cpp	Call the adjacent empty standalone function and return void
 0x00453FFE	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
 0x0045418A	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
 0x004544CE	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
 0x00455FDA	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
+0x00455FD0	differential-verified	src/native/trivial_calls.cpp	Call the adjacent empty standalone function and return void
 0x004284BC	differential-verified	src/native/exact_helpers.cpp	Return unsigned 16-bit constant 1 through AX
 0x0040B8B0	differential-verified	src/native/exact_helpers.cpp	Return the first object byte through AL
 0x0040E230	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x486988 from a thiscall

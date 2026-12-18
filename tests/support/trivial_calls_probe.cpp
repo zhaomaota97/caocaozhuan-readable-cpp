@@ -111,13 +111,16 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047C29F: empty_thiscall_47c29f(self); return {address, kVoid, 0};
     case 0x0047C5A9: empty_thiscall_47c5a9(self); return {address, kVoid, 0};
     case 0x0047F96B: empty_cdecl_47f96b(); return {address, kVoid, 0};
+    case 0x004327E0: empty_cdecl_4327e0(); return {address, kVoid, 0};
     case 0x0042C45A: empty_cdecl_42c45a(); return {address, kVoid, 0};
     case 0x004327EA: empty_cdecl_4327ea(); return {address, kVoid, 0};
+    case 0x004431A0: empty_cdecl_4431a0(); return {address, kVoid, 0};
     case 0x00435AA8: empty_cdecl_435aa8(); return {address, kVoid, 0};
     case 0x004431AA: empty_cdecl_4431aa(); return {address, kVoid, 0};
     case 0x00453FFE: empty_cdecl_453ffe(); return {address, kVoid, 0};
     case 0x0045418A: empty_cdecl_45418a(); return {address, kVoid, 0};
     case 0x004544CE: empty_cdecl_4544ce(); return {address, kVoid, 0};
+    case 0x00455FD0: empty_cdecl_455fd0(); return {address, kVoid, 0};
     case 0x00455FDA: empty_cdecl_455fda(); return {address, kVoid, 0};
     case 0x0040E3D0: return {address, kU32, constant_40e3d0(self)};
     case 0x00410598: return {address, kU32, constant_410598(self)};
