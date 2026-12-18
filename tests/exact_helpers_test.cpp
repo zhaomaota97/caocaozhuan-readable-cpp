@@ -105,5 +105,12 @@ int main() {
   expect_equal(globals.value_4bcb88, 0);
   expect_equal(globals.value_48ecd4, 0x22222222U);
   expect_equal(globals.value_4bcc48, 0x44444444U);
+  expect_equal(globals.value_4abf98, 0x4abf98U);
+  expect_equal(globals.value_4af4bc, 0x4af4bcU);
+  expect_equal(globals.value_498074, 0x8074U);
+  clear_initialization_globals_4297a8();
+  expect_equal(global_state_snapshot().value_4abf98, 0);
+  expect_equal(global_state_snapshot().value_4af4bc, 0);
+  expect_equal(global_state_snapshot().value_498074, 0);
   return 0;
 }

@@ -229,6 +229,86 @@ int main() {
   expect_equal(u32_from_object_pointer_45f830(object.data(), 2),
                0x01020304U);
 
+  const std::array<std::uint32_t, 5> copied_words = {
+      0x11223344U, 0x55667788U, 0x99aabbccU, 0xddeeff00U, 0x10203040U,
+  };
+  object.fill(0xcc);
+  copy_u32_5_from_40fc1a(object.data(), copied_words.data());
+  expect_byte(object, 0x03, 0xcc);
+  expect_byte(object, 0x04, 0x44);
+  expect_byte(object, 0x14, 0x40);
+  expect_byte(object, 0x17, 0x10);
+  expect_byte(object, 0x18, 0xcc);
+  std::array<std::uint32_t, 5> copied_words_output{};
+  copy_u32_5_to_40fc66(object.data(), copied_words_output.data());
+  for (std::size_t index = 0; index < copied_words.size(); ++index) {
+    expect_equal(copied_words_output[index], copied_words[index]);
+  }
+
+  object.fill(0xcc);
+  store_word_pair_426759(object.data(), 0xa1b2c3d4U, 0x10203040U);
+  expect_byte(object, 0x38, 0xd4);
+  expect_byte(object, 0x3b, 0xa1);
+  expect_byte(object, 0x3c, 0x40);
+  expect_byte(object, 0x3f, 0x10);
+
+  object.fill(0xcc);
+  store_word_pair_42ae60(object.data(), 0xa1b2c3d4U, 0xd4c3b2a1U);
+  expect_byte(object, 0x1d, 0xcc);
+  expect_byte(object, 0x1e, 0xd4);
+  expect_byte(object, 0x1f, 0xc3);
+  expect_byte(object, 0x20, 0xa1);
+  expect_byte(object, 0x21, 0xb2);
+  expect_byte(object, 0x22, 0xcc);
+
+  std::array<std::uint16_t, 2> words{};
+  copy_word_pair_42ae90(object.data(), &words[0], &words[1]);
+  expect_equal(words[0], 0xc3d4U);
+  expect_equal(words[1], 0xb2a1U);
+  store_word_pair_42aec0(object.data(), 0x11223344U, 0x55667788U);
+  expect_byte(object, 0x22, 0x44);
+  expect_byte(object, 0x23, 0x33);
+  expect_byte(object, 0x24, 0x88);
+  expect_byte(object, 0x25, 0x77);
+  object[0x1e] = 0x34;
+  object[0x1f] = 0x12;
+  object[0x20] = 0x78;
+  object[0x21] = 0x56;
+  copy_word_pair_42b040(object.data());
+  expect_byte(object, 0x22, 0x34);
+  expect_byte(object, 0x23, 0x12);
+  expect_byte(object, 0x24, 0x78);
+  expect_byte(object, 0x25, 0x56);
+
+  put_u32(object, 0x38, 0);
+  expect_equal(indexed_u32_nonzero_4184b2(object.data(), 0), 0);
+  put_u32(object, 0x38, 1);
+  expect_equal(indexed_u32_nonzero_4184b2(object.data(), 0), 1);
+  object[0x05] = 0;
+  expect_equal(byte_is_zero_43ff54(object.data()), 1);
+  object[0x05] = 1;
+  expect_equal(byte_is_zero_43ff54(object.data()), 0);
+  object[0x16] = 0;
+  expect_equal(byte_nonzero_474330(object.data()), 0);
+  object[0x16] = 0xff;
+  expect_equal(byte_nonzero_474330(object.data()), 1);
+  object[0x78] = 0;
+  expect_equal(byte_nonzero_41c390(object.data()), 0);
+  object[0x78] = 0x80;
+  expect_equal(byte_nonzero_41c390(object.data()), 1);
+
+  expect_equal(word_divide_by_8_42787c(0xffffU), 0x1fffU);
+  expect_equal(word_divide_by_8_42787c(0xfff8U), 0x1fffU);
+  expect_equal(word_divide_by_8_42787c(8), 1);
+  expect_equal(word_divide_by_8_42787c(0x8000U), 0x1000U);
+  expect_equal(unsigned_remainder_45d3f4(0xffffffffU), 0x15fU);
+  expect_equal(saturating_byte_sum_47fab5(0x120, 0x34, 0x80), 0x54U);
+  expect_equal(saturating_byte_sum_47fab5(0xff, 0xff, 0x10), 0x10U);
+  expect_equal(extended_ascii_range_47fc3c(0x7f), 0);
+  expect_equal(extended_ascii_range_47fc3c(0x80), 1);
+  expect_equal(extended_ascii_range_47fc3c(0xfe), 1);
+  expect_equal(extended_ascii_range_47fc3c(0xff), 0);
+
   expect_equal(static_cast<std::uint32_t>(pointer_offset_461c70(object.data())),
                static_cast<std::uint32_t>(
                    reinterpret_cast<std::uintptr_t>(object.data()) + 0x508));

@@ -30,6 +30,7 @@ struct Row {
 };
 
 struct Vector {
+  std::string case_name;
   std::uint32_t address{};
   std::uint32_t argument0{};
   std::uint32_t argument1{};
@@ -37,11 +38,13 @@ struct Vector {
   std::uint32_t object_pointer_offset{};
   std::uint32_t object_pointer_size{};
   std::array<std::uint32_t, 3> argument_buffer_sizes{};
+  std::uint32_t object_edit_offset{};
+  std::uint32_t object_edit_value{};
 };
 
 std::uint32_t parse_hex(const std::string& text) {
   std::size_t used = 0;
-  const auto value = std::stoul(text, &used, 16);
+  const auto value = std::stoull(text, &used, 16);
   if (used != text.size()) throw 1;
   return static_cast<std::uint32_t>(value);
 }
@@ -72,6 +75,7 @@ std::vector<Vector> load_vectors(const char* path) {
       begin = end + 1;
     }
     vectors.push_back({
+        fields.empty() ? std::string() : fields[0],
         optional_field(fields, 1),
         optional_field(fields, 2),
         optional_field(fields, 3),
@@ -80,6 +84,8 @@ std::vector<Vector> load_vectors(const char* path) {
         optional_field(fields, 6),
         {optional_field(fields, 7), optional_field(fields, 8),
          optional_field(fields, 9)},
+        optional_field(fields, 10),
+        optional_field(fields, 11),
     });
   }
   return vectors;
@@ -433,6 +439,45 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     }
     case 0x0045F830: return {address, kU32,
         u32_from_object_pointer_45f830(self, vector.argument0)};
+    case 0x0040FC1A:
+      copy_u32_5_from_40fc1a(
+          self, static_cast<const std::uint32_t*>(argument_buffers[0]));
+      return {address, kVoid, 0};
+    case 0x0040FC66:
+      copy_u32_5_to_40fc66(
+          self, static_cast<std::uint32_t*>(argument_buffers[0]));
+      return {address, kVoid, 0};
+    case 0x00426759:
+      store_word_pair_426759(self, vector.argument0, vector.argument1);
+      return {address, kVoid, 0};
+    case 0x0042AE60:
+      store_word_pair_42ae60(self, vector.argument0, vector.argument1);
+      return {address, kVoid, 0};
+    case 0x0042AE90:
+      copy_word_pair_42ae90(
+          self, static_cast<std::uint16_t*>(argument_buffers[0]),
+          static_cast<std::uint16_t*>(argument_buffers[1]));
+      return {address, kVoid, 0};
+    case 0x0042AEC0:
+      store_word_pair_42aec0(self, vector.argument0, vector.argument1);
+      return {address, kVoid, 0};
+    case 0x0042B040: copy_word_pair_42b040(self); return {address, kVoid, 0};
+    case 0x004184B2: return {address, kU32,
+        indexed_u32_nonzero_4184b2(self, vector.argument0)};
+    case 0x0043FF54: return {address, kU32, byte_is_zero_43ff54(self)};
+    case 0x00474330: return {address, kU32, byte_nonzero_474330(self)};
+    case 0x0041C390: return {address, kU32, byte_nonzero_41c390(self)};
+    case 0x0042787C: return {address, kU16,
+        word_divide_by_8_42787c(vector.argument0)};
+    case 0x0045D3F4: return {address, kU32,
+        unsigned_remainder_45d3f4(vector.argument0)};
+    case 0x0047FAB5: return {address, kU32, saturating_byte_sum_47fab5(
+        vector.argument0, vector.argument1, vector.argument2)};
+    case 0x0047FC3C: return {address, kU32,
+        extended_ascii_range_47fc3c(vector.argument0)};
+    case 0x004297A8:
+      clear_initialization_globals_4297a8();
+      return {address, kVoid, 0};
     default: throw 1;
   }
 }
@@ -440,12 +485,19 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 2) return 2;
+  if (argc != 2 && argc != 3) return 2;
   const auto vectors = load_vectors(argv[1]);
+  const std::string filter = argc == 3 ? argv[2] : std::string();
   for (const Vector& vector : vectors) {
+    if (!filter.empty() && vector.case_name != filter) continue;
+    if (!filter.empty()) std::cerr << vector.case_name << std::endl;
     std::array<std::uint8_t, kObjectSize> object{};
     for (std::size_t index = 0; index < object.size(); ++index) {
       object[index] = static_cast<std::uint8_t>((index * 7 + 3) & 0xff);
+    }
+    if (vector.object_edit_offset != 0) {
+      std::memcpy(object.data() + vector.object_edit_offset,
+                  &vector.object_edit_value, sizeof(vector.object_edit_value));
     }
     std::vector<std::uint8_t> object_pointer_buffer(
         vector.object_pointer_size);
@@ -501,9 +553,12 @@ int main(int argc, char** argv) {
     const auto globals = caocao::native::global_state_snapshot();
     for (const std::uint32_t value : {
              globals.value_4bc014, globals.value_4bcb88,
-             globals.value_48ecd4, globals.value_4bcc48}) {
+             globals.value_48ecd4, globals.value_4bcc48,
+             globals.value_4abf98, globals.value_4af4bc}) {
       std::cout << std::setw(8) << value;
     }
+    std::cout << std::setw(4) << static_cast<unsigned>(
+        globals.value_498074);
     if (has_injected_pointer) {
       std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
     }

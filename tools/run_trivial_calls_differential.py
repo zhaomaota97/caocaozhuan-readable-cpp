@@ -302,6 +302,22 @@ CALL_SPECS = {
     0x0040E030: (True, 2, 8, PTR_ARGUMENT0),
     0x0043B490: (True, 1, 4, PTR_ARGUMENT0),
     0x0045F830: (True, 1, 4, U32),
+    0x0040FC1A: (True, 1, 4, V),
+    0x0040FC66: (True, 1, 4, V),
+    0x00426759: (True, 2, 8, V),
+    0x0042AE60: (True, 2, 8, V),
+    0x0042AE90: (True, 2, 8, V),
+    0x0042AEC0: (True, 2, 8, V),
+    0x0042B040: (True, 0, 0, V),
+    0x004184B2: (True, 1, 4, U32),
+    0x0043FF54: (True, 0, 0, U32),
+    0x00474330: (True, 0, 0, U32),
+    0x0041C390: (True, 0, 0, U32),
+    0x0042787C: (False, 1, 0, U16),
+    0x0045D3F4: (True, 1, 4, U32),
+    0x0047FAB5: (False, 3, 0, U32),
+    0x0047FC3C: (False, 1, 0, U32),
+    0x004297A8: (False, 0, 0, V),
 }
 
 
@@ -334,6 +350,10 @@ def load_vectors(path):
                     int(row.get('argument%d_buffer_size' % index) or '0', 16)
                     for index in range(3)
                 ],
+                'object_edit_offset': int(
+                    row.get('object_edit_offset') or '0', 16),
+                'object_edit_value': int(
+                    row.get('object_edit_value') or '0', 16),
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -396,6 +416,9 @@ function snapshot(vector) {
   const pattern = [];
   for (let index = 0; index < __OBJECT_SIZE__; index++) pattern.push((index * 7 + 3) & 0xFF);
   object.writeByteArray(pattern);
+  if (vector.object_edit_offset !== 0) {
+    object.add(vector.object_edit_offset).writeU32(vector.object_edit_value);
+  }
   let objectPointerBuffer = null;
   if (vector.object_pointer_size !== 0) {
     const objectPointerPattern = [];
@@ -448,6 +471,11 @@ function snapshot(vector) {
   for (const address of [0x4BC014, 0x4BCB88, 0x48ECD4, 0x4BCC48]) {
     memory += hex8(moduleBase.add(address - 0x400000).readU32());
   }
+  for (const address of [0x4ABF98, 0x4AF4BC]) {
+    memory += hex8(moduleBase.add(address - 0x400000).readU32());
+  }
+  memory += moduleBase.add(0x498074 - 0x400000).readU16()
+      .toString(16).padStart(4, '0');
   memory += pointerPreserved;
   if (objectPointerBuffer !== null) {
     for (let index = 0; index < vector.object_pointer_size; index++)
@@ -467,6 +495,9 @@ function snapshot(vector) {
 for (const address of [0x4BC014, 0x4BCB88, 0x48ECD4, 0x4BCC48]) {
   moduleBase.add(address - 0x400000).writeU32(0);
 }
+moduleBase.add(0x4ABF98 - 0x400000).writeU32(0x4ABF98);
+moduleBase.add(0x4AF4BC - 0x400000).writeU32(0x4AF4BC);
+moduleBase.add(0x498074 - 0x400000).writeU16(0x8074);
 send({rows: vectors.map(snapshot)});
 '''
 

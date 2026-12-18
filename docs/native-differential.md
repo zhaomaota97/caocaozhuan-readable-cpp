@@ -38,7 +38,8 @@ The trivial-call suite covers exact no-op, constant-return and scalar helper
 functions. Its Frida trampolines preserve each recovered entry point's thiscall
 or cdecl convention and subtract the recovered `ret n` cleanup before restoring
 the host stack. Vector rows supply up to three arguments. Outputs include the
-normalized return width, all 16,384 object bytes and four global-state words:
+normalized return width, all 16,384 object bytes, six global-state words and
+one 16-bit global:
 
 ```powershell
 python tools/run_trivial_calls_differential.py `
@@ -60,3 +61,9 @@ same argument positions, compare every post-call byte, and verify that the
 embedded object pointer was not overwritten. The raw process address is
 normalized only after that preservation check. Pointer-returning copy functions
 are normalized relative to their caller buffer, not the object.
+
+Vector rows may additionally provide an object edit offset and 32-bit value.
+Both probes apply that edit after constructing the identical object pattern, so
+the suite can exercise both outcomes of byte predicates and zero a selected
+indexed field. Native and C++ snapshots still compare the entire post-call
+object, preventing the edit from hiding unrelated writes.

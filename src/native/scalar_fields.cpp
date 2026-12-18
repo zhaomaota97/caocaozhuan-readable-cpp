@@ -479,6 +479,85 @@ std::uint32_t u32_from_object_pointer_45f830(const void* object,
   return value;
 }
 
+void copy_u32_5_from_40fc1a(void* object,
+                            const std::uint32_t* source) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x04, source,
+              5U * sizeof(std::uint32_t));
+}
+
+void copy_u32_5_to_40fc66(const void* object,
+                          std::uint32_t* output) noexcept {
+  std::memcpy(output, static_cast<const std::uint8_t*>(object) + 0x04,
+              5U * sizeof(std::uint32_t));
+}
+
+void store_word_pair_426759(void* object, std::uint32_t first,
+                            std::uint32_t second) noexcept {
+  store_u32(object, 0x38, first);
+  store_u32(object, 0x3c, second);
+}
+
+void store_word_pair_42ae60(void* object, std::uint32_t first,
+                            std::uint32_t second) noexcept {
+  store_u16(object, 0x1e, first);
+  store_u16(object, 0x20, second);
+}
+
+void copy_word_pair_42ae90(const void* object, std::uint16_t* first,
+                           std::uint16_t* second) noexcept {
+  *first = load_u16(object, 0x1e);
+  *second = load_u16(object, 0x20);
+}
+
+void store_word_pair_42aec0(void* object, std::uint32_t first,
+                            std::uint32_t second) noexcept {
+  store_u16(object, 0x22, first);
+  store_u16(object, 0x24, second);
+}
+
+void copy_word_pair_42b040(void* object) noexcept {
+  store_u16(object, 0x22, load_u16(object, 0x1e));
+  store_u16(object, 0x24, load_u16(object, 0x20));
+}
+
+std::uint32_t indexed_u32_nonzero_4184b2(const void* object,
+                                         std::uint32_t index) noexcept {
+  return load_u32(object, index * 4U + 0x38U) != 0 ? 1U : 0U;
+}
+
+std::uint32_t byte_is_zero_43ff54(const void* object) noexcept {
+  return load_u8(object, 0x05) == 0 ? 1U : 0U;
+}
+
+std::uint32_t byte_nonzero_474330(const void* object) noexcept {
+  return load_u8(object, 0x16) != 0 ? 1U : 0U;
+}
+
+std::uint32_t byte_nonzero_41c390(const void* object) noexcept {
+  return load_u8(object, 0x78) != 0 ? 1U : 0U;
+}
+
+std::uint16_t word_divide_by_8_42787c(std::uint32_t value) noexcept {
+  return static_cast<std::uint16_t>((value & 0xffffU) / 8U);
+}
+
+std::uint32_t unsigned_remainder_45d3f4(std::uint32_t value) noexcept {
+  return (value % 8U) * 50U + 1U;
+}
+
+std::uint32_t saturating_byte_sum_47fab5(std::uint32_t first,
+                                         std::uint32_t second,
+                                         std::uint32_t limit) noexcept {
+  const std::uint32_t sum = (first & 0xffU) + (second & 0xffU);
+  const std::uint32_t bounded = limit & 0xffU;
+  return sum < bounded ? sum : bounded;
+}
+
+std::uint32_t extended_ascii_range_47fc3c(
+    std::uint32_t value) noexcept {
+  return value >= 0x80U && value <= 0xfeU ? 1U : 0U;
+}
+
 namespace {
 
 std::uint32_t three_byte_index(std::uint32_t index) noexcept {

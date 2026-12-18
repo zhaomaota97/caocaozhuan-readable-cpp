@@ -9,6 +9,9 @@ struct GlobalStateSnapshot {
   std::uint32_t value_4bcb88;
   std::uint32_t value_48ecd4;
   std::uint32_t value_4bcc48;
+  std::uint32_t value_4abf98;
+  std::uint32_t value_4af4bc;
+  std::uint16_t value_498074;
 };
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
@@ -16,6 +19,7 @@ std::uint32_t clear_global_4bcb88() noexcept;
 std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept;
 std::uint32_t exchange_global_4bcc48(std::uint32_t value) noexcept;
 std::uint32_t next_random_47fae7() noexcept;
+void clear_initialization_globals_4297a8() noexcept;
 GlobalStateSnapshot global_state_snapshot() noexcept;
 
 }  // namespace caocao::native

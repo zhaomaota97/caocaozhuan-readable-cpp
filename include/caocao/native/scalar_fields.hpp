@@ -141,6 +141,31 @@ void store_indexed_u32_45f810(void* object, std::uint32_t index,
 std::uint32_t u32_from_object_pointer_45f830(const void* object,
                                              std::uint32_t index) noexcept;
 
+void copy_u32_5_from_40fc1a(void* object,
+                            const std::uint32_t* source) noexcept;
+void copy_u32_5_to_40fc66(const void* object,
+                          std::uint32_t* output) noexcept;
+void store_word_pair_426759(void* object, std::uint32_t first,
+                            std::uint32_t second) noexcept;
+void store_word_pair_42ae60(void* object, std::uint32_t first,
+                            std::uint32_t second) noexcept;
+void copy_word_pair_42ae90(const void* object, std::uint16_t* first,
+                           std::uint16_t* second) noexcept;
+void store_word_pair_42aec0(void* object, std::uint32_t first,
+                            std::uint32_t second) noexcept;
+void copy_word_pair_42b040(void* object) noexcept;
+std::uint32_t indexed_u32_nonzero_4184b2(const void* object,
+                                         std::uint32_t index) noexcept;
+std::uint32_t byte_is_zero_43ff54(const void* object) noexcept;
+std::uint32_t byte_nonzero_474330(const void* object) noexcept;
+std::uint32_t byte_nonzero_41c390(const void* object) noexcept;
+std::uint16_t word_divide_by_8_42787c(std::uint32_t value) noexcept;
+std::uint32_t unsigned_remainder_45d3f4(std::uint32_t value) noexcept;
+std::uint32_t saturating_byte_sum_47fab5(std::uint32_t first,
+                                         std::uint32_t second,
+                                         std::uint32_t limit) noexcept;
+std::uint32_t extended_ascii_range_47fc3c(std::uint32_t value) noexcept;
+
 std::uint8_t indexed_byte_472bd0(const void* object,
                                  std::uint32_t index) noexcept;
 std::uint8_t indexed_byte_472bf0(const void* object,

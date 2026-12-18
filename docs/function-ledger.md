@@ -81,3 +81,21 @@ check. This verifies indirect byte and 32-bit array reads at `0x0040FD82` and
 `0x0045F830`, three-byte indexed copies at `0x0040E030`, and the caller-buffer
 word copy at `0x0043B490`. For the two copy functions, the returned pointer is
 normalized relative to the output buffer and must be exactly the supplied base.
+
+Fifteen additional scalar and caller-buffer helpers now pass the 361-vector
+native suite. They cover fixed five-word input and output copies, two-word
+setter/getter pairs, an indexed zero test, byte predicates (including the
+counter-intuitive zero test at `0x0043FF54`), low-word division, unsigned
+remainder arithmetic, saturating byte addition and a full-width range check.
+The suite can also patch selected object bytes before a call, allowing both
+branches of zero/non-zero predicates and an indexed-field zero test to be
+compared instead of relying on the base object pattern.
+
+Native execution corrected an early reading of `0x0042787C`: the low 16 bits
+are zero-extended before division, so `0xFFFF` divides to `0x1FFF`. The readable
+C++ implementation and tests record the observed native behaviour.
+
+The initialization clear at `0x004297A8` is also differential-verified. The
+snapshot now covers `0x4ABF98`, `0x4AF4BC` and the 16-bit global at `0x498074`;
+the native and C++ processes initialize sentinels before the suite, then compare
+all three values after every vector.

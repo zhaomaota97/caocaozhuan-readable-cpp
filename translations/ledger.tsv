@@ -332,3 +332,19 @@ address	state	source	behaviour
 0x0040E030	differential-verified	src/native/scalar_fields.cpp	Copy a three-byte element selected by an 8-bit index and return the output pointer
 0x0043B490	differential-verified	src/native/scalar_fields.cpp	Copy the word at object offset 0x09 to a caller buffer and return the buffer
 0x0045F830	differential-verified	src/native/scalar_fields.cpp	Read a 32-bit array element through the pointer stored at object offset 0x00
+0x0040FC1A	differential-verified	src/native/scalar_fields.cpp	Copy five 32-bit words from the caller input into object offset 0x04
+0x0040FC66	differential-verified	src/native/scalar_fields.cpp	Copy five 32-bit words from object offset 0x04 to caller output
+0x00426759	differential-verified	src/native/scalar_fields.cpp	Store two 32-bit arguments at object offsets 0x38 and 0x3C
+0x0042AE60	differential-verified	src/native/scalar_fields.cpp	Store two 16-bit arguments at object offsets 0x1E and 0x20
+0x0042AE90	differential-verified	src/native/scalar_fields.cpp	Copy object word fields 0x1E and 0x20 to two caller outputs
+0x0042AEC0	differential-verified	src/native/scalar_fields.cpp	Store two 16-bit arguments at object offsets 0x22 and 0x24
+0x0042B040	differential-verified	src/native/scalar_fields.cpp	Copy object word fields 0x1E and 0x20 to offsets 0x22 and 0x24
+0x004184B2	differential-verified	src/native/scalar_fields.cpp	Return whether the indexed 32-bit field at object offset 0x38 is non-zero
+0x0043FF54	differential-verified	src/native/scalar_fields.cpp	Return one only when object byte 0x05 is zero
+0x00474330	differential-verified	src/native/scalar_fields.cpp	Return whether object byte 0x16 is non-zero
+0x0041C390	differential-verified	src/native/scalar_fields.cpp	Return whether object byte 0x78 is non-zero
+0x0042787C	differential-verified	src/native/scalar_fields.cpp	Zero-extend the low 16-bit argument, divide by eight and return the 16-bit quotient
+0x0045D3F4	differential-verified	src/native/scalar_fields.cpp	Return the unsigned argument remainder modulo eight, times 50 plus one
+0x0047FAB5	differential-verified	src/native/scalar_fields.cpp	Add two byte arguments and clamp to the third byte argument
+0x0047FC3C	differential-verified	src/native/scalar_fields.cpp	Return whether the full argument lies in the inclusive range 0x80 through 0xFE
+0x004297A8	differential-verified	src/native/game_globals.cpp	Clear globals 0x4ABF98, 0x4AF4BC and 0x498074
