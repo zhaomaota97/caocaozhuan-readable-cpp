@@ -35,7 +35,7 @@ unsigned-byte return at `0x0041C3B0`. Each vector also compares the complete
 8,704-byte object buffer after the call.
 
 One hundred thirty-four scalar accessors and helpers in
-`src/native/exact_helpers.cpp` are covered by the same 243-vector suite. The
+`src/native/exact_helpers.cpp` are covered by the same 277-vector suite. The
 vectors verify low-16-bit truncation, 32-bit wraparound and signed shifts for
 record indexing, nibble and twelve-bit masks, table-address multiplication, and
 every classification boundary from `0x26` through `0x35`, including high-bit and
@@ -47,7 +47,7 @@ test object before comparison. The suite also compares complete object state aft
 the contiguous 32-bit stores, the byte and 16-bit truncating stores, and
 `0x0047FA78` writes.
 
-Forty-one additional scalar fields in `src/native/scalar_fields.cpp` pass the
+Seventy-five additional scalar fields in `src/native/scalar_fields.cpp` pass the
 same native oracle. They cover byte, 16-bit and 32-bit stores, large object
 offsets, indexed writes, zero-initialisation, pointer-return offsets, high-nibble
 masking and signed nonnegative classification. The expanded object snapshot is

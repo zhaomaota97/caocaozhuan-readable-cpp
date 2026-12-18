@@ -255,6 +255,40 @@ address	state	source	behaviour
 0x0047C567	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x18
 0x0047C57D	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x1C
 0x0047C593	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x20
+0x004350F0	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x68
+0x00435110	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x38
+0x00435130	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x40
+0x0043E440	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x34
+0x0043E460	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x3C
+0x00451C03	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x64
+0x00455D6A	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x1B78
+0x00443100	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x29
+0x00443120	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x0C
+0x00443160	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x27
+0x00443180	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x28
+0x0044F980	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x0B
+0x00451EA0	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x1B6F
+0x00455D54	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x61
+0x0045B850	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x18
+0x0045B870	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x19
+0x0045B890	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x1A
+0x0045B8B0	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x1B
+0x0045B8D0	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x1C
+0x0045B8F0	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x1D
+0x0042AA60	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x0C
+0x0042AC10	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x16
+0x0042AC30	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x18
+0x0042AC70	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x3A
+0x0042ACB0	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x1A
+0x0042ACD0	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x0A
+0x0042AD30	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x0E
+0x0042AD50	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x26
+0x0042AEF0	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x3C
+0x0042AF10	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x3E
+0x0042AF30	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x2C
+0x0042AF50	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x2E
+0x0044F920	differential-verified	src/native/scalar_fields.cpp	Return the 32-bit field at object offset 0x520
+0x00451EB9	differential-verified	src/native/scalar_fields.cpp	Return the byte field at object offset 0x1B6F
 0x0047EABA	differential-verified	src/native/game_globals.cpp	Store the argument in global 0x4BC014 and return it
 0x0047F961	differential-verified	src/native/game_globals.cpp	Clear global 0x4BCB88 and return zero
 0x0047FB05	differential-verified	src/native/game_globals.cpp	Store the argument in global 0x48ECD4 and return it

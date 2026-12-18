@@ -53,4 +53,42 @@ void store_u32_47c567(void* object, std::uint32_t value) noexcept;
 void store_u32_47c57d(void* object, std::uint32_t value) noexcept;
 void store_u32_47c593(void* object, std::uint32_t value) noexcept;
 
+void store_u32_4350f0(void* object, std::uint32_t value) noexcept;
+void store_u32_435110(void* object, std::uint32_t value) noexcept;
+void store_u32_435130(void* object, std::uint32_t value) noexcept;
+void store_u32_43e440(void* object, std::uint32_t value) noexcept;
+void store_u32_43e460(void* object, std::uint32_t value) noexcept;
+void store_u32_451c03(void* object, std::uint32_t value) noexcept;
+void store_u32_455d6a(void* object, std::uint32_t value) noexcept;
+
+void store_u8_443100(void* object, std::uint32_t value) noexcept;
+void store_u8_443120(void* object, std::uint32_t value) noexcept;
+void store_u8_443160(void* object, std::uint32_t value) noexcept;
+void store_u8_443180(void* object, std::uint32_t value) noexcept;
+void store_u8_44f980(void* object, std::uint32_t value) noexcept;
+void store_u8_451ea0(void* object, std::uint32_t value) noexcept;
+void store_u8_455d54(void* object, std::uint32_t value) noexcept;
+void store_u8_45b850(void* object, std::uint32_t value) noexcept;
+void store_u8_45b870(void* object, std::uint32_t value) noexcept;
+void store_u8_45b890(void* object, std::uint32_t value) noexcept;
+void store_u8_45b8b0(void* object, std::uint32_t value) noexcept;
+void store_u8_45b8d0(void* object, std::uint32_t value) noexcept;
+void store_u8_45b8f0(void* object, std::uint32_t value) noexcept;
+
+void store_u16_42aa60(void* object, std::uint32_t value) noexcept;
+void store_u16_42ac10(void* object, std::uint32_t value) noexcept;
+void store_u16_42ac30(void* object, std::uint32_t value) noexcept;
+void store_u16_42ac70(void* object, std::uint32_t value) noexcept;
+void store_u16_42acb0(void* object, std::uint32_t value) noexcept;
+void store_u16_42acd0(void* object, std::uint32_t value) noexcept;
+void store_u16_42ad30(void* object, std::uint32_t value) noexcept;
+void store_u16_42ad50(void* object, std::uint32_t value) noexcept;
+void store_u16_42aef0(void* object, std::uint32_t value) noexcept;
+void store_u16_42af10(void* object, std::uint32_t value) noexcept;
+void store_u16_42af30(void* object, std::uint32_t value) noexcept;
+void store_u16_42af50(void* object, std::uint32_t value) noexcept;
+
+std::uint32_t field_u32_44f920(const void* object) noexcept;
+std::uint8_t field_u8_451eb9(const void* object) noexcept;
+
 }  // namespace caocao::native

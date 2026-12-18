@@ -47,6 +47,16 @@ int main() {
   expect_equal(field_u32_418504(object.data()), 0x55667788U);
   store_u32_418518(object.data(), 0x99aabbccU);
   expect_equal(field_u32_418531(object.data()), 0x99aabbccU);
+  put_u32(object, 0x520, 0x76543210U);
+  expect_equal(field_u32_44f920(object.data()), 0x76543210U);
+  store_u8_451ea0(object.data(), 0xa1b2c3e9U);
+  expect_equal(field_u8_451eb9(object.data()), 0xe9U);
+  store_u32_455d6a(object.data(), 0x13579bdfU);
+  expect_byte(object, 0x1b78, 0xdf);
+  expect_byte(object, 0x1b7b, 0x13);
+  store_u16_42af50(object.data(), 0xa1b2d4c3U);
+  expect_byte(object, 0x2e, 0xc3);
+  expect_byte(object, 0x2f, 0xd4);
 
   put_u32(object, 0x00, 0xa1b2d000U);
   expect_equal(high_nibble_42a930(object.data()), 0xd000U);
