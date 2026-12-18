@@ -41,9 +41,9 @@ rewriting the game logic again.
 ## Current status
 
 The repository is at the reconstruction baseline, not a completed game.
-One hundred forty-two native functions have passed differential snapshots against the
-shipped executable: eleven text-layout functions, forty record/configuration
-accessors, twenty-nine exact trivial entry points, and sixty-two scalar
+One hundred eighty native functions have passed differential snapshots against
+the shipped executable: eleven text-layout functions, forty record/configuration
+accessors, twenty-nine exact trivial entry points, and one hundred scalar
 accessors/helpers.
 helpers. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks

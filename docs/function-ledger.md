@@ -34,8 +34,8 @@ forms, callee stack cleanup, void and 32-bit constants, and the observable
 unsigned-byte return at `0x0041C3B0`. Each vector also compares the complete
 128-byte object buffer after the call.
 
-Sixty-two scalar accessors and helpers in `src/native/exact_helpers.cpp` are
-covered by the same 123-vector suite. The vectors verify low-16-bit truncation,
+One hundred scalar accessors and helpers in `src/native/exact_helpers.cpp` are
+covered by the same 161-vector suite. The vectors verify low-16-bit truncation,
 32-bit wraparound and signed shifts for record indexing, nibble and twelve-bit
 masks, table-address multiplication, and every classification boundary from
 `0x26` through `0x35`, including high-bit and masked-byte inputs, plus explicit
@@ -43,3 +43,5 @@ unsigned 16-bit and byte return widths and constant native addresses. Field
 accessors run against a non-uniform 128-byte object pattern, so an incorrect
 offset, width or read mutation cannot pass accidentally. Returned interior
 pointers are normalized to an offset from the test object before comparison.
+The suite also compares complete object state after `0x0047FA78` writes the
+argument into both the first and second 32-bit fields.

@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 
 namespace {
 
@@ -42,5 +43,16 @@ int main() {
   expect_equal(constant_pointer_40e2b0(nullptr), 0x00486978U);
   expect_equal(constant_pointer_40e450(nullptr), 0x00486a98U);
   expect_equal(constant_u16_42a4e7(nullptr), 0);
+  std::uint8_t pair[16]{};
+  pair[0] = 0xff;
+  pair[4] = 0xff;
+  void* returned = initialize_u32_pair_47fa78(pair, 0x11223344U);
+  if (returned != pair) std::abort();
+  std::uint32_t first = 0;
+  std::uint32_t second = 0;
+  std::memcpy(&first, pair, sizeof(first));
+  std::memcpy(&second, pair + 4, sizeof(second));
+  expect_equal(first, 0x11223344U);
+  expect_equal(second, 0x11223344U);
   return 0;
 }

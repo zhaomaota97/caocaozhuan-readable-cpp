@@ -184,6 +184,46 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, 128>& object) {
         pointer_offset_451a71(self), self)};
     case 0x00451A82: return {address, kPtrOffset, pointer_delta(
         pointer_offset_451a82(self), self)};
+    case 0x00455DA8: return {address, kU32, field_u32_455da8(self)};
+    case 0x00455DCF: return {address, kU32, field_u32_455dcf(self)};
+    case 0x00455DF6: return {address, kU32, field_u32_455df6(self)};
+    case 0x00455E1D: return {address, kU32, field_u32_455e1d(self)};
+    case 0x00455E44: return {address, kU32, field_u32_455e44(self)};
+    case 0x00455E6B: return {address, kU32, field_u32_455e6b(self)};
+    case 0x00455E92: return {address, kU32, field_u32_455e92(self)};
+    case 0x00455EB9: return {address, kU32, field_u32_455eb9(self)};
+    case 0x00455EE0: return {address, kU32, field_u32_455ee0(self)};
+    case 0x00455F07: return {address, kU32, field_u32_455f07(self)};
+    case 0x00455F2E: return {address, kU32, field_u32_455f2e(self)};
+    case 0x00455F55: return {address, kU32, field_u32_455f55(self)};
+    case 0x00455F7C: return {address, kU32, field_u32_455f7c(self)};
+    case 0x00455FA3: return {address, kU32, field_u32_455fa3(self)};
+    case 0x00451A93: return {address, kU32, field_u32_451a93(self)};
+    case 0x00451AA4: return {address, kU32, field_u32_451aa4(self)};
+    case 0x00451C19: return {address, kU32, field_u32_451c19(self)};
+    case 0x00453E97: return {address, kU32, field_u32_453e97(self)};
+    case 0x0045F7B0: return {address, kU8, field_u8_45f7b0(self)};
+    case 0x00472840: return {address, kU32, field_u32_472840(self)};
+    case 0x00472C70: return {address, kU8, field_u8_472c70(self)};
+    case 0x00472C90: return {address, kU32, field_u32_472c90(self)};
+    case 0x00472F30: return {address, kU32, field_u32_472f30(self)};
+    case 0x00473140: return {address, kU32, field_u32_473140(self)};
+    case 0x0047C534: return {address, kU32, field_u32_47c534(self)};
+    case 0x0047C545: return {address, kU32, field_u32_47c545(self)};
+    case 0x0047C556: return {address, kU32, field_u32_47c556(self)};
+    case 0x00418E50: return {address, kU16, field_u16_418e50(self)};
+    case 0x00418E70: return {address, kU16, field_u16_418e70(self)};
+    case 0x0042AA00: return {address, kU16, field_u16_42aa00(self)};
+    case 0x0042AA20: return {address, kU16, field_u16_42aa20(self)};
+    case 0x0042AC90: return {address, kU16, field_u16_42ac90(self)};
+    case 0x0042ACF0: return {address, kU16, field_u16_42acf0(self)};
+    case 0x0042AD10: return {address, kU16, field_u16_42ad10(self)};
+    case 0x0042AD70: return {address, kU16, field_u16_42ad70(self)};
+    case 0x0042ADD0: return {address, kU16, field_u16_42add0(self)};
+    case 0x0042ADF0: return {address, kU16, field_u16_42adf0(self)};
+    case 0x0047FA78: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_u32_pair_47fa78(
+            self, vector.argument0)), self)};
     default: throw 1;
   }
 }

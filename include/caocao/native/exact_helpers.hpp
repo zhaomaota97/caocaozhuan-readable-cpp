@@ -70,4 +70,44 @@ std::uintptr_t pointer_offset_41ef20(const void* object) noexcept;
 std::uintptr_t pointer_offset_451a71(const void* object) noexcept;
 std::uintptr_t pointer_offset_451a82(const void* object) noexcept;
 
+std::uint32_t field_u32_455da8(const void* object) noexcept;
+std::uint32_t field_u32_455dcf(const void* object) noexcept;
+std::uint32_t field_u32_455df6(const void* object) noexcept;
+std::uint32_t field_u32_455e1d(const void* object) noexcept;
+std::uint32_t field_u32_455e44(const void* object) noexcept;
+std::uint32_t field_u32_455e6b(const void* object) noexcept;
+std::uint32_t field_u32_455e92(const void* object) noexcept;
+std::uint32_t field_u32_455eb9(const void* object) noexcept;
+std::uint32_t field_u32_455ee0(const void* object) noexcept;
+std::uint32_t field_u32_455f07(const void* object) noexcept;
+std::uint32_t field_u32_455f2e(const void* object) noexcept;
+std::uint32_t field_u32_455f55(const void* object) noexcept;
+std::uint32_t field_u32_455f7c(const void* object) noexcept;
+std::uint32_t field_u32_455fa3(const void* object) noexcept;
+std::uint32_t field_u32_451a93(const void* object) noexcept;
+std::uint32_t field_u32_451aa4(const void* object) noexcept;
+std::uint32_t field_u32_451c19(const void* object) noexcept;
+std::uint32_t field_u32_453e97(const void* object) noexcept;
+std::uint8_t field_u8_45f7b0(const void* object) noexcept;
+std::uint32_t field_u32_472840(const void* object) noexcept;
+std::uint8_t field_u8_472c70(const void* object) noexcept;
+std::uint32_t field_u32_472c90(const void* object) noexcept;
+std::uint32_t field_u32_472f30(const void* object) noexcept;
+std::uint32_t field_u32_473140(const void* object) noexcept;
+std::uint32_t field_u32_47c534(const void* object) noexcept;
+std::uint32_t field_u32_47c545(const void* object) noexcept;
+std::uint32_t field_u32_47c556(const void* object) noexcept;
+std::uint16_t field_u16_418e50(const void* object) noexcept;
+std::uint16_t field_u16_418e70(const void* object) noexcept;
+std::uint16_t field_u16_42aa00(const void* object) noexcept;
+std::uint16_t field_u16_42aa20(const void* object) noexcept;
+std::uint16_t field_u16_42ac90(const void* object) noexcept;
+std::uint16_t field_u16_42acf0(const void* object) noexcept;
+std::uint16_t field_u16_42ad10(const void* object) noexcept;
+std::uint16_t field_u16_42ad70(const void* object) noexcept;
+std::uint16_t field_u16_42add0(const void* object) noexcept;
+std::uint16_t field_u16_42adf0(const void* object) noexcept;
+
+void* initialize_u32_pair_47fa78(void* object, std::uint32_t value) noexcept;
+
 }  // namespace caocao::native
