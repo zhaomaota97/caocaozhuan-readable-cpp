@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES CXX)
 
 add_library(caocao_core
+  src/native/game_record.cpp
   src/native/text_layout_cursor.cpp
   src/native/window_placement.cpp
 )
@@ -29,4 +30,11 @@ if(BUILD_TESTING)
   add_executable(text_layout_cursor_probe
     tests/support/text_layout_cursor_probe.cpp)
   target_link_libraries(text_layout_cursor_probe PRIVATE caocao_core)
+
+  add_executable(game_record_test tests/game_record_test.cpp)
+  target_link_libraries(game_record_test PRIVATE caocao_core)
+  add_test(NAME game_record COMMAND game_record_test)
+
+  add_executable(game_record_probe tests/support/game_record_probe.cpp)
+  target_link_libraries(game_record_probe PRIVATE caocao_core)
 endif()

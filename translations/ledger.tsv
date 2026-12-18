@@ -11,3 +11,43 @@ address	state	source	behaviour
 0x0040ED8C	differential-verified	src/native/text_layout_cursor.cpp	Store the checked text right limit
 0x0040EDAB	differential-verified	src/native/text_layout_cursor.cpp	Reset the text right limit to 0x9F
 0x0046F9BA	cxx-draft	src/native/window_placement.cpp	Place a floating window from cursor and desktop metrics
+0x004065A0	differential-verified	src/native/game_record.cpp	Copy source record bytes 0 and 1 into the destination record
+0x004065D0	differential-verified	src/native/game_record.cpp	Return record byte at offset 0x2C
+0x004065F0	differential-verified	src/native/game_record.cpp	Return a triple-stride record byte using an 8-bit index
+0x00406610	differential-verified	src/native/game_record.cpp	Return record byte at offset 0x2B
+0x00406630	differential-verified	src/native/game_record.cpp	Return the 16-bit record value at offset 0x3D06
+0x00406650	differential-verified	src/native/game_record.cpp	Return record byte at offset 0x2D
+0x00406670	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at record offset 0x0F
+0x00406690	differential-verified	src/native/game_record.cpp	Clear the selected 8-bit mask from record byte 0x0D
+0x004066C0	differential-verified	src/native/game_record.cpp	Set the selected 8-bit mask in record byte 0x1E
+0x004066E0	differential-verified	src/native/game_record.cpp	Test the selected 8-bit mask in record byte 0x1E
+0x00406710	differential-verified	src/native/game_record.cpp	Report whether record byte 0x04 is below 0x23
+0x00406730	differential-verified	src/native/game_record.cpp	Increment record byte 0x05 and wrap it within zero through seven
+0x00406783	differential-verified	src/native/game_record.cpp	Clear bits 12 through 15 of a 32-bit selector value
+0x00409500	differential-verified	src/native/game_record.cpp	Return the low 16-bit record word masked with 0x0FFF
+0x00409520	differential-verified	src/native/game_record.cpp	Return record byte at offset 0x14
+0x00409540	differential-verified	src/native/game_record.cpp	Return record byte at offset 0x11
+0x00409560	differential-verified	src/native/game_record.cpp	Return record byte at offset 0x06
+0x00409580	differential-verified	src/native/game_record.cpp	Return a record byte selected by the signed index plus 0x11
+0x004095A0	differential-verified	src/native/game_record.cpp	Return a record byte selected by the signed index plus 0x02
+0x004095C0	differential-verified	src/native/game_record.cpp	Return a record byte selected by the signed index plus 0x09
+0x004095E0	differential-verified	src/native/game_record.cpp	Return a triple-stride record byte at base 0x2F using an 8-bit index
+0x00409600	differential-verified	src/native/game_record.cpp	Return record byte at offset 0x18
+0x00409620	differential-verified	src/native/game_record.cpp	Store an argument byte in triple-stride record data at base 0x2F
+0x00409650	differential-verified	src/native/game_record.cpp	Store an argument byte in triple-stride record data at base 0x30
+0x00409680	differential-verified	src/native/game_record.cpp	Return a triple-stride record byte at base 0x30 using an 8-bit index
+0x00418C20	differential-verified	src/native/game_record.cpp	Return the constant zero observed by the native accessor
+0x00418C30	differential-verified	src/native/game_record.cpp	Return configuration byte at offset 0x12
+0x00418C50	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x02
+0x00418C70	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x06
+0x00418C90	differential-verified	src/native/game_record.cpp	Return configuration byte at offset 0x0C
+0x00418CB0	differential-verified	src/native/game_record.cpp	Store a 32-bit argument at configuration offset 0x20
+0x00418CD0	differential-verified	src/native/game_record.cpp	Store two argument bytes and return the configuration object
+0x00418D00	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x12
+0x00418D20	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x04
+0x00418D40	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x11
+0x00418D60	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x07
+0x00418D80	differential-verified	src/native/game_record.cpp	Return configuration byte at offset 0x2A
+0x00418DA0	differential-verified	src/native/game_record.cpp	Clear the selected 8-bit mask from configuration byte 0x1E
+0x00418DD0	differential-verified	src/native/game_record.cpp	Return this plus index times 0x40 and offset 0x2044 with 32-bit multiplication
+0x00418DF0	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x3D0E

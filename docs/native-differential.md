@@ -21,3 +21,15 @@ python tools/run_native_differential.py `
 
 The executable SHA-256 must match `reference/manifests/reference-modules.json`.
 This prevents a different game build from being accepted as the oracle.
+
+The record-accessor suite uses the same native oracle mechanism but captures a
+complete `0x3D10` byte record. It compares each returned scalar (at its declared
+width), pointer-return offsets relative to the record, and a CRC-32 of the
+entire post-call buffer:
+
+```powershell
+python tools/run_game_record_differential.py `
+  --exe path\to\Ekd5.exe `
+  --cxx-probe build\Release\game_record_probe.exe `
+  --output verification\native-game-record.json
+```

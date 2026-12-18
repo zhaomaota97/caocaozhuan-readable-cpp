@@ -1,0 +1,120 @@
+#include <caocao/native/game_record.hpp>
+
+#include <array>
+#include <cstdlib>
+
+namespace {
+
+void check(bool value) {
+  if (!value) std::exit(1);
+}
+
+}  // namespace
+
+int main() {
+  std::array<std::uint8_t, 0x4000> record{};
+  record[0x2B] = 11;
+  record[0x2C] = 12;
+  record[0x2D] = 13;
+  record[0x3D06] = 0x34;
+  record[0x3D07] = 0x12;
+  record[0x2E] = 21;
+  record[0x31] = 22;
+  record[0x04] = 0x22;
+  record[0x05] = 7;
+  record[0x0D] = 0xFF;
+  record[0x1E] = 0xA5;
+  record[0x100] = 0x56;
+  record[0x101] = 0x78;
+
+  check(caocao::native::copy_record_prefix(record.data(), record.data() + 0x100) ==
+        record.data());
+  check(record[0] == 0x56);
+  check(record[1] == 0x78);
+  check(caocao::native::record_byte_2b(record.data()) == 11);
+  check(caocao::native::record_byte_2c(record.data()) == 12);
+  check(caocao::native::record_byte_2d(record.data()) == 13);
+  check(caocao::native::record_word_3d06(record.data()) == 0x1234);
+  check(caocao::native::record_triple_2e(record.data(), 0) == 21);
+  check(caocao::native::record_triple_2e(record.data(), 1) == 22);
+  check(caocao::native::record_triple_2e(record.data(), 0x101) == 22);
+  check(caocao::native::record_byte_04_is_below_23(record.data()));
+  record[0x04] = 0x23;
+  check(!caocao::native::record_byte_04_is_below_23(record.data()));
+
+  caocao::native::increment_record_byte_05_mod8(record.data());
+  check(record[0x05] == 0);
+  caocao::native::clear_record_bits_0d(record.data(), 0xF0);
+  check(record[0x0D] == 0x0F);
+  caocao::native::set_record_bits_1e(record.data(), 0x08);
+  check(record[0x1E] == 0xAD);
+  check(caocao::native::test_record_bits_1e(record.data(), 0x18) == 0x08);
+  caocao::native::set_record_byte_0f(record.data(), 0x1AB);
+  check(record[0x0F] == 0xAB);
+  check(caocao::native::clear_record_selector_bits(0xFFFFFFFFU) ==
+        0xFFFF0FFFU);
+
+  record[0] = 0x34;
+  record[1] = 0x52;
+  check(caocao::native::record_word_mask_0fff(record.data()) == 0x234);
+  record[0x14] = 14;
+  record[0x11] = 17;
+  record[0x06] = 6;
+  record[0x18] = 24;
+  record[0x1A] = 17;
+  record[0x10] = 17;
+  record[0x12] = 17;
+  record[0x2F] = 17;
+  check(caocao::native::record_byte_14(record.data()) == 14);
+  check(caocao::native::record_byte_11(record.data()) == 17);
+  check(caocao::native::record_byte_06(record.data()) == 6);
+  check(caocao::native::record_byte_18(record.data()) == 24);
+  check(caocao::native::record_indexed_byte_11(record.data(), 9) == 17);
+  check(caocao::native::record_indexed_byte_02(record.data(), 14) == 17);
+  check(caocao::native::record_indexed_byte_09(record.data(), 8) == 17);
+  check(caocao::native::record_triple_2f(record.data(), 0) == 17);
+  caocao::native::set_record_triple_2f(record.data(), 2, 0x1AB);
+  check(record[0x35] == 0xAB);
+  caocao::native::set_record_triple_30(record.data(), 2, 0x1CD);
+  check(record[0x36] == 0xCD);
+  check(caocao::native::record_triple_30(record.data(), 2) == 0xCD);
+
+  record[0x02] = 1;
+  record[0x06] = 2;
+  record[0x0C] = 3;
+  record[0x12] = 4;
+  record[0x2A] = 5;
+  record[0x1E] = 0xFF;
+  check(caocao::native::configuration_constant_zero() == 0);
+  check(caocao::native::configuration_byte_12(record.data()) == 4);
+  check(caocao::native::configuration_byte_0c(record.data()) == 3);
+  check(caocao::native::configuration_byte_2a(record.data()) == 5);
+  caocao::native::set_configuration_byte_02(record.data(), 0x12A);
+  caocao::native::set_configuration_byte_06(record.data(), 0x12B);
+  caocao::native::set_configuration_byte_04(record.data(), 0x12C);
+  caocao::native::set_configuration_byte_07(record.data(), 0x12D);
+  caocao::native::set_configuration_byte_11(record.data(), 0x12E);
+  caocao::native::set_configuration_byte_12(record.data(), 0x12F);
+  caocao::native::set_configuration_byte_3d0e(record.data(), 0x13A);
+  check(record[0x02] == 0x2A);
+  check(record[0x06] == 0x2B);
+  check(record[0x04] == 0x2C);
+  check(record[0x07] == 0x2D);
+  check(record[0x11] == 0x2E);
+  check(record[0x12] == 0x2F);
+  check(record[0x3D0E] == 0x3A);
+  caocao::native::set_configuration_word_20(record.data(), 0xA1B2C3D4U);
+  check(record[0x20] == 0xD4);
+  check(record[0x23] == 0xA1);
+  check(caocao::native::set_configuration_pair(record.data(), 0x12, 0x34) ==
+        record.data());
+  check(record[0] == 0x12);
+  check(record[1] == 0x34);
+  caocao::native::clear_configuration_bits_1e(record.data(), 0x0F);
+  check(record[0x1E] == 0xF0);
+  check(caocao::native::configuration_nested_record(record.data(), 3) ==
+        record.data() + 0x2104);
+  check(caocao::native::configuration_nested_record(record.data(), 0x04000000U) ==
+        record.data() + 0x2044);
+  return 0;
+}

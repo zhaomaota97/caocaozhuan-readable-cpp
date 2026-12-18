@@ -1,0 +1,233 @@
+#include <caocao/native/game_record.hpp>
+
+#include <cstddef>
+#include <cstdint>
+
+namespace caocao::native {
+namespace {
+
+std::uint8_t& byte_at(std::uint8_t* record, std::int32_t offset) noexcept {
+  return record[offset];
+}
+
+const std::uint8_t& byte_at(const std::uint8_t* record,
+                            std::int32_t offset) noexcept {
+  return record[offset];
+}
+
+std::uint16_t read_u16(const std::uint8_t* record,
+                       std::size_t offset) noexcept {
+  return static_cast<std::uint16_t>(record[offset]) |
+         static_cast<std::uint16_t>(
+             static_cast<std::uint16_t>(record[offset + 1]) << 8);
+}
+
+void write_u32(std::uint8_t* record, std::size_t offset,
+               std::uint32_t value) noexcept {
+  for (unsigned i = 0; i < 4; ++i) {
+    record[offset + i] = static_cast<std::uint8_t>(value >> (i * 8));
+  }
+}
+
+std::size_t triple_offset(std::uint32_t index,
+                          std::size_t base) noexcept {
+  return base + static_cast<std::size_t>(index & 0xFFU) * 3U;
+}
+
+}  // namespace
+
+std::uint8_t* copy_record_prefix(std::uint8_t* destination,
+                                 const std::uint8_t* source) noexcept {
+  destination[0] = source[0];
+  destination[1] = source[1];
+  return destination;
+}
+
+std::uint8_t record_byte_2c(const std::uint8_t* record) noexcept {
+  return record[0x2C];
+}
+
+std::uint8_t record_byte_2b(const std::uint8_t* record) noexcept {
+  return record[0x2B];
+}
+
+std::uint16_t record_word_3d06(const std::uint8_t* record) noexcept {
+  return read_u16(record, 0x3D06);
+}
+
+std::uint8_t record_byte_2d(const std::uint8_t* record) noexcept {
+  return record[0x2D];
+}
+
+std::uint8_t record_triple_2e(const std::uint8_t* record,
+                              std::uint32_t index) noexcept {
+  return record[triple_offset(index, 0x2E)];
+}
+
+void set_record_byte_0f(std::uint8_t* record,
+                        std::uint32_t value) noexcept {
+  record[0x0F] = static_cast<std::uint8_t>(value);
+}
+
+void clear_record_bits_0d(std::uint8_t* record,
+                          std::uint32_t mask) noexcept {
+  record[0x0D] = static_cast<std::uint8_t>(
+      record[0x0D] & ~static_cast<std::uint8_t>(mask));
+}
+
+void set_record_bits_1e(std::uint8_t* record,
+                        std::uint32_t mask) noexcept {
+  record[0x1E] = static_cast<std::uint8_t>(
+      record[0x1E] | static_cast<std::uint8_t>(mask));
+}
+
+std::uint8_t test_record_bits_1e(const std::uint8_t* record,
+                                 std::uint32_t mask) noexcept {
+  return static_cast<std::uint8_t>(
+      record[0x1E] & static_cast<std::uint8_t>(mask));
+}
+
+bool record_byte_04_is_below_23(const std::uint8_t* record) noexcept {
+  return record[0x04] < 0x23U;
+}
+
+void increment_record_byte_05_mod8(std::uint8_t* record) noexcept {
+  record[0x05] = static_cast<std::uint8_t>((record[0x05] + 1U) & 7U);
+}
+
+std::uint32_t clear_record_selector_bits(std::uint32_t value) noexcept {
+  return value & 0xFFFF0FFFU;
+}
+
+std::uint16_t record_word_mask_0fff(const std::uint8_t* record) noexcept {
+  return static_cast<std::uint16_t>(read_u16(record, 0) & 0x0FFFU);
+}
+
+std::uint8_t record_byte_14(const std::uint8_t* record) noexcept {
+  return record[0x14];
+}
+
+std::uint8_t record_byte_11(const std::uint8_t* record) noexcept {
+  return record[0x11];
+}
+
+std::uint8_t record_byte_06(const std::uint8_t* record) noexcept {
+  return record[0x06];
+}
+
+std::uint8_t record_indexed_byte_11(const std::uint8_t* record,
+                                    std::int32_t index) noexcept {
+  return byte_at(record, index + 0x11);
+}
+
+std::uint8_t record_indexed_byte_02(const std::uint8_t* record,
+                                    std::int32_t index) noexcept {
+  return byte_at(record, index + 0x02);
+}
+
+std::uint8_t record_indexed_byte_09(const std::uint8_t* record,
+                                    std::int32_t index) noexcept {
+  return byte_at(record, index + 0x09);
+}
+
+std::uint8_t record_triple_2f(const std::uint8_t* record,
+                              std::uint32_t index) noexcept {
+  return record[triple_offset(index, 0x2F)];
+}
+
+std::uint8_t record_byte_18(const std::uint8_t* record) noexcept {
+  return record[0x18];
+}
+
+void set_record_triple_2f(std::uint8_t* record, std::uint32_t index,
+                          std::uint32_t value) noexcept {
+  record[triple_offset(index, 0x2F)] = static_cast<std::uint8_t>(value);
+}
+
+void set_record_triple_30(std::uint8_t* record, std::uint32_t index,
+                          std::uint32_t value) noexcept {
+  record[triple_offset(index, 0x30)] = static_cast<std::uint8_t>(value);
+}
+
+std::uint8_t record_triple_30(const std::uint8_t* record,
+                              std::uint32_t index) noexcept {
+  return record[triple_offset(index, 0x30)];
+}
+
+std::uint32_t configuration_constant_zero() noexcept {
+  return 0;
+}
+
+std::uint8_t configuration_byte_12(const std::uint8_t* record) noexcept {
+  return record[0x12];
+}
+
+void set_configuration_byte_02(std::uint8_t* record,
+                               std::uint32_t value) noexcept {
+  record[0x02] = static_cast<std::uint8_t>(value);
+}
+
+void set_configuration_byte_06(std::uint8_t* record,
+                               std::uint32_t value) noexcept {
+  record[0x06] = static_cast<std::uint8_t>(value);
+}
+
+std::uint8_t configuration_byte_0c(const std::uint8_t* record) noexcept {
+  return record[0x0C];
+}
+
+void set_configuration_word_20(std::uint8_t* record,
+                               std::uint32_t value) noexcept {
+  write_u32(record, 0x20, value);
+}
+
+std::uint8_t* set_configuration_pair(std::uint8_t* record,
+                                     std::uint32_t first,
+                                     std::uint32_t second) noexcept {
+  record[0] = static_cast<std::uint8_t>(first);
+  record[1] = static_cast<std::uint8_t>(second);
+  return record;
+}
+
+void set_configuration_byte_12(std::uint8_t* record,
+                               std::uint32_t value) noexcept {
+  record[0x12] = static_cast<std::uint8_t>(value);
+}
+
+void set_configuration_byte_04(std::uint8_t* record,
+                               std::uint32_t value) noexcept {
+  record[0x04] = static_cast<std::uint8_t>(value);
+}
+
+void set_configuration_byte_11(std::uint8_t* record,
+                               std::uint32_t value) noexcept {
+  record[0x11] = static_cast<std::uint8_t>(value);
+}
+
+void set_configuration_byte_07(std::uint8_t* record,
+                               std::uint32_t value) noexcept {
+  record[0x07] = static_cast<std::uint8_t>(value);
+}
+
+std::uint8_t configuration_byte_2a(const std::uint8_t* record) noexcept {
+  return record[0x2A];
+}
+
+void clear_configuration_bits_1e(std::uint8_t* record,
+                                 std::uint32_t mask) noexcept {
+  record[0x1E] = static_cast<std::uint8_t>(
+      record[0x1E] & ~static_cast<std::uint8_t>(mask));
+}
+
+std::uint8_t* configuration_nested_record(std::uint8_t* record,
+                                          std::uint32_t index) noexcept {
+  const std::uint32_t offset = 0x2044U + index * 0x40U;
+  return record + offset;
+}
+
+void set_configuration_byte_3d0e(std::uint8_t* record,
+                                 std::uint32_t value) noexcept {
+  record[0x3D0E] = static_cast<std::uint8_t>(value);
+}
+
+}  // namespace caocao::native

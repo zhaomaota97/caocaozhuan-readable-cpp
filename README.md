@@ -40,11 +40,13 @@ rewriting the game logic again.
 
 ## Current status
 
-The repository is at the reconstruction baseline, not a completed game. Eleven
-text-layout state functions have passed native differential snapshots against
-the shipped executable. The floating-window placement used by native function
-`0x46F9BA` has deterministic boundary tests but still requires native
-differential verification.
+The repository is at the reconstruction baseline, not a completed game.
+Fifty-one native functions have passed differential snapshots against the
+shipped executable: eleven text-layout functions and forty record/configuration
+accessors. The record suite compares return values, returned object offsets and
+the complete 15,632-byte record buffer. The floating-window placement used by
+native function `0x46F9BA` has deterministic boundary tests but still requires
+native differential verification.
 
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.

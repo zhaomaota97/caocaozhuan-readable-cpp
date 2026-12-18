@@ -18,3 +18,11 @@
 The text-layout group has also passed 40 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window function
 still has boundary tests only and remains a draft.
+
+Forty record and configuration accessors in `src/native/game_record.cpp` have
+passed 44 native differential vectors recorded in
+`verification/native-game-record.json`. That suite covers signed and truncated
+indices, triple-stride arrays, 32-bit multiplication wraparound, bit masks,
+byte truncation, pointer-return offsets, and the complete `0x3D10` byte record
+buffer. The authoritative address-level inventory remains
+`translations/ledger.tsv`.
