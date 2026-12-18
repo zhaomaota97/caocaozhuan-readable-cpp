@@ -1983,3 +1983,8 @@ fixed-identity-4036e0	0x004036E0	0	0	0
 fixed-identity-4036ea	0x004036EA	0	0	0
 fixed-identity-41feb0	0x0041FEB0	0	0	0
 fixed-identity-41feba	0x0041FEBA	0	0	0
+fixed-text-layout-40e480-preserve-untouched	0x0040E480	0	0	0	0	0	0	0	0	0	0	0	0	0x00492F5E	0x11223344
+fixed-text-layout-40e48a-clear-tail	0x0040E48A	0	0	0	0	0	0	0	0	0	0	0	0	0x00492F78	0xAABBCCDD
+text-surface-color-40ec84	0x0040EC84	0x000000BC	0	0
+text-surface-tail-color-40ecbc	0x0040ECBC	0x000000DE	0	0
+text-surface-state-40ed36	0x0040ED36	0x000000AA	0	0

@@ -573,6 +573,11 @@ CALL_SPECS = {
     0x0041FEBA: (False, 0, 0, V),
     0x00473160: (False, 0, 0, V),
     0x0047316A: (False, 0, 0, V),
+    0x0040E480: (False, 0, 0, V),
+    0x0040E48A: (False, 0, 0, V),
+    0x0040EC84: (True, 1, 4, V),
+    0x0040ECBC: (True, 1, 4, V),
+    0x0040ED36: (True, 1, 4, V),
 }
 
 
@@ -895,6 +900,10 @@ function snapshot(vector) {
       .toString(16).padStart(2, '0');
   for (let index = 0; index < 0x79; index++) {
     memory += moduleBase.add(0x4B6930 - 0x400000 + index).readU8()
+        .toString(16).padStart(2, '0');
+  }
+  for (let index = 0; index < 0x4A; index++) {
+    memory += moduleBase.add(0x492F38 - 0x400000 + index).readU8()
         .toString(16).padStart(2, '0');
   }
   for (const address of [0x4BC01C, 0x4BC020, 0x4BC024]) {

@@ -594,6 +594,13 @@ address	state	source	behaviour
 0x00483730	differential-verified	src/native/exact_helpers.cpp	Map native East Asian code-page identifiers to Windows code pages
 0x004826F0	differential-verified	src/native/exact_helpers.cpp	Resolve a base plus an optionally indexed nested-member address
 0x0040EAB7	differential-verified	src/native/text_layout_cursor.cpp	Initialize the native text-layout fields and clear its ten-byte tail
+0x0040E480	differential-verified	src/native/text_layout_cursor.cpp	Initialize the fixed text-layout object at 0x492F38 through 0x0040E48A
+0x0040E48A	differential-verified	src/native/text_layout_cursor.cpp	Initialize the fixed text-layout object at 0x492F38 through 0x0040EAB7
+0x0040E499	differential-verified	src/native/text_layout_cursor.cpp	Write signed decimal digits with native x86 division semantics and return the digit count
+0x0040E501	differential-verified	src/native/text_layout_cursor.cpp	Write unsigned decimal digits recursively and return the digit count
+0x0040EC84	differential-verified	src/native/text_layout_cursor.cpp	Store the text color byte and reconfigure the selected secondary surface
+0x0040ECBC	differential-verified	src/native/text_layout_cursor.cpp	Store the text tail-color byte and reconfigure the selected secondary surface
+0x0040ED36	differential-verified	src/native/text_layout_cursor.cpp	Store the text surface-state byte and reconfigure the selected secondary surface
 0x00473160	differential-verified	src/native/wrapper_helpers.cpp	Clear the fixed six-stride object at 0x4B6930 through the original wrapper chain
 0x0047316A	differential-verified	src/native/wrapper_helpers.cpp	Clear and return the fixed six-stride object at 0x4B6930
 0x004036E0	differential-verified	src/native/wrapper_helpers.cpp	Call the fixed 0x4927F0 identity wrapper

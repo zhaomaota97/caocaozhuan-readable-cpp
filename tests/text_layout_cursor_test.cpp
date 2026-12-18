@@ -1,4 +1,5 @@
 #include <caocao/native/text_layout_cursor.hpp>
+#include <caocao/native/game_globals.hpp>
 
 #include <array>
 #include <cstdint>
@@ -6,7 +7,10 @@
 #include <limits>
 
 using caocao::native::advance_text_line;
+using caocao::native::fixed_text_layout_state_snapshot;
 using caocao::native::initialize_text_layout_40eab7;
+using caocao::native::initialize_fixed_text_layout_40e480;
+using caocao::native::initialize_fixed_text_layout_40e48a;
 using caocao::native::move_text_line_start_x;
 using caocao::native::move_text_to;
 using caocao::native::move_text_x;
@@ -17,7 +21,14 @@ using caocao::native::set_text_render_mode;
 using caocao::native::set_text_right_limit;
 using caocao::native::set_text_shadow_enabled;
 using caocao::native::set_text_shadow_index;
+using caocao::native::set_differential_fixed_text_layout_value;
+using caocao::native::set_text_surface_color_40ec84;
+using caocao::native::set_text_surface_state_40ed36;
+using caocao::native::set_text_surface_tail_color_40ecbc;
 using caocao::native::TextLayoutCursor;
+using caocao::native::TextSurfaceColorState;
+using caocao::native::write_signed_decimal_digits_40e499;
+using caocao::native::write_unsigned_decimal_digits_40e501;
 
 namespace {
 
@@ -55,6 +66,62 @@ int main() {
     }
     check(object[0x03] == 0xCC && object[0x26] == 0xCC &&
           object[0x4A] == 0xCC);
+  }
+  {
+    set_differential_fixed_text_layout_value(
+        0x00492f5eU, 0x11223344U);
+    initialize_fixed_text_layout_40e480();
+    initialize_fixed_text_layout_40e48a();
+    const auto state = fixed_text_layout_state_snapshot();
+    check(state[0x26] == 0x44 && state[0x27] == 0x33 &&
+          state[0x28] == 0x22 && state[0x29] == 0x11);
+    check(state[0x10] == 0x9F && state[0x18] == 0xD8 &&
+          state[0x19] == 0x03 && state[0x1C] == 8);
+    for (std::size_t offset = 0x40; offset < 0x4A; ++offset) {
+      check(state[offset] == 0);
+    }
+  }
+  {
+    TextSurfaceColorState state{};
+    set_text_surface_state_40ed36(state, 0xAAU);
+    set_text_surface_color_40ec84(state, 0xBCU);
+    set_text_surface_tail_color_40ecbc(state, 0xDEU);
+    check(state.surface_state == 0xAA && state.color == 0xBC &&
+          state.tail_color == 0xDE);
+    const auto renderer = caocao::native::renderer_global_state_snapshot();
+    check(renderer.secondary_surface_state_4b75c0 == 0xAA);
+    check(renderer.secondary_color_4b80e8 == 0x1C);
+    check(renderer.secondary_tail_color_4b8408 == 0x1E);
+  }
+  {
+    std::array<std::uint8_t, 32> output{};
+    output.fill(0xCC);
+    std::uint8_t* cursor = output.data();
+    check(write_unsigned_decimal_digits_40e501(&cursor, 0U) == 1);
+    check(cursor == output.data() + 1 && output[0] == '0');
+    cursor = output.data();
+    check(write_unsigned_decimal_digits_40e501(
+              &cursor, std::numeric_limits<std::uint32_t>::max()) == 10);
+    const std::array<std::uint8_t, 10> expected{
+        '4', '2', '9', '4', '9', '6', '7', '2', '9', '5'};
+    check(cursor == output.data() + 10);
+    for (std::size_t index = 0; index < 10; ++index) {
+      check(output[index] == expected[index]);
+    }
+  }
+  {
+    std::array<std::uint8_t, 32> output{};
+    output.fill(0xCC);
+    std::uint8_t* cursor = output.data();
+    check(write_signed_decimal_digits_40e499(&cursor, 123) == 3);
+    const std::array<std::uint8_t, 3> expected{'1', '2', '3'};
+    check(cursor == output.data() + 3);
+    for (std::size_t index = 0; index < 3; ++index) {
+      check(output[index] == expected[index]);
+    }
+    cursor = output.data();
+    check(write_signed_decimal_digits_40e499(&cursor, -11) == 1);
+    check(output[0] == '%' && cursor == output.data() + 1);
   }
   {
     auto cursor = make_cursor();

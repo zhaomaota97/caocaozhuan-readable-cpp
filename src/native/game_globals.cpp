@@ -2,6 +2,7 @@
 
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
+#include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <algorithm>
@@ -400,6 +401,10 @@ void set_differential_global_value(std::uint32_t address,
     set_differential_fixed_six_stride_value(address, value);
     return;
   }
+  if (address >= 0x00492f38U && address < 0x00492f82U) {
+    set_differential_fixed_text_layout_value(address, value);
+    return;
+  }
   if (address >= 0x004ba3c0U && address < 0x004ba3e0U) {
     set_differential_input_queue_value(address, value);
     return;
@@ -460,7 +465,8 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
           global_4af488, global_4a1120, global_498070, global_4b422c,
           global_4b422d, global_4ac63c,
-          fixed_six_stride_state_snapshot()};
+          fixed_six_stride_state_snapshot(),
+          fixed_text_layout_state_snapshot()};
 }
 
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {

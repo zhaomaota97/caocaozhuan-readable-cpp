@@ -1,8 +1,10 @@
 #include <caocao/native/text_layout_cursor.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 
 #include <cstddef>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
@@ -13,6 +15,8 @@ void store_u32_le(std::uint8_t* bytes, std::size_t offset,
     bytes[offset++] = static_cast<std::uint8_t>(value >> shift);
   }
 }
+
+std::array<std::uint8_t, 0x4A> fixed_text_layout_state_492f38{};
 
 // Precondition retained from the native object: right >= left, so the
 // inclusive width is non-zero. A malformed range makes the original loop
@@ -45,6 +49,79 @@ void* initialize_text_layout_40eab7(void* object) noexcept {
   store_u32_le(bytes, 0x3C, 0);
   fill_u32_47fd13(bytes + 0x40, 10, 0);
   return object;
+}
+
+void initialize_fixed_text_layout_40e48a() noexcept {
+  (void)initialize_text_layout_40eab7(fixed_text_layout_state_492f38.data());
+}
+
+void initialize_fixed_text_layout_40e480() noexcept {
+  initialize_fixed_text_layout_40e48a();
+}
+
+std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept {
+  return fixed_text_layout_state_492f38;
+}
+
+void set_differential_fixed_text_layout_value(
+    std::uint32_t address, std::uint32_t value) noexcept {
+  constexpr std::uint32_t base = 0x00492f38U;
+  if (address < base ||
+      address - base > fixed_text_layout_state_492f38.size() - sizeof(value)) {
+    return;
+  }
+  std::memcpy(fixed_text_layout_state_492f38.data() + (address - base),
+              &value, sizeof(value));
+}
+
+void set_text_surface_color_40ec84(
+    TextSurfaceColorState& state, std::uint8_t color) noexcept {
+  state.color = color;
+  configure_selected_secondary_surface_47d239(
+      state.surface_state, state.color, state.tail_color);
+}
+
+void set_text_surface_tail_color_40ecbc(
+    TextSurfaceColorState& state, std::uint8_t tail_color) noexcept {
+  state.tail_color = tail_color;
+  configure_selected_secondary_surface_47d239(
+      state.surface_state, state.color, state.tail_color);
+}
+
+void set_text_surface_state_40ed36(
+    TextSurfaceColorState& state, std::uint8_t surface_state) noexcept {
+  state.surface_state = surface_state;
+  configure_selected_secondary_surface_47d239(
+      state.surface_state, state.color, state.tail_color);
+}
+
+std::uint32_t write_signed_decimal_digits_40e499(
+    std::uint8_t** cursor, std::int32_t value) noexcept {
+  if (value < 10) {
+    **cursor = static_cast<std::uint8_t>(
+        static_cast<std::uint32_t>(value) + 0x30U);
+    ++*cursor;
+    return 1;
+  }
+  const std::int32_t quotient = value / 10;
+  const std::int32_t remainder = value % 10;
+  const auto count = write_signed_decimal_digits_40e499(cursor, quotient);
+  (void)write_signed_decimal_digits_40e499(cursor, remainder);
+  return count + 1U;
+}
+
+std::uint32_t write_unsigned_decimal_digits_40e501(
+    std::uint8_t** cursor, std::uint32_t value) noexcept {
+  if (value < 10U) {
+    **cursor = static_cast<std::uint8_t>(value + 0x30U);
+    ++*cursor;
+    return 1;
+  }
+  const std::uint32_t quotient = value / 10U;
+  const std::uint32_t remainder = value % 10U;
+  const auto count = write_unsigned_decimal_digits_40e501(cursor, quotient);
+  (void)write_unsigned_decimal_digits_40e501(cursor, remainder);
+  return count + 1U;
 }
 
 void move_text_x(TextLayoutCursor& cursor, std::uint32_t x) noexcept {

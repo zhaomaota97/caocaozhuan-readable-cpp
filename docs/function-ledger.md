@@ -55,6 +55,13 @@
 | `0x0047D308` | Calculate the selected surface pixel offset with optional vertical orientation | `selected_surface_pixel_address_47d308` | `differential-verified` |
 | `0x0047D38D` | Expand packed nibbles or copy mode-7 palette bytes into the native draw buffer | `expand_draw_palette_47d38d` | `differential-verified` |
 | `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
+| `0x0040E480` | Initialize the fixed text-layout object through `0x0040E48A` | `initialize_fixed_text_layout_40e480` | `differential-verified` |
+| `0x0040E48A` | Initialize the fixed text-layout object at `0x492F38` | `initialize_fixed_text_layout_40e48a` | `differential-verified` |
+| `0x0040E499` | Write signed decimal digits with native x86 division semantics | `write_signed_decimal_digits_40e499` | `differential-verified` |
+| `0x0040E501` | Write unsigned decimal digits recursively | `write_unsigned_decimal_digits_40e501` | `differential-verified` |
+| `0x0040EC84` | Store the text color byte and reconfigure the selected secondary surface | `set_text_surface_color_40ec84` | `differential-verified` |
+| `0x0040ECBC` | Store the text tail-color byte and reconfigure the selected secondary surface | `set_text_surface_tail_color_40ecbc` | `differential-verified` |
+| `0x0040ED36` | Store the text surface-state byte and reconfigure the selected secondary surface | `set_text_surface_state_40ed36` | `differential-verified` |
 | `0x00473160` | Clear the fixed six-stride object through the original wrapper chain | `clear_fixed_six_stride_473160` | `differential-verified` |
 | `0x0047316A` | Clear and return the fixed six-stride object | `clear_fixed_six_stride_47316a` | `differential-verified` |
 | `0x004036E0` | Call the fixed `0x4927F0` identity wrapper | `fixed_identity_4927f0_4036e0` | `differential-verified` |
@@ -64,7 +71,7 @@
 | `0x00483790` | Clear the 257-byte text conversion block and six code-page state fields | `clear_text_conversion_state_483790` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
-The text-layout group has also passed 40 native differential vectors recorded
+The text-layout group has also passed 51 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window function
 still has boundary tests only and remains a draft.
 
@@ -76,7 +83,7 @@ byte truncation, pointer-return offsets, and the complete `0x3D10` byte record
 buffer. The authoritative address-level inventory remains
 `translations/ledger.tsv`.
 
-Sixty small native entry points in `src/native/trivial_calls.cpp` have
+Ninety small native entry points in `src/native/trivial_calls.cpp` have
 passed the `verification/native-trivial-calls.json` oracle suite. It exercises
 both thiscall and cdecl wrappers, including one-, two- and three-argument
 forms, callee stack cleanup, void and 32-bit constants, and the observable
@@ -383,3 +390,17 @@ wrapper chain is verified against non-zero input and a byte-for-byte zeroed
 result rather than merely observing that the calls return. The complete suite
 now passes 1,984 native/C++ snapshots with output SHA-256
 `9003AD8992C1A6B0008B8DE5AC097457111C326411912139618D32986A8A234D`.
+
+The fixed text-layout entry points `0x0040E480` and `0x0040E48A`, the three
+text-surface setters `0x0040EC84`, `0x0040ECBC` and `0x0040ED36`, and the
+signed/unsigned decimal writers `0x0040E499` and `0x0040E501` add seven
+differential-verified functions. The decimal vectors compare the returned
+digit count, the advanced caller cursor and the complete 64-byte output buffer,
+including the native signed-division behavior of negative inputs. The surface
+setters compare the selected secondary-surface arrays and all three color/state
+bytes after the nested renderer call. The complete text-layout suite now
+passes 51 snapshots with output SHA-256
+`0BF16C1955C43015BDF6F7AABD34C59046D8EA498F58562E1C757A7B8004A1A2`.
+The complete scalar-call suite now passes 1,989 native/C++ snapshots with
+output SHA-256
+`091CB7B105E569095AEE1FA2CD50C81B2EBEC59EAAC9003677E79D68864E7BE2`.

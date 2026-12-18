@@ -46,6 +46,7 @@ def load_reference_image():
 FRIDA_SOURCE = r'''
 const vectors = __VECTORS__;
 const keepAlive = [];
+const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 
 function makeThiscallWrapper(rva, cleanupBytes) {
   const trampoline = Memory.alloc(32);
@@ -79,6 +80,10 @@ const setRenderMode = makeThiscallWrapper(0xED20, 4);
 const setLineHeight = makeThiscallWrapper(0xED6D, 4);
 const setRightLimit = makeThiscallWrapper(0xED8C, 4);
 const resetRightLimit = makeThiscallWrapper(0xEDAB, 8);
+const writeSignedDecimal = new NativeFunction(
+    moduleBase.add(0xE499), 'uint32', ['pointer', 'int']);
+const writeUnsignedDecimal = new NativeFunction(
+    moduleBase.add(0xE501), 'uint32', ['pointer', 'uint32']);
 
 function makeState(vector) {
   const state = Memory.alloc(0x100);
@@ -96,7 +101,24 @@ function makeState(vector) {
 
 function snapshot(vector) {
   const state = makeState(vector);
-  switch (vector.operation) {
+  let decimalResult = null;
+  let decimalOutput = null;
+  let decimalUsed = 0;
+  if (vector.operation === 'decimal_signed' ||
+      vector.operation === 'decimal_unsigned') {
+    decimalOutput = Memory.alloc(64);
+    decimalOutput.writeByteArray(new Array(64).fill(0xCC));
+    const cursorSlot = Memory.alloc(4);
+    cursorSlot.writePointer(decimalOutput);
+    if (vector.operation === 'decimal_signed') {
+      decimalResult = writeSignedDecimal(
+          cursorSlot, vector.argument_x | 0);
+    } else {
+      decimalResult = writeUnsignedDecimal(
+          cursorSlot, vector.argument_x);
+    }
+    decimalUsed = cursorSlot.readPointer().sub(decimalOutput).toUInt32();
+  } else switch (vector.operation) {
     case 'move_x':
       moveX(state, vector.argument_x, 0);
       break;
@@ -137,9 +159,16 @@ function snapshot(vector) {
   for (let i = 0; i < 0x40; i++) {
     bytes += state.add(i).readU8().toString(16).padStart(2, '0');
   }
-  return vector.case + '\t' + vector.operation + '\t' +
+  let row = vector.case + '\t' + vector.operation + '\t' +
       state.add(4).readU32() + '\t' + state.add(8).readU32() + '\t' +
       state.add(0x1C).readU32() + '\t' + bytes;
+  if (decimalResult !== null) {
+    row += '\t' + decimalResult + '\t' + decimalUsed;
+    for (let index = 0; index < 64; index++) {
+      row += decimalOutput.add(index).readU8().toString(16).padStart(2, '0');
+    }
+  }
+  return row;
 }
 
 send({rows: vectors.map(snapshot)});
@@ -236,6 +265,7 @@ def main():
             '0x0040EBFC', '0x0040EC3F', '0x0040ECF4',
             '0x0040ED0A', '0x0040ED20', '0x0040ED6D',
             '0x0040ED8C', '0x0040EDAB',
+            '0x0040E499', '0x0040E501',
         ],
     }
     if args.output:

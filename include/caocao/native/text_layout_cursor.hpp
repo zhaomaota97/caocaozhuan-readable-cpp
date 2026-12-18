@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 
 namespace caocao::native {
@@ -32,9 +33,38 @@ struct TextLayoutCursor {
   std::uint32_t render_mode{0};
 };
 
+// Three bytes copied into the selected secondary surface by the native color
+// setters around 0x0040EC84.
+struct TextSurfaceColorState {
+  std::uint8_t surface_state{0};
+  std::uint8_t color{0};
+  std::uint8_t tail_color{0};
+};
+
 // Native function 0x0040EAB7. Initializes the native text-layout object while
 // preserving the fields not named by the original instruction sequence.
 void* initialize_text_layout_40eab7(void* object) noexcept;
+void initialize_fixed_text_layout_40e480() noexcept;
+void initialize_fixed_text_layout_40e48a() noexcept;
+std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept;
+void set_differential_fixed_text_layout_value(
+    std::uint32_t address, std::uint32_t value) noexcept;
+
+// Native functions 0x0040EC84, 0x0040ECBC and 0x0040ED36. Each stores one
+// byte and then reconfigures the selected secondary surface with all three.
+void set_text_surface_color_40ec84(
+    TextSurfaceColorState& state, std::uint8_t color) noexcept;
+void set_text_surface_tail_color_40ecbc(
+    TextSurfaceColorState& state, std::uint8_t tail_color) noexcept;
+void set_text_surface_state_40ed36(
+    TextSurfaceColorState& state, std::uint8_t surface_state) noexcept;
+
+// Native functions 0x0040E499 and 0x0040E501. The signed helper uses native
+// signed division, including its non-obvious output for negative values.
+std::uint32_t write_signed_decimal_digits_40e499(
+    std::uint8_t** cursor, std::int32_t value) noexcept;
+std::uint32_t write_unsigned_decimal_digits_40e501(
+    std::uint8_t** cursor, std::uint32_t value) noexcept;
 
 // Native function 0x0040EB54. The original subtracts an unsigned inclusive
 // width until the coordinate is smaller than that width, then adds the left
