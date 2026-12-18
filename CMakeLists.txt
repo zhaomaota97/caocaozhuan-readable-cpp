@@ -6,6 +6,7 @@ add_library(caocao_core
   src/native/exact_helpers.cpp
   src/native/game_globals.cpp
   src/native/game_record.cpp
+  src/native/scalar_fields.cpp
   src/native/trivial_calls.cpp
   src/native/text_layout_cursor.cpp
   src/native/window_placement.cpp
@@ -47,4 +48,8 @@ if(BUILD_TESTING)
   add_executable(exact_helpers_test tests/exact_helpers_test.cpp)
   target_link_libraries(exact_helpers_test PRIVATE caocao_core)
   add_test(NAME exact_helpers COMMAND exact_helpers_test)
+
+  add_executable(scalar_fields_test tests/scalar_fields_test.cpp)
+  target_link_libraries(scalar_fields_test PRIVATE caocao_core)
+  add_test(NAME scalar_fields COMMAND scalar_fields_test)
 endif()

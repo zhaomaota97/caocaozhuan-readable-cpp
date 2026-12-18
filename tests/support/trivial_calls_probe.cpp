@@ -3,6 +3,7 @@
 #include <array>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/scalar_fields.hpp>
 #include <cstdint>
 #include <cstdlib>
 #include <fstream>
@@ -18,6 +19,7 @@ constexpr int kU8 = 2;
 constexpr int kU32 = 3;
 constexpr int kU16 = 4;
 constexpr int kPtrOffset = 5;
+constexpr std::size_t kObjectSize = 0x2200;
 
 struct Row {
   std::uint32_t address{};
@@ -82,7 +84,7 @@ std::vector<Vector> load_vectors(const char* path) {
   return vectors;
 }
 
-Row invoke(const Vector& vector, std::array<std::uint8_t, 128>& object) {
+Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object) {
   const auto address = vector.address;
   void* self = object.data();
   using namespace caocao::native;
@@ -231,6 +233,54 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, 128>& object) {
     case 0x0041C370: return {address, kPtrOffset, pointer_delta(
         pointer_offset_41c370(self), self)};
     case 0x0042C430: store_u8_zero_42c430(self); return {address, kVoid, 0};
+    case 0x00403320: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(clear_first_u32_403320(self)), self)};
+    case 0x0040B8C0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(clear_first_u32_40b8c0(self)), self)};
+    case 0x0040BE00: store_u8_40be00(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0040BE20: store_u8_40be20(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0040BE40: return {address, kU32, field_u32_40be40(self)};
+    case 0x0040D261: return {address, kU16, field_u16_40d261(self)};
+    case 0x0040D277: store_u16_40d277(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0040DFB0: store_u8_40dfb0(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0040DFF0: store_u8_40dff0(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0040E010: store_u8_40e010(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0040E180: store_u16_40e180(self, vector.argument0); return {address, kVoid, 0};
+    case 0x004184D1: store_indexed_u32_4184d1(
+        self, vector.argument0, vector.argument1); return {address, kVoid, 0};
+    case 0x004184EB: store_u32_4184eb(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00418504: return {address, kU32, field_u32_418504(self)};
+    case 0x00418518: store_u32_418518(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00418531: return {address, kU32, field_u32_418531(self)};
+    case 0x0041F980: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(clear_u32_pair_41f980(self)), self)};
+    case 0x0042A910: return {address, kU16, field_u16_42a910(self)};
+    case 0x0042A930: return {address, kU32, high_nibble_42a930(self)};
+    case 0x0042AA40: store_u16_42aa40(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0042AC50: store_u16_42ac50(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0042AD90: store_u16_42ad90(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0042ADB0: store_u16_42adb0(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0042C410: store_u8_42c410(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00443140: store_u8_443140(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0044F960: store_u32_44f960(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00453E81: store_u32_453e81(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0045BA9E: store_u8_45ba9e(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00461C70: return {address, kPtrOffset, pointer_delta(
+        pointer_offset_461c70(self), self)};
+    case 0x00461C90: return {address, kPtrOffset, pointer_delta(
+        pointer_offset_461c90(self), self)};
+    case 0x0046367B: store_u32_46367b(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00472880: store_u32_472880(self, vector.argument0); return {address, kVoid, 0};
+    case 0x004728A0: store_u32_4728a0(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00472A30: store_u32_472a30(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00472DC0: return {address, kU32, nonnegative_472dc0(vector.argument0)};
+    case 0x00472FD0: store_u32_472fd0(self, vector.argument0); return {address, kVoid, 0};
+    case 0x004730F0: store_u32_4730f0(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00474AC0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_u32_pair_474ac0(self)), self)};
+    case 0x0047C567: store_u32_47c567(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0047C57D: store_u32_47c57d(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0047C593: store_u32_47c593(self, vector.argument0); return {address, kVoid, 0};
     case 0x00451A93: return {address, kU32, field_u32_451a93(self)};
     case 0x00451AA4: return {address, kU32, field_u32_451aa4(self)};
     case 0x00451C19: return {address, kU32, field_u32_451c19(self)};
@@ -279,7 +329,7 @@ int main(int argc, char** argv) {
   if (argc != 2) return 2;
   const auto vectors = load_vectors(argv[1]);
   for (const Vector& vector : vectors) {
-    std::array<std::uint8_t, 128> object{};
+    std::array<std::uint8_t, kObjectSize> object{};
     for (std::size_t index = 0; index < object.size(); ++index) {
       object[index] = static_cast<std::uint8_t>((index * 7 + 3) & 0xff);
     }

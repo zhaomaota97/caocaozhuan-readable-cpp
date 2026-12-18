@@ -1,0 +1,184 @@
+#include <caocao/native/scalar_fields.hpp>
+
+#include <cstring>
+
+namespace caocao::native {
+
+namespace {
+
+std::uint16_t load_u16(const void* object, std::size_t offset) noexcept {
+  std::uint16_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+void store_u8(void* object, std::size_t offset, std::uint32_t value) noexcept {
+  static_cast<std::uint8_t*>(object)[offset] = static_cast<std::uint8_t>(value);
+}
+
+void store_u16(void* object, std::size_t offset, std::uint32_t value) noexcept {
+  const auto narrowed = static_cast<std::uint16_t>(value);
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &narrowed,
+              sizeof(narrowed));
+}
+
+void store_u32(void* object, std::size_t offset, std::uint32_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+std::uintptr_t pointer_after(const void* object, std::size_t offset) noexcept {
+  return reinterpret_cast<std::uintptr_t>(
+      static_cast<const std::uint8_t*>(object) + offset);
+}
+
+}  // namespace
+
+void* clear_first_u32_403320(void* object) noexcept {
+  store_u32(object, 0x00, 0);
+  return object;
+}
+
+void* clear_first_u32_40b8c0(void* object) noexcept {
+  store_u32(object, 0x00, 0);
+  return object;
+}
+
+void store_u8_40be00(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x00, value);
+}
+void store_u8_40be20(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x01, value);
+}
+std::uint32_t field_u32_40be40(const void* object) noexcept {
+  return load_u32(object, 0x10c);
+}
+
+std::uint16_t field_u16_40d261(const void* object) noexcept {
+  return load_u16(object, 0x02);
+}
+void store_u16_40d277(void* object, std::uint32_t value) noexcept {
+  store_u16(object, 0x02, value);
+}
+void store_u8_40dfb0(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x2a, value);
+}
+void store_u8_40dff0(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x2b, value);
+}
+void store_u8_40e010(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x2c, value);
+}
+void store_u16_40e180(void* object, std::uint32_t value) noexcept {
+  store_u16(object, 0x00, value);
+}
+
+void store_indexed_u32_4184d1(void* object, std::uint32_t index,
+                              std::uint32_t value) noexcept {
+  const std::uint32_t offset = index * 4U + 0x38U;
+  store_u32(object, offset, value);
+}
+void store_u32_4184eb(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x2038, value);
+}
+std::uint32_t field_u32_418504(const void* object) noexcept {
+  return load_u32(object, 0x2038);
+}
+void store_u32_418518(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x203c, value);
+}
+std::uint32_t field_u32_418531(const void* object) noexcept {
+  return load_u32(object, 0x203c);
+}
+void* clear_u32_pair_41f980(void* object) noexcept {
+  store_u32(object, 0x10, 0);
+  store_u32(object, 0x14, 0);
+  return object;
+}
+
+std::uint16_t field_u16_42a910(const void* object) noexcept {
+  return load_u16(object, 0x00);
+}
+std::uint32_t high_nibble_42a930(const void* object) noexcept {
+  return load_u16(object, 0x00) & 0xf000U;
+}
+void store_u16_42aa40(void* object, std::uint32_t value) noexcept {
+  store_u16(object, 0x08, value);
+}
+void store_u16_42ac50(void* object, std::uint32_t value) noexcept {
+  store_u16(object, 0x02, value);
+}
+void store_u16_42ad90(void* object, std::uint32_t value) noexcept {
+  store_u16(object, 0x04, value);
+}
+void store_u16_42adb0(void* object, std::uint32_t value) noexcept {
+  store_u16(object, 0x06, value);
+}
+void store_u8_42c410(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x05, value);
+}
+void store_u8_443140(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x08, value);
+}
+
+void store_u32_44f960(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x04, value);
+}
+void store_u32_453e81(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x50, value);
+}
+void store_u8_45ba9e(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x04, value);
+}
+std::uintptr_t pointer_offset_461c70(const void* object) noexcept {
+  return pointer_after(object, 0x508);
+}
+std::uintptr_t pointer_offset_461c90(const void* object) noexcept {
+  return pointer_after(object, 0x50c);
+}
+
+void store_u32_46367b(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x0c, value);
+}
+void store_u32_472880(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x0c, value);
+}
+void store_u32_4728a0(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x10, value);
+}
+void store_u32_472a30(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x50, value);
+}
+std::uint32_t nonnegative_472dc0(std::uint32_t value) noexcept {
+  return static_cast<std::int32_t>(value) >= 0 ? 1U : 0U;
+}
+void store_u32_472fd0(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x24, value);
+}
+void store_u32_4730f0(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x08, value);
+}
+void* initialize_u32_pair_474ac0(void* object) noexcept {
+  store_u32(object, 0x00, 0xffffffffU);
+  store_u32(object, 0x04, 0);
+  return object;
+}
+void store_u32_47c567(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x18, value);
+}
+void store_u32_47c57d(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x1c, value);
+}
+void store_u32_47c593(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x20, value);
+}
+
+}  // namespace caocao::native

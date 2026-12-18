@@ -16,6 +16,7 @@ U8 = 2
 U32 = 3
 U16 = 4
 PTR_OFFSET = 5
+OBJECT_SIZE = 0x2200
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
 CALL_SPECS = {
@@ -155,6 +156,47 @@ CALL_SPECS = {
     0x0042AF90: (True, 1, 4, V),
     0x0041C370: (True, 0, 0, PTR_OFFSET),
     0x0042C430: (True, 0, 0, V),
+    0x00403320: (True, 0, 0, PTR_OFFSET),
+    0x0040B8C0: (True, 0, 0, PTR_OFFSET),
+    0x0040BE00: (True, 1, 4, V),
+    0x0040BE20: (True, 1, 4, V),
+    0x0040BE40: (True, 0, 0, U32),
+    0x0040D261: (True, 0, 0, U16),
+    0x0040D277: (True, 1, 4, V),
+    0x0040DFB0: (True, 1, 4, V),
+    0x0040DFF0: (True, 1, 4, V),
+    0x0040E010: (True, 1, 4, V),
+    0x0040E180: (True, 1, 4, V),
+    0x004184D1: (True, 2, 8, V),
+    0x004184EB: (True, 1, 4, V),
+    0x00418504: (True, 0, 0, U32),
+    0x00418518: (True, 1, 4, V),
+    0x00418531: (True, 0, 0, U32),
+    0x0041F980: (True, 0, 0, PTR_OFFSET),
+    0x0042A910: (True, 0, 0, U16),
+    0x0042A930: (True, 0, 0, U32),
+    0x0042AA40: (True, 1, 4, V),
+    0x0042AC50: (True, 1, 4, V),
+    0x0042AD90: (True, 1, 4, V),
+    0x0042ADB0: (True, 1, 4, V),
+    0x0042C410: (True, 1, 4, V),
+    0x00443140: (True, 1, 4, V),
+    0x0044F960: (True, 1, 4, V),
+    0x00453E81: (True, 1, 4, V),
+    0x0045BA9E: (True, 1, 4, V),
+    0x00461C70: (True, 0, 0, PTR_OFFSET),
+    0x00461C90: (True, 0, 0, PTR_OFFSET),
+    0x0046367B: (True, 1, 4, V),
+    0x00472880: (True, 1, 4, V),
+    0x004728A0: (True, 1, 4, V),
+    0x00472A30: (True, 1, 4, V),
+    0x00472DC0: (True, 1, 4, U32),
+    0x00472FD0: (True, 1, 4, V),
+    0x004730F0: (True, 1, 4, V),
+    0x00474AC0: (True, 0, 0, PTR_OFFSET),
+    0x0047C567: (True, 1, 4, V),
+    0x0047C57D: (True, 1, 4, V),
+    0x0047C593: (True, 1, 4, V),
     0x00451A93: (True, 0, 0, U32),
     0x00451AA4: (True, 0, 0, U32),
     0x00451C19: (True, 0, 0, U32),
@@ -268,9 +310,9 @@ function hex8(value) {
 function snapshot(vector) {
   const spec = specs[vector.address];
   if (!spec) throw new Error('missing native wrapper');
-  const object = Memory.alloc(128);
+  const object = Memory.alloc(__OBJECT_SIZE__);
   const pattern = [];
-  for (let index = 0; index < 128; index++) pattern.push((index * 7 + 3) & 0xFF);
+  for (let index = 0; index < __OBJECT_SIZE__; index++) pattern.push((index * 7 + 3) & 0xFF);
   object.writeByteArray(pattern);
   const returned = spec[4](object, vector.argument0, vector.argument1,
                            vector.argument2);
@@ -280,7 +322,7 @@ function snapshot(vector) {
   if (spec[3] === 4) value = returned & 0xFFFF;
   if (spec[3] === 5) value = ptr(returned >>> 0).sub(object).toInt32() >>> 0;
   let memory = '';
-  for (let index = 0; index < 128; index++) {
+  for (let index = 0; index < __OBJECT_SIZE__; index++) {
     memory += object.add(index).readU8().toString(16).padStart(2, '0');
   }
   for (const address of [0x4BC014, 0x4BCB88, 0x48ECD4, 0x4BCC48]) {
@@ -315,7 +357,8 @@ def run_native(vectors, executable, working_directory):
     specs = {str(address): list(spec) for address, spec in CALL_SPECS.items()}
     source = (FRIDA_SOURCE
               .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
-              .replace('__SPECS__', json.dumps(specs, separators=(',', ':'))))
+              .replace('__SPECS__', json.dumps(specs, separators=(',', ':')))
+              .replace('__OBJECT_SIZE__', str(OBJECT_SIZE)))
     device = frida.get_local_device()
     pid = device.spawn([str(executable)], cwd=str(working_directory), stdio='pipe')
     session = None

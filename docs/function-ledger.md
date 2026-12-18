@@ -32,20 +32,27 @@ passed the `verification/native-trivial-calls.json` oracle suite. It exercises
 both thiscall and cdecl wrappers, including one-, two- and three-argument
 forms, callee stack cleanup, void and 32-bit constants, and the observable
 unsigned-byte return at `0x0041C3B0`. Each vector also compares the complete
-128-byte object buffer after the call.
+8,704-byte object buffer after the call.
 
 One hundred thirty-four scalar accessors and helpers in
-`src/native/exact_helpers.cpp` are covered by the same 200-vector suite. The
+`src/native/exact_helpers.cpp` are covered by the same 243-vector suite. The
 vectors verify low-16-bit truncation, 32-bit wraparound and signed shifts for
 record indexing, nibble and twelve-bit masks, table-address multiplication, and
 every classification boundary from `0x26` through `0x35`, including high-bit and
 masked-byte inputs, plus explicit unsigned 16-bit and byte return widths and
-constant native addresses. Field accessors run against a non-uniform 128-byte
+constant native addresses. Field accessors run against a non-uniform 8,704-byte
 object pattern, so an incorrect offset, width or read mutation cannot pass
 accidentally. Returned interior pointers are normalized to an offset from the
 test object before comparison. The suite also compares complete object state after
 the contiguous 32-bit stores, the byte and 16-bit truncating stores, and
 `0x0047FA78` writes.
+
+Forty-one additional scalar fields in `src/native/scalar_fields.cpp` pass the
+same native oracle. They cover byte, 16-bit and 32-bit stores, large object
+offsets, indexed writes, zero-initialisation, pointer-return offsets, high-nibble
+masking and signed nonnegative classification. The expanded object snapshot is
+large enough for every write in this group, so an incorrect offset or width
+cannot pass unnoticed.
 
 Four global-state functions in `src/native/game_globals.cpp` are covered by the
 same suite. The native worker clears the four modeled executable globals before

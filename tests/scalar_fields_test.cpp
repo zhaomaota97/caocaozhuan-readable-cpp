@@ -1,0 +1,77 @@
+#include <caocao/native/scalar_fields.hpp>
+
+#include <array>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+
+namespace {
+
+void expect_equal(std::uint32_t actual, std::uint32_t expected) {
+  if (actual != expected) std::abort();
+}
+
+void expect_byte(const std::array<std::uint8_t, 0x2200>& object,
+                 std::size_t offset, std::uint8_t expected) {
+  if (object[offset] != expected) std::abort();
+}
+
+void put_u32(std::array<std::uint8_t, 0x2200>& object, std::size_t offset,
+             std::uint32_t value) {
+  std::memcpy(object.data() + offset, &value, sizeof(value));
+}
+
+}  // namespace
+
+int main() {
+  using namespace caocao::native;
+
+  std::array<std::uint8_t, 0x2200> object{};
+  object.fill(0xcc);
+  if (clear_first_u32_403320(object.data()) != object.data()) std::abort();
+  expect_byte(object, 0x00, 0x00);
+  expect_byte(object, 0x03, 0x00);
+  expect_byte(object, 0x04, 0xcc);
+
+  store_u16_42aa40(object.data(), 0xa1b2c3d4U);
+  expect_byte(object, 0x08, 0xd4);
+  expect_byte(object, 0x09, 0xc3);
+  expect_byte(object, 0x0a, 0xcc);
+
+  store_indexed_u32_4184d1(object.data(), 3, 0x11223344U);
+  std::uint32_t value = 0;
+  std::memcpy(&value, object.data() + 0x44, sizeof(value));
+  expect_equal(value, 0x11223344U);
+
+  store_u32_4184eb(object.data(), 0x55667788U);
+  expect_equal(field_u32_418504(object.data()), 0x55667788U);
+  store_u32_418518(object.data(), 0x99aabbccU);
+  expect_equal(field_u32_418531(object.data()), 0x99aabbccU);
+
+  put_u32(object, 0x00, 0xa1b2d000U);
+  expect_equal(high_nibble_42a930(object.data()), 0xd000U);
+  expect_equal(nonnegative_472dc0(0x80000000U), 0);
+  expect_equal(nonnegative_472dc0(0), 1);
+  expect_equal(nonnegative_472dc0(0x7fffffffU), 1);
+
+  put_u32(object, 0x10, 0xffffffffU);
+  put_u32(object, 0x14, 0xffffffffU);
+  if (clear_u32_pair_41f980(object.data()) != object.data()) std::abort();
+  expect_byte(object, 0x10, 0x00);
+  expect_byte(object, 0x17, 0x00);
+  expect_byte(object, 0x18, 0xcc);
+
+  put_u32(object, 0x00, 0xffffffffU);
+  put_u32(object, 0x04, 0xffffffffU);
+  if (initialize_u32_pair_474ac0(object.data()) != object.data()) std::abort();
+  expect_byte(object, 0x00, 0xff);
+  expect_byte(object, 0x03, 0xff);
+  expect_byte(object, 0x04, 0x00);
+  expect_byte(object, 0x07, 0x00);
+  expect_byte(object, 0x08, 0xd4);
+
+  expect_equal(static_cast<std::uint32_t>(pointer_offset_461c70(object.data())),
+               static_cast<std::uint32_t>(
+                   reinterpret_cast<std::uintptr_t>(object.data()) + 0x508));
+  return 0;
+}
