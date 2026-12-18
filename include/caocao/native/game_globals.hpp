@@ -55,6 +55,8 @@ struct RendererGlobalSnapshot {
   std::uint32_t clip_bottom_4bd12c;
   std::uint32_t vertical_orientation_4b8a48;
   std::uint32_t draw_base_4ba21c;
+  std::array<std::uint8_t, 0xC0> draw_palette_block_4bd060;
+  std::uint32_t draw_palette_count_4bd760;
   std::array<std::uint8_t, 0x101> text_conversion_block_4bcde8;
   std::uint32_t text_codepage_4bcff0;
   std::uint32_t text_wide_encoding_4bd884;
@@ -109,6 +111,10 @@ void calculate_selected_surface_clip_47d281(
     std::int32_t height) noexcept;
 std::uint32_t selected_surface_pixel_address_47d308(
     std::uint32_t offset, std::uint32_t y) noexcept;
+void expand_draw_palette_47d38d(
+    std::uint32_t ignored, std::int32_t count,
+    const std::uint8_t* source) noexcept;
+void reset_differential_draw_palette_state() noexcept;
 void clear_text_conversion_state_483790() noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;

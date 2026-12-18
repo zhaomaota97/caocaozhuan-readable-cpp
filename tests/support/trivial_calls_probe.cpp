@@ -630,6 +630,11 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047D308:
       return {address, kU32, selected_surface_pixel_address_47d308(
           vector.argument0, vector.argument1)};
+    case 0x0047D38D:
+      expand_draw_palette_47d38d(
+          vector.argument0, static_cast<std::int32_t>(vector.argument1),
+          static_cast<const std::uint8_t*>(argument_buffers[2]));
+      return {address, kVoid, 0};
     case 0x00483790:
       clear_text_conversion_state_483790();
       return {address, kVoid, 0};
@@ -1304,9 +1309,15 @@ int main(int argc, char** argv) {
   if (argc != 2 && argc != 3) return 2;
   const auto vectors = load_vectors(argv[1]);
   const std::string filter = argc == 3 ? argv[2] : std::string();
+  bool draw_palette_group_initialized = false;
   for (const Vector& vector : vectors) {
     if (!filter.empty() && vector.case_name != filter) continue;
     if (!filter.empty()) std::cerr << vector.case_name << std::endl;
+    if (!draw_palette_group_initialized &&
+        vector.case_name.rfind("palette-", 0) == 0) {
+      caocao::native::reset_differential_draw_palette_state();
+      draw_palette_group_initialized = true;
+    }
     std::array<std::uint8_t, kObjectSize> object{};
     for (std::size_t index = 0; index < object.size(); ++index) {
       object[index] = static_cast<std::uint8_t>((index * 7 + 3) & 0xff);
@@ -1514,6 +1525,12 @@ int main(int argc, char** argv) {
     std::cout << std::setw(8) << renderer.clip_bottom_4bd12c;
     std::cout << std::setw(8) << renderer.vertical_orientation_4b8a48;
     std::cout << std::setw(8) << renderer.draw_base_4ba21c;
+    if (vector.address == 0x0047D38DU) {
+      for (const std::uint8_t byte : renderer.draw_palette_block_4bd060) {
+        std::cout << std::setw(2) << static_cast<unsigned>(byte);
+      }
+      std::cout << std::setw(8) << renderer.draw_palette_count_4bd760;
+    }
     if (vector.address == 0x00483790U) {
       for (const std::uint8_t byte :
            renderer.text_conversion_block_4bcde8) {

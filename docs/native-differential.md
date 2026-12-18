@@ -93,3 +93,8 @@ vertical-orientation state and the draw base at `0x4BA21C`. It verifies the
 surface configuration functions at `0x0047D1F1` and `0x0047D239`, clip
 calculation at `0x0047D281`, and pixel-address calculation at `0x0047D308`
 against the shipped executable.
+
+The draw-palette vectors additionally compare all 192 bytes beginning at
+`0x4BD060` and the count at `0x4BD760`. They cover packed-nibble expansion and
+mode-7 direct copying. The palette block ends immediately before the clip array
+at `0x4BD120`; the snapshot boundary is intentionally `0xC0` bytes.

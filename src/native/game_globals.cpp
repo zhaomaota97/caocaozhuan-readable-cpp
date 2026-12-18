@@ -1,6 +1,7 @@
 #include <caocao/native/game_globals.hpp>
 
 #include <caocao/native/input_queue.hpp>
+#include <caocao/native/memory_copy.hpp>
 
 #include <algorithm>
 #include <array>
@@ -53,6 +54,10 @@ constexpr std::uint32_t kClipBssBase = 0x004bd120U;
 constexpr std::size_t kClipBssSize = 0x640U;
 std::array<std::uint8_t, kClipBssSize> clip_bss{};
 
+constexpr std::uint32_t kDrawPaletteBase = 0x004bd060U;
+constexpr std::size_t kDrawPaletteSize = 0xC0U;
+std::array<std::uint8_t, kDrawPaletteSize> draw_palette_block{};
+
 constexpr std::uint32_t kTextConversionBlockBase = 0x004bcde8U;
 constexpr std::size_t kTextConversionBlockSize = 0x101U;
 std::array<std::uint8_t, kTextConversionBlockSize> text_conversion_block{};
@@ -63,6 +68,7 @@ std::uint32_t global_4bcff4 = 0;
 std::uint32_t global_4bcff8 = 0;
 std::uint32_t global_4bcffc = 0;
 std::uint32_t global_4bd000 = 0;
+std::uint32_t global_4bd760 = 0;
 
 bool renderer_bss_contains(std::uint32_t address,
                            std::size_t width) noexcept {
@@ -103,6 +109,19 @@ void write_clip_u32(std::uint32_t address, std::uint32_t value) noexcept {
   if (!clip_bss_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(address - kClipBssBase);
   std::memcpy(clip_bss.data() + offset, &value, sizeof(value));
+}
+
+bool draw_palette_contains(std::uint32_t address,
+                           std::size_t width) noexcept {
+  const std::uint32_t delta = address - kDrawPaletteBase;
+  return delta <= kDrawPaletteSize - width;
+}
+
+void write_draw_palette_u32(std::uint32_t address,
+                            std::uint32_t value) noexcept {
+  if (!draw_palette_contains(address, sizeof(value))) return;
+  const auto offset = static_cast<std::size_t>(address - kDrawPaletteBase);
+  std::memcpy(draw_palette_block.data() + offset, &value, sizeof(value));
 }
 
 std::uint32_t advance_address(std::uint32_t base,
@@ -332,6 +351,38 @@ std::uint32_t selected_surface_pixel_address_47d308(
   return width * y + offset + read_renderer_u32(0x004ba21cU);
 }
 
+void expand_draw_palette_47d38d(
+    std::uint32_t ignored, std::int32_t count,
+    const std::uint8_t* source) noexcept {
+  (void)ignored;
+  global_4bd760 = std::bit_cast<std::uint32_t>(count);
+  if (read_renderer_u32(advance_address(0x004b88b8U, global_4bd044)) != 7U) {
+    std::uint32_t remaining =
+        static_cast<std::uint32_t>(count) << 2U;
+    std::size_t source_offset = 0;
+    std::size_t destination_offset = 0;
+    while (remaining != 0) {
+      const std::uint8_t packed = source[source_offset++];
+      draw_palette_block[destination_offset++] =
+          static_cast<std::uint8_t>((packed >> 4U) + 0x10U);
+      draw_palette_block[destination_offset++] =
+          static_cast<std::uint8_t>((packed & 0x0fU) + 0x10U);
+      --remaining;
+    }
+    return;
+  }
+  const std::uint32_t byte_count =
+      static_cast<std::uint32_t>(count) << 3U;
+  if (byte_count != 0) {
+    move_bytes_4807f0(draw_palette_block.data(), source, byte_count);
+  }
+}
+
+void reset_differential_draw_palette_state() noexcept {
+  draw_palette_block.fill(0);
+  global_4bd760 = 0;
+}
+
 void clear_text_conversion_state_483790() noexcept {
   text_conversion_block.fill(0);
   global_4bcff0 = 0;
@@ -354,6 +405,10 @@ void set_differential_global_value(std::uint32_t address,
   }
   if (clip_bss_contains(address, sizeof(value))) {
     write_clip_u32(address, value);
+    return;
+  }
+  if (draw_palette_contains(address, sizeof(value))) {
+    write_draw_palette_u32(address, value);
     return;
   }
   if (address >= kTextConversionBlockBase &&
@@ -421,6 +476,8 @@ RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
           read_clip_u32(advance_address(0x004bd12cU, index * 4U)),
           read_renderer_u32(advance_address(0x004b8a48U, index)),
           read_renderer_u32(0x004ba21cU),
+          draw_palette_block,
+          global_4bd760,
           text_conversion_block,
           global_4bcff0,
           global_4bd884,

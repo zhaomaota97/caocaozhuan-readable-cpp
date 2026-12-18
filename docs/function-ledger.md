@@ -53,6 +53,7 @@
 | `0x0047D239` | Configure the selected secondary surface state and mode-dependent colors | `configure_selected_secondary_surface_47d239` | `differential-verified` |
 | `0x0047D281` | Calculate the selected surface clip rectangle with signed bounds and 32-bit wraparound | `calculate_selected_surface_clip_47d281` | `differential-verified` |
 | `0x0047D308` | Calculate the selected surface pixel offset with optional vertical orientation | `selected_surface_pixel_address_47d308` | `differential-verified` |
+| `0x0047D38D` | Expand packed nibbles or copy mode-7 palette bytes into the native draw buffer | `expand_draw_palette_47d38d` | `differential-verified` |
 | `0x00483790` | Clear the 257-byte text conversion block and six code-page state fields | `clear_text_conversion_state_483790` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
@@ -359,3 +360,10 @@ the suite to 1,964 vectors. Coverage includes both surface color modes, signed
 and wrapped indices, primary and secondary parallel arrays, complete 16-byte
 clip structures, negative and overflowing origins, signed right/bottom bounds,
 both vertical-orientation branches and 32-bit multiply/add wraparound.
+
+The draw-palette conversion at `0x0047D38D` passes 13 further native vectors,
+bringing the suite to 1,977 vectors. It verifies mode 7 direct copying, normal
+packed-nibble expansion, zero and wrapped shift counts, and the exact 192-byte
+range `0x4BD060..0x4BD11F`. That range deliberately stops before the adjacent
+clip array at `0x4BD120`; treating the palette as a larger block corrupts clip
+state and was caught by the full-suite snapshot.
