@@ -261,4 +261,24 @@ std::uint8_t count_non_ff_entries_40d6e0(const void* object) noexcept;
 std::uint8_t count_matching_entries_40d73b(
     const void* object, std::uint32_t value) noexcept;
 
+std::uint32_t state_allows_action_403262(const void* object) noexcept;
+void* initialize_render_state_403420(void* object) noexcept;
+void* initialize_palette_state_403600(void* object) noexcept;
+std::uint32_t class_from_state_4077d0(const void* object) noexcept;
+void store_indexed_triplet_407d78(
+    void* object, std::uint32_t index, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept;
+void store_indexed_triplet_40d4a7(
+    void* object, std::uint32_t index, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept;
+std::uint8_t find_indexed_byte_45d2bd(
+    const void* object, std::uint32_t value) noexcept;
+std::uint8_t find_indexed_byte_45d305(
+    const void* object, std::uint32_t value) noexcept;
+void* initialize_window_state_474a70(void* object) noexcept;
+void initialize_rectangle_42fab0(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t fourth, std::uint32_t fifth,
+    std::uint32_t sixth, std::uint32_t seventh) noexcept;
+
 }  // namespace caocao::native

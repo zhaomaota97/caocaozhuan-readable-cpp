@@ -209,3 +209,11 @@ callee stack cleanup of five arguments. The vectors verify six-field object
 initialization and shift wraparound, nibble expansion at even and odd widths,
 and bit expansion at partial-byte boundaries across multiple rows, with the
 foreground/background bytes and complete output buffers compared exactly.
+
+Ten further scalar helpers pass 23 targeted native vectors. The differential
+now supports seven external arguments, including callee cleanup of seven
+stack arguments. The vectors cover state-predicate branch combinations, three
+object initializers, every state-class boundary, masked indexed triplet stores,
+both indexed byte scans with match/miss/empty cases, and seven-argument
+rectangle initialization with shift wraparound. Complete object snapshots make
+unexpected fields and incorrect store offsets observable.

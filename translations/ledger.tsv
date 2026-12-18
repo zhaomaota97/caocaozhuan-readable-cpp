@@ -505,3 +505,13 @@ address	state	source	behaviour
 0x0042F840	differential-verified	src/native/exact_helpers.cpp	Initialize six object dwords, scaling the first argument by eight and clearing the sixth field
 0x0047F905	differential-verified	src/native/exact_helpers.cpp	Unpack packed nibbles into two bytes per source byte with the native 0x10 palette bias
 0x0047E621	differential-verified	src/native/exact_helpers.cpp	Expand packed bits row-by-row into foreground and background palette bytes
+0x00403262	differential-verified	src/native/scalar_fields.cpp	Test the action and disabled state bytes with the original branch priority
+0x00403420	differential-verified	src/native/scalar_fields.cpp	Initialize the render-state bytes and dwords while preserving the untouched tail
+0x00403600	differential-verified	src/native/scalar_fields.cpp	Initialize the palette state and clear its three dwords and trailing byte
+0x004077D0	differential-verified	src/native/scalar_fields.cpp	Classify a state byte into a modulo-three, offset, or saturated range
+0x00407D78	differential-verified	src/native/scalar_fields.cpp	Store a byte triplet at the indexed base 0x2E with an eight-bit index mask
+0x0040D4A7	differential-verified	src/native/scalar_fields.cpp	Store a byte triplet at the indexed base 0x13 with an eight-bit index mask
+0x0045D2BD	differential-verified	src/native/scalar_fields.cpp	Find a byte in the count-prefixed table at offset 0x0A or return 0xFF
+0x0045D305	differential-verified	src/native/scalar_fields.cpp	Find a byte in the count-prefixed table at offset 0x28 or return 0xFF
+0x00474A70	differential-verified	src/native/scalar_fields.cpp	Initialize the window state fields and return the object pointer
+0x0042FAB0	differential-verified	src/native/scalar_fields.cpp	Initialize five dwords and two bytes with shifts on the first and third arguments

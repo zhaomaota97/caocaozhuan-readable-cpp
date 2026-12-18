@@ -41,9 +41,10 @@ struct Vector {
   std::uint32_t argument3{};
   std::uint32_t argument4{};
   std::uint32_t argument5{};
+  std::uint32_t argument6{};
   std::uint32_t object_pointer_offset{};
   std::uint32_t object_pointer_size{};
-  std::array<std::uint32_t, 6> argument_buffer_sizes{};
+  std::array<std::uint32_t, 7> argument_buffer_sizes{};
   std::uint32_t object_edit_enabled{};
   std::uint32_t object_edit_offset{};
   std::uint32_t object_edit_value{};
@@ -55,9 +56,9 @@ struct Vector {
   std::uint32_t object_pointer_edit_enabled{};
   std::uint32_t object_pointer_edit_offset{};
   std::uint32_t object_pointer_edit_value{};
-  std::array<std::uint32_t, 6> argument_edit_enabled{};
-  std::array<std::uint32_t, 6> argument_edit_offset{};
-  std::array<std::uint32_t, 6> argument_edit_value{};
+  std::array<std::uint32_t, 7> argument_edit_enabled{};
+  std::array<std::uint32_t, 7> argument_edit_offset{};
+  std::array<std::uint32_t, 7> argument_edit_value{};
 };
 
 std::uint32_t parse_hex(const std::string& text) {
@@ -101,11 +102,13 @@ std::vector<Vector> load_vectors(const char* path) {
         optional_field(fields, 30),
         optional_field(fields, 31),
         optional_field(fields, 32),
+        optional_field(fields, 45),
         optional_field(fields, 5),
         optional_field(fields, 6),
         {optional_field(fields, 7), optional_field(fields, 8),
          optional_field(fields, 9), optional_field(fields, 33),
-         optional_field(fields, 34), optional_field(fields, 35)},
+         optional_field(fields, 34), optional_field(fields, 35),
+         optional_field(fields, 46)},
         optional_field(fields, 10),
         optional_field(fields, 11),
         optional_field(fields, 12),
@@ -119,20 +122,23 @@ std::vector<Vector> load_vectors(const char* path) {
         optional_field(fields, 20),
         {optional_field(fields, 21), optional_field(fields, 24),
          optional_field(fields, 27), optional_field(fields, 36),
-         optional_field(fields, 39), optional_field(fields, 42)},
+         optional_field(fields, 39), optional_field(fields, 42),
+         optional_field(fields, 47)},
         {optional_field(fields, 22), optional_field(fields, 25),
          optional_field(fields, 28), optional_field(fields, 37),
-         optional_field(fields, 40), optional_field(fields, 43)},
+         optional_field(fields, 40), optional_field(fields, 43),
+         optional_field(fields, 48)},
         {optional_field(fields, 23), optional_field(fields, 26),
          optional_field(fields, 29), optional_field(fields, 38),
-         optional_field(fields, 41), optional_field(fields, 44)},
+         optional_field(fields, 41), optional_field(fields, 44),
+         optional_field(fields, 49)},
     });
   }
   return vectors;
 }
 
 Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
-           const std::array<void*, 6>& argument_buffers) {
+           const std::array<void*, 7>& argument_buffers) {
   const auto address = vector.address;
   void* self = object.data();
   using namespace caocao::native;
@@ -871,6 +877,39 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0042B3C0: initialize_global_4af478_42b3c0(); return {address, kVoid, 0};
     case 0x0042B3E3: initialize_global_4a1110_42b3e3(); return {address, kVoid, 0};
     case 0x0042B3D9: initialize_global_4a1110_42b3d9(); return {address, kVoid, 0};
+    case 0x00403262: return {address, kU32,
+        state_allows_action_403262(self)};
+    case 0x00403420: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_render_state_403420(self)),
+        self)};
+    case 0x00403600: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_palette_state_403600(self)),
+        self)};
+    case 0x004077D0: return {address, kU32,
+        class_from_state_4077d0(self)};
+    case 0x00407D78:
+      store_indexed_triplet_407d78(self, vector.argument0,
+                                   vector.argument1, vector.argument2,
+                                   vector.argument3);
+      return {address, kVoid, 0};
+    case 0x0040D4A7:
+      store_indexed_triplet_40d4a7(self, vector.argument0,
+                                   vector.argument1, vector.argument2,
+                                   vector.argument3);
+      return {address, kVoid, 0};
+    case 0x0045D2BD: return {address, kU8,
+        find_indexed_byte_45d2bd(self, vector.argument0)};
+    case 0x0045D305: return {address, kU8,
+        find_indexed_byte_45d305(self, vector.argument0)};
+    case 0x00474A70: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_window_state_474a70(self)),
+        self)};
+    case 0x0042FAB0:
+      initialize_rectangle_42fab0(
+          self, vector.argument0, vector.argument1, vector.argument2,
+          vector.argument3, vector.argument4, vector.argument5,
+          vector.argument6);
+      return {address, kVoid, 0};
     default: throw 1;
   }
 }
@@ -922,9 +961,9 @@ int main(int argc, char** argv) {
                   injected_pointer.data(), injected_pointer.size());
       has_injected_pointer = true;
     }
-    std::array<std::vector<std::uint8_t>, 6> argument_buffers;
-    std::array<void*, 6> argument_pointers{};
-    for (std::size_t argument = 0; argument < 6; ++argument) {
+    std::array<std::vector<std::uint8_t>, 7> argument_buffers;
+    std::array<void*, 7> argument_pointers{};
+    for (std::size_t argument = 0; argument < 7; ++argument) {
       argument_buffers[argument].resize(vector.argument_buffer_sizes[argument]);
       for (std::size_t index = 0;
            index < argument_buffers[argument].size(); ++index) {

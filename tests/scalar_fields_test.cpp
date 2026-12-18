@@ -363,5 +363,100 @@ int main() {
   expect_equal(static_cast<std::uint32_t>(pointer_offset_461c70(object.data())),
                static_cast<std::uint32_t>(
                    reinterpret_cast<std::uintptr_t>(object.data()) + 0x508));
+
+  object[0x40] = 1;
+  object[0x58] = 0;
+  expect_equal(state_allows_action_403262(object.data()), 1);
+  object[0x40] = 2;
+  expect_equal(state_allows_action_403262(object.data()), 0);
+  object[0x40] = 3;
+  expect_equal(state_allows_action_403262(object.data()), 1);
+  object[0x58] = 1;
+  object[0x40] = 2;
+  expect_equal(state_allows_action_403262(object.data()), 0);
+
+  object.fill(0xcc);
+  if (initialize_render_state_403420(object.data()) != object.data()) {
+    std::abort();
+  }
+  expect_byte(object, 0x00, 0x00);
+  expect_byte(object, 0x04, 0x32);
+  expect_byte(object, 0x07, 0x00);
+  expect_byte(object, 0x08, 0x00);
+  expect_byte(object, 0x0b, 0x00);
+  expect_byte(object, 0x0c, 0x00);
+  expect_byte(object, 0x0f, 0x00);
+  expect_byte(object, 0x10, 0x00);
+  expect_byte(object, 0x11, 0xcc);
+
+  object.fill(0xcc);
+  if (initialize_palette_state_403600(object.data()) != object.data()) {
+    std::abort();
+  }
+  expect_byte(object, 0x00, 0xff);
+  expect_byte(object, 0x03, 0x10);
+  expect_byte(object, 0x04, 0x00);
+  expect_byte(object, 0x0f, 0x00);
+  expect_byte(object, 0x10, 0x00);
+  expect_byte(object, 0x11, 0xcc);
+
+  for (const auto state : {0U, 0x26U, 0x27U, 0x34U, 0x35U, 0xffU}) {
+    object[0x2b] = static_cast<std::uint8_t>(state);
+    const auto expected = state <= 0x26U ? state / 3U
+        : (state < 0x35U ? state - 0x1aU : 0x1bU);
+    expect_equal(class_from_state_4077d0(object.data()), expected);
+  }
+
+  object.fill(0xcc);
+  store_indexed_triplet_407d78(object.data(), 0x101U, 0x11U, 0x22U, 0x33U);
+  expect_byte(object, 0x31, 0x11);
+  expect_byte(object, 0x32, 0x22);
+  expect_byte(object, 0x33, 0x33);
+  store_indexed_triplet_40d4a7(object.data(), 0x102U, 0x44U, 0x55U, 0x66U);
+  expect_byte(object, 0x19, 0x44);
+  expect_byte(object, 0x1a, 0x55);
+  expect_byte(object, 0x1b, 0x66);
+
+  object.fill(0xcc);
+  put_u32(object, 0x04, 4);
+  object[0x0a] = 0x18;
+  object[0x0b] = 0x17;
+  object[0x0c] = 0x19;
+  put_u32(object, 0x108, 4);
+  object[0x28] = 0x28;
+  object[0x29] = 0x29;
+  object[0x2a] = 0x2a;
+  expect_equal(find_indexed_byte_45d2bd(object.data(), 0x17), 1);
+  expect_equal(find_indexed_byte_45d2bd(object.data(), 0x20), 0xff);
+  expect_equal(find_indexed_byte_45d305(object.data(), 0x2a), 2);
+  expect_equal(find_indexed_byte_45d305(object.data(), 0x30), 0xff);
+
+  object.fill(0xcc);
+  if (initialize_window_state_474a70(object.data()) != object.data()) {
+    std::abort();
+  }
+  expect_byte(object, 0x00, 0x01);
+  expect_byte(object, 0x04, 0xff);
+  expect_byte(object, 0x08, 0x44);
+  expect_byte(object, 0x09, 0xcc);
+  expect_byte(object, 0x0c, 0x00);
+  expect_byte(object, 0x10, 0x00);
+  expect_byte(object, 0x20, 0xff);
+  expect_byte(object, 0x21, 0xff);
+  expect_byte(object, 0x22, 0x00);
+  expect_byte(object, 0x24, 0xcc);
+
+  object.fill(0xcc);
+  initialize_rectangle_42fab0(object.data(), 0x20000001U, 0x11223344U,
+                              0x40000002U, 0x55667788U, 0x99aabbccU,
+                              0xddeeU, 0xff00U);
+  expect_byte(object, 0x00, 0x08);
+  expect_byte(object, 0x04, 0x44);
+  expect_byte(object, 0x08, 0x10);
+  expect_byte(object, 0x0c, 0x88);
+  expect_byte(object, 0x10, 0xcc);
+  expect_byte(object, 0x14, 0xee);
+  expect_byte(object, 0x15, 0x00);
+  expect_byte(object, 0x16, 0xcc);
   return 0;
 }

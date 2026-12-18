@@ -1033,4 +1033,104 @@ std::uint8_t count_matching_entries_40d73b(
   return count;
 }
 
+std::uint32_t state_allows_action_403262(const void* object) noexcept {
+  const auto action = load_u8(object, 0x40);
+  const auto disabled = load_u8(object, 0x58);
+  return ((disabled == 0 && action != 2) || action == 3) ? 1U : 0U;
+}
+
+void* initialize_render_state_403420(void* object) noexcept {
+  store_u8(object, 0x00, 0);
+  store_u32(object, 0x04, 0x32);
+  store_u8(object, 0x10, 0);
+  store_u32(object, 0x08, 0);
+  store_u32(object, 0x0c, 0);
+  store_u8(object, 0x01, 0);
+  store_u8(object, 0x02, 0);
+  store_u8(object, 0x03, 0);
+  return object;
+}
+
+void* initialize_palette_state_403600(void* object) noexcept {
+  store_u8(object, 0x00, 0xff);
+  store_u8(object, 0x01, 0xff);
+  store_u8(object, 0x02, 0x10);
+  store_u8(object, 0x03, 0x10);
+  store_u32(object, 0x04, 0);
+  store_u32(object, 0x08, 0);
+  store_u32(object, 0x0c, 0);
+  store_u8(object, 0x10, 0);
+  return object;
+}
+
+std::uint32_t class_from_state_4077d0(const void* object) noexcept {
+  const auto state = static_cast<std::uint32_t>(load_u8(object, 0x2b));
+  if (state <= 0x26U) return state / 3U;
+  if (state < 0x35U) return state - 0x1aU;
+  return 0x1bU;
+}
+
+void store_indexed_triplet_407d78(
+    void* object, std::uint32_t index, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept {
+  const auto offset = (index & 0xffU) * 3U;
+  store_u8(object, offset + 0x2eU, first);
+  store_u8(object, offset + 0x2fU, second);
+  store_u8(object, offset + 0x30U, third);
+}
+
+void store_indexed_triplet_40d4a7(
+    void* object, std::uint32_t index, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept {
+  const auto offset = (index & 0xffU) * 3U;
+  store_u8(object, offset + 0x13U, first);
+  store_u8(object, offset + 0x14U, second);
+  store_u8(object, offset + 0x15U, third);
+}
+
+std::uint8_t find_indexed_byte_45d2bd(
+    const void* object, std::uint32_t value) noexcept {
+  const auto count = load_u32(object, 0x04);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    if (static_cast<std::uint32_t>(load_u8(object, index + 0x0aU)) == value) {
+      return static_cast<std::uint8_t>(index);
+    }
+  }
+  return 0xffU;
+}
+
+std::uint8_t find_indexed_byte_45d305(
+    const void* object, std::uint32_t value) noexcept {
+  const auto count = load_u32(object, 0x108);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    if (static_cast<std::uint32_t>(load_u8(object, index + 0x28U)) == value) {
+      return static_cast<std::uint8_t>(index);
+    }
+  }
+  return 0xffU;
+}
+
+void* initialize_window_state_474a70(void* object) noexcept {
+  store_u32(object, 0x00, 1);
+  store_u32(object, 0x04, 0xffffffffU);
+  store_u8(object, 0x08, 0x44);
+  store_u32(object, 0x0c, 0);
+  store_u32(object, 0x10, 0);
+  store_u32(object, 0x20, 0xffffU);
+  return object;
+}
+
+void initialize_rectangle_42fab0(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t fourth, std::uint32_t fifth,
+    std::uint32_t sixth, std::uint32_t seventh) noexcept {
+  store_u32(object, 0x00, first << 3U);
+  store_u32(object, 0x04, second);
+  store_u32(object, 0x08, third << 3U);
+  store_u32(object, 0x0c, fourth);
+  store_u32(object, 0x10, fifth);
+  store_u8(object, 0x14, sixth);
+  store_u8(object, 0x15, seventh);
+}
+
 }  // namespace caocao::native
