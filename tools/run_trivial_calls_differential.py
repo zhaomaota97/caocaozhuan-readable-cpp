@@ -148,6 +148,13 @@ CALL_SPECS = {
     0x0042ADD0: (True, 0, 0, U16),
     0x0042ADF0: (True, 0, 0, U16),
     0x0047FA78: (True, 1, 4, PTR_OFFSET),
+    0x004112DF: (False, 0, 0, U32),
+    0x0042AAD0: (True, 0, 0, PTR_OFFSET),
+    0x0045F710: (True, 0, 0, PTR_OFFSET),
+    0x0047EABA: (False, 1, 0, U32),
+    0x0047F961: (False, 0, 0, U32),
+    0x0047FB05: (False, 1, 0, U32),
+    0x00480FF0: (False, 1, 0, U32),
 }
 
 
@@ -245,11 +252,17 @@ function snapshot(vector) {
   for (let index = 0; index < 128; index++) {
     memory += object.add(index).readU8().toString(16).padStart(2, '0');
   }
+  for (const address of [0x4BC014, 0x4BCB88, 0x48ECD4, 0x4BCC48]) {
+    memory += hex8(moduleBase.add(address - 0x400000).readU32());
+  }
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
       hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +
       hex8(vector.argument2) + '\t' + hex8(value) + '\t' + memory;
 }
 
+for (const address of [0x4BC014, 0x4BCB88, 0x48ECD4, 0x4BCC48]) {
+  moduleBase.add(address - 0x400000).writeU32(0);
+}
 send({rows: vectors.map(snapshot)});
 '''
 

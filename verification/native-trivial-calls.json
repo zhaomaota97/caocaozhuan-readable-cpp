@@ -3,9 +3,9 @@
   "suite": "trivial-calls",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "678f8e63982424bbea89a53f3ca96c1fd39135c9c8ae29f08c15a5d4ccd7b849",
-  "vectorCount": 161,
-  "outputSha256": "492b993871b94a8518663405768a4b24f7b554e151317b32e0191151fb3ead58",
+  "cxxProbeSha256": "c54f0eb473468fdd1001923f2ca0047ccfd86b114470e101814134f712713041",
+  "vectorCount": 169,
+  "outputSha256": "695392d07dadfa77a3388ab38b294b9834d94501e818f78778c8b30e90835289",
   "functions": [
     "0x0040E240",
     "0x0041799A",
@@ -135,6 +135,13 @@
     "0x0042AD70",
     "0x0042ADD0",
     "0x0042ADF0",
-    "0x0047FA78"
+    "0x0047FA78",
+    "0x004112DF",
+    "0x0042AAD0",
+    "0x0045F710",
+    "0x0047EABA",
+    "0x0047F961",
+    "0x0047FB05",
+    "0x00480FF0"
   ]
 }

@@ -368,4 +368,15 @@ void* initialize_u32_pair_47fa78(void* object, std::uint32_t value) noexcept {
   return object;
 }
 
+std::uintptr_t pointer_self_45f710(const void* object) noexcept {
+  return reinterpret_cast<std::uintptr_t>(object);
+}
+
+std::uintptr_t pointer_offset_42aad0(const void* object) noexcept {
+  return reinterpret_cast<std::uintptr_t>(
+      static_cast<const std::uint8_t*>(object) + 0x04);
+}
+
+std::uint32_t constant_4112df() noexcept { return 6; }
+
 }  // namespace caocao::native

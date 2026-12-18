@@ -4,6 +4,7 @@ project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES CXX)
 
 add_library(caocao_core
   src/native/exact_helpers.cpp
+  src/native/game_globals.cpp
   src/native/game_record.cpp
   src/native/trivial_calls.cpp
   src/native/text_layout_cursor.cpp

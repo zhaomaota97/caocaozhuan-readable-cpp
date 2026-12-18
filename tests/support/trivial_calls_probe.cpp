@@ -2,6 +2,7 @@
 
 #include <array>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <cstdint>
 #include <cstdlib>
 #include <fstream>
@@ -224,6 +225,18 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, 128>& object) {
     case 0x0047FA78: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_u32_pair_47fa78(
             self, vector.argument0)), self)};
+    case 0x004112DF: return {address, kU32, constant_4112df()};
+    case 0x0042AAD0: return {address, kPtrOffset, pointer_delta(
+        pointer_offset_42aad0(self), self)};
+    case 0x0045F710: return {address, kPtrOffset, pointer_delta(
+        pointer_self_45f710(self), self)};
+    case 0x0047EABA: return {address, kU32, write_global_4bc014(
+        vector.argument0)};
+    case 0x0047F961: return {address, kU32, clear_global_4bcb88()};
+    case 0x0047FB05: return {address, kU32, write_global_48ecd4(
+        vector.argument0)};
+    case 0x00480FF0: return {address, kU32, exchange_global_4bcc48(
+        vector.argument0)};
     default: throw 1;
   }
 }
@@ -247,6 +260,12 @@ int main(int argc, char** argv) {
               << std::setw(8) << row.value << '\t';
     for (const std::uint8_t byte : object) {
       std::cout << std::setw(2) << static_cast<unsigned>(byte);
+    }
+    const auto globals = caocao::native::global_state_snapshot();
+    for (const std::uint32_t value : {
+             globals.value_4bc014, globals.value_4bcb88,
+             globals.value_48ecd4, globals.value_4bcc48}) {
+      std::cout << std::setw(8) << value;
     }
     std::cout << '\n';
   }

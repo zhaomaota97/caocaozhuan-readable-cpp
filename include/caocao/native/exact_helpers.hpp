@@ -109,5 +109,8 @@ std::uint16_t field_u16_42add0(const void* object) noexcept;
 std::uint16_t field_u16_42adf0(const void* object) noexcept;
 
 void* initialize_u32_pair_47fa78(void* object, std::uint32_t value) noexcept;
+std::uintptr_t pointer_self_45f710(const void* object) noexcept;
+std::uintptr_t pointer_offset_42aad0(const void* object) noexcept;
+std::uint32_t constant_4112df() noexcept;
 
 }  // namespace caocao::native

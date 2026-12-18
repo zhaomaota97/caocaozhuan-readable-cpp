@@ -180,3 +180,10 @@ address	state	source	behaviour
 0x0042ADD0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x06
 0x0042ADF0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x08
 0x0047FA78	differential-verified	src/native/exact_helpers.cpp	Store one 32-bit value at offsets 0x00 and 0x04 and return the object
+0x004112DF	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit constant 6 from an unaligned standalone entry point
+0x0042AAD0	differential-verified	src/native/exact_helpers.cpp	Return a pointer four bytes after the object
+0x0045F710	differential-verified	src/native/exact_helpers.cpp	Return the this pointer unchanged
+0x0047EABA	differential-verified	src/native/game_globals.cpp	Store the argument in global 0x4BC014 and return it
+0x0047F961	differential-verified	src/native/game_globals.cpp	Clear global 0x4BCB88 and return zero
+0x0047FB05	differential-verified	src/native/game_globals.cpp	Store the argument in global 0x48ECD4 and return it
+0x00480FF0	differential-verified	src/native/game_globals.cpp	Exchange global 0x4BCC48 and return its previous value

@@ -1,4 +1,5 @@
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 
 #include <cstdint>
 #include <cstdlib>
@@ -54,5 +55,23 @@ int main() {
   std::memcpy(&second, pair + 4, sizeof(second));
   expect_equal(first, 0x11223344U);
   expect_equal(second, 0x11223344U);
+  expect_equal(constant_4112df(), 6);
+  expect_equal(static_cast<std::uint32_t>(pointer_self_45f710(pair)),
+               static_cast<std::uint32_t>(
+                   reinterpret_cast<std::uintptr_t>(pair)));
+  expect_equal(static_cast<std::uint32_t>(pointer_offset_42aad0(pair)),
+               static_cast<std::uint32_t>(
+                   reinterpret_cast<std::uintptr_t>(pair) + 4));
+
+  expect_equal(write_global_4bc014(0x11111111U), 0x11111111U);
+  expect_equal(clear_global_4bcb88(), 0);
+  expect_equal(write_global_48ecd4(0x22222222U), 0x22222222U);
+  expect_equal(exchange_global_4bcc48(0x33333333U), 0);
+  expect_equal(exchange_global_4bcc48(0x44444444U), 0x33333333U);
+  const auto globals = global_state_snapshot();
+  expect_equal(globals.value_4bc014, 0x11111111U);
+  expect_equal(globals.value_4bcb88, 0);
+  expect_equal(globals.value_48ecd4, 0x22222222U);
+  expect_equal(globals.value_4bcc48, 0x44444444U);
   return 0;
 }
