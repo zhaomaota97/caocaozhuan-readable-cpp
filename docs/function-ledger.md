@@ -26,3 +26,10 @@ indices, triple-stride arrays, 32-bit multiplication wraparound, bit masks,
 byte truncation, pointer-return offsets, and the complete `0x3D10` byte record
 buffer. The authoritative address-level inventory remains
 `translations/ledger.tsv`.
+
+Twenty-one small native entry points in `src/native/trivial_calls.cpp` have
+passed the `verification/native-trivial-calls.json` oracle suite. It exercises
+both thiscall and cdecl wrappers, including one-, two- and three-argument
+forms, callee stack cleanup, void and 32-bit constants, and the observable
+unsigned-byte return at `0x0041C3B0`. Each vector also compares the complete
+64-byte object buffer after the call.

@@ -1,0 +1,67 @@
+#include <caocao/native/trivial_calls.hpp>
+
+namespace caocao::native {
+
+void empty_thiscall_40e240(const void* object, std::uint32_t argument) noexcept {
+  (void)object;
+  (void)argument;
+}
+
+void empty_thiscall_41799a(const void* object) noexcept { (void)object; }
+void empty_thiscall_42b510(const void* object) noexcept { (void)object; }
+void empty_thiscall_451a44(const void* object) noexcept { (void)object; }
+void empty_thiscall_46d42f(const void* object) noexcept { (void)object; }
+void empty_thiscall_47c29f(const void* object) noexcept { (void)object; }
+void empty_thiscall_47c5a9(const void* object) noexcept { (void)object; }
+void empty_cdecl_47f96b() noexcept {}
+
+std::uint32_t constant_40e3d0(const void* object) noexcept {
+  (void)object;
+  return 1;
+}
+
+std::uint32_t constant_410598(const void* object) noexcept {
+  (void)object;
+  return 5;
+}
+
+std::uint32_t constant_4108e9(const void* object,
+                              std::uint32_t argument) noexcept {
+  (void)object;
+  (void)argument;
+  return 1;
+}
+
+std::uint32_t constant_4108fb(const void* object) noexcept {
+  (void)object;
+  return 1;
+}
+
+std::uint32_t constant_413ef1() noexcept { return 2; }
+std::uint32_t constant_4143a4() noexcept { return 8; }
+std::uint32_t constant_41947e() noexcept { return 1; }
+std::uint8_t constant_41c3b0() noexcept { return 5; }
+
+std::uint32_t ignored_return_4758a0(const void* object,
+                                    std::uint32_t argument0,
+                                    std::uint32_t argument1,
+                                    std::uint32_t argument2) noexcept {
+  (void)object;
+  (void)argument0;
+  (void)argument1;
+  (void)argument2;
+  return 0;
+}
+
+std::uint32_t constant_4805c9() noexcept { return 1; }
+std::uint32_t constant_480612() noexcept { return 0; }
+std::uint32_t constant_48061d() noexcept { return 0; }
+
+std::uint32_t ignored_return_47f96c(std::uint32_t argument0,
+                                    std::uint32_t argument1) noexcept {
+  (void)argument0;
+  (void)argument1;
+  return 0;
+}
+
+}  // namespace caocao::native

@@ -33,3 +33,15 @@ python tools/run_game_record_differential.py `
   --cxx-probe build\Release\game_record_probe.exe `
   --output verification\native-game-record.json
 ```
+
+The trivial-call suite covers exact no-op and constant-return functions. Its
+Frida trampolines preserve each recovered entry point's thiscall or cdecl
+convention and subtract the recovered `ret n` cleanup before restoring the
+host stack. Outputs include the normalized return width and all 64 object bytes:
+
+```powershell
+python tools/run_trivial_calls_differential.py `
+  --exe path\to\Ekd5.exe `
+  --cxx-probe build\Release\trivial_calls_probe.exe `
+  --output verification\native-trivial-calls.json
+```

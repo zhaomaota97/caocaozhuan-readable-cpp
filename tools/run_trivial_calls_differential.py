@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'trivial_calls.tsv'
+REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
+
+V = 1  # void return; C++ and native snapshots both normalize it to zero.
+U8 = 2
+U32 = 3
+
+# (thiscall, external argument count, cleanup performed by the callee, result)
+CALL_SPECS = {
+    0x0040E240: (True, 1, 4, V),
+    0x0041799A: (True, 0, 0, V),
+    0x0042B510: (True, 0, 0, V),
+    0x00451A44: (True, 0, 0, V),
+    0x0046D42F: (True, 0, 0, V),
+    0x0047C29F: (True, 0, 0, V),
+    0x0047C5A9: (True, 0, 0, V),
+    0x0047F96B: (False, 0, 0, V),
+    0x0040E3D0: (True, 0, 0, U32),
+    0x00410598: (True, 0, 0, U32),
+    0x004108E9: (True, 1, 4, U32),
+    0x004108FB: (True, 0, 0, U32),
+    0x00413EF1: (False, 0, 0, U32),
+    0x004143A4: (False, 0, 0, U32),
+    0x0041947E: (False, 0, 0, U32),
+    0x0041C3B0: (False, 0, 0, U8),
+    0x004758A0: (True, 3, 12, U32),
+    0x004805C9: (False, 0, 0, U32),
+    0x00480612: (False, 0, 0, U32),
+    0x0048061D: (False, 0, 0, U32),
+    0x0047F96C: (False, 2, 8, U32),
+}
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def load_vectors(path):
+    rows = []
+    with Path(path).open(newline='', encoding='utf-8') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            address = int(row['address'], 16)
+            if address not in CALL_SPECS:
+                raise ValueError(f'no native call specification for {address:08X}')
+            rows.append({'case': row['case'], 'address': address})
+    if not rows:
+        raise ValueError('differential vector file is empty')
+    return rows
+
+
+def load_reference_image():
+    data = json.loads(REFERENCE_MODULES.read_text(encoding='utf-8'))
+    for module in data['modules']:
+        if module['file'] == 'Ekd5.exe':
+            return module
+    raise ValueError('Ekd5.exe is absent from the reference manifest')
+
+
+FRIDA_SOURCE = r'''
+const vectors = __VECTORS__;
+const specs = __SPECS__;
+const keepAlive = [];
+const moduleBase = Process.getModuleByName('Ekd5.exe').base;
+
+function makeWrapper(address, thiscall, argc, calleeCleanup) {
+  const trampoline = Memory.alloc(32);
+  keepAlive.push(trampoline);
+  const code = [0x55, 0x89, 0xE5, 0x51];
+  for (let index = argc - 1; index >= 0; index--) {
+    code.push(0xFF, 0x75, 0x0C + index * 4);
+  }
+  if (thiscall) code.push(0x8B, 0x4D, 0x08);
+  const callOffset = code.length;
+  code.push(0xE8, 0, 0, 0, 0);
+  const nextOffset = code.length;
+  const wrapperCleanup = argc * 4 - calleeCleanup;
+  if (wrapperCleanup !== 0) {
+    if (wrapperCleanup > 0x7F) throw new Error('wrapper cleanup is too large');
+    code.push(0x83, 0xC4, wrapperCleanup);
+  }
+  code.push(0x59, 0xC9, 0xC3);
+  Memory.patchCode(trampoline, code.length, cursor => cursor.writeByteArray(code));
+  const target = moduleBase.add(address - 0x400000);
+  trampoline.add(callOffset + 1).writeS32(
+      target.sub(trampoline.add(nextOffset)).toInt32());
+  const wrapper = new NativeFunction(
+      trampoline, 'uint32', ['pointer', 'uint32', 'uint32', 'uint32']);
+  keepAlive.push(wrapper);
+  return wrapper;
+}
+
+for (const [address, spec] of Object.entries(specs)) {
+  spec.push(makeWrapper(Number(address), spec[0], spec[1], spec[2]));
+}
+
+function hex8(value) {
+  return (value >>> 0).toString(16).padStart(8, '0');
+}
+
+function snapshot(vector) {
+  const spec = specs[vector.address];
+  if (!spec) throw new Error('missing native wrapper');
+  const object = Memory.alloc(64);
+  object.writeByteArray(new Array(64).fill(0));
+  const returned = spec[4](object, 0xA5A5A5A5, 0xA5A5A5A5, 0xA5A5A5A5);
+  let value = 0;
+  if (spec[3] === 2) value = returned & 0xFF;
+  if (spec[3] === 3) value = returned >>> 0;
+  let memory = '';
+  for (let index = 0; index < 64; index++) {
+    memory += object.add(index).readU8().toString(16).padStart(2, '0');
+  }
+  return hex8(vector.address) + '\t' + spec[3] + '\t' +
+      hex8(value) + '\t' + memory;
+}
+
+send({rows: vectors.map(snapshot)});
+'''
+
+
+def run_native(vectors, executable, working_directory):
+    try:
+        import frida
+    except ImportError as error:
+        raise RuntimeError('Frida is required for native differential tests') from error
+
+    finished = threading.Event()
+    messages = []
+
+    def on_message(message, data):
+        messages.append(message)
+        if message.get('type') in ('send', 'error'):
+            finished.set()
+
+    specs = {str(address): list(spec) for address, spec in CALL_SPECS.items()}
+    source = (FRIDA_SOURCE
+              .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
+              .replace('__SPECS__', json.dumps(specs, separators=(',', ':'))))
+    device = frida.get_local_device()
+    pid = device.spawn([str(executable)], cwd=str(working_directory), stdio='pipe')
+    session = None
+    try:
+        session = device.attach(pid)
+        script = session.create_script(source)
+        script.on('message', on_message)
+        script.load()
+        if not finished.wait(15):
+            raise RuntimeError('native differential worker produced no snapshot')
+        response = messages[0]
+        if response.get('type') != 'send':
+            raise RuntimeError(response.get('description', 'native worker failed'))
+        return response['payload']['rows']
+    finally:
+        if session is not None:
+            session.detach()
+        device.kill(pid)
+
+
+def run_cxx(probe, vectors_path):
+    completed = subprocess.run(
+        [str(probe), str(vectors_path)], check=True, capture_output=True,
+        text=True, encoding='utf-8')
+    return completed.stdout.splitlines()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--exe', type=Path, required=True)
+    parser.add_argument('--working-directory', type=Path)
+    parser.add_argument('--cxx-probe', type=Path, required=True)
+    parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+
+    executable = args.exe.resolve()
+    working_directory = (args.working_directory or executable.parent).resolve()
+    probe = args.cxx_probe.resolve()
+    vectors = load_vectors(args.vectors)
+    reference = load_reference_image()
+    actual_digest = sha256(executable)
+    if actual_digest != reference['sha256']:
+        raise ValueError('Ekd5.exe digest does not match the reference manifest')
+
+    cxx_rows = run_cxx(probe, args.vectors.resolve())
+    native_rows = run_native(vectors, executable, working_directory)
+    if cxx_rows != native_rows:
+        for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):
+            if expected != actual:
+                print('mismatch at vector ' + str(index))
+                print('C++:    ' + expected)
+                print('native: ' + actual)
+                break
+        if len(cxx_rows) != len(native_rows):
+            print('row count mismatch: C++=' + str(len(cxx_rows)) +
+                  ' native=' + str(len(native_rows)))
+        return 1
+
+    output_digest = hashlib.sha256(
+        ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
+    report = {
+        'schemaVersion': 1,
+        'suite': 'trivial-calls',
+        'nativeImage': 'Ekd5.exe',
+        'nativeImageSha256': actual_digest,
+        'cxxProbeSha256': sha256(probe),
+        'vectorCount': len(vectors),
+        'outputSha256': output_digest,
+        'functions': [f'0x{address:08X}' for address in CALL_SPECS],
+    }
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, indent=2) + '\n',
+                               encoding='utf-8')
+    print('PASS: ' + str(len(vectors)) + ' native/C++ snapshots match')
+    print('output sha256: ' + output_digest)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

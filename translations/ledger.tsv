@@ -51,3 +51,24 @@ address	state	source	behaviour
 0x00418DA0	differential-verified	src/native/game_record.cpp	Clear the selected 8-bit mask from configuration byte 0x1E
 0x00418DD0	differential-verified	src/native/game_record.cpp	Return this plus index times 0x40 and offset 0x2044 with 32-bit multiplication
 0x00418DF0	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x3D0E
+0x0040E240	differential-verified	src/native/trivial_calls.cpp	No-op thiscall that consumes one argument and returns void
+0x0041799A	differential-verified	src/native/trivial_calls.cpp	No-op thiscall that returns void
+0x0042B510	differential-verified	src/native/trivial_calls.cpp	No-op thiscall that returns void
+0x00451A44	differential-verified	src/native/trivial_calls.cpp	No-op thiscall that returns void
+0x0046D42F	differential-verified	src/native/trivial_calls.cpp	No-op thiscall that returns void
+0x0047C29F	differential-verified	src/native/trivial_calls.cpp	No-op thiscall that returns void
+0x0047C5A9	differential-verified	src/native/trivial_calls.cpp	No-op thiscall that returns void
+0x0047F96B	differential-verified	src/native/trivial_calls.cpp	Standalone ret instruction with no observable result
+0x0040E3D0	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a thiscall
+0x00410598	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 5 from a thiscall
+0x004108E9	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 and consume one argument
+0x004108FB	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a thiscall
+0x00413EF1	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 2 from a cdecl function
+0x004143A4	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 8 from a cdecl function
+0x0041947E	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a standalone function
+0x0041C3B0	differential-verified	src/native/trivial_calls.cpp	Return unsigned byte 5 from AL while preserving the upper EAX bits
+0x004758A0	differential-verified	src/native/trivial_calls.cpp	Return zero and consume three thiscall arguments
+0x004805C9	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a standalone function
+0x00480612	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 0 from a standalone function
+0x0048061D	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 0 from a standalone function
+0x0047F96C	differential-verified	src/native/trivial_calls.cpp	Return zero and consume two cdecl arguments

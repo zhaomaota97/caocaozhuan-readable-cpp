@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "suite": "trivial-calls",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "cc3d5ead21f4bff046eb6da23a439539f0cfb7c6ccf4decb5279ca984d02c082",
+  "vectorCount": 21,
+  "outputSha256": "91238dccdad017f1656eef520a0e864deaed46652229d222bc95080487564221",
+  "functions": [
+    "0x0040E240",
+    "0x0041799A",
+    "0x0042B510",
+    "0x00451A44",
+    "0x0046D42F",
+    "0x0047C29F",
+    "0x0047C5A9",
+    "0x0047F96B",
+    "0x0040E3D0",
+    "0x00410598",
+    "0x004108E9",
+    "0x004108FB",
+    "0x00413EF1",
+    "0x004143A4",
+    "0x0041947E",
+    "0x0041C3B0",
+    "0x004758A0",
+    "0x004805C9",
+    "0x00480612",
+    "0x0048061D",
+    "0x0047F96C"
+  ]
+}
