@@ -297,6 +297,24 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         direction_table_entry_44a1d4(self)};
     case 0x0044A1F9: return {address, kU8,
         direction_choice_44a1f9(self, vector.argument0)};
+    case 0x0040DC60: return {address, kArgumentPointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(copy_two_bytes_to_object_40dc60(
+            self, static_cast<std::uint8_t*>(argument_buffers[0]))),
+        argument_buffers[0])};
+    case 0x0040DC97: return {address, kArgumentPointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(copy_two_object_bytes_40dc97(
+            self, static_cast<std::uint8_t*>(argument_buffers[0]))),
+        argument_buffers[0])};
+    case 0x0040FAC0: return {address, kU32,
+        ascii_digit_40fac0(vector.argument0)};
+    case 0x0040FB00: return {address, kU8,
+        uppercase_ascii_40fb00(vector.argument0)};
+    case 0x0040FB50: return {address, kU32,
+        nested_indexed_u32_40fb50(self)};
+    case 0x0040FC87: return {address, kU32,
+        nested_word_count_40fc87(self)};
+    case 0x0040FCB1: return {address, kU8,
+        increment_state_and_consume_byte_40fcb1(self)};
     case 0x0044A842:
       set_pane_borders_44a842(
           self, static_cast<const std::int32_t*>(argument_buffers[0]));
@@ -744,7 +762,21 @@ int main(int argc, char** argv) {
     }
     const Row row = invoke(vector, object, argument_pointers);
     bool pointer_preserved = true;
+    std::uint32_t pointer_offset_after_call = 0xffffffffU;
     if (has_injected_pointer) {
+      std::uintptr_t pointer_after_call = 0;
+      std::memcpy(&pointer_after_call,
+                  object.data() + vector.object_pointer_offset,
+                  sizeof(pointer_after_call));
+      std::uintptr_t injected_pointer_value = 0;
+      std::memcpy(&injected_pointer_value, injected_pointer.data(),
+                  sizeof(injected_pointer_value));
+      if (pointer_after_call >= injected_pointer_value &&
+          pointer_after_call - injected_pointer_value <
+              object_pointer_buffer.size()) {
+        pointer_offset_after_call = static_cast<std::uint32_t>(
+            pointer_after_call - injected_pointer_value);
+      }
       pointer_preserved =
           std::memcmp(object.data() + vector.object_pointer_offset,
                       injected_pointer.data(), injected_pointer.size()) == 0;
@@ -793,6 +825,7 @@ int main(int argc, char** argv) {
     }
     if (has_injected_pointer) {
       std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
+      std::cout << std::setw(8) << pointer_offset_after_call;
     }
     for (const std::uint8_t byte : object_pointer_buffer) {
       std::cout << std::setw(2) << static_cast<unsigned>(byte);

@@ -99,6 +99,14 @@ CALL_SPECS = {
     0x0045C0EE: (True, 0, 0, U32),
     0x0044A1D4: (True, 0, 0, U8),
     0x0044A1F9: (True, 1, 4, U8),
+    0x0040DC60: (True, 1, 4, PTR_ARGUMENT0),
+    0x0040DC97: (True, 1, 4, PTR_ARGUMENT0),
+    0x0040FAC0: (False, 1, 0, U32),
+    0x0040FB00: (False, 1, 0, U8),
+    0x0040FB50: (True, 0, 0, U32),
+    0x0040FC87: (True, 0, 0, U32),
+    0x0040FCB1: (True, 0, 0, U8),
+    0x0040FD82: (True, 1, 4, U8),
     0x0044A842: (True, 1, 4, V),
     0x0042697E: (False, 2, 0, U32),
     0x0043FC1A: (True, 0, 0, U8),
@@ -575,10 +583,16 @@ function snapshot(vector) {
   const returned = spec[4](object, callArguments[0], callArguments[1],
                            callArguments[2]);
   let pointerPreserved = '';
+  let pointerOffsetAfterCall = 0xFFFFFFFF;
   if (objectPointerBuffer !== null) {
-    const preserved = object.add(vector.object_pointer_offset).readU32() ===
-                      objectPointerBuffer.toUInt32();
+    const pointerBefore = objectPointerBuffer.toUInt32();
+    const pointerAfter = object.add(vector.object_pointer_offset).readU32();
+    const preserved = pointerAfter === pointerBefore;
     pointerPreserved = preserved ? '01' : '00';
+    if (pointerAfter >= pointerBefore &&
+        pointerAfter - pointerBefore < vector.object_pointer_size) {
+      pointerOffsetAfterCall = (pointerAfter - pointerBefore) >>> 0;
+    }
     for (let index = 0; index < 8; index++) {
       object.add(vector.object_pointer_offset + index).writeU8(
           ((vector.object_pointer_offset + index) * 7 + 3) & 0xFF);
@@ -618,7 +632,10 @@ function snapshot(vector) {
     memory += moduleBase.add(address - 0x400000).readU8()
         .toString(16).padStart(2, '0');
   }
-  memory += pointerPreserved;
+  if (objectPointerBuffer !== null) {
+    memory += pointerPreserved;
+    memory += hex8(pointerOffsetAfterCall);
+  }
   if (objectPointerBuffer !== null) {
     for (let index = 0; index < vector.object_pointer_size; index++)
       memory += objectPointerBuffer.add(index).readU8().toString(16).padStart(2, '0');
@@ -750,12 +767,14 @@ def main():
         for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):
             if expected != actual:
                 print('mismatch at vector ' + str(index))
-                mismatch = next(
+                mismatch = next((
                     position for position, pair in enumerate(zip(expected, actual))
-                    if pair[0] != pair[1])
+                    if pair[0] != pair[1]), min(len(expected), len(actual)))
                 field = expected[:mismatch].count('\t')
                 start = max(0, mismatch - 24)
                 end = min(max(len(expected), len(actual)), mismatch + 25)
+                print('row lengths: C++=' + str(len(expected)) +
+                      ' native=' + str(len(actual)))
                 print('byte offset ' + str(mismatch) + ', field ' + str(field))
                 print('C++:    ' + expected[start:end])
                 print('native: ' + actual[start:end])

@@ -57,6 +57,12 @@ std::uintptr_t load_pointer(const void* object, std::size_t offset) noexcept {
   return value;
 }
 
+void store_pointer(void* object, std::size_t offset,
+                   std::uintptr_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
 std::uint32_t masked_bit(std::uint32_t bit) noexcept {
   return 1U << (bit & 0x1fU);
 }
@@ -127,6 +133,44 @@ std::uint8_t direction_choice_44a1f9(const void* object,
     }
   }
   return index;
+}
+
+std::uint8_t* copy_two_bytes_to_object_40dc60(
+    void* object, std::uint8_t* source) noexcept {
+  store_u8(object, 0x00, *source);
+  ++source;
+  store_u8(object, 0x01, *source);
+  return source + 1;
+}
+
+std::uint8_t* copy_two_object_bytes_40dc97(
+    void* object, std::uint8_t* output) noexcept {
+  *output = load_u8(object, 0x00);
+  ++output;
+  *output = load_u8(object, 0x01);
+  return output + 1;
+}
+
+std::uint32_t nested_indexed_u32_40fb50(const void* object) noexcept {
+  const auto* base = reinterpret_cast<const void*>(load_pointer(object, 0x20));
+  const auto byte_offset = load_u32(object, 0x30);
+  const auto element_offset = load_u32(object, 0x04) * 4U;
+  return load_u32(base, static_cast<std::size_t>(byte_offset) + element_offset);
+}
+
+std::uint32_t nested_word_count_40fc87(const void* object) noexcept {
+  const auto* base = reinterpret_cast<const void*>(load_pointer(object, 0x20));
+  const auto byte_offset = load_u32(object, 0x30);
+  return (load_u32(base, byte_offset) - byte_offset) >> 2U;
+}
+
+std::uint8_t increment_state_and_consume_byte_40fcb1(
+    void* object) noexcept {
+  store_u32(object, 0x08, load_u32(object, 0x08) + 1U);
+  auto source = load_pointer(object, 0x0C);
+  const auto value = load_u8(reinterpret_cast<const void*>(source), 0x00);
+  store_pointer(object, 0x0C, source + 1U);
+  return value;
 }
 
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept {

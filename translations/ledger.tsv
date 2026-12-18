@@ -448,3 +448,10 @@ address	state	source	behaviour
 0x0047FC7D	differential-verified	src/native/scalar_fields.cpp	Copy a caller C string and return the destination pointer
 0x0044A1D4	differential-verified	src/native/scalar_fields.cpp	Return a byte from the six-column direction table using object bytes 0x11 and 0x04 as row and column
 0x0044A1F9	differential-verified	src/native/scalar_fields.cpp	Select a direction-column index by scanning the object's direction-table row forward or backward according to the requested value
+0x0040FAC0	differential-verified	src/native/exact_helpers.cpp	Return whether the low argument byte is an ASCII decimal digit
+0x0040FB00	differential-verified	src/native/exact_helpers.cpp	Convert a low-byte ASCII lowercase letter to uppercase while preserving every other byte
+0x0040FB50	differential-verified	src/native/scalar_fields.cpp	Read a nested 32-bit element after adding object byte offset 0x30 and a scaled 32-bit index from offset 0x04
+0x0040FC87	differential-verified	src/native/scalar_fields.cpp	Read a nested 32-bit word, subtract object byte offset 0x30 and shift the unsigned result right by two
+0x0040FCB1	differential-verified	src/native/scalar_fields.cpp	Increment object counter 0x08, consume one byte through pointer 0x0C and advance that pointer by one
+0x0040DC60	differential-verified	src/native/scalar_fields.cpp	Copy two caller bytes to object bytes 0x00 and 0x01 and return the caller pointer advanced by two
+0x0040DC97	differential-verified	src/native/scalar_fields.cpp	Copy object bytes 0x00 and 0x01 to the caller buffer and return that pointer advanced by two

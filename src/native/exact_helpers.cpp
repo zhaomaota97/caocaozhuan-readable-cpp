@@ -40,6 +40,18 @@ void store_u16(void* object, std::size_t offset, std::uint16_t value) noexcept {
 
 }  // namespace
 
+std::uint32_t ascii_digit_40fac0(std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return byte >= 0x30U && byte <= 0x39U ? 1U : 0U;
+}
+
+std::uint8_t uppercase_ascii_40fb00(std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return byte >= 0x61U && byte <= 0x7aU
+             ? static_cast<std::uint8_t>(byte - 0x20U)
+             : byte;
+}
+
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept {
   return (encoded_index & 0xffffU) * 9U + 0x0048B920U;
 }

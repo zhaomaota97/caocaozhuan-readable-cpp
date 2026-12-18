@@ -137,6 +137,16 @@ directions and verifies the returned column index for zero/one requests and the
 rightmost `2`/`3`/`4` entry. The native table bytes, rather than inferred
 semantic names, remain the source of truth.
 
+Seven further helpers pass the 597-vector suite. The ASCII entries distinguish
+digit classification from lowercase-to-uppercase conversion, including low-byte
+truncation at both range boundaries. The nested-object entries exercise aligned
+and unaligned reads, scaled indexing and unsigned subtraction followed by a
+right shift. The serialization entries verify two-byte copy order and the exact
+returned pointer offset. Pointer-consuming `0x0040FCB1` increments both its
+counter and its stored buffer pointer; the snapshot now records the normalized
+post-call pointer displacement, so a preserve-only check cannot hide an
+incorrect `+1` advance.
+
 The generator also treats recovered assembly access width as authoritative for
 absolute globals. A hardware write watchpoint proved that `FUN_0041E050`
 initialises the palette table at `0x004B1B28` through byte writes emitted by
