@@ -97,6 +97,8 @@ CALL_SPECS = {
     0x0040A778: (True, 0, 0, U32),
     0x00409C11: (True, 0, 0, U32),
     0x0045C0EE: (True, 0, 0, U32),
+    0x0044A1D4: (True, 0, 0, U8),
+    0x0044A1F9: (True, 1, 4, U8),
     0x0044A842: (True, 1, 4, V),
     0x0042697E: (False, 2, 0, U32),
     0x0043FC1A: (True, 0, 0, U8),
@@ -651,7 +653,19 @@ for (const address of [0x4AE4B8, 0x4AAB90, 0x4AEB48, 0x4AAB78,
                        0x4AF488, 0x4A1120]) {
   moduleBase.add(address - 0x400000).writeU8(0x5a);
 }
-send({rows: vectors.map(snapshot)});
+setImmediate(() => {
+  const output = [];
+  try {
+    for (const vector of vectors) output.push(snapshot(vector));
+  } catch (error) {
+    send({error: String(error && error.stack || error)});
+    return;
+  }
+  for (let index = 0; index < output.length; index += 64) {
+    send({rows: output.slice(index, index + 64)});
+  }
+  send({done: true});
+});
 '''
 
 
@@ -662,11 +676,23 @@ def run_native(vectors, executable, working_directory):
         raise RuntimeError('Frida is required for native differential tests') from error
 
     finished = threading.Event()
-    messages = []
+    native_rows = []
+    worker_errors = []
 
     def on_message(message, data):
-        messages.append(message)
-        if message.get('type') in ('send', 'error'):
+        if message.get('type') == 'error':
+            worker_errors.append(message.get('description', 'native worker failed'))
+            finished.set()
+            return
+        if message.get('type') != 'send':
+            return
+        payload = message.get('payload', {})
+        if 'error' in payload:
+            worker_errors.append(payload['error'])
+            finished.set()
+        elif 'rows' in payload:
+            native_rows.extend(payload['rows'])
+        elif payload.get('done'):
             finished.set()
 
     specs = {str(address): list(spec) for address, spec in CALL_SPECS.items()}
@@ -682,12 +708,11 @@ def run_native(vectors, executable, working_directory):
         script = session.create_script(source)
         script.on('message', on_message)
         script.load()
-        if not finished.wait(15):
+        if not finished.wait(60):
             raise RuntimeError('native differential worker produced no snapshot')
-        response = messages[0]
-        if response.get('type') != 'send':
-            raise RuntimeError(response.get('description', 'native worker failed'))
-        return response['payload']['rows']
+        if worker_errors:
+            raise RuntimeError(worker_errors[0])
+        return native_rows
     finally:
         if session is not None:
             session.detach()

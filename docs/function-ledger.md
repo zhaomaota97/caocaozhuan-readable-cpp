@@ -130,6 +130,13 @@ division and threshold comparison. `0x0044A842` verifies the MFC pane border
 copy at offsets `0x50C`, `0x514`, `0x510` and `0x518`, including non-sequential
 source-to-destination order and the callee's four-byte argument cleanup.
 
+Two direction-table helpers pass the 567-vector suite. `0x0044A1D4` is checked
+against every accessible entry of the native six-column table, including the
+six bytes following its five effective rows. `0x0044A1F9` exercises both scan
+directions and verifies the returned column index for zero/one requests and the
+rightmost `2`/`3`/`4` entry. The native table bytes, rather than inferred
+semantic names, remain the source of truth.
+
 The generator also treats recovered assembly access width as authoritative for
 absolute globals. A hardware write watchpoint proved that `FUN_0041E050`
 initialises the palette table at `0x004B1B28` through byte writes emitted by

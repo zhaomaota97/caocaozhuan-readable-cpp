@@ -446,3 +446,5 @@ address	state	source	behaviour
 0x0041F690	differential-verified	src/native/game_globals.cpp	Return whether 16-bit global 0x497AE0 is not 0xFFFF
 0x0047FC5A	differential-verified	src/native/scalar_fields.cpp	Return the C string length of a caller pointer
 0x0047FC7D	differential-verified	src/native/scalar_fields.cpp	Copy a caller C string and return the destination pointer
+0x0044A1D4	differential-verified	src/native/scalar_fields.cpp	Return a byte from the six-column direction table using object bytes 0x11 and 0x04 as row and column
+0x0044A1F9	differential-verified	src/native/scalar_fields.cpp	Select a direction-column index by scanning the object's direction-table row forward or backward according to the requested value

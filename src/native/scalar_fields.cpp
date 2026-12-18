@@ -6,6 +6,12 @@ namespace caocao::native {
 
 namespace {
 
+constexpr std::uint8_t kDirectionTable48e100[36] = {
+    0, 0, 0, 1, 2, 3, 0, 0, 0, 0, 1, 2, 0, 1, 2, 2, 3, 3,
+    0, 0, 1, 1, 4, 4, 0, 1, 4, 4, 4, 4, 0, 0, 0xBD, 0xE1, 0xCA,
+    0xF8,
+};
+
 std::uint8_t load_u8(const void* object, std::size_t offset) noexcept {
   return static_cast<const std::uint8_t*>(object)[offset];
 }
@@ -94,6 +100,33 @@ std::uint32_t nested_signed_absolute_409c11(const void* object) noexcept {
 std::uint32_t field_reaches_two_thirds_45c0ee(const void* object) noexcept {
   const auto doubled = load_u32(object, 0x10C) << 1U;
   return load_u32(object, 0x108) >= doubled / 3U ? 1U : 0U;
+}
+
+std::uint8_t direction_table_entry_44a1d4(const void* object) noexcept {
+  const auto column = load_u8(object, 0x04);
+  const auto row = load_u8(object, 0x11);
+  return kDirectionTable48e100[static_cast<std::size_t>(row) * 6U + column];
+}
+
+std::uint8_t direction_choice_44a1f9(const void* object,
+                                     std::uint32_t requested) noexcept {
+  const auto row = static_cast<std::size_t>(load_u8(object, 0x11));
+  const auto value = static_cast<std::uint8_t>(requested);
+  std::uint8_t index = 0;
+  if (value <= 1U) {
+    while (index < 6U && kDirectionTable48e100[row * 6U + index] != value) {
+      ++index;
+    }
+  } else {
+    for (index = 6; index != 0; --index) {
+      const auto entry = kDirectionTable48e100[row * 6U + index - 1U];
+      if (entry == 2U || entry == 3U || entry == 4U) {
+        --index;
+        break;
+      }
+    }
+  }
+  return index;
 }
 
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept {

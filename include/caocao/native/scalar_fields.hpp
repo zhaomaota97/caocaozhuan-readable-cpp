@@ -10,6 +10,9 @@ std::uint32_t nested_word_value_409bf2(const void* object) noexcept;
 std::uint32_t nested_word_is_positive_40a778(const void* object) noexcept;
 std::uint32_t nested_signed_absolute_409c11(const void* object) noexcept;
 std::uint32_t field_reaches_two_thirds_45c0ee(const void* object) noexcept;
+std::uint8_t direction_table_entry_44a1d4(const void* object) noexcept;
+std::uint8_t direction_choice_44a1f9(const void* object,
+                                     std::uint32_t requested) noexcept;
 std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept;
 std::uint32_t selector_value_40b0e8(const void* object) noexcept;
 std::uint8_t keyboard_byte_40d9c4(std::uint32_t value) noexcept;

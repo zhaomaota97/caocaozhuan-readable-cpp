@@ -293,6 +293,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         nested_signed_absolute_409c11(self)};
     case 0x0045C0EE: return {address, kU32,
         field_reaches_two_thirds_45c0ee(self)};
+    case 0x0044A1D4: return {address, kU8,
+        direction_table_entry_44a1d4(self)};
+    case 0x0044A1F9: return {address, kU8,
+        direction_choice_44a1f9(self, vector.argument0)};
     case 0x0044A842:
       set_pane_borders_44a842(
           self, static_cast<const std::int32_t*>(argument_buffers[0]));
