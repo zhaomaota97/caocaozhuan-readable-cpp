@@ -1,6 +1,7 @@
 #include <caocao/native/game_lookup_tables.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_status.hpp>
 
 #include <cstddef>
 #include <cstring>
@@ -8,11 +9,9 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kStateSlotBase = 0x0049efb0U;
 constexpr std::uint32_t kFontMaskBase = 0x0049159aU;
 constexpr std::uint32_t kDwordTableBase = 0x004b6cf0U;
 
-std::array<std::uint8_t, 15> state_slots_49efb0{};
 std::array<std::uint16_t, 256> font_mask_words_49159a{{
   0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020,
   0x0020, 0x0028, 0x0028, 0x0028, 0x0028, 0x0028, 0x0020, 0x0020,
@@ -76,8 +75,9 @@ std::uint16_t round_up_word_multiple_4269a5(
 
 std::uint16_t find_state_slot_426efe(std::uint32_t value) noexcept {
   const auto expected = static_cast<std::uint16_t>(value);
+  const auto status = game_status_snapshot();
   for (std::uint16_t index = 0; index < 15; ++index) {
-    if (state_slots_49efb0[index] ==
+    if (status.state_bytes_49efb0[index] ==
         static_cast<std::uint8_t>(expected)) {
       return index;
     }
@@ -117,14 +117,14 @@ std::uint32_t initialization_block_pointer_offset_40af14(
 }
 
 GameLookupTableSnapshot game_lookup_table_snapshot() noexcept {
-  return {state_slots_49efb0, font_mask_words_49159a, dword_table_4b6cf0};
+  return {game_status_snapshot().state_bytes_49efb0,
+          font_mask_words_49159a, dword_table_4b6cf0};
 }
 
 void set_differential_game_lookup_value(std::uint32_t address,
                                         std::uint32_t value) noexcept {
-  if (contains(state_slots_49efb0, kStateSlotBase, address, sizeof(value))) {
-    const auto offset = static_cast<std::size_t>(address - kStateSlotBase);
-    std::memcpy(state_slots_49efb0.data() + offset, &value, sizeof(value));
+  if (address >= 0x0049efb0U && address < 0x0049efbfU) {
+    set_differential_game_status_value(address, value);
     return;
   }
   if (contains(font_mask_words_49159a, kFontMaskBase, address,

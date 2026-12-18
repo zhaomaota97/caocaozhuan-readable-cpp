@@ -1,6 +1,7 @@
 #include <caocao/native/game_globals.hpp>
 
 #include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/game_status.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
@@ -402,6 +403,12 @@ std::uint8_t text_conversion_byte_4bcde8(std::size_t index) noexcept {
 
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
+  if ((address >= 0x00498060U && address < 0x0049806fU) ||
+      (address >= 0x0049cf68U && address < 0x0049ef68U) ||
+      address == 0x0049cee4U) {
+    set_differential_game_status_value(address, value);
+    return;
+  }
   if ((address >= 0x0049efb0U && address < 0x0049efbfU) ||
       (address >= 0x0049159aU && address < 0x0049179aU) ||
       (address >= 0x004b6cf0U && address < 0x004b74f0U)) {

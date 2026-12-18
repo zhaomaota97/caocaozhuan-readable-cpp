@@ -578,6 +578,9 @@ CALL_SPECS = {
     0x0040EC84: (True, 1, 4, V),
     0x0040ECBC: (True, 1, 4, V),
     0x0040ED36: (True, 1, 4, V),
+    0x00426F52: (False, 1, 0, V),
+    0x00426BD5: (False, 0, 0, V),
+    0x00426C32: (False, 0, 0, V),
     0x004269A5: (False, 2, 0, U16),
     0x00426EFE: (False, 1, 0, U16),
     0x00479694: (False, 1, 0, U16),
@@ -719,9 +722,52 @@ function hex8(value) {
 
 let paletteGroupInitialized = false;
 
+function seedGameStatus(vector) {
+  if (vector.address !== 0x426F52 && vector.address !== 0x426BD5 &&
+      vector.address !== 0x426C32) return;
+  const state = moduleBase.add(0x49EFB0 - 0x400000);
+  const ages = moduleBase.add(0x498060 - 0x400000);
+  const objects = moduleBase.add(0x49CF68 - 0x400000);
+  for (let index = 0; index < 15; index++) {
+    state.add(index).writeU8(0xFF);
+    ages.add(index).writeU8(0);
+  }
+  for (let index = 0; index < 0x2000; index++) objects.add(index).writeU8(0);
+  moduleBase.add(0x49CEE4 - 0x400000).writeU16(0xFFFF);
+
+  if (vector.address === 0x426F52) {
+    if (vector.argument1 === 1) {
+      for (let index = 0; index < 15; index++) {
+        state.add(index).writeU8(index);
+        ages.add(index).writeU8(index * 17);
+      }
+      state.add(2).writeU8(0xFF);
+      state.add(7).writeU8(0xFF);
+      ages.add(1).writeU8(0xFF);
+      ages.add(5).writeU8(0xFE);
+    } else if (vector.argument1 >= 2) {
+      for (let index = 0; index < 15; index++) {
+        state.add(index).writeU8(0);
+        ages.add(index).writeU8(0xFF);
+      }
+    }
+    return;
+  }
+
+  for (let index = 0; index < 15; index++) {
+    state.add(index).writeU8(index * 7 + 3);
+    ages.add(index).writeU8(index * 9 + 1);
+  }
+  for (let index = 0; index < 0x2000; index++) {
+    objects.add(index).writeU8(index * 13 + 5);
+  }
+  moduleBase.add(0x49CEE4 - 0x400000).writeU16(0x1234);
+}
+
 function snapshot(vector) {
   const spec = specs[vector.address];
   if (!spec) throw new Error('missing native wrapper');
+  seedGameStatus(vector);
   if (!paletteGroupInitialized && vector.case.startsWith('palette-')) {
     for (let address = 0x4BD060; address < 0x4BD120; address += 4) {
       moduleBase.add(address - 0x400000).writeU32(0);
@@ -999,6 +1045,23 @@ function snapshot(vector) {
       memory += moduleBase.add(0x49159A - 0x400000 + index * 2).readU16()
           .toString(16).padStart(4, '0');
     }
+  }
+  if (vector.address === 0x426F52 || vector.address === 0x426BD5 ||
+      vector.address === 0x426C32) {
+    for (let index = 0; index < 15; index++) {
+      memory += moduleBase.add(0x49EFB0 - 0x400000 + index).readU8()
+          .toString(16).padStart(2, '0');
+    }
+    for (let index = 0; index < 15; index++) {
+      memory += moduleBase.add(0x498060 - 0x400000 + index).readU8()
+          .toString(16).padStart(2, '0');
+    }
+    for (let index = 0; index < 0x2000; index++) {
+      memory += moduleBase.add(0x49CF68 - 0x400000 + index).readU8()
+          .toString(16).padStart(2, '0');
+    }
+    memory += moduleBase.add(0x49CEE4 - 0x400000).readU16()
+        .toString(16).padStart(4, '0');
   }
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
       hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +

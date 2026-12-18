@@ -5,6 +5,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/game_status.hpp>
 #include <caocao/native/image_memory.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
@@ -206,6 +207,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0046D42F: empty_thiscall_46d42f(self); return {address, kVoid, 0};
     case 0x0047C29F: empty_thiscall_47c29f(self); return {address, kVoid, 0};
     case 0x0047C5A9: empty_thiscall_47c5a9(self); return {address, kVoid, 0};
+    case 0x00426F52: age_game_status_slots_426f52(vector.argument0); return {address, kVoid, 0};
+    case 0x00426BD5: reset_game_status_objects_426bd5(); return {address, kVoid, 0};
+    case 0x00426C32: reset_game_status_426c32(); return {address, kVoid, 0};
     case 0x0047F96B: empty_cdecl_47f96b(); return {address, kVoid, 0};
     case 0x0040B913: empty_cdecl_40b913(); return {address, kVoid, 0};
     case 0x004195A0: empty_cdecl_4195a0(); return {address, kVoid, 0};
@@ -1456,6 +1460,11 @@ int main(int argc, char** argv) {
       argument_pointers[1] = argument_buffers[0].data() +
           (vector.argument1_indirect_argument0_offset - 1);
     }
+    if (vector.address == 0x00426F52U || vector.address == 0x00426BD5U ||
+        vector.address == 0x00426C32U) {
+      caocao::native::seed_differential_game_status_state(
+          vector.address, vector.address == 0x00426F52U ? vector.argument1 : 0);
+    }
     const Row row = invoke(vector, object, argument_pointers);
     std::uint32_t indirect_argument0_offset_after_call = 0xffffffffU;
     if (has_indirect_argument0) {
@@ -1630,6 +1639,20 @@ int main(int argc, char** argv) {
       for (const std::uint16_t value : lookup.font_mask_words_49159a) {
         std::cout << std::setw(4) << value;
       }
+    }
+    if (vector.address == 0x00426F52U || vector.address == 0x00426BD5U ||
+        vector.address == 0x00426C32U) {
+      const auto status = caocao::native::game_status_snapshot();
+      for (const std::uint8_t value : status.state_bytes_49efb0) {
+        std::cout << std::setw(2) << static_cast<unsigned>(value);
+      }
+      for (const std::uint8_t value : status.age_bytes_498060) {
+        std::cout << std::setw(2) << static_cast<unsigned>(value);
+      }
+      for (const std::uint8_t value : status.objects_49cf68) {
+        std::cout << std::setw(2) << static_cast<unsigned>(value);
+      }
+      std::cout << std::setw(4) << status.selected_word_49cee4;
     }
     std::cout << '\n';
   }

@@ -1,0 +1,25 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+
+namespace caocao::native {
+
+struct GameStatusSnapshot {
+  std::array<std::uint8_t, 15> state_bytes_49efb0;
+  std::array<std::uint8_t, 15> age_bytes_498060;
+  std::array<std::uint8_t, 0x2000> objects_49cf68;
+  std::uint16_t selected_word_49cee4;
+};
+
+void age_game_status_slots_426f52(std::uint32_t target_slot) noexcept;
+void reset_game_status_objects_426bd5() noexcept;
+void reset_game_status_426c32() noexcept;
+
+GameStatusSnapshot game_status_snapshot() noexcept;
+void set_differential_game_status_value(std::uint32_t address,
+                                        std::uint32_t value) noexcept;
+void seed_differential_game_status_state(std::uint32_t function_address,
+                                         std::uint32_t variant) noexcept;
+
+}  // namespace caocao::native

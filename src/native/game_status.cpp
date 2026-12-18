@@ -1,0 +1,123 @@
+#include <caocao/native/game_status.hpp>
+
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/scalar_fields.hpp>
+
+#include <cstddef>
+#include <cstring>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::uint32_t kStateBase = 0x0049efb0U;
+constexpr std::uint32_t kAgeBase = 0x00498060U;
+constexpr std::uint32_t kObjectBase = 0x0049cf68U;
+constexpr std::uint32_t kSelectedWordAddress = 0x0049cee4U;
+constexpr std::size_t kSlotCount = 15;
+constexpr std::size_t kObjectCount = 0x80;
+constexpr std::size_t kObjectStride = 0x40;
+
+std::array<std::uint8_t, kSlotCount> state_bytes_49efb0{};
+std::array<std::uint8_t, kSlotCount> age_bytes_498060{};
+std::array<std::uint8_t, kObjectCount * kObjectStride> objects_49cf68{};
+std::uint16_t selected_word_49cee4 = 0xffffU;
+
+bool overlaps(std::uint32_t base, std::size_t size, std::uint32_t address,
+              std::size_t width) noexcept {
+  return address >= base && address - base <= size - width;
+}
+
+}  // namespace
+
+void age_game_status_slots_426f52(std::uint32_t target_slot) noexcept {
+  for (std::uint16_t index = 0; index < kSlotCount; ++index) {
+    if (static_cast<std::uint32_t>(index) == target_slot) {
+      age_bytes_498060[index] = 0;
+    } else if (state_bytes_49efb0[index] != 0xffU &&
+               age_bytes_498060[index] != 0xffU) {
+      ++age_bytes_498060[index];
+    }
+  }
+}
+
+void reset_game_status_objects_426bd5() noexcept {
+  for (std::size_t index = 0; index < kObjectCount; ++index) {
+    auto* object = objects_49cf68.data() + index * kObjectStride;
+    clear_word_42abf0(object);
+    store_u16_42af50(object, 0);
+    store_u32_4728a0(object, 0);
+  }
+}
+
+void reset_game_status_426c32() noexcept {
+  fill_byte_426a3c(state_bytes_49efb0.data(), kSlotCount, 0xffU);
+  fill_byte_426a3c(age_bytes_498060.data(), kSlotCount, 0U);
+  reset_game_status_objects_426bd5();
+  selected_word_49cee4 = 0xffffU;
+}
+
+GameStatusSnapshot game_status_snapshot() noexcept {
+  return {state_bytes_49efb0, age_bytes_498060, objects_49cf68,
+          selected_word_49cee4};
+}
+
+void set_differential_game_status_value(std::uint32_t address,
+                                        std::uint32_t value) noexcept {
+  if (overlaps(kStateBase, state_bytes_49efb0.size(), address,
+               sizeof(value))) {
+    const auto offset = static_cast<std::size_t>(address - kStateBase);
+    std::memcpy(state_bytes_49efb0.data() + offset, &value, sizeof(value));
+    return;
+  }
+  if (overlaps(kAgeBase, age_bytes_498060.size(), address, sizeof(value))) {
+    const auto offset = static_cast<std::size_t>(address - kAgeBase);
+    std::memcpy(age_bytes_498060.data() + offset, &value, sizeof(value));
+    return;
+  }
+  if (overlaps(kObjectBase, objects_49cf68.size(), address,
+               sizeof(value))) {
+    const auto offset = static_cast<std::size_t>(address - kObjectBase);
+    std::memcpy(objects_49cf68.data() + offset, &value, sizeof(value));
+    return;
+  }
+  if (address == kSelectedWordAddress) {
+    const auto word = static_cast<std::uint16_t>(value);
+    std::memcpy(&selected_word_49cee4, &word, sizeof(word));
+  }
+}
+
+void seed_differential_game_status_state(std::uint32_t function_address,
+                                         std::uint32_t variant) noexcept {
+  state_bytes_49efb0.fill(0xffU);
+  age_bytes_498060.fill(0U);
+  objects_49cf68.fill(0U);
+  selected_word_49cee4 = 0xffffU;
+
+  if (function_address == 0x00426f52U) {
+    if (variant == 1U) {
+      for (std::size_t index = 0; index < kSlotCount; ++index) {
+        state_bytes_49efb0[index] = static_cast<std::uint8_t>(index);
+        age_bytes_498060[index] = static_cast<std::uint8_t>(index * 17U);
+      }
+      state_bytes_49efb0[2] = 0xffU;
+      state_bytes_49efb0[7] = 0xffU;
+      age_bytes_498060[1] = 0xffU;
+      age_bytes_498060[5] = 0xfeU;
+    } else if (variant >= 2U) {
+      state_bytes_49efb0.fill(0U);
+      age_bytes_498060.fill(0xffU);
+    }
+    return;
+  }
+
+  for (std::size_t index = 0; index < kSlotCount; ++index) {
+    state_bytes_49efb0[index] = static_cast<std::uint8_t>(index * 7U + 3U);
+    age_bytes_498060[index] = static_cast<std::uint8_t>(index * 9U + 1U);
+  }
+  for (std::size_t index = 0; index < objects_49cf68.size(); ++index) {
+    objects_49cf68[index] = static_cast<std::uint8_t>(index * 13U + 5U);
+  }
+  selected_word_49cee4 = 0x1234U;
+}
+
+}  // namespace caocao::native

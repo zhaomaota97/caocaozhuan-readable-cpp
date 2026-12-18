@@ -74,6 +74,9 @@
 | `0x00479694` | Find a dword in the 512-entry table or return `0xFFFF` | `find_dword_table_index_479694` | `differential-verified` |
 | `0x00482F90` | Test indexed font bytes and mask words against required attribute bits | `font_attribute_test_482f90` | `differential-verified` |
 | `0x0040AF14` | Select an initialization descriptor by the low argument byte | `initialization_block_pointer_offset_40af14` | `differential-verified` |
+| `0x00426F52` | Age active status slots while resetting the selected slot to zero | `age_game_status_slots_426f52` | `differential-verified` |
+| `0x00426BD5` | Clear three constructor fields in each fixed status object | `reset_game_status_objects_426bd5` | `differential-verified` |
+| `0x00426C32` | Reset both status tables, the fixed objects and the selected-word sentinel | `reset_game_status_426c32` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
 The text-layout group has also passed 51 native differential vectors recorded
@@ -414,3 +417,12 @@ words, plus every initialization-descriptor branch. Module-relative descriptor
 returns are normalized only at the probe boundary. The complete scalar-call
 suite now passes 2,017 native/C++ snapshots with output SHA-256
 `2E601F44D81D1FDE9E316825E896FF2D7BAAD239A7E0F083E8FD3069B3194CB9`.
+
+The game-status functions `0x00426F52`, `0x00426BD5` and `0x00426C32` add six
+differential vectors covering target-slot reset, active-slot aging, `0xFF`
+saturation, a target outside the 16-bit slot range, and complete reset of all
+15 state bytes, 15 age bytes, 128 fixed `0x40`-byte objects and the
+`0x49CEE4` word. Native and C++ snapshots compare every one of the 8,224
+affected state bytes. The complete scalar-call suite now passes 2,023
+native/C++ snapshots with output SHA-256
+`99345E207F4474CA278EAAA175534DE5A8321CF2A12791B235E34F6343AB6DE9`.

@@ -8,6 +8,7 @@ add_library(caocao_core
   src/native/game_globals.cpp
   src/native/game_lookup_tables.cpp
   src/native/game_record.cpp
+  src/native/game_status.cpp
   src/native/image_memory.cpp
   src/native/input_queue.cpp
   src/native/memory_copy.cpp
@@ -144,6 +145,10 @@ if(BUILD_TESTING)
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)
   target_link_libraries(game_lookup_tables_test PRIVATE caocao_core)
   add_test(NAME game_lookup_tables COMMAND game_lookup_tables_test)
+
+  add_executable(game_status_test tests/game_status_test.cpp)
+  target_link_libraries(game_status_test PRIVATE caocao_core)
+  add_test(NAME game_status COMMAND game_status_test)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # These cases exercise native 32-bit object-pointer layouts directly.

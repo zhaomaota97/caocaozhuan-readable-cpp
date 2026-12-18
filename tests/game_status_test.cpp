@@ -1,0 +1,42 @@
+#include <caocao/native/game_status.hpp>
+
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+
+namespace {
+void check(std::uint32_t actual, std::uint32_t expected) {
+  if (actual != expected) std::abort();
+}
+}  // namespace
+
+int main() {
+  using namespace caocao::native;
+  seed_differential_game_status_state(0x00426f52U, 1U);
+  age_game_status_slots_426f52(3U);
+  auto state = game_status_snapshot();
+  check(state.age_bytes_498060[3], 0U);
+  check(state.age_bytes_498060[0], 1U);
+  check(state.age_bytes_498060[1], 0xffU);
+  check(state.age_bytes_498060[2], 34U);
+  check(state.age_bytes_498060[5], 0xffU);
+
+  seed_differential_game_status_state(0x00426bd5U, 0U);
+  reset_game_status_objects_426bd5();
+  state = game_status_snapshot();
+  for (std::size_t index = 0; index < 0x80; ++index) {
+    const auto offset = index * 0x40;
+    check(state.objects_49cf68[offset + 0x10], 0U);
+    check(state.objects_49cf68[offset + 0x28], 0U);
+    check(state.objects_49cf68[offset + 0x2e], 0U);
+  }
+
+  seed_differential_game_status_state(0x00426c32U, 0U);
+  reset_game_status_426c32();
+  state = game_status_snapshot();
+  for (const auto value : state.state_bytes_49efb0) check(value, 0xffU);
+  for (const auto value : state.age_bytes_498060) check(value, 0U);
+  check(state.selected_word_49cee4, 0xffffU);
+  return 0;
+}

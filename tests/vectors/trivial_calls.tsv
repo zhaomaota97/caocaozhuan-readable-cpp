@@ -2016,3 +2016,9 @@ initialization-block-40af14-two	0x0040AF14	0x00000002	0	0
 initialization-block-40af14-three	0x0040AF14	0x00000003	0	0
 initialization-block-40af14-fallback	0x0040AF14	0x00000004	0	0
 initialization-block-40af14-low-byte	0x0040AF14	0x00000100	0	0
+status-age-empty-426f52	0x00426F52	0x00000003	0x00000000	0x00000000
+status-age-active-426f52	0x00426F52	0x00000004	0x00000001	0x00000000
+status-age-saturated-426f52	0x00426F52	0x00000002	0x00000002	0x00000000
+status-age-out-of-word-426f52	0x00426F52	0x00010003	0x00000001	0x00000000
+status-objects-reset-426bd5	0x00426BD5	0	0	0
+status-tables-reset-426c32	0x00426C32	0	0	0
