@@ -272,6 +272,19 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(clear_first_u32_403320(self)), self)};
     case 0x0040B8C0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(clear_first_u32_40b8c0(self)), self)};
+    case 0x0040B0B8: return {address, kU32,
+        first_u32_equals_one_40b0b8(self)};
+    case 0x0040B0E8: return {address, kU32, selector_value_40b0e8(self)};
+    case 0x0040D9C4: return {address, kU8,
+        keyboard_byte_40d9c4(vector.argument0)};
+    case 0x0041A028: return {address, kU32,
+        object_bit_is_clear_41a028(self, vector.argument0)};
+    case 0x0041A058:
+      clear_object_bit_41a058(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x0041A07F:
+      set_object_bit_41a07f(self, vector.argument0);
+      return {address, kVoid, 0};
     case 0x0040BE00: store_u8_40be00(self, vector.argument0); return {address, kVoid, 0};
     case 0x0040BE20: store_u8_40be20(self, vector.argument0); return {address, kVoid, 0};
     case 0x0040BE40: return {address, kU32, field_u32_40be40(self)};

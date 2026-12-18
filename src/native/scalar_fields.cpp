@@ -51,6 +51,10 @@ std::uintptr_t load_pointer(const void* object, std::size_t offset) noexcept {
   return value;
 }
 
+std::uint32_t masked_bit(std::uint32_t bit) noexcept {
+  return 1U << (bit & 0x1fU);
+}
+
 }  // namespace
 
 void* clear_first_u32_403320(void* object) noexcept {
@@ -61,6 +65,38 @@ void* clear_first_u32_403320(void* object) noexcept {
 void* clear_first_u32_40b8c0(void* object) noexcept {
   store_u32(object, 0x00, 0);
   return object;
+}
+
+std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept {
+  return load_u32(object, 0x00) == 1 ? 1U : 0U;
+}
+
+std::uint32_t selector_value_40b0e8(const void* object) noexcept {
+  return static_cast<std::int32_t>(load_u32(object, 0x00)) < 4
+             ? 0x1abc0U
+             : 0xffffffffU;
+}
+
+std::uint8_t keyboard_byte_40d9c4(std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return byte < 0x57U ? 0xffU : static_cast<std::uint8_t>(byte - 0x57U);
+}
+
+std::uint32_t object_bit_is_clear_41a028(const void* object,
+                                        std::uint32_t bit) noexcept {
+  return (static_cast<std::uint32_t>(load_u8(object, 0x10)) &
+          masked_bit(bit)) == 0
+             ? 1U
+             : 0U;
+}
+
+void clear_object_bit_41a058(void* object, std::uint32_t bit) noexcept {
+  store_u8(object, 0x10, load_u8(object, 0x10) &
+                            ~masked_bit(bit));
+}
+
+void set_object_bit_41a07f(void* object, std::uint32_t bit) noexcept {
+  store_u8(object, 0x10, load_u8(object, 0x10) | masked_bit(bit));
 }
 
 void* initialize_u32_pair_40b73e(void* object, std::uint32_t first,

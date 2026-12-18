@@ -246,6 +246,12 @@ address	state	source	behaviour
 0x0042AAD0	differential-verified	src/native/exact_helpers.cpp	Return a pointer four bytes after the object
 0x0045F710	differential-verified	src/native/exact_helpers.cpp	Return the this pointer unchanged
 0x00403320	differential-verified	src/native/scalar_fields.cpp	Clear the first 32-bit field and return the object
+0x0040B0B8	differential-verified	src/native/scalar_fields.cpp	Return one only when the first 32-bit field equals one
+0x0040B0E8	differential-verified	src/native/scalar_fields.cpp	Return 0x1ABC0 for signed first fields below four and -1 otherwise
+0x0040D9C4	differential-verified	src/native/scalar_fields.cpp	Map a byte below 0x57 to 0xFF and otherwise subtract 0x57
+0x0041A028	differential-verified	src/native/scalar_fields.cpp	Return one only when the selected byte 0x10 bit is clear
+0x0041A058	differential-verified	src/native/scalar_fields.cpp	Clear the selected byte 0x10 bit using the x86 shift count mask
+0x0041A07F	differential-verified	src/native/scalar_fields.cpp	Set the selected byte 0x10 bit using the x86 shift count mask
 0x0040B8C0	differential-verified	src/native/scalar_fields.cpp	Clear the first 32-bit field and return the object
 0x0040BE00	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x00
 0x0040BE20	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x01

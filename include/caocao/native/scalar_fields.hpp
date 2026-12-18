@@ -6,6 +6,13 @@ namespace caocao::native {
 
 void* clear_first_u32_403320(void* object) noexcept;
 void* clear_first_u32_40b8c0(void* object) noexcept;
+std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept;
+std::uint32_t selector_value_40b0e8(const void* object) noexcept;
+std::uint8_t keyboard_byte_40d9c4(std::uint32_t value) noexcept;
+std::uint32_t object_bit_is_clear_41a028(const void* object,
+                                        std::uint32_t bit) noexcept;
+void clear_object_bit_41a058(void* object, std::uint32_t bit) noexcept;
+void set_object_bit_41a07f(void* object, std::uint32_t bit) noexcept;
 void* initialize_u32_pair_40b73e(void* object, std::uint32_t first,
                                  std::uint32_t second) noexcept;
 
