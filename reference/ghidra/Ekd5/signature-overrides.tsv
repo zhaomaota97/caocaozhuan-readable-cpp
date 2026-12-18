@@ -1,5 +1,6 @@
 address	return_type	calling_convention	evidence
 0x00401c88	u32	__fastcall	text.asm 00001E39 returns after 004019A4 with EAX intact
 0x00402574	u32	WINAPI	CreateThread callback; text.asm 000025A8 loads EAX from [self] and ret 4
+0x00418f49	u32	__fastcall	text.asm 00018F49 tail-returns 004192C5 result with EAX intact
 0x00419184	u32	__fastcall	text.asm 000191A4 tail-returns 00419102 result
 0x00480fe0	u32	__cdecl	text.asm 00080FE0 passes size to 004828B0 and EAX contains its return

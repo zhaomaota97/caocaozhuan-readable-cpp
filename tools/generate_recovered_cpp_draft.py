@@ -9,6 +9,7 @@ being reported as verified translation.
 import argparse
 import csv
 import re
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +20,7 @@ INFERRED_OVERRIDES = (ROOT / 'reference' / 'ghidra' / 'Ekd5'
                       / 'signature-overrides-inferred.tsv')
 CALLS = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'calls.tsv'
 FUNCTIONS = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'functions.tsv'
+TEXT_ASM = ROOT / 'reference' / 'recovered' / 'Ekd5' / 'text.asm'
 
 GHIDRA_TYPE_NAMES = {
     'tagDRAWTEXTPARAMS': 'DRAWTEXTPARAMS',
@@ -278,7 +280,234 @@ def split_record(path, overrides):
     return header, header + text[brace:]
 
 
+@lru_cache(maxsize=1)
+def load_native_instructions():
+    instructions = {}
+    pattern = re.compile(r'^\s*DB\b.*;\s*([0-9A-Fa-f]{8})\s+(.*)$')
+    for line in TEXT_ASM.read_text(encoding='utf-8').splitlines():
+        match = pattern.match(line)
+        if match:
+            instructions[int(match.group(1), 16)] = match.group(2).strip()
+    return instructions
+
+
+def native_tail_call_preserves_eax(address):
+    '''Return true only for a straight-line wrapper whose final call result
+    remains in EAX until RET. This is deliberately narrow: branchy functions
+    require per-path analysis instead of this mechanical proof.'''
+    instructions = load_native_instructions()
+    native_address = int(address, 16) - 0x00400000
+    ordered = []
+    cursor = native_address
+    while cursor in instructions:
+        instruction = instructions[cursor]
+        ordered.append(instruction)
+        opcode = instruction.split(None, 1)[0].lower()
+        if opcode == 'ret' or instruction.lower().startswith('ret '):
+            break
+        if opcode in {'jmp', 'je', 'jne', 'jz', 'jnz', 'ja', 'jae', 'jb',
+                      'jbe', 'jg', 'jge', 'jl', 'jle', 'jo', 'jno', 'js',
+                      'jns', 'jp', 'jnp', 'jcxz', 'jecxz'}:
+            return False
+        cursor += 1
+        while cursor not in instructions and cursor < native_address + 0x400:
+            cursor += 1
+        if cursor >= native_address + 0x400:
+            return False
+    else:
+        return False
+
+    call_indexes = [index for index, item in enumerate(ordered)
+                    if item.lower().startswith('call ')]
+    if len(call_indexes) != 1 or call_indexes[0] >= len(ordered) - 1:
+        return False
+    for instruction in ordered[call_indexes[0] + 1:-1]:
+        lowered = instruction.lower()
+        if lowered in {'nop', 'leave', 'mov esp, ebp'}:
+            continue
+        if lowered.startswith('add esp, '):
+            continue
+        if lowered.startswith('pop '):
+            if lowered[4:].strip() in {'eax', 'rax'}:
+                return False
+            continue
+        return False
+    return True
+
+
+def repair_nonvoid_tail_call(body, address):
+    '''Preserve the native EAX return when Ghidra emitted a non-void wrapper
+    as `call(...); return;`. The assembly walk above is the semantic proof.'''
+    header = body.split('{', 1)[0]
+    name = function_name(header)
+    declaration = header[:header.find(name)]
+    if re.search(r'\bvoid\b', declaration):
+        return body
+    match = re.search(
+        r'(?m)^([ \t]+)([A-Za-z_][A-Za-z0-9_]*)\(([^\n;]*)\);\n'
+        r'([ \t]*)return;\n(}\s*)$', body)
+    if not match or not native_tail_call_preserves_eax(address):
+        return body
+    indent, callee, arguments, return_indent, closing = match.groups()
+    return (body[:match.start()] + f'{indent}return {callee}({arguments});\n'
+            + return_indent + closing)
+
+
+STACK_LOCAL_NAME = re.compile(
+    r'^(?:local|[a-z]{1,3}Stack)_([0-9A-Fa-f]+)$')
+STACK_LOCAL_DECL = re.compile(
+    r'^(\s*)([A-Za-z_][A-Za-z0-9_]*(?:\s+[A-Za-z_][A-Za-z0-9_]*)*'
+    r'(?:\s*\*)?)\s+([A-Za-z_][A-Za-z0-9_]*)'
+    r'\s*((?:\[[^\]\n]+\])*)\s*;\s*$')
+NOT_A_DECLARATION = {
+    'break', 'case', 'continue', 'default', 'do', 'else', 'for', 'goto',
+    'if', 'return', 'switch', 'while'
+}
+
+
+def preserve_ghidra_stack_layout(body, address):
+    '''Keep Ghidra's fake stack variables at their native relative offsets.
+
+    Ghidra emits adjacent frame slots as unrelated locals such as local_408
+    and uStack_407. Once an address is taken, the compiler may otherwise place
+    those objects non-contiguously and external APIs overwrite unrelated
+    storage. A byte arena plus offset-based lvalue macros preserves aliasing.
+    '''
+    lines = body.splitlines()
+    declarations = []
+    for index, line in enumerate(lines):
+        match = STACK_LOCAL_DECL.match(line)
+        if not match:
+            continue
+        if match.group(2).split()[0].lower() in NOT_A_DECLARATION:
+            continue
+        name = match.group(3)
+        stack_name = STACK_LOCAL_NAME.match(name)
+        if not stack_name:
+            continue
+        declarations.append((index, name, int(stack_name.group(1), 16),
+                             match.group(2).strip(), match.group(4)))
+    if not declarations:
+        return body
+
+    highest = max(item[2] for item in declarations)
+    lowest = min(item[2] for item in declarations)
+    arena_name = f'GhidraLocals_{address}'
+    lowest_sizes = [
+        f'sizeof({type_text}{array_suffix})'
+        for _, _, offset, type_text, array_suffix in declarations
+        if offset == lowest
+    ]
+    tail_size = lowest_sizes[0]
+    for candidate in lowest_sizes[1:]:
+        tail_size = f'({tail_size} > {candidate} ? {tail_size} : {candidate})'
+    definitions = [
+        f'  u8 {arena_name}[0x{highest - lowest:x} + {tail_size}];'
+    ]
+    for _, name, offset, type_text, array_suffix in sorted(
+            declarations, key=lambda item: item[2], reverse=True):
+        delta = highest - offset
+        if array_suffix:
+            expression = (f'(*(%s (*)%s)(%s + 0x%x))'
+                          % (type_text, array_suffix, arena_name, delta))
+        else:
+            expression = f'(*(%s *)(%s + 0x%x))' % (
+                type_text, arena_name, delta)
+        definitions.append(f'#define {name} {expression}')
+
+    remove = {item[0] for item in declarations}
+    for index in remove:
+        lines[index] = ''
+    brace = next((index for index, line in enumerate(lines) if '{' in line), -1)
+    if brace < 0 or not lines or '}' not in lines[-1]:
+        raise ValueError(f'{address}: cannot place preserved stack arena')
+    lines[brace + 1:brace + 1] = definitions
+    lines[-1:-1] = [f'#undef {name}' for _, name, _, _, _ in declarations]
+    return '\n'.join(lines) + ('\n' if body.endswith('\n') else '')
+
+
 def convert(body, address):
+    if address == '00425c60':
+        header = '__declspec(noinline) ' + body.split('{', 1)[0].strip()
+        return (
+            header + ' {\n'
+            '  static const u32 application_cursors[12] = {\n'
+            '    0x7b, 0x7f, 0x79, 0x78, 0x7a, 0x75,\n'
+            '    0x76, 0x74, 0x73, 0x77, 0x7d, 0x7e\n'
+            '  };\n'
+            '  static const u32 system_cursors[12] = {\n'
+            '    0x7f00, 0x7f01, 0x7f02, 0x7f03, 0x7f04, 0x7f82,\n'
+            '    0x7f83, 0x7f84, 0x7f85, 0x7f86, 0x7f88, 0x7f8a\n'
+            '  };\n'
+            '  unsigned index;\n'
+            '  u32 result = 1;\n'
+            '  GhidraTrace(0x00425c60u);\n'
+            '  GhidraTraceFrame(0x00425c60u, "entry");\n'
+            '  for (index = 0; index < 12; ++index) {\n'
+            '    (&DAT_00497ff0)[index] = (u32)GhidraLoadCursorA(\n'
+            '        DAT_004b6a60, (LPCSTR)(uintptr_t)application_cursors[index]);\n'
+            '    GhidraTraceProbe("after-load-cursor");\n'
+            '    if ((&DAT_00497ff0)[index] == 0) {\n'
+            '      result = 0;\n'
+            '      goto done;\n'
+            '    }\n'
+            '  }\n'
+            '  for (index = 0; index < 12; ++index) {\n'
+            '    (&DAT_00497ff0)[index + 12] = (u32)GhidraLoadCursorA(\n'
+            '        NULL, (LPCSTR)(uintptr_t)system_cursors[index]);\n'
+            '    if ((&DAT_00497ff0)[index + 12] == 0) {\n'
+            '      result = 0;\n'
+            '      goto done;\n'
+            '    }\n'
+            '  }\n'
+            'done:\n'
+            '  GhidraTraceFrame(0x00425c60u, "return");\n'
+            '  return result;\n'
+            '}\n'
+        )
+    if address == '00482890':
+        header = body.split('{', 1)[0].strip()
+        return (
+            header + ' {\n'
+            '  GhidraTrace(0x00482890u);\n'
+            '  return (u32)FUN_004828b0(param_1, DAT_004bd00c);\n'
+            '}\n'
+        )
+    if address == '00482900':
+        header = body.split('{', 1)[0].strip()
+        return (
+            header + ' {\n'
+            '  GhidraTrace(0x00482900u);\n'
+            '  const u32 blocks = (param_1 + 0xfu) >> 4;\n'
+            '  const u32 bytes = (param_1 + 0xfu) & 0xfffffff0u;\n'
+            '  int *block;\n'
+            '  if (bytes <= DAT_0049158c) {\n'
+            '    block = FUN_00484200(blocks);\n'
+            '    if (block != NULL) return (u32)block;\n'
+            '  }\n'
+            '  return (u32)HeapAlloc(DAT_004bd764, 0, bytes);\n'
+            '}\n'
+        )
+    if address == '0047ec2b':
+        header = body.split('{', 1)[0].strip()
+        return (
+            header + ' {\n'
+            '  GhidraTrace(0x0047ec2bu);\n'
+            '  RECT work_area;\n'
+            '  int width;\n'
+            '  int height;\n'
+            '  if (!SystemParametersInfoA(SPI_GETWORKAREA, 0, &work_area, 0)) {\n'
+            '    width = GetSystemMetrics(SM_CXSCREEN);\n'
+            '    height = GetSystemMetrics(SM_CYSCREEN);\n'
+            '  } else {\n'
+            '    width = work_area.right;\n'
+            '    height = work_area.bottom;\n'
+            '  }\n'
+            '  *param_1 = width;\n'
+            '  *param_2 = height - (GetSystemMetrics(SM_CYCAPTION) +\n'
+            '                       GetSystemMetrics(SM_CYSIZEFRAME));\n'
+            '}\n'
+        )
     if address == '00480bd0':
         header = '__declspec(naked) ' + body.split('{', 1)[0].strip()
         return (
@@ -361,6 +590,7 @@ def convert(body, address):
     body = replace_cpp_symbols(body, address)
     body = body.replace('DdeClientTransaction', 'Ghidra_DdeClientTransaction')
     body = body.replace('RtlUnwind', 'Ghidra_RtlUnwind')
+    body = body.replace('LoadCursorA(', 'GhidraLoadCursorA(')
     body = re.sub(r'\bthis\b', 'self', body)
     body = body.replace('__thiscall', '__fastcall')
     body = body.replace('int3()', 'GhidraTrap()')
@@ -396,7 +626,118 @@ def convert(body, address):
     body = re.sub(
         r'((?:DAT_[0-9A-Fa-f]{8})\s*=\s*)(GetProcAddress\([^;]+\));',
         r'\1(NativeFunction)\2;', body)
-    return body
+    if address == '00475264':
+        body = body.replace(
+            '  int local_5c;\n  int local_58;\n  int local_54;\n  int local_50;\n',
+            '  RECT local_5c;\n')
+        body = body.replace('(local_54 - local_5c)',
+                            '(local_5c.right - local_5c.left)')
+        body = body.replace('(local_50 - local_58)',
+                            '(local_5c.bottom - local_5c.top)')
+        body = body.replace('local_54', 'local_5c.right')
+        body = body.replace('local_58', 'local_5c.top')
+        body = body.replace('local_50', 'local_5c.bottom')
+        body = body.replace('local_5c.right - local_5c,',
+                            'local_5c.right - local_5c.left,')
+        body = body.replace('local_5c.right - local_5c >>',
+                            'local_5c.right - local_5c.left >>')
+        for call, phase in (
+            ('local_14 = FindWindowA(&DAT_0048e848,(LPCSTR)0x0);',
+             'after-find-window'),
+            ('FUN_0047ec2b(&local_c,&local_8);',
+             'after-47ec2b'),
+            ('FUN_0047b410(local_48,local_10);',
+             'after-47b410'),
+        ):
+            body = body.replace(
+                call, call + f'\n        GhidraTraceProbe("{phase}");')
+        body = body.replace(
+            'SystemParametersInfoA(0x30,0,&local_5c,0);',
+            'SystemParametersInfoA(0x30,0,&local_5c,0);\n'
+            '        GhidraTraceProbe("after-spi");')
+        create_window = (
+            'DAT_004b6a68 = CreateWindowExA(0,&DAT_0048e848,&DAT_0048e848,'
+            '0x23f0000,-0x80000000,-0x80000000\n'
+            '                                     ,-0x80000000,-0x80000000,'
+            '(HWND)0x0,(HMENU)0x0,param_1,\n'
+            '                                     (LPVOID)0x0);')
+        body = body.replace(
+            create_window,
+            create_window + '\n        GhidraTraceProbe("after-create-window");')
+        for call, phase in (
+            ('FUN_0047ca88(DAT_004b6a68,local_68,local_6c,1);',
+             'after-47ca88'),
+            ('FUN_0047b739(local_54 - local_5c,local_50 - local_58);',
+             'after-47b739'),
+            ('FUN_0047cae3(0);',
+             'after-47cae3'),
+            ('FUN_0047ec82(DAT_0048e858,local_70 + -0x28,0);',
+             'before-second-47ec82'),
+        ):
+            body = body.replace(
+                call, call + f'\n        GhidraTraceProbe("{phase}");')
+        body = body.replace(
+            'FUN_0047ec82(DAT_0048e858,local_70 + -0x28,0);',
+            'GhidraTraceProbe("before-first-47ec82");\n'
+            '        FUN_0047ec82(DAT_0048e858,local_70 + -0x28,0);\n'
+            '        GhidraTraceProbe("after-47ec82");')
+        body = body.replace(
+            'iVar4 = FUN_00425c60();',
+            'GhidraProbeAddress = (uintptr_t)_AddressOfReturnAddress();\n'
+            '        GhidraTraceProbe("before-cursor-call");\n'
+            '        iVar4 = FUN_00425c60();\n'
+            '        GhidraTraceProbe("after-cursor-call");\n'
+            '        GhidraTraceFrame(0x00475264u, "cursor-return");')
+    if address == '004755b4':
+        body = body.replace(
+            'iVar1 = FUN_00475264(param_1,param_2);',
+            'iVar1 = FUN_00475264(param_1,param_2);\n'
+            '  GhidraTraceFrame(0x004755b4u, "window-return");')
+    if address == '004817e0':
+        body = body.replace(
+            'UVar5 = FUN_004755b4(pHVar4,iVar3);',
+            'UVar5 = FUN_004755b4(pHVar4,iVar3);\n'
+            '  GhidraTraceFrame(0x004817e0u, "winmain-return");')
+    if address == '0047ec82':
+        body = body.replace(
+            'BVar1 = SystemParametersInfoA(0x30,0,&local_20,0);',
+            'GhidraTraceProbe("47ec82-before-spi");\n'
+            '    BVar1 = SystemParametersInfoA(0x30,0,&local_20,0);\n'
+            '    GhidraTraceProbe("47ec82-after-spi");')
+        body = body.replace(
+            'SetWindowPos((HWND)(&DAT_004bbe80)[DAT_004bd044],(HWND)0x0,0,0,iVar2,param_2,6);',
+            'GhidraTraceProbe("47ec82-before-setwindowpos");\n'
+            '      SetWindowPos((HWND)(&DAT_004bbe80)[DAT_004bd044],(HWND)0x0,0,0,iVar2,param_2,6);\n'
+            '      GhidraTraceProbe("47ec82-after-setwindowpos");')
+        body = body.replace(
+            'GetClientRect((HWND)(&DAT_004bbe80)[DAT_004bd044],&local_20);',
+            'GetClientRect((HWND)(&DAT_004bbe80)[DAT_004bd044],&local_20);\n'
+            '      GhidraTraceProbe("47ec82-after-getclientrect");')
+        body = body.replace(
+            'GetWindowRect((HWND)(&DAT_004bbe80)[DAT_004bd044],&local_20);',
+            'GetWindowRect((HWND)(&DAT_004bbe80)[DAT_004bd044],&local_20);\n'
+            '    GhidraTraceProbe("47ec82-after-getwindowrect");')
+        body = body.replace(
+            'MoveWindow((HWND)(&DAT_004bbe80)[DAT_004bd044],local_20.left,local_20.top,iVar2,nHeight,1);',
+            'MoveWindow((HWND)(&DAT_004bbe80)[DAT_004bd044],local_20.left,local_20.top,iVar2,nHeight,1);\n'
+            '    GhidraTraceProbe("47ec82-after-movewindow");')
+    body = preserve_ghidra_stack_layout(body, address)
+    brace = body.find('{')
+    if brace < 0:
+        raise ValueError(f'{address}: function body has no opening brace')
+    frame_trace = ''
+    if address == '00475264':
+        frame_trace = (
+            '\n  GhidraProbeAddress = (uintptr_t)_AddressOfReturnAddress();'
+            '\n  GhidraTraceFrame(0x00475264u, "entry");'
+            '\n  GhidraTraceProbe("entry");')
+    elif address in {'004755b4', '004817e0'}:
+        frame_trace = (f'\n  GhidraTraceFrame(0x{address}u, "entry");')
+    elif address == '0047ec82':
+        frame_trace = '\n  GhidraTraceProbe("47ec82-entry");'
+    body = repair_nonvoid_tail_call(body, address)
+    return (body[:brace + 1] + f'\n  GhidraTrace(0x{address}u);'
+            + frame_trace + body[brace + 1:])
 
 
 def function_name(header):

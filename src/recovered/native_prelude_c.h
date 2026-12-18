@@ -59,6 +59,72 @@ static void* ExceptionList = NULL;
 static u32 GhidraUnresolvedStackWord = 0;
 static void* GhidraImageBase = (void *)(uintptr_t)0x00400000u;
 static const uintptr_t GhidraPreferredImageBase = 0x00400000u;
+static int GhidraTraceEnabled = 0;
+static volatile uintptr_t GhidraProbeAddress = 0;
+
+void GhidraSetNativeTrace(int enabled)
+{
+    GhidraTraceEnabled = enabled;
+}
+
+static __forceinline void GhidraTrace(u32 address)
+{
+    if (GhidraTraceEnabled) {
+        fprintf(stderr, "native-trace %08lx\n", (unsigned long)address);
+        fflush(stderr);
+    }
+}
+
+static __forceinline HCURSOR GhidraLoadCursorA(HINSTANCE instance,
+                                                LPCSTR name)
+{
+    HCURSOR cursor;
+    DWORD error;
+    if (GhidraTraceEnabled) {
+        fprintf(stderr, "native-load-cursor instance=%p name=%p\n",
+                (void *)instance, (const void *)name);
+        fflush(stderr);
+    }
+    SetLastError(ERROR_SUCCESS);
+    cursor = LoadCursorA(instance, name);
+    error = GetLastError();
+    if (GhidraTraceEnabled) {
+        fprintf(stderr, "native-load-cursor result=%p error=%lu\n",
+                (void *)cursor, (unsigned long)error);
+        fflush(stderr);
+    }
+    return cursor;
+}
+
+static __forceinline void GhidraTraceFrame(u32 address, const char *phase)
+{
+    void *slot = _AddressOfReturnAddress();
+    void *return_address = _ReturnAddress();
+    u32 frame_pointer;
+    u32 stack_pointer;
+    __asm mov frame_pointer, ebp
+    __asm mov stack_pointer, esp
+    if (GhidraTraceEnabled) {
+        fprintf(stderr,
+                "native-frame %08lx %s return=%p slot=%p value=%08lx "
+                "ebp=%08lx esp=%08lx\n",
+                (unsigned long)address, phase, return_address, slot,
+                (unsigned long)*(uintptr_t *)slot,
+                (unsigned long)frame_pointer,
+                (unsigned long)stack_pointer);
+        fflush(stderr);
+    }
+}
+
+static __forceinline void GhidraTraceProbe(const char *phase)
+{
+    if (GhidraTraceEnabled) {
+        fprintf(stderr, "native-probe %s address=%08lx value=%08lx\n",
+                phase, (unsigned long)GhidraProbeAddress,
+                (unsigned long)*(volatile uintptr_t *)GhidraProbeAddress);
+        fflush(stderr);
+    }
+}
 
 void GhidraSetNativeImageBase(void *base)
 {

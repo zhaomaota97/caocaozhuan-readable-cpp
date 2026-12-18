@@ -39,6 +39,21 @@ inline thread_local void* ExceptionList = nullptr;
 inline thread_local u32 GhidraUnresolvedStackWord = 0;
 inline void* GhidraImageBase = reinterpret_cast<void *>(std::uintptr_t{0x00400000u});
 inline constexpr std::uintptr_t GhidraPreferredImageBase = 0x00400000u;
+inline bool GhidraTraceEnabled = false;
+
+inline void GhidraSetNativeTrace(bool enabled)
+{
+    GhidraTraceEnabled = enabled;
+}
+
+inline void GhidraTrace(u32 address)
+{
+    if (GhidraTraceEnabled) {
+        std::fprintf(stderr, "native-trace %08lx\n",
+                     static_cast<unsigned long>(address));
+        std::fflush(stderr);
+    }
+}
 
 inline void GhidraSetNativeImageBase(void *base)
 {

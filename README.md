@@ -57,6 +57,15 @@ rewriting the game logic again.
 ## Current status
 
 The repository is at the reconstruction baseline, not a completed game.
+The 32-bit native reconstruction host now reaches and sustains its Win32
+message loop. A trace-verified bootstrap releases the unavoidable
+`0x00400000` loader reservation, maps the relocation-free original image at its
+canonical address, binds its imports, and executes the recovered startup chain
+through creation of the hidden `三国志曹操传` main window and `SmallMap` child.
+Mechanical generation now also preserves non-void tail-call results and
+Ghidra-implied stack object offsets, including contiguous structures consumed
+through API pointers. Resource-module identity, rendering, audio, input and
+native differential coverage remain unfinished.
 Three hundred sixty-five native functions have passed differential snapshots against
 the shipped executable: eleven text-layout functions, forty record/configuration
 accessors, twenty-nine exact trivial entry points, one hundred thirty-four scalar

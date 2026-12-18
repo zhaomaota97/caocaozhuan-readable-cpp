@@ -1,45 +1,524 @@
+#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <tlhelp32.h>
 
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 void GhidraSetNativeImageBase(void *base);
+void GhidraSetNativeTrace(int enabled);
 void Native_004817e0(void);
 
-enum { PreferredBase = 0x00400000 };
+enum {
+    PreferredBase = 0x00400000,
+    NativeAddressReservationSize = 0x01000000,
+    HostExitOk = 0,
+    HostExitUsage = 2,
+    HostExitImage = 3,
+    HostExitImports = 4,
+    HostExitNativeException = 5
+};
 
-int main(int argc, char **argv)
-{
-    HANDLE file;
+typedef struct NativeImage {
+    BYTE *base;
     DWORD size;
-    DWORD total = 0;
-    void *image;
-    DWORD copied;
+    IMAGE_NT_HEADERS32 *nt;
+} NativeImage;
 
-    if (argc < 2) return 2;
-    file = CreateFileA(argv[1], GENERIC_READ, FILE_SHARE_READ, NULL,
-                       OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return 2;
-    size = GetFileSize(file, NULL);
-    image = VirtualAlloc((void *)(uintptr_t)PreferredBase, size,
-                         MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
-    if (image == NULL) {
-        CloseHandle(file);
-        return 3;
+static void report_error(const char *message, const char *detail)
+{
+    fprintf(stderr, "caocao_remake: %s", message);
+    if (detail != NULL) {
+        fprintf(stderr, ": %s (error %lu)", detail, GetLastError());
     }
-    while (total < size) {
-        if (!ReadFile(file, (uint8_t *)image + total, size - total,
-                      &copied, NULL)) {
-            CloseHandle(file);
-            return 2;
+    fputc('\n', stderr);
+    fflush(stderr);
+}
+
+static int report_native_exception(PEXCEPTION_POINTERS exception)
+{
+    CONTEXT *context = exception->ContextRecord;
+    unsigned index;
+    fprintf(stderr,
+            "native-exception code=%08lx address=%p eip=%08lx "
+            "eax=%08lx ebx=%08lx ecx=%08lx edx=%08lx "
+            "esi=%08lx edi=%08lx ebp=%08lx esp=%08lx\n",
+            (unsigned long)exception->ExceptionRecord->ExceptionCode,
+            exception->ExceptionRecord->ExceptionAddress,
+            (unsigned long)context->Eip, (unsigned long)context->Eax,
+            (unsigned long)context->Ebx, (unsigned long)context->Ecx,
+            (unsigned long)context->Edx, (unsigned long)context->Esi,
+            (unsigned long)context->Edi, (unsigned long)context->Ebp,
+            (unsigned long)context->Esp);
+    fputs("native-stack", stderr);
+    for (index = 0; index < 32; ++index) {
+        fprintf(stderr, " %08lx",
+                (unsigned long)((DWORD *)(uintptr_t)context->Esp)[index]);
+    }
+    fputc('\n', stderr);
+    fflush(stderr);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
+static void report_region(const void *address)
+{
+    MEMORY_BASIC_INFORMATION information;
+    HMODULE module = NULL;
+    char mapped_name[MAX_PATH];
+    if (VirtualQuery(address, &information, sizeof(information)) == 0) {
+        report_error("cannot query native preferred region", NULL);
+        return;
+    }
+    fprintf(stderr,
+            "native-region address=%p base=%p allocation=%p size=%08lx "
+            "state=%08lx protect=%08lx type=%08lx\n",
+            address, information.BaseAddress, information.AllocationBase,
+            (unsigned long)information.RegionSize,
+            (unsigned long)information.State,
+            (unsigned long)information.Protect,
+            (unsigned long)information.Type);
+    {
+        typedef DWORD (WINAPI *MappedNameFunction)(
+            HANDLE, LPVOID, LPSTR, DWORD);
+        HMODULE psapi = LoadLibraryA("psapi.dll");
+        MappedNameFunction mapped_name_function = psapi == NULL ? NULL :
+            (MappedNameFunction)(void *)GetProcAddress(psapi,
+                                                       "GetMappedFileNameA");
+        if (mapped_name_function != NULL &&
+            mapped_name_function(GetCurrentProcess(), (LPVOID)address,
+                                 mapped_name, MAX_PATH) != 0) {
+            fprintf(stderr, "native-region mapped-name=%s\n", mapped_name);
         }
-        if (copied == 0) break;
+    }
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                           GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           (LPCSTR)address, &module)) {
+        char module_path[MAX_PATH];
+        DWORD length = GetModuleFileNameA(module, module_path, MAX_PATH);
+        if (length != 0) {
+            module_path[length < MAX_PATH ? length : MAX_PATH - 1] = 0;
+            fprintf(stderr, "native-region module=%p path=%s\n",
+                    (void *)module, module_path);
+        }
+    }
+    {
+        HANDLE snapshot = CreateToolhelp32Snapshot(
+            TH32CS_SNAPMODULE, GetCurrentProcessId());
+        MODULEENTRY32 entry;
+        if (snapshot != INVALID_HANDLE_VALUE) {
+            entry.dwSize = sizeof(entry);
+            if (Module32First(snapshot, &entry)) {
+                do {
+                    uintptr_t start = (uintptr_t)entry.modBaseAddr;
+                    uintptr_t end = start + entry.modBaseSize;
+                    if ((uintptr_t)address >= start &&
+                        (uintptr_t)address < end) {
+                        fprintf(stderr,
+                                "native-region toolhelp=%p size=%08lx path=%s\n",
+                                entry.modBaseAddr,
+                                (unsigned long)entry.modBaseSize,
+                                entry.szExePath);
+                    }
+                } while (Module32Next(snapshot, &entry));
+            }
+            CloseHandle(snapshot);
+        }
+    }
+    fflush(stderr);
+}
+
+static int read_exact(HANDLE file, BYTE *data, DWORD size, const char *path)
+{
+    DWORD total = 0;
+    while (total < size) {
+        DWORD copied = 0;
+        if (!ReadFile(file, data + total, size - total, &copied, NULL) ||
+            copied == 0) {
+            report_error("cannot read native image", path);
+            return 0;
+        }
         total += copied;
     }
+    return 1;
+}
+
+static int validate_headers(const BYTE *data, DWORD file_size,
+                            DWORD available_size,
+                            const IMAGE_NT_HEADERS32 **nt_out)
+{
+    const IMAGE_DOS_HEADER *dos = (const IMAGE_DOS_HEADER *)data;
+    const IMAGE_NT_HEADERS32 *nt;
+    DWORD nt_offset;
+
+    if (dos->e_magic != IMAGE_DOS_SIGNATURE) {
+        report_error("native image has no DOS signature", NULL);
+        return 0;
+    }
+    nt_offset = (DWORD)dos->e_lfanew;
+    if (file_size < sizeof(IMAGE_DOS_HEADER) ||
+        available_size < sizeof(IMAGE_DOS_HEADER) ||
+        nt_offset > file_size - sizeof(IMAGE_NT_HEADERS32) ||
+        nt_offset > available_size - sizeof(IMAGE_NT_HEADERS32)) {
+        report_error("native PE header lies outside the image", NULL);
+        return 0;
+    }
+    nt = (const IMAGE_NT_HEADERS32 *)(data + nt_offset);
+    if (nt->Signature != IMAGE_NT_SIGNATURE ||
+        nt->FileHeader.Machine != IMAGE_FILE_MACHINE_I386) {
+        report_error("native image is not a PE32 i386 image", NULL);
+        return 0;
+    }
+    if (nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR32_MAGIC) {
+        report_error("native image has an unsupported optional header", NULL);
+        return 0;
+    }
+    if (nt->OptionalHeader.SizeOfImage < nt->OptionalHeader.SizeOfHeaders ||
+        nt->OptionalHeader.SizeOfImage > 0x08000000u) {
+        report_error("native image has an invalid mapped size", NULL);
+        return 0;
+    }
+    *nt_out = nt;
+    return 1;
+}
+
+static int load_native_image(const char *path, NativeImage *image)
+{
+    HANDLE file;
+    BYTE headers[0x1000];
+    DWORD high = 0;
+    DWORD file_size;
+    DWORD header_size;
+    DWORD moved;
+    const IMAGE_NT_HEADERS32 *nt = NULL;
+    size_t nt_offset = 0;
+    BYTE *mapped;
+    MEMORY_BASIC_INFORMATION reservation;
+    int startup_reserved = 0;
+
+    file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
+                       OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE) {
+        report_error("cannot open native image", path);
+        return 0;
+    }
+    file_size = GetFileSize(file, &high);
+    if (file_size == INVALID_FILE_SIZE || high != 0 ||
+        file_size < sizeof(IMAGE_DOS_HEADER)) {
+        report_error("invalid native image size", path);
+        CloseHandle(file);
+        return 0;
+    }
+    header_size = file_size < sizeof(headers) ? file_size : sizeof(headers);
+    if (!read_exact(file, headers, header_size, path) ||
+        !validate_headers(headers, file_size, header_size, &nt)) {
+        CloseHandle(file);
+        return 0;
+    }
+    nt_offset = (size_t)((const BYTE *)nt - headers);
+    if (header_size < sizeof(*nt) ||
+        nt_offset > header_size - sizeof(*nt)) {
+        report_error("native PE header exceeds the inspected header window",
+                     path);
+        CloseHandle(file);
+        return 0;
+    }
+
+    /* The extractor emits an already section-mapped image. Refuse ambiguous
+       input rather than silently treating a disk-layout PE as one. */
+    if (file_size != nt->OptionalHeader.SizeOfImage) {
+        report_error("input must be the mapped image produced by "
+                     "tools/extract_native_image.py", path);
+        CloseHandle(file);
+        return 0;
+    }
+
+    /* This canonical image has no base relocation directory. Loading it at a
+       different address would make every absolute native pointer invalid. */
+    if (nt->OptionalHeader.ImageBase != PreferredBase) {
+        report_error("native image has an unexpected preferred base", path);
+        CloseHandle(file);
+        return 0;
+    }
+    if (file_size > NativeAddressReservationSize) {
+        report_error("native image exceeds the startup address reservation",
+                     path);
+        CloseHandle(file);
+        return 0;
+    }
+    /* NativeEntry reserves this exact range before the CRT runs. On Windows
+       a manual reservation can report a null AllocationBase even though the
+       range starts at the requested address, so verify the exact range and
+       state rather than relying on that field. */
+    if (VirtualQuery((const void *)(uintptr_t)PreferredBase,
+                     &reservation, sizeof(reservation)) ==
+            sizeof(reservation) &&
+        reservation.BaseAddress == (void *)(uintptr_t)PreferredBase &&
+        reservation.State == MEM_RESERVE &&
+        reservation.RegionSize >= file_size) {
+        startup_reserved = 1;
+    }
+    mapped = (BYTE *)VirtualAlloc(
+        (void *)(uintptr_t)PreferredBase, file_size,
+        startup_reserved ? MEM_COMMIT : (MEM_RESERVE | MEM_COMMIT),
+        PAGE_EXECUTE_READWRITE);
+    if (mapped == NULL) {
+        report_region((const void *)(uintptr_t)PreferredBase);
+        report_error("cannot reserve the native preferred-base image", path);
+        CloseHandle(file);
+        return 0;
+    }
+    moved = SetFilePointer(file, 0, NULL, FILE_BEGIN);
+    if (moved == INVALID_SET_FILE_POINTER && GetLastError() != ERROR_SUCCESS) {
+        report_error("cannot rewind native image", path);
+        VirtualFree(mapped, 0, MEM_RELEASE);
+        CloseHandle(file);
+        return 0;
+    }
+    if (!read_exact(file, mapped, file_size, path)) {
+        VirtualFree(mapped, 0, MEM_RELEASE);
+        CloseHandle(file);
+        return 0;
+    }
     CloseHandle(file);
-    if (total != size) return 2;
-    GhidraSetNativeImageBase(image);
-    if (argc < 3 || argv[2][0] != '-' || argv[2][1] != '-') return 0;
-    Native_004817e0();
-    return 0;
+
+    image->base = mapped;
+    image->size = file_size;
+    image->nt = (IMAGE_NT_HEADERS32 *)(mapped + nt_offset);
+    return 1;
+}
+
+static int image_contains(const NativeImage *image, DWORD rva, DWORD length)
+{
+    return rva <= image->size && length <= image->size - rva;
+}
+
+static const char *image_string(const NativeImage *image, DWORD rva)
+{
+    const char *text;
+    size_t remaining;
+
+    if (!image_contains(image, rva, 1)) return NULL;
+    text = (const char *)image->base + rva;
+    remaining = image->size - rva;
+    if (memchr(text, '\0', remaining) == NULL) return NULL;
+    return text;
+}
+
+static HMODULE load_import_module(const char *name, const char *native_dir)
+{
+    HMODULE module;
+    char path[MAX_PATH];
+    size_t directory_length;
+
+    module = LoadLibraryA(name);
+    if (module != NULL || native_dir == NULL || native_dir[0] == '\0') {
+        return module;
+    }
+    directory_length = strlen(native_dir);
+    if (directory_length + 1 + strlen(name) + 1 > sizeof(path)) {
+        SetLastError(ERROR_BUFFER_OVERFLOW);
+        return NULL;
+    }
+    memcpy(path, native_dir, directory_length);
+    if (directory_length != 0 && path[directory_length - 1] != '\\' &&
+        path[directory_length - 1] != '/') {
+        path[directory_length++] = '\\';
+    }
+    strcpy(path + directory_length, name);
+    return LoadLibraryExA(path, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
+}
+
+static FARPROC resolve_import(HMODULE module, ULONG_PTR thunk)
+{
+    if ((thunk & IMAGE_ORDINAL_FLAG32) != 0) {
+        return GetProcAddress(module, MAKEINTRESOURCEA(thunk & 0xffffu));
+    }
+    return GetProcAddress(module, (const char *)(uintptr_t)thunk);
+}
+
+static int bind_imports(NativeImage *image, const char *native_dir)
+{
+    const IMAGE_DATA_DIRECTORY *directory =
+        &image->nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    DWORD directory_end;
+    DWORD cursor;
+    unsigned descriptor_index = 0;
+
+    if (directory->VirtualAddress == 0 || directory->Size == 0) {
+        report_error("native image has no import directory", NULL);
+        return 0;
+    }
+    if (!image_contains(image, directory->VirtualAddress, directory->Size)) {
+        report_error("native import directory lies outside the image", NULL);
+        return 0;
+    }
+    directory_end = directory->VirtualAddress + directory->Size;
+    cursor = directory->VirtualAddress;
+    while (cursor + sizeof(IMAGE_IMPORT_DESCRIPTOR) <= directory_end) {
+        IMAGE_IMPORT_DESCRIPTOR *descriptor =
+            (IMAGE_IMPORT_DESCRIPTOR *)(image->base + cursor);
+        const char *dll_name;
+        HMODULE module;
+        DWORD thunk_rva;
+        DWORD iat_rva;
+
+        if (descriptor->Name == 0 && descriptor->FirstThunk == 0) break;
+        dll_name = image_string(image, descriptor->Name);
+        if (dll_name == NULL || descriptor->FirstThunk == 0) {
+            report_error("malformed native import descriptor", NULL);
+            return 0;
+        }
+        module = load_import_module(dll_name, native_dir);
+        if (module == NULL) {
+            report_error("cannot load native import module", dll_name);
+            return 0;
+        }
+        thunk_rva = descriptor->OriginalFirstThunk != 0
+                        ? descriptor->OriginalFirstThunk
+                        : descriptor->FirstThunk;
+        iat_rva = descriptor->FirstThunk;
+        while (image_contains(image, thunk_rva, sizeof(DWORD)) &&
+               image_contains(image, iat_rva, sizeof(DWORD))) {
+            DWORD thunk_value = *(DWORD *)(image->base + thunk_rva);
+            FARPROC address;
+            ULONG_PTR resolution_key;
+
+            if (thunk_value == 0) break;
+            if ((thunk_value & IMAGE_ORDINAL_FLAG32) == 0 &&
+                !image_contains(image, thunk_value + 2, 1)) {
+                report_error("native import name lies outside the image", dll_name);
+                return 0;
+            }
+            resolution_key = (thunk_value & IMAGE_ORDINAL_FLAG32) != 0
+                                 ? thunk_value
+                                 : (ULONG_PTR)(image->base + thunk_value + 2);
+            address = resolve_import(module, resolution_key);
+            if (address == NULL) {
+                char detail[512];
+                if ((thunk_value & IMAGE_ORDINAL_FLAG32) != 0) {
+                    _snprintf_s(detail, sizeof(detail), _TRUNCATE,
+                                "%s ordinal %u", dll_name,
+                                (unsigned)(thunk_value & 0xffffu));
+                } else {
+                    _snprintf_s(detail, sizeof(detail), _TRUNCATE,
+                                "%s!%s", dll_name,
+                                (const char *)image->base + thunk_value + 2);
+                }
+                report_error("cannot resolve native import", detail);
+                return 0;
+            }
+            *(FARPROC *)(image->base + iat_rva) = address;
+            thunk_rva += sizeof(DWORD);
+            iat_rva += sizeof(DWORD);
+        }
+        ++descriptor_index;
+        cursor += sizeof(IMAGE_IMPORT_DESCRIPTOR);
+    }
+    if (descriptor_index == 0) {
+        report_error("native import directory is empty", NULL);
+        return 0;
+    }
+    return 1;
+}
+
+static int parse_options(int argc, char **argv, int *start, int *pause_before_start,
+                         int *trace,
+                         const char **native_dir, const char **image_path)
+{
+    int index;
+    *start = 0;
+    *pause_before_start = 0;
+    *trace = 0;
+    *native_dir = NULL;
+    *image_path = NULL;
+    for (index = 1; index < argc; ++index) {
+        if (strcmp(argv[index], "--start") == 0) {
+            *start = 1;
+        } else if (strcmp(argv[index], "--pause-before-start") == 0) {
+            *pause_before_start = 1;
+        } else if (strcmp(argv[index], "--trace") == 0) {
+            *trace = 1;
+        } else if (strcmp(argv[index], "--native-dir") == 0) {
+            if (++index >= argc) return 0;
+            *native_dir = argv[index];
+        } else if (argv[index][0] == '-') {
+            report_error("unknown option", argv[index]);
+            return 0;
+        } else if (*image_path == NULL) {
+            *image_path = argv[index];
+        } else {
+            report_error("multiple native image paths supplied", argv[index]);
+            return 0;
+        }
+    }
+    return *image_path != NULL;
+}
+
+static int release_bootstrap_executable(void)
+{
+    typedef LONG (NTAPI *NtUnmapViewOfSectionFunction)(HANDLE, PVOID);
+    HMODULE executable = GetModuleHandleA(NULL);
+    HMODULE ntdll = GetModuleHandleA("ntdll.dll");
+    NtUnmapViewOfSectionFunction unmap_view = ntdll == NULL ? NULL :
+        (NtUnmapViewOfSectionFunction)(void *)GetProcAddress(
+            ntdll, "NtUnmapViewOfSection");
+    LONG status;
+
+    if (executable == NULL || (uintptr_t)executable != PreferredBase ||
+        unmap_view == NULL) {
+        report_error("bootstrap executable is not at the native image base",
+                     NULL);
+        return 0;
+    }
+    status = unmap_view(GetCurrentProcess(), executable);
+    if (status < 0) {
+        char detail[64];
+        _snprintf_s(detail, sizeof(detail), _TRUNCATE,
+                    "NTSTATUS 0x%08lx", (unsigned long)status);
+        report_error("cannot release bootstrap executable image", detail);
+        return 0;
+    }
+    return 1;
+}
+
+__declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
+{
+    NativeImage image;
+    const char *native_dir;
+    const char *image_path;
+    int start;
+    int pause_before_start;
+    int trace;
+    int result = HostExitOk;
+
+    if (!parse_options(argc, argv, &start, &pause_before_start, &trace,
+                       &native_dir, &image_path)) {
+        fputs("usage: caocao_remake IMAGE.bin "
+              "[--native-dir DIR] [--pause-before-start] [--trace] [--start]\n",
+              stderr);
+        ExitProcess(HostExitUsage);
+    }
+    if (!release_bootstrap_executable()) ExitProcess(HostExitImage);
+    memset(&image, 0, sizeof(image));
+    if (!load_native_image(image_path, &image)) ExitProcess(HostExitImage);
+    if (!bind_imports(&image, native_dir)) {
+        result = HostExitImports;
+    } else {
+        /* The translated functions expect the original image address, not the
+           address of this host executable. */
+        GhidraSetNativeImageBase(image.base);
+        GhidraSetNativeTrace(trace);
+        if (pause_before_start) Sleep(10000);
+        if (start) {
+            __try {
+                Native_004817e0();
+            } __except (report_native_exception(GetExceptionInformation())) {
+                result = HostExitNativeException;
+            }
+        }
+    }
+    VirtualFree(image.base, 0, MEM_RELEASE);
+    ExitProcess(result);
 }

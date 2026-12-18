@@ -46,6 +46,37 @@ class MechanicalDraftTest(unittest.TestCase):
             converted)
         self.assertIn('EnumThreadWindows(thread,(WNDENUMPROC)lpfn,param);', converted)
 
+    def test_nonvoid_tail_call_preserves_native_eax_result(self):
+        source = (
+            'u32 __cdecl FUN_00480fe0(uint param_1)\n'
+            '{\n'
+            '  FUN_004828b0(param_1,1);\n'
+            '  return;\n'
+            '}\n')
+        self.assertTrue(draft.native_tail_call_preserves_eax('00480fe0'))
+        self.assertIn(
+            'return FUN_004828b0(param_1,1);',
+            draft.repair_nonvoid_tail_call(source, '00480fe0'))
+
+    def test_adjacent_fake_stack_slots_share_one_byte_arena(self):
+        source = (
+            'u32 __cdecl FUN_00400000(void)\n'
+            '{\n'
+            '  u8 local_8;\n'
+            '  u8 uStack_7;\n'
+            '  local_8 = 1;\n'
+            '  uStack_7 = 2;\n'
+            '  return 0;\n'
+            '}\n')
+        converted = draft.preserve_ghidra_stack_layout(
+            source, '00400000')
+        self.assertIn(
+            'u8 GhidraLocals_00400000[0x1 + sizeof(u8)];', converted)
+        self.assertIn(
+            '#define local_8 (*(u8 *)(GhidraLocals_00400000 + 0x0))',
+            converted)
+        self.assertNotIn('uStack_7;', converted)
+
     def test_full_corpus_generates_all_records_without_assignment_lvalues(self):
         text, records = draft.generate(draft.SOURCE, 'c')
         self.assertEqual(len(records), 2743)
@@ -65,6 +96,7 @@ class MechanicalDraftTest(unittest.TestCase):
         self.assertIn('Native_004746ad', text)
         self.assertIn('Native_0040133e', text)
         self.assertIn('Native_0047c4da', text)
+        self.assertIn('return FUN_004828b0(param_1,1);', text)
 
 
 if __name__ == '__main__':

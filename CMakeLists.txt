@@ -34,9 +34,10 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
       ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_recovered_cpp_draft.py
       ${CMAKE_CURRENT_SOURCE_DIR}/reference/ghidra/Ekd5/calls.tsv
       ${CMAKE_CURRENT_SOURCE_DIR}/reference/ghidra/Ekd5/functions.tsv
+      ${CMAKE_CURRENT_SOURCE_DIR}/reference/recovered/Ekd5/text.asm
       ${CMAKE_CURRENT_SOURCE_DIR}/src/recovered/native_prelude_c.h
     VERBATIM)
-  add_executable(caocao_remake
+  add_library(caocao_host SHARED
     src/native/desktop_host.c
     ${RECOVERED_DRAFT})
   set(IMPORT_LIBRARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/import-libraries)
@@ -60,13 +61,29 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
     VERBATIM)
   add_custom_target(caocao_import_libraries
     DEPENDS ${KOEICDA_IMPORT_LIBRARY} ${AUTODLL_IMPORT_LIBRARY})
-  add_dependencies(caocao_remake caocao_import_libraries)
+  add_dependencies(caocao_host caocao_import_libraries)
   set_source_files_properties(${RECOVERED_DRAFT} PROPERTIES LANGUAGE C)
-  target_include_directories(caocao_remake PRIVATE src/recovered)
-  target_link_options(caocao_remake PRIVATE /BASE:0x10000000)
-  target_link_libraries(caocao_remake PRIVATE
-    comctl32 gdi32 shell32 user32 winmm
+  target_include_directories(caocao_host PRIVATE src/recovered)
+  target_link_options(caocao_host PRIVATE
+    /BASE:0x10000000
+    /DYNAMICBASE:NO
+    /MAP
+    /DELAYLOAD:koeicda.dll
+    /DELAYLOAD:AutoDLL.dll
+    /EXPORT:Native_004817e0
+    /EXPORT:FUN_004755b4
+    /EXPORT:FUN_00475264
+    /EXPORT:FUN_00474e57)
+  target_link_libraries(caocao_host PRIVATE
+    comctl32 gdi32 shell32 user32 winmm delayimp
     ${KOEICDA_IMPORT_LIBRARY} ${AUTODLL_IMPORT_LIBRARY})
+
+  add_executable(caocao_remake src/native/bootstrap.c)
+  target_link_options(caocao_remake PRIVATE
+    /BASE:0x00400000
+    /DYNAMICBASE:NO
+    /MAP)
+  target_link_libraries(caocao_remake PRIVATE caocao_host)
 endif()
 
 include(CTest)
