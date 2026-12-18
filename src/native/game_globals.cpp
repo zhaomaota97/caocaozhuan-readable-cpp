@@ -11,6 +11,8 @@ std::uint32_t global_4bcc48 = 0;
 std::uint32_t global_4abf98 = 0x4abf98U;
 std::uint32_t global_4af4bc = 0x4af4bcU;
 std::uint16_t global_498074 = 0x8074U;
+std::uint32_t global_4ae4c0 = 1U;
+std::uint16_t global_497ae0 = 0U;
 
 }  // namespace
 
@@ -46,9 +48,29 @@ void clear_initialization_globals_4297a8() noexcept {
   global_498074 = 0;
 }
 
+std::uint32_t consume_global_4ae4c0() noexcept {
+  const bool was_set = global_4ae4c0 != 0;
+  global_4ae4c0 = 0;
+  return was_set ? 1U : 0U;
+}
+
+std::uint32_t global_497ae0_is_not_ffff() noexcept {
+  return global_497ae0 != 0xffffU ? 1U : 0U;
+}
+
+void set_differential_global_value(std::uint32_t address,
+                                   std::uint32_t value) noexcept {
+  switch (address) {
+    case 0x004ae4c0U: global_4ae4c0 = value; break;
+    case 0x00497ae0U: global_497ae0 = static_cast<std::uint16_t>(value); break;
+    default: break;
+  }
+}
+
 GlobalStateSnapshot global_state_snapshot() noexcept {
   return {global_4bc014, global_4bcb88, global_48ecd4, global_4bcc48,
-          global_4abf98, global_4af4bc, global_498074};
+          global_4abf98, global_4af4bc, global_498074, global_4ae4c0,
+          global_497ae0};
 }
 
 }  // namespace caocao::native

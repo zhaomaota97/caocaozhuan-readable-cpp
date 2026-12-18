@@ -38,8 +38,11 @@ struct Vector {
   std::uint32_t object_pointer_offset{};
   std::uint32_t object_pointer_size{};
   std::array<std::uint32_t, 3> argument_buffer_sizes{};
+  std::uint32_t object_edit_enabled{};
   std::uint32_t object_edit_offset{};
   std::uint32_t object_edit_value{};
+  std::uint32_t global_edit_address{};
+  std::uint32_t global_edit_value{};
 };
 
 std::uint32_t parse_hex(const std::string& text) {
@@ -86,6 +89,9 @@ std::vector<Vector> load_vectors(const char* path) {
          optional_field(fields, 9)},
         optional_field(fields, 10),
         optional_field(fields, 11),
+        optional_field(fields, 12),
+        optional_field(fields, 13),
+        optional_field(fields, 14),
     });
   }
   return vectors;
@@ -478,6 +484,43 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x004297A8:
       clear_initialization_globals_4297a8();
       return {address, kVoid, 0};
+    case 0x00426886: return {address, kU32,
+        argument_is_zero_426886(vector.argument0)};
+    case 0x0047FA89: return {address, kU32, signed_saturating_sum_47fa89(
+        vector.argument0, vector.argument1, vector.argument2)};
+    case 0x0047FA9E: return {address, kU32,
+        unsigned_saturating_subtract_47fa9e(
+            vector.argument0, vector.argument1)};
+    case 0x0047FAD0: return {address, kU8,
+        byte_saturating_subtract_47fad0(
+            vector.argument0, vector.argument1)};
+    case 0x0041A0A4: return {address, kU32,
+        first_u32_is_zero_41a0a4(self)};
+    case 0x00426317: return {address, kU32,
+        field_u32_equals_1_426317(self)};
+    case 0x00426334: return {address, kU32,
+        field_u32_equals_3_426334(self)};
+    case 0x00426351: return {address, kU32,
+        field_u32_equals_2_426351(self)};
+    case 0x0042636E: return {address, kU32,
+        field_u32_equals_4_42636e(self)};
+    case 0x0042638B: return {address, kU32,
+        field_u32_equals_5_42638b(self)};
+    case 0x004263A8: return {address, kU32,
+        field_u32_equals_6_4263a8(self)};
+    case 0x00442669:
+      store_byte_if_at_most_seven_442669(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x00455719: copy_u32_pair_455719(self); return {address, kVoid, 0};
+    case 0x00415C46: return {address, kU32, consume_global_4ae4c0()};
+    case 0x0041F690: return {address, kU32, global_497ae0_is_not_ffff()};
+    case 0x0047FC5A: return {address, kU32,
+        string_length_47fc5a(static_cast<const char*>(argument_buffers[0]))};
+    case 0x0047FC7D: return {address, kArgumentPointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(string_copy_47fc7d(
+            static_cast<char*>(argument_buffers[0]),
+            static_cast<const char*>(argument_buffers[1]))),
+        argument_buffers[0])};
     default: throw 1;
   }
 }
@@ -495,9 +538,13 @@ int main(int argc, char** argv) {
     for (std::size_t index = 0; index < object.size(); ++index) {
       object[index] = static_cast<std::uint8_t>((index * 7 + 3) & 0xff);
     }
-    if (vector.object_edit_offset != 0) {
+    if (vector.object_edit_enabled != 0) {
       std::memcpy(object.data() + vector.object_edit_offset,
                   &vector.object_edit_value, sizeof(vector.object_edit_value));
+    }
+    if (vector.global_edit_address != 0) {
+      caocao::native::set_differential_global_value(
+          vector.global_edit_address, vector.global_edit_value);
     }
     std::vector<std::uint8_t> object_pointer_buffer(
         vector.object_pointer_size);
@@ -559,6 +606,9 @@ int main(int argc, char** argv) {
     }
     std::cout << std::setw(4) << static_cast<unsigned>(
         globals.value_498074);
+    std::cout << std::setw(8) << globals.value_4ae4c0;
+    std::cout << std::setw(4) << static_cast<unsigned>(
+        globals.value_497ae0);
     if (has_injected_pointer) {
       std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
     }

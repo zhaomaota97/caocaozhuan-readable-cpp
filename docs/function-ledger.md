@@ -99,3 +99,10 @@ The initialization clear at `0x004297A8` is also differential-verified. The
 snapshot now covers `0x4ABF98`, `0x4AF4BC` and the 16-bit global at `0x498074`;
 the native and C++ processes initialize sentinels before the suite, then compare
 all three values after every vector.
+
+Seventeen further pure functions pass the 395-vector suite. They cover scalar
+zero tests, signed and unsigned saturating arithmetic, byte subtraction,
+object-field equality checks, a range-limited byte store, a 32-bit pair copy,
+C string length/copy and the two global operations at `0x00415C46` and
+`0x0041F690`. Vector-level global injection exercises both outcomes of the
+global flag checks without sharing state between unrelated cases.

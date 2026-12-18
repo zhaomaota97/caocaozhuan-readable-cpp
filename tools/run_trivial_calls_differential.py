@@ -318,6 +318,23 @@ CALL_SPECS = {
     0x0047FAB5: (False, 3, 0, U32),
     0x0047FC3C: (False, 1, 0, U32),
     0x004297A8: (False, 0, 0, V),
+    0x00426886: (False, 1, 0, U32),
+    0x0047FA89: (False, 3, 0, U32),
+    0x0047FA9E: (False, 2, 0, U32),
+    0x0047FAD0: (False, 2, 0, U8),
+    0x0041A0A4: (True, 0, 0, U32),
+    0x00426317: (True, 0, 0, U32),
+    0x00426334: (True, 0, 0, U32),
+    0x00426351: (True, 0, 0, U32),
+    0x0042636E: (True, 0, 0, U32),
+    0x0042638B: (True, 0, 0, U32),
+    0x004263A8: (True, 0, 0, U32),
+    0x00442669: (True, 1, 4, V),
+    0x00455719: (True, 0, 0, V),
+    0x00415C46: (False, 0, 0, U32),
+    0x0041F690: (True, 0, 0, U32),
+    0x0047FC5A: (False, 1, 0, U32),
+    0x0047FC7D: (False, 2, 0, PTR_ARGUMENT0),
 }
 
 
@@ -350,10 +367,16 @@ def load_vectors(path):
                     int(row.get('argument%d_buffer_size' % index) or '0', 16)
                     for index in range(3)
                 ],
+                'object_edit_enabled': int(
+                    row.get('object_edit_enabled') or '0', 16),
                 'object_edit_offset': int(
                     row.get('object_edit_offset') or '0', 16),
                 'object_edit_value': int(
                     row.get('object_edit_value') or '0', 16),
+                'global_edit_address': int(
+                    row.get('global_edit_address') or '0', 16),
+                'global_edit_value': int(
+                    row.get('global_edit_value') or '0', 16),
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -416,8 +439,12 @@ function snapshot(vector) {
   const pattern = [];
   for (let index = 0; index < __OBJECT_SIZE__; index++) pattern.push((index * 7 + 3) & 0xFF);
   object.writeByteArray(pattern);
-  if (vector.object_edit_offset !== 0) {
+  if (vector.object_edit_enabled !== 0) {
     object.add(vector.object_edit_offset).writeU32(vector.object_edit_value);
+  }
+  if (vector.global_edit_address !== 0) {
+    moduleBase.add(vector.global_edit_address - 0x400000)
+        .writeU32(vector.global_edit_value);
   }
   let objectPointerBuffer = null;
   if (vector.object_pointer_size !== 0) {
@@ -476,6 +503,9 @@ function snapshot(vector) {
   }
   memory += moduleBase.add(0x498074 - 0x400000).readU16()
       .toString(16).padStart(4, '0');
+  memory += hex8(moduleBase.add(0x4AE4C0 - 0x400000).readU32());
+  memory += moduleBase.add(0x497AE0 - 0x400000).readU16()
+      .toString(16).padStart(4, '0');
   memory += pointerPreserved;
   if (objectPointerBuffer !== null) {
     for (let index = 0; index < vector.object_pointer_size; index++)
@@ -498,6 +528,8 @@ for (const address of [0x4BC014, 0x4BCB88, 0x48ECD4, 0x4BCC48]) {
 moduleBase.add(0x4ABF98 - 0x400000).writeU32(0x4ABF98);
 moduleBase.add(0x4AF4BC - 0x400000).writeU32(0x4AF4BC);
 moduleBase.add(0x498074 - 0x400000).writeU16(0x8074);
+moduleBase.add(0x4AE4C0 - 0x400000).writeU32(1);
+moduleBase.add(0x497AE0 - 0x400000).writeU16(0);
 send({rows: vectors.map(snapshot)});
 '''
 

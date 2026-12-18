@@ -348,3 +348,20 @@ address	state	source	behaviour
 0x0047FAB5	differential-verified	src/native/scalar_fields.cpp	Add two byte arguments and clamp to the third byte argument
 0x0047FC3C	differential-verified	src/native/scalar_fields.cpp	Return whether the full argument lies in the inclusive range 0x80 through 0xFE
 0x004297A8	differential-verified	src/native/game_globals.cpp	Clear globals 0x4ABF98, 0x4AF4BC and 0x498074
+0x00426886	differential-verified	src/native/scalar_fields.cpp	Return one only when the argument is zero
+0x0047FA89	differential-verified	src/native/scalar_fields.cpp	Add two signed arguments and clamp to the signed third argument
+0x0047FA9E	differential-verified	src/native/scalar_fields.cpp	Subtract the second unsigned argument from the first, clamping at zero
+0x0047FAD0	differential-verified	src/native/scalar_fields.cpp	Subtract two byte arguments with unsigned saturation at zero
+0x0041A0A4	differential-verified	src/native/scalar_fields.cpp	Return one only when the first object word is zero
+0x00426317	differential-verified	src/native/scalar_fields.cpp	Return whether object field 0x28 equals one
+0x00426334	differential-verified	src/native/scalar_fields.cpp	Return whether object field 0x28 equals three
+0x00426351	differential-verified	src/native/scalar_fields.cpp	Return whether object field 0x30 equals two
+0x0042636E	differential-verified	src/native/scalar_fields.cpp	Return whether object field 0x30 equals four
+0x0042638B	differential-verified	src/native/scalar_fields.cpp	Return whether object field 0x28 equals five
+0x004263A8	differential-verified	src/native/scalar_fields.cpp	Return whether object field 0x30 equals six
+0x00442669	differential-verified	src/native/scalar_fields.cpp	Store the low argument byte at object offset 0x0E when it is at most seven
+0x00455719	differential-verified	src/native/scalar_fields.cpp	Copy object words 0x04 and 0x08 to offsets 0x48 and 0x4C
+0x00415C46	differential-verified	src/native/game_globals.cpp	Consume global 0x4AE4C0, returning whether it was set before clearing it
+0x0041F690	differential-verified	src/native/game_globals.cpp	Return whether 16-bit global 0x497AE0 is not 0xFFFF
+0x0047FC5A	differential-verified	src/native/scalar_fields.cpp	Return the C string length of a caller pointer
+0x0047FC7D	differential-verified	src/native/scalar_fields.cpp	Copy a caller C string and return the destination pointer

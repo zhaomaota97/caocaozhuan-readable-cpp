@@ -3,9 +3,9 @@
   "suite": "trivial-calls",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "828c9ac92c54b579c537df0337b8039a8b8ad228c4f345f022795017fd48d782",
-  "vectorCount": 361,
-  "outputSha256": "9fe3456af26bcd8deb95a581dc34ba9b4fe4d839cbfb084b3f20188ff58563b0",
+  "cxxProbeSha256": "434400f6c5f1ffc92a024fb8c61a04c59946ef4f6fd4db8804a3a0b3d4a1a280",
+  "vectorCount": 395,
+  "outputSha256": "79fbdfb959b86d040255ca3a58f1461c22bfdff25f0af05bc14e7e3edee660e5",
   "functions": [
     "0x0040E240",
     "0x0041799A",
@@ -303,6 +303,23 @@
     "0x0045D3F4",
     "0x0047FAB5",
     "0x0047FC3C",
-    "0x004297A8"
+    "0x004297A8",
+    "0x00426886",
+    "0x0047FA89",
+    "0x0047FA9E",
+    "0x0047FAD0",
+    "0x0041A0A4",
+    "0x00426317",
+    "0x00426334",
+    "0x00426351",
+    "0x0042636E",
+    "0x0042638B",
+    "0x004263A8",
+    "0x00442669",
+    "0x00455719",
+    "0x00415C46",
+    "0x0041F690",
+    "0x0047FC5A",
+    "0x0047FC7D"
   ]
 }

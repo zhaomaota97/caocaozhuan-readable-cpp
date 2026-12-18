@@ -41,16 +41,16 @@ rewriting the game logic again.
 ## Current status
 
 The repository is at the reconstruction baseline, not a completed game.
-Three hundred forty-eight native functions have passed differential snapshots against
+Three hundred sixty-five native functions have passed differential snapshots against
 the shipped executable: eleven text-layout functions, forty record/configuration
 accessors, twenty-nine exact trivial entry points, one hundred thirty-four scalar
 accessors/helpers, one hundred thirteen additional scalar field functions, four
-original global-state functions, fifteen caller-buffer/word/arithmetic helpers,
-one initialization-state clear and the native PRNG.
+original global-state functions, thirty-two caller-buffer/word/arithmetic and
+pure helper functions, three global-state clears/consumers and the native PRNG.
 The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 361 vectors. The floating-window placement used by native function
+post-call object buffer across 395 vectors. The floating-window placement used by native function
 `0x46F9BA` has deterministic boundary tests but still requires native
 differential verification.
 

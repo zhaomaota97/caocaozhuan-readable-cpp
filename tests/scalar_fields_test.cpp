@@ -309,6 +309,57 @@ int main() {
   expect_equal(extended_ascii_range_47fc3c(0xfe), 1);
   expect_equal(extended_ascii_range_47fc3c(0xff), 0);
 
+  expect_equal(argument_is_zero_426886(0), 1);
+  expect_equal(argument_is_zero_426886(1), 0);
+  expect_equal(signed_saturating_sum_47fa89(5, 5, 7), 7);
+  expect_equal(signed_saturating_sum_47fa89(5, 5, 20), 10);
+  expect_equal(unsigned_saturating_subtract_47fa9e(10, 3), 7);
+  expect_equal(unsigned_saturating_subtract_47fa9e(3, 3), 0);
+  expect_equal(unsigned_saturating_subtract_47fa9e(2, 3), 0);
+  expect_equal(byte_saturating_subtract_47fad0(0x150, 0x34), 0x1c);
+  expect_equal(byte_saturating_subtract_47fad0(3, 5), 0);
+
+  put_u32(object, 0x00, 0);
+  expect_equal(first_u32_is_zero_41a0a4(object.data()), 1);
+  put_u32(object, 0x00, 1);
+  expect_equal(first_u32_is_zero_41a0a4(object.data()), 0);
+  put_u32(object, 0x28, 1);
+  expect_equal(field_u32_equals_1_426317(object.data()), 1);
+  put_u32(object, 0x28, 3);
+  expect_equal(field_u32_equals_3_426334(object.data()), 1);
+  put_u32(object, 0x30, 2);
+  expect_equal(field_u32_equals_2_426351(object.data()), 1);
+  put_u32(object, 0x30, 4);
+  expect_equal(field_u32_equals_4_42636e(object.data()), 1);
+  put_u32(object, 0x28, 5);
+  expect_equal(field_u32_equals_5_42638b(object.data()), 1);
+  put_u32(object, 0x30, 6);
+  expect_equal(field_u32_equals_6_4263a8(object.data()), 1);
+
+  object[0x0e] = 0xcc;
+  store_byte_if_at_most_seven_442669(object.data(), 7);
+  expect_byte(object, 0x0e, 7);
+  object[0x0e] = 0xcc;
+  store_byte_if_at_most_seven_442669(object.data(), 8);
+  expect_byte(object, 0x0e, 0xcc);
+  put_u32(object, 0x04, 0x11223344);
+  put_u32(object, 0x08, 0x55667788);
+  copy_u32_pair_455719(object.data());
+  std::uint32_t copied = 0;
+  std::memcpy(&copied, object.data() + 0x48, sizeof(copied));
+  expect_equal(copied, 0x11223344);
+  std::memcpy(&copied, object.data() + 0x4c, sizeof(copied));
+  expect_equal(copied, 0x55667788);
+
+  const char sample[] = {0x61, 0x62, 0x63, 0};
+  expect_equal(string_length_47fc5a(sample), 3);
+  std::array<char, 8> copied_text{};
+  if (string_copy_47fc7d(copied_text.data(), sample) != copied_text.data()) {
+    std::abort();
+  }
+  expect_equal(copied_text[0], 0x61);
+  expect_equal(copied_text[3], 0);
+
   expect_equal(static_cast<std::uint32_t>(pointer_offset_461c70(object.data())),
                static_cast<std::uint32_t>(
                    reinterpret_cast<std::uintptr_t>(object.data()) + 0x508));

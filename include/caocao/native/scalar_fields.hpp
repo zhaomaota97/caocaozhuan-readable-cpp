@@ -165,6 +165,26 @@ std::uint32_t saturating_byte_sum_47fab5(std::uint32_t first,
                                          std::uint32_t second,
                                          std::uint32_t limit) noexcept;
 std::uint32_t extended_ascii_range_47fc3c(std::uint32_t value) noexcept;
+std::uint32_t argument_is_zero_426886(std::uint32_t value) noexcept;
+std::uint32_t signed_saturating_sum_47fa89(std::uint32_t first,
+                                           std::uint32_t second,
+                                           std::uint32_t limit) noexcept;
+std::uint32_t unsigned_saturating_subtract_47fa9e(
+    std::uint32_t first, std::uint32_t second) noexcept;
+std::uint8_t byte_saturating_subtract_47fad0(
+    std::uint32_t first, std::uint32_t second) noexcept;
+std::uint32_t first_u32_is_zero_41a0a4(const void* object) noexcept;
+std::uint32_t field_u32_equals_1_426317(const void* object) noexcept;
+std::uint32_t field_u32_equals_3_426334(const void* object) noexcept;
+std::uint32_t field_u32_equals_2_426351(const void* object) noexcept;
+std::uint32_t field_u32_equals_4_42636e(const void* object) noexcept;
+std::uint32_t field_u32_equals_5_42638b(const void* object) noexcept;
+std::uint32_t field_u32_equals_6_4263a8(const void* object) noexcept;
+void store_byte_if_at_most_seven_442669(void* object,
+                                        std::uint32_t value) noexcept;
+void copy_u32_pair_455719(void* object) noexcept;
+std::uint32_t string_length_47fc5a(const char* text) noexcept;
+char* string_copy_47fc7d(char* output, const char* source) noexcept;
 
 std::uint8_t indexed_byte_472bd0(const void* object,
                                  std::uint32_t index) noexcept;

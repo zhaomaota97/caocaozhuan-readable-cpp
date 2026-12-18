@@ -558,6 +558,81 @@ std::uint32_t extended_ascii_range_47fc3c(
   return value >= 0x80U && value <= 0xfeU ? 1U : 0U;
 }
 
+std::uint32_t argument_is_zero_426886(std::uint32_t value) noexcept {
+  return value == 0 ? 1U : 0U;
+}
+
+std::uint32_t signed_saturating_sum_47fa89(std::uint32_t first,
+                                           std::uint32_t second,
+                                           std::uint32_t limit) noexcept {
+  const std::uint32_t sum = first + second;
+  const auto signed_sum = static_cast<std::int32_t>(sum);
+  const auto signed_limit = static_cast<std::int32_t>(limit);
+  return signed_sum > signed_limit ? limit : sum;
+}
+
+std::uint32_t unsigned_saturating_subtract_47fa9e(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  return first > second ? first - second : 0;
+}
+
+std::uint8_t byte_saturating_subtract_47fad0(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  const auto lhs = static_cast<std::uint8_t>(first);
+  const auto rhs = static_cast<std::uint8_t>(second);
+  return lhs > rhs ? static_cast<std::uint8_t>(lhs - rhs) : 0;
+}
+
+std::uint32_t first_u32_is_zero_41a0a4(const void* object) noexcept {
+  return load_u32(object, 0x00) == 0 ? 1U : 0U;
+}
+
+std::uint32_t field_u32_equals_1_426317(const void* object) noexcept {
+  return load_u32(object, 0x28) == 1U ? 1U : 0U;
+}
+
+std::uint32_t field_u32_equals_3_426334(const void* object) noexcept {
+  return load_u32(object, 0x28) == 3U ? 1U : 0U;
+}
+
+std::uint32_t field_u32_equals_2_426351(const void* object) noexcept {
+  return load_u32(object, 0x30) == 2U ? 1U : 0U;
+}
+
+std::uint32_t field_u32_equals_4_42636e(const void* object) noexcept {
+  return load_u32(object, 0x30) == 4U ? 1U : 0U;
+}
+
+std::uint32_t field_u32_equals_5_42638b(const void* object) noexcept {
+  return load_u32(object, 0x28) == 5U ? 1U : 0U;
+}
+
+std::uint32_t field_u32_equals_6_4263a8(const void* object) noexcept {
+  return load_u32(object, 0x30) == 6U ? 1U : 0U;
+}
+
+void store_byte_if_at_most_seven_442669(void* object,
+                                        std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  if (byte <= 7U) store_u8(object, 0x0e, byte);
+}
+
+void copy_u32_pair_455719(void* object) noexcept {
+  store_u32(object, 0x48, load_u32(object, 0x04));
+  store_u32(object, 0x4c, load_u32(object, 0x08));
+}
+
+std::uint32_t string_length_47fc5a(const char* text) noexcept {
+  return static_cast<std::uint32_t>(std::strlen(text));
+}
+
+char* string_copy_47fc7d(char* output, const char* source) noexcept {
+  char* cursor = output;
+  while ((*cursor++ = *source++) != '\0') {
+  }
+  return output;
+}
+
 namespace {
 
 std::uint32_t three_byte_index(std::uint32_t index) noexcept {
