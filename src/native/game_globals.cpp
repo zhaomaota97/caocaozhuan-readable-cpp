@@ -4,6 +4,7 @@
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
+#include <caocao/native/native_object.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -403,6 +404,10 @@ std::uint8_t text_conversion_byte_4bcde8(std::size_t index) noexcept {
 
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
+  if (address == 0x004b68c8U) {
+    set_differential_native_object_value(address, value);
+    return;
+  }
   if ((address >= 0x00498060U && address < 0x0049806fU) ||
       (address >= 0x0049cf68U && address < 0x0049ef68U) ||
       address == 0x0049cee4U) {

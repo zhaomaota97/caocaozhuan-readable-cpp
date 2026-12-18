@@ -9,6 +9,7 @@
 #include <caocao/native/image_memory.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
+#include <caocao/native/native_object.hpp>
 #include <caocao/native/pixel_operations.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_scanning.hpp>
@@ -36,6 +37,12 @@ constexpr int kPtrModuleOffset = 7;
 constexpr int kObjectPointerOffset = 8;
 constexpr int kArgument1PointerOffset = 9;
 constexpr std::size_t kObjectSize = 0x4000;
+
+struct DifferentialListNode {
+  std::uintptr_t next;
+  std::uint32_t key;
+  std::uint32_t value;
+};
 
 struct Row {
   std::uint32_t address{};
@@ -210,6 +217,17 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00426F52: age_game_status_slots_426f52(vector.argument0); return {address, kVoid, 0};
     case 0x00426BD5: reset_game_status_objects_426bd5(); return {address, kVoid, 0};
     case 0x00426C32: reset_game_status_426c32(); return {address, kVoid, 0};
+    case 0x00462765: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_native_object_462765(self)), self)};
+    case 0x0040E290: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_text_object_40e290(self)), self)};
+    case 0x00462650: {
+      std::uintptr_t head = 0;
+      std::memcpy(&head, self, sizeof(head));
+      return {address, kU32, lookup_linked_list_value_462650(
+          reinterpret_cast<const void*>(head), vector.argument0,
+          static_cast<std::uint32_t*>(argument_buffers[1]))};
+    }
     case 0x0047F96B: empty_cdecl_47f96b(); return {address, kVoid, 0};
     case 0x0040B913: empty_cdecl_40b913(); return {address, kVoid, 0};
     case 0x004195A0: empty_cdecl_4195a0(); return {address, kVoid, 0};
@@ -1465,7 +1483,25 @@ int main(int argc, char** argv) {
       caocao::native::seed_differential_game_status_state(
           vector.address, vector.address == 0x00426F52U ? vector.argument1 : 0);
     }
+    DifferentialListNode list_first{};
+    DifferentialListNode list_second{};
+    if (vector.address == 0x00462650U) {
+      if (vector.argument2 == 1U) {
+        std::memset(object.data(), 0, 8);
+      } else {
+        list_second.key = 0x2222U;
+        list_second.value = 0x5555aaaaU;
+        list_first.next = reinterpret_cast<std::uintptr_t>(&list_second);
+        list_first.key = 0x1111U;
+        list_first.value = 0xaaaa5555U;
+        const auto head = reinterpret_cast<std::uintptr_t>(&list_first);
+        std::memcpy(object.data(), &head, sizeof(head));
+      }
+    }
     const Row row = invoke(vector, object, argument_pointers);
+    if (vector.address == 0x00462650U) {
+      std::memset(object.data(), 0, 8);
+    }
     std::uint32_t indirect_argument0_offset_after_call = 0xffffffffU;
     if (has_indirect_argument0) {
       std::uintptr_t pointer_after_call = 0;
@@ -1653,6 +1689,10 @@ int main(int argc, char** argv) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);
       }
       std::cout << std::setw(4) << status.selected_word_49cee4;
+    }
+    if (vector.address == 0x00462765U || vector.address == 0x0040E290U) {
+      std::cout << std::setw(8)
+                << caocao::native::global_object_count_4b68c8();
     }
     std::cout << '\n';
   }

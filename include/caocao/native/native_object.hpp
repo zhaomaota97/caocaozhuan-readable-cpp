@@ -1,0 +1,17 @@
+#pragma once
+
+#include <cstdint>
+
+namespace caocao::native {
+
+std::uint32_t global_object_count_4b68c8() noexcept;
+
+void* initialize_native_object_462765(void* object) noexcept;
+std::uint32_t lookup_linked_list_value_462650(
+    const void* head, std::uint32_t key, std::uint32_t* output) noexcept;
+void* initialize_text_object_40e290(void* object) noexcept;
+
+void set_differential_native_object_value(std::uint32_t address,
+                                          std::uint32_t value) noexcept;
+
+}  // namespace caocao::native

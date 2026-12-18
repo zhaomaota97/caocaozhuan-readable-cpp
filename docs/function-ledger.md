@@ -77,6 +77,9 @@
 | `0x00426F52` | Age active status slots while resetting the selected slot to zero | `age_game_status_slots_426f52` | `differential-verified` |
 | `0x00426BD5` | Clear three constructor fields in each fixed status object | `reset_game_status_objects_426bd5` | `differential-verified` |
 | `0x00426C32` | Reset both status tables, the fixed objects and the selected-word sentinel | `reset_game_status_426c32` | `differential-verified` |
+| `0x00462650` | Search a native linked list by key and copy the matched value | `lookup_linked_list_value_462650` | `differential-verified` |
+| `0x00462765` | Install the base vtable and maintain the live-object count | `initialize_native_object_462765` | `differential-verified` |
+| `0x0040E290` | Construct a native base object and install the text-object vtable | `initialize_text_object_40e290` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 
 The text-layout group has also passed 51 native differential vectors recorded
@@ -426,3 +429,14 @@ saturation, a target outside the 16-bit slot range, and complete reset of all
 affected state bytes. The complete scalar-call suite now passes 2,023
 native/C++ snapshots with output SHA-256
 `99345E207F4474CA278EAAA175534DE5A8321CF2A12791B235E34F6343AB6DE9`.
+
+The native object functions `0x00462650`, `0x00462765` and `0x0040E290` add six
+differential vectors. The linked-list cases cover an empty list, first-node
+match, second-node match and a missing key while comparing the output buffer.
+The constructor cases compare the full object snapshot and the `0x4B68C8`
+live-object counter through both an all-ones wrap and a non-zero initial value.
+The text-object constructor is verified to run the base constructor before
+replacing the `0x486F00` vtable with `0x486580`.
+The complete scalar-call suite now passes 2,029 native/C++ snapshots with
+output SHA-256
+`EE5AB21A54991930356FE9D689F07564BB394BA18346B554BD5292012F1A696D`.

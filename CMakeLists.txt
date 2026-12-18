@@ -12,6 +12,7 @@ add_library(caocao_core
   src/native/image_memory.cpp
   src/native/input_queue.cpp
   src/native/memory_copy.cpp
+  src/native/native_object.cpp
   src/native/pixel_operations.cpp
   src/native/scalar_fields.cpp
   src/native/text_scanning.cpp
@@ -149,6 +150,10 @@ if(BUILD_TESTING)
   add_executable(game_status_test tests/game_status_test.cpp)
   target_link_libraries(game_status_test PRIVATE caocao_core)
   add_test(NAME game_status COMMAND game_status_test)
+
+  add_executable(native_object_test tests/native_object_test.cpp)
+  target_link_libraries(native_object_test PRIVATE caocao_core)
+  add_test(NAME native_object COMMAND native_object_test)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # These cases exercise native 32-bit object-pointer layouts directly.

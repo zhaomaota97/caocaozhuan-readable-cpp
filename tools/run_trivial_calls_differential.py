@@ -581,6 +581,9 @@ CALL_SPECS = {
     0x00426F52: (False, 1, 0, V),
     0x00426BD5: (False, 0, 0, V),
     0x00426C32: (False, 0, 0, V),
+    0x00462765: (True, 0, 0, PTR_OFFSET),
+    0x0040E290: (True, 0, 0, PTR_OFFSET),
+    0x00462650: (True, 2, 8, U32),
     0x004269A5: (False, 2, 0, U16),
     0x00426EFE: (False, 1, 0, U16),
     0x00479694: (False, 1, 0, U16),
@@ -785,6 +788,22 @@ function snapshot(vector) {
   if (vector.object_edit2_enabled !== 0) {
     object.add(vector.object_edit2_offset).writeU32(vector.object_edit2_value);
   }
+  if (vector.address === 0x462650) {
+    if (vector.argument2 === 1) {
+      object.writeU64(0);
+      object.add(4).writeU32(0);
+    } else {
+      const second = Memory.alloc(12);
+      second.add(0).writeU32(0);
+      second.add(4).writeU32(0x2222);
+      second.add(8).writeU32(0x5555AAAA);
+      const first = Memory.alloc(12);
+      first.add(0).writePointer(second);
+      first.add(4).writeU32(0x1111);
+      first.add(8).writeU32(0xAAAA5555);
+      object.writePointer(first);
+    }
+  }
   if (vector.global_edit_address !== 0) {
     const globalAddress = moduleBase.add(
         vector.global_edit_address - 0x400000);
@@ -870,6 +889,10 @@ function snapshot(vector) {
                            callArguments[2], callArguments[3],
                            callArguments[4], callArguments[5],
                            callArguments[6]);
+  if (vector.address === 0x462650) {
+    object.writeU64(0);
+    object.add(4).writeU32(0);
+  }
   let indirectArgument0OffsetAfterCall = 0xFFFFFFFF;
   if (hasIndirectArgument0) {
     const pointerAfter = argumentBuffers[0].readU32();
@@ -1062,6 +1085,9 @@ function snapshot(vector) {
     }
     memory += moduleBase.add(0x49CEE4 - 0x400000).readU16()
         .toString(16).padStart(4, '0');
+  }
+  if (vector.address === 0x462765 || vector.address === 0x40E290) {
+    memory += hex8(moduleBase.add(0x4B68C8 - 0x400000).readU32());
   }
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
       hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +

@@ -11,6 +11,9 @@ address	state	source	behaviour
 0x00426F52	differential-verified	src/native/game_status.cpp	Reset the selected status-slot age and increment every other active unsaturated age
 0x00426BD5	differential-verified	src/native/game_status.cpp	Clear the three constructor fields in each of 128 fixed 0x40-byte status objects
 0x00426C32	differential-verified	src/native/game_status.cpp	Reset both status byte tables, all fixed status objects and the selected-word sentinel
+0x00462650	differential-verified	src/native/native_object.cpp	Search a native linked list by key and copy the matched value to the output pointer
+0x00462765	differential-verified	src/native/native_object.cpp	Install the base vtable, increment the live-object count and clear two fields
+0x0040E290	differential-verified	src/native/native_object.cpp	Construct the native base object and install the text-object vtable
 0x0040EC3F	differential-verified	src/native/text_layout_cursor.cpp	Commit line-start X and advance Y when the bottom bound permits it
 0x0040ECF4	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow palette index
 0x0040ED0A	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow-enable flag
