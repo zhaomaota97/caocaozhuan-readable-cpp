@@ -48,6 +48,7 @@ python tools/generate_recovered_cpp_draft.py --language c `
 All 2743 records currently pass a 32-bit MSVC syntax/ABI smoke build. The draft
 still contains absolute native addresses and explicit unresolved-runtime
 markers, so this checkpoint does not increase the differential-verified count.
+See `docs/native-image.md` for the independent PE mapping and import model.
 
 The core must not call Win32 directly. This separation preserves native
 behaviour while allowing another host backend to be introduced later without

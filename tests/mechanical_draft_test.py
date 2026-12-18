@@ -53,6 +53,8 @@ class MechanicalDraftTest(unittest.TestCase):
         self.assertNotRegex(text, r'\._[0-9]+_[0-9]+_\s*=')
         self.assertIn('#define DAT_004bcbb8', text)
         self.assertIn('NativeFunction *', text)
+        self.assertIn('GHIDRA_IMAGE_ADDRESS', text)
+        self.assertNotIn('*)(uintptr_t)0x004', text)
 
 
 if __name__ == '__main__':

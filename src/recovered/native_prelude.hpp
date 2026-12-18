@@ -37,9 +37,23 @@ struct _ATL_WIN_MODULE70;
 
 inline thread_local void* ExceptionList = nullptr;
 inline thread_local u32 GhidraUnresolvedStackWord = 0;
+inline void* GhidraImageBase = reinterpret_cast<void *>(std::uintptr_t{0x00400000u});
+inline constexpr std::uintptr_t GhidraPreferredImageBase = 0x00400000u;
+
+inline void GhidraSetNativeImageBase(void *base)
+{
+    GhidraImageBase = base;
+}
+
+__forceinline void *GhidraImageAddress(std::uintptr_t virtual_address)
+{
+    return static_cast<u8 *>(GhidraImageBase) +
+        (virtual_address - GhidraPreferredImageBase);
+}
 
 #define GHIDRA_UNRESOLVED_LABEL_POINTER (static_cast<void *>(nullptr))
 #define GHIDRA_UNRESOLVED_STACK_POINTER (&GhidraUnresolvedStackWord)
+#define GHIDRA_IMAGE_ADDRESS(value) GhidraImageAddress(static_cast<std::uintptr_t>(value))
 
 __forceinline void GhidraTrap() noexcept
 {

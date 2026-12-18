@@ -38,9 +38,22 @@ typedef u8 _ATL_WIN_MODULE70;
 
 static void* ExceptionList = NULL;
 static u32 GhidraUnresolvedStackWord = 0;
+static void* GhidraImageBase = (void *)(uintptr_t)0x00400000u;
+static const uintptr_t GhidraPreferredImageBase = 0x00400000u;
+
+static void GhidraSetNativeImageBase(void *base)
+{
+    GhidraImageBase = base;
+}
+
+static __forceinline void *GhidraImageAddress(uintptr_t virtual_address)
+{
+    return (u8 *)GhidraImageBase + (virtual_address - GhidraPreferredImageBase);
+}
 
 #define GHIDRA_UNRESOLVED_LABEL_POINTER ((void *)(uintptr_t)0u)
 #define GHIDRA_UNRESOLVED_STACK_POINTER (&GhidraUnresolvedStackWord)
+#define GHIDRA_IMAGE_ADDRESS(value) GhidraImageAddress((uintptr_t)(value))
 
 static __forceinline void GhidraTrap(void)
 {

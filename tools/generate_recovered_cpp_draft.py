@@ -341,27 +341,27 @@ def generate(source, language):
         value = int(match.group(1), 16)
         if language == 'c':
             if name.startswith('s_') or name.startswith('_s_'):
-                replacement = f'((char *)(uintptr_t)0x{value:08x}u)'
+                replacement = f'((char *)GHIDRA_IMAGE_ADDRESS(0x{value:08x}u))'
             elif name.startswith('GHIDRA_SWITCHDATA_'):
-                replacement = f'((u32 *)(uintptr_t)0x{value:08x}u)'
+                replacement = f'((u32 *)GHIDRA_IMAGE_ADDRESS(0x{value:08x}u))'
             elif name in CALLBACK_GLOBALS:
-                replacement = f'(*((NativeFunction *)(uintptr_t)0x{value:08x}u))'
+                replacement = f'(*((NativeFunction *)GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
             elif name in POINTER_GLOBALS:
                 pointee = POINTER_GLOBALS[name]
-                replacement = f'(*(({pointee} **)(uintptr_t)0x{value:08x}u))'
+                replacement = f'(*(({pointee} **)GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
             else:
-                replacement = f'(*((u32 *)(uintptr_t)0x{value:08x}u))'
+                replacement = f'(*((u32 *)GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
         elif name.startswith('s_') or name.startswith('_s_'):
-            replacement = f'(reinterpret_cast<char *>(static_cast<uintptr_t>(0x{value:08x}u)))'
+            replacement = f'(static_cast<char *>(GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
         elif name.startswith('GHIDRA_SWITCHDATA_'):
-            replacement = f'(reinterpret_cast<u32 *>(static_cast<uintptr_t>(0x{value:08x}u)))'
+            replacement = f'(static_cast<u32 *>(GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
         elif name in CALLBACK_GLOBALS:
-            replacement = f'(*reinterpret_cast<NativeFunction *>(static_cast<uintptr_t>(0x{value:08x}u)))'
+            replacement = f'(*static_cast<NativeFunction *>(GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
         elif name in POINTER_GLOBALS:
             pointee = POINTER_GLOBALS[name]
-            replacement = f'(*reinterpret_cast<{pointee} **>(static_cast<uintptr_t>(0x{value:08x}u)))'
+            replacement = f'(*static_cast<{pointee} **>(GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
         else:
-            replacement = f'(*reinterpret_cast<u32 *>(static_cast<uintptr_t>(0x{value:08x}u)))'
+            replacement = f'(*static_cast<u32 *>(GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
         lines.append(f'#define {name} {replacement}')
     lines.append('')
     for name in sorted(UNRESOLVED_METHOD_NAMES):

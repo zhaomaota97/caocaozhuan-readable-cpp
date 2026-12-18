@@ -34,6 +34,9 @@ if(BUILD_TESTING)
     add_test(NAME mechanical_draft
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/mechanical_draft_test.py)
+    add_test(NAME native_pe
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_pe_test.py)
   endif()
 
   add_executable(window_placement_test tests/window_placement_test.cpp)
