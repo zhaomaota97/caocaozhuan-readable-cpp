@@ -66,16 +66,16 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Three hundred sixty-nine native functions have passed differential snapshots against
+Three hundred seventy-eight native functions have passed differential snapshots against
 the shipped executable: eleven text-layout functions, forty record/configuration
-accessors, thirty-three exact trivial entry points, one hundred thirty-four scalar
+accessors, forty-two exact trivial entry points, one hundred thirty-four scalar
 accessors/helpers, one hundred thirteen additional scalar field functions, four
 original global-state functions, thirty-two caller-buffer/word/arithmetic and
 pure helper functions, three global-state clears/consumers and the native PRNG.
 The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 398 vectors. The floating-window placement used by native function
+post-call object buffer across 407 vectors. The floating-window placement used by native function
 `0x46F9BA` has deterministic boundary tests but still requires native
 differential verification.
 

@@ -111,7 +111,11 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047C29F: empty_thiscall_47c29f(self); return {address, kVoid, 0};
     case 0x0047C5A9: empty_thiscall_47c5a9(self); return {address, kVoid, 0};
     case 0x0047F96B: empty_cdecl_47f96b(); return {address, kVoid, 0};
+    case 0x004195A0: empty_cdecl_4195a0(); return {address, kVoid, 0};
+    case 0x0042B0A0: empty_cdecl_42b0a0(); return {address, kVoid, 0};
+    case 0x0042B2E9: empty_cdecl_42b2e9(); return {address, kVoid, 0};
     case 0x004327E0: empty_cdecl_4327e0(); return {address, kVoid, 0};
+    case 0x0042B4D0: empty_cdecl_42b4d0(); return {address, kVoid, 0};
     case 0x0042C45A: empty_cdecl_42c45a(); return {address, kVoid, 0};
     case 0x004327EA: empty_cdecl_4327ea(); return {address, kVoid, 0};
     case 0x004431A0: empty_cdecl_4431a0(); return {address, kVoid, 0};
@@ -120,8 +124,13 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00453FFE: empty_cdecl_453ffe(); return {address, kVoid, 0};
     case 0x0045418A: empty_cdecl_45418a(); return {address, kVoid, 0};
     case 0x004544CE: empty_cdecl_4544ce(); return {address, kVoid, 0};
+    case 0x00449AC0: empty_cdecl_449ac0(); return {address, kVoid, 0};
+    case 0x0044FA10: empty_cdecl_44fa10(); return {address, kVoid, 0};
     case 0x00455FD0: empty_cdecl_455fd0(); return {address, kVoid, 0};
     case 0x00455FDA: empty_cdecl_455fda(); return {address, kVoid, 0};
+    case 0x0045F880: empty_cdecl_45f880(); return {address, kVoid, 0};
+    case 0x0045F8BF: empty_cdecl_45f8bf(); return {address, kVoid, 0};
+    case 0x0047C50E: empty_cdecl_47c50e(); return {address, kVoid, 0};
     case 0x0040E3D0: return {address, kU32, constant_40e3d0(self)};
     case 0x00410598: return {address, kU32, constant_410598(self)};
     case 0x004108E9: return {address, kU32, constant_4108e9(self, vector.argument0)};

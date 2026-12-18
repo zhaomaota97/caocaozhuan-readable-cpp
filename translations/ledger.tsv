@@ -90,6 +90,15 @@ address	state	source	behaviour
 0x004544CE	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
 0x00455FDA	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
 0x00455FD0	differential-verified	src/native/trivial_calls.cpp	Call the adjacent empty standalone function and return void
+0x004195A0	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x0042B0A0	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x0042B2E9	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x0042B4D0	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x00449AC0	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x0044FA10	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x0045F880	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x0045F8BF	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x0047C50E	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x004284BC	differential-verified	src/native/exact_helpers.cpp	Return unsigned 16-bit constant 1 through AX
 0x0040B8B0	differential-verified	src/native/exact_helpers.cpp	Return the first object byte through AL
 0x0040E230	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x486988 from a thiscall

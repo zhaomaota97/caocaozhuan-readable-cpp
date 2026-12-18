@@ -27,7 +27,7 @@ byte truncation, pointer-return offsets, and the complete `0x3D10` byte record
 buffer. The authoritative address-level inventory remains
 `translations/ledger.tsv`.
 
-Thirty-three small native entry points in `src/native/trivial_calls.cpp` have
+Forty-two small native entry points in `src/native/trivial_calls.cpp` have
 passed the `verification/native-trivial-calls.json` oracle suite. It exercises
 both thiscall and cdecl wrappers, including one-, two- and three-argument
 forms, callee stack cleanup, void and 32-bit constants, and the observable
@@ -100,7 +100,7 @@ snapshot now covers `0x4ABF98`, `0x4AF4BC` and the 16-bit global at `0x498074`;
 the native and C++ processes initialize sentinels before the suite, then compare
 all three values after every vector.
 
-Seventeen further pure functions pass the 398-vector suite. They cover scalar
+Seventeen further pure functions pass the 407-vector suite. They cover scalar
 zero tests, signed and unsigned saturating arithmetic, byte subtraction,
 object-field equality checks, a range-limited byte store, a 32-bit pair copy,
 C string length/copy and the two global operations at `0x00415C46` and
