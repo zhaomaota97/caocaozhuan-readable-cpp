@@ -82,6 +82,15 @@ std::uint8_t keyboard_byte_40d9c4(std::uint32_t value) noexcept {
   return byte < 0x57U ? 0xffU : static_cast<std::uint8_t>(byte - 0x57U);
 }
 
+void store_clamped_u32_40e1a0(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x0c, value > 999999U ? 999999U : value);
+}
+
+void add_to_u32_pair_40fc3b(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x08, load_u32(object, 0x08) + value);
+  store_u32(object, 0x0c, load_u32(object, 0x0c) + value);
+}
+
 std::uint32_t object_bit_is_clear_41a028(const void* object,
                                         std::uint32_t bit) noexcept {
   return (static_cast<std::uint32_t>(load_u8(object, 0x10)) &
@@ -97,6 +106,46 @@ void clear_object_bit_41a058(void* object, std::uint32_t bit) noexcept {
 
 void set_object_bit_41a07f(void* object, std::uint32_t bit) noexcept {
   store_u8(object, 0x10, load_u8(object, 0x10) | masked_bit(bit));
+}
+
+std::uint32_t editable_key_420b17(std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return (byte >= 7U && byte <= 10U) || byte == 13U ? 1U : 0U;
+}
+
+std::uint32_t selection_key_420b98(std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return byte >= 3U && byte <= 4U ? 1U : 0U;
+}
+
+std::uint32_t byte_mask_is_set_425af0(const void* object,
+                                     std::uint32_t mask) noexcept {
+  const auto byte_mask = static_cast<std::uint8_t>(mask);
+  return (load_u8(object, 0x0d) & byte_mask) == byte_mask ? 1U : 0U;
+}
+
+std::uint32_t byte_equals_16_449c36(std::uint32_t value) noexcept {
+  return static_cast<std::uint8_t>(value) == 0x16U ? 1U : 0U;
+}
+
+std::uint32_t byte_in_27_2b_449c55(std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return byte >= 0x27U && byte <= 0x2bU ? 1U : 0U;
+}
+
+std::uint32_t byte_in_2c_2d_449c7a(std::uint32_t value) noexcept {
+  const auto byte = static_cast<std::uint8_t>(value);
+  return byte >= 0x2cU && byte <= 0x2dU ? 1U : 0U;
+}
+
+void decrement_positive_u32_46a75c(void* object) noexcept {
+  const auto value = load_u32(object, 0x2c);
+  if (static_cast<std::int32_t>(value) > 0) store_u32(object, 0x2c, value - 1U);
+}
+
+void decrement_nonzero_u8_4735fe(void* object) noexcept {
+  const auto value = load_u8(object, 0x78);
+  if (value != 0) store_u8(object, 0x78, value - 1U);
 }
 
 void* initialize_u32_pair_40b73e(void* object, std::uint32_t first,

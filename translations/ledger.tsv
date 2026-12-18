@@ -249,9 +249,19 @@ address	state	source	behaviour
 0x0040B0B8	differential-verified	src/native/scalar_fields.cpp	Return one only when the first 32-bit field equals one
 0x0040B0E8	differential-verified	src/native/scalar_fields.cpp	Return 0x1ABC0 for signed first fields below four and -1 otherwise
 0x0040D9C4	differential-verified	src/native/scalar_fields.cpp	Map a byte below 0x57 to 0xFF and otherwise subtract 0x57
+0x0040E1A0	differential-verified	src/native/scalar_fields.cpp	Store a 32-bit argument at offset 0x0C with unsigned saturation at 999999
+0x0040FC3B	differential-verified	src/native/scalar_fields.cpp	Add the argument with 32-bit wraparound to object fields 0x08 and 0x0C
 0x0041A028	differential-verified	src/native/scalar_fields.cpp	Return one only when the selected byte 0x10 bit is clear
 0x0041A058	differential-verified	src/native/scalar_fields.cpp	Clear the selected byte 0x10 bit using the x86 shift count mask
 0x0041A07F	differential-verified	src/native/scalar_fields.cpp	Set the selected byte 0x10 bit using the x86 shift count mask
+0x00420B17	differential-verified	src/native/scalar_fields.cpp	Return one for editable key bytes 7 through 10 and 13
+0x00420B98	differential-verified	src/native/scalar_fields.cpp	Return one for selection key bytes 3 through 4
+0x00425AF0	differential-verified	src/native/scalar_fields.cpp	Return one when all masked bits of object byte 0x0D are set
+0x00449C36	differential-verified	src/native/scalar_fields.cpp	Return one only when the low argument byte equals 0x16
+0x00449C55	differential-verified	src/native/scalar_fields.cpp	Return one only when the low argument byte is in 0x27 through 0x2B
+0x00449C7A	differential-verified	src/native/scalar_fields.cpp	Return one only when the low argument byte is in 0x2C through 0x2D
+0x0046A75C	differential-verified	src/native/scalar_fields.cpp	Decrement signed 32-bit field 0x2C only when it is positive
+0x004735FE	differential-verified	src/native/scalar_fields.cpp	Decrement byte field 0x78 only when it is nonzero
 0x0040B8C0	differential-verified	src/native/scalar_fields.cpp	Clear the first 32-bit field and return the object
 0x0040BE00	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x00
 0x0040BE20	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x01

@@ -49,7 +49,7 @@ test object before comparison. The suite also compares complete object state aft
 the contiguous 32-bit stores, the byte and 16-bit truncating stores, and
 `0x0047FA78` writes.
 
-One hundred nineteen additional scalar fields in `src/native/scalar_fields.cpp` pass the
+One hundred twenty-nine additional scalar fields in `src/native/scalar_fields.cpp` pass the
 same native oracle. They cover byte, 16-bit and 32-bit stores, large object
 offsets, indexed writes, zero-initialisation, pointer-return offsets, high-nibble
 masking and signed nonnegative classification. The expanded object snapshot is
@@ -102,7 +102,7 @@ snapshot now covers `0x4ABF98`, `0x4AF4BC` and the 16-bit global at `0x498074`;
 the native and C++ processes initialize sentinels before the suite, then compare
 all three values after every vector.
 
-Seventeen further pure functions pass the 440-vector suite. They cover scalar
+Seventeen further pure functions pass the 475-vector suite. They cover scalar
 zero tests, signed and unsigned saturating arithmetic, byte subtraction,
 object-field equality checks, a range-limited byte store, a 32-bit pair copy,
 C string length/copy and the two global operations at `0x00415C46` and

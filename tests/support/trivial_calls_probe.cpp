@@ -277,6 +277,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040B0E8: return {address, kU32, selector_value_40b0e8(self)};
     case 0x0040D9C4: return {address, kU8,
         keyboard_byte_40d9c4(vector.argument0)};
+    case 0x0040E1A0:
+      store_clamped_u32_40e1a0(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x0040FC3B:
+      add_to_u32_pair_40fc3b(self, vector.argument0);
+      return {address, kVoid, 0};
     case 0x0041A028: return {address, kU32,
         object_bit_is_clear_41a028(self, vector.argument0)};
     case 0x0041A058:
@@ -284,6 +290,24 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       return {address, kVoid, 0};
     case 0x0041A07F:
       set_object_bit_41a07f(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x00420B17: return {address, kU32,
+        editable_key_420b17(vector.argument0)};
+    case 0x00420B98: return {address, kU32,
+        selection_key_420b98(vector.argument0)};
+    case 0x00425AF0: return {address, kU32,
+        byte_mask_is_set_425af0(self, vector.argument0)};
+    case 0x00449C36: return {address, kU32,
+        byte_equals_16_449c36(vector.argument0)};
+    case 0x00449C55: return {address, kU32,
+        byte_in_27_2b_449c55(vector.argument0)};
+    case 0x00449C7A: return {address, kU32,
+        byte_in_2c_2d_449c7a(vector.argument0)};
+    case 0x0046A75C:
+      decrement_positive_u32_46a75c(self);
+      return {address, kVoid, 0};
+    case 0x004735FE:
+      decrement_nonzero_u8_4735fe(self);
       return {address, kVoid, 0};
     case 0x0040BE00: store_u8_40be00(self, vector.argument0); return {address, kVoid, 0};
     case 0x0040BE20: store_u8_40be20(self, vector.argument0); return {address, kVoid, 0};
