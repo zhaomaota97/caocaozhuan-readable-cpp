@@ -91,4 +91,45 @@ void store_u16_42af50(void* object, std::uint32_t value) noexcept;
 std::uint32_t field_u32_44f920(const void* object) noexcept;
 std::uint8_t field_u8_451eb9(const void* object) noexcept;
 
+std::uint32_t product_fields_4036c0(const void* object) noexcept;
+std::uint32_t record_divisor_40be7d(std::uint32_t record_address) noexcept;
+std::uint32_t byte_times_100_40e070(const void* object) noexcept;
+void increment_byte_418e30(void* object) noexcept;
+
+void* clear_word_42a970(void* object) noexcept;
+void* set_word_ffff_42aab0(void* object) noexcept;
+void clear_word_42abf0(void* object) noexcept;
+void* clear_byte_42b4f0(void* object) noexcept;
+
+std::uint8_t indexed_byte_443070(const void* object,
+                                 std::uint32_t index) noexcept;
+std::uint8_t indexed_byte_443090(const void* object,
+                                 std::uint32_t index) noexcept;
+void clear_u32_44a421(void* object) noexcept;
+std::uint8_t field_u8_44f900(const void* object) noexcept;
+void set_byte_ff_451cd8(void* object) noexcept;
+void set_byte_ff_451dab(void* object) noexcept;
+void* initialize_u32_pair_ffff_455fdf(void* object) noexcept;
+
+std::uint32_t record_stride_45d415(std::uint32_t value) noexcept;
+void store_u32_45f650(void* object, std::uint32_t value) noexcept;
+std::uint8_t indexed_byte_45f790(const void* object,
+                                 std::uint32_t index) noexcept;
+std::uint32_t indexed_u32_45f7f0(const void* object,
+                                 std::uint32_t index) noexcept;
+void store_indexed_u32_45f810(void* object, std::uint32_t index,
+                              std::uint32_t value) noexcept;
+
+std::uint8_t indexed_byte_472bd0(const void* object,
+                                 std::uint32_t index) noexcept;
+std::uint8_t indexed_byte_472bf0(const void* object,
+                                 std::uint32_t index) noexcept;
+std::uint8_t indexed_byte_472c10(const void* object,
+                                 std::uint32_t index) noexcept;
+std::uint8_t indexed_byte_472c30(const void* object,
+                                 std::uint32_t index) noexcept;
+std::uint8_t indexed_byte_472c50(const void* object,
+                                 std::uint32_t index) noexcept;
+std::uint32_t all_bits_480619() noexcept;
+
 }  // namespace caocao::native

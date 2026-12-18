@@ -16,7 +16,7 @@ U8 = 2
 U32 = 3
 U16 = 4
 PTR_OFFSET = 5
-OBJECT_SIZE = 0x2200
+OBJECT_SIZE = 0x4000
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
 CALL_SPECS = {
@@ -231,6 +231,32 @@ CALL_SPECS = {
     0x0042AF50: (True, 1, 4, V),
     0x0044F920: (True, 0, 0, U32),
     0x00451EB9: (True, 0, 0, U8),
+    0x004036C0: (True, 0, 0, U32),
+    0x0040BE7D: (False, 1, 0, U32),
+    0x0040E070: (True, 0, 0, U32),
+    0x00418E30: (True, 0, 0, V),
+    0x0042A970: (True, 0, 0, PTR_OFFSET),
+    0x0042AAB0: (True, 0, 0, PTR_OFFSET),
+    0x0042ABF0: (True, 0, 0, V),
+    0x0042B4F0: (True, 0, 0, PTR_OFFSET),
+    0x00443070: (True, 1, 4, U8),
+    0x00443090: (True, 1, 4, U8),
+    0x0044A421: (True, 0, 0, V),
+    0x0044F900: (True, 0, 0, U8),
+    0x00451CD8: (True, 0, 0, V),
+    0x00451DAB: (True, 0, 0, V),
+    0x00455FDF: (True, 0, 0, PTR_OFFSET),
+    0x0045D415: (True, 1, 4, U32),
+    0x0045F650: (True, 1, 4, V),
+    0x0045F790: (True, 1, 4, U8),
+    0x0045F7F0: (True, 1, 4, U32),
+    0x0045F810: (True, 2, 8, V),
+    0x00472BD0: (True, 1, 4, U8),
+    0x00472BF0: (True, 1, 4, U8),
+    0x00472C10: (True, 1, 4, U8),
+    0x00472C30: (True, 1, 4, U8),
+    0x00472C50: (True, 1, 4, U8),
+    0x00480619: (False, 0, 0, U32),
     0x00451A93: (True, 0, 0, U32),
     0x00451AA4: (True, 0, 0, U32),
     0x00451C19: (True, 0, 0, U32),

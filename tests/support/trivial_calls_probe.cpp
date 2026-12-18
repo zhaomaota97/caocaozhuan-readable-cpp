@@ -19,7 +19,7 @@ constexpr int kU8 = 2;
 constexpr int kU32 = 3;
 constexpr int kU16 = 4;
 constexpr int kPtrOffset = 5;
-constexpr std::size_t kObjectSize = 0x2200;
+constexpr std::size_t kObjectSize = 0x4000;
 
 struct Row {
   std::uint32_t address{};
@@ -315,6 +315,48 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object) 
     case 0x0042AF50: store_u16_42af50(self, vector.argument0); return {address, kVoid, 0};
     case 0x0044F920: return {address, kU32, field_u32_44f920(self)};
     case 0x00451EB9: return {address, kU8, field_u8_451eb9(self)};
+    case 0x004036C0: return {address, kU32, product_fields_4036c0(self)};
+    case 0x0040BE7D: return {address, kU32, record_divisor_40be7d(vector.argument0)};
+    case 0x0040E070: return {address, kU32, byte_times_100_40e070(self)};
+    case 0x00418E30: increment_byte_418e30(self); return {address, kVoid, 0};
+    case 0x0042A970: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(clear_word_42a970(self)), self)};
+    case 0x0042AAB0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(set_word_ffff_42aab0(self)), self)};
+    case 0x0042ABF0: clear_word_42abf0(self); return {address, kVoid, 0};
+    case 0x0042B4F0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(clear_byte_42b4f0(self)), self)};
+    case 0x00443070: return {address, kU8, indexed_byte_443070(
+        self, vector.argument0)};
+    case 0x00443090: return {address, kU8, indexed_byte_443090(
+        self, vector.argument0)};
+    case 0x0044A421: clear_u32_44a421(self); return {address, kVoid, 0};
+    case 0x0044F900: return {address, kU8, field_u8_44f900(self)};
+    case 0x00451CD8: set_byte_ff_451cd8(self); return {address, kVoid, 0};
+    case 0x00451DAB: set_byte_ff_451dab(self); return {address, kVoid, 0};
+    case 0x00455FDF: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_u32_pair_ffff_455fdf(self)),
+        self)};
+    case 0x0045D415: return {address, kU32, record_stride_45d415(
+        vector.argument0)};
+    case 0x0045F650: store_u32_45f650(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0045F790: return {address, kU8, indexed_byte_45f790(
+        self, vector.argument0)};
+    case 0x0045F7F0: return {address, kU32, indexed_u32_45f7f0(
+        self, vector.argument0)};
+    case 0x0045F810: store_indexed_u32_45f810(
+        self, vector.argument0, vector.argument1); return {address, kVoid, 0};
+    case 0x00472BD0: return {address, kU8, indexed_byte_472bd0(
+        self, vector.argument0)};
+    case 0x00472BF0: return {address, kU8, indexed_byte_472bf0(
+        self, vector.argument0)};
+    case 0x00472C10: return {address, kU8, indexed_byte_472c10(
+        self, vector.argument0)};
+    case 0x00472C30: return {address, kU8, indexed_byte_472c30(
+        self, vector.argument0)};
+    case 0x00472C50: return {address, kU8, indexed_byte_472c50(
+        self, vector.argument0)};
+    case 0x00480619: return {address, kU32, all_bits_480619()};
     case 0x00451A93: return {address, kU32, field_u32_451a93(self)};
     case 0x00451AA4: return {address, kU32, field_u32_451aa4(self)};
     case 0x00451C19: return {address, kU32, field_u32_451c19(self)};

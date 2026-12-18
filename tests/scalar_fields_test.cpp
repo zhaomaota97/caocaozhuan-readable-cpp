@@ -57,6 +57,20 @@ int main() {
   store_u16_42af50(object.data(), 0xa1b2d4c3U);
   expect_byte(object, 0x2e, 0xc3);
   expect_byte(object, 0x2f, 0xd4);
+  put_u32(object, 0x24, 7);
+  put_u32(object, 0x28, 9);
+  expect_equal(product_fields_4036c0(object.data()), 63);
+  expect_equal(record_divisor_40be7d(0x004a1bb0U), 1);
+  expect_equal(record_divisor_40be7d(0x004a1b67U), 0);
+  expect_equal(record_stride_45d415(0xffffffffU), 0xffffffc1U);
+  object[0x07] = 0xff;
+  increment_byte_418e30(object.data());
+  expect_byte(object, 0x07, 0x00);
+  object[0x08] = 0x5a;
+  expect_equal(indexed_byte_472c30(object.data(), 0), 0x5aU);
+  store_indexed_u32_45f810(object.data(), 3, 0x2468ace0U);
+  std::memcpy(&value, object.data() + 0x98, sizeof(value));
+  expect_equal(value, 0x2468ace0U);
 
   put_u32(object, 0x00, 0xa1b2d000U);
   expect_equal(high_nibble_42a930(object.data()), 0xd000U);
@@ -78,7 +92,7 @@ int main() {
   expect_byte(object, 0x03, 0xff);
   expect_byte(object, 0x04, 0x00);
   expect_byte(object, 0x07, 0x00);
-  expect_byte(object, 0x08, 0xd4);
+  expect_byte(object, 0x08, 0x5a);
 
   expect_equal(static_cast<std::uint32_t>(pointer_offset_461c70(object.data())),
                static_cast<std::uint32_t>(

@@ -291,4 +291,132 @@ std::uint8_t field_u8_451eb9(const void* object) noexcept {
   return load_u8(object, 0x1b6f);
 }
 
+std::uint32_t product_fields_4036c0(const void* object) noexcept {
+  return load_u32(object, 0x24) * load_u32(object, 0x28);
+}
+
+std::uint32_t record_divisor_40be7d(std::uint32_t record_address) noexcept {
+  const auto difference =
+      static_cast<std::int32_t>(record_address - 0x004a1b68U);
+  return static_cast<std::uint32_t>(difference / 0x48);
+}
+
+std::uint32_t byte_times_100_40e070(const void* object) noexcept {
+  return static_cast<std::uint32_t>(load_u8(object, 0x12)) * 100U;
+}
+
+void increment_byte_418e30(void* object) noexcept {
+  store_u8(object, 0x07, static_cast<std::uint32_t>(
+                             static_cast<std::uint8_t>(load_u8(object, 0x07) + 1U)));
+}
+
+void* clear_word_42a970(void* object) noexcept {
+  store_u16(object, 0x00, 0);
+  return object;
+}
+
+void* set_word_ffff_42aab0(void* object) noexcept {
+  store_u16(object, 0x00, 0xffffU);
+  return object;
+}
+
+void clear_word_42abf0(void* object) noexcept {
+  store_u16(object, 0x28, 0);
+}
+
+void* clear_byte_42b4f0(void* object) noexcept {
+  store_u8(object, 0x00, 0);
+  return object;
+}
+
+std::uint8_t indexed_byte_443070(const void* object,
+                                 std::uint32_t index) noexcept {
+  return load_u8(object, index + 0x1eU);
+}
+
+std::uint8_t indexed_byte_443090(const void* object,
+                                 std::uint32_t index) noexcept {
+  return load_u8(object, index);
+}
+
+void clear_u32_44a421(void* object) noexcept {
+  store_u32(object, 0x14, 0);
+}
+
+std::uint8_t field_u8_44f900(const void* object) noexcept {
+  return load_u8(object, 0x3d0e);
+}
+
+void set_byte_ff_451cd8(void* object) noexcept {
+  store_u8(object, 0x6c, 0xffU);
+}
+
+void set_byte_ff_451dab(void* object) noexcept {
+  store_u8(object, 0x6d, 0xffU);
+}
+
+void* initialize_u32_pair_ffff_455fdf(void* object) noexcept {
+  store_u32(object, 0x00, 0xffffU);
+  store_u32(object, 0x04, 0xffffU);
+  return object;
+}
+
+std::uint32_t record_stride_45d415(std::uint32_t value) noexcept {
+  return ((value >> 3U) << 6U) + 1U;
+}
+
+void store_u32_45f650(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x00, value);
+}
+
+std::uint8_t indexed_byte_45f790(const void* object,
+                                 std::uint32_t index) noexcept {
+  return load_u8(object, (index & 0xffU) + 0x28U);
+}
+
+std::uint32_t indexed_u32_45f7f0(const void* object,
+                                 std::uint32_t index) noexcept {
+  return load_u32(object, index * 4U + 0x8cU);
+}
+
+void store_indexed_u32_45f810(void* object, std::uint32_t index,
+                              std::uint32_t value) noexcept {
+  store_u32(object, index * 4U + 0x8cU, value);
+}
+
+namespace {
+
+std::uint32_t three_byte_index(std::uint32_t index) noexcept {
+  return (index & 0xffU) * 3U;
+}
+
+}  // namespace
+
+std::uint8_t indexed_byte_472bd0(const void* object,
+                                 std::uint32_t index) noexcept {
+  return load_u8(object, three_byte_index(index) + 0x13U);
+}
+
+std::uint8_t indexed_byte_472bf0(const void* object,
+                                 std::uint32_t index) noexcept {
+  return load_u8(object, three_byte_index(index) + 0x14U);
+}
+
+std::uint8_t indexed_byte_472c10(const void* object,
+                                 std::uint32_t index) noexcept {
+  return load_u8(object, three_byte_index(index) + 0x15U);
+}
+
+std::uint8_t indexed_byte_472c30(const void* object,
+                                 std::uint32_t index) noexcept {
+  return load_u8(object, (index & 0xffU) + 0x08U);
+}
+
+std::uint8_t indexed_byte_472c50(const void* object,
+                                 std::uint32_t index) noexcept {
+  return load_u8(object, (index & 0xffU) + 0x18U);
+}
+
+std::uint32_t all_bits_480619() noexcept { return 0xffffffffU; }
+
 }  // namespace caocao::native

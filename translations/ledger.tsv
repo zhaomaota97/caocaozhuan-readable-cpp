@@ -289,6 +289,32 @@ address	state	source	behaviour
 0x0042AF50	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x2E
 0x0044F920	differential-verified	src/native/scalar_fields.cpp	Return the 32-bit field at object offset 0x520
 0x00451EB9	differential-verified	src/native/scalar_fields.cpp	Return the byte field at object offset 0x1B6F
+0x004036C0	differential-verified	src/native/scalar_fields.cpp	Multiply the 32-bit fields at offsets 0x24 and 0x28
+0x0040BE7D	differential-verified	src/native/scalar_fields.cpp	Subtract 0x4A1B68 and divide by signed 0x48 using truncation toward zero
+0x0040E070	differential-verified	src/native/scalar_fields.cpp	Return the byte at offset 0x12 multiplied by 100
+0x00418E30	differential-verified	src/native/scalar_fields.cpp	Increment the byte field at object offset 0x07 with 8-bit wraparound
+0x0042A970	differential-verified	src/native/scalar_fields.cpp	Clear the first 16-bit field and return the object
+0x0042AAB0	differential-verified	src/native/scalar_fields.cpp	Set the first 16-bit field to 0xFFFF and return the object
+0x0042ABF0	differential-verified	src/native/scalar_fields.cpp	Clear the 16-bit field at object offset 0x28
+0x0042B4F0	differential-verified	src/native/scalar_fields.cpp	Clear the first byte and return the object
+0x00443070	differential-verified	src/native/scalar_fields.cpp	Return the byte at object plus the argument plus 0x1E
+0x00443090	differential-verified	src/native/scalar_fields.cpp	Return the byte at object plus the argument
+0x0044A421	differential-verified	src/native/scalar_fields.cpp	Clear the 32-bit field at object offset 0x14
+0x0044F900	differential-verified	src/native/scalar_fields.cpp	Return the zero-extended byte field at object offset 0x3D0E
+0x00451CD8	differential-verified	src/native/scalar_fields.cpp	Set the byte field at object offset 0x6C to 0xFF
+0x00451DAB	differential-verified	src/native/scalar_fields.cpp	Set the byte field at object offset 0x6D to 0xFF
+0x00455FDF	differential-verified	src/native/scalar_fields.cpp	Set the 32-bit fields at offsets 0x00 and 0x04 to 0xFFFF and return the object
+0x0045D415	differential-verified	src/native/scalar_fields.cpp	Shift the argument right by three, left by six, then add one
+0x0045F650	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x00
+0x0045F790	differential-verified	src/native/scalar_fields.cpp	Return a byte indexed by the argument masked to 8 bits and biased by 0x28
+0x0045F7F0	differential-verified	src/native/scalar_fields.cpp	Return a 32-bit array element at object plus four times the argument plus 0x8C
+0x0045F810	differential-verified	src/native/scalar_fields.cpp	Store the second argument at object plus four times the first argument plus 0x8C
+0x00472BD0	differential-verified	src/native/scalar_fields.cpp	Return a byte from a three-byte-stride array at object offset 0x13
+0x00472BF0	differential-verified	src/native/scalar_fields.cpp	Return a byte from a three-byte-stride array at object offset 0x14
+0x00472C10	differential-verified	src/native/scalar_fields.cpp	Return a byte from a three-byte-stride array at object offset 0x15
+0x00472C30	differential-verified	src/native/scalar_fields.cpp	Return a byte indexed by an 8-bit index at object offset 0x08
+0x00472C50	differential-verified	src/native/scalar_fields.cpp	Return a byte indexed by an 8-bit index at object offset 0x18
+0x00480619	differential-verified	src/native/scalar_fields.cpp	Return 0xFFFFFFFF from a standalone entry point
 0x0047EABA	differential-verified	src/native/game_globals.cpp	Store the argument in global 0x4BC014 and return it
 0x0047F961	differential-verified	src/native/game_globals.cpp	Clear global 0x4BCB88 and return zero
 0x0047FB05	differential-verified	src/native/game_globals.cpp	Store the argument in global 0x48ECD4 and return it
