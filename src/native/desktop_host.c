@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <mmsystem.h>
 #include <tlhelp32.h>
 
 #include <stdint.h>
@@ -408,7 +409,48 @@ static FARPROC resolve_import(HMODULE module, ULONG_PTR thunk)
     return GetProcAddress(module, (const char *)(uintptr_t)thunk);
 }
 
-static int bind_imports(NativeImage *image, const char *native_dir)
+static BOOL WINAPI muted_snd_play_sound(LPCSTR sound, UINT flags)
+{
+    (void)sound;
+    (void)flags;
+    return FALSE;
+}
+
+static MCIERROR WINAPI muted_mci_send_command(
+    MCIDEVICEID device, UINT message, DWORD_PTR flags, DWORD_PTR parameters)
+{
+    (void)device;
+    (void)message;
+    (void)flags;
+    (void)parameters;
+    return 0;
+}
+
+static int __cdecl muted_koeicda_audio(void)
+{
+    return 0;
+}
+
+static FARPROC muted_import(const char *dll_name, ULONG_PTR resolution_key)
+{
+    if (lstrcmpiA(dll_name, "koeicda.dll") == 0) {
+        return (FARPROC)muted_koeicda_audio;
+    }
+    if (lstrcmpiA(dll_name, "WINMM.dll") != 0 ||
+        (resolution_key & IMAGE_ORDINAL_FLAG32) != 0) {
+        return NULL;
+    }
+    if (strcmp((const char *)resolution_key, "sndPlaySoundA") == 0) {
+        return (FARPROC)muted_snd_play_sound;
+    }
+    if (strcmp((const char *)resolution_key, "mciSendCommandA") == 0) {
+        return (FARPROC)muted_mci_send_command;
+    }
+    return NULL;
+}
+
+static int bind_imports(NativeImage *image, const char *native_dir,
+                        int mute_audio)
 {
     const IMAGE_DATA_DIRECTORY *directory =
         &image->nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
@@ -465,6 +507,10 @@ static int bind_imports(NativeImage *image, const char *native_dir)
                                  ? thunk_value
                                  : (ULONG_PTR)(image->base + thunk_value + 2);
             address = resolve_import(module, resolution_key);
+            if (address != NULL && mute_audio) {
+                FARPROC muted = muted_import(dll_name, resolution_key);
+                if (muted != NULL) address = muted;
+            }
             if (address == NULL) {
                 char detail[512];
                 if ((thunk_value & IMAGE_ORDINAL_FLAG32) != 0) {
@@ -494,13 +540,18 @@ static int bind_imports(NativeImage *image, const char *native_dir)
 }
 
 static int parse_options(int argc, char **argv, int *start, int *pause_before_start,
-                         int *trace,
+                         int *trace, int *mute_audio,
                          const char **native_dir, const char **image_path)
 {
+    char mute_environment[8];
     int index;
     *start = 0;
     *pause_before_start = 0;
     *trace = 0;
+    *mute_audio = GetEnvironmentVariableA(
+                      "CAOCAO_MUTE_AUDIO", mute_environment,
+                      sizeof(mute_environment)) != 0 &&
+                  strcmp(mute_environment, "0") != 0;
     *native_dir = NULL;
     *image_path = NULL;
     for (index = 1; index < argc; ++index) {
@@ -510,6 +561,8 @@ static int parse_options(int argc, char **argv, int *start, int *pause_before_st
             *pause_before_start = 1;
         } else if (strcmp(argv[index], "--trace") == 0) {
             *trace = 1;
+        } else if (strcmp(argv[index], "--mute") == 0) {
+            *mute_audio = 1;
         } else if (strcmp(argv[index], "--native-dir") == 0) {
             if (++index >= argc) return 0;
             *native_dir = argv[index];
@@ -561,14 +614,17 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     int start;
     int pause_before_start;
     int trace;
+    int mute_audio;
     HMODULE resource_module = NULL;
     HMODULE image_module = NULL;
     int result = HostExitOk;
 
     if (!parse_options(argc, argv, &start, &pause_before_start, &trace,
+                       &mute_audio,
                        &native_dir, &image_path)) {
         fputs("usage: caocao_remake IMAGE.bin "
-              "[--native-dir DIR] [--pause-before-start] [--trace] [--start]\n",
+              "[--native-dir DIR] [--pause-before-start] [--trace] "
+              "[--mute] [--start]\n",
               stderr);
         ExitProcess(HostExitUsage);
     }
@@ -586,7 +642,7 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
         VirtualFree(image.base, 0, MEM_RELEASE);
         ExitProcess(HostExitImage);
     }
-    if (!bind_imports(&image, native_dir)) {
+    if (!bind_imports(&image, native_dir, mute_audio)) {
         result = HostExitImports;
     } else if (!enter_native_directory(native_dir)) {
         result = HostExitImage;

@@ -94,6 +94,21 @@ ctest --test-dir build -C Release --output-on-failure
 
 Only CMake and a C++20 compiler are required for the portable baseline.
 
+### Silent background launch
+
+`tools/run-desktop-background.ps1` starts the native reconstruction with a
+hidden console, redirects diagnostics, passes `--mute`, and applies a
+Windows audio-session mute as a second guard. `--mute` replaces the native
+`WINMM.dll` playback imports and every `koeicda.dll` import while the image
+import table is being bound, before the game can create an audio session.
+
+```powershell
+$exe = (Resolve-Path '.\build-win32\Release\caocao_remake.exe').Path
+$image = (Resolve-Path '.\build\native-image\Ekd5.image.bin').Path
+& .\tools\run-desktop-background.ps1 -Executable $exe $image `
+  --native-dir 'C:\path\to\game' --start
+```
+
 ## Translation progress
 
 ```powershell
