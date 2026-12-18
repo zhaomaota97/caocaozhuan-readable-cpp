@@ -591,13 +591,19 @@ def convert(body, address):
     body = body.replace('DdeClientTransaction', 'Ghidra_DdeClientTransaction')
     body = body.replace('RtlUnwind', 'Ghidra_RtlUnwind')
     body = body.replace('LoadCursorA(', 'GhidraLoadCursorA(')
+    body = body.replace('GetModuleHandleA(', 'GhidraGetModuleHandleA(')
+    body = body.replace('MessageBoxA(', 'GhidraMessageBoxA(')
+    body = body.replace('DialogBoxParamA(', 'GhidraDialogBoxParamA(')
+    body = body.replace('CreateDialogParamA(', 'GhidraCreateDialogParamA(')
     body = re.sub(r'\bthis\b', 'self', body)
     body = body.replace('__thiscall', '__fastcall')
     body = body.replace('int3()', 'GhidraTrap()')
     body = re.sub(r'&LAB_[A-Za-z0-9_]+',
                   'GHIDRA_UNRESOLVED_LABEL_POINTER', body)
-    body = re.sub(r'&stack0x[0-9A-Fa-f]+',
-                  'GHIDRA_UNRESOLVED_STACK_POINTER', body)
+    body = re.sub(
+        r'&stack0x([0-9A-Fa-f]+)',
+        lambda match: f'GHIDRA_STACK_ARGUMENT(0x{int(match.group(1), 16):x}u)',
+        body)
     body = re.sub(r'\b_local_', 'local_', body)
     body = re.sub(r'\b_param_', 'param_', body)
     for width, name in ((8, 'u64'), (4, 'u32'), (3, 'u24'), (2, 'u16'), (1, 'u8')):
@@ -721,6 +727,45 @@ def convert(body, address):
             'MoveWindow((HWND)(&DAT_004bbe80)[DAT_004bd044],local_20.left,local_20.top,iVar2,nHeight,1);',
             'MoveWindow((HWND)(&DAT_004bbe80)[DAT_004bd044],local_20.left,local_20.top,iVar2,nHeight,1);\n'
             '    GhidraTraceProbe("47ec82-after-movewindow");')
+    if address == '0047eac4':
+        body = body.replace(
+            'if (BVar1 != 0) {',
+            'if (BVar1 != 0) {\n'
+            '    GhidraTraceMessage(local_20.hwnd,local_20.message,'
+            'local_20.wParam,local_20.lParam);')
+    if address == '0047eaf5':
+        # Ghidra's extraout_var models the unknown high 24 bits of EAX after a
+        # byte-returning call. FUN_0047ea6a returns a full 0/1 boolean in EAX
+        # (0047EA6F xor eax,eax; 0047EA77 setne al), so testing the byte is
+        # exactly the native test eax,eax at 0047EB79.
+        body = body.replace(
+            'CONCAT31(extraout_var,bVar1) != 0', 'bVar1 != 0')
+    if address == '0046d22e':
+        for offset in (8, 0xc, 0x14, 0x10, 0x20, 0x18, 0x1c):
+            literal = str(offset) if offset < 10 else f'{offset:#x}'
+            body = body.replace(
+                f'(**(NativeFunction *)(*(int *)self + {literal}))()',
+                f'GhidraVirtualCall0(self, {offset:#x})')
+        body = body.replace(
+            '(**(NativeFunction *)(*(int *)self + 0x20))(param_2,param_3);',
+            'GhidraVirtualCall2(self, 0x20,param_2,param_3);')
+        for offset in (0x18, 0x1c):
+            literal = f'{offset:#x}'
+            body = body.replace(
+                f'(**(NativeFunction *)(*(int *)self + {literal}))(param_2,param_3);',
+                f'GhidraVirtualCall2(self, {offset:#x},param_2,param_3);')
+        body = body.replace(
+            '(*(NativeFunction )**(u32 **)self)(param_1,param_2,param_3)',
+            'GhidraVirtualCall3(self, 0,param_1,param_2,param_3)')
+    if address == '00474bd7':
+        body = re.sub(
+            r'wvsprintfA\(local_84,param_1,GHIDRA_STACK_ARGUMENT\([^)]+\)\);',
+            'GhidraTraceCString("47bd7-format",param_1);\n'
+            '  wvsprintfA(local_84,param_1,GHIDRA_STACK_ARGUMENT(0x8u));\n'
+            '  GhidraTraceCString("47bd7-output",local_84);',
+            body)
+    if address == '0041fb35':
+        body = body.replace('int iVar1;', 'int iVar1;\n  GhidraTraceCString("41fb35-path",param_1);', 1)
     body = preserve_ghidra_stack_layout(body, address)
     brace = body.find('{')
     if brace < 0:
@@ -731,7 +776,7 @@ def convert(body, address):
             '\n  GhidraProbeAddress = (uintptr_t)_AddressOfReturnAddress();'
             '\n  GhidraTraceFrame(0x00475264u, "entry");'
             '\n  GhidraTraceProbe("entry");')
-    elif address in {'004755b4', '004817e0'}:
+    elif address in {'004755b4', '004817e0', '00474bd7', '0042f699', '0041fb35'}:
         frame_trace = (f'\n  GhidraTraceFrame(0x{address}u, "entry");')
     elif address == '0047ec82':
         frame_trace = '\n  GhidraTraceProbe("47ec82-entry");'

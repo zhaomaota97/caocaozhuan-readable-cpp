@@ -8,6 +8,7 @@
 #include <string.h>
 
 void GhidraSetNativeImageBase(void *base);
+void GhidraSetNativeResourceModule(HMODULE module);
 void GhidraSetNativeTrace(int enabled);
 void Native_004817e0(void);
 
@@ -180,6 +181,75 @@ static int validate_headers(const BYTE *data, DWORD file_size,
         return 0;
     }
     *nt_out = nt;
+    return 1;
+}
+
+static HMODULE load_native_resource_module(const char *native_dir)
+{
+    char path[MAX_PATH];
+    HMODULE module;
+    int written;
+
+    if (native_dir == NULL) return NULL;
+    written = _snprintf_s(path, sizeof(path), _TRUNCATE,
+                          "%s\\Ekd5.exe", native_dir);
+    if (written < 0) {
+        report_error("native executable path is too long", native_dir);
+        return NULL;
+    }
+    module = LoadLibraryExA(
+        path, NULL, LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE);
+    if (module == NULL) {
+        report_error("cannot load original executable resources", path);
+        return NULL;
+    }
+    return module;
+}
+
+static HMODULE load_native_module_image(const char *native_dir,
+                                        NativeImage *image)
+{
+    char path[MAX_PATH];
+    HMODULE module;
+    const IMAGE_DOS_HEADER *dos;
+    const IMAGE_NT_HEADERS32 *nt;
+    int written;
+
+    if (native_dir == NULL) return NULL;
+    written = _snprintf_s(path, sizeof(path), _TRUNCATE,
+                          "%s\\Ekd5.exe", native_dir);
+    if (written < 0) return NULL;
+    module = LoadLibraryExA(path, NULL, DONT_RESOLVE_DLL_REFERENCES);
+    if (module == NULL) return NULL;
+    if ((BYTE *)module != (BYTE *)(uintptr_t)PreferredBase) {
+        report_error("original executable did not map at its preferred base",
+                     path);
+        FreeLibrary(module);
+        return NULL;
+    }
+    dos = (const IMAGE_DOS_HEADER *)module;
+    nt = (const IMAGE_NT_HEADERS32 *)((const BYTE *)module + dos->e_lfanew);
+    if (dos->e_magic != IMAGE_DOS_SIGNATURE ||
+        nt->Signature != IMAGE_NT_SIGNATURE ||
+        nt->FileHeader.Machine != IMAGE_FILE_MACHINE_I386 ||
+        nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR32_MAGIC) {
+        report_error("loaded original executable has invalid PE headers", path);
+        FreeLibrary(module);
+        return NULL;
+    }
+    image->base = (BYTE *)module;
+    image->size = nt->OptionalHeader.SizeOfImage;
+    image->nt = (IMAGE_NT_HEADERS32 *)nt;
+    return module;
+}
+
+static int enter_native_directory(const char *native_dir)
+{
+    if (native_dir == NULL) return 1;
+    if (!SetCurrentDirectoryA(native_dir)) {
+        report_error("cannot enter native game directory", native_dir);
+        return 0;
+    }
     return 1;
 }
 
@@ -491,6 +561,8 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     int start;
     int pause_before_start;
     int trace;
+    HMODULE resource_module = NULL;
+    HMODULE image_module = NULL;
     int result = HostExitOk;
 
     if (!parse_options(argc, argv, &start, &pause_before_start, &trace,
@@ -502,13 +574,27 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     }
     if (!release_bootstrap_executable()) ExitProcess(HostExitImage);
     memset(&image, 0, sizeof(image));
-    if (!load_native_image(image_path, &image)) ExitProcess(HostExitImage);
+    image_module = load_native_module_image(native_dir, &image);
+    if (image_module != NULL) {
+        resource_module = image_module;
+    } else if (!load_native_image(image_path, &image)) {
+        ExitProcess(HostExitImage);
+    } else {
+        resource_module = load_native_resource_module(native_dir);
+    }
+    if (resource_module == NULL) {
+        VirtualFree(image.base, 0, MEM_RELEASE);
+        ExitProcess(HostExitImage);
+    }
     if (!bind_imports(&image, native_dir)) {
         result = HostExitImports;
+    } else if (!enter_native_directory(native_dir)) {
+        result = HostExitImage;
     } else {
         /* The translated functions expect the original image address, not the
            address of this host executable. */
         GhidraSetNativeImageBase(image.base);
+        GhidraSetNativeResourceModule(resource_module);
         GhidraSetNativeTrace(trace);
         if (pause_before_start) Sleep(10000);
         if (start) {
@@ -519,6 +605,11 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
             }
         }
     }
-    VirtualFree(image.base, 0, MEM_RELEASE);
+    if (image_module != NULL) {
+        FreeLibrary(image_module);
+    } else {
+        FreeLibrary(resource_module);
+        VirtualFree(image.base, 0, MEM_RELEASE);
+    }
     ExitProcess(result);
 }

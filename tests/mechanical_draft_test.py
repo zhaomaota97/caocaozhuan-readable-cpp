@@ -97,6 +97,7 @@ class MechanicalDraftTest(unittest.TestCase):
         self.assertIn('Native_0040133e', text)
         self.assertIn('Native_0047c4da', text)
         self.assertIn('return FUN_004828b0(param_1,1);', text)
+        self.assertIn('GhidraGetModuleHandleA(', text)
 
 
 if __name__ == '__main__':

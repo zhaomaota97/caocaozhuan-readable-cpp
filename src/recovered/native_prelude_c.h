@@ -59,6 +59,7 @@ static void* ExceptionList = NULL;
 static u32 GhidraUnresolvedStackWord = 0;
 static void* GhidraImageBase = (void *)(uintptr_t)0x00400000u;
 static const uintptr_t GhidraPreferredImageBase = 0x00400000u;
+static HMODULE GhidraNativeResourceModule = NULL;
 static int GhidraTraceEnabled = 0;
 static volatile uintptr_t GhidraProbeAddress = 0;
 
@@ -73,6 +74,80 @@ static __forceinline void GhidraTrace(u32 address)
         fprintf(stderr, "native-trace %08lx\n", (unsigned long)address);
         fflush(stderr);
     }
+}
+
+static __forceinline void GhidraTraceMessage(HWND window, UINT message,
+                                              WPARAM wparam, LPARAM lparam)
+{
+    if (GhidraTraceEnabled) {
+        fprintf(stderr,
+                "native-message hwnd=%p message=%04lx wparam=%08lx lparam=%08lx\n",
+                (void *)window, (unsigned long)message,
+                (unsigned long)wparam, (unsigned long)lparam);
+        fflush(stderr);
+    }
+}
+
+static __forceinline void GhidraTraceCString(const char *label,
+                                              const void *value)
+{
+    const unsigned char *bytes = (const unsigned char *)value;
+    size_t index;
+    if (!GhidraTraceEnabled) return;
+    fprintf(stderr, "native-string %s pointer=%p bytes=", label, value);
+    if (bytes != NULL) {
+        for (index = 0; index < 96 && bytes[index] != 0; ++index) {
+            fprintf(stderr, "%02x", (unsigned)bytes[index]);
+        }
+    }
+    fputc('\n', stderr);
+    fflush(stderr);
+}
+
+static __forceinline int GhidraMessageBoxA(HWND window, LPCSTR text,
+                                            LPCSTR caption, UINT type)
+{
+    if (GhidraTraceEnabled) {
+        fprintf(stderr, "native-messagebox caller=%p window=%p text=%p caption=%p type=%08x\n",
+                _ReturnAddress(), (void *)window, (const void *)text,
+                (const void *)caption, (unsigned)type);
+        GhidraTraceCString("messagebox-text", text);
+        GhidraTraceCString("messagebox-caption", caption);
+    }
+    return MessageBoxA(window, text, caption, type);
+}
+
+static __forceinline INT_PTR GhidraDialogBoxParamA(HINSTANCE instance,
+                                                    LPCSTR template_name,
+                                                    HWND parent,
+                                                    DLGPROC procedure,
+                                                    LPARAM parameter)
+{
+    if (GhidraTraceEnabled) {
+        fprintf(stderr,
+                "native-dialogbox caller=%p instance=%p template=%p procedure=%p parent=%p parameter=%08lx\n",
+                _ReturnAddress(), (void *)instance, (const void *)template_name,
+                (void *)procedure, (void *)parent, (unsigned long)parameter);
+        fflush(stderr);
+    }
+    return DialogBoxParamA(instance, template_name, parent, procedure, parameter);
+}
+
+static __forceinline HWND GhidraCreateDialogParamA(HINSTANCE instance,
+                                                    LPCSTR template_name,
+                                                    HWND parent,
+                                                    DLGPROC procedure,
+                                                    LPARAM parameter)
+{
+    if (GhidraTraceEnabled) {
+        fprintf(stderr,
+                "native-createdialog caller=%p instance=%p template=%p procedure=%p parent=%p parameter=%08lx\n",
+                _ReturnAddress(), (void *)instance, (const void *)template_name,
+                (void *)procedure, (void *)parent, (unsigned long)parameter);
+        fflush(stderr);
+    }
+    return CreateDialogParamA(instance, template_name, parent, procedure,
+                              parameter);
 }
 
 static __forceinline HCURSOR GhidraLoadCursorA(HINSTANCE instance,
@@ -131,6 +206,51 @@ void GhidraSetNativeImageBase(void *base)
     GhidraImageBase = base;
 }
 
+void GhidraSetNativeResourceModule(HMODULE module)
+{
+    GhidraNativeResourceModule = module;
+}
+
+static __forceinline HMODULE GhidraGetModuleHandleA(LPCSTR name)
+{
+    HMODULE module = GetModuleHandleA(name);
+    if (name == NULL && GhidraNativeResourceModule != NULL) {
+        return GhidraNativeResourceModule;
+    }
+    return module;
+}
+
+typedef u32 (__fastcall *GhidraThiscall0)(void *);
+typedef u32 (__fastcall *GhidraThiscall1)(void *,u32);
+typedef u32 (__fastcall *GhidraThiscall2)(void *,u32,u32);
+typedef u32 (__fastcall *GhidraThiscall3)(void *,u32,u32,u32);
+
+static __forceinline u32 GhidraVirtualCall0(void *object, u32 offset)
+{
+    u32 vtable = *(const u32 *)object;
+    return (*(GhidraThiscall0 *)(vtable + offset))(object);
+}
+
+static __forceinline u32 GhidraVirtualCall1(void *object, u32 offset, u32 arg1)
+{
+    u32 vtable = *(const u32 *)object;
+    return (*(GhidraThiscall1 *)(vtable + offset))(object,arg1);
+}
+
+static __forceinline u32 GhidraVirtualCall2(void *object, u32 offset,
+                                             u32 arg1, u32 arg2)
+{
+    u32 vtable = *(const u32 *)object;
+    return (*(GhidraThiscall2 *)(vtable + offset))(object,arg1,arg2);
+}
+
+static __forceinline u32 GhidraVirtualCall3(void *object, u32 offset,
+                                             u32 arg1, u32 arg2, u32 arg3)
+{
+    u32 vtable = *(const u32 *)object;
+    return (*(GhidraThiscall3 *)(vtable + offset))(object,arg1,arg2,arg3);
+}
+
 static __forceinline void *GhidraImageAddress(uintptr_t virtual_address)
 {
     return (u8 *)GhidraImageBase + (virtual_address - GhidraPreferredImageBase);
@@ -138,6 +258,8 @@ static __forceinline void *GhidraImageAddress(uintptr_t virtual_address)
 
 #define GHIDRA_UNRESOLVED_LABEL_POINTER ((void *)(uintptr_t)0u)
 #define GHIDRA_UNRESOLVED_STACK_POINTER (&GhidraUnresolvedStackWord)
+#define GHIDRA_STACK_ARGUMENT(offset) \
+    ((void *)((u8 *)_AddressOfReturnAddress() + (uintptr_t)(offset)))
 #define GHIDRA_IMAGE_ADDRESS(value) GhidraImageAddress((uintptr_t)(value))
 
 static __forceinline void GhidraTrap(void)
