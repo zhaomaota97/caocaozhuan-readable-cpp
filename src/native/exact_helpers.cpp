@@ -29,6 +29,15 @@ void store_u32(void* object, std::size_t offset, std::uint32_t value) noexcept {
               sizeof(value));
 }
 
+void store_u8(void* object, std::size_t offset, std::uint8_t value) noexcept {
+  static_cast<std::uint8_t*>(object)[offset] = value;
+}
+
+void store_u16(void* object, std::size_t offset, std::uint16_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
 }  // namespace
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept {
@@ -210,6 +219,103 @@ std::uint32_t field_u32_455d83(const void* object) noexcept {
 }
 std::uint32_t field_u32_45f670(const void* object) noexcept {
   return load_u32(object, 0x00);
+}
+
+void store_u32_455d93(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x00, value);
+}
+void store_u32_455db9(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x04, value);
+}
+void store_u32_455de0(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x08, value);
+}
+void store_u32_455e07(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x0c, value);
+}
+void store_u32_455e2e(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x10, value);
+}
+void store_u32_455e55(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x14, value);
+}
+void store_u32_455e7c(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x18, value);
+}
+void store_u32_455ea3(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x1c, value);
+}
+void store_u32_455eca(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x20, value);
+}
+void store_u32_455ef1(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x24, value);
+}
+void store_u32_455f18(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x28, value);
+}
+void store_u32_455f3f(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x2c, value);
+}
+void store_u32_455f66(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x30, value);
+}
+void store_u32_455f8d(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x34, value);
+}
+void store_u32_455fb4(void* object, std::uint32_t value) noexcept {
+  store_u32(object, 0x38, value);
+}
+
+void store_u8_41c2f0(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x10, static_cast<std::uint8_t>(value));
+}
+void store_u8_41dd90(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x15, static_cast<std::uint8_t>(value));
+}
+void store_u8_41ddd0(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x16, static_cast<std::uint8_t>(value));
+}
+void store_u8_41de10(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x17, static_cast<std::uint8_t>(value));
+}
+void store_u8_41de50(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x21, static_cast<std::uint8_t>(value));
+}
+void store_u8_41de90(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x22, static_cast<std::uint8_t>(value));
+}
+void store_u8_41ded0(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x23, static_cast<std::uint8_t>(value));
+}
+void store_u8_41df10(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x25, static_cast<std::uint8_t>(value));
+}
+void store_u8_41df50(void* object, std::uint32_t value) noexcept {
+  store_u8(object, 0x24, static_cast<std::uint8_t>(value));
+}
+
+std::uint16_t field_u16_42af70(const void* object) noexcept {
+  return load_u16(object, 0x2e);
+}
+std::uint16_t field_u16_42afb0(const void* object) noexcept {
+  return load_u16(object, 0x3c);
+}
+std::uint16_t field_u16_42afd0(const void* object) noexcept {
+  return load_u16(object, 0x0e);
+}
+std::uint16_t field_u16_42aff0(const void* object) noexcept {
+  return load_u16(object, 0x2c);
+}
+void store_u16_42af90(void* object, std::uint32_t value) noexcept {
+  store_u16(object, 0x30, static_cast<std::uint16_t>(value));
+}
+std::uintptr_t pointer_offset_41c370(const void* object) noexcept {
+  return reinterpret_cast<std::uintptr_t>(
+      static_cast<const std::uint8_t*>(object) + 0x3d10);
+}
+void store_u8_zero_42c430(void* object) noexcept {
+  store_u8(object, 0x78, 0);
 }
 
 std::uint32_t constant_pointer_44f8f0(const void* object) noexcept {

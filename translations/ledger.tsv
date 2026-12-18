@@ -156,6 +156,37 @@ address	state	source	behaviour
 0x00455F55	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x30
 0x00455F7C	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x34
 0x00455FA3	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x38
+0x00455D93	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x00
+0x00455DB9	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x04
+0x00455DE0	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x08
+0x00455E07	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x0C
+0x00455E2E	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x10
+0x00455E55	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x14
+0x00455E7C	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x18
+0x00455EA3	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x1C
+0x00455ECA	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x20
+0x00455EF1	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x24
+0x00455F18	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x28
+0x00455F3F	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x2C
+0x00455F66	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x30
+0x00455F8D	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x34
+0x00455FB4	differential-verified	src/native/exact_helpers.cpp	Store the 32-bit argument at object offset 0x38
+0x0041C2F0	differential-verified	src/native/exact_helpers.cpp	Store the low byte of the argument at object offset 0x10
+0x0041DD90	differential-verified	src/native/exact_helpers.cpp	Store the low byte of the argument at object offset 0x15
+0x0041DDD0	differential-verified	src/native/exact_helpers.cpp	Store the low byte of the argument at object offset 0x16
+0x0041DE10	differential-verified	src/native/exact_helpers.cpp	Store the low byte of the argument at object offset 0x17
+0x0041DE50	differential-verified	src/native/exact_helpers.cpp	Store the low byte of the argument at object offset 0x21
+0x0041DE90	differential-verified	src/native/exact_helpers.cpp	Store the low byte of the argument at object offset 0x22
+0x0041DED0	differential-verified	src/native/exact_helpers.cpp	Store the low byte of the argument at object offset 0x23
+0x0041DF10	differential-verified	src/native/exact_helpers.cpp	Store the low byte of the argument at object offset 0x25
+0x0041DF50	differential-verified	src/native/exact_helpers.cpp	Store the low byte of the argument at object offset 0x24
+0x0042AF70	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x2E
+0x0042AFB0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x3C
+0x0042AFD0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x0E
+0x0042AFF0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x2C
+0x0042AF90	differential-verified	src/native/exact_helpers.cpp	Store the low 16 bits of the argument at object offset 0x30
+0x0041C370	differential-verified	src/native/exact_helpers.cpp	Return a pointer 0x3D10 bytes after the object
+0x0042C430	differential-verified	src/native/exact_helpers.cpp	Clear the byte field at object offset 0x78
 0x00451A93	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x04
 0x00451AA4	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x08
 0x00451C19	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x64

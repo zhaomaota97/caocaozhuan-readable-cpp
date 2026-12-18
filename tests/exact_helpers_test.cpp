@@ -1,6 +1,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 
+#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -9,6 +10,11 @@ namespace {
 
 void expect_equal(std::uint32_t actual, std::uint32_t expected) {
   if (actual != expected) std::abort();
+}
+
+void expect_byte(const std::array<std::uint8_t, 128>& object, std::size_t offset,
+                 std::uint8_t expected) {
+  if (object[offset] != expected) std::abort();
 }
 
 }  // namespace
@@ -62,6 +68,28 @@ int main() {
   expect_equal(static_cast<std::uint32_t>(pointer_offset_42aad0(pair)),
                static_cast<std::uint32_t>(
                    reinterpret_cast<std::uintptr_t>(pair) + 4));
+
+  std::array<std::uint8_t, 128> stores{};
+  stores.fill(0xcc);
+  store_u32_455d93(stores.data(), 0x11223344U);
+  store_u32_455fb4(stores.data(), 0xa1b2c30fU);
+  store_u8_41df10(stores.data(), 0xa1b2c30bU);
+  store_u8_41df50(stores.data(), 0xa1b2c30aU);
+  store_u16_42af90(stores.data(), 0xa1b2c3d4U);
+  store_u8_zero_42c430(stores.data());
+  expect_byte(stores, 0x00, 0x44);
+  expect_byte(stores, 0x03, 0x11);
+  expect_byte(stores, 0x04, 0xcc);
+  expect_byte(stores, 0x24, 0x0a);
+  expect_byte(stores, 0x25, 0x0b);
+  expect_byte(stores, 0x30, 0xd4);
+  expect_byte(stores, 0x31, 0xc3);
+  expect_byte(stores, 0x32, 0xcc);
+  expect_byte(stores, 0x38, 0x0f);
+  expect_byte(stores, 0x3b, 0xa1);
+  expect_byte(stores, 0x3c, 0xcc);
+  expect_byte(stores, 0x78, 0x00);
+  expect_byte(stores, 0x79, 0xcc);
 
   expect_equal(write_global_4bc014(0x11111111U), 0x11111111U);
   expect_equal(clear_global_4bcb88(), 0);

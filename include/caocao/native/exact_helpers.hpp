@@ -59,6 +59,40 @@ std::uint32_t field_u32_419320(const void* object) noexcept;
 std::uint32_t field_u32_455d83(const void* object) noexcept;
 std::uint32_t field_u32_45f670(const void* object) noexcept;
 
+void store_u32_455d93(void* object, std::uint32_t value) noexcept;
+void store_u32_455db9(void* object, std::uint32_t value) noexcept;
+void store_u32_455de0(void* object, std::uint32_t value) noexcept;
+void store_u32_455e07(void* object, std::uint32_t value) noexcept;
+void store_u32_455e2e(void* object, std::uint32_t value) noexcept;
+void store_u32_455e55(void* object, std::uint32_t value) noexcept;
+void store_u32_455e7c(void* object, std::uint32_t value) noexcept;
+void store_u32_455ea3(void* object, std::uint32_t value) noexcept;
+void store_u32_455eca(void* object, std::uint32_t value) noexcept;
+void store_u32_455ef1(void* object, std::uint32_t value) noexcept;
+void store_u32_455f18(void* object, std::uint32_t value) noexcept;
+void store_u32_455f3f(void* object, std::uint32_t value) noexcept;
+void store_u32_455f66(void* object, std::uint32_t value) noexcept;
+void store_u32_455f8d(void* object, std::uint32_t value) noexcept;
+void store_u32_455fb4(void* object, std::uint32_t value) noexcept;
+
+void store_u8_41c2f0(void* object, std::uint32_t value) noexcept;
+void store_u8_41dd90(void* object, std::uint32_t value) noexcept;
+void store_u8_41ddd0(void* object, std::uint32_t value) noexcept;
+void store_u8_41de10(void* object, std::uint32_t value) noexcept;
+void store_u8_41de50(void* object, std::uint32_t value) noexcept;
+void store_u8_41de90(void* object, std::uint32_t value) noexcept;
+void store_u8_41ded0(void* object, std::uint32_t value) noexcept;
+void store_u8_41df10(void* object, std::uint32_t value) noexcept;
+void store_u8_41df50(void* object, std::uint32_t value) noexcept;
+
+std::uint16_t field_u16_42af70(const void* object) noexcept;
+std::uint16_t field_u16_42afb0(const void* object) noexcept;
+std::uint16_t field_u16_42afd0(const void* object) noexcept;
+std::uint16_t field_u16_42aff0(const void* object) noexcept;
+void store_u16_42af90(void* object, std::uint32_t value) noexcept;
+std::uintptr_t pointer_offset_41c370(const void* object) noexcept;
+void store_u8_zero_42c430(void* object) noexcept;
+
 std::uint32_t constant_pointer_44f8f0(const void* object) noexcept;
 std::uint32_t constant_pointer_472860(const void* object) noexcept;
 std::uint32_t constant_pointer_472870(const void* object) noexcept;
