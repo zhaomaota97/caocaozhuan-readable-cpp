@@ -6,8 +6,11 @@ add_library(caocao_core
   src/native/exact_helpers.cpp
   src/native/game_globals.cpp
   src/native/game_record.cpp
+  src/native/input_queue.cpp
+  src/native/memory_copy.cpp
   src/native/pixel_operations.cpp
   src/native/scalar_fields.cpp
+  src/native/text_scanning.cpp
   src/native/trivial_calls.cpp
   src/native/text_layout_cursor.cpp
   src/native/wrapper_helpers.cpp
@@ -146,4 +149,16 @@ if(BUILD_TESTING)
   add_executable(pixel_operations_test tests/pixel_operations_test.cpp)
   target_link_libraries(pixel_operations_test PRIVATE caocao_core)
   add_test(NAME pixel_operations COMMAND pixel_operations_test)
+
+  add_executable(input_queue_test tests/input_queue_test.cpp)
+  target_link_libraries(input_queue_test PRIVATE caocao_core)
+  add_test(NAME input_queue COMMAND input_queue_test)
+
+  add_executable(text_scanning_test tests/text_scanning_test.cpp)
+  target_link_libraries(text_scanning_test PRIVATE caocao_core)
+  add_test(NAME text_scanning COMMAND text_scanning_test)
+
+  add_executable(memory_copy_test tests/memory_copy_test.cpp)
+  target_link_libraries(memory_copy_test PRIVATE caocao_core)
+  add_test(NAME memory_copy COMMAND memory_copy_test)
 endif()

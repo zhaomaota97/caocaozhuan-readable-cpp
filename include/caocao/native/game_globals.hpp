@@ -42,6 +42,7 @@ std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept;
 std::uint32_t exchange_global_4bcc48(std::uint32_t value) noexcept;
 std::uint32_t next_random_47fae7() noexcept;
 std::uint32_t random_modulo_47fb13(std::uint32_t limit) noexcept;
+std::uint8_t random_less_than_47fb32(std::uint32_t threshold) noexcept;
 void clear_initialization_globals_4297a8() noexcept;
 void clear_global_492e20() noexcept;
 void clear_global_492e08() noexcept;

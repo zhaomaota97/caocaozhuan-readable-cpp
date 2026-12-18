@@ -20,7 +20,18 @@
 | `0x0047F7C2` | Expand packed bits to paired foreground and background bytes | `expand_bits_pair_47f7c2` | `differential-verified` |
 | `0x0047F83B` | Expand packed set bits while retaining other destination bytes | `expand_bits_single_47f83b` | `differential-verified` |
 | `0x0047F8AC` | Pack low nibbles into bytes and emit the high-nibble tail | `pack_nibbles_47f8ac` | `differential-verified` |
+| `0x0047F210` | Truncate the argument byte and enqueue it as a word | `enqueue_input_byte_47f210` | `differential-verified` |
+| `0x0047F220` | Enqueue a word into the 16-entry input ring below capacity | `enqueue_input_word_47f220` | `differential-verified` |
 | `0x0047FB13` | Return zero for a limit below two or apply unsigned PRNG modulo | `random_modulo_47fb13` | `differential-verified` |
+| `0x0047FB32` | Compare the PRNG value modulo 100 with a threshold | `random_less_than_47fb32` | `differential-verified` |
+| `0x0047FBF4` | Format an unsigned value into uppercase radix digits | `format_radix_47fbf4` | `differential-verified` |
+| `0x0047FCA0` | Append a NUL-terminated source string | `append_zero_string_47fca0` | `differential-verified` |
+| `0x0047FCFD` | Copy bytes through the native move helper order | `copy_bytes_47fcfd` | `differential-verified` |
+| `0x0047FD40` | Scan and normalize textual option flags | `scan_option_flags_47fd40` | `differential-verified` |
+| `0x0047FDA3` | Scan a decimal integer or asterisk sentinel | `scan_decimal_or_star_47fda3` | `differential-verified` |
+| `0x0047FDE2` | Scan an optional decimal fraction after a dot | `scan_optional_dot_decimal_47fde2` | `differential-verified` |
+| `0x0047FDFF` | Consume a recognized numeric suffix | `scan_single_suffix_47fdff` | `differential-verified` |
+| `0x004819E0` | Move overlapping bytes and return the destination | `move_bytes_4819e0` | `differential-verified` |
 | `0x0040B900` | Write the low argument byte to global byte `0x4AC63C` | `write_global_byte_4ac63c_40b900` | `differential-verified` |
 | `0x0040B922` | Test whether global byte `0x4AC63C` equals three | `global_byte_4ac63c_equals_3_40b922` | `differential-verified` |
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
@@ -252,9 +263,19 @@ one verifies the complete 32-bit `0x68` boundary for the 25-byte fixed-record
 table rather than truncating the index to a byte.
 
 Seven pixel-operation helpers and three global-state helpers pass 19 targeted
-native vectors, bringing the scalar-call suite to 1,732 vectors. Coverage
+native vectors. Coverage
 includes multi-row source and destination strides, XOR and nonzero-copy mode 7
 versus negative 32-bit modes, whole and partial packed-bit expansion, odd
 source widths, zero/one/general PRNG limits, byte truncation at `0x103`, and
 the exact three-valued global-byte predicate. Native snapshots include the new
 global byte and both caller buffers.
+
+Eleven further input, text and memory helpers pass 45 new native vectors,
+bringing the scalar-call suite to 1,777 vectors. The vectors fill the complete
+16-word input ring, prove wrap and full-queue rejection, exercise byte-to-word
+enqueueing, radix formatting, every option flag and numeric suffix, decimal and
+dot-fraction scanning with pointer advancement, controlled PRNG thresholds,
+string appending, and overlapping forward moves. Native and C++ snapshots now
+include all queue counters and entries, restore injected pointer-machine bytes
+after recording their normalized displacement, and can point the second
+argument into the first caller buffer to verify overlap behavior directly.

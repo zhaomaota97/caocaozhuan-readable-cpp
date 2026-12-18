@@ -19,6 +19,7 @@ PTR_OFFSET = 5
 PTR_ARGUMENT0 = 6
 PTR_MODULE_OFFSET = 7
 PTR_OBJECT_POINTER = 8
+PTR_ARGUMENT1 = 9
 OBJECT_SIZE = 0x4000
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
@@ -528,6 +529,17 @@ CALL_SPECS = {
     0x0047F7C2: (False, 7, 0, V),
     0x0047F83B: (False, 7, 0, V),
     0x0047F8AC: (False, 4, 0, V),
+    0x0047F210: (False, 1, 0, V),
+    0x0047F220: (False, 1, 0, V),
+    0x0047FBF4: (False, 3, 0, PTR_ARGUMENT1),
+    0x0047FB32: (False, 1, 0, U8),
+    0x0047FCA0: (False, 2, 0, PTR_ARGUMENT0),
+    0x0047FD40: (False, 1, 0, U32),
+    0x0047FDA3: (False, 1, 0, U32),
+    0x0047FDE2: (False, 1, 0, U32),
+    0x0047FDFF: (False, 1, 0, U32),
+    0x0047FCFD: (False, 3, 0, V),
+    0x004819E0: (False, 3, 0, PTR_ARGUMENT0),
 }
 
 
@@ -598,6 +610,10 @@ def load_vectors(path):
                     int(row.get('argument%d_edit_value' % index) or '0', 16)
                     for index in range(7)
                 ],
+                'argument0_indirect_target': int(
+                    row.get('argument0_indirect_target') or '0', 16),
+                'argument1_indirect_argument0_offset': int(
+                    row.get('argument1_indirect_argument0_offset') or '0', 16),
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -712,10 +728,41 @@ function snapshot(vector) {
           .writeU32(vector.argument_edit_value[argument]);
     }
   }
+  const hasIndirectArgument0 = vector.argument0_indirect_target !== 0;
+  if (hasIndirectArgument0) {
+    if (argumentBuffers[0] === null || argumentBuffers[1] === null ||
+        vector.argument_buffer_sizes[0] < 4 ||
+        vector.argument0_indirect_target > vector.argument_buffer_sizes[1]) {
+      throw new Error('invalid indirect argument0 target');
+    }
+    argumentBuffers[0].writePointer(
+        argumentBuffers[1].add(vector.argument0_indirect_target - 1));
+  }
+  if (vector.argument1_indirect_argument0_offset !== 0) {
+    if (argumentBuffers[0] === null ||
+        vector.argument1_indirect_argument0_offset >
+            vector.argument_buffer_sizes[0]) {
+      throw new Error('invalid argument1 argument0 offset');
+    }
+    callArguments[1] = argumentBuffers[0].add(
+        vector.argument1_indirect_argument0_offset - 1).toUInt32();
+  }
   const returned = spec[4](object, callArguments[0], callArguments[1],
                            callArguments[2], callArguments[3],
                            callArguments[4], callArguments[5],
                            callArguments[6]);
+  let indirectArgument0OffsetAfterCall = 0xFFFFFFFF;
+  if (hasIndirectArgument0) {
+    const pointerAfter = argumentBuffers[0].readU32();
+    const bufferBegin = argumentBuffers[1].toUInt32();
+    if (pointerAfter >= bufferBegin &&
+        pointerAfter - bufferBegin < vector.argument_buffer_sizes[1]) {
+      indirectArgument0OffsetAfterCall = (pointerAfter - bufferBegin) >>> 0;
+    }
+    for (let index = 0; index < 4; index++) {
+      argumentBuffers[0].add(index).writeU8((index * 11 + 5) & 0xFF);
+    }
+  }
   let pointerPreserved = '';
   let pointerOffsetAfterCall = 0xFFFFFFFF;
   if (objectPointerBuffer !== null) {
@@ -746,6 +793,9 @@ function snapshot(vector) {
   }
   if (spec[3] === 8) {
     value = ptr(returned >>> 0).sub(objectPointerBuffer).toInt32() >>> 0;
+  }
+  if (spec[3] === 9) {
+    value = ptr(returned >>> 0).sub(argumentBuffers[1]).toInt32() >>> 0;
   }
   let memory = '';
   for (let index = 0; index < __OBJECT_SIZE__; index++) {
@@ -780,6 +830,16 @@ function snapshot(vector) {
       .toString(16).padStart(2, '0');
   memory += moduleBase.add(0x4AC63C - 0x400000).readU8()
       .toString(16).padStart(2, '0');
+  for (const address of [0x4BC01C, 0x4BC020, 0x4BC024]) {
+    memory += hex8(moduleBase.add(address - 0x400000).readU32());
+  }
+  for (let address = 0x4BA3C0; address < 0x4BA3E0; address += 2) {
+    memory += moduleBase.add(address - 0x400000).readU16()
+        .toString(16).padStart(4, '0');
+  }
+  if (hasIndirectArgument0) {
+    memory += hex8(indirectArgument0OffsetAfterCall);
+  }
   if (objectPointerBuffer !== null) {
     memory += pointerPreserved;
     memory += hex8(pointerOffsetAfterCall);
@@ -821,6 +881,12 @@ for (const address of [0x4AE4B8, 0x4AAB90, 0x4AEB48, 0x4AAB78,
 moduleBase.add(0x498070 - 0x400000).writeU32(0);
 moduleBase.add(0x4B422C - 0x400000).writeU8(0);
 moduleBase.add(0x4B422D - 0x400000).writeU8(0);
+for (let address = 0x4BA3C0; address < 0x4BA3E0; address += 2) {
+  moduleBase.add(address - 0x400000).writeU16(0);
+}
+for (const address of [0x4BC01C, 0x4BC020, 0x4BC024]) {
+  moduleBase.add(address - 0x400000).writeU32(0);
+}
 setImmediate(() => {
   const output = [];
   try {

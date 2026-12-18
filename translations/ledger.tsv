@@ -556,3 +556,14 @@ address	state	source	behaviour
 0x0047FB13	differential-verified	src/native/game_globals.cpp	Return zero below two or apply unsigned PRNG modulo
 0x0040B900	differential-verified	src/native/game_globals.cpp	Write the low argument byte to global byte 0x4AC63C
 0x0040B922	differential-verified	src/native/game_globals.cpp	Test whether global byte 0x4AC63C equals three
+0x0047F210	differential-verified	src/native/input_queue.cpp	Truncate the argument byte and enqueue it as a word
+0x0047F220	differential-verified	src/native/input_queue.cpp	Enqueue a word into the 16-entry input ring below capacity
+0x0047FBF4	differential-verified	src/native/text_scanning.cpp	Format an unsigned value into NUL-terminated uppercase radix digits
+0x0047FB32	differential-verified	src/native/game_globals.cpp	Compare the unsigned PRNG value modulo 100 with a threshold
+0x0047FCA0	differential-verified	src/native/text_scanning.cpp	Append a NUL-terminated source string to a destination string
+0x0047FD40	differential-verified	src/native/text_scanning.cpp	Scan and normalize textual option flags
+0x0047FDA3	differential-verified	src/native/text_scanning.cpp	Scan a decimal integer or an asterisk sentinel
+0x0047FDE2	differential-verified	src/native/text_scanning.cpp	Scan an optional decimal fraction after a dot
+0x0047FDFF	differential-verified	src/native/text_scanning.cpp	Consume a recognized numeric suffix
+0x0047FCFD	differential-verified	src/native/memory_copy.cpp	Copy bytes through the native move helper argument order
+0x004819E0	differential-verified	src/native/memory_copy.cpp	Move overlapping bytes and return the destination pointer

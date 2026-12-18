@@ -3,8 +3,11 @@
 #include <array>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/input_queue.hpp>
+#include <caocao/native/memory_copy.hpp>
 #include <caocao/native/pixel_operations.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/text_scanning.hpp>
 #include <caocao/native/window_placement.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 #include <cstdint>
@@ -26,6 +29,7 @@ constexpr int kPtrOffset = 5;
 constexpr int kArgumentPointerOffset = 6;
 constexpr int kPtrModuleOffset = 7;
 constexpr int kObjectPointerOffset = 8;
+constexpr int kArgument1PointerOffset = 9;
 constexpr std::size_t kObjectSize = 0x4000;
 
 struct Row {
@@ -61,6 +65,8 @@ struct Vector {
   std::array<std::uint32_t, 7> argument_edit_enabled{};
   std::array<std::uint32_t, 7> argument_edit_offset{};
   std::array<std::uint32_t, 7> argument_edit_value{};
+  std::uint32_t argument0_indirect_target{};
+  std::uint32_t argument1_indirect_argument0_offset{};
 };
 
 std::uint32_t parse_hex(const std::string& text) {
@@ -134,6 +140,8 @@ std::vector<Vector> load_vectors(const char* path) {
          optional_field(fields, 29), optional_field(fields, 38),
          optional_field(fields, 41), optional_field(fields, 44),
          optional_field(fields, 49)},
+        optional_field(fields, 50),
+        optional_field(fields, 51),
     });
   }
   return vectors;
@@ -574,6 +582,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047FAE7: return {address, kU32, next_random_47fae7()};
     case 0x0047FB13: return {address, kU32,
         random_modulo_47fb13(vector.argument0)};
+    case 0x0047FB32: return {address, kU8,
+        random_less_than_47fb32(vector.argument0)};
     case 0x0040B900:
       write_global_byte_4ac63c_40b900(
           static_cast<std::uint8_t>(vector.argument0));
@@ -884,6 +894,43 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00455719: copy_u32_pair_455719(self); return {address, kVoid, 0};
     case 0x00415C46: return {address, kU32, consume_global_4ae4c0()};
     case 0x0041F690: return {address, kU32, global_497ae0_is_not_ffff()};
+    case 0x0047F210:
+      enqueue_input_byte_47f210(static_cast<std::uint8_t>(vector.argument0));
+      return {address, kVoid, 0};
+    case 0x0047F220:
+      enqueue_input_word_47f220(static_cast<std::uint16_t>(vector.argument0));
+      return {address, kVoid, 0};
+    case 0x0047FBF4: return {address, kArgument1PointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(format_radix_47fbf4(
+            vector.argument0,
+            static_cast<std::uint8_t*>(argument_buffers[1]),
+            vector.argument2)),
+        argument_buffers[1])};
+    case 0x0047FCA0: return {address, kArgumentPointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(append_zero_string_47fca0(
+            static_cast<char*>(argument_buffers[0]),
+            static_cast<const char*>(argument_buffers[1]))),
+        argument_buffers[0])};
+    case 0x0047FD40: return {address, kU32,
+        scan_option_flags_47fd40(
+            static_cast<const char**>(argument_buffers[0]))};
+    case 0x0047FDA3: return {address, kU32, static_cast<std::uint32_t>(
+        scan_decimal_or_star_47fda3(
+            static_cast<const char**>(argument_buffers[0])))};
+    case 0x0047FDE2: return {address, kU32, static_cast<std::uint32_t>(
+        scan_optional_dot_decimal_47fde2(
+            static_cast<const char**>(argument_buffers[0])))};
+    case 0x0047FDFF: return {address, kU32,
+        scan_single_suffix_47fdff(
+            static_cast<const char**>(argument_buffers[0]))};
+    case 0x0047FCFD:
+      copy_bytes_47fcfd(argument_buffers[0], argument_buffers[1],
+                        vector.argument2);
+      return {address, kVoid, 0};
+    case 0x004819E0: return {address, kArgumentPointerOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(move_bytes_4819e0(
+            argument_buffers[0], argument_buffers[1], vector.argument2)),
+        argument_buffers[0])};
     case 0x0047FC5A: return {address, kU32,
         string_length_47fc5a(static_cast<const char*>(argument_buffers[0]))};
     case 0x0047FC7D: return {address, kArgumentPointerOffset, pointer_delta(
@@ -1151,7 +1198,44 @@ int main(int argc, char** argv) {
         argument_pointers[argument] = argument_buffers[argument].data();
       }
     }
+    const bool has_indirect_argument0 = vector.argument0_indirect_target != 0;
+    if (has_indirect_argument0) {
+      if (argument_buffers[0].size() < sizeof(std::uintptr_t) ||
+          vector.argument0_indirect_target >
+              argument_buffers[1].size()) {
+        return 3;
+      }
+      const auto target = reinterpret_cast<std::uintptr_t>(
+          argument_buffers[1].data() +
+          (vector.argument0_indirect_target - 1));
+      std::memcpy(argument_buffers[0].data(), &target, sizeof(target));
+    }
+    if (vector.argument1_indirect_argument0_offset != 0) {
+      if (vector.argument1_indirect_argument0_offset >
+          argument_buffers[0].size()) {
+        return 3;
+      }
+      argument_pointers[1] = argument_buffers[0].data() +
+          (vector.argument1_indirect_argument0_offset - 1);
+    }
     const Row row = invoke(vector, object, argument_pointers);
+    std::uint32_t indirect_argument0_offset_after_call = 0xffffffffU;
+    if (has_indirect_argument0) {
+      std::uintptr_t pointer_after_call = 0;
+      std::memcpy(&pointer_after_call, argument_buffers[0].data(),
+                  sizeof(pointer_after_call));
+      const auto buffer_begin = reinterpret_cast<std::uintptr_t>(
+          argument_buffers[1].data());
+      if (pointer_after_call >= buffer_begin &&
+          pointer_after_call - buffer_begin < argument_buffers[1].size()) {
+        indirect_argument0_offset_after_call =
+            static_cast<std::uint32_t>(pointer_after_call - buffer_begin);
+      }
+      for (std::size_t index = 0; index < sizeof(std::uintptr_t); ++index) {
+        argument_buffers[0][index] =
+            static_cast<std::uint8_t>((index * 11 + 5) & 0xff);
+      }
+    }
     bool pointer_preserved = true;
     std::uint32_t pointer_offset_after_call = 0xffffffffU;
     if (has_injected_pointer) {
@@ -1218,6 +1302,16 @@ int main(int argc, char** argv) {
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422c);
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422d);
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4ac63c);
+    const auto queue = caocao::native::input_queue_state_snapshot();
+    std::cout << std::setw(8) << queue.count;
+    std::cout << std::setw(8) << queue.write_index;
+    std::cout << std::setw(8) << queue.read_index;
+    for (const std::uint16_t value : queue.values) {
+      std::cout << std::setw(4) << value;
+    }
+    if (has_indirect_argument0) {
+      std::cout << std::setw(8) << indirect_argument0_offset_after_call;
+    }
     if (has_injected_pointer) {
       std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
       std::cout << std::setw(8) << pointer_offset_after_call;

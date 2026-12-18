@@ -1,5 +1,7 @@
 #include <caocao/native/game_globals.hpp>
 
+#include <caocao/native/input_queue.hpp>
+
 namespace caocao::native {
 
 namespace {
@@ -65,6 +67,10 @@ std::uint32_t next_random_47fae7() noexcept {
 std::uint32_t random_modulo_47fb13(std::uint32_t limit) noexcept {
   if (limit <= 1U) return 0;
   return next_random_47fae7() % limit;
+}
+
+std::uint8_t random_less_than_47fb32(std::uint32_t threshold) noexcept {
+  return random_modulo_47fb13(100) < threshold ? 1U : 0U;
 }
 
 void clear_initialization_globals_4297a8() noexcept {
@@ -139,6 +145,10 @@ std::uint32_t coordinate_within_global_limits_435cd1(
 
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
+  if (address >= 0x004ba3c0U && address < 0x004ba3e0U) {
+    set_differential_input_queue_value(address, value);
+    return;
+  }
   switch (address) {
     case 0x0048ecd4U: global_48ecd4 = value; break;
     case 0x004ae4c0U: global_4ae4c0 = value; break;
@@ -150,6 +160,11 @@ void set_differential_global_value(std::uint32_t address,
       break;
     case 0x004b422dU: global_4b422d = static_cast<std::uint8_t>(value); break;
     case 0x004ac63cU: global_4ac63c = static_cast<std::uint8_t>(value); break;
+    case 0x004bc01cU:
+    case 0x004bc020U:
+    case 0x004bc024U:
+      set_differential_input_queue_value(address, value);
+      break;
     default: break;
   }
 }
