@@ -21,3 +21,9 @@ stack, label and exception-runtime behaviour. Compiling all 2743 records proves
 that the mechanical conversion is syntactically complete; it does not count any
 function as translated or differential-verified.
 
+Recovered CRT, ATL and MFC entry names are emitted as `Native_<address>` so they
+cannot silently link to host runtime implementations with different semantics.
+When Ghidra assigns one name to multiple native addresses, `calls.tsv` resolves
+each caller to the corresponding canonical address. This includes the two
+`MoveToXY` implementations and the two `_abort` implementations.
+

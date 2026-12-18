@@ -54,6 +54,9 @@ class MechanicalDraftTest(unittest.TestCase):
         self.assertIn('#define DAT_004bcbb8', text)
         self.assertIn('NativeFunction *', text)
         self.assertIn('GHIDRA_IMAGE_ADDRESS', text)
+        self.assertIn('Native_004817e0', text)
+        self.assertNotIn('_strncpy(', text)
+        self.assertNotIn('MoveToXY(', text)
         self.assertNotIn('*)(uintptr_t)0x004', text)
 
 

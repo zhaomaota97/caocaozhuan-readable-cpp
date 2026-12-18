@@ -17,6 +17,7 @@ PRELUDE = ROOT / 'src' / 'recovered' / 'native_prelude.hpp'
 OVERRIDES = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'signature-overrides.tsv'
 INFERRED_OVERRIDES = (ROOT / 'reference' / 'ghidra' / 'Ekd5'
                       / 'signature-overrides-inferred.tsv')
+CALLS = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'calls.tsv'
 
 GHIDRA_TYPE_NAMES = {
     'tagDRAWTEXTPARAMS': 'DRAWTEXTPARAMS',
@@ -304,18 +305,65 @@ def function_name(header):
     return match.group(1)
 
 
+def load_call_graph():
+    graph = {}
+    with CALLS.open(encoding='utf-8', newline='') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            caller = row['caller'].lower().removeprefix('0x').zfill(8)
+            callee = row['callee'].lower().removeprefix('0x').zfill(8)
+            if callee.startswith('external:'):
+                continue
+            graph.setdefault(caller, set()).add(callee)
+    return graph
+
+
+def replace_symbol(text, old, new):
+    if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', old):
+        return re.sub(rf'(?<![A-Za-z0-9_]){re.escape(old)}(?![A-Za-z0-9_])',
+                      new, text)
+    return text.replace(old, new)
+
+
 def generate(source, language):
     overrides = load_overrides(INFERRED_OVERRIDES)
     overrides.update(load_overrides(OVERRIDES))
-    records = []
+    raw_records = []
     for path in sorted(source.glob('*.c')):
         header, body = split_record(path, overrides)
-        rename = DUPLICATE_NAMES.get(path.stem)
-        if rename:
-            old_name = function_name(header)
-            header = header.replace(old_name, rename, 1)
-            body = body.replace(old_name, rename)
-        records.append((path.stem, header, convert(body, path.stem)))
+        raw_records.append((path.stem, header, body))
+
+    names_by_address = {
+        address: function_name(header) for address, header, _ in raw_records
+    }
+    addresses_by_name = {}
+    for address, name in names_by_address.items():
+        addresses_by_name.setdefault(name, []).append(address)
+    call_graph = load_call_graph()
+    unique_renames = {
+        name: f'Native_{addresses[0]}'
+        for name, addresses in addresses_by_name.items()
+        if len(addresses) == 1 and not name.startswith('FUN_')
+    }
+    records = []
+    for address, original_header, original_body in raw_records:
+        old_name = names_by_address[address]
+        candidates = addresses_by_name[old_name]
+        tail = original_body[len(original_header):]
+        for called_name, stable_name in unique_renames.items():
+            tail = replace_symbol(tail, called_name, stable_name)
+        for called_name, called_addresses in addresses_by_name.items():
+            if len(called_addresses) <= 1:
+                continue
+            calls = sorted(set(called_addresses).intersection(
+                call_graph.get(address, set())))
+            if len(calls) == 1:
+                tail = replace_symbol(
+                    tail, called_name, f'Native_{calls[0]}')
+        header = original_header
+        if old_name in unique_renames or len(candidates) > 1:
+            header = replace_symbol(header, old_name, f'Native_{address}')
+        body = header + tail
+        records.append((address, header, convert(body, address)))
     prelude = 'native_prelude.hpp' if language == 'cxx' else 'native_prelude_c.h'
     lines = [
         '// Generated translation draft. Do not treat as verified source.',
