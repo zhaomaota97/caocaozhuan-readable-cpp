@@ -22,6 +22,7 @@
 | `0x0047F8AC` | Pack low nibbles into bytes and emit the high-nibble tail | `pack_nibbles_47f8ac` | `differential-verified` |
 | `0x0047F210` | Truncate the argument byte and enqueue it as a word | `enqueue_input_byte_47f210` | `differential-verified` |
 | `0x0047F220` | Enqueue a word into the 16-entry input ring below capacity | `enqueue_input_word_47f220` | `differential-verified` |
+| `0x0047F24B` | Translate directional and numeric key codes into input words | `translate_key_to_input_47f24b` | `differential-verified` |
 | `0x0047F5F9` | Fill an image with zero or `0x10` according to mode | `fill_image_47f5f9` | `differential-verified` |
 | `0x0047F61D` | Fill a fixed number of strided rows | `fill_rows_47f61d` | `differential-verified` |
 | `0x0047F649` | Copy strided rows using destination-then-source order | `copy_rows_47f649` | `differential-verified` |
@@ -36,6 +37,9 @@
 | `0x0047FDA3` | Scan a decimal integer or asterisk sentinel | `scan_decimal_or_star_47fda3` | `differential-verified` |
 | `0x0047FDE2` | Scan an optional decimal fraction after a dot | `scan_optional_dot_decimal_47fde2` | `differential-verified` |
 | `0x0047FDFF` | Consume a recognized numeric suffix | `scan_single_suffix_47fdff` | `differential-verified` |
+| `0x0047FEB5` | Repeat one character through the output callback and return the original count | `repeat_character_47feb5` | `differential-verified` |
+| `0x0047FE3C` | Emit zero padding followed by a string and return the total width | `write_padded_string_47fe3c` | `differential-verified` |
+| `0x0047FE77` | Emit an optional sign prefix and formatted leading digit | `write_sign_prefix_47fe77` | `differential-verified` |
 | `0x004819E0` | Move overlapping bytes and return the destination | `move_bytes_4819e0` | `differential-verified` |
 | `0x004807F0` | Move overlapping bytes and return the destination | `move_bytes_4807f0` | `differential-verified` |
 | `0x0040B900` | Write the low argument byte to global byte `0x4AC63C` | `write_global_byte_4ac63c_40b900` | `differential-verified` |
@@ -292,3 +296,9 @@ clearing, zero-row handling, high-byte truncation in strided fills, the
 opposite destination/source stride mappings at `0x0047F649` and
 `0x0047F794`, decimal sign emission for negative and minimum signed values,
 hex formatting without a sign, and overlapping moves through `0x004807F0`.
+
+One key translator and three character-output helpers pass 25 targeted vectors,
+bringing the suite to 1,817 vectors. They verify every directional-key mapping,
+numeric-key translation, unknown-key rejection, high-word truncation, positive,
+zero and negative repeat counts, zero padding, empty and negative-width strings,
+and optional sign and leading-digit output through the verified input callback.

@@ -1,6 +1,7 @@
 ﻿#include <caocao/native/trivial_calls.hpp>
 
 #include <array>
+#include <caocao/native/character_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/image_memory.hpp>
@@ -927,6 +928,24 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047F220:
       enqueue_input_word_47f220(static_cast<std::uint16_t>(vector.argument0));
       return {address, kVoid, 0};
+    case 0x0047F24B:
+      translate_key_to_input_47f24b(static_cast<std::uint16_t>(vector.argument0));
+      return {address, kVoid, 0};
+    case 0x0047FEB5: return {address, kU32, static_cast<std::uint32_t>(
+        repeat_character_47feb5(enqueue_input_byte_47f210,
+            static_cast<std::int32_t>(vector.argument1),
+            static_cast<std::uint8_t>(vector.argument2)))};
+    case 0x0047FE3C: return {address, kU32, static_cast<std::uint32_t>(
+        write_padded_string_47fe3c(
+            enqueue_input_byte_47f210,
+            static_cast<const char*>(argument_buffers[1]),
+            static_cast<std::int32_t>(vector.argument2)))};
+    case 0x0047FE77: return {address, kU8,
+        write_sign_prefix_47fe77(
+            enqueue_input_byte_47f210,
+            static_cast<std::uint8_t>(vector.argument1),
+            static_cast<std::uint8_t>(vector.argument2),
+            static_cast<std::int32_t>(vector.argument3))};
     case 0x0047FBF4: return {address, kArgument1PointerOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(format_radix_47fbf4(
             vector.argument0,

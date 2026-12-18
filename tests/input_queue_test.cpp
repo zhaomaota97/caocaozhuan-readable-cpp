@@ -41,5 +41,15 @@ int main() {
   expect(state.count == 16);
   expect(state.write_index == 7);
   expect(state.values[7] == previous);
+
+  set_differential_global_value(0x004bc01cU, 0);
+  set_differential_global_value(0x004bc020U, 0);
+  translate_key_to_input_47f24b(0x74);
+  state = input_queue_state_snapshot();
+  expect(state.count == 1);
+  expect(state.values[0] == 0x3b04);
+  translate_key_to_input_47f24b(0x99);
+  state = input_queue_state_snapshot();
+  expect(state.count == 1);
   return 0;
 }

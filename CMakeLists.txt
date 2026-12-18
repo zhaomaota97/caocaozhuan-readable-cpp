@@ -4,6 +4,7 @@ project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 
 add_library(caocao_core
   src/native/exact_helpers.cpp
+  src/native/character_output.cpp
   src/native/game_globals.cpp
   src/native/game_record.cpp
   src/native/image_memory.cpp
@@ -166,4 +167,8 @@ if(BUILD_TESTING)
   add_executable(image_memory_test tests/image_memory_test.cpp)
   target_link_libraries(image_memory_test PRIVATE caocao_core)
   add_test(NAME image_memory COMMAND image_memory_test)
+
+  add_executable(character_output_test tests/character_output_test.cpp)
+  target_link_libraries(character_output_test PRIVATE caocao_core)
+  add_test(NAME character_output COMMAND character_output_test)
 endif()

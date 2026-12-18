@@ -16,6 +16,7 @@ struct InputQueueSnapshot {
 
 void enqueue_input_word_47f220(std::uint16_t value) noexcept;
 void enqueue_input_byte_47f210(std::uint8_t value) noexcept;
+void translate_key_to_input_47f24b(std::uint16_t key) noexcept;
 void set_differential_input_queue_value(std::uint32_t address,
                                         std::uint32_t value) noexcept;
 InputQueueSnapshot input_queue_state_snapshot() noexcept;

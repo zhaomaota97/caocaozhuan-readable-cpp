@@ -23,6 +23,28 @@ void enqueue_input_byte_47f210(std::uint8_t value) noexcept {
   enqueue_input_word_47f220(static_cast<std::uint16_t>(value));
 }
 
+void translate_key_to_input_47f24b(std::uint16_t key) noexcept {
+  std::uint16_t translated = 0;
+  if (key < 0x70U || key > 0x79U) {
+    switch (key) {
+      case 0x21: translated = 0x4900; break;
+      case 0x22: translated = 0x5100; break;
+      case 0x23: translated = 0x4f00; break;
+      case 0x24: translated = 0x4700; break;
+      case 0x25: translated = 0x4b00; break;
+      case 0x26: translated = 0x4800; break;
+      case 0x27: translated = 0x4d00; break;
+      case 0x28: translated = 0x5000; break;
+      case 0x2d: translated = 0x5200; break;
+      case 0x2e: translated = 0x5300; break;
+      default: break;
+    }
+  } else {
+    translated = static_cast<std::uint16_t>((key & 0x0fU) + 0x3b00U);
+  }
+  if (translated != 0) enqueue_input_word_47f220(translated);
+}
+
 void set_differential_input_queue_value(std::uint32_t address,
                                         std::uint32_t value) noexcept {
   if (address == 0x004bc01cU) {
