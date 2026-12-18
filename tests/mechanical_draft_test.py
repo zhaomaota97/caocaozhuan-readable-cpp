@@ -44,6 +44,38 @@ class MechanicalDraftTest(unittest.TestCase):
             converted)
         self.assertIn('q = (&DAT_004bbe80)[index];', converted)
 
+    def test_overlapping_global_fields_preserve_byte_offsets(self):
+        source = (
+            'while (i < 0x400) {\n'
+            '  (&DAT_004b9548)[i] = red[i];\n'
+            '  (&DAT_004b954a)[i] = blue[i];\n'
+            '  (&DAT_004b9549)[i] = green[i];\n'
+            '  (&DAT_004b954b)[i] = 0;\n'
+            '  (&DAT_004bbe80)[i] = window;\n'
+            '  i = i + 4;\n'
+            '}\n')
+        converted = draft.use_byte_addresses_for_overlapping_global_fields(
+            source)
+        self.assertIn(
+            '((u8 *)GHIDRA_IMAGE_ADDRESS(0x004b9548u))[i] = red[i];',
+            converted)
+        self.assertIn(
+            '((u8 *)GHIDRA_IMAGE_ADDRESS(0x004b954au))[i] = blue[i];',
+            converted)
+        self.assertIn(
+            '((u8 *)GHIDRA_IMAGE_ADDRESS(0x004b9549u))[i] = green[i];',
+            converted)
+        self.assertIn(
+            '((u8 *)GHIDRA_IMAGE_ADDRESS(0x004b954bu))[i] = 0;',
+            converted)
+        self.assertIn('(&DAT_004bbe80)[i] = window;', converted)
+
+    def test_assembly_byte_access_sets_global_storage_width(self):
+        addresses = draft.byte_global_addresses()
+        self.assertIn(0x004b422c, addresses)
+        self.assertIn(0x004b422d, addresses)
+        self.assertNotIn(0x004b422e, addresses)
+
     def test_callback_argument_casts_do_not_recast_function_header(self):
         source = (
             'void FUN_0047c2aa(void *self, LPTHREAD_START_ROUTINE fn);\n'
@@ -87,6 +119,55 @@ class MechanicalDraftTest(unittest.TestCase):
             converted)
         self.assertNotIn('uStack_7;', converted)
 
+    def test_interleaved_pointer_fake_stack_slots_share_arena(self):
+        source = (
+            'byte *local_24;\n'
+            'int local_20;\n'
+            'byte *local_1c;\n'
+            'int local_18;\n'
+            'local_24 = pointer;\n'
+            'local_20 = top;\n'
+            'local_1c = end;\n'
+            'local_18 = bottom;\n'
+            'consume(&local_24);\n')
+        converted = draft.preserve_ghidra_stack_layout(
+            'void __cdecl FUN_00400000(void)\n{\n' + source + '}\n',
+            '00400000')
+        self.assertIn('GhidraLocals_00400000[0xc + sizeof(int)];', converted)
+        self.assertIn(
+            '#define local_24 (*(byte * *)(GhidraLocals_00400000 + 0x0))',
+            converted)
+        self.assertIn(
+            '#define local_20 (*(int *)(GhidraLocals_00400000 + 0x4))',
+            converted)
+        self.assertIn(
+            '#define local_1c (*(byte * *)(GhidraLocals_00400000 + 0x8))',
+            converted)
+        self.assertIn(
+            '#define local_18 (*(int *)(GhidraLocals_00400000 + 0xc))',
+            converted)
+
+    def test_native_vsprintf_wrapper_uses_va_list(self):
+        header = 'void __cdecl FUN_00461ddc(HWND param_1,LPCSTR param_2)'
+        body = (
+            header + '\n{\n'
+            '  CHAR local_104 [256];\n'
+            '  wvsprintfA(local_104,param_2,&stack0x0000000c);\n'
+            '  SetWindowTextA(param_1,local_104);\n'
+            '  return;\n'
+            '}\n')
+        recovered_header, recovered_body = (
+            draft.recover_vsprintf_variadic(header, body[len(header):]))
+        self.assertIn('(HWND param_1,LPCSTR param_2, ...)', recovered_header)
+        self.assertIn('va_list GhidraFormatArguments;', recovered_body)
+        self.assertIn(
+            'va_start(GhidraFormatArguments, param_2);', recovered_body)
+        self.assertIn(
+            'wvsprintfA(local_104,param_2,GhidraFormatArguments);',
+            recovered_body)
+        self.assertIn('va_end(GhidraFormatArguments);', recovered_body)
+        self.assertNotIn('GHIDRA_STACK_ARGUMENT', recovered_body)
+
     def test_full_corpus_generates_all_records_without_assignment_lvalues(self):
         text, records = draft.generate(draft.SOURCE, 'c')
         self.assertEqual(len(records), 2743)
@@ -95,6 +176,15 @@ class MechanicalDraftTest(unittest.TestCase):
         self.assertIn('#define DAT_004bcbb8', text)
         self.assertIn('NativeFunction *', text)
         self.assertIn('GHIDRA_IMAGE_ADDRESS', text)
+        self.assertIn(
+            '#define DAT_004b422c (*((u8 *)GHIDRA_IMAGE_ADDRESS(0x004b422cu)))',
+            text)
+        self.assertIn(
+            '#define DAT_004b422d (*((u8 *)GHIDRA_IMAGE_ADDRESS(0x004b422du)))',
+            text)
+        self.assertIn(
+            '#define DAT_004b1b28 (*((u8 *)GHIDRA_IMAGE_ADDRESS(0x004b1b28u)))',
+            text)
         self.assertNotRegex(text, r'&_?DAT_[0-9A-Fa-f]{8}\s*\+')
         self.assertIn('Native_004817e0', text)
         self.assertNotIn('_strncpy(', text)
@@ -107,6 +197,12 @@ class MechanicalDraftTest(unittest.TestCase):
         self.assertIn('Native_004746ad', text)
         self.assertIn('Native_0040133e', text)
         self.assertIn('Native_0047c4da', text)
+        self.assertIn(
+            'FUN_00461ddc(HWND param_1,LPCSTR param_2, ...);', text)
+        self.assertIn(
+            'wvsprintfA(local_104,param_2,GhidraFormatArguments);', text)
+        self.assertIn(
+            'va_start(GhidraFormatArguments, param_2);', text)
         self.assertIn('return FUN_004828b0(param_1,1);', text)
         self.assertIn('GhidraGetModuleHandleA(', text)
 

@@ -106,3 +106,12 @@ object-field equality checks, a range-limited byte store, a 32-bit pair copy,
 C string length/copy and the two global operations at `0x00415C46` and
 `0x0041F690`. Vector-level global injection exercises both outcomes of the
 global flag checks without sharing state between unrelated cases.
+
+The generator also treats recovered assembly access width as authoritative for
+absolute globals. A hardware write watchpoint proved that `FUN_0041E050`
+initialises the palette table at `0x004B1B28` through byte writes emitted by
+`FUN_0042FCC6`. Ghidra had labeled the table base as 32-bit storage, so the
+draft scaled every index by four, wrote four bytes per element and eventually
+overwrote the map-record global at `0x004B4250`. `DAT_004B1B28`,
+`DAT_004B422C` and `DAT_004B422D` now use byte storage; the generated draft and
+the full-corpus regression test enforce those widths.

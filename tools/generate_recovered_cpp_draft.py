@@ -22,6 +22,39 @@ CALLS = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'calls.tsv'
 FUNCTIONS = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'functions.tsv'
 TEXT_ASM = ROOT / 'reference' / 'recovered' / 'Ekd5' / 'text.asm'
 
+ABSOLUTE_ADDRESS = re.compile(
+    r'\[(?:[A-Za-z0-9_]+:)?0x([0-9A-Fa-f]+)\]',
+    re.IGNORECASE)
+
+
+@lru_cache(maxsize=1)
+def byte_global_addresses():
+    '''Return absolute globals whose every instruction access is byte-sized.
+
+    Ghidra labels packed-byte globals as 32-bit data. The recovered assembly
+    is authoritative: an address may use ``u8`` storage only when no explicit
+    or implicit wider absolute access exists. This is required for adjacent
+    map dimensions such as 0x004b422c and 0x004b422d.
+    '''
+    byte_addresses = set()
+    all_addresses = set()
+    text = TEXT_ASM.read_text(encoding='utf-8')
+    for line in text.splitlines():
+        matches = list(ABSOLUTE_ADDRESS.finditer(line))
+        if not matches:
+            continue
+        byte_match = re.search(
+            r'\bbyte\s+ptr\s+\[(?:[A-Za-z0-9_]+:)?0x([0-9A-Fa-f]+)\]',
+            line, re.IGNORECASE)
+        byte_address = (int(byte_match.group(1), 16)
+                        if byte_match else None)
+        for match in matches:
+            address = int(match.group(1), 16)
+            all_addresses.add(address)
+            if address == byte_address:
+                byte_addresses.add(address)
+    return frozenset(byte_addresses - (all_addresses - byte_addresses))
+
 GHIDRA_TYPE_NAMES = {
     'tagDRAWTEXTPARAMS': 'DRAWTEXTPARAMS',
     'tagMSG': 'MSG',
@@ -60,6 +93,9 @@ CALLBACK_GLOBALS = {
     'DAT_004bc010', 'DAT_004bcbf0', 'DAT_004bcc48', 'DAT_004bccac',
     'DAT_004bccb0', 'DAT_004bd008', 'DAT_004bd024', 'DAT_004bd028',
     'DAT_004bd02c', 'DAT_004bd894',
+}
+KNOWN_BYTE_GLOBALS = {
+    'DAT_004b1b28',
 }
 DUPLICATE_NAMES = {
     '0046341d': 'MoveToXY_0046341d',
@@ -127,6 +163,80 @@ def normalize_types(text):
     for old, new in GHIDRA_TYPE_NAMES.items():
         text = re.sub(rf'\b{old}\b', new, text)
     return text
+
+
+VSprintf_STACK_START = re.compile(
+    r'wvsprintfA\([^;\n]*?&stack0x([0-9A-Fa-f]+)\);')
+
+
+def recover_vsprintf_variadic(header, body):
+    '''Restore wrappers that forward their native variadic arguments.
+
+    Ghidra exposes the hidden x86 argument block as ``&stack0x...``. Passing
+    that address as an integer to wvsprintfA is incorrect because the API
+    expects a va_list. The stack offset also identifies how many named
+    parameters precede the ellipsis: the first vararg follows them at
+    [ebp+8]. Recover one real C variadic function for each matching wrapper.
+    '''
+    matches = list(VSprintf_STACK_START.finditer(body))
+    if not matches:
+        return header, body
+    offsets = {int(match.group(1), 16) for match in matches}
+    if len(offsets) != 1:
+        raise ValueError(f'conflicting variadic stack offsets: {offsets}')
+    offset = next(iter(offsets))
+    if offset < 8 or (offset - 4) % 4 != 0:
+        raise ValueError(f'invalid x86 variadic stack offset 0x{offset:x}')
+    # Ghidra names stack slots relative to the return address: the first named
+    # argument is stack0x00000004 and the first vararg is the offset supplied
+    # to wvsprintfA below.
+    named_count = (offset - 4) // 4
+
+    open_paren = header.find('(')
+    close_paren = header.rfind(')')
+    if open_paren < 0 or close_paren <= open_paren:
+        raise ValueError(f'cannot parse variadic function header: {header}')
+    parameters = [item.strip() for item in
+                  header[open_paren + 1:close_paren].split(',')
+                  if item.strip()]
+    if len(parameters) != named_count:
+        raise ValueError(
+            f'variadic offset expects {named_count} named parameters, '
+            f'header has {len(parameters)}: {header}')
+    last_parameter = parameters[-1]
+    name_match = re.search(r'([A-Za-z_][A-Za-z0-9_]*)\s*$', last_parameter)
+    if not name_match:
+        raise ValueError(f'cannot parse last variadic parameter: {last_parameter}')
+    last_name = name_match.group(1)
+    header = header[:close_paren].rstrip() + ', ...' + header[close_paren:]
+
+    body = VSprintf_STACK_START.sub(
+        lambda match: match.group(0).replace(
+            '&stack0x' + match.group(1), 'GhidraFormatArguments'),
+        body)
+    brace = body.find('{')
+    if brace < 0:
+        raise ValueError('variadic function body has no opening brace')
+    declarations = (
+        '\n  va_list GhidraFormatArguments;'
+        f'\n  va_start(GhidraFormatArguments, {last_name});')
+    body = body[:brace + 1] + declarations + body[brace + 1:]
+
+    return_pattern = re.compile(
+        r'(?m)^([ \t]*)return(?:\s+([^;\n]+))?;')
+    body, return_count = return_pattern.subn(
+        lambda match: (f'{match.group(1)}va_end(GhidraFormatArguments);\n'
+                       f'{match.group(1)}return'
+                       + (f' {match.group(2)}' if match.group(2) else '')
+                       + ';'),
+        body)
+    if return_count == 0:
+        closing = body.rfind('}')
+        if closing < 0:
+            raise ValueError('variadic function body has no closing brace')
+        body = (body[:closing] + '  va_end(GhidraFormatArguments);\n'
+                + body[closing:])
+    return header, body
 
 
 def sanitize_ghidra_symbols(text):
@@ -357,7 +467,7 @@ STACK_LOCAL_NAME = re.compile(
     r'^(?:local|[a-z]{1,3}Stack)_([0-9A-Fa-f]+)$')
 STACK_LOCAL_DECL = re.compile(
     r'^(\s*)([A-Za-z_][A-Za-z0-9_]*(?:\s+[A-Za-z_][A-Za-z0-9_]*)*'
-    r'(?:\s*\*)?)\s+([A-Za-z_][A-Za-z0-9_]*)'
+    r'(?:\s*\*+)?)\s*(?<![A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)'
     r'\s*((?:\[[^\]\n]+\])*)\s*;\s*$')
 NOT_A_DECLARATION = {
     'break', 'case', 'continue', 'default', 'do', 'else', 'for', 'goto',
@@ -378,6 +488,42 @@ def use_byte_addresses_for_global_arithmetic(body):
             '(u8 *)GHIDRA_IMAGE_ADDRESS(0x'
             + match.group(1).lower() + 'u)',
         body)
+
+
+OVERLAPPING_GLOBAL_FIELD = re.compile(
+    r'\(&_?DAT_([0-9A-Fa-f]{8})\)\[([^\]\n]+)\]')
+
+
+def use_byte_addresses_for_overlapping_global_fields(body):
+    '''Recover byte offsets used to assemble adjacent global fields.
+
+    Ghidra sometimes emits four overlapping field writes such as
+    (&DAT_004b9548)[i], (&DAT_004b954a)[i], (&DAT_004b9549)[i], and
+    (&DAT_004b954b)[i], where i advances by four. The native instructions add
+    i directly to each byte address. Compiling the scalar DAT macro with C
+    subscripting scales i by four and overwrites unrelated globals.
+    '''
+    groups = {}
+    for match in OVERLAPPING_GLOBAL_FIELD.finditer(body):
+        key = match.group(2).strip()
+        groups.setdefault(key, set()).add(int(match.group(1), 16))
+    byte_fields = set()
+    for key, addresses in groups.items():
+        for address in addresses:
+            if any(0 < abs(address - other) < 4 for other in addresses):
+                byte_fields.add((key, address))
+    if not byte_fields:
+        return body
+
+    def replace(match):
+        address = int(match.group(1), 16)
+        index = match.group(2)
+        if (index.strip(), address) not in byte_fields:
+            return match.group(0)
+        return ('((u8 *)GHIDRA_IMAGE_ADDRESS(0x'
+                + format(address, '08x') + 'u))[' + index + ']')
+
+    return OVERLAPPING_GLOBAL_FIELD.sub(replace, body)
 
 
 def preserve_ghidra_stack_layout(body, address):
@@ -772,16 +918,10 @@ def convert(body, address):
         body = body.replace(
             '(*(NativeFunction )**(u32 **)self)(param_1,param_2,param_3)',
             'GhidraVirtualCall3(self, 0,param_1,param_2,param_3)')
-    if address == '00474bd7':
-        body = re.sub(
-            r'wvsprintfA\(local_84,param_1,GHIDRA_STACK_ARGUMENT\([^)]+\)\);',
-            'GhidraTraceCString("47bd7-format",param_1);\n'
-            '  wvsprintfA(local_84,param_1,GHIDRA_STACK_ARGUMENT(0x8u));\n'
-            '  GhidraTraceCString("47bd7-output",local_84);',
-            body)
     if address == '0041fb35':
         body = body.replace('int iVar1;', 'int iVar1;\n  GhidraTraceCString("41fb35-path",param_1);', 1)
     body = use_byte_addresses_for_global_arithmetic(body)
+    body = use_byte_addresses_for_overlapping_global_fields(body)
     body = preserve_ghidra_stack_layout(body, address)
     brace = body.find('{')
     if brace < 0:
@@ -866,6 +1006,7 @@ def generate(source, language):
         header = original_header
         if old_name in unique_renames or len(candidates) > 1:
             header = replace_symbol(header, old_name, f'Native_{address}')
+        header, tail = recover_vsprintf_variadic(header, tail)
         body = header + tail
         records.append((address, header, convert(body, address)))
     prelude = 'native_prelude.hpp' if language == 'cxx' else 'native_prelude_c.h'
@@ -886,6 +1027,16 @@ def generate(source, language):
         r'\b(?:GHIDRA_SWITCHDATA|_?DAT|_?PTR|_?UNK|_?s)_[A-Za-z0-9_]+')
     for _, _, body in records:
         names.update(pattern.findall(body))
+    global_addresses = {}
+    for name in names:
+        match = re.search(r'([0-9A-Fa-f]{8})$', name)
+        if match and not name.startswith(('s_', '_s_', 'GHIDRA_SWITCHDATA_')):
+            global_addresses[name] = int(match.group(1), 16)
+    byte_addresses = byte_global_addresses()
+    byte_global_names = {
+        name for name, value in global_addresses.items()
+        if value in byte_addresses
+    } | KNOWN_BYTE_GLOBALS
     for name in sorted(names):
         match = re.search(r'([0-9A-Fa-f]{8})$', name)
         if not match:
@@ -896,6 +1047,8 @@ def generate(source, language):
                 replacement = f'((char *)GHIDRA_IMAGE_ADDRESS(0x{value:08x}u))'
             elif name.startswith('GHIDRA_SWITCHDATA_'):
                 replacement = f'((u32 *)GHIDRA_IMAGE_ADDRESS(0x{value:08x}u))'
+            elif name in byte_global_names:
+                replacement = f'(*((u8 *)GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
             elif name in CALLBACK_GLOBALS:
                 replacement = f'(*((NativeFunction *)GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
             elif name in POINTER_GLOBALS:
@@ -907,6 +1060,8 @@ def generate(source, language):
             replacement = f'(static_cast<char *>(GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
         elif name.startswith('GHIDRA_SWITCHDATA_'):
             replacement = f'(static_cast<u32 *>(GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
+        elif name in byte_global_names:
+            replacement = f'(*static_cast<u8 *>(GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
         elif name in CALLBACK_GLOBALS:
             replacement = f'(*static_cast<NativeFunction *>(GHIDRA_IMAGE_ADDRESS(0x{value:08x}u)))'
         elif name in POINTER_GLOBALS:
