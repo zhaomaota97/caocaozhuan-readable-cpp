@@ -118,3 +118,27 @@ address	state	source	behaviour
 0x004262D2	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x0C
 0x0042A950	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x02
 0x0042A990	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x00
+0x004327A0	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x27
+0x004327C0	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x29
+0x0043E320	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x0F
+0x0044F7B0	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x08
+0x0044F9A0	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x01
+0x0044F9C0	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x28
+0x00451A4F	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x3C
+0x00451A60	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x40
+0x0040DFD0	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x26
+0x0040E1D0	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x0C
+0x0040FE0E	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x0C
+0x00418E10	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x07
+0x00419320	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x00
+0x00455D83	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x00
+0x0045F670	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x00
+0x0044F8F0	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x4B0758
+0x00472860	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x486940
+0x00472870	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x486968
+0x0047B340	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x486950
+0x0047B400	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x486960
+0x00403360	differential-verified	src/native/exact_helpers.cpp	Return a pointer six bytes after the object
+0x0041EF20	differential-verified	src/native/exact_helpers.cpp	Return a pointer eight bytes after the object
+0x00451A71	differential-verified	src/native/exact_helpers.cpp	Return a pointer 0x44 bytes after the object
+0x00451A82	differential-verified	src/native/exact_helpers.cpp	Return a pointer 0x46 bytes after the object

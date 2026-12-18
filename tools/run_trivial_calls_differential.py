@@ -15,6 +15,7 @@ V = 1  # void return; C++ and native snapshots both normalize it to zero.
 U8 = 2
 U32 = 3
 U16 = 4
+PTR_OFFSET = 5
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
 CALL_SPECS = {
@@ -85,6 +86,30 @@ CALL_SPECS = {
     0x004262D2: (True, 0, 0, U32),
     0x0042A950: (True, 0, 0, U8),
     0x0042A990: (True, 0, 0, U16),
+    0x004327A0: (True, 0, 0, U8),
+    0x004327C0: (True, 0, 0, U8),
+    0x0043E320: (True, 0, 0, U8),
+    0x0044F7B0: (True, 0, 0, U32),
+    0x0044F9A0: (True, 0, 0, U8),
+    0x0044F9C0: (True, 0, 0, U8),
+    0x00451A4F: (True, 0, 0, U32),
+    0x00451A60: (True, 0, 0, U32),
+    0x0040DFD0: (True, 0, 0, U8),
+    0x0040E1D0: (True, 0, 0, U32),
+    0x0040FE0E: (True, 0, 0, U32),
+    0x00418E10: (True, 0, 0, U8),
+    0x00419320: (True, 0, 0, U32),
+    0x00455D83: (True, 0, 0, U32),
+    0x0045F670: (True, 0, 0, U32),
+    0x0044F8F0: (True, 0, 0, U32),
+    0x00472860: (True, 0, 0, U32),
+    0x00472870: (True, 0, 0, U32),
+    0x0047B340: (True, 0, 0, U32),
+    0x0047B400: (True, 0, 0, U32),
+    0x00403360: (True, 0, 0, PTR_OFFSET),
+    0x0041EF20: (True, 0, 0, PTR_OFFSET),
+    0x00451A71: (True, 0, 0, PTR_OFFSET),
+    0x00451A82: (True, 0, 0, PTR_OFFSET),
 }
 
 
@@ -167,9 +192,9 @@ function hex8(value) {
 function snapshot(vector) {
   const spec = specs[vector.address];
   if (!spec) throw new Error('missing native wrapper');
-  const object = Memory.alloc(64);
+  const object = Memory.alloc(128);
   const pattern = [];
-  for (let index = 0; index < 64; index++) pattern.push((index * 7 + 3) & 0xFF);
+  for (let index = 0; index < 128; index++) pattern.push((index * 7 + 3) & 0xFF);
   object.writeByteArray(pattern);
   const returned = spec[4](object, vector.argument0, vector.argument1,
                            vector.argument2);
@@ -177,8 +202,9 @@ function snapshot(vector) {
   if (spec[3] === 2) value = returned & 0xFF;
   if (spec[3] === 3) value = returned >>> 0;
   if (spec[3] === 4) value = returned & 0xFFFF;
+  if (spec[3] === 5) value = ptr(returned >>> 0).sub(object).toInt32() >>> 0;
   let memory = '';
-  for (let index = 0; index < 64; index++) {
+  for (let index = 0; index < 128; index++) {
     memory += object.add(index).readU8().toString(16).padStart(2, '0');
   }
   return hex8(vector.address) + '\t' + spec[3] + '\t' +

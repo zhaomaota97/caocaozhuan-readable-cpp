@@ -16,6 +16,7 @@ constexpr int kVoid = 1;
 constexpr int kU8 = 2;
 constexpr int kU32 = 3;
 constexpr int kU16 = 4;
+constexpr int kPtrOffset = 5;
 
 struct Row {
   std::uint32_t address{};
@@ -35,6 +36,11 @@ std::uint32_t parse_hex(const std::string& text) {
   const auto value = std::stoul(text, &used, 16);
   if (used != text.size()) throw 1;
   return static_cast<std::uint32_t>(value);
+}
+
+std::uint32_t pointer_delta(std::uintptr_t pointer, const void* object) {
+  return static_cast<std::uint32_t>(
+      pointer - reinterpret_cast<std::uintptr_t>(object));
 }
 
 std::uint32_t optional_hex(const std::string& line, std::size_t start) {
@@ -75,7 +81,7 @@ std::vector<Vector> load_vectors(const char* path) {
   return vectors;
 }
 
-Row invoke(const Vector& vector, std::array<std::uint8_t, 64>& object) {
+Row invoke(const Vector& vector, std::array<std::uint8_t, 128>& object) {
   const auto address = vector.address;
   void* self = object.data();
   using namespace caocao::native;
@@ -150,6 +156,34 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, 64>& object) {
     case 0x004262D2: return {address, kU32, field_u32_4262d2(self)};
     case 0x0042A950: return {address, kU8, field_u8_42a950(self)};
     case 0x0042A990: return {address, kU16, field_u16_42a990(self)};
+    case 0x004327A0: return {address, kU8, field_u8_4327a0(self)};
+    case 0x004327C0: return {address, kU8, field_u8_4327c0(self)};
+    case 0x0043E320: return {address, kU8, field_u8_43e320(self)};
+    case 0x0044F7B0: return {address, kU32, field_u32_44f7b0(self)};
+    case 0x0044F9A0: return {address, kU8, field_u8_44f9a0(self)};
+    case 0x0044F9C0: return {address, kU8, field_u8_44f9c0(self)};
+    case 0x00451A4F: return {address, kU32, field_u32_451a4f(self)};
+    case 0x00451A60: return {address, kU32, field_u32_451a60(self)};
+    case 0x0040DFD0: return {address, kU8, field_u8_40dfd0(self)};
+    case 0x0040E1D0: return {address, kU32, field_u32_40e1d0(self)};
+    case 0x0040FE0E: return {address, kU32, field_u32_40fe0e(self)};
+    case 0x00418E10: return {address, kU8, field_u8_418e10(self)};
+    case 0x00419320: return {address, kU32, field_u32_419320(self)};
+    case 0x00455D83: return {address, kU32, field_u32_455d83(self)};
+    case 0x0045F670: return {address, kU32, field_u32_45f670(self)};
+    case 0x0044F8F0: return {address, kU32, constant_pointer_44f8f0(self)};
+    case 0x00472860: return {address, kU32, constant_pointer_472860(self)};
+    case 0x00472870: return {address, kU32, constant_pointer_472870(self)};
+    case 0x0047B340: return {address, kU32, constant_pointer_47b340(self)};
+    case 0x0047B400: return {address, kU32, constant_pointer_47b400(self)};
+    case 0x00403360: return {address, kPtrOffset, pointer_delta(
+        pointer_offset_403360(self), self)};
+    case 0x0041EF20: return {address, kPtrOffset, pointer_delta(
+        pointer_offset_41ef20(self), self)};
+    case 0x00451A71: return {address, kPtrOffset, pointer_delta(
+        pointer_offset_451a71(self), self)};
+    case 0x00451A82: return {address, kPtrOffset, pointer_delta(
+        pointer_offset_451a82(self), self)};
     default: throw 1;
   }
 }
@@ -160,7 +194,7 @@ int main(int argc, char** argv) {
   if (argc != 2) return 2;
   const auto vectors = load_vectors(argv[1]);
   for (const Vector& vector : vectors) {
-    std::array<std::uint8_t, 64> object{};
+    std::array<std::uint8_t, 128> object{};
     for (std::size_t index = 0; index < object.size(); ++index) {
       object[index] = static_cast<std::uint8_t>((index * 7 + 3) & 0xff);
     }

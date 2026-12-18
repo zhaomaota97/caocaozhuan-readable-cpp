@@ -43,5 +43,31 @@ std::uint32_t field_u32_425c37(const void* object) noexcept;
 std::uint32_t field_u32_4262d2(const void* object) noexcept;
 std::uint8_t field_u8_42a950(const void* object) noexcept;
 std::uint16_t field_u16_42a990(const void* object) noexcept;
+std::uint8_t field_u8_4327a0(const void* object) noexcept;
+std::uint8_t field_u8_4327c0(const void* object) noexcept;
+std::uint8_t field_u8_43e320(const void* object) noexcept;
+std::uint32_t field_u32_44f7b0(const void* object) noexcept;
+std::uint8_t field_u8_44f9a0(const void* object) noexcept;
+std::uint8_t field_u8_44f9c0(const void* object) noexcept;
+std::uint32_t field_u32_451a4f(const void* object) noexcept;
+std::uint32_t field_u32_451a60(const void* object) noexcept;
+std::uint8_t field_u8_40dfd0(const void* object) noexcept;
+std::uint32_t field_u32_40e1d0(const void* object) noexcept;
+std::uint32_t field_u32_40fe0e(const void* object) noexcept;
+std::uint8_t field_u8_418e10(const void* object) noexcept;
+std::uint32_t field_u32_419320(const void* object) noexcept;
+std::uint32_t field_u32_455d83(const void* object) noexcept;
+std::uint32_t field_u32_45f670(const void* object) noexcept;
+
+std::uint32_t constant_pointer_44f8f0(const void* object) noexcept;
+std::uint32_t constant_pointer_472860(const void* object) noexcept;
+std::uint32_t constant_pointer_472870(const void* object) noexcept;
+std::uint32_t constant_pointer_47b340(const void* object) noexcept;
+std::uint32_t constant_pointer_47b400(const void* object) noexcept;
+
+std::uintptr_t pointer_offset_403360(const void* object) noexcept;
+std::uintptr_t pointer_offset_41ef20(const void* object) noexcept;
+std::uintptr_t pointer_offset_451a71(const void* object) noexcept;
+std::uintptr_t pointer_offset_451a82(const void* object) noexcept;
 
 }  // namespace caocao::native

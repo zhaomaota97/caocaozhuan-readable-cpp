@@ -38,7 +38,7 @@ The trivial-call suite covers exact no-op, constant-return and scalar helper
 functions. Its Frida trampolines preserve each recovered entry point's thiscall
 or cdecl convention and subtract the recovered `ret n` cleanup before restoring
 the host stack. Vector rows supply up to three arguments. Outputs include the
-normalized return width and all 64 object bytes:
+normalized return width and all 128 object bytes:
 
 ```powershell
 python tools/run_trivial_calls_differential.py `
