@@ -1,6 +1,30 @@
 #include <caocao/native/exact_helpers.hpp>
 
+#include <cstring>
+
 namespace caocao::native {
+
+namespace {
+
+std::uint8_t load_u8(const void* object, std::size_t offset) noexcept {
+  return static_cast<const std::uint8_t*>(object)[offset];
+}
+
+std::uint16_t load_u16(const void* object, std::size_t offset) noexcept {
+  std::uint16_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+}  // namespace
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept {
   return (encoded_index & 0xffffU) * 9U + 0x0048B920U;
@@ -55,6 +79,86 @@ std::uint32_t constant_pointer_40e450(const void* object) noexcept {
 std::uint16_t constant_u16_42a4e7(const void* object) noexcept {
   (void)object;
   return 0;
+}
+
+std::uint32_t field_u32_410950(const void* object) noexcept {
+  return load_u32(object, 0x28);
+}
+std::uint32_t field_u32_410970(const void* object) noexcept {
+  return load_u32(object, 0x2c);
+}
+std::uint32_t field_u32_410990(const void* object) noexcept {
+  return load_u32(object, 0x24);
+}
+std::uint32_t field_u32_41a170(const void* object) noexcept {
+  return load_u32(object, 0x04);
+}
+
+std::uint8_t field_u8_41c2b0(const void* object) noexcept {
+  return load_u8(object, 0x04);
+}
+std::uint8_t field_u8_41c2d0(const void* object) noexcept {
+  return load_u8(object, 0x05);
+}
+std::uint8_t field_u8_41c310(const void* object) noexcept {
+  return load_u8(object, 0x08);
+}
+std::uint8_t field_u8_41c330(const void* object) noexcept {
+  return load_u8(object, 0x10);
+}
+std::uint8_t field_u8_41dd70(const void* object) noexcept {
+  return load_u8(object, 0x15);
+}
+std::uint8_t field_u8_41ddb0(const void* object) noexcept {
+  return load_u8(object, 0x16);
+}
+std::uint8_t field_u8_41ddf0(const void* object) noexcept {
+  return load_u8(object, 0x17);
+}
+std::uint8_t field_u8_41df90(const void* object) noexcept {
+  return load_u8(object, 0x18);
+}
+std::uint8_t field_u8_41dfb0(const void* object) noexcept {
+  return load_u8(object, 0x19);
+}
+std::uint8_t field_u8_41dfd0(const void* object) noexcept {
+  return load_u8(object, 0x1a);
+}
+std::uint8_t field_u8_41dff0(const void* object) noexcept {
+  return load_u8(object, 0x1b);
+}
+std::uint8_t field_u8_41e010(const void* object) noexcept {
+  return load_u8(object, 0x1c);
+}
+std::uint8_t field_u8_41e030(const void* object) noexcept {
+  return load_u8(object, 0x1e);
+}
+std::uint8_t field_u8_425ab0(const void* object) noexcept {
+  return load_u8(object, 0x0b);
+}
+std::uint8_t field_u8_425ad0(const void* object) noexcept {
+  return load_u8(object, 0x0e);
+}
+std::uint8_t field_u8_425b30(const void* object) noexcept {
+  return load_u8(object, 0x1d);
+}
+std::uint8_t field_u8_425b50(const void* object) noexcept {
+  return load_u8(object, 0x0d);
+}
+std::uint32_t field_u32_425c26(const void* object) noexcept {
+  return load_u32(object, 0x18);
+}
+std::uint32_t field_u32_425c37(const void* object) noexcept {
+  return load_u32(object, 0x1c);
+}
+std::uint32_t field_u32_4262d2(const void* object) noexcept {
+  return load_u32(object, 0x0c);
+}
+std::uint8_t field_u8_42a950(const void* object) noexcept {
+  return load_u8(object, 0x02);
+}
+std::uint16_t field_u16_42a990(const void* object) noexcept {
+  return load_u16(object, 0x00);
 }
 
 }  // namespace caocao::native

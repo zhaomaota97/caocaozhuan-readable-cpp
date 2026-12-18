@@ -124,6 +124,32 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, 64>& object) {
     case 0x0040E2B0: return {address, kU32, constant_pointer_40e2b0(self)};
     case 0x0040E450: return {address, kU32, constant_pointer_40e450(self)};
     case 0x0042A4E7: return {address, kU16, constant_u16_42a4e7(self)};
+    case 0x00410950: return {address, kU32, field_u32_410950(self)};
+    case 0x00410970: return {address, kU32, field_u32_410970(self)};
+    case 0x00410990: return {address, kU32, field_u32_410990(self)};
+    case 0x0041A170: return {address, kU32, field_u32_41a170(self)};
+    case 0x0041C2B0: return {address, kU8, field_u8_41c2b0(self)};
+    case 0x0041C2D0: return {address, kU8, field_u8_41c2d0(self)};
+    case 0x0041C310: return {address, kU8, field_u8_41c310(self)};
+    case 0x0041C330: return {address, kU8, field_u8_41c330(self)};
+    case 0x0041DD70: return {address, kU8, field_u8_41dd70(self)};
+    case 0x0041DDB0: return {address, kU8, field_u8_41ddb0(self)};
+    case 0x0041DDF0: return {address, kU8, field_u8_41ddf0(self)};
+    case 0x0041DF90: return {address, kU8, field_u8_41df90(self)};
+    case 0x0041DFB0: return {address, kU8, field_u8_41dfb0(self)};
+    case 0x0041DFD0: return {address, kU8, field_u8_41dfd0(self)};
+    case 0x0041DFF0: return {address, kU8, field_u8_41dff0(self)};
+    case 0x0041E010: return {address, kU8, field_u8_41e010(self)};
+    case 0x0041E030: return {address, kU8, field_u8_41e030(self)};
+    case 0x00425AB0: return {address, kU8, field_u8_425ab0(self)};
+    case 0x00425AD0: return {address, kU8, field_u8_425ad0(self)};
+    case 0x00425B30: return {address, kU8, field_u8_425b30(self)};
+    case 0x00425B50: return {address, kU8, field_u8_425b50(self)};
+    case 0x00425C26: return {address, kU32, field_u32_425c26(self)};
+    case 0x00425C37: return {address, kU32, field_u32_425c37(self)};
+    case 0x004262D2: return {address, kU32, field_u32_4262d2(self)};
+    case 0x0042A950: return {address, kU8, field_u8_42a950(self)};
+    case 0x0042A990: return {address, kU16, field_u16_42a990(self)};
     default: throw 1;
   }
 }
@@ -135,7 +161,9 @@ int main(int argc, char** argv) {
   const auto vectors = load_vectors(argv[1]);
   for (const Vector& vector : vectors) {
     std::array<std::uint8_t, 64> object{};
-    object.fill(0xA5);
+    for (std::size_t index = 0; index < object.size(); ++index) {
+      object[index] = static_cast<std::uint8_t>((index * 7 + 3) & 0xff);
+    }
     const Row row = invoke(vector, object);
     std::cout << std::hex << std::setfill('0') << std::setw(8) << row.address;
     std::cout << '\t' << std::dec << row.kind << '\t' << std::hex

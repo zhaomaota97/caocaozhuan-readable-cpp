@@ -59,6 +59,32 @@ CALL_SPECS = {
     0x0040E2B0: (True, 0, 0, U32),
     0x0040E450: (True, 0, 0, U32),
     0x0042A4E7: (True, 0, 0, U16),
+    0x00410950: (True, 0, 0, U32),
+    0x00410970: (True, 0, 0, U32),
+    0x00410990: (True, 0, 0, U32),
+    0x0041A170: (True, 0, 0, U32),
+    0x0041C2B0: (True, 0, 0, U8),
+    0x0041C2D0: (True, 0, 0, U8),
+    0x0041C310: (True, 0, 0, U8),
+    0x0041C330: (True, 0, 0, U8),
+    0x0041DD70: (True, 0, 0, U8),
+    0x0041DDB0: (True, 0, 0, U8),
+    0x0041DDF0: (True, 0, 0, U8),
+    0x0041DF90: (True, 0, 0, U8),
+    0x0041DFB0: (True, 0, 0, U8),
+    0x0041DFD0: (True, 0, 0, U8),
+    0x0041DFF0: (True, 0, 0, U8),
+    0x0041E010: (True, 0, 0, U8),
+    0x0041E030: (True, 0, 0, U8),
+    0x00425AB0: (True, 0, 0, U8),
+    0x00425AD0: (True, 0, 0, U8),
+    0x00425B30: (True, 0, 0, U8),
+    0x00425B50: (True, 0, 0, U8),
+    0x00425C26: (True, 0, 0, U32),
+    0x00425C37: (True, 0, 0, U32),
+    0x004262D2: (True, 0, 0, U32),
+    0x0042A950: (True, 0, 0, U8),
+    0x0042A990: (True, 0, 0, U16),
 }
 
 
@@ -142,7 +168,9 @@ function snapshot(vector) {
   const spec = specs[vector.address];
   if (!spec) throw new Error('missing native wrapper');
   const object = Memory.alloc(64);
-  object.writeByteArray(new Array(64).fill(0xA5));
+  const pattern = [];
+  for (let index = 0; index < 64; index++) pattern.push((index * 7 + 3) & 0xFF);
+  object.writeByteArray(pattern);
   const returned = spec[4](object, vector.argument0, vector.argument1,
                            vector.argument2);
   let value = 0;
