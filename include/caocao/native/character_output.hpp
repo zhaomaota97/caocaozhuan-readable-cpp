@@ -14,5 +14,9 @@ std::uint8_t write_sign_prefix_47fe77(CharacterSink sink,
                                      std::uint8_t prefix,
                                      std::uint8_t flags,
                                      std::int32_t leading_digit) noexcept;
+std::int32_t format_number_47fee2(CharacterSink sink, std::uint32_t value,
+                                  std::uint32_t flags, std::int32_t width,
+                                  std::int32_t precision, std::uint32_t radix,
+                                  std::int32_t hex_alpha_base) noexcept;
 
 }  // namespace caocao::native

@@ -946,6 +946,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             static_cast<std::uint8_t>(vector.argument1),
             static_cast<std::uint8_t>(vector.argument2),
             static_cast<std::int32_t>(vector.argument3))};
+    case 0x0047FEE2: return {address, kU32, static_cast<std::uint32_t>(
+        format_number_47fee2(
+            enqueue_input_byte_47f210, vector.argument1, vector.argument2,
+            static_cast<std::int32_t>(vector.argument3),
+            static_cast<std::int32_t>(vector.argument4), vector.argument5,
+            static_cast<std::int32_t>(vector.argument6)))};
     case 0x0047FBF4: return {address, kArgument1PointerOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(format_radix_47fbf4(
             vector.argument0,

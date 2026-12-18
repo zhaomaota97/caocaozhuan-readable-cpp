@@ -535,6 +535,7 @@ CALL_SPECS = {
     0x0047FEB5: (False, 3, 0, U32),
     0x0047FE3C: (False, 3, 0, U32),
     0x0047FE77: (False, 4, 0, U8),
+    0x0047FEE2: (False, 7, 0, U32),
     0x0047FBF4: (False, 3, 0, PTR_ARGUMENT1),
     0x0047FB32: (False, 1, 0, U8),
     0x0047FCA0: (False, 2, 0, PTR_ARGUMENT0),

@@ -7,13 +7,15 @@
 namespace {
 
 std::vector<std::uint8_t> output;
+int check_number = 0;
 
 void append_character(std::uint8_t value) {
   output.push_back(value);
 }
 
 void expect(bool condition) {
-  if (!condition) std::exit(1);
+  ++check_number;
+  if (!condition) std::exit(check_number);
 }
 
 }  // namespace
@@ -39,5 +41,42 @@ int main() {
   output.clear();
   expect(write_sign_prefix_47fe77(append_character, 0, 0, 0) == 0);
   expect(output.empty());
+
+  output.clear();
+  expect(format_number_47fee2(append_character, 42, 0, 7, 3, 10, 0) == 7);
+  const std::vector<std::uint8_t> decimal_precision{
+      ' ', ' ', ' ', ' ', '0', '4', '2'};
+  expect(output == decimal_precision);
+
+  output.clear();
+  expect(format_number_47fee2(append_character, 42, 2, 5, 0, 10, 0) == 3);
+  const std::vector<std::uint8_t> decimal_plus{' ', ' ', '+', '4', '2'};
+  expect(output == decimal_plus);
+
+  output.clear();
+  expect(format_number_47fee2(append_character, 42, 4, 5, 0, 10, 0) == 3);
+  const std::vector<std::uint8_t> zero_padded{'0', '0', '0', '4', '2'};
+  expect(output == zero_padded);
+
+  output.clear();
+  expect(format_number_47fee2(append_character, 42, 1, 5, 0, 10, 0) == 3);
+  const std::vector<std::uint8_t> left_aligned{'4', '2', ' ', ' ', ' '};
+  expect(output == left_aligned);
+
+  output.clear();
+  expect(format_number_47fee2(append_character, 42, 0x80, 6, 0, 10, 0) == 4);
+  const std::vector<std::uint8_t> centered{
+      ' ', ' ', '4', '2', ' ', ' '};
+  expect(output == centered);
+
+  output.clear();
+  expect(format_number_47fee2(append_character, 0xab, 0x30, 6, 0, 16, 0x20) == 4);
+  const std::vector<std::uint8_t> lower_hex{' ', ' ', '0', 'x', 'a', 'b'};
+  expect(output == lower_hex);
+
+  output.clear();
+  expect(format_number_47fee2(append_character, 0xab, 0x30, 6, 0, 16, 0) == 4);
+  const std::vector<std::uint8_t> upper_hex{' ', ' ', '0', 'X', 'A', 'b'};
+  expect(output == upper_hex);
   return 0;
 }

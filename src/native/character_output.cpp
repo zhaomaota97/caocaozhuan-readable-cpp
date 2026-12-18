@@ -1,5 +1,8 @@
 #include <caocao/native/character_output.hpp>
 
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/text_scanning.hpp>
+
 namespace caocao::native {
 
 std::int32_t repeat_character_47feb5(CharacterSink sink, std::int32_t count,
@@ -40,6 +43,66 @@ std::uint8_t write_sign_prefix_47fe77(CharacterSink sink,
     ++written;
   }
   return written;
+}
+
+std::int32_t format_number_47fee2(CharacterSink sink, std::uint32_t value,
+                                  std::uint32_t flags, std::int32_t width,
+                                  std::int32_t precision, std::uint32_t radix,
+                                  std::int32_t hex_alpha_base) noexcept {
+  std::uint8_t prefix = 0;
+  if ((flags & 2U) != 0) prefix = '+';
+  if ((flags & 8U) != 0) prefix = ' ';
+  if ((flags & 0x10U) != 0) prefix = '0';
+  if ((flags & 0x40U) != 0) prefix = '-';
+
+  std::uint8_t digits[12]{};
+  format_radix_47fbf4(value, digits, radix);
+  if (digits[0] >= 'a' && digits[0] <= 'f' && hex_alpha_base == 0) {
+    digits[0] = static_cast<std::uint8_t>(digits[0] - 0x20U);
+  }
+
+  const auto digits_length = static_cast<std::int32_t>(
+      string_length_47fc5a(reinterpret_cast<const char*>(digits)));
+  const auto field_length = digits_length > precision ? digits_length : precision;
+  const auto reserved = static_cast<std::uint32_t>(
+      ((flags & 0x20U) >> 5) + (prefix != 0 ? 1U : 0U) +
+      static_cast<std::uint32_t>(field_length));
+  auto padding = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(width) - reserved);
+
+  std::uint32_t emitted = 0;
+  const auto add = [&emitted](std::int32_t count) {
+    emitted += static_cast<std::uint32_t>(count);
+  };
+  const std::uint8_t sign_flags = static_cast<std::uint8_t>(flags);
+
+  if ((flags & 1U) == 0) {
+    const bool zero_padded = (flags & 4U) != 0;
+    if (zero_padded) {
+      add(write_sign_prefix_47fe77(sink, prefix, sign_flags,
+                                   hex_alpha_base));
+    }
+    const bool centered = (flags & 0x80U) != 0;
+    const std::int32_t leading_padding = centered ? padding / 2 : padding;
+    add(repeat_character_47feb5(sink, leading_padding,
+                                zero_padded ? '0' : ' '));
+    if (!zero_padded) {
+      add(write_sign_prefix_47fe77(sink, prefix, sign_flags,
+                                   hex_alpha_base));
+    }
+    add(write_padded_string_47fe3c(
+        sink, reinterpret_cast<const char*>(digits), precision - digits_length));
+    if (!centered) return static_cast<std::int32_t>(emitted);
+    padding = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(padding) -
+        static_cast<std::uint32_t>(leading_padding));
+  } else {
+    add(write_sign_prefix_47fe77(sink, prefix, sign_flags, hex_alpha_base));
+    add(write_padded_string_47fe3c(
+        sink, reinterpret_cast<const char*>(digits), precision - digits_length));
+  }
+  add(repeat_character_47feb5(sink, padding, ' '));
+  return static_cast<std::int32_t>(emitted);
 }
 
 }  // namespace caocao::native
