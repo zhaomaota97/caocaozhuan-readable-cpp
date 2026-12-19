@@ -140,3 +140,16 @@ python tools/run_import_thunks_differential.py `
   --cxx-probe build-win32\Release\import_thunks_probe.exe `
   --output verification\native-import-thunks.json
 ```
+
+The exception-record suite supplies complete synthetic exception records and
+compares the native MSVC matcher at `0x00482430`. It covers valid records plus
+wrong code, parameter count, magic and nonzero type-information slot branches.
+Run it with:
+
+```powershell
+python tools/run_exception_record_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\exception_record_probe.exe `
+  --output verification\native-exception-record.json
+```

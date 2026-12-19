@@ -56,4 +56,13 @@ void raise_cpp_exception_481030(
   ::RaiseException(0xE06D7363U, EXCEPTION_NONCONTINUABLE, 3, arguments);
 }
 
+std::uint32_t is_cpp_exception_record_482430(
+    void* const* exception_pointer) noexcept {
+  const auto* record = static_cast<const std::uint32_t*>(*exception_pointer);
+  if (record[0] != 0xe06d7363U) return 0;
+  if (record[4] != 3U) return 0;
+  if (record[5] != 0x19930520U) return 0;
+  return record[7] == 0U ? 1U : 0U;
+}
+
 }  // namespace caocao::native

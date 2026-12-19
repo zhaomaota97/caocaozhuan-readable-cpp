@@ -18,4 +18,7 @@ void* native_memset_480b30(
 void raise_cpp_exception_481030(
     std::uint32_t object, std::uint32_t type_info) noexcept;
 
+std::uint32_t is_cpp_exception_record_482430(
+    void* const* exception_pointer) noexcept;
+
 }  // namespace caocao::native

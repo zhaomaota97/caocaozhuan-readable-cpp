@@ -181,6 +181,10 @@ if(BUILD_TESTING)
     add_executable(import_thunks_probe
       tests/support/import_thunks_probe.cpp)
     target_link_libraries(import_thunks_probe PRIVATE caocao_core)
+
+    add_executable(exception_record_probe
+      tests/support/exception_record_probe.cpp)
+    target_link_libraries(exception_record_probe PRIVATE caocao_core)
   endif()
 
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)
@@ -202,6 +206,10 @@ if(BUILD_TESTING)
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)
   add_test(NAME import_thunks COMMAND import_thunks_test)
+
+  add_executable(exception_record_test tests/exception_record_test.cpp)
+  target_link_libraries(exception_record_test PRIVATE caocao_core)
+  add_test(NAME exception_record COMMAND exception_record_test)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # These cases exercise native 32-bit object-pointer layouts directly.
