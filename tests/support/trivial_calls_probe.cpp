@@ -552,6 +552,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x004284BC: return {address, kU16, constant_u16_4284bc()};
     case 0x004284C5: return {address, kU16, allocate_first_clear_bit_4284c5()};
     case 0x00427040: return {address, kU16, select_highest_status_slot_427040()};
+    case 0x00427E77:
+      select_status_objects_427e77();
+      return {address, kVoid, 0};
     case 0x0040F941:
       expand_bitmap_scanlines_40f941(
           static_cast<std::uint8_t*>(argument_buffers[0]),
@@ -2010,13 +2013,15 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x00426F52U || vector.address == 0x00426BD5U ||
         vector.address == 0x00426C32U || vector.address == 0x00413652U ||
-        vector.address == 0x00427040U || vector.address == 0x00426FF1U) {
+        vector.address == 0x00427040U || vector.address == 0x00426FF1U ||
+        vector.address == 0x00427E77U) {
       caocao::native::seed_differential_game_status_state(
           vector.address,
           vector.address == 0x00426F52U ? vector.argument1
                                         : (vector.address == 0x00427040U
                                                ? vector.argument0
-                                               : (vector.address == 0x00426FF1U
+                                               : ((vector.address == 0x00426FF1U ||
+                                                   vector.address == 0x00427E77U)
                                                       ? vector.argument1
                                                       : 0)));
     }
@@ -2420,7 +2425,8 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x00426F52U || vector.address == 0x00426BD5U ||
         vector.address == 0x00426C32U || vector.address == 0x00413652U ||
-        vector.address == 0x00427040U || vector.address == 0x00426FF1U) {
+        vector.address == 0x00427040U || vector.address == 0x00426FF1U ||
+        vector.address == 0x00427E77U) {
       const auto status = caocao::native::game_status_snapshot();
       for (const std::uint8_t value : status.state_bytes_49efb0) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);
@@ -2432,6 +2438,12 @@ int main(int argc, char** argv) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);
       }
       std::cout << std::setw(4) << status.selected_word_49cee4;
+      if (vector.address == 0x00427E77U) {
+        for (std::size_t index = 0; index < globals.value_498074; ++index) {
+          std::cout << std::setw(8)
+                    << status.selected_object_offsets_49efc0[index];
+        }
+      }
     }
     if (vector.address == 0x00462765U || vector.address == 0x0040E290U ||
         vector.address == 0x00472820U || vector.address == 0x00463BADU ||

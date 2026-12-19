@@ -1,6 +1,7 @@
 #include <caocao/native/game_status.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
@@ -21,6 +22,7 @@ constexpr std::size_t kObjectStride = 0x40;
 std::array<std::uint8_t, kSlotCount> state_bytes_49efb0{};
 std::array<std::uint8_t, kSlotCount> age_bytes_498060{};
 std::array<std::uint8_t, kObjectCount * kObjectStride> objects_49cf68{};
+std::array<std::uint16_t, kObjectCount> selected_object_offsets_49efc0{};
 std::uint16_t selected_word_49cee4 = 0xffffU;
 StatusWordTable status_words_49f1c0{};
 
@@ -76,6 +78,19 @@ std::uint16_t select_highest_status_slot_427040() noexcept {
   return selected;
 }
 
+void select_status_objects_427e77() noexcept {
+  selected_object_offsets_49efc0.fill(0U);
+  std::uint16_t count = 0;
+  for (std::uint16_t index = 0; index < kObjectCount; ++index) {
+    auto* object = objects_49cf68.data() + index * kObjectStride;
+    if ((field_u16_418e50(object) & 0x8001U) == 0x8001U) {
+      selected_object_offsets_49efc0[count++] =
+          static_cast<std::uint16_t>(index * kObjectStride);
+    }
+  }
+  set_selected_status_object_count_498074(count);
+}
+
 void reduce_status_word_table_427f8e() noexcept {
   for (auto& value : status_words_49f1c0) {
     value = static_cast<std::uint16_t>((value & 2U) >> 1U);
@@ -91,7 +106,7 @@ void set_game_status_state_byte(
 
 GameStatusSnapshot game_status_snapshot() noexcept {
   return {state_bytes_49efb0, age_bytes_498060, objects_49cf68,
-          selected_word_49cee4};
+          selected_object_offsets_49efc0, selected_word_49cee4};
 }
 
 const StatusWordTable& status_word_table_snapshot() noexcept {
@@ -145,7 +160,34 @@ void seed_differential_game_status_state(std::uint32_t function_address,
   state_bytes_49efb0.fill(0xffU);
   age_bytes_498060.fill(0U);
   objects_49cf68.fill(0U);
+  selected_object_offsets_49efc0.fill(0U);
   selected_word_49cee4 = 0xffffU;
+
+  if (function_address == 0x00427e77U) {
+    for (std::size_t index = 0; index < kObjectCount; ++index) {
+      std::uint16_t value = 0;
+      if (variant == 1U &&
+          (index == 0U || index == 1U || index == 63U || index == 127U)) {
+        value = 0x8001U;
+      } else if (variant == 2U) {
+        value = 0x8001U;
+      } else if (variant == 3U && (index & 1U) == 0U) {
+        value = 0x8003U;
+      }
+      std::memcpy(objects_49cf68.data() + index * kObjectStride + 0x28U,
+                  &value, sizeof(value));
+    }
+    if (variant == 1U) {
+      const std::uint16_t near_misses[] = {0x8000U, 0x0001U, 0x8004U};
+      for (std::size_t index = 0; index < std::size(near_misses); ++index) {
+        std::memcpy(objects_49cf68.data() + (index + 2U) * kObjectStride +
+                        0x28U,
+                    &near_misses[index], sizeof(near_misses[index]));
+      }
+    }
+    set_selected_status_object_count_498074(0x8074U);
+    return;
+  }
 
   if (function_address == 0x00426ff1U) {
     if (variant == 1U) {

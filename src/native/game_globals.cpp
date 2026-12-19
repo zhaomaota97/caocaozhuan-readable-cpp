@@ -806,6 +806,14 @@ void clear_initialization_globals_4297a8() noexcept {
   global_498074 = 0;
 }
 
+std::uint16_t selected_status_object_count_498074() noexcept {
+  return global_498074;
+}
+
+void set_selected_status_object_count_498074(std::uint16_t count) noexcept {
+  global_498074 = count;
+}
+
 void clear_global_4abf9c_43327a() noexcept { global_4abf9c = 0; }
 
 void clear_global_492e20() noexcept {
@@ -3478,6 +3486,10 @@ void set_differential_global_value(std::uint32_t address,
   }
   if (address == 0x004ba3b8U) {
     set_renderer_input_state_47eaf5(value);
+    return;
+  }
+  if (address == 0x00498074U) {
+    global_498074 = static_cast<std::uint16_t>(value);
     return;
   }
   if ((address >= 0x00498060U && address < 0x0049806fU) ||

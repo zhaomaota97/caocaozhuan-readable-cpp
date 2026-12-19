@@ -62,6 +62,29 @@ int main() {
   seed_differential_game_status_state(0x00427040U, 4U);
   check(select_highest_status_slot_427040(), 5U);
 
+  seed_differential_game_status_state(0x00427e77U, 0U);
+  select_status_objects_427e77();
+  check(selected_status_object_count_498074(), 0U);
+
+  seed_differential_game_status_state(0x00427e77U, 1U);
+  select_status_objects_427e77();
+  check(selected_status_object_count_498074(), 4U);
+  state = game_status_snapshot();
+  check(state.selected_object_offsets_49efc0[0], 0x0000U);
+  check(state.selected_object_offsets_49efc0[1], 0x0040U);
+  check(state.selected_object_offsets_49efc0[2], 0x0fc0U);
+  check(state.selected_object_offsets_49efc0[3], 0x1fc0U);
+
+  seed_differential_game_status_state(0x00427e77U, 2U);
+  select_status_objects_427e77();
+  check(selected_status_object_count_498074(), 0x80U);
+  state = game_status_snapshot();
+  check(state.selected_object_offsets_49efc0[0x7f], 0x1fc0U);
+
+  seed_differential_game_status_state(0x00427e77U, 3U);
+  select_status_objects_427e77();
+  check(selected_status_object_count_498074(), 0x40U);
+
   set_differential_global_value(0x00498070U, 0x00000003U);
   check(allocate_first_clear_bit_4284c5(), 2U);
   check(global_state_snapshot().value_498070, 0x00000007U);
