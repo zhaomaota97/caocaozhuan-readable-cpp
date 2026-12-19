@@ -901,3 +901,8 @@ The action-selection suite passes 15 native differential vectors for
 `0x439522`. It verifies action-table indexing, the disabled fast path, every
 inclusive boundary from `0x27` through `0x39`, both sides of the range, low-byte
 masking, and non-binary branch-flag values.
+
+The action-affordability suite passes 20 native differential vectors for
+`0x43A1F4`. It verifies the zero-resource fast path, both action-index regimes,
+the `0xAE` boundary, exact resource thresholds, projected-field overflow,
+dword action indices above 255, and both class-based veto paths.

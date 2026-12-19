@@ -536,6 +536,16 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_selection COMMAND action_selection_test)
 
+  add_executable(action_affordability_probe
+    tests/support/action_affordability_probe.cpp)
+  target_link_libraries(action_affordability_probe PRIVATE caocao_core)
+
+  add_executable(action_affordability_test tests/action_affordability_test.cpp)
+  target_link_libraries(action_affordability_test PRIVATE caocao_core)
+  target_compile_definitions(action_affordability_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_affordability COMMAND action_affordability_test)
+
   add_executable(action_range_probe tests/support/action_range_probe.cpp)
   target_link_libraries(action_range_probe PRIVATE caocao_core)
 

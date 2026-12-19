@@ -800,3 +800,15 @@ python tools\run_action_selection_differential.py `
   --cxx-probe build-win32\Release\action_selection_probe.exe `
   --output verification\action-selection.json
 ```
+
+The action-affordability suite isolates `0x0043A1F4` with twenty vectors. It
+replaces the projected-value, class-byte and state-class dependencies, then
+compares the affordability result and exact action-record accesses:
+
+```powershell
+python tools\run_action_affordability_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_affordability_probe.exe `
+  --output verification\action-affordability.json
+```
