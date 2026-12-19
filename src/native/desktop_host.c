@@ -11,6 +11,7 @@
 void GhidraSetNativeImageBase(void *base);
 void GhidraSetNativeResourceModule(HMODULE module);
 void GhidraSetNativeTrace(int enabled);
+void GhidraSetAudioMuted(int muted);
 void Native_004817e0(void);
 
 enum {
@@ -472,7 +473,7 @@ static int bind_imports(NativeImage *image, const char *native_dir,
         IMAGE_IMPORT_DESCRIPTOR *descriptor =
             (IMAGE_IMPORT_DESCRIPTOR *)(image->base + cursor);
         const char *dll_name;
-        HMODULE module;
+        HMODULE module = NULL;
         DWORD thunk_rva;
         DWORD iat_rva;
 
@@ -482,10 +483,12 @@ static int bind_imports(NativeImage *image, const char *native_dir,
             report_error("malformed native import descriptor", NULL);
             return 0;
         }
-        module = load_import_module(dll_name, native_dir);
-        if (module == NULL) {
-            report_error("cannot load native import module", dll_name);
-            return 0;
+        if (!mute_audio) {
+            module = load_import_module(dll_name, native_dir);
+            if (module == NULL) {
+                report_error("cannot load native import module", dll_name);
+                return 0;
+            }
         }
         thunk_rva = descriptor->OriginalFirstThunk != 0
                         ? descriptor->OriginalFirstThunk
@@ -506,11 +509,11 @@ static int bind_imports(NativeImage *image, const char *native_dir,
             resolution_key = (thunk_value & IMAGE_ORDINAL_FLAG32) != 0
                                  ? thunk_value
                                  : (ULONG_PTR)(image->base + thunk_value + 2);
-            address = resolve_import(module, resolution_key);
-            if (address != NULL && mute_audio) {
-                FARPROC muted = muted_import(dll_name, resolution_key);
-                if (muted != NULL) address = muted;
+            address = mute_audio ? muted_import(dll_name, resolution_key) : NULL;
+            if (address == NULL && module == NULL) {
+                module = load_import_module(dll_name, native_dir);
             }
+            if (address == NULL && module != NULL) address = resolve_import(module, resolution_key);
             if (address == NULL) {
                 char detail[512];
                 if ((thunk_value & IMAGE_ORDINAL_FLAG32) != 0) {
@@ -628,6 +631,7 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
               stderr);
         ExitProcess(HostExitUsage);
     }
+    GhidraSetAudioMuted(mute_audio);
     if (!release_bootstrap_executable()) ExitProcess(HostExitImage);
     memset(&image, 0, sizeof(image));
     image_module = load_native_module_image(native_dir, &image);

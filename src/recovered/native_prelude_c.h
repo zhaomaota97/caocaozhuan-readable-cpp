@@ -14,6 +14,8 @@
 #include <string.h>
 #include <intrin.h>
 
+#include <native_audio_mute_c.h>
+
 typedef uint8_t u8;
 typedef uint16_t u16;
 typedef uint32_t u24;
