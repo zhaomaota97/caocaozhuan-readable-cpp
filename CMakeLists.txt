@@ -41,6 +41,7 @@ add_library(caocao_core
   src/native/dialog_flow.cpp
   src/native/dialog_session.cpp
   src/native/game_globals.cpp
+  src/native/grid_tables.cpp
   src/native/game_lookup_tables.cpp
   src/native/game_record.cpp
   src/native/game_status.cpp
@@ -916,6 +917,10 @@ if(BUILD_TESTING)
       tests/support/vtable_dispatch_probe.cpp)
     target_link_libraries(vtable_dispatch_probe PRIVATE caocao_core)
 
+    add_executable(grid_tables_probe
+      tests/support/grid_tables_probe.cpp)
+    target_link_libraries(grid_tables_probe PRIVATE caocao_core)
+
     add_executable(dialog_entry_probe
       tests/support/dialog_entry_probe.cpp)
     target_link_libraries(dialog_entry_probe PRIVATE caocao_core)
@@ -959,6 +964,10 @@ if(BUILD_TESTING)
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)
   target_link_libraries(game_lookup_tables_test PRIVATE caocao_core)
   add_test(NAME game_lookup_tables COMMAND game_lookup_tables_test)
+
+  add_executable(grid_tables_test tests/grid_tables_test.cpp)
+  target_link_libraries(grid_tables_test PRIVATE caocao_core)
+  add_test(NAME grid_tables COMMAND grid_tables_test)
 
   add_executable(game_status_test tests/game_status_test.cpp)
   target_link_libraries(game_status_test PRIVATE caocao_core)
