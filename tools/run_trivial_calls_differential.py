@@ -671,6 +671,7 @@ CALL_SPECS = {
     0x0046EB1A: (True, 3, 12, U32),
     0x0046EE94: (True, 3, 12, U32),
     0x0046CFC3: (False, 3, 0, U32),
+    0x004031E8: (True, 1, 0, U32),
     0x00472ED0: (True, 0, 0, PTR_OFFSET),
     0x00473030: (True, 0, 0, PTR_OFFSET),
     0x00473060: (True, 0, 0, PTR_OFFSET),
@@ -1100,6 +1101,17 @@ function snapshot(vector, invokeFunction = true) {
     vtable.add(0x1C).writePointer(stub);
     object.writePointer(vtable);
   }
+  if (vector.address === 0x4031E8) {
+    object.add(0).writeU8(4);
+    for (let index = 0; index < 4; index++) {
+      object.add(0x14 + index * 4).writePointer(object.add(0x240 + index * 0x20));
+    }
+    object.add(0x250).writeU8(
+        vector.argument1 === 1 ? 3 : vector.argument1 === 2 ? 1 : 2);
+    object.add(0x270).writeU8(3);
+    object.add(0x290).writeU8(2);
+    object.add(0x2B0).writeU8(1);
+  }
   if (vector.address === 0x480580) {
     const counter = Memory.alloc(4);
     counter.writeU32(0);
@@ -1345,6 +1357,11 @@ function snapshot(vector, invokeFunction = true) {
     object.writeU32(0);
   }
   if (vector.address === 0x46CFC3) argumentBuffers[2].writeU32(0);
+  if (vector.address === 0x4031E8) {
+    for (let index = 0; index < 4; index++) {
+      object.add(0x14 + index * 4).writePointer(ptr(0));
+    }
+  }
   if (vector.address === 0x46EA3D || vector.address === 0x46EB1A ||
       vector.address === 0x46EE94) {
     object.writeU32(0);

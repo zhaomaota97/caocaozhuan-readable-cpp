@@ -251,6 +251,16 @@ std::uint8_t nested_state_band_40c6ea(const void* object) noexcept {
   return 3;
 }
 
+std::uint32_t selection_state_allowed_4031e8(
+    const void* object, std::uint32_t index) noexcept {
+  const auto count = static_cast<const std::uint8_t*>(object)[0];
+  if (index >= count) return 0U;
+  const auto entry_address = load_pointer(object, 0x14U + index * 4U);
+  const auto state = static_cast<const std::uint8_t*>(
+      reinterpret_cast<const void*>(entry_address))[0x10U];
+  return ((index == 0U && state != 2U) || state == 3U) ? 1U : 0U;
+}
+
 bool nested_state_band_is_not_three_40c72a(const void* object) noexcept {
   return nested_state_band_40c6ea(object) != 3U;
 }

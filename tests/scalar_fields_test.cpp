@@ -879,5 +879,28 @@ int main() {
   }
   object[0x11] = 0x10;
   if (nested_early_state_flag_40c76e(object.data())) std::abort();
+
+  object.fill(0);
+  object[0] = 4;
+  const auto object_address = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object.data()));
+  for (std::uint32_t index = 0; index < 4; ++index) {
+    put_u32(object, 0x14U + index * 4U,
+            object_address + 0x240U + index * 0x20U);
+  }
+  object[0x250] = 2;
+  object[0x270] = 3;
+  object[0x290] = 2;
+  object[0x2b0] = 1;
+  expect_equal(selection_state_allowed_4031e8(object.data(), 0), 0);
+  expect_equal(selection_state_allowed_4031e8(object.data(), 1), 1);
+  expect_equal(selection_state_allowed_4031e8(object.data(), 2), 0);
+  expect_equal(selection_state_allowed_4031e8(object.data(), 3), 0);
+  expect_equal(selection_state_allowed_4031e8(object.data(), 4), 0);
+  object[0x250] = 3;
+  expect_equal(selection_state_allowed_4031e8(object.data(), 0), 1);
+  object[0x250] = 2;
+  object[0x250] = 1;
+  expect_equal(selection_state_allowed_4031e8(object.data(), 0), 1);
   return 0;
 }

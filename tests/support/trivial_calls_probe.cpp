@@ -1830,6 +1830,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           compare_via_context_46cfc3(
               vector.argument0, vector.argument1,
               static_cast<const std::uint32_t*>(argument_buffers[2])))};
+    case 0x004031E8:
+      return {address, kU32,
+              selection_state_allowed_4031e8(self, vector.argument0)};
     case 0x00403380:
       repeat_callback_403380(
           vector.argument0, vector.argument1,
@@ -2101,6 +2104,21 @@ int main(int argc, char** argv) {
       std::memcpy(context + 1, &vector.argument3, sizeof(vector.argument3));
       std::memcpy(context + 2, &vector.argument4, sizeof(vector.argument4));
     }
+    if (vector.address == 0x004031E8U) {
+      object[0] = 4;
+      const auto object_address = static_cast<std::uintptr_t>(
+          reinterpret_cast<std::uintptr_t>(object.data()));
+      for (std::uint32_t index = 0; index < 4; ++index) {
+        const auto entry_address = object_address + 0x240U + index * 0x20U;
+        std::memcpy(object.data() + 0x14U + index * 4U, &entry_address,
+                    sizeof(entry_address));
+      }
+      object[0x250] = vector.argument1 == 1U ? 3 :
+                      vector.argument1 == 2U ? 1 : 2;
+      object[0x270] = 3;
+      object[0x290] = 2;
+      object[0x2b0] = 1;
+    }
     if (vector.address == 0x00480580U) {
       callback_count_480580 = 0;
       caocao::native::set_callback_480580(&callback_480580);
@@ -2130,6 +2148,9 @@ int main(int argc, char** argv) {
     if (vector.address == 0x0046CFC3U) {
       std::memset(object.data(), 0, sizeof(std::uint32_t));
       std::memset(argument_buffers[2].data(), 0, sizeof(std::uint32_t));
+    }
+    if (vector.address == 0x004031E8U) {
+      std::memset(object.data() + 0x14U, 0, 4U * sizeof(std::uintptr_t));
     }
     std::uint32_t indirect_argument0_offset_after_call = 0xffffffffU;
     if (has_indirect_argument0) {

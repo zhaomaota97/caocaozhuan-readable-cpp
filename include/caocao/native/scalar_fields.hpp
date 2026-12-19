@@ -33,6 +33,8 @@ std::uint8_t* copy_two_blocks_40948a(void* object,
 const std::uint8_t* scan_zero_and_advance_40fd4a(void* object) noexcept;
 std::uint8_t nested_state_class_40c63a(const void* object) noexcept;
 std::uint8_t nested_state_band_40c6ea(const void* object) noexcept;
+std::uint32_t selection_state_allowed_4031e8(
+    const void* object, std::uint32_t index) noexcept;
 bool nested_state_band_is_not_three_40c72a(const void* object) noexcept;
 bool nested_state_band_is_below_two_40c74c(const void* object) noexcept;
 bool nested_early_state_flag_40c76e(const void* object) noexcept;
