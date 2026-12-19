@@ -1,4 +1,5 @@
 #include <caocao/native/dialog_entry.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 #include <cstring>
 
@@ -180,6 +181,48 @@ std::intptr_t __fastcall open_dialog_46f982(
 std::intptr_t __fastcall open_dialog_471080(void* object, void*) noexcept {
   return open_dynamic_dialog_46d098(
       object, nullptr, 0x014dU, current_dialog_parent);
+}
+
+std::intptr_t __fastcall open_dialog_47008d(
+    void* object, void*, void* parent, std::uint32_t selector) noexcept {
+  const auto low = selector & 0xffU;
+  if (low < 0x44U) {
+    static_cast<std::uint8_t*>(object)[0x2024U] =
+        static_cast<std::uint8_t>(low);
+    return open_dynamic_dialog_46d098(
+        object, nullptr, 0x011dU, parent);
+  }
+  return static_cast<std::intptr_t>(static_cast<std::int32_t>(low));
+}
+
+std::intptr_t __fastcall open_dialog_4700c4(
+    void* object, void*, void* parent, std::uint32_t index,
+    std::uint32_t value_28, std::uint32_t value_29) noexcept {
+  if (index < 0x68U) {
+    store_u32_field(object, 0x24U, index);
+    static_cast<std::uint8_t*>(object)[0x28U] =
+        static_cast<std::uint8_t>(value_28);
+    static_cast<std::uint8_t*>(object)[0x29U] =
+        static_cast<std::uint8_t>(value_29);
+    return open_dynamic_dialog_46d098(
+        object, nullptr, 0x00a7U, parent);
+  }
+  return 0;
+}
+
+std::intptr_t __fastcall open_dialog_4701fb(
+    void* object, void*, std::uint32_t field_0c, std::uint32_t field_10,
+    void* parent) noexcept {
+  store_u32_field(object, 0x0cU, field_0c);
+  store_u32_field(object, 0x10U, field_10);
+  store_u32_field(object, 0x14U, 0U);
+  store_u32_4730f0(object, 0U);
+  const auto created = create_dynamic_dialog_46d0c8(
+      object, nullptr, 0x014eU, parent);
+  store_pointer_field(
+      object, 0x04U,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(created)));
+  return created;
 }
 
 std::intptr_t __fastcall create_dynamic_dialog_46d0c8(

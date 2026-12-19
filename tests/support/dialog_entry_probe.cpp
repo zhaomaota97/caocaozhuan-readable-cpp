@@ -109,7 +109,7 @@ void run_vector(const Vector& vector) {
       reinterpret_cast<void*>(vector.instance));
   caocao::native::set_dialog_parent(reinterpret_cast<void*>(vector.parent));
 
-  std::array<std::uint8_t, 0x300> object{};
+  std::array<std::uint8_t, 0x2100> object{};
   DialogCall call;
   call.expected_object = object.data();
   call.expected_instance = vector.instance;
@@ -161,6 +161,17 @@ void run_vector(const Vector& vector) {
         static_cast<std::uint32_t>(vector.resource), 0x90a0b0c0U);
   } else if (vector.function == 0x00471080U) {
     result = caocao::native::open_dialog_471080(object.data(), nullptr);
+  } else if (vector.function == 0x0047008dU) {
+    result = caocao::native::open_dialog_47008d(
+        object.data(), nullptr, parent,
+        static_cast<std::uint32_t>(vector.resource));
+  } else if (vector.function == 0x004700c4U) {
+    result = caocao::native::open_dialog_4700c4(
+        object.data(), nullptr, parent,
+        static_cast<std::uint32_t>(vector.resource), 0xaaU, 0xbbU);
+  } else if (vector.function == 0x004701fbU) {
+    result = caocao::native::open_dialog_4701fb(
+        object.data(), nullptr, 0x10203040U, 0x50607080U, parent);
   } else if (vector.function == 0x0046d0c8U) {
     result = caocao::native::create_dynamic_dialog_46d0c8(
         object.data(), nullptr, static_cast<std::uint32_t>(vector.resource),
@@ -180,7 +191,9 @@ void run_vector(const Vector& vector) {
       vector.function == 0x00479f5fU ? 0x50U :
       vector.function == 0x0046d3d2U ? 0x24U :
       vector.function == 0x0046efdcU ? 0x278U :
-      vector.function == 0x0046f982U ? 0x0cU : 0x04U;
+      vector.function == 0x0046f982U ? 0x0cU :
+      vector.function == 0x0047008dU ? 0x2024U :
+      vector.function == 0x004700c4U ? 0x24U : 0x04U;
   std::uintptr_t stored_parent = 0;
   std::memcpy(&stored_parent, object.data() + field_offset,
               sizeof(stored_parent));
@@ -228,6 +241,18 @@ void run_vector(const Vector& vector) {
       break;
     case 0x00471080U:
       expected_template = 0x014dU;
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x0047008dU:
+      expected_template = 0x011dU;
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x004700c4U:
+      expected_template = 0x00a7U;
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x004701fbU:
+      expected_template = 0x014eU;
       expected_procedure = 0x0046d0f8U;
       break;
     case 0x0041bf43U:

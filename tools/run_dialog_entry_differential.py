@@ -135,6 +135,9 @@ const dialog46d3d2 = makeWrapper(0x46D3D2, 2, 8);
 const dialog46efdc = makeWrapper(0x46EFDC, 1, 4);
 const dialog46f982 = makeWrapper(0x46F982, 5, 0x14);
 const dialog471080 = makeWrapper(0x471080, 0, 0);
+const dialog47008d = makeWrapper(0x47008D, 2, 8);
+const dialog4700c4 = makeWrapper(0x4700C4, 4, 0x10);
+const dialog4701fb = makeWrapper(0x4701FB, 3, 0x0C);
 const dynamicCreate = makeWrapper(0x46D0C8, 2, 8);
 const kankyouDialog = makeWrapper(0x41BF43, 0, 0);
 
@@ -150,12 +153,13 @@ function snapshot(vector) {
   captured.template = 0;
   captured.procedure = 0;
   captured.parameter = 0;
-  const object = Memory.alloc(0x300);
-  object.writeByteArray(Array(0x300).fill(0));
+  const object = Memory.alloc(0x2100);
+  object.writeByteArray(Array(0x2100).fill(0));
   const previousDialogInstance = dialogInstanceAddress.readPointer();
   const previousDialogParent = dialogParentAddress.readPointer();
   if ([0x0046D098, 0x0046D0C8, 0x0046EAFC, 0x0046EBA9, 0x0046EE76,
        0x0045BC05, 0x0046D3D2, 0x0046EFDC, 0x0046F982, 0x00471080,
+       0x0047008D, 0x004700C4, 0x004701FB,
        0x0041BF43].includes(vector.function)) {
     dialogInstanceAddress.writePointer(ptr(vector.instance));
     dialogParentAddress.writePointer(ptr(vector.parent));
@@ -197,6 +201,15 @@ function snapshot(vector) {
                           vector.resource, 0x90A0B0C0, 0, 0);
   } else if (vector.function === 0x00471080) {
     result = dialog471080(object, 0, 0, 0, 0, 0, 0, 0);
+  } else if (vector.function === 0x0047008D) {
+    result = dialog47008d(object, vector.parent, vector.resource,
+                          0, 0, 0, 0, 0);
+  } else if (vector.function === 0x004700C4) {
+    result = dialog4700c4(object, vector.parent, vector.resource, 0xAA, 0xBB,
+                          0, 0, 0);
+  } else if (vector.function === 0x004701FB) {
+    result = dialog4701fb(object, 0x10203040, 0x50607080, vector.parent,
+                          0, 0, 0, 0);
   } else if (vector.function === 0x0046D0C8) {
     result = dynamicCreate(object, vector.resource, vector.parent,
                            0, 0, 0, 0, 0);
@@ -209,7 +222,9 @@ function snapshot(vector) {
       vector.function === 0x00479F5F ? 0x50 :
       vector.function === 0x0046D3D2 ? 0x24 :
       vector.function === 0x0046EFDC ? 0x278 :
-      vector.function === 0x0046F982 ? 0x0C : 0x04;
+      vector.function === 0x0046F982 ? 0x0C :
+      vector.function === 0x0047008D ? 0x2024 :
+      vector.function === 0x004700C4 ? 0x24 : 0x04;
   const field = object.add(fieldOffset).readU32();
   const expected = {
     0x004680B2: [0x145, 0x0046D00B],
@@ -227,6 +242,9 @@ function snapshot(vector) {
     0x0046EFDC: [vector.resource === 0 ? 0x0151 : 0x0152, 0x0046D0F8],
     0x0046F982: [vector.resource, 0x0046D0F8],
     0x00471080: [0x014D, 0x0046D0F8],
+    0x0047008D: [0x011D, 0x0046D0F8],
+    0x004700C4: [0x00A7, 0x0046D0F8],
+    0x004701FB: [0x014E, 0x0046D0F8],
     0x0041BF43: [0x0048B600, 0x0041BADD],
   }[vector.function];
   const expectedTemplate = expected[0];
