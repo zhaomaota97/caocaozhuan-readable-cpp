@@ -43,6 +43,35 @@ std::uint8_t* copy_record_prefix(std::uint8_t* destination,
   return destination;
 }
 
+std::uint8_t* decode_binary_record_header_40dcce(
+    std::uint8_t* record, const std::uint8_t* source) noexcept {
+  write_u32(record, 0x00, read_u16(source, 0x00));
+  write_u32(record, 0x04, read_u16(source, 0x02));
+  for (std::size_t index = 0; index < 0x10; ++index) {
+    record[0x08 + index] = source[0x04 + index];
+    record[0x18 + index] = source[0x14 + index];
+  }
+  return const_cast<std::uint8_t*>(source + 0x24);
+}
+
+std::uint8_t* decode_binary_record_body_40ddaf(
+    std::uint8_t* record, const std::uint8_t* source) noexcept {
+  for (std::size_t index = 0; index < 10; ++index) {
+    record[index] = source[index];
+  }
+  record[0x0A] = 0;
+  record[0x0F] = source[0x0B];
+  record[0x0B] = source[0x0C];
+  record[0x0C] = source[0x0D];
+  record[0x0D] = source[0x0E];
+  record[0x0E] = source[0x0F];
+  record[0x10] = source[0x10];
+  for (std::size_t index = 0; index < 0x35; ++index) {
+    record[0x11 + index] = source[0x11 + index];
+  }
+  return const_cast<std::uint8_t*>(source + 0x46);
+}
+
 std::uint8_t record_byte_2c(const std::uint8_t* record) noexcept {
   return record[0x2C];
 }

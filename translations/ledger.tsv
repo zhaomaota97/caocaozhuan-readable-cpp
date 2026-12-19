@@ -30,6 +30,8 @@ address	state	source	behaviour
 0x0040D931	differential-verified	src/native/scalar_fields.cpp	Return zero only when all 200 three-byte table entries have a first byte other than 0xFF
 0x0040DBA3	differential-verified	src/native/scalar_fields.cpp	OR a two-byte object field and mask into the global word at 0x004B0770
 0x0040DBC6	differential-verified	src/native/scalar_fields.cpp	Clear selected bits of a two-byte object field from the global word at 0x004B0770
+0x0040DCCE	differential-verified	src/native/game_record.cpp	Decode two little-endian words and two 16-byte blocks into the object and advance the source pointer
+0x0040DDAF	differential-verified	src/native/game_record.cpp	Decode a ten-byte name and fixed body fields into a zero-terminated object record
 0x0040EC3F	differential-verified	src/native/text_layout_cursor.cpp	Commit line-start X and advance Y when the bottom bound permits it
 0x0040ECF4	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow palette index
 0x0040ED0A	differential-verified	src/native/text_layout_cursor.cpp	Store the shadow-enable flag

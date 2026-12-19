@@ -12,6 +12,10 @@ namespace caocao::native {
 
 std::uint8_t* copy_record_prefix(std::uint8_t* destination,
                                  const std::uint8_t* source) noexcept; // 4065A0
+std::uint8_t* decode_binary_record_header_40dcce(
+    std::uint8_t* record, const std::uint8_t* source) noexcept;
+std::uint8_t* decode_binary_record_body_40ddaf(
+    std::uint8_t* record, const std::uint8_t* source) noexcept;
 std::uint8_t record_byte_2c(const std::uint8_t* record) noexcept;      // 4065D0
 std::uint8_t record_byte_2b(const std::uint8_t* record) noexcept;      // 406610
 std::uint16_t record_word_3d06(const std::uint8_t* record) noexcept;   // 406630

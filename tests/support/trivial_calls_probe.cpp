@@ -4,6 +4,7 @@
 #include <caocao/native/character_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/image_memory.hpp>
@@ -496,6 +497,22 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040D261: return {address, kU16, field_u16_40d261(self)};
     case 0x0040D277: store_u16_40d277(self, vector.argument0); return {address, kVoid, 0};
     case 0x0040DFB0: store_u8_40dfb0(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0040DCCE: {
+      auto* const end = decode_binary_record_header_40dcce(
+          static_cast<std::uint8_t*>(self),
+          static_cast<const std::uint8_t*>(argument_buffers[0]));
+      return {address, kArgumentPointerOffset,
+              pointer_delta(reinterpret_cast<std::uintptr_t>(end),
+                            argument_buffers[0])};
+    }
+    case 0x0040DDAF: {
+      auto* const end = decode_binary_record_body_40ddaf(
+          static_cast<std::uint8_t*>(self),
+          static_cast<const std::uint8_t*>(argument_buffers[0]));
+      return {address, kArgumentPointerOffset,
+              pointer_delta(reinterpret_cast<std::uintptr_t>(end),
+                            argument_buffers[0])};
+    }
     case 0x0040DFF0: store_u8_40dff0(self, vector.argument0); return {address, kVoid, 0};
     case 0x0040E010: store_u8_40e010(self, vector.argument0); return {address, kVoid, 0};
     case 0x0040E180: store_u16_40e180(self, vector.argument0); return {address, kVoid, 0};
@@ -1414,7 +1431,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       return {address, kPtrModuleOffset,
               entry == 0 ? 0U : entry - 0x00400000U};
     }
-    default: throw 1;
+    default:
+      std::cerr << "unsupported address 0x" << std::hex << std::setw(8)
+                << std::setfill('0') << address << std::dec << std::endl;
+      throw 1;
   }
 }
 

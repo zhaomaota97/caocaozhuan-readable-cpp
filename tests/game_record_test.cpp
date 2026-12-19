@@ -13,6 +13,45 @@ void check(bool value) {
 
 int main() {
   std::array<std::uint8_t, 0x4000> record{};
+  std::array<std::uint8_t, 0x60> binary_source{};
+  std::array<std::uint8_t, 0x60> binary_output{};
+  binary_output.fill(0xCC);
+  for (std::size_t index = 0; index < binary_source.size(); ++index) {
+    binary_source[index] = static_cast<std::uint8_t>(index * 3U + 1U);
+  }
+  auto* const header_end = caocao::native::decode_binary_record_header_40dcce(
+      binary_output.data(), binary_source.data());
+  check(header_end == binary_source.data() + 0x24);
+  check(binary_output[0x00] == binary_source[0x00]);
+  check(binary_output[0x01] == binary_source[0x01]);
+  check(binary_output[0x02] == 0);
+  check(binary_output[0x04] == binary_source[0x02]);
+  check(binary_output[0x07] == 0);
+  for (std::size_t index = 0; index < 0x10; ++index) {
+    check(binary_output[0x08 + index] == binary_source[0x04 + index]);
+    check(binary_output[0x18 + index] == binary_source[0x14 + index]);
+  }
+  check(binary_output[0x28] == 0xCC);
+
+  binary_output.fill(0xCC);
+  auto* const body_end = caocao::native::decode_binary_record_body_40ddaf(
+      binary_output.data(), binary_source.data());
+  check(body_end == binary_source.data() + 0x46);
+  for (std::size_t index = 0; index < 10; ++index) {
+    check(binary_output[index] == binary_source[index]);
+  }
+  check(binary_output[0x0A] == 0);
+  check(binary_output[0x0B] == binary_source[0x0C]);
+  check(binary_output[0x0C] == binary_source[0x0D]);
+  check(binary_output[0x0D] == binary_source[0x0E]);
+  check(binary_output[0x0E] == binary_source[0x0F]);
+  check(binary_output[0x0F] == binary_source[0x0B]);
+  check(binary_output[0x10] == binary_source[0x10]);
+  for (std::size_t index = 0; index < 0x35; ++index) {
+    check(binary_output[0x11 + index] == binary_source[0x11 + index]);
+  }
+  check(binary_output[0x46] == 0xCC);
+
   record[0x2B] = 11;
   record[0x2C] = 12;
   record[0x2D] = 13;

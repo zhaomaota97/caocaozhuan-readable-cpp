@@ -2055,3 +2055,5 @@ find-packed-triplet-40d6bf-missing	0x0040D6BF	0x00242221	0	0	0	0	0	0	0	1	28	0x00
 triplet-table-present-40d931	0x0040D931	0	0	0	0	0	0	0	0	0	0
 enable-global-bits-40dba3	0x0040DBA3	0xA1B20500	0	0	0	0	0	0	0	1	0	0x00001234	0x004B0770	0x00000800
 disable-global-bits-40dbc6	0x0040DBC6	0x11220300	0	0	0	0	0	0	0	1	0	0x00001734	0x004B0770	0x00000800
+decode-binary-header-40dcce	0040DCCE	0	0	0	0	0	00000050	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
+decode-binary-body-40ddaf	0040DDAF	0	0	0	0	0	00000050	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
