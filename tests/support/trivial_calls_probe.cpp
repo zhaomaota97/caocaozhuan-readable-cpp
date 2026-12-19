@@ -15,6 +15,7 @@
 #include <caocao/native/pixel_operations.hpp>
 #include <caocao/native/runtime_primitives.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/session_dialog_layout.hpp>
 #include <caocao/native/text_scanning.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/window_placement.hpp>
@@ -1524,6 +1525,14 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         find_indexed_byte_45d2bd(self, vector.argument0)};
     case 0x0045D305: return {address, kU8,
         find_indexed_byte_45d305(self, vector.argument0)};
+    case 0x0045D350: return {address, kU32,
+        session_item_column_45d350(self, vector.argument0)};
+    case 0x0045D37A: return {address, kU32,
+        session_item_row_45d37a(self, vector.argument0)};
+    case 0x0045D3A2: return {address, kU32,
+        session_drawable_column_45d3a2(self, vector.argument0)};
+    case 0x0045D3CC: return {address, kU32,
+        session_drawable_row_45d3cc(self, vector.argument0)};
     case 0x00474A70: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_window_state_474a70(self)),
         self)};

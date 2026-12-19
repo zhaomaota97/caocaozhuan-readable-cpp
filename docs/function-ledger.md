@@ -36,6 +36,10 @@
 | `0x00406947` | Resolve a unit action icon from its low 12-bit action index and fall back to the exact 53-entry type table or `0x45` | `unit_action_icon_406947` | `differential-verified` |
 | `0x00430480` | Subtract the native shade from every nonzero indexed pixel and remap it through the 4096-byte RGB table | `tint_session_image_430480` | `differential-verified` |
 | `0x0045C119` | Load and optionally tint movement images, initialize the session ordering tables, action markers and the 512-entry unit-word table | `initialize_session_images_45c119` | `differential-verified` |
+| `0x0045D350` | Map a selected session item to its seven-column grid X coordinate with native unsigned modulo semantics | `session_item_column_45d350` | `differential-verified` |
+| `0x0045D37A` | Map a selected session item to its seven-column grid Y coordinate with native unsigned division semantics | `session_item_row_45d37a` | `differential-verified` |
+| `0x0045D3A2` | Map a selected drawable session entry to its seven-column grid X coordinate | `session_drawable_column_45d3a2` | `differential-verified` |
+| `0x0045D3CC` | Map a selected drawable session entry to its seven-column grid Y coordinate | `session_drawable_row_45d3cc` | `differential-verified` |
 | `0x0045BDC3` | Run the native stable insertion sort with byte-only comparator arguments, direction-selected swap predicate and preserved context | `sort_session_bytes_45bdc3` | `differential-verified` |
 | `0x0045DE9C` | Dispatch modes zero through five to their fixed comparators and sort the byte array at object offset `0x0A` through the native count and context fields | `order_session_45de9c` | `differential-verified` |
 | `0x0045DCEE` | Compare mode-zero records by their offset-zero word and return the native left-minus-right result | `compare_session_mode0_45dcee` | `differential-verified` |
@@ -1212,3 +1216,9 @@ shade clipping, zero pixels and empty dimensions. Five complete session rows
 compare image-decode indices, ordered callback traces, copied and tinted image
 buffers, object state after pointer normalization, mode changes and the exact
 content of the 512-entry unit-word table.
+
+The session-dialog-layout extension verifies `0x0045D350`, `0x0045D37A`,
+`0x0045D3A2` and `0x0045D3CC` with eight native snapshots. Found entries
+exercise the row-zero and column-one paths; misses verify that the native code
+does not preserve `0xFF` but performs the same unsigned division and modulo
+before applying the `0x38` and `0x48` grid strides.

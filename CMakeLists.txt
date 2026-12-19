@@ -55,6 +55,7 @@ add_library(caocao_core
   src/native/record_validation.cpp
   src/native/runtime_primitives.cpp
   src/native/scalar_fields.cpp
+  src/native/session_dialog_layout.cpp
   src/native/session_initialization.cpp
   src/native/startup_heap.cpp
   src/native/text_scanning.cpp
@@ -987,6 +988,11 @@ if(BUILD_TESTING)
   target_link_libraries(dialog_session_constructor_test PRIVATE caocao_core)
   add_test(NAME dialog_session_constructor
     COMMAND dialog_session_constructor_test)
+
+  add_executable(session_dialog_layout_test
+    tests/session_dialog_layout_test.cpp)
+  target_link_libraries(session_dialog_layout_test PRIVATE caocao_core)
+  add_test(NAME session_dialog_layout COMMAND session_dialog_layout_test)
 
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)

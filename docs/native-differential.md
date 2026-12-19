@@ -1455,3 +1455,21 @@ python tools\run_dialog_session_constructor_differential.py `
 
 The suite passes with output SHA-256
 `7559e3dc5431c7ab52c04d2ed9f3e133f7edb7e721380cab270889129385bda7`.
+
+The session-dialog-layout suite adds eight snapshots for `0x0045D350`,
+`0x0045D37A`, `0x0045D3A2` and `0x0045D3CC`. It compares found and missing
+session entries against the complete post-call object buffer and verifies the
+native unsigned quotient/remainder mapping into the seven-column grid:
+
+```powershell
+python tools\run_trivial_calls_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\trivial_calls_probe.exe `
+  --vectors tests\vectors\session_dialog_layout.tsv `
+  --suite session-dialog-layout `
+  --output verification\native-session-dialog-layout.json
+```
+
+This suite passes with output SHA-256
+`7d6eac6ea5cdf4dbe67b670652ed964ae19d8064010a654f6c57145de5e1fd53`.

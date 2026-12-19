@@ -452,6 +452,10 @@ address	state	source	behaviour
 0x00406947	differential-verified	src/native/session_initialization.cpp	Resolve a unit action icon from its low 12-bit action index and native type fallback table
 0x00430480	differential-verified	src/native/session_initialization.cpp	Shade and remap every nonzero indexed session-image pixel through the native RGB table
 0x0045C119	differential-verified	src/native/session_initialization.cpp	Load and tint session movement images and initialize ordering, markers and the unit-word table
+0x0045D350	differential-verified	src/native/session_dialog_layout.cpp	Map a unit-table index to its seven-column grid X coordinate using native unsigned modulo
+0x0045D37A	differential-verified	src/native/session_dialog_layout.cpp	Map a unit-table index to its seven-column grid Y coordinate using native unsigned division
+0x0045D3A2	differential-verified	src/native/session_dialog_layout.cpp	Map a drawable-table index to its seven-column grid X coordinate
+0x0045D3CC	differential-verified	src/native/session_dialog_layout.cpp	Map a drawable-table index to its seven-column grid Y coordinate
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count

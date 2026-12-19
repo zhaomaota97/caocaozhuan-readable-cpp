@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand twenty-four of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,011
+One thousand twenty-eight of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,007
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -89,6 +89,11 @@ functions: unit action-icon selection `0x00406947`, shaded palette remapping
 tints the drawable prefix, initializes ordering tables, action markers and the
 512-entry unit-word table. The extended constructor suite now compares 113
 native snapshots.
+
+The session-dialog-layout suite adds four differential-verified functions that
+map a selected unit or drawable entry into the native seven-column grid. It
+covers found and missing entries for both column and row coordinate helpers,
+including the native unsigned wrapping of the `0xFF` miss result.
 
 The action-priority suite adds `0x0043BFAA` with 32 snapshots covering the
 direct-action gate, relation rejection, validation, early action-point returns,

@@ -193,6 +193,10 @@ CALL_SPECS = {
     0x0040D4F3: (True, 1, 4, V),
     0x0045D2BD: (True, 1, 4, U8),
     0x0045D305: (True, 1, 4, U8),
+    0x0045D350: (True, 1, 4, U32),
+    0x0045D37A: (True, 1, 4, U32),
+    0x0045D3A2: (True, 1, 4, U32),
+    0x0045D3CC: (True, 1, 4, U32),
     0x00474A70: (True, 0, 0, PTR_OFFSET),
     0x0042FAB0: (True, 7, 28, V),
     0x0040B830: (True, 0, 0, PTR_OFFSET),
@@ -1619,6 +1623,7 @@ def main():
     parser.add_argument('--working-directory', type=Path)
     parser.add_argument('--cxx-probe', type=Path, required=True)
     parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+    parser.add_argument('--suite', default='trivial-calls')
     parser.add_argument('--case')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
@@ -1663,13 +1668,14 @@ def main():
         ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
     report = {
         'schemaVersion': 1,
-        'suite': 'trivial-calls',
+        'suite': args.suite,
         'nativeImage': 'Ekd5.exe',
         'nativeImageSha256': actual_digest,
         'cxxProbeSha256': sha256(probe),
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
-        'functions': [f'0x{address:08X}' for address in CALL_SPECS],
+        'functions': sorted({f"0x{vector['address']:08X}"
+                             for vector in vectors}),
     }
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

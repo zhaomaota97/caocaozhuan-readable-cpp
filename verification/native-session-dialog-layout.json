@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "session-dialog-layout",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "de5ef79c0676447b53256ed40d3ea48b05d26b3348298ce109ebfb2791d7dd97",
+  "vectorCount": 8,
+  "outputSha256": "7d6eac6ea5cdf4dbe67b670652ed964ae19d8064010a654f6c57145de5e1fd53",
+  "functions": [
+    "0x0045D350",
+    "0x0045D37A",
+    "0x0045D3A2",
+    "0x0045D3CC"
+  ]
+}
