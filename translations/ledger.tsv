@@ -545,6 +545,7 @@ address	state	source	behaviour
 0x0042AE10	differential-verified	src/native/scalar_fields.cpp	Replace masked low word bits at object offset 0x28 with the corresponding value bits
 0x00435182	differential-verified	src/native/exact_helpers.cpp	Return whether the low argument byte is in the inclusive range 0x12 through 0x16
 0x00439576	differential-verified	src/native/exact_helpers.cpp	Return whether the low argument byte exceeds 0x26 while excluding 0x40 through 0x43
+0x00435B3E	differential-verified	src/native/action_candidates.cpp	Dispatch direct tile occupancy or the two native neighbor-expansion modes, preserving the original output-start return and forwarded limits
 0x0043B420	differential-verified	src/native/exact_helpers.cpp	Compare the first two bytes of two caller buffers and return one when both match
 0x0043D0B1	differential-verified	src/native/exact_helpers.cpp	Map low argument bytes 0x12 through 0x16 through the native jump table to 0x19, 0x14 or 0x0F
 0x0043F54C	differential-verified	src/native/exact_helpers.cpp	Multiply by seven or twelve according to the low class byte, or preserve it for class three, with unsigned division by ten

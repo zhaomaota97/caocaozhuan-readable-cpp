@@ -1,0 +1,11 @@
+case	expected	position	mode	flag	first_limit	second_limit	object_byte_4	occupant_result	expand_offset
+direct_empty	00000000	0605	00000000	00	ff	ff	17	ff	00000000
+direct_occupied	00000000	0605	00000000	00	ff	ff	17	02	00000000
+direct_high_mode_bits	00000000	ff00	00000100	00	ff	ff	ee	ff	00000000
+neighbor_mode_1	00000000	1234	00000001	02	01	02	55	ff	00000000
+neighbor_mode_1_offset_3	00000003	3412	00000001	04	fe	fd	aa	00	00000003
+neighbor_high_mode_bits	00000002	ffff	00000201	07	10	20	33	00	00000002
+fallback_mode_2	00000000	abcd	00000002	00	01	02	44	ff	00000000
+fallback_mode_ff_offset_4	00000004	0000	000000ff	08	11	22	66	00	00000004
+direct_third_coordinate_ignored	00000000	0708	00000000	ff	00	00	00	ff	00000000
+neighbor_zero_coordinates	00000001	0000	00000001	01	00	00	99	ff	00000001

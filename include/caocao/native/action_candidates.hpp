@@ -56,6 +56,11 @@ std::uint8_t* __fastcall action_expand_candidates_435d06(
     std::uint8_t shape, std::uint8_t* output, std::uint8_t filter,
     std::uint8_t first_limit, std::uint8_t second_limit) noexcept;
 
+std::uint8_t* __fastcall action_candidate_dispatch_435b3e(
+    const void* object, void* unused_edx, std::uint16_t position,
+    std::uint32_t mode, std::uint8_t flag, std::uint8_t* output,
+    std::uint8_t first_limit, std::uint8_t second_limit) noexcept;
+
 std::uint8_t* __cdecl action_neighbor_coordinates_4359f5(
     const std::uint8_t* position, std::uint32_t direction) noexcept;
 void reset_neighbor_coordinate_scratch_4359f5() noexcept;

@@ -566,6 +566,18 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_candidates COMMAND action_candidates_test)
 
+  add_executable(action_candidate_dispatch_probe
+    tests/support/action_candidate_dispatch_probe.cpp)
+  target_link_libraries(action_candidate_dispatch_probe PRIVATE caocao_core)
+
+  add_executable(action_candidate_dispatch_test
+    tests/action_candidate_dispatch_test.cpp)
+  target_link_libraries(action_candidate_dispatch_test PRIVATE caocao_core)
+  target_compile_definitions(action_candidate_dispatch_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_candidate_dispatch
+    COMMAND action_candidate_dispatch_test)
+
   add_executable(action_expand_candidates_probe
     tests/support/action_expand_candidates_probe.cpp)
   target_link_libraries(action_expand_candidates_probe PRIVATE caocao_core)

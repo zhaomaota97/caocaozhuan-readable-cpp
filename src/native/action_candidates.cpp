@@ -584,6 +584,32 @@ std::uint8_t* __fastcall action_expand_candidates_43652e(
       first_limit, second_limit);
 }
 
+std::uint8_t* __fastcall action_candidate_dispatch_435b3e(
+    const void* object, void*, std::uint16_t position, std::uint32_t mode,
+    std::uint8_t flag, std::uint8_t* output, std::uint8_t first_limit,
+    std::uint8_t second_limit) noexcept {
+  auto& hooks = action_candidate_dependencies();
+  auto* cursor = output;
+  const auto mode_byte = static_cast<std::uint8_t>(mode);
+  if (mode_byte == 0U) {
+    const std::uint8_t coordinates[2] = {
+        static_cast<std::uint8_t>(position),
+        static_cast<std::uint8_t>(position >> 8U)};
+    if (hooks.tile_occupant(coordinates) == 0xFFU) {
+      *cursor++ = static_cast<const std::uint8_t*>(object)[4];
+    }
+    *cursor = 0xFFU;
+    return output;
+  }
+  if (mode_byte == 1U) {
+    return hooks.expand_from_position(
+        object, nullptr, position, flag, output, 0,
+        first_limit, second_limit);
+  }
+  return hooks.expand_from_position(
+      object, nullptr, position, flag, output, 1, 0xFFU, 0xFFU);
+}
+
 std::uint8_t* __fastcall action_seed_candidates_435aad(
     const void* object, void*, std::uint8_t unit,
     std::uint8_t branch, std::uint8_t flag, std::uint8_t* output,

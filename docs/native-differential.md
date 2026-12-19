@@ -1014,3 +1014,21 @@ python tools\run_action_candidate_selection_differential.py `
 
 The suite passes with output SHA-256
 `481b466a579041df2a38cf7c59e20f66cb38575b48745b7d7ca9d5280c3d1fdf`.
+
+The action-candidate-dispatch suite isolates `0x00435B3E` with ten native
+snapshots. It replaces direct tile occupancy and directional expansion, then
+compares the returned buffer offset, complete output bytes and ordered call
+trace. Coverage includes empty and occupied direct tiles, ignored high mode
+bits, forwarded mode-one limits, both expansion flags and the unconditional
+fallback mode:
+
+```powershell
+python tools\run_action_candidate_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_candidate_dispatch_probe.exe `
+  --output verification\native-action-candidate-dispatch.json
+```
+
+The suite passes with output SHA-256
+`55ff7c7678114e1d4d95431a7065f1ab17e063d26faf6455c9fbb14143752fe1`.
