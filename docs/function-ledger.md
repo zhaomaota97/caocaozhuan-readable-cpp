@@ -140,6 +140,7 @@
 | `0x0047DA09` | Draw a patterned Bresenham line with native endpoint normalization, x86 signed error arithmetic and deliberate input mutation | `draw_surface_line_47da09` | `differential-verified` |
 | `0x0047D4BE` | Draw a clipped pattern line through surface offsets, span fast paths, diagonal intersection and dirty-rectangle accumulation | `draw_surface_clipped_line_47d4be` | `differential-verified` |
 | `0x0047DD8F` | Fill a clipped rectangle from native eight-byte pattern rows through every drawing state and accumulate its dirty rectangle | `fill_surface_pattern_rectangle_47dd8f` | `differential-verified` |
+| `0x0047DF7B` | Draw clipped rectangle edges through the native span paths with the original per-edge selection and early-return rules | `draw_surface_rectangle_outline_47df7b` | `differential-verified` |
 | `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
 | `0x0040E480` | Initialize the fixed text-layout object through `0x0040E48A` | `initialize_fixed_text_layout_40e480` | `differential-verified` |
 | `0x0040E48A` | Initialize the fixed text-layout object at `0x492F38` | `initialize_fixed_text_layout_40e48a` | `differential-verified` |
@@ -647,6 +648,12 @@ verifies one-to-four-row pattern periods, all drawing states, zero-mask
 replacement, mode-7 XOR, vertical orientation, clipping, disjoint rectangles
 and non-zero surface selection. Each snapshot compares the complete framebuffer
 CRC and all four dirty-rectangle fields.
+
+The rectangle-outline helper `0x0047DF7B` passes eighteen native vectors. It
+verifies every clipped-edge combination, all drawing states, single-point,
+one-row and one-column rectangles, non-zero surface selection and the native
+edge-selection quirk where a rectangle encompassing the full clip region draws
+no edge. Snapshots compare the complete framebuffer and dirty rectangle.
 
 The code-page resolver `0x004836E0` adds five targeted native differential
 vectors. They verify that every call first clears the request flag, positive and

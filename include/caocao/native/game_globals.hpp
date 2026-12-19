@@ -224,6 +224,8 @@ void draw_surface_clipped_line_47d4be(
     std::uint32_t pattern_bits) noexcept;
 void fill_surface_pattern_rectangle_47dd8f(
     const std::array<std::int32_t, 4>& rectangle) noexcept;
+void draw_surface_rectangle_outline_47df7b(
+    const std::array<std::int32_t, 4>& rectangle) noexcept;
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept;

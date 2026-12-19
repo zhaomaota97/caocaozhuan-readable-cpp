@@ -417,3 +417,15 @@ python tools/run_surface_pattern_fill_differential.py `
   --cxx-probe build-win32\Release\surface_pattern_fill_probe.exe `
   --output verification\native-surface-pattern-fill.json
 ```
+
+The surface-outline suite covers `0x0047DF7B`. Eighteen vectors compare the
+framebuffer and dirty rectangle across all drawing states, clipped edges,
+degenerate rectangles and the original edge-selection early-return behavior:
+
+```powershell
+python tools/run_surface_outline_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_outline_probe.exe `
+  --output verification\native-surface-outline.json
+```

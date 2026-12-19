@@ -1233,6 +1233,63 @@ void fill_surface_pattern_rectangle_47dd8f(
   add_surface_dirty_rectangle_47c883(left, top, width, height);
 }
 
+void draw_surface_rectangle_outline_47df7b(
+    const std::array<std::int32_t, 4>& rectangle) noexcept {
+  const auto subtract = [](std::int32_t first,
+                           std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) -
+        static_cast<std::uint32_t>(second));
+  };
+  const auto add = [](std::int32_t first, std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) +
+        static_cast<std::uint32_t>(second));
+  };
+
+  const std::uint32_t index = global_4bd044;
+  const std::uint32_t clip_offset = index * 16U;
+  const std::array<std::int32_t, 4> clip = {
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd120U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd124U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd128U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd12cU + clip_offset))};
+  std::array<std::int32_t, 4> clipped{};
+  if (!intersect_surface_rectangle_47d689(clipped, rectangle, clip)) return;
+
+  const auto left = clipped[0];
+  const auto top = clipped[1];
+  const auto right = clipped[2];
+  const auto bottom = clipped[3];
+  const auto width = add(subtract(right, left), 1);
+  const auto height = add(subtract(bottom, top), 1);
+
+  if (rectangle[1] == top && rectangle[0] <= left &&
+      rectangle[2] >= right) {
+    draw_surface_horizontal_line_47d77b(left, top, right);
+    add_surface_dirty_rectangle_47c883(left, top, width, 1);
+  }
+
+  if (rectangle[0] == left && rectangle[1] <= top) {
+    if (rectangle[3] >= bottom) {
+      draw_surface_vertical_line_47d89b(left, top, bottom);
+      add_surface_dirty_rectangle_47c883(left, top, 1, height);
+    }
+  }
+
+  if (rectangle[3] == bottom && rectangle[0] <= left) {
+    if (rectangle[2] < right) return;
+    draw_surface_horizontal_line_47d77b(left, bottom, right);
+    add_surface_dirty_rectangle_47c883(left, bottom, width, 1);
+  }
+
+  if (rectangle[2] == right && rectangle[1] <= top &&
+      bottom <= rectangle[3]) {
+    draw_surface_vertical_line_47d89b(right, top, bottom);
+    add_surface_dirty_rectangle_47c883(right, top, 1, height);
+  }
+}
+
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept {

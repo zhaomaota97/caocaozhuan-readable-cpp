@@ -281,6 +281,15 @@ if(BUILD_TESTING)
     tests/support/surface_pattern_fill_probe.cpp)
   target_link_libraries(surface_pattern_fill_probe PRIVATE caocao_core)
 
+  add_executable(surface_outline_test tests/surface_outline_test.cpp)
+  target_link_libraries(surface_outline_test PRIVATE caocao_core)
+  target_compile_definitions(surface_outline_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME surface_outline COMMAND surface_outline_test)
+
+  add_executable(surface_outline_probe tests/support/surface_outline_probe.cpp)
+  target_link_libraries(surface_outline_probe PRIVATE caocao_core)
+
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 
