@@ -1,9 +1,48 @@
 #include <support/dialog_session_constructor_harness.hpp>
 
+#include <caocao/native/session_initialization.hpp>
+
 #include <array>
 #include <iostream>
 
 namespace {
+
+struct ActionIconCase {
+  std::uint32_t index;
+  std::uint8_t byte;
+};
+
+constexpr std::array<ActionIconCase, 41> action_icon_cases = {{
+    {0x000U, 0x00U}, {0x001U, 0x00U}, {0x002U, 0x00U},
+    {0x003U, 0x00U}, {0x003U, 0x01U}, {0x004U, 0x02U},
+    {0x00fU, 0x00U}, {0x010U, 0x01U}, {0x011U, 0x02U},
+    {0x013U, 0x00U}, {0x013U, 0x01U}, {0x020U, 0x00U},
+    {0x020U, 0x02U}, {0x021U, 0x00U}, {0x021U, 0x01U},
+    {0x022U, 0x00U}, {0x023U, 0x00U}, {0x0aaU, 0x00U},
+    {0x0abU, 0x00U}, {0x0acU, 0x00U}, {0x0adU, 0x00U},
+    {0x048U, 0x00U}, {0x04cU, 0x00U}, {0x04dU, 0x00U},
+    {0x051U, 0x00U}, {0x063U, 0x00U}, {0x064U, 0x00U},
+    {0x065U, 0x00U}, {0x077U, 0x00U}, {0x095U, 0x00U},
+    {0x0a2U, 0x00U}, {0x0a3U, 0x00U}, {0x0a4U, 0x00U},
+    {0x0a5U, 0x00U}, {0x0a6U, 0x00U}, {0x0a7U, 0x00U},
+    {0x0a8U, 0x00U}, {0x0a9U, 0x00U}, {0x1ffU, 0x00U},
+    {0x200U, 0x00U}, {0xffffffffU, 0x00U},
+}};
+
+std::array<std::uint8_t, 0x200 * 0x48> action_icon_records{};
+std::string close_events;
+int close_handle_result = 1;
+
+const void* __cdecl select_action_icon_record(std::uint32_t index) noexcept {
+  return action_icon_records.data() + index * 0x48U;
+}
+
+int __stdcall probe_close_handle(void* handle) noexcept {
+  close_events += caocao::test_support::dialog_constructor_hex8(
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(handle))) + ';';
+  return close_handle_result;
+}
 
 std::uint32_t sort_comparisons = 0;
 std::uint32_t sort_context = 0;
@@ -12,6 +51,33 @@ std::string sort_events;
 std::uint32_t __fastcall probe_session_action_stat(
     const void* record, void*) noexcept {
   return static_cast<const std::uint8_t*>(record)[0x2cU];
+}
+
+std::string action_icon_snapshot(const ActionIconCase& action_case) {
+  if (action_case.index < 0x200U) {
+    action_icon_records[action_case.index * 0x48U + 0x2bU] =
+        action_case.byte;
+  }
+  const auto result = caocao::native::action_icon_code_406a75(
+      action_case.index);
+  return "name=action-icon-" +
+      caocao::test_support::dialog_constructor_hex8(action_case.index) + '-' +
+      caocao::test_support::dialog_constructor_hex8(action_case.byte) +
+      " code=" + caocao::test_support::dialog_constructor_hex8(
+                     static_cast<std::uint8_t>(result));
+}
+
+std::string handle_snapshot(
+    const char* name,
+    std::uint32_t (__fastcall* operation)(std::uint32_t*) noexcept,
+    std::uint32_t handle, int close_result) {
+  close_events.clear();
+  close_handle_result = close_result;
+  const auto result = operation(&handle);
+  return std::string("name=") + name + " result=" +
+      caocao::test_support::dialog_constructor_hex8(result) + " handle=" +
+      caocao::test_support::dialog_constructor_hex8(handle) + " calls=" +
+      close_events;
 }
 
 int __cdecl probe_compare(std::uint32_t left, std::uint32_t right,
@@ -176,6 +242,40 @@ int main(int argc, char** argv) {
       << caocao::test_support::format_dialog_session_order_result(
              "refresh-invalid", order_harness.run_refresh(6U))
       << '\n';
+  auto& initialization_dependencies =
+      caocao::native::session_initialization_dependencies();
+  initialization_dependencies.select_action_record =
+      &select_action_icon_record;
+  initialization_dependencies.close_handle = &probe_close_handle;
+  for (const auto& action_case : action_icon_cases) {
+    std::cout << action_icon_snapshot(action_case) << '\n';
+  }
+  std::cout << handle_snapshot(
+                   "destroy-zero",
+                   &caocao::native::destroy_action_record_4032d0,
+                   0U, 0)
+            << '\n';
+  std::cout << handle_snapshot(
+                   "destroy-fail",
+                   &caocao::native::destroy_action_record_4032d0,
+                   0x12345678U, 0)
+            << '\n';
+  std::cout << handle_snapshot(
+                   "destroy-success",
+                   &caocao::native::destroy_action_record_4032d0,
+                   0x12345678U, 1)
+            << '\n';
+  std::cout << handle_snapshot(
+                   "release-success-high",
+                   &caocao::native::release_owned_handle_418f49,
+                   0xffffffffU, 1)
+            << '\n';
+  std::cout << handle_snapshot(
+                   "close-success",
+                   &caocao::native::close_owned_handle_4192c5,
+                   0x01020304U, 1)
+            << '\n';
+  caocao::native::reset_session_initialization_dependencies();
   for (const auto& vector :
        caocao::test_support::load_dialog_session_constructor_vectors(
            argv[1])) {

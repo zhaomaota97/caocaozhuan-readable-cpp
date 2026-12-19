@@ -43,6 +43,10 @@
 | `0x0045DE58` | Compare mode-five records through the class-one action stat and return right minus left | `compare_session_mode5_45de58` | `differential-verified` |
 | `0x00407872` | Map the categorized state through the fixed 27-entry rank table and add the low-state remainder with byte wraparound | `action_rank_407872` | `differential-verified` |
 | `0x0045F7D0` | Read active ordering mode `0x0048E3A8` and forward the session object to the fixed comparator dispatcher | `refresh_session_order_45f7d0` | `differential-verified` |
+| `0x00406A75` | Read action-record byte `0x2B` and map each supported action index through the native remainder and fixed-icon rules, returning `0xFF` outside the 512-record range or for unmapped indices | `action_icon_code_406a75` | `differential-verified` |
+| `0x004032D0` | Forward the owned handle record through the native release path while preserving its return value | `destroy_action_record_4032d0` | `differential-verified` |
+| `0x00418F49` | Forward the owned handle record through the native close path while preserving its return value | `release_owned_handle_418f49` | `differential-verified` |
+| `0x004192C5` | Return success without calling `CloseHandle` for a null handle, preserve the handle on close failure, and clear it exactly after successful closure | `close_owned_handle_4192c5` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
 | `0x0044005D` | Return one exactly for action classes 2, 4 and 5 and zero for every other low-byte class | `source_class_gate_44005d` | `differential-verified` |
 | `0x0043B50D` | Resolve the swapped source and target units, apply the source-class and target-marker gate, target mask, strength bands and source/target modifiers without reading the unused action argument | `relation_probability_43b50d` | `differential-verified` |
@@ -1180,6 +1184,11 @@ including unchanged guard bytes, against the native initializer.
 The same isolated dependency suite also verifies the session lifecycle pair
 `0x0045C01B` and `0x0045F680`. It compares all four holder offsets and their
 release order plus both destruction flag paths.
+
+The session-initialization extension verifies action-icon mapping across 41
+action and record-byte cases, plus null, failure and successful owned-handle
+closure through all three forwarding layers. Native snapshots compare returned
+codes, the exact `CloseHandle` argument trace and the post-call handle value.
 
 The session-ordering extension verifies the stable insertion sort
 `0x0045BDC3`, dispatcher `0x0045DE9C`, all six comparators from `0x0045DCEE`

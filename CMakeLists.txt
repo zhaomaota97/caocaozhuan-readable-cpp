@@ -55,6 +55,7 @@ add_library(caocao_core
   src/native/record_validation.cpp
   src/native/runtime_primitives.cpp
   src/native/scalar_fields.cpp
+  src/native/session_initialization.cpp
   src/native/startup_heap.cpp
   src/native/text_scanning.cpp
   src/native/thread_lifecycle.cpp

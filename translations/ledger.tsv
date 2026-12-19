@@ -1016,3 +1016,7 @@ address	state	source	behaviour
 0x0045DE58	differential-verified	src/native/dialog_session.cpp	Compare mode-five records through the class-one action-stat result with right-minus-left subtraction
 0x00407872	differential-verified	src/native/dialog_session.cpp	Map the categorized state value through the native 27-byte rank table and add the low-state remainder with byte wraparound
 0x0045F7D0	differential-verified	src/native/dialog_session.cpp	Read the active session ordering mode at native global 0x0048E3A8 and forward the object to the fixed comparator dispatcher
+0x00406A75	differential-verified	src/native/session_initialization.cpp	Read action-record byte 0x2B and map each supported action index through the native remainder and fixed-icon rules, returning 0xFF outside the 512-record range or for unmapped indices
+0x004032D0	differential-verified	src/native/session_initialization.cpp	Forward the owned handle record through the native release path while preserving its return value
+0x00418F49	differential-verified	src/native/session_initialization.cpp	Forward the owned handle record through the native close path while preserving its return value
+0x004192C5	differential-verified	src/native/session_initialization.cpp	Return success without closing a null handle, preserve the handle on close failure, and clear it exactly after successful closure

@@ -21,6 +21,23 @@ const renderBlock = Memory.alloc(0x40);
 const comparatorLeft = Memory.alloc(0x48);
 const comparatorRight = Memory.alloc(0x48);
 const comparatorContext = Memory.alloc(0x100 * 4);
+const handleBlock = Memory.alloc(8);
+const actionIconCases = [
+  [0x000, 0x00], [0x001, 0x00], [0x002, 0x00],
+  [0x003, 0x00], [0x003, 0x01], [0x004, 0x02],
+  [0x00F, 0x00], [0x010, 0x01], [0x011, 0x02],
+  [0x013, 0x00], [0x013, 0x01], [0x020, 0x00],
+  [0x020, 0x02], [0x021, 0x00], [0x021, 0x01],
+  [0x022, 0x00], [0x023, 0x00], [0x0AA, 0x00],
+  [0x0AB, 0x00], [0x0AC, 0x00], [0x0AD, 0x00],
+  [0x048, 0x00], [0x04C, 0x00], [0x04D, 0x00],
+  [0x051, 0x00], [0x063, 0x00], [0x064, 0x00],
+  [0x065, 0x00], [0x077, 0x00], [0x095, 0x00],
+  [0x0A2, 0x00], [0x0A3, 0x00], [0x0A4, 0x00],
+  [0x0A5, 0x00], [0x0A6, 0x00], [0x0A7, 0x00],
+  [0x0A8, 0x00], [0x0A9, 0x00], [0x1FF, 0x00],
+  [0x200, 0x00], [0xFFFFFFFF, 0x00],
+];
 const initSites = [0x5BE7A, 0x5BE85, 0x5BE90, 0x5BE9B];
 const renderSites = [0x5BEB1, 0x5BEC7, 0x5BEDD, 0x5BEF3,
                      0x5BF09, 0x5BF1F, 0x5BF35, 0x5BF4B];
@@ -47,6 +64,8 @@ let orderCount = 0;
 let orderDirection = 0;
 let orderContext = 0;
 let orderBytesOffset = 0xFFFFFFFF;
+let closeResult = 1;
+let closeEvents = '';
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function hex8(value) { return (value >>> 0).toString(16).padStart(8, '0'); }
@@ -113,6 +132,13 @@ function installCall(rva, callback) {
   Memory.protect(callSite, 5, 'rwx');
   callSite.writeByteArray([0xE8]);
   callSite.add(1).writeS32(callback.sub(callSite.add(5)).toInt32());
+}
+function installSixByteCall(rva, callback) {
+  const callSite = moduleBase.add(rva);
+  Memory.protect(callSite, 6, 'rwx');
+  callSite.writeByteArray([0xE8]);
+  callSite.add(1).writeS32(callback.sub(callSite.add(5)).toInt32());
+  callSite.add(5).writeU8(0x90);
 }
 
 muteNativeAudioImports();
@@ -201,6 +227,12 @@ for (const site of [0x5DDFC, 0x5DE06, 0x5DE40, 0x5DE4A,
                     0x5DE84, 0x5DE8E]) {
   installCall(site, comparatorStatCallback);
 }
+const closeHandleCallback = new NativeCallback(handle => {
+  closeEvents += hex8(pointerValue(handle)) + ';';
+  return closeResult;
+}, 'int', ['pointer'], 'stdcall');
+keepAlive.push(closeHandleCallback);
+installSixByteCall(0x192DA, closeHandleCallback);
 
 const construct = new NativeFunction(
     address(0x45BE6D), 'pointer', ['pointer'], 'thiscall');
@@ -218,6 +250,14 @@ const orderSession = new NativeFunction(
     address(0x45DE9C), 'void', ['pointer', 'uint'], 'thiscall');
 const refreshSession = new NativeFunction(
     address(0x45F7D0), 'void', ['pointer'], 'thiscall');
+const actionIconCode = new NativeFunction(
+    address(0x406A75), 'int', ['uint'], 'mscdecl');
+const destroyHandle = new NativeFunction(
+    address(0x4032D0), 'uint', ['pointer'], 'thiscall');
+const releaseHandle = new NativeFunction(
+    address(0x418F49), 'uint', ['pointer'], 'thiscall');
+const closeHandle = new NativeFunction(
+    address(0x4192C5), 'uint', ['pointer'], 'thiscall');
 const comparatorFunctions = [
   new NativeFunction(address(0x45DCEE), 'int',
                      ['uint', 'uint', 'pointer'], 'mscdecl'),
@@ -234,6 +274,7 @@ const comparatorFunctions = [
 ];
 keepAlive.push(construct, initializeRender, clearImages, destroySession,
                sortSessionBytes, orderSession, refreshSession,
+               actionIconCode, destroyHandle, releaseHandle, closeHandle,
                ...comparatorFunctions);
 
 function renderSnapshot() {
@@ -336,6 +377,27 @@ function refreshSnapshot(name, mode) {
       ' hash=' + hex8(fnv1a(fakeObject, 0x300));
 }
 
+function actionIconSnapshot(actionCase) {
+  const index = actionCase[0] >>> 0;
+  const byte = actionCase[1] & 0xFF;
+  if (index < 0x200) {
+    address(0x4A1B68 + index * 0x48).add(0x2B).writeU8(byte);
+  }
+  const result = actionIconCode(index) & 0xFF;
+  return 'name=action-icon-' + hex8(index) + '-' + hex8(byte) +
+      ' code=' + hex8(result);
+}
+
+function handleSnapshot(name, entry, handleValue, resultValue) {
+  handleBlock.writeU32(handleValue >>> 0);
+  closeResult = resultValue;
+  closeEvents = '';
+  const result = entry(handleBlock) >>> 0;
+  return 'name=' + name + ' result=' + hex8(result) +
+      ' handle=' + hex8(handleBlock.readU32()) +
+      ' calls=' + closeEvents;
+}
+
 function prepareComparatorRecords() {
   comparatorLeft.writeByteArray(Array(0x48).fill(0));
   comparatorRight.writeByteArray(Array(0x48).fill(0));
@@ -428,7 +490,13 @@ Interceptor.attach(address(0x483BC0), {
         refreshSnapshot('refresh-mode-4', 4),
         refreshSnapshot('refresh-mode-5', 5),
         refreshSnapshot('refresh-invalid', 6),
-      ].concat(vectors.map(snapshot)), done: true});
+      ].concat(actionIconCases.map(actionIconSnapshot)).concat([
+        handleSnapshot('destroy-zero', destroyHandle, 0, 0),
+        handleSnapshot('destroy-fail', destroyHandle, 0x12345678, 0),
+        handleSnapshot('destroy-success', destroyHandle, 0x12345678, 1),
+        handleSnapshot('release-success-high', releaseHandle, 0xFFFFFFFF, 1),
+        handleSnapshot('close-success', closeHandle, 0x01020304, 1),
+      ]).concat(vectors.map(snapshot)), done: true});
     } catch (error) {
       send({error: String(error && error.stack || error)});
     }
@@ -566,7 +634,8 @@ def main():
             '0x0045BE6D', '0x004613F3', '0x0045C01B', '0x0045F680',
             '0x0045BDC3', '0x0045DE9C', '0x0045DCEE', '0x0045DD32',
             '0x0045DD81', '0x0045DDD0', '0x0045DE14', '0x0045DE58',
-            '0x00407872', '0x0045F7D0',
+            '0x00407872', '0x0045F7D0', '0x00406A75', '0x004032D0',
+            '0x00418F49', '0x004192C5',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} dialog constructor snapshots match')
