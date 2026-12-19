@@ -263,6 +263,15 @@
 | `0x00435BF2` | Build a bounded candidate coordinate, apply the native relationship filter and append the occupant byte | `action_add_direction_candidate_435bf2` | `differential-verified` |
 | `0x0043E3F0` | Select the 0x48-byte action record from the caller's 32-bit index and return its offset 0x2C byte while retaining the selection pointer bits in upper EAX | `selected_action_record_byte_43e3f0` | `differential-verified` |
 | `0x0043E4D6` | Scan all 0x73 unit records for the first matching 32-bit field, return the index and matched high EAX bits, or return 0xFF when absent | `unit_index_by_field_43e4d6` | `differential-verified` |
+| `0x004391DC` | Walk the primary action list, expand or range-score every candidate with the native preferred-candidate bonus, and retain the best low-byte score together with its candidate and action globals | `action_candidate_aggregate_4391dc` | `differential-verified` |
+
+The action-candidate-aggregate function `0x004391DC` adds one
+differential-verified function. It preserves the initial `0xFF` global reset,
+group-two rejection, the two direct and range candidate paths, cumulative
+32-bit direct scoring, the fixed preferred-candidate bonus, the signed
+`0x00..0xFF` fallback clamp, strict best-score replacement and the native
+low-byte return value. Ten native snapshots compare the result, both selected
+globals and every ordered dependency call.
 
 The text-layout group has also passed 51 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window placement

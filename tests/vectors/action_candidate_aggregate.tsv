@@ -1,0 +1,11 @@
+case	expected	expected_candidate	expected_action	coordinate_x	coordinate_y	preferred_candidate	primary_actions	secondary_candidates	field_0c_results	branch_results	group_results	initial_results	built_candidates	tile_results	selection_results	expand_result
+group2_skip	00000000	000000ff	000000ff	06	05	00	27		00		02					00
+direct_score	00000011	000000ff	00000027	06	05	03	27		ff	01	00	01	02,03	05,06	00000004,00000003	00
+direct_not_preferred	0000004c	000000ff	00000027	01	02	03	27		ff	00	00	01	02	05	0000004c	00
+direct_overflow	00000010	000000ff	00000027	01	02	ff	27		ff	00	00	01	02,03	00,00	fffffff0,00000020	00
+fallback_preferred	0000001a	00000005	00000027	06	05	05	27	04,05	00		00			07,08	00000010,00000010	00
+fallback_high_clamped	00000009	00000004	00000027	06	05	04	27	04	00		00			07	00001234	00
+fallback_negative	000000ff	00000004	00000027	06	05	00	27	04	00		00			07	ffffffff	00
+fallback_later_action	00000020	00000004	00000028	06	05	00	27,28	04	00,00		00,00			01,02	00000010,00000020	00
+direct_zero_then_positive	00000007	000000ff	00000027	01	02	02	27		ff	00	00	01	02,03	05,06	00000000,00000007	00
+direct_preferred_first_stays_best	0000000b	000000ff	00000027	01	02	02	27		ff	00	00	01	02,03	05,06	00000001,00000000	00

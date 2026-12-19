@@ -1032,3 +1032,23 @@ python tools\run_action_candidate_dispatch_differential.py `
 
 The suite passes with output SHA-256
 `55ff7c7678114e1d4d95431a7065f1ab17e063d26faf6455c9fbb14143752fe1`.
+
+The action-candidate-aggregate suite isolates `0x004391DC` with ten native
+snapshots. It replaces action-state classification, branch and group lookup,
+candidate construction, tile lookup, candidate scoring and range expansion,
+then writes both native action lists and compares the returned score byte, the
+selected candidate and action globals, and the complete ordered trace. Coverage
+includes group-two rejection, direct cumulative and preferred scores, 32-bit
+overflow to a non-preferred value, fallback clamping of high and negative
+results, exact preferred rewards and later-action replacement:
+
+```powershell
+python tools\run_action_candidate_aggregate_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_candidate_aggregate_probe.exe `
+  --output verification\native-action-candidate-aggregate.json
+```
+
+The suite passes with output SHA-256
+`1486dd34c8f66751815d6c9dabf379a5eb544f3b8ff0be25e3ad27b333148c65`.
