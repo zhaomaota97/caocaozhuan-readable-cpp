@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "input-pump",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3452f1c81e7e1c590ad56e05ed9b5cbc169bdfc56f9b368c116c35cfa7f7a8e0",
+  "vectorCount": 11,
+  "outputSha256": "31b4c84f34b2f473d3bb1f96b2c7b581be756ff842f02575de2e2e012dbdaf79",
+  "functions": [
+    "0x0047EA6A",
+    "0x0047EA7B",
+    "0x0047EAC4",
+    "0x0047EAF5"
+  ]
+}

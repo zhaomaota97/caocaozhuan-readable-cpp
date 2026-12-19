@@ -2117,7 +2117,7 @@ void initialize_renderer_surfaces_47cf49() noexcept {
     }
   }
 
-  write_renderer_u32(0x004ba3b8U, 0U);
+  set_renderer_input_state_47eaf5(0U);
   write_renderer_u32(0x004ba210U, 0U);
   clear_input_queue_47cf49();
 
@@ -2290,7 +2290,7 @@ SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
   snapshot.selected_index_4bd044 = global_4bd044;
   snapshot.surface_count_4bc028 = global_4bc028;
   snapshot.draw_base_4ba21c = read_renderer_u32(0x004ba21cU);
-  snapshot.state_4ba3b8 = read_renderer_u32(0x004ba3b8U);
+  snapshot.state_4ba3b8 = renderer_input_state_47eaf5();
   snapshot.state_4ba210 = read_renderer_u32(0x004ba210U);
   for (std::size_t index = 0; index < kSurfaceSnapshotCapacity; ++index) {
     const auto word = static_cast<std::uint32_t>(index);
@@ -2462,6 +2462,10 @@ void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
   if (address == 0x004b68c8U) {
     set_differential_native_object_value(address, value);
+    return;
+  }
+  if (address == 0x004ba3b8U) {
+    set_renderer_input_state_47eaf5(value);
     return;
   }
   if ((address >= 0x00498060U && address < 0x0049806fU) ||

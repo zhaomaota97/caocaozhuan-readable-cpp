@@ -72,6 +72,10 @@
 | `0x0047F210` | Truncate the argument byte and enqueue it as a word | `enqueue_input_byte_47f210` | `differential-verified` |
 | `0x0047F220` | Enqueue a word into the 16-entry input ring below capacity | `enqueue_input_word_47f220` | `differential-verified` |
 | `0x0047F24B` | Translate directional and numeric key codes into input words | `translate_key_to_input_47f24b` | `differential-verified` |
+| `0x0047EA6A` | Pump one pending window message and report whether the native input ring currently contains an entry | `pump_and_check_input_47ea6a` | `differential-verified` |
+| `0x0047EA7B` | Pump until input is available, return the front word and zero source field, then decrement and wrap the read index | `wait_for_input_47ea7b` | `differential-verified` |
+| `0x0047EAC4` | Remove one window message and forward it through translate and dispatch only when `PeekMessage` reports a message | `pump_window_message_47eac4` | `differential-verified` |
+| `0x0047EAF5` | Drain queued input for operation one or drain window messages for operation two while tracking left and right mouse-button state | `process_renderer_input_47eaf5` | `differential-verified` |
 | `0x0047F5F9` | Fill an image with zero or `0x10` according to mode | `fill_image_47f5f9` | `differential-verified` |
 | `0x0047F61D` | Fill a fixed number of strided rows | `fill_rows_47f61d` | `differential-verified` |
 | `0x0047F649` | Copy strided rows using destination-then-source order | `copy_rows_47f649` | `differential-verified` |

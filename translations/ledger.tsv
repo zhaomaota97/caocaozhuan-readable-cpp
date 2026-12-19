@@ -635,6 +635,10 @@ address	state	source	behaviour
 0x0047FBC3	differential-verified	src/native/text_scanning.cpp	Format a signed value with a decimal sign before formatting
 0x004807F0	differential-verified	src/native/memory_copy.cpp	Move overlapping bytes and return the destination pointer
 0x0047F24B	differential-verified	src/native/input_queue.cpp	Translate directional and numeric key codes into input words
+0x0047EA6A	differential-verified	src/native/input_queue.cpp	Pump one pending window message and report whether the native input ring currently contains an entry
+0x0047EA7B	differential-verified	src/native/input_queue.cpp	Pump until input is available, return the front word and zero source field, then decrement and wrap the read index
+0x0047EAC4	differential-verified	src/native/input_queue.cpp	Remove one window message and forward it through translate and dispatch only when PeekMessage reports a message
+0x0047EAF5	differential-verified	src/native/input_queue.cpp	Drain queued input for operation one or drain window messages for operation two while tracking left and right mouse-button state
 0x0047FEB5	differential-verified	src/native/character_output.cpp	Repeat one character through the output callback and return the original count
 0x0047FE3C	differential-verified	src/native/character_output.cpp	Emit zero padding followed by a string and return the total width
 0x0047FE77	differential-verified	src/native/character_output.cpp	Emit an optional sign prefix and formatted leading digit

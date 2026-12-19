@@ -492,3 +492,20 @@ python tools/run_surface_outline_differential.py `
   --cxx-probe build-win32\Release\surface_outline_probe.exe `
   --output verification\native-surface-outline.json
 ```
+
+The input-pump suite covers `0x0047EA6A`, `0x0047EA7B`, `0x0047EAC4` and
+`0x0047EAF5`. Eleven vectors replace `PeekMessageA`, `TranslateMessage` and
+`DispatchMessageA` with ordered recording callbacks. They compare the return
+flag, returned input word and source field, the complete 16-word ring, wrapped
+read index, left/right mouse-button state and every message-pump event. Cases
+include empty pumping, queued input, a pump that makes input available, no-op
+operation, queue draining, recognized mouse transitions and an unrecognized
+message that must reach translate and dispatch unchanged:
+
+```powershell
+python tools/run_input_pump_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\input_pump_probe.exe `
+  --output verification\native-input-pump.json
+```

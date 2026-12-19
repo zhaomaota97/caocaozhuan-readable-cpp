@@ -441,6 +441,15 @@ if(BUILD_TESTING)
   target_link_libraries(input_queue_test PRIVATE caocao_core)
   add_test(NAME input_queue COMMAND input_queue_test)
 
+  add_executable(input_pump_test tests/input_pump_test.cpp)
+  target_link_libraries(input_pump_test PRIVATE caocao_core)
+  target_compile_definitions(input_pump_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME input_pump COMMAND input_pump_test)
+
+  add_executable(input_pump_probe tests/support/input_pump_probe.cpp)
+  target_link_libraries(input_pump_probe PRIVATE caocao_core)
+
   add_executable(text_scanning_test tests/text_scanning_test.cpp)
   target_link_libraries(text_scanning_test PRIVATE caocao_core)
   add_test(NAME text_scanning COMMAND text_scanning_test)
