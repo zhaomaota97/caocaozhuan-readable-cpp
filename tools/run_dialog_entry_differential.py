@@ -19,6 +19,7 @@ const vectors = __VECTORS__;
 const keepAlive = [];
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 const dialogInstanceAddress = moduleBase.add(0xB6A60);
+const dialogParentAddress = moduleBase.add(0xB6A68);
 const captured = {
   calls: 0,
   instance: 0,
@@ -127,6 +128,7 @@ const dialog46b799 = makeWrapper(0x46B799, 2, 8);
 const dialog46c030 = makeWrapper(0x46C030, 2, 8);
 const dynamicDialog = makeWrapper(0x46D098, 2, 8);
 const dynamicCreate = makeWrapper(0x46D0C8, 2, 8);
+const kankyouDialog = makeWrapper(0x41BF43, 0, 0);
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -143,8 +145,13 @@ function snapshot(vector) {
   const object = Memory.alloc(0x100);
   object.writeByteArray(Array(0x100).fill(0));
   const previousDialogInstance = dialogInstanceAddress.readPointer();
-  if (vector.function === 0x0046D098 || vector.function === 0x0046D0C8) {
+  const previousDialogParent = dialogParentAddress.readPointer();
+  if (vector.function === 0x0046D098 || vector.function === 0x0046D0C8 ||
+      vector.function === 0x0041BF43) {
     dialogInstanceAddress.writePointer(ptr(vector.instance));
+  }
+  if (vector.function === 0x0041BF43) {
+    dialogParentAddress.writePointer(ptr(vector.parent));
   }
   let result = 0;
   if (vector.function === 0x004680B2) {
@@ -168,6 +175,8 @@ function snapshot(vector) {
   } else if (vector.function === 0x0046D0C8) {
     result = dynamicCreate(object, vector.resource, vector.parent,
                            0, 0, 0, 0, 0);
+  } else if (vector.function === 0x0041BF43) {
+    result = kankyouDialog(object, 0, 0, 0, 0, 0, 0, 0);
   } else {
     throw new Error('unknown vector function: ' + vector.name);
   }
@@ -182,10 +191,12 @@ function snapshot(vector) {
     0x0046C030: [0x148, 0x0046CF36],
     0x0046D098: [vector.resource & 0xFFFF, 0x0046D0F8],
     0x0046D0C8: [vector.resource & 0xFFFF, 0x0046D0F8],
+    0x0041BF43: [0x0048B600, 0x0041BADD],
   }[vector.function];
   const expectedTemplate = expected[0];
   const expectedProcedure = expected[1];
   dialogInstanceAddress.writePointer(previousDialogInstance);
+  dialogParentAddress.writePointer(previousDialogParent);
   keepAlive.push(object);
   return `name=${vector.name} result=${hex8(result)} ` +
          `expected=${hex8(vector.return_value)} field=${hex8(field)} ` +
@@ -342,7 +353,7 @@ def main():
             'outputSha256': output_digest,
             'functions': ['0x004680B2', '0x0046A9CD', '0x00479F5F',
                           '0x0046B799', '0x0046C030', '0x0046D098',
-                          '0x0046D0C8'],
+                          '0x0046D0C8', '0x0041BF43'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} dialog entry snapshots match')
     print('output sha256: ' + output_digest)

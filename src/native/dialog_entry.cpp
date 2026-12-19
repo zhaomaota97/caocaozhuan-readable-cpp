@@ -32,6 +32,7 @@ std::intptr_t __stdcall system_create_dialog_param_a(
 DialogBoxParamAEntry current_entry = &system_dialog_box_param_a;
 CreateDialogParamAEntry current_create_entry = &system_create_dialog_param_a;
 void* current_dialog_instance = nullptr;
+void* current_dialog_parent = nullptr;
 
 void store_pointer_field(void* object, std::size_t offset, void* value) noexcept {
   auto storage = static_cast<std::uint8_t*>(object) + offset;
@@ -96,6 +97,23 @@ void set_dialog_instance(void* instance) noexcept {
 
 void* dialog_instance() noexcept {
   return current_dialog_instance;
+}
+
+void set_dialog_parent(void* parent) noexcept {
+  current_dialog_parent = parent;
+}
+
+void* dialog_parent() noexcept {
+  return current_dialog_parent;
+}
+
+std::intptr_t __cdecl open_kankyou_dialog_41bf43() noexcept {
+  if (current_entry == nullptr) return 0;
+  return current_entry(
+      current_dialog_instance,
+      reinterpret_cast<const char*>(static_cast<std::uintptr_t>(0x0048b600U)),
+      current_dialog_parent,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x0041baddU)), 0);
 }
 
 std::intptr_t __fastcall open_dynamic_dialog_46d098(

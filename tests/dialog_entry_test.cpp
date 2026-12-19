@@ -58,11 +58,14 @@ int main() {
   const auto previous = dialog_box_param_a_entry();
   const auto previous_create = create_dialog_param_a_entry();
   const auto previous_instance = dialog_instance();
+  const auto previous_parent = dialog_parent();
   if (previous == nullptr || previous_create == nullptr) std::abort();
   set_dialog_box_param_a_entry(&capture_dialog_call);
   set_create_dialog_param_a_entry(&capture_dialog_call);
   const auto dialog_instance_value = reinterpret_cast<void*>(0x00400000U);
   set_dialog_instance(dialog_instance_value);
+  const auto globals_parent = reinterpret_cast<void*>(0x45670000U);
+  set_dialog_parent(globals_parent);
 
   alignas(4) std::array<std::uint8_t, 0x100> object{};
   const auto instance = reinterpret_cast<void*>(0x12340000U);
@@ -163,8 +166,23 @@ int main() {
   expect_equal(reinterpret_cast<std::uintptr_t>(captured.parameter),
                reinterpret_cast<std::uintptr_t>(object.data()));
 
+  captured = {};
+  captured.return_value = -4;
+  const auto kankyou_result = open_kankyou_dialog_41bf43();
+  expect_equal(static_cast<std::uintptr_t>(kankyou_result),
+               static_cast<std::uintptr_t>(-4));
+  expect_equal(captured.count, 1U);
+  expect_equal(reinterpret_cast<std::uintptr_t>(captured.instance),
+               reinterpret_cast<std::uintptr_t>(dialog_instance_value));
+  expect_equal(reinterpret_cast<std::uintptr_t>(captured.parent),
+               reinterpret_cast<std::uintptr_t>(globals_parent));
+  expect_equal(captured.template_name, 0x0048b600U);
+  expect_equal(captured.procedure, 0x0041baddU);
+  expect_equal(reinterpret_cast<std::uintptr_t>(captured.parameter), 0U);
+
   set_dialog_box_param_a_entry(previous);
   set_create_dialog_param_a_entry(previous_create);
   set_dialog_instance(previous_instance);
+  set_dialog_parent(previous_parent);
   return 0;
 }

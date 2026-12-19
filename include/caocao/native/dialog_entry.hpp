@@ -17,6 +17,9 @@ void set_create_dialog_param_a_entry(CreateDialogParamAEntry entry) noexcept;
 CreateDialogParamAEntry create_dialog_param_a_entry() noexcept;
 void set_dialog_instance(void* instance) noexcept;
 void* dialog_instance() noexcept;
+void set_dialog_parent(void* parent) noexcept;
+void* dialog_parent() noexcept;
+std::intptr_t __cdecl open_kankyou_dialog_41bf43() noexcept;
 std::intptr_t __fastcall open_dynamic_dialog_46d098(
     void* object, void*, std::uint32_t resource, void* parent) noexcept;
 std::intptr_t __fastcall create_dynamic_dialog_46d0c8(
