@@ -37,9 +37,15 @@ std::uint32_t __stdcall system_mci_send_command(
       reinterpret_cast<DWORD_PTR>(parameters)));
 }
 
+std::int32_t __stdcall system_unhook_windows_hook_ex(void* hook) noexcept {
+  return ::UnhookWindowsHookEx(static_cast<HHOOK>(hook));
+}
+
 std::uintptr_t global_4bc010 = 0;
 std::uintptr_t global_4bc014 = 0;
 std::uint32_t global_4bcb88 = 0;
+std::uintptr_t avi_hook_handle_497a98_value = 0;
+std::uintptr_t avi_overlay_window_497a9c_value = 0;
 std::uint32_t global_48ecd4 = 0;
 std::uint32_t global_4bcc48 = 0;
 std::uint32_t global_4abf98 = 0x4abf98U;
@@ -120,6 +126,8 @@ SystemParametersInfoEntry system_parameters_info_entry =
     &system_parameters_info;
 GetSystemMetricsEntry get_system_metrics_entry = &system_get_system_metrics;
 MciSendCommandEntry mci_send_command_entry = &system_mci_send_command;
+UnhookWindowsHookExEntry unhook_windows_hook_ex_entry =
+    &system_unhook_windows_hook_ex;
 SetWindowPositionEntry set_window_position_entry =
     &system_set_window_position;
 GetWindowRectangleEntry get_client_rectangle_entry =
@@ -527,6 +535,31 @@ void set_mci_send_command_entry(MciSendCommandEntry entry) noexcept {
 
 MciSendCommandEntry get_mci_send_command_entry() noexcept {
   return mci_send_command_entry;
+}
+
+void set_unhook_windows_hook_ex_entry(
+    UnhookWindowsHookExEntry entry) noexcept {
+  unhook_windows_hook_ex_entry = entry;
+}
+
+UnhookWindowsHookExEntry get_unhook_windows_hook_ex_entry() noexcept {
+  return unhook_windows_hook_ex_entry;
+}
+
+void set_avi_hook_handle_497a98(std::uintptr_t hook) noexcept {
+  avi_hook_handle_497a98_value = hook;
+}
+
+std::uintptr_t avi_hook_handle_497a98() noexcept {
+  return avi_hook_handle_497a98_value;
+}
+
+void set_avi_overlay_window_497a9c(std::uintptr_t window) noexcept {
+  avi_overlay_window_497a9c_value = window;
+}
+
+std::uintptr_t avi_overlay_window_497a9c() noexcept {
+  return avi_overlay_window_497a9c_value;
 }
 
 void set_set_window_position_entry(

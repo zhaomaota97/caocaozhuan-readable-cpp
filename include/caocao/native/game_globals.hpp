@@ -204,6 +204,7 @@ using SelectSurfaceDrawBaseEntry = void(__cdecl*)(
 using MciSendCommandEntry = std::uint32_t(__stdcall*)(
     std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
     void* parameters) noexcept;
+using UnhookWindowsHookExEntry = std::int32_t(__stdcall*)(void* hook) noexcept;
 
 struct WindowGeometrySnapshot {
   std::uint32_t requested_width_4b75b8;
@@ -259,6 +260,12 @@ void set_select_surface_draw_base_entry(
 SelectSurfaceDrawBaseEntry get_select_surface_draw_base_entry() noexcept;
 void set_mci_send_command_entry(MciSendCommandEntry entry) noexcept;
 MciSendCommandEntry get_mci_send_command_entry() noexcept;
+void set_unhook_windows_hook_ex_entry(UnhookWindowsHookExEntry entry) noexcept;
+UnhookWindowsHookExEntry get_unhook_windows_hook_ex_entry() noexcept;
+void set_avi_hook_handle_497a98(std::uintptr_t hook) noexcept;
+std::uintptr_t avi_hook_handle_497a98() noexcept;
+void set_avi_overlay_window_497a9c(std::uintptr_t window) noexcept;
+std::uintptr_t avi_overlay_window_497a9c() noexcept;
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 void set_window_callback_4bc010(std::uintptr_t callback) noexcept;
@@ -307,6 +314,10 @@ std::uint32_t initialize_avi_device_41f7fe() noexcept;
 std::uint32_t mci_playback_is_paused_41f6b3() noexcept;
 std::uint32_t seek_and_play_avi_41f3e4(
     void* player, std::uint32_t window) noexcept;
+std::uint32_t close_avi_player_41f0cb(void* player, void* window) noexcept;
+void center_avi_overlay_41f2da(void* player, void* window) noexcept;
+std::uint32_t close_fixed_avi_player_41f80d(void* window) noexcept;
+void center_fixed_avi_overlay_41f84f(void* window) noexcept;
 void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept;
 void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept;
 std::uint8_t read_global_byte_4ac63c() noexcept;

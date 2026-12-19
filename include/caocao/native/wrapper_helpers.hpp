@@ -25,6 +25,7 @@ void fixed_identity_4927f0_4036ea() noexcept;
 void fixed_identity_497af8_41feb0() noexcept;
 void fixed_identity_497af8_41feba() noexcept;
 std::array<std::uint8_t, 0x79> fixed_six_stride_state_snapshot() noexcept;
+std::array<std::uint8_t, 0x18>& fixed_string_state_497a78() noexcept;
 void set_differential_fixed_six_stride_value(
     std::uint32_t address, std::uint32_t value) noexcept;
 void* identity_and_return_44f940(void* object) noexcept;

@@ -2,6 +2,7 @@
 
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/window_state.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
 #include <array>
@@ -11,6 +12,18 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+namespace caocao::native {
+
+using FixtureInvalidateRectEntry = std::int32_t(__stdcall*)(
+    void* window, const void* rectangle, std::int32_t erase);
+using FixtureUpdateWindowEntry = std::int32_t(__stdcall*)(void* window);
+void set_invalidate_rect_entry(FixtureInvalidateRectEntry entry) noexcept;
+FixtureInvalidateRectEntry get_invalidate_rect_entry() noexcept;
+void set_update_window_entry(FixtureUpdateWindowEntry entry) noexcept;
+FixtureUpdateWindowEntry get_update_window_entry() noexcept;
+
+}  // namespace caocao::native
 
 namespace mci_audio_test_support {
 
@@ -25,6 +38,15 @@ struct Vector {
   std::uint32_t window;
   std::uint32_t clear_after_play;
   std::uint32_t mci_result;
+  std::uint32_t player_state_10;
+  std::uint32_t client_width;
+  std::uint32_t client_height;
+  std::int32_t video_left;
+  std::int32_t video_top;
+  std::int32_t video_right;
+  std::int32_t video_bottom;
+  std::uint32_t hook;
+  std::uint32_t overlay;
 };
 
 inline std::uint32_t parse_hex(const std::string& text) {
@@ -40,7 +62,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
   while (std::getline(stream, line)) {
     if (line.empty()) continue;
     std::istringstream row(line);
-    Vector vector;
+    Vector vector{};
     std::string operation;
     std::string device;
     std::string notify;
@@ -48,6 +70,15 @@ inline std::vector<Vector> load_vectors(const char* path) {
     std::string window;
     std::string clear;
     std::string result;
+    std::string player_state;
+    std::string client_width;
+    std::string client_height;
+    std::string video_left;
+    std::string video_top;
+    std::string video_right;
+    std::string video_bottom;
+    std::string hook;
+    std::string overlay;
     row >> vector.name >> operation >> device >> notify >> status >> window >>
         clear >> result;
     if (!row) throw std::runtime_error("malformed MCI vector");
@@ -58,6 +89,18 @@ inline std::vector<Vector> load_vectors(const char* path) {
     vector.window = parse_hex(window);
     vector.clear_after_play = parse_hex(clear);
     vector.mci_result = parse_hex(result);
+    if (row >> player_state >> client_width >> client_height >> video_left >>
+            video_top >> video_right >> video_bottom >> hook >> overlay) {
+      vector.player_state_10 = parse_hex(player_state);
+      vector.client_width = parse_hex(client_width);
+      vector.client_height = parse_hex(client_height);
+      vector.video_left = static_cast<std::int32_t>(parse_hex(video_left));
+      vector.video_top = static_cast<std::int32_t>(parse_hex(video_top));
+      vector.video_right = static_cast<std::int32_t>(parse_hex(video_right));
+      vector.video_bottom = static_cast<std::int32_t>(parse_hex(video_bottom));
+      vector.hook = parse_hex(hook);
+      vector.overlay = parse_hex(overlay);
+    }
     vectors.push_back(std::move(vector));
   }
   return vectors;
@@ -74,6 +117,68 @@ namespace detail {
 
 inline std::string events;
 inline const Vector* current = nullptr;
+
+inline std::int32_t __stdcall record_unhook(void* hook) noexcept {
+  events += "unhook:" + hex8(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(hook))) + '/';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_client_rectangle(
+    void* window, void* output) noexcept {
+  auto* rectangle = static_cast<NativeWindowRectangle*>(output);
+  rectangle->left = 0;
+  rectangle->top = 0;
+  rectangle->right = static_cast<std::int32_t>(current->client_width);
+  rectangle->bottom = static_cast<std::int32_t>(current->client_height);
+  events += "client:" + hex8(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex8(static_cast<std::uint32_t>(rectangle->right)) + ':' +
+      hex8(static_cast<std::uint32_t>(rectangle->bottom)) + '/';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_client_to_screen(
+    void* window, void* output) noexcept {
+  auto* point = static_cast<NativeWindowPoint*>(output);
+  events += "screen:" + hex8(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex8(static_cast<std::uint32_t>(point->x)) + ':' +
+      hex8(static_cast<std::uint32_t>(point->y)) + '/';
+  point->x += 100;
+  point->y += 200;
+  return 1;
+}
+
+inline std::int32_t __stdcall record_set_window_position(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept {
+  events += "setpos:" + hex8(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex8(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(insert_after))) + ':' +
+      hex8(static_cast<std::uint32_t>(x)) + ':' +
+      hex8(static_cast<std::uint32_t>(y)) + ':' +
+      hex8(static_cast<std::uint32_t>(width)) + ':' +
+      hex8(static_cast<std::uint32_t>(height)) + ':' + hex8(flags) + '/';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_invalidate(
+    void* window, const void* rectangle, std::int32_t erase) noexcept {
+  events += "invalidate:" + hex8(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex8(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(rectangle))) + ':' +
+      hex8(static_cast<std::uint32_t>(erase)) + '/';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_update(void* window) noexcept {
+  events += "update:" + hex8(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))) + '/';
+  return 1;
+}
 
 inline std::uint32_t __stdcall send_command(
     std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
@@ -92,6 +197,17 @@ inline std::uint32_t __stdcall send_command(
     } else if (message == 0x0814U) {
       events += ':' + hex8(words[2]);
       words[1] = current->status_result;
+    } else if (message == 0x0843U) {
+      auto* rectangle = reinterpret_cast<std::int32_t*>(
+          static_cast<char*>(parameters) + 4);
+      rectangle[0] = current->video_left;
+      rectangle[1] = current->video_top;
+      rectangle[2] = current->video_right;
+      rectangle[3] = current->video_bottom;
+      events += ":rect=" + hex8(static_cast<std::uint32_t>(rectangle[0])) +
+                ':' + hex8(static_cast<std::uint32_t>(rectangle[1])) + ':' +
+                hex8(static_cast<std::uint32_t>(rectangle[2])) + ':' +
+                hex8(static_cast<std::uint32_t>(rectangle[3]));
     } else {
       events += ":ignored";
     }
@@ -107,9 +223,31 @@ inline std::uint32_t __stdcall send_command(
 
 struct CallbackState {
   MciSendCommandEntry entry = get_mci_send_command_entry();
+  UnhookWindowsHookExEntry unhook = get_unhook_windows_hook_ex_entry();
+  GetWindowRectangleEntry client = get_get_client_rectangle_entry();
+  ClientToScreenEntry screen = get_client_to_screen_entry();
+  SetWindowPositionEntry set_position = get_set_window_position_entry();
+  FixtureInvalidateRectEntry invalidate = get_invalidate_rect_entry();
+  FixtureUpdateWindowEntry update = get_update_window_entry();
 
-  CallbackState() noexcept { set_mci_send_command_entry(&send_command); }
-  ~CallbackState() noexcept { set_mci_send_command_entry(entry); }
+  CallbackState() noexcept {
+    set_mci_send_command_entry(&send_command);
+    set_unhook_windows_hook_ex_entry(&record_unhook);
+    set_get_client_rectangle_entry(&record_client_rectangle);
+    set_client_to_screen_entry(&record_client_to_screen);
+    set_set_window_position_entry(&record_set_window_position);
+    set_invalidate_rect_entry(&record_invalidate);
+    set_update_window_entry(&record_update);
+  }
+  ~CallbackState() noexcept {
+    set_mci_send_command_entry(entry);
+    set_unhook_windows_hook_ex_entry(unhook);
+    set_get_client_rectangle_entry(client);
+    set_client_to_screen_entry(screen);
+    set_set_window_position_entry(set_position);
+    set_invalidate_rect_entry(invalidate);
+    set_update_window_entry(update);
+  }
 };
 
 }  // namespace detail
@@ -120,9 +258,15 @@ inline std::string run(const Vector& vector) {
   detail::CallbackState callbacks;
   set_differential_global_value(0x00497ae0U, vector.device);
   set_game_window_handle_4b6a68(vector.window);
+  set_avi_hook_handle_497a98(vector.hook);
+  set_avi_overlay_window_497a9c(vector.overlay);
+  fixed_string_state_497a78().fill(0);
 
   std::uint32_t result = 0;
   std::array<std::uint32_t, 6> player{};
+  player[4] = vector.player_state_10;
+  reinterpret_cast<std::uint32_t*>(fixed_string_state_497a78().data())[4] =
+      vector.player_state_10;
   switch (vector.operation) {
     case 0: result = mci_playback_state_41f707(); break;
     case 1: pause_mci_playback_41f76b(); break;
@@ -138,13 +282,31 @@ inline std::string run(const Vector& vector) {
     case 9:
       result = seek_and_play_avi_41f3e4(&player, vector.window);
       break;
+    case 10: result = close_avi_player_41f0cb(&player, reinterpret_cast<void*>(
+                  static_cast<std::uintptr_t>(vector.window)));
+      break;
+    case 11: result = close_fixed_avi_player_41f80d(reinterpret_cast<void*>(
+                  static_cast<std::uintptr_t>(vector.window)));
+      break;
+    case 12: center_avi_overlay_41f2da(&player, reinterpret_cast<void*>(
+                  static_cast<std::uintptr_t>(vector.window)));
+      break;
+    case 13: center_fixed_avi_overlay_41f84f(reinterpret_cast<void*>(
+                  static_cast<std::uintptr_t>(vector.window)));
+      break;
     default: throw std::runtime_error("unsupported MCI operation");
   }
 
   std::ostringstream output;
+  const auto* observed = vector.operation == 11U || vector.operation == 13U
+      ? fixed_string_state_497a78().data() : reinterpret_cast<const std::uint8_t*>(
+          player.data());
+  const auto* object = reinterpret_cast<const std::uint32_t*>(observed);
   output << "name=" << vector.name << " result=" << hex8(result)
-         << " device=" << hex8(vector.device) << " object14="
-         << hex8(player[5]) << " events=" << detail::events;
+         << " device=" << hex8(vector.device) << " object0=" << hex8(object[0])
+         << " object1=" << hex8(object[1]) << " object2=" << hex8(object[2])
+         << " object3=" << hex8(object[3]) << " object10=" << hex8(object[4])
+         << " object14=" << hex8(object[5]) << " events=" << detail::events;
   return output.str();
 }
 

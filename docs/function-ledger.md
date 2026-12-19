@@ -223,6 +223,10 @@
 | `0x0041F3E4` | Mark the player active, seek to the beginning with `MCI_SEEK` and play with the low-word window notification | `seek_and_play_avi_41f3e4` | `differential-verified` |
 | `0x0041F6B3` | Query MCI item 4 when a device is present and return one only for paused status `0x211` | `mci_playback_is_paused_41f6b3` | `differential-verified` |
 | `0x0041F7FE` | Initialize the AVI MCI device through the alternate wrapper and preserve the result | `initialize_avi_device_41f7fe` | `differential-verified` |
+| `0x0041F0CB` | Unhook the AVI window hook, close MCI playback, clear both player flags, invalidate and update the client window when active | `close_avi_player_41f0cb` | `differential-verified` |
+| `0x0041F2DA` | Query the MCI video rectangle, center it in the client area, convert the origin to screen coordinates and place the overlay sixteen pixels below it | `center_avi_overlay_41f2da` | `differential-verified` |
+| `0x0041F80D` | Close the fixed AVI player, rebuild the surface palette and preserve the close result | `close_fixed_avi_player_41f80d` | `differential-verified` |
+| `0x0041F84F` | Center the fixed AVI player's overlay window for the supplied client window | `center_fixed_avi_overlay_41f84f` | `differential-verified` |
 | `0x0046E982` | Enable the parent window, attach the embedded window and set the arrow cursor | `prepare_floating_window` | `differential-verified` |
 | `0x00483BC0` | Create the private heap and destroy it if region initialization fails | `initialize_startup_heap_483bc0` | `differential-verified` |
 | `0x00483EA0` | Initialize or append a 4 MiB private-heap region and its tables | `initialize_private_heap_483ea0` | `differential-verified` |

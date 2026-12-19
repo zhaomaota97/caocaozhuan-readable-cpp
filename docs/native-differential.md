@@ -210,14 +210,16 @@ thiscall CD-audio wrappers are checked against
 recording `koeicda.dll` import replacements so their holder offset and return
 value are compared without producing sound:
 
-The MCI-audio suite covers ten functions from `0x0041F05F` through
-`0x0041F8C9` with twenty vectors. Both implementations replace
+The MCI-audio suite covers fourteen functions from `0x0041F05F` through
+`0x0041F8C9` with twenty-six vectors. Both implementations replace
 `mciSendCommandA` with a recording callback, and the native worker also mutes
 every WINMM and KOEI audio import before resuming the suspended process. The
 vectors verify the device-present gate, status item 4, stopped states `0x20E`
 and `0x211`, pause commands and flags, the low-16-bit window notification, the
 post-play device recheck, device disappearance during playback, AVI device
-initialization, paused-only status, seek-before-play and all fixed wrappers.
+initialization, paused-only status, seek-before-play, active close, hook
+removal, client invalidation, MCI video-rectangle centering, client-to-screen
+translation, overlay placement and all fixed wrappers.
 Only API-defined fields are compared: the otherwise uninitialized
 callback slot in pause and status parameter blocks is not treated as an
 observable value.

@@ -83,6 +83,16 @@ const mciReplacement = new NativeCallback((device, message, flags, parameters) =
     } else if (message === 0x814) {
       events += ':' + hex8(parameters.add(8).readU32());
       parameters.add(4).writeU32(current.status_result);
+    } else if (message === 0x843) {
+      const rectangle = parameters.add(4);
+      rectangle.writeU32(current.video_left >>> 0);
+      rectangle.add(4).writeU32(current.video_top >>> 0);
+      rectangle.add(8).writeU32(current.video_right >>> 0);
+      rectangle.add(12).writeU32(current.video_bottom >>> 0);
+      events += ':rect=' + hex8(rectangle.readU32()) + ':' +
+                hex8(rectangle.add(4).readU32()) + ':' +
+                hex8(rectangle.add(8).readU32()) + ':' +
+                hex8(rectangle.add(12).readU32());
     } else {
       events += ':ignored';
     }
@@ -97,8 +107,57 @@ const mciReplacement = new NativeCallback((device, message, flags, parameters) =
 }, 'int', ['uint', 'uint', 'uint', 'pointer'], 'stdcall');
 keepAlive.push(mciReplacement);
 
+const unhookReplacement = new NativeCallback((hook) => {
+  events += 'unhook:' + hex8(hook.toUInt32()) + '/';
+  return 1;
+}, 'int', ['pointer'], 'stdcall');
+const clientRectangleReplacement = new NativeCallback((window, output) => {
+  output.writeU32(0);
+  output.add(4).writeU32(0);
+  output.add(8).writeU32(current.client_width >>> 0);
+  output.add(12).writeU32(current.client_height >>> 0);
+  events += 'client:' + hex8(window.toUInt32()) + ':' +
+            hex8(current.client_width) + ':' + hex8(current.client_height) + '/';
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+const clientToScreenReplacement = new NativeCallback((window, output) => {
+  const x = output.readU32();
+  const y = output.add(4).readU32();
+  events += 'screen:' + hex8(window.toUInt32()) + ':' + hex8(x) + ':' +
+            hex8(y) + '/';
+  output.writeU32((x + 100) >>> 0);
+  output.add(4).writeU32((y + 200) >>> 0);
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+const setWindowPositionReplacement = new NativeCallback(
+    (window, insertAfter, x, y, width, height, flags) => {
+      events += 'setpos:' + hex8(window.toUInt32()) + ':' +
+                hex8(insertAfter.toUInt32()) + ':' + hex8(x) + ':' + hex8(y) +
+                ':' + hex8(width) + ':' + hex8(height) + ':' + hex8(flags) + '/';
+      return 1;
+    }, 'int', ['pointer', 'pointer', 'int', 'int', 'int', 'int', 'uint'],
+    'stdcall');
+const invalidateReplacement = new NativeCallback((window, rectangle, erase) => {
+  events += 'invalidate:' + hex8(window.toUInt32()) + ':' +
+            hex8(rectangle.toUInt32()) + ':' + hex8(erase) + '/';
+  return 1;
+}, 'int', ['pointer', 'pointer', 'int'], 'stdcall');
+const updateReplacement = new NativeCallback((window) => {
+  events += 'update:' + hex8(window.toUInt32()) + '/';
+  return 1;
+}, 'int', ['pointer'], 'stdcall');
+keepAlive.push(unhookReplacement, clientRectangleReplacement,
+               clientToScreenReplacement, setWindowPositionReplacement,
+               invalidateReplacement, updateReplacement);
+
 muteNativeAudioImports();
 replaceIat('mciSendCommandA', mciReplacement);
+replaceIat('UnhookWindowsHookEx', unhookReplacement);
+replaceIat('GetClientRect', clientRectangleReplacement);
+replaceIat('ClientToScreen', clientToScreenReplacement);
+replaceIat('SetWindowPos', setWindowPositionReplacement);
+replaceIat('InvalidateRect', invalidateReplacement);
+replaceIat('UpdateWindow', updateReplacement);
 
 const queryState = new NativeFunction(
     address(0x41f707), 'int', ['pointer'], 'thiscall');
@@ -116,13 +175,22 @@ const queryPaused = new NativeFunction(
     address(0x41f6b3), 'int', ['pointer'], 'thiscall');
 const seekAndPlay = new NativeFunction(
     address(0x41f3e4), 'int', ['pointer', 'uint'], 'thiscall');
+const closeAvi = new NativeFunction(
+    address(0x41f0cb), 'int', ['pointer', 'pointer'], 'thiscall');
+const centerAvi = new NativeFunction(
+    address(0x41f2da), 'void', ['pointer', 'pointer'], 'thiscall');
+const closeFixedAvi = new NativeFunction(
+    address(0x41f80d), 'int', ['pointer'], 'mscdecl');
+const centerFixedAvi = new NativeFunction(
+    address(0x41f84f), 'void', ['pointer'], 'mscdecl');
 const pauseWrapper = new NativeFunction(
     address(0x41f8ba), 'void', [], 'mscdecl');
 const resumeWrapper = new NativeFunction(
     address(0x41f8c9), 'int', [], 'mscdecl');
 keepAlive.push(queryState, pause, play, pauseWrapper, resumeWrapper,
                initializeAvi, initializeAviWrapper, initializeAviAltWrapper,
-               queryPaused, seekAndPlay);
+               queryPaused, seekAndPlay, closeAvi, centerAvi, closeFixedAvi,
+               centerFixedAvi);
 
 const rows = [];
 const player = Memory.alloc(0x20);
@@ -131,8 +199,13 @@ for (const vector of vectors) {
   events = '';
   address(0x497ae0).writeU16(vector.device & 0xffff);
   setWord(0x4b6a68, vector.window);
+  setWord(0x497a98, vector.hook);
+  setWord(0x497a9c, vector.overlay);
+  player.writeByteArray(new Uint8Array(0x20));
+  player.add(0x10).writeU32(vector.player_state_10);
+  address(0x497a78).writeByteArray(new Uint8Array(0x18));
+  address(0x497a78).add(0x10).writeU32(vector.player_state_10);
   let result = 0;
-  let object14 = 0;
   if (vector.operation === 0) result = queryState(address(0x497a78));
   else if (vector.operation === 1) pause(address(0x497a78));
   else if (vector.operation === 2) result = play(address(0x497a78), vector.window);
@@ -145,14 +218,28 @@ for (const vector of vectors) {
     result = initializeAviAltWrapper(address(0x497a78));
   } else if (vector.operation === 8) result = queryPaused(address(0x497a78));
   else if (vector.operation === 9) {
-    player.writeByteArray(new Uint8Array(0x20));
     result = seekAndPlay(player, vector.window);
-    object14 = player.add(0x14).readU32();
+  } else if (vector.operation === 10) {
+    result = closeAvi(player, ptr(vector.window));
+  } else if (vector.operation === 11) {
+    result = closeFixedAvi(ptr(vector.window));
+  } else if (vector.operation === 12) {
+    centerAvi(player, ptr(vector.window));
+  } else if (vector.operation === 13) {
+    centerFixedAvi(ptr(vector.window));
   }
   else throw new Error('unsupported MCI operation');
+  const observed = vector.operation === 11 || vector.operation === 13
+      ? address(0x497a78) : player;
   rows.push('name=' + vector.name + ' result=' + hex8(result) +
-            ' device=' + hex8(vector.device) + ' object14=' +
-            hex8(object14) + ' events=' + events);
+            ' device=' + hex8(vector.device) +
+            ' object0=' + hex8(observed.readU32()) +
+            ' object1=' + hex8(observed.add(4).readU32()) +
+            ' object2=' + hex8(observed.add(8).readU32()) +
+            ' object3=' + hex8(observed.add(12).readU32()) +
+            ' object10=' + hex8(observed.add(0x10).readU32()) +
+            ' object14=' + hex8(observed.add(0x14).readU32()) +
+            ' events=' + events);
 }
 send({done: true, rows: rows});
 '''
@@ -172,7 +259,8 @@ def load_vectors(path):
         vector = {'name': row['case']}
         for field, value in row.items():
             if field != 'case':
-                vector[field] = int(value, 16)
+                value = (value or '').strip()
+                vector[field] = int(value, 16) if value else 0
         loaded.append(vector)
     return loaded
 
@@ -216,8 +304,10 @@ def run_native(vectors, executable, working_directory):
                 payloads.append(payload)
                 finished.set()
 
-    iat = {'mciSendCommandA': find_import_iat(executable,
-                                              'mciSendCommandA')}
+    import_names = ['mciSendCommandA', 'UnhookWindowsHookEx', 'GetClientRect',
+                    'ClientToScreen', 'SetWindowPos', 'InvalidateRect',
+                    'UpdateWindow']
+    iat = {name: find_import_iat(executable, name) for name in import_names}
     source = (FRIDA_SOURCE
               .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
               .replace('__IAT__', json.dumps(iat, separators=(',', ':'))))
@@ -289,10 +379,11 @@ def main():
             'cxxProbeSha256': sha256(probe),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0041F05F', '0x0041F072', '0x0041F3E4',
-                          '0x0041F6B3', '0x0041F707', '0x0041F76B',
-                          '0x0041F7A1', '0x0041F7FE', '0x0041F8BA',
-                          '0x0041F8C9'],
+            'functions': ['0x0041F05F', '0x0041F072', '0x0041F0CB',
+                          '0x0041F2DA', '0x0041F3E4', '0x0041F6B3',
+                          '0x0041F707', '0x0041F76B', '0x0041F7A1',
+                          '0x0041F7FE', '0x0041F80D', '0x0041F84F',
+                          '0x0041F8BA', '0x0041F8C9'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} MCI-audio snapshots match')
     print('output sha256: ' + output_digest)

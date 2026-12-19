@@ -23,8 +23,8 @@ int main() {
     };
     const auto no_device = find("state-no-device");
     if (no_device == vectors.end() ||
-        !has(run(*no_device),
-             "result=00000001 device=0000ffff object14=00000000 events=")) {
+        !has(run(*no_device), "result=00000001 device=0000ffff") ||
+        has(run(*no_device), "mci:")) {
       return 10;
     }
     const auto stopped = find("state-stopped");
@@ -79,6 +79,44 @@ int main() {
         !has(run(*seek_play), "mci:00001234:00000807:00000100:null/") ||
         !has(run(*seek_play), "mci:00001234:00000806:00000001:0000abcd/")) {
       return 17;
+    }
+    const auto close_inactive = find("avi-close-inactive");
+    const auto close_active = find("avi-close-active");
+    if (close_inactive == vectors.end() || close_active == vectors.end() ||
+        !has(run(*close_inactive), "result=00000001") ||
+        !has(run(*close_inactive), "events=") ||
+        !has(run(*close_active), "object10=00000000") ||
+        !has(run(*close_active), "object14=00000000") ||
+        !has(run(*close_active), "unhook:00001111/") ||
+        !has(run(*close_active), "mci:00001234:00000804:00000000:ignored/") ||
+        !has(run(*close_active), "invalidate:00002222:00000000:00000001/") ||
+        !has(run(*close_active), "update:00002222/")) {
+      return 18;
+    }
+    const auto close_fixed = find("avi-close-fixed-active");
+    if (close_fixed == vectors.end() ||
+        !has(run(*close_fixed), "object10=00000000") ||
+        !has(run(*close_fixed), "unhook:00001111/")) {
+      return 19;
+    }
+    const auto center_inactive = find("avi-center-inactive");
+    const auto center_active = find("avi-center-active");
+    if (center_inactive == vectors.end() || center_active == vectors.end() ||
+        !has(run(*center_inactive), "result=00000000") ||
+        !has(run(*center_inactive), "events=") ||
+        !has(run(*center_active), "object0=00000154") ||
+        !has(run(*center_active), "object1=0000017c") ||
+        !has(run(*center_active), "object2=00000190") ||
+        !has(run(*center_active), "object3=0000012c") ||
+        !has(run(*center_active), "mci:00001234:00000843:00020000:rect=00000000:00000000:000000a0:00000078/") ||
+        !has(run(*center_active), "setpos:00003333:00000000:00000154:0000018c:000000a0:00000078:00000000/")) {
+      return 20;
+    }
+    const auto center_fixed = find("avi-center-fixed-active");
+    if (center_fixed == vectors.end() ||
+        !has(run(*center_fixed), "object0=00000154") ||
+        !has(run(*center_fixed), "setpos:00003333:")) {
+      return 21;
     }
   } catch (const std::exception&) {
     return 40;
