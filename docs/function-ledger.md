@@ -333,6 +333,8 @@
 | `0x00429017` | Scan the first four fixed `0x0E`-byte base records and return the first active coordinate pair | `search_status_record_position_429017` | `differential-verified` |
 | `0x0042909D` | Apply the `0x1000` identifier prefix, template bound and two-bit selector mask, then invoke the fixed record-creation path | `create_typed_status_record_42909d` | `differential-verified` |
 | `0x004290FB` | Return zero only for a resolved record whose field `0x30` equals four | `status_record_is_not_four_4290fb` | `differential-verified` |
+| `0x00426C6A` | Load both map-tile streams from `PMAPOBJ.E5` into a slot and reverse-copy the terrain and mask blocks | `initialize_status_record_slot_426c6a` | `differential-verified` |
+| `0x00426ABD` | Resolve the selected status word, substitute the native `0x80` sentinel for `0xFFFF` and return the record address | `finish_status_record_selection_426abd` | `differential-verified` |
 | `0x00462650` | Search a native linked list by key and copy the matched value | `lookup_linked_list_value_462650` | `differential-verified` |
 | `0x00462765` | Install the base vtable and maintain the live-object count | `initialize_native_object_462765` | `differential-verified` |
 | `0x0040E290` | Construct a native base object and install the text-object vtable | `initialize_text_object_40e290` | `differential-verified` |

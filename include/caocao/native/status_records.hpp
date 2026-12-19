@@ -27,6 +27,19 @@ using StatusRecordPositionSearch = std::uint32_t (__cdecl*)(
 using StatusRecordPositionChoice = void (__cdecl*)(
     std::uint16_t*, std::uint16_t*, std::uint16_t) noexcept;
 using StatusRecordVoidEntry = void (__cdecl*)() noexcept;
+using StatusRecordFinishEntry = std::uint32_t (__cdecl*)() noexcept;
+using StatusRecordAddressEntry = std::uint32_t (__cdecl*)(
+    std::uint32_t) noexcept;
+using StatusRecordResourceResetEntry = void* (__fastcall*)(
+    void*) noexcept;
+using StatusRecordResourceOpenEntry = bool (__fastcall*)(
+    void*, void*, const char*) noexcept;
+using StatusRecordResourceDecodeEntry = std::uint32_t (__fastcall*)(
+    void*, void*, std::int32_t, void*) noexcept;
+using StatusRecordResourceCloseEntry = std::uint32_t (__fastcall*)(
+    std::uint32_t*) noexcept;
+using StatusRecordBlockCopyEntry = void (__cdecl*)(
+    std::uint16_t, std::int32_t, const void*, void*) noexcept;
 using StatusRecordFallbackCreateEntry = std::uint32_t (__cdecl*)(
     std::uint16_t, std::uint16_t, std::uint16_t, std::uint16_t,
     std::uint16_t, std::uint16_t, std::uint16_t, std::uint16_t,
@@ -43,8 +56,15 @@ struct StatusRecordDependencies {
   StatusRecordPositionSearch search_record_position_429017;
   StatusRecordPositionChoice choose_record_position_428dab;
   StatusRecordVoidEntry restore_palette_41e405;
-  StatusRecordVoidEntry finish_record_selection_426abd;
+  StatusRecordFinishEntry finish_record_selection_426abd;
+  StatusRecordAddressEntry record_address_426aa8;
   StatusRecordFallbackCreateEntry create_with_fallback_428eb0;
+  StatusRecordResourceResetEntry reset_resource_4032b0;
+  StatusRecordResourceOpenEntry open_resource_41fb35;
+  StatusRecordResourceDecodeEntry decode_resource_41fc89;
+  StatusRecordResourceCloseEntry close_resource_4192c5;
+  StatusRecordResourceCloseEntry destroy_resource_4032d0;
+  StatusRecordBlockCopyEntry copy_map_block_41ee53;
 };
 
 StatusRecordDependencies& status_record_dependencies() noexcept;
@@ -75,7 +95,7 @@ void* create_status_record_426db2(
     std::uint16_t identifier, std::uint16_t type) noexcept;
 void initialize_status_record_slot_426c6a(
     std::uint16_t type, std::uint16_t slot) noexcept;
-void finish_status_record_selection_426abd() noexcept;
+std::uint32_t finish_status_record_selection_426abd() noexcept;
 std::uint32_t create_status_record_with_fallback_428eb0(
     std::uint16_t identifier, std::uint16_t x, std::uint16_t y,
     std::uint16_t field_08, std::uint16_t field_0a,

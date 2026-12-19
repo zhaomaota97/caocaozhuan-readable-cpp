@@ -1,4 +1,5 @@
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/status_records.hpp>
 
@@ -27,6 +28,19 @@ std::uint16_t search_result = 0U;
 void* create_result = nullptr;
 std::uint16_t validation_result = 0U;
 std::uint32_t validation_calls = 0U;
+std::array<std::uint8_t, 0x3c000> map_resource{};
+std::uint32_t resource_reset_calls = 0U;
+std::uint32_t resource_open_calls = 0U;
+std::uint32_t resource_decode_calls = 0U;
+std::uint32_t resource_close_calls = 0U;
+std::uint32_t resource_destroy_calls = 0U;
+std::uint32_t resource_copy_calls = 0U;
+std::uint32_t resource_slot_offset = 0U;
+std::int32_t first_resource_index = -1;
+std::int32_t second_resource_index = -1;
+std::uint32_t closed_handle = 0U;
+std::uint32_t destroyed_handle = 0U;
+std::uint32_t selected_record_index = 0xffffffffU;
 
 void check(bool condition) {
   if (!condition) std::abort();
@@ -73,8 +87,9 @@ void __cdecl scripted_restore() noexcept {
   ++restore_calls;
 }
 
-void __cdecl scripted_finish() noexcept {
+std::uint32_t __cdecl scripted_finish() noexcept {
   ++finish_calls;
+  return 0xabcdef01U;
 }
 
 std::uint32_t __cdecl scripted_search(
@@ -100,6 +115,82 @@ std::uint32_t __cdecl scripted_typed_create(
   ++typed_create_calls;
   typed_create_arguments = {a0, a1, a2, a3, a4, a5, a6, a7, a8};
   return 0U;
+}
+
+void* __fastcall scripted_resource_reset(void* resource) noexcept {
+  ++resource_reset_calls;
+  static_cast<std::uint32_t*>(resource)[0] = 0U;
+  return resource;
+}
+
+bool __fastcall scripted_resource_open(
+    void* resource, void*, const char* path) noexcept {
+  ++resource_open_calls;
+  check(std::strcmp(path, "PMAPOBJ.E5") == 0);
+  static_cast<std::uint32_t*>(resource)[0] = 0x13572468U;
+  return true;
+}
+
+std::uint32_t __fastcall scripted_resource_decode(
+    void*, void*, std::int32_t index, void* output) noexcept {
+  ++resource_decode_calls;
+  if (first_resource_index < 0) {
+    first_resource_index = index;
+  } else {
+    second_resource_index = index;
+  }
+  const auto seed = static_cast<std::uint8_t>(index + 1);
+  auto* bytes = static_cast<std::uint8_t*>(output);
+  for (std::uint32_t offset = 0U; offset < 0xf000U; ++offset) {
+    bytes[offset] = static_cast<std::uint8_t>(seed + offset);
+  }
+  return 0xf000U;
+}
+
+std::uint32_t __fastcall scripted_resource_close(
+    std::uint32_t* handle) noexcept {
+  ++resource_close_calls;
+  closed_handle = *handle;
+  *handle = 0U;
+  return 1U;
+}
+
+std::uint32_t __fastcall scripted_resource_destroy(
+    std::uint32_t* handle) noexcept {
+  ++resource_destroy_calls;
+  destroyed_handle = *handle;
+  return 1U;
+}
+
+void __cdecl scripted_map_copy(
+    std::uint16_t width, std::int32_t rows,
+    const void* source, void* destination) noexcept {
+  ++resource_copy_calls;
+  check(width == 0x30U && rows == 0x500);
+  const auto* source_bytes = static_cast<const std::uint8_t*>(source);
+  auto* destination_bytes = static_cast<std::uint8_t*>(destination);
+  for (std::int32_t row = 0; row < rows; ++row) {
+    for (std::uint16_t column = 0U; column < width; ++column) {
+      destination_bytes[static_cast<std::uint32_t>(row) * width + column] =
+          source_bytes[static_cast<std::uint32_t>(row) * width +
+                       width - column - 1U];
+    }
+  }
+}
+
+std::uint32_t __cdecl scripted_container_extent_map(
+    void*, std::uint32_t offset, std::uint32_t first,
+    std::uint32_t count) noexcept {
+  check(first == 0U && count == 4U);
+  resource_slot_offset = offset;
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      map_resource.data()));
+}
+
+std::uint32_t __cdecl scripted_record_address(
+    std::uint32_t index) noexcept {
+  selected_record_index = index;
+  return 0xabcdef01U;
 }
 
 void set_word(std::uint32_t address, std::uint16_t value) {
@@ -368,6 +459,65 @@ int main() {
   set_word(0x0049cf68U + 12U * 0x40U + 0x30U, 5U);
   check(status_record_is_not_four_4290fb(0x1234) == 1U);
   check(status_record_is_not_four_4290fb(0x7000) == 0xffffU);
+
+  status_record_dependencies().record_address_426aa8 =
+      &scripted_record_address;
+  set_selected_status_record_word_49cee4(0xffffU);
+  check(finish_status_record_selection_426abd() == 0xabcdef01U);
+  check(selected_record_index == 0x80U);
+  set_selected_status_record_word_49cee4(0x1234U);
+  check(finish_status_record_selection_426abd() == 0xabcdef01U);
+  check(selected_record_index == 0x1234U);
+
+  status_record_dependencies().reset_resource_4032b0 =
+      &scripted_resource_reset;
+  status_record_dependencies().open_resource_41fb35 =
+      &scripted_resource_open;
+  status_record_dependencies().decode_resource_41fc89 =
+      &scripted_resource_decode;
+  status_record_dependencies().close_resource_4192c5 =
+      &scripted_resource_close;
+  status_record_dependencies().destroy_resource_4032d0 =
+      &scripted_resource_destroy;
+  status_record_dependencies().copy_map_block_41ee53 =
+      &scripted_map_copy;
+  status_record_dependencies().container_extent_47fa40 =
+      &scripted_container_extent_map;
+  map_resource.fill(0U);
+  resource_reset_calls = 0U;
+  resource_open_calls = 0U;
+  resource_decode_calls = 0U;
+  resource_close_calls = 0U;
+  resource_destroy_calls = 0U;
+  resource_copy_calls = 0U;
+  resource_slot_offset = 0U;
+  first_resource_index = -1;
+  second_resource_index = -1;
+  closed_handle = 0U;
+  destroyed_handle = 0U;
+  set_map_resource_selection_48baec(0x1234U);
+  initialize_status_record_slot_426c6a(0x8005U, 3U);
+  check(resource_reset_calls == 1U);
+  check(resource_open_calls == 1U);
+  check(resource_decode_calls == 2U);
+  check(first_resource_index == 0x000a);
+  check(second_resource_index == 0x000b);
+  check(closed_handle == 0x13572468U);
+  check(resource_close_calls == 1U);
+  check(resource_destroy_calls == 1U);
+  check(destroyed_handle == 0U);
+  check(resource_copy_calls == 2U);
+  check(resource_slot_offset == 3U * 0x0003c000U);
+  check(map_resource_selection_48baec() == 0xffffU);
+  for (std::uint32_t row = 0U; row < 0x500U; ++row) {
+    for (std::uint32_t column = 0U; column < 0x30U; ++column) {
+      const auto offset = row * 0x30U + column;
+      check(map_resource[0x2d000U + offset] ==
+            map_resource[row * 0x30U + 0x2fU - column]);
+      check(map_resource[0x0f000U + offset] ==
+            map_resource[0x1e000U + row * 0x30U + 0x2fU - column]);
+    }
+  }
 
   reset_status_record_dependencies();
   return 0;

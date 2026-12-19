@@ -1005,6 +1005,10 @@ if(BUILD_TESTING)
     tests/support/status_record_creation_probe.cpp)
   target_link_libraries(status_record_creation_probe PRIVATE caocao_core)
 
+  add_executable(status_record_resource_probe
+    tests/support/status_record_resource_probe.cpp)
+  target_link_libraries(status_record_resource_probe PRIVATE caocao_core)
+
     add_executable(position_records_test tests/position_records_test.cpp)
     target_link_libraries(position_records_test PRIVATE caocao_core)
     add_test(NAME position_records COMMAND position_records_test)

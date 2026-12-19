@@ -112,6 +112,7 @@ std::uint32_t global_4bc02c = 0;
 std::uint32_t global_4bc030 = 0;
 std::uint16_t global_49ceb4 = 0;
 std::uint16_t global_49ceb6 = 0;
+std::uint32_t global_48baec = 0;
 
 std::int32_t __stdcall system_parameters_info(
     std::uint32_t action, std::uint32_t parameter, void* data,
@@ -3485,6 +3486,10 @@ std::uint8_t text_case_mapping_byte_4bcef0(std::size_t index) noexcept {
 
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
+  if (address == 0x0048baecU) {
+    global_48baec = value;
+    return;
+  }
   if (address == 0x0049ceb4U) {
     global_49ceb4 = static_cast<std::uint16_t>(value);
     return;
@@ -3628,8 +3633,17 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           read_renderer_u32(0x004b93b4U), global_4bc030,
           global_4bc028, global_4bc02c,
           global_49ceb4, global_49ceb6,
+          global_48baec,
           fixed_six_stride_state_snapshot(),
           fixed_text_layout_state_snapshot()};
+}
+
+std::uint32_t map_resource_selection_48baec() noexcept {
+  return global_48baec;
+}
+
+void set_map_resource_selection_48baec(std::uint32_t value) noexcept {
+  global_48baec = value;
 }
 
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {

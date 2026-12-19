@@ -118,8 +118,9 @@ void __cdecl restore_callback() noexcept {
   event("restore");
 }
 
-void __cdecl finish_callback() noexcept {
+std::uint32_t __cdecl finish_callback() noexcept {
   event("finish");
+  return 0xabcdef01U;
 }
 
 std::uint32_t __cdecl typed_callback(

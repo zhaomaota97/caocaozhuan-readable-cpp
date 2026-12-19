@@ -1821,3 +1821,25 @@ python tools\run_status_record_creation_differential.py `
 
 This suite passes with output SHA-256
 `bc97861b8540cd04ac15de0857622bbe00ead7b7b664bf9fa4f363377bff8a00`.
+
+The status-record resource suite executes the real `0x00426C6A` resource
+initializer and `0x00426ABD` selection-finish routine. Four map vectors cover
+normal indices, the `0xFFFE` shifted-index boundary, 16-bit slot multiplication
+and truncation of a shifted type word. The probe replaces only the reset,
+container, resource-open, decode, close, destructor and row-copy boundaries.
+Each row compares the complete ordered dependency trace, the `0x0048BAEC`
+global, the return value and an FNV-1a hash of the complete 245,760-byte map
+slot buffer. Three selection vectors additionally compare the returned native
+record address for `0xFFFF`, a selected record and an index above the normal
+record count. Run it with:
+
+```powershell
+python tools\run_status_record_resource_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\status_record_resource_probe.exe `
+  --output verification\native-status-record-resource.json
+```
+
+This suite passes with output SHA-256
+`cac4c7c01e96086a736691033d3bb63adc46d4a3fd8b73c99161565308199da5`.

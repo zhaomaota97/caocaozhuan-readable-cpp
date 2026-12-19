@@ -5,9 +5,12 @@
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/grid_tables.hpp>
+#include <caocao/native/lzss.hpp>
 #include <caocao/native/palette_transition.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/session_initialization.hpp>
 #include <caocao/native/status_render.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
 #include <cstring>
@@ -19,6 +22,7 @@ constexpr std::uint16_t kMissingRecord = 0xffffU;
 constexpr std::uint32_t kRecordCount = 0x80U;
 constexpr std::uint32_t kStatusBaseRecordCount = 4U;
 constexpr std::uint32_t kStatusBaseRecordStride = 0x0eU;
+constexpr char kMapObjectResource[] = "PMAPOBJ.E5";
 
 std::array<std::uint8_t, kStatusBaseRecordCount * kStatusBaseRecordStride>
     bases_49cf30{};
@@ -42,6 +46,46 @@ void store_u32(void* object, std::size_t offset,
               sizeof(value));
 }
 
+void* __fastcall default_reset_resource(
+    void* resource) noexcept {
+  return clear_first_u32_and_return_4032b0(resource);
+}
+
+bool __fastcall default_open_resource(
+    void* resource, void*, const char* path) noexcept {
+  return read_lzss_resource_41fb35(resource, path);
+}
+
+std::uint32_t __fastcall default_decode_resource(
+    void* resource, void*, std::int32_t index,
+    void* output) noexcept {
+  return decompress_lzss_resource_41fc89(
+      resource, index, static_cast<std::uint8_t*>(output));
+}
+
+std::uint32_t __fastcall default_close_resource(
+    std::uint32_t* handle) noexcept {
+  return close_owned_handle_4192c5(handle);
+}
+
+std::uint32_t __fastcall default_destroy_resource(
+    std::uint32_t* handle) noexcept {
+  return destroy_action_record_4032d0(handle);
+}
+
+void __cdecl default_copy_map_block(
+    std::uint16_t width, std::int32_t rows,
+    const void* source, void* destination) noexcept {
+  const auto* source_bytes =
+      static_cast<const std::uint8_t*>(source);
+  auto* destination_bytes = static_cast<std::uint8_t*>(destination);
+  for (std::int32_t row = 0; row < rows; ++row) {
+    const auto offset = static_cast<std::size_t>(row) * width;
+    reverse_copy_u16_41edf7(
+        source_bytes + offset, destination_bytes + offset, width);
+  }
+}
+
 const StatusRecordDependencies kDefaultDependencies = {
     &render_status_map_428b05,
     &random_modulo_47fb13,
@@ -54,7 +98,14 @@ const StatusRecordDependencies kDefaultDependencies = {
     &choose_free_record_position_428dab,
     &restore_loaded_palette_41e405,
     &finish_status_record_selection_426abd,
+    &record_address_426aa8,
     &create_status_record_with_fallback_428eb0,
+    &default_reset_resource,
+    &default_open_resource,
+    &default_decode_resource,
+    &default_close_resource,
+    &default_destroy_resource,
+    &default_copy_map_block,
 };
 
 StatusRecordDependencies dependencies = kDefaultDependencies;
@@ -223,9 +274,34 @@ void* status_source_object_4268cc(std::uint16_t identifier) noexcept {
 }
 
 void initialize_status_record_slot_426c6a(
-    std::uint16_t, std::uint16_t) noexcept {
-  // The resource-copy side of this function remains an explicit native
-  // boundary; callers that exercise it inject a recording dependency.
+    std::uint16_t type, std::uint16_t slot) noexcept {
+  std::array<std::uint8_t, 0x114> resource{};
+  (void)dependencies.reset_resource_4032b0(resource.data());
+
+  const auto encoded_index = static_cast<std::uint16_t>(type << 1U);
+  set_map_resource_selection_48baec(0xffffU);
+  const auto base_value = dependencies.container_extent_47fa40(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4a8U)),
+      static_cast<std::uint32_t>(slot) * 0x0003c000U, 0U, 4U);
+  auto* const base = reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(base_value));
+  auto* const secondary = base + 0x1e000U;
+
+  (void)dependencies.open_resource_41fb35(
+      resource.data(), nullptr, kMapObjectResource);
+  (void)dependencies.decode_resource_41fc89(
+      resource.data(), nullptr, encoded_index, secondary);
+  (void)dependencies.decode_resource_41fc89(
+      resource.data(), nullptr,
+      static_cast<std::int32_t>(encoded_index) + 1, base);
+
+  auto* const handle = reinterpret_cast<std::uint32_t*>(resource.data());
+  (void)dependencies.close_resource_4192c5(handle);
+  dependencies.copy_map_block_41ee53(
+      0x30U, 0x500, base, secondary + 0xf000U);
+  dependencies.copy_map_block_41ee53(
+      0x30U, 0x500, secondary, base + 0xf000U);
+  (void)dependencies.destroy_resource_4032d0(handle);
 }
 
 void* create_status_record_426db2(
@@ -330,10 +406,10 @@ std::uint32_t status_record_is_not_four_4290fb(
       ? 0U : 1U;
 }
 
-void finish_status_record_selection_426abd() noexcept {
+std::uint32_t finish_status_record_selection_426abd() noexcept {
   auto selected = game_status_snapshot().selected_word_49cee4;
   if (selected == 0xffffU) selected = 0x80U;
-  (void)record_address_426aa8(selected);
+  return dependencies.record_address_426aa8(selected);
 }
 
 void set_differential_status_base_record(

@@ -1159,3 +1159,5 @@ address	state	source	behaviour
 0x00429017	differential-verified	src/native/status_records.cpp	Restore the native palette and selection state, scan the first four 0x0E-byte base records and return the first active record's X/Y coordinates or zero
 0x0042909D	differential-verified	src/native/status_records.cpp	OR 0x1000 into the identifier, enforce the template bound, mask the selector to two bits, pass the fixed 3x3x1 creation fields and return 0xFFFF
 0x004290FB	differential-verified	src/native/status_records.cpp	Resolve an identifier and return zero only when record field 0x30 equals four, one for every other resolved record and 0xFFFF when missing
+0x00426C6A	differential-verified	src/native/status_records.cpp	Load both PMAPOBJ.E5 tile streams for a slot into the native map container and reverse-copy the 48x1280 terrain and mask blocks
+0x00426ABD	differential-verified	src/native/status_records.cpp	Resolve the selected word 49CEE4 and return the record address, substituting the native sentinel 0x80 when the word equals 0xFFFF
