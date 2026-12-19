@@ -45,6 +45,15 @@ void dispatch_vtable_38_472b60(void* object, std::uint32_t argument) noexcept;
 std::uint32_t optional_callback_480580() noexcept;
 using Callback480580 = void (*)() noexcept;
 void set_callback_480580(Callback480580 callback) noexcept;
+using Callback403380 = void (*)() noexcept;
+void repeat_callback_403380(std::uint32_t ignored_first,
+                            std::uint32_t ignored_second,
+                            std::int32_t count,
+                            Callback403380 callback) noexcept;
+void dispatch_vtable_04_args3_40e2c0(void* object, std::uint32_t first,
+                                     std::uint32_t second,
+                                     std::uint32_t third) noexcept;
+void dispatch_vtable_10_46dbfc(void* object) noexcept;
 void seed_differential_wrapper_global_state(
     std::uint32_t function_address) noexcept;
 WrapperGlobalSnapshot wrapper_global_state_snapshot() noexcept;

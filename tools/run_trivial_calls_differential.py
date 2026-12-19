@@ -192,6 +192,11 @@ CALL_SPECS = {
     0x00473179: (True, 0, 0, V),
     0x00406D87: (True, 1, 4, U32),
     0x0040709A: (True, 2, 8, U8),
+    0x0041DE30: (True, 1, 4, V),
+    0x0041DE70: (True, 1, 4, V),
+    0x0041DEB0: (True, 1, 4, V),
+    0x0041DEF0: (True, 1, 4, V),
+    0x0041DF30: (True, 1, 4, V),
     0x00407757: (True, 0, 0, PTR_OFFSET),
     0x00430A07: (False, 5, 0, V),
     0x004742C0: (True, 1, 4, U32),
@@ -457,6 +462,7 @@ CALL_SPECS = {
     0x00418E30: (True, 0, 0, V),
     0x0042A970: (True, 0, 0, PTR_OFFSET),
     0x0042AAB0: (True, 0, 0, PTR_OFFSET),
+    0x0042AA80: (True, 0, 0, PTR_OFFSET),
     0x0042ABF0: (True, 0, 0, V),
     0x0042B4F0: (True, 0, 0, PTR_OFFSET),
     0x00443070: (True, 1, 4, U8),
@@ -598,6 +604,7 @@ CALL_SPECS = {
     0x0047F649: (False, 6, 0, V),
     0x0047F794: (False, 6, 0, V),
     0x0047FBC3: (False, 3, 0, PTR_ARGUMENT1),
+    0x004758D0: (False, 3, 0, V),
     0x004807F0: (False, 3, 0, PTR_ARGUMENT0),
     0x0040EAB7: (True, 0, 0, PTR_OFFSET),
     0x004036E0: (False, 0, 0, V),
@@ -627,6 +634,9 @@ CALL_SPECS = {
     0x00472940: (True, 0, 0, PTR_OFFSET),
     0x00472B40: (True, 0, 0, PTR_OFFSET),
     0x00472B60: (True, 1, 4, V),
+    0x00403380: (False, 4, 0, V),
+    0x0040E2C0: (True, 3, 12, V),
+    0x0046DBFC: (True, 0, 0, V),
     0x00472ED0: (True, 0, 0, PTR_OFFSET),
     0x00473030: (True, 0, 0, PTR_OFFSET),
     0x00473060: (True, 0, 0, PTR_OFFSET),
@@ -914,6 +924,26 @@ function snapshot(vector) {
     vtable.add(0x38).writePointer(stub);
     object.writePointer(vtable);
   }
+  if (vector.address === 0x40E2C0) {
+    const vtable = Memory.alloc(0x40);
+    const stub = Memory.alloc(Process.pageSize);
+    stub.writeByteArray([0x8B, 0x44, 0x24, 0x04,
+                         0x03, 0x44, 0x24, 0x08,
+                         0x03, 0x44, 0x24, 0x0C,
+                         0x89, 0x41, 0x40, 0xC2, 0x0C, 0x00]);
+    Memory.protect(stub, Process.pageSize, 'rwx');
+    vtable.add(0x04).writePointer(stub);
+    object.writePointer(vtable);
+  }
+  if (vector.address === 0x46DBFC) {
+    const vtable = Memory.alloc(0x40);
+    const stub = Memory.alloc(Process.pageSize);
+    stub.writeByteArray([0xC7, 0x41, 0x3C, 0x44, 0x33, 0x22, 0x11,
+                         0xC3]);
+    Memory.protect(stub, Process.pageSize, 'rwx');
+    vtable.add(0x10).writePointer(stub);
+    object.writePointer(vtable);
+  }
   if (vector.address === 0x480580) {
     const counter = Memory.alloc(4);
     counter.writeU32(0);
@@ -924,6 +954,17 @@ function snapshot(vector) {
     Memory.protect(callback, Process.pageSize, 'rwx');
     moduleBase.add(0x4BCBF0 - 0x400000).writePointer(callback);
     vector.callbackCounter = counter;
+  }
+  if (vector.address === 0x403380) {
+    const counter = Memory.alloc(4);
+    counter.writeU32(0);
+    const callback = Memory.alloc(Process.pageSize);
+    callback.writeByteArray([0xFF, 0x05]);
+    callback.add(2).writeU32(counter.toUInt32());
+    callback.add(6).writeU8(0xC3);
+    Memory.protect(callback, Process.pageSize, 'rwx');
+    vector.callbackCounter403380 = counter;
+    vector.callback403380 = callback;
   }
   if (vector.address === 0x462650) {
     if (vector.argument2 === 1) {
@@ -969,6 +1010,9 @@ function snapshot(vector) {
   const callArguments = [vector.argument0, vector.argument1, vector.argument2,
                          vector.argument3, vector.argument4, vector.argument5,
                          vector.argument6];
+  if (vector.address === 0x403380) {
+    callArguments[3] = vector.callback403380.toUInt32();
+  }
   for (let argument = 0; argument < 7; argument++) {
     const size = vector.argument_buffer_sizes[argument];
     if (size === 0) {
@@ -1032,7 +1076,8 @@ function snapshot(vector) {
     object.writeU64(0);
     object.add(4).writeU32(0);
   }
-  if (vector.address === 0x472B60) {
+  if (vector.address === 0x472B60 || vector.address === 0x40E2C0 ||
+      vector.address === 0x46DBFC) {
     object.writeU32(0);
   }
   let indirectArgument0OffsetAfterCall = 0xFFFFFFFF;
@@ -1140,6 +1185,9 @@ function snapshot(vector) {
   if (vector.address === 0x480580) {
     memory += hex8(vector.callbackCounter.readU32());
     moduleBase.add(0x4BCBF0 - 0x400000).writeU32(0);
+  }
+  if (vector.address === 0x403380) {
+    memory += hex8(vector.callbackCounter403380.readU32());
   }
   for (const address of [0x4BC01C, 0x4BC020, 0x4BC024]) {
     memory += hex8(moduleBase.add(address - 0x400000).readU32());

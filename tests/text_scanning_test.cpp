@@ -36,6 +36,12 @@ int main() {
   expect(std::strcmp(reinterpret_cast<const char*>(signed_format.data()),
                      expected_signed_hex.data()) == 0);
 
+  std::array<std::uint8_t, 16> forwarding_format{};
+  format_signed_radix_4758d0(
+      0xffffffffU, forwarding_format.data(), 10);
+  expect(std::strcmp(reinterpret_cast<const char*>(forwarding_format.data()),
+                     expected_signed_negative.data()) == 0);
+
   std::array<char, 32> appended{'a', 'b', 0};
   const std::array<char, 3> append_source{'c', 'd', 0};
   expect(append_zero_string_47fca0(appended.data(), append_source.data()) ==

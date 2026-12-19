@@ -571,12 +571,30 @@ int main() {
   expect_equal(selector_byte_or_word_406d87(object.data(), 6), 0x20);
   expect_equal(selector_byte_or_word_406d87(object.data(), 7), 0);
 
+  object.fill(0xcc);
+  if (initialize_selector_word_42aa80(object.data()) != object.data()) {
+    std::abort();
+  }
+  expect_byte(object, 0x00, 0x00);
+  expect_byte(object, 0x01, 0x30);
+  expect_byte(object, 0x02, 0xcc);
+  expect_byte(object, 0x03, 0xcc);
+  expect_byte(object, 0x04, 0x00);
+  expect_byte(object, 0x05, 0xcc);
+
   object[0x21] = 0x81;
   object[0x25] = 0x7f;
   expect_equal(doubled_selector_byte_40709a(object.data(), 0, 0), 0x81);
   expect_equal(doubled_selector_byte_40709a(object.data(), 0, 1), 0x02);
   expect_equal(doubled_selector_byte_40709a(object.data(), 4, 0), 0x7f);
   expect_equal(doubled_selector_byte_40709a(object.data(), 5, 1), 0);
+  const auto selector_snapshot = object;
+  query_doubled_selector_0_41de30(object.data(), 0);
+  query_doubled_selector_1_41de70(object.data(), 1);
+  query_doubled_selector_2_41deb0(object.data(), 0);
+  query_doubled_selector_4_41def0(object.data(), 1);
+  query_doubled_selector_3_41df30(object.data(), 0);
+  if (object != selector_snapshot) std::abort();
 
   object.fill(0x00);
   const char mixed[] = {'a', '1', 'b', '2', 'c', '\0'};

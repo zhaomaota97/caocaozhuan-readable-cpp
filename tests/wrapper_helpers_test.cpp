@@ -41,8 +41,10 @@ void expect_byte(const std::array<std::uint8_t, 0x4000>& object,
 }
 
 std::uint32_t callback_count_480580 = 0;
+std::uint32_t callback_count_403380 = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
+void callback_403380() noexcept { ++callback_count_403380; }
 
 #if defined(_M_IX86)
 __declspec(naked) void store_argument_38() {
@@ -52,10 +54,41 @@ __declspec(naked) void store_argument_38() {
     ret 4
   }
 }
+
+__declspec(naked) void record_vtable_04_args3() {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    add eax, dword ptr [esp + 8]
+    add eax, dword ptr [esp + 12]
+    mov dword ptr [ecx + 0x40], eax
+    ret 12
+  }
+}
+
+__declspec(naked) void record_vtable_10() {
+  __asm {
+    mov dword ptr [ecx + 0x3c], 0x11223344
+    ret
+  }
+}
 #else
 void store_argument_38(void* object, std::uint32_t argument) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x38, &argument,
               sizeof(argument));
+}
+
+void record_vtable_04_args3(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  const auto value = first + second + third;
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x40, &value,
+              sizeof(value));
+}
+
+void record_vtable_10(void* object) noexcept {
+  constexpr std::uint32_t value = 0x11223344U;
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x3c, &value,
+              sizeof(value));
 }
 #endif
 
@@ -197,6 +230,19 @@ int main() {
   dispatch_vtable_38_472b60(object.data(), 0x89abcdefU);
   expect_equal(load_u32(object, 0x38), 0x89abcdefU);
 
+  const auto method04 = reinterpret_cast<std::uintptr_t>(
+      &record_vtable_04_args3);
+  std::memcpy(vtable.data() + 0x04, &method04, sizeof(method04));
+  dispatch_vtable_04_args3_40e2c0(
+      object.data(), 0x11223344U, 0x01020304U, 0x00000005U);
+  expect_equal(load_u32(object, 0x40), 0x1224364dU);
+
+  const auto method10 = reinterpret_cast<std::uintptr_t>(&record_vtable_10);
+  std::memcpy(vtable.data() + 0x10, &method10, sizeof(method10));
+  dispatch_vtable_10_46dbfc(object.data());
+  expect_equal(load_u32(object, 0x38), 1U);
+  expect_equal(load_u32(object, 0x3c), 0x11223344U);
+
   callback_count_480580 = 0;
   set_callback_480580(nullptr);
   expect_equal(optional_callback_480580(), 1);
@@ -205,6 +251,14 @@ int main() {
   expect_equal(optional_callback_480580(), 1);
   expect_equal(callback_count_480580, 1);
   set_callback_480580(nullptr);
+
+  callback_count_403380 = 0;
+  repeat_callback_403380(0x11223344U, 0x55667788U, 0,
+                         &callback_403380);
+  expect_equal(callback_count_403380, 0);
+  repeat_callback_403380(0x11223344U, 0x55667788U, 3,
+                         &callback_403380);
+  expect_equal(callback_count_403380, 3);
 
   seed_differential_wrapper_global_state(0x0041957fU);
   initialize_fixed_zero_state_41957f();

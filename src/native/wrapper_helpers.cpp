@@ -44,6 +44,28 @@ __declspec(naked) void call_thiscall_u32_raw(
     ret 12
   }
 }
+
+__declspec(naked) void call_thiscall_noargs_raw(void*, void*) {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    mov ecx, dword ptr [esp + 8]
+    call eax
+    ret 8
+  }
+}
+
+__declspec(naked) void call_thiscall_u32x3_raw(
+    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) {
+  __asm {
+    push dword ptr [esp + 20]
+    push dword ptr [esp + 20]
+    push dword ptr [esp + 20]
+    mov eax, dword ptr [esp + 16]
+    mov ecx, dword ptr [esp + 20]
+    call eax
+    ret 20
+  }
+}
 #endif
 
 void* clear_six_stride_and_return_4731ec(void* object) noexcept {
@@ -179,6 +201,45 @@ void dispatch_vtable_38_472b60(
   const auto method = reinterpret_cast<void (*)(void*, std::uint32_t)>(
       method_address);
   method(object, argument);
+#endif
+}
+
+void repeat_callback_403380(std::uint32_t, std::uint32_t,
+                            std::int32_t count,
+                            Callback403380 callback) noexcept {
+  while (--count >= 0) callback();
+}
+
+void dispatch_vtable_04_args3_40e2c0(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + 0x04U),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  call_thiscall_u32x3_raw(
+      reinterpret_cast<void*>(method_address), object, first, second, third);
+#else
+  const auto method = reinterpret_cast<void (*)(
+      void*, std::uint32_t, std::uint32_t, std::uint32_t)>(method_address);
+  method(object, first, second, third);
+#endif
+}
+
+void dispatch_vtable_10_46dbfc(void* object) noexcept {
+  static_cast<std::uint32_t*>(object)[0x0eU] = 1U;
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + 0x10U),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  call_thiscall_noargs_raw(reinterpret_cast<void*>(method_address), object);
+#else
+  const auto method = reinterpret_cast<void (*)(void*)>(method_address);
+  method(object);
 #endif
 }
 

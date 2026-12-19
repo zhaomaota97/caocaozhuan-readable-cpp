@@ -670,3 +670,13 @@ address	state	source	behaviour
 0x00418AA0	differential-verified	src/native/wrapper_helpers.cpp	Identity wrapper for object offset four
 0x0041F838	differential-verified	src/native/wrapper_helpers.cpp	Match one and the global word against the fixed string at 0x497A78
 0x00449CD2	differential-verified	src/native/wrapper_helpers.cpp	Write seven into 0x4B3D08 when the global byte at 0x4AC63C equals three
+0x00403380	differential-verified	src/native/wrapper_helpers.cpp	Call the supplied callback while decrementing until the count becomes negative
+0x0040E2C0	differential-verified	src/native/wrapper_helpers.cpp	Forward three arguments through the virtual method at vtable offset 0x04
+0x0046DBFC	differential-verified	src/native/wrapper_helpers.cpp	Set object field 0x38 and dispatch the virtual method at vtable offset 0x10
+0x0041DE30	differential-verified	src/native/scalar_fields.cpp	Query selector zero with the optional byte doubling flag
+0x0041DE70	differential-verified	src/native/scalar_fields.cpp	Query selector one with the optional byte doubling flag
+0x0041DEB0	differential-verified	src/native/scalar_fields.cpp	Query selector two with the optional byte doubling flag
+0x0041DEF0	differential-verified	src/native/scalar_fields.cpp	Query selector four with the optional byte doubling flag
+0x0041DF30	differential-verified	src/native/scalar_fields.cpp	Query selector three with the optional byte doubling flag
+0x004758D0	differential-verified	src/native/text_scanning.cpp	Forward signed-radix formatting and discard the returned cursor
+0x0042AA80	differential-verified	src/native/scalar_fields.cpp	Initialize selector word 0x3000, clear byte 0x04 and return the object

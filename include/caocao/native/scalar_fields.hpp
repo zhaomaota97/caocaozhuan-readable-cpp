@@ -189,6 +189,7 @@ void increment_byte_418e30(void* object) noexcept;
 
 void* clear_word_42a970(void* object) noexcept;
 void* set_word_ffff_42aab0(void* object) noexcept;
+void* initialize_selector_word_42aa80(void* object) noexcept;
 void clear_word_42abf0(void* object) noexcept;
 void* clear_byte_42b4f0(void* object) noexcept;
 
@@ -308,6 +309,16 @@ std::uint32_t selector_byte_or_word_406d87(
 std::uint8_t doubled_selector_byte_40709a(
     const void* object, std::uint32_t selector,
     std::uint32_t double_value) noexcept;
+void query_doubled_selector_0_41de30(
+    const void* object, std::uint32_t double_value) noexcept;
+void query_doubled_selector_1_41de70(
+    const void* object, std::uint32_t double_value) noexcept;
+void query_doubled_selector_2_41deb0(
+    const void* object, std::uint32_t double_value) noexcept;
+void query_doubled_selector_4_41def0(
+    const void* object, std::uint32_t double_value) noexcept;
+void query_doubled_selector_3_41df30(
+    const void* object, std::uint32_t double_value) noexcept;
 std::uint8_t* copy_nondigits_407757(void* object) noexcept;
 void masked_byte_copy_430a07(
     std::uint8_t* output, const std::uint8_t* source,

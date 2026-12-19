@@ -2103,3 +2103,14 @@ match-fixed-string-41f838	0x0041F838	0x1	0x1234	0	0	0	0	0	0	0	0	0	0x00497AE0	0x1
 no-match-fixed-string-41f838	0x0041F838	0x2	0x1234	0	0	0	0	0	0	0	0	0	0x00497AE0	0x1234
 store-seven-449cd2	0x00449CD2	0	0	0	0	0	0	0	0	0	0	0	0x004AC63C	0x3
 preserve-449cd2	0x00449CD2	0	0	0	0	0	0	0	0	0	0	0	0x004AC63C	0x2
+vtable-dispatch-04-40e2c0	0x0040E2C0	0x11223344	0x01020304	0x5	0	0	0
+vtable-dispatch-10-46dbfc	0x0046DBFC	0	0	0
+repeat-callback-zero-403380	0x00403380	0	0	0
+repeat-callback-three-403380	0x00403380	0	0	3
+query-selector-zero-41de30	0x0041DE30	0	0	0
+query-selector-one-41de70	0x0041DE70	1	0	0
+query-selector-two-41deb0	0x0041DEB0	0	0	0
+query-selector-four-41def0	0x0041DEF0	1	0	0
+query-selector-three-41df30	0x0041DF30	0	0	0
+format-signed-4758d0	0x004758D0	0xFFFFFFFF	0	0xA	0	0	0	0x10
+initialize-selector-word-42aa80	0x0042AA80	0	0	0

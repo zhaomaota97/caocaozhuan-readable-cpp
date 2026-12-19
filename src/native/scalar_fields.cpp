@@ -792,6 +792,13 @@ void* set_word_ffff_42aab0(void* object) noexcept {
   return object;
 }
 
+void* initialize_selector_word_42aa80(void* object) noexcept {
+  (void)set_word_ffff_42aab0(object);
+  store_u8(object, 0x04, 0);
+  store_u16(object, 0x00, 0x3000U);
+  return object;
+}
+
 void clear_word_42abf0(void* object) noexcept {
   store_u16(object, 0x28, 0);
 }
@@ -1263,6 +1270,31 @@ std::uint8_t doubled_selector_byte_40709a(
   }
   if (double_value != 0) value <<= 1U;
   return static_cast<std::uint8_t>(value);
+}
+
+void query_doubled_selector_0_41de30(
+    const void* object, std::uint32_t double_value) noexcept {
+  (void)doubled_selector_byte_40709a(object, 0U, double_value);
+}
+
+void query_doubled_selector_1_41de70(
+    const void* object, std::uint32_t double_value) noexcept {
+  (void)doubled_selector_byte_40709a(object, 1U, double_value);
+}
+
+void query_doubled_selector_2_41deb0(
+    const void* object, std::uint32_t double_value) noexcept {
+  (void)doubled_selector_byte_40709a(object, 2U, double_value);
+}
+
+void query_doubled_selector_4_41def0(
+    const void* object, std::uint32_t double_value) noexcept {
+  (void)doubled_selector_byte_40709a(object, 4U, double_value);
+}
+
+void query_doubled_selector_3_41df30(
+    const void* object, std::uint32_t double_value) noexcept {
+  (void)doubled_selector_byte_40709a(object, 3U, double_value);
 }
 
 std::uint8_t* copy_nondigits_407757(void* object) noexcept {

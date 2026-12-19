@@ -203,8 +203,10 @@ std::vector<Vector> load_vectors(const char* path) {
 }
 
 std::uint32_t callback_count_480580 = 0;
+std::uint32_t callback_count_403380 = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
+void callback_403380() noexcept { ++callback_count_403380; }
 
 #if defined(_M_IX86)
 __declspec(naked) void store_argument_38() {
@@ -214,10 +216,41 @@ __declspec(naked) void store_argument_38() {
     ret 4
   }
 }
+
+__declspec(naked) void record_vtable_04_args3() {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    add eax, dword ptr [esp + 8]
+    add eax, dword ptr [esp + 12]
+    mov dword ptr [ecx + 0x40], eax
+    ret 12
+  }
+}
+
+__declspec(naked) void record_vtable_10() {
+  __asm {
+    mov dword ptr [ecx + 0x3c], 0x11223344
+    ret
+  }
+}
 #else
 void store_argument_38(void* object, std::uint32_t argument) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x38, &argument,
               sizeof(argument));
+}
+
+void record_vtable_04_args3(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  const auto value = first + second + third;
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x40, &value,
+              sizeof(value));
+}
+
+void record_vtable_10(void* object) noexcept {
+  constexpr std::uint32_t value = 0x11223344U;
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x3c, &value,
+              sizeof(value));
 }
 #endif
 
@@ -646,6 +679,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(clear_word_42a970(self)), self)};
     case 0x0042AAB0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(set_word_ffff_42aab0(self)), self)};
+    case 0x0042AA80: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(
+            initialize_selector_word_42aa80(self)), self)};
     case 0x0042ABF0: clear_word_42abf0(self); return {address, kVoid, 0};
     case 0x0042B4F0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(clear_byte_42b4f0(self)), self)};
@@ -1216,6 +1252,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             static_cast<std::uint8_t*>(argument_buffers[1]),
             vector.argument2)),
         argument_buffers[1])};
+    case 0x004758D0:
+      format_signed_radix_4758d0(
+          vector.argument0,
+          static_cast<std::uint8_t*>(argument_buffers[1]),
+          vector.argument2);
+      return {address, kVoid, 0};
     case 0x0047FD40: return {address, kU32,
         scan_option_flags_47fd40(
             static_cast<const char**>(argument_buffers[0]))};
@@ -1434,6 +1476,21 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040709A: return {address, kU8,
         doubled_selector_byte_40709a(self, vector.argument0,
                                      vector.argument1)};
+    case 0x0041DE30:
+      query_doubled_selector_0_41de30(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x0041DE70:
+      query_doubled_selector_1_41de70(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x0041DEB0:
+      query_doubled_selector_2_41deb0(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x0041DEF0:
+      query_doubled_selector_4_41def0(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x0041DF30:
+      query_doubled_selector_3_41df30(self, vector.argument0);
+      return {address, kVoid, 0};
     case 0x00407757: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(copy_nondigits_407757(self)), self)};
     case 0x00430A07:
@@ -1533,6 +1590,18 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       return {address, kVoid, 0};
     case 0x00472B60:
       dispatch_vtable_38_472b60(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x00403380:
+      repeat_callback_403380(
+          vector.argument0, vector.argument1,
+          static_cast<std::int32_t>(vector.argument2), &callback_403380);
+      return {address, kVoid, 0};
+    case 0x0040E2C0:
+      dispatch_vtable_04_args3_40e2c0(
+          self, vector.argument0, vector.argument1, vector.argument2);
+      return {address, kVoid, 0};
+    case 0x0046DBFC:
+      dispatch_vtable_10_46dbfc(self);
       return {address, kVoid, 0};
     case 0x00480580:
       return {address, kU32, optional_callback_480580()};
@@ -1674,15 +1743,33 @@ int main(int argc, char** argv) {
       const auto table = reinterpret_cast<std::uintptr_t>(fake_vtable.data());
       std::memcpy(object.data(), &table, sizeof(table));
     }
+    if (vector.address == 0x0040E2C0U) {
+      const auto method = reinterpret_cast<std::uintptr_t>(
+          &record_vtable_04_args3);
+      std::memcpy(fake_vtable.data() + 0x04, &method, sizeof(method));
+      const auto table = reinterpret_cast<std::uintptr_t>(fake_vtable.data());
+      std::memcpy(object.data(), &table, sizeof(table));
+    }
+    if (vector.address == 0x0046DBFCU) {
+      const auto method = reinterpret_cast<std::uintptr_t>(&record_vtable_10);
+      std::memcpy(fake_vtable.data() + 0x10, &method, sizeof(method));
+      const auto table = reinterpret_cast<std::uintptr_t>(fake_vtable.data());
+      std::memcpy(object.data(), &table, sizeof(table));
+    }
     if (vector.address == 0x00480580U) {
       callback_count_480580 = 0;
       caocao::native::set_callback_480580(&callback_480580);
     }
+    if (vector.address == 0x00403380U) callback_count_403380 = 0;
     const Row row = invoke(vector, object, argument_pointers);
     if (vector.address == 0x00462650U) {
       std::memset(object.data(), 0, 8);
     }
     if (vector.address == 0x00472B60U) {
+      std::memset(object.data(), 0, sizeof(std::uint32_t));
+    }
+    if (vector.address == 0x0040E2C0U ||
+        vector.address == 0x0046DBFCU) {
       std::memset(object.data(), 0, sizeof(std::uint32_t));
     }
     std::uint32_t indirect_argument0_offset_after_call = 0xffffffffU;
@@ -1820,6 +1907,9 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x00480580U) {
       std::cout << std::setw(8) << callback_count_480580;
+    }
+    if (vector.address == 0x00403380U) {
+      std::cout << std::setw(8) << callback_count_403380;
     }
     const auto queue = caocao::native::input_queue_state_snapshot();
     std::cout << std::setw(8) << queue.count;
