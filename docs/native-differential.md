@@ -1533,3 +1533,24 @@ python tools\run_palette_blend_differential.py `
 
 This suite passes with output SHA-256
 `227506170ad4a950e342ae5381e7c43731fff78fe504e72837f026412433f1af`.
+
+The reverse-palette suite verifies `0x0047FAD0`, `0x0042FB10` and
+`0x0042FCC6` with fourteen native snapshots. It compares the returned byte and
+the complete post-call `0x300` palette and `0x1000` reverse-lookup buffers. The
+nearest-palette vectors cover each dominant channel, low and high values and
+the native `10..245` boundaries; reverse-table vectors compare every generated
+lookup byte for three deterministic palettes. The first implementation was
+corrected by disassembly and native output: channel differences are absolute,
+while the standalone `0x0047FAD0` helper is directionally saturated. Run it
+with:
+
+```powershell
+python tools\run_palette_reverse_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\palette_reverse_probe.exe `
+  --output verification\palette-reverse.json
+```
+
+This suite passes with output SHA-256
+`e6c29fce5a50a371937e19fa4b30089b1b60aafad586f3cadbd8c1c41b0648e2`.

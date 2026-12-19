@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "palette-reverse",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "baac53415fff40af6440cba37ae895aae25dcc9cb417f8ef6fbc5c774c089ddb",
+  "vectorCount": 14,
+  "outputSha256": "e6c29fce5a50a371937e19fa4b30089b1b60aafad586f3cadbd8c1c41b0648e2",
+  "functions": [
+    "0x0047FAD0",
+    "0x0042FB10",
+    "0x0042FCC6"
+  ]
+}

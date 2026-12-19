@@ -1,0 +1,15 @@
+case	function	palette_seed	lookup_seed	first	second	third
+difference-lower	47FAD0	12	34	40	10	00
+difference-equal	47FAD0	12	35	10	10	00
+difference-upper	47FAD0	12	36	10	40	00
+difference-extremes	47FAD0	12	37	FF	00	00
+nearest-black	42FB10	20	40	00	00	00
+nearest-white	42FB10	21	41	0F	0F	0F
+nearest-red	42FB10	22	42	0F	03	04
+nearest-green	42FB10	23	43	02	0E	05
+nearest-blue	42FB10	24	44	01	06	0D
+nearest-tie-dominant	42FB10	25	45	0A	0A	03
+nearest-high-values	42FB10	26	46	FA	03	C8
+rebuild-seed-zero	42FCC6	00	47	00	00	00
+rebuild-seed-one	42FCC6	10	48	00	00	00
+rebuild-seed-high	42FCC6	F0	49	00	00	00

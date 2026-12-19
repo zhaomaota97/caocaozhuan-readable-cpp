@@ -1014,6 +1014,16 @@ if(BUILD_TESTING)
     tests/support/palette_blend_probe.cpp)
   target_link_libraries(palette_blend_probe PRIVATE caocao_core)
 
+  add_executable(palette_reverse_test tests/palette_reverse_test.cpp)
+  target_link_libraries(palette_reverse_test PRIVATE caocao_core)
+  target_compile_definitions(palette_reverse_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME palette_reverse COMMAND palette_reverse_test)
+
+  add_executable(palette_reverse_probe
+    tests/support/palette_reverse_probe.cpp)
+  target_link_libraries(palette_reverse_probe PRIVATE caocao_core)
+
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)
   add_test(NAME import_thunks COMMAND import_thunks_test)

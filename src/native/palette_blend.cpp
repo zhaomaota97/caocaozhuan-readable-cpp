@@ -24,6 +24,68 @@ PaletteBlendState& palette_blend_state() noexcept { return state; }
 
 void reset_palette_blend_state() noexcept { state = {}; }
 
+std::uint8_t nearest_palette_index_42fb10(
+    const std::uint8_t* rgb, const std::uint8_t* palette) noexcept {
+  std::uint8_t source_level = 0;
+  std::size_t source_dominant = 0;
+  for (std::size_t channel = 0; channel < 3U; ++channel) {
+    if (source_level < rgb[channel]) {
+      source_dominant = channel;
+      source_level = rgb[channel];
+    }
+  }
+
+  std::uint32_t best_maximum_difference = 0xffffU;
+  std::uint32_t best_total_difference = 0xffffU;
+  std::uint8_t best_index = 0;
+  for (std::uint32_t index = 10U; index <= 0xf5U; ++index) {
+    std::uint32_t maximum_difference = 0;
+    std::uint32_t total_difference = 0;
+    std::uint8_t palette_level = 0;
+    std::size_t palette_dominant = 0;
+    const auto palette_offset = static_cast<std::size_t>(index) * 3U;
+    for (std::size_t channel = 0; channel < 3U; ++channel) {
+      const auto palette_value = palette[palette_offset + channel];
+      const auto source_value = static_cast<std::uint32_t>(rgb[channel]);
+      const auto candidate_value =
+          static_cast<std::uint32_t>(palette_value);
+      const auto difference = source_value >= candidate_value
+                                  ? source_value - candidate_value
+                                  : candidate_value - source_value;
+      if (maximum_difference < difference) maximum_difference = difference;
+      total_difference += difference;
+      if (palette_level < palette_value) {
+        palette_dominant = channel;
+        palette_level = palette_value;
+      }
+    }
+    if (maximum_difference <= best_maximum_difference &&
+        total_difference <= best_total_difference &&
+        source_dominant == palette_dominant) {
+      best_index = static_cast<std::uint8_t>(index);
+      best_maximum_difference = maximum_difference;
+      best_total_difference = total_difference;
+    }
+  }
+  return best_index;
+}
+
+void rebuild_reverse_palette_42fcc6(const std::uint8_t* palette) noexcept {
+  for (std::uint32_t red = 0; red < 0x10U; ++red) {
+    for (std::uint32_t green = 0; green < 0x10U; ++green) {
+      for (std::uint32_t blue = 0; blue < 0x10U; ++blue) {
+        const std::array<std::uint8_t, 3> rgb{
+            static_cast<std::uint8_t>(red),
+            static_cast<std::uint8_t>(green),
+            static_cast<std::uint8_t>(blue)};
+        const auto lookup_index = red * 0x100U + green * 0x10U + blue;
+        state.lookup_4b1b28[lookup_index] =
+            nearest_palette_index_42fb10(rgb.data(), palette);
+      }
+    }
+  }
+}
+
 void blend_indexed_bitmap_42fd5a(
     std::int32_t width, std::int32_t height, const std::uint8_t* mask,
     const std::uint8_t* source, std::uint8_t* destination,
