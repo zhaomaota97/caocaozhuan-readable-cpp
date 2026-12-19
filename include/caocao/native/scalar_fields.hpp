@@ -50,6 +50,14 @@ void store_clamped_u32_40e1a0(void* object, std::uint32_t value) noexcept;
 void add_to_clamped_value_40dbed(void* object, std::uint32_t value) noexcept;
 void subtract_from_clamped_value_40dc23(void* object,
                                         std::uint32_t value) noexcept;
+std::uint8_t find_packed_triplet_40d6bf(
+    const void* object, std::uint32_t packed) noexcept;
+std::uint32_t triplet_table_has_free_entry_40d931(
+    const void* object) noexcept;
+void enable_global_triplet_bits_40dba3(
+    const void* object, std::uint32_t mask) noexcept;
+void disable_global_triplet_bits_40dbc6(
+    const void* object, std::uint32_t mask) noexcept;
 void add_to_u32_pair_40fc3b(void* object, std::uint32_t value) noexcept;
 std::uint32_t object_bit_is_clear_41a028(const void* object,
                                         std::uint32_t bit) noexcept;

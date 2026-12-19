@@ -21,6 +21,7 @@ struct GlobalStateSnapshot {
   std::uint32_t value_4ae4bc;
   std::uint32_t value_4b69b0;
   std::uint32_t value_4b69b4;
+  std::uint16_t value_4b0770;
   std::uint16_t value_4b0772;
   std::uint8_t value_4ae4b8;
   std::uint8_t value_4aab90;
@@ -80,6 +81,8 @@ void clear_initialization_globals_4297a8() noexcept;
 void clear_global_492e20() noexcept;
 void clear_global_492e08() noexcept;
 void clear_global_4ae4bc() noexcept;
+std::uint16_t read_global_4b0770() noexcept;
+void write_global_4b0770(std::uint16_t value) noexcept;
 void discard_global_word_4b0772() noexcept;
 void initialize_global_pair_4b69b0() noexcept;
 void clear_global_byte_4ae4b8_42b302() noexcept;

@@ -2050,3 +2050,8 @@ add-clamped-40dbed-wrap	0x0040DBED	0x0A	0	0	0	0	0	0	0	1	0x0C	0xFFFFFFFE
 subtract-clamped-40dc23-normal	0x0040DC23	0x28	0	0	0	0	0	0	0	1	0x0C	0x00000064
 subtract-clamped-40dc23-equal	0x0040DC23	0x28	0	0	0	0	0	0	0	1	0x0C	0x00000028
 subtract-clamped-40dc23-greater	0x0040DC23	0x32	0	0	0	0	0	0	0	1	0x0C	0x00000028
+find-packed-triplet-40d6bf-present	0x0040D6BF	0x00232221	0	0	0	0	0	0	0	1	28	0x00232221
+find-packed-triplet-40d6bf-missing	0x0040D6BF	0x00242221	0	0	0	0	0	0	0	1	28	0x00232221
+triplet-table-present-40d931	0x0040D931	0	0	0	0	0	0	0	0	0	0
+enable-global-bits-40dba3	0x0040DBA3	0xA1B20500	0	0	0	0	0	0	0	1	0	0x00001234	0x004B0770	0x00000800
+disable-global-bits-40dbc6	0x0040DBC6	0x11220300	0	0	0	0	0	0	0	1	0	0x00001734	0x004B0770	0x00000800

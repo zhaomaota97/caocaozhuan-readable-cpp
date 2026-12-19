@@ -841,6 +841,16 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             static_cast<const std::uint8_t*>(argument_buffers[0]))};
     case 0x0040D6E0: return {address, kU8,
         count_non_ff_entries_40d6e0(self)};
+    case 0x0040D6BF: return {address, kU8,
+        find_packed_triplet_40d6bf(self, vector.argument0)};
+    case 0x0040D931: return {address, kU32,
+        triplet_table_has_free_entry_40d931(self)};
+    case 0x0040DBA3:
+      enable_global_triplet_bits_40dba3(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x0040DBC6:
+      disable_global_triplet_bits_40dbc6(self, vector.argument0);
+      return {address, kVoid, 0};
     case 0x0040D73B: return {address, kU8,
         count_matching_entries_40d73b(self, vector.argument0)};
     case 0x00468C7D: return {address, kU32,
@@ -1599,6 +1609,8 @@ int main(int argc, char** argv) {
     std::cout << std::setw(8) << globals.value_4ae4bc;
     std::cout << std::setw(8) << globals.value_4b69b0;
     std::cout << std::setw(8) << globals.value_4b69b4;
+    std::cout << std::setw(4) << static_cast<unsigned>(
+        globals.value_4b0770);
     std::cout << std::setw(4) << static_cast<unsigned>(
         globals.value_4b0772);
     for (const std::uint8_t value : {

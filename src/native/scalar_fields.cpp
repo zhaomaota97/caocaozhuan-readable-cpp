@@ -1,5 +1,7 @@
 #include <caocao/native/scalar_fields.hpp>
 
+#include <caocao/native/game_globals.hpp>
+
 #include <cstring>
 
 namespace caocao::native {
@@ -333,6 +335,28 @@ void subtract_from_clamped_value_40dc23(void* object,
   store_clamped_u32_40e1a0(
       object, unsigned_saturating_subtract_47fa9e(
                   load_u32(object, 0x0c), value));
+}
+
+std::uint8_t find_packed_triplet_40d6bf(
+    const void* object, std::uint32_t packed) noexcept {
+  return find_triplet_40d623(object, packed, packed >> 8U, packed >> 16U);
+}
+
+std::uint32_t triplet_table_has_free_entry_40d931(
+    const void* object) noexcept {
+  return count_non_ff_entries_40d6e0(object) == 200U ? 0U : 1U;
+}
+
+void enable_global_triplet_bits_40dba3(
+    const void* object, std::uint32_t mask) noexcept {
+  write_global_4b0770(static_cast<std::uint16_t>(
+      load_u16(object, 0x00) | static_cast<std::uint16_t>(mask)));
+}
+
+void disable_global_triplet_bits_40dbc6(
+    const void* object, std::uint32_t mask) noexcept {
+  write_global_4b0770(static_cast<std::uint16_t>(
+      load_u16(object, 0x00) & static_cast<std::uint16_t>(~mask)));
 }
 
 void add_to_u32_pair_40fc3b(void* object, std::uint32_t value) noexcept {

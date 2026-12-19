@@ -31,6 +31,7 @@ std::uint32_t global_492e08 = 0x00492e08U;
 std::uint32_t global_4ae4bc = 0x004ae4bcU;
 std::uint32_t global_4b69b0 = 0x004b69b0U;
 std::uint32_t global_4b69b4 = 0x000069b4U;
+std::uint16_t global_4b0770 = 0;
 std::uint16_t global_4b0772 = 0x0772U;
 std::uint8_t global_4ae4b8 = 0x5aU;
 std::uint8_t global_4aab90 = 0x5aU;
@@ -187,6 +188,14 @@ void clear_global_492e08() noexcept {
 
 void clear_global_4ae4bc() noexcept {
   global_4ae4bc = 0;
+}
+
+std::uint16_t read_global_4b0770() noexcept {
+  return global_4b0770;
+}
+
+void write_global_4b0770(std::uint16_t value) noexcept {
+  global_4b0770 = value;
 }
 
 void discard_global_word_4b0772() noexcept {
@@ -457,6 +466,7 @@ void set_differential_global_value(std::uint32_t address,
     case 0x004ae4c0U: global_4ae4c0 = value; break;
     case 0x00497ae0U: global_497ae0 = static_cast<std::uint16_t>(value); break;
     case 0x00498070U: global_498070 = value; break;
+    case 0x004b0770U: global_4b0770 = static_cast<std::uint16_t>(value); break;
     case 0x004b422cU:
       global_4b422c = static_cast<std::uint8_t>(value);
       global_4b422d = static_cast<std::uint8_t>(value >> 8U);
@@ -483,7 +493,7 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
   return {global_4bc014, global_4bcb88, global_48ecd4, global_4bcc48,
           global_4abf98, global_4af4bc, global_498074, global_4ae4c0,
           global_497ae0, global_492e20, global_492e08, global_4ae4bc,
-          global_4b69b0, global_4b69b4, global_4b0772,
+          global_4b69b0, global_4b69b4, global_4b0770, global_4b0772,
           global_4ae4b8, global_4aab90, global_4aeb48, global_4aab78,
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
           global_4af488, global_4a1120, global_498070, global_4b422c,

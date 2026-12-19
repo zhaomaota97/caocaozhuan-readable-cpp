@@ -1,4 +1,5 @@
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/game_globals.hpp>
 
 #include <array>
 #include <cstdint>
@@ -64,6 +65,30 @@ int main() {
   std::memcpy(&clamped_value, object.data() + 0x0c, sizeof(clamped_value));
   expect_equal(clamped_value, 0U);
 
+  object.fill(0xcc);
+  object[0x13 + 5 * 3] = 0x21;
+  object[0x14 + 5 * 3] = 0x22;
+  object[0x15 + 5 * 3] = 0x23;
+  expect_equal(find_packed_triplet_40d6bf(object.data(), 0x00232221U), 5U);
+  expect_equal(find_packed_triplet_40d6bf(object.data(), 0x00242221U), 200U);
+
+  object.fill(0xff);
+  expect_equal(triplet_table_has_free_entry_40d931(object.data()), 1U);
+  for (std::uint32_t index = 0; index < 200; ++index) {
+    object[0x13 + index * 3] = 0;
+  }
+  expect_equal(triplet_table_has_free_entry_40d931(object.data()), 0U);
+  object[0x13 + 199 * 3] = 0xff;
+  expect_equal(triplet_table_has_free_entry_40d931(object.data()), 1U);
+
+  object[0x00] = 0x34;
+  object[0x01] = 0x12;
+  write_global_4b0770(0x0800U);
+  enable_global_triplet_bits_40dba3(object.data(), 0xa1b20500U);
+  expect_equal(read_global_4b0770(), 0x1734U);
+  disable_global_triplet_bits_40dbc6(object.data(), 0x11220300U);
+  expect_equal(read_global_4b0770(), 0x1034U);
+
   store_indexed_u32_4184d1(object.data(), 3, 0x11223344U);
   std::uint32_t value = 0;
   std::memcpy(&value, object.data() + 0x44, sizeof(value));
@@ -106,6 +131,7 @@ int main() {
 
   put_u32(object, 0x10, 0xffffffffU);
   put_u32(object, 0x14, 0xffffffffU);
+  object[0x18] = 0xcc;
   if (clear_u32_pair_41f980(object.data()) != object.data()) std::abort();
   expect_byte(object, 0x10, 0x00);
   expect_byte(object, 0x17, 0x00);

@@ -147,6 +147,10 @@ CALL_SPECS = {
     0x0042852F: (False, 1, 0, V),
     0x00435CD1: (False, 1, 0, U32),
     0x0040D6E0: (True, 0, 0, U8),
+    0x0040D6BF: (True, 1, 4, U8),
+    0x0040D931: (True, 0, 0, U32),
+    0x0040DBA3: (True, 1, 4, V),
+    0x0040DBC6: (True, 1, 4, V),
     0x0040D73B: (True, 1, 4, U8),
     0x00468C7D: (False, 2, 0, U32),
     0x0041EDF7: (False, 3, 0, V),
@@ -698,6 +702,49 @@ const specs = __SPECS__;
 const keepAlive = [];
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 
+function muteNativeAudioImports() {
+  const noAudio = new NativeCallback(() => 0, 'int', [], 'mscdecl');
+  const noSound = new NativeCallback(
+      () => 0, 'int', ['pointer', 'uint'], 'stdcall');
+  const noMci = new NativeCallback(
+      () => 0, 'int', ['uint', 'uint', 'uint', 'uint'], 'stdcall');
+  keepAlive.push(noAudio, noSound, noMci);
+
+  const ntHeaders = moduleBase.add(moduleBase.add(0x3c).readU32()).add(4);
+  const optionalHeader = ntHeaders.add(20);
+  const importDirectory = optionalHeader.add(0x60 + 8);
+  const importRva = importDirectory.readU32();
+  if (importRva === 0) throw new Error('Ekd5.exe has no import directory');
+
+  for (let descriptor = moduleBase.add(importRva); ; descriptor = descriptor.add(20)) {
+    const nameRva = descriptor.add(12).readU32();
+    if (nameRva === 0) break;
+    const dllName = moduleBase.add(nameRva).readUtf8String().toLowerCase();
+    if (dllName !== 'winmm.dll' && dllName !== 'koeicda.dll') continue;
+
+    const lookupRva = descriptor.readU32();
+    const firstThunkRva = descriptor.add(16).readU32();
+    const lookup = moduleBase.add(lookupRva !== 0 ? lookupRva : firstThunkRva);
+    const iat = moduleBase.add(firstThunkRva);
+    for (let index = 0; ; index += 1) {
+      const thunk = lookup.add(index * 4).readU32();
+      if (thunk === 0) break;
+      let replacement = noAudio;
+      if (dllName === 'winmm.dll') {
+        if ((thunk & 0x80000000) !== 0) {
+          throw new Error('unexpected WINMM ordinal import');
+        }
+        const importedName = moduleBase.add((thunk & 0x7FFFFFFF) + 2)
+            .readUtf8String();
+        replacement = importedName === 'sndPlaySoundA' ? noSound : noMci;
+      }
+      iat.add(index * 4).writePointer(replacement);
+    }
+  }
+}
+
+muteNativeAudioImports();
+
 function makeWrapper(address, thiscall, argc, calleeCleanup) {
   const trampoline = Memory.alloc(32);
   keepAlive.push(trampoline);
@@ -821,6 +868,8 @@ function snapshot(vector) {
         vector.global_edit_address - 0x400000);
     if (vector.global_edit_address === 0x4AC63C) {
       globalAddress.writeU8(vector.global_edit_value & 0xFF);
+    } else if (vector.global_edit_address === 0x4B0770) {
+      globalAddress.writeU16(vector.global_edit_value & 0xFFFF);
     } else {
       globalAddress.writeU32(vector.global_edit_value);
     }
@@ -969,6 +1018,8 @@ function snapshot(vector) {
   for (const address of [0x492E20, 0x492E08, 0x4AE4BC, 0x4B69B0, 0x4B69B4]) {
     memory += hex8(moduleBase.add(address - 0x400000).readU32());
   }
+  memory += moduleBase.add(0x4B0770 - 0x400000).readU16()
+      .toString(16).padStart(4, '0');
   memory += moduleBase.add(0x4B0772 - 0x400000).readU16()
       .toString(16).padStart(4, '0');
   for (const address of [0x4AE4B8, 0x4AAB90, 0x4AEB48, 0x4AAB78,
@@ -1123,6 +1174,7 @@ moduleBase.add(0x492E08 - 0x400000).writeU32(0x492E08);
 moduleBase.add(0x4AE4BC - 0x400000).writeU32(0x4AE4BC);
 moduleBase.add(0x4B69B0 - 0x400000).writeU32(0x4B69B0);
 moduleBase.add(0x4B69B4 - 0x400000).writeU32(0x69B4);
+moduleBase.add(0x4B0770 - 0x400000).writeU16(0);
 moduleBase.add(0x4B0772 - 0x400000).writeU16(0x0772);
 for (const address of [0x4AE4B8, 0x4AAB90, 0x4AEB48, 0x4AAB78,
                        0x4AF4B8, 0x4AE4D8, 0x4AF4A0, 0x4AEB60,
