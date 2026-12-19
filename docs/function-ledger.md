@@ -272,6 +272,7 @@
 | `0x00437C7A` | Expand the four diagonal neighbor directions through the recovered offset table and preserve native call order | `action_write_diagonal_neighbors_437c7a` | `differential-verified` |
 | `0x00437CE9` | Sweep the complete map in native y-major and x-minor order, forwarding only the low byte of each argument | `action_write_entire_map_437ce9` | `differential-verified` |
 | `0x00436586` | Expand one of sixteen native range shapes, manage the secondary candidate list, and preserve the selected-or-last-candidate return behavior | `action_expand_range_shape_436586` | `differential-verified` |
+| `0x00437D59` | Scan the four cardinal neighbors and return one when the first occupied neighbor has a different native group classification, unless the selected action record carries marker `0x21` | `action_has_adjacent_opponent_437d59` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -1024,3 +1025,10 @@ for the non-blocked path, and appends the sentinel before scanning. The native
 trace proved that a sentinel with no matching target returns the last examined
 candidate; an empty list returns `0xFF`. Twenty-one snapshots cover every shape,
 the center path, invalid mode, candidate hit and candidate miss.
+
+The adjacent-opponent function `0x00437D59` adds one differential-verified
+function. It resolves the `0x48`-byte action record from the object's first
+32-bit field, returns zero when marker `0x21` is present, and otherwise checks
+the four cardinal coordinates for an occupied unit whose `0x00406710` group
+classification differs from the source object. Seven native snapshots compare
+the return value and complete dependency order.

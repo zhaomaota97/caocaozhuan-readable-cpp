@@ -1128,3 +1128,22 @@ python tools\run_action_range_expansion_differential.py `
 
 The suite passes with output SHA-256
 `220376e197352ac69b360226e7b56a33ed28698c0cb290de5a746d7d7d1b9baf`.
+
+The action-neighbor-relation suite isolates `0x00437D59` with seven native
+snapshots. It replaces action-index selection, marker lookup, neighbor stepping,
+the coordinate-pair copy, occupant lookup and group classification, then
+compares the return value and every ordered dependency call. Coverage includes
+the marker short circuit, empty and sentinel coordinates, first and second
+opposite-group hits, reversed group values, all same-group neighbors and a
+32-bit action-index value above the low-byte range:
+
+```powershell
+python tools\run_action_neighbor_relation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_neighbor_relation_test.exe `
+  --output verification\native-action-neighbor-relation.json
+```
+
+The suite passes with output SHA-256
+`19ed5f14ac17f23c3b5bc47ac846d852e9085472b2a4f6d7f3ed67d056b13192`.

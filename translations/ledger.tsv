@@ -913,3 +913,4 @@ address	state	source	behaviour
 0x00437C7A	differential-verified	src/native/action_tile_walk.cpp	Expand the four diagonal neighbor directions through the native offset table and preserve native call order
 0x00437CE9	differential-verified	src/native/action_tile_walk.cpp	Sweep the complete map in native y-major and x-minor order while forwarding the low bytes of marker, flags and blocked to the range writer
 0x00436586	differential-verified	src/native/action_tile_walk.cpp	Expand all sixteen native range-shape jump-table entries, reset or append to the secondary candidate list, and return the selected or last examined candidate with native low-byte semantics
+0x00437D59	differential-verified	src/native/action_neighbor_relation.cpp	Return one when a cardinal neighbor contains a unit from the opposite group, after the selected action record passes the marker 0x21 gate
