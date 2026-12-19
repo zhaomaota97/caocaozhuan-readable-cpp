@@ -354,6 +354,14 @@ std::uint32_t exchange_global_4bcc48(std::uint32_t value) noexcept {
   return previous;
 }
 
+std::uint32_t retry_heap_allocation_481000(std::uint32_t size) noexcept {
+  if (global_4bcc48 == 0) return 0;
+  using Callback = int(__cdecl*)(std::uint32_t);
+  const auto callback = reinterpret_cast<Callback>(
+      static_cast<std::uintptr_t>(global_4bcc48));
+  return callback(size) != 0 ? 1U : 0U;
+}
+
 std::uint32_t next_random_47fae7() noexcept {
   global_48ecd4 = global_48ecd4 * 0x41c64e6dU + 0x3039U;
   return (global_48ecd4 & 0x7fff0000U) >> 16U;

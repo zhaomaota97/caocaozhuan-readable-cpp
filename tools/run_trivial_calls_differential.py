@@ -648,6 +648,7 @@ CALL_SPECS = {
     0x00481600: (False, 0, 0, V),
     0x00481720: (False, 2, 0, V),
     0x00481750: (False, 2, 0, U32),
+    0x00481000: (False, 1, 0, U32),
     0x0040E2C0: (True, 3, 12, V),
     0x0046DBFC: (True, 0, 0, V),
     0x00472ED0: (True, 0, 0, PTR_OFFSET),
@@ -1161,6 +1162,23 @@ function snapshot(vector, invokeFunction = true) {
       };
     }
   }
+  let heapRetryGlobal481000 = null;
+  if (vector.address === 0x481000) {
+    const global = moduleBase.add(0x4BCC48 - 0x400000);
+    heapRetryGlobal481000 = {
+      global,
+      backup: global.readByteArray(4),
+    };
+    if (vector.argument2 === 3) {
+      global.writeU32(0);
+    } else {
+      const callback = new NativeCallback(argument =>
+          argument === vector.argument0 && vector.argument2 !== 2 ? 1 : 0,
+          'int', ['uint'], 'mscdecl');
+      keepAlive.push(callback);
+      global.writePointer(callback);
+    }
+  }
   const returned = invokeFunction
       ? spec[4](object, callArguments[0], callArguments[1],
                 callArguments[2], callArguments[3],
@@ -1190,6 +1208,10 @@ function snapshot(vector, invokeFunction = true) {
   if (stringCompareGlobal481750 !== null) {
     stringCompareGlobal481750.address.writeByteArray(
         stringCompareGlobal481750.backup);
+  }
+  if (heapRetryGlobal481000 !== null) {
+    heapRetryGlobal481000.global.writeByteArray(
+        heapRetryGlobal481000.backup);
   }
   let indirectArgument0OffsetAfterCall = 0xFFFFFFFF;
   if (hasIndirectArgument0) {

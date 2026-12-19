@@ -92,6 +92,7 @@
 | `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
 | `0x00483BC0` | Create the private heap and destroy it if region initialization fails | `initialize_startup_heap_483bc0` | `differential-verified` |
 | `0x00483EA0` | Initialize or append a 4 MiB private-heap region and its tables | `initialize_private_heap_483ea0` | `differential-verified` |
+| `0x00481000` | Dispatch the optional heap retry callback and return one on success | `retry_heap_allocation_481000` | `differential-verified` |
 
 The text-layout group has also passed 51 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window function
@@ -507,3 +508,10 @@ call's dynamic `0x2020`-byte descriptor insertion, both 4 MiB reservations, all
 1024 descriptor entries, and all sixteen committed page headers. Pointer fields
 and each page free-list pointer are normalized to their structural relationship
 before the complete descriptor and committed-memory hashes are compared.
+
+The heap retry dispatcher `0x00481000` passes three targeted native vectors:
+the callback is skipped when global `0x4BCC48` is null, a matching callback
+argument returns one even when the callback itself returns another non-zero
+value, and a callback returning zero is normalized to zero. The injected native
+callback verifies the exact 32-bit allocation size argument, while the C++
+probe checks the same paths and restores the shared global after each call.

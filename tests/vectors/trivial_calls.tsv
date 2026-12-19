@@ -2169,3 +2169,6 @@ codepage-init-zero-4834d0	0x004834D0	0	0	0	0	0	0	0	0	0	0	0	0x004BCFF0	0x00000001
 codepage-rebuild-gbk-4837d0	0x004837D0	0	0	0	0	0	0	0	0	0	0	0	0x004BCFF0	0x000003A8
 codepage-rebuild-latin1-4837d0	0x004837D0	0	0	0	0	0	0	0	0	0	0	0	0x004BCFF0	0x000001B5
 codepage-default-4839b0	0x004839B0	0	0	0
+heap-retry-callback-success-481000	0x00481000	0x0000007B	0	1
+heap-retry-callback-zero-481000	0x00481000	0x0000007B	0	2
+heap-retry-no-callback-481000	0x00481000	0x0000007B	0	3

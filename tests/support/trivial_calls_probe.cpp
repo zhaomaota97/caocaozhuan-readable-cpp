@@ -208,11 +208,19 @@ std::uint32_t callback_count_480580 = 0;
 std::uint32_t callback_count_403380 = 0;
 std::uint32_t callback_count_481720 = 0;
 std::uint32_t callback_count_481600 = 0;
+std::uint32_t callback_expected_481000 = 0;
+std::uint32_t callback_result_481000 = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
 void callback_481720() noexcept { ++callback_count_481720; }
 void callback_481600() noexcept { ++callback_count_481600; }
+int callback_481000(std::uint32_t argument) noexcept {
+  return callback_result_481000 != 0 &&
+                 argument == callback_expected_481000
+             ? 1
+             : 0;
+}
 std::uint8_t fold_ascii_481750(std::uint8_t value) noexcept {
   return static_cast<std::uint8_t>(
       value >= 0x41U && value <= 0x5aU ? value + 0x20U : value);
@@ -819,6 +827,18 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         vector.argument0)};
     case 0x00480FF0: return {address, kU32, exchange_global_4bcc48(
         vector.argument0)};
+    case 0x00481000: {
+      const auto previous = exchange_global_4bcc48(
+          vector.argument2 == 3U ? 0U
+                                 : static_cast<std::uint32_t>(
+                                       reinterpret_cast<std::uintptr_t>(
+                                           &callback_481000)));
+      callback_expected_481000 = vector.argument0;
+      callback_result_481000 = vector.argument2 == 1U ? 1U : 0U;
+      const auto result = retry_heap_allocation_481000(vector.argument0);
+      exchange_global_4bcc48(previous);
+      return {address, kU32, result};
+    }
     case 0x0047D1A5:
       read_selected_surface_dimensions_47d1a5(
           static_cast<std::uint32_t*>(argument_buffers[0]),
