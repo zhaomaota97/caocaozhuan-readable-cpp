@@ -1670,8 +1670,8 @@ This suite passes with output SHA-256
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,
-`0x00409EEC`, `0x00409F80`, `0x00409FE8`, `0x0040A1C2` and `0x0040A58A`
-with 106 native
+`0x00409EEC`, `0x00409F80`, `0x00409FE8`, `0x0040A095`, `0x0040A154`,
+`0x0040A1C2` and `0x0040A58A` with 116 native
 snapshots. GDI calls and the deeper bitmap, materialization and heap boundaries
 are deterministic recording callbacks while the target functions execute
 normally. Cases cover supplied, created and failed display DCs; null header and
@@ -1703,6 +1703,12 @@ bits, positive, zero and negative destination dimensions, exact destination and
 source dimension query order, palette creation failure continuing through
 stretch setup, mode `3`, source origin zero, source geometry, bitmap metadata
 and bits identity, usage zero and raster operation `0x00CC0020`.
+The compatible-DC path covers bitmap repair success/failure, existing, zero and
+failed compatible DC creation, bitmap selection, destination and source query
+order, `StretchBlt` identity and dimensions, temporary-DC deletion and the same
+fixed raster operation. The dispatcher path covers a missing header, exact
+bitmap selection at zero and eight bits, DIB fallback at `24` bits, and the full
+32-bit mismatch case `0x00010008` against an eight-bit header.
 Every row compares the
 ordered call trace, returned handle or materialization result and the complete
 post-call surface CRC, with process-relative scratch pointers normalized to
@@ -1717,4 +1723,4 @@ python tools\run_bitmap_surface_differential.py `
 ```
 
 This suite passes with output SHA-256
-`99b1e1267df291dcbac52f3956930366ca1bad1c40ce1258d6d2d348eb03d18f`.
+`73c8c9bcd679c08202bd37d1d0e6135f3ce1ca3381be4fb296c4f171dd86ae70`.

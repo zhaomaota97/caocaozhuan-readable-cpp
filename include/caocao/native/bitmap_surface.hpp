@@ -67,6 +67,16 @@ using BitmapSurfaceStretchDibBitsEntry = std::int32_t (__stdcall*)(
     std::int32_t source_y, std::int32_t source_width,
     std::int32_t source_height, const void* bits, const void* bitmap_info,
     std::uint32_t usage, std::uint32_t raster_operation) noexcept;
+using BitmapSurfaceCreateCompatibleDcEntry = void* (__stdcall*)(
+    void* device_context) noexcept;
+using BitmapSurfaceSelectObjectEntry = void* (__stdcall*)(
+    void* device_context, void* object) noexcept;
+using BitmapSurfaceStretchBltEntry = std::int32_t (__stdcall*)(
+    void* destination_dc, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height, void* source_dc, std::int32_t source_x,
+    std::int32_t source_y, std::int32_t source_width,
+    std::int32_t source_height, std::uint32_t raster_operation) noexcept;
 
 struct BitmapSurfaceDependencies {
   BitmapSurfaceDeleteObjectEntry delete_object;
@@ -103,6 +113,9 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceRealizePaletteEntry realize_palette;
   BitmapSurfaceSetStretchBltModeEntry set_stretch_blt_mode;
   BitmapSurfaceStretchDibBitsEntry stretch_dib_bits;
+  BitmapSurfaceCreateCompatibleDcEntry create_compatible_dc;
+  BitmapSurfaceSelectObjectEntry select_object;
+  BitmapSurfaceStretchBltEntry stretch_blt;
 };
 
 BitmapSurfaceDependencies& bitmap_surface_dependencies() noexcept;
@@ -135,6 +148,22 @@ std::uint32_t select_surface_palette_409f80(
 // surface geometry, select its palette, set native mode 3 and stretch the DIB
 // from source origin zero with the fixed 0x00CC0020 raster operation.
 std::int32_t stretch_surface_dibits_409fe8(
+    void* surface, void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height) noexcept;
+
+// Native function 0x0040A095. Repair a missing bitmap, resolve negative
+// destination dimensions, then stretch the compatible-DC bitmap into the
+// destination with mode 3 and the fixed 0x00CC0020 raster operation.
+std::int32_t stretch_surface_bitmap_40a095(
+    void* surface, void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height) noexcept;
+
+// Native function 0x0040A154. Reject a missing surface header, compare the
+// full display depth with the header's 16-bit depth, and dispatch to the bitmap
+// or DIB stretch path.
+std::int32_t render_surface_40a154(
     void* surface, void* device_context, std::int32_t destination_x,
     std::int32_t destination_y, std::int32_t destination_width,
     std::int32_t destination_height) noexcept;

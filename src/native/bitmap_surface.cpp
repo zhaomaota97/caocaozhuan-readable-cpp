@@ -168,6 +168,28 @@ std::int32_t __stdcall default_stretch_dib_bits(
       static_cast<const BITMAPINFO*>(bitmap_info), usage, raster_operation);
 }
 
+void* __stdcall default_create_compatible_dc(void* device_context) noexcept {
+  return ::CreateCompatibleDC(static_cast<HDC>(device_context));
+}
+
+void* __stdcall default_select_object(
+    void* device_context, void* object) noexcept {
+  return ::SelectObject(
+      static_cast<HDC>(device_context), static_cast<HGDIOBJ>(object));
+}
+
+std::int32_t __stdcall default_stretch_blt(
+    void* destination_dc, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height, void* source_dc,
+    std::int32_t source_x, std::int32_t source_y, std::int32_t source_width,
+    std::int32_t source_height, std::uint32_t raster_operation) noexcept {
+  return ::StretchBlt(static_cast<HDC>(destination_dc), destination_x,
+      destination_y, destination_width, destination_height,
+      static_cast<HDC>(source_dc), source_x, source_y, source_width,
+      source_height, raster_operation);
+}
+
 std::uint32_t __cdecl default_nested_word_is_positive_40a778(
     const void* surface) noexcept {
   return nested_word_is_positive_40a778(surface);
@@ -314,6 +336,9 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_realize_palette,
       &default_set_stretch_blt_mode,
       &default_stretch_dib_bits,
+      &default_create_compatible_dc,
+      &default_select_object,
+      &default_stretch_blt,
   };
 }
 
@@ -442,6 +467,56 @@ std::int32_t stretch_surface_dibits_409fe8(
       source_width, source_height, load_pointer(surface_bytes + kBitsOffset),
       load_pointer(surface_bytes + kBitmapInfoOffset), 0U, 0x00cc0020U);
   return 1;
+}
+
+std::int32_t stretch_surface_bitmap_40a095(
+    void* surface, void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height) noexcept {
+  if (load_pointer(static_cast<const std::uint8_t*>(surface) + 0x10U) ==
+      nullptr) {
+    if (dependencies.rebuild_surface_409b6d(surface) == nullptr) return 0;
+  }
+  if (destination_width < 0) {
+    destination_width = static_cast<std::int32_t>(
+        dependencies.surface_width_409bf2(surface));
+  }
+  if (destination_height < 0) {
+    destination_height = static_cast<std::int32_t>(
+        dependencies.surface_height_409c11(surface));
+  }
+
+  void* const compatible_dc = dependencies.create_compatible_dc(device_context);
+  (void)dependencies.select_object(compatible_dc,
+      load_pointer(static_cast<const std::uint8_t*>(surface) + 0x10U));
+  (void)dependencies.set_stretch_blt_mode(device_context, 3);
+  const auto source_height = static_cast<std::int32_t>(
+      dependencies.surface_height_409c11(surface));
+  const auto source_width = static_cast<std::int32_t>(
+      dependencies.surface_width_409bf2(surface));
+  (void)dependencies.stretch_blt(device_context, destination_x, destination_y,
+      destination_width, destination_height, compatible_dc, 0, 0, source_width,
+      source_height, 0x00cc0020U);
+  (void)dependencies.delete_display_dc(compatible_dc);
+  return 1;
+}
+
+std::int32_t render_surface_40a154(
+    void* surface, void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height) noexcept {
+  const auto* const header = static_cast<const std::uint8_t*>(
+      load_pointer(static_cast<const std::uint8_t*>(surface) + 0U));
+  if (header == nullptr) return 0;
+  const auto display_depth =
+      static_cast<std::uint32_t>(display_bit_depth_4096a0(device_context));
+  const auto header_depth = static_cast<std::uint32_t>(load_u16(header + 0x0eU));
+  if (display_depth == header_depth) {
+    return stretch_surface_bitmap_40a095(surface, device_context,
+        destination_x, destination_y, destination_width, destination_height);
+  }
+  return stretch_surface_dibits_409fe8(surface, device_context, destination_x,
+      destination_y, destination_width, destination_height);
 }
 
 bool load_bitmap_resource_40971d(

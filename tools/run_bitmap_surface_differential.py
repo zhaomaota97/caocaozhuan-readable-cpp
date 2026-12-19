@@ -192,13 +192,35 @@ const stretchDibBits = new NativeCallback(
 }, 'int',
 ['pointer', 'int', 'int', 'int', 'int', 'int', 'int', 'int', 'int',
  'pointer', 'pointer', 'uint', 'uint'], 'stdcall');
+const createCompatibleDc = new NativeCallback(deviceContext => {
+  trace += 'compatdc=' + hex32(raw(deviceContext)) + ';';
+  return ptr(currentVector.display_dc >>> 0);
+}, 'pointer', ['pointer'], 'stdcall');
+const selectObject = new NativeCallback((deviceContext, object) => {
+  trace += 'selectobject=' + hex32(raw(deviceContext)) + ':' +
+      hex32(raw(object)) + ';';
+  return ptr(currentVector.old_scratch >>> 0);
+}, 'pointer', ['pointer', 'pointer'], 'stdcall');
+const stretchBlt = new NativeCallback(
+    (destinationDc, destinationX, destinationY, destinationWidth,
+     destinationHeight, sourceDc, sourceX, sourceY, sourceWidth,
+     sourceHeight, rasterOperation) => {
+  trace += 'stretchblt=' + hex32(raw(destinationDc)) + ':' +
+      destinationX + ':' + destinationY + ':' + destinationWidth + ':' +
+      destinationHeight + ':' + hex32(raw(sourceDc)) + ':' + sourceX + ':' +
+      sourceY + ':' + sourceWidth + ':' + sourceHeight + ':' +
+      hex32(rasterOperation) + ';';
+  return 1;
+}, 'int',
+['pointer', 'int', 'int', 'int', 'int', 'pointer', 'int', 'int', 'int',
+ 'int', 'uint'], 'stdcall');
 
 keepAlive.push(createDisplayDc, deleteDisplayDc, getDeviceCaps, deleteObject,
                createDibBitmap, createBitmap, createImageList, addImageList,
                drawImageList, destroyImageList, findResource, loadResource,
                lockResource, createHalftonePalette, createPalette,
                selectPalette, realizePalette, setStretchBltMode,
-               stretchDibBits);
+               stretchDibBits, createCompatibleDc, selectObject, stretchBlt);
 muteNativeAudioImports();
 replaceIat('CreateDCA', createDisplayDc);
 replaceIat('DeleteDC', deleteDisplayDc);
@@ -219,6 +241,9 @@ replaceIat('SelectPalette', selectPalette);
 replaceIat('RealizePalette', realizePalette);
 replaceIat('SetStretchBltMode', setStretchBltMode);
 replaceIat('StretchDIBits', stretchDibBits);
+replaceIat('CreateCompatibleDC', createCompatibleDc);
+replaceIat('SelectObject', selectObject);
+replaceIat('StretchBlt', stretchBlt);
 
 const displayDepth = new NativeFunction(
     address(0x4096a0), 'int', ['pointer']);
@@ -254,6 +279,12 @@ const selectSurfacePalette = new NativeFunction(
 const stretchSurfaceDibBits = new NativeFunction(
     address(0x409fe8), 'int',
     ['pointer', 'pointer', 'int', 'int', 'int', 'int'], 'thiscall');
+const stretchSurfaceBitmap = new NativeFunction(
+    address(0x40a095), 'int',
+    ['pointer', 'pointer', 'int', 'int', 'int', 'int'], 'thiscall');
+const renderSurface = new NativeFunction(
+    address(0x40a154), 'int',
+    ['pointer', 'pointer', 'int', 'int', 'int', 'int'], 'thiscall');
 const renderImageList = new NativeFunction(
     address(0x40a1c2), 'int',
     ['pointer', 'pointer', 'int', 'int', 'uint', 'uint'], 'thiscall');
@@ -261,7 +292,8 @@ keepAlive.push(displayDepth, initializeBitmap, refreshBitmap, rebuildBitmap,
                prepareBits, releaseScratch, materializeBits, renderImageList,
                initializeMask, initializeRawSurface, resizeRawSurface,
                surfaceBitsPerPixel, loadBitmapResource, createSurfacePalette,
-               selectSurfacePalette, stretchSurfaceDibBits);
+               selectSurfacePalette, stretchSurfaceDibBits,
+               stretchSurfaceBitmap, renderSurface);
 
 function initializeState(vector) {
   currentVector = vector;
@@ -271,7 +303,8 @@ function initializeState(vector) {
   const rawInitialization = vector.operation === 0x40979d;
   const rawSurface = rawInitialization || vector.operation === 0x40995f;
   const paletteOperation = vector.operation === 0x409d6e ||
-      vector.operation === 0x409f80 || vector.operation === 0x409fe8;
+      vector.operation === 0x409f80 || vector.operation === 0x409fe8 ||
+      vector.operation === 0x40a154;
   const sourceSize = rawSurface ? 0x200 : 0x40;
   const outputSize = rawInitialization || paletteOperation ? 0x428 : 0x40;
   const scratchSize = rawSurface ? 0x800 : 1;
@@ -342,7 +375,9 @@ function initializeState(vector) {
   } else if (vector.operation === 0x409d6e) {
     currentSurface.add(0x0c).writePointer(ptr(vector.old_bitmap >>> 0));
   } else if (vector.operation === 0x409f80 ||
-             vector.operation === 0x409fe8) {
+             vector.operation === 0x409fe8 ||
+             vector.operation === 0x40a095 ||
+             vector.operation === 0x40a154) {
     currentSurface.add(0x0c).writePointer(ptr(vector.old_bitmap >>> 0));
   }
 }
@@ -378,7 +413,8 @@ function outputCrc() {
   const size = currentVector.operation === 0x40979d ||
                currentVector.operation === 0x409d6e ||
                currentVector.operation === 0x409f80 ||
-               currentVector.operation === 0x409fe8 ? 0x428 : 0x40;
+               currentVector.operation === 0x409fe8 ||
+               currentVector.operation === 0x40a154 ? 0x428 : 0x40;
   for (let index = 0; index < size; index += 1) {
     crc ^= currentOutput.add(index).readU8();
     for (let bit = 0; bit < 8; bit += 1) {
@@ -449,7 +485,8 @@ for (const vector of vectors) {
 const freeBoundary = new NativeCallback(block => {
   if ((currentVector.operation === 0x409d6e ||
        currentVector.operation === 0x409f80 ||
-       currentVector.operation === 0x409fe8) &&
+       currentVector.operation === 0x409fe8 ||
+       currentVector.operation === 0x40a154) &&
       (block >>> 0) === raw(currentOutput)) {
     trace += 'free=palette;';
     return;
@@ -703,6 +740,26 @@ for (const vector of vectors) {
   rows[vector.case] = rowText(vector, result);
 }
 
+for (const vector of vectors) {
+  if (vector.operation !== 0x40a095) continue;
+  initializeState(vector);
+  const result = stretchSurfaceBitmap(
+      currentSurface, ptr(vector.input_dc >>> 0),
+      vector.destination_x | 0, vector.destination_y | 0,
+      vector.destination_width | 0, vector.destination_height | 0) >>> 0;
+  rows[vector.case] = rowText(vector, result);
+}
+
+for (const vector of vectors) {
+  if (vector.operation !== 0x40a154) continue;
+  initializeState(vector);
+  const result = renderSurface(
+      currentSurface, ptr(vector.input_dc >>> 0),
+      vector.destination_x | 0, vector.destination_y | 0,
+      vector.destination_width | 0, vector.destination_height | 0) >>> 0;
+  rows[vector.case] = rowText(vector, result);
+}
+
 send({rows: vectors.map(vector => rows[vector.case]), done: true});
 '''
 
@@ -779,7 +836,8 @@ def run_native(vectors, executable, working_directory):
            'ImageList_Add', 'ImageList_Draw', 'ImageList_Destroy',
            'FindResourceA', 'LoadResource', 'LockResource',
            'CreateHalftonePalette', 'CreatePalette', 'SelectPalette',
-           'RealizePalette', 'SetStretchBltMode', 'StretchDIBits')
+           'RealizePalette', 'SetStretchBltMode', 'StretchDIBits',
+           'CreateCompatibleDC', 'SelectObject', 'StretchBlt')
   iat = {name: find_import_iat(executable, name) for name in names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -862,8 +920,8 @@ def main():
             '0x004096A0', '0x0040971D', '0x0040979D', '0x0040995F', '0x004099F5',
             '0x00409B08', '0x0040A51C', '0x00409B6D', '0x0040A363',
             '0x0040A4A2', '0x0040A4F0', '0x00409CAA', '0x00409D6E',
-            '0x00409EEC', '0x00409F80', '0x00409FE8', '0x0040A1C2',
-            '0x0040A58A',
+            '0x00409EEC', '0x00409F80', '0x00409FE8', '0x0040A095',
+            '0x0040A154', '0x0040A1C2', '0x0040A58A',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} bitmap surface snapshots match')

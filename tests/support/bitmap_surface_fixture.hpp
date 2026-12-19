@@ -242,7 +242,8 @@ inline std::uint32_t __cdecl record_allocate_heap(
 inline void __cdecl record_free_heap(std::uint32_t block) noexcept {
   if ((context().vector->operation == 0x409d6eU ||
        context().vector->operation == 0x409f80U ||
-       context().vector->operation == 0x409fe8U) &&
+       context().vector->operation == 0x409fe8U ||
+       context().vector->operation == 0x40a154U) &&
       context().output != nullptr && block == raw(context().output)) {
     context().trace += "free=palette;";
     return;
@@ -407,6 +408,39 @@ inline std::int32_t __stdcall record_stretch_dib_bits(
   return 1;
 }
 
+inline void* __stdcall record_create_compatible_dc(
+    void* device_context) noexcept {
+  context().trace += "compatdc=" + hex32(raw(device_context)) + ';';
+  return pointer(context().vector->display_dc);
+}
+
+inline void* __stdcall record_select_object(
+    void* device_context, void* object) noexcept {
+  context().trace += "selectobject=" + hex32(raw(device_context)) + ':' +
+                     hex32(raw(object)) + ';';
+  return pointer(context().vector->old_scratch);
+}
+
+inline std::int32_t __stdcall record_stretch_blt(
+    void* destination_dc, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height, void* source_dc,
+    std::int32_t source_x, std::int32_t source_y, std::int32_t source_width,
+    std::int32_t source_height, std::uint32_t raster_operation) noexcept {
+  context().trace += "stretchblt=" + hex32(raw(destination_dc)) + ':' +
+                     std::to_string(destination_x) + ':' +
+                     std::to_string(destination_y) + ':' +
+                     std::to_string(destination_width) + ':' +
+                     std::to_string(destination_height) + ':' +
+                     hex32(raw(source_dc)) + ':' +
+                     std::to_string(source_x) + ':' +
+                     std::to_string(source_y) + ':' +
+                     std::to_string(source_width) + ':' +
+                     std::to_string(source_height) + ':' +
+                     hex32(raster_operation) + ';';
+  return 1;
+}
+
 inline std::vector<Vector> load_vectors(const std::string& path) {
   std::ifstream stream(path);
   if (!stream) throw std::runtime_error("cannot open bitmap surface vectors");
@@ -512,7 +546,8 @@ inline std::string run(const Vector& vector) {
                            vector.operation == 0x40995fU;
   std::vector<std::uint8_t> header(
       vector.operation == 0x409d6eU || vector.operation == 0x409f80U ||
-              vector.operation == 0x409fe8U
+              vector.operation == 0x409fe8U ||
+              vector.operation == 0x40a154U
           ? 0x428U
           : 0x40U);
   std::array<std::uint8_t, 0x20> surface{};
@@ -520,7 +555,8 @@ inline std::string run(const Vector& vector) {
   std::vector<std::uint8_t> output(
       raw_initialization || vector.operation == 0x409d6eU ||
               vector.operation == 0x409f80U ||
-              vector.operation == 0x409fe8U
+              vector.operation == 0x409fe8U ||
+              vector.operation == 0x40a154U
           ? 0x428U
           : 0x40U);
   std::vector<std::uint8_t> scratch(raw_surface ? 0x800U : 1U);
@@ -598,7 +634,9 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x409d6eU) {
     store_pointer(surface.data(), 0x0cU, pointer(vector.old_bitmap));
   } else if (vector.operation == 0x409f80U ||
-             vector.operation == 0x409fe8U) {
+             vector.operation == 0x409fe8U ||
+             vector.operation == 0x40a095U ||
+             vector.operation == 0x40a154U) {
     store_pointer(surface.data(), 0x0cU, pointer(vector.old_bitmap));
   }
 
@@ -638,6 +676,9 @@ inline std::string run(const Vector& vector) {
       &record_realize_palette,
       &record_set_stretch_blt_mode,
       &record_stretch_dib_bits,
+      &record_create_compatible_dc,
+      &record_select_object,
+      &record_stretch_blt,
   };
 
   std::uint32_t result = 0;
@@ -711,6 +752,16 @@ inline std::string run(const Vector& vector) {
         vector.input_dc == 0U ? nullptr : pointer(vector.input_dc));
   } else if (vector.operation == 0x409fe8U) {
     result = static_cast<std::uint32_t>(stretch_surface_dibits_409fe8(
+        surface.data(), pointer(vector.input_dc),
+        vector.destination_x, vector.destination_y,
+        vector.destination_width, vector.destination_height));
+  } else if (vector.operation == 0x40a095U) {
+    result = static_cast<std::uint32_t>(stretch_surface_bitmap_40a095(
+        surface.data(), pointer(vector.input_dc),
+        vector.destination_x, vector.destination_y,
+        vector.destination_width, vector.destination_height));
+  } else if (vector.operation == 0x40a154U) {
+    result = static_cast<std::uint32_t>(render_surface_40a154(
         surface.data(), pointer(vector.input_dc),
         vector.destination_x, vector.destination_y,
         vector.destination_width, vector.destination_height));
