@@ -392,3 +392,16 @@ python tools/run_surface_line_differential.py `
   --cxx-probe build-win32\Release\surface_line_probe.exe `
   --output verification\native-surface-line.json
 ```
+
+The surface-clipped-line suite covers `0x0047D4BE`. Twenty-two vectors compare
+the selected framebuffer, all four dirty-rectangle fields and the complete
+16-byte expanded pattern mask across surface offsets, every drawing state,
+horizontal and vertical spans, diagonal clipping and intersections:
+
+```powershell
+python tools/run_surface_clipped_line_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_clipped_line_probe.exe `
+  --output verification\native-surface-clipped-line.json
+```

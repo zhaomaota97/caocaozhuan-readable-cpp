@@ -1073,6 +1073,94 @@ void draw_surface_line_47da09(std::array<std::int32_t, 4>& line) noexcept {
   }
 }
 
+void draw_surface_clipped_line_47d4be(
+    std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2,
+    std::uint32_t pattern_bits) noexcept {
+  const auto add = [](std::int32_t first, std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) +
+        static_cast<std::uint32_t>(second));
+  };
+  const auto subtract = [](std::int32_t first,
+                           std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) -
+        static_cast<std::uint32_t>(second));
+  };
+  const auto add_one = [&add](std::int32_t value) noexcept {
+    return add(value, 1);
+  };
+
+  const std::uint32_t index = global_4bd044;
+  const std::uint32_t offset = index * 8U;
+  const auto surface_x = std::bit_cast<std::int32_t>(
+      read_renderer_u32(0x004b8598U + offset));
+  const auto surface_y = std::bit_cast<std::int32_t>(
+      read_renderer_u32(0x004b859cU + offset));
+  const auto local_x1 = add(x1, surface_x);
+  const auto local_y1 = add(y1, surface_y);
+  const auto local_x2 = add(x2, surface_x);
+  const auto local_y2 = add(y2, surface_y);
+
+  expand_palette_bitmask_47d723(pattern_bits);
+
+  const std::uint32_t clip_offset = index * 16U;
+  const std::array<std::int32_t, 4> clip = {
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd120U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd124U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd128U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd12cU + clip_offset))};
+
+  std::int32_t rect_x{};
+  std::int32_t rect_y{};
+  std::int32_t rect_width{};
+  std::int32_t rect_height{};
+
+  if (x1 == x2) {
+    if (local_x1 < clip[0] || local_x1 > clip[2]) return;
+    auto top = local_y1;
+    auto bottom = local_y2;
+    if (bottom < top) std::swap(top, bottom);
+    if (top < clip[1]) top = clip[1];
+    if (bottom > clip[3]) bottom = clip[3];
+    rect_x = local_x1;
+    rect_y = top;
+    rect_width = 1;
+    rect_height = add_one(subtract(bottom, top));
+    draw_surface_vertical_line_47d89b(local_x1, top, bottom);
+  } else if (y1 == y2) {
+    if (local_y1 < clip[1] || local_y1 > clip[3]) return;
+    auto left = local_x1;
+    auto right = local_x2;
+    if (right < left) std::swap(left, right);
+    if (left < clip[0]) left = clip[0];
+    if (right > clip[2]) right = clip[2];
+    rect_x = left;
+    rect_y = local_y1;
+    rect_width = add_one(subtract(right, left));
+    rect_height = 1;
+    draw_surface_horizontal_line_47d77b(left, local_y1, right);
+  } else {
+    const auto min_x = local_x1 < local_x2 ? local_x1 : local_x2;
+    const auto max_x = local_x1 < local_x2 ? local_x2 : local_x1;
+    const auto min_y = local_y1 < local_y2 ? local_y1 : local_y2;
+    const auto max_y = local_y1 < local_y2 ? local_y2 : local_y1;
+    const std::array<std::int32_t, 4> bounds = {min_x, min_y, max_x, max_y};
+    std::array<std::int32_t, 4> clipped = bounds;
+    if (!intersect_surface_rectangle_47d689(clipped, bounds, clip)) return;
+    std::array<std::int32_t, 4> line = {
+        local_x1, local_y1, local_x2, local_y2};
+    draw_surface_line_47da09(line);
+    rect_x = clipped[0];
+    rect_y = clipped[1];
+    rect_width = add_one(subtract(clipped[2], clipped[0]));
+    rect_height = add_one(subtract(clipped[3], clipped[1]));
+  }
+
+  add_surface_dirty_rectangle_47c883(
+      rect_x, rect_y, rect_width, rect_height);
+}
+
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept {

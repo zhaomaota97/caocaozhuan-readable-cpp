@@ -708,6 +708,7 @@ address	state	source	behaviour
 0x0047D689	differential-verified	src/native/game_globals.cpp	Intersect two signed native rectangles and accept the result only when the merged center remains inside both inputs
 0x0047DB25	differential-verified	src/native/game_globals.cpp	Plot an explicit pattern byte through the selected clipping, surface state and color mode without updating the dirty rectangle
 0x0047DA09	differential-verified	src/native/game_globals.cpp	Draw a patterned Bresenham line through normalized endpoints, x86 signed error arithmetic and the verified pattern-pixel primitive while preserving caller-owned dirty state
+0x0047D4BE	differential-verified	src/native/game_globals.cpp	Draw a clipped pattern line with selected-surface offsets, horizontal and vertical span paths, diagonal intersection and dirty-rectangle accumulation
 0x00483BC0	differential-verified	src/native/startup_heap.cpp	Create the private heap and tear it down when private-heap initialization fails
 0x00483EA0	differential-verified	src/native/startup_heap.cpp	Initialize or append a four-MiB private heap region and its descriptor and page tables
 0x00481000	differential-verified	src/native/game_globals.cpp	Dispatch the optional heap allocation retry callback and normalize its result to one or zero

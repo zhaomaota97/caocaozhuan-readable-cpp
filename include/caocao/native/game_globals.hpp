@@ -219,6 +219,9 @@ bool intersect_surface_rectangle_47d689(
 void plot_surface_pattern_pixel_47db25(
     std::int32_t x, std::int32_t y, std::uint8_t pattern) noexcept;
 void draw_surface_line_47da09(std::array<std::int32_t, 4>& line) noexcept;
+void draw_surface_clipped_line_47d4be(
+    std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2,
+    std::uint32_t pattern_bits) noexcept;
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept;
