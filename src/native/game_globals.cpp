@@ -1602,6 +1602,34 @@ void draw_surface_masked_bitmap_47e382(
       clipped[0], clipped[1], clipped_width, clipped_height);
 }
 
+void read_palette_rgb_47e9f1(
+    std::int32_t first, std::int32_t count,
+    std::uint8_t* output) noexcept {
+  const auto index = global_4bd044;
+  if (read_renderer_u32(advance_address(0x004b88b8U, index)) != 7U) {
+    first = std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) + 0x10U);
+  }
+  const auto end = std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(first) +
+      static_cast<std::uint32_t>(count));
+  if (first >= end) return;
+
+  const auto shift = static_cast<std::uint32_t>(
+      read_renderer_u8(advance_address(0x004ba228U, index))) & 0x1fU;
+  const auto shift_byte = [shift](std::uint8_t value) noexcept {
+    return shift < 8U
+               ? static_cast<std::uint8_t>(value >> shift)
+               : std::uint8_t{0};
+  };
+  for (auto palette_index = first; palette_index < end; ++palette_index) {
+    const auto source = static_cast<std::uint32_t>(palette_index) * 4U;
+    *output++ = shift_byte(read_renderer_u8(0x004b9548U + source));
+    *output++ = shift_byte(read_renderer_u8(0x004b954aU + source));
+    *output++ = shift_byte(read_renderer_u8(0x004b9549U + source));
+  }
+}
+
 void fill_surface_pattern_rectangle_47dd8f(
     const std::array<std::int32_t, 4>& rectangle) noexcept {
   const std::uint32_t index = global_4bd044;
@@ -2107,6 +2135,43 @@ void initialize_renderer_surfaces_47cf49() noexcept {
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
           read_surface_window(0x004bbe80U))),
       5);
+}
+
+bool update_surface_frame_counter_47eba5(
+    std::int32_t operation) noexcept {
+  const auto read_counter = []() noexcept {
+    return std::bit_cast<std::int32_t>(global_4bc018);
+  };
+  if (operation == 1) {
+    if (read_counter() <= 0) return false;
+    global_4bc018 =
+        static_cast<std::uint32_t>(read_counter() - 1);
+    if (global_4bc018 != 0U) return true;
+
+    const auto index = global_4bd044;
+    const auto word_offset = index * sizeof(std::uint32_t);
+    blend_surface_rectangle_47c966(
+        static_cast<std::int32_t>(index),
+        std::bit_cast<std::int32_t>(read_renderer_u32(
+            0x004b7dc8U + word_offset)),
+        std::bit_cast<std::int32_t>(read_renderer_u32(
+            0x004b7f58U + word_offset)),
+        std::bit_cast<std::int32_t>(read_renderer_u32(
+            0x004b7a90U + word_offset)),
+        std::bit_cast<std::int32_t>(read_renderer_u32(
+            0x004b7c20U + word_offset)));
+    const auto surface_width = read_renderer_u32(
+        advance_address(0x004b9220U, index));
+    const auto surface_height = read_renderer_u32(
+        advance_address(0x004b9ae0U, index));
+    write_renderer_u32(0x004b7c20U + word_offset, 0U);
+    write_renderer_u32(0x004b7a90U + word_offset, 0U);
+    write_renderer_u32(0x004b7dc8U + word_offset, surface_width);
+    write_renderer_u32(0x004b7f58U + word_offset, surface_height);
+  } else {
+    global_4bc018 = static_cast<std::uint32_t>(read_counter() + 1);
+  }
+  return read_counter() > 0;
 }
 
 namespace {

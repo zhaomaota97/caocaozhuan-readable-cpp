@@ -454,6 +454,21 @@ state. Modes `0` and `5` use paired expansion, mode `4` uses single-color
 expansion, and modes `1`, `2` and `3` must take the temporary-buffer blend path
 even when no pixels are clipped.
 
+The renderer-palette-frame suite covers palette extraction `0x0047E9F1` and the
+deferred surface-update counter `0x0047EBA5`. Twenty vectors compare complete
+output buffers, counter and dirty-rectangle state across mode-7 direct and
+mode-dependent palette offsets, shifts from zero through 31, selected palette
+slots, increment/decrement/clamp/overflow cases and the final flush that resets
+the dirty rectangle to the selected surface dimensions:
+
+```powershell
+python tools/run_renderer_palette_frame_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\renderer_palette_frame_probe.exe `
+  --output verification\native-renderer-palette-frame.json
+```
+
 The surface-pattern-fill suite covers `0x0047DD8F`. Nineteen vectors compare
 the complete framebuffer and dirty rectangle across repeated eight-byte pattern
 rows, every drawing state, both orientations, mode-7 XOR and clipping:

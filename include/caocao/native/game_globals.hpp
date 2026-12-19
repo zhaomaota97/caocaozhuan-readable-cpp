@@ -236,6 +236,9 @@ void capture_surface_bitmap_47e251(
 void draw_surface_masked_bitmap_47e382(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept;
+void read_palette_rgb_47e9f1(
+    std::int32_t first, std::int32_t count,
+    std::uint8_t* output) noexcept;
 void fill_surface_pattern_rectangle_47dd8f(
     const std::array<std::int32_t, 4>& rectangle) noexcept;
 void draw_surface_rectangle_outline_47df7b(
@@ -246,6 +249,7 @@ void blend_surface_rectangle_47c966(
 void add_surface_dirty_rectangle_47c883(
     std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height) noexcept;
+bool update_surface_frame_counter_47eba5(std::int32_t operation) noexcept;
 void select_surface_draw_base_47cae3(std::int32_t surface_index) noexcept;
 void* allocate_system_palette_47f445(
     std::int32_t first, std::int32_t count,

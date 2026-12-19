@@ -716,6 +716,8 @@ address	state	source	behaviour
 0x0047E09B	differential-verified	src/native/game_globals.cpp	Draw a clipped 4bpp or mode-7 bitmap through all six native surface states and accumulate its dirty rectangle
 0x0047E251	differential-verified	src/native/game_globals.cpp	Capture a clipped surface rectangle through mode-specific packed or direct destinations
 0x0047E382	differential-verified	src/native/game_globals.cpp	Draw a clipped one-bit mask through the secondary mode palette and all native blend paths
+0x0047E9F1	differential-verified	src/native/game_globals.cpp	Read RGB palette bytes as BGR triples with native mode-selected palette offset and shift width
+0x0047EBA5	differential-verified	src/native/game_globals.cpp	Increment or decrement the deferred surface-update counter and flush and reset the dirty rectangle on the final decrement
 0x00483BC0	differential-verified	src/native/startup_heap.cpp	Create the private heap and tear it down when private-heap initialization fails
 0x00483EA0	differential-verified	src/native/startup_heap.cpp	Initialize or append a four-MiB private heap region and its descriptor and page tables
 0x00481000	differential-verified	src/native/game_globals.cpp	Dispatch the optional heap allocation retry callback and normalize its result to one or zero

@@ -320,6 +320,17 @@ if(BUILD_TESTING)
     tests/support/surface_masked_bitmap_probe.cpp)
   target_link_libraries(surface_masked_bitmap_probe PRIVATE caocao_core)
 
+  add_executable(renderer_palette_frame_test
+    tests/renderer_palette_frame_test.cpp)
+  target_link_libraries(renderer_palette_frame_test PRIVATE caocao_core)
+  target_compile_definitions(renderer_palette_frame_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME renderer_palette_frame COMMAND renderer_palette_frame_test)
+
+  add_executable(renderer_palette_frame_probe
+    tests/support/renderer_palette_frame_probe.cpp)
+  target_link_libraries(renderer_palette_frame_probe PRIVATE caocao_core)
+
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 

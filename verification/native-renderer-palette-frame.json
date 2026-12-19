@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "renderer-palette-frame",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "9198fbc24836c33c0f6f7af6cfee379d3d0dd5cf4491348c5242288f7b5da16f",
+  "vectorCount": 20,
+  "outputSha256": "ff82296d66b9bd25a0c7a7044577f2b004bed490a3b44f8f2a9626ed26c1e241",
+  "functions": [
+    "0x0047E9F1",
+    "0x0047EBA5"
+  ]
+}
