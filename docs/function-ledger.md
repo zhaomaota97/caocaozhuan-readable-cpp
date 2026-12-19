@@ -29,6 +29,8 @@
 | `0x0041BF43` | Open the fixed `KANKYOU` template at `0x48B600` through `DialogBoxParamA` with the global instance and parent, procedure `0x41BADD`, null LPARAM and the complete return value | `open_kankyou_dialog_41bf43` | `differential-verified` |
 | `0x0041BF67` | Run the start-dialog loop and dispatch selections zero through three, retry on the default path while the status remains `0xFF`, then perform the selection-error cleanup or successful reset and end-marker path | `run_start_dialog_flow_41bf67` | `differential-verified` |
 | `0x0045E6B3` | Allocate and initialize the `0x214`-byte session, show the native allocation error or open dialog `0xEC`, resolve 15 command bytes into the 31-word return table and destroy the session with flag 1 | `run_game_session_dialog_45e6b3` | `differential-verified` |
+| `0x0045BE6D` | Initialize the four buffer holders and eight render blocks, write the six session sentinel fields and allocate the four global-memory buffers in native order while reporting every failed allocation | `construct_game_session_45be6d` | `differential-verified` |
+| `0x004613F3` | Initialize a render block's first three words and write its count, stride, foreground color, zero field and background color through offset `0x1F` | `initialize_render_block_4613f3` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
 | `0x0044005D` | Return one exactly for action classes 2, 4 and 5 and zero for every other low-byte class | `source_class_gate_44005d` | `differential-verified` |
 | `0x0043B50D` | Resolve the swapped source and target units, apply the source-class and target-marker gate, target mask, strength bands and source/target modifiers without reading the unused action argument | `relation_probability_43b50d` | `differential-verified` |
@@ -1154,3 +1156,11 @@ three-argument session initialization, dialog `0xEC`, 15 command lookups,
 `0xFF` skips, secondary-state clear and flag-one destruction. The harness models
 the native aliasing between the return table and the word at `0x004B5E44` rather
 than treating them as disjoint storage.
+
+The game-session constructor `0x0045BE6D` and render-block initializer
+`0x004613F3` are differential-verified with seven native snapshots. The suite
+fixes every dependency to an ordered callback and compares the complete
+`0x300`-byte constructor buffer, the four holder offsets, allocation sizes and
+flags, all four failure-message addresses, and every success/failure call
+sequence. A direct render-block row compares the complete `0x40`-byte buffer,
+including unchanged guard bytes, against the native initializer.

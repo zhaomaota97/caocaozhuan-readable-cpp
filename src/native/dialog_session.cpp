@@ -6,11 +6,14 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <cstring>
 
 #include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
+#include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/win32_image_wrappers.hpp>
 
 namespace caocao::native {
 namespace {
@@ -24,8 +27,38 @@ constexpr std::uintptr_t kErrorText48e498 = 0x0048e498U;
 constexpr std::size_t kValueCount = 0x1fU;
 constexpr std::size_t kCommandCount = 0x0fU;
 
-void* __fastcall default_construct(void* object) noexcept {
-  return object;
+constexpr std::array<std::size_t, 4> kBufferOffsets = {
+    0x38U, 0x4cU, 0x60U, 0x74U};
+constexpr std::array<std::size_t, 4> kBufferSizes = {
+    0x10e00U, 0x1a400U, 0x08700U, 0x0ec4U};
+constexpr std::array<std::uintptr_t, 4> kBufferErrorMessages = {
+    0x0048e3b8U, 0x0048e3e0U, 0x0048e408U, 0x0048e430U};
+constexpr std::array<std::size_t, 8> kRenderBlockOffsets = {
+    0x114U, 0x134U, 0x154U, 0x174U,
+    0x194U, 0x1b4U, 0x1d4U, 0x1f4U};
+
+void* __fastcall default_initialize_object(void* object) noexcept {
+  return initialize_byte_10_42b520(object);
+}
+
+void* __fastcall default_initialize_render_block(
+    void* block, void* unused_edx, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third,
+    std::uint32_t count) noexcept {
+  return initialize_render_block_4613f3(
+      block, unused_edx, first, second, third, count);
+}
+
+std::uint32_t __fastcall default_allocate_holder(
+    void* holder, void* unused_edx, std::uint32_t size,
+    std::uint8_t flags) noexcept {
+  return allocate_memory_holder_47f975(
+      holder, unused_edx, size, flags);
+}
+
+void __cdecl pending_allocation_error_42b540(
+    const char* message) noexcept {
+  static_cast<void>(message);
 }
 
 void __fastcall default_initialize(void*, void*, void*, std::uint32_t,
@@ -54,7 +87,7 @@ std::uint32_t __fastcall default_resolve_indexed_value(
 DialogSessionDependencies current_dependencies = {
     &exchange_global_4bcc48,
     &allocate_heap_block_480fe0,
-    &default_construct,
+    &construct_game_session_45be6d,
     &default_initialize,
     &default_read_indexed_byte,
     &default_resolve_indexed_value,
@@ -65,7 +98,63 @@ DialogSessionDependencies current_dependencies = {
     reinterpret_cast<std::uint32_t*>(kSecondary4b5e44),
 };
 
+DialogSessionConstructorDependencies current_constructor_dependencies = {
+    &default_initialize_object,
+    &default_initialize_render_block,
+    &default_allocate_holder,
+    &pending_allocation_error_42b540,
+};
+
 }  // namespace
+
+void* __fastcall initialize_render_block_4613f3(
+    void* block, void*, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t count) noexcept {
+  (void)initialize_three_461448(block, first, second, third);
+  auto* const fields = static_cast<std::uint8_t*>(block);
+  std::memcpy(fields + 0x0c, &count, sizeof(count));
+  constexpr std::uint32_t constant_10 = 0x80U;
+  constexpr std::uint32_t constant_14 = 0x02ff00ffU;
+  constexpr std::uint32_t constant_18 = 0U;
+  constexpr std::uint32_t constant_1c = 0x02ffff00U;
+  std::memcpy(fields + 0x10, &constant_10, sizeof(constant_10));
+  std::memcpy(fields + 0x14, &constant_14, sizeof(constant_14));
+  std::memcpy(fields + 0x18, &constant_18, sizeof(constant_18));
+  std::memcpy(fields + 0x1c, &constant_1c, sizeof(constant_1c));
+  return block;
+}
+
+void* __fastcall construct_game_session_45be6d(void* object) noexcept {
+  auto& dependencies = current_constructor_dependencies;
+  auto* const base = static_cast<std::uint8_t*>(object);
+
+  for (const auto offset : kBufferOffsets) {
+    (void)dependencies.initialize_object(base + offset);
+  }
+  for (const auto offset : kRenderBlockOffsets) {
+    (void)dependencies.initialize_render_block(
+        base + offset, nullptr, 0U, 0U, 0U, 0x26U);
+  }
+
+  constexpr std::uint32_t zero = 0U;
+  constexpr std::uint8_t ff = 0xffU;
+  std::memcpy(base + 0x00, &zero, sizeof(zero));
+  std::memcpy(base + 0x08, &ff, sizeof(ff));
+  std::memcpy(base + 0x09, &ff, sizeof(ff));
+  std::memcpy(base + 0x04, &zero, sizeof(zero));
+  std::memcpy(base + 0x88, &zero, sizeof(zero));
+  std::memcpy(base + 0x104, &ff, sizeof(ff));
+
+  for (std::size_t index = 0; index < kBufferOffsets.size(); ++index) {
+    const auto offset = kBufferOffsets[index];
+    if (dependencies.allocate_holder(
+            base + offset, nullptr, kBufferSizes[index], 1U) == 0U) {
+      dependencies.report_allocation_error(
+          reinterpret_cast<const char*>(kBufferErrorMessages[index]));
+    }
+  }
+  return object;
+}
 
 DialogSessionDependencies& dialog_session_dependencies() noexcept {
   return current_dependencies;
@@ -75,7 +164,7 @@ void reset_dialog_session_dependencies() noexcept {
   current_dependencies = {
       &exchange_global_4bcc48,
       &allocate_heap_block_480fe0,
-      &default_construct,
+      &construct_game_session_45be6d,
       &default_initialize,
       &default_read_indexed_byte,
       &default_resolve_indexed_value,
@@ -84,6 +173,20 @@ void reset_dialog_session_dependencies() noexcept {
       reinterpret_cast<void**>(kObjectSlot4b5e84),
       reinterpret_cast<std::uint32_t*>(kValues4b5e08),
       reinterpret_cast<std::uint32_t*>(kSecondary4b5e44),
+  };
+}
+
+DialogSessionConstructorDependencies&
+dialog_session_constructor_dependencies() noexcept {
+  return current_constructor_dependencies;
+}
+
+void reset_dialog_session_constructor_dependencies() noexcept {
+  current_constructor_dependencies = {
+      &default_initialize_object,
+      &default_initialize_render_block,
+      &default_allocate_holder,
+      &pending_allocation_error_42b540,
   };
 }
 

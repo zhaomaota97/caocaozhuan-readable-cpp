@@ -37,8 +37,34 @@ struct DialogSessionDependencies {
   std::uint32_t* secondary_state;
 };
 
+using DialogSessionObjectInitEntry = void* (__fastcall*)(void* object) noexcept;
+using DialogSessionRenderInitEntry = void* (__fastcall*)(
+    void* block, void*, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t count) noexcept;
+using DialogSessionHolderAllocateEntry = std::uint32_t (__fastcall*)(
+    void* holder, void*, std::uint32_t size, std::uint8_t flags) noexcept;
+using DialogSessionAllocationErrorEntry = void (__cdecl*)(
+    const char* message) noexcept;
+
+struct DialogSessionConstructorDependencies {
+  DialogSessionObjectInitEntry initialize_object;
+  DialogSessionRenderInitEntry initialize_render_block;
+  DialogSessionHolderAllocateEntry allocate_holder;
+  DialogSessionAllocationErrorEntry report_allocation_error;
+};
+
 DialogSessionDependencies& dialog_session_dependencies() noexcept;
 void reset_dialog_session_dependencies() noexcept;
+DialogSessionConstructorDependencies&
+dialog_session_constructor_dependencies() noexcept;
+void reset_dialog_session_constructor_dependencies() noexcept;
+
+void* __fastcall initialize_render_block_4613f3(
+    void* block, void* unused_edx, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third,
+    std::uint32_t count) noexcept;
+
+void* __fastcall construct_game_session_45be6d(void* object) noexcept;
 
 void* __cdecl run_game_session_dialog_45e6b3(
     void* units, std::uint32_t active_count, std::int32_t limit) noexcept;

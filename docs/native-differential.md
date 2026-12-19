@@ -1414,3 +1414,24 @@ python tools\run_dialog_session_differential.py `
 
 The suite passes with output SHA-256
 `41dbc93c3c639e4b6911fb078d5f61b826648830edbe90104d32a6e5547bc577`.
+
+The game-session-constructor suite isolates `0x0045BE6D` and `0x004613F3` with
+seven native snapshots. It boots the shipped image through `0x00483BC0`, patches
+every constructor dependency call site in place, and mutes WINMM and KOEICDA.
+The six constructor rows compare its returned object, exact initialization and
+allocation order, all four holder addresses, buffer sizes, mode flags, failure
+message addresses and the complete `0x300`-byte object with guard bytes. Cases
+cover success and each individual or combined allocation failure. A separate
+direct call compares the complete render-block buffer including untouched guard
+bytes:
+
+```powershell
+python tools\run_dialog_session_constructor_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\dialog_session_constructor_probe.exe `
+  --output verification\native-dialog-session-constructor.json
+```
+
+The suite passes with output SHA-256
+`38665885981fa53f0e3d5053247a2d387583b3f28cec91dcb3b9c98c8a25d223`.

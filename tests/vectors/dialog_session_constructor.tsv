@@ -1,0 +1,7 @@
+case	failure_mask
+all-success	0x0
+first-failure	0x1
+second-failure	0x2
+third-failure	0x4
+fourth-failure	0x8
+all-failure	0xF

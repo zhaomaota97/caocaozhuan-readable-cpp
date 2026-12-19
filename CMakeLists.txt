@@ -920,6 +920,11 @@ if(BUILD_TESTING)
     target_include_directories(dialog_session_probe PRIVATE tests)
     target_link_libraries(dialog_session_probe PRIVATE caocao_core)
 
+    add_executable(dialog_session_constructor_probe
+      tests/support/dialog_session_constructor_probe.cpp)
+    target_include_directories(dialog_session_constructor_probe PRIVATE tests)
+    target_link_libraries(dialog_session_constructor_probe PRIVATE caocao_core)
+
     add_executable(import_thunks_probe
       tests/support/import_thunks_probe.cpp)
     target_link_libraries(import_thunks_probe PRIVATE caocao_core)
@@ -974,6 +979,13 @@ if(BUILD_TESTING)
   target_include_directories(dialog_session_test PRIVATE tests)
   target_link_libraries(dialog_session_test PRIVATE caocao_core)
   add_test(NAME dialog_session COMMAND dialog_session_test)
+
+  add_executable(dialog_session_constructor_test
+    tests/dialog_session_constructor_test.cpp)
+  target_include_directories(dialog_session_constructor_test PRIVATE tests)
+  target_link_libraries(dialog_session_constructor_test PRIVATE caocao_core)
+  add_test(NAME dialog_session_constructor
+    COMMAND dialog_session_constructor_test)
 
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)

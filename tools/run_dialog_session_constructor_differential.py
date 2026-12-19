@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VECTORS = (ROOT / 'tests' / 'vectors' /
+                   'dialog_session_constructor.tsv')
+REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
+
+FRIDA_SOURCE = r'''
+const vectors = __VECTORS__;
+const keepAlive = [];
+const moduleBase = Process.getModuleByName('Ekd5.exe').base;
+const fakeObject = Memory.alloc(0x300);
+const renderBlock = Memory.alloc(0x40);
+const initSites = [0x5BE7A, 0x5BE85, 0x5BE90, 0x5BE9B];
+const renderSites = [0x5BEB1, 0x5BEC7, 0x5BEDD, 0x5BEF3,
+                     0x5BF09, 0x5BF1F, 0x5BF35, 0x5BF4B];
+const allocateSites = [0x5BF95, 0x5BFB8, 0x5BFDB, 0x5BFFE];
+const errorSites = [0x5BFA3, 0x5BFC6, 0x5BFE9, 0x5C00C];
+let currentVector = null;
+let running = false;
+let order = '';
+let initializers = 0;
+let renderBlocks = 0;
+let allocations = 0;
+let errors = 0;
+let renderArgumentsMatch = true;
+let holderOffsets = [0, 0, 0, 0];
+let allocationSizes = [0, 0, 0, 0];
+let allocationFlags = [0, 0, 0, 0];
+let errorTexts = [0, 0, 0, 0];
+let errorCounts = [0, 0, 0, 0];
+
+function address(rva) { return moduleBase.add(rva - 0x400000); }
+function hex8(value) { return (value >>> 0).toString(16).padStart(8, '0'); }
+function pointerValue(value) {
+  return typeof value === 'number' ? value >>> 0 : value.toUInt32();
+}
+function append(value) { if (running) order += value; }
+function fill(pattern, size) {
+  Memory.protect(pattern, size, 'rw-');
+  pattern.writeByteArray(Array(size).fill(0xA5));
+}
+function objectOffset(pointer) {
+  const value = pointerValue(pointer);
+  const base = fakeObject.toUInt32();
+  if (value < base || value >= base + 0x300) return 0xFFFFFFFF;
+  return (value - base) >>> 0;
+}
+function fnv1a(block, size) {
+  let hash = 2166136261;
+  for (let index = 0; index < size; index += 1) {
+    hash = Math.imul((hash ^ block.add(index).readU8()) >>> 0,
+                     16777619) >>> 0;
+  }
+  return hash >>> 0;
+}
+
+function muteNativeAudioImports() {
+  const noAudio = new NativeCallback(() => 0, 'int', [], 'mscdecl');
+  const noSound = new NativeCallback(
+      () => 0, 'int', ['pointer', 'uint'], 'stdcall');
+  const noMci = new NativeCallback(
+      () => 0, 'int', ['uint', 'uint', 'uint', 'uint'], 'stdcall');
+  keepAlive.push(noAudio, noSound, noMci);
+  const ntHeaders = moduleBase.add(moduleBase.add(0x3c).readU32()).add(4);
+  const optionalHeader = ntHeaders.add(20);
+  const importDirectory = optionalHeader.add(0x60 + 8);
+  const importRva = importDirectory.readU32();
+  if (importRva === 0) throw new Error('Ekd5.exe has no import directory');
+  for (let descriptor = moduleBase.add(importRva); ; descriptor = descriptor.add(20)) {
+    const nameRva = descriptor.add(12).readU32();
+    if (nameRva === 0) break;
+    const dllName = moduleBase.add(nameRva).readUtf8String().toLowerCase();
+    if (dllName !== 'winmm.dll' && dllName !== 'koeicda.dll') continue;
+    const lookupRva = descriptor.readU32();
+    const firstThunkRva = descriptor.add(16).readU32();
+    const lookup = moduleBase.add(lookupRva !== 0 ? lookupRva : firstThunkRva);
+    const iat = moduleBase.add(firstThunkRva);
+    for (let index = 0; ; index += 1) {
+      const thunk = lookup.add(index * 4).readU32();
+      if (thunk === 0) break;
+      let replacement = noAudio;
+      if (dllName === 'winmm.dll') {
+        const importedName = moduleBase.add((thunk & 0x7FFFFFFF) + 2)
+            .readUtf8String();
+        replacement = importedName === 'sndPlaySoundA' ? noSound : noMci;
+      }
+      iat.add(index * 4).writePointer(replacement);
+    }
+  }
+}
+
+function installCall(rva, callback) {
+  const callSite = moduleBase.add(rva);
+  Memory.protect(callSite, 5, 'rwx');
+  callSite.writeByteArray([0xE8]);
+  callSite.add(1).writeS32(callback.sub(callSite.add(5)).toInt32());
+}
+
+muteNativeAudioImports();
+for (let index = 0; index < initSites.length; index += 1) {
+  const siteIndex = index;
+  const callback = new NativeCallback(holder => {
+    append('o' + siteIndex + ';');
+    initializers += 1;
+    return holder;
+  }, 'pointer', ['pointer'], 'thiscall');
+  keepAlive.push(callback);
+  installCall(initSites[siteIndex], callback);
+}
+for (let index = 0; index < renderSites.length; index += 1) {
+  const siteIndex = index;
+  const callback = new NativeCallback(
+      (block, first, second, third, count) => {
+        append('r' + siteIndex + ';');
+        renderArgumentsMatch = renderArgumentsMatch &&
+            first === 0 && second === 0 && third === 0 && count === 0x26 &&
+            objectOffset(block) === 0x114 + siteIndex * 0x20;
+        renderBlocks += 1;
+        return block;
+      }, 'pointer', ['pointer', 'uint', 'uint', 'uint', 'uint'],
+      'thiscall');
+  keepAlive.push(callback);
+  installCall(renderSites[siteIndex], callback);
+}
+for (let index = 0; index < allocateSites.length; index += 1) {
+  const siteIndex = index;
+  const callback = new NativeCallback((holder, size, flags) => {
+    append('a' + siteIndex + ';');
+    holderOffsets[siteIndex] = objectOffset(holder);
+    allocationSizes[siteIndex] = size >>> 0;
+    allocationFlags[siteIndex] = flags & 0xFF;
+    allocations += 1;
+    return ((currentVector.failure_mask >>> siteIndex) & 1) === 0 ? 1 : 0;
+  }, 'uint', ['pointer', 'uint', 'uint'], 'thiscall');
+  keepAlive.push(callback);
+  installCall(allocateSites[siteIndex], callback);
+}
+for (let index = 0; index < errorSites.length; index += 1) {
+  const callback = new NativeCallback(message => {
+    append('e' + errors + ';');
+    if (errors < 4) {
+      errorTexts[errors] = pointerValue(message);
+      errorCounts[errors] = 1;
+    }
+    errors += 1;
+  }, 'void', ['pointer'], 'mscdecl');
+  keepAlive.push(callback);
+  installCall(errorSites[index], callback);
+}
+
+const construct = new NativeFunction(
+    address(0x45BE6D), 'pointer', ['pointer'], 'thiscall');
+const initializeRender = new NativeFunction(
+    address(0x4613F3), 'pointer',
+    ['pointer', 'uint', 'uint', 'uint', 'uint'], 'thiscall');
+keepAlive.push(construct, initializeRender);
+
+function renderSnapshot() {
+  fill(renderBlock, 0x40);
+  const result = initializeRender(renderBlock, 0x11223344, 0x55667788,
+                                  0x99AABBCC, 0x26);
+  return 'name=render-block result=' +
+      (pointerValue(result) === renderBlock.toUInt32() ? '1' : '0') +
+      ' hash=' + hex8(fnv1a(renderBlock, 0x40));
+}
+
+function snapshot(vector) {
+  currentVector = vector;
+  order = '';
+  initializers = 0;
+  renderBlocks = 0;
+  allocations = 0;
+  errors = 0;
+  renderArgumentsMatch = true;
+  holderOffsets = [0, 0, 0, 0];
+  allocationSizes = [0, 0, 0, 0];
+  allocationFlags = [0, 0, 0, 0];
+  errorTexts = [0, 0, 0, 0];
+  errorCounts = [0, 0, 0, 0];
+  fill(fakeObject, 0x300);
+  running = true;
+  const result = construct(fakeObject);
+  running = false;
+  return 'name=' + vector.name +
+      ' result=' + (pointerValue(result) === fakeObject.toUInt32() ? '1' : '0') +
+      ' render=' + (renderArgumentsMatch ? '1' : '0') +
+      ' order=' + order +
+      ' hash=' + hex8(fnv1a(fakeObject, 0x300)) +
+      ' holders=' + holderOffsets.map(hex8).join(',') +
+      ' sizes=' + allocationSizes.map(hex8).join(',') +
+      ' flags=' + allocationFlags.join(',') +
+      ' errors=' + errorTexts.map(
+          (text, index) => hex8(text) + ':' + errorCounts[index]).join(',');
+}
+
+Interceptor.attach(address(0x483BC0), {
+  onLeave() {
+    try {
+      send({rows: [renderSnapshot()].concat(vectors.map(snapshot)), done: true});
+    } catch (error) {
+      send({error: String(error && error.stack || error)});
+    }
+    this.context.eip = this.returnAddress;
+    this.context.esp = this.context.esp.add(4);
+  }
+});
+'''
+
+
+def sha256(path):
+  digest = hashlib.sha256()
+  with Path(path).open('rb') as stream:
+    for block in iter(lambda: stream.read(1024 * 1024), b''):
+      digest.update(block)
+  return digest.hexdigest()
+
+
+def load_vectors(path):
+  rows = []
+  with path.open(newline='', encoding='utf-8') as stream:
+    for row in csv.DictReader(stream, delimiter='\t'):
+      rows.append({
+          'name': row['case'],
+          'failure_mask': int(row['failure_mask'], 0),
+      })
+  if not rows:
+    raise ValueError('differential vector file is empty')
+  return rows
+
+
+def load_reference_digest():
+  modules = json.loads(REFERENCE_MODULES.read_text(encoding='utf-8'))
+  for module in modules['modules']:
+    if module['file'] == 'Ekd5.exe':
+      return module['sha256']
+  raise RuntimeError('Ekd5.exe is absent from the reference manifest')
+
+
+def run_native(vectors, executable, cwd):
+  try:
+    import frida
+  except ImportError as error:
+    raise RuntimeError('Frida is required for native differential tests') from error
+  finished = threading.Event()
+  payloads = []
+  errors = []
+
+  def on_message(message, _data):
+    if message.get('type') == 'error':
+      errors.append(message.get('description', 'native worker failed') +
+                    '\n' + message.get('stack', ''))
+      finished.set()
+      return
+    if message.get('type') != 'send':
+      return
+    payload = message.get('payload', {})
+    if 'error' in payload:
+      errors.append(payload['error'])
+      finished.set()
+    elif payload.get('done'):
+      payloads.append(payload)
+      finished.set()
+
+  source = FRIDA_SOURCE.replace(
+      '__VECTORS__', json.dumps(vectors, separators=(',', ':')))
+  device = frida.get_local_device()
+  pid = device.spawn([str(executable)], cwd=str(cwd), stdio='pipe')
+  session = None
+  try:
+    session = device.attach(pid)
+    script = session.create_script(source)
+    script.on('message', on_message)
+    script.load()
+    device.resume(pid)
+    if not finished.wait(30):
+      raise RuntimeError('dialog session constructor worker produced no snapshot')
+    if errors:
+      raise RuntimeError(errors[0])
+    return payloads[0]['rows']
+  finally:
+    if session is not None:
+      session.detach()
+    try:
+      device.kill(pid)
+    except frida.ProcessNotFoundError:
+      pass
+
+
+def main():
+  parser = argparse.ArgumentParser()
+  parser.add_argument('--exe', type=Path, required=True)
+  parser.add_argument('--working-directory', type=Path)
+  parser.add_argument('--cxx-probe', type=Path, required=True)
+  parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+  parser.add_argument('--output', type=Path)
+  args = parser.parse_args()
+
+  executable = args.exe.resolve()
+  cwd = (args.working_directory or executable.parent).resolve()
+  probe = args.cxx_probe.resolve()
+  vectors_path = args.vectors.resolve()
+  vectors = load_vectors(vectors_path)
+  digest = sha256(executable)
+  if digest != load_reference_digest():
+    raise ValueError('Ekd5.exe digest does not match the reference manifest')
+
+  native_rows = run_native(vectors, executable, cwd)
+  completed = subprocess.run(
+      [str(probe), str(vectors_path)], check=True,
+      capture_output=True, text=True, encoding='utf-8')
+  cxx_rows = completed.stdout.splitlines()
+  if cxx_rows != native_rows:
+    for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):
+      if expected != actual:
+        print(f'mismatch at row {index}: C++={expected!r} native={actual!r}')
+        break
+    if len(cxx_rows) != len(native_rows):
+      print(f'row count mismatch: C++={len(cxx_rows)} native={len(native_rows)}')
+    return 1
+
+  output_digest = hashlib.sha256(
+      ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
+  if args.output:
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps({
+        'schemaVersion': 1,
+        'suite': 'dialog-session-constructor',
+        'nativeImage': 'Ekd5.exe',
+        'nativeImageSha256': digest,
+        'cxxProbeSha256': sha256(probe),
+        'vectorCount': len(cxx_rows),
+        'outputSha256': output_digest,
+        'functions': ['0x0045BE6D', '0x004613F3'],
+    }, indent=2) + '\n', encoding='utf-8')
+  print(f'PASS: {len(cxx_rows)} dialog constructor snapshots match')
+  print('output sha256: ' + output_digest)
+  return 0
+
+
+if __name__ == '__main__':
+  raise SystemExit(main())
