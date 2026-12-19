@@ -1169,3 +1169,24 @@ python tools\run_action_path_search_differential.py `
 
 The suite passes with output SHA-256
 `c7f8f76fd5b74719a588847044beddb5d819186076c22d637e4f3ad25b2ea2e8`.
+
+The action-area-fill suite isolates `0x00438178` with nine native snapshots. It
+replaces the tile code and occupant lookups, block buffer, map width, unit
+record and chance access, unit-coordinate accessor, coordinate comparison,
+action-class lookup and cardinal neighbor helper, while allowing the native
+function to recurse into itself. Coverage includes the amount-eight short
+circuit, zero and nonzero cells, another occupant versus the acting unit, the
+`0xFF` chance rejection, classes `0x0F` and `0x10`, class `0x14` recursion,
+empty-cell creation and the amount-ten/one recursion split. Each snapshot
+compares the complete 256-byte block map and every ordered dependency call:
+
+```powershell
+python tools\run_action_area_fill_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_area_fill_test.exe `
+  --output verification\native-action-area-fill.json
+```
+
+The suite passes with output SHA-256
+`f6504100dad7162b159f29d9408e81fd9cdd1b7735cce55b3bb46a3e60d43a20`.

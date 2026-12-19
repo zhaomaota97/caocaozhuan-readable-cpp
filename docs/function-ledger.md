@@ -274,6 +274,7 @@
 | `0x00436586` | Expand one of sixteen native range shapes, manage the secondary candidate list, and preserve the selected-or-last-candidate return behavior | `action_expand_range_shape_436586` | `differential-verified` |
 | `0x00437D59` | Scan the four cardinal neighbors and return one when the first occupied neighbor has a different native group classification, unless the selected action record carries marker `0x21` | `action_has_adjacent_opponent_437d59` | `differential-verified` |
 | `0x00437E2E` | Greedily search the four cardinal neighbors from the second coordinate toward the first, preserving native cost and budget comparisons, destination stop, final-area adjustment and reversed direction output | `action_search_path_437e2e` | `differential-verified` |
+| `0x00438178` | Recursively add block-map weight, reject ineligible units, occupied non-source cells, classes `0x0F`/`0x10` and amounts below nine, and preserve native recursion order | `action_fill_block_area_438178` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -1042,3 +1043,12 @@ native adjacent-enemy restriction, destination short circuit, failed-search
 area adjustment and reverse direction rotation. Eight native snapshots also
 confirm that a failed search advances the path count once more and may expose
 the previous path-buffer byte after reversal.
+
+The block-area function `0x00438178` adds one differential-verified function.
+It returns immediately below amount nine, writes only a currently zero block-map
+cell when the unit's chance byte is not `0xFF` and the target is empty or holds
+the acting unit, then stops for classes `0x0F` and `0x10`. The class lookup is
+repeated for values at or above `0x0F`, exactly as in the native code. Cardinal
+neighbors recurse with ten subtracted above ten and one subtracted otherwise.
+Nine native snapshots compare the complete block map and ordered dependency
+trace.

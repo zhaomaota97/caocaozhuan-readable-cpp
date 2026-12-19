@@ -1,5 +1,6 @@
 #include <caocao/native/action_path_search.hpp>
 
+#include <caocao/native/action_area_fill.hpp>
 #include <caocao/native/action_candidates.hpp>
 #include <caocao/native/action_neighbor_relation.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -16,9 +17,6 @@ constexpr std::uint8_t kEmpty = 0xFFU;
 
 using RawActionCost = std::uint8_t (__fastcall*)(
     const void*, void*, std::uint8_t) noexcept;
-using RawFinalizeArea = void (__cdecl*)(
-    const std::uint8_t*, std::uint32_t, std::uint8_t) noexcept;
-
 std::uint32_t __fastcall default_mask_is_set(
     const void* object, void*, std::uint32_t mask) noexcept {
   return byte_mask_is_set_425af0(object, mask);
@@ -84,9 +82,8 @@ std::uint8_t __fastcall default_action_cost(
 void __cdecl default_finalize_area(
     const std::uint8_t* coordinates, std::uint32_t amount,
     std::uint8_t unit) noexcept {
-  reinterpret_cast<RawFinalizeArea>(
-      static_cast<std::uintptr_t>(0x00438178U))(
-          coordinates, amount, unit);
+  action_fill_block_area_438178(
+      coordinates, static_cast<std::int32_t>(amount), unit);
 }
 
 constexpr ActionPathSearchDependencies kDefaultDependencies = {
