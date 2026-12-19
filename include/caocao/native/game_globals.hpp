@@ -138,6 +138,14 @@ struct SurfaceInitializationSnapshot {
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> rect_width_4b8be8;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> rect_height_4b8bec;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> values_4ba228;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> retained_objects_4b78f8;
+  std::uint32_t main_device_context_4b78e0;
+  std::uint32_t main_map_mode_4ba3bc;
+  std::uint32_t main_selected_0_4ba218;
+  std::uint32_t main_selected_1_4b7a88;
+  std::uint32_t main_object_0_4b9e00;
+  std::uint32_t main_object_1_4b9e04;
+  std::uint32_t palette_4b8bdc;
   std::uint32_t input_queue_count_4bc01c;
   std::uint32_t input_queue_write_4bc020;
   std::uint32_t input_queue_read_4bc024;
@@ -215,6 +223,8 @@ void rebuild_surface_palette_47c754(
 void initialize_surface_palette_47cd4f() noexcept;
 void refresh_surface_rectangle_47d340() noexcept;
 void initialize_renderer_surfaces_47cf49() noexcept;
+void release_surface_47ef1f(std::uint32_t surface_index) noexcept;
+void destroy_renderer_surfaces_47d107() noexcept;
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept;
 PaletteSnapshot palette_snapshot() noexcept;
 SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept;

@@ -1076,6 +1076,48 @@ void refresh_surface_rectangle_47d340() noexcept {
       std::bit_cast<std::int32_t>(height));
 }
 
+void release_surface_47ef1f(std::uint32_t surface_index) noexcept {
+  const auto surface = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      read_renderer_u32(advance_address(0x004b9948U, surface_index))));
+  const auto retained = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      read_renderer_u32(advance_address(0x004b78f8U, surface_index))));
+  if (surface == nullptr || retained == nullptr) return;
+  select_object(surface, retained);
+  delete_object(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      read_renderer_u32(advance_address(0x004b7750U, surface_index)))));
+  delete_device_context(surface);
+}
+
+void destroy_renderer_surfaces_47d107() noexcept {
+  if (read_renderer_u32(0x004b9948U) != 0U) {
+    if (std::bit_cast<std::int32_t>(global_4bc028) > 0) {
+      for (std::uint32_t index = 0; index < global_4bc028; ++index) {
+        release_surface_47ef1f(index);
+        write_renderer_u32(advance_address(0x004b9948U, index), 0U);
+      }
+    }
+    const auto main_dc = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+        read_renderer_u32(0x004b78e0U)));
+    set_map_mode(main_dc, std::bit_cast<std::int32_t>(
+                              read_renderer_u32(0x004ba3bcU)));
+    select_object(main_dc, reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                               read_renderer_u32(0x004ba218U))));
+    select_object(main_dc, reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                               read_renderer_u32(0x004b7a88U))));
+    delete_object(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+        read_renderer_u32(0x004b9e00U))));
+    delete_device_context(main_dc);
+    delete_object(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+        read_renderer_u32(0x004b9e04U))));
+  }
+
+  const auto palette = read_renderer_u32(0x004b8bdcU);
+  if (palette != 0U) {
+    delete_object(reinterpret_cast<void*>(static_cast<std::uintptr_t>(palette)));
+    write_renderer_u32(0x004b8bdcU, 0U);
+  }
+}
+
 void initialize_renderer_surfaces_47cf49() noexcept {
   const std::uint32_t original_index = global_4bd044;
   const std::uint32_t count = global_4bc028;
@@ -1313,7 +1355,16 @@ SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
         read_renderer_u32(advance_address(0x004b8becU, word * 4U));
     snapshot.values_4ba228[index] =
         read_renderer_u32(advance_address(0x004ba228U, word));
+    snapshot.retained_objects_4b78f8[index] =
+        read_renderer_u32(advance_address(0x004b78f8U, word));
   }
+  snapshot.main_device_context_4b78e0 = read_renderer_u32(0x004b78e0U);
+  snapshot.main_map_mode_4ba3bc = read_renderer_u32(0x004ba3bcU);
+  snapshot.main_selected_0_4ba218 = read_renderer_u32(0x004ba218U);
+  snapshot.main_selected_1_4b7a88 = read_renderer_u32(0x004b7a88U);
+  snapshot.main_object_0_4b9e00 = read_renderer_u32(0x004b9e00U);
+  snapshot.main_object_1_4b9e04 = read_renderer_u32(0x004b9e04U);
+  snapshot.palette_4b8bdc = read_renderer_u32(0x004b8bdcU);
   const auto input_queue = input_queue_state_snapshot();
   snapshot.input_queue_count_4bc01c = input_queue.count;
   snapshot.input_queue_write_4bc020 = input_queue.write_index;

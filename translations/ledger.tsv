@@ -782,4 +782,6 @@ address	state	source	behaviour
 0x0047C647	differential-verified	src/native/thread_lifecycle.cpp	Map the native file-load worker result to zero on success and minus one on failure
 0x0047C66B	differential-verified	src/native/thread_lifecycle.cpp	Open the global thread data source, read 0x384000 bytes into the destination and close the file handle on every exit path
 0x0047CF49	differential-verified	src/native/game_globals.cpp	Initialize the complete surface arrays, clear input and draw state, refresh every surface and show the first native window
+0x0047D107	differential-verified	src/native/game_globals.cpp	Release each native surface, clear its handle and delete the main DC, retained GDI objects and palette
 0x0047D340	differential-verified	src/native/game_globals.cpp	Fill the selected surface and merge its full width/height rectangle into the dirty extent
+0x0047EF1F	differential-verified	src/native/game_globals.cpp	Restore a surface's retained GDI object, delete its bitmap and then delete the surface DC

@@ -44,6 +44,11 @@ using ImageListDrawEntry = std::int32_t(__stdcall*)(
 using ImageListGetIconSizeEntry = std::int32_t(__stdcall*)(
     void* image_list, std::int32_t* width, std::int32_t* height);
 using DeleteObjectEntry = std::int32_t(__stdcall*)(void* object);
+using SetMapModeEntry = std::int32_t(__stdcall*)(void* device_context,
+                                                 std::int32_t mode);
+using SelectObjectEntry = void*(__stdcall*)(void* device_context,
+                                            void* object);
+using DeleteDeviceContextEntry = std::int32_t(__stdcall*)(void* device_context);
 using PointerCheckEntry = std::int32_t(__stdcall*)(
     const void* pointer, std::uintptr_t size);
 using CodePointerCheckEntry = std::int32_t(__stdcall*)(const void* pointer);
@@ -90,6 +95,12 @@ void set_image_list_get_icon_size_entry(ImageListGetIconSizeEntry entry) noexcep
 ImageListGetIconSizeEntry get_image_list_get_icon_size_entry() noexcept;
 void set_delete_object_entry(DeleteObjectEntry entry) noexcept;
 DeleteObjectEntry get_delete_object_entry() noexcept;
+void set_set_map_mode_entry(SetMapModeEntry entry) noexcept;
+SetMapModeEntry get_set_map_mode_entry() noexcept;
+void set_select_object_entry(SelectObjectEntry entry) noexcept;
+SelectObjectEntry get_select_object_entry() noexcept;
+void set_delete_device_context_entry(DeleteDeviceContextEntry entry) noexcept;
+DeleteDeviceContextEntry get_delete_device_context_entry() noexcept;
 void set_is_bad_read_ptr_entry(PointerCheckEntry entry) noexcept;
 PointerCheckEntry get_is_bad_read_ptr_entry() noexcept;
 void set_is_bad_write_ptr_entry(PointerCheckEntry entry) noexcept;
@@ -134,6 +145,10 @@ std::int32_t invalidate_rect(void* window, const void* rectangle,
                              std::int32_t erase) noexcept;
 std::int32_t update_window(void* window) noexcept;
 std::int32_t show_window(void* window, std::int32_t command) noexcept;
+std::int32_t set_map_mode(void* device_context, std::int32_t mode) noexcept;
+void* select_object(void* device_context, void* object) noexcept;
+std::int32_t delete_object(void* object) noexcept;
+std::int32_t delete_device_context(void* device_context) noexcept;
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept;
 // The native routines are thiscall members. A free-function __fastcall
 // preserves ECX as the object pointer; EDX has no native meaning and is

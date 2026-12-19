@@ -129,6 +129,21 @@ std::int32_t __stdcall system_delete_object(void* object) noexcept {
   return ::DeleteObject(static_cast<HGDIOBJ>(object));
 }
 
+std::int32_t __stdcall system_set_map_mode(
+    void* device_context, std::int32_t mode) noexcept {
+  return ::SetMapMode(static_cast<HDC>(device_context), mode);
+}
+
+void* __stdcall system_select_object(
+    void* device_context, void* object) noexcept {
+  return ::SelectObject(static_cast<HDC>(device_context),
+                        static_cast<HGDIOBJ>(object));
+}
+
+std::int32_t __stdcall system_delete_device_context(void* device_context) noexcept {
+  return ::DeleteDC(static_cast<HDC>(device_context));
+}
+
 std::int32_t __stdcall system_is_bad_read_ptr(
     const void* pointer, std::uintptr_t size) noexcept {
   return ::IsBadReadPtr(pointer, size);
@@ -196,6 +211,10 @@ ImageListDrawEntry image_list_draw_entry = &system_image_list_draw;
 ImageListGetIconSizeEntry image_list_get_icon_size_entry =
     &system_image_list_get_icon_size;
 DeleteObjectEntry delete_object_entry = &system_delete_object;
+SetMapModeEntry set_map_mode_entry = &system_set_map_mode;
+SelectObjectEntry select_object_entry = &system_select_object;
+DeleteDeviceContextEntry delete_device_context_entry =
+    &system_delete_device_context;
 PointerCheckEntry is_bad_read_ptr_entry = &system_is_bad_read_ptr;
 PointerCheckEntry is_bad_write_ptr_entry = &system_is_bad_write_ptr;
 CodePointerCheckEntry is_bad_code_ptr_entry = &system_is_bad_code_ptr;
@@ -368,6 +387,30 @@ DeleteObjectEntry get_delete_object_entry() noexcept {
   return delete_object_entry;
 }
 
+void set_set_map_mode_entry(SetMapModeEntry entry) noexcept {
+  set_map_mode_entry = entry;
+}
+
+SetMapModeEntry get_set_map_mode_entry() noexcept {
+  return set_map_mode_entry;
+}
+
+void set_select_object_entry(SelectObjectEntry entry) noexcept {
+  select_object_entry = entry;
+}
+
+SelectObjectEntry get_select_object_entry() noexcept {
+  return select_object_entry;
+}
+
+void set_delete_device_context_entry(DeleteDeviceContextEntry entry) noexcept {
+  delete_device_context_entry = entry;
+}
+
+DeleteDeviceContextEntry get_delete_device_context_entry() noexcept {
+  return delete_device_context_entry;
+}
+
 void set_is_bad_read_ptr_entry(PointerCheckEntry entry) noexcept {
   is_bad_read_ptr_entry = entry;
 }
@@ -506,6 +549,22 @@ std::int32_t update_window(void* window) noexcept {
 
 std::int32_t show_window(void* window, std::int32_t command) noexcept {
   return show_window_entry(window, command);
+}
+
+std::int32_t set_map_mode(void* device_context, std::int32_t mode) noexcept {
+  return set_map_mode_entry(device_context, mode);
+}
+
+void* select_object(void* device_context, void* object) noexcept {
+  return select_object_entry(device_context, object);
+}
+
+std::int32_t delete_object(void* object) noexcept {
+  return delete_object_entry(object);
+}
+
+std::int32_t delete_device_context(void* device_context) noexcept {
+  return delete_device_context_entry(device_context);
 }
 
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept {

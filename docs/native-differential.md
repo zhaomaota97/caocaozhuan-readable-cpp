@@ -296,3 +296,19 @@ python tools/run_surface_initialization_differential.py `
   --cxx-probe build-win32\Release\surface_initialization_probe.exe `
   --output verification\native-surface-initialization.json
 ```
+
+The surface-cleanup suite covers `0x0047EF1F` and `0x0047D107`. It replaces
+`SelectObject`, `DeleteObject`, `SetMapMode` and `DeleteDC` with ordered
+recording callbacks. Six vectors compare all sixteen surface, retained-object
+and bitmap slots together with the main-DC restore state, palette handle and
+every platform call. Cases cover mixed releaseable and skipped surfaces, the
+standalone release path, missing surface/retained-object gates, palette-only
+teardown and completely empty teardown:
+
+```powershell
+python tools/run_surface_cleanup_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_cleanup_probe.exe `
+  --output verification\native-surface-cleanup.json
+```

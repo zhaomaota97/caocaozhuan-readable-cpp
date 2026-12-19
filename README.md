@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Seven hundred eighty-four of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,251
+Seven hundred eighty-six of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,249
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -99,6 +99,12 @@ full surface-array initialization at `0x0047D340` and `0x0047CF49`. Each row
 compares all sixteen surface-state slots, clip and rectangle arrays, draw-base
 selection, input-queue clearing, actual framebuffer contents, and ordered
 `GetObjectA` and `ShowWindow` calls.
+
+The surface-cleanup group adds six snapshots for the paired release and full
+renderer teardown paths at `0x0047EF1F` and `0x0047D107`. It verifies every
+surface-slot gate, retained GDI object restoration, object/DC deletion order,
+main-DC map restoration, palette deletion and the clearing of every released
+surface and palette handle.
 
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "surface-cleanup",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "49d489dd61fa55a8e36937b4a76b2f17c0eff315d120f0b9c9300f3e8516f61d",
+  "vectorCount": 6,
+  "outputSha256": "974910d09346db0fc0ffabde7e36fcabe534a319052317f2f6d8e3dc29d9875d",
+  "functions": [
+    "0x0047EF1F",
+    "0x0047D107"
+  ]
+}
