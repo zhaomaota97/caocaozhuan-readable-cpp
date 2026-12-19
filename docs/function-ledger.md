@@ -96,6 +96,8 @@
 | `0x00481000` | Dispatch the optional heap retry callback and return one on success | `retry_heap_allocation_481000` | `differential-verified` |
 | `0x00480FE0` | Allocate through the private heap with retry enabled | `allocate_heap_block_480fe0` | `differential-verified` |
 | `0x00481020` | Free a private heap block through the native one-argument wrapper | `free_heap_block_481020` | `differential-verified` |
+| `0x00481080` | Append a dword to the startup heap vector and grow capacity by 16 bytes | `append_heap_vector_481080` | `differential-verified` |
+| `0x00481100` | Convert the nullable vector append result into zero or minus one | `append_heap_vector_boolean_481100` | `differential-verified` |
 | `0x00482890` | Allocate with the global private-heap retry flag | `allocate_heap_block_482890` | `differential-verified` |
 | `0x004828B0` | Retry failed private-heap allocations through the optional callback | `allocate_heap_block_4828b0` | `differential-verified` |
 | `0x00482900` | Align and route requests to page blocks or `HeapAlloc` | `allocate_heap_block_482900` | `differential-verified` |

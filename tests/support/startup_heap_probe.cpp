@@ -1,7 +1,9 @@
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/game_globals.hpp>
 
+#include <array>
 #include <cstdint>
+#include <cstring>
 #include <iostream>
 #include <string_view>
 
@@ -274,5 +276,60 @@ int main() {
   std::cout << "retry-result=" << retry_result << '\n';
   std::cout << "retry-calls=" << retry_calls << '\n';
   exchange_global_4bcc48(previous_callback);
+
+  const auto vector_initial_block =
+      caocao::native::initialize_heap_vector_481120();
+  const auto vector_initial_begin =
+      caocao::native::startup_heap_vector_begin_4bd890();
+  const auto vector_initial_end =
+      caocao::native::startup_heap_vector_end_4bd88c();
+  std::cout << "vector-initial-nonzero="
+            << (vector_initial_block != 0) << '\n';
+  std::cout << "vector-initial-empty="
+            << (vector_initial_begin == vector_initial_end) << '\n';
+  std::cout << "vector-initial-capacity="
+            << caocao::native::heap_block_size_482bc0(vector_initial_begin)
+            << '\n';
+  const std::array<std::uint32_t, 36> vector_values{
+      0x11111111U, 0x22222222U, 0x33333333U,
+      0x44444444U, 0x55555555U, 0x66666666U,
+      0x77777777U, 0x88888888U, 0x99999999U,
+      0xAAAAAAAAU, 0x10000001U, 0x10000002U,
+      0x10000003U, 0x10000004U, 0x10000005U,
+      0x10000006U, 0x10000007U, 0x10000008U,
+      0x10000009U, 0x1000000AU, 0x1000000BU,
+      0x1000000CU, 0x1000000DU, 0x1000000EU,
+      0x1000000FU, 0x10000010U, 0x10000011U,
+      0x10000012U, 0x10000013U, 0x10000014U,
+      0x10000015U, 0x10000016U, 0x10000017U,
+      0x10000018U, 0x10000019U, 0x1000001AU};
+  std::cout << "vector-direct-results=";
+  for (std::size_t index = 0; index < vector_values.size(); ++index) {
+    if (index != 0) std::cout << ',';
+    std::cout << caocao::native::append_heap_vector_481080(
+        vector_values[index]);
+  }
+  std::cout << '\n';
+  std::cout << "vector-boolean-results="
+            << caocao::native::append_heap_vector_boolean_481100(0xABCDEF01U)
+            << ',' << caocao::native::append_heap_vector_boolean_481100(0)
+            << '\n';
+  const auto vector_begin = caocao::native::startup_heap_vector_begin_4bd890();
+  const auto vector_end = caocao::native::startup_heap_vector_end_4bd88c();
+  std::cout << "vector-count=" << (vector_end - vector_begin) / 4U << '\n';
+  std::cout << "vector-capacity="
+            << caocao::native::heap_block_size_482bc0(vector_begin) << '\n';
+  std::cout << "vector-values=";
+  for (std::uint32_t address = vector_begin; address < vector_end;
+       address += 4U) {
+    if (address != vector_begin) std::cout << ',';
+    std::uint32_t value = 0;
+    std::memcpy(&value,
+                reinterpret_cast<const void*>(
+                    static_cast<std::uintptr_t>(address)),
+                sizeof(value));
+    std::cout << value;
+  }
+  std::cout << '\n';
   return 0;
 }

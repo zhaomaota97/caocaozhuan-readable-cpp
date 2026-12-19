@@ -1,6 +1,7 @@
 #include <caocao/native/startup_heap.hpp>
 
 #include <cstdlib>
+#include <cstring>
 #include <iostream>
 
 namespace {
@@ -58,5 +59,26 @@ int main() {
   const auto list = snapshot_startup_heap(0x0048f568U);
   require(list.next == second_metadata && list.previous == second_metadata,
           "sentinel must point at the newly appended descriptor");
+  require(initialize_heap_vector_481120() != 0,
+          "vector initialization must allocate the native 128-byte buffer");
+  const std::uint32_t vector_begin = startup_heap_vector_begin_4bd890();
+  require(startup_heap_vector_end_4bd88c() == vector_begin,
+          "new vector storage must begin empty");
+  require(heap_block_size_482bc0(vector_begin) == 128U,
+          "vector storage must start with the native 128-byte capacity");
+  for (std::uint32_t index = 0; index < 36; ++index) {
+    const auto value = 0x10000000U + index;
+    require(append_heap_vector_481080(value) == value,
+            "vector append must return the appended value");
+  }
+  require(append_heap_vector_boolean_481100(0xABCDEF01U) == 0,
+          "nonzero vector append must report boolean success");
+  require(append_heap_vector_boolean_481100(0) == -1,
+          "zero append must preserve the native false-negative result");
+  const auto final_vector_end = startup_heap_vector_end_4bd88c();
+  require(final_vector_end - vector_begin == 38U * sizeof(std::uint32_t),
+          "vector append must advance the tail by one dword per call");
+  require(heap_block_size_482bc0(vector_begin) == 160U,
+          "repeated appends must preserve the 16-byte growth increment");
   return 0;
 }

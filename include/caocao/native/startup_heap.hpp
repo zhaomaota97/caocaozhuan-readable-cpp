@@ -27,6 +27,10 @@ std::uint32_t allocate_heap_block_4828b0(
     std::uint32_t size, std::uint32_t retry) noexcept;
 std::uint32_t allocate_heap_block_480fe0(std::uint32_t size) noexcept;
 std::uint32_t allocate_heap_block_482900(std::uint32_t size) noexcept;
+std::uint32_t initialize_heap_vector_481120() noexcept;
+std::uint32_t append_heap_vector_481080(std::uint32_t value) noexcept;
+std::int32_t append_heap_vector_boolean_481100(
+    std::uint32_t value) noexcept;
 std::uint32_t reallocate_heap_block_482a20(
     std::uint32_t block, std::uint32_t size) noexcept;
 std::uint32_t heap_block_size_482bc0(std::uint32_t block) noexcept;
@@ -52,5 +56,7 @@ std::uint32_t startup_heap_handle_4bd764() noexcept;
 std::uint32_t startup_heap_current_metadata_491588() noexcept;
 std::uint32_t startup_heap_reclaim_count_4bd010() noexcept;
 void set_startup_heap_retry_flag_4bd00c(std::uint32_t value) noexcept;
+std::uint32_t startup_heap_vector_begin_4bd890() noexcept;
+std::uint32_t startup_heap_vector_end_4bd88c() noexcept;
 
 }  // namespace caocao::native

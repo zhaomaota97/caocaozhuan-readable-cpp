@@ -3,8 +3,10 @@
 #include <caocao/native/game_globals.hpp>
 
 #include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <limits>
 
@@ -36,6 +38,8 @@ std::uint32_t private_heap_address = 0;
 std::uint32_t current_metadata = kStaticMetadataAddress;
 std::uint32_t reclaim_count = 0;
 std::uint32_t retry_flag = 0;
+std::uint32_t heap_vector_begin = 0;
+std::uint32_t heap_vector_end = 0;
 
 void store_u32(void* base, std::size_t offset, std::uint32_t value) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(base) + offset, &value,
@@ -638,6 +642,41 @@ void free_heap_block_481020(std::uint32_t block) noexcept {
   free_heap_block_482940(block);
 }
 
+std::uint32_t initialize_heap_vector_481120() noexcept {
+  const auto block = allocate_heap_block_482890(0x80U);
+  heap_vector_begin = block;
+  if (block == 0) std::abort();
+  store_u32(native_pointer(block), 0, 0);
+  heap_vector_end = block;
+  return block;
+}
+
+std::uint32_t append_heap_vector_481080(std::uint32_t value) noexcept {
+  auto capacity = heap_block_size_482bc0(heap_vector_begin);
+  auto required = heap_vector_end + sizeof(value) - heap_vector_begin;
+  if (capacity < required) {
+    capacity = heap_block_size_482bc0(heap_vector_begin);
+    const auto block =
+        reallocate_heap_block_482a20(heap_vector_begin, capacity + 0x10U);
+    if (block == 0) return 0;
+    const auto byte_delta = heap_vector_end - heap_vector_begin;
+    const auto element_offset =
+        std::bit_cast<std::int32_t>(byte_delta) >> 2;
+    heap_vector_begin = block;
+    heap_vector_end =
+        block + static_cast<std::uint32_t>(element_offset * sizeof(value));
+  }
+
+  store_u32(native_pointer(heap_vector_end), 0, value);
+  heap_vector_end += sizeof(value);
+  return value;
+}
+
+std::int32_t append_heap_vector_boolean_481100(
+    std::uint32_t value) noexcept {
+  return append_heap_vector_481080(value) == 0 ? -1 : 0;
+}
+
 std::uint32_t locate_block_header_484140(
     std::uint32_t block, std::uint32_t* metadata_out,
     std::uint32_t* page_out) noexcept {
@@ -792,6 +831,14 @@ std::uint32_t startup_heap_reclaim_count_4bd010() noexcept {
 
 void set_startup_heap_retry_flag_4bd00c(std::uint32_t value) noexcept {
   retry_flag = value;
+}
+
+std::uint32_t startup_heap_vector_begin_4bd890() noexcept {
+  return heap_vector_begin;
+}
+
+std::uint32_t startup_heap_vector_end_4bd88c() noexcept {
+  return heap_vector_end;
 }
 
 }  // namespace caocao::native

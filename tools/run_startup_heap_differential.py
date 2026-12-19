@@ -242,6 +242,41 @@ function allocationProbe() {
   result.retryCalls = retryCalls;
   address(0x4bcc48).writeU32(previousCallback);
   address(0x4bd00c).writeU32(previousFlag);
+
+  const initializeVector = new NativeFunction(
+      address(0x481120), 'uint32', [], 'mscdecl');
+  const appendVector = new NativeFunction(
+      address(0x481080), 'uint32', ['uint32'], 'mscdecl');
+  const appendVectorBoolean = new NativeFunction(
+      address(0x481100), 'int', ['uint32'], 'mscdecl');
+  const initialVectorBlock = initializeVector();
+  result.vectorInitialNonzero = initialVectorBlock !== 0 ? 1 : 0;
+  result.vectorInitialEmpty = u32(0x4bd890) === u32(0x4bd88c) ? 1 : 0;
+  result.vectorInitialCapacity = blockSize(u32(0x4bd890));
+  const vectorValues = [
+    0x11111111, 0x22222222, 0x33333333, 0x44444444, 0x55555555,
+    0x66666666, 0x77777777, 0x88888888, 0x99999999, 0xaaaaaaaa,
+    0x10000001, 0x10000002, 0x10000003, 0x10000004, 0x10000005,
+    0x10000006, 0x10000007, 0x10000008, 0x10000009, 0x1000000a,
+    0x1000000b, 0x1000000c, 0x1000000d, 0x1000000e, 0x1000000f,
+    0x10000010, 0x10000011, 0x10000012, 0x10000013, 0x10000014,
+    0x10000015, 0x10000016, 0x10000017, 0x10000018, 0x10000019,
+    0x1000001a,
+  ];
+  result.vectorDirectResults = vectorValues.map(
+      value => appendVector(value) >>> 0);
+  result.vectorBooleanResults = [
+    appendVectorBoolean(0xabcdef01),
+    appendVectorBoolean(0),
+  ];
+  const vectorBegin = u32(0x4bd890);
+  const vectorEnd = u32(0x4bd88c);
+  result.vectorCount = Math.floor(((vectorEnd - vectorBegin) >>> 0) / 4);
+  result.vectorCapacity = blockSize(vectorBegin);
+  result.vectorValues = [];
+  for (let index = 0; index < result.vectorCount; index++) {
+    result.vectorValues.push(address(vectorBegin + index * 4).readU32());
+  }
   return result;
 }
 
@@ -338,6 +373,20 @@ def render_native(payload):
     lines.append(f'wrapper-hash={allocation["wrapperHash"]}')
     lines.append(f'retry-result={allocation["retryResult"]}')
     lines.append(f'retry-calls={allocation["retryCalls"]}')
+    lines.append(
+        f'vector-initial-nonzero={allocation["vectorInitialNonzero"]}')
+    lines.append(
+        f'vector-initial-empty={allocation["vectorInitialEmpty"]}')
+    lines.append(
+        f'vector-initial-capacity={allocation["vectorInitialCapacity"]}')
+    lines.append('vector-direct-results=' + ','.join(
+        str(value) for value in allocation['vectorDirectResults']))
+    lines.append('vector-boolean-results=' + ','.join(
+        str(value) for value in allocation['vectorBooleanResults']))
+    lines.append(f'vector-count={allocation["vectorCount"]}')
+    lines.append(f'vector-capacity={allocation["vectorCapacity"]}')
+    lines.append('vector-values=' + ','.join(
+        str(value) for value in allocation['vectorValues']))
     return lines
 
 
@@ -430,6 +479,7 @@ def main():
             'outputSha256': output_digest,
             'functions': [
                 '0x00480FE0', '0x00481020',
+                '0x00481080', '0x00481100',
                 '0x00482890', '0x004828B0', '0x00482900',
                 '0x00482940', '0x00482A20', '0x00482BC0',
                 '0x00484010', '0x00484070', '0x00484140',
