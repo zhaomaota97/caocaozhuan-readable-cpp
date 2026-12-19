@@ -81,6 +81,9 @@ using BitmapSurfaceStretchBltEntry = std::int32_t (__stdcall*)(
     std::int32_t destination_height, void* source_dc, std::int32_t source_x,
     std::int32_t source_y, std::int32_t source_width,
     std::int32_t source_height, std::uint32_t raster_operation) noexcept;
+using BitmapSurfaceReadPaletteEntry = void (__cdecl*)(
+    std::int32_t first, std::int32_t count,
+    std::uint8_t* output) noexcept;
 
 struct BitmapSurfaceDependencies {
   BitmapSurfaceDeleteObjectEntry delete_object;
@@ -121,6 +124,7 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceCreateCompatibleDcEntry create_compatible_dc;
   BitmapSurfaceSelectObjectEntry select_object;
   BitmapSurfaceStretchBltEntry stretch_blt;
+  BitmapSurfaceReadPaletteEntry read_palette_rgb_47e9f1;
 };
 
 BitmapSurfaceDependencies& bitmap_surface_dependencies() noexcept;
@@ -213,6 +217,12 @@ void* materialize_surface_bits_40a363(void* surface) noexcept;
 // initialization marker is nonzero, clear every owned field, release scratch,
 // then delete the three GDI handles in object order.
 void destroy_surface_409caa(void* surface) noexcept;
+
+// Native function 0x0040A79D. Compare the object's 72 cached three-byte
+// resource descriptors with entries 0xAE through 0xF5 and stop at the first
+// differing descriptor. Return one for a difference and zero when all match.
+std::int32_t __fastcall surface_resource_triplets_differ_40a79d(
+    const void* object) noexcept;
 
 // Native function 0x0040A1C2. Create a one-image list at the surface width and
 // height, repair a missing bitmap or mask through the native initialization

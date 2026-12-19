@@ -100,6 +100,7 @@ address	state	source	behaviour
 0x0040A1C2	differential-verified	src/native/bitmap_surface.cpp	Create a one-image native list at the queried width and height, repair absent bitmap or mask handles through the native methods, then add, draw and destroy the list only when both handles exist
 0x0040A28B	differential-verified	src/native/bitmap_surface.cpp	Create a one-image native list at the queried geometry, repair a missing bitmap or mask, add both handles, call ImageList_DrawEx with zero extents and the native background/foreground colors and flags, then destroy the list
 0x0040A58A	differential-verified	src/native/bitmap_surface.cpp	Validate eight-bit metadata, calculate packed and source strides, allocate mask storage with retry suspended, pack low-to-high source matches into a one-bit row bitmap, store and return it, then release surface scratch
+0x0040A79D	differential-verified	src/native/bitmap_surface.cpp	Compare 72 cached three-byte resource descriptors with runtime triplet entries 0xAE through 0xF5 and return one at the first difference or zero when every descriptor matches
 0x00418C20	differential-verified	src/native/game_record.cpp	Return the constant zero observed by the native accessor
 0x00418C30	differential-verified	src/native/game_record.cpp	Return configuration byte at offset 0x12
 0x00418C50	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x02

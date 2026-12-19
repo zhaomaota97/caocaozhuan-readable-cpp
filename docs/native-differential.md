@@ -1665,13 +1665,13 @@ python tools\run_window_transition_differential.py `
 ```
 
 This suite passes with output SHA-256
-`9cfe1849f2561d3aac7bec660de9db051dbf4e4b93cbf1462eefa369765ce093`.
+`3d74a3090114e2cef50fd1f66d1dcfecfe6458bc13c7cc175f624c22484ff288`.
 
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,
 `0x00409EEC`, `0x00409F80`, `0x00409FE8`, `0x0040A095`, `0x0040A154`,
-`0x0040A1C2`, `0x0040A28B` and `0x0040A58A` with 123 native
+`0x0040A1C2`, `0x0040A28B`, `0x0040A58A` and `0x0040A79D` with 127 native
 snapshots. GDI calls and the deeper bitmap, materialization and heap boundaries
 are deterministic recording callbacks while the target functions execute
 normally. Cases cover supplied, created and failed display DCs; null header and
@@ -1714,6 +1714,9 @@ bitmap/mask handles, simultaneous repair order, either repair failing, zero
 destination extents, exact background and foreground color order, draw flags,
 mask flags, and the early return that skips draw and destroy when either handle
 remains null.
+The resource-descriptor check compares all 72 cached three-byte entries against
+runtime palette entries `0xAE` through `0xF5` and covers a complete match plus
+first, middle and final-entry mismatches.
 Every row compares the
 ordered call trace, returned handle or materialization result and the complete
 post-call surface CRC, with process-relative scratch pointers normalized to

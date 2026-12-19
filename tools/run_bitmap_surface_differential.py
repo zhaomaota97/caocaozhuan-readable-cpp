@@ -304,12 +304,15 @@ const renderImageListEx = new NativeFunction(
 const renderImageList = new NativeFunction(
     address(0x40a1c2), 'int',
     ['pointer', 'pointer', 'int', 'int', 'uint', 'uint'], 'thiscall');
+const resourceTripletsDiffer = new NativeFunction(
+    address(0x40a79d), 'int', ['pointer'], 'thiscall');
 keepAlive.push(displayDepth, initializeBitmap, refreshBitmap, rebuildBitmap,
                prepareBits, releaseScratch, materializeBits, renderImageList,
                initializeMask, initializeRawSurface, resizeRawSurface,
                surfaceBitsPerPixel, loadBitmapResource, createSurfacePalette,
                selectSurfacePalette, stretchSurfaceDibBits,
-               stretchSurfaceBitmap, renderSurface, renderImageListEx);
+               stretchSurfaceBitmap, renderSurface, renderImageListEx,
+               resourceTripletsDiffer);
 
 function initializeState(vector) {
   currentVector = vector;
@@ -364,10 +367,22 @@ function initializeState(vector) {
     currentHeader.add(0x20).writeU32(vector.positive >>> 0);
   }
   if (vector.bits_present !== 0) currentBits = currentSource;
-  currentSurface = Memory.alloc(0x20);
-  for (let index = 0; index < 0x20; index += 1) {
+  const surfaceSize = vector.operation === 0x40a79d ? 0x110 : 0x20;
+  currentSurface = Memory.alloc(surfaceSize);
+  for (let index = 0; index < surfaceSize; index += 1) {
     currentSurface.add(index).writeU8(
         (vector.object_seed + index * 13 + 7) & 0xff);
+  }
+  if (vector.operation === 0x40a79d) {
+    for (let index = 0; index <= 0x47; index += 1) {
+      const offset = 0x34 + index * 3;
+      currentSurface.add(offset).writeU8(
+          (vector.source_seed + index * 11 + 1) & 0xff);
+      currentSurface.add(offset + 1).writeU8(
+          (vector.source_seed + index * 13 + 2) & 0xff);
+      currentSurface.add(offset + 2).writeU8(
+          (vector.source_seed + index * 17 + 3) & 0xff);
+    }
   }
   currentSurface.add(0).writePointer(currentHeader || ptr(0));
   currentSurface.add(4).writePointer(currentBits || ptr(0));
@@ -408,7 +423,8 @@ function surfaceCrc() {
       currentVector.operation === 0x40a4f0 ||
       currentVector.operation === 0x409caa ||
       currentVector.operation === 0x40a363;
-  for (let index = 0; index < 0x20; index += 1) {
+  const surfaceSize = currentVector.operation === 0x40a79d ? 0x110 : 0x20;
+  for (let index = 0; index < surfaceSize; index += 1) {
     let byte = currentSurface.add(index).readU8();
     if (index === 0) byte = currentSurface.add(0).readPointer().isNull() ? 0 : 1;
     if (index === 4) byte = currentSurface.add(4).readPointer().isNull() ? 0 : 1;
@@ -791,6 +807,26 @@ for (const vector of vectors) {
   rows[vector.case] = rowText(vector, result);
 }
 
+const paletteTripletBoundary = new NativeCallback((first, count, output) => {
+  trace += 'palette=' + hex32(first >>> 0) + ':' + count + ';';
+  const index = (first >>> 0) - 0xae;
+  output.add(0).writeU8(
+      (currentVector.source_seed + index * 11 + 1) & 0xff);
+  output.add(1).writeU8(
+      (currentVector.source_seed + index * 13 + 2) & 0xff);
+  let blue = (currentVector.source_seed + index * 17 + 3) & 0xff;
+  if (index === (currentVector.selector >>> 0)) blue ^= 0x80;
+  output.add(2).writeU8(blue);
+}, 'void', ['int', 'int', 'pointer'], 'mscdecl');
+keepAlive.push(paletteTripletBoundary);
+Interceptor.replace(address(0x47e9f1), paletteTripletBoundary);
+for (const vector of vectors) {
+  if (vector.operation !== 0x40a79d) continue;
+  initializeState(vector);
+  const result = resourceTripletsDiffer(currentSurface) >>> 0;
+  rows[vector.case] = rowText(vector, result);
+}
+
 send({rows: vectors.map(vector => rows[vector.case]), done: true});
 '''
 
@@ -955,6 +991,7 @@ def main():
             '0x0040A4A2', '0x0040A4F0', '0x00409CAA', '0x00409D6E',
             '0x00409EEC', '0x00409F80', '0x00409FE8', '0x0040A095',
             '0x0040A154', '0x0040A1C2', '0x0040A28B', '0x0040A58A',
+            '0x0040A79D',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} bitmap surface snapshots match')

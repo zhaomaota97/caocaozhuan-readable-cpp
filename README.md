@@ -83,8 +83,8 @@ their native quality bands and 400 limit. The action-priority suite adds
 short-circuits, strength bands, record markers, every action multiplier and the
 class-0C action-14 bonus.
 
-The bitmap-surface suite extends the original reconstruction to twenty-one
-differential-verified functions with 123 native snapshots. It covers raw
+The bitmap-surface suite extends the original reconstruction to twenty-two
+differential-verified functions with 127 native snapshots. It covers raw
 eight-bit DIB metadata and palette construction, geometry updates, padded
 source-row copying, native DIB creation and refresh, full-width depth comparison, bitmap rebuild
 ordering, scratch allocation and release, heap retry state, reverse-row
@@ -95,7 +95,9 @@ and mask repair paths. The raw-surface paths compare the complete `0x428`-byte
 metadata block, updated width/inverted-height/data size, copied rows and all
 allocation/failure cleanup orders. The mask
 path includes real packed-bit output CRCs, source and output stride calculation,
-allocation and preparation failures, and zero-size boundaries.
+allocation and preparation failures, and zero-size boundaries. The resource
+descriptor path verifies all 72 cached three-byte entries, first, middle and
+last mismatches, and the complete match result.
 The resource-loading path also verifies the low-16-bit resource identifier,
 type-2 lookup, load and lock ordering, null lookup/load/lock branches, all four
 supported bitmap formats, header-word fallback, and the exact

@@ -204,6 +204,23 @@ inline std::uint32_t __cdecl record_nested_word_positive(
   return context().vector->positive;
 }
 
+inline void __cdecl record_read_palette_triplet(
+    std::int32_t first, std::int32_t count,
+    std::uint8_t* output) noexcept {
+  context().trace += std::string{'p', 'a', 'l', 'e', 't', 't', 'e', '='} +
+                     hex32(static_cast<std::uint32_t>(first)) + ':' +
+                     std::to_string(count) + ';';
+  const auto index = static_cast<std::uint32_t>(first) - 0xAEU;
+  output[0] = static_cast<std::uint8_t>(
+      context().vector->source_seed + index * 11U + 1U);
+  output[1] = static_cast<std::uint8_t>(
+      context().vector->source_seed + index * 13U + 2U);
+  auto blue = static_cast<std::uint8_t>(
+      context().vector->source_seed + index * 17U + 3U);
+  if (index == context().vector->selector) blue ^= 0x80U;
+  output[2] = blue;
+}
+
 inline std::uint32_t __cdecl record_surface_height(const void*) noexcept {
   context().trace += "height;";
   return context().vector->height;
@@ -582,7 +599,8 @@ inline std::string run(const Vector& vector) {
               vector.operation == 0x40a154U
           ? 0x428U
           : 0x40U);
-  std::array<std::uint8_t, 0x20> surface{};
+  std::vector<std::uint8_t> surface(
+      vector.operation == 0x40a79dU ? 0x110U : 0x20U);
   std::vector<std::uint8_t> source(raw_surface ? 0x200U : 0x40U);
   std::vector<std::uint8_t> output(
       raw_initialization || vector.operation == 0x409d6eU ||
@@ -613,6 +631,17 @@ inline std::string run(const Vector& vector) {
   for (std::size_t index = 0; index < surface.size(); ++index) {
     surface[index] = static_cast<std::uint8_t>(
         vector.object_seed + index * 13U + 7U);
+  }
+  if (vector.operation == 0x40a79dU) {
+    for (std::uint32_t index = 0; index <= 0x47U; ++index) {
+      const auto offset = 0x34U + index * 3U;
+      surface[offset] = static_cast<std::uint8_t>(
+          vector.source_seed + index * 11U + 1U);
+      surface[offset + 1U] = static_cast<std::uint8_t>(
+          vector.source_seed + index * 13U + 2U);
+      surface[offset + 2U] = static_cast<std::uint8_t>(
+          vector.source_seed + index * 17U + 3U);
+    }
   }
   for (std::size_t index = 0; index < source.size(); ++index) {
     source[index] = static_cast<std::uint8_t>(
@@ -714,6 +743,7 @@ inline std::string run(const Vector& vector) {
       &record_create_compatible_dc,
       &record_select_object,
       &record_stretch_blt,
+      &record_read_palette_triplet,
   };
 
   std::uint32_t result = 0;
@@ -736,6 +766,9 @@ inline std::string run(const Vector& vector) {
     release_surface_scratch_40a4f0(surface.data());
   } else if (vector.operation == 0x409caaU) {
     destroy_surface_409caa(surface.data());
+  } else if (vector.operation == 0x40a79dU) {
+    result = static_cast<std::uint32_t>(
+        surface_resource_triplets_differ_40a79d(surface.data()));
   } else if (vector.operation == 0x40a1c2U) {
     result = static_cast<std::uint32_t>(render_surface_image_list_40a1c2(
         surface.data(), pointer(vector.input_dc),

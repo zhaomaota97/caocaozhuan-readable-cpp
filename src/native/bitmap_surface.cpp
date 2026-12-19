@@ -1,5 +1,6 @@
 #include <caocao/native/bitmap_surface.hpp>
 
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/palette_blend.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -103,6 +104,12 @@ std::int32_t __stdcall default_add_image_list(
     void* list, void* bitmap, void* mask) noexcept {
   return ::ImageList_Add(static_cast<HIMAGELIST>(list),
       static_cast<HBITMAP>(bitmap), static_cast<HBITMAP>(mask));
+}
+
+void __cdecl default_read_palette_rgb_47e9f1(
+    std::int32_t first, std::int32_t count,
+    std::uint8_t* output) noexcept {
+  read_palette_rgb_47e9f1(first, count, output);
 }
 
 std::int32_t __stdcall default_draw_image_list(
@@ -274,6 +281,10 @@ BitmapSurfaceDependencies dependencies{
     &default_realize_palette,
     &default_set_stretch_blt_mode,
     &default_stretch_dib_bits,
+    &default_create_compatible_dc,
+    &default_select_object,
+    &default_stretch_blt,
+    &default_read_palette_rgb_47e9f1,
 };
 
 void* load_pointer(const void* address) noexcept {
@@ -352,7 +363,25 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_create_compatible_dc,
       &default_select_object,
       &default_stretch_blt,
+      &default_read_palette_rgb_47e9f1,
   };
+}
+
+std::int32_t __fastcall surface_resource_triplets_differ_40a79d(
+    const void* object) noexcept {
+  const auto* bytes = static_cast<const std::uint8_t*>(object);
+  for (std::uint32_t index = 0; index <= 0x47U; ++index) {
+    std::uint8_t runtime_triplet[3]{};
+    dependencies.read_palette_rgb_47e9f1(
+        static_cast<std::int32_t>(index + 0xAEU), 1, runtime_triplet);
+    const std::size_t offset = 0x34U + index * 3U;
+    if (bytes[offset] != runtime_triplet[0] ||
+        bytes[offset + 1U] != runtime_triplet[1] ||
+        bytes[offset + 2U] != runtime_triplet[2]) {
+      return 1;
+    }
+  }
+  return 0;
 }
 
 std::int32_t display_bit_depth_4096a0(void* device_context) noexcept {
