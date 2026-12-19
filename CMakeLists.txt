@@ -10,6 +10,7 @@ add_library(caocao_core
   src/native/action_range.cpp
   src/native/action_records.cpp
   src/native/action_scores.cpp
+  src/native/action_priority.cpp
   src/native/action_stats.cpp
   src/native/exact_helpers.cpp
   src/native/character_output.cpp
@@ -643,6 +644,16 @@ if(BUILD_TESTING)
   target_compile_definitions(action_scores_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_scores COMMAND action_scores_test)
+
+  add_executable(action_priority_probe
+    tests/support/action_priority_probe.cpp)
+  target_link_libraries(action_priority_probe PRIVATE caocao_core)
+
+  add_executable(action_priority_test tests/action_priority_test.cpp)
+  target_link_libraries(action_priority_test PRIVATE caocao_core)
+  target_compile_definitions(action_priority_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_priority COMMAND action_priority_test)
 
   add_executable(tile_lookup_probe tests/support/tile_lookup_probe.cpp)
   target_link_libraries(tile_lookup_probe PRIVATE caocao_core)

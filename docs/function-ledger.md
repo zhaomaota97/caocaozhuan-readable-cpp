@@ -948,3 +948,10 @@ target validation, the target-mask fast path, combined strength banding with
 saturating subtraction, source and target markers, the complete action score
 switch, the class-0C action-14 bonus and the final 100 limit. The native trace
 also fixed operand evaluation so dependency calls occur in assembly order.
+
+The action-priority function `0x0043BFAA` adds one differential-verified
+function. It preserves the direct-action and relation gates, target validation,
+the action-nine/fifteen early returns, condition plus stat comparison, the
+complete target-action multiplier table, class-0C doubling, the state-zero and
+state-two source markers, the target penalty marker, random jitter, the zero
+minimum and the action-seven or action-sixteen target cap.

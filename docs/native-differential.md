@@ -941,3 +941,18 @@ python tools\run_action_scores_differential.py `
 
 The suite passes with output SHA-256
 `d9aa5f328d83df5ec4428fc26b1a5efc984caeaf756b6455cbceaa8f5a6ae0e2`.
+
+The action-priority suite isolates `0x0043BFAA` with 32 native snapshots. It
+replaces fifteen dependencies and compares the complete ordered call trace,
+both random branches, marker side identity and the final action-point cap:
+
+```powershell
+python tools\run_action_priority_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_priority_probe.exe `
+  --output verification\action-priority.json
+```
+
+The suite passes with output SHA-256
+`4654459eea96b9898c45e72fe5b3047cbc12f92a4cd44f98fc923912f8d32d28`.
