@@ -294,6 +294,47 @@ void dispatch_vtable_10_46dbfc(void* object) noexcept {
 #endif
 }
 
+void decrement_and_dispatch_463e95(void* object) noexcept {
+  auto& counter = *reinterpret_cast<std::uint32_t*>(
+      static_cast<std::uint8_t*>(object) + 0x20U);
+  counter -= 1U;
+  if (static_cast<std::int32_t>(counter) > 0) return;
+
+  counter = 0U;
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + 0x40U),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  call_thiscall_noargs_raw(reinterpret_cast<void*>(method_address), object);
+#else
+  const auto method = reinterpret_cast<void (*)(void*)>(method_address);
+  method(object);
+#endif
+}
+
+void store_and_dispatch_464d2b(
+    void* object, std::uint32_t value, std::uint32_t preserve_value) noexcept {
+  auto& stored = *reinterpret_cast<std::uint32_t*>(
+      static_cast<std::uint8_t*>(object) + 0x1cU);
+  stored = preserve_value == 0U ? 0xffffffffU : value;
+
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + 0x3cU),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  call_thiscall_u32_raw(
+      reinterpret_cast<void*>(method_address), object, value);
+#else
+  const auto method = reinterpret_cast<void (*)(void*, std::uint32_t)>(
+      method_address);
+  method(object, value);
+#endif
+}
+
 std::uint32_t optional_callback_480580() noexcept {
   if (callback_4bcbf0 != nullptr) callback_4bcbf0();
   return 1U;

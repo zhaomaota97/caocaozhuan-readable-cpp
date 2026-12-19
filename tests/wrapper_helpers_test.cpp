@@ -44,6 +44,10 @@ std::uint32_t callback_count_480580 = 0;
 std::uint32_t callback_count_403380 = 0;
 std::uint32_t callback_count_481720 = 0;
 std::uint32_t callback_count_481600 = 0;
+std::uint32_t decrement_callback_count = 0;
+std::uint32_t decrement_callback_field = 0;
+std::uint32_t store_callback_argument = 0;
+std::uint32_t store_callback_field = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
@@ -79,6 +83,28 @@ __declspec(naked) void record_vtable_10() {
     ret
   }
 }
+
+__declspec(naked) void record_decrement_callback() {
+  __asm {
+    inc dword ptr [decrement_callback_count]
+    mov eax, dword ptr [ecx + 0x20]
+    mov dword ptr [decrement_callback_field], eax
+    mov dword ptr [ecx + 0x20], 0xdeadbeef
+    ret
+  }
+}
+
+__declspec(naked) void record_store_callback() {
+  __asm {
+    inc dword ptr [decrement_callback_count]
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [store_callback_argument], eax
+    mov eax, dword ptr [ecx + 0x1c]
+    mov dword ptr [store_callback_field], eax
+    mov dword ptr [ecx + 0x1c], 0xcafebabe
+    ret 4
+  }
+}
 #else
 void store_argument_38(void* object, std::uint32_t argument) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x38, &argument,
@@ -96,6 +122,27 @@ void record_vtable_04_args3(
 void record_vtable_10(void* object) noexcept {
   constexpr std::uint32_t value = 0x11223344U;
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x3c, &value,
+              sizeof(value));
+}
+
+void record_decrement_callback(void* object) noexcept {
+  ++decrement_callback_count;
+  std::memcpy(&decrement_callback_field,
+              static_cast<std::uint8_t*>(object) + 0x20,
+              sizeof(decrement_callback_field));
+  constexpr std::uint32_t value = 0xdeadbeefU;
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x20, &value,
+              sizeof(value));
+}
+
+void record_store_callback(void* object, std::uint32_t argument) noexcept {
+  ++decrement_callback_count;
+  store_callback_argument = argument;
+  std::memcpy(&store_callback_field,
+              static_cast<std::uint8_t*>(object) + 0x1c,
+              sizeof(store_callback_field));
+  constexpr std::uint32_t value = 0xcafebabeU;
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x1c, &value,
               sizeof(value));
 }
 #endif
@@ -250,6 +297,46 @@ int main() {
   dispatch_vtable_10_46dbfc(object.data());
   expect_equal(load_u32(object, 0x38), 1U);
   expect_equal(load_u32(object, 0x3c), 0x11223344U);
+
+  object.fill(0);
+  const auto decrement_method = reinterpret_cast<std::uintptr_t>(
+      &record_decrement_callback);
+  std::memcpy(vtable.data() + 0x40, &decrement_method,
+              sizeof(decrement_method));
+  const auto decrement_table = reinterpret_cast<std::uintptr_t>(vtable.data());
+  std::memcpy(object.data(), &decrement_table, sizeof(decrement_table));
+  const auto store_field = [&object](std::uint32_t value) {
+    std::memcpy(object.data() + 0x20, &value, sizeof(value));
+  };
+  decrement_callback_count = 0;
+  store_field(3U);
+  decrement_and_dispatch_463e95(object.data());
+  expect_equal(load_u32(object, 0x20), 2U);
+  expect_equal(decrement_callback_count, 0U);
+  store_field(1U);
+  decrement_and_dispatch_463e95(object.data());
+  expect_equal(load_u32(object, 0x20), 0xdeadbeefU);
+  expect_equal(decrement_callback_count, 1U);
+  expect_equal(decrement_callback_field, 0U);
+  store_field(0x80000000U);
+  decrement_and_dispatch_463e95(object.data());
+  expect_equal(load_u32(object, 0x20), 0x7fffffffU);
+  expect_equal(decrement_callback_count, 1U);
+
+  object.fill(0);
+  const auto store_method = reinterpret_cast<std::uintptr_t>(
+      &record_store_callback);
+  std::memcpy(vtable.data() + 0x3c, &store_method, sizeof(store_method));
+  const auto store_table = reinterpret_cast<std::uintptr_t>(vtable.data());
+  std::memcpy(object.data(), &store_table, sizeof(store_table));
+  decrement_callback_count = 0;
+  store_callback_argument = 0;
+  store_callback_field = 0;
+  store_and_dispatch_464d2b(object.data(), 0x11223344U, 0U);
+  expect_equal(load_u32(object, 0x1c), 0xcafebabeU);
+  expect_equal(decrement_callback_count, 1U);
+  expect_equal(store_callback_argument, 0x11223344U);
+  expect_equal(store_callback_field, 0xffffffffU);
 
   callback_count_480580 = 0;
   set_callback_480580(nullptr);

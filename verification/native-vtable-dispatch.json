@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "vtable-dispatch",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "47ead09ee631df5c76e4f538fb75f08ef3d203228dd9f6d8c3310e6f5d650aa6",
+  "vectorCount": 12,
+  "outputSha256": "100a127206a8371bfb99b9d291a0df7512061b3b0be6daa0cdaa64098fdecf41",
+  "functions": [
+    "0x00463E95",
+    "0x00464D2B"
+  ]
+}

@@ -98,3 +98,17 @@ The draw-palette vectors additionally compare all 192 bytes beginning at
 `0x4BD060` and the count at `0x4BD760`. They cover packed-nibble expansion and
 mode-7 direct copying. The palette block ends immediately before the clip array
 at `0x4BD120`; the snapshot boundary is intentionally `0xC0` bytes.
+
+The virtual-dispatch suite installs per-vector fake vtables and records the
+callee-visible `ECX`, stack arguments, pre-callback field values and post-call
+field mutations. It covers signed near-zero counters, `INT_MIN - 1` wraparound,
+the selector-controlled `-1` store, zero values and both stack-cleanup paths.
+Run it with:
+
+```powershell
+python tools/run_vtable_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\vtable_dispatch_probe.exe `
+  --output verification\native-vtable-dispatch.json
+```

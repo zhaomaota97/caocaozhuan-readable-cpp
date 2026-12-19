@@ -164,6 +164,10 @@ if(BUILD_TESTING)
     add_executable(status_word_table_probe
       tests/support/status_word_table_probe.cpp)
     target_link_libraries(status_word_table_probe PRIVATE caocao_core)
+
+    add_executable(vtable_dispatch_probe
+      tests/support/vtable_dispatch_probe.cpp)
+    target_link_libraries(vtable_dispatch_probe PRIVATE caocao_core)
   endif()
 
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)

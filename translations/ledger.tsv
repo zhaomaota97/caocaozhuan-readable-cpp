@@ -718,3 +718,5 @@ address	state	source	behaviour
 0x00484200	differential-verified	src/native/startup_heap.cpp	Search heap descriptors, commit pages and allocate a small block
 0x00484440	differential-verified	src/native/startup_heap.cpp	Allocate units within one page using the native run-length page map
 0x004845C0	differential-verified	src/native/startup_heap.cpp	Grow or shrink an allocated run within one page and adjust its descriptor
+0x00463E95	differential-verified	src/native/wrapper_helpers.cpp	Decrement the signed object counter, clamp it to zero and dispatch vtable offset 0x40 at non-positive values
+0x00464D2B	differential-verified	src/native/wrapper_helpers.cpp	Store the value or -1 according to the selector and dispatch the original value through vtable offset 0x3C
