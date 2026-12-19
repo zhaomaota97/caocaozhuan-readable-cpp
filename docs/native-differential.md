@@ -366,3 +366,16 @@ python tools/run_surface_rectangle_intersection_differential.py `
   --cxx-probe build-win32\Release\surface_rectangle_intersection_probe.exe `
   --output verification\native-surface-rectangle-intersection.json
 ```
+
+The surface-pattern-pixel suite covers `0x0047DB25`. Fifteen vectors compare
+all surface modes, mode-7 XOR, masked replacement, clipping, offsets and
+orientation against the complete framebuffer while preserving sentinel dirty
+rectangles:
+
+```powershell
+python tools/run_surface_pattern_pixel_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_pattern_pixel_probe.exe `
+  --output verification\native-surface-pattern-pixel.json
+```

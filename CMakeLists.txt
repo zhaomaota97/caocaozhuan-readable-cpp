@@ -241,6 +241,17 @@ if(BUILD_TESTING)
     tests/support/surface_rectangle_intersection_probe.cpp)
   target_link_libraries(surface_rectangle_intersection_probe PRIVATE caocao_core)
 
+  add_executable(surface_pattern_pixel_test
+    tests/surface_pattern_pixel_test.cpp)
+  target_link_libraries(surface_pattern_pixel_test PRIVATE caocao_core)
+  target_compile_definitions(surface_pattern_pixel_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME surface_pattern_pixel COMMAND surface_pattern_pixel_test)
+
+  add_executable(surface_pattern_pixel_probe
+    tests/support/surface_pattern_pixel_probe.cpp)
+  target_link_libraries(surface_pattern_pixel_probe PRIVATE caocao_core)
+
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 

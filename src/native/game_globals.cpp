@@ -960,6 +960,45 @@ bool intersect_surface_rectangle_47d689(
          clip[1] <= center_y && center_y <= clip[3];
 }
 
+void plot_surface_pattern_pixel_47db25(
+    std::int32_t x, std::int32_t y, std::uint8_t pattern) noexcept {
+  const std::uint32_t index = global_4bd044;
+  const auto clip_left = std::bit_cast<std::int32_t>(read_clip_u32(
+      advance_address(0x004bd120U, index * 4U)));
+  const auto clip_top = std::bit_cast<std::int32_t>(read_clip_u32(
+      advance_address(0x004bd124U, index * 4U)));
+  const auto clip_right = std::bit_cast<std::int32_t>(read_clip_u32(
+      advance_address(0x004bd128U, index * 4U)));
+  const auto clip_bottom = std::bit_cast<std::int32_t>(read_clip_u32(
+      advance_address(0x004bd12cU, index * 4U)));
+  if (x < clip_left || x > clip_right || y < clip_top || y > clip_bottom) {
+    return;
+  }
+
+  auto* pixel = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+      selected_surface_pixel_address_47d308(
+          std::bit_cast<std::uint32_t>(x),
+          std::bit_cast<std::uint32_t>(y))));
+  const auto state = read_renderer_u32(
+      advance_address(0x004ba3e0U, index));
+  if (state == 0U || state == 5U) {
+    *pixel = pattern;
+  } else if (state == 1U) {
+    *pixel ^= pattern;
+    const auto mode = read_renderer_u32(
+        advance_address(0x004b88b8U, index));
+    if (mode != 7U) {
+      *pixel = static_cast<std::uint8_t>((*pixel & 0x0fU) | 0x10U);
+    }
+  } else if (state == 2U) {
+    *pixel &= pattern;
+  } else if (state == 3U) {
+    *pixel |= pattern;
+  } else if (state == 4U) {
+    if (pattern != 0U) *pixel = pattern;
+  }
+}
+
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept {
