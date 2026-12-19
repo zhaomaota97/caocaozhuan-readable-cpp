@@ -32,3 +32,7 @@ hover-track-changed	hover-track	0	0x55667788	0x0000007f	0x55667788	7	9	0	0	10	10
 hover-track-same	hover-track	0	0x55667788	0x00000000	0x55667788	7	9	0	0	10	10	20	20	30	30
 hover-track-mismatch	hover-track	0	0x55667788	0x00000000	0x11223344	7	9	0	0	10	10	20	20	30	30
 hover-track-mismatch-same	hover-track	0	0x55667788	0x000000ff	0x11223344	7	9	0	0	10	10	20	20	30	30
+finalize-selection-zero	finalize-selection	0	0x66778899	0x0000abcd	0	0	0	0	0	10	10	20	20	30	30
+finalize-selection-three	finalize-selection	3	0x66778899	0x0000ffff	0	0	0	0	0	10	10	20	20	30	30
+finalize-selection-seven	finalize-selection	7	0x66778899	0x00001234	0	0	0	0	0	10	10	20	20	30	30
+finalize-selection-sentinel	finalize-selection	255	0x66778899	0x0000ffff	0	0	0	0	0	10	10	20	20	30	30

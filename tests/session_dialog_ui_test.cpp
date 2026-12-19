@@ -84,6 +84,16 @@ void refresh_hover(void* object) noexcept {
             ';';
 }
 
+void __cdecl activate_unit(std::uint32_t value) noexcept {
+  events += "a" + std::to_string(value) + ';';
+}
+
+void* __stdcall set_active_window(void* window) noexcept {
+  events += "w" + std::to_string(reinterpret_cast<std::uintptr_t>(window)) +
+            ';';
+  return window;
+}
+
 #define EXPECT(condition)                                                     \
   do {                                                                        \
     if (!(condition)) {                                                       \
@@ -125,7 +135,10 @@ int main() {
   deps.get_capture = &get_capture;
   deps.notify_hover_owner = &notify_hover_owner;
   deps.refresh_hover = &refresh_hover;
+  deps.activate_unit = &activate_unit;
+  deps.set_active_window = &set_active_window;
   deps.hover_window = reinterpret_cast<void*>(0x55667788U);
+  deps.active_window = reinterpret_cast<void*>(0x66778899U);
   deps.point_rectangles = rectangles.data();
   next_item = 0x11110000U;
 
@@ -216,6 +229,22 @@ int main() {
   EXPECT(track_session_hover_45e002(object.data(), point.data()) == 0xffU);
   EXPECT(object[0x104] == 0xffU);
   EXPECT(events.starts_with("q;r"));
+
+  std::array<std::uint8_t, 8> unit_record{};
+  unit_record[0] = 0xcdU;
+  unit_record[1] = 0xabU;
+  std::array<void*, 8> unit_records{};
+  unit_records.fill(unit_record.data());
+  put_pointer(object, 0x00, unit_records.data());
+  object[0x08] = 3U;
+  events.clear();
+  finalize_session_selection_45d7af(object.data());
+  EXPECT(events == "a3021;w1719109785;");
+
+  object[0x08] = 0xffU;
+  events.clear();
+  finalize_session_selection_45d7af(object.data());
+  EXPECT(events.empty());
 
   reset_session_dialog_ui_dependencies();
   return 0;

@@ -186,14 +186,35 @@ void refresh_hover(void*) noexcept {
   append_event("r");
 }
 
+void __cdecl activate_unit(std::uint32_t value) noexcept {
+  append_event("a" + hex32(value));
+}
+
+void* __stdcall set_active_window(void* window) noexcept {
+  append_event("w" + hex32(static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(window))));
+  return window;
+}
+
 void put_u32(std::array<std::uint8_t, 0x120>& object, std::size_t offset,
              std::uint32_t value) {
   std::memcpy(object.data() + offset, &value, sizeof(value));
 }
 
-std::uint32_t fnv1a(const std::array<std::uint8_t, 0x120>& object) {
+void put_pointer(std::array<std::uint8_t, 0x120>& object,
+                 std::size_t offset, void* value) {
+  std::memcpy(object.data() + offset, &value, sizeof(value));
+}
+
+std::uint32_t fnv1a(const std::array<std::uint8_t, 0x120>& object,
+                    std::size_t skipped_offset = 0x120,
+                    std::size_t skipped_size = 0) {
   std::uint32_t hash = 2166136261U;
-  for (const auto value : object) {
+  for (std::size_t index = 0; index < object.size(); ++index) {
+    if (index >= skipped_offset && index < skipped_offset + skipped_size) {
+      continue;
+    }
+    const auto value = object[index];
     hash ^= value;
     hash *= 16777619U;
   }
@@ -220,11 +241,22 @@ std::string run_vector(const Vector& vector) {
   events.clear();
   put_rectangles(vector);
   auto object = make_object(vector);
+  std::array<std::uint8_t, 8> unit_record{};
+  std::array<void*, 8> unit_records{};
   if (vector.operation.starts_with("hover-")) {
     put_u32(object, 0x104, vector.field_108);
   }
+  if (vector.operation == "finalize-selection") {
+    unit_record[0] = static_cast<std::uint8_t>(vector.field_108);
+    unit_record[1] = static_cast<std::uint8_t>(vector.field_108 >> 8U);
+    unit_records.fill(unit_record.data());
+    put_pointer(object, 0x00, unit_records.data());
+    object[0x08] = static_cast<std::uint8_t>(vector.argument);
+  }
   captured_window = reinterpret_cast<void*>(vector.field_10c);
   session_dialog_ui_dependencies().hover_window =
+      reinterpret_cast<void*>(vector.window);
+  session_dialog_ui_dependencies().active_window =
       reinterpret_cast<void*>(vector.window);
   std::array<std::int32_t, 2> point{{vector.point_x, vector.point_y}};
   std::uint32_t result = 0;
@@ -246,14 +278,18 @@ std::string run_vector(const Vector& vector) {
     result = enter_session_hover_45dfa6(object.data(), point.data());
   } else if (vector.operation == "hover-track") {
     result = track_session_hover_45e002(object.data(), point.data());
+  } else if (vector.operation == "finalize-selection") {
+    finalize_session_selection_45d7af(object.data());
   } else {
     throw std::runtime_error("unknown operation");
   }
 
   std::ostringstream output;
+  const auto skipped_size =
+      vector.operation == "finalize-selection" ? sizeof(void*) : 0U;
   output << vector.case_name << '|' << vector.operation << '|'
          << hex32(result & 0xffU)
-         << '|' << hex32(fnv1a(object)) << '|' << events;
+         << '|' << hex32(fnv1a(object, 0U, skipped_size)) << '|' << events;
   return output.str();
 }
 
@@ -272,6 +308,8 @@ int main(int argc, char** argv) {
   dependencies.get_capture = &get_capture;
   dependencies.notify_hover_owner = &notify_hover_owner;
   dependencies.refresh_hover = &refresh_hover;
+  dependencies.activate_unit = &activate_unit;
+  dependencies.set_active_window = &set_active_window;
   dependencies.point_rectangles = rectangles.data();
 
   for (const auto& vector : load_vectors(argv[1])) {

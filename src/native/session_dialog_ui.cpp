@@ -1,5 +1,6 @@
 #include <caocao/native/session_dialog_ui.hpp>
 
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
@@ -127,6 +128,18 @@ std::uint8_t track_session_hover_45e002(
     dependencies.refresh_hover(object);
   }
   return region;
+}
+
+void finalize_session_selection_45d7af(void* object) noexcept {
+  const auto index = static_cast<const std::uint8_t*>(object)[0x08];
+  if (index == 0xffU) return;
+
+  const auto* const records = static_cast<const std::uint8_t*>(
+      load_pointer(object, 0x00));
+  const auto* record = load_pointer(records, static_cast<std::size_t>(index) * 4U);
+  dependencies.activate_unit(record_word_mask_0fff(
+      static_cast<const std::uint8_t*>(record)));
+  (void)dependencies.set_active_window(dependencies.active_window);
 }
 
 }  // namespace caocao::native
