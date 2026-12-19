@@ -5,6 +5,7 @@ project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 add_library(caocao_core
   src/native/exact_helpers.cpp
   src/native/character_output.cpp
+  src/native/character_glyph.cpp
   src/native/dialog_entry.cpp
   src/native/game_globals.cpp
   src/native/game_lookup_tables.cpp
@@ -173,6 +174,16 @@ if(BUILD_TESTING)
 
   add_executable(window_hit_probe tests/support/window_hit_probe.cpp)
   target_link_libraries(window_hit_probe PRIVATE caocao_core)
+
+  add_executable(character_glyph_test tests/character_glyph_test.cpp)
+  target_link_libraries(character_glyph_test PRIVATE caocao_core)
+  target_compile_definitions(character_glyph_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME character_glyph COMMAND character_glyph_test)
+
+  add_executable(character_glyph_probe
+    tests/support/character_glyph_probe.cpp)
+  target_link_libraries(character_glyph_probe PRIVATE caocao_core)
 
   add_executable(memory_bitmap_helpers_test
     tests/memory_bitmap_helpers_test.cpp)

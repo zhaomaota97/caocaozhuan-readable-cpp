@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "character-glyph",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "86d0a9cebb62f166d25bb9e8392c0864dfbef82b51fb95db0868872f3e985f45",
+  "vectorCount": 5,
+  "outputSha256": "0250db4c216e979b74c0da011dfccdeecfab1af19c194c6b27b0483b5e839e4d",
+  "functions": [
+    "0x0047E698"
+  ]
+}

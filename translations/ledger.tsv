@@ -818,3 +818,4 @@ address	state	source	behaviour
 0x0047F9B6	differential-verified	src/native/win32_image_wrappers.cpp	Unlock and free an allocated global-memory holder, dispatch the documented state-two path and clear its state byte
 0x0047EE63	differential-verified	src/native/game_globals.cpp	Create a native renderer surface, record its vertical geometry and retain the compatible DC, bitmap and prior selected object
 0x0047EE0D	differential-verified	src/native/game_globals.cpp	Store the selected surface dimensions, tear down and rebuild initialized surfaces and restore the selected draw base after a successful rebuild
+0x0047E698	differential-verified	src/native/character_glyph.cpp	Normalize a character to its low 16-bit high-byte and low-byte pair and dispatch it to the glyph bitmap builder

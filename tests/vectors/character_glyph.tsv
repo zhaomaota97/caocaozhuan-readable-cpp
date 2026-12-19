@@ -1,0 +1,6 @@
+case	character
+ascii	00004142
+single-low	0000005A
+mixed	12345678
+double-byte-a1a1	0000A1A1
+high-bits	AABBCCDD

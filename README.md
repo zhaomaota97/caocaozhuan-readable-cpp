@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Eight hundred nineteen of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,216
+Eight hundred twenty of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,215
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -133,6 +133,11 @@ negative-coordinate arithmetic and complete `0x28`-byte tracker layout. The
 window-hit suite adds six snapshots for `0x0047C156`; it composes the real cursor
 helper with the main, popup and secondary window checks and covers inclusive
 edges and every visibility gate.
+
+The character-glyph dispatch suite adds five snapshots for `0x0047E698`. It
+replaces the bitmap builder, compares the exact 32-byte output and verifies the
+native low-16-bit high-byte/low-byte recomposition for ASCII, mixed, `0xA1A1`
+and discarded-high-bit inputs.
 
 The thread-lifecycle group adds 52 native/C++ snapshots for suspended-thread
 creation, priority, exit-code polling, suspend/resume, termination, stop-flag
