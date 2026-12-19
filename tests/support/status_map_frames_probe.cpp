@@ -40,6 +40,10 @@ void __cdecl release_frame() noexcept {
   trace += "release;";
 }
 
+void __cdecl restore_palette() noexcept {
+  trace += "restore-palette;";
+}
+
 void seed_flags(std::uint32_t seed) {
   for (std::size_t index = 0; index < caocao::native::kMapGridWords;
        ++index) {
@@ -71,6 +75,10 @@ void install_dependencies() {
       &caocao::native::redraw_status_map_flags_428160,
       &release_frame,
   };
+  caocao::native::status_map_return_dependencies() = {
+      &caocao::native::render_status_map_frame_4281b3,
+      &restore_palette,
+  };
 }
 
 }  // namespace
@@ -97,22 +105,35 @@ int main(int argc, char** argv) {
 
     reset_status_map_reset_dependencies();
     reset_status_map_frame_dependencies();
+    reset_status_map_return_dependencies();
     install_dependencies();
     trace.clear();
     seed_flags(vector.seed);
+    std::uint32_t result = 0U;
     if (vector.function == 0x00428160U) {
       redraw_status_map_flags_428160();
     } else if (vector.function == 0x004281B3U) {
       render_status_map_frame_4281b3();
+    } else if (vector.function == 0x00428B05U) {
+      result = render_status_map_428b05();
+    } else if (vector.function == 0x00428B11U) {
+      result = render_status_map_and_restore_palette_428b11();
     } else {
       return 4;
     }
     std::ostringstream hash;
     hash << std::hex << std::setfill('0') << std::setw(8) << flags_hash();
     std::cout << "case=" << vector.name << " trace=" << trace
-              << " flags=" << hash.str() << '\n';
+              << " flags=" << hash.str();
+    if (vector.function == 0x00428B05U ||
+        vector.function == 0x00428B11U) {
+      std::cout << " result=" << std::hex << std::setfill('0')
+                << std::setw(8) << result;
+    }
+    std::cout << '\n';
   }
   reset_status_map_reset_dependencies();
   reset_status_map_frame_dependencies();
+  reset_status_map_return_dependencies();
   return 0;
 }

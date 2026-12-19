@@ -3,3 +3,5 @@ redraw-zero	0x00428160	0
 redraw-pattern	0x00428160	0x12345678
 frame-zero	0x004281B3	0
 frame-pattern	0x004281B3	0x89ABCDEF
+return-frame	0x00428B05	0x55AA55AA
+return-frame-palette	0x00428B11	0xAA55AA55

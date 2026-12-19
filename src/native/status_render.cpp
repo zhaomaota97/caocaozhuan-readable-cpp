@@ -4,6 +4,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/grid_tables.hpp>
+#include <caocao/native/palette_transition.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -59,6 +60,13 @@ const StatusMapFrameDependencies kDefaultFrameDependencies = {
 StatusMapResetDependencies reset_dependencies = kDefaultResetDependencies;
 StatusMapFrameDependencies frame_dependencies = kDefaultFrameDependencies;
 
+const StatusMapReturnDependencies kDefaultReturnDependencies = {
+    &render_status_map_frame_4281b3,
+    &restore_loaded_palette_41e405,
+};
+
+StatusMapReturnDependencies return_dependencies = kDefaultReturnDependencies;
+
 }  // namespace
 
 StatusRenderDependencies& status_render_dependencies() noexcept {
@@ -91,6 +99,14 @@ StatusMapFrameDependencies& status_map_frame_dependencies() noexcept {
 
 void reset_status_map_frame_dependencies() noexcept {
   frame_dependencies = kDefaultFrameDependencies;
+}
+
+StatusMapReturnDependencies& status_map_return_dependencies() noexcept {
+  return return_dependencies;
+}
+
+void reset_status_map_return_dependencies() noexcept {
+  return_dependencies = kDefaultReturnDependencies;
 }
 
 void draw_status_object_42a2c4(
@@ -191,6 +207,17 @@ void render_status_map_frame_4281b3() noexcept {
   frame_dependencies.retain_render_frame_41e5db();
   frame_dependencies.redraw_status_map_flags_428160();
   frame_dependencies.release_render_frame_41e5f6();
+}
+
+std::uint32_t render_status_map_428b05() noexcept {
+  return_dependencies.render_status_map_frame_4281b3();
+  return 0U;
+}
+
+std::uint32_t render_status_map_and_restore_palette_428b11() noexcept {
+  return_dependencies.render_status_map_frame_4281b3();
+  return_dependencies.restore_loaded_palette_41e405();
+  return 0U;
 }
 
 }  // namespace caocao::native

@@ -3,11 +3,13 @@
   "suite": "status-map-frames",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "e585c66dc514c88d6bb617b0e60c7999fd41e15b6ebaef19ff0eeeb39f01c943",
-  "vectorCount": 4,
-  "outputSha256": "ecc0c429449b4128077900a9d5876b03e38402ec3c047c82ade6c27ac9b0520b",
+  "cxxProbeSha256": "f77d40f36d5aee781d0731ddf89f2fe3a46f01bc969371867e9cddffe5df0806",
+  "vectorCount": 6,
+  "outputSha256": "c4a0b8b7ab4e590ec114a5666aabd1be43e8b1c0ef6023db92c3afdddb6567f5",
   "functions": [
     "0x00428160",
-    "0x004281B3"
+    "0x004281B3",
+    "0x00428B05",
+    "0x00428B11"
   ]
 }

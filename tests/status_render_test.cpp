@@ -163,6 +163,14 @@ void __cdecl release_frame() noexcept {
   trace.calls += "release;";
 }
 
+void __cdecl render_map_frame() noexcept {
+  trace.calls += "render-frame;";
+}
+
+void __cdecl restore_palette() noexcept {
+  trace.calls += "restore-palette";
+}
+
 void reset_trace() {
   trace.calls.clear();
   trace.nested_address = 0x004aeb38U;
@@ -212,6 +220,7 @@ int main() {
   reset_status_map_render_dependencies();
   reset_status_map_reset_dependencies();
   reset_status_map_frame_dependencies();
+  reset_status_map_return_dependencies();
   install_trace_dependencies();
   install_map_trace_dependencies();
 
@@ -309,9 +318,21 @@ int main() {
   };
   render_status_map_frame_4281b3();
   check_trace("retain;reset-map;release;");
+
+  reset_trace();
+  status_map_return_dependencies() = {
+      &render_map_frame,
+      &restore_palette,
+  };
+  check(render_status_map_428b05() == 0U);
+  check_trace("render-frame;");
+  reset_trace();
+  check(render_status_map_and_restore_palette_428b11() == 0U);
+  check_trace("render-frame;restore-palette");
   reset_status_render_dependencies();
   reset_status_map_render_dependencies();
   reset_status_map_reset_dependencies();
   reset_status_map_frame_dependencies();
+  reset_status_map_return_dependencies();
   return 0;
 }

@@ -58,12 +58,18 @@ Interceptor.replace(moduleBase.add(0x41E5DB - 0x400000), new NativeCallback(
     () => { trace += 'retain;'; }, 'void', [], 'mscdecl'));
 Interceptor.replace(moduleBase.add(0x41E5F6 - 0x400000), new NativeCallback(
     () => { trace += 'release;'; }, 'void', [], 'mscdecl'));
+Interceptor.replace(moduleBase.add(0x41E405 - 0x400000), new NativeCallback(
+    () => { trace += 'restore-palette;'; }, 'void', [], 'mscdecl'));
 
 const redraw = new NativeFunction(
     moduleBase.add(0x428160 - 0x400000), 'void', [], 'mscdecl');
 const renderFrame = new NativeFunction(
     moduleBase.add(0x4281B3 - 0x400000), 'void', [], 'mscdecl');
-keepAlive.push(redraw, renderFrame);
+const returnFrame = new NativeFunction(
+    moduleBase.add(0x428B05 - 0x400000), 'uint', [], 'mscdecl');
+const returnFramePalette = new NativeFunction(
+    moduleBase.add(0x428B11 - 0x400000), 'uint', [], 'mscdecl');
+keepAlive.push(redraw, renderFrame, returnFrame, returnFramePalette);
 const flags = moduleBase.add(0x49F1C0 - 0x400000);
 
 function seedFlags(seed) {
@@ -86,14 +92,23 @@ function flagsHash() {
 function run(vector) {
   trace = '';
   seedFlags(vector.seed);
+  let result = 0;
   if (vector.function === 0x00428160) {
     redraw();
   } else if (vector.function === 0x004281B3) {
     renderFrame();
+  } else if (vector.function === 0x00428B05) {
+    result = returnFrame();
+  } else if (vector.function === 0x00428B11) {
+    result = returnFramePalette();
   } else {
     throw new Error('unsupported function');
   }
-  return `case=${vector.name} trace=${trace} flags=${flagsHash()}`;
+  let output = `case=${vector.name} trace=${trace} flags=${flagsHash()}`;
+  if (vector.function === 0x00428B05 || vector.function === 0x00428B11) {
+    output += ' result=' + hex32(result);
+  }
+  return output;
 }
 
 setImmediate(() => {
@@ -209,7 +224,8 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x00428160', '0x004281B3'],
+            'functions': ['0x00428160', '0x004281B3',
+                          '0x00428B05', '0x00428B11'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} status map frame traces match')
     print('output sha256: ' + output_digest)

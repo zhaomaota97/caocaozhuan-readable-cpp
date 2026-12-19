@@ -1144,3 +1144,5 @@ address	state	source	behaviour
 0x00427FF2	differential-verified	src/native/status_render.cpp	Rebuild and sort the selected status objects, set the 0,0x28,0x280,0x1B8 clip, scan the 50x80 flag grid and draw each flagged 8x8 map tile, advancing the map pointer by DAT_0049CEB0 after each complete row, then render the selected status objects and restore the clip
 0x00428160	differential-verified	src/native/status_render.cpp	Reduce the native status word table, overwrite all 4000 map flags with 9, then redraw the status map layer
 0x004281B3	differential-verified	src/native/status_render.cpp	Retain the render frame, redraw the all-9 status map flags, then release the render frame
+0x00428B05	differential-verified	src/native/status_render.cpp	Render the status map frame and return 0
+0x00428B11	differential-verified	src/native/status_render.cpp	Render the status map frame, restore the loaded palette, and return 0

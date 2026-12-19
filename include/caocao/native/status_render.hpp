@@ -62,6 +62,11 @@ struct StatusMapFrameDependencies {
   StatusVoidEntry release_render_frame_41e5f6;
 };
 
+struct StatusMapReturnDependencies {
+  StatusVoidEntry render_status_map_frame_4281b3;
+  StatusVoidEntry restore_loaded_palette_41e405;
+};
+
 StatusRenderDependencies& status_render_dependencies() noexcept;
 void reset_status_render_dependencies() noexcept;
 StatusMapRenderDependencies& status_map_render_dependencies() noexcept;
@@ -70,6 +75,8 @@ StatusMapResetDependencies& status_map_reset_dependencies() noexcept;
 void reset_status_map_reset_dependencies() noexcept;
 StatusMapFrameDependencies& status_map_frame_dependencies() noexcept;
 void reset_status_map_frame_dependencies() noexcept;
+StatusMapReturnDependencies& status_map_return_dependencies() noexcept;
+void reset_status_map_return_dependencies() noexcept;
 
 // Native function 0x0042A2C4. Mirror the object's source coordinate pair,
 // update its rendered footprint, select the nested bitmap record, draw a
@@ -94,5 +101,12 @@ void redraw_status_map_flags_428160() noexcept;
 // Native function 0x004281B3. Retain the render frame, redraw the map flags,
 // then release the render frame.
 void render_status_map_frame_4281b3() noexcept;
+
+// Native function 0x00428B05. Render the status map frame and return zero.
+std::uint32_t render_status_map_428b05() noexcept;
+
+// Native function 0x00428B11. Render the status map frame, restore the
+// loaded palette, and return zero.
+std::uint32_t render_status_map_and_restore_palette_428b11() noexcept;
 
 }  // namespace caocao::native
