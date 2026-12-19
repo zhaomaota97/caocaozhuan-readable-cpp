@@ -306,13 +306,22 @@ const renderImageList = new NativeFunction(
     ['pointer', 'pointer', 'int', 'int', 'uint', 'uint'], 'thiscall');
 const resourceTripletsDiffer = new NativeFunction(
     address(0x40a79d), 'int', ['pointer'], 'thiscall');
+const shadePaletteBitmap = new NativeFunction(
+    address(0x4306aa), 'void',
+    ['pointer', 'int', 'int', 'uint', 'uint', 'uint', 'uint', 'int'],
+    'mscdecl');
+const shadeSurfaceColor = new NativeFunction(
+    address(0x40aa39), 'int', ['pointer', 'uint', 'int'], 'thiscall');
+const rebuildReversePalette = new NativeFunction(
+    address(0x42fcc6), 'void', ['pointer'], 'mscdecl');
 keepAlive.push(displayDepth, initializeBitmap, refreshBitmap, rebuildBitmap,
                prepareBits, releaseScratch, materializeBits, renderImageList,
                initializeMask, initializeRawSurface, resizeRawSurface,
                surfaceBitsPerPixel, loadBitmapResource, createSurfacePalette,
                selectSurfacePalette, stretchSurfaceDibBits,
                stretchSurfaceBitmap, renderSurface, renderImageListEx,
-               resourceTripletsDiffer);
+               resourceTripletsDiffer, shadePaletteBitmap, shadeSurfaceColor,
+               rebuildReversePalette);
 
 function initializeState(vector) {
   currentVector = vector;
@@ -321,22 +330,27 @@ function initializeState(vector) {
   currentBits = null;
   const rawInitialization = vector.operation === 0x40979d;
   const rawSurface = rawInitialization || vector.operation === 0x40995f;
+  const paletteShading = vector.operation === 0x4306aa;
+  const surfaceShading = vector.operation === 0x40aa39;
   const paletteOperation = vector.operation === 0x409d6e ||
       vector.operation === 0x409f80 || vector.operation === 0x409fe8 ||
-      vector.operation === 0x40a154;
-  const sourceSize = rawSurface ? 0x200 : 0x40;
+      vector.operation === 0x40a154 || surfaceShading;
+  const sourceSize = paletteShading || surfaceShading
+      ? 0x900 : (rawSurface ? 0x200 : 0x40);
   const outputSize = rawInitialization || paletteOperation ? 0x428 : 0x40;
   const scratchSize = rawSurface ? 0x800 : 1;
   currentSource = Memory.alloc(sourceSize);
   currentOutput = Memory.alloc(outputSize);
   currentScratch = Memory.alloc(scratchSize);
   currentRetryFlag = vector.retry_previous >>> 0;
-  if (rawInitialization) {
+  if (rawInitialization || paletteShading || surfaceShading) {
     const palette = address(0x497770);
     for (let index = 0; index < 0x300; index += 1) {
       palette.add(index).writeU8(
-          (vector.source_seed + index * 29 + 13) & 0xff);
+          ((rawInitialization ? vector.source_seed : vector.output_seed) +
+           index * 29 + 13) & 0xff);
     }
+    rebuildReversePalette(palette);
   }
   for (let index = 0; index < sourceSize; index += 1) {
     currentSource.add(index).writeU8(
@@ -365,6 +379,22 @@ function initializeState(vector) {
              ? vector.bits_per_pixel
              : vector.header_depth) & 0xffff);
     currentHeader.add(0x20).writeU32(vector.positive >>> 0);
+    if (surfaceShading) {
+      for (let index = 0; index < 0x100; index += 1) {
+        const offset = 0x28 + index * 4;
+        currentHeader.add(offset).writeU8(
+            (vector.source_seed + index * 11 + 1) & 0xff);
+        currentHeader.add(offset + 1).writeU8(
+            (vector.source_seed + index * 13 + 2) & 0xff);
+        currentHeader.add(offset + 2).writeU8(
+            (vector.source_seed + index * 17 + 3) & 0xff);
+      }
+      if (vector.selector === 1) {
+        currentHeader.add(0x28).writeU8(0);
+        currentHeader.add(0x29).writeU8(0);
+        currentHeader.add(0x2a).writeU8(0);
+      }
+    }
   }
   if (vector.bits_present !== 0) currentBits = currentSource;
   const surfaceSize = vector.operation === 0x40a79d ? 0x110 : 0x20;
@@ -388,6 +418,9 @@ function initializeState(vector) {
   currentSurface.add(4).writePointer(currentBits || ptr(0));
   currentSurface.add(8).writePointer(ptr(vector.old_scratch >>> 0));
   currentSurface.add(0x10).writePointer(ptr(vector.old_bitmap >>> 0));
+  if (surfaceShading) {
+    currentSurface.add(0x18).writePointer(ptr(vector.positive >>> 0));
+  }
   if (vector.operation === 0x409caa) {
     currentSurface.add(0x0c).writePointer(ptr(vector.input_dc >>> 0));
     currentSurface.add(0x14).writePointer(ptr(vector.create_result >>> 0));
@@ -491,6 +524,9 @@ function rowText(vector, result) {
     text += ' bits=' + hex32(
         (currentSurface.add(4).readU32() -
          currentSurface.add(0).readU32()) >>> 0);
+  }
+  if (vector.operation === 0x4306aa || vector.operation === 0x40aa39) {
+    text += ' source=' + hex32(crc32Pointer(currentSource, 0x900));
   }
   return text;
 }
@@ -807,19 +843,54 @@ for (const vector of vectors) {
   rows[vector.case] = rowText(vector, result);
 }
 
-const paletteTripletBoundary = new NativeCallback((first, count, output) => {
+const shadePaletteTripletBoundary = new NativeCallback((first, count, output) => {
   trace += 'palette=' + hex32(first >>> 0) + ':' + count + ';';
-  const index = (first >>> 0) - 0xae;
-  output.add(0).writeU8(
-      (currentVector.source_seed + index * 11 + 1) & 0xff);
-  output.add(1).writeU8(
-      (currentVector.source_seed + index * 13 + 2) & 0xff);
-  let blue = (currentVector.source_seed + index * 17 + 3) & 0xff;
-  if (index === (currentVector.selector >>> 0)) blue ^= 0x80;
-  output.add(2).writeU8(blue);
+  if (currentVector.operation === 0x40a79d) {
+    const index = (first >>> 0) - 0xae;
+    for (let item = 0; item < count; item += 1) {
+      const entry = index + item;
+      output.add(item * 3).writeU8(
+          (currentVector.source_seed + entry * 11 + 1) & 0xff);
+      output.add(item * 3 + 1).writeU8(
+          (currentVector.source_seed + entry * 13 + 2) & 0xff);
+      let blue = (currentVector.source_seed + entry * 17 + 3) & 0xff;
+      if (entry === (currentVector.selector >>> 0)) blue ^= 0x80;
+      output.add(item * 3 + 2).writeU8(blue);
+    }
+    return;
+  }
+  const palette = address(0x497770);
+  for (let index = 0; index < count; index += 1) {
+    const source = ((first >>> 0) + index) * 3;
+    output.add(index * 3).writeU8(palette.add(source).readU8());
+    output.add(index * 3 + 1).writeU8(palette.add(source + 1).readU8());
+    output.add(index * 3 + 2).writeU8(palette.add(source + 2).readU8());
+  }
 }, 'void', ['int', 'int', 'pointer'], 'mscdecl');
-keepAlive.push(paletteTripletBoundary);
-Interceptor.replace(address(0x47e9f1), paletteTripletBoundary);
+keepAlive.push(shadePaletteTripletBoundary);
+Interceptor.replace(address(0x47e9f1), shadePaletteTripletBoundary);
+
+for (const vector of vectors) {
+  if (vector.operation !== 0x4306aa) continue;
+  initializeState(vector);
+  shadePaletteBitmap(
+      currentSource, vector.width | 0, vector.height | 0,
+      vector.foreground_color & 0xff,
+      (vector.foreground_color >>> 8) & 0xff,
+      (vector.foreground_color >>> 16) & 0xff,
+      vector.mask_flag & 0xff, vector.draw_flags | 0);
+  rows[vector.case] = rowText(vector, 0);
+}
+
+for (const vector of vectors) {
+  if (vector.operation !== 0x40aa39) continue;
+  initializeState(vector);
+  const result = shadeSurfaceColor(
+      currentSurface, vector.foreground_color >>> 0,
+      vector.mask_flag | 0) >>> 0;
+  rows[vector.case] = rowText(vector, result);
+}
+
 for (const vector of vectors) {
   if (vector.operation !== 0x40a79d) continue;
   initializeState(vector);
@@ -991,7 +1062,7 @@ def main():
             '0x0040A4A2', '0x0040A4F0', '0x00409CAA', '0x00409D6E',
             '0x00409EEC', '0x00409F80', '0x00409FE8', '0x0040A095',
             '0x0040A154', '0x0040A1C2', '0x0040A28B', '0x0040A58A',
-            '0x0040A79D',
+            '0x0040A79D', '0x0040AA39', '0x004306AA',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} bitmap surface snapshots match')

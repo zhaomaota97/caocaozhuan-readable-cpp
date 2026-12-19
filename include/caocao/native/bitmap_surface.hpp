@@ -224,6 +224,20 @@ void destroy_surface_409caa(void* surface) noexcept;
 std::int32_t __fastcall surface_resource_triplets_differ_40a79d(
     const void* object) noexcept;
 
+// Native function 0x004306AA. Recolour an indexed bitmap through the fixed
+// palette and 16x16x16 reverse lookup, clamping each blended channel to a
+// four-bit value and honouring the transparent palette index and mode.
+void shade_palette_bitmap_4306aa(std::uint8_t* pixels,
+    std::int32_t width, std::int32_t height, std::uint8_t blue,
+    std::uint8_t green, std::uint8_t red, std::uint8_t transparent,
+    std::int32_t mode) noexcept;
+
+// Native function 0x0040AA39. Normalize the requested colour, then either
+// proportionally scale every palette entry of an initialized surface or use the
+// low-depth bitmap shader when palette entry 0x12 exceeds 0x0E.
+std::int32_t __fastcall shade_surface_palette_40aa39(
+    void* surface, std::uint32_t color, std::int32_t mode) noexcept;
+
 // Native function 0x0040A1C2. Create a one-image list at the surface width and
 // height, repair a missing bitmap or mask through the native initialization
 // methods, then add, draw and destroy the image list without leaking on the

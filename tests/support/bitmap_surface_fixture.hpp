@@ -210,15 +210,23 @@ inline void __cdecl record_read_palette_triplet(
   context().trace += std::string{'p', 'a', 'l', 'e', 't', 't', 'e', '='} +
                      hex32(static_cast<std::uint32_t>(first)) + ':' +
                      std::to_string(count) + ';';
-  const auto index = static_cast<std::uint32_t>(first) - 0xAEU;
-  output[0] = static_cast<std::uint8_t>(
-      context().vector->source_seed + index * 11U + 1U);
-  output[1] = static_cast<std::uint8_t>(
-      context().vector->source_seed + index * 13U + 2U);
-  auto blue = static_cast<std::uint8_t>(
-      context().vector->source_seed + index * 17U + 3U);
-  if (index == context().vector->selector) blue ^= 0x80U;
-  output[2] = blue;
+  if (context().vector->operation == 0x40a79dU) {
+    const auto index = static_cast<std::uint32_t>(first) - 0xAEU;
+    output[0] = static_cast<std::uint8_t>(
+        context().vector->source_seed + index * 11U + 1U);
+    output[1] = static_cast<std::uint8_t>(
+        context().vector->source_seed + index * 13U + 2U);
+    auto blue = static_cast<std::uint8_t>(
+        context().vector->source_seed + index * 17U + 3U);
+    if (index == context().vector->selector) blue ^= 0x80U;
+    output[2] = blue;
+    return;
+  }
+  const auto* palette = caocao::native::palette_blend_state().palette_497770.data();
+  const auto offset = static_cast<std::size_t>(first) * 3U;
+  output[0] = palette[offset];
+  output[1] = palette[offset + 1U];
+  output[2] = palette[offset + 2U];
 }
 
 inline std::uint32_t __cdecl record_surface_height(const void*) noexcept {
@@ -593,20 +601,24 @@ inline std::string run(const Vector& vector) {
   const bool raw_initialization = vector.operation == 0x40979dU;
   const bool raw_surface = raw_initialization ||
                            vector.operation == 0x40995fU;
+  const bool palette_shading = vector.operation == 0x4306aaU;
+  const bool surface_shading = vector.operation == 0x40aa39U;
   std::vector<std::uint8_t> header(
       vector.operation == 0x409d6eU || vector.operation == 0x409f80U ||
               vector.operation == 0x409fe8U ||
-              vector.operation == 0x40a154U
+              vector.operation == 0x40a154U || surface_shading
           ? 0x428U
           : 0x40U);
   std::vector<std::uint8_t> surface(
       vector.operation == 0x40a79dU ? 0x110U : 0x20U);
-  std::vector<std::uint8_t> source(raw_surface ? 0x200U : 0x40U);
+  std::vector<std::uint8_t> source(
+      (palette_shading || surface_shading) ? 0x900U
+                                           : (raw_surface ? 0x200U : 0x40U));
   std::vector<std::uint8_t> output(
       raw_initialization || vector.operation == 0x409d6eU ||
               vector.operation == 0x409f80U ||
               vector.operation == 0x409fe8U ||
-              vector.operation == 0x40a154U
+              vector.operation == 0x40a154U || surface_shading
           ? 0x428U
           : 0x40U);
   std::vector<std::uint8_t> scratch(raw_surface ? 0x800U : 1U);
@@ -664,11 +676,30 @@ inline std::string run(const Vector& vector) {
   current.output = output.data();
   current.scratch = raw_surface ? scratch.data() : nullptr;
   current.retry_flag = vector.retry_previous;
-  if (raw_initialization) {
+  if (raw_initialization || palette_shading || surface_shading) {
+    caocao::native::reset_palette_blend_state();
     auto& palette = caocao::native::palette_blend_state().palette_497770;
     for (std::size_t index = 0; index < palette.size(); ++index) {
       palette[index] = static_cast<std::uint8_t>(
-          vector.source_seed + index * 29U + 13U);
+          (raw_initialization ? vector.source_seed : vector.output_seed) +
+          index * 29U + 13U);
+    }
+    caocao::native::rebuild_reverse_palette_42fcc6(palette.data());
+  }
+  if (surface_shading) {
+    for (std::size_t index = 0; index < 0x100U; ++index) {
+      const auto offset = 0x28U + index * 4U;
+      header[offset] = static_cast<std::uint8_t>(
+          vector.source_seed + index * 11U + 1U);
+      header[offset + 1U] = static_cast<std::uint8_t>(
+          vector.source_seed + index * 13U + 2U);
+      header[offset + 2U] = static_cast<std::uint8_t>(
+          vector.source_seed + index * 17U + 3U);
+    }
+    if (vector.selector == 1U) {
+      header[0x28U] = 0;
+      header[0x29U] = 0;
+      header[0x2aU] = 0;
     }
   }
   current.bits = vector.bits_present != 0 ? source.data() : nullptr;
@@ -677,6 +708,9 @@ inline std::string run(const Vector& vector) {
   store_pointer(surface.data(), 4, current.bits);
   store_pointer(surface.data(), 8, pointer(vector.old_scratch));
   store_pointer(surface.data(), 0x10U, pointer(vector.old_bitmap));
+  if (surface_shading) {
+    store_pointer(surface.data(), 0x18U, pointer(vector.positive));
+  }
   if (vector.operation == 0x409caaU) {
     store_pointer(surface.data(), 0x0cU, pointer(vector.input_dc));
     store_pointer(surface.data(), 0x14U, pointer(vector.create_result));
@@ -766,6 +800,19 @@ inline std::string run(const Vector& vector) {
     release_surface_scratch_40a4f0(surface.data());
   } else if (vector.operation == 0x409caaU) {
     destroy_surface_409caa(surface.data());
+  } else if (vector.operation == 0x4306aaU) {
+    shade_palette_bitmap_4306aa(
+        source.data(), static_cast<std::int32_t>(vector.width),
+        static_cast<std::int32_t>(vector.height),
+        static_cast<std::uint8_t>(vector.foreground_color),
+        static_cast<std::uint8_t>(vector.foreground_color >> 8U),
+        static_cast<std::uint8_t>(vector.foreground_color >> 16U),
+        static_cast<std::uint8_t>(vector.mask_flag),
+        static_cast<std::int32_t>(vector.draw_flags));
+  } else if (vector.operation == 0x40aa39U) {
+    result = static_cast<std::uint32_t>(shade_surface_palette_40aa39(
+        surface.data(), vector.foreground_color,
+        static_cast<std::int32_t>(vector.mask_flag)));
   } else if (vector.operation == 0x40a79dU) {
     result = static_cast<std::uint32_t>(
         surface_resource_triplets_differ_40a79d(surface.data()));
@@ -844,10 +891,19 @@ inline std::string run(const Vector& vector) {
   }
   reset_bitmap_surface_dependencies();
 
+  const auto compared_output_size =
+      vector.operation == 0x40979dU || vector.operation == 0x409d6eU ||
+              vector.operation == 0x409f80U || vector.operation == 0x409fe8U ||
+              vector.operation == 0x40a154U
+          ? output.size()
+          : std::size_t{0x40U};
   auto text = "name=" + vector.name + " trace=" + current.trace +
               " result=" + hex32(result) + " object=" +
               hex32(crc32(surface.data(), surface.size())) + " output=" +
-              hex32(raw_crc32(output.data(), output.size()));
+              hex32(raw_crc32(output.data(), compared_output_size));
+  if (vector.operation == 0x4306aaU || vector.operation == 0x40aa39U) {
+    text += " source=" + hex32(raw_crc32(source.data(), source.size()));
+  }
   if (raw_surface) {
     text += " scratch=" + hex32(raw_crc32(scratch.data(), scratch.size()));
   }

@@ -384,6 +384,110 @@ std::int32_t __fastcall surface_resource_triplets_differ_40a79d(
   return 0;
 }
 
+void shade_palette_bitmap_4306aa(std::uint8_t* pixels,
+    std::int32_t width, std::int32_t height, std::uint8_t blue,
+    std::uint8_t green, std::uint8_t red, std::uint8_t transparent,
+    std::int32_t mode) noexcept {
+  auto& state = palette_blend_state();
+  const auto* palette = state.palette_497770.data();
+  const std::array<std::uint8_t, 3> target{red, blue, green};
+  const std::uint32_t count = static_cast<std::uint32_t>(width) *
+                              static_cast<std::uint32_t>(height);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    const auto pixel = pixels[index];
+    if (pixel == 0U) continue;
+    if (mode != 0 && pixel == transparent) {
+      pixels[index] = 0;
+      continue;
+    }
+
+    const std::size_t pixel_offset = static_cast<std::size_t>(pixel) * 3U;
+    const std::uint32_t source_sum =
+        static_cast<std::uint32_t>(palette[pixel_offset]) +
+        palette[pixel_offset + 1U] + palette[pixel_offset + 2U];
+    std::uint32_t target_sum = 0;
+    if (transparent == 0U) {
+      target_sum = static_cast<std::uint32_t>(red) + blue + green;
+    } else {
+      const std::size_t offset = static_cast<std::size_t>(transparent) * 3U;
+      target_sum = (static_cast<std::uint32_t>(palette[offset]) +
+                    palette[offset + 1U] + palette[offset + 2U]) * 0x10U;
+    }
+    if (target_sum == 0U) target_sum = 1U;
+
+    std::array<std::uint8_t, 3> channels{};
+    for (std::size_t channel = 0; channel < channels.size(); ++channel) {
+      const auto value = static_cast<std::uint8_t>(::MulDiv(
+          static_cast<std::int32_t>(source_sum),
+          static_cast<std::int32_t>(target[channel]),
+          static_cast<std::int32_t>(target_sum)));
+      channels[channel] = value > 0x0fU ? 0x0fU : value;
+    }
+    const std::uint32_t lookup_index =
+        static_cast<std::uint32_t>(channels[0]) * 0x100U +
+        static_cast<std::uint32_t>(channels[1]) * 0x10U + channels[2];
+    pixels[index] = state.lookup_4b1b28[lookup_index & 0xfffU];
+  }
+}
+
+std::int32_t __fastcall shade_surface_palette_40aa39(
+    void* surface, std::uint32_t color, std::int32_t mode) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(surface);
+  std::uint8_t highlight[3]{};
+  dependencies.read_palette_rgb_47e9f1(0x12, 1, highlight);
+
+  auto blue = static_cast<std::uint8_t>(color);
+  auto green = static_cast<std::uint8_t>(color >> 8U);
+  auto red = static_cast<std::uint8_t>(color >> 16U);
+  if ((color & 0x01000000U) == 0x01000000U) {
+    auto& palette = palette_blend_state().palette_497770;
+    const std::size_t offset = static_cast<std::size_t>(color & 0xffU) * 3U;
+    red = static_cast<std::uint8_t>(palette[offset] << 4U);
+    green = static_cast<std::uint8_t>(palette[offset + 1U] << 4U);
+    blue = static_cast<std::uint8_t>(palette[offset + 2U] << 4U);
+  }
+
+  const auto depth = display_bit_depth_4096a0(nullptr);
+  const bool initialized = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(load_pointer(bytes + 0x18U))) != 0U;
+  if (depth >= 9 && initialized) {
+    const auto bitmap_info = static_cast<std::uint8_t*>(
+        load_pointer(bytes + kBitmapInfoOffset));
+    const auto* bits = static_cast<std::uint8_t*>(
+        load_pointer(bytes + kBitsOffset));
+    if (bitmap_info == nullptr || bits == nullptr) return 0;
+    auto* palette = bitmap_info + 0x28U;
+    const std::uint32_t base = static_cast<std::uint32_t>(palette[0x80U]) +
+                               palette[0x81U] + palette[0x82U];
+    if (base != 0U) {
+      const auto count = surface_palette_entry_count_409eec(surface) & 0xffffU;
+      for (std::uint32_t index = 0; index < count; ++index) {
+        auto* entry = palette + static_cast<std::size_t>(index) * 4U;
+        const std::uint32_t entry_sum = static_cast<std::uint32_t>(entry[0]) +
+                                        entry[1] + entry[2];
+        const auto scale = [base, entry_sum](std::uint8_t channel) {
+          const auto value = static_cast<std::uint32_t>(channel) * entry_sum /
+                             base;
+          return static_cast<std::uint8_t>(
+              value < 0x100U ? value : 0xffU);
+        };
+        entry[2] = scale(blue);
+        entry[1] = scale(green);
+        entry[0] = scale(red);
+      }
+      return 1;
+    }
+  }
+
+  if (highlight[0] > 0x0eU) {
+    shade_palette_bitmap_4306aa(
+        static_cast<std::uint8_t*>(load_pointer(bytes + kBitsOffset)), 0x30,
+        0x30, blue, green, red, 0x16, mode);
+    return 1;
+  }
+  return 0;
+}
+
 std::int32_t display_bit_depth_4096a0(void* device_context) noexcept {
   const bool created = device_context == nullptr;
   if (created) device_context = dependencies.create_display_dc();

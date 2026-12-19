@@ -1671,7 +1671,8 @@ The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,
 `0x00409EEC`, `0x00409F80`, `0x00409FE8`, `0x0040A095`, `0x0040A154`,
-`0x0040A1C2`, `0x0040A28B`, `0x0040A58A` and `0x0040A79D` with 127 native
+`0x0040A1C2`, `0x0040A28B`, `0x0040A58A`, `0x0040A79D`, `0x0040AA39` and
+`0x004306AA` with 134 native
 snapshots. GDI calls and the deeper bitmap, materialization and heap boundaries
 are deterministic recording callbacks while the target functions execute
 normally. Cases cover supplied, created and failed display DCs; null header and
@@ -1717,6 +1718,13 @@ remains null.
 The resource-descriptor check compares all 72 cached three-byte entries against
 runtime palette entries `0xAE` through `0xF5` and covers a complete match plus
 first, middle and final-entry mismatches.
+The palette-bitmap shader covers direct RGB and transparent-reference colour
+sums, preserved zero pixels, mode-dependent transparent clearing, four-bit
+channel clamping, native `MulDiv` rounding and the fixed 16x16x16 reverse
+lookup. The surface palette shader covers exact `0x01000000` indexed-colour
+decoding, direct RGB decoding, initialized high-depth palette scaling, a zero
+base-colour fallback, low-depth dispatch when palette entry `0x12` is at least
+`0x0F`, and the no-op low-highlight result.
 Every row compares the
 ordered call trace, returned handle or materialization result and the complete
 post-call surface CRC, with process-relative scratch pointers normalized to
@@ -1731,4 +1739,4 @@ python tools\run_bitmap_surface_differential.py `
 ```
 
 This suite passes with output SHA-256
-`1f84693528fb972c27213ccc4288afb2ed5234a1d22373978fc380c3967111ca`.
+`391b820fb9eb86fd6a67a25648f87718c51a35d0b620d68dc92a12ad305a4fd6`.
