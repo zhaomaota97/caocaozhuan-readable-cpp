@@ -4,6 +4,7 @@ project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 
 add_library(caocao_core
   src/native/action_validation.cpp
+  src/native/action_range.cpp
   src/native/exact_helpers.cpp
   src/native/character_output.cpp
   src/native/character_glyph.cpp
@@ -511,6 +512,15 @@ if(BUILD_TESTING)
   target_compile_definitions(action_validation_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_validation COMMAND action_validation_test)
+
+  add_executable(action_range_probe tests/support/action_range_probe.cpp)
+  target_link_libraries(action_range_probe PRIVATE caocao_core)
+
+  add_executable(action_range_test tests/action_range_test.cpp)
+  target_link_libraries(action_range_test PRIVATE caocao_core)
+  target_compile_definitions(action_range_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_range COMMAND action_range_test)
 
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)

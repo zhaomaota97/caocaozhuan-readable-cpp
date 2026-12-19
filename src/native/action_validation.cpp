@@ -1,5 +1,6 @@
 #include <caocao/native/action_validation.hpp>
 
+#include <caocao/native/action_range.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -22,8 +23,6 @@ constexpr char kInvalidFriendlyTarget[] =
 using RawActionCode = std::uint8_t(__cdecl*)(const void*) noexcept;
 using RawProjectedField = std::uint32_t(__fastcall*)(
     const void*, void*) noexcept;
-using RawTargetRange = std::uint32_t(__cdecl*)(
-    std::uint8_t, std::uint32_t) noexcept;
 using RawMessage = std::uint32_t(__cdecl*)(
     std::int32_t, const char*) noexcept;
 
@@ -79,8 +78,7 @@ std::uint32_t default_message(
 
 std::uint32_t default_target_range(
     std::uint8_t action, std::uint32_t target) noexcept {
-  return reinterpret_cast<RawTargetRange>(
-      static_cast<std::uintptr_t>(0x00420BBDU))(action, target);
+  return action_target_range_420bbd(action, target);
 }
 
 std::uint32_t __fastcall default_unit_field_072c90(

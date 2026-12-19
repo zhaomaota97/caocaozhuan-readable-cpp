@@ -875,3 +875,10 @@ the self-target rule and the two-stage `0x425AF0`/`0x43FF54` target checks.
 The native call trace also required explicit left-to-right captures in the
 field comparisons because C++ leaves equality operand evaluation order
 unspecified.
+
+The action-range suite passes 41 native differential vectors for `0x43B470`,
+`0x43FFED` and `0x420BBD`. It covers actions `0x17` through `0x38`, including
+the class-gated `0x18`/`0x1A` selection for `0x1B`, `0x1C`, `0x35` and
+`0x36`, plus the jump-table default and low-byte target masking. The native
+trace corrected `0x43B470`: it reads the action index directly from the first
+32-bit unit field and does not call the `0x45F670` accessor.
