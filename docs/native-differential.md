@@ -689,3 +689,15 @@ python tools\run_glyph_bitmap_differential.py `
   --suite single-glyph-bitmap `
   --output verification\single-glyph-bitmap.json
 ```
+
+The animated-palette suite isolates `0x0047E867` with four vectors. It replaces
+the palette, DIB, screen-DC and device-capability calls, then compares the
+complete 1 KiB logical and native palette blocks plus every ordered event:
+
+```powershell
+python tools\run_animated_palette_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\animated_palette_probe.exe `
+  --output verification\animated-palette.json
+```

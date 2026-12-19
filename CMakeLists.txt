@@ -443,6 +443,16 @@ if(BUILD_TESTING)
     tests/support/renderer_palette_frame_probe.cpp)
   target_link_libraries(renderer_palette_frame_probe PRIVATE caocao_core)
 
+  add_executable(animated_palette_test tests/animated_palette_test.cpp)
+  target_link_libraries(animated_palette_test PRIVATE caocao_core)
+  target_compile_definitions(animated_palette_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME animated_palette COMMAND animated_palette_test)
+
+  add_executable(animated_palette_probe
+    tests/support/animated_palette_probe.cpp)
+  target_link_libraries(animated_palette_probe PRIVATE caocao_core)
+
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 

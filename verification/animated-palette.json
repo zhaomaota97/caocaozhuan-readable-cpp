@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "animated-palette",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "9139e86326213dc4b3369e2cd3bacb4d7ac06de729a251490772f93a0119549e",
+  "vectorCount": 4,
+  "outputSha256": "01cf2eb99765ba0da450646f9d6710ee143540c81d23a095b4aa2ba6f9fdf856",
+  "functions": [
+    "0x0047E867"
+  ]
+}

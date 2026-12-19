@@ -2009,6 +2009,93 @@ void draw_surface_masked_bitmap_47e382(
       clipped[0], clipped[1], clipped_width, clipped_height);
 }
 
+void update_animated_palette_47e867(
+    std::int32_t first, std::uint32_t count,
+    const std::uint8_t* source) noexcept {
+  const std::uint32_t index = global_4bd044;
+  if (read_renderer_u32(advance_address(0x004b88b8U, index)) != 7U) {
+    first = std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) + 0x10U);
+  }
+  if (first < 10) {
+    source = reinterpret_cast<const std::uint8_t*>(
+        reinterpret_cast<std::uintptr_t>(source) +
+        static_cast<std::uint32_t>(10 - first));
+    count = count + static_cast<std::uint32_t>(first) - 10U;
+    first = 10;
+  }
+  auto end = std::bit_cast<std::int32_t>(
+      count + static_cast<std::uint32_t>(first));
+  if (!(end < 0xf6)) {
+    count = static_cast<std::uint32_t>(0xf6 - first);
+  }
+  end = std::bit_cast<std::int32_t>(
+      count + static_cast<std::uint32_t>(first));
+  if (first >= end) return;
+
+  const auto shift = static_cast<std::uint32_t>(
+      read_renderer_u8(advance_address(0x004ba228U, index))) & 0x1fU;
+  const auto shift_byte = [shift](std::uint8_t value) noexcept {
+    return shift < 8U
+               ? static_cast<std::uint8_t>(value << shift)
+               : std::uint8_t{0};
+  };
+  for (auto palette_index = first; palette_index < end; ++palette_index) {
+    const auto target = static_cast<std::uint32_t>(palette_index) * 4U;
+    const auto red = shift_byte(*source++);
+    write_renderer_u8(0x004b9548U + target, red);
+    write_renderer_u8(0x004b9e12U + target, red);
+    const auto green = shift_byte(*source++);
+    write_renderer_u8(0x004b954aU + target, green);
+    write_renderer_u8(0x004b9e10U + target, green);
+    const auto blue = shift_byte(*source++);
+    write_renderer_u8(0x004b9549U + target, blue);
+    write_renderer_u8(0x004b9e11U + target, blue);
+  }
+
+  const auto palette_value = read_renderer_u32(0x004b8bdcU);
+  auto* palette = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(palette_value));
+  if (read_renderer_u32(0x004b7db0U) == 0U) {
+    const auto device_context_value = read_renderer_u32(
+        advance_address(0x004b9948U, index));
+    auto* device_context = reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(device_context_value));
+    select_palette(device_context, palette, 0);
+    realize_palette(device_context);
+  } else {
+    const auto surface_count = std::bit_cast<std::int32_t>(global_4bc028);
+    for (std::int32_t surface = 0; surface < surface_count; ++surface) {
+      const auto device_context_value = read_renderer_u32(
+          advance_address(0x004b9948U,
+                          static_cast<std::uint32_t>(surface)));
+      set_dib_color_table_47f402(
+          reinterpret_cast<void*>(
+              static_cast<std::uintptr_t>(device_context_value)),
+          0, 256, renderer_bss_pointer(0x004b9548U, 0x400));
+    }
+  }
+
+  auto* entries = renderer_bss_pointer(
+      0x004b9e10U + static_cast<std::uint32_t>(first) * 4U,
+      static_cast<std::size_t>(count) * 4U);
+  animate_palette(palette, static_cast<std::uint32_t>(first), count, entries);
+
+  auto* screen = get_device_context(nullptr);
+  if (screen != nullptr) {
+    const auto depth = get_device_caps(screen, 0x0c);
+    if (depth > 8) {
+      blend_surface_rectangle_47c966(
+          static_cast<std::int32_t>(index), 0, 0,
+          std::bit_cast<std::int32_t>(read_renderer_u32(
+              advance_address(0x004b9220U, index))),
+          std::bit_cast<std::int32_t>(read_renderer_u32(
+              advance_address(0x004b9ae0U, index))));
+    }
+    release_device_context(nullptr, screen);
+  }
+}
+
 void read_palette_rgb_47e9f1(
     std::int32_t first, std::int32_t count,
     std::uint8_t* output) noexcept {

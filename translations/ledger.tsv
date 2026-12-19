@@ -821,3 +821,4 @@ address	state	source	behaviour
 0x0047E698	differential-verified	src/native/character_glyph.cpp	Normalize a character to its low 16-bit high-byte and low-byte pair and dispatch it to the glyph bitmap builder
 0x0047E6B9	differential-verified	src/native/character_glyph.cpp	Render a two-byte glyph through the native main DC, extract its 16-row mono bitmap and copy the metric-selected words into the caller buffer
 0x0047E79B	differential-verified	src/native/character_glyph.cpp	Render a single-byte glyph through the native main DC, extract its 16-row mono bitmap and copy the metric-selected bytes into the caller buffer
+0x0047E867	differential-verified	src/native/game_globals.cpp	Expand shifted RGB source bytes into logical and native palette entries, update DIB or selected palettes and animate the bounded entry range

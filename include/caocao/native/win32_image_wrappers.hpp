@@ -24,6 +24,8 @@ using ReleaseDeviceContextEntry = std::int32_t(__stdcall*)(
 using SelectPaletteEntry = void*(__stdcall*)(
     void* device_context, void* palette, std::int32_t background);
 using RealizePaletteEntry = std::uint32_t(__stdcall*)(void* device_context);
+using AnimatePaletteEntry = std::uint32_t(__stdcall*)(
+    void* palette, std::uint32_t first, std::uint32_t count, void* entries);
 using CreatePaletteEntry = void*(__stdcall*)(const void* palette);
 using GetSystemPaletteEntriesEntry = std::uint32_t(__stdcall*)(
     void* device_context, std::uint32_t first, std::uint32_t count,
@@ -95,6 +97,8 @@ void set_select_palette_entry(SelectPaletteEntry entry) noexcept;
 SelectPaletteEntry get_select_palette_entry() noexcept;
 void set_realize_palette_entry(RealizePaletteEntry entry) noexcept;
 RealizePaletteEntry get_realize_palette_entry() noexcept;
+void set_animate_palette_entry(AnimatePaletteEntry entry) noexcept;
+AnimatePaletteEntry get_animate_palette_entry() noexcept;
 void set_create_palette_entry(CreatePaletteEntry entry) noexcept;
 CreatePaletteEntry get_create_palette_entry() noexcept;
 void set_get_system_palette_entries_entry(
@@ -181,6 +185,8 @@ std::int32_t release_device_context(void* window,
 void* select_palette(void* device_context, void* palette,
                      std::int32_t background) noexcept;
 std::uint32_t realize_palette(void* device_context) noexcept;
+std::uint32_t animate_palette(void* palette, std::uint32_t first,
+                              std::uint32_t count, void* entries) noexcept;
 void* create_palette(const void* palette) noexcept;
 std::uint32_t get_system_palette_entries(
     void* device_context, std::uint32_t first, std::uint32_t count,

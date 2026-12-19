@@ -319,6 +319,9 @@ void capture_surface_bitmap_47e251(
 void draw_surface_masked_bitmap_47e382(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept;
+void update_animated_palette_47e867(
+    std::int32_t first, std::uint32_t count,
+    const std::uint8_t* source) noexcept;
 void read_palette_rgb_47e9f1(
     std::int32_t first, std::int32_t count,
     std::uint8_t* output) noexcept;

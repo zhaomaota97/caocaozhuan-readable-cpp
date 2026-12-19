@@ -166,6 +166,7 @@
 | `0x0047E09B` | Expand or directly read a clipped bitmap, combine it through all native surface states and accumulate the dirty rectangle | `draw_surface_bitmap_47e09b` | `differential-verified` |
 | `0x0047E251` | Capture a clipped surface rectangle through the original packed-mode temporary buffer or direct mode path | `capture_surface_bitmap_47e251` | `differential-verified` |
 | `0x0047E382` | Expand a clipped one-bit mask through the secondary mode palette, original whole-rectangle fast paths and all fallback blend operations | `draw_surface_masked_bitmap_47e382` | `differential-verified` |
+| `0x0047E867` | Expand shifted RGB source bytes into logical and native palette entries, update DIB or selected palettes and animate the bounded entry range | `update_animated_palette_47e867` | `differential-verified` |
 | `0x0047E9F1` | Read BGR palette bytes through the selected mode's palette offset and native eight-bit shift semantics | `read_palette_rgb_47e9f1` | `differential-verified` |
 | `0x0047EBA5` | Adjust the deferred surface-update counter and flush and reset the dirty rectangle when the count reaches zero | `update_surface_frame_counter_47eba5` | `differential-verified` |
 | `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
