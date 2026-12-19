@@ -1,5 +1,6 @@
 #include <caocao/native/grid_tables.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 
 #include <algorithm>
@@ -123,6 +124,67 @@ std::uint16_t probe_map_rectangle_4271c7(
     ++level;
   }
   return 0;
+}
+
+std::uint16_t clip_and_mark_viewport_42789d(
+    std::uint32_t x, std::uint32_t y, std::uint32_t width,
+    std::uint32_t height) noexcept {
+  auto source_x = static_cast<std::uint16_t>(x);
+  auto source_y = static_cast<std::uint16_t>(
+      static_cast<std::uint16_t>(y) - 0x28U);
+  const auto source_width = static_cast<std::uint16_t>(width);
+  const auto source_height = static_cast<std::uint16_t>(height);
+  std::uint16_t draw_x = source_x;
+  std::uint16_t draw_y = source_y;
+  std::uint16_t horizontal_loss = 0;
+  std::uint16_t vertical_loss = 0;
+
+  if (static_cast<std::int16_t>(source_x) < 0) {
+    source_x = static_cast<std::uint16_t>(source_x + source_width);
+    if (static_cast<std::int16_t>(source_x) <= 0) return 0;
+    draw_x = 0;
+    horizontal_loss = static_cast<std::uint16_t>(
+        static_cast<std::uint32_t>(source_width) -
+        static_cast<std::uint32_t>(static_cast<std::int16_t>(source_x)));
+  } else {
+    if (static_cast<std::int16_t>(source_x) >= 0x280) return 0;
+    source_x = static_cast<std::uint16_t>(source_x + source_width);
+    source_x = static_cast<std::uint16_t>(source_x - 0x280U);
+    if (static_cast<std::int16_t>(source_x) < 0) source_x = 0;
+    horizontal_loss = source_x;
+  }
+
+  if (static_cast<std::int16_t>(source_y) < 0) {
+    source_y = static_cast<std::uint16_t>(source_y + source_height);
+    if (static_cast<std::int16_t>(source_y) <= 0) return 0;
+    draw_y = 0;
+    vertical_loss = static_cast<std::uint16_t>(
+        static_cast<std::uint32_t>(source_height) -
+        static_cast<std::uint32_t>(static_cast<std::int16_t>(source_y)));
+  } else {
+    if (static_cast<std::int16_t>(source_y) >= 0x190) return 0;
+    source_y = static_cast<std::uint16_t>(source_y + source_height);
+    source_y = static_cast<std::uint16_t>(source_y - 0x190U);
+    if (static_cast<std::int16_t>(source_y) < 0) source_y = 0;
+    vertical_loss = source_y;
+  }
+
+  const auto visible_width = static_cast<std::uint16_t>(
+      source_width - horizontal_loss);
+  const auto visible_height = static_cast<std::uint16_t>(
+      source_height - vertical_loss);
+
+  const auto tile_x = ceil_unsigned_word_div_eight_427837(draw_x);
+  const auto tile_y = ceil_unsigned_word_div_eight_427837(draw_y);
+  const auto tile_right = ceil_unsigned_word_div_eight_427837(
+      static_cast<std::uint16_t>(draw_x + visible_width));
+  const auto tile_bottom = ceil_unsigned_word_div_eight_427837(
+      static_cast<std::uint16_t>(draw_y + visible_height));
+  or_map_grid_rectangle_427789(
+      tile_x, tile_y,
+      static_cast<std::uint16_t>(tile_right - tile_x),
+      static_cast<std::uint16_t>(tile_bottom - tile_y), 2);
+  return 1;
 }
 
 void transform_map_coordinates_4272c5(

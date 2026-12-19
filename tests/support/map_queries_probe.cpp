@@ -41,6 +41,25 @@ std::string hex16(std::uint16_t value) {
   return output.str();
 }
 
+std::uint32_t grid_digest() {
+  std::uint32_t hash = 2166136261U;
+  for (const auto value : caocao::native::map_grid_flags_snapshot()) {
+    for (const auto byte : {static_cast<std::uint8_t>(value),
+                            static_cast<std::uint8_t>(value >> 8U)}) {
+      hash ^= byte;
+      hash *= 16777619U;
+    }
+  }
+  return hash;
+}
+
+std::string hex32(std::uint32_t value) {
+  std::ostringstream output;
+  output << std::hex << std::nouppercase << std::setfill('0')
+         << std::setw(8) << value;
+  return output.str();
+}
+
 void write_byte(std::size_t offset, std::uint8_t value) {
   caocao::native::set_differential_map_grid_byte(offset, value);
 }
@@ -99,6 +118,17 @@ int main(int argc, char** argv) {
       caocao::native::transform_map_coordinates_4272c5(
           &x, &y, vector.arguments[2]);
       std::cout << " x=" << hex16(x) << " y=" << hex16(y);
+    } else if (vector.function == 0x0042789DU) {
+      for (std::size_t index = 0;
+           index < caocao::native::kMapGridWords; ++index) {
+        caocao::native::set_differential_map_grid_flag_word(
+            index, static_cast<std::uint16_t>(index * 13U + 7U));
+      }
+      const auto result = caocao::native::clip_and_mark_viewport_42789d(
+          vector.arguments[0], vector.arguments[1],
+          vector.arguments[2], vector.arguments[3]);
+      std::cout << " result=" << hex16(result)
+                << " grid=" << hex32(grid_digest());
     } else {
       std::uint16_t result = 0;
       if (vector.function == 0x00426BB6U) {

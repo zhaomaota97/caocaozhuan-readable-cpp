@@ -1,4 +1,5 @@
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/grid_tables.hpp>
 
 #include <cstdint>
@@ -28,6 +29,12 @@ void clear_map() {
   for (std::size_t offset = 0;
        offset < caocao::native::kMapGridStorageBytes; ++offset) {
     caocao::native::set_differential_map_grid_byte(offset, 0);
+  }
+}
+
+void seed_flags(std::uint16_t value = 0) {
+  for (std::size_t index = 0; index < caocao::native::kMapGridWords; ++index) {
+    caocao::native::set_differential_map_grid_flag_word(index, value);
   }
 }
 
@@ -64,6 +71,23 @@ int main() {
   write_word(0x28U, 0xF056U);
   expect_equal(probe_map_rectangle_4271c7(0, 0, 0, 2, 1, 2), 0xFFFFU);
   expect_equal(probe_map_rectangle_4271c7(0, 0, 0, 2, 1, 1), 0U);
+
+  seed_flags();
+  expect_equal(clip_and_mark_viewport_42789d(0, 40, 17, 9), 1U);
+  const auto clipped = map_grid_flags_snapshot();
+  expect_equal(clipped[0], 2U);
+  expect_equal(clipped[2], 2U);
+  expect_equal(clipped[kMapGridColumns], 2U);
+  expect_equal(clipped[kMapGridColumns * 2U], 0U);
+
+  seed_flags();
+  expect_equal(clip_and_mark_viewport_42789d(0xFFFEU, 40, 5, 8), 1U);
+  expect_equal(map_grid_flags_snapshot()[0], 2U);
+  expect_equal(map_grid_flags_snapshot()[1], 0U);
+
+  seed_flags();
+  expect_equal(clip_and_mark_viewport_42789d(0x280, 40, 1, 1), 0U);
+  expect_equal(map_grid_flags_snapshot()[0], 0U);
 
   clear_map();
   write_word(8, 6);

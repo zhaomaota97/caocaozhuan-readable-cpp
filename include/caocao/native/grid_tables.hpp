@@ -38,6 +38,12 @@ std::uint16_t probe_map_rectangle_4271c7(
     std::uint32_t argument2, std::uint32_t argument3,
     std::uint32_t argument4, std::uint32_t argument5) noexcept;
 
+// Native function 0x0042789D. Clip a pixel rectangle to the 640x400 viewport,
+// round its edges to tile boundaries, and OR flag 2 into the covered word grid.
+std::uint16_t clip_and_mark_viewport_42789d(
+    std::uint32_t x, std::uint32_t y, std::uint32_t width,
+    std::uint32_t height) noexcept;
+
 // Native function 0x004272C5. Convert a mutable map-coordinate word pair
 // with the fixed 8-pixel tile geometry and native camera offsets.
 void transform_map_coordinates_4272c5(

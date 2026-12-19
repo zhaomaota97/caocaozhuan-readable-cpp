@@ -15,3 +15,9 @@ probe-crosses-level	0x004271C7	0	0	0	2	1	2	0x0028	0xF056	4	3	2	0	0
 coordinate-origin	0x004272C5	0	0	0	0	0	0	0x0008	0x0000	0	0	0	0	0
 coordinate-tile	0x004272C5	3	2	1	0	0	0	0x0008	0x0000	0	0	0	2	4
 coordinate-truncated	0x004272C5	0x1234FFFE	0xABCD0003	0x11110002	0	0	0	0x0008	0x0000	0	0	0	0xFFFF	0x0102
+viewport-inside	0x0042789D	0	40	17	9	0	0	0	0	0	0	0	0	0
+viewport-left-clipped	0x0042789D	0xFFFE	40	5	8	0	0	0	0	0	0	0	0	0
+viewport-right-edge	0x0042789D	0x27F	40	32	32	0	0	0	0	0	0	0	0	0
+viewport-top-clipped	0x0042789D	0	38	16	16	0	0	0	0	0	0	0	0	0
+viewport-outside	0x0042789D	0x280	40	1	1	0	0	0	0	0	0	0	0	0
+viewport-bottom-outside	0x0042789D	0	0x1A8	1	1	0	0	0	0	0	0	0	0	0

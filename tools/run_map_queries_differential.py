@@ -51,6 +51,22 @@ function hex16(value) {
   return (value & 0xffff).toString(16).padStart(4, '0');
 }
 
+function hex32(value) {
+  return (value >>> 0).toString(16).padStart(8, '0');
+}
+
+function gridDigest() {
+  const grid = moduleBase.add(0x49F1C0 - 0x400000);
+  let hash = 2166136261;
+  for (let index = 0; index < 0x32 * 0x50; index += 1) {
+    const value = grid.add(index * 2).readU16();
+    for (const byte of [value & 0xff, value >>> 8]) {
+      hash = Math.imul(hash ^ byte, 16777619) >>> 0;
+    }
+  }
+  return hash;
+}
+
 function fillMemory(pointer, count, expression) {
   for (let index = 0; index < count; index += 1) {
     pointer.add(index).writeU8(expression(index) & 0xff);
@@ -72,6 +88,20 @@ function snapshot(vector) {
   moduleBase.add(0x49CEB6 - 0x400000).writeU16(vector.cameraY);
 
   const address = moduleBase.add(vector.function - 0x400000);
+  if (vector.function === 0x0042789D) {
+    const grid = moduleBase.add(0x49F1C0 - 0x400000);
+    for (let index = 0; index < 0x32 * 0x50; index += 1) {
+      grid.add(index * 2).writeU16((index * 13 + 7) & 0xffff);
+    }
+    const clip = new NativeFunction(
+        address, 'uint16', ['uint', 'uint', 'uint', 'uint'], 'mscdecl');
+    keepAlive.push(clip);
+    const result = clip(
+        vector.arguments[0], vector.arguments[1],
+        vector.arguments[2], vector.arguments[3]);
+    return `case=${vector.name} result=${hex16(result)}`
+        + ` grid=${hex32(gridDigest())}`;
+  }
   if (vector.function === 0x004272C5) {
     const transform = new NativeFunction(
         address, 'void', ['pointer', 'pointer', 'uint'], 'mscdecl');
@@ -229,7 +259,8 @@ def main():
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
             'functions': [
-                '0x00426BB6', '0x004270D3', '0x004271C7', '0x004272C5'],
+                '0x00426BB6', '0x004270D3', '0x004271C7', '0x004272C5',
+                '0x0042789D'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} map query snapshots match')
     print('output sha256: ' + output_digest)
