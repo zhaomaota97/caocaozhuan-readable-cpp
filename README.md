@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Eight hundred seventy-nine of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,156
+Eight hundred eighty-four of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,151
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks

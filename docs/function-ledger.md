@@ -7,6 +7,11 @@
 | `0x0040C7A9` | Scale the entry condition byte by 300 and apply the native state-band and modifier rules while preserving the `0xFFFF` sentinel | `unit_condition_value_40c7a9` | `differential-verified` |
 | `0x0040D51B` | Clear the selected action triplet and derive the native action icon from the referenced entry state and type | `unit_action_icon_40d51b` | `differential-verified` |
 | `0x0040DA45` | Increment the mapped key binding or add the referenced condition value with the native `999999` clamp | `adjust_record_key_or_condition_40da45` | `differential-verified` |
+| `0x0040681A` | Classify condition byte `0x11` using the exact unsigned range and explicit-value precedence of the native function | `action_condition_class_40681a` | `differential-verified` |
+| `0x0040678E` | Map branch byte `0x14` to its native class and return `0xFF` for every unmapped value | `action_branch_class_40678e` | `differential-verified` |
+| `0x00407C0E` | Accumulate action score from record triplets, condition classes, effect counts, early-state branches and the final entry with byte wraparound | `action_record_score_407c0e` | `differential-verified` |
+| `0x0040721B` | Add the class-five score to record field `0x1C` with the native signed saturating limit 500 | `action_score_limit_500_40721b` | `differential-verified` |
+| `0x0040724A` | Add the class-six score to record byte `0x20` with the native signed saturating limit 250 | `action_score_limit_250_40724a` | `differential-verified` |
 | `0x0040C537` | Parse the fixed record header, clear byte `0x10`, reorder the remaining fields and return the first byte beyond the `0x19`-byte source header | `parse_record_header_40c537` | `differential-verified` |
 | `0x0040C674` | Apply the native count-masked, state-band-dependent saturating byte progression to fields `0x15` and `0x17` | `scaled_state_value_40c674` | `differential-verified` |
 | `0x0040C812` | Select a state byte according to the native band and subtract `0x12` | `state_value_minus_18_40c812` | `differential-verified` |

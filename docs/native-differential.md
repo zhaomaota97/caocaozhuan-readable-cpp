@@ -891,11 +891,12 @@ python tools\run_direction_candidate_differential.py `
 The suite passes with output SHA-256
 `6cfd3c58a082fc1637d3528d4a58d8fbfdea0acf9e386f312cf01b67c07a75b2`.
 
-The action-record suite isolates `0x0043E3F0` and `0x0043E4D6` with thirteen
-native snapshots. It replaces the action-record byte reader and unit-field
-reader to verify the selected `0x48`-byte record address, the complete `0x73`
-record scan order, first-match behavior, the inclusive `0x72` boundary, and the
-assembly-proven EAX high bits that Ghidra's narrow return types do not retain:
+The action-record suite isolates seven functions with 60 native snapshots. It
+verifies the selected `0x48`-byte record address, the complete `0x73` record
+scan order, inclusive boundaries and assembly-proven EAX high bits. It also
+checks condition and branch classification, triplet/effect lookup, the complete
+action-score dependency call order, 8-bit score wraparound, and both signed
+saturating score limits with exact thiscall stack cleanup:
 
 ```powershell
 python tools\run_action_records_differential.py `
@@ -906,4 +907,4 @@ python tools\run_action_records_differential.py `
 ```
 
 The suite passes with output SHA-256
-`ddabdff80f6150500ab910441616d3fa058005625f9c5ad75b83f03f8c254554`.
+`71c7cb9437a21b4878ec0f39f701bd1d53acc98eef061d47a33d0c8c4fdf63e1`.

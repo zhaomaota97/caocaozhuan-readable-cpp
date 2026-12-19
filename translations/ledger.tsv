@@ -869,6 +869,11 @@ address	state	source	behaviour
 0x00435991	differential-verified	src/native/tile_lookup.cpp	Reject coordinates outside the unsigned map dimensions and otherwise return the byte at the map-container base plus the native 0x640 header and row-major tile offset
 0x004359F5	differential-verified	src/native/action_candidates.cpp	Step from a copied coordinate through the recovered byte-offset table, preserve the shared scratch pointer, apply low-byte direction masking and unsigned map bounds, and register the native cleanup callback once
 0x004390EF	differential-verified	src/native/action_eligibility.cpp	Apply record and target validation before the native action-table relationship gate, requiring opposite allegiance for state zero and matching allegiance for state one
+0x0040681A	differential-verified	src/native/action_records.cpp	Classify condition byte 0x11 using the exact unsigned range and explicit-value precedence of the native function
+0x0040678E	differential-verified	src/native/action_records.cpp	Map branch byte 0x14 to its native class and return 0xFF for every unmapped value
+0x00407C0E	differential-verified	src/native/action_records.cpp	Accumulate action score from record triplets, condition classes, effect counts, early-state branches and the final entry with byte wraparound
+0x0040721B	differential-verified	src/native/action_records.cpp	Add the class-five score to record field 0x1C with the native signed saturating limit 500
+0x0040724A	differential-verified	src/native/action_records.cpp	Add the class-six score to record byte 0x20 with the native signed saturating limit 250
 0x00439522	differential-verified	src/native/action_selection.cpp	Return zero when the action-table branch flag is clear, class two for enabled actions 0x27 through 0x39, and class one for every other enabled action
 0x0043A1F4	differential-verified	src/native/action_selection.cpp	Compare a unit resource value with one fifth or two fifths of the action-record projected value, including the 0xAE index split, 32-bit overflow and two class vetoes
 0x00435AAD	differential-verified	src/native/action_candidates.cpp	Emit a direct unit/0xFF seed or dispatch the native neighbor-expansion modes with the original limits and returned cursor

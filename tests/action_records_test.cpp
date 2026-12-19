@@ -7,7 +7,7 @@ int main() {
   try {
     const auto vectors = action_records_test_support::load_vectors(
         CAOCAO_SOURCE_DIR "/tests/vectors/action_records.tsv");
-    if (vectors.size() < 13U) {
+    if (vectors.size() < 60U) {
       std::cerr << "action-record vector coverage is too small\n";
       return 1;
     }

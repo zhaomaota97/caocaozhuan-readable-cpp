@@ -64,6 +64,29 @@ function event(text) {
   events += text + '/';
 }
 
+function makeThiscallReplacement(callback, passThis, externalArguments) {
+  if (externalArguments !== 0 && externalArguments !== 1) {
+    throw new Error('unsupported thiscall replacement arity');
+  }
+  const code = [0x55, 0x89, 0xe5];
+  if (externalArguments === 1) code.push(0xff, 0x75, 0x08);
+  if (passThis) code.push(0x51);
+  const callOffset = code.length;
+  code.push(0xe8, 0, 0, 0, 0);
+  const nextOffset = code.length;
+  const cleanup = (externalArguments + (passThis ? 1 : 0)) * 4;
+  if (cleanup !== 0) code.push(0x83, 0xc4, cleanup);
+  code.push(0xc9, 0xc3);
+  if (externalArguments === 1) code[code.length - 1] = 0xc2;
+  const stub = Memory.alloc(64);
+  Memory.patchCode(stub, code.length, cursor => cursor.writeByteArray(code));
+  if (externalArguments === 1) stub.add(code.length).writeU16(4);
+  stub.add(callOffset + 1).writeS32(
+      callback.sub(stub.add(nextOffset)).toInt32());
+  keepAlive.push(stub);
+  return stub;
+}
+
 muteNativeAudioImports();
 
 const recordByteCallback = new NativeCallback(record => {
@@ -85,14 +108,106 @@ const unitFieldCallback = new NativeCallback(record => {
 keepAlive.push(unitFieldCallback);
 Interceptor.replace(address(0x45f670), unitFieldCallback);
 
+function conditionEntryIndex(entry) {
+  return (((entry.toUInt32() - 0x4a1140) >>> 0) / 0x19);
+}
+
+const entryByte11Callback = new NativeCallback(entry => {
+  event('byte11:' + hex8(conditionEntryIndex(entry)));
+  return current.entryByte11 & 0xff;
+}, 'int', ['pointer'], 'thiscall');
+const entryByte14Callback = new NativeCallback(entry => {
+  event('byte14:' + hex8(conditionEntryIndex(entry)));
+  return current.entryByte14 & 0xff;
+}, 'int', ['pointer'], 'thiscall');
+keepAlive.push(entryByte11Callback, entryByte14Callback);
+Interceptor.replace(address(0x409540), entryByte11Callback);
+Interceptor.replace(address(0x409520), entryByte14Callback);
+
+const recordTripleCallback = new NativeCallback(index => {
+  index &= 0xff;
+  let value = current.record2;
+  if (index === 0) value = current.record0;
+  if (index === 1) value = current.record1;
+  value &= 0xff;
+  event('triple:' + hex8(index) + ':' + hex8(value));
+  return value;
+}, 'int', ['uint'], 'mscdecl');
+const effectCountCallback = new NativeCallback(index => {
+  index &= 0xff;
+  event('effect:' + hex8(index));
+  return current.effectCount & 0xff;
+}, 'int', ['uint'], 'mscdecl');
+const scaledValueCallback = new NativeCallback((entry, count) => {
+  count &= 0xff;
+  event('scaled:' + hex8(conditionEntryIndex(entry)) + ':' + hex8(count));
+  return current.scaledValue & 0xff;
+}, 'int', ['pointer', 'uint'], 'mscdecl');
+const earlyFlagCallback = new NativeCallback(entry => {
+  event('early:' + hex8(conditionEntryIndex(entry)));
+  return current.earlyFlag & 0xff;
+}, 'uint', ['pointer'], 'thiscall');
+const field15Callback = new NativeCallback(entry => {
+  event('field15:' + hex8(conditionEntryIndex(entry)));
+  return current.finalValue & 0xff;
+}, 'int', ['pointer'], 'thiscall');
+const field16Callback = new NativeCallback(entry => {
+  event('field16:' + hex8(conditionEntryIndex(entry)));
+  return current.branchValue & 0xff;
+}, 'int', ['pointer'], 'thiscall');
+keepAlive.push(recordTripleCallback, effectCountCallback,
+    scaledValueCallback, earlyFlagCallback, field15Callback,
+    field16Callback);
+const recordTripleReplacement =
+    makeThiscallReplacement(recordTripleCallback, false, 1);
+const effectCountReplacement =
+    makeThiscallReplacement(effectCountCallback, false, 1);
+const scaledValueReplacement =
+    makeThiscallReplacement(scaledValueCallback, true, 1);
+Interceptor.replace(address(0x4065f0), recordTripleReplacement);
+Interceptor.replace(address(0x4095e0), effectCountReplacement);
+Interceptor.replace(address(0x40c674), scaledValueReplacement);
+Interceptor.replace(address(0x40c76e), earlyFlagCallback);
+Interceptor.replace(address(0x41dd70), field15Callback);
+Interceptor.replace(address(0x41ddb0), field16Callback);
+
 const recordByteFunction = new NativeFunction(
     address(0x43e3f0), 'uint', ['pointer'], 'thiscall');
 const unitLookupFunction = new NativeFunction(
     address(0x43e4d6), 'uint', ['uint'], 'mscdecl');
-keepAlive.push(recordByteFunction, unitLookupFunction);
+const conditionClassFunction = new NativeFunction(
+    address(0x40681a), 'uint', ['uint'], 'mscdecl');
+const branchClassFunction = new NativeFunction(
+    address(0x40678e), 'uint', ['uint'], 'mscdecl');
+const recordScoreFunction = new NativeFunction(
+    address(0x407c0e), 'uint', ['pointer', 'uint'], 'thiscall');
+const score500Function = new NativeFunction(
+    address(0x40721b), 'uint', ['pointer'], 'thiscall');
+const score250Function = new NativeFunction(
+    address(0x40724a), 'uint', ['pointer'], 'thiscall');
+keepAlive.push(recordByteFunction, unitLookupFunction,
+    conditionClassFunction, branchClassFunction, recordScoreFunction,
+    score500Function, score250Function);
 
 const selection = Memory.alloc(4);
-const rows = vectors.map(vector => {
+const results = new Array(vectors.length);
+const savedEvents = new Array(vectors.length);
+
+function makeRecord(vector) {
+  const record = Memory.alloc(0x48);
+  record.writeByteArray(Array(0x48).fill(0));
+  record.add(0x2e).writeU8(vector.record0 & 0xff);
+  record.add(0x2f).writeU8(vector.record1 & 0xff);
+  record.add(0x30).writeU8(vector.record2 & 0xff);
+  record.add(0x1c).writeU32(vector.recordBase >>> 0);
+  record.add(0x20).writeU8(vector.objectByte20 & 0xff);
+  return record;
+}
+
+for (let index = 0; index < vectors.length; index++) {
+  const vector = vectors[index];
+  if (vector.operation === 'score_500' ||
+      vector.operation === 'score_250') continue;
   current = vector;
   events = '';
   let result = 0;
@@ -101,12 +216,47 @@ const rows = vectors.map(vector => {
     result = recordByteFunction(selection) & 0xff;
   } else if (vector.operation === 'unit_lookup') {
     result = unitLookupFunction(vector.value) >>> 0;
+  } else if (vector.operation === 'condition_class') {
+    result = conditionClassFunction(vector.entryIndex) >>> 0;
+  } else if (vector.operation === 'branch_class') {
+    result = branchClassFunction(vector.entryIndex) >>> 0;
+  } else if (vector.operation === 'score') {
+    const record = makeRecord(vector);
+    result = recordScoreFunction(record, vector.classCode) >>> 0;
   } else {
     throw new Error('unknown action-record operation: ' + vector.operation);
   }
-  return 'name=' + vector.name + ' result=' + hex8(result) +
-      ' events=' + events;
-});
+  results[index] = hex8(result);
+  savedEvents[index] = events;
+}
+
+const replacementScoreCallback = new NativeCallback(classCode => {
+  classCode &= 0xff;
+  event('score:' + hex8(classCode));
+  return current.score >>> 0;
+}, 'uint', ['uint'], 'mscdecl');
+keepAlive.push(replacementScoreCallback);
+const replacementScoreStub =
+    makeThiscallReplacement(replacementScoreCallback, false, 1);
+Interceptor.replace(address(0x407c0e), replacementScoreStub);
+
+for (let index = 0; index < vectors.length; index++) {
+  const vector = vectors[index];
+  if (vector.operation !== 'score_500' &&
+      vector.operation !== 'score_250') continue;
+  current = vector;
+  events = '';
+  const record = makeRecord(vector);
+  const result = vector.operation === 'score_500'
+      ? score500Function(record)
+      : score250Function(record);
+  results[index] = hex8(result >>> 0);
+  savedEvents[index] = events;
+}
+
+const rows = vectors.map((vector, index) =>
+    'name=' + vector.name + ' result=' + results[index] +
+    ' events=' + savedEvents[index]);
 
 send({rows, done: true});
 '''
@@ -135,6 +285,22 @@ def load_vectors(path):
           'actionByte': parse_number(row['action_byte']),
           'value': parse_number(row['value']),
           'matchIndex': parse_number(row['match_index']),
+          'expected': parse_number(row['expected']),
+          'entryIndex': parse_number(row['entry_index']),
+          'entryByte11': parse_number(row['entry_byte11']),
+          'entryByte14': parse_number(row['entry_byte14']),
+          'classCode': parse_number(row['class_code']),
+          'record0': parse_number(row['record0']),
+          'record1': parse_number(row['record1']),
+          'record2': parse_number(row['record2']),
+          'effectCount': parse_number(row['effect_count']),
+          'scaledValue': parse_number(row['scaled_value']),
+          'earlyFlag': parse_number(row['early_flag']),
+          'branchValue': parse_number(row['branch_value']),
+          'finalValue': parse_number(row['final_value']),
+          'recordBase': parse_number(row['record_base']),
+          'objectByte20': parse_number(row['object_byte20']),
+          'score': parse_number(row['score']),
       })
   if not rows:
     raise ValueError('action-record vector file is empty')
@@ -249,7 +415,10 @@ def main():
       'cxxProbeSha256': sha256(probe),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
-      'functions': ['0x0043E3F0', '0x0043E4D6'],
+      'functions': [
+          '0x0043E3F0', '0x0043E4D6', '0x0040681A', '0x0040678E',
+          '0x00407C0E', '0x0040721B', '0x0040724A',
+      ],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)
