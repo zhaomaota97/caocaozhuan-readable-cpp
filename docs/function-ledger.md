@@ -135,6 +135,7 @@
 | `0x0047D38D` | Expand packed nibbles or copy mode-7 palette bytes into the native draw buffer | `expand_draw_palette_47d38d` | `differential-verified` |
 | `0x0047D77B` | Draw a horizontal native surface span through the state, mode, palette-mask, offset and orientation paths | `draw_surface_horizontal_line_47d77b` | `differential-verified` |
 | `0x0047D89B` | Draw a vertical native surface span through the selected row stride, state, mode, palette-mask, offset and orientation paths | `draw_surface_vertical_line_47d89b` | `differential-verified` |
+| `0x0047D689` | Intersect signed native rectangles and accept only intersections whose merged center remains inside both inputs | `intersect_surface_rectangle_47d689` | `differential-verified` |
 | `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
 | `0x0040E480` | Initialize the fixed text-layout object through `0x0040E48A` | `initialize_fixed_text_layout_40e480` | `differential-verified` |
 | `0x0040E48A` | Initialize the fixed text-layout object at `0x492F38` | `initialize_fixed_text_layout_40e48a` | `differential-verified` |
@@ -610,6 +611,12 @@ The vertical span renderer `0x0047D89B` passes the same fourteen-way state and
 boundary matrix while advancing by the selected surface row stride at
 `0x004BA570`. Its full-framebuffer snapshots verify the distinct vertical pixel
 addresses, orientation branch, offset handling and caller-owned dirty rectangle.
+
+The rectangle intersection helper `0x0047D689` passes twelve native vectors.
+It verifies the four signed max/min output bounds, the x86 wrapped center sum,
+truncation-toward-zero division, inclusive containment in both source
+rectangles, disjoint axes, corner contact, containment direction and positive
+and negative overflow cases.
 
 The code-page resolver `0x004836E0` adds five targeted native differential
 vectors. They verify that every call first clears the request flag, positive and

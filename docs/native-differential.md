@@ -353,3 +353,16 @@ python tools/run_surface_vertical_line_differential.py `
   --cxx-probe build-win32\Release\surface_vertical_line_probe.exe `
   --output verification\native-surface-vertical-line.json
 ```
+
+The rectangle-intersection suite covers `0x0047D689`. Twelve vectors compare
+the returned gate with the complete four-dword output rectangle and include
+signed containment, disjoint axes, corner contact and positive/negative center
+overflow:
+
+```powershell
+python tools/run_surface_rectangle_intersection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_rectangle_intersection_probe.exe `
+  --output verification\native-surface-rectangle-intersection.json
+```

@@ -212,6 +212,10 @@ void draw_surface_horizontal_line_47d77b(
     std::int32_t x, std::int32_t y, std::int32_t end_x) noexcept;
 void draw_surface_vertical_line_47d89b(
     std::int32_t x, std::int32_t y, std::int32_t end_y) noexcept;
+bool intersect_surface_rectangle_47d689(
+    std::array<std::int32_t, 4>& output,
+    const std::array<std::int32_t, 4>& rectangle,
+    const std::array<std::int32_t, 4>& clip) noexcept;
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept;

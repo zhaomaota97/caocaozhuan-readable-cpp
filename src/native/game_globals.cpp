@@ -936,6 +936,30 @@ void draw_surface_vertical_line_47d89b(
   }
 }
 
+bool intersect_surface_rectangle_47d689(
+    std::array<std::int32_t, 4>& output,
+    const std::array<std::int32_t, 4>& rectangle,
+    const std::array<std::int32_t, 4>& clip) noexcept {
+  output[1] = rectangle[1] > clip[1] ? rectangle[1] : clip[1];
+  const auto left = rectangle[0] > clip[0] ? rectangle[0] : clip[0];
+  output[0] = left;
+  output[2] = rectangle[2] < clip[2] ? rectangle[2] : clip[2];
+  output[3] = rectangle[3] < clip[3] ? rectangle[3] : clip[3];
+
+  const auto add_wrapped = [](std::int32_t first,
+                              std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) +
+        static_cast<std::uint32_t>(second));
+  };
+  const auto center_x = add_wrapped(left, output[2]) / 2;
+  const auto center_y = add_wrapped(output[1], output[3]) / 2;
+  return rectangle[0] <= center_x && center_x <= rectangle[2] &&
+         rectangle[1] <= center_y && center_y <= rectangle[3] &&
+         clip[0] <= center_x && center_x <= clip[2] &&
+         clip[1] <= center_y && center_y <= clip[3];
+}
+
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept {

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "surface-rectangle-intersection",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "78235f58bd381aa49b75c91a64649aa00be654548e8c99119d02b66f0ce68188",
+  "vectorCount": 12,
+  "outputSha256": "1b3baeef34000465abddfa3568a8f1cc232431c1de2b9e62be0713512ffa2e3a",
+  "functions": [
+    "0x0047D689"
+  ]
+}
