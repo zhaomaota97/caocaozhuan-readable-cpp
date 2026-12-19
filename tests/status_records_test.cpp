@@ -2,6 +2,7 @@
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/status_records.hpp>
 
+#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -11,6 +12,21 @@ namespace {
 using namespace caocao::native;
 
 std::uint32_t render_calls = 0U;
+std::array<std::uint8_t, 4> source_object{};
+std::uint16_t initialized_slot_type = 0xffffU;
+std::uint16_t initialized_slot_index = 0xffffU;
+std::uint32_t initialized_slot_calls = 0U;
+std::uint32_t container_pointer_argument = 0U;
+std::uint32_t restore_calls = 0U;
+std::uint32_t finish_calls = 0U;
+std::uint32_t choose_calls = 0U;
+std::uint32_t search_calls = 0U;
+std::uint32_t typed_create_calls = 0U;
+std::array<std::uint16_t, 9> typed_create_arguments{};
+std::uint16_t search_result = 0U;
+void* create_result = nullptr;
+std::uint16_t validation_result = 0U;
+std::uint32_t validation_calls = 0U;
 
 void check(bool condition) {
   if (!condition) std::abort();
@@ -18,6 +34,71 @@ void check(bool condition) {
 
 std::uint32_t __cdecl render_status_map() noexcept {
   ++render_calls;
+  return 0U;
+}
+
+void* __cdecl scripted_source(std::uint16_t) noexcept {
+  return source_object.data();
+}
+
+std::uint16_t __cdecl scripted_validation(
+    std::uint16_t*, std::uint16_t*, std::uint32_t width,
+    std::uint32_t height, std::uint32_t direction) noexcept {
+  check(width == 3U && height == 3U && direction == 4U);
+  ++validation_calls;
+  return validation_result;
+}
+
+void* __cdecl scripted_create(
+    std::uint16_t, std::uint16_t) noexcept {
+  return create_result;
+}
+
+void __cdecl scripted_slot_initializer(
+    std::uint16_t type, std::uint16_t slot) noexcept {
+  ++initialized_slot_calls;
+  initialized_slot_type = type;
+  initialized_slot_index = slot;
+}
+
+std::uint32_t __cdecl scripted_container_extent(
+    void*, std::uint32_t offset, std::uint32_t first,
+    std::uint32_t count) noexcept {
+  check(first == 0U && count == 4U);
+  container_pointer_argument = offset;
+  return 0x12345678U + offset;
+}
+
+void __cdecl scripted_restore() noexcept {
+  ++restore_calls;
+}
+
+void __cdecl scripted_finish() noexcept {
+  ++finish_calls;
+}
+
+std::uint32_t __cdecl scripted_search(
+    std::uint16_t* x, std::uint16_t* y) noexcept {
+  ++search_calls;
+  *x = 73U;
+  *y = 79U;
+  return search_result;
+}
+
+void __cdecl scripted_choose(
+    std::uint16_t* x, std::uint16_t* y, std::uint16_t mode) noexcept {
+  ++choose_calls;
+  check(mode == 1U);
+  *x = 83U;
+  *y = 89U;
+}
+
+std::uint32_t __cdecl scripted_typed_create(
+    std::uint16_t a0, std::uint16_t a1, std::uint16_t a2,
+    std::uint16_t a3, std::uint16_t a4, std::uint16_t a5,
+    std::uint16_t a6, std::uint16_t a7, std::uint16_t a8) noexcept {
+  ++typed_create_calls;
+  typed_create_arguments = {a0, a1, a2, a3, a4, a5, a6, a7, a8};
   return 0U;
 }
 
@@ -156,6 +237,137 @@ int main() {
   check(game_status_snapshot().selected_word_49cee4 == 0x1234U);
   check((record_word(9U, 0x28U) & 0x4001U) == 0x4001U);
   check(record_word(9U, 0x28U) == 0xeaabU);
+
+  seed_differential_game_status_state(0U, 0U);
+  for (std::uint16_t index = 0U; index < 0x80U; ++index) {
+    set_word(0x0049cf68U + static_cast<std::uint32_t>(index) * 0x40U +
+                 0x28U,
+             0x8000U);
+  }
+  set_word(0x0049cf68U + 3U * 0x40U + 0x28U, 0U);
+  set_word(0x0049cf68U + 4U * 0x40U + 0x28U, 0U);
+  for (std::uint32_t address = 0x0049efb0U; address < 0x0049efbfU;
+       ++address) {
+    set_differential_game_status_value(address, 0xffU);
+  }
+  for (std::uint32_t address = 0x00498060U; address < 0x0049806fU;
+       ++address) {
+    set_differential_game_status_value(address, 0U);
+  }
+  status_record_dependencies().initialize_record_slot_426c6a =
+      &scripted_slot_initializer;
+  status_record_dependencies().container_extent_47fa40 =
+      &scripted_container_extent;
+  initialized_slot_calls = 0U;
+  auto* created = create_status_record_426db2(0x2345U, 5U);
+  check(created == status_record_object_426aa8(3U));
+  check(record_word(3U, 0x3aU) == 0x2345U);
+  check(record_word(3U, 0x28U) == 0x8000U);
+  check(record_u32(3U, 0x10U) == 0x12345678U);
+  check(initialized_slot_calls == 1U);
+  check(initialized_slot_type == 5U && initialized_slot_index == 0U);
+  created = create_status_record_426db2(0x2346U, 5U);
+  check(created == status_record_object_426aa8(4U));
+  check(initialized_slot_calls == 1U);
+  check(container_pointer_argument == 0U);
+  check(create_status_record_426db2(1U, 0x00ceU) ==
+        status_record_end_426aa8());
+
+  seed_differential_game_status_state(0U, 0U);
+  status_record_dependencies().source_record_4268cc = &scripted_source;
+  status_record_dependencies().create_record_426db2 = &scripted_create;
+  status_record_dependencies().search_record_position_429017 =
+      &scripted_search;
+  status_record_dependencies().choose_record_position_428dab =
+      &scripted_choose;
+  status_record_dependencies().validate_map_footprint_42830a =
+      &scripted_validation;
+  std::memset(source_object.data(), 0, source_object.size());
+  const std::uint16_t source_word = 0x1002U;
+  std::memcpy(source_object.data(), &source_word, sizeof(source_word));
+  source_object[2] = 7U;
+  validation_result = 0U;
+  validation_calls = 0U;
+  create_result = status_record_object_426aa8(9U);
+  search_calls = 0U;
+  choose_calls = 0U;
+  check(create_status_record_with_fallback_428eb0(
+            0x1005U, 11U, 13U, 17U, 19U, 23U, 29U, 31U, 0x1000U) == 9U);
+  check(record_word(9U, 0x04U) == 11U && record_word(9U, 0x06U) == 13U);
+  check(record_word(9U, 0x08U) == 0U);
+  check(record_word(9U, 0x0aU) == 19U);
+  check(record_word(9U, 0x0cU) == 23U);
+  check(record_word(9U, 0x0eU) == 29U);
+  check(record_word(9U, 0x2eU) == 31U);
+  check(record_word(9U, 0x2cU) == 0x1000U);
+  check(search_calls == 0U && choose_calls == 0U);
+
+  validation_result = 0xffffU;
+  validation_calls = 0U;
+  search_result = 0U;
+  check(create_status_record_with_fallback_428eb0(
+            0x1005U, 11U, 13U, 17U, 19U, 23U, 29U, 31U, 0x1000U) == 9U);
+  check(search_calls == 0U && choose_calls == 1U);
+  check(record_word(9U, 0x04U) == 83U && record_word(9U, 0x06U) == 89U);
+
+  search_calls = 0U;
+  choose_calls = 0U;
+  search_result = 1U;
+  create_result = status_record_object_426aa8(9U);
+  check(create_status_record_with_fallback_428eb0(
+            0x1000U, 11U, 13U, 17U, 19U, 23U, 29U, 31U, 0x1000U) == 9U);
+  check(search_calls == 1U && choose_calls == 0U);
+  check(record_word(9U, 0x04U) == 73U && record_word(9U, 0x06U) == 79U);
+
+  create_result = status_record_end_426aa8();
+  check(create_status_record_with_fallback_428eb0(
+            0x1005U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U) == 0x80U);
+  source_object[0] = 2U;
+  source_object[1] = 0U;
+  create_result = status_record_object_426aa8(9U);
+  check(create_status_record_with_fallback_428eb0(
+            0x1005U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U) == 0xffffffffU);
+  seed_record(10U, 0x1005U, 0x8000U, 0U, 0U, 0U);
+  check(create_status_record_with_fallback_428eb0(
+            0x1005U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U) == 0x80U);
+
+  status_record_dependencies().restore_palette_41e405 = &scripted_restore;
+  status_record_dependencies().finish_record_selection_426abd =
+      &scripted_finish;
+  set_differential_status_base_record(0U, 0U, 0U, 0U);
+  set_differential_status_base_record(1U, 0x8000U, 0x0041U, 0x0043U);
+  restore_calls = 0U;
+  finish_calls = 0U;
+  std::uint16_t base_x = 0U;
+  std::uint16_t base_y = 0U;
+  check(search_status_record_position_429017(&base_x, &base_y) == 1U);
+  check(base_x == 0x0041U && base_y == 0x0043U);
+  check(restore_calls == 1U && finish_calls == 1U);
+  set_differential_status_base_record(1U, 0U, 0U, 0U);
+  check(search_status_record_position_429017(&base_x, &base_y) == 0U);
+
+  status_record_dependencies().create_with_fallback_428eb0 =
+      &scripted_typed_create;
+  typed_create_calls = 0U;
+  check(create_typed_status_record_42909d(
+            0x2345U, 7U, 9U, 11U, 0x0006U, 0x20U) == 0xffffU);
+  check(typed_create_calls == 1U);
+  check(typed_create_arguments[0] == 0x3345U);
+  check(typed_create_arguments[1] == 7U);
+  check(typed_create_arguments[2] == 9U);
+  check(typed_create_arguments[3] == 11U);
+  check(typed_create_arguments[4] == 3U);
+  check(typed_create_arguments[5] == 3U);
+  check(typed_create_arguments[6] == 1U);
+  check(typed_create_arguments[7] == 2U);
+  check(typed_create_arguments[8] == 0U);
+
+  seed_record(12U, 0x1234U, 0x8000U, 0U, 0U, 0U);
+  set_word(0x0049cf68U + 12U * 0x40U + 0x30U, 4U);
+  check(status_record_is_not_four_4290fb(0x1234) == 0U);
+  set_word(0x0049cf68U + 12U * 0x40U + 0x30U, 5U);
+  check(status_record_is_not_four_4290fb(0x1234) == 1U);
+  check(status_record_is_not_four_4290fb(0x7000) == 0xffffU);
 
   reset_status_record_dependencies();
   return 0;

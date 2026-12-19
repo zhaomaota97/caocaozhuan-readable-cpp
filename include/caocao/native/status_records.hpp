@@ -1,8 +1,12 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 
 namespace caocao::native {
+
+using StatusBaseRecordState =
+    std::array<std::uint8_t, 4U * 0x0eU>;
 
 using StatusRecordRenderEntry = std::uint32_t (__cdecl*)() noexcept;
 using StatusRecordRandomEntry =
@@ -10,11 +14,37 @@ using StatusRecordRandomEntry =
 using StatusRecordFootprintValidator = std::uint16_t (__cdecl*)(
     std::uint16_t*, std::uint16_t*, std::uint32_t, std::uint32_t,
     std::uint32_t) noexcept;
+using StatusRecordSourceEntry = void* (__cdecl*)(
+    std::uint16_t) noexcept;
+using StatusRecordCreateEntry = void* (__cdecl*)(
+    std::uint16_t, std::uint16_t) noexcept;
+using StatusRecordSlotInitializer = void (__cdecl*)(
+    std::uint16_t, std::uint16_t) noexcept;
+using StatusRecordContainerExtent = std::uint32_t (__cdecl*)(
+    void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
+using StatusRecordPositionSearch = std::uint32_t (__cdecl*)(
+    std::uint16_t*, std::uint16_t*) noexcept;
+using StatusRecordPositionChoice = void (__cdecl*)(
+    std::uint16_t*, std::uint16_t*, std::uint16_t) noexcept;
+using StatusRecordVoidEntry = void (__cdecl*)() noexcept;
+using StatusRecordFallbackCreateEntry = std::uint32_t (__cdecl*)(
+    std::uint16_t, std::uint16_t, std::uint16_t, std::uint16_t,
+    std::uint16_t, std::uint16_t, std::uint16_t, std::uint16_t,
+    std::uint16_t) noexcept;
 
 struct StatusRecordDependencies {
   StatusRecordRenderEntry render_status_map_428b05;
   StatusRecordRandomEntry random_modulo_47fb13;
   StatusRecordFootprintValidator validate_map_footprint_42830a;
+  StatusRecordSourceEntry source_record_4268cc;
+  StatusRecordCreateEntry create_record_426db2;
+  StatusRecordSlotInitializer initialize_record_slot_426c6a;
+  StatusRecordContainerExtent container_extent_47fa40;
+  StatusRecordPositionSearch search_record_position_429017;
+  StatusRecordPositionChoice choose_record_position_428dab;
+  StatusRecordVoidEntry restore_palette_41e405;
+  StatusRecordVoidEntry finish_record_selection_426abd;
+  StatusRecordFallbackCreateEntry create_with_fallback_428eb0;
 };
 
 StatusRecordDependencies& status_record_dependencies() noexcept;
@@ -39,6 +69,32 @@ std::uint32_t initialize_status_record_428c1e(
 void choose_free_record_position_428dab(
     std::uint16_t* x, std::uint16_t* y,
     std::uint16_t avoid_occupied) noexcept;
+
+void* status_source_object_4268cc(std::uint16_t identifier) noexcept;
+void* create_status_record_426db2(
+    std::uint16_t identifier, std::uint16_t type) noexcept;
+void initialize_status_record_slot_426c6a(
+    std::uint16_t type, std::uint16_t slot) noexcept;
+void finish_status_record_selection_426abd() noexcept;
+std::uint32_t create_status_record_with_fallback_428eb0(
+    std::uint16_t identifier, std::uint16_t x, std::uint16_t y,
+    std::uint16_t field_08, std::uint16_t field_0a,
+    std::uint16_t field_0c, std::uint16_t field_0e,
+    std::uint16_t field_2e, std::uint16_t template_index) noexcept;
+std::uint32_t search_status_record_position_429017(
+    std::uint16_t* x, std::uint16_t* y) noexcept;
+std::uint32_t create_typed_status_record_42909d(
+    std::uint16_t identifier, std::uint16_t x, std::uint16_t y,
+    std::uint16_t field_08, std::uint16_t field_0a,
+    std::uint16_t template_index) noexcept;
+std::uint32_t status_record_is_not_four_4290fb(
+    std::int16_t identifier) noexcept;
+
+void set_differential_status_base_record(
+    std::uint16_t index, std::uint16_t marker,
+    std::uint16_t x, std::uint16_t y) noexcept;
+void clear_differential_status_base_records() noexcept;
+const StatusBaseRecordState& status_base_record_snapshot() noexcept;
 
 // Native function 0x0042A4B0. Resolve the encoded 9-byte table entry, store
 // its native address at record +0x34 and zero-extend entry byte 1 to +0x2A.

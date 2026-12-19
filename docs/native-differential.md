@@ -1800,3 +1800,24 @@ python tools\run_position_records_differential.py `
 
 This suite passes with output SHA-256
 `57f8a3290664650d8cc510dc67f387f4fd72e99f41de4e168b3f4ff8f5071a0e`.
+
+The status-record creation suite verifies `0x00426DB2`, `0x00428EB0`,
+`0x00429017`, `0x0042909D` and `0x004290FB` with twenty-seven vectors. The
+probe executes the real `0x426DB2` creation path inside the fallback function;
+only the state-slot initializer, container lookup, palette restore, selection
+finish, PRNG position selector, footprint validator and nested child calls are
+replaced at their native boundaries. Every row compares the complete
+8,192-byte record region, all 15 state bytes, all 15 age bytes, the exact
+four-entry `0x38`-byte `0x49CF30` table, X/Y and selected words, return value,
+returned record index and the ordered dependency-call trace. Run it with:
+
+```powershell
+python tools\run_status_record_creation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\status_record_creation_probe.exe `
+  --output verification\native-status-record-creation.json
+```
+
+This suite passes with output SHA-256
+`bc97861b8540cd04ac15de0857622bbe00ead7b7b664bf9fa4f363377bff8a00`.

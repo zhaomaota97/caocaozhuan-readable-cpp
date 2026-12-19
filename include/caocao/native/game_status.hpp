@@ -26,6 +26,7 @@ void select_status_objects_427e77() noexcept;
 void sort_status_objects_427c37() noexcept;
 void* selected_status_object(std::uint16_t index) noexcept;
 void* status_record_object_426aa8(std::uint16_t index) noexcept;
+void* status_record_end_426aa8() noexcept;
 std::uint32_t status_record_index_42689a(const void* record) noexcept;
 void set_status_record_coordinates_49ced8(
     std::uint16_t x, std::uint16_t y) noexcept;
@@ -43,6 +44,8 @@ void set_differential_game_status_value(std::uint32_t address,
                                         std::uint32_t value) noexcept;
 void set_differential_game_status_word(std::uint32_t address,
                                        std::uint16_t value) noexcept;
+void set_differential_game_status_byte(std::uint32_t address,
+                                       std::uint8_t value) noexcept;
 void set_differential_selected_status_object_offset(
     std::uint16_t index, std::uint16_t offset) noexcept;
 void seed_differential_game_status_state(std::uint32_t function_address,

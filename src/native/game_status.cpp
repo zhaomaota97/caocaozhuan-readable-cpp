@@ -149,6 +149,10 @@ void* status_record_object_426aa8(std::uint16_t index) noexcept {
       static_cast<std::size_t>(index) * kObjectStride;
 }
 
+void* status_record_end_426aa8() noexcept {
+  return objects_49cf68.data() + objects_49cf68.size();
+}
+
 std::uint32_t status_record_index_42689a(const void* record) noexcept {
   const auto address = reinterpret_cast<std::uintptr_t>(record);
   const auto base = reinterpret_cast<std::uintptr_t>(objects_49cf68.data());
@@ -246,6 +250,21 @@ void set_differential_game_status_word(std::uint32_t address,
   }
   if (address == kSelectedWordAddress) {
     selected_word_49cee4 = value;
+  }
+}
+
+void set_differential_game_status_byte(std::uint32_t address,
+                                       std::uint8_t value) noexcept {
+  if (overlaps(kStateBase, state_bytes_49efb0.size(), address, sizeof(value))) {
+    state_bytes_49efb0[address - kStateBase] = value;
+    return;
+  }
+  if (overlaps(kAgeBase, age_bytes_498060.size(), address, sizeof(value))) {
+    age_bytes_498060[address - kAgeBase] = value;
+    return;
+  }
+  if (overlaps(kObjectBase, objects_49cf68.size(), address, sizeof(value))) {
+    objects_49cf68[address - kObjectBase] = value;
   }
 }
 

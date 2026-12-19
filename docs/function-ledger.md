@@ -328,6 +328,11 @@
 | `0x00428B87` | Clear and configure a resolved record, apply its template, redraw the status map and return success | `configure_status_record_428b87` | `differential-verified` |
 | `0x00428C1E` | Initialize a supplied 64-byte status record, select `0x1000`, set subtype `0x4001` for nonzero `0x1xxx`, install template fields and return the record index low word | `initialize_status_record_428c1e` | `differential-verified` |
 | `0x0042A4B0` | Store the encoded nine-byte template address and zero-extended byte 1 in a status record | `assign_status_record_template_42a4b0` | `differential-verified` |
+| `0x00426DB2` | Select the first inactive status record, mark it active, reuse or assign a state slot, age the slot table and resolve the slot data pointer | `create_status_record_426db2` | `differential-verified` |
+| `0x00428EB0` | Validate and create a record, then select the native fallback position for an invalid footprint before initializing it | `create_status_record_with_fallback_428eb0` | `differential-verified` |
+| `0x00429017` | Scan the first four fixed `0x0E`-byte base records and return the first active coordinate pair | `search_status_record_position_429017` | `differential-verified` |
+| `0x0042909D` | Apply the `0x1000` identifier prefix, template bound and two-bit selector mask, then invoke the fixed record-creation path | `create_typed_status_record_42909d` | `differential-verified` |
+| `0x004290FB` | Return zero only for a resolved record whose field `0x30` equals four | `status_record_is_not_four_4290fb` | `differential-verified` |
 | `0x00462650` | Search a native linked list by key and copy the matched value | `lookup_linked_list_value_462650` | `differential-verified` |
 | `0x00462765` | Install the base vtable and maintain the live-object count | `initialize_native_object_462765` | `differential-verified` |
 | `0x0040E290` | Construct a native base object and install the text-object vtable | `initialize_text_object_40e290` | `differential-verified` |

@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand one hundred fifty-five of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,880
+One thousand one hundred sixty of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,875
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -176,6 +176,14 @@ non-avoidance mode, inactive and active record filtering, the occupied-first and
 occupied-last slots, X-only and Y-only comparisons, unsigned `0xFFFF` mode
 narrowing and multi-candidate retries while comparing the complete 8,192-byte
 record buffer and exact callback counts.
+The status-record creation suite adds five verified functions. Twenty-seven
+snapshots cover first-free and full record tables, the `0xCD`/`0xCE` type
+boundary, state-slot reuse and assignment, source-nibble rejection, every
+low-twelve-bit position fallback, all four base-record lookup slots, typed
+identifier and template bounds, and the field-`0x30` state-four predicate.
+Each row compares the complete 8,192-byte record region, 15 state bytes, 15 age
+bytes, the four-entry `0x38`-byte base table, selected word and ordered
+dependency-call trace.
 The five-function timing chain `0x00403340`, `0x0042C45F`, `0x0042C479`,
 `0x0042F7F0` and `0x0042C4E0` now matches deterministic tick and pump traces,
 including the native signed comparison and second tick sample.

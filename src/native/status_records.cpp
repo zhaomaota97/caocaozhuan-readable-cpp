@@ -2,11 +2,14 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/grid_tables.hpp>
+#include <caocao/native/palette_transition.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/status_render.hpp>
 
+#include <array>
 #include <cstring>
 
 namespace caocao::native {
@@ -14,6 +17,18 @@ namespace {
 
 constexpr std::uint16_t kMissingRecord = 0xffffU;
 constexpr std::uint32_t kRecordCount = 0x80U;
+constexpr std::uint32_t kStatusBaseRecordCount = 4U;
+constexpr std::uint32_t kStatusBaseRecordStride = 0x0eU;
+
+std::array<std::uint8_t, kStatusBaseRecordCount * kStatusBaseRecordStride>
+    bases_49cf30{};
+
+std::uint16_t load_u16(const void* object, std::size_t offset) noexcept {
+  std::uint16_t value = 0U;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
 
 void store_u16(void* object, std::size_t offset,
                std::uint16_t value) noexcept {
@@ -31,6 +46,15 @@ const StatusRecordDependencies kDefaultDependencies = {
     &render_status_map_428b05,
     &random_modulo_47fb13,
     &validate_map_footprint_42830a,
+    &status_source_object_4268cc,
+    &create_status_record_426db2,
+    &initialize_status_record_slot_426c6a,
+    &container_extent_pointer_47fa40,
+    &search_status_record_position_429017,
+    &choose_free_record_position_428dab,
+    &restore_loaded_palette_41e405,
+    &finish_status_record_selection_426abd,
+    &create_status_record_with_fallback_428eb0,
 };
 
 StatusRecordDependencies dependencies = kDefaultDependencies;
@@ -188,6 +212,147 @@ void choose_free_record_position_428dab(
     }
     if (index == kRecordCount) return;
   }
+}
+
+void* status_source_object_4268cc(std::uint16_t identifier) noexcept {
+  if ((identifier & 0xf000U) == 0x1000U) {
+    return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+        record_table_entry_40be60(identifier & 0x0fffU)));
+  }
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004a1100U));
+}
+
+void initialize_status_record_slot_426c6a(
+    std::uint16_t, std::uint16_t) noexcept {
+  // The resource-copy side of this function remains an explicit native
+  // boundary; callers that exercise it inject a recording dependency.
+}
+
+void* create_status_record_426db2(
+    std::uint16_t identifier, std::uint16_t type) noexcept {
+  if (type >= 0x00ceU) return status_record_end_426aa8();
+
+  std::uint16_t record_index = 0U;
+  void* record = nullptr;
+  for (; record_index < kRecordCount; ++record_index) {
+    record = status_record_object_426aa8(record_index);
+    if ((field_u16_418e50(record) & 0x8000U) == 0U) break;
+  }
+  if (record_index == kRecordCount) return status_record_end_426aa8();
+
+  store_u16_42ac70(record, identifier);
+  clear_word_42abf0(record);
+  set_word_bits_28_42ae10(record, 0x8000U, 0x8000U);
+
+  std::uint16_t slot = find_state_slot_426efe(type);
+  if (slot == 15U) {
+    slot = assign_status_slot_426ff1(type);
+    dependencies.initialize_record_slot_426c6a(type, slot);
+  }
+  age_game_status_slots_426f52(slot);
+  const auto data = dependencies.container_extent_47fa40(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4a8U)),
+      static_cast<std::uint32_t>(slot) * 0x0003c000U, 0U, 4U);
+  store_u32(record, 0x10U, data);
+  return record;
+}
+
+std::uint32_t create_status_record_with_fallback_428eb0(
+    std::uint16_t identifier, std::uint16_t x, std::uint16_t y,
+    std::uint16_t, std::uint16_t field_0a,
+    std::uint16_t field_0c, std::uint16_t field_0e,
+    std::uint16_t field_2e, std::uint16_t template_index) noexcept {
+  if (lookup_status_record_42896a(
+          static_cast<std::int16_t>(identifier)) < kRecordCount) {
+    return 0x80U;
+  }
+
+  const auto* source = static_cast<const std::uint8_t*>(
+      dependencies.source_record_4268cc(identifier));
+  if (high_nibble_42a930(source) != 0x1000U) return 0xffffffffU;
+
+  auto* record = dependencies.create_record_426db2(
+      field_u16_42a910(source), field_u8_42a950(source));
+  if (record == status_record_end_426aa8()) return 0x80U;
+
+  if (dependencies.validate_map_footprint_42830a(
+          &x, &y, 3U, 3U, 4U) == 0xffffU) {
+    if (low_twelve_bits_4268bc(identifier) == 0U) {
+      if (dependencies.search_record_position_429017(&x, &y) == 0U) {
+        dependencies.choose_record_position_428dab(&x, &y, 1U);
+      }
+    } else {
+      dependencies.choose_record_position_428dab(&x, &y, 1U);
+    }
+  }
+
+  return initialize_status_record_428c1e(
+      identifier, x, y, 0U, field_0a, field_0c, field_0e, field_2e,
+      template_index, record);
+}
+
+std::uint32_t search_status_record_position_429017(
+    std::uint16_t* x, std::uint16_t* y) noexcept {
+  dependencies.restore_palette_41e405();
+  dependencies.finish_record_selection_426abd();
+
+  for (std::uint32_t index = 0U; index < 4U; ++index) {
+    const auto* record = bases_49cf30.data() +
+        static_cast<std::size_t>(index) * kStatusBaseRecordStride;
+    if ((load_u16(record, 0U) & 0x8000U) != 0U) {
+      *x = load_u16(record, 2U);
+      *y = load_u16(record, 4U);
+      return 1U;
+    }
+  }
+  return 0U;
+}
+
+std::uint32_t create_typed_status_record_42909d(
+    std::uint16_t identifier, std::uint16_t x, std::uint16_t y,
+    std::uint16_t field_08, std::uint16_t field_0a,
+    std::uint16_t template_index) noexcept {
+  const auto masked_field_0a = static_cast<std::uint16_t>(field_0a & 3U);
+  const auto bounded_template = template_index > 0x12U
+      ? static_cast<std::uint16_t>(0U) : template_index;
+  dependencies.create_with_fallback_428eb0(
+      static_cast<std::uint16_t>(identifier | 0x1000U),
+      x, y, field_08, 3U, 3U, 1U, masked_field_0a,
+      bounded_template);
+  return 0xffffU;
+}
+
+std::uint32_t status_record_is_not_four_4290fb(
+    std::int16_t identifier) noexcept {
+  const auto index = lookup_status_record_42896a(identifier);
+  if (index >= kRecordCount) return 0xffffU;
+  return field_u16_418e70(status_record_object_426aa8(index)) == 4U
+      ? 0U : 1U;
+}
+
+void finish_status_record_selection_426abd() noexcept {
+  auto selected = game_status_snapshot().selected_word_49cee4;
+  if (selected == 0xffffU) selected = 0x80U;
+  (void)record_address_426aa8(selected);
+}
+
+void set_differential_status_base_record(
+    std::uint16_t index, std::uint16_t marker,
+    std::uint16_t x, std::uint16_t y) noexcept {
+  if (index >= kStatusBaseRecordCount) return;
+  auto* record = bases_49cf30.data() +
+      static_cast<std::size_t>(index) * kStatusBaseRecordStride;
+  store_u16(record, 0U, marker);
+  store_u16(record, 2U, x);
+  store_u16(record, 4U, y);
+}
+
+void clear_differential_status_base_records() noexcept {
+  bases_49cf30.fill(0U);
+}
+
+const StatusBaseRecordState& status_base_record_snapshot() noexcept {
+  return bases_49cf30;
 }
 
 }  // namespace caocao::native
