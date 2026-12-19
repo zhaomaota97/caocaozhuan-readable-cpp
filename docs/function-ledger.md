@@ -322,6 +322,8 @@
 | `0x004260B2` | Capture the cursor position and packed coordinates, then apply the exact native left and right button transition words | `update_mouse_button_state_4260b2` | `differential-verified` |
 | `0x00426241` | Copy a client point into the tracker, convert it to screen coordinates and set the system cursor position | `position_cursor_from_client_point_426241` | `differential-verified` |
 | `0x004262E3` | Apply the indexed cursor-table handle only when the tracker window equals the current active window | `apply_active_window_cursor_4262e3` | `differential-verified` |
+| `0x004263C5` | Pump one native message, validate the active and tracker windows, reject out-of-client cursors and return the first matching interaction-state code | `cursor_window_state_4263c5` | `differential-verified` |
+| `0x004264C1` | Pump messages and return the live client cursor point only for active-window interaction states, otherwise return the saved inactive-window point | `cursor_position_inside_window_4264c1` | `differential-verified` |
 | `0x00426780` | Initialize selector entry storage and register the fixed reverse-destruction callback | `initialize_selector_entries_and_register_exit_426780` | `differential-verified` |
 | `0x0042678F` | Invoke the native forward range constructor with the fixed literal arguments `0xE` and `0x8` and first-word clearing constructor | `initialize_selector_entries_42678f` | `differential-verified` |
 | `0x004267BE` | Invoke the native reverse range destructor with the fixed literal arguments `0xE` and `0x8` and no-op destructor | `destroy_selector_entries_4267be` | `differential-verified` |
@@ -1276,15 +1278,17 @@ that loop, while `0x00425BA0` and `0x0041EFAF` supply fixed holders
 return is always 24, not the last `DestroyCursor` result, even when the
 intercepted Win32 return values differ.
 
-Five mouse-input functions are differential-verified with seventeen native
+Seven mouse-input functions are differential-verified with thirty-seven native
 traces. `0x00426066` and `0x0042608C` guard system cursor visibility with the
 tracker visibility word at offset `8`. `0x004260B2` records the identifier,
 queried cursor point and packed message coordinates before applying the exact
 left and right button transition sequence. `0x00426241` copies a client point,
 converts it to screen coordinates and calls `SetCursorPos`; `0x004262E3`
 applies the selected cursor-table handle only when the tracker window equals
-the active window. The suite compares the complete `0x40`-byte tracker object
-and every intercepted call in order.
+the active window. `0x004263C5` and `0x004264C1` validate the active and tracker
+windows, enforce the inclusive client rectangle and preserve the native
+interaction-state priority `1, 2, 5, 6, 3, 4`. The suite compares the complete
+`0x40`-byte tracker object, returned offset and every intercepted call in order.
 
 The start-dialog flow `0x0041BF67` is differential-verified with seven native
 snapshots. It preserves the fixed container extent, byte clear, module and

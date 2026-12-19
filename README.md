@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand one hundred eighty-six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,849
+One thousand one hundred eighty-eight of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,847
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -108,12 +108,13 @@ entry initializer passes literal range arguments `0xE` and `0x8`; the recovered
 C++ preserves that exact call and does not reinterpret them as fourteen
 eight-byte objects, which would produce a different final memory layout.
 
-The mouse-input suite adds five differential-verified functions with 17 native
+The mouse-input suite adds seven differential-verified functions with 37 native
 traces. It covers cursor visibility state, both left and right button
 transition words, captured and packed coordinates, client-to-screen positioning,
-active-window matching and indexed cursor-table selection. Each trace compares
-the complete `0x40`-byte tracker object plus the ordered intercepted Win32 and
-active-window calls.
+active-window matching, indexed cursor-table selection, client-boundary checks
+and the native interaction-state priority order. Each trace compares the
+complete `0x40`-byte tracker object, returned position offset and ordered
+intercepted message-pump, Win32 and active-window calls.
 
 The bitmap-surface suite extends the original reconstruction to twenty-nine
 differential-verified functions with 152 native snapshots. It covers raw

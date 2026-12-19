@@ -1,5 +1,6 @@
 #include <caocao/native/cursor_lifecycle.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <array>
@@ -69,7 +70,8 @@ Vector current_vector{};
 
 std::int32_t __stdcall probe_get_cursor_position_for_current(
     void* point) noexcept {
-  const auto x = 0x1200U + current_vector.variant * 7U;
+  const auto x = current_vector.variant == 9
+      ? 0x2000U : 0x1200U + current_vector.variant * 7U;
   const auto y = 0x2300U + current_vector.variant * 11U;
   auto* values = static_cast<std::uint8_t*>(point);
   write_u32(values, 0, x);
@@ -99,6 +101,38 @@ std::int32_t __stdcall probe_set_cursor_position(
   append_event("setpos:" + hex32(static_cast<std::uint32_t>(x)) + ":" +
                hex32(static_cast<std::uint32_t>(y)));
   return 1;
+}
+
+std::int32_t __stdcall probe_get_client_rectangle(
+    void* window, void* rectangle) noexcept {
+  append_event("rect:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))));
+  auto* values = static_cast<std::uint8_t*>(rectangle);
+  write_u32(values, 0, 0);
+  write_u32(values, 4, 0);
+  write_u32(values, 8, 0x100);
+  write_u32(values, 12, 0x100);
+  return 1;
+}
+
+std::int32_t __stdcall probe_screen_to_client(
+    void* window, void* point) noexcept {
+  auto* values = static_cast<std::uint8_t*>(point);
+  const auto x = static_cast<std::int32_t>(read_u32(values, 0));
+  const auto y = static_cast<std::int32_t>(read_u32(values, 4));
+  append_event("screen:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))) + ":" + hex32(
+      static_cast<std::uint32_t>(x)) + ":" +
+      hex32(static_cast<std::uint32_t>(y)));
+  write_u32(values, 0, static_cast<std::uint32_t>(
+      x + 0x20 + static_cast<std::int32_t>(current_vector.variant)));
+  write_u32(values, 4, static_cast<std::uint32_t>(
+      y - 0x10 - static_cast<std::int32_t>(current_vector.variant)));
+  return 1;
+}
+
+void __cdecl probe_pump_window_message() noexcept {
+  append_event("pump");
 }
 
 void* __stdcall probe_set_cursor(void* cursor) noexcept {
@@ -137,8 +171,11 @@ std::string run_vector(const Vector& vector) {
       &probe_show_cursor,
       &probe_set_cursor_position,
       &probe_set_cursor,
+      &probe_get_client_rectangle,
+      &probe_pump_window_message,
   };
   set_get_cursor_position_entry(&probe_get_cursor_position_for_current);
+  set_screen_to_client_entry(&probe_screen_to_client);
   set_client_to_screen_entry(&probe_client_to_screen);
   set_get_active_window_entry(&probe_active_window);
 
@@ -161,8 +198,24 @@ std::string run_vector(const Vector& vector) {
     write_u32(object.data(), 0x00,
               vector.variant == 2 ? active + 4U : active);
     write_u32(object.data(), 0x0c, vector.variant == 1 ? 17U : 0U);
+  } else if (vector.function == 0x004263C5U ||
+             vector.function == 0x004264C1U) {
+    const auto active = 0x60001000U + vector.variant * 4U;
+    write_u32(object.data(), 0x04,
+              vector.variant == 8 ? active + 4U : active);
+    switch (vector.variant) {
+      case 0: write_u32(object.data(), 0x28, 1); break;
+      case 1: write_u32(object.data(), 0x30, 2); break;
+      case 2: write_u32(object.data(), 0x28, 5); break;
+      case 3: write_u32(object.data(), 0x30, 6); break;
+      case 4: write_u32(object.data(), 0x28, 3); break;
+      case 5: write_u32(object.data(), 0x30, 4); break;
+      case 6: break;
+      default: write_u32(object.data(), 0x28, 1); break;
+    }
   }
 
+  std::uint32_t result = 0;
   if (vector.function == 0x00426066U) {
     show_tracker_cursor_426066(object.data());
   } else if (vector.function == 0x0042608CU) {
@@ -181,10 +234,23 @@ std::string run_vector(const Vector& vector) {
             0x50002000U + vector.variant * 4U)), &point);
   } else if (vector.function == 0x004262E3U) {
     apply_active_window_cursor_4262e3(object.data());
+  } else if (vector.function == 0x004263C5U ||
+             vector.function == 0x004264C1U) {
+    const auto active = 0x60001000U + vector.variant * 4U;
+    auto* window = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+        vector.variant == 7 ? active + 4U : active));
+    if (vector.function == 0x004263C5U) {
+      result = cursor_window_state_4263c5(object.data(), window);
+    } else {
+      void* position = cursor_position_inside_window_4264c1(
+          object.data(), window);
+      result = static_cast<std::uint32_t>(
+          static_cast<std::uint8_t*>(position) - object.data());
+    }
   }
 
   return std::string("case=") + vector.name +
-         " result=00000000"
+         " result=" + hex32(result) +
          " hash=" + hex32(fnv1a(object.data(), object.size())) +
          " events=" + events;
 }

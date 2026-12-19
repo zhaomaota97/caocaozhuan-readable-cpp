@@ -64,7 +64,8 @@ const showCursor = new NativeCallback(show => {
 }, 'int', ['int'], 'stdcall');
 
 const getCursorPosition = new NativeCallback(point => {
-  const x = (0x1200 + currentVector.variant * 7) | 0;
+  const x = (currentVector.variant === 9 ? 0x2000 :
+             0x1200 + currentVector.variant * 7) | 0;
   const y = (0x2300 + currentVector.variant * 11) | 0;
   point.writeS32(x);
   point.add(4).writeS32(y);
@@ -79,6 +80,25 @@ const clientToScreen = new NativeCallback((window, point) => {
               hex32(x) + ':' + hex32(y));
   point.writeS32(x + 0x20 + currentVector.variant);
   point.add(4).writeS32(y - 0x10 - currentVector.variant);
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+
+const screenToClient = new NativeCallback((window, point) => {
+  const x = point.readS32();
+  const y = point.add(4).readS32();
+  appendEvent('screen:' + hex32(window.toUInt32()) + ':' +
+              hex32(x) + ':' + hex32(y));
+  point.writeS32(x + 0x20 + currentVector.variant);
+  point.add(4).writeS32(y - 0x10 - currentVector.variant);
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+
+const getClientRectangle = new NativeCallback((window, rectangle) => {
+  appendEvent('rect:' + hex32(window.toUInt32()));
+  rectangle.writeU32(0);
+  rectangle.add(4).writeU32(0);
+  rectangle.add(8).writeU32(0x100);
+  rectangle.add(12).writeU32(0x100);
   return 1;
 }, 'int', ['pointer', 'pointer'], 'stdcall');
 
@@ -98,8 +118,8 @@ const activeWindow = new NativeCallback(() => {
   return ptr(handle);
 }, 'pointer', [], 'stdcall');
 
-keepAlive.push(showCursor, getCursorPosition, clientToScreen,
-               setCursorPosition, setCursor, activeWindow);
+keepAlive.push(showCursor, getCursorPosition, clientToScreen, screenToClient,
+               getClientRectangle, setCursorPosition, setCursor, activeWindow);
 
 function replaceSlot(rva, callback) {
   const slot = address(rva);
@@ -112,7 +132,15 @@ replaceSlot(0x486268, getCursorPosition);
 replaceSlot(0x48626c, showCursor);
 replaceSlot(0x486270, setCursorPosition);
 replaceSlot(0x486294, setCursor);
+replaceSlot(0x4862ec, getClientRectangle);
+replaceSlot(0x486264, screenToClient);
 replaceSlot(0x486320, clientToScreen);
+
+const pumpWindowMessage = new NativeCallback(() => {
+  appendEvent('pump');
+}, 'void', [], 'stdcall');
+keepAlive.push(pumpWindowMessage);
+Interceptor.replace(address(0x47eac4), pumpWindowMessage);
 
 const functions = {};
 for (const vector of vectors) {
@@ -125,6 +153,17 @@ for (const vector of vectors) {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void',
         ['pointer', 'uint', 'int', 'uint'], 'thiscall');
+  } else if (vector.function === 0x004262a2) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void',
+        ['pointer', 'pointer', 'int'], 'thiscall');
+  } else if (vector.function === 0x004264c1) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'pointer', ['pointer', 'pointer'],
+        'thiscall');
+  } else if (vector.function === 0x004263c5) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'uint', ['pointer', 'pointer'], 'thiscall');
   } else {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void',
@@ -171,8 +210,21 @@ function run(vector) {
     const active = (0x60001000 + vector.variant * 4) >>> 0;
     object.writeU32(vector.variant === 2 ? (active + 4) >>> 0 : active);
     object.add(0x0c).writeU32(vector.variant === 1 ? 17 : 0);
+  } else if (vector.function === 0x004263c5 ||
+             vector.function === 0x004264c1) {
+    const active = (0x60001000 + vector.variant * 4) >>> 0;
+    object.add(4).writeU32(
+        vector.variant === 8 ? (active + 4) >>> 0 : active);
+    if (vector.variant === 0) object.add(0x28).writeU32(1);
+    if (vector.variant === 1) object.add(0x30).writeU32(2);
+    if (vector.variant === 2) object.add(0x28).writeU32(5);
+    if (vector.variant === 3) object.add(0x30).writeU32(6);
+    if (vector.variant === 4) object.add(0x28).writeU32(3);
+    if (vector.variant === 5) object.add(0x30).writeU32(4);
+    if (vector.variant >= 7) object.add(0x28).writeU32(1);
   }
 
+  let result = 0;
   if (vector.function === 0x00426066 ||
       vector.function === 0x0042608c ||
       vector.function === 0x004262e3) {
@@ -186,10 +238,20 @@ function run(vector) {
     point.add(4).writeU32((0x0789 + vector.variant * 17) >>> 0);
     functions[vector.function](
         object, ptr((0x50002000 + vector.variant * 4) >>> 0), point);
+  } else if (vector.function === 0x004263c5 ||
+             vector.function === 0x004264c1) {
+    const active = (0x60001000 + vector.variant * 4) >>> 0;
+    const window = ptr((vector.variant === 7 ? active + 4 : active) >>> 0);
+    if (vector.function === 0x004263c5) {
+      result = functions[vector.function](object, window) >>> 0;
+    } else {
+      const position = functions[vector.function](object, window);
+      result = position.sub(object).toUInt32();
+    }
   }
 
   return 'case=' + vector.name +
-      ' result=' + hex32(0) +
+      ' result=' + hex32(result) +
       ' hash=' + hex32(fnv1a(object, 0x40)) +
       ' events=' + events;
 }
@@ -315,7 +377,8 @@ def main():
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
         'functions': ['0x00426066', '0x0042608C', '0x004260B2',
-                      '0x00426241', '0x004262E3'],
+                      '0x00426241', '0x004262E3', '0x004263C5',
+                      '0x004264C1'],
     }, indent=2) + chr(10), encoding='utf-8')
   print(f'PASS: {len(vectors)} mouse input traces match')
   print('output sha256: ' + output_digest)

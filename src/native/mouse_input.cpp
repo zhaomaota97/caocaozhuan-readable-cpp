@@ -1,6 +1,8 @@
 #include <caocao/native/mouse_input.hpp>
 
 #include <caocao/native/cursor_lifecycle.hpp>
+#include <caocao/native/input_queue.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -39,10 +41,18 @@ void* __stdcall system_set_cursor(void* cursor) noexcept {
   return ::SetCursor(static_cast<HCURSOR>(cursor));
 }
 
+std::int32_t __stdcall system_get_client_rectangle(
+    void* window, void* rectangle) noexcept {
+  return ::GetClientRect(static_cast<HWND>(window),
+                         static_cast<RECT*>(rectangle));
+}
+
 MouseInputDependencies dependencies = {
     &system_show_cursor,
     &system_set_cursor_position,
     &system_set_cursor,
+    &system_get_client_rectangle,
+    &pump_window_message_47eac4,
 };
 
 }  // namespace
@@ -53,7 +63,8 @@ MouseInputDependencies& mouse_input_dependencies() noexcept {
 
 void reset_mouse_input_dependencies() noexcept {
   dependencies = {&system_show_cursor, &system_set_cursor_position,
-                  &system_set_cursor};
+                  &system_set_cursor, &system_get_client_rectangle,
+                  &pump_window_message_47eac4};
 }
 
 void __fastcall show_tracker_cursor_426066(void* object) noexcept {
@@ -136,6 +147,72 @@ void __fastcall apply_active_window_cursor_4262e3(void* object) noexcept {
   const auto index = read_u32(object, 0x0c);
   const auto cursor = cursor_lifecycle_dependencies().cursor_table[index];
   (void)mouse_input_dependencies().set_cursor(cursor);
+}
+
+namespace {
+
+bool cursor_is_inside_client_window(
+    const void* object, const NativeWindowRectangle& rectangle) noexcept {
+  const auto x = static_cast<std::int32_t>(read_u32(object, 0x18));
+  const auto y = static_cast<std::int32_t>(read_u32(object, 0x1c));
+  return rectangle.left <= x && x <= rectangle.right &&
+         rectangle.top <= y && y <= rectangle.bottom;
+}
+
+}  // namespace
+
+std::uint32_t __fastcall cursor_window_state_4263c5(
+    void* object, void* window) noexcept {
+  mouse_input_dependencies().pump_window_message();
+  const auto active_window = get_get_active_window_entry()();
+  if (window != active_window ||
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+          read_u32(object, 0x04))) != active_window) {
+    return 0;
+  }
+
+  (void)cursor_position_4261dd(object, window);
+  NativeWindowRectangle rectangle{};
+  (void)mouse_input_dependencies().get_client_rectangle(window, &rectangle);
+  if (!cursor_is_inside_client_window(object, rectangle)) return 0;
+
+  if (field_u32_equals_1_426317(object) != 0) return 1;
+  if (field_u32_equals_2_426351(object) != 0) return 2;
+  if (field_u32_equals_5_42638b(object) != 0) return 5;
+  if (field_u32_equals_6_4263a8(object) != 0) return 6;
+  if (field_u32_equals_3_426334(object) != 0) return 3;
+  if (field_u32_equals_4_42636e(object) != 0) return 4;
+  return 0;
+}
+
+void* __fastcall cursor_position_inside_window_4264c1(
+    void* object, void* window) noexcept {
+  auto* saved_position = static_cast<std::uint8_t*>(object) + 0x20;
+  mouse_input_dependencies().pump_window_message();
+  const auto active_window = get_get_active_window_entry()();
+  if (window != active_window ||
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+          read_u32(object, 0x04))) != active_window) {
+    return saved_position;
+  }
+
+  (void)cursor_position_4261dd(object, window);
+  NativeWindowRectangle rectangle{};
+  (void)mouse_input_dependencies().get_client_rectangle(window, &rectangle);
+  if (!cursor_is_inside_client_window(object, rectangle)) return saved_position;
+
+  mouse_input_dependencies().pump_window_message();
+  const auto primary_state = field_u32_equals_1_426317(object) |
+                             field_u32_equals_2_426351(object);
+  if (primary_state != 0) {
+    return cursor_position_4261dd(object, window);
+  }
+  const auto secondary_state = field_u32_equals_5_42638b(object) |
+                               field_u32_equals_6_4263a8(object);
+  if (secondary_state != 0) {
+    return cursor_position_4261dd(object, window);
+  }
+  return saved_position;
 }
 
 }  // namespace caocao::native
