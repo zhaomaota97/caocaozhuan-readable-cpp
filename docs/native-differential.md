@@ -1052,3 +1052,21 @@ python tools\run_action_candidate_aggregate_differential.py `
 
 The suite passes with output SHA-256
 `1486dd34c8f66751815d6c9dabf379a5eb544f3b8ff0be25e3ad27b333148c65`.
+
+The action-tile-bonus suite isolates `0x0043A4BF` with eight native snapshots.
+It replaces the map-code lookup and chance-stat accessor, then compares the
+returned 32-bit score and every ordered dependency call. Coverage includes the
+exact `0x12`/`0x16` range boundaries, values immediately below and above the
+range, the strict ten threshold, a duplicated second read, a differing second
+read and the `0xFF` chance maximum:
+
+```powershell
+python tools\run_action_tile_bonus_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_tile_bonus_probe.exe `
+  --output verification\native-action-tile-bonus.json
+```
+
+The suite passes with output SHA-256
+`42b4f1adb933a0323353296edea2abf06824805ab851ca25f00c292eb014829a`.

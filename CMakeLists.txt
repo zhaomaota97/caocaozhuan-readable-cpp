@@ -8,6 +8,7 @@ add_library(caocao_core
   src/native/action_candidate_bonus.cpp
   src/native/action_candidate_selection.cpp
   src/native/action_candidate_aggregate.cpp
+  src/native/action_tile_bonus.cpp
   src/native/action_eligibility.cpp
   src/native/action_selection.cpp
   src/native/action_validation.cpp
@@ -590,6 +591,18 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\")
   add_test(NAME action_candidate_aggregate
     COMMAND action_candidate_aggregate_test)
+
+  add_executable(action_tile_bonus_probe
+    tests/support/action_tile_bonus_probe.cpp)
+  target_link_libraries(action_tile_bonus_probe PRIVATE caocao_core)
+
+  add_executable(action_tile_bonus_test
+    tests/action_tile_bonus_test.cpp)
+  target_link_libraries(action_tile_bonus_test PRIVATE caocao_core)
+  target_compile_definitions(action_tile_bonus_test PRIVATE
+    CAOCAO_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\")
+  add_test(NAME action_tile_bonus
+    COMMAND action_tile_bonus_test)
 
   add_executable(action_expand_candidates_probe
     tests/support/action_expand_candidates_probe.cpp)

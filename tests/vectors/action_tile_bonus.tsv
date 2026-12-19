@@ -1,0 +1,9 @@
+case	expected	coordinate_x	coordinate_y	tile_result	chance_results
+below_range	00000000	06	05	11	00
+range_lower	00000008	06	05	12	
+range_middle	00000008	06	05	15	
+range_upper	00000008	06	05	16	
+above_range_one_call	00000000	06	05	17	0a
+above_range_eleven	00000001	06	05	17	0b,0b
+above_range_second_large	0000000f	06	05	ff	0b,19
+above_range_saturated	000000f5	06	05	17	ff,ff
