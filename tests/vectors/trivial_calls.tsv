@@ -2119,3 +2119,8 @@ startup-callback-partial-range-481720	0x00481720	0	0	1	0	0	0x10
 startup-callback-empty-range-481720	0x00481720	0	0	2	0	0	0x10
 startup-initializers-with-optional-481600	0x00481600	0	0	0
 startup-initializers-without-optional-481600	0x00481600	1	0	0
+case-insensitive-equal-481750	0x00481750	0	0	0	0	0	0x20
+case-insensitive-less-481750	0x00481750	0	0	1	0	0	0x20
+case-insensitive-greater-481750	0x00481750	0	0	2	0	0	0x20
+case-insensitive-punctuation-481750	0x00481750	0	0	3	0	0	0x20
+case-insensitive-locale-equal-481750	0x00481750	0	0	4	0	0	0x20

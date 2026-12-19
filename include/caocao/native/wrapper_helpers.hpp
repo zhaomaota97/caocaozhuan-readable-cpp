@@ -63,6 +63,10 @@ struct StartupCallbackTable481600 {
 };
 void invoke_startup_initializers_481600(
     StartupCallbackTable481600& state) noexcept;
+using CaseFold481750 = std::uint8_t (*)(std::uint8_t) noexcept;
+std::int32_t compare_case_insensitive_481750(
+    const std::uint8_t* left, const std::uint8_t* right,
+    CaseFold481750 case_fold) noexcept;
 void dispatch_vtable_04_args3_40e2c0(void* object, std::uint32_t first,
                                      std::uint32_t second,
                                      std::uint32_t third) noexcept;

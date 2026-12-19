@@ -49,6 +49,10 @@ void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
 void callback_481720() noexcept { ++callback_count_481720; }
 void callback_481600() noexcept { ++callback_count_481600; }
+std::uint8_t fold_ascii_481750(std::uint8_t value) noexcept {
+  return static_cast<std::uint8_t>(
+      value >= 0x41U && value <= 0x5aU ? value + 0x20U : value);
+}
 
 #if defined(_M_IX86)
 __declspec(naked) void store_argument_38() {
@@ -292,6 +296,27 @@ int main() {
   callback_count_481600 = 0;
   invoke_startup_initializers_481600(startup_state);
   expect_equal(callback_count_481600, 5);
+
+  const std::array<std::uint8_t, 16> left = {'A', 'b', 'C', 0,
+                                              'a', 'b', 'c', 0,
+                                              'a', 'b', 'd', 0,
+                                              'a', 'b', 0, 0};
+  expect_equal(static_cast<std::uint32_t>(
+                   compare_case_insensitive_481750(
+                       left.data(), left.data() + 4, nullptr)),
+               0U);
+  expect_equal(static_cast<std::uint32_t>(
+                   compare_case_insensitive_481750(
+                       left.data(), left.data() + 8, nullptr)),
+               0xffffffffU);
+  expect_equal(static_cast<std::uint32_t>(
+                   compare_case_insensitive_481750(
+                       left.data() + 8, left.data(), nullptr)),
+               1U);
+  expect_equal(static_cast<std::uint32_t>(
+                   compare_case_insensitive_481750(
+                       left.data(), left.data() + 4, &fold_ascii_481750)),
+               0U);
 
   seed_differential_wrapper_global_state(0x0041957fU);
   initialize_fixed_zero_state_41957f();

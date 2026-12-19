@@ -637,6 +637,7 @@ CALL_SPECS = {
     0x00403380: (False, 4, 0, V),
     0x00481600: (False, 0, 0, V),
     0x00481720: (False, 2, 0, V),
+    0x00481750: (False, 2, 0, U32),
     0x0040E2C0: (True, 3, 12, V),
     0x0046DBFC: (True, 0, 0, V),
     0x00472ED0: (True, 0, 0, PTR_OFFSET),
@@ -1117,6 +1118,26 @@ function snapshot(vector) {
     for (const offset of [0, 8])
       secondAddress.add(offset).writePointer(callback);
   }
+  let stringCompareGlobal481750 = null;
+  if (vector.address === 0x481750) {
+    const strings = [
+      [0x41, 0x62, 0x43, 0, 0x61, 0x62, 0x63, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0x61, 0x62, 0x63, 0, 0x61, 0x62, 0x64, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0x61, 0x62, 0x64, 0, 0x61, 0x62, 0x63, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0x5B, 0x5C, 0x7E, 0, 0x5B, 0x5C, 0x7E, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0x41, 0x62, 0x43, 0, 0x61, 0x62, 0x63, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    ];
+    argumentBuffers[0].writeByteArray(strings[vector.argument2] ?? strings[0]);
+    callArguments[0] = argumentBuffers[0].toUInt32();
+    callArguments[1] = argumentBuffers[0].add(4).toUInt32();
+    if (vector.argument2 >= 4) {
+      const address = moduleBase.add(0x4BCCC0 - 0x400000);
+      stringCompareGlobal481750 = {
+        address,
+        backup: address.readByteArray(4),
+      };
+    }
+  }
   const returned = spec[4](object, callArguments[0], callArguments[1],
                            callArguments[2], callArguments[3],
                            callArguments[4], callArguments[5],
@@ -1141,6 +1162,10 @@ function snapshot(vector) {
         startupState481600.firstBackup);
     startupState481600.secondAddress.writeByteArray(
         startupState481600.secondBackup);
+  }
+  if (stringCompareGlobal481750 !== null) {
+    stringCompareGlobal481750.address.writeByteArray(
+        stringCompareGlobal481750.backup);
   }
   let indirectArgument0OffsetAfterCall = 0xFFFFFFFF;
   if (hasIndirectArgument0) {

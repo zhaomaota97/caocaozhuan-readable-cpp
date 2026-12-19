@@ -212,6 +212,10 @@ void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
 void callback_481720() noexcept { ++callback_count_481720; }
 void callback_481600() noexcept { ++callback_count_481600; }
+std::uint8_t fold_ascii_481750(std::uint8_t value) noexcept {
+  return static_cast<std::uint8_t>(
+      value >= 0x41U && value <= 0x5aU ? value + 0x20U : value);
+}
 
 #if defined(_M_IX86)
 __declspec(naked) void store_argument_38() {
@@ -1621,6 +1625,25 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       callback_count_481600 = 0;
       invoke_startup_initializers_481600(state);
       return {address, kVoid, 0};
+    }
+    case 0x00481750: {
+      static constexpr std::array<std::array<std::uint8_t, 16>, 5> strings = {{
+          {0x41, 0x62, 0x43, 0, 0x61, 0x62, 0x63, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+          {0x61, 0x62, 0x63, 0, 0x61, 0x62, 0x64, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+          {0x61, 0x62, 0x64, 0, 0x61, 0x62, 0x63, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+          {0x5B, 0x5C, 0x7E, 0, 0x5B, 0x5C, 0x7E, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+          {0x41, 0x62, 0x43, 0, 0x61, 0x62, 0x63, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+      }};
+      const auto& bytes = strings[vector.argument2 < strings.size()
+                                      ? vector.argument2
+                                      : 0];
+      std::memcpy(argument_buffers[0], bytes.data(), bytes.size());
+      const auto fold = vector.argument2 >= 4 ? &fold_ascii_481750 : nullptr;
+      return {address, kU32, static_cast<std::uint32_t>(
+          compare_case_insensitive_481750(
+              static_cast<const std::uint8_t*>(argument_buffers[0]),
+              static_cast<const std::uint8_t*>(argument_buffers[0]) + 4,
+              fold))};
     }
     case 0x0040E2C0:
       dispatch_vtable_04_args3_40e2c0(

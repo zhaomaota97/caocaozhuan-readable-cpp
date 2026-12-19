@@ -235,6 +235,32 @@ void invoke_startup_initializers_481600(
       state.initializers_48b000.data() + state.initializers_48b000.size());
 }
 
+std::int32_t compare_case_insensitive_481750(
+    const std::uint8_t* left, const std::uint8_t* right,
+    CaseFold481750 case_fold) noexcept {
+  const auto fold_ascii = [](std::uint8_t value) noexcept {
+    return static_cast<std::uint8_t>(
+        value >= 0x41U && value <= 0x5aU ? value + 0x20U : value);
+  };
+  for (;;) {
+    const auto left_value = *left++;
+    const auto right_value = *right++;
+    if (left_value == right_value) {
+      if (right_value == 0U) return 0;
+      continue;
+    }
+    const auto folded_left =
+        case_fold == nullptr ? fold_ascii(left_value) : case_fold(left_value);
+    const auto folded_right =
+        case_fold == nullptr ? fold_ascii(right_value) : case_fold(right_value);
+    if (folded_left == folded_right) {
+      if (folded_right == 0U) return 0;
+      continue;
+    }
+    return folded_left < folded_right ? -1 : 1;
+  }
+}
+
 void dispatch_vtable_04_args3_40e2c0(
     void* object, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
