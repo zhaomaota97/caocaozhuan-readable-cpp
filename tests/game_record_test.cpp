@@ -60,6 +60,8 @@ int main() {
 
   std::array<std::uint8_t, 0x40> unit_source{};
   std::array<std::uint8_t, 0x38> unit_record{};
+  std::array<std::uint8_t, 654> serialized_source{};
+  std::array<std::uint8_t, 655> serialized_output{};
   unit_record.fill(0xCC);
   for (std::size_t index = 0; index < unit_source.size(); ++index) {
     unit_source[index] = static_cast<std::uint8_t>(index);
@@ -137,6 +139,99 @@ int main() {
   check(unit_record[0x31] == 0x7F);
   check(unit_record[0x32] == 1);
   check(unit_record[0x33] == 0);
+
+  std::array<std::uint8_t, 0x400> serialized_record{};
+  serialized_record.fill(0xCC);
+  for (std::size_t index = 0; index < serialized_source.size(); ++index) {
+    serialized_source[index] = static_cast<std::uint8_t>(index);
+  }
+  serialized_source[0] = 0x11;
+  serialized_source[1] = 0x22;
+  serialized_source[2] = 0x33;
+  serialized_source[3] = 0x44;
+  serialized_source[4] = 0x55;
+  serialized_source[5] = 0x34;
+  serialized_source[6] = 0x12;
+  serialized_source[7] = 0x78;
+  serialized_source[8] = 0x56;
+  serialized_source[9] = 0x9A;
+  serialized_source[10] = 0xBC;
+  serialized_source[11] = 0xDE;
+  serialized_source[12] = 0x01;
+  serialized_source[13] = 0x23;
+  serialized_source[14] = 0x45;
+  serialized_source[15] = 0x67;
+  for (std::size_t index = 0; index < 10; ++index) {
+    serialized_source[16 + index] = static_cast<std::uint8_t>(index + 1);
+    serialized_source[26 + index] = static_cast<std::uint8_t>(0x11 + index);
+  }
+  serialized_source[36] = 0xAB;
+  auto* const serialized_end =
+      caocao::native::decode_serialized_unit_record_40cc65(
+          serialized_record.data(), serialized_source.data());
+  check(serialized_end == serialized_source.data() + 654);
+  check(serialized_record[0x0C] == 0x11);
+  check(serialized_record[0x0D] == 0x22);
+  check(serialized_record[0x0E] == 0x33);
+  check(serialized_record[0x0F] == 0x44);
+  check(serialized_record[0x05] == 0x55);
+  check(serialized_record[0x00] == 0x34);
+  check(serialized_record[0x01] == 0x12);
+  check(serialized_record[0x02] == 0x78);
+  check(serialized_record[0x03] == 0x56);
+  check(serialized_record[0x04] == 0x9A);
+  check(serialized_record[0x11] == 0xBC);
+  check(serialized_record[0x06] == 0xDE);
+  check(serialized_record[0x07] == 0x01);
+  check(serialized_record[0x08] == 0x23);
+  check(serialized_record[0x10] == 0x45);
+  check(serialized_record[0x27C] == 0x67);
+  check(serialized_record[0x280] == 0x01);
+  check(serialized_record[0x281] == 0x02);
+  check(serialized_record[0x282] == 0);
+  check(serialized_record[0x283] == 0);
+  check(serialized_record[0x290] == 0x09);
+  check(serialized_record[0x291] == 0x0A);
+  check(serialized_record[0x294] == 0x11);
+  check(serialized_record[0x295] == 0x12);
+  check(serialized_record[0x2A4] == 0x19);
+  check(serialized_record[0x2A5] == 0x1A);
+  check(serialized_record[0x12] == 0xAB);
+  check(serialized_record[0x13] == 0x25);
+  check(serialized_record[0x26A] == serialized_source[636]);
+  check(serialized_record[0x26B] == serialized_source[637]);
+  check(serialized_record[0x27B] == serialized_source[653]);
+  check(serialized_record[0x09] == 0xCC);
+  check(serialized_record[0x0A] == 0xCC);
+  check(serialized_record[0x0B] == 0xCC);
+  check(serialized_record[0x0D] == 0x22);
+  check(serialized_record[0x12] == 0xAB);
+  check(serialized_record[0x27D] == 0xCC);
+
+  serialized_output.fill(0xCC);
+  auto* const encoded_end =
+      caocao::native::encode_serialized_unit_record_40cf6a(
+          serialized_record.data(), serialized_output.data());
+  check(encoded_end == serialized_output.data() + 654);
+  for (std::size_t index = 0; index < serialized_source.size(); ++index) {
+    check(serialized_output[index] == serialized_source[index]);
+  }
+  check(serialized_output[654] == 0xCC);
+
+  serialized_record[0x280] = 0xDD;
+  serialized_record[0x281] = 0xCC;
+  serialized_record[0x282] = 0xBB;
+  serialized_record[0x283] = 0xAA;
+  serialized_record[0x294] = 0x44;
+  serialized_record[0x295] = 0x33;
+  serialized_record[0x296] = 0x22;
+  serialized_record[0x297] = 0x11;
+  caocao::native::encode_serialized_unit_record_40cf6a(
+      serialized_record.data(), serialized_output.data());
+  check(serialized_output[16] == 0xDD);
+  check(serialized_output[17] == 0xCC);
+  check(serialized_output[26] == 0x44);
+  check(serialized_output[27] == 0x33);
 
   record[0x2B] = 11;
   record[0x2C] = 12;

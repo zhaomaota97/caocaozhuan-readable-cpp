@@ -19,6 +19,10 @@ std::uint8_t* decode_binary_record_body_40ddaf(
 std::uint8_t* decode_unit_record_408be3(
     std::uint8_t* record, std::uint16_t selector, const std::uint8_t* source,
     std::int32_t variant) noexcept;
+std::uint8_t* decode_serialized_unit_record_40cc65(
+    std::uint8_t* record, const std::uint8_t* source) noexcept;
+std::uint8_t* encode_serialized_unit_record_40cf6a(
+    const std::uint8_t* record, std::uint8_t* destination) noexcept;
 void decrement_record_key_binding_40d955(
     std::uint8_t* record, std::uint32_t value) noexcept;
 void set_record_key_binding_40dafb(

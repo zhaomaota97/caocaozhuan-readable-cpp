@@ -2,6 +2,8 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x0040CC65` | Decode the native 654-byte serialized unit record into the fixed object layout and return the first byte beyond the input | `decode_serialized_unit_record_40cc65` | `differential-verified` |
+| `0x0040CF6A` | Encode the fixed object layout into the native 654-byte serialized unit record and return the first byte beyond the output | `encode_serialized_unit_record_40cf6a` | `differential-verified` |
 | `0x00463E95` | Decrement the signed object counter, clamp it to zero and dispatch vtable offset `0x40` at non-positive values | `decrement_and_dispatch_463e95` | `differential-verified` |
 | `0x00464D2B` | Store the value or `-1` according to the selector and dispatch the original value through vtable offset `0x3C` | `store_and_dispatch_464d2b` | `differential-verified` |
 | `0x004680B2` | Open configuration dialog resource `0x145` with procedure `0x46D00B`, storing the parent and passing `this` as LPARAM | `open_configuration_dialog_4680b2` | `differential-verified` |

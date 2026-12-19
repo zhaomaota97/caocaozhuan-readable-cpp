@@ -105,6 +105,10 @@ Invocation invoke(const Vector& v, std::uint8_t* r) {
   case 0x408BE3: return {static_cast<std::uint32_t>(decode_unit_record_408be3(
       r, static_cast<std::uint16_t>(v.argument0), r + 0x100,
       static_cast<std::int32_t>(v.argument1)) - r), pointer};
+  case 0x40CC65: return {static_cast<std::uint32_t>(
+      decode_serialized_unit_record_40cc65(r, r + v.argument0) - r), pointer};
+  case 0x40CF6A: return {static_cast<std::uint32_t>(
+      encode_serialized_unit_record_40cf6a(r, r + v.argument0) - r), pointer};
   case 0x4065D0: return {record_byte_2c(r), u8};
   case 0x4065F0: return {record_triple_2e(r, v.argument0), u8};
   case 0x406610: return {record_byte_2b(r), u8};

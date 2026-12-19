@@ -42,6 +42,10 @@ unit-record-variant-zero	0x408BE3	2	0xefff	0	37=cc,100=01,101=02,102=03,103=04,1
 unit-record-clamp	0x408BE3	2	0x1000	1	2=cc,4=cc,5=cc,37=cc,117=f5,118=02,119=fb,11b=00,11d=ff,11e=7f
 unit-record-boundary	0x408BE3	2	0x0fff	0	117=f4,118=01,119=fa,11b=01,11d=00,11e=fe,11f=55
 unit-record-maximum	0x408BE3	2	0xffff	1	100=ff,101=ff,102=ff,103=ff,104=ff,105=ff,106=ff,107=ff,108=ff,109=ff,10a=ff,10b=ff,10d=ff,10e=ff,10f=ff,110=ff,111=ff,112=ff,113=ff,114=ff,115=ff,116=ff,117=ff,118=ff,119=ff,11a=ff,11b=ff,11c=ff,11d=ff,11e=ff,11f=ff,120=ff,121=ff,122=ff
+decode-serialized-mixed	0x40CC65	1	0x1000	0	9=cc,a=cc,b=cc,27d=cc,1000=11,1001=22,1002=33,1003=44,1004=55,1005=34,1006=12,1007=78,1008=56,1009=9a,100a=bc,100b=de,100c=01,100d=23,100e=45,100f=67,1010=01,1011=02,1012=03,1013=04,1014=05,1015=06,1016=07,1017=08,1018=09,1019=0a,101a=11,101b=12,101c=13,101d=14,101e=15,101f=16,1020=17,1021=18,1022=19,1023=1a,1024=ab,1025=25,1026=26,1027=27,127a=7a,127b=7b,127c=7c,127d=7d,128d=8d,128e=ee
+decode-serialized-boundaries	0x40CC65	1	0x2000	0	2000=ff,2001=ff,2002=ff,2003=ff,2004=ff,2005=ff,2006=ff,2007=ff,2008=ff,2009=ff,200a=ff,200b=ff,200c=ff,200d=ff,200e=ff,200f=ff,2010=ff,2011=ff,2012=ff,2013=ff,2014=ff,2015=ff,2016=ff,2017=ff,2018=ff,2019=ff,201a=ff,201b=ff,201c=ff,201d=ff,201e=ff,201f=ff,2020=ff,2021=ff,2022=ff,2023=ff,2024=ff,2025=ff,227f=ff,2280=ff,2281=ff,2282=ff,2283=ff,2284=ff,2285=ff,2286=ff,2287=ff,2288=ff,2289=ff,228a=ff,228b=ff,228c=ff,228d=ff,228e=ee
+encode-serialized-mixed	0x40CF6A	1	0x1000	0	0=34,1=12,2=78,3=56,4=9a,5=55,6=de,7=01,8=23,9=cc,a=cc,b=cc,c=11,d=22,e=33,f=44,10=45,11=bc,12=ab,13=25,26a=6a,26b=7d,27b=8d,27c=67,27d=cc,280=dd,281=cc,282=bb,283=aa,294=44,295=33,296=22,297=11,1000=ee,128d=dd,128e=ee
+encode-serialized-maximum	0x40CF6A	1	0x0100	0	0=ff,1=ff,2=ff,3=ff,4=ff,5=ff,6=ff,7=ff,8=ff,9=00,a=00,b=00,c=ff,d=ff,e=ff,f=ff,10=ff,11=ff,12=ff,13=ff,26a=ff,26b=ff,27b=ff,27c=ff,27d=00,280=ff,281=ff,282=ff,283=ff,294=ff,295=ff,296=ff,297=ff,100=00,38d=00,38e=00
 config-byte-2a	0x418D80	0	0	0	2a=2a
 clear-config-bits-1e	0x418DA0	1	0xf	0	1e=ff
 nested-record-3	0x418DD0	1	3	0	2104=04

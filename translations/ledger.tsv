@@ -741,3 +741,5 @@ address	state	source	behaviour
 0x00474531	differential-verified	src/native/win32_image_wrappers.cpp	Call CDAudioIsPlaying using the device at holder offset four and preserve its result
 0x00474596	differential-verified	src/native/win32_image_wrappers.cpp	Call CDAudioGetNumTracks using the device at holder offset four and preserve its result
 0x00408BE3	differential-verified	src/native/game_record.cpp	Decode the fixed unit record, derive paired visibility flags and apply the native depth, byte and nonzero clamps
+0x0040CC65	differential-verified	src/native/game_record.cpp	Decode the 654-byte serialized unit record into its fixed object layout and return the first byte beyond the input
+0x0040CF6A	differential-verified	src/native/game_record.cpp	Encode the fixed object layout into the native 654-byte serialized unit record and return the first byte beyond the output

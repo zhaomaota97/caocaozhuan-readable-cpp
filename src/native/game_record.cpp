@@ -23,6 +23,20 @@ std::uint16_t read_u16(const std::uint8_t* record,
              static_cast<std::uint16_t>(record[offset + 1]) << 8);
 }
 
+std::uint32_t read_u32(const std::uint8_t* record,
+                       std::size_t offset) noexcept {
+  return static_cast<std::uint32_t>(record[offset]) |
+         (static_cast<std::uint32_t>(record[offset + 1]) << 8) |
+         (static_cast<std::uint32_t>(record[offset + 2]) << 16) |
+         (static_cast<std::uint32_t>(record[offset + 3]) << 24);
+}
+
+void write_u16(std::uint8_t* record, std::size_t offset,
+               std::uint16_t value) noexcept {
+  record[offset] = static_cast<std::uint8_t>(value);
+  record[offset + 1] = static_cast<std::uint8_t>(value >> 8);
+}
+
 void write_u32(std::uint8_t* record, std::size_t offset,
                std::uint32_t value) noexcept {
   for (unsigned i = 0; i < 4; ++i) {
@@ -134,6 +148,78 @@ std::uint8_t* decode_unit_record_408be3(
   if (record[0x20] > 0xFAU) record[0x20] = 0xFAU;
   if (record[0x2C] == 0) record[0x2C] = 1;
   return const_cast<std::uint8_t*>(cursor + 3);
+}
+
+std::uint8_t* decode_serialized_unit_record_40cc65(
+    std::uint8_t* record, const std::uint8_t* source) noexcept {
+  write_u32(record, 0x0C, read_u32(source, 0));
+  record[0x05] = source[4];
+  write_u16(record, 0x00, read_u16(source, 5));
+  write_u16(record, 0x02, read_u16(source, 7));
+  record[0x04] = source[9];
+  record[0x11] = source[10];
+  record[0x06] = source[11];
+  record[0x07] = source[12];
+  record[0x08] = source[13];
+  record[0x10] = source[14];
+  record[0x27C] = source[15];
+
+  source += 16;
+  for (std::size_t index = 0; index < 5; ++index) {
+    write_u32(record, 0x280 + index * 4, read_u16(source, index * 2));
+  }
+  source += 10;
+  for (std::size_t index = 0; index < 5; ++index) {
+    write_u32(record, 0x294 + index * 4, read_u16(source, index * 2));
+  }
+  source += 10;
+
+  record[0x12] = *source++;
+  for (std::size_t index = 0; index < 600; ++index) {
+    record[0x13 + index] = source[index];
+  }
+  source += 600;
+  for (std::size_t index = 0; index < 17; ++index) {
+    record[0x26B + index] = source[index];
+  }
+  return const_cast<std::uint8_t*>(source + 17);
+}
+
+std::uint8_t* encode_serialized_unit_record_40cf6a(
+    const std::uint8_t* record, std::uint8_t* destination) noexcept {
+  write_u32(destination, 0, read_u32(record, 0x0C));
+  destination[4] = record[0x05];
+  write_u16(destination, 5, read_u16(record, 0x00));
+  write_u16(destination, 7, read_u16(record, 0x02));
+  destination[9] = record[0x04];
+  destination[10] = record[0x11];
+  destination[11] = record[0x06];
+  destination[12] = record[0x07];
+  destination[13] = record[0x08];
+  destination[14] = record[0x10];
+  destination[15] = record[0x27C];
+
+  destination += 16;
+  for (std::size_t index = 0; index < 5; ++index) {
+    write_u16(destination, index * 2, static_cast<std::uint16_t>(
+        read_u32(record, 0x280 + index * 4)));
+  }
+  destination += 10;
+  for (std::size_t index = 0; index < 5; ++index) {
+    write_u16(destination, index * 2, static_cast<std::uint16_t>(
+        read_u32(record, 0x294 + index * 4)));
+  }
+  destination += 10;
+
+  *destination++ = record[0x12];
+  for (std::size_t index = 0; index < 600; ++index) {
+    destination[index] = record[0x13 + index];
+  }
+  destination += 600;
+  for (std::size_t index = 0; index < 17; ++index) {
+    destination[index] = record[0x26B + index];
+  }
+  return destination + 17;
 }
 
 void decrement_record_key_binding_40d955(
