@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 
 add_library(caocao_core
+  src/native/action_chance.cpp
   src/native/action_candidates.cpp
   src/native/action_eligibility.cpp
   src/native/action_selection.cpp
@@ -635,6 +636,16 @@ if(BUILD_TESTING)
   target_compile_definitions(action_stats_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_stats COMMAND action_stats_test)
+
+  add_executable(action_chance_probe
+    tests/support/action_chance_probe.cpp)
+  target_link_libraries(action_chance_probe PRIVATE caocao_core)
+
+  add_executable(action_chance_test tests/action_chance_test.cpp)
+  target_link_libraries(action_chance_test PRIVATE caocao_core)
+  target_compile_definitions(action_chance_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_chance COMMAND action_chance_test)
 
   add_executable(action_scores_probe
     tests/support/action_scores_probe.cpp)

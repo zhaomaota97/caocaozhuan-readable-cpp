@@ -942,6 +942,14 @@ The first five reproduce the class-zero through class-four record writers,
 including the separate 400 and 300 limits. The unit-stat selectors preserve the
 action-index lookup, native quality-band adjustment and final 400 clamp.
 
+The action-chance function `0x0043F84D` adds one differential-verified
+function. The native trace confirms that it reads the class once for the
+`< 0x1B` gate and again for table selection, obtains the coordinate pointer at
+unit-record offset `+6`, looks up the map action byte, indexes the
+`0x4AE4E0 + class * 0x3C` table and converts the selected `0xFF` sentinel to
+zero. Fifteen snapshots cover both class reads, the un-rechecked second class,
+table row selection, action-code boundaries and the sentinel mapping.
+
 The action-priority function `0x0043B73F` adds one differential-verified
 function. Its reconstruction preserves swapped source/target resolution,
 target validation, the target-mask fast path, combined strength banding with

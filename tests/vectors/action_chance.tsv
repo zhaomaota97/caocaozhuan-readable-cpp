@@ -1,0 +1,16 @@
+case	expected	first_class	second_class	tile_code	table_value
+class_1b_gate	00000000	1b	00	00	7f
+class_ff_gate	00000000	ff	00	00	7f
+class_00_00	00000000	00	00	00	00
+class_00_7f	0000007f	00	00	7f	7f
+class_00_ff_maps_zero	00000000	00	00	ff	ff
+class_00_fe	000000fe	00	00	01	fe
+second_class_selects_row	00000042	00	1b	02	42
+second_class_not_rechecked	00000043	1a	ff	03	43
+first_class_gate_uses_low_byte	00000008	1a	00	04	08
+action_code_zero	00000009	00	00	00	09
+action_code_3b	0000000a	00	00	3b	0a
+action_code_3c	0000000b	00	00	3c	0b
+action_code_fe	0000000c	00	00	fe	0c
+action_code_ff	0000000d	00	00	ff	0d
+class_1a	0000000e	1a	00	05	0e
