@@ -3,6 +3,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/image_memory.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/native_object.hpp>
@@ -1055,6 +1056,87 @@ void initialize_surface_palette_47cd4f() noexcept {
   write_renderer_u32(0x004b8bd8U, 0U);
 }
 
+void refresh_surface_rectangle_47d340() noexcept {
+  const std::uint32_t index = global_4bd044;
+  const std::uint32_t width =
+      read_renderer_u32(advance_address(0x004b9220U, index));
+  const std::uint32_t height =
+      read_renderer_u32(advance_address(0x004b9ae0U, index));
+  const std::uint32_t fill_height = height + 0x10U;
+  const std::uint32_t draw_base = read_renderer_u32(0x004ba21cU);
+  const std::uint32_t mode =
+      read_renderer_u32(advance_address(0x004b88b8U, index));
+  fill_image_47f5f9(
+      std::bit_cast<std::int32_t>(width),
+      std::bit_cast<std::int32_t>(fill_height),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(draw_base)),
+      std::bit_cast<std::int32_t>(mode));
+  add_surface_dirty_rectangle_47c883(
+      0, 0, std::bit_cast<std::int32_t>(width),
+      std::bit_cast<std::int32_t>(height));
+}
+
+void initialize_renderer_surfaces_47cf49() noexcept {
+  const std::uint32_t original_index = global_4bd044;
+  const std::uint32_t count = global_4bc028;
+  const std::uint32_t fill_count = count & 0x3fffffffU;
+  if (std::bit_cast<std::int32_t>(count) > 0) {
+    for (std::uint32_t index = 0; index < fill_count; ++index) {
+      write_renderer_u32(advance_address(0x004b8278U, index), 0x0fU);
+      write_renderer_u32(advance_address(0x004b8408U, index), 0x10U);
+      write_renderer_u32(advance_address(0x004b80e8U, index), 0x1fU);
+      write_renderer_u32(advance_address(0x004b93b8U, index), 0x10U);
+      write_renderer_u32(advance_address(0x004b9c70U, index), 0x1fU);
+      write_renderer_u32(advance_address(0x004b75c0U, index), 0U);
+      write_renderer_u32(advance_address(0x004ba3e0U, index), 0U);
+      write_renderer_u32(advance_address(0x004ba228U, index), 4U);
+      write_renderer_u32(advance_address(0x004b88b8U, index), 3U);
+      write_renderer_u32(advance_address(0x004b7a90U, index), 0U);
+      write_renderer_u32(advance_address(0x004b7c20U, index), 0U);
+    }
+
+    for (std::uint32_t index = 0; index < fill_count; ++index) {
+      const std::uint32_t width =
+          read_renderer_u32(advance_address(0x004b9220U, index));
+      const std::uint32_t height =
+          read_renderer_u32(advance_address(0x004b9ae0U, index));
+      const std::uint32_t right = width - 1U;
+      const std::uint32_t bottom = height - 1U;
+      write_renderer_u32(advance_address(0x004b8be0U, index * 4U), 0U);
+      write_renderer_u32(advance_address(0x004b8be4U, index * 4U), 0U);
+      write_renderer_u32(advance_address(0x004b8be8U, index * 4U), right);
+      write_renderer_u32(advance_address(0x004b8becU, index * 4U), bottom);
+      write_clip_u32(advance_address(0x004bd120U, index * 4U), 0U);
+      write_clip_u32(advance_address(0x004bd124U, index * 4U), 0U);
+      write_clip_u32(advance_address(0x004bd128U, index * 4U), right);
+      write_clip_u32(advance_address(0x004bd12cU, index * 4U), bottom);
+      write_renderer_u32(advance_address(0x004b7dc8U, index), width);
+      write_renderer_u32(advance_address(0x004b7f58U, index), height);
+      write_renderer_u32(advance_address(0x004b8598U, index * 2U), 0U);
+      write_renderer_u32(advance_address(0x004b859cU, index * 2U), 0U);
+    }
+  }
+
+  write_renderer_u32(0x004ba3b8U, 0U);
+  write_renderer_u32(0x004ba210U, 0U);
+  clear_input_queue_47cf49();
+
+  if (std::bit_cast<std::int32_t>(count) > 0) {
+    for (std::uint32_t index = 0;
+         index < global_4bc028; ++index) {
+      select_surface_draw_base_47cae3(
+          std::bit_cast<std::int32_t>(index));
+      refresh_surface_rectangle_47d340();
+    }
+  }
+  select_surface_draw_base_47cae3(
+      std::bit_cast<std::int32_t>(original_index));
+  show_window(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+          read_surface_window(0x004bbe80U))),
+      5);
+}
+
 namespace {
 
 std::int32_t add_wrapped(std::int32_t left, std::int32_t right) noexcept {
@@ -1164,6 +1246,80 @@ SurfaceUpdateSnapshot surface_update_snapshot() noexcept {
       std::bit_cast<std::int32_t>(read_renderer_u32(0x004b7a90U + offset)),
       std::bit_cast<std::int32_t>(read_renderer_u32(0x004b7c20U + offset)),
       read_renderer_u32(0x004ba21cU)};
+}
+
+SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
+  SurfaceInitializationSnapshot snapshot{};
+  snapshot.selected_index_4bd044 = global_4bd044;
+  snapshot.surface_count_4bc028 = global_4bc028;
+  snapshot.draw_base_4ba21c = read_renderer_u32(0x004ba21cU);
+  snapshot.state_4ba3b8 = read_renderer_u32(0x004ba3b8U);
+  snapshot.state_4ba210 = read_renderer_u32(0x004ba210U);
+  for (std::size_t index = 0; index < kSurfaceSnapshotCapacity; ++index) {
+    const auto word = static_cast<std::uint32_t>(index);
+    snapshot.widths_4b9220[index] =
+        read_renderer_u32(advance_address(0x004b9220U, word));
+    snapshot.heights_4b9ae0[index] =
+        read_renderer_u32(advance_address(0x004b9ae0U, word));
+    snapshot.modes_4b88b8[index] =
+        read_renderer_u32(advance_address(0x004b88b8U, word));
+    snapshot.masks_4b8278[index] =
+        read_renderer_u32(advance_address(0x004b8278U, word));
+    snapshot.primary_states_4ba3e0[index] =
+        read_renderer_u32(advance_address(0x004ba3e0U, word));
+    snapshot.secondary_states_4b75c0[index] =
+        read_renderer_u32(advance_address(0x004b75c0U, word));
+    snapshot.primary_colors_4b9c70[index] =
+        read_renderer_u32(advance_address(0x004b9c70U, word));
+    snapshot.primary_tails_4b93b8[index] =
+        read_renderer_u32(advance_address(0x004b93b8U, word));
+    snapshot.secondary_colors_4b80e8[index] =
+        read_renderer_u32(advance_address(0x004b80e8U, word));
+    snapshot.secondary_tails_4b8408[index] =
+        read_renderer_u32(advance_address(0x004b8408U, word));
+    snapshot.dirty_x_4b7dc8[index] =
+        read_renderer_u32(advance_address(0x004b7dc8U, word));
+    snapshot.dirty_y_4b7f58[index] =
+        read_renderer_u32(advance_address(0x004b7f58U, word));
+    snapshot.dirty_width_4b7a90[index] =
+        read_renderer_u32(advance_address(0x004b7a90U, word));
+    snapshot.dirty_height_4b7c20[index] =
+        read_renderer_u32(advance_address(0x004b7c20U, word));
+    snapshot.objects_4b7750[index] =
+        read_renderer_u32(advance_address(0x004b7750U, word));
+    snapshot.surfaces_4b9948[index] =
+        read_renderer_u32(advance_address(0x004b9948U, word));
+    snapshot.windows_4bbe80[index] =
+        read_surface_window(advance_address(0x004bbe80U, word));
+    snapshot.offsets_x_4b8598[index] =
+        read_renderer_u32(advance_address(0x004b8598U, word * 2U));
+    snapshot.offsets_y_4b859c[index] =
+        read_renderer_u32(advance_address(0x004b859cU, word * 2U));
+    snapshot.clip_left_4bd120[index] =
+        read_clip_u32(advance_address(0x004bd120U, word * 4U));
+    snapshot.clip_top_4bd124[index] =
+        read_clip_u32(advance_address(0x004bd124U, word * 4U));
+    snapshot.clip_right_4bd128[index] =
+        read_clip_u32(advance_address(0x004bd128U, word * 4U));
+    snapshot.clip_bottom_4bd12c[index] =
+        read_clip_u32(advance_address(0x004bd12cU, word * 4U));
+    snapshot.rect_x_4b8be0[index] =
+        read_renderer_u32(advance_address(0x004b8be0U, word * 4U));
+    snapshot.rect_y_4b8be4[index] =
+        read_renderer_u32(advance_address(0x004b8be4U, word * 4U));
+    snapshot.rect_width_4b8be8[index] =
+        read_renderer_u32(advance_address(0x004b8be8U, word * 4U));
+    snapshot.rect_height_4b8bec[index] =
+        read_renderer_u32(advance_address(0x004b8becU, word * 4U));
+    snapshot.values_4ba228[index] =
+        read_renderer_u32(advance_address(0x004ba228U, word));
+  }
+  const auto input_queue = input_queue_state_snapshot();
+  snapshot.input_queue_count_4bc01c = input_queue.count;
+  snapshot.input_queue_write_4bc020 = input_queue.write_index;
+  snapshot.input_queue_read_4bc024 = input_queue.read_index;
+  snapshot.input_queue_values_4ba3c0 = input_queue.values;
+  return snapshot;
 }
 
 PaletteSnapshot palette_snapshot() noexcept {

@@ -102,6 +102,48 @@ struct PaletteSnapshot {
   std::array<std::uint8_t, 0x400> native_entries_4b9e10;
 };
 
+constexpr std::size_t kSurfaceSnapshotCapacity = 16;
+
+struct SurfaceInitializationSnapshot {
+  std::uint32_t selected_index_4bd044;
+  std::uint32_t surface_count_4bc028;
+  std::uint32_t draw_base_4ba21c;
+  std::uint32_t state_4ba3b8;
+  std::uint32_t state_4ba210;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> widths_4b9220;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> heights_4b9ae0;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> modes_4b88b8;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> masks_4b8278;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> primary_states_4ba3e0;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> secondary_states_4b75c0;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> primary_colors_4b9c70;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> primary_tails_4b93b8;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> secondary_colors_4b80e8;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> secondary_tails_4b8408;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> dirty_x_4b7dc8;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> dirty_y_4b7f58;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> dirty_width_4b7a90;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> dirty_height_4b7c20;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> objects_4b7750;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> surfaces_4b9948;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> windows_4bbe80;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> offsets_x_4b8598;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> offsets_y_4b859c;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> clip_left_4bd120;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> clip_top_4bd124;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> clip_right_4bd128;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> clip_bottom_4bd12c;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> rect_x_4b8be0;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> rect_y_4b8be4;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> rect_width_4b8be8;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> rect_height_4b8bec;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> values_4ba228;
+  std::uint32_t input_queue_count_4bc01c;
+  std::uint32_t input_queue_write_4bc020;
+  std::uint32_t input_queue_read_4bc024;
+  std::array<std::uint16_t, kSurfaceSnapshotCapacity> input_queue_values_4ba3c0;
+};
+
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 std::uint32_t clear_global_4bcb88() noexcept;
 std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept;
@@ -171,8 +213,11 @@ void rebuild_black_reserved_palette_47f56c() noexcept;
 void rebuild_surface_palette_47c754(
     std::int32_t first, std::int32_t count) noexcept;
 void initialize_surface_palette_47cd4f() noexcept;
+void refresh_surface_rectangle_47d340() noexcept;
+void initialize_renderer_surfaces_47cf49() noexcept;
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept;
 PaletteSnapshot palette_snapshot() noexcept;
+SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept;
 void expand_draw_palette_47d38d(
     std::uint32_t ignored, std::int32_t count,
     const std::uint8_t* source) noexcept;

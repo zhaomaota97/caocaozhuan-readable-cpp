@@ -21,6 +21,8 @@
 | `0x0047CAE3` | Select an in-range surface and load its bitmap-bits pointer into draw base `0x4BA21C` | `select_surface_draw_base_47cae3` | `differential-verified` |
 | `0x0047C754` | Rebuild the active palette, synchronize legacy DIB color tables and invalidate the selected window only when `RealizePalette` reports changes | `rebuild_surface_palette_47c754` | `differential-verified` |
 | `0x0047CD4F` | Initialize the native 256-entry color cube, rebuild its reserved-entry palette and normalize the realized palette into the packed RGB block | `initialize_surface_palette_47cd4f` | `differential-verified` |
+| `0x0047CF49` | Initialize the complete surface arrays, clear input and draw state, refresh every surface and show the first native window | `initialize_renderer_surfaces_47cf49` | `differential-verified` |
+| `0x0047D340` | Fill the selected surface and merge its full width/height rectangle into the dirty extent | `refresh_surface_rectangle_47d340` | `differential-verified` |
 | `0x0047F445` | Build a system-reserved logical palette from the selected palette range and preserve the `CreatePalette` return handle | `allocate_system_palette_47f445` | `differential-verified` |
 | `0x0047F56C` | Select and realize an all-black reserved-entry palette, restore the previous palette and delete the restored object | `rebuild_black_reserved_palette_47f56c` | `differential-verified` |
 | `0x00484ED0` | Tail-dispatch `RtlUnwind` with all four stdcall arguments | `rtl_unwind_484ed0` | `differential-verified` |

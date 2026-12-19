@@ -33,6 +33,8 @@ using GetDeviceCapsEntry = std::int32_t(__stdcall*)(
 using InvalidateRectEntry = std::int32_t(__stdcall*)(
     void* window, const void* rectangle, std::int32_t erase);
 using UpdateWindowEntry = std::int32_t(__stdcall*)(void* window);
+using ShowWindowEntry = std::int32_t(__stdcall*)(void* window,
+                                                 std::int32_t command);
 using ImageListDestroyEntry = std::int32_t(__stdcall*)(void* image_list);
 using ImageListGetIconEntry = void*(__stdcall*)(
     void* image_list, std::int32_t index, std::uint32_t flags);
@@ -76,6 +78,8 @@ void set_invalidate_rect_entry(InvalidateRectEntry entry) noexcept;
 InvalidateRectEntry get_invalidate_rect_entry() noexcept;
 void set_update_window_entry(UpdateWindowEntry entry) noexcept;
 UpdateWindowEntry get_update_window_entry() noexcept;
+void set_show_window_entry(ShowWindowEntry entry) noexcept;
+ShowWindowEntry get_show_window_entry() noexcept;
 void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept;
 ImageListDestroyEntry get_image_list_destroy_entry() noexcept;
 void set_image_list_get_icon_entry(ImageListGetIconEntry entry) noexcept;
@@ -129,6 +133,7 @@ std::int32_t get_device_caps(void* device_context,
 std::int32_t invalidate_rect(void* window, const void* rectangle,
                              std::int32_t erase) noexcept;
 std::int32_t update_window(void* window) noexcept;
+std::int32_t show_window(void* window, std::int32_t command) noexcept;
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept;
 // The native routines are thiscall members. A free-function __fastcall
 // preserves ECX as the object pointer; EDX has no native meaning and is

@@ -98,6 +98,11 @@ std::int32_t __stdcall system_update_window(void* window) noexcept {
   return ::UpdateWindow(static_cast<HWND>(window));
 }
 
+std::int32_t __stdcall system_show_window(
+    void* window, std::int32_t command) noexcept {
+  return ::ShowWindow(static_cast<HWND>(window), command);
+}
+
 std::int32_t __stdcall system_image_list_destroy(void* image_list) noexcept {
   return ::ImageList_Destroy(static_cast<HIMAGELIST>(image_list));
 }
@@ -184,6 +189,7 @@ GetSystemPaletteEntriesEntry get_system_palette_entries_entry =
 GetDeviceCapsEntry get_device_caps_entry = &system_get_device_caps;
 InvalidateRectEntry invalidate_rect_entry = &system_invalidate_rect;
 UpdateWindowEntry update_window_entry = &system_update_window;
+ShowWindowEntry show_window_entry = &system_show_window;
 ImageListDestroyEntry image_list_destroy_entry = &system_image_list_destroy;
 ImageListGetIconEntry image_list_get_icon_entry = &system_image_list_get_icon;
 ImageListDrawEntry image_list_draw_entry = &system_image_list_draw;
@@ -311,6 +317,14 @@ void set_update_window_entry(UpdateWindowEntry entry) noexcept {
 
 UpdateWindowEntry get_update_window_entry() noexcept {
   return update_window_entry;
+}
+
+void set_show_window_entry(ShowWindowEntry entry) noexcept {
+  show_window_entry = entry;
+}
+
+ShowWindowEntry get_show_window_entry() noexcept {
+  return show_window_entry;
 }
 
 void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept {
@@ -488,6 +502,10 @@ std::int32_t invalidate_rect(
 
 std::int32_t update_window(void* window) noexcept {
   return update_window_entry(window);
+}
+
+std::int32_t show_window(void* window, std::int32_t command) noexcept {
+  return show_window_entry(window, command);
 }
 
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept {

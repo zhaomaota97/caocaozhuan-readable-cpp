@@ -61,6 +61,12 @@ void set_differential_input_queue_value(std::uint32_t address,
   }
 }
 
+void clear_input_queue_47cf49() noexcept {
+  queue_count = 0;
+  queue_write_index = 0;
+  queue_read_index = 0;
+}
+
 InputQueueSnapshot input_queue_state_snapshot() noexcept {
   return {queue_count, queue_write_index, queue_read_index, queue_values};
 }

@@ -278,3 +278,21 @@ python tools/run_palette_rebuild_differential.py `
   --cxx-probe build-win32\Release\palette_rebuild_probe.exe `
   --output verification\native-palette-rebuild.json
 ```
+
+The surface-initialization suite covers `0x0047D340` and `0x0047CF49`. It
+replaces `GetObjectA` and `ShowWindow` with ordered recording callbacks and
+uses controlled bitmap buffers for the selected surface draw bases. Six vectors
+compare every one of the sixteen surface slots, all clip and rectangle arrays,
+dirty extents, draw-base selection, queue count/read/write preservation,
+actual framebuffer contents and platform event order. Cases cover a normal
+rectangle fill, the mode-7 zero fill, zero width, zero surfaces, a valid final
+surface selection and an out-of-range final selection that preserves the last
+refreshed surface:
+
+```powershell
+python tools/run_surface_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_initialization_probe.exe `
+  --output verification\native-surface-initialization.json
+```
