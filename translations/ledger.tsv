@@ -720,3 +720,5 @@ address	state	source	behaviour
 0x004845C0	differential-verified	src/native/startup_heap.cpp	Grow or shrink an allocated run within one page and adjust its descriptor
 0x00463E95	differential-verified	src/native/wrapper_helpers.cpp	Decrement the signed object counter, clamp it to zero and dispatch vtable offset 0x40 at non-positive values
 0x00464D2B	differential-verified	src/native/wrapper_helpers.cpp	Store the value or -1 according to the selector and dispatch the original value through vtable offset 0x3C
+0x004680B2	differential-verified	src/native/dialog_entry.cpp	Store the parent window and open configuration dialog resource 0x145 with procedure 0x46D00B and this as LPARAM
+0x0046A9CD	differential-verified	src/native/dialog_entry.cpp	Store the parent window and open dialog resource 0x147 with procedure 0x46CE1C and this as LPARAM

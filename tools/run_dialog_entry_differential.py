@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+import threading
+from pathlib import Path
+
+import frida
+import pefile
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'dialog_entry.tsv'
+REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
+
+FRIDA_SOURCE = r'''
+const vectors = __VECTORS__;
+const keepAlive = [];
+const moduleBase = Process.getModuleByName('Ekd5.exe').base;
+const captured = {
+  calls: 0,
+  instance: 0,
+  parent: 0,
+  template: 0,
+  procedure: 0,
+  parameter: 0,
+};
+let currentVector = null;
+
+function muteNativeAudioImports() {
+  const noAudio = new NativeCallback(() => 0, 'int', [], 'mscdecl');
+  const noSound = new NativeCallback(
+      () => 0, 'int', ['pointer', 'uint'], 'stdcall');
+  const noMci = new NativeCallback(
+      () => 0, 'int', ['uint', 'uint', 'uint', 'uint'], 'stdcall');
+  keepAlive.push(noAudio, noSound, noMci);
+
+  const ntHeaders = moduleBase.add(moduleBase.add(0x3c).readU32()).add(4);
+  const optionalHeader = ntHeaders.add(20);
+  const importDirectory = optionalHeader.add(0x60 + 8);
+  const importRva = importDirectory.readU32();
+  if (importRva === 0) throw new Error('Ekd5.exe has no import directory');
+
+  for (let descriptor = moduleBase.add(importRva); ; descriptor = descriptor.add(20)) {
+    const nameRva = descriptor.add(12).readU32();
+    if (nameRva === 0) break;
+    const dllName = moduleBase.add(nameRva).readUtf8String().toLowerCase();
+    if (dllName !== 'winmm.dll' && dllName !== 'koeicda.dll') continue;
+
+    const lookupRva = descriptor.readU32();
+    const firstThunkRva = descriptor.add(16).readU32();
+    const lookup = moduleBase.add(lookupRva !== 0 ? lookupRva : firstThunkRva);
+    const iat = moduleBase.add(firstThunkRva);
+    for (let index = 0; ; index += 1) {
+      const thunk = lookup.add(index * 4).readU32();
+      if (thunk === 0) break;
+      let replacement = noAudio;
+      if (dllName === 'winmm.dll') {
+        if ((thunk & 0x80000000) !== 0) {
+          throw new Error('unexpected WINMM ordinal import');
+        }
+        const importedName = moduleBase.add((thunk & 0x7FFFFFFF) + 2)
+            .readUtf8String();
+        replacement = importedName === 'sndPlaySoundA' ? noSound : noMci;
+      }
+      iat.add(index * 4).writePointer(replacement);
+    }
+  }
+}
+
+function recordDialogBox(instance, templateName, parent, procedure, parameter) {
+  captured.calls += 1;
+  captured.instance = instance.toUInt32();
+  captured.parent = parent.toUInt32();
+  captured.template = templateName.toUInt32();
+  captured.procedure = procedure.toUInt32();
+  captured.parameter = parameter.toUInt32();
+  return currentVector.return_value | 0;
+}
+
+muteNativeAudioImports();
+const dialogReplacement = new NativeCallback(
+    recordDialogBox, 'int',
+    ['pointer', 'pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
+keepAlive.push(dialogReplacement);
+const dialogIat = moduleBase.add(__IAT_RVA__);
+Memory.protect(dialogIat, Process.pointerSize, 'rw-');
+dialogIat.writePointer(dialogReplacement);
+
+function makeWrapper(address, argc, calleeCleanup) {
+  const trampoline = Memory.alloc(32);
+  const code = [0x55, 0x89, 0xE5, 0x51];
+  for (let index = argc - 1; index >= 0; index--) {
+    code.push(0xFF, 0x75, 0x0C + index * 4);
+  }
+  code.push(0x8B, 0x4D, 0x08);
+  const callOffset = code.length;
+  code.push(0xE8, 0, 0, 0, 0);
+  const nextOffset = code.length;
+  const wrapperCleanup = argc * 4 - calleeCleanup;
+  if (wrapperCleanup !== 0) {
+    if (wrapperCleanup > 0x7f) throw new Error('wrapper cleanup is too large');
+    code.push(0x83, 0xC4, wrapperCleanup);
+  }
+  code.push(0x59, 0xC9, 0xC3);
+  Memory.patchCode(trampoline, code.length, cursor => cursor.writeByteArray(code));
+  const target = moduleBase.add(address - 0x400000);
+  trampoline.add(callOffset + 1).writeS32(
+      target.sub(trampoline.add(nextOffset)).toInt32());
+  const wrapper = new NativeFunction(
+      trampoline, 'uint32',
+      ['pointer', 'uint32', 'uint32', 'uint32', 'uint32', 'uint32', 'uint32',
+       'uint32']);
+  keepAlive.push(trampoline, wrapper);
+  return wrapper;
+}
+
+const configuration = makeWrapper(0x4680B2, 2, 8);
+const alternative = makeWrapper(0x46A9CD, 2, 8);
+
+function hex8(value) {
+  return (value >>> 0).toString(16).padStart(8, '0');
+}
+
+function snapshot(vector) {
+  currentVector = vector;
+  captured.calls = 0;
+  captured.instance = 0;
+  captured.parent = 0;
+  captured.template = 0;
+  captured.procedure = 0;
+  captured.parameter = 0;
+  const object = Memory.alloc(0x100);
+  object.writeByteArray(Array(0x100).fill(0));
+  if (vector.function === 0x004680B2) {
+    configuration(object, vector.instance, vector.parent,
+                  0, 0, 0, 0, 0);
+  } else if (vector.function === 0x0046A9CD) {
+    alternative(object, vector.instance, vector.parent,
+                0, 0, 0, 0, 0);
+  } else {
+    throw new Error('unknown vector function: ' + vector.name);
+  }
+  const fieldOffset = vector.function === 0x004680B2 ? 0x54 : 0x04;
+  const field = object.add(fieldOffset).readU32();
+  const expectedTemplate = vector.function === 0x004680B2 ? 0x145 : 0x147;
+  const expectedProcedure =
+      vector.function === 0x004680B2 ? 0x0046D00B : 0x0046CE1C;
+  keepAlive.push(object);
+  return `name=${vector.name} field=${hex8(field)} calls=${captured.calls} ` +
+         `instance=${captured.instance === vector.instance ? 1 : 0} ` +
+         `parent=${captured.parent === vector.parent ? 1 : 0} ` +
+         `object=${captured.parameter === object.toUInt32() ? 1 : 0} ` +
+         `lparam=${captured.parameter === object.toUInt32() ? 1 : 0} ` +
+         `template=${hex8(captured.template)} expected=${hex8(expectedTemplate)} ` +
+         `procedure=${hex8(captured.procedure)} expected=${hex8(expectedProcedure)}`;
+}
+
+Interceptor.attach(moduleBase.add(0x483BC0 - 0x400000), {
+  onLeave() {
+    try {
+      send({rows: vectors.map(snapshot), done: true});
+    } catch (error) {
+      send({error: String(error && error.stack || error)});
+    }
+    this.context.eip = this.returnAddress;
+    this.context.esp = this.context.esp.add(4);
+  }
+});
+'''
+
+
+def load_vectors(path):
+    rows = []
+    with path.open(newline='', encoding='utf-8') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            rows.append({
+                'name': row['case'],
+                'function': int(row['function'], 16),
+                'instance': int(row['instance'], 16),
+                'parent': int(row['parent'], 16),
+                'return_value': int(row['return_value'], 16),
+            })
+    if not rows:
+        raise ValueError('differential vector file is empty')
+    return rows
+
+
+def load_reference_digest():
+    modules = json.loads(REFERENCE_MODULES.read_text(encoding='utf-8'))
+    for module in modules['modules']:
+        if module['file'] == 'Ekd5.exe':
+            return module['sha256']
+    raise RuntimeError('Ekd5.exe is absent from the reference manifest')
+
+
+def find_dialog_iat(executable):
+    image = pefile.PE(str(executable), fast_load=True)
+    image.parse_data_directories(
+        directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
+    for module in image.DIRECTORY_ENTRY_IMPORT:
+        for imported in module.imports:
+            if imported.name == b'DialogBoxParamA':
+                return imported.address - image.OPTIONAL_HEADER.ImageBase
+    raise RuntimeError('DialogBoxParamA import is absent')
+
+
+def run_native(vectors, executable, cwd):
+    finished = threading.Event()
+    payloads = []
+    errors = []
+
+    def on_message(message, _data):
+        if message.get('type') == 'error':
+            errors.append(message.get('description', 'native worker failed'))
+            finished.set()
+            return
+        if message.get('type') != 'send':
+            return
+        payload = message.get('payload', {})
+        if 'error' in payload:
+            errors.append(payload['error'])
+            finished.set()
+        elif payload.get('done'):
+            payloads.append(payload)
+            finished.set()
+
+    source = (FRIDA_SOURCE
+              .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
+              .replace('__IAT_RVA__', hex(find_dialog_iat(executable))))
+    device = frida.get_local_device()
+    pid = device.spawn([str(executable)], cwd=str(cwd), stdio='pipe')
+    session = None
+    try:
+        session = device.attach(pid)
+        script = session.create_script(source)
+        script.on('message', on_message)
+        script.load()
+        device.resume(pid)
+        if not finished.wait(30):
+            raise RuntimeError('dialog entry worker produced no snapshot')
+        if errors:
+            raise RuntimeError(errors[0])
+        return payloads[0]['rows']
+    finally:
+        if session is not None:
+            session.detach()
+        try:
+            device.kill(pid)
+        except frida.ProcessNotFoundError:
+            pass
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--exe', type=Path, required=True)
+    parser.add_argument('--working-directory', type=Path)
+    parser.add_argument('--cxx-probe', type=Path, required=True)
+    parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+
+    executable = args.exe.resolve()
+    cwd = (args.working_directory or executable.parent).resolve()
+    probe = args.cxx_probe.resolve()
+    vectors = load_vectors(args.vectors.resolve())
+    digest = hashlib.sha256(executable.read_bytes()).hexdigest()
+    if digest != load_reference_digest():
+        raise ValueError('Ekd5.exe digest does not match the reference manifest')
+
+    native_rows = run_native(vectors, executable, cwd)
+    completed = subprocess.run(
+        [str(probe), str(args.vectors.resolve())], check=True,
+        capture_output=True, text=True, encoding='utf-8')
+    cxx_rows = completed.stdout.splitlines()
+    if cxx_rows != native_rows:
+        for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):
+            if expected != actual:
+                print(f'mismatch at row {index}: C++={expected!r} native={actual!r}')
+                break
+        if len(cxx_rows) != len(native_rows):
+            print(f'row count mismatch: C++={len(cxx_rows)} native={len(native_rows)}')
+        return 1
+
+    output_digest = hashlib.sha256(
+        ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps({
+            'schemaVersion': 1,
+            'suite': 'dialog-entry',
+            'nativeImage': 'Ekd5.exe',
+            'nativeImageSha256': digest,
+            'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
+            'vectorCount': len(vectors),
+            'outputSha256': output_digest,
+            'functions': ['0x004680B2', '0x0046A9CD'],
+        }, indent=2) + '\n', encoding='utf-8')
+    print(f'PASS: {len(vectors)} dialog entry snapshots match')
+    print('output sha256: ' + output_digest)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

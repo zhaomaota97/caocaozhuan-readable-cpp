@@ -5,6 +5,7 @@ project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 add_library(caocao_core
   src/native/exact_helpers.cpp
   src/native/character_output.cpp
+  src/native/dialog_entry.cpp
   src/native/game_globals.cpp
   src/native/game_lookup_tables.cpp
   src/native/game_record.cpp
@@ -26,6 +27,9 @@ add_library(caocao_core
 
 target_include_directories(caocao_core PUBLIC include)
 target_compile_features(caocao_core PUBLIC cxx_std_20)
+if(WIN32)
+  target_link_libraries(caocao_core PUBLIC user32)
+endif()
 
 if(MSVC)
   target_compile_options(caocao_core PRIVATE /W4 /WX /permissive-)
@@ -168,6 +172,10 @@ if(BUILD_TESTING)
     add_executable(vtable_dispatch_probe
       tests/support/vtable_dispatch_probe.cpp)
     target_link_libraries(vtable_dispatch_probe PRIVATE caocao_core)
+
+    add_executable(dialog_entry_probe
+      tests/support/dialog_entry_probe.cpp)
+    target_link_libraries(dialog_entry_probe PRIVATE caocao_core)
   endif()
 
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)
@@ -181,6 +189,10 @@ if(BUILD_TESTING)
   add_executable(native_object_test tests/native_object_test.cpp)
   target_link_libraries(native_object_test PRIVATE caocao_core)
   add_test(NAME native_object COMMAND native_object_test)
+
+  add_executable(dialog_entry_test tests/dialog_entry_test.cpp)
+  target_link_libraries(dialog_entry_test PRIVATE caocao_core)
+  add_test(NAME dialog_entry COMMAND dialog_entry_test)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # These cases exercise native 32-bit object-pointer layouts directly.

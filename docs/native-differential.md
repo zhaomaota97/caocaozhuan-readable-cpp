@@ -112,3 +112,17 @@ python tools/run_vtable_dispatch_differential.py `
   --cxx-probe build-win32\Release\vtable_dispatch_probe.exe `
   --output verification\native-vtable-dispatch.json
 ```
+
+The dialog-entry suite replaces the native `DialogBoxParamA` IAT slot and the
+C++ boundary entry with recording callbacks. It verifies both parent-field
+offsets, null and nonzero parents, instance handles, integer resource templates,
+dialog procedures, `this` as the LPARAM and the callee-cleanup calling
+convention. Run it with:
+
+```powershell
+python tools/run_dialog_entry_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\dialog_entry_probe.exe `
+  --output verification\native-dialog-entry.json
+```

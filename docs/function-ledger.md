@@ -4,6 +4,8 @@
 | --- | --- | --- | --- |
 | `0x00463E95` | Decrement the signed object counter, clamp it to zero and dispatch vtable offset `0x40` at non-positive values | `decrement_and_dispatch_463e95` | `differential-verified` |
 | `0x00464D2B` | Store the value or `-1` according to the selector and dispatch the original value through vtable offset `0x3C` | `store_and_dispatch_464d2b` | `differential-verified` |
+| `0x004680B2` | Open configuration dialog resource `0x145` with procedure `0x46D00B`, storing the parent and passing `this` as LPARAM | `open_configuration_dialog_4680b2` | `differential-verified` |
+| `0x0046A9CD` | Open dialog resource `0x147` with procedure `0x46CE1C`, storing the parent and passing `this` as LPARAM | `open_alternative_dialog_46a9cd` | `differential-verified` |
 | `0x0040EB54` | Wrap the text-layout X coordinate into the inclusive horizontal range | `move_text_x` | `differential-verified` |
 | `0x0040EB97` | Clamp the unsigned text-layout Y coordinate to the bottom bound | `move_text_y` | `differential-verified` |
 | `0x0040EBD7` | Move the text-layout cursor to X then Y | `move_text_to` | `differential-verified` |

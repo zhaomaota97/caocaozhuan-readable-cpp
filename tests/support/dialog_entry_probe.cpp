@@ -1,0 +1,162 @@
+#include <caocao/native/dialog_entry.hpp>
+
+#include <array>
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace {
+
+struct Vector {
+  std::string name;
+  std::uint32_t function;
+  std::uintptr_t instance;
+  std::uintptr_t parent;
+  std::uintptr_t return_value;
+};
+
+struct DialogCall {
+  void* expected_object = nullptr;
+  std::uintptr_t expected_instance = 0;
+  std::uintptr_t expected_parent = 0;
+  std::uint32_t calls = 0;
+  void* received_object = nullptr;
+  void* received_instance = nullptr;
+  void* received_parent = nullptr;
+  std::uintptr_t template_name = 0;
+  std::uintptr_t procedure = 0;
+  std::uintptr_t parameter = 0;
+};
+
+DialogCall* active_call = nullptr;
+
+std::intptr_t __stdcall record_dialog_call(
+    void* instance, const char* template_name, void* parent,
+    void* dialog_procedure, std::intptr_t parameter) noexcept {
+  auto& call = *active_call;
+  call.calls += 1U;
+  call.received_instance = instance;
+  call.received_parent = parent;
+  call.template_name = reinterpret_cast<std::uintptr_t>(template_name);
+  call.procedure = reinterpret_cast<std::uintptr_t>(dialog_procedure);
+  call.received_object = reinterpret_cast<void*>(parameter);
+  call.parameter = static_cast<std::uintptr_t>(parameter);
+  return static_cast<std::intptr_t>(0x12345678U);
+}
+
+std::uintptr_t parse_hex(const std::string& text) {
+  std::size_t consumed = 0;
+  const auto value = std::stoull(text, &consumed, 16);
+  if (consumed != text.size()) {
+    throw std::runtime_error("invalid hexadecimal vector value: " + text);
+  }
+  return static_cast<std::uintptr_t>(value);
+}
+
+std::vector<Vector> load_vectors(const char* path) {
+  std::ifstream stream(path);
+  if (!stream) throw std::runtime_error("cannot open vector file");
+
+  std::vector<Vector> vectors;
+  std::string line;
+  if (!std::getline(stream, line)) {
+    throw std::runtime_error("vector file is empty");
+  }
+  while (std::getline(stream, line)) {
+    if (line.empty()) continue;
+    std::array<std::string, 5> fields;
+    std::size_t start = 0;
+    for (std::size_t index = 0; index < fields.size(); ++index) {
+      const auto separator = line.find('\t', start);
+      fields[index] = line.substr(
+          start, separator == std::string::npos
+                     ? std::string::npos : separator - start);
+      if (index + 1U != fields.size()) {
+        if (separator == std::string::npos) {
+          throw std::runtime_error("malformed vector row: " + line);
+        }
+        start = separator + 1U;
+      }
+    }
+    vectors.push_back({
+        fields[0], static_cast<std::uint32_t>(parse_hex(fields[1])),
+        parse_hex(fields[2]), parse_hex(fields[3]), parse_hex(fields[4])});
+  }
+  return vectors;
+}
+
+void print_hex(std::uint32_t value) {
+  std::cout << std::hex << std::nouppercase << std::setfill('0')
+            << std::setw(8) << value << std::dec;
+}
+
+void run_vector(const Vector& vector) {
+  const auto previous = caocao::native::dialog_box_param_a_entry();
+  caocao::native::set_dialog_box_param_a_entry(&record_dialog_call);
+
+  std::array<std::uint8_t, 0x100> object{};
+  DialogCall call;
+  call.expected_object = object.data();
+  call.expected_instance = vector.instance;
+  call.expected_parent = vector.parent;
+  active_call = &call;
+  const auto instance = reinterpret_cast<void*>(vector.instance);
+  const auto parent = reinterpret_cast<void*>(vector.parent);
+  if (vector.function == 0x004680b2U) {
+    caocao::native::open_configuration_dialog_4680b2(
+        object.data(), instance, parent);
+  } else if (vector.function == 0x0046a9cdU) {
+    caocao::native::open_alternative_dialog_46a9cd(
+        object.data(), instance, parent);
+  } else {
+    throw std::runtime_error("unknown vector function: " + vector.name);
+  }
+  active_call = nullptr;
+  caocao::native::set_dialog_box_param_a_entry(previous);
+
+  const auto field_offset =
+      vector.function == 0x004680b2U ? 0x54U : 0x04U;
+  std::uintptr_t stored_parent = 0;
+  std::memcpy(&stored_parent, object.data() + field_offset,
+              sizeof(stored_parent));
+  const auto expected_template =
+      vector.function == 0x004680b2U ? 0x145U : 0x147U;
+  const auto expected_procedure =
+      vector.function == 0x004680b2U ? 0x0046d00bU : 0x0046ce1cU;
+
+  std::cout << "name=" << vector.name << " field=";
+  print_hex(static_cast<std::uint32_t>(stored_parent));
+  std::cout << " calls=" << call.calls << " instance="
+            << (reinterpret_cast<std::uintptr_t>(call.received_instance) ==
+                        call.expected_instance ? 1 : 0)
+            << " parent="
+            << (reinterpret_cast<std::uintptr_t>(call.received_parent) ==
+                        call.expected_parent ? 1 : 0)
+            << " object=" << (call.received_object == call.expected_object ? 1 : 0)
+            << " lparam="
+            << (call.parameter ==
+                        reinterpret_cast<std::uintptr_t>(call.expected_object)
+                    ? 1 : 0)
+            << " template=";
+  print_hex(static_cast<std::uint32_t>(call.template_name));
+  std::cout << " expected=";
+  print_hex(expected_template);
+  std::cout << " procedure=";
+  print_hex(static_cast<std::uint32_t>(call.procedure));
+  std::cout << " expected=";
+  print_hex(expected_procedure);
+  std::cout << '\n';
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (argc != 2) return 2;
+  for (const auto& vector : load_vectors(argv[1])) run_vector(vector);
+  return 0;
+}
