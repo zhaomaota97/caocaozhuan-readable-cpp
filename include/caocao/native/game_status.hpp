@@ -11,6 +11,7 @@ struct GameStatusSnapshot {
   std::array<std::uint8_t, 15> state_bytes_49efb0;
   std::array<std::uint8_t, 15> age_bytes_498060;
   std::array<std::uint8_t, 0x2000> objects_49cf68;
+  std::array<std::uint8_t, 0x40> sentinel_object_49efa8;
   std::array<std::uint16_t, 0x80> selected_object_offsets_49efc0;
   std::uint16_t selected_word_49cee4;
   std::uint16_t coordinate_x_49ced8;
@@ -20,6 +21,10 @@ struct GameStatusSnapshot {
 void age_game_status_slots_426f52(std::uint32_t target_slot) noexcept;
 void reset_game_status_objects_426bd5() noexcept;
 void reset_game_status_426c32() noexcept;
+void* __fastcall status_record_constructor_42aaf0(void* object) noexcept;
+void initialize_status_record_objects_426824() noexcept;
+void destroy_status_record_objects_426856() noexcept;
+void initialize_status_record_objects_and_register_exit_426815() noexcept;
 std::uint32_t reset_game_status_return_one_413652() noexcept;
 std::uint16_t select_highest_status_slot_427040() noexcept;
 void select_status_objects_427e77() noexcept;

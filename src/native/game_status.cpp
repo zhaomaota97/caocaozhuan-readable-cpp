@@ -1,8 +1,11 @@
 #include <caocao/native/game_status.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/fixed_exit_registrations.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -18,11 +21,13 @@ constexpr std::uint32_t kSelectedWordAddress = 0x0049cee4U;
 constexpr std::uint32_t kStatusWordTableAddress = 0x0049f1c0U;
 constexpr std::size_t kSlotCount = 15;
 constexpr std::size_t kObjectCount = 0x80;
+constexpr std::size_t kObjectStorageCount = 0x81;
 constexpr std::size_t kObjectStride = 0x40;
 
 std::array<std::uint8_t, kSlotCount> state_bytes_49efb0{};
 std::array<std::uint8_t, kSlotCount> age_bytes_498060{};
-std::array<std::uint8_t, kObjectCount * kObjectStride> objects_49cf68{};
+std::array<std::uint8_t, kObjectStorageCount * kObjectStride>
+    objects_49cf68{};
 std::array<std::uint16_t, kObjectCount> selected_object_offsets_49efc0{};
 std::uint16_t selected_word_49cee4 = 0xffffU;
 std::array<std::uint32_t, 2> coordinates_49ced8{};
@@ -31,6 +36,22 @@ StatusWordTable status_words_49f1c0{};
 bool overlaps(std::uint32_t base, std::size_t size, std::uint32_t address,
               std::size_t width) noexcept {
   return address >= base && address - base <= size - width;
+}
+
+void write_word(void* object, std::size_t offset,
+                std::uint16_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+void write_dword(void* object, std::size_t offset,
+                 std::uint32_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+ObjectDestructor trivial_object_destructor() noexcept {
+  return reinterpret_cast<ObjectDestructor>(&empty_thiscall_42b510);
 }
 
 }  // namespace
@@ -60,6 +81,50 @@ void reset_game_status_426c32() noexcept {
   fill_byte_426a3c(age_bytes_498060.data(), kSlotCount, 0U);
   reset_game_status_objects_426bd5();
   selected_word_49cee4 = 0xffffU;
+}
+
+void* __fastcall status_record_constructor_42aaf0(
+    void* object) noexcept {
+  store_u32_4728a0(object, 0);
+  write_word(object, 0x14U, 0);
+  write_word(object, 0x04U, 0);
+  write_word(object, 0x06U, 0);
+  write_word(object, 0x08U, 0);
+  write_word(object, 0x1aU, 0);
+  for (std::size_t offset = 0x1eU; offset <= 0x2cU; offset += 2U) {
+    write_word(object, offset, 0);
+  }
+  write_dword(object, 0x34U, byte_table_426871(0));
+  write_word(object, 0x2eU, 0);
+  write_word(object, 0x30U, 4);
+  write_word(object, 0x3cU, 0);
+  write_word(object, 0x3eU, 0);
+  write_word(object, 0x38U, 0);
+  write_word(object, 0x0aU, 3);
+  write_word(object, 0x0cU, 3);
+  write_word(object, 0x0eU, 1);
+  write_word(object, 0x00U, 0);
+  write_word(object, 0x02U, 0);
+  return object;
+}
+
+void initialize_status_record_objects_426824() noexcept {
+  construct_object_range_forward_481440(
+      objects_49cf68.data(), kObjectStride,
+      static_cast<std::int32_t>(kObjectStorageCount),
+      &status_record_constructor_42aaf0, trivial_object_destructor());
+}
+
+void destroy_status_record_objects_426856() noexcept {
+  destroy_object_range_reverse_4814e0(
+      objects_49cf68.data(), kObjectStride,
+      static_cast<std::int32_t>(kObjectStorageCount),
+      trivial_object_destructor());
+}
+
+void initialize_status_record_objects_and_register_exit_426815() noexcept {
+  initialize_status_record_objects_426824();
+  (void)register_exit_callback_00426844();
 }
 
 std::uint32_t reset_game_status_return_one_413652() noexcept {
@@ -150,7 +215,7 @@ void* status_record_object_426aa8(std::uint16_t index) noexcept {
 }
 
 void* status_record_end_426aa8() noexcept {
-  return objects_49cf68.data() + objects_49cf68.size();
+  return objects_49cf68.data() + kObjectCount * kObjectStride;
 }
 
 std::uint32_t status_record_index_42689a(const void* record) noexcept {
@@ -188,10 +253,23 @@ void set_game_status_state_byte(
 }
 
 GameStatusSnapshot game_status_snapshot() noexcept {
-  return {state_bytes_49efb0, age_bytes_498060, objects_49cf68,
-          selected_object_offsets_49efc0, selected_word_49cee4,
-          static_cast<std::uint16_t>(coordinates_49ced8[0]),
-          static_cast<std::uint16_t>(coordinates_49ced8[1])};
+  GameStatusSnapshot snapshot{};
+  snapshot.state_bytes_49efb0 = state_bytes_49efb0;
+  snapshot.age_bytes_498060 = age_bytes_498060;
+  std::copy_n(objects_49cf68.data(), snapshot.objects_49cf68.size(),
+              snapshot.objects_49cf68.data());
+  std::copy_n(
+      objects_49cf68.data() + snapshot.objects_49cf68.size(),
+      snapshot.sentinel_object_49efa8.size(),
+      snapshot.sentinel_object_49efa8.data());
+  snapshot.selected_object_offsets_49efc0 =
+      selected_object_offsets_49efc0;
+  snapshot.selected_word_49cee4 = selected_word_49cee4;
+  snapshot.coordinate_x_49ced8 =
+      static_cast<std::uint16_t>(coordinates_49ced8[0]);
+  snapshot.coordinate_y_49cedc =
+      static_cast<std::uint16_t>(coordinates_49ced8[1]);
+  return snapshot;
 }
 
 const StatusWordTable& status_word_table_snapshot() noexcept {

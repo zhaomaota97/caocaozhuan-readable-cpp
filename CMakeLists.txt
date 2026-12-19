@@ -54,6 +54,7 @@ add_library(caocao_core
   src/native/memory_copy.cpp
   src/native/menu_state.cpp
   src/native/native_object.cpp
+  src/native/object_lifecycle.cpp
   src/native/palette_blend.cpp
   src/native/palette_loading.cpp
   src/native/palette_transition.cpp
@@ -1001,6 +1002,10 @@ if(BUILD_TESTING)
 
   add_executable(status_records_probe tests/support/status_records_probe.cpp)
   target_link_libraries(status_records_probe PRIVATE caocao_core)
+
+  add_executable(status_record_lifecycle_probe
+    tests/support/status_record_lifecycle_probe.cpp)
+  target_link_libraries(status_record_lifecycle_probe PRIVATE caocao_core)
 
   add_executable(status_record_creation_probe
     tests/support/status_record_creation_probe.cpp)

@@ -317,6 +317,13 @@
 | `0x00426C32` | Reset both status tables, the fixed objects and the selected-word sentinel | `reset_game_status_426c32` | `differential-verified` |
 | `0x004268CC` | Return the fixed default source outside type `0x1000`, otherwise resolve the low twelve bits in the native record table | `status_source_object_4268cc` | `differential-verified` |
 | `0x00426923` | Copy up to fifteen non-digit characters from a typed source record, or discard the default source offset | `release_status_source_426923` | `differential-verified` |
+| `0x0042AAF0` | Initialize writable fields in one `0x40`-byte status record while preserving every unwritten byte | `status_record_constructor_42aaf0` | `differential-verified` |
+| `0x00426815` | Initialize all status records and register the fixed reverse-destruction exit callback | `initialize_status_record_objects_and_register_exit_426815` | `differential-verified` |
+| `0x00426824` | Construct the `0x81` status records, including the sentinel, with stride `0x40` | `initialize_status_record_objects_426824` | `differential-verified` |
+| `0x00426856` | Traverse all `0x81` status records backward through the fixed no-op destructor | `destroy_status_record_objects_426856` | `differential-verified` |
+| `0x00481440` | Construct a strided object range forward and destroy completed objects if a constructor throws | `construct_object_range_forward_481440` | `differential-verified` |
+| `0x004814E0` | Destroy a strided object range backward and continue cleanup if a destructor throws | `destroy_object_range_reverse_4814e0` | `differential-verified` |
+| `0x00481590` | Destroy constructed objects backward before a partially initialized range unwinds | `destroy_object_range_reverse_481590` | `differential-verified` |
 | `0x00427F8E` | Reduce each of 4000 status words from bit 1 into bit 0 | `reduce_status_word_table_427f8e` | `differential-verified` |
 | `0x00427FF2` | Rebuild and sort status objects, draw the flagged 50x80 map-tile layer with the native row-advance rule, render the selected status sprites and restore the clip | `draw_status_map_layer_427ff2` | `differential-verified` |
 | `0x00428160` | Reduce the status word table, overwrite all 4000 map flags with 9 and redraw the status map layer | `redraw_status_map_flags_428160` | `differential-verified` |
@@ -1325,3 +1332,10 @@ narrowing, avoidance only for mode one, the 128-record scan and the
 `record+0x28` active bit `0x8000`. The vectors cover inactive and active
 records, occupied first and final slots, independent X and Y mismatches,
 invalid footprints and complete record-buffer equality.
+
+The status-record lifecycle chain adds seven differential-verified functions
+with twenty-three native snapshots. The constructor preserves seeded bytes
+outside its explicit word and dword writes. The forward, reverse and cleanup
+helpers compare exact callback offsets and complete output buffers. The fixed
+initializer and destroyer separately compare the `0x2000`-byte record region,
+the sentinel object at index `0x80`, and the registered callback address.

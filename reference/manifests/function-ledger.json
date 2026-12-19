@@ -20382,8 +20382,8 @@
         "bytes": 15,
         "calleeCount": 2,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/game_status.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00426815"
       },
       {
@@ -20391,8 +20391,8 @@
         "bytes": 32,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/game_status.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00426824"
       },
       {
@@ -20409,8 +20409,8 @@
         "bytes": 27,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/game_status.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00426856"
       },
       {
@@ -21381,8 +21381,8 @@
         "bytes": 246,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/game_status.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0042aaf0"
       },
       {
@@ -35277,8 +35277,8 @@
         "bytes": 111,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/object_lifecycle.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00481440"
       },
       {
@@ -35295,8 +35295,8 @@
         "bytes": 115,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/object_lifecycle.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_004814e0"
       },
       {
@@ -35313,8 +35313,8 @@
         "bytes": 90,
         "calleeCount": 0,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/object_lifecycle.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00481590"
       },
       {

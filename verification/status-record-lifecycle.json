@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "suite": "status-record-lifecycle",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "aadf8cd4a36b477d86255be86c20aa2a5576b5241c403d3e8834705c2ccbe4c6",
+  "vectorCount": 23,
+  "outputSha256": "238117135712f25170f3441659eee907ad210ad141e878c68ae42a1cd80d9447",
+  "functions": [
+    "0x0042AAF0",
+    "0x00481440",
+    "0x004814E0",
+    "0x00481590",
+    "0x00426824",
+    "0x00426856",
+    "0x00426815"
+  ]
+}

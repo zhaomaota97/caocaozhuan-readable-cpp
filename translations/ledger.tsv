@@ -1014,6 +1014,13 @@ address	state	source	behaviour
 0x004267AC	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x004267BE through 0x00481100 and preserve its return value
 0x004267F4	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00426806 through 0x00481100 and preserve its return value
 0x00426844	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00426856 through 0x00481100 and preserve its return value
+0x0042AAF0	differential-verified	src/native/game_status.cpp	Initialize the writable fields of one 0x40-byte status record while preserving unwritten bytes
+0x00426815	differential-verified	src/native/game_status.cpp	Initialize the status record storage and register the fixed reverse-destruction callback
+0x00426824	differential-verified	src/native/game_status.cpp	Construct all 0x81 status records, including the sentinel record, in forward order
+0x00426856	differential-verified	src/native/game_status.cpp	Destroy all 0x81 status records in reverse order through the fixed no-op destructor
+0x00481440	differential-verified	src/native/object_lifecycle.cpp	Construct a strided object range in forward order with destructor cleanup on exceptions
+0x004814E0	differential-verified	src/native/object_lifecycle.cpp	Destroy a strided object range in reverse order with cleanup on exceptions
+0x00481590	differential-verified	src/native/object_lifecycle.cpp	Destroy constructed objects backward before a partially initialized range unwinds
 0x0042B08E	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B0A0 through 0x00481100 and preserve its return value
 0x0042B0DE	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B0F0 through 0x00481100 and preserve its return value
 0x0042B137	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B149 through 0x00481100 and preserve its return value
