@@ -270,6 +270,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
   void* self = object.data();
   using namespace caocao::native;
   switch (address) {
+    case 0x004836E0: return {address, kU32,
+        static_cast<std::uint32_t>(resolve_code_page_4836e0(
+            static_cast<std::int32_t>(vector.argument0)))};
     case 0x0047D723: {
       const auto index = vector.argument2;
       const auto mode = vector.argument1;
@@ -1943,6 +1946,8 @@ int main(int argc, char** argv) {
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422d);
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4ac63c);
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4bcc3c);
+    std::cout << std::setw(8) << globals.value_4bccd0;
+    std::cout << std::setw(8) << globals.value_4bd004;
     for (const std::uint8_t value :
          globals.fixed_six_stride_state_4b6930) {
       std::cout << std::setw(2) << static_cast<unsigned>(value);

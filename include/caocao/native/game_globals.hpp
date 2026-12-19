@@ -38,6 +38,8 @@ struct GlobalStateSnapshot {
   std::uint8_t value_4b422d;
   std::uint8_t value_4ac63c;
   std::uint8_t value_4bcc3c;
+  std::uint32_t value_4bccd0;
+  std::uint32_t value_4bd004;
   std::array<std::uint8_t, 0x79> fixed_six_stride_state_4b6930;
   std::array<std::uint8_t, 0x4A> fixed_text_layout_state_492f38;
 };
@@ -107,6 +109,7 @@ void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept;
 std::uint8_t read_global_byte_4ac63c() noexcept;
 bool global_byte_4ac63c_equals_3_40b922() noexcept;
 std::uint8_t global_palette_stretch_enabled_4bcc3c() noexcept;
+std::int32_t resolve_code_page_4836e0(std::int32_t requested) noexcept;
 std::uint32_t coordinate_within_global_limits_435cd1(
     const std::uint8_t* coordinate) noexcept;
 void read_selected_surface_dimensions_47d1a5(

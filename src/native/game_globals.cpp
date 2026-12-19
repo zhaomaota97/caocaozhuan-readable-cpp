@@ -13,6 +13,11 @@
 #include <bit>
 #include <cstring>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 
 namespace {
@@ -48,6 +53,8 @@ std::uint8_t global_4b422c = 0;
 std::uint8_t global_4b422d = 0;
 std::uint8_t global_4ac63c = 0;
 std::uint8_t global_4bcc3c = 0;
+std::uint32_t global_4bccd0 = 0;
+std::uint32_t global_4bd004 = 0;
 std::uint32_t global_4bd044 = 0;
 
 // The renderer keeps parallel arrays in one zero-initialized native BSS range.
@@ -273,6 +280,23 @@ std::uint8_t read_global_byte_4ac63c() noexcept {
 
 std::uint8_t global_palette_stretch_enabled_4bcc3c() noexcept {
   return global_4bcc3c;
+}
+
+std::int32_t resolve_code_page_4836e0(std::int32_t requested) noexcept {
+  global_4bd004 = 0;
+  if (requested == -2) {
+    global_4bd004 = 1;
+    return static_cast<std::int32_t>(::GetOEMCP());
+  }
+  if (requested == -3) {
+    global_4bd004 = 1;
+    return static_cast<std::int32_t>(::GetACP());
+  }
+  if (requested == -4) {
+    global_4bd004 = 1;
+    return static_cast<std::int32_t>(global_4bccd0);
+  }
+  return requested;
 }
 
 bool global_byte_4ac63c_equals_3_40b922() noexcept {
@@ -520,6 +544,8 @@ void set_differential_global_value(std::uint32_t address,
     case 0x004b422dU: global_4b422d = static_cast<std::uint8_t>(value); break;
     case 0x004ac63cU: global_4ac63c = static_cast<std::uint8_t>(value); break;
     case 0x004bcc3cU: global_4bcc3c = static_cast<std::uint8_t>(value); break;
+    case 0x004bccd0U: global_4bccd0 = value; break;
+    case 0x004bd004U: global_4bd004 = value; break;
     case 0x004bd044U: global_4bd044 = value; break;
     case 0x004bcff0U: global_4bcff0 = value; break;
     case 0x004bd884U: global_4bd884 = value; break;
@@ -545,6 +571,7 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
           global_4af488, global_4a1120, global_498070, global_4b422c,
           global_4b422d, global_4ac63c, global_4bcc3c,
+          global_4bccd0, global_4bd004,
           fixed_six_stride_state_snapshot(),
           fixed_text_layout_state_snapshot()};
 }

@@ -2152,3 +2152,8 @@ palette-bitmask-mode5-47d723	0x0047D723	0x0F0F	5	1
 palette-bitmask-mode6-47d723	0x0047D723	0xFFFF	6	2
 palette-bitmask-zero-47d723	0x0047D723	0	0	0
 palette-bitmask-alternating-47d723	0x0047D723	0xAAAA	0	0
+codepage-direct-4836e0	0x004836E0	0x000003A4	0	0
+codepage-other-negative-4836e0	0x004836E0	0xFFFFFFFB	0	0
+codepage-acp-4836e0	0x004836E0	0xFFFFFFFD	0	0
+codepage-oem-4836e0	0x004836E0	0xFFFFFFFE	0	0
+codepage-global-4836e0	0x004836E0	0xFFFFFFFC	0	0	0	0	0	0	0	0	0	0	0x004BCCD0	0x000003A8

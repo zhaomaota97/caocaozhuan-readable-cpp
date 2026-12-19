@@ -263,5 +263,14 @@ int main() {
   expect_equal(renderer_state.text_lead_byte_1_4bcff8, 0);
   expect_equal(renderer_state.text_lead_byte_2_4bcffc, 0);
   expect_equal(renderer_state.text_lead_byte_3_4bd000, 0);
+
+  expect_equal(resolve_code_page_4836e0(437), 437);
+  expect_equal(global_state_snapshot().value_4bd004, 0);
+  set_differential_global_value(0x004bccd0U, 936);
+  expect_equal(resolve_code_page_4836e0(-4), 936);
+  expect_equal(global_state_snapshot().value_4bccd0, 936);
+  expect_equal(global_state_snapshot().value_4bd004, 1);
+  expect_equal(resolve_code_page_4836e0(-5), 0xfffffffbU);
+  expect_equal(global_state_snapshot().value_4bd004, 0);
   return 0;
 }

@@ -477,3 +477,9 @@ The palette-bit expansion `0x0047D723` adds six differential vectors across
 surface modes 0, 4, 5 and 6, including a non-zero selected-surface index. The
 native and C++ snapshots compare all sixteen generated palette indices for the
 `0x8001`, `0x00F0`, `0x0F0F`, `0xFFFF`, zero and alternating bit patterns.
+
+The code-page resolver `0x004836E0` adds five targeted native differential
+vectors. They verify that every call first clears the request flag, positive and
+unrecognized negative code pages are returned unchanged, `-2` and `-3` dispatch
+to the native OEM and ANSI code pages and set the flag, and `-4` returns the
+global code page at `0x4BCCD0` while setting the same flag.
