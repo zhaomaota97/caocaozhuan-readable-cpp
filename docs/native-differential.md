@@ -788,3 +788,15 @@ python tools\run_action_eligibility_differential.py `
   --cxx-probe build-win32\Release\action_eligibility_probe.exe `
   --output verification\action-eligibility.json
 ```
+
+The action-selection suite isolates `0x00439522` with fifteen vectors. It
+replaces the `0x00425B50` branch flag and compares the returned initial action
+class plus the exact action-table index:
+
+```powershell
+python tools\run_action_selection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_selection_probe.exe `
+  --output verification\action-selection.json
+```

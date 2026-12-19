@@ -4,6 +4,7 @@ project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 
 add_library(caocao_core
   src/native/action_eligibility.cpp
+  src/native/action_selection.cpp
   src/native/action_validation.cpp
   src/native/action_range.cpp
   src/native/exact_helpers.cpp
@@ -524,6 +525,16 @@ if(BUILD_TESTING)
   target_compile_definitions(action_eligibility_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_eligibility COMMAND action_eligibility_test)
+
+  add_executable(action_selection_probe
+    tests/support/action_selection_probe.cpp)
+  target_link_libraries(action_selection_probe PRIVATE caocao_core)
+
+  add_executable(action_selection_test tests/action_selection_test.cpp)
+  target_link_libraries(action_selection_test PRIVATE caocao_core)
+  target_compile_definitions(action_selection_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_selection COMMAND action_selection_test)
 
   add_executable(action_range_probe tests/support/action_range_probe.cpp)
   target_link_libraries(action_range_probe PRIVATE caocao_core)

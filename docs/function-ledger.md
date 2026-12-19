@@ -896,3 +896,8 @@ The action-eligibility suite passes 20 native differential vectors for
 table indexing, unit-record indexing, the opposite-allegiance requirement for
 state zero, the matching-allegiance requirement for state one, and the
 validate-only behavior of every other state value.
+
+The action-selection suite passes 15 native differential vectors for
+`0x439522`. It verifies action-table indexing, the disabled fast path, every
+inclusive boundary from `0x27` through `0x39`, both sides of the range, low-byte
+masking, and non-binary branch-flag values.
