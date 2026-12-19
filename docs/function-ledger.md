@@ -858,3 +858,12 @@ compares the window callback hand-off, message result, shutdown flag, selected
 surface index, input queue, mouse-button state and exit code. The activation
 vector also corrected the callback storage: `WM_ACTIVATE` uses `0x4BC010`,
 while `WM_CLOSE` uses the separate `0x4BC014` hand-off.
+
+The record-validation suite passes 33 native differential vectors for
+`0x407A09`, `0x407AF2` and `0x41FEC9`. It covers the two early tagged slots,
+the trailing tagged slot, last-match value resolution, the 104-entry fallback
+scan, low-byte unit masking, HP rejection, hidden-versus-visible diagnostics,
+and the distinct weather gates for action classes `0x40`, `0x41` and `0x42`.
+The native comparison also caught that `0x40` requires bad weather and `0x41`
+requires sunny weather, reversing an ambiguous reading of the decompiler's
+merged condition.

@@ -20,6 +20,7 @@ add_library(caocao_core
   src/native/memory_copy.cpp
   src/native/native_object.cpp
   src/native/pixel_operations.cpp
+  src/native/record_validation.cpp
   src/native/runtime_primitives.cpp
   src/native/scalar_fields.cpp
   src/native/startup_heap.cpp
@@ -491,6 +492,14 @@ if(BUILD_TESTING)
 
   add_executable(lzss_probe tests/support/lzss_probe.cpp)
   target_link_libraries(lzss_probe PRIVATE caocao_core)
+
+  add_executable(record_validation_probe
+    tests/support/record_validation_probe.cpp)
+  target_link_libraries(record_validation_probe PRIVATE caocao_core)
+
+  add_executable(record_validation_test tests/record_validation_test.cpp)
+  target_link_libraries(record_validation_test PRIVATE caocao_core)
+  add_test(NAME record_validation COMMAND record_validation_test)
 
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)

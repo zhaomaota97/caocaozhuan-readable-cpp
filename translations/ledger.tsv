@@ -859,3 +859,6 @@ address	state	source	behaviour
 0x0041FB86	differential-verified	src/native/lzss.cpp	Open the secondary resource mode, load the 256-byte dictionary at offset 16, and emit the native File%sOpenErr diagnostic on failure
 0x0041FBD7	differential-verified	src/native/lzss.cpp	Decode literals and overlapping back-references from the 256-byte dictionary until the requested output byte count reaches zero
 0x0041FC89	differential-verified	src/native/lzss.cpp	Read the indexed 12-byte resource header, choose stored or LZSS payload decoding, return the uncompressed size, and skip payload access for a null output
+0x00407A09	differential-verified	src/native/record_validation.cpp	Search the first two early tagged entries and the trailing tagged entry for a matching marker and return one only when the late-state gates pass
+0x00407AF2	differential-verified	src/native/record_validation.cpp	Resolve the last matching marker value from the early tagged entries and the trailing tagged entry while retaining zero when no marker matches
+0x0041FEC9	differential-verified	src/native/record_validation.cpp	Validate a unit action against weather, HP, tagged action availability and the native 104-entry fallback scan, emitting the original diagnostic formats on rejected visible actions
