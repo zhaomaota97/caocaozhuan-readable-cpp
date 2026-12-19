@@ -976,3 +976,22 @@ python tools\run_action_search_differential.py `
 
 The suite passes with output SHA-256
 `58d7b597131433c2953fde1beb3c98a9b3f95c250700a18c486bca1278e534bb`.
+
+The action-candidate-bonus suite isolates `0x00438D96` with 25 native
+snapshots. It replaces eligibility, candidate action lookup, combat score,
+capacity, action limit and four unit-byte dependencies, then compares the
+result and every ordered callback. Coverage includes the empty `0xFF` list,
+all six mode jump-table entries, ineligible candidates, source-target matching,
+score/capacity and density bands, multiple candidates, negative input and
+32-bit signed overflow flooring to zero:
+
+```powershell
+python tools\run_action_candidate_bonus_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_candidate_bonus_probe.exe `
+  --output verification\native-action-candidate-bonus.json
+```
+
+The suite passes with output SHA-256
+`d5a4a7155701e86d48211379df1cf3977c108f0aea468992f9fedbba93dedc94`.

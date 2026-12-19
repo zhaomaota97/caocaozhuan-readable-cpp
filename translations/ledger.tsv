@@ -869,6 +869,7 @@ address	state	source	behaviour
 0x00435991	differential-verified	src/native/tile_lookup.cpp	Reject coordinates outside the unsigned map dimensions and otherwise return the byte at the map-container base plus the native 0x640 header and row-major tile offset
 0x004359F5	differential-verified	src/native/action_candidates.cpp	Step from a copied coordinate through the recovered byte-offset table, preserve the shared scratch pointer, apply low-byte direction masking and unsigned map bounds, and register the native cleanup callback once
 0x004390EF	differential-verified	src/native/action_eligibility.cpp	Apply record and target validation before the native action-table relationship gate, requiring opposite allegiance for state zero and matching allegiance for state one
+0x00438D96	differential-verified	src/native/action_candidate_bonus.cpp	Walk the 0xFF-terminated candidate list, apply all six native action-preference modes and the empty-list adjustment, then floor the signed 32-bit sum at zero
 0x0040681A	differential-verified	src/native/action_records.cpp	Classify condition byte 0x11 using the exact unsigned range and explicit-value precedence of the native function
 0x0040678E	differential-verified	src/native/action_records.cpp	Map branch byte 0x14 to its native class and return 0xFF for every unmapped value
 0x00407C0E	differential-verified	src/native/action_records.cpp	Accumulate action score from record triplets, condition classes, effect counts, early-state branches and the final entry with byte wraparound

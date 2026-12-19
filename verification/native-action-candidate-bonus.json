@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-candidate-bonus",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "a311303ebcc6e635920410bec61f420d8d716d549d36b7ac82408cafb0c7a09e",
+  "vectorCount": 25,
+  "outputSha256": "d5a4a7155701e86d48211379df1cf3977c108f0aea468992f9fedbba93dedc94",
+  "functions": [
+    "0x00438D96"
+  ]
+}

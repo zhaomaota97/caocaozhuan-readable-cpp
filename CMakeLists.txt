@@ -5,6 +5,7 @@ project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 add_library(caocao_core
   src/native/action_chance.cpp
   src/native/action_candidates.cpp
+  src/native/action_candidate_bonus.cpp
   src/native/action_eligibility.cpp
   src/native/action_selection.cpp
   src/native/action_validation.cpp
@@ -676,6 +677,17 @@ if(BUILD_TESTING)
   target_compile_definitions(combat_score_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME combat_score COMMAND combat_score_test)
+
+  add_executable(action_candidate_bonus_probe
+    tests/support/action_candidate_bonus_probe.cpp)
+  target_link_libraries(action_candidate_bonus_probe PRIVATE caocao_core)
+
+  add_executable(action_candidate_bonus_test
+    tests/action_candidate_bonus_test.cpp)
+  target_link_libraries(action_candidate_bonus_test PRIVATE caocao_core)
+  target_compile_definitions(action_candidate_bonus_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_candidate_bonus COMMAND action_candidate_bonus_test)
 
   add_executable(action_priority_probe
     tests/support/action_priority_probe.cpp)
