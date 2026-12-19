@@ -208,6 +208,8 @@ void calculate_selected_surface_clip_47d281(
 std::uint32_t selected_surface_pixel_address_47d308(
     std::uint32_t offset, std::uint32_t y) noexcept;
 void plot_surface_pixel_47d3eb(std::int32_t x, std::int32_t y) noexcept;
+void draw_surface_horizontal_line_47d77b(
+    std::int32_t x, std::int32_t y, std::int32_t end_x) noexcept;
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept;

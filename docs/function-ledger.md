@@ -133,6 +133,7 @@
 | `0x0047D308` | Calculate the selected surface pixel offset with optional vertical orientation | `selected_surface_pixel_address_47d308` | `differential-verified` |
 | `0x0047D3EB` | Plot one clipped pixel through the selected surface's state, color and dirty-rectangle paths | `plot_surface_pixel_47d3eb` | `differential-verified` |
 | `0x0047D38D` | Expand packed nibbles or copy mode-7 palette bytes into the native draw buffer | `expand_draw_palette_47d38d` | `differential-verified` |
+| `0x0047D77B` | Draw a horizontal native surface span through the state, mode, palette-mask, offset and orientation paths | `draw_surface_horizontal_line_47d77b` | `differential-verified` |
 | `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
 | `0x0040E480` | Initialize the fixed text-layout object through `0x0040E48A` | `initialize_fixed_text_layout_40e480` | `differential-verified` |
 | `0x0040E48A` | Initialize the fixed text-layout object at `0x492F38` | `initialize_fixed_text_layout_40e48a` | `differential-verified` |
@@ -596,6 +597,13 @@ The palette-bit expansion `0x0047D723` adds six differential vectors across
 surface modes 0, 4, 5 and 6, including a non-zero selected-surface index. The
 native and C++ snapshots compare all sixteen generated palette indices for the
 `0x8001`, `0x00F0`, `0x0F0F`, `0xFFFF`, zero and alternating bit patterns.
+
+The horizontal span renderer `0x0047D77B` passes fourteen native vectors across
+all six surface states, mode-7 XOR, every palette-mask operation, negative and
+single-pixel spans, a span longer than the sixteen-byte mask, source offsets,
+positive vertical orientation and a non-zero surface slot. Snapshots compare a
+complete 16 KiB framebuffer CRC and verify that this lower-level routine leaves
+the caller-owned dirty rectangle unchanged.
 
 The code-page resolver `0x004836E0` adds five targeted native differential
 vectors. They verify that every call first clears the request flag, positive and

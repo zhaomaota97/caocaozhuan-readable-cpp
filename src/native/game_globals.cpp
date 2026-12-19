@@ -854,6 +854,46 @@ void plot_surface_pixel_47d3eb(std::int32_t x, std::int32_t y) noexcept {
   add_surface_dirty_rectangle_47c883(pixel_x, pixel_y, 1, 1);
 }
 
+void draw_surface_horizontal_line_47d77b(
+    std::int32_t x, std::int32_t y, std::int32_t end_x) noexcept {
+  const std::uint32_t index = global_4bd044;
+  auto* pixel = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+      selected_surface_pixel_address_47d308(
+          std::bit_cast<std::uint32_t>(x),
+          std::bit_cast<std::uint32_t>(y))));
+  const auto state = read_renderer_u32(
+      advance_address(0x004ba3e0U, index));
+  if (state != 0U && state != 1U && state != 2U && state != 3U &&
+      state != 4U && state != 5U) {
+    return;
+  }
+
+  const auto span = std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(end_x) - static_cast<std::uint32_t>(x));
+  if (span < 0) return;
+  const auto mode = read_renderer_u32(
+      advance_address(0x004b88b8U, index));
+  for (std::uint32_t counter = 0;
+       static_cast<std::int32_t>(counter) <= span; ++counter) {
+    const auto pattern = read_renderer_u8(0x004b78e8U + (counter & 0x0fU));
+    if (state == 0U || state == 5U) {
+      pixel[counter] = pattern;
+    } else if (state == 1U) {
+      pixel[counter] ^= pattern;
+      if (mode != 7U) {
+        pixel[counter] = static_cast<std::uint8_t>(
+            (pixel[counter] & 0x0fU) | 0x10U);
+      }
+    } else if (state == 2U) {
+      pixel[counter] &= pattern;
+    } else if (state == 3U) {
+      pixel[counter] |= pattern;
+    } else if (pattern != 0U) {
+      pixel[counter] = pattern;
+    }
+  }
+}
+
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept {

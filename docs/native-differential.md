@@ -326,3 +326,17 @@ python tools/run_surface_pixel_differential.py `
   --cxx-probe build-win32\Release\surface_pixel_probe.exe `
   --output verification\native-surface-pixel.json
 ```
+
+The surface-horizontal-line suite covers `0x0047D77B`. Fourteen vectors call
+the original pointer-based span routine and compare its selected surface index,
+untouched dirty rectangle and complete 16 KiB framebuffer CRC. Cases cover all
+six states, mode-7 XOR, each mask operation, negative and single-pixel spans,
+mask wrap, source offsets, orientation and a non-zero surface slot:
+
+```powershell
+python tools/run_surface_horizontal_line_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_horizontal_line_probe.exe `
+  --output verification\native-surface-horizontal-line.json
+```
