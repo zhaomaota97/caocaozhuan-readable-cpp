@@ -52,6 +52,7 @@ add_library(caocao_core
   src/native/lzss.cpp
   src/native/mci_audio.cpp
   src/native/memory_copy.cpp
+  src/native/menu_state.cpp
   src/native/native_object.cpp
   src/native/palette_blend.cpp
   src/native/palette_loading.cpp
@@ -1008,6 +1009,9 @@ if(BUILD_TESTING)
   add_executable(status_record_resource_probe
     tests/support/status_record_resource_probe.cpp)
   target_link_libraries(status_record_resource_probe PRIVATE caocao_core)
+
+  add_executable(menu_state_probe tests/support/menu_state_probe.cpp)
+  target_link_libraries(menu_state_probe PRIVATE caocao_core)
 
     add_executable(position_records_test tests/position_records_test.cpp)
     target_link_libraries(position_records_test PRIVATE caocao_core)

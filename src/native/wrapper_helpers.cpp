@@ -159,6 +159,10 @@ std::array<std::uint8_t, 0x18>& fixed_string_state_497a78() noexcept {
   return string_state_497a78;
 }
 
+std::array<std::uint8_t, 0x11>& fixed_zero_state_496f38() noexcept {
+  return zero_state_496f38;
+}
+
 void set_differential_fixed_six_stride_value(
     std::uint32_t address, std::uint32_t value) noexcept {
   constexpr std::uint32_t base = 0x004b6930U;

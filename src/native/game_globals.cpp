@@ -841,6 +841,10 @@ std::uint16_t read_global_word_4b0772() noexcept {
   return global_4b0772;
 }
 
+void write_global_word_4b0772(std::uint16_t value) noexcept {
+  global_4b0772 = value;
+}
+
 void initialize_global_pair_4b69b0() noexcept {
   global_4b69b0 = 0xffffffffU;
   global_4b69b4 = 0;

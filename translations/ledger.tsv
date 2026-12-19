@@ -1162,3 +1162,7 @@ address	state	source	behaviour
 0x00426C6A	differential-verified	src/native/status_records.cpp	Load both PMAPOBJ.E5 tile streams for a slot into the native map container and reverse-copy the 48x1280 terrain and mask blocks
 0x00426ABD	differential-verified	src/native/status_records.cpp	Resolve the selected word 49CEE4 and return the record address, substituting the native sentinel 0x80 when the word equals 0xFFFF
 0x00426AF3	differential-verified	src/native/status_records.cpp	Return zero for an unselected or inactive selected status record and one when the selected record has the active bit 0x8000
+0x00426B35	differential-verified	src/native/menu_state.cpp	Skip matching checked states, otherwise propagate the requested state through the full menu update and conditionally set or clear the first four 496F38 state bits
+0x00426BA3	differential-verified	src/native/menu_state.cpp	Read the selected word 4B0772 and apply it through the checked menu-state update path
+0x004759BC	differential-verified	src/native/menu_state.cpp	Update the fixed command window, top-level menu, submenu entries and checked state in native order before drawing and repainting the game window
+0x00475B17	differential-verified	src/native/menu_state.cpp	Send the twelve command IDs with the low 16-bit parameter and, outside mode three, send four zero-valued disable commands
