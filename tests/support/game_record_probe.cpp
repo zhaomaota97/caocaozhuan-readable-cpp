@@ -109,6 +109,11 @@ Invocation invoke(const Vector& v, std::uint8_t* r) {
       decode_serialized_unit_record_40cc65(r, r + v.argument0) - r), pointer};
   case 0x40CF6A: return {static_cast<std::uint32_t>(
       encode_serialized_unit_record_40cf6a(r, r + v.argument0) - r), pointer};
+  case 0x40C7A9: return {unit_condition_value_40c7a9(r, v.argument0), u32};
+  case 0x40D51B: return {unit_action_icon_40d51b(
+      r, r + 0x2000, v.argument0), u8};
+  case 0x40DA45: return {adjust_record_key_or_condition_40da45(
+      r, r + 0x2000, v.argument0), u8};
   case 0x4065D0: return {record_byte_2c(r), u8};
   case 0x4065F0: return {record_triple_2e(r, v.argument0), u8};
   case 0x406610: return {record_byte_2b(r), u8};

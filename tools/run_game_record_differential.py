@@ -101,6 +101,7 @@ function makeUnitParserWrapper(address) {
 const specs = {
   0x408BE3: [2, 4],
   0x40CC65: [1, 4], 0x40CF6A: [1, 4],
+  0x40C7A9: [1, 3], 0x40D51B: [1, 1], 0x40DA45: [1, 1],
   0x4065A0: [1, 4], 0x4065D0: [0, 1], 0x4065F0: [1, 1],
   0x406610: [0, 1], 0x406630: [0, 2], 0x406650: [0, 1],
   0x406670: [1, 3], 0x406690: [1, 3], 0x4066C0: [1, 3],
@@ -131,6 +132,8 @@ const ignoredReturns = new Set([
   0x418D20, 0x418D40, 0x418D60, 0x418DA0, 0x418DF0,
 ]);
 const pointerArguments = new Set([0x4065A0, 0x40CC65, 0x40CF6A]);
+const globalEntryFunctions = new Set([0x40D51B, 0x40DA45]);
+const globalEntryTable = moduleBase.add(0x4A1140 - 0x400000);
 
 const crcTable = new Uint32Array(256);
 for (let n = 0; n < 256; n++) {
@@ -162,6 +165,10 @@ function snapshot(vector) {
   }
   const spec = specs[vector.address];
   if (!spec) throw new Error('missing native wrapper');
+  if (globalEntryFunctions.has(vector.address)) {
+    globalEntryTable.writeByteArray(
+        state.add(0x2000).readByteArray(0x1900));
+  }
   const argument0 = pointerArguments.has(vector.address)
       ? state.add(vector.arg0).toUInt32() : vector.arg0;
   const returned = spec[2](state, argument0, vector.arg1);

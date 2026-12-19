@@ -23,6 +23,14 @@ std::uint8_t* decode_serialized_unit_record_40cc65(
     std::uint8_t* record, const std::uint8_t* source) noexcept;
 std::uint8_t* encode_serialized_unit_record_40cf6a(
     const std::uint8_t* record, std::uint8_t* destination) noexcept;
+std::uint32_t unit_condition_value_40c7a9(
+    const std::uint8_t* entry, std::uint32_t modifier) noexcept;
+std::uint8_t unit_action_icon_40d51b(
+    std::uint8_t* record, const std::uint8_t* entry_table,
+    std::uint32_t index) noexcept;
+std::uint8_t adjust_record_key_or_condition_40da45(
+    std::uint8_t* record, const std::uint8_t* entry_table,
+    std::uint32_t value) noexcept;
 void decrement_record_key_binding_40d955(
     std::uint8_t* record, std::uint32_t value) noexcept;
 void set_record_key_binding_40dafb(

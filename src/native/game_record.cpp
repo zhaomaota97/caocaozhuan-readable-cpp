@@ -222,6 +222,61 @@ std::uint8_t* encode_serialized_unit_record_40cf6a(
   return destination + 17;
 }
 
+std::uint32_t unit_condition_value_40c7a9(
+    const std::uint8_t* entry, std::uint32_t modifier) noexcept {
+  std::uint32_t value =
+      (static_cast<std::uint32_t>(entry[0x12]) * 300U) >> 2U;
+  if (entry[0x12] == 0xFFU) {
+    value = 0xFFFFU;
+  } else if (nested_state_band_is_below_two_40c74c(entry)) {
+    value = (value * ((modifier & 0xFFU) + 1U)) >> 1U;
+  }
+  return value;
+}
+
+std::uint8_t unit_action_icon_40d51b(
+    std::uint8_t* record, const std::uint8_t* entry_table,
+    std::uint32_t index) noexcept {
+  const std::uint32_t triplet = (index & 0xFFU) * 3U;
+  const std::uint8_t entry_index = record[0x13 + triplet];
+  const std::uint8_t action_type = record[0x14 + triplet];
+  const std::uint8_t* const entry = entry_table + entry_index * 0x19U;
+  std::uint8_t icon = 0xFFU;
+
+  fill_indexed_triplet_ff_40d4f3(record, index);
+  if (nested_state_band_is_below_two_40c74c(entry) &&
+      !nested_early_state_flag_40c76e(entry) && action_type == 3U) {
+    switch (entry[0x11]) {
+      case 0: icon = 0x67; break;
+      case 2:
+      case 8: icon = 0x62; break;
+      case 4:
+      case 6: icon = 0x66; break;
+      case 10:
+      case 12: icon = 0x63; break;
+      case 14: icon = 0x64; break;
+      case 16: icon = 0x65; break;
+      default: break;
+    }
+  }
+  return icon;
+}
+
+std::uint8_t adjust_record_key_or_condition_40da45(
+    std::uint8_t* record, const std::uint8_t* entry_table,
+    std::uint32_t value) noexcept {
+  if (record_key_binding_is_below_63_40dad3(record, value)) {
+    const std::uint8_t index = keyboard_byte_40d9c4(value);
+    ++record[0x26B + index];
+    return record[0x26B + index];
+  }
+
+  const std::uint8_t* const entry =
+      entry_table + static_cast<std::uint8_t>(value) * 0x19U;
+  add_to_clamped_value_40dbed(record, unit_condition_value_40c7a9(entry, 0));
+  return 0;
+}
+
 void decrement_record_key_binding_40d955(
     std::uint8_t* record, std::uint32_t value) noexcept {
   const auto index = keyboard_byte_40d9c4(value);
