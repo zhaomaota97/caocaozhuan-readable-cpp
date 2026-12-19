@@ -71,6 +71,35 @@ int main() {
   test_low_font_attribute_482f70(7);
   test_low_font_attribute_482f70(0x12345607U);
 
+  for (std::uint32_t index = 0; index < 10; ++index) {
+    const auto base = 0x0048f348U + index * 12U;
+    set_differential_registered_lookup_value(base, 0x100U + index);
+    set_differential_registered_lookup_value(base + 4U, 0x200U + index);
+    set_differential_registered_lookup_value(base + 8U, 0x300U + index);
+  }
+  set_differential_registered_lookup_value(0x0048f3c8U, 10U);
+  const auto* primary_first = find_registered_primary_482f20(0x100U);
+  const auto* primary_last = find_registered_primary_482f20(0x109U);
+  const auto* secondary_first = find_registered_secondary_484de0(0x200U);
+  const auto* secondary_last = find_registered_secondary_484de0(0x209U);
+  expect_equal(primary_first->payload, 0x300U);
+  expect_equal(primary_last->payload, 0x309U);
+  expect_equal(secondary_first->payload, 0x300U);
+  expect_equal(secondary_last->payload, 0x309U);
+  expect_equal(find_registered_primary_482f20(0x10aU) == nullptr, 1);
+  expect_equal(find_registered_secondary_484de0(0x20aU) == nullptr, 1);
+
+  set_differential_registered_lookup_value(0x0048f348U + 5U * 12U,
+                                           0x102U);
+  set_differential_registered_lookup_value(0x0048f348U + 6U * 12U + 4U,
+                                           0x203U);
+  expect_equal(find_registered_primary_482f20(0x102U)->payload, 0x302U);
+  expect_equal(find_registered_secondary_484de0(0x203U)->payload, 0x303U);
+
+  set_differential_registered_lookup_value(0x0048f3c8U, 0U);
+  expect_equal(find_registered_primary_482f20(0x100U) == nullptr, 1);
+  expect_equal(find_registered_secondary_484de0(0x200U) == nullptr, 1);
+
   expect_equal(initialization_block_pointer_offset_40af14(0), 0x00086430U);
   expect_equal(initialization_block_pointer_offset_40af14(1), 0x00086438U);
   expect_equal(initialization_block_pointer_offset_40af14(2), 0x00086440U);

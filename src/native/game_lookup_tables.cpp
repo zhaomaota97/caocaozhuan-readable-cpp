@@ -11,6 +11,8 @@ namespace {
 
 constexpr std::uint32_t kFontMaskBase = 0x0049159aU;
 constexpr std::uint32_t kDwordTableBase = 0x004b6cf0U;
+constexpr std::uint32_t kRegisteredLookupBase = 0x0048f348U;
+constexpr std::uint32_t kRegisteredLookupCount = 0x0048f3c8U;
 
 std::array<std::uint16_t, 256> font_mask_words_49159a{{
   0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020, 0x0020,
@@ -47,6 +49,14 @@ std::array<std::uint16_t, 256> font_mask_words_49159a{{
   0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 }};
 std::array<std::uint32_t, 512> dword_table_4b6cf0{};
+
+struct RegisteredLookupState {
+  std::array<RegisteredLookupRecord, 10> records{};
+  std::uint32_t count = 0;
+};
+
+RegisteredLookupState registered_lookup_48f348;
+static_assert(sizeof(RegisteredLookupRecord) == 0x0cU);
 
 template <typename State>
 bool contains(const State& state, std::uint32_t base,
@@ -113,6 +123,38 @@ bool test_low_font_attribute_482f70(std::uint32_t encoded_index) noexcept {
   return font_attribute_test_482f90(encoded_index, 0U, 4U);
 }
 
+RegisteredLookupRecord* find_registered_primary_482f20(
+    std::uint32_t value) noexcept {
+  for (std::uint32_t index = 0; index < registered_lookup_48f348.count;
+       ++index) {
+    auto& record = registered_lookup_48f348.records[index];
+    if (record.primary == value) return &record;
+  }
+  return nullptr;
+}
+
+RegisteredLookupRecord* find_registered_secondary_484de0(
+    std::uint32_t value) noexcept {
+  for (std::uint32_t index = 0; index < registered_lookup_48f348.count;
+       ++index) {
+    auto& record = registered_lookup_48f348.records[index];
+    if (record.secondary == value) return &record;
+  }
+  return nullptr;
+}
+
+std::uint32_t registered_lookup_module_offset(
+    const RegisteredLookupRecord* record) noexcept {
+  if (record == nullptr) return 0;
+  for (std::size_t index = 0;
+       index < registered_lookup_48f348.records.size(); ++index) {
+    if (record != &registered_lookup_48f348.records[index]) continue;
+    return kRegisteredLookupBase - 0x00400000U +
+        static_cast<std::uint32_t>(index * sizeof(*record));
+  }
+  return 0;
+}
+
 std::uint32_t initialization_block_pointer_offset_40af14(
     std::uint32_t selector) noexcept {
   switch (static_cast<std::uint8_t>(selector)) {
@@ -127,6 +169,11 @@ std::uint32_t initialization_block_pointer_offset_40af14(
 GameLookupTableSnapshot game_lookup_table_snapshot() noexcept {
   return {game_status_snapshot().state_bytes_49efb0,
           font_mask_words_49159a, dword_table_4b6cf0};
+}
+
+RegisteredLookupSnapshot registered_lookup_snapshot() noexcept {
+  return {registered_lookup_48f348.count,
+          registered_lookup_48f348.records};
 }
 
 void set_differential_game_lookup_value(std::uint32_t address,
@@ -150,6 +197,26 @@ void set_differential_game_lookup_value(std::uint32_t address,
                     offset,
                 &value, sizeof(value));
   }
+}
+
+void set_differential_registered_lookup_value(std::uint32_t address,
+                                              std::uint32_t value) noexcept {
+  if (address == kRegisteredLookupCount) {
+    registered_lookup_48f348.count = value;
+    return;
+  }
+  constexpr auto kRecordBytes =
+      registered_lookup_48f348.records.size() *
+      sizeof(registered_lookup_48f348.records[0]);
+  if (address < kRegisteredLookupBase ||
+      address - kRegisteredLookupBase > kRecordBytes - sizeof(value)) {
+    return;
+  }
+  std::memcpy(
+      reinterpret_cast<std::uint8_t*>(
+          registered_lookup_48f348.records.data()) +
+          (address - kRegisteredLookupBase),
+      &value, sizeof(value));
 }
 
 }  // namespace caocao::native

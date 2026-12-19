@@ -273,6 +273,23 @@ void record_vtable_10(void* object) noexcept {
 }
 #endif
 
+void seed_registered_lookup(std::uint32_t count, std::uint32_t mode) {
+  using namespace caocao::native;
+  for (std::uint32_t index = 0; index < 10; ++index) {
+    const auto base = 0x0048f348U + index * 12U;
+    set_differential_registered_lookup_value(base, 0x100U + index);
+    set_differential_registered_lookup_value(base + 4U, 0x200U + index);
+    set_differential_registered_lookup_value(base + 8U, 0x400U + index);
+  }
+  if (mode == 1U) {
+    set_differential_registered_lookup_value(0x0048f348U + 5U * 12U,
+                                             0x102U);
+    set_differential_registered_lookup_value(
+        0x0048f348U + 6U * 12U + 4U, 0x203U);
+  }
+  set_differential_registered_lookup_value(0x0048f3c8U, count);
+}
+
 Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
            const std::array<void*, 7>& argument_buffers) {
   const auto address = vector.address;
@@ -1486,6 +1503,16 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             vector.argument0, vector.argument1, vector.argument2) ? 1U : 0U};
     case 0x00482F70: return {address, kU32,
         test_low_font_attribute_482f70(vector.argument0) ? 1U : 0U};
+    case 0x00482F20: {
+      seed_registered_lookup(vector.argument2, vector.argument1);
+      return {address, kPtrModuleOffset, registered_lookup_module_offset(
+          find_registered_primary_482f20(vector.argument0))};
+    }
+    case 0x00484DE0: {
+      seed_registered_lookup(vector.argument2, vector.argument1);
+      return {address, kPtrModuleOffset, registered_lookup_module_offset(
+          find_registered_secondary_484de0(vector.argument0))};
+    }
     case 0x0040AF14: return {address, kPtrModuleOffset,
         initialization_block_pointer_offset_40af14(vector.argument0)};
     case 0x00433340:
@@ -2190,6 +2217,15 @@ int main(int argc, char** argv) {
       const auto lookup = caocao::native::game_lookup_table_snapshot();
       for (const std::uint16_t value : lookup.font_mask_words_49159a) {
         std::cout << std::setw(4) << value;
+      }
+    }
+    if (vector.address == 0x00482F20U || vector.address == 0x00484DE0U) {
+      const auto lookup = caocao::native::registered_lookup_snapshot();
+      std::cout << std::setw(8) << lookup.count;
+      for (const auto& record : lookup.records) {
+        std::cout << std::setw(8) << record.primary
+                  << std::setw(8) << record.secondary
+                  << std::setw(8) << record.payload;
       }
     }
     if (vector.address == 0x00426F52U || vector.address == 0x00426BD5U ||

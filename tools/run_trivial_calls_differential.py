@@ -681,6 +681,8 @@ CALL_SPECS = {
     0x00479694: (False, 1, 0, U16),
     0x00482F90: (False, 3, 0, U32),
     0x00482F70: (False, 1, 0, U32),
+    0x00482F20: (False, 1, 0, PTR_MODULE_OFFSET),
+    0x00484DE0: (False, 1, 0, PTR_MODULE_OFFSET),
     0x0040AF14: (False, 1, 0, PTR_MODULE_OFFSET),
 }
 
@@ -949,6 +951,20 @@ function seedWrapperGlobalState(address) {
   }
 }
 
+function seedRegisteredLookup(count, mode) {
+  for (let index = 0; index < 10; index++) {
+    const base = 0x48F348 + index * 12;
+    moduleBase.add(base - 0x400000).writeU32(0x100 + index);
+    moduleBase.add(base + 4 - 0x400000).writeU32(0x200 + index);
+    moduleBase.add(base + 8 - 0x400000).writeU32(0x400 + index);
+  }
+  if (mode === 1) {
+    moduleBase.add(0x48F348 + 5 * 12 - 0x400000).writeU32(0x102);
+    moduleBase.add(0x48F348 + 6 * 12 + 4 - 0x400000).writeU32(0x203);
+  }
+  moduleBase.add(0x48F3C8 - 0x400000).writeU32(count);
+}
+
 function snapshot(vector, invokeFunction = true) {
   const spec = specs[vector.address];
   if (!spec) throw new Error('missing native wrapper');
@@ -1049,6 +1065,9 @@ function snapshot(vector, invokeFunction = true) {
     } else {
       globalAddress.writeU32(vector.global_edit_value);
     }
+  }
+  if (vector.address === 0x482F20 || vector.address === 0x484DE0) {
+    seedRegisteredLookup(vector.argument2, vector.argument1);
   }
   if (vector.address === 0x47D723) {
     const index = vector.argument2;
@@ -1476,6 +1495,17 @@ function snapshot(vector, invokeFunction = true) {
     for (let index = 0; index < 0x100; index++) {
       memory += moduleBase.add(0x49159A - 0x400000 + index * 2).readU16()
           .toString(16).padStart(4, '0');
+    }
+  }
+  if (vector.address === 0x482F20 || vector.address === 0x484DE0) {
+    memory += moduleBase.add(0x48F3C8 - 0x400000).readU32()
+        .toString(16).padStart(8, '0');
+    for (let index = 0; index < 10; index++) {
+      const base = 0x48F348 - 0x400000 + index * 12;
+      for (let field = 0; field < 3; field++) {
+        memory += moduleBase.add(base + field * 4).readU32()
+            .toString(16).padStart(8, '0');
+      }
     }
   }
   if (vector.address === 0x426F52 || vector.address === 0x426BD5 ||

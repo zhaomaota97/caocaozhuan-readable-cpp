@@ -2229,3 +2229,15 @@ tier-high-ff-4072fc	0x004072FC	2	0	0	0	0	0	0	0	1	0x21	0x2219FF00	0	0	1	0x25	0
 tier-invalid-five-4072fc	0x004072FC	5	0	0	0	0	0	0	0	1	0x21	0x22191800	0	0	1	0x25	0
 tier-invalid-all-ones-4072fc	0x004072FC	0xFFFFFFFF	0	0	0	0	0	0	0	1	0x21	0x22191800	0	0	1	0x25	0
 generate-triangle-table-427b5c	0x00427B5C	0	0	0
+registered-primary-first-482f20	0x00482F20	0x100	0	10
+registered-primary-last-482f20	0x00482F20	0x109	0	10
+registered-primary-absent-482f20	0x00482F20	0x10A	0	10
+registered-primary-empty-table-482f20	0x00482F20	0x100	0	0
+registered-primary-outside-count-482f20	0x00482F20	0x105	0	5
+registered-primary-first-duplicate-482f20	0x00482F20	0x102	1	10
+registered-secondary-first-484de0	0x00484DE0	0x200	0	10
+registered-secondary-last-484de0	0x00484DE0	0x209	0	10
+registered-secondary-absent-484de0	0x00484DE0	0x20A	0	10
+registered-secondary-empty-table-484de0	0x00484DE0	0x200	0	0
+registered-secondary-outside-count-484de0	0x00484DE0	0x205	0	5
+registered-secondary-first-duplicate-484de0	0x00484DE0	0x203	1	10

@@ -5,6 +5,17 @@
 
 namespace caocao::native {
 
+struct RegisteredLookupRecord {
+  std::uint32_t primary;
+  std::uint32_t secondary;
+  std::uint32_t payload;
+};
+
+struct RegisteredLookupSnapshot {
+  std::uint32_t count;
+  std::array<RegisteredLookupRecord, 10> records;
+};
+
 struct GameLookupTableSnapshot {
   std::array<std::uint8_t, 15> state_slots_49efb0;
   std::array<std::uint16_t, 256> font_mask_words_49159a;
@@ -38,13 +49,25 @@ bool font_attribute_test_482f90(
 // a zero mask word and required mask 0x04.
 bool test_low_font_attribute_482f70(std::uint32_t encoded_index) noexcept;
 
+// Native functions 0x00482F20 and 0x00484DE0. Each scans the same fixed
+// ten-record table and returns the first record whose selected dword matches.
+RegisteredLookupRecord* find_registered_primary_482f20(
+    std::uint32_t value) noexcept;
+RegisteredLookupRecord* find_registered_secondary_484de0(
+    std::uint32_t value) noexcept;
+std::uint32_t registered_lookup_module_offset(
+    const RegisteredLookupRecord* record) noexcept;
+
 // Native function 0x0040AF14. Returns the native module offset of the selected
 // four-byte descriptor; the fallback descriptor is used for indices above 3.
 std::uint32_t initialization_block_pointer_offset_40af14(
     std::uint32_t selector) noexcept;
 
 GameLookupTableSnapshot game_lookup_table_snapshot() noexcept;
+RegisteredLookupSnapshot registered_lookup_snapshot() noexcept;
 void set_differential_game_lookup_value(std::uint32_t address,
                                         std::uint32_t value) noexcept;
+void set_differential_registered_lookup_value(std::uint32_t address,
+                                              std::uint32_t value) noexcept;
 
 }  // namespace caocao::native
