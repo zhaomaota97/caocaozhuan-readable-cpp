@@ -188,7 +188,9 @@ at offset 20, the fixed `SRCCOPY` raster operation, stdcall cleanup, ignored
 callback success values where the native function ignores them and preserved
 return values. It also covers both image-list holder functions and all three
 inverted pointer-safety predicates, including an absent image list that must not
-reach `ImageList_Destroy`:
+reach `ImageList_Destroy`. Four thiscall CD-audio wrappers are checked against
+recording `koeicda.dll` import replacements so their holder offset and return
+value are compared without producing sound:
 
 ```powershell
 python tools/run_win32_image_wrappers_differential.py `

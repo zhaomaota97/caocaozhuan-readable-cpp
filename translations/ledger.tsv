@@ -736,3 +736,7 @@ address	state	source	behaviour
 0x00483E20	differential-verified	src/native/win32_image_wrappers.cpp	Invert IsBadReadPtr into the native readable-pointer boolean
 0x00483E40	differential-verified	src/native/win32_image_wrappers.cpp	Invert IsBadWritePtr into the native writable-pointer boolean
 0x00483E60	differential-verified	src/native/win32_image_wrappers.cpp	Invert IsBadCodePtr into the native executable-pointer boolean
+0x004744FB	differential-verified	src/native/win32_image_wrappers.cpp	Call CDAudioPause using the device at holder offset four and preserve its result
+0x00474516	differential-verified	src/native/win32_image_wrappers.cpp	Call CDAudioResume using the device at holder offset four and preserve its result
+0x00474531	differential-verified	src/native/win32_image_wrappers.cpp	Call CDAudioIsPlaying using the device at holder offset four and preserve its result
+0x00474596	differential-verified	src/native/win32_image_wrappers.cpp	Call CDAudioGetNumTracks using the device at holder offset four and preserve its result

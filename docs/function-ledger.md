@@ -20,6 +20,10 @@
 | `0x00483E20` | Invert `IsBadReadPtr` into the native readable-pointer boolean | `is_readable_483e20` | `differential-verified` |
 | `0x00483E40` | Invert `IsBadWritePtr` into the native writable-pointer boolean | `is_writable_483e40` | `differential-verified` |
 | `0x00483E60` | Invert `IsBadCodePtr` into the native executable-pointer boolean | `is_executable_483e60` | `differential-verified` |
+| `0x004744FB` | Call `CDAudioPause` using the device at holder offset four and preserve its result | `cd_audio_pause_4744fb` | `differential-verified` |
+| `0x00474516` | Call `CDAudioResume` using the device at holder offset four and preserve its result | `cd_audio_resume_474516` | `differential-verified` |
+| `0x00474531` | Call `CDAudioIsPlaying` using the device at holder offset four and preserve its result | `cd_audio_is_playing_474531` | `differential-verified` |
+| `0x00474596` | Call `CDAudioGetNumTracks` using the device at holder offset four and preserve its result | `cd_audio_get_num_tracks_474596` | `differential-verified` |
 | `0x0040EB54` | Wrap the text-layout X coordinate into the inclusive horizontal range | `move_text_x` | `differential-verified` |
 | `0x0040EB97` | Clamp the unsigned text-layout Y coordinate to the bottom bound | `move_text_y` | `differential-verified` |
 | `0x0040EBD7` | Move the text-layout cursor to X then Y | `move_text_to` | `differential-verified` |

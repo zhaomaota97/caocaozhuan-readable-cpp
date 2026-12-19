@@ -68,6 +68,33 @@ std::int32_t __stdcall system_is_bad_code_ptr(const void* pointer) noexcept {
   return ::IsBadCodePtr(reinterpret_cast<FARPROC>(const_cast<void*>(pointer)));
 }
 
+CDAudioEntry resolve_cd_audio(const char* name) noexcept {
+  HMODULE module = ::GetModuleHandleA("koeicda.dll");
+  if (module == nullptr) return nullptr;
+  return reinterpret_cast<CDAudioEntry>(::GetProcAddress(module, name));
+}
+
+std::uint32_t call_cd_audio(const char* name, void* device) noexcept {
+  CDAudioEntry entry = resolve_cd_audio(name);
+  return entry == nullptr ? 0U : entry(device);
+}
+
+std::uint32_t __cdecl system_cd_audio_pause(void* device) noexcept {
+  return call_cd_audio("CDAudioPause", device);
+}
+
+std::uint32_t __cdecl system_cd_audio_resume(void* device) noexcept {
+  return call_cd_audio("CDAudioResume", device);
+}
+
+std::uint32_t __cdecl system_cd_audio_is_playing(void* device) noexcept {
+  return call_cd_audio("CDAudioIsPlaying", device);
+}
+
+std::uint32_t __cdecl system_cd_audio_get_num_tracks(void* device) noexcept {
+  return call_cd_audio("CDAudioGetNumTracks", device);
+}
+
 SetDibColorTableEntry set_dib_color_table_entry =
     &system_set_dib_color_table;
 CreateDibSectionEntry create_dib_section_entry =
@@ -79,6 +106,10 @@ ImageListGetIconEntry image_list_get_icon_entry = &system_image_list_get_icon;
 PointerCheckEntry is_bad_read_ptr_entry = &system_is_bad_read_ptr;
 PointerCheckEntry is_bad_write_ptr_entry = &system_is_bad_write_ptr;
 CodePointerCheckEntry is_bad_code_ptr_entry = &system_is_bad_code_ptr;
+CDAudioEntry cd_audio_pause_entry = &system_cd_audio_pause;
+CDAudioEntry cd_audio_resume_entry = &system_cd_audio_resume;
+CDAudioEntry cd_audio_is_playing_entry = &system_cd_audio_is_playing;
+CDAudioEntry cd_audio_get_num_tracks_entry = &system_cd_audio_get_num_tracks;
 
 }  // namespace
 
@@ -154,6 +185,38 @@ CodePointerCheckEntry get_is_bad_code_ptr_entry() noexcept {
   return is_bad_code_ptr_entry;
 }
 
+void set_cd_audio_pause_entry(CDAudioEntry entry) noexcept {
+  cd_audio_pause_entry = entry;
+}
+
+CDAudioEntry get_cd_audio_pause_entry() noexcept {
+  return cd_audio_pause_entry;
+}
+
+void set_cd_audio_resume_entry(CDAudioEntry entry) noexcept {
+  cd_audio_resume_entry = entry;
+}
+
+CDAudioEntry get_cd_audio_resume_entry() noexcept {
+  return cd_audio_resume_entry;
+}
+
+void set_cd_audio_is_playing_entry(CDAudioEntry entry) noexcept {
+  cd_audio_is_playing_entry = entry;
+}
+
+CDAudioEntry get_cd_audio_is_playing_entry() noexcept {
+  return cd_audio_is_playing_entry;
+}
+
+void set_cd_audio_get_num_tracks_entry(CDAudioEntry entry) noexcept {
+  cd_audio_get_num_tracks_entry = entry;
+}
+
+CDAudioEntry get_cd_audio_get_num_tracks_entry() noexcept {
+  return cd_audio_get_num_tracks_entry;
+}
+
 std::uint32_t __stdcall set_dib_color_table_47f402(
     void* device_context, std::uint32_t first, std::uint32_t count,
     void* colors) noexcept {
@@ -213,6 +276,33 @@ std::int32_t __cdecl is_writable_483e40(
 
 std::int32_t __cdecl is_executable_483e60(const void* pointer) noexcept {
   return is_bad_code_ptr_entry(pointer) == 0 ? 1 : 0;
+}
+
+namespace {
+
+void* cd_audio_device(void* holder) noexcept {
+  void* device = nullptr;
+  std::memcpy(&device, static_cast<std::uint8_t*>(holder) + 4,
+              sizeof(device));
+  return device;
+}
+
+}  // namespace
+
+std::uint32_t __fastcall cd_audio_pause_4744fb(void* holder) noexcept {
+  return cd_audio_pause_entry(cd_audio_device(holder));
+}
+
+std::uint32_t __fastcall cd_audio_resume_474516(void* holder) noexcept {
+  return cd_audio_resume_entry(cd_audio_device(holder));
+}
+
+std::uint32_t __fastcall cd_audio_is_playing_474531(void* holder) noexcept {
+  return cd_audio_is_playing_entry(cd_audio_device(holder));
+}
+
+std::uint32_t __fastcall cd_audio_get_num_tracks_474596(void* holder) noexcept {
+  return cd_audio_get_num_tracks_entry(cd_audio_device(holder));
 }
 
 }  // namespace caocao::native

@@ -22,6 +22,7 @@ using ImageListGetIconEntry = void*(__stdcall*)(
 using PointerCheckEntry = std::int32_t(__stdcall*)(
     const void* pointer, std::uintptr_t size);
 using CodePointerCheckEntry = std::int32_t(__stdcall*)(const void* pointer);
+using CDAudioEntry = std::uint32_t(__cdecl*)(void* device);
 
 void set_set_dib_color_table_entry(SetDibColorTableEntry entry) noexcept;
 SetDibColorTableEntry get_set_dib_color_table_entry() noexcept;
@@ -41,6 +42,14 @@ void set_is_bad_write_ptr_entry(PointerCheckEntry entry) noexcept;
 PointerCheckEntry get_is_bad_write_ptr_entry() noexcept;
 void set_is_bad_code_ptr_entry(CodePointerCheckEntry entry) noexcept;
 CodePointerCheckEntry get_is_bad_code_ptr_entry() noexcept;
+void set_cd_audio_pause_entry(CDAudioEntry entry) noexcept;
+CDAudioEntry get_cd_audio_pause_entry() noexcept;
+void set_cd_audio_resume_entry(CDAudioEntry entry) noexcept;
+CDAudioEntry get_cd_audio_resume_entry() noexcept;
+void set_cd_audio_is_playing_entry(CDAudioEntry entry) noexcept;
+CDAudioEntry get_cd_audio_is_playing_entry() noexcept;
+void set_cd_audio_get_num_tracks_entry(CDAudioEntry entry) noexcept;
+CDAudioEntry get_cd_audio_get_num_tracks_entry() noexcept;
 
 std::uint32_t __stdcall set_dib_color_table_47f402(
     void* device_context, std::uint32_t first, std::uint32_t count,
@@ -59,5 +68,9 @@ std::int32_t __cdecl is_readable_483e20(
 std::int32_t __cdecl is_writable_483e40(
     const void* pointer, std::uintptr_t size) noexcept;
 std::int32_t __cdecl is_executable_483e60(const void* pointer) noexcept;
+std::uint32_t __fastcall cd_audio_pause_4744fb(void* holder) noexcept;
+std::uint32_t __fastcall cd_audio_resume_474516(void* holder) noexcept;
+std::uint32_t __fastcall cd_audio_is_playing_474531(void* holder) noexcept;
+std::uint32_t __fastcall cd_audio_get_num_tracks_474596(void* holder) noexcept;
 
 }  // namespace caocao::native

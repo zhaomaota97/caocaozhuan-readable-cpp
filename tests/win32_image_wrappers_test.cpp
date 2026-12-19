@@ -95,6 +95,13 @@ std::int32_t __stdcall capture_code_pointer_check(
   return static_cast<std::int32_t>(callback_result);
 }
 
+std::uint32_t __cdecl capture_cd_audio(void* device) noexcept {
+  arguments = {reinterpret_cast<std::uintptr_t>(device), 0, 0, 0, 0, 0,
+               0, 0, 0};
+  ++callback_calls;
+  return static_cast<std::uint32_t>(callback_result);
+}
+
 }  // namespace
 
 int main() {
@@ -108,11 +115,18 @@ int main() {
   const auto previous_bad_read = get_is_bad_read_ptr_entry();
   const auto previous_bad_write = get_is_bad_write_ptr_entry();
   const auto previous_bad_code = get_is_bad_code_ptr_entry();
+  const auto previous_cd_pause = get_cd_audio_pause_entry();
+  const auto previous_cd_resume = get_cd_audio_resume_entry();
+  const auto previous_cd_is_playing = get_cd_audio_is_playing_entry();
+  const auto previous_cd_num_tracks = get_cd_audio_get_num_tracks_entry();
   if (previous_set == nullptr || previous_create == nullptr ||
       previous_get_object == nullptr || previous_bitblt == nullptr ||
       previous_image_list_destroy == nullptr ||
       previous_image_list_get_icon == nullptr || previous_bad_read == nullptr ||
-      previous_bad_write == nullptr || previous_bad_code == nullptr) return 1;
+      previous_bad_write == nullptr || previous_bad_code == nullptr ||
+      previous_cd_pause == nullptr || previous_cd_resume == nullptr ||
+      previous_cd_is_playing == nullptr ||
+      previous_cd_num_tracks == nullptr) return 1;
 
   set_set_dib_color_table_entry(&capture_set_dib);
   callback_result = 0x12345678U;
@@ -198,6 +212,24 @@ int main() {
   if (is_executable_483e60(reinterpret_cast<void*>(0x55555555U)) != 1 ||
       arguments[0] != 0x55555555U) return 16;
 
+  set_cd_audio_pause_entry(&capture_cd_audio);
+  set_cd_audio_resume_entry(&capture_cd_audio);
+  set_cd_audio_is_playing_entry(&capture_cd_audio);
+  set_cd_audio_get_num_tracks_entry(&capture_cd_audio);
+  image_list_holder[1] = 0xABCDEF01U;
+  callback_result = 0x10203040U;
+  if (cd_audio_pause_4744fb(image_list_holder.data()) != 0x10203040U ||
+      arguments[0] != 0xABCDEF01U) return 17;
+  callback_result = 0x50607080U;
+  if (cd_audio_resume_474516(image_list_holder.data()) != 0x50607080U ||
+      arguments[0] != 0xABCDEF01U) return 18;
+  callback_result = 0x90A0B0C0U;
+  if (cd_audio_is_playing_474531(image_list_holder.data()) != 0x90A0B0C0U ||
+      arguments[0] != 0xABCDEF01U) return 19;
+  callback_result = 0xD0E0F001U;
+  if (cd_audio_get_num_tracks_474596(image_list_holder.data()) != 0xD0E0F001U ||
+      arguments[0] != 0xABCDEF01U) return 20;
+
   set_set_dib_color_table_entry(previous_set);
   set_create_dib_section_entry(previous_create);
   set_get_object_entry(previous_get_object);
@@ -207,5 +239,9 @@ int main() {
   set_is_bad_read_ptr_entry(previous_bad_read);
   set_is_bad_write_ptr_entry(previous_bad_write);
   set_is_bad_code_ptr_entry(previous_bad_code);
+  set_cd_audio_pause_entry(previous_cd_pause);
+  set_cd_audio_resume_entry(previous_cd_resume);
+  set_cd_audio_is_playing_entry(previous_cd_is_playing);
+  set_cd_audio_get_num_tracks_entry(previous_cd_num_tracks);
   return 0;
 }

@@ -117,6 +117,12 @@ function recordCodePointerCheck(a0) {
   return currentVector.returnValue;
 }
 
+function recordCDAudio(a0) {
+  captured.count += 1;
+  captured.arguments = [asU32(a0), 0, 0, 0, 0, 0, 0, 0, 0];
+  return currentVector.returnValue;
+}
+
 function makeThiscallWrapper(address) {
   const trampoline = Memory.alloc(32);
   keepAlive.push(trampoline);
@@ -154,10 +160,20 @@ const pointerCheckReplacement = new NativeCallback(
     recordPointerCheck, 'int32', ['pointer', 'uint'], 'stdcall');
 const codePointerCheckReplacement = new NativeCallback(
     recordCodePointerCheck, 'int32', ['pointer'], 'stdcall');
+const cdAudioPauseReplacement = new NativeCallback(
+    recordCDAudio, 'uint32', ['pointer']);
+const cdAudioResumeReplacement = new NativeCallback(
+    recordCDAudio, 'uint32', ['pointer']);
+const cdAudioIsPlayingReplacement = new NativeCallback(
+    recordCDAudio, 'uint32', ['pointer']);
+const cdAudioNumTracksReplacement = new NativeCallback(
+    recordCDAudio, 'uint32', ['pointer']);
 keepAlive.push(setDibReplacement, createDibReplacement, getObjectReplacement,
                bitBltReplacement, imageListDestroyReplacement,
                imageListGetIconReplacement, pointerCheckReplacement,
-               codePointerCheckReplacement);
+               codePointerCheckReplacement, cdAudioPauseReplacement,
+               cdAudioResumeReplacement, cdAudioIsPlayingReplacement,
+               cdAudioNumTracksReplacement);
 const setDibIat = moduleBase.add(__SET_DIB_IAT_RVA__);
 const createDibIat = moduleBase.add(__CREATE_DIB_IAT_RVA__);
 const getObjectIat = moduleBase.add(__GET_OBJECT_IAT_RVA__);
@@ -167,6 +183,10 @@ const imageListGetIconIat = moduleBase.add(__IMAGE_LIST_GET_ICON_IAT_RVA__);
 const badReadIat = moduleBase.add(__IS_BAD_READ_PTR_IAT_RVA__);
 const badWriteIat = moduleBase.add(__IS_BAD_WRITE_PTR_IAT_RVA__);
 const badCodeIat = moduleBase.add(__IS_BAD_CODE_PTR_IAT_RVA__);
+const cdAudioPauseIat = moduleBase.add(__CD_AUDIO_PAUSE_IAT_RVA__);
+const cdAudioResumeIat = moduleBase.add(__CD_AUDIO_RESUME_IAT_RVA__);
+const cdAudioIsPlayingIat = moduleBase.add(__CD_AUDIO_IS_PLAYING_IAT_RVA__);
+const cdAudioNumTracksIat = moduleBase.add(__CD_AUDIO_NUM_TRACKS_IAT_RVA__);
 Memory.protect(setDibIat, Process.pointerSize, 'rw-');
 Memory.protect(createDibIat, Process.pointerSize, 'rw-');
 Memory.protect(getObjectIat, Process.pointerSize, 'rw-');
@@ -176,6 +196,10 @@ Memory.protect(imageListGetIconIat, Process.pointerSize, 'rw-');
 Memory.protect(badReadIat, Process.pointerSize, 'rw-');
 Memory.protect(badWriteIat, Process.pointerSize, 'rw-');
 Memory.protect(badCodeIat, Process.pointerSize, 'rw-');
+Memory.protect(cdAudioPauseIat, Process.pointerSize, 'rw-');
+Memory.protect(cdAudioResumeIat, Process.pointerSize, 'rw-');
+Memory.protect(cdAudioIsPlayingIat, Process.pointerSize, 'rw-');
+Memory.protect(cdAudioNumTracksIat, Process.pointerSize, 'rw-');
 setDibIat.writePointer(setDibReplacement);
 createDibIat.writePointer(createDibReplacement);
 getObjectIat.writePointer(getObjectReplacement);
@@ -185,6 +209,10 @@ imageListGetIconIat.writePointer(imageListGetIconReplacement);
 badReadIat.writePointer(pointerCheckReplacement);
 badWriteIat.writePointer(pointerCheckReplacement);
 badCodeIat.writePointer(codePointerCheckReplacement);
+cdAudioPauseIat.writePointer(cdAudioPauseReplacement);
+cdAudioResumeIat.writePointer(cdAudioResumeReplacement);
+cdAudioIsPlayingIat.writePointer(cdAudioIsPlayingReplacement);
+cdAudioNumTracksIat.writePointer(cdAudioNumTracksReplacement);
 
 const setDib = new NativeFunction(
     moduleBase.add(0x47F402 - 0x400000), 'uint32',
@@ -210,8 +238,14 @@ const isWritable = new NativeFunction(
 const isExecutable = new NativeFunction(
     moduleBase.add(0x483E60 - 0x400000), 'int32',
     ['pointer']);
+const cdAudioPause = makeThiscallWrapper(0x4744FB);
+const cdAudioResume = makeThiscallWrapper(0x474516);
+const cdAudioIsPlaying = makeThiscallWrapper(0x474531);
+const cdAudioNumTracks = makeThiscallWrapper(0x474596);
 keepAlive.push(setDib, createDib, getObjectBits, bitBlt, destroyImageList,
-               imageListIcon, isReadable, isWritable, isExecutable);
+               imageListIcon, isReadable, isWritable, isExecutable,
+               cdAudioPause, cdAudioResume, cdAudioIsPlaying,
+               cdAudioNumTracks);
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -259,6 +293,23 @@ function snapshot(vector) {
   } else if (vector.function === 0x00483E60) {
     compared = 1;
     result = asU32(isExecutable(ptr(args[0])));
+  } else if (vector.function === 0x004744FB ||
+             vector.function === 0x00474516 ||
+             vector.function === 0x00474531 ||
+             vector.function === 0x00474596) {
+    const holder = Memory.alloc(8);
+    holder.writePointer(ptr(0));
+    holder.add(4).writePointer(ptr(args[1]));
+    compared = 1;
+    if (vector.function === 0x004744FB) {
+      result = asU32(cdAudioPause(holder));
+    } else if (vector.function === 0x00474516) {
+      result = asU32(cdAudioResume(holder));
+    } else if (vector.function === 0x00474531) {
+      result = asU32(cdAudioIsPlaying(holder));
+    } else {
+      result = asU32(cdAudioNumTracks(holder));
+    }
   } else {
     throw new Error('unknown vector function: ' + vector.name);
   }
@@ -266,6 +317,10 @@ function snapshot(vector) {
   if (vector.function === 0x0047F3E6) expected[1] = 0x18;
   if (vector.function === 0x0047F41B) expected[8] = 0x00CC0020;
   if (vector.function === 0x0040B80C) expected[2] = 0;
+  if (vector.function === 0x004744FB || vector.function === 0x00474516 ||
+      vector.function === 0x00474531 || vector.function === 0x00474596) {
+    expected[0] = args[1];
+  }
   let matches = 0;
   for (let index = 0; index < compared; index++) {
     if (captured.arguments[index] === expected[index]) matches |= 1 << index;
@@ -362,7 +417,16 @@ def run_native(vectors, executable, cwd):
               .replace('__IS_BAD_WRITE_PTR_IAT_RVA__',
                        hex(find_import_iat(executable, 'IsBadWritePtr')))
               .replace('__IS_BAD_CODE_PTR_IAT_RVA__',
-                       hex(find_import_iat(executable, 'IsBadCodePtr'))))
+                       hex(find_import_iat(executable, 'IsBadCodePtr')))
+              .replace('__CD_AUDIO_PAUSE_IAT_RVA__',
+                       hex(find_import_iat(executable, 'CDAudioPause')))
+              .replace('__CD_AUDIO_RESUME_IAT_RVA__',
+                       hex(find_import_iat(executable, 'CDAudioResume')))
+              .replace('__CD_AUDIO_IS_PLAYING_IAT_RVA__',
+                       hex(find_import_iat(executable, 'CDAudioIsPlaying')))
+              .replace('__CD_AUDIO_NUM_TRACKS_IAT_RVA__',
+                       hex(find_import_iat(executable,
+                                           'CDAudioGetNumTracks'))))
     device = frida.get_local_device()
     pid = device.spawn([str(executable)], cwd=str(cwd), stdio='pipe')
     session = None
@@ -432,7 +496,8 @@ def main():
             'functions': [
                 '0x0047F402', '0x0047F3CC', '0x0047F3E6', '0x0047F41B',
                 '0x0040B17F', '0x0040B80C', '0x00483E20', '0x00483E40',
-                '0x00483E60',
+                '0x00483E60', '0x004744FB', '0x00474516', '0x00474531',
+                '0x00474596',
             ],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} image-wrapper snapshots match')

@@ -101,6 +101,13 @@ std::int32_t __stdcall capture_code_pointer_check(
   return static_cast<std::int32_t>(callback_result);
 }
 
+std::uint32_t __cdecl capture_cd_audio(void* device) noexcept {
+  captured = {reinterpret_cast<std::uintptr_t>(device), 0, 0, 0, 0, 0,
+              0, 0, 0};
+  ++call_count;
+  return static_cast<std::uint32_t>(callback_result);
+}
+
 std::uint32_t parse_hex(const std::string& text) {
   return static_cast<std::uint32_t>(std::stoul(text, nullptr, 16));
 }
@@ -130,6 +137,12 @@ int main(int argc, char** argv) {
       caocao::native::get_is_bad_write_ptr_entry();
   const auto previous_bad_code =
       caocao::native::get_is_bad_code_ptr_entry();
+  const auto previous_cd_pause = caocao::native::get_cd_audio_pause_entry();
+  const auto previous_cd_resume = caocao::native::get_cd_audio_resume_entry();
+  const auto previous_cd_is_playing =
+      caocao::native::get_cd_audio_is_playing_entry();
+  const auto previous_cd_num_tracks =
+      caocao::native::get_cd_audio_get_num_tracks_entry();
   caocao::native::set_set_dib_color_table_entry(&capture_set_dib);
   caocao::native::set_create_dib_section_entry(&capture_create_dib);
   caocao::native::set_get_object_entry(&capture_get_object);
@@ -139,6 +152,10 @@ int main(int argc, char** argv) {
   caocao::native::set_is_bad_read_ptr_entry(&capture_pointer_check);
   caocao::native::set_is_bad_write_ptr_entry(&capture_pointer_check);
   caocao::native::set_is_bad_code_ptr_entry(&capture_code_pointer_check);
+  caocao::native::set_cd_audio_pause_entry(&capture_cd_audio);
+  caocao::native::set_cd_audio_resume_entry(&capture_cd_audio);
+  caocao::native::set_cd_audio_is_playing_entry(&capture_cd_audio);
+  caocao::native::set_cd_audio_get_num_tracks_entry(&capture_cd_audio);
 
   std::string name;
   std::string function;
@@ -204,6 +221,19 @@ int main(int argc, char** argv) {
       result = static_cast<std::uintptr_t>(
           caocao::native::is_executable_483e60(
               reinterpret_cast<const void*>(arguments[0])));
+    } else if (address == 0x004744fbU || address == 0x00474516U ||
+               address == 0x00474531U || address == 0x00474596U) {
+      std::array<std::uintptr_t, 2> holder = {0U, arguments[1]};
+      if (address == 0x004744fbU) {
+        result = caocao::native::cd_audio_pause_4744fb(holder.data());
+      } else if (address == 0x00474516U) {
+        result = caocao::native::cd_audio_resume_474516(holder.data());
+      } else if (address == 0x00474531U) {
+        result = caocao::native::cd_audio_is_playing_474531(holder.data());
+      } else {
+        result = caocao::native::cd_audio_get_num_tracks_474596(
+            holder.data());
+      }
     } else {
       return 6;
     }
@@ -231,6 +261,10 @@ int main(int argc, char** argv) {
       compared = 2U;
     } else if (address == 0x00483e60U) {
       compared = 1U;
+    } else if (address == 0x004744fbU || address == 0x00474516U ||
+               address == 0x00474531U || address == 0x00474596U) {
+      compared = 1U;
+      expected[0] = arguments[1];
     }
     std::uint32_t matches = 0;
     for (std::size_t index = 0; index < compared; ++index) {
@@ -256,5 +290,9 @@ int main(int argc, char** argv) {
   caocao::native::set_is_bad_read_ptr_entry(previous_bad_read);
   caocao::native::set_is_bad_write_ptr_entry(previous_bad_write);
   caocao::native::set_is_bad_code_ptr_entry(previous_bad_code);
+  caocao::native::set_cd_audio_pause_entry(previous_cd_pause);
+  caocao::native::set_cd_audio_resume_entry(previous_cd_resume);
+  caocao::native::set_cd_audio_is_playing_entry(previous_cd_is_playing);
+  caocao::native::set_cd_audio_get_num_tracks_entry(previous_cd_num_tracks);
   return 0;
 }

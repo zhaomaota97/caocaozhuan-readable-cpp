@@ -3,9 +3,9 @@
   "suite": "win32-image-wrappers",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "8632f90cf275fc1e7d40a0554d7ecbf7633a37945bbfa31c8105822cf34d7a20",
-  "vectorCount": 22,
-  "outputSha256": "05a7f89cec0e745ca90ef9227bc6fbc966d18c3830117f33c3366a9d9b601042",
+  "cxxProbeSha256": "b34b8ae5881fcfae7a9bae01f693284c338c89e27efbe6dfae79371ff05c5dc3",
+  "vectorCount": 26,
+  "outputSha256": "ce0644edbf27699d9318ee1b56e8341acdec80a3421117a44a67ccca1fe611e9",
   "functions": [
     "0x0047F402",
     "0x0047F3CC",
@@ -15,6 +15,10 @@
     "0x0040B80C",
     "0x00483E20",
     "0x00483E40",
-    "0x00483E60"
+    "0x00483E60",
+    "0x004744FB",
+    "0x00474516",
+    "0x00474531",
+    "0x00474596"
   ]
 }
