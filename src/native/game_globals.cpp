@@ -1161,6 +1161,78 @@ void draw_surface_clipped_line_47d4be(
       rect_x, rect_y, rect_width, rect_height);
 }
 
+void fill_surface_pattern_rectangle_47dd8f(
+    const std::array<std::int32_t, 4>& rectangle) noexcept {
+  const std::uint32_t index = global_4bd044;
+  const std::uint32_t clip_offset = index * 16U;
+  const std::array<std::int32_t, 4> clip = {
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd120U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd124U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd128U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd12cU + clip_offset))};
+  std::array<std::int32_t, 4> clipped{};
+  if (!intersect_surface_rectangle_47d689(clipped, rectangle, clip)) return;
+
+  const auto left = clipped[0];
+  const auto top = clipped[1];
+  const auto right = clipped[2];
+  const auto bottom = clipped[3];
+  const auto subtract = [](std::int32_t first,
+                           std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) -
+        static_cast<std::uint32_t>(second));
+  };
+  const auto add = [](std::int32_t first, std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) +
+        static_cast<std::uint32_t>(second));
+  };
+  const auto width = add(subtract(right, left), 1);
+  const auto height = add(subtract(bottom, top), 1);
+  auto* pixel = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+      selected_surface_pixel_address_47d308(
+          std::bit_cast<std::uint32_t>(left),
+          std::bit_cast<std::uint32_t>(top))));
+  const auto state = read_renderer_u32(
+      advance_address(0x004ba3e0U, index));
+  const auto mode = read_renderer_u32(
+      advance_address(0x004b88b8U, index));
+  const auto stride = std::bit_cast<std::int32_t>(read_renderer_u32(
+      advance_address(0x004ba570U, index)));
+  const auto row_advance = subtract(stride, width);
+  const auto pattern_period = global_4bd760;
+
+  for (std::int32_t y = top; y <= bottom; ++y) {
+    const std::uint32_t pattern_row = pattern_period == 0U
+        ? 0U
+        : static_cast<std::uint32_t>(y % pattern_period);
+    for (std::int32_t x = left; x <= right; ++x) {
+      const auto pattern = draw_palette_block[
+          static_cast<std::size_t>(pattern_row) * 8U +
+          (static_cast<std::uint32_t>(x) & 7U)];
+      if (state == 0U || state == 5U) {
+        *pixel = pattern;
+      } else if (state == 1U) {
+        *pixel ^= pattern;
+        if (mode != 7U) {
+          *pixel = static_cast<std::uint8_t>((*pixel & 0x0fU) | 0x10U);
+        }
+      } else if (state == 2U) {
+        *pixel &= pattern;
+      } else if (state == 3U) {
+        *pixel |= pattern;
+      } else if (state == 4U && pattern != 0U) {
+        *pixel = pattern;
+      }
+      ++pixel;
+    }
+    pixel += row_advance;
+  }
+
+  add_surface_dirty_rectangle_47c883(left, top, width, height);
+}
+
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept {

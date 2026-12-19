@@ -405,3 +405,15 @@ python tools/run_surface_clipped_line_differential.py `
   --cxx-probe build-win32\Release\surface_clipped_line_probe.exe `
   --output verification\native-surface-clipped-line.json
 ```
+
+The surface-pattern-fill suite covers `0x0047DD8F`. Nineteen vectors compare
+the complete framebuffer and dirty rectangle across repeated eight-byte pattern
+rows, every drawing state, both orientations, mode-7 XOR and clipping:
+
+```powershell
+python tools/run_surface_pattern_fill_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_pattern_fill_probe.exe `
+  --output verification\native-surface-pattern-fill.json
+```

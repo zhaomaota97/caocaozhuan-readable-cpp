@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "surface-pattern-fill",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8077a6eef5e71c431c95e8e5072aa45978ba26be9de7cabc3934b13b3f994181",
+  "vectorCount": 19,
+  "outputSha256": "10d16fe4544f02c418247342b3f84f22aaab16507d9104eeefb6beedfd2b9e95",
+  "functions": [
+    "0x0047DD8F"
+  ]
+}
