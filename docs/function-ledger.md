@@ -267,6 +267,9 @@
 | `0x0043A4BF` | Award eight for map action codes `0x12` through `0x16`; otherwise read the chance statistic twice only when its first byte exceeds ten and return the second byte minus ten | `action_tile_bonus_43a4bf` | `differential-verified` |
 | `0x0041DF70` | Select the `0x48`-byte action record from the unit record's first dword and return the action record byte at offset `0x2B` | `action_record_class_41df70` | `differential-verified` |
 | `0x0043F8BE` | Return native action-record marker `0x2A` when present; otherwise use the action-record class byte to select one byte from the `0x1B`-byte class table | `action_record_variant_43f8be` | `differential-verified` |
+| `0x00437A04` | Write the range marker and the visibility or blocked map byte, apply the native occupant relationship filter, and return the low-byte map coordinate state | `action_write_range_tile_437a04` | `differential-verified` |
+| `0x00437BFA` | Expand the four direct neighbor directions through the native coordinate helper and forward the original range-writer arguments | `action_write_direct_neighbors_437bfa` | `differential-verified` |
+| `0x00437C7A` | Expand the four diagonal neighbor directions through the recovered offset table and preserve native call order | `action_write_diagonal_neighbors_437c7a` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -1000,3 +1003,11 @@ checks, eight-direction neighbor scans, direct and reciprocal reachability, and
 the ordered high-selector target matching path. The default dependency path now
 implements `0x0045B2A8` range rebuilding and `0x0045B371` selector matching
 instead of returning placeholders.
+
+The action-tile-walk group adds three differential-verified functions.
+`0x00437A04` writes either the range and visibility maps or the blocked map,
+applies the native occupant relationship gates, and returns the low-byte
+coordinate state consumed by its callers. `0x00437BFA` and `0x00437C7A` then
+expand the four direct and four diagonal directions in native order. Eleven
+native snapshots verify bounds checks, buffer offsets, callback order, low-byte
+arguments, candidate appends and return values.

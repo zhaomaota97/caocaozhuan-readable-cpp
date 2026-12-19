@@ -1090,3 +1090,22 @@ python tools\run_action_record_variant_differential.py `
 
 The suite passes with output SHA-256
 `ea84e178646ac7e50296edd7fdf2f3323bac249b31514923a476a01b8ebabe09`.
+
+The action-tile-walk suite isolates `0x00437A04`, `0x00437BFA` and
+`0x00437C7A` with eleven native snapshots. It replaces the map-container,
+occupant, unit-relation and neighbor dependencies, then compares the complete
+range, visibility and blocked maps, the candidate cursor and the ordered call
+trace. Coverage includes coordinate bounds, hidden and blocked paths, all four
+direct directions, all four diagonal directions and the native low-byte
+argument and return semantics:
+
+```powershell
+python tools\run_action_tile_walk_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_tile_walk_test.exe `
+  --output verification\native-action-tile-walk.json
+```
+
+The suite passes with output SHA-256
+`055fdf8740c8d6e6da2fece301e1f0d4a9dd37519b542c2470498a21cc77cd95`.

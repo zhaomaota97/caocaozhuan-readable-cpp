@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-tile-walk",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "292aa9443f8f624efa9dff2b269378900510c0b8de0ca92b65ee319836255348",
+  "vectorCount": 11,
+  "outputSha256": "055fdf8740c8d6e6da2fece301e1f0d4a9dd37519b542c2470498a21cc77cd95",
+  "functions": [
+    "0x00437A04",
+    "0x00437BFA",
+    "0x00437C7A"
+  ]
+}
