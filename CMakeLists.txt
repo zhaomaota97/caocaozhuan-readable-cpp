@@ -9,6 +9,8 @@ add_library(caocao_core
   src/native/action_validation.cpp
   src/native/action_range.cpp
   src/native/action_records.cpp
+  src/native/action_scores.cpp
+  src/native/action_stats.cpp
   src/native/exact_helpers.cpp
   src/native/character_output.cpp
   src/native/character_glyph.cpp
@@ -621,6 +623,26 @@ if(BUILD_TESTING)
   target_compile_definitions(action_records_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_records COMMAND action_records_test)
+
+  add_executable(action_stats_probe
+    tests/support/action_stats_probe.cpp)
+  target_link_libraries(action_stats_probe PRIVATE caocao_core)
+
+  add_executable(action_stats_test tests/action_stats_test.cpp)
+  target_link_libraries(action_stats_test PRIVATE caocao_core)
+  target_compile_definitions(action_stats_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_stats COMMAND action_stats_test)
+
+  add_executable(action_scores_probe
+    tests/support/action_scores_probe.cpp)
+  target_link_libraries(action_scores_probe PRIVATE caocao_core)
+
+  add_executable(action_scores_test tests/action_scores_test.cpp)
+  target_link_libraries(action_scores_test PRIVATE caocao_core)
+  target_compile_definitions(action_scores_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_scores COMMAND action_scores_test)
 
   add_executable(tile_lookup_probe tests/support/tile_lookup_probe.cpp)
   target_link_libraries(tile_lookup_probe PRIVATE caocao_core)

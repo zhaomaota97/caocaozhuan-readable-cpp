@@ -935,3 +935,16 @@ filter semantics: selector `0` emits the opposite group, `1` emits the matching
 group, and `2` emits every occupied tile. It also covers sentinel limit
 substitution, five-step repetition, byte wrapping and the complete shape-6
 perimeter.
+
+The action-stat group `0x00407126` through `0x004071EA` and
+`0x0043F4FE` through `0x0043F67F` adds ten differential-verified functions.
+The first five reproduce the class-zero through class-four record writers,
+including the separate 400 and 300 limits. The unit-stat selectors preserve the
+action-index lookup, native quality-band adjustment and final 400 clamp.
+
+The action-priority function `0x0043B73F` adds one differential-verified
+function. Its reconstruction preserves swapped source/target resolution,
+target validation, the target-mask fast path, combined strength banding with
+saturating subtraction, source and target markers, the complete action score
+switch, the class-0C action-14 bonus and the final 100 limit. The native trace
+also fixed operand evaluation so dependency calls occur in assembly order.

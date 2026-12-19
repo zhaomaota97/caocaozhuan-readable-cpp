@@ -908,3 +908,36 @@ python tools\run_action_records_differential.py `
 
 The suite passes with output SHA-256
 `71c7cb9437a21b4878ec0f39f701bd1d53acc98eef061d47a33d0c8c4fdf63e1`.
+
+The action-stat suite isolates ten functions with 31 native snapshots. It
+replaces the shared record scorer, verifies class-specific record fields and
+limits, selects canonical action records through the unit index, applies every
+quality band and checks the final 400 clamp:
+
+```powershell
+python tools\run_action_stats_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_stats_probe.exe `
+  --output verification\action-stats.json
+```
+
+The suite passes with output SHA-256
+`f66c97de3f57b1b8a857277474f48855c4e0726751dfaeeccd0422b7226fef83`.
+
+The action-priority suite isolates `0x0043B73F` with 39 native snapshots. It
+replaces all eleven dependency calls and compares their ordered trace as well as
+the result. Coverage includes swapped source/target resolution, all strength
+bands and markers, every action multiplier group, target-allegiance and global
+action-index paths, actions `0x2E` and `0x2F`, and the class-0C action-14 bonus:
+
+```powershell
+python tools\run_action_scores_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_scores_probe.exe `
+  --output verification\action-scores.json
+```
+
+The suite passes with output SHA-256
+`d9aa5f328d83df5ec4428fc26b1a5efc984caeaf756b6455cbceaa8f5a6ae0e2`.
