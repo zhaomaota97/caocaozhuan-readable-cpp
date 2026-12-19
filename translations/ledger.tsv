@@ -867,6 +867,7 @@ address	state	source	behaviour
 0x004390EF	differential-verified	src/native/action_eligibility.cpp	Apply record and target validation before the native action-table relationship gate, requiring opposite allegiance for state zero and matching allegiance for state one
 0x00439522	differential-verified	src/native/action_selection.cpp	Return zero when the action-table branch flag is clear, class two for enabled actions 0x27 through 0x39, and class one for every other enabled action
 0x0043A1F4	differential-verified	src/native/action_selection.cpp	Compare a unit resource value with one fifth or two fifths of the action-record projected value, including the 0xAE index split, 32-bit overflow and two class vetoes
+0x00435AAD	differential-verified	src/native/action_candidates.cpp	Emit a direct unit/0xFF seed or dispatch the native neighbor-expansion modes with the original limits and returned cursor
 0x0043B470	differential-verified	src/native/action_range.cpp	Read the unit action index directly from the first 32-bit field, select the 0x48-byte action record and return its state class
 0x0043FFED	differential-verified	src/native/action_range.cpp	Return one only for native action state classes 8 through 11 or 0x12 through 0x14
 0x00420BBD	differential-verified	src/native/action_range.cpp	Map each native range action to its direct state byte or the class-gated byte pair and return the jump-table default value three for unsupported actions

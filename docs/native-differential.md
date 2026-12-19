@@ -812,3 +812,15 @@ python tools\run_action_affordability_differential.py `
   --cxx-probe build-win32\Release\action_affordability_probe.exe `
   --output verification\action-affordability.json
 ```
+
+The action-candidates suite isolates `0x00435AAD` with ten vectors. It replaces
+the `0x0043652E` expansion callback and compares the output buffer, returned
+cursor and every forwarded mode and limit:
+
+```powershell
+python tools\run_action_candidates_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_candidates_probe.exe `
+  --output verification\action-candidates.json
+```

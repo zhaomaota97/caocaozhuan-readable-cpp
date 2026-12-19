@@ -906,3 +906,7 @@ The action-affordability suite passes 20 native differential vectors for
 `0x43A1F4`. It verifies the zero-resource fast path, both action-index regimes,
 the `0xAE` boundary, exact resource thresholds, projected-field overflow,
 dword action indices above 255, and both class-based veto paths.
+
+The action-candidates suite passes 10 native differential vectors for
+`0x435AAD`. It verifies the direct two-byte seed, both neighbor-expansion modes,
+all forwarded limits, return-cursor offsets and low-byte argument semantics.

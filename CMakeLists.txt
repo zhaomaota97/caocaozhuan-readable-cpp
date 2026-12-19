@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 
 add_library(caocao_core
+  src/native/action_candidates.cpp
   src/native/action_eligibility.cpp
   src/native/action_selection.cpp
   src/native/action_validation.cpp
@@ -545,6 +546,16 @@ if(BUILD_TESTING)
   target_compile_definitions(action_affordability_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_affordability COMMAND action_affordability_test)
+
+  add_executable(action_candidates_probe
+    tests/support/action_candidates_probe.cpp)
+  target_link_libraries(action_candidates_probe PRIVATE caocao_core)
+
+  add_executable(action_candidates_test tests/action_candidates_test.cpp)
+  target_link_libraries(action_candidates_test PRIVATE caocao_core)
+  target_compile_definitions(action_candidates_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_candidates COMMAND action_candidates_test)
 
   add_executable(action_range_probe tests/support/action_range_probe.cpp)
   target_link_libraries(action_range_probe PRIVATE caocao_core)

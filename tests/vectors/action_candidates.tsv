@@ -1,0 +1,11 @@
+case	unit	branch	flag	first_limit	second_limit	result_offset	expected
+empty_zero	42	00	00	ff	ff	00	00
+empty_unit_ff	ff	00	55	00	00	07	00
+empty_high_bits	1234	00	00	00	00	00	00
+single_zero	00	01	00	11	22	00	00
+single_middle	05	01	07	33	44	01	01
+single_return_offset	05	01	07	33	44	07	07
+default_branch_two	06	02	08	99	aa	02	02
+default_branch_ff	07	ff	09	bb	cc	03	03
+default_zero_limits	08	03	00	00	00	00	00
+default_high_bits	100	101	100	100	100	05	05
