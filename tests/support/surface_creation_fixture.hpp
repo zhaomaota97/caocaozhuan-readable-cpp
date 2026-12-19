@@ -30,6 +30,10 @@ struct Vector {
   std::uint32_t select_result = 0;
   std::uint32_t bits_result = 0;
   std::uint32_t seed = 0;
+  std::uint32_t old_width = 0;
+  std::uint32_t rebuild_result = 0;
+  std::uint32_t palette = 0;
+  std::uint32_t post_index = 0;
 };
 
 inline std::vector<Vector> load_vectors(const std::string& path) {
@@ -47,7 +51,8 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     row >> vector.name >> std::hex >> vector.function >> vector.index >>
         width >> height >> vector.dc_result >> vector.compatible_result >>
         vector.dib_result >> vector.select_result >> vector.bits_result >>
-        vector.seed;
+        vector.seed >> vector.old_width >> vector.rebuild_result >>
+        vector.palette >> vector.post_index;
     if (!row) throw std::runtime_error("malformed vector: " + line);
     vector.width = std::bit_cast<std::int32_t>(width);
     vector.height = std::bit_cast<std::int32_t>(height);
@@ -138,6 +143,29 @@ inline std::int32_t __stdcall delete_dc(void* device_context) noexcept {
   return 1;
 }
 
+inline std::uint32_t __cdecl rebuild_surfaces() noexcept {
+  const auto result = active_vector->rebuild_result;
+  events += "rebuild:" + hex8(result) + '/';
+  if (result == 0U) {
+    set_differential_global_value(0x004bd044U, active_vector->post_index);
+  }
+  return result;
+}
+
+inline std::int32_t __stdcall delete_object_callback(void* object) noexcept {
+  events += "del:" + hex8(integer_pointer(object)) + '/';
+  return 1;
+}
+
+inline std::int32_t __stdcall get_object_callback(
+    void* object, std::int32_t size, void* output) noexcept {
+  events += "obj:" + hex8(integer_pointer(object)) + '/';
+  if (size != 24 || output == nullptr) return 0;
+  const auto bits = active_vector->bits_result;
+  std::memcpy(static_cast<std::uint8_t*>(output) + 20, &bits, sizeof(bits));
+  return 24;
+}
+
 inline void install_callbacks() noexcept {
   set_get_device_context_entry(&get_dc);
   set_get_device_caps_entry(&get_caps);
@@ -147,6 +175,9 @@ inline void install_callbacks() noexcept {
   set_create_dib_section_entry(&create_dib_section);
   set_select_object_entry(&select_object);
   set_delete_device_context_entry(&delete_dc);
+  set_rebuild_renderer_surfaces_entry(&rebuild_surfaces);
+  set_delete_object_entry(&delete_object_callback);
+  set_get_object_entry(&get_object_callback);
 }
 
 }  // namespace detail
@@ -183,26 +214,56 @@ inline std::string run(const Vector& vector) {
                                   vector.seed + 0x5000U + delta);
   }
 
-  if (vector.function != 0x0047ee63U) {
+  set_differential_global_value(0x004bc028U, 16U);
+
+  if (vector.function == 0x0047ee63U) {
+    const auto result = static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(create_renderer_surface_47ee63(
+            vector.index, vector.width, vector.height)));
+
+    const auto state = surface_initialization_snapshot();
+    std::ostringstream output;
+    output << "name=" << vector.name << " result=" << hex8(result)
+           << " header=";
+    if (detail::bitmap_info_captured) {
+      for (const auto word : detail::bitmap_header) output << hex8(word);
+    }
+    write_words(output, "widths", state.widths_4b9220);
+    write_words(output, "heights", state.heights_4b9ae0);
+    write_words(output, "objects", state.objects_4b7750);
+    write_words(output, "retained", state.retained_objects_4b78f8);
+    write_words(output, "orientations", state.vertical_orientations_4b8a48);
+    write_words(output, "deltas", state.height_deltas_4ba570);
+    output << " events=" << detail::events;
+    return output.str();
+  }
+
+  if (vector.function != 0x0047ee0dU) {
     throw std::runtime_error("unsupported function: " + hex8(vector.function));
   }
-  const auto result = static_cast<std::uint32_t>(
-      reinterpret_cast<std::uintptr_t>(create_renderer_surface_47ee63(
-          vector.index, vector.width, vector.height)));
+
+  set_differential_global_value(0x004bd044U, vector.index);
+  set_differential_global_value(
+      0x004b9220U + vector.index * 4U, vector.old_width);
+  set_differential_global_value(0x004ba21cU, vector.seed + 0x7000U);
+  for (std::uint32_t index = 0; index < 16; ++index) {
+    set_differential_global_value(0x004b9948U + index * 4U, 0U);
+  }
+  set_differential_global_value(0x004b8bdcU, vector.palette);
+
+  const auto result = resize_selected_surface_47ee0d(
+      vector.width, vector.height);
 
   const auto state = surface_initialization_snapshot();
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << hex8(result)
-         << " header=";
-  if (detail::bitmap_info_captured) {
-    for (const auto word : detail::bitmap_header) output << hex8(word);
-  }
+         << " index=" << hex8(state.selected_index_4bd044);
   write_words(output, "widths", state.widths_4b9220);
   write_words(output, "heights", state.heights_4b9ae0);
+  write_words(output, "surfaces", state.surfaces_4b9948);
   write_words(output, "objects", state.objects_4b7750);
-  write_words(output, "retained", state.retained_objects_4b78f8);
-  write_words(output, "orientations", state.vertical_orientations_4b8a48);
-  write_words(output, "deltas", state.height_deltas_4ba570);
+  output << " palette=" << hex8(state.palette_4b8bdc)
+         << " draw=" << hex8(state.draw_base_4ba21c);
   output << " events=" << detail::events;
   return output.str();
 }

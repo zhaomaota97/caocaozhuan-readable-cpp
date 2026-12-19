@@ -106,6 +106,46 @@ int main() {
         !has(select_null_row, "60000008") ||
         !has(select_null_row, "sel:50000002:60000008/"))
       return 25;
+
+    const auto resize_skip = find("resize-uninitialized-skip");
+    if (resize_skip == vectors.end()) return 26;
+    const auto resize_skip_row = run(*resize_skip);
+    if (!has(resize_skip_row, "result=00000001 index=00000001") ||
+        !has(resize_skip_row, "widths=aaaaaaaa,00000123,") ||
+        !has(resize_skip_row, "heights=aaaabaaa,00000234,") ||
+        resize_skip_row.size() < 7 ||
+        resize_skip_row.compare(resize_skip_row.size() - 7, 7, "events=") !=
+            0) {
+      return 27;
+    }
+
+    const auto resize_index_two = find("resize-success-index-two");
+    if (resize_index_two == vectors.end()) return 28;
+    const auto resize_index_two_row = run(*resize_index_two);
+    if (!has(resize_index_two_row, "result=00000001 index=00000002") ||
+        !has(resize_index_two_row, "palette=00000000 draw=12345678") ||
+        !has(resize_index_two_row,
+             "events=del:deadbeef/rebuild:00000000/obj:cccceece/")) {
+      return 29;
+    }
+
+    const auto resize_failure = find("resize-rebuild-failure");
+    if (resize_failure == vectors.end()) return 30;
+    const auto resize_failure_row = run(*resize_failure);
+    if (!has(resize_failure_row, "result=00000000 index=00000001") ||
+        !has(resize_failure_row, "events=rebuild:ffffffff/")) {
+      return 31;
+    }
+
+    const auto resize_reload = find("resize-reload-selected-index");
+    if (resize_reload == vectors.end()) return 32;
+    const auto resize_reload_row = run(*resize_reload);
+    if (!has(resize_reload_row, "result=00000001 index=00000003") ||
+        !has(resize_reload_row, "draw=12345678") ||
+        !has(resize_reload_row,
+             "events=rebuild:00000000/obj:eeef11f1/")) {
+      return 33;
+    }
   } catch (const std::exception&) {
     return 40;
   }

@@ -273,7 +273,7 @@ const createDib = new NativeFunction(
     ['pointer', 'pointer', 'pointer'], 'stdcall');
 const getObjectBits = new NativeFunction(
     moduleBase.add(0x47F3E6 - 0x400000), 'pointer',
-    ['pointer'], 'stdcall');
+    ['pointer', 'pointer'], 'stdcall');
 const bitBlt = new NativeFunction(
     moduleBase.add(0x47F41B - 0x400000), 'int32',
     ['pointer', 'int32', 'int32', 'int32', 'int32', 'pointer',
@@ -328,7 +328,8 @@ function snapshot(vector) {
     result = asU32(createDib(ptr(args[0]), ptr(args[1]), ptr(args[3])));
   } else if (vector.function === 0x0047F3E6) {
     compared = 2;
-    result = asU32(getObjectBits(ptr(args[0])));
+    const output = Memory.alloc(24);
+    result = asU32(getObjectBits(ptr(args[0]), output));
   } else if (vector.function === 0x0047F41B) {
     compared = 9;
     result = asU32(bitBlt(

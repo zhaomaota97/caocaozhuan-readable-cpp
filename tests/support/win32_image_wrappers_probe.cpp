@@ -233,9 +233,10 @@ int main(int argc, char** argv) {
               reinterpret_cast<const void*>(arguments[1]),
               reinterpret_cast<void**>(arguments[3])));
     } else if (address == 0x0047f3e6U) {
+      std::array<std::uint8_t, 24> bitmap{};
       result = reinterpret_cast<std::uintptr_t>(
           caocao::native::get_object_bits_47f3e6(
-              reinterpret_cast<void*>(arguments[0])));
+              reinterpret_cast<void*>(arguments[0]), bitmap.data()));
     } else if (address == 0x0047f41bU) {
       result = static_cast<std::uintptr_t>(caocao::native::bitblt_copy_47f41b(
           reinterpret_cast<void*>(arguments[0]),

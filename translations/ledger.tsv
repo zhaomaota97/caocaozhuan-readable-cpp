@@ -756,7 +756,7 @@ address	state	source	behaviour
 0x0047EB97	differential-verified	src/native/game_time.cpp	Call GetTickCount and return the unsigned quotient after division by 50
 0x0047F402	differential-verified	src/native/win32_image_wrappers.cpp	Forward the four SetDIBColorTable arguments and return the native result
 0x0047F3CC	differential-verified	src/native/win32_image_wrappers.cpp	Forward the first three CreateDIBSection arguments, pad usage and section with zero and return the bitmap handle
-0x0047F3E6	differential-verified	src/native/win32_image_wrappers.cpp	Query a 24-byte BITMAP through GetObjectA and return the bmBits pointer at offset 20
+0x0047F3E6	differential-verified	src/native/win32_image_wrappers.cpp	Query a 24-byte BITMAP into the caller-supplied buffer through GetObjectA and return the bmBits pointer at offset 20
 0x0047F41B	differential-verified	src/native/win32_image_wrappers.cpp	Forward eight BitBlt arguments, append SRCCOPY and preserve the native result
 0x0040B17F	differential-verified	src/native/win32_image_wrappers.cpp	Destroy the image list stored at holder offset zero when present and preserve the native EAX result
 0x0040B80C	differential-verified	src/native/win32_image_wrappers.cpp	Get the stored image-list icon using the index at holder offset four and flags zero
@@ -812,3 +812,4 @@ address	state	source	behaviour
 0x0047F975	differential-verified	src/native/win32_image_wrappers.cpp	Allocate and lock a global-memory holder after writing the requested size and gate on the native allocation-mode bits
 0x0047F9B6	differential-verified	src/native/win32_image_wrappers.cpp	Unlock and free an allocated global-memory holder, dispatch the documented state-two path and clear its state byte
 0x0047EE63	differential-verified	src/native/game_globals.cpp	Create a native renderer surface, record its vertical geometry and retain the compatible DC, bitmap and prior selected object
+0x0047EE0D	differential-verified	src/native/game_globals.cpp	Store the selected surface dimensions, tear down and rebuild initialized surfaces and restore the selected draw base after a successful rebuild

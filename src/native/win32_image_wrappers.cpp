@@ -566,14 +566,14 @@ void* __stdcall create_dib_section_47f3cc(
       device_context, bitmap_info, 0U, bits, nullptr, 0U);
 }
 
-void* __stdcall get_object_bits_47f3e6(void* object) noexcept {
-  // The shipped function reads bmBits after a successful full BITMAP query.
-  // Keep the stack buffer uninitialised so a partial or failed GetObjectA call
-  // does not gain a deterministic value that the native code never supplies.
-  std::array<std::uint8_t, 24> bitmap;
-  get_object_entry(object, 24, bitmap.data());
+void* __stdcall get_object_bits_47f3e6(
+    void* object, void* bitmap_output) noexcept {
+  // Recovery from the native `ret 8` and its caller proves this is a two
+  // argument function: the caller supplies the 24-byte BITMAP buffer.
+  get_object_entry(object, 24, bitmap_output);
   std::uint32_t bits = 0;
-  std::memcpy(&bits, bitmap.data() + 20, sizeof(bits));
+  std::memcpy(&bits, static_cast<std::uint8_t*>(bitmap_output) + 20,
+              sizeof(bits));
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(bits));
 }
 

@@ -35,6 +35,10 @@ function setWord(rva, value) {
   address(rva).writeU32(value >>> 0);
 }
 
+function readWord(rva) {
+  return address(rva).readU32() >>> 0;
+}
+
 function arrayText(values) {
   return values.map(hex8).join(',');
 }
@@ -113,10 +117,28 @@ const deleteDcReplacement = new NativeCallback((deviceContext) => {
   events += 'ddc:' + hex8(deviceContext) + '/';
   return 1;
 }, 'int', ['pointer'], 'stdcall');
+const rebuildSurfacesReplacement = new NativeCallback(() => {
+  const result = currentVector.rebuildResult >>> 0;
+  events += 'rebuild:' + hex8(result) + '/';
+  if (result === 0) setWord(0x4bd044, currentVector.postIndex);
+  return result;
+}, 'uint', [], 'mscdecl');
+const deleteObjectReplacement = new NativeCallback((object) => {
+  events += 'del:' + hex8(object) + '/';
+  return 1;
+}, 'int', ['pointer'], 'stdcall');
+const getObjectBitsReplacement = new NativeCallback((object, output) => {
+  events += 'obj:' + hex8(object) + '/';
+  if (output.isNull()) return ptr(0);
+  output.add(20).writeU32(currentVector.bitsResult >>> 0);
+  return ptr(currentVector.bitsResult);
+}, 'pointer', ['pointer', 'pointer'], 'stdcall');
 keepAlive.push(getDcReplacement, getCapsReplacement, releaseDcReplacement,
                createCompatibleDcReplacement, setStretchModeReplacement,
                createDibSectionReplacement, selectObjectReplacement,
-               deleteDcReplacement);
+               deleteDcReplacement, rebuildSurfacesReplacement,
+               deleteObjectReplacement,
+               getObjectBitsReplacement);
 
 function replaceIat(name, replacement) {
   const slot = moduleBase.add(iat[name]);
@@ -133,10 +155,26 @@ replaceIat('SetStretchBltMode', setStretchModeReplacement);
 replaceIat('CreateDIBSection', createDibSectionReplacement);
 replaceIat('SelectObject', selectObjectReplacement);
 replaceIat('DeleteDC', deleteDcReplacement);
+replaceIat('DeleteObject', deleteObjectReplacement);
+Interceptor.replace(address(0x47cb16), rebuildSurfacesReplacement);
+Interceptor.attach(address(0x47f3e6), {
+  onEnter(args) {
+    this.object = args[0];
+    events += 'obj:' + hex8(this.object) + '/';
+    if (!args[1].isNull()) {
+      args[1].add(20).writeU32(currentVector.bitsResult >>> 0);
+    }
+  },
+  onLeave(retval) {
+    retval.replace(ptr(currentVector.bitsResult));
+  }
+});
 
 const createSurface = new NativeFunction(
     address(0x47ee63), 'pointer', ['uint', 'int', 'int'], 'mscdecl');
-keepAlive.push(createSurface);
+const resizeSurface = new NativeFunction(
+    address(0x47ee0d), 'uint', ['int', 'int'], 'mscdecl');
+keepAlive.push(createSurface, resizeSurface);
 
 function readWords(base, count) {
   const values = [];
@@ -159,20 +197,41 @@ function snapshot(vector) {
     setWord(0x4b8a48 + index * 4, (vector.seed + 0x4000 + delta) >>> 0);
     setWord(0x4ba570 + index * 4, (vector.seed + 0x5000 + delta) >>> 0);
   }
-  if (vector.function !== 0x0047ee63) {
+  if (vector.function === 0x0047ee63) {
+    const result = createSurface(vector.index, vector.width, vector.height);
+    let header = '';
+    for (const word of bitmapHeader) header += hex8(word);
+    return 'name=' + vector.name + ' result=' + hex8(result.toUInt32()) +
+        ' header=' + header +
+        ' widths=' + arrayText(readWords(0x4b9220, 16)) +
+        ' heights=' + arrayText(readWords(0x4b9ae0, 16)) +
+        ' objects=' + arrayText(readWords(0x4b7750, 16)) +
+        ' retained=' + arrayText(readWords(0x4b78f8, 16)) +
+        ' orientations=' + arrayText(readWords(0x4b8a48, 16)) +
+        ' deltas=' + arrayText(readWords(0x4ba570, 16)) +
+        ' events=' + events;
+  }
+  if (vector.function !== 0x0047ee0d) {
     throw new Error('unsupported function: ' + hex8(vector.function));
   }
-  const result = createSurface(vector.index, vector.width, vector.height);
-  let header = '';
-  for (const word of bitmapHeader) header += hex8(word);
-  return 'name=' + vector.name + ' result=' + hex8(result.toUInt32()) +
-      ' header=' + header +
+
+  setWord(0x4bd044, vector.index);
+  setWord(0x4b9220 + vector.index * 4, vector.oldWidth);
+  setWord(0x4ba21c, (vector.seed + 0x7000) >>> 0);
+  setWord(0x4bc028, 16);
+  for (let index = 0; index < 16; index += 1) {
+    setWord(0x4b9948 + index * 4, 0);
+  }
+  setWord(0x4b8bdc, vector.palette);
+  const result = resizeSurface(vector.width, vector.height);
+  return 'name=' + vector.name + ' result=' + hex8(result) +
+      ' index=' + hex8(readWord(0x4bd044)) +
       ' widths=' + arrayText(readWords(0x4b9220, 16)) +
       ' heights=' + arrayText(readWords(0x4b9ae0, 16)) +
+      ' surfaces=' + arrayText(readWords(0x4b9948, 16)) +
       ' objects=' + arrayText(readWords(0x4b7750, 16)) +
-      ' retained=' + arrayText(readWords(0x4b78f8, 16)) +
-      ' orientations=' + arrayText(readWords(0x4b8a48, 16)) +
-      ' deltas=' + arrayText(readWords(0x4ba570, 16)) +
+      ' palette=' + hex8(readWord(0x4b8bdc)) +
+      ' draw=' + hex8(readWord(0x4ba21c)) +
       ' events=' + events;
 }
 
@@ -206,6 +265,10 @@ def load_vectors(path):
                 'selectResult': parse_hex(row['select_result']),
                 'bitsResult': parse_hex(row['bits_result']),
                 'seed': parse_hex(row['seed']),
+                'oldWidth': parse_hex(row['old_width']),
+                'rebuildResult': parse_hex(row['rebuild_result']),
+                'palette': parse_hex(row['palette']),
+                'postIndex': parse_hex(row['post_index']),
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -259,6 +322,7 @@ def run_native(vectors, executable, working_directory):
     import_names = (
         'GetDC', 'GetDeviceCaps', 'ReleaseDC', 'CreateCompatibleDC',
         'SetStretchBltMode', 'CreateDIBSection', 'SelectObject', 'DeleteDC',
+        'DeleteObject',
     )
     iat = {name: find_import_iat(executable, name) for name in import_names}
     source = (FRIDA_SOURCE
@@ -338,7 +402,7 @@ def main():
             'cxxProbeSha256': sha256(probe),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0047EE63'],
+            'functions': ['0x0047EE0D', '0x0047EE63'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} surface-creation snapshots match')
 

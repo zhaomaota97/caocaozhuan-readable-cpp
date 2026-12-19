@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Eight hundred thirteen of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,222
+Eight hundred fourteen of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,221
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -96,10 +96,13 @@ global-memory APIs are replaced with ordered callbacks, and complete holder and
 `BITMAPINFO` buffers are compared across allocation failure, null lock, mode
 and state gates, and every release branch.
 
-The surface-creation suite adds eight snapshots for `0x0047EE63`. It compares
-the full DIB header, returned DC, sixteen object/orientation/delta slots and
-the ordered GDI path across success, invalid dimensions and both creation
-failure paths.
+The surface-creation suite adds fifteen snapshots for `0x0047EE0D` and
+`0x0047EE63`. It compares the full DIB header, returned DC, sixteen
+object/orientation/delta slots and the ordered GDI path across success and
+creation failures, then isolates the resize rebuild to verify teardown,
+selected-index writes and reload, rebuild failure and draw-base restoration.
+The same pass corrected `0x0047F3E6` to its assembly-proven caller-buffer
+signature and revalidated all 38 image-wrapper snapshots.
 
 The thread-lifecycle group adds 52 native/C++ snapshots for suspended-thread
 creation, priority, exit-code polling, suspend/resume, termination, stop-flag

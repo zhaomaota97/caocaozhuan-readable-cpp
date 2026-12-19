@@ -144,7 +144,8 @@ std::uint32_t __stdcall set_dib_color_table_47f402(
     void* colors) noexcept;
 void* __stdcall create_dib_section_47f3cc(
     void* device_context, const void* bitmap_info, void** bits) noexcept;
-void* __stdcall get_object_bits_47f3e6(void* object) noexcept;
+void* __stdcall get_object_bits_47f3e6(
+    void* object, void* bitmap_output) noexcept;
 std::int32_t __stdcall bitblt_copy_47f41b(
     void* destination, std::int32_t destination_x, std::int32_t destination_y,
     std::int32_t width, std::int32_t height, void* source,

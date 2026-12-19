@@ -3,10 +3,11 @@
   "suite": "surface-creation",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "1c0787454287590b8f1ec6e68286007eaa1857b091e927161316b8298d4a5939",
-  "vectorCount": 8,
-  "outputSha256": "3d488f6a813c64f95c87953688e7967a8dde3a0a38b94820dd5c1659f55278ab",
+  "cxxProbeSha256": "17fe69de46035805840d23e682aa44ea03eaab16e19ee4a0487fdb0591f6ee74",
+  "vectorCount": 15,
+  "outputSha256": "0c9c1967dd312da5f1da9b25aebb8b735a8929dd790690f8799dbc55afbbc2d0",
   "functions": [
+    "0x0047EE0D",
     "0x0047EE63"
   ]
 }

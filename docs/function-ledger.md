@@ -27,6 +27,7 @@
 | `0x0047EF1F` | Restore a surface's retained GDI object, delete its bitmap and then delete the surface DC | `release_surface_47ef1f` | `differential-verified` |
 | `0x0047EC2B` | Read the work area or screen fallback and subtract the native caption and resize-frame metrics from the usable height | `query_work_area_47ec2b` | `differential-verified` |
 | `0x0047EC82` | Resize the selected native window until the requested client size is reached, then center or clamp it and move the outer window | `resize_game_window_47ec82` | `differential-verified` |
+| `0x0047EE0D` | Write the selected surface dimensions, skip teardown for width `-1`, rebuild initialized surfaces and restore the selected draw base after success | `resize_selected_surface_47ee0d` | `differential-verified` |
 | `0x0047EE63` | Create a renderer DIB surface, record vertical orientation and width delta, then retain its DC, bitmap and prior object | `create_renderer_surface_47ee63` | `differential-verified` |
 | `0x0047F445` | Build a system-reserved logical palette from the selected palette range and preserve the `CreatePalette` return handle | `allocate_system_palette_47f445` | `differential-verified` |
 | `0x0047F56C` | Select and realize an all-black reserved-entry palette, restore the previous palette and delete the restored object | `rebuild_black_reserved_palette_47f56c` | `differential-verified` |
@@ -36,7 +37,7 @@
 | `0x0047EB97` | Call `GetTickCount` and return its unsigned quotient after division by 50 | `tick_count_divided_by_50_47eb97` | `differential-verified` |
 | `0x0047F402` | Forward the four `SetDIBColorTable` arguments and preserve its return value | `set_dib_color_table_47f402` | `differential-verified` |
 | `0x0047F3CC` | Forward the first three `CreateDIBSection` arguments while padding usage, section and offset with zero | `create_dib_section_47f3cc` | `differential-verified` |
-| `0x0047F3E6` | Query a 24-byte `BITMAP` through `GetObjectA` and return the `bmBits` pointer at offset 20 | `get_object_bits_47f3e6` | `differential-verified` |
+| `0x0047F3E6` | Query a 24-byte `BITMAP` into the caller buffer through `GetObjectA` and return the `bmBits` pointer at offset 20 | `get_object_bits_47f3e6` | `differential-verified` |
 | `0x0047F41B` | Forward eight `BitBlt` arguments, append `SRCCOPY` and preserve the native result | `bitblt_copy_47f41b` | `differential-verified` |
 | `0x0047F33E` | Create a screen-compatible DC, set stretch mode three and release the screen DC | `create_compatible_device_context_47f33e` | `differential-verified` |
 | `0x0047F36E` | Initialize the native `BITMAPINFO` after querying the screen bit depth and return one | `initialize_bitmap_info_47f36e` | `differential-verified` |
@@ -762,9 +763,17 @@ allocation-mode gating, an occupied holder, global-allocation failure, a null
 lock result, all release-state branches and preservation of bytes outside the
 documented fields.
 
-The renderer surface creator `0x0047EE63` passes eight native differential
-vectors. The snapshots compare the complete initialized `BITMAPINFO` header,
-all sixteen width, height, object, retained-object, orientation and height-delta
-slots, the returned DC and the ordered GDI sequence. Coverage includes normal
-creation, zero and negative computed heights, negative widths, compatible-DC
-failure, DIB-section failure and a null retained object.
+The surface-creation suite passes fifteen native differential vectors for
+`0x0047EE0D` and `0x0047EE63`. The creator snapshots compare the complete
+initialized `BITMAPINFO` header, all sixteen width, height, object,
+retained-object, orientation and height-delta slots, the returned DC and the
+ordered GDI sequence. The resize snapshots isolate `0x0047CB16`, verify the
+single saved-index dimension writes, the width `-1` fast path, teardown order,
+rebuild failure, post-rebuild selected-index reload and the conditional draw
+base restoration.
+
+The same differential pass exposed a recovered-signature error in
+`0x0047F3E6`: the shipped body ends in `ret 8`, and `0x0047CAE3` supplies a
+24-byte `BITMAP` output buffer before the object handle. Both the readable
+implementation and the wrapper suite now pass that caller buffer explicitly.
+The complete 38-vector image-wrapper suite was rerun after the correction.

@@ -166,6 +166,7 @@ using GetWindowRectangleEntry = std::int32_t(__stdcall*)(
 using MoveWindowEntry = std::int32_t(__stdcall*)(
     void* window, std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height, std::int32_t repaint);
+using RebuildRendererSurfacesEntry = std::uint32_t(__cdecl*)() noexcept;
 
 struct WindowGeometrySnapshot {
   std::uint32_t requested_width_4b75b8;
@@ -185,6 +186,9 @@ void set_get_window_rectangle_entry(GetWindowRectangleEntry entry) noexcept;
 GetWindowRectangleEntry get_get_window_rectangle_entry() noexcept;
 void set_move_window_entry(MoveWindowEntry entry) noexcept;
 MoveWindowEntry get_move_window_entry() noexcept;
+void set_rebuild_renderer_surfaces_entry(
+    RebuildRendererSurfacesEntry entry) noexcept;
+RebuildRendererSurfacesEntry get_rebuild_renderer_surfaces_entry() noexcept;
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 std::uint32_t clear_global_4bcb88() noexcept;
@@ -233,6 +237,8 @@ void read_selected_surface_dimensions_47d1a5(
     std::uint32_t* width, std::uint32_t* height) noexcept;
 void* create_renderer_surface_47ee63(
     std::uint32_t index, std::int32_t width, std::int32_t height) noexcept;
+std::uint32_t resize_selected_surface_47ee0d(
+    std::int32_t width, std::int32_t height) noexcept;
 void set_selected_surface_mode_47d1ca(std::uint32_t value) noexcept;
 void configure_selected_primary_surface_47d1f1(
     std::uint32_t state, std::uint32_t color, std::uint32_t tail_color) noexcept;

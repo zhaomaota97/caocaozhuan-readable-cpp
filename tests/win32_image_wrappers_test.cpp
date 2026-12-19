@@ -191,14 +191,16 @@ int main() {
   set_get_object_entry(&capture_get_object);
   callback_bits = 0x89ABCDEFU;
   callback_result = 0U;
+  std::array<std::uint8_t, 24> bitmap{};
   const auto bits = get_object_bits_47f3e6(
-      reinterpret_cast<void*>(0x66666666U));
+      reinterpret_cast<void*>(0x66666666U), bitmap.data());
   if (reinterpret_cast<std::uintptr_t>(bits) != 0x89ABCDEFU) return 6;
   if (arguments[0] != 0x66666666U || arguments[1] != 24U ||
       arguments[2] == 0U) return 7;
   callback_result = 1U;
+  std::array<std::uint8_t, 24> bitmap_after_success{};
   const auto bits_after_success = get_object_bits_47f3e6(
-      reinterpret_cast<void*>(0x77777777U));
+      reinterpret_cast<void*>(0x77777777U), bitmap_after_success.data());
   if (reinterpret_cast<std::uintptr_t>(bits_after_success) != 0x89ABCDEFU) {
     return 8;
   }

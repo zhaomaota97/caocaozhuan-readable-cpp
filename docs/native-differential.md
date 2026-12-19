@@ -544,12 +544,17 @@ python tools/run_memory_bitmap_helpers_differential.py `
   --output verification\native-memory-bitmap-helpers.json
 ```
 
-The surface-creation suite covers `0x0047EE63` with eight vectors. It replaces
-the eight GDI APIs used by the path and compares the resulting `BITMAPINFO`
-header, returned DC, all sixteen surface object and retained-object slots,
-vertical-orientation and height-delta arrays, and every ordered graphics call.
-Cases cover normal creation, zero and negative computed heights, negative
-widths, compatible-DC failure, DIB-section failure and a null retained object:
+The surface-creation suite covers `0x0047EE0D` and `0x0047EE63` with fifteen
+vectors. The creator path replaces the eight GDI APIs it uses and compares the
+resulting `BITMAPINFO` header, returned DC, all sixteen surface object and
+retained-object slots, vertical-orientation and height-delta arrays, and every
+ordered graphics call. Cases cover normal creation, zero and negative computed
+heights, negative widths, compatible-DC failure, DIB-section failure and a null
+retained object. The resize path isolates `0x0047CB16`, verifies the saved-index
+dimension writes and width `-1` gate, then compares teardown, rebuild failure,
+post-rebuild selected-index reload, palette deletion and draw-base restoration.
+The native run and C++ probe both expose the same controllable rebuild callback,
+including its success-only selected-index update:
 
 ```powershell
 python tools/run_surface_creation_differential.py `
@@ -558,3 +563,9 @@ python tools/run_surface_creation_differential.py `
   --cxx-probe build-win32\Release\surface_creation_probe.exe `
   --output verification\native-surface-creation.json
 ```
+
+This pass also corrected `0x0047F3E6` from the misleading one-argument Ghidra
+shape to its assembly-proven two-argument contract: the caller supplies a
+24-byte `BITMAP` buffer and the routine returns `bmBits` from that buffer. The
+38-vector image-wrapper differential was rerun successfully with the corrected
+ABI.

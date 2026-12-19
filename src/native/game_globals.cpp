@@ -114,6 +114,7 @@ GetWindowRectangleEntry get_client_rectangle_entry =
 GetWindowRectangleEntry get_window_rectangle_entry =
     &system_get_window_rectangle;
 MoveWindowEntry move_window_entry = &system_move_window;
+RebuildRendererSurfacesEntry rebuild_renderer_surfaces_entry = nullptr;
 
 // The renderer keeps parallel arrays in one zero-initialized native BSS range.
 // Preserve that shared address space so indexing one array cannot accidentally
@@ -477,6 +478,15 @@ MoveWindowEntry get_move_window_entry() noexcept {
   return move_window_entry;
 }
 
+void set_rebuild_renderer_surfaces_entry(
+    RebuildRendererSurfacesEntry entry) noexcept {
+  rebuild_renderer_surfaces_entry = entry;
+}
+
+RebuildRendererSurfacesEntry get_rebuild_renderer_surfaces_entry() noexcept {
+  return rebuild_renderer_surfaces_entry;
+}
+
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept {
   global_4bc014 = value;
   return value;
@@ -812,6 +822,33 @@ void read_selected_surface_dimensions_47d1a5(
   const std::uint32_t height_index = global_4bd044;
   *height = read_renderer_u32(
       advance_address(0x004b9ae0U, height_index));
+}
+
+std::uint32_t resize_selected_surface_47ee0d(
+    std::int32_t width, std::int32_t height) noexcept {
+  // The native function samples the selected index once, then uses that saved
+  // index for both dimension writes. It reloads the global only after a
+  // successful rebuild before restoring the selected draw base.
+  const std::uint32_t saved_index = global_4bd044;
+  const std::uint32_t width_address =
+      advance_address(0x004b9220U, saved_index);
+  const std::uint32_t old_width = read_renderer_u32(width_address);
+  write_renderer_u32(width_address, static_cast<std::uint32_t>(width));
+  write_renderer_u32(advance_address(0x004b9ae0U, saved_index),
+                     static_cast<std::uint32_t>(height));
+
+  if (old_width == 0xffffffffU) return 1U;
+
+  destroy_renderer_surfaces_47d107();
+  if (rebuild_renderer_surfaces_entry == nullptr) return 0U;
+  if (rebuild_renderer_surfaces_entry() != 0U) return 0U;
+
+  const std::uint32_t selected_index = global_4bd044;
+  if (selected_index != 0U) {
+    select_surface_draw_base_47cae3(
+        std::bit_cast<std::int32_t>(selected_index));
+  }
+  return 1U;
 }
 
 void* create_renderer_surface_47ee63(
@@ -2515,8 +2552,9 @@ void select_surface_draw_base_47cae3(std::int32_t surface_index) noexcept {
   const std::uint32_t object_value = read_renderer_u32(
       0x004b7750U + static_cast<std::uint32_t>(surface_index) *
                         sizeof(std::uint32_t));
+  std::array<std::uint8_t, 24> bitmap{};
   const auto bits = get_object_bits_47f3e6(reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(object_value)));
+      static_cast<std::uintptr_t>(object_value)), bitmap.data());
   write_renderer_u32(
       0x004ba21cU,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(bits)));
