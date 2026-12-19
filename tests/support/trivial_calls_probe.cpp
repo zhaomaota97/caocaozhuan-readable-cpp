@@ -315,6 +315,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(initialize_vtable_object_475600(self)), self)};
     case 0x00475810: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_layout_object_475810(self)), self)};
+    case 0x00475750: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_layout_object_475750(self)), self)};
+    case 0x00475770: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_layout_object_475770(self)), self)};
     case 0x0040E0B0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_text_window_object_40e0b0(self)), self)};
     case 0x00462650: {
@@ -2072,6 +2076,7 @@ int main(int argc, char** argv) {
         vector.address == 0x00472ED0U || vector.address == 0x00473030U ||
         vector.address == 0x00473060U || vector.address == 0x00475600U ||
         vector.address == 0x00475810U ||
+        vector.address == 0x00475750U || vector.address == 0x00475770U ||
         vector.address == 0x0040E0B0U) {
       std::cout << std::setw(8)
                 << caocao::native::global_object_count_4b68c8();

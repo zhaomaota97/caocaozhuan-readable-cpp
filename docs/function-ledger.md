@@ -47,6 +47,8 @@
 | `0x00481720` | Invoke each non-null function pointer in the unsigned half-open callback range | `invoke_startup_callback_range_481720` | `differential-verified` |
 | `0x00481600` | Invoke the optional startup callback followed by the native initializer tables | `invoke_startup_initializers_481600` | `differential-verified` |
 | `0x00481750` | Compare zero-terminated byte strings case-insensitively with the native ASCII and locale modes | `compare_case_insensitive_481750` | `differential-verified` |
+| `0x00475750` | Initialize the 0x475810 layout object and install the 0x487488 vtable | `initialize_layout_object_475750` | `differential-verified` |
+| `0x00475770` | Initialize the 0x475810 layout object and install the 0x4874E8 vtable | `initialize_layout_object_475770` | `differential-verified` |
 | `0x004807F0` | Move overlapping bytes and return the destination | `move_bytes_4807f0` | `differential-verified` |
 | `0x0040B900` | Write the low argument byte to global byte `0x4AC63C` | `write_global_byte_4ac63c_40b900` | `differential-verified` |
 | `0x0040B922` | Test whether global byte `0x4AC63C` equals three | `global_byte_4ac63c_equals_3_40b922` | `differential-verified` |

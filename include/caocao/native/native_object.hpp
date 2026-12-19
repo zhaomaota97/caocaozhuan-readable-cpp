@@ -23,6 +23,8 @@ void* initialize_layout_object_472b40(void* object) noexcept;
 void* initialize_text_composite_472ed0(void* object) noexcept;
 void* initialize_text_layout_object_473060(void* object) noexcept;
 void* initialize_vtable_object_475600(void* object) noexcept;
+void* initialize_layout_object_475750(void* object) noexcept;
+void* initialize_layout_object_475770(void* object) noexcept;
 void* initialize_layout_object_475810(void* object) noexcept;
 void* initialize_text_layout_object_43e410(void* object) noexcept;
 void* initialize_text_layout_object_473030(void* object) noexcept;

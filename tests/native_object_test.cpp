@@ -206,6 +206,20 @@ int main() {
   check(word, 0x00487580U);
 
   object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 52U);
+  initialize_layout_object_475750(object.data());
+  check(global_object_count_4b68c8(), 54U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00487488U);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 54U);
+  initialize_layout_object_475770(object.data());
+  check(global_object_count_4b68c8(), 56U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x004874e8U);
+
+  object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 60U);
   initialize_text_layout_object_43e410(object.data());
   check(global_object_count_4b68c8(), 62U);

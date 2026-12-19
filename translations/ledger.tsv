@@ -683,3 +683,5 @@ address	state	source	behaviour
 0x00481720	differential-verified	src/native/wrapper_helpers.cpp	Invoke each non-null function pointer in the unsigned half-open callback range
 0x00481600	differential-verified	src/native/wrapper_helpers.cpp	Invoke the optional startup callback followed by the native initializer tables
 0x00481750	differential-verified	src/native/wrapper_helpers.cpp	Compare zero-terminated byte strings case-insensitively with the native ASCII and locale modes
+0x00475750	differential-verified	src/native/native_object.cpp	Initialize the 0x475810 layout object and install the 0x487488 vtable
+0x00475770	differential-verified	src/native/native_object.cpp	Initialize the 0x475810 layout object and install the 0x4874E8 vtable

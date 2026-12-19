@@ -645,6 +645,8 @@ CALL_SPECS = {
     0x00473060: (True, 0, 0, PTR_OFFSET),
     0x00475600: (True, 0, 0, PTR_OFFSET),
     0x00475810: (True, 0, 0, PTR_OFFSET),
+    0x00475750: (True, 0, 0, PTR_OFFSET),
+    0x00475770: (True, 0, 0, PTR_OFFSET),
     0x0040E0B0: (True, 0, 0, PTR_OFFSET),
     0x00462650: (True, 2, 8, U32),
     0x004269A5: (False, 2, 0, U16),
@@ -1397,6 +1399,7 @@ function snapshot(vector) {
       vector.address === 0x472B40 || vector.address === 0x472ED0 ||
       vector.address === 0x473030 || vector.address === 0x473060 ||
       vector.address === 0x475600 || vector.address === 0x475810 ||
+      vector.address === 0x475750 || vector.address === 0x475770 ||
       vector.address === 0x40E0B0) {
     memory += hex8(moduleBase.add(0x4B68C8 - 0x400000).readU32());
   }
