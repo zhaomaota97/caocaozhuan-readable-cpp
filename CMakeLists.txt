@@ -155,6 +155,25 @@ if(BUILD_TESTING)
   add_executable(window_state_probe tests/support/window_state_probe.cpp)
   target_link_libraries(window_state_probe PRIVATE caocao_core)
 
+  add_executable(cursor_position_test tests/cursor_position_test.cpp)
+  target_link_libraries(cursor_position_test PRIVATE caocao_core)
+  target_compile_definitions(cursor_position_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME cursor_position COMMAND cursor_position_test)
+
+  add_executable(cursor_position_probe
+    tests/support/cursor_position_probe.cpp)
+  target_link_libraries(cursor_position_probe PRIVATE caocao_core)
+
+  add_executable(window_hit_test tests/window_hit_test.cpp)
+  target_link_libraries(window_hit_test PRIVATE caocao_core)
+  target_compile_definitions(window_hit_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_hit COMMAND window_hit_test)
+
+  add_executable(window_hit_probe tests/support/window_hit_probe.cpp)
+  target_link_libraries(window_hit_probe PRIVATE caocao_core)
+
   add_executable(memory_bitmap_helpers_test
     tests/memory_bitmap_helpers_test.cpp)
   target_link_libraries(memory_bitmap_helpers_test PRIVATE caocao_core)

@@ -620,3 +620,32 @@ python tools\run_window_state_differential.py `
   --cxx-probe build-win32\Release\window_state_probe.exe `
   --output verification\window-state.json
 ```
+
+The cursor-position suite isolates `0x004261DD` with four vectors. It replaces
+`GetActiveWindow`, `GetCursorPos` and `ScreenToClient`, calls the original
+`__thiscall` routine, and compares the returned pointer offset, both coordinate
+words, the complete tracker bytes and every API call. The inactive branch and a
+negative-coordinate active branch prove that the returned object extends through
+offset `0x24`, correcting the tracker model from `0x24` to `0x28` bytes:
+
+```powershell
+python tools\run_cursor_position_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\cursor_position_probe.exe `
+  --output verification\cursor-position.json
+```
+
+The window-hit suite isolates `0x0047C156` with six vectors. It runs the real
+cursor conversion through replaced Win32 APIs, then replaces `ClientToScreen`,
+`GetWindowRect` and `IsWindowVisible` to compare the result and ordered calls.
+Coverage includes points outside the main window, hidden windows, popup and
+secondary hits, both windows visible, and inclusive right/bottom boundaries:
+
+```powershell
+python tools\run_window_hit_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\window_hit_probe.exe `
+  --output verification\window-hit.json
+```

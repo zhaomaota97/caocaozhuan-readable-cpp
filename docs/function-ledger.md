@@ -13,10 +13,12 @@
 | `0x0040CB81` | Initialize the action record, 200 action triplets, 17 key bindings and two 20-byte sentinel blocks | `initialize_action_record_40cb81` | `differential-verified` |
 | `0x00463E95` | Decrement the signed object counter, clamp it to zero and dispatch vtable offset `0x40` at non-positive values | `decrement_and_dispatch_463e95` | `differential-verified` |
 | `0x00464D2B` | Store the value or `-1` according to the selector and dispatch the original value through vtable offset `0x3C` | `store_and_dispatch_464d2b` | `differential-verified` |
+| `0x004261DD` | Refresh and return the client cursor point for the active game window or return the saved inactive-window point | `cursor_position_4261dd` | `differential-verified` |
 | `0x004680B2` | Open configuration dialog resource `0x145` with procedure `0x46D00B`, storing the parent and passing `this` as LPARAM | `open_configuration_dialog_4680b2` | `differential-verified` |
 | `0x0046A9CD` | Open dialog resource `0x147` with procedure `0x46CE1C`, storing the parent and passing `this` as LPARAM | `open_alternative_dialog_46a9cd` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
 | `0x0047C0E9` | Hide the auxiliary window and show the secondary window while sending the native close command to the popup window when each is visible | `hide_auxiliary_windows_47c0e9` | `differential-verified` |
+| `0x0047C156` | Test the converted cursor against the main window and visible popup or secondary window using inclusive native rectangle bounds | `cursor_inside_game_windows_47c156` | `differential-verified` |
 | `0x0047C883` | Merge a non-empty rectangle into the selected surface's dirty extent, or dispatch the direct copy path when update mode is zero | `add_surface_dirty_rectangle_47c883` | `differential-verified` |
 | `0x0047C966` | Clamp and copy a source surface rectangle, including the legacy palette-to-DIB channel swap | `blend_surface_rectangle_47c966` | `differential-verified` |
 | `0x0047CAE3` | Select an in-range surface and load its bitmap-bits pointer into draw base `0x4BA21C` | `select_surface_draw_base_47cae3` | `differential-verified` |
@@ -794,6 +796,14 @@ The window-state suite passes six native differential vectors for
 with ordered callbacks and verifies every visibility gate, all hidden and
 visible combinations, both hide calls and the popup command `WM_COMMAND
 0x0111`, identifier `0x9CBD`, parameter zero.
+
+The cursor-position suite passes four native differential vectors for
+`0x4261DD`. It compares the returned tracker offset, both returned coordinates,
+the complete `0x28`-byte tracker and ordered `GetActiveWindow`, `GetCursorPos`
+and `ScreenToClient` calls. The window-hit suite passes six vectors for
+`0x47C156`, composing that helper with ordered rectangle and visibility calls;
+it covers main-window rejection, hidden popups, popup and secondary hits,
+inclusive right/bottom edges, and both result-one paths.
 
 The same differential pass exposed a recovered-signature error in
 `0x0047F3E6`: the shipped body ends in `ret 8`, and `0x0047CAE3` supplies a

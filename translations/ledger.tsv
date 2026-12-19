@@ -740,6 +740,7 @@ address	state	source	behaviour
 0x004845C0	differential-verified	src/native/startup_heap.cpp	Grow or shrink an allocated run within one page and adjust its descriptor
 0x00463E95	differential-verified	src/native/wrapper_helpers.cpp	Decrement the signed object counter, clamp it to zero and dispatch vtable offset 0x40 at non-positive values
 0x00464D2B	differential-verified	src/native/wrapper_helpers.cpp	Store the value or -1 according to the selector and dispatch the original value through vtable offset 0x3C
+0x004261DD	differential-verified	src/native/window_state.cpp	Refresh and return the client cursor point for the active game window or return the saved inactive-window point
 0x004680B2	differential-verified	src/native/dialog_entry.cpp	Store the parent window and open configuration dialog resource 0x145 with procedure 0x46D00B and this as LPARAM
 0x0046A9CD	differential-verified	src/native/dialog_entry.cpp	Store the parent window and open dialog resource 0x147 with procedure 0x46CE1C and this as LPARAM
 0x0047C74E	differential-verified	src/native/import_thunks.cpp	Tail-dispatch DdeClientTransaction with all eight stdcall arguments and its return value preserved
@@ -802,6 +803,7 @@ address	state	source	behaviour
 0x0047C647	differential-verified	src/native/thread_lifecycle.cpp	Map the native file-load worker result to zero on success and minus one on failure
 0x0047C66B	differential-verified	src/native/thread_lifecycle.cpp	Open the global thread data source, read 0x384000 bytes into the destination and close the file handle on every exit path
 0x0047C0E9	differential-verified	src/native/window_state.cpp	Hide the auxiliary window and show the secondary window while sending the native close command to the popup window when each is visible
+0x0047C156	differential-verified	src/native/window_state.cpp	Test the converted cursor against the main window and visible popup or secondary window using inclusive native rectangle bounds
 0x0047CA88	differential-verified	src/native/game_globals.cpp	Register a native surface slot, resize the selected surface and its window, then advance the surface count
 0x0047CB16	differential-verified	src/native/game_globals.cpp	Rebuild every native surface, install retained bitmaps and palettes, then create the main compatible DC, one-bit DIB, font and text metrics
 0x0047CF49	differential-verified	src/native/game_globals.cpp	Initialize the complete surface arrays, clear input and draw state, refresh every surface and show the first native window

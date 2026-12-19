@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-hit",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3fd680d917a06777f07e69b37e67753e4e594859ba6187f2dd7ceece713cac3b",
+  "vectorCount": 6,
+  "outputSha256": "ed7b8bb0dcdcdf82c29838b14b9502b41351a558d6e28f250d18e9ef316bcc12",
+  "functions": [
+    "0x0047C156"
+  ]
+}

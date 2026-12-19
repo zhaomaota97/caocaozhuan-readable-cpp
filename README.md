@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Eight hundred seventeen of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,218
+Eight hundred nineteen of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,216
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -126,6 +126,13 @@ The window-state suite adds six snapshots for `0x0047C0E9`. It replaces
 `IsWindowVisible`, `ShowWindow` and `SendMessageA` with ordered callbacks and
 checks the three-window visibility gate, hide operations and the exact native
 popup-close message and command identifier.
+
+The cursor-position suite adds four snapshots for `0x004261DD`. It verifies the
+active-window client-point refresh, inactive-window saved-point branch,
+negative-coordinate arithmetic and complete `0x28`-byte tracker layout. The
+window-hit suite adds six snapshots for `0x0047C156`; it composes the real cursor
+helper with the main, popup and secondary window checks and covers inclusive
+edges and every visibility gate.
 
 The thread-lifecycle group adds 52 native/C++ snapshots for suspended-thread
 creation, priority, exit-code polling, suspend/resume, termination, stop-flag
