@@ -925,3 +925,9 @@ address	state	source	behaviour
 0x0043F6CD	differential-verified	src/native/action_record_operations.cpp	Store the smaller of the class-five record score and caller limit at object offset 0x10
 0x0043F70E	differential-verified	src/native/action_record_operations.cpp	Store the smaller of the class-six record score and caller limit at object offset 0x14
 0x0043F74F	differential-verified	src/native/action_record_operations.cpp	Differentiate object flag bit two and state-band score adjustment with subtraction below three and saturating addition at four and above
+0x0040B5B3	differential-verified	src/native/image_context_wrappers.cpp	Invoke the palette-object cleanup routine on the fixed holder at 0x492E08 and preserve its return value
+0x0040B5FF	differential-verified	src/native/image_context_wrappers.cpp	Destroy the image-list holder at 0x492E0C and preserve the callee return value
+0x0040B64B	differential-verified	src/native/image_context_wrappers.cpp	Destroy the image-list holder at 0x492E10 and preserve the callee return value
+0x0040B697	differential-verified	src/native/image_context_wrappers.cpp	Destroy the image-list holder at 0x492E18 and preserve the callee return value
+0x0040B6E3	differential-verified	src/native/image_context_wrappers.cpp	Destroy the image-list holder at 0x492E14 and preserve the callee return value
+0x0040B72F	differential-verified	src/native/image_context_wrappers.cpp	Destroy the image-list holder at 0x492E1C and preserve the callee return value

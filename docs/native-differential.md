@@ -1250,3 +1250,20 @@ python tools\run_action_record_operations_differential.py `
 
 The suite passes with output SHA-256
 `823b4a6d967313c59db729521c7a153fdc451847d8648229c19298b980d295d4`.
+
+The image-context-wrapper suite isolates the six cleanup entry points
+`0x0040B5B3`, `0x0040B5FF`, `0x0040B64B`, `0x0040B697`, `0x0040B6E3` and
+`0x0040B72F`. It replaces the palette and image-list cleanup callees, verifies
+the fixed ECX holder address for each wrapper, the exact single call and the
+return-value propagation across seven snapshots:
+
+```powershell
+python tools\run_image_context_wrappers_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\image_context_wrappers_test.exe `
+  --output verification\native-image-context-wrappers.json
+```
+
+The suite passes with output SHA-256
+`e0f02800d793c3b48507f6699368875613ee093e4a1870d208b38ef790dc3f00`.

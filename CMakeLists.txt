@@ -14,6 +14,7 @@ add_library(caocao_core
   src/native/action_record_variant.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
+  src/native/image_context_wrappers.cpp
   src/native/action_neighbor_relation.cpp
   src/native/action_path_search.cpp
   src/native/action_tile_walk.cpp
@@ -669,6 +670,12 @@ if(BUILD_TESTING)
   target_link_libraries(action_record_operations_test PRIVATE caocao_core)
   add_test(NAME action_record_operations
     COMMAND action_record_operations_test)
+
+  add_executable(image_context_wrappers_test
+    tests/image_context_wrappers_test.cpp)
+  target_link_libraries(image_context_wrappers_test PRIVATE caocao_core)
+  add_test(NAME image_context_wrappers
+    COMMAND image_context_wrappers_test)
 
   add_executable(action_expand_candidates_probe
     tests/support/action_expand_candidates_probe.cpp)

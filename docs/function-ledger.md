@@ -1081,3 +1081,11 @@ by state byte `0x1D`: values zero through two subtract one, three is unchanged
 and four or above adds two with saturation. Eighteen native snapshots compare
 results, complete object state and every ordered dependency call.
 `0x0043F84D` remains covered by the earlier action-chance stat suite.
+
+Six image-context wrappers are also differential-verified. `0x0040B5B3` calls
+the palette cleanup routine with the fixed holder `0x00492E08`. The five
+functions `0x0040B5FF`, `0x0040B64B`, `0x0040B697`, `0x0040B6E3` and
+`0x0040B72F` call the image-list destruction routine with holders
+`0x00492E0C`, `0x00492E10`, `0x00492E18`, `0x00492E14` and `0x00492E1C`.
+Seven native snapshots compare the exact holder passed through ECX, the ordered
+dependency call and the propagated return value, including a zero-result edge.
