@@ -211,6 +211,8 @@ std::uint32_t callback_count_481720 = 0;
 std::uint32_t callback_count_481600 = 0;
 std::uint32_t callback_expected_481000 = 0;
 std::uint32_t callback_result_481000 = 0;
+std::uint32_t forward_special_return = 0;
+std::uint32_t forward_fallback_return = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
@@ -252,6 +254,30 @@ __declspec(naked) void record_vtable_10() {
     ret
   }
 }
+
+__declspec(naked) std::uint32_t record_forward_special_probe() {
+  __asm {
+    inc dword ptr [ecx + 0x60]
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [ecx + 0x64], eax
+    mov eax, dword ptr [forward_special_return]
+    ret 4
+  }
+}
+
+__declspec(naked) std::uint32_t record_forward_fallback_probe() {
+  __asm {
+    inc dword ptr [ecx + 0x68]
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [ecx + 0x6c], eax
+    mov eax, dword ptr [esp + 8]
+    mov dword ptr [ecx + 0x70], eax
+    mov eax, dword ptr [esp + 12]
+    mov dword ptr [ecx + 0x74], eax
+    mov eax, dword ptr [forward_fallback_return]
+    ret 12
+  }
+}
 #else
 void store_argument_38(void* object, std::uint32_t argument) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x38, &argument,
@@ -270,6 +296,25 @@ void record_vtable_10(void* object) noexcept {
   constexpr std::uint32_t value = 0x11223344U;
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x3c, &value,
               sizeof(value));
+}
+
+std::uint32_t record_forward_special_probe(
+    void* object, std::uint32_t argument) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(object);
+  ++*reinterpret_cast<std::uint32_t*>(bytes + 0x60);
+  std::memcpy(bytes + 0x64, &argument, sizeof(argument));
+  return forward_special_return;
+}
+
+std::uint32_t record_forward_fallback_probe(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(object);
+  ++*reinterpret_cast<std::uint32_t*>(bytes + 0x68);
+  std::memcpy(bytes + 0x6c, &first, sizeof(first));
+  std::memcpy(bytes + 0x70, &second, sizeof(second));
+  std::memcpy(bytes + 0x74, &third, sizeof(third));
+  return forward_fallback_return;
 }
 #endif
 
@@ -1731,6 +1776,11 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00472B60:
       dispatch_vtable_38_472b60(self, vector.argument0);
       return {address, kVoid, 0};
+    case 0x00462987:
+      forward_special_return = vector.argument1;
+      forward_fallback_return = vector.argument2;
+      return {address, kU32, forward_window_message_462987(
+          self, vector.argument0, vector.argument1, vector.argument2)};
     case 0x00403380:
       repeat_callback_403380(
           vector.argument0, vector.argument1,
@@ -1950,6 +2000,19 @@ int main(int argc, char** argv) {
       const auto table = reinterpret_cast<std::uintptr_t>(fake_vtable.data());
       std::memcpy(object.data(), &table, sizeof(table));
     }
+    if (vector.address == 0x00462987U) {
+      std::memset(object.data() + 0x60, 0, 0x18);
+      const auto special_method = reinterpret_cast<std::uintptr_t>(
+          &record_forward_special_probe);
+      const auto fallback_method = reinterpret_cast<std::uintptr_t>(
+          &record_forward_fallback_probe);
+      std::memcpy(fake_vtable.data() + 0x08, &special_method,
+                  sizeof(special_method));
+      std::memcpy(fake_vtable.data() + 0x04, &fallback_method,
+                  sizeof(fallback_method));
+      const auto table = reinterpret_cast<std::uintptr_t>(fake_vtable.data());
+      std::memcpy(object.data(), &table, sizeof(table));
+    }
     if (vector.address == 0x00480580U) {
       callback_count_480580 = 0;
       caocao::native::set_callback_480580(&callback_480580);
@@ -1963,7 +2026,8 @@ int main(int argc, char** argv) {
       std::memset(object.data(), 0, sizeof(std::uint32_t));
     }
     if (vector.address == 0x0040E2C0U ||
-        vector.address == 0x0046DBFCU) {
+        vector.address == 0x0046DBFCU ||
+        vector.address == 0x00462987U) {
       std::memset(object.data(), 0, sizeof(std::uint32_t));
     }
     std::uint32_t indirect_argument0_offset_after_call = 0xffffffffU;

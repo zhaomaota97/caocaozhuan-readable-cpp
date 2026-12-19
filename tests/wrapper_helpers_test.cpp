@@ -48,6 +48,14 @@ std::uint32_t decrement_callback_count = 0;
 std::uint32_t decrement_callback_field = 0;
 std::uint32_t store_callback_argument = 0;
 std::uint32_t store_callback_field = 0;
+std::uint32_t forward_special_calls = 0;
+std::uint32_t forward_fallback_calls = 0;
+std::uint32_t forward_special_argument = 0;
+std::uint32_t forward_fallback_first = 0;
+std::uint32_t forward_fallback_second = 0;
+std::uint32_t forward_fallback_third = 0;
+std::uint32_t forward_special_return = 0;
+std::uint32_t forward_fallback_return = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
@@ -105,6 +113,30 @@ __declspec(naked) void record_store_callback() {
     ret 4
   }
 }
+
+__declspec(naked) std::uint32_t record_forward_special() {
+  __asm {
+    inc dword ptr [forward_special_calls]
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [forward_special_argument], eax
+    mov eax, dword ptr [forward_special_return]
+    ret 4
+  }
+}
+
+__declspec(naked) std::uint32_t record_forward_fallback() {
+  __asm {
+    inc dword ptr [forward_fallback_calls]
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [forward_fallback_first], eax
+    mov eax, dword ptr [esp + 8]
+    mov dword ptr [forward_fallback_second], eax
+    mov eax, dword ptr [esp + 12]
+    mov dword ptr [forward_fallback_third], eax
+    mov eax, dword ptr [forward_fallback_return]
+    ret 12
+  }
+}
 #else
 void store_argument_38(void* object, std::uint32_t argument) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x38, &argument,
@@ -144,6 +176,23 @@ void record_store_callback(void* object, std::uint32_t argument) noexcept {
   constexpr std::uint32_t value = 0xcafebabeU;
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x1c, &value,
               sizeof(value));
+}
+
+std::uint32_t record_forward_special(
+    void*, std::uint32_t argument) noexcept {
+  ++forward_special_calls;
+  forward_special_argument = argument;
+  return forward_special_return;
+}
+
+std::uint32_t record_forward_fallback(
+    void*, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  ++forward_fallback_calls;
+  forward_fallback_first = first;
+  forward_fallback_second = second;
+  forward_fallback_third = third;
+  return forward_fallback_return;
 }
 #endif
 
@@ -297,6 +346,54 @@ int main() {
   dispatch_vtable_10_46dbfc(object.data());
   expect_equal(load_u32(object, 0x38), 1U);
   expect_equal(load_u32(object, 0x3c), 0x11223344U);
+
+  const auto forward_special_method = reinterpret_cast<std::uintptr_t>(
+      &record_forward_special);
+  const auto forward_fallback_method = reinterpret_cast<std::uintptr_t>(
+      &record_forward_fallback);
+  std::memcpy(vtable.data() + 0x08, &forward_special_method,
+              sizeof(forward_special_method));
+  std::memcpy(vtable.data() + 0x04, &forward_fallback_method,
+              sizeof(forward_fallback_method));
+  const auto forward_table = reinterpret_cast<std::uintptr_t>(vtable.data());
+  std::memcpy(object.data(), &forward_table, sizeof(forward_table));
+
+  forward_special_calls = 0;
+  forward_fallback_calls = 0;
+  forward_special_return = 0x11223344U;
+  forward_fallback_return = 0x55667788U;
+  expect_equal(forward_window_message_462987(
+                   object.data(), 0x14U, 0xaabbccddU, 0x01020304U),
+               0x11223344U);
+  expect_equal(forward_special_calls, 1U);
+  expect_equal(forward_fallback_calls, 0U);
+  expect_equal(forward_special_argument, 0xaabbccddU);
+
+  forward_special_calls = 0;
+  forward_fallback_calls = 0;
+  forward_special_return = 0;
+  forward_fallback_return = 0x55667788U;
+  expect_equal(forward_window_message_462987(
+                   object.data(), 0x14U, 0xaabbccddU, 0x01020304U),
+               0x55667788U);
+  expect_equal(forward_special_calls, 1U);
+  expect_equal(forward_fallback_calls, 1U);
+  expect_equal(forward_fallback_first, 0x14U);
+  expect_equal(forward_fallback_second, 0xaabbccddU);
+  expect_equal(forward_fallback_third, 0x01020304U);
+
+  forward_special_calls = 0;
+  forward_fallback_calls = 0;
+  forward_special_return = 0xffffffffU;
+  forward_fallback_return = 0x99aabbccU;
+  expect_equal(forward_window_message_462987(
+                   object.data(), 0x20U, 0x12345678U, 0x9abcdef0U),
+               0x99aabbccU);
+  expect_equal(forward_special_calls, 0U);
+  expect_equal(forward_fallback_calls, 1U);
+  expect_equal(forward_fallback_first, 0x20U);
+  expect_equal(forward_fallback_second, 0x12345678U);
+  expect_equal(forward_fallback_third, 0x9abcdef0U);
 
   object.fill(0);
   const auto decrement_method = reinterpret_cast<std::uintptr_t>(

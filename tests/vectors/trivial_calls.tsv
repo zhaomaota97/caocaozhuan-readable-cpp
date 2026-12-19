@@ -2241,3 +2241,7 @@ registered-secondary-absent-484de0	0x00484DE0	0x20A	0	10
 registered-secondary-empty-table-484de0	0x00484DE0	0x200	0	0
 registered-secondary-outside-count-484de0	0x00484DE0	0x205	0	5
 registered-secondary-first-duplicate-484de0	0x00484DE0	0x203	1	10
+forward-message-fallback-462987	0x00462987	0x20	0x11223344	0x55667788
+forward-message-special-handled-462987	0x00462987	0x14	0x11223344	0x55667788
+forward-message-special-zero-462987	0x00462987	0x14	0	0x55667788
+forward-message-near-special-462987	0x00462987	0x15	0x11223344	0x55667788

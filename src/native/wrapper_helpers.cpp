@@ -66,6 +66,30 @@ __declspec(naked) void call_thiscall_u32x3_raw(
     ret 20
   }
 }
+
+__declspec(naked) std::uint32_t __stdcall call_thiscall_u32_return_raw(
+    void*, void*, std::uint32_t) {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    mov ecx, dword ptr [esp + 8]
+    push dword ptr [esp + 12]
+    call eax
+    ret 12
+  }
+}
+
+__declspec(naked) std::uint32_t __stdcall call_thiscall_u32x3_return_raw(
+    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) {
+  __asm {
+    push dword ptr [esp + 20]
+    push dword ptr [esp + 20]
+    push dword ptr [esp + 20]
+    mov eax, dword ptr [esp + 16]
+    mov ecx, dword ptr [esp + 20]
+    call eax
+    ret 20
+  }
+}
 #endif
 
 void* clear_six_stride_and_return_4731ec(void* object) noexcept {
@@ -295,6 +319,43 @@ void dispatch_vtable_10_46dbfc(void* object) noexcept {
 #else
   const auto method = reinterpret_cast<void (*)(void*)>(method_address);
   method(object);
+#endif
+}
+
+std::uint32_t forward_window_message_462987(
+    void* object, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  std::uint32_t result = 0;
+  if (message == 0x14U) {
+    const auto table_address = *static_cast<const std::uintptr_t*>(object);
+    std::uintptr_t method_address = 0;
+    std::memcpy(&method_address,
+                reinterpret_cast<const void*>(table_address + 0x08U),
+                sizeof(method_address));
+#if defined(_M_IX86)
+    result = call_thiscall_u32_return_raw(
+        reinterpret_cast<void*>(method_address), object, wparam);
+#else
+    const auto method = reinterpret_cast<std::uint32_t (*)(
+        void*, std::uint32_t)>(method_address);
+    result = method(object, wparam);
+#endif
+  }
+  if (result != 0U) return result;
+
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + 0x04U),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  return call_thiscall_u32x3_return_raw(
+      reinterpret_cast<void*>(method_address), object, message, wparam,
+      lparam);
+#else
+  const auto method = reinterpret_cast<std::uint32_t (*)(
+      void*, std::uint32_t, std::uint32_t, std::uint32_t)>(method_address);
+  return method(object, message, wparam, lparam);
 #endif
 }
 

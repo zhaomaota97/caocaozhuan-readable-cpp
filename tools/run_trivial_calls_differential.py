@@ -666,6 +666,7 @@ CALL_SPECS = {
     0x00481000: (False, 1, 0, U32),
     0x0040E2C0: (True, 3, 12, V),
     0x0046DBFC: (True, 0, 0, V),
+    0x00462987: (True, 3, 12, U32),
     0x00472ED0: (True, 0, 0, PTR_OFFSET),
     0x00473030: (True, 0, 0, PTR_OFFSET),
     0x00473060: (True, 0, 0, PTR_OFFSET),
@@ -1016,6 +1017,30 @@ function snapshot(vector, invokeFunction = true) {
     vtable.add(0x10).writePointer(stub);
     object.writePointer(vtable);
   }
+  if (vector.address === 0x462987) {
+    object.add(0x60).writeByteArray([
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const vtable = Memory.alloc(0x20);
+    const stubs = Memory.alloc(Process.pageSize);
+    stubs.writeByteArray([
+      0xFF, 0x41, 0x60,
+      0x8B, 0x44, 0x24, 0x04, 0x89, 0x41, 0x64,
+      0xB8, 0x00, 0x00, 0x00, 0x00,
+      0xC2, 0x04, 0x00,
+      0xFF, 0x41, 0x68,
+      0x8B, 0x44, 0x24, 0x04, 0x89, 0x41, 0x6C,
+      0x8B, 0x44, 0x24, 0x08, 0x89, 0x41, 0x70,
+      0x8B, 0x44, 0x24, 0x0C, 0x89, 0x41, 0x74,
+      0xB8, 0x00, 0x00, 0x00, 0x00,
+      0xC2, 0x0C, 0x00]);
+    stubs.add(11).writeU32(vector.argument1);
+    stubs.add(43).writeU32(vector.argument2);
+    Memory.protect(stubs, Process.pageSize, 'rwx');
+    vtable.add(0x08).writePointer(stubs);
+    vtable.add(0x04).writePointer(stubs.add(18));
+    object.writePointer(vtable);
+  }
   if (vector.address === 0x480580) {
     const counter = Memory.alloc(4);
     counter.writeU32(0);
@@ -1248,7 +1273,7 @@ function snapshot(vector, invokeFunction = true) {
     object.add(4).writeU32(0);
   }
   if (vector.address === 0x472B60 || vector.address === 0x40E2C0 ||
-      vector.address === 0x46DBFC) {
+      vector.address === 0x46DBFC || vector.address === 0x462987) {
     object.writeU32(0);
   }
   if (vector.address === 0x481720) {

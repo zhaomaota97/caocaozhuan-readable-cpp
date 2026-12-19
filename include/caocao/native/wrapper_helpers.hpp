@@ -72,6 +72,9 @@ void dispatch_vtable_04_args3_40e2c0(void* object, std::uint32_t first,
                                      std::uint32_t second,
                                      std::uint32_t third) noexcept;
 void dispatch_vtable_10_46dbfc(void* object) noexcept;
+std::uint32_t forward_window_message_462987(
+    void* object, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept;
 void decrement_and_dispatch_463e95(void* object) noexcept;
 void store_and_dispatch_464d2b(
     void* object, std::uint32_t value, std::uint32_t preserve_value) noexcept;
