@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "memory-bitmap-helpers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3d1422f372b20a98c7a59e9575c1bd8d6c7fe73b7ea5d0bdcb3b1007e7577da4",
+  "vectorCount": 11,
+  "outputSha256": "4817929760442edf9d29733da1b3f927ec7fef07a9c7170e73e2981f5a8e1160",
+  "functions": [
+    "0x0047F33E",
+    "0x0047F36E",
+    "0x0047F975",
+    "0x0047F9B6"
+  ]
+}

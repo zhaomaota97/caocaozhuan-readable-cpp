@@ -49,6 +49,15 @@ using SetMapModeEntry = std::int32_t(__stdcall*)(void* device_context,
 using SelectObjectEntry = void*(__stdcall*)(void* device_context,
                                             void* object);
 using DeleteDeviceContextEntry = std::int32_t(__stdcall*)(void* device_context);
+using CreateCompatibleDeviceContextEntry = void*(__stdcall*)(
+    void* device_context);
+using SetStretchBltModeEntry = std::int32_t(__stdcall*)(
+    void* device_context, std::int32_t mode);
+using GlobalAllocEntry = void*(__stdcall*)(
+    std::uint32_t flags, std::uintptr_t size);
+using GlobalLockEntry = void*(__stdcall*)(void* memory);
+using GlobalUnlockEntry = std::int32_t(__stdcall*)(void* memory);
+using GlobalFreeEntry = void*(__stdcall*)(void* memory);
 using PointerCheckEntry = std::int32_t(__stdcall*)(
     const void* pointer, std::uintptr_t size);
 using CodePointerCheckEntry = std::int32_t(__stdcall*)(const void* pointer);
@@ -101,6 +110,20 @@ void set_select_object_entry(SelectObjectEntry entry) noexcept;
 SelectObjectEntry get_select_object_entry() noexcept;
 void set_delete_device_context_entry(DeleteDeviceContextEntry entry) noexcept;
 DeleteDeviceContextEntry get_delete_device_context_entry() noexcept;
+void set_create_compatible_device_context_entry(
+    CreateCompatibleDeviceContextEntry entry) noexcept;
+CreateCompatibleDeviceContextEntry
+get_create_compatible_device_context_entry() noexcept;
+void set_set_stretch_blt_mode_entry(SetStretchBltModeEntry entry) noexcept;
+SetStretchBltModeEntry get_set_stretch_blt_mode_entry() noexcept;
+void set_global_alloc_entry(GlobalAllocEntry entry) noexcept;
+GlobalAllocEntry get_global_alloc_entry() noexcept;
+void set_global_lock_entry(GlobalLockEntry entry) noexcept;
+GlobalLockEntry get_global_lock_entry() noexcept;
+void set_global_unlock_entry(GlobalUnlockEntry entry) noexcept;
+GlobalUnlockEntry get_global_unlock_entry() noexcept;
+void set_global_free_entry(GlobalFreeEntry entry) noexcept;
+GlobalFreeEntry get_global_free_entry() noexcept;
 void set_is_bad_read_ptr_entry(PointerCheckEntry entry) noexcept;
 PointerCheckEntry get_is_bad_read_ptr_entry() noexcept;
 void set_is_bad_write_ptr_entry(PointerCheckEntry entry) noexcept;
@@ -149,6 +172,13 @@ std::int32_t set_map_mode(void* device_context, std::int32_t mode) noexcept;
 void* select_object(void* device_context, void* object) noexcept;
 std::int32_t delete_object(void* object) noexcept;
 std::int32_t delete_device_context(void* device_context) noexcept;
+void* create_compatible_device_context_47f33e() noexcept;
+std::uint32_t __stdcall initialize_bitmap_info_47f36e(
+    void* bitmap_info) noexcept;
+std::uint32_t __fastcall allocate_memory_holder_47f975(
+    void* holder, void* unused_edx, std::uintptr_t size,
+    std::uint8_t flags) noexcept;
+void __fastcall release_memory_holder_47f9b6(void* holder) noexcept;
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept;
 // The native routines are thiscall members. A free-function __fastcall
 // preserves ECX as the object pointer; EDX has no native meaning and is

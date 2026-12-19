@@ -526,3 +526,20 @@ python tools/run_window_geometry_differential.py `
   --cxx-probe build-win32\Release\window_geometry_probe.exe `
   --output verification\native-window-geometry.json
 ```
+
+The memory-bitmap helper suite covers `0x0047F33E`, `0x0047F36E`,
+`0x0047F975` and `0x0047F9B6`. Eleven vectors replace `GetDC`,
+`CreateCompatibleDC`, `SetStretchBltMode`, `ReleaseDC`, `GetDeviceCaps`,
+`GlobalAlloc`, `GlobalLock`, `GlobalUnlock` and `GlobalFree` with ordered
+recording callbacks. They compare the compatible-DC failure path, the complete
+`BITMAPINFO` buffer including untouched bytes, holder state and allocation-mode
+gates, global-allocation failure, a null lock result, all three release states
+and the complete post-call holder bytes:
+
+```powershell
+python tools/run_memory_bitmap_helpers_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\memory_bitmap_helpers_probe.exe `
+  --output verification\native-memory-bitmap-helpers.json
+```

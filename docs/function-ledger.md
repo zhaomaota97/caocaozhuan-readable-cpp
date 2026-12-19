@@ -37,6 +37,10 @@
 | `0x0047F3CC` | Forward the first three `CreateDIBSection` arguments while padding usage, section and offset with zero | `create_dib_section_47f3cc` | `differential-verified` |
 | `0x0047F3E6` | Query a 24-byte `BITMAP` through `GetObjectA` and return the `bmBits` pointer at offset 20 | `get_object_bits_47f3e6` | `differential-verified` |
 | `0x0047F41B` | Forward eight `BitBlt` arguments, append `SRCCOPY` and preserve the native result | `bitblt_copy_47f41b` | `differential-verified` |
+| `0x0047F33E` | Create a screen-compatible DC, set stretch mode three and release the screen DC | `create_compatible_device_context_47f33e` | `differential-verified` |
+| `0x0047F36E` | Initialize the native `BITMAPINFO` after querying the screen bit depth and return one | `initialize_bitmap_info_47f36e` | `differential-verified` |
+| `0x0047F975` | Allocate and lock a global-memory holder under the native state and mode gates | `allocate_memory_holder_47f975` | `differential-verified` |
+| `0x0047F9B6` | Release an allocated holder, dispatch state two and clear the state byte | `release_memory_holder_47f9b6` | `differential-verified` |
 | `0x0040B17F` | Destroy the image list stored at holder offset zero when present and preserve the native `EAX` result | `destroy_image_list_40b17f` | `differential-verified` |
 | `0x0040B38B` | Request an image-list icon using the supplied index and flags and discard the returned handle | `image_list_get_icon_40b38b` | `differential-verified` |
 | `0x0040B518` | Delete the GDI object at holder offset zero and clear the holder when present | `delete_palette_object_40b518` | `differential-verified` |
@@ -747,3 +751,12 @@ reservation window at low, middle and high ranges, odd `GetDeviceCaps` results,
 the all-black reserved-entry realization path, a zero initial palette, one and
 two legacy DIB surfaces, both zero and non-zero `RealizePalette` results, and
 two independently seeded color-cube initialization states.
+
+The memory-bitmap helpers `0x0047F33E`, `0x0047F36E`, `0x0047F975` and
+`0x0047F9B6` pass eleven native differential vectors. The suite replaces the
+nine involved GDI and global-memory APIs with ordered callbacks and compares
+the complete `BITMAPINFO` and holder buffers. Coverage includes compatible-DC
+creation failure, screen-DC release after both outcomes, bit-depth querying,
+allocation-mode gating, an occupied holder, global-allocation failure, a null
+lock result, all release-state branches and preservation of bytes outside the
+documented fields.

@@ -1,5 +1,7 @@
 #include <caocao/native/win32_image_wrappers.hpp>
 
+#include <caocao/native/trivial_calls.hpp>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -144,6 +146,33 @@ std::int32_t __stdcall system_delete_device_context(void* device_context) noexce
   return ::DeleteDC(static_cast<HDC>(device_context));
 }
 
+void* __stdcall system_create_compatible_device_context(
+    void* device_context) noexcept {
+  return ::CreateCompatibleDC(static_cast<HDC>(device_context));
+}
+
+std::int32_t __stdcall system_set_stretch_blt_mode(
+    void* device_context, std::int32_t mode) noexcept {
+  return ::SetStretchBltMode(static_cast<HDC>(device_context), mode);
+}
+
+void* __stdcall system_global_alloc(
+    std::uint32_t flags, std::uintptr_t size) noexcept {
+  return ::GlobalAlloc(flags, size);
+}
+
+void* __stdcall system_global_lock(void* memory) noexcept {
+  return ::GlobalLock(static_cast<HGLOBAL>(memory));
+}
+
+std::int32_t __stdcall system_global_unlock(void* memory) noexcept {
+  return ::GlobalUnlock(static_cast<HGLOBAL>(memory));
+}
+
+void* __stdcall system_global_free(void* memory) noexcept {
+  return ::GlobalFree(static_cast<HGLOBAL>(memory));
+}
+
 std::int32_t __stdcall system_is_bad_read_ptr(
     const void* pointer, std::uintptr_t size) noexcept {
   return ::IsBadReadPtr(pointer, size);
@@ -215,6 +244,14 @@ SetMapModeEntry set_map_mode_entry = &system_set_map_mode;
 SelectObjectEntry select_object_entry = &system_select_object;
 DeleteDeviceContextEntry delete_device_context_entry =
     &system_delete_device_context;
+CreateCompatibleDeviceContextEntry create_compatible_device_context_entry =
+    &system_create_compatible_device_context;
+SetStretchBltModeEntry set_stretch_blt_mode_entry =
+    &system_set_stretch_blt_mode;
+GlobalAllocEntry global_alloc_entry = &system_global_alloc;
+GlobalLockEntry global_lock_entry = &system_global_lock;
+GlobalUnlockEntry global_unlock_entry = &system_global_unlock;
+GlobalFreeEntry global_free_entry = &system_global_free;
 PointerCheckEntry is_bad_read_ptr_entry = &system_is_bad_read_ptr;
 PointerCheckEntry is_bad_write_ptr_entry = &system_is_bad_write_ptr;
 CodePointerCheckEntry is_bad_code_ptr_entry = &system_is_bad_code_ptr;
@@ -411,6 +448,56 @@ DeleteDeviceContextEntry get_delete_device_context_entry() noexcept {
   return delete_device_context_entry;
 }
 
+void set_create_compatible_device_context_entry(
+    CreateCompatibleDeviceContextEntry entry) noexcept {
+  create_compatible_device_context_entry = entry;
+}
+
+CreateCompatibleDeviceContextEntry
+get_create_compatible_device_context_entry() noexcept {
+  return create_compatible_device_context_entry;
+}
+
+void set_set_stretch_blt_mode_entry(SetStretchBltModeEntry entry) noexcept {
+  set_stretch_blt_mode_entry = entry;
+}
+
+SetStretchBltModeEntry get_set_stretch_blt_mode_entry() noexcept {
+  return set_stretch_blt_mode_entry;
+}
+
+void set_global_alloc_entry(GlobalAllocEntry entry) noexcept {
+  global_alloc_entry = entry;
+}
+
+GlobalAllocEntry get_global_alloc_entry() noexcept {
+  return global_alloc_entry;
+}
+
+void set_global_lock_entry(GlobalLockEntry entry) noexcept {
+  global_lock_entry = entry;
+}
+
+GlobalLockEntry get_global_lock_entry() noexcept {
+  return global_lock_entry;
+}
+
+void set_global_unlock_entry(GlobalUnlockEntry entry) noexcept {
+  global_unlock_entry = entry;
+}
+
+GlobalUnlockEntry get_global_unlock_entry() noexcept {
+  return global_unlock_entry;
+}
+
+void set_global_free_entry(GlobalFreeEntry entry) noexcept {
+  global_free_entry = entry;
+}
+
+GlobalFreeEntry get_global_free_entry() noexcept {
+  return global_free_entry;
+}
+
 void set_is_bad_read_ptr_entry(PointerCheckEntry entry) noexcept {
   is_bad_read_ptr_entry = entry;
 }
@@ -565,6 +652,73 @@ std::int32_t delete_object(void* object) noexcept {
 
 std::int32_t delete_device_context(void* device_context) noexcept {
   return delete_device_context_entry(device_context);
+}
+
+void* create_compatible_device_context_47f33e() noexcept {
+  void* const source = get_device_context(nullptr);
+  void* const compatible = create_compatible_device_context_entry(source);
+  if (compatible != nullptr) {
+    set_stretch_blt_mode_entry(compatible, 3);
+  }
+  release_device_context(nullptr, source);
+  return compatible;
+}
+
+std::uint32_t __stdcall initialize_bitmap_info_47f36e(
+    void* bitmap_info) noexcept {
+  void* const device_context = get_device_context(nullptr);
+  (void)get_device_caps(device_context, 0x0c);
+  release_device_context(nullptr, device_context);
+
+  auto* bytes = static_cast<std::uint8_t*>(bitmap_info);
+  auto* words = static_cast<std::uint32_t*>(bitmap_info);
+  words[4] = 0;
+  words[5] = 0;
+  words[6] = 0;
+  words[7] = 0;
+  words[8] = 0;
+  words[9] = 0;
+  bytes[0x28] = 0;
+  bytes[0x2a] = 0;
+  bytes[0x29] = 0;
+  bytes[0x2b] = 0;
+  words[0] = 0x28;
+  words[1] = 1;
+  words[2] = 1;
+  bytes[0x0c] = 1;
+  bytes[0x0d] = 0;
+  bytes[0x0e] = 8;
+  bytes[0x0f] = 0;
+  return 1;
+}
+
+std::uint32_t __fastcall allocate_memory_holder_47f975(
+    void* holder, void*, std::uintptr_t size, std::uint8_t flags) noexcept {
+  auto* fields = static_cast<std::uint8_t*>(holder);
+  if (fields[0x10] != 0) return 0;
+  std::memcpy(fields + 4, &size, sizeof(size));
+  if ((flags & 7U) == 0U) return 0;
+
+  void* const memory = global_alloc_entry(0U, size);
+  std::memcpy(fields + 8, &memory, sizeof(memory));
+  if (memory == nullptr) return 0;
+  void* const locked = global_lock_entry(memory);
+  std::memcpy(fields + 0x0c, &locked, sizeof(locked));
+  fields[0x10] = 1;
+  return 1;
+}
+
+void __fastcall release_memory_holder_47f9b6(void* holder) noexcept {
+  auto* fields = static_cast<std::uint8_t*>(holder);
+  if (fields[0x10] == 1) {
+    void* memory = nullptr;
+    std::memcpy(&memory, fields + 8, sizeof(memory));
+    (void)global_unlock_entry(memory);
+    (void)global_free_entry(memory);
+  } else if (fields[0x10] == 2) {
+    empty_cdecl_47f96b();
+  }
+  fields[0x10] = 0;
 }
 
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept {

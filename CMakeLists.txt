@@ -145,6 +145,17 @@ if(BUILD_TESTING)
     tests/support/window_geometry_probe.cpp)
   target_link_libraries(window_geometry_probe PRIVATE caocao_core)
 
+  add_executable(memory_bitmap_helpers_test
+    tests/memory_bitmap_helpers_test.cpp)
+  target_link_libraries(memory_bitmap_helpers_test PRIVATE caocao_core)
+  target_compile_definitions(memory_bitmap_helpers_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME memory_bitmap_helpers COMMAND memory_bitmap_helpers_test)
+
+  add_executable(memory_bitmap_helpers_probe
+    tests/support/memory_bitmap_helpers_probe.cpp)
+  target_link_libraries(memory_bitmap_helpers_probe PRIVATE caocao_core)
+
   add_executable(text_layout_cursor_test tests/text_layout_cursor_test.cpp)
   target_link_libraries(text_layout_cursor_test PRIVATE caocao_core)
   add_test(NAME text_layout_cursor COMMAND text_layout_cursor_test)

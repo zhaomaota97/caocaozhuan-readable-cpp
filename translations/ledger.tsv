@@ -807,3 +807,7 @@ address	state	source	behaviour
 0x0047EF1F	differential-verified	src/native/game_globals.cpp	Restore a surface's retained GDI object, delete its bitmap and then delete the surface DC
 0x0047EC2B	differential-verified	src/native/game_globals.cpp	Read the work area or screen fallback and subtract the native caption and resize-frame metrics from the usable height
 0x0047EC82	differential-verified	src/native/game_globals.cpp	Resize the selected native window until the requested client size is reached, then center or clamp it and move the outer window
+0x0047F33E	differential-verified	src/native/win32_image_wrappers.cpp	Create a screen-compatible device context and set its stretch mode to COLORONCOLOR before releasing the screen DC
+0x0047F36E	differential-verified	src/native/win32_image_wrappers.cpp	Query the screen bit depth and initialize the native BITMAPINFO header, dimensions, color masks and termination bytes
+0x0047F975	differential-verified	src/native/win32_image_wrappers.cpp	Allocate and lock a global-memory holder after writing the requested size and gate on the native allocation-mode bits
+0x0047F9B6	differential-verified	src/native/win32_image_wrappers.cpp	Unlock and free an allocated global-memory holder, dispatch the documented state-two path and clear its state byte
