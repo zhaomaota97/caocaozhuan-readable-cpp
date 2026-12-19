@@ -1170,6 +1170,26 @@ python tools\run_action_path_search_differential.py `
 The suite passes with output SHA-256
 `c7f8f76fd5b74719a588847044beddb5d819186076c22d637e4f3ad25b2ea2e8`.
 
+The nearest-action-candidate suite isolates `0x0043F040` with eight native
+snapshots. It replaces output and scratch initialization, cardinal neighbor
+coordinates, coordinate copying, occupant and action-code lookup, class-row
+byte selection and the map dimensions. Coverage includes the target tile, an
+action-class rejection, first-ring selection, all four expanding chains,
+full-map fallback, stable row-major distance ties, no candidate and an invalid
+target. Every row compares the return pointer, output coordinate and exact
+ordered call trace:
+
+```powershell
+python tools\run_action_candidate_lookup_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_candidate_lookup_test.exe `
+  --output verification\native-action-candidate-lookup.json
+```
+
+This suite passes with output SHA-256
+`4cb9a9e6efb48c9bbfca69dd9614a6960d3eb11ed63313d67684e2b7b0747106`.
+
 The action-area-fill suite isolates `0x00438178` with nine native snapshots. It
 replaces the tile code and occupant lookups, block buffer, map width, unit
 record and chance access, unit-coordinate accessor, coordinate comparison,

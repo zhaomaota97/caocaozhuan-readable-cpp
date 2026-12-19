@@ -931,3 +931,4 @@ address	state	source	behaviour
 0x0040B697	differential-verified	src/native/image_context_wrappers.cpp	Destroy the image-list holder at 0x492E18 and preserve the callee return value
 0x0040B6E3	differential-verified	src/native/image_context_wrappers.cpp	Destroy the image-list holder at 0x492E14 and preserve the callee return value
 0x0040B72F	differential-verified	src/native/image_context_wrappers.cpp	Destroy the image-list holder at 0x492E1C and preserve the callee return value
+0x0043F040	differential-verified	src/native/action_candidate_lookup.cpp	Search the target, four expanding cardinal chains and then the full native map for the nearest empty action-compatible tile, preserving the first row-major candidate on distance ties

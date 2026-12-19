@@ -1089,3 +1089,11 @@ functions `0x0040B5FF`, `0x0040B64B`, `0x0040B697`, `0x0040B6E3` and
 `0x00492E0C`, `0x00492E10`, `0x00492E18`, `0x00492E14` and `0x00492E1C`.
 Seven native snapshots compare the exact holder passed through ECX, the ordered
 dependency call and the propagated return value, including a zero-result edge.
+
+The nearest-action-candidate lookup `0x0043F040` is differential-verified with
+eight native snapshots. It searches the target tile, four expanding cardinal
+chains and then the complete map. Coverage includes an occupied target,
+class-table rejection, a neighboring candidate, chain expansion, full-map
+fallback, row-major distance ties, no candidate and the invalid `0xFFFF`
+target. Each snapshot compares the returned output pointer, selected coordinate
+and the complete ordered dependency trace.
