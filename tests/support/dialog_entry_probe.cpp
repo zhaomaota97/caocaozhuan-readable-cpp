@@ -109,7 +109,7 @@ void run_vector(const Vector& vector) {
       reinterpret_cast<void*>(vector.instance));
   caocao::native::set_dialog_parent(reinterpret_cast<void*>(vector.parent));
 
-  std::array<std::uint8_t, 0x100> object{};
+  std::array<std::uint8_t, 0x300> object{};
   DialogCall call;
   call.expected_object = object.data();
   call.expected_instance = vector.instance;
@@ -146,6 +146,21 @@ void run_vector(const Vector& vector) {
         object.data(), nullptr, parent);
   } else if (vector.function == 0x0046ee76U) {
     result = caocao::native::open_dialog_46ee76(object.data(), nullptr);
+  } else if (vector.function == 0x0045bc05U) {
+    result = caocao::native::open_dialog_45bc05(object.data(), nullptr);
+  } else if (vector.function == 0x0046d3d2U) {
+    result = caocao::native::open_dialog_46d3d2(
+        object.data(), nullptr, parent,
+        reinterpret_cast<void*>(vector.resource));
+  } else if (vector.function == 0x0046efdcU) {
+    result = caocao::native::open_dialog_46efdc(
+        object.data(), nullptr, static_cast<std::uint32_t>(vector.resource));
+  } else if (vector.function == 0x0046f982U) {
+    result = caocao::native::open_dialog_46f982(
+        object.data(), nullptr, parent, 0x10203040U, 0x50607080U,
+        static_cast<std::uint32_t>(vector.resource), 0x90a0b0c0U);
+  } else if (vector.function == 0x00471080U) {
+    result = caocao::native::open_dialog_471080(object.data(), nullptr);
   } else if (vector.function == 0x0046d0c8U) {
     result = caocao::native::create_dynamic_dialog_46d0c8(
         object.data(), nullptr, static_cast<std::uint32_t>(vector.resource),
@@ -162,7 +177,10 @@ void run_vector(const Vector& vector) {
   caocao::native::set_dialog_parent(previous_parent);
 
   const auto field_offset = vector.function == 0x004680b2U ? 0x54U :
-      vector.function == 0x00479f5fU ? 0x50U : 0x04U;
+      vector.function == 0x00479f5fU ? 0x50U :
+      vector.function == 0x0046d3d2U ? 0x24U :
+      vector.function == 0x0046efdcU ? 0x278U :
+      vector.function == 0x0046f982U ? 0x0cU : 0x04U;
   std::uintptr_t stored_parent = 0;
   std::memcpy(&stored_parent, object.data() + field_offset,
               sizeof(stored_parent));
@@ -189,6 +207,27 @@ void run_vector(const Vector& vector) {
       break;
     case 0x0046ee76U:
       expected_template = 0x014fU;
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x0045bc05U:
+      expected_template = 0x0117U;
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x0046d3d2U:
+      expected_template = 0x0159U;
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x0046efdcU:
+      expected_template = static_cast<std::uint32_t>(vector.resource) == 0U
+                              ? 0x0151U : 0x0152U;
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x0046f982U:
+      expected_template = static_cast<std::uint32_t>(vector.resource);
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x00471080U:
+      expected_template = 0x014dU;
       expected_procedure = 0x0046d0f8U;
       break;
     case 0x0041bf43U:

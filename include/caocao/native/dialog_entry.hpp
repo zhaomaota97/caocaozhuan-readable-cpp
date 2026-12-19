@@ -27,6 +27,16 @@ std::intptr_t __fastcall open_dialog_46eafc(
 std::intptr_t __fastcall open_dialog_46eba9(
     void* object, void*, void* parent) noexcept;
 std::intptr_t __fastcall open_dialog_46ee76(void* object, void*) noexcept;
+std::intptr_t __fastcall open_dialog_45bc05(void* object, void*) noexcept;
+std::intptr_t __fastcall open_dialog_46d3d2(
+    void* object, void*, void* parent, void* field_24) noexcept;
+std::intptr_t __fastcall open_dialog_46efdc(
+    void* object, void*, std::uint32_t mode) noexcept;
+std::intptr_t __fastcall open_dialog_46f982(
+    void* object, void*, void* parent, std::uint32_t field_10,
+    std::uint32_t field_14, std::uint32_t resource,
+    std::uint32_t field_0c) noexcept;
+std::intptr_t __fastcall open_dialog_471080(void* object, void*) noexcept;
 std::intptr_t __fastcall create_dynamic_dialog_46d0c8(
     void* object, void*, std::uint32_t resource, void* parent) noexcept;
 std::intptr_t __fastcall open_configuration_dialog_4680b2(
