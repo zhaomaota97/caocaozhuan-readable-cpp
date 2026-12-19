@@ -1416,7 +1416,8 @@ The suite passes with output SHA-256
 `41dbc93c3c639e4b6911fb078d5f61b826648830edbe90104d32a6e5547bc577`.
 
 The game-session-constructor suite isolates `0x0045BE6D`, `0x004613F3`,
-`0x0045C01B` and `0x0045F680` with ten native
+`0x0045C01B` and `0x0045F680`, plus the session-ordering chain and rank mapper,
+with twenty-five native
 snapshots. It boots the shipped image through `0x00483BC0`, patches
 every constructor dependency call site in place, and mutes WINMM and KOEICDA.
 The six constructor rows compare its returned object, exact initialization and
@@ -1425,7 +1426,10 @@ message addresses and the complete `0x300`-byte object with guard bytes. Cases
 cover success and each individual or combined allocation failure. A separate
 direct call compares the complete render-block buffer including untouched guard
 bytes. Lifecycle rows compare the four-holder release order, both destruction
-flag paths and their exact clear/free trace:
+flag paths and their exact clear/free trace. Ordering rows compare ascending and
+descending stable insertion sorts, the truncated byte arguments passed by the
+native caller, every mode-to-comparator dispatch, all six comparator results
+under masked high argument bytes, and the complete post-call record buffers:
 
 ```powershell
 python tools\run_dialog_session_constructor_differential.py `
@@ -1436,4 +1440,4 @@ python tools\run_dialog_session_constructor_differential.py `
 ```
 
 The suite passes with output SHA-256
-`2893fb4ccb7049c9e616a9edd687dbb643a69690f907516b628e916397893828`.
+`221563b8d3b9ea9c93211d2bc6119c52ea4c8ce55727766f2bfa35efde2f96c8`.

@@ -1006,3 +1006,12 @@ address	state	source	behaviour
 0x004613F3	differential-verified	src/native/dialog_session.cpp	Initialize the first three render-block words from the caller arguments and write the native count, stride, color and zero fields from offsets 0x0C through 0x1F
 0x0045C01B	differential-verified	src/native/dialog_session.cpp	Release the four global-memory holders embedded at offsets 0x38, 0x4C, 0x60 and 0x74 in native order
 0x0045F680	differential-verified	src/native/dialog_session.cpp	Clear the four command-image holders and free the session object only when the low flag bit is set, then return the original object
+0x0045BDC3	differential-verified	src/native/dialog_session.cpp	Run the native stable byte insertion sort, passing zero-extended byte pairs and context to the comparator and reversing the swap predicate for nonzero direction
+0x0045DE9C	differential-verified	src/native/dialog_session.cpp	Select the native comparator for modes zero through five, reject every other mode, and sort the byte array at object offset 0x0A using the count at 0x04 and context at 0x00
+0x0045DCEE	differential-verified	src/native/dialog_session.cpp	Compare mode-zero records by the low-word value at offset 0x00 with the native left-minus-right result
+0x0045DD32	differential-verified	src/native/dialog_session.cpp	Compare mode-one records by the native categorized rank value with right-minus-left subtraction
+0x0045DD81	differential-verified	src/native/dialog_session.cpp	Compare mode-two records by byte 0x2C with right-minus-left subtraction
+0x0045DDD0	differential-verified	src/native/dialog_session.cpp	Compare mode-three records through the class-zero action-stat result with right-minus-left subtraction
+0x0045DE14	differential-verified	src/native/dialog_session.cpp	Compare mode-four records through the class-two action-stat result with right-minus-left subtraction
+0x0045DE58	differential-verified	src/native/dialog_session.cpp	Compare mode-five records through the class-one action-stat result with right-minus-left subtraction
+0x00407872	differential-verified	src/native/dialog_session.cpp	Map the categorized state value through the native 27-byte rank table and add the low-state remainder with byte wraparound

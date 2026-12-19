@@ -142,11 +142,61 @@ void test_lifecycle() {
 
 }
 
+int comparison_calls = 0;
+std::uint32_t comparison_context = 0;
+
+int __cdecl numeric_compare(std::uint32_t left, std::uint32_t right,
+                            std::uint32_t context) noexcept {
+  ++comparison_calls;
+  comparison_context = context;
+  return static_cast<int>(left) - static_cast<int>(right);
+}
+
+void test_ordering() {
+  std::array<std::uint8_t, 8> bytes = {7U, 2U, 9U, 1U, 5U, 3U, 8U, 4U};
+  comparison_calls = 0;
+  comparison_context = 0;
+  caocao::native::sort_session_bytes_45bdc3(
+      bytes.data(), static_cast<std::uint32_t>(bytes.size()),
+      &numeric_compare, 0U, 0x12345678U);
+  require(bytes == std::array<std::uint8_t, 8>{
+      1U, 2U, 3U, 4U, 5U, 7U, 8U, 9U});
+  require(comparison_calls > 0);
+  require(comparison_context == 0x12345678U);
+
+  bytes = {7U, 2U, 9U, 1U, 5U, 3U, 8U, 4U};
+  caocao::native::sort_session_bytes_45bdc3(
+      bytes.data(), static_cast<std::uint32_t>(bytes.size()),
+      &numeric_compare, 1U, 0x87654321U);
+  require(bytes == std::array<std::uint8_t, 8>{
+      9U, 8U, 7U, 5U, 4U, 3U, 2U, 1U});
+  require(comparison_context == 0x87654321U);
+
+  constexpr std::array<std::uint32_t, 6> comparators = {
+      0x0045dceeU, 0x0045dd32U, 0x0045dd81U,
+      0x0045ddd0U, 0x0045de14U, 0x0045de58U};
+  caocao::test_support::DialogSessionOrderHarness harness;
+  for (std::uint32_t mode = 0; mode < comparators.size(); ++mode) {
+    const auto result = harness.run(mode);
+    require(result.called);
+    require(result.comparator == comparators[mode]);
+    require(result.count == 9U);
+    require(result.direction == 0U);
+    require(result.context == 0x11223344U);
+    require(result.bytes_offset == 0x0aU);
+    require(result.hash ==
+            caocao::test_support::dialog_constructor_hash(result.object));
+  }
+  const auto invalid = harness.run(6U);
+  require(!invalid.called);
+}
+
 }  // namespace
 
 int main() {
   test_constructor();
   test_render_block();
   test_lifecycle();
+  test_ordering();
   return 0;
 }

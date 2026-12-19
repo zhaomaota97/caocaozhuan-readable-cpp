@@ -9,6 +9,8 @@
 #include <cstring>
 
 #include <caocao/native/dialog_entry.hpp>
+#include <caocao/native/action_stats.hpp>
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
@@ -26,6 +28,27 @@ constexpr std::uintptr_t kErrorCaption48e488 = 0x0048e488U;
 constexpr std::uintptr_t kErrorText48e498 = 0x0048e498U;
 constexpr std::size_t kValueCount = 0x1fU;
 constexpr std::size_t kCommandCount = 0x0fU;
+constexpr std::array<std::uint8_t, 0x1b> kActionRankTable = {
+    25U, 0U, 18U, 13U, 3U, 4U, 1U, 2U, 7U,
+    15U, 14U, 6U, 12U, 16U, 17U, 5U, 11U, 8U,
+    10U, 9U, 19U, 20U, 23U, 24U, 21U, 22U, 26U,
+};
+
+const std::uint8_t* session_context_record(
+    std::uint32_t context, std::uint32_t index) noexcept {
+  std::uint32_t pointer = 0;
+  const auto offset = static_cast<std::uintptr_t>(context) +
+      (index & 0xffU) * sizeof(pointer);
+  std::memcpy(&pointer, reinterpret_cast<const void*>(offset), sizeof(pointer));
+  return reinterpret_cast<const std::uint8_t*>(
+      static_cast<std::uintptr_t>(pointer));
+}
+
+int signed_dword(std::uint32_t value) noexcept {
+  int result = 0;
+  std::memcpy(&result, &value, sizeof(result));
+  return result;
+}
 
 constexpr std::array<std::size_t, 4> kBufferOffsets = {
     0x38U, 0x4cU, 0x60U, 0x74U};
@@ -66,6 +89,17 @@ void __fastcall default_clear_images(void* object) noexcept {
 
 void __cdecl default_free_block(std::uint32_t block) noexcept {
   free_heap_block_481020(block);
+}
+
+void __cdecl pending_sort_bytes_45bdc3(
+    void* bytes, std::uint32_t count,
+    DialogSessionByteComparatorEntry compare, std::uint32_t direction,
+    std::uint32_t context) noexcept {
+  static_cast<void>(bytes);
+  static_cast<void>(count);
+  static_cast<void>(compare);
+  static_cast<void>(direction);
+  static_cast<void>(context);
 }
 
 void __cdecl pending_allocation_error_42b540(
@@ -120,6 +154,13 @@ DialogSessionClearDependencies current_clear_dependencies = {
 DialogSessionDestroyDependencies current_destroy_dependencies = {
     &default_clear_images,
     &default_free_block,
+};
+
+DialogSessionOrderDependencies current_order_dependencies = {
+    &pending_sort_bytes_45bdc3,
+    &action_stat_407126,
+    &action_stat_407188,
+    &action_stat_407157,
 };
 
 }  // namespace
@@ -194,6 +235,138 @@ void* __fastcall destroy_game_session_45f680(
   return object;
 }
 
+void __cdecl sort_session_bytes_45bdc3(
+    void* bytes, std::uint32_t count,
+    DialogSessionByteComparatorEntry compare, std::uint32_t direction,
+    std::uint32_t context) noexcept {
+  auto* const values = static_cast<std::uint8_t*>(bytes);
+  for (std::uint32_t outer = 1; outer < count; ++outer) {
+    auto inner = outer;
+    while (inner > 0U) {
+      const auto result = compare(
+          values[inner - 1U], values[inner], context);
+      const bool should_swap =
+          direction != 0U ? result < 0 : result > 0;
+      if (!should_swap) break;
+      std::swap(values[inner - 1U], values[inner]);
+      --inner;
+    }
+  }
+}
+
+std::uint32_t __fastcall action_rank_407872(
+    const void* record, void*) noexcept {
+  const auto* const bytes = static_cast<const std::uint8_t*>(record);
+  const auto rank = static_cast<std::uint8_t>(
+      class_from_state_4077d0(record));
+  std::uint8_t index = 0;
+  while (index < kActionRankTable.size() && rank != kActionRankTable[index]) {
+    ++index;
+  }
+  const auto product = static_cast<std::uint32_t>(0x1bU - index) * 3U;
+  std::uint8_t result = static_cast<std::uint8_t>(product);
+  if (bytes[0x2bU] < 0x27U) {
+    result = static_cast<std::uint8_t>(result + bytes[0x2bU] % 3U);
+  }
+  return result;
+}
+
+int __cdecl compare_session_mode0_45dcee(
+    std::uint32_t left, std::uint32_t right,
+    std::uint32_t context) noexcept {
+  const auto left_value = field_u16_42a910(
+      session_context_record(context, left));
+  const auto right_value = field_u16_42a910(
+      session_context_record(context, right));
+  return signed_dword(static_cast<std::uint32_t>(left_value) - right_value);
+}
+
+int __cdecl compare_session_mode1_45dd32(
+    std::uint32_t left, std::uint32_t right,
+    std::uint32_t context) noexcept {
+  const auto left_value = action_rank_407872(
+      session_context_record(context, left), nullptr);
+  const auto right_value = action_rank_407872(
+      session_context_record(context, right), nullptr);
+  return signed_dword(right_value - left_value);
+}
+
+int __cdecl compare_session_mode2_45dd81(
+    std::uint32_t left, std::uint32_t right,
+    std::uint32_t context) noexcept {
+  const auto left_value = record_byte_2c(
+      session_context_record(context, left));
+  const auto right_value = record_byte_2c(
+      session_context_record(context, right));
+  return signed_dword(static_cast<std::uint32_t>(right_value) - left_value);
+}
+
+int __cdecl compare_session_mode3_45ddd0(
+    std::uint32_t left, std::uint32_t right,
+    std::uint32_t context) noexcept {
+  const auto right_value = current_order_dependencies.action_stat_mode3(
+      session_context_record(context, right), nullptr);
+  const auto left_stat = current_order_dependencies.action_stat_mode3(
+      session_context_record(context, left), nullptr);
+  return signed_dword(right_value - left_stat);
+}
+
+int __cdecl compare_session_mode4_45de14(
+    std::uint32_t left, std::uint32_t right,
+    std::uint32_t context) noexcept {
+  const auto right_value = current_order_dependencies.action_stat_mode4(
+      session_context_record(context, right), nullptr);
+  const auto left_value = current_order_dependencies.action_stat_mode4(
+      session_context_record(context, left), nullptr);
+  return signed_dword(right_value - left_value);
+}
+
+int __cdecl compare_session_mode5_45de58(
+    std::uint32_t left, std::uint32_t right,
+    std::uint32_t context) noexcept {
+  const auto right_value = current_order_dependencies.action_stat_mode5(
+      session_context_record(context, right), nullptr);
+  const auto left_value = current_order_dependencies.action_stat_mode5(
+      session_context_record(context, left), nullptr);
+  return signed_dword(right_value - left_value);
+}
+
+void __fastcall order_session_45de9c(
+    void* object, void*, std::uint32_t mode) noexcept {
+  DialogSessionByteComparatorEntry compare = nullptr;
+  switch (mode) {
+    case 0U:
+      compare = &compare_session_mode0_45dcee;
+      break;
+    case 1U:
+      compare = &compare_session_mode1_45dd32;
+      break;
+    case 2U:
+      compare = &compare_session_mode2_45dd81;
+      break;
+    case 3U:
+      compare = &compare_session_mode3_45ddd0;
+      break;
+    case 4U:
+      compare = &compare_session_mode4_45de14;
+      break;
+    case 5U:
+      compare = &compare_session_mode5_45de58;
+      break;
+    default:
+      break;
+  }
+  if (compare == nullptr) return;
+
+  const auto* const base = static_cast<const std::uint8_t*>(object);
+  std::uint32_t count = 0;
+  std::uint32_t context = 0;
+  std::memcpy(&count, base + 0x04, sizeof(count));
+  std::memcpy(&context, base + 0x00, sizeof(context));
+  current_order_dependencies.sort_bytes(
+      const_cast<std::uint8_t*>(base + 0x0a), count, compare, 0U, context);
+}
+
 DialogSessionDependencies& dialog_session_dependencies() noexcept {
   return current_dependencies;
 }
@@ -246,6 +419,19 @@ void reset_dialog_session_destroy_dependencies() noexcept {
   current_destroy_dependencies = {
       &default_clear_images,
       &default_free_block,
+  };
+}
+
+DialogSessionOrderDependencies& dialog_session_order_dependencies() noexcept {
+  return current_order_dependencies;
+}
+
+void reset_dialog_session_order_dependencies() noexcept {
+  current_order_dependencies = {
+      &pending_sort_bytes_45bdc3,
+      &action_stat_407126,
+      &action_stat_407188,
+      &action_stat_407157,
   };
 }
 

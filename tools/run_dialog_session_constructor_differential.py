@@ -18,6 +18,9 @@ const keepAlive = [];
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 const fakeObject = Memory.alloc(0x300);
 const renderBlock = Memory.alloc(0x40);
+const comparatorLeft = Memory.alloc(0x48);
+const comparatorRight = Memory.alloc(0x48);
+const comparatorContext = Memory.alloc(0x100 * 4);
 const initSites = [0x5BE7A, 0x5BE85, 0x5BE90, 0x5BE9B];
 const renderSites = [0x5BEB1, 0x5BEC7, 0x5BEDD, 0x5BEF3,
                      0x5BF09, 0x5BF1F, 0x5BF35, 0x5BF4B];
@@ -38,6 +41,12 @@ let allocationFlags = [0, 0, 0, 0];
 let errorTexts = [0, 0, 0, 0];
 let errorCounts = [0, 0, 0, 0];
 let lifecycleOrder = '';
+let orderCalled = false;
+let orderComparator = 0;
+let orderCount = 0;
+let orderDirection = 0;
+let orderContext = 0;
+let orderBytesOffset = 0xFFFFFFFF;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function hex8(value) { return (value >>> 0).toString(16).padStart(8, '0'); }
@@ -174,6 +183,24 @@ const destroyFreeCallback = new NativeCallback(block => {
 keepAlive.push(destroyClearCallback, destroyFreeCallback);
 installCall(0x5F68A, destroyClearCallback);
 installCall(0x5F69D, destroyFreeCallback);
+const orderSortCallback = new NativeCallback(
+    (bytes, count, compare, direction, context) => {
+      orderCalled = true;
+      orderComparator = pointerValue(compare);
+      orderCount = count >>> 0;
+      orderDirection = direction >>> 0;
+      orderContext = context >>> 0;
+      orderBytesOffset = objectOffset(bytes);
+    }, 'void', ['pointer', 'uint', 'pointer', 'uint', 'uint'], 'mscdecl');
+keepAlive.push(orderSortCallback);
+installCall(0x5DF16, orderSortCallback);
+const comparatorStatCallback = new NativeCallback(
+    record => record.add(0x2C).readU8(), 'uint', ['pointer'], 'thiscall');
+keepAlive.push(comparatorStatCallback);
+for (const site of [0x5DDFC, 0x5DE06, 0x5DE40, 0x5DE4A,
+                    0x5DE84, 0x5DE8E]) {
+  installCall(site, comparatorStatCallback);
+}
 
 const construct = new NativeFunction(
     address(0x45BE6D), 'pointer', ['pointer'], 'thiscall');
@@ -184,7 +211,27 @@ const clearImages = new NativeFunction(
     address(0x45C01B), 'void', ['pointer'], 'thiscall');
 const destroySession = new NativeFunction(
     address(0x45F680), 'pointer', ['pointer', 'uint'], 'thiscall');
-keepAlive.push(construct, initializeRender, clearImages, destroySession);
+const sortSessionBytes = new NativeFunction(
+    address(0x45BDC3), 'uint',
+    ['pointer', 'uint', 'pointer', 'uint', 'uint'], 'mscdecl');
+const orderSession = new NativeFunction(
+    address(0x45DE9C), 'void', ['pointer', 'uint'], 'thiscall');
+const comparatorFunctions = [
+  new NativeFunction(address(0x45DCEE), 'int',
+                     ['uint', 'uint', 'pointer'], 'mscdecl'),
+  new NativeFunction(address(0x45DD32), 'int',
+                     ['uint', 'uint', 'pointer'], 'mscdecl'),
+  new NativeFunction(address(0x45DD81), 'int',
+                     ['uint', 'uint', 'pointer'], 'mscdecl'),
+  new NativeFunction(address(0x45DDD0), 'int',
+                     ['uint', 'uint', 'pointer'], 'mscdecl'),
+  new NativeFunction(address(0x45DE14), 'int',
+                     ['uint', 'uint', 'pointer'], 'mscdecl'),
+  new NativeFunction(address(0x45DE58), 'int',
+                     ['uint', 'uint', 'pointer'], 'mscdecl'),
+];
+keepAlive.push(construct, initializeRender, clearImages, destroySession,
+               sortSessionBytes, orderSession, ...comparatorFunctions);
 
 function renderSnapshot() {
   fill(renderBlock, 0x40);
@@ -208,6 +255,91 @@ function lifecycleSnapshot(name, flags) {
   return 'name=' + name + ' result=' + (result ? '1' : '0') +
       ' order=' + lifecycleOrder +
       ' hash=' + hex8(fnv1a(fakeObject, 0x300));
+}
+
+let sortComparisons = 0;
+let sortContext = 0;
+let sortEvents = '';
+const compareCallback = new NativeCallback((left, right, context) => {
+  if (sortComparisons < 8) {
+    sortEvents += (left & 0xFF) + ':' + (right & 0xFF) + ';';
+  }
+  sortComparisons += 1;
+  sortContext = context >>> 0;
+  return ((left & 0xFF) - (right & 0xFF)) | 0;
+}, 'int', ['uint', 'uint', 'uint'], 'mscdecl');
+keepAlive.push(compareCallback);
+
+function sortSnapshot(name, initial, direction, context) {
+  const bytes = Memory.alloc(8);
+  bytes.writeByteArray(initial);
+  sortComparisons = 0;
+  sortContext = 0;
+  sortEvents = '';
+  const before = Array.from(
+      {length: 8}, (_, index) => bytes.add(index).readU8()).join(',');
+  try {
+    sortSessionBytes(bytes, 8, compareCallback, direction, context);
+  } catch (error) {
+    throw new Error(String(error) + ' compare=' +
+                    hex8(compareCallback.toUInt32()));
+  }
+  return 'name=' + name + ' bytes=' +
+      Array.from({length: 8}, (_, index) => bytes.add(index).readU8()).join(',') +
+      ' before=' + before +
+      ' calls=' + sortComparisons + ' context=' + hex8(sortContext) +
+      ' events=' + sortEvents;
+}
+
+function orderSnapshot(name, mode) {
+  fill(fakeObject, 0x300);
+  fakeObject.add(0x00).writeU32(0x11223344);
+  fakeObject.add(0x04).writeU32(9);
+  orderCalled = false;
+  orderComparator = 0;
+  orderCount = 0;
+  orderDirection = 0;
+  orderContext = 0;
+  orderBytesOffset = 0xFFFFFFFF;
+  orderSession(fakeObject, mode);
+  return 'name=' + name + ' called=' + (orderCalled ? '1' : '0') +
+      ' compare=' + hex8(orderComparator) +
+      ' count=' + hex8(orderCount) +
+      ' direction=' + hex8(orderDirection) +
+      ' context=' + hex8(orderContext) +
+      ' bytes=' + hex8(orderBytesOffset) +
+      ' hash=' + hex8(fnv1a(fakeObject, 0x300));
+}
+
+function prepareComparatorRecords() {
+  comparatorLeft.writeByteArray(Array(0x48).fill(0));
+  comparatorRight.writeByteArray(Array(0x48).fill(0));
+  comparatorLeft.writeU16(0x1234);
+  comparatorRight.writeU16(0x4321);
+  comparatorLeft.add(0x2B).writeU8(0x2A);
+  comparatorRight.add(0x2B).writeU8(0x0A);
+  comparatorLeft.add(0x2C).writeU8(0x20);
+  comparatorRight.add(0x2C).writeU8(0x10);
+  comparatorLeft.add(0x15).writeU8(0x10);
+  comparatorRight.add(0x15).writeU8(0x20);
+  comparatorLeft.add(0x16).writeU8(0x30);
+  comparatorRight.add(0x16).writeU8(0x40);
+  comparatorLeft.add(0x17).writeU8(0x50);
+  comparatorRight.add(0x17).writeU8(0x60);
+  for (let index = 0; index < 0x100; index += 1) {
+    comparatorContext.add(index * 4).writePointer(comparatorLeft);
+  }
+  comparatorContext.add(18 * 4).writePointer(comparatorRight);
+}
+
+function comparatorSnapshot(mode) {
+  prepareComparatorRecords();
+  const result = comparatorFunctions[mode](
+      0xAABBCC02, 0x11223312, comparatorContext);
+  return 'name=compare-mode-' + mode +
+      ' result=' + hex8(result >>> 0) +
+      ' hash=' + hex8(fnv1a(comparatorLeft, 0x48)) + ',' +
+      hex8(fnv1a(comparatorRight, 0x48));
 }
 
 function snapshot(vector) {
@@ -247,6 +379,23 @@ Interceptor.attach(address(0x483BC0), {
         lifecycleSnapshot('clear-images', null),
         lifecycleSnapshot('destroy-keep', 0),
         lifecycleSnapshot('destroy-free', 1),
+        sortSnapshot('sort-ascending', [7, 2, 9, 1, 5, 3, 8, 4],
+                     0, 0x12345678),
+        sortSnapshot('sort-descending', [7, 2, 9, 1, 5, 3, 8, 4],
+                     1, 0x87654321),
+        comparatorSnapshot(0),
+        comparatorSnapshot(1),
+        comparatorSnapshot(2),
+        comparatorSnapshot(3),
+        comparatorSnapshot(4),
+        comparatorSnapshot(5),
+        orderSnapshot('order-mode-0', 0),
+        orderSnapshot('order-mode-1', 1),
+        orderSnapshot('order-mode-2', 2),
+        orderSnapshot('order-mode-3', 3),
+        orderSnapshot('order-mode-4', 4),
+        orderSnapshot('order-mode-5', 5),
+        orderSnapshot('order-invalid', 6),
       ].concat(vectors.map(snapshot)), done: true});
     } catch (error) {
       send({error: String(error && error.stack || error)});
@@ -383,6 +532,9 @@ def main():
         'outputSha256': output_digest,
         'functions': [
             '0x0045BE6D', '0x004613F3', '0x0045C01B', '0x0045F680',
+            '0x0045BDC3', '0x0045DE9C', '0x0045DCEE', '0x0045DD32',
+            '0x0045DD81', '0x0045DDD0', '0x0045DE14', '0x0045DE58',
+            '0x00407872',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} dialog constructor snapshots match')

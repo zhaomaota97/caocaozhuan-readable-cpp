@@ -33,6 +33,15 @@
 | `0x004613F3` | Initialize a render block's first three words and write its count, stride, foreground color, zero field and background color through offset `0x1F` | `initialize_render_block_4613f3` | `differential-verified` |
 | `0x0045C01B` | Release the four global-memory image holders at offsets `0x38`, `0x4C`, `0x60` and `0x74` in native order | `clear_command_images_45c01b` | `differential-verified` |
 | `0x0045F680` | Clear the four command-image holders and free the session object only when flag bit zero is set, returning the original object | `destroy_game_session_45f680` | `differential-verified` |
+| `0x0045BDC3` | Run the native stable insertion sort with byte-only comparator arguments, direction-selected swap predicate and preserved context | `sort_session_bytes_45bdc3` | `differential-verified` |
+| `0x0045DE9C` | Dispatch modes zero through five to their fixed comparators and sort the byte array at object offset `0x0A` through the native count and context fields | `order_session_45de9c` | `differential-verified` |
+| `0x0045DCEE` | Compare mode-zero records by their offset-zero word and return the native left-minus-right result | `compare_session_mode0_45dcee` | `differential-verified` |
+| `0x0045DD32` | Compare mode-one records by the categorized rank and return right minus left | `compare_session_mode1_45dd32` | `differential-verified` |
+| `0x0045DD81` | Compare mode-two records by byte `0x2C` and return right minus left | `compare_session_mode2_45dd81` | `differential-verified` |
+| `0x0045DDD0` | Compare mode-three records through the class-zero action stat and return right minus left | `compare_session_mode3_45ddd0` | `differential-verified` |
+| `0x0045DE14` | Compare mode-four records through the class-two action stat and return right minus left | `compare_session_mode4_45de14` | `differential-verified` |
+| `0x0045DE58` | Compare mode-five records through the class-one action stat and return right minus left | `compare_session_mode5_45de58` | `differential-verified` |
+| `0x00407872` | Map the categorized state through the fixed 27-entry rank table and add the low-state remainder with byte wraparound | `action_rank_407872` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
 | `0x0044005D` | Return one exactly for action classes 2, 4 and 5 and zero for every other low-byte class | `source_class_gate_44005d` | `differential-verified` |
 | `0x0043B50D` | Resolve the swapped source and target units, apply the source-class and target-marker gate, target mask, strength bands and source/target modifiers without reading the unused action argument | `relation_probability_43b50d` | `differential-verified` |
@@ -1170,3 +1179,13 @@ including unchanged guard bytes, against the native initializer.
 The same isolated dependency suite also verifies the session lifecycle pair
 `0x0045C01B` and `0x0045F680`. It compares all four holder offsets and their
 release order plus both destruction flag paths.
+
+The session-ordering extension verifies the stable insertion sort
+`0x0045BDC3`, dispatcher `0x0045DE9C`, all six comparators from `0x0045DCEE`
+through `0x0045DE58`, and rank mapper `0x00407872`. Native snapshots compare
+both sort directions, the exact comparator call sequence and byte-only
+arguments, all mode-to-comparator mappings, high-byte argument masking, the
+right-minus-left direction used by five comparators, and the post-call record
+state. The three action-stat call sites are replaced only for this isolated
+comparator test because their original functions are already independently
+differential-verified.

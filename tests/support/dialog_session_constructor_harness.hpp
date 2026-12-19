@@ -40,6 +40,17 @@ struct DialogSessionLifecycleResult {
   std::array<std::uint8_t, 0x300> object{};
 };
 
+struct DialogSessionOrderResult {
+  bool called = false;
+  std::uint32_t comparator = 0;
+  std::uint32_t count = 0;
+  std::uint32_t direction = 0;
+  std::uint32_t context = 0;
+  std::uint32_t bytes_offset = 0xffffffffU;
+  std::uint32_t hash = 0;
+  std::array<std::uint8_t, 0x300> object{};
+};
+
 inline std::uint32_t dialog_constructor_hash(
     const std::array<std::uint8_t, 0x300>& bytes) noexcept {
   std::uint32_t hash = 2166136261U;
@@ -120,6 +131,20 @@ inline std::string format_dialog_session_lifecycle_result(
   stream << "name=" << name;
   stream << " result=" << (result.result_matches ? '1' : '0');
   stream << " order=" << result.order;
+  stream << " hash=" << dialog_constructor_hex8(result.hash);
+  return stream.str();
+}
+
+inline std::string format_dialog_session_order_result(
+    const std::string& name, const DialogSessionOrderResult& result) {
+  std::ostringstream stream;
+  stream << "name=" << name;
+  stream << " called=" << (result.called ? '1' : '0');
+  stream << " compare=" << dialog_constructor_hex8(result.comparator);
+  stream << " count=" << dialog_constructor_hex8(result.count);
+  stream << " direction=" << dialog_constructor_hex8(result.direction);
+  stream << " context=" << dialog_constructor_hex8(result.context);
+  stream << " bytes=" << dialog_constructor_hex8(result.bytes_offset);
   stream << " hash=" << dialog_constructor_hex8(result.hash);
   return stream.str();
 }
@@ -325,6 +350,105 @@ class DialogSessionLifecycleHarness {
   inline static DialogSessionLifecycleHarness* active_ = nullptr;
   std::array<std::uint8_t, 0x300> object_{};
   std::string order_;
+};
+
+class DialogSessionOrderHarness {
+ public:
+  DialogSessionOrderHarness() {
+    object_.fill(0xa5U);
+    active_ = this;
+  }
+
+  ~DialogSessionOrderHarness() {
+    caocao::native::reset_dialog_session_order_dependencies();
+    active_ = nullptr;
+  }
+
+  DialogSessionOrderResult run(std::uint32_t mode) {
+    object_.fill(0xa5U);
+    store_u32(0x00U, 0x11223344U);
+    store_u32(0x04U, 9U);
+    called_ = false;
+    comparator_ = 0;
+    count_ = 0;
+    direction_ = 0;
+    context_ = 0;
+    bytes_offset_ = 0xffffffffU;
+    caocao::native::dialog_session_order_dependencies() = {
+        &sort_bytes,
+        nullptr,
+        nullptr,
+        nullptr,
+    };
+    caocao::native::order_session_45de9c(object_.data(), nullptr, mode);
+
+    DialogSessionOrderResult result;
+    result.called = called_;
+    result.comparator = comparator_;
+    result.count = count_;
+    result.direction = direction_;
+    result.context = context_;
+    result.bytes_offset = bytes_offset_;
+    result.hash = dialog_constructor_hash(object_);
+    result.object = object_;
+    return result;
+  }
+
+ private:
+  void store_u32(std::uint32_t offset, std::uint32_t value) noexcept {
+    std::memcpy(object_.data() + offset, &value, sizeof(value));
+  }
+
+  static void __cdecl sort_bytes(
+      void* bytes, std::uint32_t count,
+      caocao::native::DialogSessionByteComparatorEntry compare,
+      std::uint32_t direction, std::uint32_t context) noexcept {
+    auto& self = *active_;
+    self.called_ = true;
+    self.comparator_ = native_comparator_address(compare);
+    self.count_ = count;
+    self.direction_ = direction;
+    self.context_ = context;
+    const auto* byte = static_cast<const std::uint8_t*>(bytes);
+    if (byte >= self.object_.data() &&
+        byte < self.object_.data() + self.object_.size()) {
+      self.bytes_offset_ = static_cast<std::uint32_t>(
+          byte - self.object_.data());
+    }
+  }
+
+  static std::uint32_t native_comparator_address(
+      caocao::native::DialogSessionByteComparatorEntry compare) noexcept {
+    if (compare == &caocao::native::compare_session_mode0_45dcee) {
+      return 0x0045dceeU;
+    }
+    if (compare == &caocao::native::compare_session_mode1_45dd32) {
+      return 0x0045dd32U;
+    }
+    if (compare == &caocao::native::compare_session_mode2_45dd81) {
+      return 0x0045dd81U;
+    }
+    if (compare == &caocao::native::compare_session_mode3_45ddd0) {
+      return 0x0045ddd0U;
+    }
+    if (compare == &caocao::native::compare_session_mode4_45de14) {
+      return 0x0045de14U;
+    }
+    if (compare == &caocao::native::compare_session_mode5_45de58) {
+      return 0x0045de58U;
+    }
+    return static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(compare));
+  }
+
+  inline static DialogSessionOrderHarness* active_ = nullptr;
+  std::array<std::uint8_t, 0x300> object_{};
+  bool called_ = false;
+  std::uint32_t comparator_ = 0;
+  std::uint32_t count_ = 0;
+  std::uint32_t direction_ = 0;
+  std::uint32_t context_ = 0;
+  std::uint32_t bytes_offset_ = 0xffffffffU;
 };
 
 }  // namespace caocao::test_support
