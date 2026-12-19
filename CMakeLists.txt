@@ -160,6 +160,10 @@ if(BUILD_TESTING)
     add_executable(exception_raise_probe
       tests/support/exception_raise_probe.cpp)
     target_link_libraries(exception_raise_probe PRIVATE caocao_core)
+
+    add_executable(status_word_table_probe
+      tests/support/status_word_table_probe.cpp)
+    target_link_libraries(status_word_table_probe PRIVATE caocao_core)
   endif()
 
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)

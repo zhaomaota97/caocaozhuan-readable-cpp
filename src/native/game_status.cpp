@@ -13,6 +13,7 @@ constexpr std::uint32_t kStateBase = 0x0049efb0U;
 constexpr std::uint32_t kAgeBase = 0x00498060U;
 constexpr std::uint32_t kObjectBase = 0x0049cf68U;
 constexpr std::uint32_t kSelectedWordAddress = 0x0049cee4U;
+constexpr std::uint32_t kStatusWordTableAddress = 0x0049f1c0U;
 constexpr std::size_t kSlotCount = 15;
 constexpr std::size_t kObjectCount = 0x80;
 constexpr std::size_t kObjectStride = 0x40;
@@ -21,6 +22,7 @@ std::array<std::uint8_t, kSlotCount> state_bytes_49efb0{};
 std::array<std::uint8_t, kSlotCount> age_bytes_498060{};
 std::array<std::uint8_t, kObjectCount * kObjectStride> objects_49cf68{};
 std::uint16_t selected_word_49cee4 = 0xffffU;
+StatusWordTable status_words_49f1c0{};
 
 bool overlaps(std::uint32_t base, std::size_t size, std::uint32_t address,
               std::size_t width) noexcept {
@@ -61,9 +63,26 @@ std::uint32_t reset_game_status_return_one_413652() noexcept {
   return 1U;
 }
 
+void reduce_status_word_table_427f8e() noexcept {
+  for (auto& value : status_words_49f1c0) {
+    value = static_cast<std::uint16_t>((value & 2U) >> 1U);
+  }
+}
+
 GameStatusSnapshot game_status_snapshot() noexcept {
   return {state_bytes_49efb0, age_bytes_498060, objects_49cf68,
           selected_word_49cee4};
+}
+
+const StatusWordTable& status_word_table_snapshot() noexcept {
+  return status_words_49f1c0;
+}
+
+void seed_differential_status_word_table() noexcept {
+  for (std::size_t index = 0; index < status_words_49f1c0.size(); ++index) {
+    status_words_49f1c0[index] = static_cast<std::uint16_t>(
+        index * 40503U + 0x5a5aU);
+  }
 }
 
 void set_differential_game_status_value(std::uint32_t address,
@@ -88,6 +107,16 @@ void set_differential_game_status_value(std::uint32_t address,
   if (address == kSelectedWordAddress) {
     const auto word = static_cast<std::uint16_t>(value);
     std::memcpy(&selected_word_49cee4, &word, sizeof(word));
+    return;
+  }
+  if (overlaps(kStatusWordTableAddress,
+               status_words_49f1c0.size() * sizeof(std::uint16_t), address,
+               sizeof(value))) {
+    const auto offset = static_cast<std::size_t>(
+        address - kStatusWordTableAddress);
+    std::memcpy(reinterpret_cast<std::uint8_t*>(
+                    status_words_49f1c0.data()) + offset,
+                &value, sizeof(value));
   }
 }
 

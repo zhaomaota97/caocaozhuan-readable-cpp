@@ -48,5 +48,16 @@ int main() {
   for (const auto value : state.state_bytes_49efb0) check(value, 0xffU);
   for (const auto value : state.age_bytes_498060) check(value, 0U);
   check(state.selected_word_49cee4, 0xffffU);
+
+  seed_differential_status_word_table();
+  reduce_status_word_table_427f8e();
+  auto words = status_word_table_snapshot();
+  for (std::size_t index = 0; index < words.size(); ++index) {
+    const auto source = static_cast<std::uint16_t>(index * 40503U + 0x5a5aU);
+    check(words[index], (source & 2U) >> 1U);
+  }
+  reduce_status_word_table_427f8e();
+  words = status_word_table_snapshot();
+  for (const auto value : words) check(value, 0U);
   return 0;
 }

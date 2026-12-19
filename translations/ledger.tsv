@@ -665,6 +665,7 @@ address	state	source	behaviour
 0x0041FEBA	differential-verified	src/native/wrapper_helpers.cpp	Query identity at fixed object 0x497AF8 plus offset 0x2CB
 0x004036A0	differential-verified	src/native/wrapper_helpers.cpp	Atomically exchange the 32-bit word at the this pointer and discard the old value
 0x0042702E	differential-verified	src/native/game_lookup_tables.cpp	Query the state table for the 0xFF sentinel and discard the returned slot
+0x00427F8E	differential-verified	src/native/game_status.cpp	Reduce each of 4000 status words from bit 1 into bit 0 and clear all other bits
 0x0042B401	differential-verified	src/native/wrapper_helpers.cpp	Clear the first 32-bit word of the fixed object at 0x4AC538
 0x0042B440	differential-verified	src/native/wrapper_helpers.cpp	Clear the first 32-bit word of the fixed object at 0x4AC640
 0x0047435F	differential-verified	src/native/wrapper_helpers.cpp	Initialize the fixed window state at 0x4B69B8

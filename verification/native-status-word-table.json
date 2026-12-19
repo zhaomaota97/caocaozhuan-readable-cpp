@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "suite": "status-word-table",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "7c4e655286c1b1415886b37f06dd38ae1071f482d7543784ee673b90e1e1ca02",
+  "outputSha256": "e6dcc73ab2fb01f7a307c3f50b511723a29e6ff5557d3c7ac6930e9eec98dab9",
+  "functions": [
+    "0x00427F8E"
+  ]
+}

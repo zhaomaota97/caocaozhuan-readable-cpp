@@ -5,6 +5,8 @@
 
 namespace caocao::native {
 
+using StatusWordTable = std::array<std::uint16_t, 4000>;
+
 struct GameStatusSnapshot {
   std::array<std::uint8_t, 15> state_bytes_49efb0;
   std::array<std::uint8_t, 15> age_bytes_498060;
@@ -16,8 +18,11 @@ void age_game_status_slots_426f52(std::uint32_t target_slot) noexcept;
 void reset_game_status_objects_426bd5() noexcept;
 void reset_game_status_426c32() noexcept;
 std::uint32_t reset_game_status_return_one_413652() noexcept;
+void reduce_status_word_table_427f8e() noexcept;
 
 GameStatusSnapshot game_status_snapshot() noexcept;
+const StatusWordTable& status_word_table_snapshot() noexcept;
+void seed_differential_status_word_table() noexcept;
 void set_differential_game_status_value(std::uint32_t address,
                                         std::uint32_t value) noexcept;
 void seed_differential_game_status_state(std::uint32_t function_address,
