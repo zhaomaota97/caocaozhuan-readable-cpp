@@ -1,4 +1,5 @@
 #include <caocao/native/cursor_lifecycle.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_state.hpp>
@@ -112,9 +113,35 @@ std::int32_t __stdcall probe_get_client_rectangle(
   auto* values = static_cast<std::uint8_t*>(rectangle);
   write_u32(values, 0, 0);
   write_u32(values, 4, 0);
-  write_u32(values, 8, 0x100);
-  write_u32(values, 12, 0x100);
+  const auto extent = current_vector.function == 0x0042B81BU
+      ? 0x4000U : 0x100U;
+  write_u32(values, 8, extent);
+  write_u32(values, 12, extent);
   return 1;
+}
+
+std::int32_t __stdcall probe_get_window_rectangle(
+    void* window, void* rectangle) noexcept {
+  const auto handle = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window));
+  auto* values = static_cast<std::uint8_t*>(rectangle);
+  write_u32(values, 0, 0);
+  write_u32(values, 4, 0);
+  write_u32(values, 8, 0x4000);
+  write_u32(values, 12, 0x4000);
+  append_event("windowrect:" + hex32(handle));
+  return 1;
+}
+
+std::int32_t __stdcall probe_is_window_visible(void* window) noexcept {
+  const auto handle = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window));
+  const auto visible = current_vector.function == 0x0042B81BU &&
+                       current_vector.variant == 9 &&
+                       handle == 0x61000000U;
+  append_event("visible:" + hex32(handle) + ":" +
+               hex32(visible ? 1U : 0U));
+  return visible ? 1 : 0;
 }
 
 std::int32_t __stdcall probe_screen_to_client(
@@ -228,6 +255,10 @@ std::string run_vector(const Vector& vector) {
   set_screen_to_client_entry(&probe_screen_to_client);
   set_client_to_screen_entry(&probe_client_to_screen);
   set_get_active_window_entry(&probe_active_window);
+  set_get_window_rectangle_entry(&probe_get_window_rectangle);
+  set_is_window_visible_entry(&probe_is_window_visible);
+  set_popup_window_handle_4b5fd8(0x61000000U);
+  set_secondary_window_handle_4b7508(0x62000000U);
 
   std::array<std::uint8_t, 0x40> object{};
   for (std::size_t index = 0; index < object.size(); ++index) {
@@ -281,6 +312,34 @@ std::string run_vector(const Vector& vector) {
     write_u32(object.data(), 0x38, base_x - column * 8U);
     write_u32(object.data(), 0x3c, base_y - row * 16U);
     set_game_window_handle_4b6a68(0x60001000U);
+  } else if (vector.function == 0x0042B81BU) {
+    const auto active = 0x60001000U + vector.variant * 4U;
+    set_game_window_handle_4b6a68(
+        vector.variant == 8 ? 0x60002000U : active);
+    write_global_byte_4ac63c_40b900(
+        vector.variant == 3 || vector.variant == 4 ? 3 : 0);
+
+    auto tracker = cursor_tracker_snapshot();
+    for (std::size_t index = 0; index < tracker.bytes_497fb0.size();
+         ++index) {
+      tracker.bytes_497fb0[index] = static_cast<std::uint8_t>(
+          index * 7U + 0x21U + vector.variant * 13U);
+    }
+    std::uint32_t x = 0x100U;
+    std::uint32_t y = 0x100U;
+    if (vector.variant == 1 || vector.variant == 14) y = 0x27U;
+    if (vector.variant == 2) y = 0x28U;
+    if (vector.variant == 3) y = 0x37U;
+    if (vector.variant == 4) y = 0x38U;
+    if (vector.variant == 5 || vector.variant == 15) x = 0x4000U;
+    if (vector.variant == 6 || vector.variant == 11) x = 0;
+    if (vector.variant == 7) y = 0x4000U;
+    if (vector.variant == 12 || vector.variant == 15) y = 0x3fffU;
+    if (vector.variant == 13) x = 0x3fffU, y = 0x3fffU;
+    if (vector.variant == 11) y = 0x27U;
+    write_u32(tracker.bytes_497fb0.data(), 0x18, x);
+    write_u32(tracker.bytes_497fb0.data(), 0x1c, y);
+    set_cursor_tracker_state(tracker);
   }
 
   std::uint32_t result = 0;
@@ -335,6 +394,21 @@ std::string run_vector(const Vector& vector) {
     save_and_clear_cursor_overlay_4266ed(object.data());
   } else if (vector.function == 0x00426728U) {
     restore_cursor_overlay_426728(object.data());
+  } else if (vector.function == 0x0042B81BU) {
+    if (vector.variant == 0) update_game_window_cursor_42b81b(0);
+    if (vector.variant == 2) update_game_window_cursor_42b81b(2);
+    if (vector.variant == 4) update_game_window_cursor_42b81b(4);
+    if (vector.variant == 10) update_game_window_cursor_42b81b(24);
+    if (vector.variant == 12) update_game_window_cursor_42b81b(12);
+    if (vector.variant == 13) update_game_window_cursor_42b81b(13);
+    if (vector.variant == 14) update_game_window_cursor_42b81b(-1);
+    if (vector.variant == 1 || vector.variant == 3 ||
+        vector.variant == 5 || vector.variant == 6 ||
+        vector.variant == 7 || vector.variant == 8 ||
+        vector.variant == 9 || vector.variant == 11 ||
+        vector.variant == 15) {
+      update_game_window_cursor_42b81b(3);
+    }
   }
 
   if (vector.function == 0x004265AEU ||
@@ -348,6 +422,10 @@ std::string run_vector(const Vector& vector) {
         ":backup:" + hex32(fnv1a(
             cursor_overlay_backup_bytes.data(),
             cursor_overlay_backup_bytes.size())));
+  } else if (vector.function == 0x0042B81BU) {
+    const auto tracker = cursor_tracker_snapshot();
+    append_event("tracker:" + hex32(fnv1a(
+        tracker.bytes_497fb0.data(), tracker.bytes_497fb0.size())));
   }
 
   return std::string("case=") + vector.name +

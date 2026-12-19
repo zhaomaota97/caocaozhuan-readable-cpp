@@ -58,5 +58,7 @@ void __fastcall fill_cursor_overlay_rectangle_4265e0(
     std::uint32_t height, std::uint8_t value) noexcept;
 void __fastcall save_and_clear_cursor_overlay_4266ed(void* object) noexcept;
 void __fastcall restore_cursor_overlay_426728(void* object) noexcept;
+void __cdecl update_game_window_cursor_42b81b(
+    std::int32_t cursor_index) noexcept;
 
 }  // namespace caocao::native

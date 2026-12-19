@@ -2,6 +2,7 @@
 
 #include <caocao/native/cursor_lifecycle.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -295,6 +296,51 @@ void __fastcall restore_cursor_overlay_426728(void* object) noexcept {
       0x30d40U, 0, 4);
   auto* backup = mouse_input_dependencies().cursor_overlay_backup();
   mouse_input_dependencies().copy_bytes(backup, overlay, 0x960U);
+}
+
+void __cdecl update_game_window_cursor_42b81b(
+    std::int32_t cursor_index) noexcept {
+  mouse_input_dependencies().pump_window_message();
+  const auto active_window = get_get_active_window_entry()();
+  auto tracker = cursor_tracker_snapshot();
+  const auto x = static_cast<std::int32_t>(read_u32(tracker.bytes_497fb0.data(),
+                                                    0x18));
+  const auto y = static_cast<std::int32_t>(read_u32(tracker.bytes_497fb0.data(),
+                                                    0x1c));
+  NativeWindowRectangle rectangle{};
+  (void)mouse_input_dependencies().get_client_rectangle(
+      reinterpret_cast<void*>(game_window_handle_4b6a68()), &rectangle);
+
+  if (active_window != reinterpret_cast<void*>(game_window_handle_4b6a68())) {
+    return;
+  }
+
+  const auto set_cursor = [](std::int32_t index) {
+    auto current = cursor_tracker_snapshot();
+    configure_4262a2(current.bytes_497fb0.data(), game_window_handle_4b6a68(),
+                     static_cast<std::uint32_t>(index));
+    set_cursor_tracker_state(current);
+    apply_active_window_cursor_4262e3(current.bytes_497fb0.data());
+  };
+
+  if (cursor_inside_game_windows_47c156() != 0) {
+    set_cursor(0x0c);
+    return;
+  }
+
+  if (!(rectangle.left < x && x < rectangle.right &&
+        rectangle.top < y && y < rectangle.bottom)) {
+    return;
+  }
+
+  const auto reserved_height =
+      global_byte_4ac63c_equals_3_40b922() ? 0x38 : 0x28;
+  if (y < reserved_height && x < rectangle.right) {
+    set_cursor(0x0c);
+  } else if (y >= reserved_height && x < rectangle.right &&
+             y < rectangle.bottom) {
+    set_cursor(cursor_index);
+  }
 }
 
 }  // namespace caocao::native

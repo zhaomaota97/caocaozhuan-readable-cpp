@@ -1023,6 +1023,7 @@ address	state	source	behaviour
 0x0042666A	differential-verified	src/native/mouse_input.cpp	Convert the live client cursor to an unsigned map column and row, reject out-of-range rows and columns, then read the tile byte
 0x004266ED	differential-verified	src/native/mouse_input.cpp	Copy the complete map overlay to the fixed backup buffer, then clear the overlay through the native fill path
 0x00426728	differential-verified	src/native/mouse_input.cpp	Copy the complete fixed backup buffer back into the map overlay
+0x0042B81B	differential-verified	src/native/mouse_input.cpp	Read the global client cursor cache, prioritize auxiliary-window cursor 0x0C, then select either the reserved top cursor or caller cursor using the mode-3-dependent native thresholds
 0x00426780	differential-verified	src/native/selector_lifecycle.cpp	Initialize the selector entry storage and register the fixed reverse-destruction callback 0x004267BE
 0x0042678F	differential-verified	src/native/selector_lifecycle.cpp	Invoke the native forward range constructor with literal arguments 0xE and 0x8 and the fixed first-word clearing constructor
 0x004267AC	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x004267BE through 0x00481100 and preserve its return value
