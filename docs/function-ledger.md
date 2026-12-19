@@ -330,6 +330,11 @@
 | `0x004266ED` | Copy the complete map overlay to the fixed backup buffer, then clear the overlay through the native fill path | `save_and_clear_cursor_overlay_4266ed` | `differential-verified` |
 | `0x00426728` | Copy the complete fixed backup buffer back into the map overlay | `restore_cursor_overlay_426728` | `differential-verified` |
 | `0x0042B81B` | Read the global client cursor cache, prioritize auxiliary-window cursor `0x0C`, then select the reserved-top or caller cursor with the mode-dependent native thresholds | `update_game_window_cursor_42b81b` | `differential-verified` |
+| `0x0042C4CB` | Set the global timing deadline to the native tick plus the doubled 32-bit argument | `start_global_timing_delay_42c4cb` | `differential-verified` |
+| `0x0042C557` | Drain renderer messages for operation 2 and pump one window message | `drain_renderer_messages_before_delay_42c557` | `differential-verified` |
+| `0x0042C56B` | Map native cursor interaction states to left `1`, right `2` or inactive `0` after a message pump | `cursor_interaction_code_42c56b` | `differential-verified` |
+| `0x0042C600` | Pump while the mapped cursor interaction code remains nonzero | `wait_for_cursor_interaction_end_42c600` | `differential-verified` |
+| `0x0042C89C` | Drain renderer input for operation 1 and pump one window message | `drain_renderer_messages_after_delay_42c89c` | `differential-verified` |
 | `0x00426780` | Initialize selector entry storage and register the fixed reverse-destruction callback | `initialize_selector_entries_and_register_exit_426780` | `differential-verified` |
 | `0x0042678F` | Invoke the native forward range constructor with the fixed literal arguments `0xE` and `0x8` and first-word clearing constructor | `initialize_selector_entries_42678f` | `differential-verified` |
 | `0x004267BE` | Invoke the native reverse range destructor with the fixed literal arguments `0xE` and `0x8` and no-op destructor | `destroy_selector_entries_4267be` | `differential-verified` |
@@ -1303,7 +1308,10 @@ buffers, returned offsets and every intercepted call in order.
 save, clear and restore sequence, including source/destination direction and
 the final hashes of both buffers. `0x0042B81B` verifies the global client
 cursor cache, auxiliary-window priority, strict client bounds, the `0x28` versus
-`0x38` mode-3 threshold and the resulting cursor-table selection.
+`0x38` mode-3 threshold and the resulting cursor-table selection. The delay
+entry helpers verify renderer queue-drain order, the doubled global timing
+deadline and the exact `1, 2, 5, 6` to left/right interaction mapping used by
+the wait loop.
 
 The start-dialog flow `0x0041BF67` is differential-verified with seven native
 snapshots. It preserves the fixed container extent, byte clear, module and

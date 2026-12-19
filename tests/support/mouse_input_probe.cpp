@@ -2,6 +2,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/timing_wait.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <array>
@@ -27,6 +28,7 @@ std::string events;
 std::array<void*, 24> cursor_table{};
 std::array<std::uint8_t, 0x960> cursor_tile_bytes{};
 std::array<std::uint8_t, 0x960> cursor_overlay_backup_bytes{};
+std::uint32_t cursor_window_state_calls = 0;
 
 std::uint32_t parse_hex(const std::string& value) {
   return static_cast<std::uint32_t>(std::stoul(value, nullptr, 0));
@@ -164,6 +166,41 @@ void __cdecl probe_pump_window_message() noexcept {
   append_event("pump");
 }
 
+void __cdecl probe_process_renderer_input(std::int32_t operation) noexcept {
+  append_event("process:" + hex32(static_cast<std::uint32_t>(operation)));
+}
+
+std::uint32_t __cdecl probe_timing_tick() noexcept {
+  const auto value = 0x1000U + current_vector.variant * 7U;
+  append_event("tick:" + hex32(value));
+  return value;
+}
+
+std::uint32_t __fastcall probe_cursor_window_state(
+    void* object, void* window) noexcept {
+  (void)object;
+  (void)window;
+  static constexpr std::uint32_t zero[] = {0, 0, 0, 0};
+  static constexpr std::uint32_t one[] = {1, 0, 0, 0};
+  static constexpr std::uint32_t two[] = {2, 0, 0, 0};
+  static constexpr std::uint32_t five[] = {5, 0, 0, 0};
+  static constexpr std::uint32_t six[] = {6, 0, 0, 0};
+  static constexpr std::uint32_t mixed[] = {3, 1, 0, 0};
+  static constexpr std::uint32_t complete[] = {4, 2, 6, 0};
+  const std::uint32_t* sequence = zero;
+  if (current_vector.variant == 1) sequence = one;
+  if (current_vector.variant == 2) sequence = two;
+  if (current_vector.variant == 3) sequence = five;
+  if (current_vector.variant == 4) sequence = six;
+  if (current_vector.variant == 5) sequence = mixed;
+  if (current_vector.variant == 6) sequence = complete;
+  const auto index = cursor_window_state_calls < 3U
+      ? cursor_window_state_calls : 3U;
+  ++cursor_window_state_calls;
+  append_event("state:" + hex32(sequence[index]));
+  return sequence[index];
+}
+
 std::uint8_t* __cdecl probe_cursor_tile(
     void* container, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
@@ -235,6 +272,7 @@ Vector parse_vector(const std::string& line) {
 std::string run_vector(const Vector& vector) {
   current_vector = vector;
   events.clear();
+  cursor_window_state_calls = 0;
   for (std::size_t index = 0; index < cursor_table.size(); ++index) {
     cursor_table[index] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
         0x70000000U + index * 0x100U + vector.variant));
@@ -246,6 +284,8 @@ std::string run_vector(const Vector& vector) {
       &probe_set_cursor,
       &probe_get_client_rectangle,
       &probe_pump_window_message,
+      &probe_process_renderer_input,
+      &probe_cursor_window_state,
       &probe_cursor_tile,
       &probe_fill_bytes,
       &probe_cursor_overlay_backup,
@@ -255,6 +295,7 @@ std::string run_vector(const Vector& vector) {
   set_screen_to_client_entry(&probe_screen_to_client);
   set_client_to_screen_entry(&probe_client_to_screen);
   set_get_active_window_entry(&probe_active_window);
+  set_timing_tick_entry(&probe_timing_tick);
   set_get_window_rectangle_entry(&probe_get_window_rectangle);
   set_is_window_visible_entry(&probe_is_window_visible);
   set_popup_window_handle_4b5fd8(0x61000000U);
@@ -340,6 +381,10 @@ std::string run_vector(const Vector& vector) {
     write_u32(tracker.bytes_497fb0.data(), 0x18, x);
     write_u32(tracker.bytes_497fb0.data(), 0x1c, y);
     set_cursor_tracker_state(tracker);
+  } else if (vector.function == 0x0042C4CBU ||
+             vector.function == 0x0042C56BU ||
+             vector.function == 0x0042C600U) {
+    set_timing_deadline_4b1b18(0xabcdef01U);
   }
 
   std::uint32_t result = 0;
@@ -409,6 +454,18 @@ std::string run_vector(const Vector& vector) {
         vector.variant == 15) {
       update_game_window_cursor_42b81b(3);
     }
+  } else if (vector.function == 0x0042C557U) {
+    drain_renderer_messages_before_delay_42c557();
+  } else if (vector.function == 0x0042C89CU) {
+    drain_renderer_messages_after_delay_42c89c();
+  } else if (vector.function == 0x0042C4CBU) {
+    static constexpr std::int32_t amounts[] = {
+        0, 1, 17, -1, static_cast<std::int32_t>(0x40000001U)};
+    start_global_timing_delay_42c4cb(amounts[vector.variant]);
+  } else if (vector.function == 0x0042C56BU) {
+    result = cursor_interaction_code_42c56b();
+  } else if (vector.function == 0x0042C600U) {
+    wait_for_cursor_interaction_end_42c600();
   }
 
   if (vector.function == 0x004265AEU ||
@@ -426,6 +483,8 @@ std::string run_vector(const Vector& vector) {
     const auto tracker = cursor_tracker_snapshot();
     append_event("tracker:" + hex32(fnv1a(
         tracker.bytes_497fb0.data(), tracker.bytes_497fb0.size())));
+  } else if (vector.function == 0x0042C4CBU) {
+    append_event("deadline:" + hex32(timing_deadline_4b1b18()));
   }
 
   return std::string("case=") + vector.name +

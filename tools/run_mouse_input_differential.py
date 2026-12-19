@@ -165,6 +165,47 @@ const pumpWindowMessage = new NativeCallback(() => {
 keepAlive.push(pumpWindowMessage);
 Interceptor.replace(address(0x47eac4), pumpWindowMessage);
 
+const processRendererInput = new NativeCallback(operation => {
+  appendEvent('process:' + hex32(operation));
+}, 'void', ['int'], 'mscdecl');
+keepAlive.push(processRendererInput);
+Interceptor.replace(address(0x47eaf5), processRendererInput);
+
+const timingTick = new NativeCallback(() => {
+  const value = (0x1000 + currentVector.variant * 7) >>> 0;
+  appendEvent('tick:' + hex32(value));
+  return value;
+}, 'uint', [], 'mscdecl');
+keepAlive.push(timingTick);
+Interceptor.replace(address(0x47eb97), timingTick);
+
+let cursorWindowStateCalls = 0;
+const originalCursorWindowState = new NativeFunction(
+    address(0x4263c5), 'uint', ['pointer', 'pointer'], 'thiscall');
+const cursorWindowState = new NativeCallback((object, window) => {
+  const functionAddress = currentVector.function;
+  if (functionAddress !== 0x0042c56b &&
+      functionAddress !== 0x0042c600) {
+    return originalCursorWindowState(object, window);
+  }
+  const sequences = {
+    0: [0, 0, 0, 0],
+    1: [1, 0, 0, 0],
+    2: [2, 0, 0, 0],
+    3: [5, 0, 0, 0],
+    4: [6, 0, 0, 0],
+    5: [3, 1, 0, 0],
+    6: [4, 2, 6, 0],
+  };
+  const sequence = sequences[currentVector.variant] || sequences[0];
+  const index = Math.min(cursorWindowStateCalls, 3);
+  ++cursorWindowStateCalls;
+  appendEvent('state:' + hex32(sequence[index]));
+  return sequence[index];
+}, 'uint', ['pointer', 'pointer'], 'thiscall');
+keepAlive.push(originalCursorWindowState, cursorWindowState);
+Interceptor.replace(address(0x4263c5), cursorWindowState);
+
 const tileBuffers = [];
 let lastTileBuffer = null;
 Interceptor.attach(address(0x47fa40), {
@@ -258,6 +299,17 @@ for (const vector of vectors) {
   } else if (vector.function === 0x0042b81b) {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void', ['int'], 'mscdecl');
+  } else if (vector.function === 0x0042c4cb) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void', ['int'], 'mscdecl');
+  } else if (vector.function === 0x0042c56b) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'uint', [], 'mscdecl');
+  } else if (vector.function === 0x0042c557 ||
+             vector.function === 0x0042c600 ||
+             vector.function === 0x0042c89c) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void', [], 'mscdecl');
   } else {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void',
@@ -285,6 +337,7 @@ function seedObject(pointer, variant) {
 function run(vector) {
   currentVector = vector;
   events = '';
+  cursorWindowStateCalls = 0;
   const object = Memory.alloc(0x40);
   const point = Memory.alloc(8);
   seedObject(object, vector.variant);
@@ -362,6 +415,10 @@ function run(vector) {
     if (vector.variant === 11) y = 0x27;
     tracker.add(0x18).writeU32(x);
     tracker.add(0x1c).writeU32(y);
+  } else if (vector.function === 0x0042c4cb ||
+             vector.function === 0x0042c56b ||
+             vector.function === 0x0042c600) {
+    address(0x4b1b18).writeU32(0xabcdef01);
   } else if (vector.function === 0x004265ae ||
              vector.function === 0x004265e0) {
     lastTileBuffer = null;
@@ -422,6 +479,15 @@ function run(vector) {
     if (vector.variant === 13) cursorIndex = 13;
     if (vector.variant === 14) cursorIndex = -1;
     functions[vector.function](cursorIndex);
+  } else if (vector.function === 0x0042c557 ||
+             vector.function === 0x0042c89c ||
+             vector.function === 0x0042c600) {
+    functions[vector.function]();
+  } else if (vector.function === 0x0042c4cb) {
+    const amounts = [0, 1, 17, -1, 0x40000001 | 0];
+    functions[vector.function](amounts[vector.variant]);
+  } else if (vector.function === 0x0042c56b) {
+    result = functions[vector.function]() >>> 0;
   }
 
   if (vector.function === 0x004265ae ||
@@ -433,6 +499,8 @@ function run(vector) {
                 ':backup:' + hex32(fnv1a(backupBuffer, 0x960)));
   } else if (vector.function === 0x0042b81b) {
     appendEvent('tracker:' + hex32(fnv1a(address(0x497fb0), 0x28)));
+  } else if (vector.function === 0x0042c4cb) {
+    appendEvent('deadline:' + hex32(address(0x4b1b18).readU32()));
   }
 
   return 'case=' + vector.name +
@@ -565,7 +633,8 @@ def main():
                       '0x00426241', '0x004262E3', '0x004263C5',
                       '0x004264C1', '0x004265AE', '0x004265E0',
                       '0x0042666A', '0x004266ED', '0x00426728',
-                      '0x0042B81B'],
+                      '0x0042B81B', '0x0042C4CB', '0x0042C557',
+                      '0x0042C56B', '0x0042C600', '0x0042C89C'],
     }, indent=2) + chr(10), encoding='utf-8')
   print(f'PASS: {len(vectors)} mouse input traces match')
   print('output sha256: ' + output_digest)

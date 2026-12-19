@@ -6,6 +6,7 @@
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/timing_wait.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -68,6 +69,8 @@ MouseInputDependencies dependencies = {
     &system_set_cursor,
     &system_get_client_rectangle,
     &pump_window_message_47eac4,
+    &process_renderer_input_47eaf5,
+    &cursor_window_state_4263c5,
     &system_cursor_tile,
     &fill_u32_47fd13,
     &system_cursor_overlay_backup,
@@ -83,7 +86,9 @@ MouseInputDependencies& mouse_input_dependencies() noexcept {
 void reset_mouse_input_dependencies() noexcept {
   dependencies = {&system_show_cursor, &system_set_cursor_position,
                   &system_set_cursor, &system_get_client_rectangle,
-                  &pump_window_message_47eac4, &system_cursor_tile,
+                  &pump_window_message_47eac4,
+                  &process_renderer_input_47eaf5,
+                  &cursor_window_state_4263c5, &system_cursor_tile,
                   &fill_u32_47fd13, &system_cursor_overlay_backup,
                   &copy_bytes_47fcfd};
 }
@@ -340,6 +345,40 @@ void __cdecl update_game_window_cursor_42b81b(
   } else if (y >= reserved_height && x < rectangle.right &&
              y < rectangle.bottom) {
     set_cursor(cursor_index);
+  }
+}
+
+void __cdecl drain_renderer_messages_before_delay_42c557() noexcept {
+  mouse_input_dependencies().process_renderer_input(2);
+  mouse_input_dependencies().pump_window_message();
+}
+
+void __cdecl drain_renderer_messages_after_delay_42c89c() noexcept {
+  mouse_input_dependencies().process_renderer_input(1);
+  mouse_input_dependencies().pump_window_message();
+}
+
+void __cdecl start_global_timing_delay_42c4cb(
+    std::int32_t amount) noexcept {
+  const auto scaled = static_cast<std::uint32_t>(amount) << 1U;
+  set_timing_deadline_4b1b18(get_timing_tick_entry()() + scaled);
+}
+
+std::uint32_t __cdecl cursor_interaction_code_42c56b() noexcept {
+  mouse_input_dependencies().pump_window_message();
+  auto tracker = cursor_tracker_snapshot();
+  const auto state = mouse_input_dependencies().cursor_window_state(
+      tracker.bytes_497fb0.data(),
+      reinterpret_cast<void*>(game_window_handle_4b6a68()));
+  set_cursor_tracker_state(tracker);
+  if (state == 1U || state == 5U) return 1U;
+  if (state == 2U || state == 6U) return 2U;
+  return 0U;
+}
+
+void __cdecl wait_for_cursor_interaction_end_42c600() noexcept {
+  while (cursor_interaction_code_42c56b() != 0U) {
+    mouse_input_dependencies().pump_window_message();
   }
 }
 

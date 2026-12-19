@@ -13,6 +13,8 @@ using SetCursorEntry = void*(__stdcall*)(void*) noexcept;
 using GetClientRectangleEntry = std::int32_t(__stdcall*)(
     void* window, void* rectangle) noexcept;
 using PumpWindowMessageEntry = void(__cdecl*)() noexcept;
+using ProcessRendererInputEntry = void(__cdecl*)(std::int32_t) noexcept;
+using CursorWindowStateEntry = std::uint32_t(__fastcall*)(void*, void*) noexcept;
 using CursorTileEntry = std::uint8_t*(__cdecl*)(
     void* container, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept;
@@ -28,6 +30,8 @@ struct MouseInputDependencies {
   SetCursorEntry set_cursor;
   GetClientRectangleEntry get_client_rectangle;
   PumpWindowMessageEntry pump_window_message;
+  ProcessRendererInputEntry process_renderer_input;
+  CursorWindowStateEntry cursor_window_state;
   CursorTileEntry cursor_tile;
   FillBytesEntry fill_bytes;
   CursorOverlayBackupEntry cursor_overlay_backup;
@@ -60,5 +64,11 @@ void __fastcall save_and_clear_cursor_overlay_4266ed(void* object) noexcept;
 void __fastcall restore_cursor_overlay_426728(void* object) noexcept;
 void __cdecl update_game_window_cursor_42b81b(
     std::int32_t cursor_index) noexcept;
+void __cdecl drain_renderer_messages_before_delay_42c557() noexcept;
+void __cdecl drain_renderer_messages_after_delay_42c89c() noexcept;
+void __cdecl start_global_timing_delay_42c4cb(
+    std::int32_t amount) noexcept;
+std::uint32_t __cdecl cursor_interaction_code_42c56b() noexcept;
+void __cdecl wait_for_cursor_interaction_end_42c600() noexcept;
 
 }  // namespace caocao::native
