@@ -301,6 +301,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         point_in_tile_rectangle_453b6d(
             self, static_cast<std::int32_t>(vector.argument0),
             static_cast<std::int32_t>(vector.argument1))};
+    case 0x004072FC: return {address, kU8,
+        field_tier_4072fc(self, vector.argument0)};
     case 0x004834D0: return {address, kU32,
         initialize_code_page_4834d0(
             static_cast<std::int32_t>(vector.argument0))};

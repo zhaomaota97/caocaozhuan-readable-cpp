@@ -362,5 +362,7 @@ std::uint16_t classify_direction_42855f(
     std::int16_t x2, std::int16_t y2) noexcept;
 std::uint32_t point_in_tile_rectangle_453b6d(
     const void* object, std::int32_t x, std::int32_t y) noexcept;
+std::uint8_t field_tier_4072fc(const void* object,
+                                std::uint32_t index) noexcept;
 
 }  // namespace caocao::native

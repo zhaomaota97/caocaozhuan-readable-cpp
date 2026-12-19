@@ -1561,4 +1561,14 @@ std::uint32_t point_in_tile_rectangle_453b6d(
   return 1;
 }
 
+std::uint8_t field_tier_4072fc(const void* object,
+                                std::uint32_t index) noexcept {
+  if (index > 4U) return 0;
+  const auto value = load_u8(object, 0x21U + index);
+  if (value < 0x19U) return 1;
+  if (value < 0x23U) return 2;
+  if (value < 0x2dU) return 3;
+  return 4;
+}
+
 }  // namespace caocao::native

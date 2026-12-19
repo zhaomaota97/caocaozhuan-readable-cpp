@@ -64,6 +64,21 @@ int main() {
   put_u32(object, 0x50, 0);
   expect_equal(point_in_tile_rectangle_453b6d(object.data(), 96, 144), 0);
 
+  object[0x21] = 0;
+  object[0x22] = 0x18;
+  object[0x23] = 0x19;
+  object[0x24] = 0x22;
+  object[0x25] = 0x23;
+  expect_equal(field_tier_4072fc(object.data(), 0), 1);
+  expect_equal(field_tier_4072fc(object.data(), 1), 1);
+  expect_equal(field_tier_4072fc(object.data(), 2), 2);
+  expect_equal(field_tier_4072fc(object.data(), 3), 2);
+  expect_equal(field_tier_4072fc(object.data(), 4), 3);
+  object[0x25] = 0x2d;
+  expect_equal(field_tier_4072fc(object.data(), 4), 4);
+  expect_equal(field_tier_4072fc(object.data(), 5), 0);
+  expect_equal(field_tier_4072fc(object.data(), 0xffffffffU), 0);
+
   object.fill(0xcc);
   put_u32(object, 0x64, 0xa1b2c3d4U);
   expect_equal(field_u32_451c19(object.data()), 0xa1b2c3d4U);
