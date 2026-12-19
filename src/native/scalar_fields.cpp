@@ -1504,4 +1504,22 @@ std::uint8_t grid_byte_45c57a(
   return load_u8(object, index + 0x0aU);
 }
 
+std::uint16_t classify_direction_42855f(
+    std::int16_t x1, std::int16_t y1,
+    std::int16_t x2, std::int16_t y2) noexcept {
+  const auto horizontal = static_cast<std::uint16_t>(
+      static_cast<std::int32_t>(x2) - static_cast<std::int32_t>(x1));
+  const auto vertical = static_cast<std::uint16_t>(
+      static_cast<std::int32_t>(y2) - static_cast<std::int32_t>(y1));
+  if (x2 > x1) {
+    if (y2 > y1) return horizontal < vertical ? 2U : 1U;
+    const auto upward = static_cast<std::uint16_t>(0U - vertical);
+    return horizontal < upward ? 0U : 1U;
+  }
+  const auto leftward = static_cast<std::uint16_t>(0U - horizontal);
+  if (y2 > y1) return leftward < vertical ? 2U : 3U;
+  const auto upward = static_cast<std::uint16_t>(0U - vertical);
+  return leftward < upward ? 0U : 3U;
+}
+
 }  // namespace caocao::native

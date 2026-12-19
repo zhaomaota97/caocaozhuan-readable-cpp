@@ -279,6 +279,18 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
   void* self = object.data();
   using namespace caocao::native;
   switch (address) {
+    case 0x004179A5: return {address, kArgumentPointerOffset,
+        pointer_delta(reinterpret_cast<std::uintptr_t>(
+            copy_text_until_line_marker_4179a5(
+                self, static_cast<std::uint8_t*>(argument_buffers[0]),
+                static_cast<const std::uint8_t*>(argument_buffers[1]))),
+            argument_buffers[0])};
+    case 0x0042855F: return {address, kU16,
+        classify_direction_42855f(
+            static_cast<std::int16_t>(vector.argument0),
+            static_cast<std::int16_t>(vector.argument1),
+            static_cast<std::int16_t>(vector.argument2),
+            static_cast<std::int16_t>(vector.argument3))};
     case 0x004834D0: return {address, kU32,
         initialize_code_page_4834d0(
             static_cast<std::int32_t>(vector.argument0))};

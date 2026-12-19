@@ -2191,3 +2191,17 @@ select-status-tie-first-427040	0x00427040	1	0	0	0	0	0	0	0	0	0	0	0	0
 select-status-tie-middle-427040	0x00427040	2	0	0	0	0	0	0	0	0	0	0	0	0
 select-status-skip-invalid-427040	0x00427040	3	0	0	0	0	0	0	0	0	0	0	0	0
 select-status-only-valid-427040	0x00427040	4	0	0	0	0	0	0	0	0	0	0	0	0
+text-copy-pairs-4179a5	0x004179A5	0	0	0	0	0	0x40	0x40	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	C1016241	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	8	1:4:00000244
+text-copy-line-marker-4179a5	0x004179A5	0	0	0	0	0	0x40	0x40	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	260A01	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
+text-copy-newline-pair-4179a5	0x004179A5	0	0	0	0	0	0x40	0x40	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	A1B00A	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
+text-copy-empty-4179a5	0x004179A5	0	0	0	0	0	0x40	0x40	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	00000000	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
+direction-east-horizontal-42855f	0x0042855F	0	0	0xA	2
+direction-south-vertical-42855f	0x0042855F	0	0	2	0xA
+direction-north-vertical-42855f	0x0042855F	0	0xA	2	0
+direction-west-vertical-42855f	0x0042855F	0xA	0	0	2
+direction-east-tie-42855f	0x0042855F	0	0xA	0xA	0
+direction-south-tie-42855f	0x0042855F	0	0	0xA	0xA
+direction-west-tie-42855f	0x0042855F	0xA	0xA	0	0
+direction-same-point-42855f	0x0042855F	0	0	0	0
+direction-wrapped-delta-42855f	0x0042855F	0x7FFF	0	0x8000	1
+direction-negative-origin-42855f	0x0042855F	0xFFFF	0	0	0xA

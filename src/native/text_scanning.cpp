@@ -4,6 +4,24 @@
 
 namespace caocao::native {
 
+std::uint8_t* copy_text_until_line_marker_4179a5(
+    const void* object, std::uint8_t* output,
+    const std::uint8_t* source) noexcept {
+  (void)object;
+  auto* const result = output;
+  while (*source != 0) {
+    if (*source < 0x20U) {
+      if (*source == 0x0aU && source[1] == 0x26U) break;
+      *output++ = *source++;
+    } else {
+      *output++ = *source++;
+      *output++ = *source++;
+    }
+  }
+  *output = 0;
+  return result;
+}
+
 std::uint8_t* format_radix_47fbf4(std::uint32_t value, std::uint8_t* output,
                                   std::uint32_t radix) noexcept {
   if (radix <= value) {

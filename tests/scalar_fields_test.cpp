@@ -29,6 +29,21 @@ int main() {
 
   std::array<std::uint8_t, 0x2200> object{};
   object.fill(0xcc);
+
+  expect_equal(classify_direction_42855f(0, 0, 10, 2), 1U);
+  expect_equal(classify_direction_42855f(0, 0, 2, 10), 2U);
+  expect_equal(classify_direction_42855f(0, 10, 2, 0), 0U);
+  expect_equal(classify_direction_42855f(0, 10, 20, 0), 1U);
+  expect_equal(classify_direction_42855f(10, 0, 0, 2), 3U);
+  expect_equal(classify_direction_42855f(10, 0, 0, 20), 2U);
+  expect_equal(classify_direction_42855f(10, 10, 0, 0), 3U);
+  expect_equal(classify_direction_42855f(0, 10, 10, 0), 1U);
+  expect_equal(classify_direction_42855f(0, 0, 0, 10), 2U);
+  expect_equal(classify_direction_42855f(0, 0, 10, 0), 1U);
+  expect_equal(classify_direction_42855f(0, 0, 0, 0), 3U);
+  expect_equal(classify_direction_42855f(
+                   std::int16_t{32767}, 0, std::int16_t{-32768}, 1), 3U);
+
   if (clear_first_u32_403320(object.data()) != object.data()) std::abort();
   expect_byte(object, 0x00, 0x00);
   expect_byte(object, 0x03, 0x00);

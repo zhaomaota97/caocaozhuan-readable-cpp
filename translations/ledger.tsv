@@ -1100,3 +1100,5 @@ address	state	source	behaviour
 0x0040F941	differential-verified	src/native/pixel_operations.cpp	Expand each of the native 16-byte bitmap scanlines in place, propagating horizontal bits and the high bit of the following byte into even byte positions
 0x004284C5	differential-verified	src/native/game_globals.cpp	Find the lowest clear bit in native global 0x00498070, set it and return its index, or return 0xFFFF when all 32 bits are occupied
 0x00427040	differential-verified	src/native/game_status.cpp	Scan the 15 native status slots and return the first slot with a non-0xFF state and the greatest age byte
+0x004179A5	differential-verified	src/native/text_scanning.cpp	Copy control bytes individually and two-byte characters as pairs until NUL or the native line-marker sequence 0x0A 0x26, then terminate the output with NUL
+0x0042855F	differential-verified	src/native/scalar_fields.cpp	Classify an endpoint direction into 0..3 by signed coordinate comparisons and unsigned comparisons of the four 16-bit coordinate differences

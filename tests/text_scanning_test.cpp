@@ -16,6 +16,41 @@ void expect(bool condition) {
 int main() {
   using namespace caocao::native;
 
+  const std::array<std::uint8_t, 7> visible_source{
+      'A', 'b', 0x01, 'C', 'D', 0x02, 0};
+  std::array<std::uint8_t, 8> visible_output{};
+  visible_output.fill(0xcc);
+  expect(copy_text_until_line_marker_4179a5(
+             nullptr, visible_output.data(), visible_source.data()) ==
+         visible_output.data());
+  const std::array<std::uint8_t, 7> expected_visible{
+      'A', 'b', 0x01, 'C', 'D', 0x02, 0};
+  expect(std::memcmp(visible_output.data(), expected_visible.data(),
+                     expected_visible.size()) == 0);
+  expect(visible_output[7] == 0xcc);
+
+  const std::array<std::uint8_t, 8> line_marker_source{
+      0x01, 0x0a, '&', 'B', 'C', 0x02, 0, 0};
+  std::array<std::uint8_t, 8> line_marker_output{};
+  line_marker_output.fill(0xcc);
+  copy_text_until_line_marker_4179a5(
+      nullptr, line_marker_output.data(), line_marker_source.data());
+  const std::array<std::uint8_t, 3> expected_line_marker{0x01, 0, 0xcc};
+  expect(std::memcmp(line_marker_output.data(),
+                     expected_line_marker.data(),
+                     expected_line_marker.size()) == 0);
+
+  const std::array<std::uint8_t, 5> newline_source{
+      0x0a, 0xb0, 0xa1, 0, 0};
+  std::array<std::uint8_t, 8> newline_output{};
+  newline_output.fill(0xcc);
+  copy_text_until_line_marker_4179a5(
+      nullptr, newline_output.data(), newline_source.data());
+  const std::array<std::uint8_t, 5> expected_newline{
+      0x0a, 0xb0, 0xa1, 0, 0xcc};
+  expect(std::memcmp(newline_output.data(), expected_newline.data(),
+                     expected_newline.size()) == 0);
+
   std::array<std::uint8_t, 16> formatted{};
   const auto end = format_radix_47fbf4(0x1234U, formatted.data(), 16);
   expect(end == formatted.data() + 4);

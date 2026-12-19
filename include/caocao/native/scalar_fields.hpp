@@ -352,4 +352,8 @@ std::uint8_t* copy_record_prefix_4093ef(
 std::uint8_t grid_byte_45c57a(
     const void* object, std::uint32_t x, std::uint32_t y) noexcept;
 
+std::uint16_t classify_direction_42855f(
+    std::int16_t x1, std::int16_t y1,
+    std::int16_t x2, std::int16_t y2) noexcept;
+
 }  // namespace caocao::native
