@@ -1230,3 +1230,22 @@ python tools\run_action_record_state_differential.py `
 
 The suite passes with output SHA-256
 `bd4c303522c18f4b7325060a955d8a56f98d5d6615c088dd11440a50e4280683`.
+
+The action-record-operations suite isolates `0x0040727B`, `0x0043F70E` and
+`0x0043F74F` with 15 native snapshots. It replaces the class-table byte,
+record score, saturating arithmetic and state-mask dependencies, then attaches to
+`0x0040727B` to prove that `0x0043F74F` invokes it directly. Every row compares
+the return value, complete 64-byte object and exact ordered dependency trace.
+Coverage includes score clamps, both score-cap comparison directions, mask
+short-circuiting, and state bytes zero through four and `0xFF`:
+
+```powershell
+python tools\run_action_record_operations_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_record_operations_test.exe `
+  --output verification\native-action-record-operations.json
+```
+
+The suite passes with output SHA-256
+`a3883b3aca033d6ab0ce5f9ee3a77eb0a94f538989cea1007d977a2680c0a4f3`.

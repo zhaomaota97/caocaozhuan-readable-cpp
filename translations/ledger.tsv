@@ -921,3 +921,6 @@ address	state	source	behaviour
 0x0043F917	differential-verified	src/native/action_record_state.cpp	Resolve the selected action record from the unit's first dword and invoke the special-class function while discarding its return value
 0x0043F935	differential-verified	src/native/action_record_state.cpp	Preserve action-record state zero and 0xFF, otherwise store 0xFF and return it
 0x0043F98E	differential-verified	src/native/action_record_state.cpp	Update one of six direction-state bytes by index with the exact current-value ranges and enabled-flag mapping, ignoring indexes above five
+0x0040727B	differential-verified	src/native/action_record_operations.cpp	Add the action-class table first byte to action-record score class seven with the native 0xFF saturation
+0x0043F70E	differential-verified	src/native/action_record_operations.cpp	Store the smaller of the class-six record score and caller limit at object offset 0x14
+0x0043F74F	differential-verified	src/native/action_record_operations.cpp	Differentiate object flag bit two and state-band score adjustment with subtraction below three and saturating addition at four and above

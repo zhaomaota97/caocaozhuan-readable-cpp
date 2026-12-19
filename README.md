@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Nine hundred twenty-two of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,113
+Nine hundred twenty-five of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,110
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -363,6 +363,11 @@ and `0x0043F98E` with 21 native snapshots. It covers the special class and
 marker fallback, discarded call result, state preservation and invalidation,
 all six direction-state byte selectors, the enabled flag and the native
 five-index cutoff.
+
+The action-record-operations suite adds `0x0040727B`, `0x0043F70E` and
+`0x0043F74F` with 15 native snapshots. It covers the class-score cap,
+caller-versus-record limit selection and state-band score adjustment.
+`0x0043F84D` is covered by the existing action-chance stat suite.
 
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.
