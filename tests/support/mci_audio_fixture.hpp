@@ -4,6 +4,7 @@
 #include <caocao/native/window_state.hpp>
 
 #include <cstdint>
+#include <array>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -83,6 +84,11 @@ inline std::uint32_t __stdcall send_command(
     auto* words = static_cast<std::uint32_t*>(parameters);
     if (message == 0x0806U) {
       events += ':' + hex8(words[0]);
+    } else if (message == 0x0803U) {
+      const auto* type = *reinterpret_cast<const char* const*>(
+          static_cast<const char*>(parameters) + 8);
+      events += ":open=";
+      events += type != nullptr ? type : "(null)";
     } else if (message == 0x0814U) {
       events += ':' + hex8(words[2]);
       words[1] = current->status_result;
@@ -116,6 +122,7 @@ inline std::string run(const Vector& vector) {
   set_game_window_handle_4b6a68(vector.window);
 
   std::uint32_t result = 0;
+  std::array<std::uint32_t, 6> player{};
   switch (vector.operation) {
     case 0: result = mci_playback_state_41f707(); break;
     case 1: pause_mci_playback_41f76b(); break;
@@ -124,12 +131,20 @@ inline std::string run(const Vector& vector) {
       break;
     case 3: pause_current_mci_audio_41f8ba(); break;
     case 4: result = resume_current_mci_audio_41f8c9(); break;
+    case 5: result = initialize_avi_device_41f072(); break;
+    case 6: result = initialize_avi_device_41f05f(); break;
+    case 7: result = initialize_avi_device_41f7fe(); break;
+    case 8: result = mci_playback_is_paused_41f6b3(); break;
+    case 9:
+      result = seek_and_play_avi_41f3e4(&player, vector.window);
+      break;
     default: throw std::runtime_error("unsupported MCI operation");
   }
 
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << hex8(result)
-         << " device=" << hex8(vector.device) << " events=" << detail::events;
+         << " device=" << hex8(vector.device) << " object14="
+         << hex8(player[5]) << " events=" << detail::events;
   return output.str();
 }
 

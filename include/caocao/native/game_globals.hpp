@@ -301,6 +301,12 @@ std::uint32_t play_mci_with_notification_41f7a1(
     std::uint32_t window) noexcept;
 void pause_current_mci_audio_41f8ba() noexcept;
 std::uint32_t resume_current_mci_audio_41f8c9() noexcept;
+std::uint32_t initialize_avi_device_41f05f() noexcept;
+std::uint32_t initialize_avi_device_41f072() noexcept;
+std::uint32_t initialize_avi_device_41f7fe() noexcept;
+std::uint32_t mci_playback_is_paused_41f6b3() noexcept;
+std::uint32_t seek_and_play_avi_41f3e4(
+    void* player, std::uint32_t window) noexcept;
 void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept;
 void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept;
 std::uint8_t read_global_byte_4ac63c() noexcept;

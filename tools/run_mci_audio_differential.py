@@ -78,6 +78,8 @@ const mciReplacement = new NativeCallback((device, message, flags, parameters) =
   if (!parameters.isNull()) {
     if (message === 0x806) {
       events += ':' + hex8(parameters.readU32());
+    } else if (message === 0x803) {
+      events += ':open=' + parameters.add(8).readPointer().readUtf8String();
     } else if (message === 0x814) {
       events += ':' + hex8(parameters.add(8).readU32());
       parameters.add(4).writeU32(current.status_result);
@@ -104,27 +106,53 @@ const pause = new NativeFunction(
     address(0x41f76b), 'void', ['pointer'], 'thiscall');
 const play = new NativeFunction(
     address(0x41f7a1), 'int', ['pointer', 'uint'], 'thiscall');
+const initializeAvi = new NativeFunction(
+    address(0x41f072), 'int', ['pointer'], 'thiscall');
+const initializeAviWrapper = new NativeFunction(
+    address(0x41f05f), 'int', ['pointer'], 'thiscall');
+const initializeAviAltWrapper = new NativeFunction(
+    address(0x41f7fe), 'int', ['pointer'], 'thiscall');
+const queryPaused = new NativeFunction(
+    address(0x41f6b3), 'int', ['pointer'], 'thiscall');
+const seekAndPlay = new NativeFunction(
+    address(0x41f3e4), 'int', ['pointer', 'uint'], 'thiscall');
 const pauseWrapper = new NativeFunction(
     address(0x41f8ba), 'void', [], 'mscdecl');
 const resumeWrapper = new NativeFunction(
     address(0x41f8c9), 'int', [], 'mscdecl');
-keepAlive.push(queryState, pause, play, pauseWrapper, resumeWrapper);
+keepAlive.push(queryState, pause, play, pauseWrapper, resumeWrapper,
+               initializeAvi, initializeAviWrapper, initializeAviAltWrapper,
+               queryPaused, seekAndPlay);
 
 const rows = [];
+const player = Memory.alloc(0x20);
 for (const vector of vectors) {
   current = vector;
   events = '';
   address(0x497ae0).writeU16(vector.device & 0xffff);
   setWord(0x4b6a68, vector.window);
   let result = 0;
+  let object14 = 0;
   if (vector.operation === 0) result = queryState(address(0x497a78));
   else if (vector.operation === 1) pause(address(0x497a78));
   else if (vector.operation === 2) result = play(address(0x497a78), vector.window);
   else if (vector.operation === 3) pauseWrapper();
   else if (vector.operation === 4) result = resumeWrapper();
+  else if (vector.operation === 5) result = initializeAvi(address(0x497a78));
+  else if (vector.operation === 6) {
+    result = initializeAviWrapper(address(0x497a78));
+  } else if (vector.operation === 7) {
+    result = initializeAviAltWrapper(address(0x497a78));
+  } else if (vector.operation === 8) result = queryPaused(address(0x497a78));
+  else if (vector.operation === 9) {
+    player.writeByteArray(new Uint8Array(0x20));
+    result = seekAndPlay(player, vector.window);
+    object14 = player.add(0x14).readU32();
+  }
   else throw new Error('unsupported MCI operation');
   rows.push('name=' + vector.name + ' result=' + hex8(result) +
-            ' device=' + hex8(vector.device) + ' events=' + events);
+            ' device=' + hex8(vector.device) + ' object14=' +
+            hex8(object14) + ' events=' + events);
 }
 send({done: true, rows: rows});
 '''
@@ -261,8 +289,10 @@ def main():
             'cxxProbeSha256': sha256(probe),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0041F707', '0x0041F76B', '0x0041F7A1',
-                          '0x0041F8BA', '0x0041F8C9'],
+            'functions': ['0x0041F05F', '0x0041F072', '0x0041F3E4',
+                          '0x0041F6B3', '0x0041F707', '0x0041F76B',
+                          '0x0041F7A1', '0x0041F7FE', '0x0041F8BA',
+                          '0x0041F8C9'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} MCI-audio snapshots match')
     print('output sha256: ' + output_digest)

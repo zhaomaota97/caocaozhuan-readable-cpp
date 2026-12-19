@@ -839,3 +839,8 @@ address	state	source	behaviour
 0x0041F7A1	differential-verified	src/native/mci_audio.cpp	Play MCI command 0x806 with notification enabled and the low 16 bits of the window handle, then apply the native post-play state gate
 0x0041F8BA	differential-verified	src/native/mci_audio.cpp	Pause playback through the fixed native MCI object
 0x0041F8C9	differential-verified	src/native/mci_audio.cpp	Resume playback through the fixed native MCI object using the current game-window handle and preserve the callee result
+0x0041F05F	differential-verified	src/native/mci_audio.cpp	Initialize the AVI MCI device through the original fixed-object wrapper and preserve the result
+0x0041F072	differential-verified	src/native/mci_audio.cpp	Open the AVI MCI device using type avivideo with the native MCI_OPEN flags and return one only on success
+0x0041F3E4	differential-verified	src/native/mci_audio.cpp	Mark the player active, seek to the beginning with MCI_SEEK and play with the low-word window notification
+0x0041F6B3	differential-verified	src/native/mci_audio.cpp	Query MCI item 4 when a device is present and return one only for the paused status 0x211
+0x0041F7FE	differential-verified	src/native/mci_audio.cpp	Initialize the AVI MCI device through the alternate wrapper and preserve the result

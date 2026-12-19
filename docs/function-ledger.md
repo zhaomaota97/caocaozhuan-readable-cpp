@@ -218,6 +218,11 @@
 | `0x0041F7A1` | Play MCI command `0x806` with notification enabled and the low 16 bits of the window handle, then apply the native post-play state gate | `play_mci_with_notification_41f7a1` | `differential-verified` |
 | `0x0041F8BA` | Pause playback through the fixed native MCI object | `pause_current_mci_audio_41f8ba` | `differential-verified` |
 | `0x0041F8C9` | Resume playback through the fixed native MCI object using the current game-window handle and preserve the callee result | `resume_current_mci_audio_41f8c9` | `differential-verified` |
+| `0x0041F05F` | Initialize the AVI MCI device through the original fixed-object wrapper and preserve the result | `initialize_avi_device_41f05f` | `differential-verified` |
+| `0x0041F072` | Open the AVI MCI device using type `avivideo` with the native `MCI_OPEN` flags and return one only on success | `initialize_avi_device_41f072` | `differential-verified` |
+| `0x0041F3E4` | Mark the player active, seek to the beginning with `MCI_SEEK` and play with the low-word window notification | `seek_and_play_avi_41f3e4` | `differential-verified` |
+| `0x0041F6B3` | Query MCI item 4 when a device is present and return one only for paused status `0x211` | `mci_playback_is_paused_41f6b3` | `differential-verified` |
+| `0x0041F7FE` | Initialize the AVI MCI device through the alternate wrapper and preserve the result | `initialize_avi_device_41f7fe` | `differential-verified` |
 | `0x0046E982` | Enable the parent window, attach the embedded window and set the arrow cursor | `prepare_floating_window` | `differential-verified` |
 | `0x00483BC0` | Create the private heap and destroy it if region initialization fails | `initialize_startup_heap_483bc0` | `differential-verified` |
 | `0x00483EA0` | Initialize or append a 4 MiB private-heap region and its tables | `initialize_private_heap_483ea0` | `differential-verified` |

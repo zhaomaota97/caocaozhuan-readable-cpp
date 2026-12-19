@@ -3,13 +3,18 @@
   "suite": "mci-audio",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "e86b28360d67fca0813b4e88ae868757a4527ddf4560e552a5d6eb3d92df1127",
-  "vectorCount": 12,
-  "outputSha256": "590c915f947fc92ce1924a531c33d5a0da5fc50c751516b4da8a782dafbfc569",
+  "cxxProbeSha256": "eaff13247ef36718163d8f48c2685ea928a9ca5bd0b38fe706481a36e0ed824b",
+  "vectorCount": 20,
+  "outputSha256": "27075e06c51d19787e47f3c6a5a19e2c7ebd864e3c3c449227654eaa40d70c09",
   "functions": [
+    "0x0041F05F",
+    "0x0041F072",
+    "0x0041F3E4",
+    "0x0041F6B3",
     "0x0041F707",
     "0x0041F76B",
     "0x0041F7A1",
+    "0x0041F7FE",
     "0x0041F8BA",
     "0x0041F8C9"
   ]
