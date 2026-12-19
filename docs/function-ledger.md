@@ -458,3 +458,10 @@ the paired default values copied by the text-layout constructor.
 The complete scalar-call suite now passes 2,033 native/C++ snapshots with
 output SHA-256
 `1DADBC41104499A6CDA8E43FF290EF9F108DAFB1AA34EC439CECE314F9B20ED7`.
+
+The CRT primitives `0x004813C0`, `0x00481280`, `0x00484B60` and `0x00480B30`
+add 14 targeted native differential vectors. They cover empty and non-empty
+strings, early terminators, the exact `-1/0/1` byte comparison result, zero and
+non-zero copy counts, null padding, low-byte truncation of the fill value, and
+return of the original destination pointer. Both the 32-bit and 64-bit unit
+suites pass in addition to the native/C++ snapshots.

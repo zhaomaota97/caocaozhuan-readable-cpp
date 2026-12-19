@@ -14,6 +14,7 @@ add_library(caocao_core
   src/native/memory_copy.cpp
   src/native/native_object.cpp
   src/native/pixel_operations.cpp
+  src/native/runtime_primitives.cpp
   src/native/scalar_fields.cpp
   src/native/text_scanning.cpp
   src/native/trivial_calls.cpp
@@ -185,6 +186,10 @@ if(BUILD_TESTING)
   add_executable(image_memory_test tests/image_memory_test.cpp)
   target_link_libraries(image_memory_test PRIVATE caocao_core)
   add_test(NAME image_memory COMMAND image_memory_test)
+
+  add_executable(runtime_primitives_test tests/runtime_primitives_test.cpp)
+  target_link_libraries(runtime_primitives_test PRIVATE caocao_core)
+  add_test(NAME runtime_primitives COMMAND runtime_primitives_test)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # Formatted string arguments are native 32-bit addresses.

@@ -13,6 +13,7 @@
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/pixel_operations.hpp>
+#include <caocao/native/runtime_primitives.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_scanning.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
@@ -269,6 +270,20 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
   void* self = object.data();
   using namespace caocao::native;
   switch (address) {
+    case 0x004813C0: return {address, kU32,
+        native_strlen_4813c0(static_cast<const char*>(argument_buffers[0]))};
+    case 0x00481280: return {address, kU32,
+        static_cast<std::uint32_t>(native_memcmp_481280(
+            argument_buffers[0], argument_buffers[1], vector.argument2))};
+    case 0x00484B60: return {address, kArgumentPointerOffset,
+        pointer_delta(reinterpret_cast<std::uintptr_t>(native_strncpy_484b60(
+            static_cast<char*>(argument_buffers[0]),
+            static_cast<const char*>(argument_buffers[1]),
+            vector.argument2)), argument_buffers[0])};
+    case 0x00480B30: return {address, kArgumentPointerOffset,
+        pointer_delta(reinterpret_cast<std::uintptr_t>(native_memset_480b30(
+            argument_buffers[0], static_cast<std::int32_t>(vector.argument1),
+            vector.argument2)), argument_buffers[0])};
     case 0x0040E240: empty_thiscall_40e240(self, vector.argument0); return {address, kVoid, 0};
     case 0x0041799A: empty_thiscall_41799a(self); return {address, kVoid, 0};
     case 0x0042B510: empty_thiscall_42b510(self); return {address, kVoid, 0};

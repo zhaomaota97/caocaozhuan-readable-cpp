@@ -1,0 +1,18 @@
+#pragma once
+
+#include <cstdint>
+
+namespace caocao::native {
+
+std::uint32_t native_strlen_4813c0(const char* text) noexcept;
+
+std::int32_t native_memcmp_481280(
+    const void* left, const void* right, std::uint32_t size) noexcept;
+
+void* native_strncpy_484b60(
+    char* destination, const char* source, std::uint32_t count) noexcept;
+
+void* native_memset_480b30(
+    void* destination, std::int32_t value, std::uint32_t size) noexcept;
+
+}  // namespace caocao::native

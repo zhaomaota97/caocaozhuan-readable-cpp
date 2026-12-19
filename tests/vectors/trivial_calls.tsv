@@ -2126,3 +2126,17 @@ case-insensitive-less-481750	0x00481750	0	0	1	0	0	0x20
 case-insensitive-greater-481750	0x00481750	0	0	2	0	0	0x20
 case-insensitive-punctuation-481750	0x00481750	0	0	3	0	0	0x20
 case-insensitive-locale-equal-481750	0x00481750	0	0	4	0	0	0x20
+strlen-empty-4813c0	0x004813C0	0	0	0			0x10	0	0																																												0:0:00000000
+strlen-three-4813c0	0x004813C0	0	0	0			0x10	0	0																																												0:0:00434241
+strlen-eight-4813c0	0x004813C0	0	0	0			0x10	0	0																																												0:0:44434241|0:4:48474645|0:8:00000000
+memcmp-equal-481280	0x00481280	0	0	0x8			0x10	0x10	0																																												
+memcmp-left-less-481280	0x00481280	0	0	0x8			0x10	0x10	0																																												1:0:06000000
+memcmp-left-greater-481280	0x00481280	0	0	0x4			0x10	0x10	0																																												1:0:04000000
+memcmp-zero-length-481280	0x00481280	0	0	0			0x10	0x10	0																																												
+strncpy-padded-484b60	0x00484B60	0	0	0x8			0x10	0x10	0																																												1:0:00434241
+strncpy-zero-count-484b60	0x00484B60	0	0	0			0x10	0x10	0																																												
+strncpy-four-bytes-484b60	0x00484B60	0	0	0x4			0x10	0x10	0																																												
+strncpy-empty-source-484b60	0x00484B60	0	0	0x4			0x10	0x10	0																																												1:0:00000000
+memset-zero-size-480b30	0x00480B30	0	0x5A	0			0x10	0	0																																												
+memset-full-480b30	0x00480B30	0	0xC3	0x10			0x10	0	0																																												
+memset-low-byte-480b30	0x00480B30	0	0x15A	0x5			0x10	0	0																																												

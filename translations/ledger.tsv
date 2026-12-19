@@ -685,3 +685,7 @@ address	state	source	behaviour
 0x00481750	differential-verified	src/native/wrapper_helpers.cpp	Compare zero-terminated byte strings case-insensitively with the native ASCII and locale modes
 0x00475750	differential-verified	src/native/native_object.cpp	Initialize the 0x475810 layout object and install the 0x487488 vtable
 0x00475770	differential-verified	src/native/native_object.cpp	Initialize the 0x475810 layout object and install the 0x4874E8 vtable
+0x004813C0	differential-verified	src/native/runtime_primitives.cpp	Scan a zero-terminated byte string and return its 32-bit length
+0x00481280	differential-verified	src/native/runtime_primitives.cpp	Compare two byte blocks and return exactly -1, 0 or 1 from the first difference
+0x00484B60	differential-verified	src/native/runtime_primitives.cpp	Copy a bounded source string and pad the remainder of the count with zero bytes
+0x00480B30	differential-verified	src/native/runtime_primitives.cpp	Fill a byte block with the low eight argument bits and return the destination
