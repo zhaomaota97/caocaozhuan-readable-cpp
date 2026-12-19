@@ -139,6 +139,15 @@ function refreshSessionUnit(object, index) {
   append('u' + hex32(index));
 }
 
+function configureSurface(state, color, tailColor) {
+  append('h' + hex32(state) + ':' + hex32(color) + ':' + hex32(tailColor));
+}
+
+function drawBitmap(x, y, width, height, bitmap) {
+  append('d' + x + ':' + y + ':' + hex32(width) + ':' + height +
+         ':' + hex32(pointer32(bitmap)));
+}
+
 const originalPointInRectangle = new NativeFunction(
     moduleBase.add(__POINT_RECT_IAT__).readPointer(), 'int',
     ['pointer', 'int32', 'int32'], 'stdcall');
@@ -207,11 +216,17 @@ const renderSessionItemReplacement = new NativeCallback(
     renderSessionItem, 'void', ['pointer', 'uint'], 'thiscall');
 const refreshSessionUnitReplacement = new NativeCallback(
     refreshSessionUnit, 'void', ['pointer', 'uint'], 'thiscall');
+const configureSurfaceReplacement = new NativeCallback(
+    configureSurface, 'void', ['uint', 'uint', 'uint'], 'mscdecl');
+const drawBitmapReplacement = new NativeCallback(
+    drawBitmap, 'void',
+    ['int32', 'int32', 'uint', 'int32', 'pointer'], 'mscdecl');
 keepAlive.push(refreshHoverReplacement, notifyHoverOwnerReplacement,
                activateUnitReplacement, beginRenderReplacement,
                endRenderReplacement, selectSurfaceReplacement,
                renderSessionItemReplacement,
-               refreshSessionUnitReplacement);
+               refreshSessionUnitReplacement, configureSurfaceReplacement,
+               drawBitmapReplacement);
 Interceptor.replace(moduleBase.add(0x5E3F9), refreshHoverReplacement);
 Interceptor.replace(moduleBase.add(0x746AD), notifyHoverOwnerReplacement);
 Interceptor.replace(moduleBase.add(0x79795), activateUnitReplacement);
@@ -219,7 +234,10 @@ Interceptor.replace(moduleBase.add(0x1E5DB), beginRenderReplacement);
 Interceptor.replace(moduleBase.add(0x1E5F6), endRenderReplacement);
 Interceptor.replace(moduleBase.add(0x7CAE3), selectSurfaceReplacement);
 Interceptor.replace(moduleBase.add(0x5CE6D), renderSessionItemReplacement);
-Interceptor.replace(moduleBase.add(0x5CD34), refreshSessionUnitReplacement);
+const refreshSessionUnitTarget = moduleBase.add(0x5CD34);
+Interceptor.replace(refreshSessionUnitTarget, refreshSessionUnitReplacement);
+Interceptor.replace(moduleBase.add(0x7D1F1), configureSurfaceReplacement);
+Interceptor.replace(moduleBase.add(0x7E09B), drawBitmapReplacement);
 
 function makeThiscallWrapper(address, argc, calleeCleanup) {
   const trampoline = Memory.alloc(64);
@@ -257,6 +275,8 @@ const trackHover = makeThiscallWrapper(0x45E002, 1, 4);
 const finalizeSelection = makeThiscallWrapper(0x45D7AF, 0, 0);
 const renderItems = makeThiscallWrapper(0x45D217, 0, 0);
 const refreshUnits = makeThiscallWrapper(0x45CE20, 0, 0);
+const drawUnit = makeThiscallWrapper(0x45CCA0, 1, 4);
+const drawUnitOverlay = makeThiscallWrapper(0x45CD34, 1, 4);
 
 function runVector(vector) {
   object.writeByteArray(Array(0x120).fill(0xA5));
@@ -280,6 +300,13 @@ function runVector(vector) {
   }
   if (vector.operation === 'render-items') {
     object.add(4).writeU32(vector.argument);
+  }
+  if (vector.operation.startsWith('draw-unit')) {
+    object.add(0x6C).writeU32(0x20000000);
+    object.add(0x70).writeU32(1);
+    object.add(0x44).writeU32(0x30000000);
+    object.add(0x48).writeU32(1);
+    object.add(vector.argument + 0x28).writeU8(vector.field_108);
   }
   rectangleBase.writeS32(vector.rect0_left);
   rectangleBase.add(4).writeS32(vector.rect0_top);
@@ -316,6 +343,16 @@ function runVector(vector) {
     renderItems(object);
   } else if (vector.operation === 'refresh-units') {
     refreshUnits(object);
+  } else if (vector.operation === 'draw-unit') {
+    drawUnit(object, vector.argument);
+  } else if (vector.operation === 'draw-unit-overlay') {
+    Interceptor.revert(refreshSessionUnitTarget);
+    try {
+      drawUnitOverlay(object, vector.argument);
+    } finally {
+      Interceptor.replace(refreshSessionUnitTarget,
+                          refreshSessionUnitReplacement);
+    }
   } else {
     throw new Error('unknown operation: ' + vector.operation);
   }
@@ -499,7 +536,8 @@ def main():
             '0x0045C085', '0x0045C528', '0x0045D275',
             '0x0045D299', '0x0045DAA5', '0x0045DF3C',
             '0x0045DFA6', '0x0045E002', '0x0045D7AF',
-            '0x0045D217', '0x0045CE20',
+            '0x0045D217', '0x0045CE20', '0x0045CCA0',
+            '0x0045CD34',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} session dialog UI snapshots match')

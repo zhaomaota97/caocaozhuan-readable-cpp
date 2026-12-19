@@ -467,6 +467,8 @@ address	state	source	behaviour
 0x0045D7AF	differential-verified	src/native/session_dialog_ui.cpp	Resolve the selected unit record with the native 0x0FFF word mask, activate that unit and then restore the fixed game window as active
 0x0045D217	differential-verified	src/native/session_dialog_ui.cpp	Begin drawing, render every counted session item, select and release the native dialog surface, restore surface zero and update the commander status text
 0x0045CE20	differential-verified	src/native/session_dialog_ui.cpp	Begin drawing, refresh every active session unit in index order, finish drawing and update the commander status text
+0x0045CCA0	differential-verified	src/native/session_dialog_ui.cpp	Select native surface 8, begin drawing, configure state zero with color 0x1F and draw the indexed 0x30-square unit bitmap at the native grid coordinate before restoring surface zero
+0x0045CD34	differential-verified	src/native/session_dialog_ui.cpp	Draw the indexed 0x30-square unit bitmap, configure state 4 and draw its indexed 0x30-square overlay at the same grid coordinate, then configure state zero and restore surface zero
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count

@@ -106,6 +106,20 @@ void refresh_session_unit(void*, std::uint32_t index) noexcept {
   events += "u" + std::to_string(index) + ';';
 }
 
+void __cdecl configure_surface(std::uint32_t state, std::uint32_t color,
+                               std::uint32_t tail_color) noexcept {
+  events += "h" + std::to_string(state) + ":" + std::to_string(color) + ":" +
+            std::to_string(tail_color) + ';';
+}
+
+void __cdecl draw_bitmap(std::int32_t x, std::int32_t y, std::uint32_t width,
+                         std::int32_t height,
+                         const std::uint8_t* bitmap) noexcept {
+  events += "d" + std::to_string(x) + ":" + std::to_string(y) + ":" +
+            std::to_string(width) + ":" + std::to_string(height) + ":" +
+            std::to_string(reinterpret_cast<std::uintptr_t>(bitmap)) + ';';
+}
+
 #define EXPECT(condition)                                                     \
   do {                                                                        \
     if (!(condition)) {                                                       \
@@ -154,6 +168,8 @@ int main() {
   deps.select_surface = &select_surface;
   deps.render_session_item = &render_session_item;
   deps.refresh_session_unit = &refresh_session_unit;
+  deps.configure_surface = &configure_surface;
+  deps.draw_bitmap = &draw_bitmap;
   deps.hover_window = reinterpret_cast<void*>(0x55667788U);
   deps.active_window = reinterpret_cast<void*>(0x66778899U);
   deps.point_rectangles = rectangles.data();
@@ -274,6 +290,22 @@ int main() {
   events.clear();
   refresh_session_units_45ce20(object.data());
   EXPECT(events == "b;u0;u1;z;w:2:3;m1145307136:1388:12:0:status;");
+
+  put_u32(object, 0x6c, 0x20000000U);
+  put_u32(object, 0x70, 1U);
+  put_u32(object, 0x44, 0x30000000U);
+  put_u32(object, 0x48, 1U);
+  object[0x2a] = 2U;
+  events.clear();
+  draw_session_unit_45cca0(object.data(), 1U);
+  EXPECT(events ==
+         "t8;b;h0:31:0;d51:1:48:48:536873216;z;t0;");
+
+  events.clear();
+  draw_session_unit_with_overlay_45cd34(object.data(), 2U);
+  EXPECT(events ==
+         "t8;b;h0:31:0;d101:1:48:48:536875520;h4:31:0;"
+         "d101:1:48:48:805310976;h0:31:0;z;t0;");
 
   reset_session_dialog_ui_dependencies();
   return 0;

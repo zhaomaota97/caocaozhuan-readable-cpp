@@ -32,6 +32,12 @@ using SessionSelectSurfaceEntry = void (__cdecl*)(
     std::uint32_t surface) noexcept;
 using SessionRenderSessionItemEntry = void (*)(
     void* object, std::uint32_t index) noexcept;
+using SessionConfigureSurfaceEntry = void (__cdecl*)(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept;
+using SessionDrawBitmapEntry = void (__cdecl*)(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap) noexcept;
 
 struct SessionDialogUiDependencies {
   SessionGetDialogItemEntry get_dialog_item;
@@ -51,6 +57,8 @@ struct SessionDialogUiDependencies {
   SessionSelectSurfaceEntry select_surface;
   SessionRenderSessionItemEntry render_session_item;
   SessionRenderSessionItemEntry refresh_session_unit;
+  SessionConfigureSurfaceEntry configure_surface;
+  SessionDrawBitmapEntry draw_bitmap;
   void* hover_window;
   void* active_window;
   const std::uint8_t* point_rectangles;
@@ -74,5 +82,8 @@ std::uint8_t track_session_hover_45e002(
 void finalize_session_selection_45d7af(void* object) noexcept;
 void render_session_items_45d217(void* object) noexcept;
 void refresh_session_units_45ce20(void* object) noexcept;
+void draw_session_unit_45cca0(void* object, std::uint32_t index) noexcept;
+void draw_session_unit_with_overlay_45cd34(
+    void* object, std::uint32_t index) noexcept;
 
 }  // namespace caocao::native

@@ -1,6 +1,7 @@
 #include <caocao/native/session_dialog_ui.hpp>
 
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
@@ -162,6 +163,57 @@ void refresh_session_units_45ce20(void* object) noexcept {
   }
   dependencies.end_render();
   update_session_status_text_45daa5(object);
+}
+
+void draw_session_unit_45cca0(void* object, std::uint32_t index) noexcept {
+  dependencies.select_surface(8U);
+  dependencies.begin_render();
+  const auto x = unsigned_remainder_45d3f4(index);
+  const auto y = record_stride_45d415(index);
+  dependencies.configure_surface(0U, 0x1fU, 0U);
+
+  const auto holder = static_cast<std::uint8_t*>(object) + 0x60U;
+  const auto bitmap = container_extent_pointer_47fa40(
+      holder, index * 0x900U, 0U, 4U);
+  dependencies.draw_bitmap(
+      static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
+      0x30, reinterpret_cast<const std::uint8_t*>(
+                 static_cast<std::uintptr_t>(bitmap)));
+
+  dependencies.end_render();
+  dependencies.select_surface(0U);
+}
+
+void draw_session_unit_with_overlay_45cd34(
+    void* object, std::uint32_t index) noexcept {
+  dependencies.select_surface(8U);
+  dependencies.begin_render();
+  const auto x = unsigned_remainder_45d3f4(index);
+  const auto y = record_stride_45d415(index);
+  dependencies.configure_surface(0U, 0x1fU, 0U);
+
+  auto holder = static_cast<std::uint8_t*>(object) + 0x60U;
+  auto bitmap = container_extent_pointer_47fa40(
+      holder, index * 0x900U, 0U, 4U);
+  dependencies.draw_bitmap(
+      static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
+      0x30, reinterpret_cast<const std::uint8_t*>(
+                 static_cast<std::uintptr_t>(bitmap)));
+
+  dependencies.configure_surface(4U, 0x1fU, 0U);
+  const auto overlay =
+      static_cast<const std::uint8_t*>(object)[index + 0x28U];
+  holder = static_cast<std::uint8_t*>(object) + 0x38U;
+  bitmap = container_extent_pointer_47fa40(
+      holder, static_cast<std::uint32_t>(overlay) * 0x900U, 0U, 4U);
+  dependencies.draw_bitmap(
+      static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
+      0x30, reinterpret_cast<const std::uint8_t*>(
+                 static_cast<std::uintptr_t>(bitmap)));
+
+  dependencies.configure_surface(0U, 0x1fU, 0U);
+  dependencies.end_render();
+  dependencies.select_surface(0U);
 }
 
 }  // namespace caocao::native

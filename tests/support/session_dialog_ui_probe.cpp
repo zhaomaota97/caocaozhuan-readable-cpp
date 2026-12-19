@@ -208,6 +208,21 @@ void refresh_session_unit(void*, std::uint32_t index) noexcept {
   append_event("u" + hex32(index));
 }
 
+void __cdecl configure_surface(std::uint32_t state, std::uint32_t color,
+                               std::uint32_t tail_color) noexcept {
+  append_event("h" + hex32(state) + ":" + hex32(color) + ":" +
+               hex32(tail_color));
+}
+
+void __cdecl draw_bitmap(std::int32_t x, std::int32_t y, std::uint32_t width,
+                         std::int32_t height,
+                         const std::uint8_t* bitmap) noexcept {
+  append_event("d" + std::to_string(x) + ":" + std::to_string(y) + ":" +
+               hex32(width) + ":" + std::to_string(height) + ":" +
+               hex32(static_cast<std::uint32_t>(
+                   reinterpret_cast<std::uintptr_t>(bitmap))));
+}
+
 void put_u32(std::array<std::uint8_t, 0x120>& object, std::size_t offset,
              std::uint32_t value) {
   std::memcpy(object.data() + offset, &value, sizeof(value));
@@ -268,6 +283,16 @@ std::string run_vector(const Vector& vector) {
   if (vector.operation == "render-items") {
     put_u32(object, 0x04, vector.argument);
   }
+  if (vector.operation.starts_with("draw-unit")) {
+    put_u32(object, 0x6c, 0x20000000U);
+    put_u32(object, 0x70, 1U);
+    put_u32(object, 0x44, 0x30000000U);
+    put_u32(object, 0x48, 1U);
+    if (vector.argument + 0x28U < object.size()) {
+      object[vector.argument + 0x28U] =
+          static_cast<std::uint8_t>(vector.field_108);
+    }
+  }
   captured_window = reinterpret_cast<void*>(vector.field_10c);
   session_dialog_ui_dependencies().hover_window =
       reinterpret_cast<void*>(vector.window);
@@ -299,6 +324,10 @@ std::string run_vector(const Vector& vector) {
     render_session_items_45d217(object.data());
   } else if (vector.operation == "refresh-units") {
     refresh_session_units_45ce20(object.data());
+  } else if (vector.operation == "draw-unit") {
+    draw_session_unit_45cca0(object.data(), vector.argument);
+  } else if (vector.operation == "draw-unit-overlay") {
+    draw_session_unit_with_overlay_45cd34(object.data(), vector.argument);
   } else {
     throw std::runtime_error("unknown operation");
   }
@@ -334,6 +363,8 @@ int main(int argc, char** argv) {
   dependencies.select_surface = &select_surface;
   dependencies.render_session_item = &render_session_item;
   dependencies.refresh_session_unit = &refresh_session_unit;
+  dependencies.configure_surface = &configure_surface;
+  dependencies.draw_bitmap = &draw_bitmap;
   dependencies.point_rectangles = rectangles.data();
 
   for (const auto& vector : load_vectors(argv[1])) {
