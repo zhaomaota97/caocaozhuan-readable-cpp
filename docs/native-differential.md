@@ -1579,3 +1579,20 @@ python tools\run_palette_loading_differential.py `
 
 This suite passes with output SHA-256
 `9c5109ef003d6a1eb494e984b9fd39709c1ee17d116dd9d2d88beb88c6859086`.
+
+The render-frame counter suite verifies `0x0041E5DB` and `0x0041E5F6` with five
+native snapshots. It replaces `0x0047EBA5` with a recording callback and covers
+retain from zero, retain wraparound from `0xFF`, release from zero, release one
+and release from `0xFF`. Each row compares the final byte lock counter and the
+exact update adjustment trace. Run it with:
+
+```powershell
+python tools\run_render_frame_counter_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\render_frame_counter_probe.exe `
+  --output verification\render-frame-counter.json
+```
+
+This suite passes with output SHA-256
+`436820c7163b7046e3edbb2e2154c9415112d964762eb490e54501709a49a940`.

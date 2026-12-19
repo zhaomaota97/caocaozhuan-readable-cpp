@@ -55,6 +55,7 @@ add_library(caocao_core
   src/native/palette_loading.cpp
   src/native/pixel_operations.cpp
   src/native/record_validation.cpp
+  src/native/render_frame_counter.cpp
   src/native/runtime_primitives.cpp
   src/native/scalar_fields.cpp
   src/native/session_dialog_layout.cpp
@@ -1034,6 +1035,16 @@ if(BUILD_TESTING)
   add_executable(palette_loading_probe
     tests/support/palette_loading_probe.cpp)
   target_link_libraries(palette_loading_probe PRIVATE caocao_core)
+
+  add_executable(render_frame_counter_test tests/render_frame_counter_test.cpp)
+  target_link_libraries(render_frame_counter_test PRIVATE caocao_core)
+  target_compile_definitions(render_frame_counter_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME render_frame_counter COMMAND render_frame_counter_test)
+
+  add_executable(render_frame_counter_probe
+    tests/support/render_frame_counter_probe.cpp)
+  target_link_libraries(render_frame_counter_probe PRIVATE caocao_core)
 
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)

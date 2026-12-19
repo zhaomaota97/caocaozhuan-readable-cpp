@@ -1,0 +1,6 @@
+case	operation	initial_count
+retain-zero	41E5DB	00
+retain-ff-wrap	41E5DB	FF
+release-zero	41E5F6	00
+release-one	41E5F6	01
+release-ff	41E5F6	FF

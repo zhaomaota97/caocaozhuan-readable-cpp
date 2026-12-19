@@ -477,6 +477,8 @@ address	state	source	behaviour
 0x0041E050	differential-verified	src/native/palette_loading.cpp	Select the fixed primary, secondary or logo palette resource, configure surface mode 7, decode the low-16-bit resource index, narrow every palette byte to its high nibble, rebuild the reverse table and preserve both resource cleanup calls
 0x0041E1F3	differential-verified	src/native/palette_loading.cpp	Configure surface mode 7 and animate palette entries 10 through 245 from byte offset 0x1E of the loaded palette block
 0x0041E1E9	differential-verified	src/native/palette_loading.cpp	Forward the loaded-palette animation refresh entry
+0x0041E5DB	differential-verified	src/native/render_frame_counter.cpp	Increment the byte render-frame lock counter and issue the renderer update with adjustment zero
+0x0041E5F6	differential-verified	src/native/render_frame_counter.cpp	Issue the renderer update with adjustment one only when the byte frame-lock counter is nonzero, then decrement that counter
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count
