@@ -130,6 +130,15 @@ void* __stdcall default_lock_resource(void* resource_data) noexcept {
   return ::LockResource(static_cast<HGLOBAL>(resource_data));
 }
 
+void* __stdcall default_create_halftone_palette(
+    void* device_context) noexcept {
+  return ::CreateHalftonePalette(static_cast<HDC>(device_context));
+}
+
+void* __stdcall default_create_palette(const void* palette) noexcept {
+  return ::CreatePalette(static_cast<const LOGPALETTE*>(palette));
+}
+
 std::uint32_t __cdecl default_nested_word_is_positive_40a778(
     const void* surface) noexcept {
   return nested_word_is_positive_40a778(surface);
@@ -196,6 +205,8 @@ BitmapSurfaceDependencies dependencies{
     &default_find_resource,
     &default_load_resource,
     &default_lock_resource,
+    &default_create_halftone_palette,
+    &default_create_palette,
 };
 
 void* load_pointer(const void* address) noexcept {
@@ -264,6 +275,8 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_find_resource,
       &default_load_resource,
       &default_lock_resource,
+      &default_create_halftone_palette,
+      &default_create_palette,
   };
 }
 
@@ -297,6 +310,50 @@ std::uint32_t surface_palette_entry_count_409eec(
     }
   }
   return high_word | static_cast<std::uint16_t>(header_word);
+}
+
+std::int32_t create_surface_palette_409d6e(
+    void* surface, void* device_context) noexcept {
+  const auto entry_count = static_cast<std::uint16_t>(
+      surface_palette_entry_count_409eec(surface));
+  if (entry_count != 0U) {
+    const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+    const auto allocation_size =
+        static_cast<std::uint32_t>(entry_count) * 4U + 4U;
+    const auto allocation =
+        dependencies.allocate_heap_block_480fe0(allocation_size);
+    (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+    if (allocation == 0U) return 0;
+
+    auto* const palette = reinterpret_cast<LOGPALETTE*>(
+        static_cast<std::uintptr_t>(allocation));
+    palette->palVersion = 0x0300U;
+    palette->palNumEntries = entry_count;
+    const auto* const source = static_cast<const std::uint8_t*>(
+        load_pointer(static_cast<const std::uint8_t*>(surface) +
+                     kBitmapInfoOffset));
+    for (std::uint16_t index = 0; index < entry_count; ++index) {
+      const auto* const color = source + 0x28U +
+                                static_cast<std::uint32_t>(index) * 4U;
+      auto& entry = palette->palPalEntry[index];
+      entry.peRed = color[2];
+      entry.peGreen = color[1];
+      entry.peBlue = color[0];
+      entry.peFlags = 0;
+    }
+
+    void* const handle = dependencies.create_palette(palette);
+    store_pointer(byte_offset(surface, 0x0cU), handle);
+    dependencies.free_heap_block_481020(allocation);
+    return handle != nullptr ? 1 : 0;
+  }
+
+  if (device_context != nullptr) {
+    void* const handle = dependencies.create_halftone_palette(device_context);
+    store_pointer(byte_offset(surface, 0x0cU), handle);
+    return handle != nullptr ? 1 : 0;
+  }
+  return 0;
 }
 
 bool load_bitmap_resource_40971d(

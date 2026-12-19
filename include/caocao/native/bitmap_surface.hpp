@@ -50,6 +50,10 @@ using BitmapSurfaceLoadResourceEntry = void* (__stdcall*)(
     void* module, void* resource_info) noexcept;
 using BitmapSurfaceLockResourceEntry = void* (__stdcall*)(
     void* resource_data) noexcept;
+using BitmapSurfaceCreateHalftonePaletteEntry = void* (__stdcall*)(
+    void* device_context) noexcept;
+using BitmapSurfaceCreatePaletteEntry = void* (__stdcall*)(
+    const void* palette) noexcept;
 
 struct BitmapSurfaceDependencies {
   BitmapSurfaceDeleteObjectEntry delete_object;
@@ -80,6 +84,8 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceFindResourceEntry find_resource;
   BitmapSurfaceLoadResourceEntry load_resource;
   BitmapSurfaceLockResourceEntry lock_resource;
+  BitmapSurfaceCreateHalftonePaletteEntry create_halftone_palette;
+  BitmapSurfaceCreatePaletteEntry create_palette;
 };
 
 BitmapSurfaceDependencies& bitmap_surface_dependencies() noexcept;
@@ -94,6 +100,13 @@ std::int32_t display_bit_depth_4096a0(void* device_context) noexcept;
 // high 16 bits of the native surface pointer when the low word is substituted.
 std::uint32_t surface_palette_entry_count_409eec(
     const void* surface) noexcept;
+
+// Native function 0x00409D6E. Create a halftone palette when the surface has
+// no explicit palette entries, otherwise allocate a LOGPALETTE descriptor with
+// the heap retry flag temporarily cleared, convert the native BGRX entries,
+// create the palette, free the descriptor and store the resulting handle.
+std::int32_t create_surface_palette_409d6e(
+    void* surface, void* device_context) noexcept;
 
 // Native function 0x0040971D. Destroy the prior surface, load resource type 2
 // from the low 16 bits of the requested identifier, store the locked bytes at

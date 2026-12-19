@@ -236,6 +236,11 @@ inline std::uint32_t __cdecl record_allocate_heap(
 }
 
 inline void __cdecl record_free_heap(std::uint32_t block) noexcept {
+  if (context().vector->operation == 0x409d6eU &&
+      context().output != nullptr && block == raw(context().output)) {
+    context().trace += "free=palette;";
+    return;
+  }
   if (context().vector->operation == 0x40979dU ||
       context().vector->operation == 0x40995fU) {
     if (context().bits != nullptr && block == raw(context().bits)) {
@@ -335,6 +340,23 @@ inline void* __stdcall record_lock_resource(void* resource_data) noexcept {
   return context().header;
 }
 
+inline void* __stdcall record_create_halftone_palette(
+    void* device_context) noexcept {
+  context().trace += "halftone=" + hex32(raw(device_context)) + ';';
+  return pointer(context().vector->display_dc);
+}
+
+inline void* __stdcall record_create_palette(const void* palette) noexcept {
+  std::uint16_t version = 0;
+  std::uint16_t entries = 0;
+  std::memcpy(&version, palette, sizeof(version));
+  std::memcpy(&entries, bytes(const_cast<void*>(palette), 2U),
+              sizeof(entries));
+  context().trace += "palette=" + std::to_string(version) + ':' +
+                     std::to_string(entries) + ';';
+  return pointer(context().vector->create_result);
+}
+
 inline std::vector<Vector> load_vectors(const std::string& path) {
   std::ifstream stream(path);
   if (!stream) throw std::runtime_error("cannot open bitmap surface vectors");
@@ -432,10 +454,12 @@ inline std::string run(const Vector& vector) {
   const bool raw_initialization = vector.operation == 0x40979dU;
   const bool raw_surface = raw_initialization ||
                            vector.operation == 0x40995fU;
-  std::array<std::uint8_t, 0x40> header{};
+  std::vector<std::uint8_t> header(
+      vector.operation == 0x409d6eU ? 0x428U : 0x40U);
   std::array<std::uint8_t, 0x20> surface{};
   std::vector<std::uint8_t> source(raw_surface ? 0x200U : 0x40U);
-  std::vector<std::uint8_t> output(raw_initialization ? 0x428U : 0x40U);
+  std::vector<std::uint8_t> output(
+      raw_initialization || vector.operation == 0x409d6eU ? 0x428U : 0x40U);
   std::vector<std::uint8_t> scratch(raw_surface ? 0x800U : 1U);
   for (std::size_t index = 0; index < header.size(); ++index) {
     header[index] = static_cast<std::uint8_t>(
@@ -508,6 +532,8 @@ inline std::string run(const Vector& vector) {
     store_pointer(surface.data(), 0x18U, pointer(vector.positive));
   } else if (vector.operation == 0x40971dU) {
     store_pointer(surface.data(), 0x18U, nullptr);
+  } else if (vector.operation == 0x409d6eU) {
+    store_pointer(surface.data(), 0x0cU, pointer(vector.old_bitmap));
   }
 
   reset_bitmap_surface_dependencies();
@@ -540,6 +566,8 @@ inline std::string run(const Vector& vector) {
       &record_find_resource,
       &record_load_resource,
       &record_lock_resource,
+      &record_create_halftone_palette,
+      &record_create_palette,
   };
 
   std::uint32_t result = 0;
@@ -603,6 +631,10 @@ inline std::string run(const Vector& vector) {
                  surface.data(), pointer(vector.input_dc), vector.selector)
                  ? 1U
                  : 0U;
+  } else if (vector.operation == 0x409d6eU) {
+    result = static_cast<std::uint32_t>(create_surface_palette_409d6e(
+        surface.data(),
+        vector.input_dc == 0U ? nullptr : pointer(vector.input_dc)));
   } else {
     throw std::runtime_error("unknown bitmap surface operation");
   }
