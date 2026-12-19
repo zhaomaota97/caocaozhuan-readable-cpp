@@ -186,7 +186,9 @@ the argument forwarding, the three fixed zero arguments in the three-argument
 `CreateDIBSection` wrapper, the exact 24-byte `BITMAP` query and `bmBits` read
 at offset 20, the fixed `SRCCOPY` raster operation, stdcall cleanup, ignored
 callback success values where the native function ignores them and preserved
-return values:
+return values. It also covers both image-list holder functions and all three
+inverted pointer-safety predicates, including an absent image list that must not
+reach `ImageList_Destroy`:
 
 ```powershell
 python tools/run_win32_image_wrappers_differential.py `

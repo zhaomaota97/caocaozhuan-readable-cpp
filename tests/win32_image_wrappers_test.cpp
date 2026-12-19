@@ -8,6 +8,7 @@ namespace {
 
 std::array<std::uintptr_t, 9> arguments{};
 std::uintptr_t callback_result = 0;
+std::uint32_t callback_calls = 0;
 
 std::uint32_t __stdcall capture_set_dib(
     void* device_context, std::uint32_t first, std::uint32_t count,
@@ -62,6 +63,38 @@ std::int32_t __stdcall capture_bitblt(
   return static_cast<std::int32_t>(callback_result);
 }
 
+std::int32_t __stdcall capture_image_list_destroy(void* image_list) noexcept {
+  arguments = {reinterpret_cast<std::uintptr_t>(image_list), 0, 0, 0, 0, 0,
+               0, 0, 0};
+  ++callback_calls;
+  return static_cast<std::int32_t>(callback_result);
+}
+
+void* __stdcall capture_image_list_get_icon(
+    void* image_list, std::int32_t index, std::uint32_t flags) noexcept {
+  arguments = {reinterpret_cast<std::uintptr_t>(image_list),
+               static_cast<std::uintptr_t>(static_cast<std::uint32_t>(index)),
+               flags, 0, 0, 0, 0, 0, 0};
+  ++callback_calls;
+  return reinterpret_cast<void*>(callback_result);
+}
+
+std::int32_t __stdcall capture_pointer_check(
+    const void* pointer, std::uintptr_t size) noexcept {
+  arguments = {reinterpret_cast<std::uintptr_t>(pointer), size, 0, 0, 0, 0,
+               0, 0, 0};
+  ++callback_calls;
+  return static_cast<std::int32_t>(callback_result);
+}
+
+std::int32_t __stdcall capture_code_pointer_check(
+    const void* pointer) noexcept {
+  arguments = {reinterpret_cast<std::uintptr_t>(pointer), 0, 0, 0, 0, 0,
+               0, 0, 0};
+  ++callback_calls;
+  return static_cast<std::int32_t>(callback_result);
+}
+
 }  // namespace
 
 int main() {
@@ -70,8 +103,16 @@ int main() {
   const auto previous_create = get_create_dib_section_entry();
   const auto previous_get_object = get_get_object_entry();
   const auto previous_bitblt = get_bitblt_entry();
+  const auto previous_image_list_destroy = get_image_list_destroy_entry();
+  const auto previous_image_list_get_icon = get_image_list_get_icon_entry();
+  const auto previous_bad_read = get_is_bad_read_ptr_entry();
+  const auto previous_bad_write = get_is_bad_write_ptr_entry();
+  const auto previous_bad_code = get_is_bad_code_ptr_entry();
   if (previous_set == nullptr || previous_create == nullptr ||
-      previous_get_object == nullptr || previous_bitblt == nullptr) return 1;
+      previous_get_object == nullptr || previous_bitblt == nullptr ||
+      previous_image_list_destroy == nullptr ||
+      previous_image_list_get_icon == nullptr || previous_bad_read == nullptr ||
+      previous_bad_write == nullptr || previous_bad_code == nullptr) return 1;
 
   set_set_dib_color_table_entry(&capture_set_dib);
   callback_result = 0x12345678U;
@@ -120,9 +161,51 @@ int main() {
       0x60606060U, 0x70707070U, 0x80808080U, 0x00CC0020U};
   if (arguments != expected) return 10;
 
+  set_image_list_destroy_entry(&capture_image_list_destroy);
+  set_image_list_get_icon_entry(&capture_image_list_get_icon);
+  set_is_bad_read_ptr_entry(&capture_pointer_check);
+  set_is_bad_write_ptr_entry(&capture_pointer_check);
+  set_is_bad_code_ptr_entry(&capture_code_pointer_check);
+
+  std::array<std::uintptr_t, 2> image_list_holder = {0U, 0x12345678U};
+  callback_calls = 0;
+  const auto empty_result = destroy_image_list_40b17f(image_list_holder.data());
+  if (empty_result != reinterpret_cast<std::uintptr_t>(image_list_holder.data()) ||
+      callback_calls != 0U) return 11;
+
+  image_list_holder[0] = 0x99999999U;
+  callback_result = 1U;
+  const auto destroy_result = destroy_image_list_40b17f(
+      image_list_holder.data());
+  if (destroy_result != 1U || callback_calls != 1U ||
+      arguments[0] != 0x99999999U) return 12;
+
+  callback_result = 0xBBBBBBBBU;
+  const auto icon = image_list_icon_40b80c(image_list_holder.data());
+  if (reinterpret_cast<std::uintptr_t>(icon) != 0xBBBBBBBBU ||
+      callback_calls != 2U || arguments[0] != 0x99999999U ||
+      arguments[1] != 0x12345678U || arguments[2] != 0U) return 13;
+
+  callback_result = 0U;
+  if (is_readable_483e20(reinterpret_cast<void*>(0x11111111U), 0x22222222U) != 1 ||
+      callback_calls != 3U || arguments[0] != 0x11111111U ||
+      arguments[1] != 0x22222222U) return 14;
+  callback_result = 1U;
+  if (is_writable_483e40(reinterpret_cast<void*>(0x33333333U), 0x44444444U) != 0 ||
+      callback_calls != 4U || arguments[0] != 0x33333333U ||
+      arguments[1] != 0x44444444U) return 15;
+  callback_result = 0U;
+  if (is_executable_483e60(reinterpret_cast<void*>(0x55555555U)) != 1 ||
+      arguments[0] != 0x55555555U) return 16;
+
   set_set_dib_color_table_entry(previous_set);
   set_create_dib_section_entry(previous_create);
   set_get_object_entry(previous_get_object);
   set_bitblt_entry(previous_bitblt);
+  set_image_list_destroy_entry(previous_image_list_destroy);
+  set_image_list_get_icon_entry(previous_image_list_get_icon);
+  set_is_bad_read_ptr_entry(previous_bad_read);
+  set_is_bad_write_ptr_entry(previous_bad_write);
+  set_is_bad_code_ptr_entry(previous_bad_code);
   return 0;
 }

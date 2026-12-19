@@ -69,6 +69,38 @@ std::int32_t __stdcall capture_bitblt(
   return static_cast<std::int32_t>(callback_result);
 }
 
+std::int32_t __stdcall capture_image_list_destroy(void* image_list) noexcept {
+  captured = {reinterpret_cast<std::uintptr_t>(image_list), 0, 0, 0, 0, 0,
+              0, 0, 0};
+  ++call_count;
+  return static_cast<std::int32_t>(callback_result);
+}
+
+void* __stdcall capture_image_list_get_icon(
+    void* image_list, std::int32_t index, std::uint32_t flags) noexcept {
+  captured = {reinterpret_cast<std::uintptr_t>(image_list),
+              static_cast<std::uintptr_t>(static_cast<std::uint32_t>(index)),
+              flags, 0, 0, 0, 0, 0, 0};
+  ++call_count;
+  return reinterpret_cast<void*>(callback_result);
+}
+
+std::int32_t __stdcall capture_pointer_check(
+    const void* pointer, std::uintptr_t size) noexcept {
+  captured = {reinterpret_cast<std::uintptr_t>(pointer), size, 0, 0, 0, 0,
+              0, 0, 0};
+  ++call_count;
+  return static_cast<std::int32_t>(callback_result);
+}
+
+std::int32_t __stdcall capture_code_pointer_check(
+    const void* pointer) noexcept {
+  captured = {reinterpret_cast<std::uintptr_t>(pointer), 0, 0, 0, 0, 0,
+              0, 0, 0};
+  ++call_count;
+  return static_cast<std::int32_t>(callback_result);
+}
+
 std::uint32_t parse_hex(const std::string& text) {
   return static_cast<std::uint32_t>(std::stoul(text, nullptr, 16));
 }
@@ -88,10 +120,25 @@ int main(int argc, char** argv) {
   const auto previous_create = caocao::native::get_create_dib_section_entry();
   const auto previous_get_object = caocao::native::get_get_object_entry();
   const auto previous_bitblt = caocao::native::get_bitblt_entry();
+  const auto previous_image_list_destroy =
+      caocao::native::get_image_list_destroy_entry();
+  const auto previous_image_list_get_icon =
+      caocao::native::get_image_list_get_icon_entry();
+  const auto previous_bad_read =
+      caocao::native::get_is_bad_read_ptr_entry();
+  const auto previous_bad_write =
+      caocao::native::get_is_bad_write_ptr_entry();
+  const auto previous_bad_code =
+      caocao::native::get_is_bad_code_ptr_entry();
   caocao::native::set_set_dib_color_table_entry(&capture_set_dib);
   caocao::native::set_create_dib_section_entry(&capture_create_dib);
   caocao::native::set_get_object_entry(&capture_get_object);
   caocao::native::set_bitblt_entry(&capture_bitblt);
+  caocao::native::set_image_list_destroy_entry(&capture_image_list_destroy);
+  caocao::native::set_image_list_get_icon_entry(&capture_image_list_get_icon);
+  caocao::native::set_is_bad_read_ptr_entry(&capture_pointer_check);
+  caocao::native::set_is_bad_write_ptr_entry(&capture_pointer_check);
+  caocao::native::set_is_bad_code_ptr_entry(&capture_code_pointer_check);
 
   std::string name;
   std::string function;
@@ -136,6 +183,27 @@ int main(int argc, char** argv) {
           reinterpret_cast<void*>(arguments[5]),
           static_cast<std::int32_t>(arguments[6]),
           static_cast<std::int32_t>(arguments[7])));
+    } else if (address == 0x0040b17fU ||
+               address == 0x0040b80cU) {
+      std::array<std::uintptr_t, 2> holder = {
+          arguments[0], arguments[1]};
+      if (address == 0x0040b17fU) {
+        result = caocao::native::destroy_image_list_40b17f(holder.data());
+        if (call_count == 0U) result = 0xFFFFFFFFU;
+      } else {
+        result = reinterpret_cast<std::uintptr_t>(
+            caocao::native::image_list_icon_40b80c(holder.data()));
+      }
+    } else if (address == 0x00483e20U) {
+      result = static_cast<std::uintptr_t>(caocao::native::is_readable_483e20(
+          reinterpret_cast<const void*>(arguments[0]), arguments[1]));
+    } else if (address == 0x00483e40U) {
+      result = static_cast<std::uintptr_t>(caocao::native::is_writable_483e40(
+          reinterpret_cast<const void*>(arguments[0]), arguments[1]));
+    } else if (address == 0x00483e60U) {
+      result = static_cast<std::uintptr_t>(
+          caocao::native::is_executable_483e60(
+              reinterpret_cast<const void*>(arguments[0])));
     } else {
       return 6;
     }
@@ -154,6 +222,15 @@ int main(int argc, char** argv) {
     } else if (address == 0x0047f41bU) {
       compared = 9U;
       expected[8] = 0x00CC0020U;
+    } else if (address == 0x0040b17fU) {
+      compared = 1U;
+    } else if (address == 0x0040b80cU) {
+      compared = 3U;
+      expected[2] = 0U;
+    } else if (address == 0x00483e20U || address == 0x00483e40U) {
+      compared = 2U;
+    } else if (address == 0x00483e60U) {
+      compared = 1U;
     }
     std::uint32_t matches = 0;
     for (std::size_t index = 0; index < compared; ++index) {
@@ -174,5 +251,10 @@ int main(int argc, char** argv) {
   caocao::native::set_create_dib_section_entry(previous_create);
   caocao::native::set_get_object_entry(previous_get_object);
   caocao::native::set_bitblt_entry(previous_bitblt);
+  caocao::native::set_image_list_destroy_entry(previous_image_list_destroy);
+  caocao::native::set_image_list_get_icon_entry(previous_image_list_get_icon);
+  caocao::native::set_is_bad_read_ptr_entry(previous_bad_read);
+  caocao::native::set_is_bad_write_ptr_entry(previous_bad_write);
+  caocao::native::set_is_bad_code_ptr_entry(previous_bad_code);
   return 0;
 }

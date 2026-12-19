@@ -4,6 +4,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <commctrl.h>
 
 #include <array>
 #include <cstring>
@@ -44,12 +45,40 @@ std::int32_t __stdcall system_bitblt(
                   operation);
 }
 
+std::int32_t __stdcall system_image_list_destroy(void* image_list) noexcept {
+  return ::ImageList_Destroy(static_cast<HIMAGELIST>(image_list));
+}
+
+void* __stdcall system_image_list_get_icon(
+    void* image_list, std::int32_t index, std::uint32_t flags) noexcept {
+  return ::ImageList_GetIcon(static_cast<HIMAGELIST>(image_list), index, flags);
+}
+
+std::int32_t __stdcall system_is_bad_read_ptr(
+    const void* pointer, std::uintptr_t size) noexcept {
+  return ::IsBadReadPtr(pointer, size);
+}
+
+std::int32_t __stdcall system_is_bad_write_ptr(
+    const void* pointer, std::uintptr_t size) noexcept {
+  return ::IsBadWritePtr(const_cast<void*>(pointer), size);
+}
+
+std::int32_t __stdcall system_is_bad_code_ptr(const void* pointer) noexcept {
+  return ::IsBadCodePtr(reinterpret_cast<FARPROC>(const_cast<void*>(pointer)));
+}
+
 SetDibColorTableEntry set_dib_color_table_entry =
     &system_set_dib_color_table;
 CreateDibSectionEntry create_dib_section_entry =
     &system_create_dib_section;
 GetObjectEntry get_object_entry = &system_get_object;
 BitBltEntry bitblt_entry = &system_bitblt;
+ImageListDestroyEntry image_list_destroy_entry = &system_image_list_destroy;
+ImageListGetIconEntry image_list_get_icon_entry = &system_image_list_get_icon;
+PointerCheckEntry is_bad_read_ptr_entry = &system_is_bad_read_ptr;
+PointerCheckEntry is_bad_write_ptr_entry = &system_is_bad_write_ptr;
+CodePointerCheckEntry is_bad_code_ptr_entry = &system_is_bad_code_ptr;
 
 }  // namespace
 
@@ -85,6 +114,46 @@ BitBltEntry get_bitblt_entry() noexcept {
   return bitblt_entry;
 }
 
+void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept {
+  image_list_destroy_entry = entry;
+}
+
+ImageListDestroyEntry get_image_list_destroy_entry() noexcept {
+  return image_list_destroy_entry;
+}
+
+void set_image_list_get_icon_entry(ImageListGetIconEntry entry) noexcept {
+  image_list_get_icon_entry = entry;
+}
+
+ImageListGetIconEntry get_image_list_get_icon_entry() noexcept {
+  return image_list_get_icon_entry;
+}
+
+void set_is_bad_read_ptr_entry(PointerCheckEntry entry) noexcept {
+  is_bad_read_ptr_entry = entry;
+}
+
+PointerCheckEntry get_is_bad_read_ptr_entry() noexcept {
+  return is_bad_read_ptr_entry;
+}
+
+void set_is_bad_write_ptr_entry(PointerCheckEntry entry) noexcept {
+  is_bad_write_ptr_entry = entry;
+}
+
+PointerCheckEntry get_is_bad_write_ptr_entry() noexcept {
+  return is_bad_write_ptr_entry;
+}
+
+void set_is_bad_code_ptr_entry(CodePointerCheckEntry entry) noexcept {
+  is_bad_code_ptr_entry = entry;
+}
+
+CodePointerCheckEntry get_is_bad_code_ptr_entry() noexcept {
+  return is_bad_code_ptr_entry;
+}
+
 std::uint32_t __stdcall set_dib_color_table_47f402(
     void* device_context, std::uint32_t first, std::uint32_t count,
     void* colors) noexcept {
@@ -114,6 +183,36 @@ std::int32_t __stdcall bitblt_copy_47f41b(
     std::int32_t source_x, std::int32_t source_y) noexcept {
   return bitblt_entry(destination, destination_x, destination_y, width, height,
                       source, source_x, source_y, 0x00CC0020U);
+}
+
+std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept {
+  void* image_list = *static_cast<void**>(holder);
+  if (image_list == nullptr) {
+    return reinterpret_cast<std::uintptr_t>(holder);
+  }
+  return static_cast<std::uint32_t>(image_list_destroy_entry(image_list));
+}
+
+void* __fastcall image_list_icon_40b80c(void* holder) noexcept {
+  auto* fields = static_cast<std::uint8_t*>(holder);
+  void* image_list = *reinterpret_cast<void**>(fields);
+  std::int32_t index = 0;
+  std::memcpy(&index, fields + 4, sizeof(index));
+  return image_list_get_icon_entry(image_list, index, 0U);
+}
+
+std::int32_t __cdecl is_readable_483e20(
+    const void* pointer, std::uintptr_t size) noexcept {
+  return is_bad_read_ptr_entry(pointer, size) == 0 ? 1 : 0;
+}
+
+std::int32_t __cdecl is_writable_483e40(
+    const void* pointer, std::uintptr_t size) noexcept {
+  return is_bad_write_ptr_entry(pointer, size) == 0 ? 1 : 0;
+}
+
+std::int32_t __cdecl is_executable_483e60(const void* pointer) noexcept {
+  return is_bad_code_ptr_entry(pointer) == 0 ? 1 : 0;
 }
 
 }  // namespace caocao::native

@@ -731,3 +731,8 @@ address	state	source	behaviour
 0x0047F3CC	differential-verified	src/native/win32_image_wrappers.cpp	Forward the first three CreateDIBSection arguments, pad usage and section with zero and return the bitmap handle
 0x0047F3E6	differential-verified	src/native/win32_image_wrappers.cpp	Query a 24-byte BITMAP through GetObjectA and return the bmBits pointer at offset 20
 0x0047F41B	differential-verified	src/native/win32_image_wrappers.cpp	Forward eight BitBlt arguments, append SRCCOPY and preserve the native result
+0x0040B17F	differential-verified	src/native/win32_image_wrappers.cpp	Destroy the image list stored at holder offset zero when present and preserve the native EAX result
+0x0040B80C	differential-verified	src/native/win32_image_wrappers.cpp	Get the stored image-list icon using the index at holder offset four and flags zero
+0x00483E20	differential-verified	src/native/win32_image_wrappers.cpp	Invert IsBadReadPtr into the native readable-pointer boolean
+0x00483E40	differential-verified	src/native/win32_image_wrappers.cpp	Invert IsBadWritePtr into the native writable-pointer boolean
+0x00483E60	differential-verified	src/native/win32_image_wrappers.cpp	Invert IsBadCodePtr into the native executable-pointer boolean

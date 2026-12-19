@@ -92,6 +92,45 @@ function recordBitBlt(a0, a1, a2, a3, a4, a5, a6, a7, a8) {
   return currentVector.returnValue;
 }
 
+function recordImageListDestroy(a0) {
+  captured.count += 1;
+  captured.arguments = [asU32(a0), 0, 0, 0, 0, 0, 0, 0, 0];
+  return currentVector.returnValue;
+}
+
+function recordImageListGetIcon(a0, a1, a2) {
+  captured.count += 1;
+  captured.arguments = [asU32(a0), asU32(a1), asU32(a2),
+                        0, 0, 0, 0, 0, 0];
+  return ptr(currentVector.returnValue >>> 0);
+}
+
+function recordPointerCheck(a0, a1) {
+  captured.count += 1;
+  captured.arguments = [asU32(a0), asU32(a1), 0, 0, 0, 0, 0, 0, 0];
+  return currentVector.returnValue;
+}
+
+function recordCodePointerCheck(a0) {
+  captured.count += 1;
+  captured.arguments = [asU32(a0), 0, 0, 0, 0, 0, 0, 0, 0];
+  return currentVector.returnValue;
+}
+
+function makeThiscallWrapper(address) {
+  const trampoline = Memory.alloc(32);
+  keepAlive.push(trampoline);
+  const code = [0x55, 0x89, 0xE5, 0x51, 0x8B, 0x4D, 0x08,
+                0xE8, 0, 0, 0, 0, 0x59, 0xC9, 0xC3];
+  Memory.patchCode(trampoline, code.length,
+                   cursor => cursor.writeByteArray(code));
+  const target = moduleBase.add(address - 0x400000);
+  trampoline.add(8).writeS32(target.sub(trampoline.add(12)).toInt32());
+  const wrapper = new NativeFunction(trampoline, 'uint32', ['pointer']);
+  keepAlive.push(wrapper);
+  return wrapper;
+}
+
 muteNativeAudioImports();
 const setDibReplacement = new NativeCallback(
     recordSetDib, 'uint32', ['pointer', 'uint32', 'uint32', 'pointer'],
@@ -106,20 +145,46 @@ const bitBltReplacement = new NativeCallback(
     recordBitBlt, 'int32',
     ['pointer', 'int32', 'int32', 'int32', 'int32', 'pointer',
      'int32', 'int32', 'uint32'], 'stdcall');
+const imageListDestroyReplacement = new NativeCallback(
+    recordImageListDestroy, 'int32', ['pointer'], 'stdcall');
+const imageListGetIconReplacement = new NativeCallback(
+    recordImageListGetIcon, 'pointer',
+    ['pointer', 'int32', 'uint32'], 'stdcall');
+const pointerCheckReplacement = new NativeCallback(
+    recordPointerCheck, 'int32', ['pointer', 'uint'], 'stdcall');
+const codePointerCheckReplacement = new NativeCallback(
+    recordCodePointerCheck, 'int32', ['pointer'], 'stdcall');
 keepAlive.push(setDibReplacement, createDibReplacement, getObjectReplacement,
-               bitBltReplacement);
+               bitBltReplacement, imageListDestroyReplacement,
+               imageListGetIconReplacement, pointerCheckReplacement,
+               codePointerCheckReplacement);
 const setDibIat = moduleBase.add(__SET_DIB_IAT_RVA__);
 const createDibIat = moduleBase.add(__CREATE_DIB_IAT_RVA__);
 const getObjectIat = moduleBase.add(__GET_OBJECT_IAT_RVA__);
 const bitBltIat = moduleBase.add(__BITBLT_IAT_RVA__);
+const imageListDestroyIat = moduleBase.add(__IMAGE_LIST_DESTROY_IAT_RVA__);
+const imageListGetIconIat = moduleBase.add(__IMAGE_LIST_GET_ICON_IAT_RVA__);
+const badReadIat = moduleBase.add(__IS_BAD_READ_PTR_IAT_RVA__);
+const badWriteIat = moduleBase.add(__IS_BAD_WRITE_PTR_IAT_RVA__);
+const badCodeIat = moduleBase.add(__IS_BAD_CODE_PTR_IAT_RVA__);
 Memory.protect(setDibIat, Process.pointerSize, 'rw-');
 Memory.protect(createDibIat, Process.pointerSize, 'rw-');
 Memory.protect(getObjectIat, Process.pointerSize, 'rw-');
 Memory.protect(bitBltIat, Process.pointerSize, 'rw-');
+Memory.protect(imageListDestroyIat, Process.pointerSize, 'rw-');
+Memory.protect(imageListGetIconIat, Process.pointerSize, 'rw-');
+Memory.protect(badReadIat, Process.pointerSize, 'rw-');
+Memory.protect(badWriteIat, Process.pointerSize, 'rw-');
+Memory.protect(badCodeIat, Process.pointerSize, 'rw-');
 setDibIat.writePointer(setDibReplacement);
 createDibIat.writePointer(createDibReplacement);
 getObjectIat.writePointer(getObjectReplacement);
 bitBltIat.writePointer(bitBltReplacement);
+imageListDestroyIat.writePointer(imageListDestroyReplacement);
+imageListGetIconIat.writePointer(imageListGetIconReplacement);
+badReadIat.writePointer(pointerCheckReplacement);
+badWriteIat.writePointer(pointerCheckReplacement);
+badCodeIat.writePointer(codePointerCheckReplacement);
 
 const setDib = new NativeFunction(
     moduleBase.add(0x47F402 - 0x400000), 'uint32',
@@ -134,7 +199,19 @@ const bitBlt = new NativeFunction(
     moduleBase.add(0x47F41B - 0x400000), 'int32',
     ['pointer', 'int32', 'int32', 'int32', 'int32', 'pointer',
      'int32', 'int32'], 'stdcall');
-keepAlive.push(setDib, createDib, getObjectBits, bitBlt);
+const destroyImageList = makeThiscallWrapper(0x40B17F);
+const imageListIcon = makeThiscallWrapper(0x40B80C);
+const isReadable = new NativeFunction(
+    moduleBase.add(0x483E20 - 0x400000), 'int32',
+    ['pointer', 'uint']);
+const isWritable = new NativeFunction(
+    moduleBase.add(0x483E40 - 0x400000), 'int32',
+    ['pointer', 'uint']);
+const isExecutable = new NativeFunction(
+    moduleBase.add(0x483E60 - 0x400000), 'int32',
+    ['pointer']);
+keepAlive.push(setDib, createDib, getObjectBits, bitBlt, destroyImageList,
+               imageListIcon, isReadable, isWritable, isExecutable);
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -160,12 +237,35 @@ function snapshot(vector) {
     result = asU32(bitBlt(
         ptr(args[0]), args[1], args[2], args[3], args[4], ptr(args[5]),
         args[6], args[7]));
+  } else if (vector.function === 0x0040B17F ||
+             vector.function === 0x0040B80C) {
+    const holder = Memory.alloc(8);
+    holder.writePointer(ptr(args[0]));
+    holder.add(4).writeU32(args[1]);
+    if (vector.function === 0x0040B17F) {
+      compared = 1;
+      result = asU32(destroyImageList(holder));
+      if (captured.count === 0) result = 0xFFFFFFFF;
+    } else {
+      compared = 3;
+      result = asU32(imageListIcon(holder));
+    }
+  } else if (vector.function === 0x00483E20) {
+    compared = 2;
+    result = asU32(isReadable(ptr(args[0]), args[1]));
+  } else if (vector.function === 0x00483E40) {
+    compared = 2;
+    result = asU32(isWritable(ptr(args[0]), args[1]));
+  } else if (vector.function === 0x00483E60) {
+    compared = 1;
+    result = asU32(isExecutable(ptr(args[0])));
   } else {
     throw new Error('unknown vector function: ' + vector.name);
   }
   const expected = args.slice();
   if (vector.function === 0x0047F3E6) expected[1] = 0x18;
   if (vector.function === 0x0047F41B) expected[8] = 0x00CC0020;
+  if (vector.function === 0x0040B80C) expected[2] = 0;
   let matches = 0;
   for (let index = 0; index < compared; index++) {
     if (captured.arguments[index] === expected[index]) matches |= 1 << index;
@@ -252,7 +352,17 @@ def run_native(vectors, executable, cwd):
               .replace('__GET_OBJECT_IAT_RVA__',
                        hex(find_import_iat(executable, 'GetObjectA')))
               .replace('__BITBLT_IAT_RVA__',
-                       hex(find_import_iat(executable, 'BitBlt'))))
+                       hex(find_import_iat(executable, 'BitBlt')))
+              .replace('__IMAGE_LIST_DESTROY_IAT_RVA__',
+                       hex(find_import_iat(executable, 'ImageList_Destroy')))
+              .replace('__IMAGE_LIST_GET_ICON_IAT_RVA__',
+                       hex(find_import_iat(executable, 'ImageList_GetIcon')))
+              .replace('__IS_BAD_READ_PTR_IAT_RVA__',
+                       hex(find_import_iat(executable, 'IsBadReadPtr')))
+              .replace('__IS_BAD_WRITE_PTR_IAT_RVA__',
+                       hex(find_import_iat(executable, 'IsBadWritePtr')))
+              .replace('__IS_BAD_CODE_PTR_IAT_RVA__',
+                       hex(find_import_iat(executable, 'IsBadCodePtr'))))
     device = frida.get_local_device()
     pid = device.spawn([str(executable)], cwd=str(cwd), stdio='pipe')
     session = None
@@ -321,6 +431,8 @@ def main():
             'outputSha256': output_digest,
             'functions': [
                 '0x0047F402', '0x0047F3CC', '0x0047F3E6', '0x0047F41B',
+                '0x0040B17F', '0x0040B80C', '0x00483E20', '0x00483E40',
+                '0x00483E60',
             ],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} image-wrapper snapshots match')

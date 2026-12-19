@@ -16,6 +16,12 @@ using BitBltEntry = std::int32_t(__stdcall*)(
     void* destination, std::int32_t destination_x, std::int32_t destination_y,
     std::int32_t width, std::int32_t height, void* source,
     std::int32_t source_x, std::int32_t source_y, std::uint32_t operation);
+using ImageListDestroyEntry = std::int32_t(__stdcall*)(void* image_list);
+using ImageListGetIconEntry = void*(__stdcall*)(
+    void* image_list, std::int32_t index, std::uint32_t flags);
+using PointerCheckEntry = std::int32_t(__stdcall*)(
+    const void* pointer, std::uintptr_t size);
+using CodePointerCheckEntry = std::int32_t(__stdcall*)(const void* pointer);
 
 void set_set_dib_color_table_entry(SetDibColorTableEntry entry) noexcept;
 SetDibColorTableEntry get_set_dib_color_table_entry() noexcept;
@@ -25,6 +31,16 @@ void set_get_object_entry(GetObjectEntry entry) noexcept;
 GetObjectEntry get_get_object_entry() noexcept;
 void set_bitblt_entry(BitBltEntry entry) noexcept;
 BitBltEntry get_bitblt_entry() noexcept;
+void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept;
+ImageListDestroyEntry get_image_list_destroy_entry() noexcept;
+void set_image_list_get_icon_entry(ImageListGetIconEntry entry) noexcept;
+ImageListGetIconEntry get_image_list_get_icon_entry() noexcept;
+void set_is_bad_read_ptr_entry(PointerCheckEntry entry) noexcept;
+PointerCheckEntry get_is_bad_read_ptr_entry() noexcept;
+void set_is_bad_write_ptr_entry(PointerCheckEntry entry) noexcept;
+PointerCheckEntry get_is_bad_write_ptr_entry() noexcept;
+void set_is_bad_code_ptr_entry(CodePointerCheckEntry entry) noexcept;
+CodePointerCheckEntry get_is_bad_code_ptr_entry() noexcept;
 
 std::uint32_t __stdcall set_dib_color_table_47f402(
     void* device_context, std::uint32_t first, std::uint32_t count,
@@ -36,5 +52,12 @@ std::int32_t __stdcall bitblt_copy_47f41b(
     void* destination, std::int32_t destination_x, std::int32_t destination_y,
     std::int32_t width, std::int32_t height, void* source,
     std::int32_t source_x, std::int32_t source_y) noexcept;
+std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept;
+void* __fastcall image_list_icon_40b80c(void* holder) noexcept;
+std::int32_t __cdecl is_readable_483e20(
+    const void* pointer, std::uintptr_t size) noexcept;
+std::int32_t __cdecl is_writable_483e40(
+    const void* pointer, std::uintptr_t size) noexcept;
+std::int32_t __cdecl is_executable_483e60(const void* pointer) noexcept;
 
 }  // namespace caocao::native

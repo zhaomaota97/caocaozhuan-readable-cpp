@@ -15,6 +15,11 @@
 | `0x0047F3CC` | Forward the first three `CreateDIBSection` arguments while padding usage, section and offset with zero | `create_dib_section_47f3cc` | `differential-verified` |
 | `0x0047F3E6` | Query a 24-byte `BITMAP` through `GetObjectA` and return the `bmBits` pointer at offset 20 | `get_object_bits_47f3e6` | `differential-verified` |
 | `0x0047F41B` | Forward eight `BitBlt` arguments, append `SRCCOPY` and preserve the native result | `bitblt_copy_47f41b` | `differential-verified` |
+| `0x0040B17F` | Destroy the image list stored at holder offset zero when present and preserve the native `EAX` result | `destroy_image_list_40b17f` | `differential-verified` |
+| `0x0040B80C` | Get the stored image-list icon using the index at holder offset four and flags zero | `image_list_icon_40b80c` | `differential-verified` |
+| `0x00483E20` | Invert `IsBadReadPtr` into the native readable-pointer boolean | `is_readable_483e20` | `differential-verified` |
+| `0x00483E40` | Invert `IsBadWritePtr` into the native writable-pointer boolean | `is_writable_483e40` | `differential-verified` |
+| `0x00483E60` | Invert `IsBadCodePtr` into the native executable-pointer boolean | `is_executable_483e60` | `differential-verified` |
 | `0x0040EB54` | Wrap the text-layout X coordinate into the inclusive horizontal range | `move_text_x` | `differential-verified` |
 | `0x0040EB97` | Clamp the unsigned text-layout Y coordinate to the bottom bound | `move_text_y` | `differential-verified` |
 | `0x0040EBD7` | Move the text-layout cursor to X then Y | `move_text_to` | `differential-verified` |
