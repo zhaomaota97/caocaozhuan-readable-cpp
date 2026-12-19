@@ -89,3 +89,13 @@ interaction-wait-none	0x0042C600	0
 interaction-wait-left	0x0042C600	1
 interaction-wait-left-double	0x0042C600	5
 interaction-wait-all-states	0x0042C600	6
+cursor-hold-zero-iterations	0x0042C646	0
+cursor-hold-interrupted	0x0042C646	1
+cursor-hold-map-region	0x0042C646	2
+cursor-hold-reserved-region	0x0042C646	3
+cursor-hold-mode-three-boundary	0x0042C646	4
+cursor-hold-two-iterations	0x0042C646	5
+cursor-hold-outside-client	0x0042C646	6
+hover-toggle-reserved	0x0042C733	0
+hover-toggle-map	0x0042C733	1
+hover-toggle-right-boundary	0x0042C733	2

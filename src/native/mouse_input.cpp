@@ -71,6 +71,7 @@ MouseInputDependencies dependencies = {
     &pump_window_message_47eac4,
     &process_renderer_input_47eaf5,
     &cursor_window_state_4263c5,
+    &wait_for_timing_42c4e0,
     &system_cursor_tile,
     &fill_u32_47fd13,
     &system_cursor_overlay_backup,
@@ -88,7 +89,8 @@ void reset_mouse_input_dependencies() noexcept {
                   &system_set_cursor, &system_get_client_rectangle,
                   &pump_window_message_47eac4,
                   &process_renderer_input_47eaf5,
-                  &cursor_window_state_4263c5, &system_cursor_tile,
+                  &cursor_window_state_4263c5, &wait_for_timing_42c4e0,
+                  &system_cursor_tile,
                   &fill_u32_47fd13, &system_cursor_overlay_backup,
                   &copy_bytes_47fcfd};
 }
@@ -380,6 +382,91 @@ void __cdecl wait_for_cursor_interaction_end_42c600() noexcept {
   while (cursor_interaction_code_42c56b() != 0U) {
     mouse_input_dependencies().pump_window_message();
   }
+}
+
+namespace {
+
+void set_global_cursor(std::int32_t index) noexcept {
+  auto tracker = cursor_tracker_snapshot();
+  configure_4262a2(tracker.bytes_497fb0.data(), game_window_handle_4b6a68(),
+                   static_cast<std::uint32_t>(index));
+  set_cursor_tracker_state(tracker);
+  apply_active_window_cursor_4262e3(tracker.bytes_497fb0.data());
+}
+
+std::int32_t reserved_cursor_height() noexcept {
+  return global_byte_4ac63c_equals_3_40b922() ? 0x38 : 0x28;
+}
+
+bool read_client_cursor(NativeWindowPoint& point,
+                        NativeWindowRectangle& rectangle) noexcept {
+  const auto tracker = cursor_tracker_snapshot();
+  point.x = static_cast<std::int32_t>(read_u32(
+      tracker.bytes_497fb0.data(), 0x18));
+  point.y = static_cast<std::int32_t>(read_u32(
+      tracker.bytes_497fb0.data(), 0x1c));
+  (void)mouse_input_dependencies().get_client_rectangle(
+      reinterpret_cast<void*>(game_window_handle_4b6a68()), &rectangle);
+  return rectangle.left < point.x && point.x < rectangle.right &&
+         rectangle.top < point.y && point.y < rectangle.bottom;
+}
+
+}  // namespace
+
+void __cdecl run_cursor_hold_iterations_42c646(
+    std::int32_t iterations) noexcept {
+  drain_renderer_messages_before_delay_42c557();
+  drain_renderer_messages_after_delay_42c89c();
+  while (iterations != 0) {
+    start_global_timing_delay_42c4cb(1);
+    if (cursor_interaction_code_42c56b() != 0U) return;
+
+    mouse_input_dependencies().pump_window_message();
+    NativeWindowPoint point{};
+    NativeWindowRectangle rectangle{};
+    if (read_client_cursor(point, rectangle)) {
+      if (point.y <= reserved_cursor_height() &&
+          point.x < rectangle.right) {
+        set_global_cursor(0x0c);
+      } else {
+        set_global_cursor(0);
+      }
+    }
+    mouse_input_dependencies().wait_for_timing();
+    --iterations;
+  }
+}
+
+void __cdecl begin_hover_toggle_wait_42c733() noexcept {
+  std::uint8_t cursor_index = 10;
+  (void)get_send_message_entry()(
+      reinterpret_cast<void*>(game_window_handle_4b6a68()), 0x202U, 0U, 0);
+  update_game_window_cursor_42b81b(cursor_index);
+  wait_for_cursor_interaction_end_42c600();
+  start_global_timing_delay_42c4cb(3);
+
+  while (cursor_interaction_code_42c56b() == 0U) {
+    mouse_input_dependencies().pump_window_message();
+    NativeWindowPoint point{};
+    NativeWindowRectangle rectangle{};
+    if (!read_client_cursor(point, rectangle)) continue;
+
+    if (point.y <= reserved_cursor_height() &&
+        point.x < rectangle.right) {
+      set_global_cursor(0x0c);
+      continue;
+    }
+
+    auto deadline = timing_deadline_4b1b18();
+    if (wait_timing_ready_42f7f0(&deadline, nullptr)) {
+      cursor_index = static_cast<std::uint8_t>(cursor_index ^ 1U);
+      update_game_window_cursor_42b81b(cursor_index);
+      start_global_timing_delay_42c4cb(3);
+    }
+  }
+
+  wait_for_cursor_interaction_end_42c600();
+  update_game_window_cursor_42b81b(0);
 }
 
 }  // namespace caocao::native

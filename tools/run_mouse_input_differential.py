@@ -138,9 +138,15 @@ const activeWindow = new NativeCallback(() => {
   return ptr(handle);
 }, 'pointer', [], 'stdcall');
 
+const sendMessage = new NativeCallback((window, message, wParam, lParam) => {
+  appendEvent('send:' + hex32(window.toUInt32()) + ':' + hex32(message) +
+              ':' + hex32(wParam) + ':' + hex32(lParam));
+  return 0;
+}, 'int', ['pointer', 'uint', 'uint', 'uint'], 'stdcall');
+
 keepAlive.push(showCursor, getCursorPosition, clientToScreen, screenToClient,
                getClientRectangle, getWindowRectangle, isWindowVisible,
-               setCursorPosition, setCursor, activeWindow);
+               setCursorPosition, setCursor, activeWindow, sendMessage);
 
 function replaceSlot(rva, callback) {
   const slot = address(rva);
@@ -158,6 +164,7 @@ replaceSlot(0x486264, screenToClient);
 replaceSlot(0x486320, clientToScreen);
 replaceSlot(0x486398, getWindowRectangle);
 replaceSlot(0x4862c8, isWindowVisible);
+replaceSlot(0x4862f4, sendMessage);
 
 const pumpWindowMessage = new NativeCallback(() => {
   appendEvent('pump');
@@ -171,8 +178,14 @@ const processRendererInput = new NativeCallback(operation => {
 keepAlive.push(processRendererInput);
 Interceptor.replace(address(0x47eaf5), processRendererInput);
 
+let timingTickCalls = 0;
 const timingTick = new NativeCallback(() => {
-  const value = (0x1000 + currentVector.variant * 7) >>> 0;
+  let value = (0x1000 + currentVector.variant * 7) >>> 0;
+  if (currentVector.function === 0x0042c733) {
+    const ticks = [0x100, 0x100, 0x106, 0x200, 0x206, 0x300];
+    value = ticks[Math.min(timingTickCalls, 5)];
+  }
+  ++timingTickCalls;
   appendEvent('tick:' + hex32(value));
   return value;
 }, 'uint', [], 'mscdecl');
@@ -185,10 +198,12 @@ const originalCursorWindowState = new NativeFunction(
 const cursorWindowState = new NativeCallback((object, window) => {
   const functionAddress = currentVector.function;
   if (functionAddress !== 0x0042c56b &&
-      functionAddress !== 0x0042c600) {
+      functionAddress !== 0x0042c600 &&
+      functionAddress !== 0x0042c646 &&
+      functionAddress !== 0x0042c733) {
     return originalCursorWindowState(object, window);
   }
-  const sequences = {
+  let sequences = {
     0: [0, 0, 0, 0],
     1: [1, 0, 0, 0],
     2: [2, 0, 0, 0],
@@ -197,6 +212,20 @@ const cursorWindowState = new NativeCallback((object, window) => {
     5: [3, 1, 0, 0],
     6: [4, 2, 6, 0],
   };
+  if (functionAddress === 0x0042c646) {
+    sequences = {
+      0: [0, 0, 0, 0],
+      1: [1, 0, 0, 0],
+      2: [0, 1, 0, 0],
+      3: [0, 1, 0, 0],
+      4: [0, 1, 0, 0],
+      5: [0, 0, 1, 0],
+      6: [0, 1, 0, 0],
+    };
+  }
+  if (functionAddress === 0x0042c733) {
+    sequences = {0: [0, 0, 1, 0]};
+  }
   const sequence = sequences[currentVector.variant] || sequences[0];
   const index = Math.min(cursorWindowStateCalls, 3);
   ++cursorWindowStateCalls;
@@ -205,6 +234,18 @@ const cursorWindowState = new NativeCallback((object, window) => {
 }, 'uint', ['pointer', 'pointer'], 'thiscall');
 keepAlive.push(originalCursorWindowState, cursorWindowState);
 Interceptor.replace(address(0x4263c5), cursorWindowState);
+
+const originalWaitForTiming = new NativeFunction(
+    address(0x42c4e0), 'void', [], 'mscdecl');
+const waitForTiming = new NativeCallback(() => {
+  if (currentVector.function === 0x0042c646) {
+    appendEvent('wait');
+    return;
+  }
+  originalWaitForTiming();
+}, 'void', [], 'mscdecl');
+keepAlive.push(originalWaitForTiming, waitForTiming);
+Interceptor.replace(address(0x42c4e0), waitForTiming);
 
 const tileBuffers = [];
 let lastTileBuffer = null;
@@ -302,11 +343,15 @@ for (const vector of vectors) {
   } else if (vector.function === 0x0042c4cb) {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void', ['int'], 'mscdecl');
+  } else if (vector.function === 0x0042c646) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void', ['int'], 'mscdecl');
   } else if (vector.function === 0x0042c56b) {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'uint', [], 'mscdecl');
   } else if (vector.function === 0x0042c557 ||
              vector.function === 0x0042c600 ||
+             vector.function === 0x0042c733 ||
              vector.function === 0x0042c89c) {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void', [], 'mscdecl');
@@ -338,6 +383,7 @@ function run(vector) {
   currentVector = vector;
   events = '';
   cursorWindowStateCalls = 0;
+  timingTickCalls = 0;
   const object = Memory.alloc(0x40);
   const point = Memory.alloc(8);
   seedObject(object, vector.variant);
@@ -417,8 +463,26 @@ function run(vector) {
     tracker.add(0x1c).writeU32(y);
   } else if (vector.function === 0x0042c4cb ||
              vector.function === 0x0042c56b ||
-             vector.function === 0x0042c600) {
+             vector.function === 0x0042c600 ||
+             vector.function === 0x0042c646 ||
+             vector.function === 0x0042c733) {
     address(0x4b1b18).writeU32(0xabcdef01);
+    const active = (0x60001000 + vector.variant * 4) >>> 0;
+    address(0x4b6a68).writeU32(active);
+    address(0x4b5fd8).writeU32(0x61000000);
+    address(0x4b7508).writeU32(0x62000000);
+    address(0x4ac63c).writeU8(
+        vector.function === 0x0042c646 && vector.variant === 4 ? 3 : 0);
+    const tracker = address(0x497fb0);
+    let x = 0x40;
+    let y = 0x20;
+    if (vector.function === 0x0042c646 && vector.variant === 2) y = 0x40;
+    if (vector.function === 0x0042c646 && vector.variant === 4) y = 0x30;
+    if (vector.function === 0x0042c646 && vector.variant === 6) x = 0x100;
+    if (vector.function === 0x0042c733 && vector.variant === 1) y = 0x40;
+    if (vector.function === 0x0042c733 && vector.variant === 2) x = 0x100;
+    tracker.add(0x18).writeU32(x);
+    tracker.add(0x1c).writeU32(y);
   } else if (vector.function === 0x004265ae ||
              vector.function === 0x004265e0) {
     lastTileBuffer = null;
@@ -488,6 +552,11 @@ function run(vector) {
     functions[vector.function](amounts[vector.variant]);
   } else if (vector.function === 0x0042c56b) {
     result = functions[vector.function]() >>> 0;
+  } else if (vector.function === 0x0042c646) {
+    const iterations = [0, 1, 1, 1, 1, 2, 1];
+    functions[vector.function](iterations[vector.variant]);
+  } else if (vector.function === 0x0042c733) {
+    functions[vector.function]();
   }
 
   if (vector.function === 0x004265ae ||
@@ -501,6 +570,10 @@ function run(vector) {
     appendEvent('tracker:' + hex32(fnv1a(address(0x497fb0), 0x28)));
   } else if (vector.function === 0x0042c4cb) {
     appendEvent('deadline:' + hex32(address(0x4b1b18).readU32()));
+  } else if (vector.function === 0x0042c646 ||
+             vector.function === 0x0042c733) {
+    appendEvent('tracker:' + hex32(fnv1a(address(0x497fb0), 0x28)) +
+                ':deadline:' + hex32(address(0x4b1b18).readU32()));
   }
 
   return 'case=' + vector.name +
@@ -634,7 +707,8 @@ def main():
                       '0x004264C1', '0x004265AE', '0x004265E0',
                       '0x0042666A', '0x004266ED', '0x00426728',
                       '0x0042B81B', '0x0042C4CB', '0x0042C557',
-                      '0x0042C56B', '0x0042C600', '0x0042C89C'],
+                      '0x0042C56B', '0x0042C600', '0x0042C646',
+                      '0x0042C733', '0x0042C89C'],
     }, indent=2) + chr(10), encoding='utf-8')
   print(f'PASS: {len(vectors)} mouse input traces match')
   print('output sha256: ' + output_digest)

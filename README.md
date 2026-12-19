@@ -108,14 +108,15 @@ entry initializer passes literal range arguments `0xE` and `0x8`; the recovered
 C++ preserves that exact call and does not reinterpret them as fourteen
 eight-byte objects, which would produce a different final memory layout.
 
-The mouse-input suite adds eighteen differential-verified functions with 90 native
+The mouse-input suite adds twenty differential-verified functions with 100 native
 traces. It covers cursor visibility state, both left and right button
 transition words, captured and packed coordinates, client-to-screen positioning,
 active-window matching, indexed cursor-table selection, client-boundary checks
 the native interaction-state priority order, cursor-to-map-cell translation and
 the complete 80-by-30 overlay buffer, including its fixed backup save and restore
 path, the global cursor-region selector with its mode-dependent reserved height,
-the timing-delay entry points and the cursor interaction wait mapping. Each
+the timing-delay entry points, cursor interaction wait mapping and both
+timing-gated cursor hold/toggle loops. Each
 trace compares the complete `0x40`-byte tracker object, returned
 position offset, tracker, overlay and backup hashes and ordered intercepted
 message-pump, Win32, container, copy and fill calls.

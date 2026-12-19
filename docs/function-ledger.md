@@ -334,6 +334,8 @@
 | `0x0042C557` | Drain renderer messages for operation 2 and pump one window message | `drain_renderer_messages_before_delay_42c557` | `differential-verified` |
 | `0x0042C56B` | Map native cursor interaction states to left `1`, right `2` or inactive `0` after a message pump | `cursor_interaction_code_42c56b` | `differential-verified` |
 | `0x0042C600` | Pump while the mapped cursor interaction code remains nonzero | `wait_for_cursor_interaction_end_42c600` | `differential-verified` |
+| `0x0042C646` | Run delay-bounded cursor hold iterations, interrupting immediately when a button interaction appears | `run_cursor_hold_iterations_42c646` | `differential-verified` |
+| `0x0042C733` | Send a native left-button release and alternate hover cursors `10/11` after the timing gate while reserving cursor `0x0C` for the upper region | `begin_hover_toggle_wait_42c733` | `differential-verified` |
 | `0x0042C89C` | Drain renderer input for operation 1 and pump one window message | `drain_renderer_messages_after_delay_42c89c` | `differential-verified` |
 | `0x00426780` | Initialize selector entry storage and register the fixed reverse-destruction callback | `initialize_selector_entries_and_register_exit_426780` | `differential-verified` |
 | `0x0042678F` | Invoke the native forward range constructor with the fixed literal arguments `0xE` and `0x8` and first-word clearing constructor | `initialize_selector_entries_42678f` | `differential-verified` |
@@ -1311,7 +1313,9 @@ cursor cache, auxiliary-window priority, strict client bounds, the `0x28` versus
 `0x38` mode-3 threshold and the resulting cursor-table selection. The delay
 entry helpers verify renderer queue-drain order, the doubled global timing
 deadline and the exact `1, 2, 5, 6` to left/right interaction mapping used by
-the wait loop.
+the wait loop. The two hold loops also verify send-message order, interruption
+before client probing, left-button toggle timing, final tracker state and cursor
+restoration to index zero.
 
 The start-dialog flow `0x0041BF67` is differential-verified with seven native
 snapshots. It preserves the fixed container extent, byte clear, module and

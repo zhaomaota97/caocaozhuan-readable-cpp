@@ -3,9 +3,9 @@
   "suite": "mouse-input",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "aa93a0a2ef5265db126fd2483d4f0125dc3ac01b2ce7ef455e5e69a81eab64a9",
-  "vectorCount": 90,
-  "outputSha256": "45f4a852d642c87110c25ee962831c57b5fa22cd1610be69523653b5222f37d4",
+  "cxxProbeSha256": "a4f5cb32c4e102f9074742424e086a27e79108cb393b4fbe6791589a2c2c898f",
+  "vectorCount": 100,
+  "outputSha256": "0e40e8364b8e2509d938198ce1183229beaed25baba77b397cc3c4821fd6b9d9",
   "functions": [
     "0x00426066",
     "0x0042608C",
@@ -24,6 +24,8 @@
     "0x0042C557",
     "0x0042C56B",
     "0x0042C600",
+    "0x0042C646",
+    "0x0042C733",
     "0x0042C89C"
   ]
 }

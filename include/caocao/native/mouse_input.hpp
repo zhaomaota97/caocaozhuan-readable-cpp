@@ -15,6 +15,7 @@ using GetClientRectangleEntry = std::int32_t(__stdcall*)(
 using PumpWindowMessageEntry = void(__cdecl*)() noexcept;
 using ProcessRendererInputEntry = void(__cdecl*)(std::int32_t) noexcept;
 using CursorWindowStateEntry = std::uint32_t(__fastcall*)(void*, void*) noexcept;
+using WaitForTimingEntry = void(__cdecl*)() noexcept;
 using CursorTileEntry = std::uint8_t*(__cdecl*)(
     void* container, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept;
@@ -32,6 +33,7 @@ struct MouseInputDependencies {
   PumpWindowMessageEntry pump_window_message;
   ProcessRendererInputEntry process_renderer_input;
   CursorWindowStateEntry cursor_window_state;
+  WaitForTimingEntry wait_for_timing;
   CursorTileEntry cursor_tile;
   FillBytesEntry fill_bytes;
   CursorOverlayBackupEntry cursor_overlay_backup;
@@ -70,5 +72,8 @@ void __cdecl start_global_timing_delay_42c4cb(
     std::int32_t amount) noexcept;
 std::uint32_t __cdecl cursor_interaction_code_42c56b() noexcept;
 void __cdecl wait_for_cursor_interaction_end_42c600() noexcept;
+void __cdecl run_cursor_hold_iterations_42c646(
+    std::int32_t iterations) noexcept;
+void __cdecl begin_hover_toggle_wait_42c733() noexcept;
 
 }  // namespace caocao::native

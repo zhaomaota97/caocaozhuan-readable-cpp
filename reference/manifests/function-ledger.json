@@ -22650,8 +22650,8 @@
         "bytes": 237,
         "calleeCount": 12,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/mouse_input.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0042c646"
       },
       {
@@ -22659,8 +22659,8 @@
         "bytes": 293,
         "calleeCount": 13,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/mouse_input.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0042c733"
       },
       {
