@@ -1504,6 +1504,31 @@ std::uint8_t grid_byte_45c57a(
   return load_u8(object, index + 0x0aU);
 }
 
+void initialize_primary_checkerboard_451c2a(
+    void* object, std::uint32_t value) noexcept {
+  const auto fill = static_cast<std::uint8_t>(value);
+  store_u8(object, 0x6c, fill);
+  for (std::uint32_t row = 0; row < 0x30U; ++row) {
+    for (std::uint32_t column = 0; column < 0x30U; ++column) {
+      store_u8(object, row * 0x30U + column + 0x6fU,
+               (row + column) % 2U == 0U ? fill : 0U);
+    }
+  }
+}
+
+void initialize_secondary_checkerboard_451cea(
+    void* object, std::uint32_t value) noexcept {
+  const auto stored = static_cast<std::uint8_t>(value);
+  store_u8(object, 0x6d, stored);
+  const auto fill = stored == 0 ? std::uint8_t{0x1f} : stored;
+  for (std::uint32_t row = 0; row < 0x30U; ++row) {
+    for (std::uint32_t column = 0; column < 0x30U; ++column) {
+      store_u8(object, row * 0x30U + column + 0x96fU,
+               (row + column) % 2U == 0U ? fill : 0U);
+    }
+  }
+}
+
 std::uint16_t classify_direction_42855f(
     std::int16_t x1, std::int16_t y1,
     std::int16_t x2, std::int16_t y2) noexcept {

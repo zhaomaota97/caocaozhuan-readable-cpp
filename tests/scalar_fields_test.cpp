@@ -1,4 +1,5 @@
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 
 #include <array>
@@ -43,6 +44,28 @@ int main() {
   expect_equal(classify_direction_42855f(0, 0, 0, 0), 3U);
   expect_equal(classify_direction_42855f(
                    std::int16_t{32767}, 0, std::int16_t{-32768}, 1), 3U);
+
+  object.fill(0xcc);
+  put_u32(object, 0x64, 0xa1b2c3d4U);
+  expect_equal(field_u32_451c19(object.data()), 0xa1b2c3d4U);
+  initialize_primary_checkerboard_451c2a(object.data(), 0x123456a5U);
+  expect_byte(object, 0x6c, 0xa5);
+  expect_byte(object, 0x6f, 0xa5);
+  expect_byte(object, 0x70, 0x00);
+  expect_byte(object, 0x6f + 0x30 + 1, 0xa5);
+  expect_byte(object, 0x6f + 0x8ff, 0xa5);
+
+  object.fill(0xcc);
+  initialize_secondary_checkerboard_451cea(object.data(), 0);
+  expect_byte(object, 0x6d, 0x00);
+  expect_byte(object, 0x96f, 0x1f);
+  expect_byte(object, 0x970, 0x00);
+  expect_byte(object, 0x96f + 0x30 + 1, 0x1f);
+  expect_byte(object, 0x96f + 0x8ff, 0x1f);
+  initialize_secondary_checkerboard_451cea(object.data(), 0x1234565aU);
+  expect_byte(object, 0x6d, 0x5a);
+  expect_byte(object, 0x96f, 0x5a);
+  expect_byte(object, 0x970, 0x00);
 
   if (clear_first_u32_403320(object.data()) != object.data()) std::abort();
   expect_byte(object, 0x00, 0x00);

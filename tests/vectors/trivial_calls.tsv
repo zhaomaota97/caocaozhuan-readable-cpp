@@ -2205,3 +2205,9 @@ direction-west-tie-42855f	0x0042855F	0xA	0xA	0	0
 direction-same-point-42855f	0x0042855F	0	0	0	0
 direction-wrapped-delta-42855f	0x0042855F	0x7FFF	0	0x8000	1
 direction-negative-origin-42855f	0x0042855F	0xFFFF	0	0	0xA
+primary-checkerboard-a5-451c2a	0x00451C2A	0xA5	0	0
+primary-checkerboard-low-byte-451c2a	0x00451C2A	0x123456A5	0	0
+primary-checkerboard-zero-451c2a	0x00451C2A	0	0	0
+secondary-checkerboard-5a-451cea	0x00451CEA	0x5A	0	0
+secondary-checkerboard-low-byte-451cea	0x00451CEA	0x123456FC	0	0
+secondary-checkerboard-zero-451cea	0x00451CEA	0	0	0

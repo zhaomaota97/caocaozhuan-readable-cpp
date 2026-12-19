@@ -279,6 +279,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
   void* self = object.data();
   using namespace caocao::native;
   switch (address) {
+    case 0x00451C2A:
+      initialize_primary_checkerboard_451c2a(self, vector.argument0);
+      return {address, kVoid, 0};
+    case 0x00451CEA:
+      initialize_secondary_checkerboard_451cea(self, vector.argument0);
+      return {address, kVoid, 0};
     case 0x004179A5: return {address, kArgumentPointerOffset,
         pointer_delta(reinterpret_cast<std::uintptr_t>(
             copy_text_until_line_marker_4179a5(

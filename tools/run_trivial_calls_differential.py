@@ -26,6 +26,8 @@ OBJECT_SIZE = 0x4000
 CALL_SPECS = {
     0x004179A5: (True, 2, 8, PTR_ARGUMENT0),
     0x0042855F: (False, 4, 0, U16),
+    0x00451C2A: (True, 1, 4, V),
+    0x00451CEA: (True, 1, 4, V),
     0x0040E240: (True, 1, 4, V),
     0x0041799A: (True, 0, 0, V),
     0x0042B510: (True, 0, 0, V),
