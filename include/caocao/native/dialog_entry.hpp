@@ -10,9 +10,15 @@ using DialogBoxParamAEntry = std::intptr_t (__stdcall*)(
 
 void set_dialog_box_param_a_entry(DialogBoxParamAEntry entry) noexcept;
 DialogBoxParamAEntry dialog_box_param_a_entry() noexcept;
-void open_configuration_dialog_4680b2(
-    void* object, void* instance, void* parent) noexcept;
-void open_alternative_dialog_46a9cd(
-    void* object, void* instance, void* parent) noexcept;
+std::intptr_t __fastcall open_configuration_dialog_4680b2(
+    void* object, void*, void* instance, void* parent) noexcept;
+std::intptr_t __fastcall open_alternative_dialog_46a9cd(
+    void* object, void*, void* instance, void* parent) noexcept;
+std::intptr_t __fastcall open_dialog_479f5f(
+    void* object, void*, void* instance, void* parent) noexcept;
+std::intptr_t __fastcall open_dialog_46b799(
+    void* object, void*, void* instance, void* parent) noexcept;
+std::intptr_t __fastcall open_dialog_46c030(
+    void* object, void*, void* instance, void* parent) noexcept;
 
 }  // namespace caocao::native

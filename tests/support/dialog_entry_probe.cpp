@@ -31,6 +31,7 @@ struct DialogCall {
   std::uintptr_t template_name = 0;
   std::uintptr_t procedure = 0;
   std::uintptr_t parameter = 0;
+  std::intptr_t return_value = 0;
 };
 
 DialogCall* active_call = nullptr;
@@ -46,7 +47,7 @@ std::intptr_t __stdcall record_dialog_call(
   call.procedure = reinterpret_cast<std::uintptr_t>(dialog_procedure);
   call.received_object = reinterpret_cast<void*>(parameter);
   call.parameter = static_cast<std::uintptr_t>(parameter);
-  return static_cast<std::intptr_t>(0x12345678U);
+  return call.return_value;
 }
 
 std::uintptr_t parse_hex(const std::string& text) {
@@ -104,32 +105,53 @@ void run_vector(const Vector& vector) {
   call.expected_object = object.data();
   call.expected_instance = vector.instance;
   call.expected_parent = vector.parent;
+  call.return_value = static_cast<std::intptr_t>(vector.return_value);
   active_call = &call;
   const auto instance = reinterpret_cast<void*>(vector.instance);
   const auto parent = reinterpret_cast<void*>(vector.parent);
+  std::intptr_t result = 0;
   if (vector.function == 0x004680b2U) {
-    caocao::native::open_configuration_dialog_4680b2(
-        object.data(), instance, parent);
+    result = caocao::native::open_configuration_dialog_4680b2(
+        object.data(), nullptr, instance, parent);
   } else if (vector.function == 0x0046a9cdU) {
-    caocao::native::open_alternative_dialog_46a9cd(
-        object.data(), instance, parent);
+    result = caocao::native::open_alternative_dialog_46a9cd(
+        object.data(), nullptr, instance, parent);
+  } else if (vector.function == 0x00479f5fU) {
+    result = caocao::native::open_dialog_479f5f(
+        object.data(), nullptr, instance, parent);
+  } else if (vector.function == 0x0046b799U) {
+    result = caocao::native::open_dialog_46b799(
+        object.data(), nullptr, instance, parent);
+  } else if (vector.function == 0x0046c030U) {
+    result = caocao::native::open_dialog_46c030(
+        object.data(), nullptr, instance, parent);
   } else {
     throw std::runtime_error("unknown vector function: " + vector.name);
   }
   active_call = nullptr;
   caocao::native::set_dialog_box_param_a_entry(previous);
 
-  const auto field_offset =
-      vector.function == 0x004680b2U ? 0x54U : 0x04U;
+  const auto field_offset = vector.function == 0x004680b2U ? 0x54U :
+      vector.function == 0x00479f5fU ? 0x50U : 0x04U;
   std::uintptr_t stored_parent = 0;
   std::memcpy(&stored_parent, object.data() + field_offset,
               sizeof(stored_parent));
-  const auto expected_template =
-      vector.function == 0x004680b2U ? 0x145U : 0x147U;
-  const auto expected_procedure =
-      vector.function == 0x004680b2U ? 0x0046d00bU : 0x0046ce1cU;
+  std::uint32_t expected_template = 0;
+  std::uint32_t expected_procedure = 0;
+  switch (vector.function) {
+    case 0x004680b2U: expected_template = 0x145U; expected_procedure = 0x0046d00bU; break;
+    case 0x0046a9cdU: expected_template = 0x147U; expected_procedure = 0x0046ce1cU; break;
+    case 0x00479f5fU: expected_template = 0x0baU; expected_procedure = 0x0047ae9cU; break;
+    case 0x0046b799U: expected_template = 0x149U; expected_procedure = 0x0046cea9U; break;
+    case 0x0046c030U: expected_template = 0x148U; expected_procedure = 0x0046cf36U; break;
+    default: break;
+  }
 
-  std::cout << "name=" << vector.name << " field=";
+  std::cout << "name=" << vector.name << " result=";
+  print_hex(static_cast<std::uint32_t>(result));
+  std::cout << " expected=";
+  print_hex(static_cast<std::uint32_t>(vector.return_value));
+  std::cout << " field=";
   print_hex(static_cast<std::uint32_t>(stored_parent));
   std::cout << " calls=" << call.calls << " instance="
             << (reinterpret_cast<std::uintptr_t>(call.received_instance) ==

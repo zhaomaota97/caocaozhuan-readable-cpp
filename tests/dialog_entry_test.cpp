@@ -26,6 +26,7 @@ struct CapturedCall {
   std::uintptr_t procedure = 0;
   void* parameter = nullptr;
   std::uint32_t count = 0;
+  std::intptr_t return_value = -1;
 };
 
 CapturedCall captured;
@@ -39,7 +40,7 @@ std::intptr_t __stdcall capture_dialog_call(
   captured.procedure = reinterpret_cast<std::uintptr_t>(dialog_procedure);
   captured.parameter = reinterpret_cast<void*>(parameter);
   captured.count += 1U;
-  return -1;
+  return captured.return_value;
 }
 
 std::uintptr_t load_pointer(
@@ -61,7 +62,10 @@ int main() {
   alignas(4) std::array<std::uint8_t, 0x100> object{};
   const auto instance = reinterpret_cast<void*>(0x12340000U);
   const auto parent = reinterpret_cast<void*>(0x23450000U);
-  open_configuration_dialog_4680b2(object.data(), instance, parent);
+  const auto configuration_result = open_configuration_dialog_4680b2(
+      object.data(), nullptr, instance, parent);
+  expect_equal(static_cast<std::uintptr_t>(configuration_result),
+               static_cast<std::uintptr_t>(-1));
   expect_equal(load_pointer(object, 0x54),
                reinterpret_cast<std::uintptr_t>(parent));
   expect_equal(captured.count, 1U);
@@ -75,7 +79,10 @@ int main() {
                reinterpret_cast<std::uintptr_t>(object.data()));
 
   captured = {};
-  open_alternative_dialog_46a9cd(object.data(), instance, nullptr);
+  const auto alternative_result = open_alternative_dialog_46a9cd(
+      object.data(), nullptr, instance, nullptr);
+  expect_equal(static_cast<std::uintptr_t>(alternative_result),
+               static_cast<std::uintptr_t>(-1));
   expect_equal(load_pointer(object, 0x04), 0U);
   expect_equal(captured.count, 1U);
   expect_equal(reinterpret_cast<std::uintptr_t>(captured.instance),
@@ -85,6 +92,38 @@ int main() {
   expect_equal(captured.procedure, 0x0046ce1cU);
   expect_equal(reinterpret_cast<std::uintptr_t>(captured.parameter),
                reinterpret_cast<std::uintptr_t>(object.data()));
+
+  captured = {};
+  captured.return_value = 0x24681357;
+  const auto dialog_479f5f_result = open_dialog_479f5f(
+      object.data(), nullptr, instance, parent);
+  expect_equal(load_pointer(object, 0x50),
+               reinterpret_cast<std::uintptr_t>(parent));
+  expect_equal(captured.template_name, 0x0baU);
+  expect_equal(captured.procedure, 0x0047ae9cU);
+  expect_equal(static_cast<std::uintptr_t>(dialog_479f5f_result),
+               0x24681357U);
+
+  captured = {};
+  captured.return_value = -2;
+  const auto dialog_46b799_result = open_dialog_46b799(
+      object.data(), nullptr, instance, parent);
+  expect_equal(load_pointer(object, 0x04),
+               reinterpret_cast<std::uintptr_t>(parent));
+  expect_equal(captured.template_name, 0x149U);
+  expect_equal(captured.procedure, 0x0046cea9U);
+  expect_equal(static_cast<std::uintptr_t>(dialog_46b799_result),
+               static_cast<std::uintptr_t>(-2));
+
+  captured = {};
+  captured.return_value = 0x10203040;
+  const auto dialog_46c030_result = open_dialog_46c030(
+      object.data(), nullptr, instance, nullptr);
+  expect_equal(load_pointer(object, 0x04), 0U);
+  expect_equal(captured.template_name, 0x148U);
+  expect_equal(captured.procedure, 0x0046cf36U);
+  expect_equal(static_cast<std::uintptr_t>(dialog_46c030_result),
+               0x10203040U);
 
   set_dialog_box_param_a_entry(previous);
   return 0;

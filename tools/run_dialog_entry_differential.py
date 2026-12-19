@@ -118,6 +118,9 @@ function makeWrapper(address, argc, calleeCleanup) {
 
 const configuration = makeWrapper(0x4680B2, 2, 8);
 const alternative = makeWrapper(0x46A9CD, 2, 8);
+const dialog479f5f = makeWrapper(0x479F5F, 2, 8);
+const dialog46b799 = makeWrapper(0x46B799, 2, 8);
+const dialog46c030 = makeWrapper(0x46C030, 2, 8);
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -133,22 +136,41 @@ function snapshot(vector) {
   captured.parameter = 0;
   const object = Memory.alloc(0x100);
   object.writeByteArray(Array(0x100).fill(0));
+  let result = 0;
   if (vector.function === 0x004680B2) {
-    configuration(object, vector.instance, vector.parent,
-                  0, 0, 0, 0, 0);
+    result = configuration(object, vector.instance, vector.parent,
+                           0, 0, 0, 0, 0);
   } else if (vector.function === 0x0046A9CD) {
-    alternative(object, vector.instance, vector.parent,
-                0, 0, 0, 0, 0);
+    result = alternative(object, vector.instance, vector.parent,
+                         0, 0, 0, 0, 0);
+  } else if (vector.function === 0x00479F5F) {
+    result = dialog479f5f(object, vector.instance, vector.parent,
+                          0, 0, 0, 0, 0);
+  } else if (vector.function === 0x0046B799) {
+    result = dialog46b799(object, vector.instance, vector.parent,
+                          0, 0, 0, 0, 0);
+  } else if (vector.function === 0x0046C030) {
+    result = dialog46c030(object, vector.instance, vector.parent,
+                          0, 0, 0, 0, 0);
   } else {
     throw new Error('unknown vector function: ' + vector.name);
   }
-  const fieldOffset = vector.function === 0x004680B2 ? 0x54 : 0x04;
+  const fieldOffset = vector.function === 0x004680B2 ? 0x54 :
+      vector.function === 0x00479F5F ? 0x50 : 0x04;
   const field = object.add(fieldOffset).readU32();
-  const expectedTemplate = vector.function === 0x004680B2 ? 0x145 : 0x147;
-  const expectedProcedure =
-      vector.function === 0x004680B2 ? 0x0046D00B : 0x0046CE1C;
+  const expected = {
+    0x004680B2: [0x145, 0x0046D00B],
+    0x0046A9CD: [0x147, 0x0046CE1C],
+    0x00479F5F: [0x0BA, 0x0047AE9C],
+    0x0046B799: [0x149, 0x0046CEA9],
+    0x0046C030: [0x148, 0x0046CF36],
+  }[vector.function];
+  const expectedTemplate = expected[0];
+  const expectedProcedure = expected[1];
   keepAlive.push(object);
-  return `name=${vector.name} field=${hex8(field)} calls=${captured.calls} ` +
+  return `name=${vector.name} result=${hex8(result)} ` +
+         `expected=${hex8(vector.return_value)} field=${hex8(field)} ` +
+         `calls=${captured.calls} ` +
          `instance=${captured.instance === vector.instance ? 1 : 0} ` +
          `parent=${captured.parent === vector.parent ? 1 : 0} ` +
          `object=${captured.parameter === object.toUInt32() ? 1 : 0} ` +
@@ -295,7 +317,8 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x004680B2', '0x0046A9CD'],
+            'functions': ['0x004680B2', '0x0046A9CD', '0x00479F5F',
+                          '0x0046B799', '0x0046C030'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} dialog entry snapshots match')
     print('output sha256: ' + output_digest)

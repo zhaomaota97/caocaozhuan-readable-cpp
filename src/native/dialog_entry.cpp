@@ -27,12 +27,19 @@ void store_pointer_field(void* object, std::size_t offset, void* value) noexcept
   std::memcpy(storage, &value, sizeof(value));
 }
 
-void invoke_dialog_entry(
+void* load_pointer_field(void* object, std::size_t offset) noexcept {
+  void* value = nullptr;
+  const auto storage = static_cast<const std::uint8_t*>(object) + offset;
+  std::memcpy(&value, storage, sizeof(value));
+  return value;
+}
+
+std::intptr_t invoke_dialog_entry(
     void* object, void* instance, void* parent, std::uint32_t resource,
     std::uint32_t dialog_procedure) noexcept {
   const auto entry = current_entry;
-  if (entry == nullptr) return;
-  (void)entry(
+  if (entry == nullptr) return 0;
+  return entry(
       instance,
       reinterpret_cast<const char*>(static_cast<std::uintptr_t>(resource)),
       parent,
@@ -50,16 +57,44 @@ DialogBoxParamAEntry dialog_box_param_a_entry() noexcept {
   return current_entry;
 }
 
-void open_configuration_dialog_4680b2(
-    void* object, void* instance, void* parent) noexcept {
+std::intptr_t __fastcall open_configuration_dialog_4680b2(
+    void* object, void*, void* instance, void* parent) noexcept {
   store_pointer_field(object, 0x54U, parent);
-  invoke_dialog_entry(object, instance, parent, 0x145U, 0x0046d00bU);
+  return invoke_dialog_entry(
+      object, instance, load_pointer_field(object, 0x54U), 0x145U,
+      0x0046d00bU);
 }
 
-void open_alternative_dialog_46a9cd(
-    void* object, void* instance, void* parent) noexcept {
+std::intptr_t __fastcall open_alternative_dialog_46a9cd(
+    void* object, void*, void* instance, void* parent) noexcept {
   store_pointer_field(object, 0x04U, parent);
-  invoke_dialog_entry(object, instance, parent, 0x147U, 0x0046ce1cU);
+  return invoke_dialog_entry(
+      object, instance, load_pointer_field(object, 0x04U), 0x147U,
+      0x0046ce1cU);
+}
+
+std::intptr_t __fastcall open_dialog_479f5f(
+    void* object, void*, void* instance, void* parent) noexcept {
+  store_pointer_field(object, 0x50U, parent);
+  return invoke_dialog_entry(
+      object, instance, load_pointer_field(object, 0x50U), 0x0baU,
+      0x0047ae9cU);
+}
+
+std::intptr_t __fastcall open_dialog_46b799(
+    void* object, void*, void* instance, void* parent) noexcept {
+  store_pointer_field(object, 0x04U, parent);
+  return invoke_dialog_entry(
+      object, instance, load_pointer_field(object, 0x04U), 0x149U,
+      0x0046cea9U);
+}
+
+std::intptr_t __fastcall open_dialog_46c030(
+    void* object, void*, void* instance, void* parent) noexcept {
+  store_pointer_field(object, 0x04U, parent);
+  return invoke_dialog_entry(
+      object, instance, load_pointer_field(object, 0x04U), 0x148U,
+      0x0046cf36U);
 }
 
 }  // namespace caocao::native

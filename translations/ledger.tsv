@@ -994,3 +994,6 @@ address	state	source	behaviour
 0x00425BA0	differential-verified	src/native/cursor_lifecycle.cpp	Destroy the secondary surface cursor table through fixed holder 0x00497FB0 and preserve the effective loop-completion result
 0x00425BAF	differential-verified	src/native/cursor_lifecycle.cpp	Forward the current holder to the 24-entry cursor destruction loop and preserve its effective result
 0x00425FA8	differential-verified	src/native/cursor_lifecycle.cpp	Destroy exactly the 24 cursor handles at fixed table 0x00497FF0 in order and leave EAX at the completion counter 24
+0x00479F5F	differential-verified	src/native/dialog_entry.cpp	Store the parent at object offset 0x50 and open dialog resource 0xBA with procedure 0x47AE9C, this as LPARAM and the native return value
+0x0046B799	differential-verified	src/native/dialog_entry.cpp	Store the parent at object offset 0x04 and open dialog resource 0x149 with procedure 0x46CEA9, this as LPARAM and the native return value
+0x0046C030	differential-verified	src/native/dialog_entry.cpp	Store the parent at object offset 0x04 and open dialog resource 0x148 with procedure 0x46CF36, this as LPARAM and the native return value
