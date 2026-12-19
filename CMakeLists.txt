@@ -218,6 +218,17 @@ if(BUILD_TESTING)
     tests/support/surface_horizontal_line_probe.cpp)
   target_link_libraries(surface_horizontal_line_probe PRIVATE caocao_core)
 
+  add_executable(surface_vertical_line_test
+    tests/surface_vertical_line_test.cpp)
+  target_link_libraries(surface_vertical_line_test PRIVATE caocao_core)
+  target_compile_definitions(surface_vertical_line_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME surface_vertical_line COMMAND surface_vertical_line_test)
+
+  add_executable(surface_vertical_line_probe
+    tests/support/surface_vertical_line_probe.cpp)
+  target_link_libraries(surface_vertical_line_probe PRIVATE caocao_core)
+
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 

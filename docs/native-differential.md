@@ -340,3 +340,16 @@ python tools/run_surface_horizontal_line_differential.py `
   --cxx-probe build-win32\Release\surface_horizontal_line_probe.exe `
   --output verification\native-surface-horizontal-line.json
 ```
+
+The surface-vertical-line suite covers `0x0047D89B`. The same fourteen-state
+matrix also verifies each selected surface's row stride at `0x004BA570`, the
+pointer-based vertical span ABI, orientation and the absence of an internal
+dirty-rectangle update:
+
+```powershell
+python tools/run_surface_vertical_line_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_vertical_line_probe.exe `
+  --output verification\native-surface-vertical-line.json
+```

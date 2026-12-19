@@ -704,6 +704,7 @@ address	state	source	behaviour
 0x00480788	differential-verified	src/native/pixel_operations.cpp	Stretch palette bytes in paired-word or single-byte mode when global 0x4BCC3C is one
 0x0047D723	differential-verified	src/native/game_globals.cpp	Expand sixteen palette bits using the selected surface mode and primary or tail colors
 0x0047D77B	differential-verified	src/native/game_globals.cpp	Draw a horizontal native surface span using the selected state, mode, palette mask, offsets and orientation
+0x0047D89B	differential-verified	src/native/game_globals.cpp	Draw a vertical native surface span with the selected row stride, state, mode, palette mask, offsets and orientation
 0x00483BC0	differential-verified	src/native/startup_heap.cpp	Create the private heap and tear it down when private-heap initialization fails
 0x00483EA0	differential-verified	src/native/startup_heap.cpp	Initialize or append a four-MiB private heap region and its descriptor and page tables
 0x00481000	differential-verified	src/native/game_globals.cpp	Dispatch the optional heap allocation retry callback and normalize its result to one or zero
