@@ -6,10 +6,17 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 namespace {
 void check(std::uint32_t actual, std::uint32_t expected) {
   if (actual != expected) std::abort();
+}
+
+std::uint16_t read_word(const std::uint8_t* bytes) {
+  std::uint16_t value = 0;
+  std::memcpy(&value, bytes, sizeof(value));
+  return value;
 }
 }  // namespace
 
@@ -84,6 +91,23 @@ int main() {
   seed_differential_game_status_state(0x00427e77U, 3U);
   select_status_objects_427e77();
   check(selected_status_object_count_498074(), 0x40U);
+
+  seed_differential_game_status_state(0x00427c37U, 0U);
+  sort_status_objects_427c37();
+  check(selected_status_object_count_498074(), 0U);
+
+  seed_differential_game_status_state(0x00427c37U, 1U);
+  sort_status_objects_427c37();
+  state = game_status_snapshot();
+  check(selected_status_object_count_498074(), 4U);
+  check(state.selected_object_offsets_49efc0[0], 0x00c0U);
+  check(state.selected_object_offsets_49efc0[1], 0x0040U);
+  check(state.selected_object_offsets_49efc0[2], 0x0000U);
+  check(state.selected_object_offsets_49efc0[3], 0x0080U);
+  check(read_word(state.objects_49cf68.data() + 0x00U + 0x26U), 0x0022U);
+  check(read_word(state.objects_49cf68.data() + 0x40U + 0x26U), 0x0008U);
+  check(read_word(state.objects_49cf68.data() + 0x80U + 0x26U), 0x005bU);
+  check(read_word(state.objects_49cf68.data() + 0xc0U + 0x26U), 0x0111U);
 
   set_differential_global_value(0x00498070U, 0x00000003U);
   check(allocate_first_clear_bit_4284c5(), 2U);

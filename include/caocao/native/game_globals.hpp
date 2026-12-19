@@ -484,6 +484,9 @@ void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
 void initialize_triangle_table_427b5c() noexcept;
 const TriangleTable& triangle_table_snapshot() noexcept;
+std::uint16_t triangle_table_value_498080(std::size_t index) noexcept;
+void set_triangle_table_value_498080(std::size_t index,
+                                     std::uint16_t value) noexcept;
 GlobalStateSnapshot global_state_snapshot() noexcept;
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept;
 

@@ -4,6 +4,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstring>
 
@@ -89,6 +90,46 @@ void select_status_objects_427e77() noexcept {
     }
   }
   set_selected_status_object_count_498074(count);
+}
+
+void sort_status_objects_427c37() noexcept {
+  const auto count = std::min<std::size_t>(
+      selected_status_object_count_498074(), kObjectCount);
+  for (std::size_t index = 0; index < count; ++index) {
+    const auto offset = selected_object_offsets_49efc0[index];
+    auto* object = objects_49cf68.data() + offset;
+    store_u16_42ad50(
+        object, static_cast<std::uint16_t>(
+                    field_u16_42adf0(object) + 0x10U));
+  }
+
+  for (std::size_t index = 0; index < count; ++index) {
+    auto current_offset = selected_object_offsets_49efc0[index];
+    auto* current = objects_49cf68.data() + current_offset;
+    auto current_score = triangle_table_value_498080(
+        static_cast<std::size_t>(field_u16_42add0(current)) * 100U +
+        field_u16_42aa20(current));
+    for (std::size_t candidate_index = index + 1U;
+         candidate_index < count; ++candidate_index) {
+      const auto candidate_offset =
+          selected_object_offsets_49efc0[candidate_index];
+      auto* candidate = objects_49cf68.data() + candidate_offset;
+      const auto candidate_score = triangle_table_value_498080(
+          static_cast<std::size_t>(field_u16_42add0(candidate)) * 100U +
+          field_u16_42aa20(candidate));
+      const bool precedes =
+          candidate_score < current_score ||
+          (candidate_score == current_score &&
+           field_u16_42ad70(candidate) < field_u16_42ad70(current));
+      if (precedes) {
+        selected_object_offsets_49efc0[index] = candidate_offset;
+        selected_object_offsets_49efc0[candidate_index] = current_offset;
+        current_offset = candidate_offset;
+        current = candidate;
+        current_score = candidate_score;
+      }
+    }
+  }
 }
 
 void reduce_status_word_table_427f8e() noexcept {
@@ -186,6 +227,36 @@ void seed_differential_game_status_state(std::uint32_t function_address,
       }
     }
     set_selected_status_object_count_498074(0x8074U);
+    return;
+  }
+
+  if (function_address == 0x00427c37U) {
+    for (std::size_t index = 0; index < 10000U; ++index) {
+      set_triangle_table_value_498080(
+          index, static_cast<std::uint16_t>(index * 37U + 0x1234U));
+    }
+    if (variant == 1U) {
+      const std::uint16_t fields[][4] = {
+          {3U, 2U, 0x0012U, 0U},
+          {4U, 1U, 0xfff8U, 0U},
+          {3U, 2U, 0x004bU, 0U},
+          {0U, 0U, 0x0101U, 0U},
+      };
+      for (std::size_t index = 0; index < 4U; ++index) {
+        std::uint8_t* object = objects_49cf68.data() + index * kObjectStride;
+        std::memcpy(object + 0x04U, &fields[index][0], sizeof(std::uint16_t));
+        std::memcpy(object + 0x06U, &fields[index][1], sizeof(std::uint16_t));
+        std::memcpy(object + 0x08U, &fields[index][2], sizeof(std::uint16_t));
+        std::memcpy(object + 0x26U, &fields[index][3], sizeof(std::uint16_t));
+      }
+      selected_object_offsets_49efc0[0] = 0x0000U;
+      selected_object_offsets_49efc0[1] = 0x00c0U;
+      selected_object_offsets_49efc0[2] = 0x0040U;
+      selected_object_offsets_49efc0[3] = 0x0080U;
+      set_selected_status_object_count_498074(4U);
+    } else {
+      set_selected_status_object_count_498074(0U);
+    }
     return;
   }
 

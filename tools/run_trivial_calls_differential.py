@@ -307,6 +307,7 @@ CALL_SPECS = {
     0x004284C5: (False, 0, 0, U16),
     0x00427040: (False, 0, 0, U16),
     0x00427E77: (False, 0, 0, V),
+    0x00427C37: (False, 0, 0, V),
     0x0040B8B0: (True, 0, 0, U8),
     0x0040E230: (True, 0, 0, U32),
     0x0040E2B0: (True, 0, 0, U32),
@@ -875,7 +876,7 @@ function seedGameStatus(vector) {
   if (vector.address !== 0x426F52 && vector.address !== 0x426BD5 &&
       vector.address !== 0x426C32 && vector.address !== 0x413652 &&
       vector.address !== 0x427040 && vector.address !== 0x426FF1 &&
-      vector.address !== 0x427E77) return;
+      vector.address !== 0x427E77 && vector.address !== 0x427C37) return;
   const state = moduleBase.add(0x49EFB0 - 0x400000);
   const ages = moduleBase.add(0x498060 - 0x400000);
   const objects = moduleBase.add(0x49CF68 - 0x400000);
@@ -903,6 +904,35 @@ function seedGameStatus(vector) {
       objects.add(2 * 0x40 + 0x28).writeU16(0x8000);
       objects.add(3 * 0x40 + 0x28).writeU16(0x0001);
       objects.add(4 * 0x40 + 0x28).writeU16(0x8004);
+    }
+    return;
+  }
+
+  if (vector.address === 0x427C37) {
+    const triangle = moduleBase.add(0x498080 - 0x400000);
+    for (let index = 0; index < 10000; index++) {
+      triangle.add(index * 2).writeU16(
+          (index * 37 + 0x1234) & 0xffff);
+    }
+    if (vector.argument1 === 1) {
+      const fields = [
+        [3, 2, 0x0012], [4, 1, 0xfff8],
+        [3, 2, 0x004b], [0, 0, 0x0101]];
+      for (let index = 0; index < fields.length; index++) {
+        const object = objects.add(index * 0x40);
+        object.add(0x04).writeU16(fields[index][0]);
+        object.add(0x06).writeU16(fields[index][1]);
+        object.add(0x08).writeU16(fields[index][2]);
+        object.add(0x26).writeU16(0);
+      }
+      const selected = moduleBase.add(0x49EFC0 - 0x400000);
+      for (const [index, offset] of [
+          [0, 0x0000], [1, 0x00C0], [2, 0x0040], [3, 0x0080]]) {
+        selected.add(index * 4).writePointer(objects.add(offset));
+      }
+      moduleBase.add(0x498074 - 0x400000).writeU16(4);
+    } else {
+      moduleBase.add(0x498074 - 0x400000).writeU16(0);
     }
     return;
   }
@@ -1662,7 +1692,7 @@ function snapshot(vector, invokeFunction = true) {
   if (vector.address === 0x426F52 || vector.address === 0x426BD5 ||
       vector.address === 0x426C32 || vector.address === 0x413652 ||
       vector.address === 0x427040 || vector.address === 0x426FF1 ||
-      vector.address === 0x427E77) {
+      vector.address === 0x427E77 || vector.address === 0x427C37) {
     for (let index = 0; index < 15; index++) {
       memory += moduleBase.add(0x49EFB0 - 0x400000 + index).readU8()
           .toString(16).padStart(2, '0');
@@ -1677,7 +1707,7 @@ function snapshot(vector, invokeFunction = true) {
     }
     memory += moduleBase.add(0x49CEE4 - 0x400000).readU16()
         .toString(16).padStart(4, '0');
-    if (vector.address === 0x427E77) {
+    if (vector.address === 0x427E77 || vector.address === 0x427C37) {
       const count = moduleBase.add(0x498074 - 0x400000).readU16();
       for (let index = 0; index < count; index++) {
         const selected = ptr(moduleBase.add(

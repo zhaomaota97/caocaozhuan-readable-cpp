@@ -919,6 +919,19 @@ const TriangleTable& triangle_table_snapshot() noexcept {
   return global_triangle_table_498080;
 }
 
+std::uint16_t triangle_table_value_498080(std::size_t index) noexcept {
+  return index < global_triangle_table_498080.size()
+             ? static_cast<std::uint16_t>(global_triangle_table_498080[index])
+             : 0U;
+}
+
+void set_triangle_table_value_498080(std::size_t index,
+                                     std::uint16_t value) noexcept {
+  if (index < global_triangle_table_498080.size()) {
+    global_triangle_table_498080[index] = static_cast<std::int16_t>(value);
+  }
+}
+
 void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept {
   global_4ac63c = value;
 }
