@@ -83,7 +83,7 @@ void clear_global_492e08() noexcept;
 void clear_global_4ae4bc() noexcept;
 std::uint16_t read_global_4b0770() noexcept;
 void write_global_4b0770(std::uint16_t value) noexcept;
-void discard_global_word_4b0772() noexcept;
+std::uint16_t read_global_word_4b0772() noexcept;
 void initialize_global_pair_4b69b0() noexcept;
 void clear_global_byte_4ae4b8_42b302() noexcept;
 void clear_global_byte_4aab90_42b31b() noexcept;
@@ -102,6 +102,7 @@ std::uint32_t match_one_and_global_word_41f480(
 std::uint32_t global_497ae0_is_not_ffff() noexcept;
 void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept;
 void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept;
+std::uint8_t read_global_byte_4ac63c() noexcept;
 bool global_byte_4ac63c_equals_3_40b922() noexcept;
 std::uint32_t coordinate_within_global_limits_435cd1(
     const std::uint8_t* coordinate) noexcept;

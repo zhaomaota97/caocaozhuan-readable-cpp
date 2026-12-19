@@ -37,8 +37,9 @@ int main() {
                      expected_signed_hex.data()) == 0);
 
   std::array<std::uint8_t, 16> forwarding_format{};
-  format_signed_radix_4758d0(
-      0xffffffffU, forwarding_format.data(), 10);
+  expect(format_signed_radix_4758d0(
+             0xffffffffU, forwarding_format.data(), 10) ==
+         forwarding_format.data());
   expect(std::strcmp(reinterpret_cast<const char*>(forwarding_format.data()),
                      expected_signed_negative.data()) == 0);
 

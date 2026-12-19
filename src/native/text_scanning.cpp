@@ -29,10 +29,10 @@ std::uint8_t* format_signed_radix_47fbc3(std::uint32_t value,
   return result;
 }
 
-void format_signed_radix_4758d0(std::uint32_t value,
-                                std::uint8_t* output,
-                                std::uint32_t radix) noexcept {
-  (void)format_signed_radix_47fbc3(value, output, radix);
+std::uint8_t* format_signed_radix_4758d0(std::uint32_t value,
+                                         std::uint8_t* output,
+                                         std::uint32_t radix) noexcept {
+  return format_signed_radix_47fbc3(value, output, radix);
 }
 
 char* append_zero_string_47fca0(char* output, const char* source) noexcept {

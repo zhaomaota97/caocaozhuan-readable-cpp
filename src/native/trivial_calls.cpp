@@ -16,7 +16,9 @@ void empty_thiscall_46d42f(const void* object) noexcept { (void)object; }
 void empty_thiscall_47c29f(const void* object) noexcept { (void)object; }
 void empty_thiscall_47c5a9(const void* object) noexcept { (void)object; }
 void empty_cdecl_47f96b() noexcept {}
-void empty_cdecl_40b913() noexcept {}
+std::uint8_t empty_cdecl_40b913() noexcept {
+  return read_global_byte_4ac63c();
+}
 // The following native cleanup entries load a fixed object into ECX and call
 // an empty thiscall. There are no arguments, return values or state changes.
 void empty_cdecl_4195a0() noexcept {}
@@ -51,8 +53,8 @@ void clear_global_492e20_40b118() noexcept { clear_global_492e20(); }
 void clear_global_492e20_40b10e() noexcept { clear_global_492e20_40b118(); }
 void clear_global_492e08_40b592() noexcept { clear_global_492e08(); }
 void clear_global_4ae4bc_42b47f() noexcept { clear_global_4ae4bc(); }
-void discard_word_4b0772_42c88d() noexcept {
-  discard_global_word_4b0772();
+std::uint16_t discard_word_4b0772_42c88d() noexcept {
+  return read_global_word_4b0772();
 }
 void call_cleanup_43334a_433340() noexcept { empty_cdecl_43334a(); }
 void call_cleanup_43515a_435150() noexcept { empty_cdecl_43515a(); }

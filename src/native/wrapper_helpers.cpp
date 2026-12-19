@@ -148,15 +148,15 @@ void* set_word_ffff_and_clear_byte_42b4b0(void* object) noexcept {
   return object;
 }
 
-void query_word_bit_44f860(
+std::uint32_t query_word_bit_44f860(
     const void* object, std::uint32_t value) noexcept {
-  (void)word_bit_and_value_44f7f0(
+  return word_bit_and_value_44f7f0(
       static_cast<const std::uint8_t*>(object) + 0x3d08U, value);
 }
 
-void query_word_bit_44f7d0(
+std::uint32_t query_word_bit_44f7d0(
     const void* object, std::uint32_t value) noexcept {
-  (void)word_bit_and_value_44f7f0(
+  return word_bit_and_value_44f7f0(
       static_cast<const std::uint8_t*>(object) + 0x3d04U, value);
 }
 

@@ -20,9 +20,9 @@ std::uint16_t round_up_word_multiple_4269a5(
 // table matches the low word of the argument.
 std::uint16_t find_state_slot_426efe(std::uint32_t value) noexcept;
 
-// Native function 0x0042702E. Queries the state-table sentinel and discards
-// the returned index.
-void query_state_slot_sentinel_42702e() noexcept;
+// Native function 0x0042702E. Queries the state-table sentinel and returns
+// the matching index, or 15 when it is absent.
+std::uint16_t query_state_slot_sentinel_42702e() noexcept;
 
 // Native function 0x00479694. Searches the fixed 512-entry dword table and
 // returns 0xFFFF when the value is absent.
@@ -35,8 +35,8 @@ bool font_attribute_test_482f90(
     std::uint32_t required_bits) noexcept;
 
 // Native function 0x00482F70. Tests the low indexed font attribute byte with
-// a zero mask word and required mask 0x04, then discards the predicate result.
-void test_low_font_attribute_482f70(std::uint32_t encoded_index) noexcept;
+// a zero mask word and required mask 0x04.
+bool test_low_font_attribute_482f70(std::uint32_t encoded_index) noexcept;
 
 // Native function 0x0040AF14. Returns the native module offset of the selected
 // four-byte descriptor; the fallback descriptor is used for indices above 3.

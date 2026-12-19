@@ -198,8 +198,8 @@ void write_global_4b0770(std::uint16_t value) noexcept {
   global_4b0770 = value;
 }
 
-void discard_global_word_4b0772() noexcept {
-  (void)global_4b0772;
+std::uint16_t read_global_word_4b0772() noexcept {
+  return global_4b0772;
 }
 
 void initialize_global_pair_4b69b0() noexcept {
@@ -249,6 +249,10 @@ void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept {
 
 void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept {
   global_4ac63c = value;
+}
+
+std::uint8_t read_global_byte_4ac63c() noexcept {
+  return global_4ac63c;
 }
 
 bool global_byte_4ac63c_equals_3_40b922() noexcept {

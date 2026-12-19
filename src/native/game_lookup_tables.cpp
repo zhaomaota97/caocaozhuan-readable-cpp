@@ -85,8 +85,8 @@ std::uint16_t find_state_slot_426efe(std::uint32_t value) noexcept {
   return 15;
 }
 
-void query_state_slot_sentinel_42702e() noexcept {
-  (void)find_state_slot_426efe(0xffU);
+std::uint16_t query_state_slot_sentinel_42702e() noexcept {
+  return find_state_slot_426efe(0xffU);
 }
 
 std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept {
@@ -109,8 +109,8 @@ bool font_attribute_test_482f90(
   return (static_cast<std::uint32_t>(font_mask_words_49159a[index]) & mask) != 0;
 }
 
-void test_low_font_attribute_482f70(std::uint32_t encoded_index) noexcept {
-  (void)font_attribute_test_482f90(encoded_index, 0U, 4U);
+bool test_low_font_attribute_482f70(std::uint32_t encoded_index) noexcept {
+  return font_attribute_test_482f90(encoded_index, 0U, 4U);
 }
 
 std::uint32_t initialization_block_pointer_offset_40af14(

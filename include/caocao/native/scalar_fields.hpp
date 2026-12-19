@@ -309,15 +309,15 @@ std::uint32_t selector_byte_or_word_406d87(
 std::uint8_t doubled_selector_byte_40709a(
     const void* object, std::uint32_t selector,
     std::uint32_t double_value) noexcept;
-void query_doubled_selector_0_41de30(
+std::uint8_t query_doubled_selector_0_41de30(
     const void* object, std::uint32_t double_value) noexcept;
-void query_doubled_selector_1_41de70(
+std::uint8_t query_doubled_selector_1_41de70(
     const void* object, std::uint32_t double_value) noexcept;
-void query_doubled_selector_2_41deb0(
+std::uint8_t query_doubled_selector_2_41deb0(
     const void* object, std::uint32_t double_value) noexcept;
-void query_doubled_selector_4_41def0(
+std::uint8_t query_doubled_selector_4_41def0(
     const void* object, std::uint32_t double_value) noexcept;
-void query_doubled_selector_3_41df30(
+std::uint8_t query_doubled_selector_3_41df30(
     const void* object, std::uint32_t double_value) noexcept;
 std::uint8_t* copy_nondigits_407757(void* object) noexcept;
 void masked_byte_copy_430a07(

@@ -1272,29 +1272,29 @@ std::uint8_t doubled_selector_byte_40709a(
   return static_cast<std::uint8_t>(value);
 }
 
-void query_doubled_selector_0_41de30(
+std::uint8_t query_doubled_selector_0_41de30(
     const void* object, std::uint32_t double_value) noexcept {
-  (void)doubled_selector_byte_40709a(object, 0U, double_value);
+  return doubled_selector_byte_40709a(object, 0U, double_value);
 }
 
-void query_doubled_selector_1_41de70(
+std::uint8_t query_doubled_selector_1_41de70(
     const void* object, std::uint32_t double_value) noexcept {
-  (void)doubled_selector_byte_40709a(object, 1U, double_value);
+  return doubled_selector_byte_40709a(object, 1U, double_value);
 }
 
-void query_doubled_selector_2_41deb0(
+std::uint8_t query_doubled_selector_2_41deb0(
     const void* object, std::uint32_t double_value) noexcept {
-  (void)doubled_selector_byte_40709a(object, 2U, double_value);
+  return doubled_selector_byte_40709a(object, 2U, double_value);
 }
 
-void query_doubled_selector_4_41def0(
+std::uint8_t query_doubled_selector_4_41def0(
     const void* object, std::uint32_t double_value) noexcept {
-  (void)doubled_selector_byte_40709a(object, 4U, double_value);
+  return doubled_selector_byte_40709a(object, 4U, double_value);
 }
 
-void query_doubled_selector_3_41df30(
+std::uint8_t query_doubled_selector_3_41df30(
     const void* object, std::uint32_t double_value) noexcept {
-  (void)doubled_selector_byte_40709a(object, 3U, double_value);
+  return doubled_selector_byte_40709a(object, 3U, double_value);
 }
 
 std::uint8_t* copy_nondigits_407757(void* object) noexcept {

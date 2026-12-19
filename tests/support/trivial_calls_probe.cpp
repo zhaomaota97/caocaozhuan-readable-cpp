@@ -316,7 +316,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           static_cast<std::uint32_t*>(argument_buffers[1]))};
     }
     case 0x0047F96B: empty_cdecl_47f96b(); return {address, kVoid, 0};
-    case 0x0040B913: empty_cdecl_40b913(); return {address, kVoid, 0};
+    case 0x0040B913: return {address, kU8, empty_cdecl_40b913()};
     case 0x004195A0: empty_cdecl_4195a0(); return {address, kVoid, 0};
     case 0x00426806: empty_cdecl_426806(); return {address, kVoid, 0};
     case 0x0042B0A0: empty_cdecl_42b0a0(); return {address, kVoid, 0};
@@ -1253,11 +1253,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             vector.argument2)),
         argument_buffers[1])};
     case 0x004758D0:
-      format_signed_radix_4758d0(
-          vector.argument0,
-          static_cast<std::uint8_t*>(argument_buffers[1]),
-          vector.argument2);
-      return {address, kVoid, 0};
+      return {address, kArgument1PointerOffset, pointer_delta(
+          reinterpret_cast<std::uintptr_t>(format_signed_radix_4758d0(
+              vector.argument0,
+              static_cast<std::uint8_t*>(argument_buffers[1]),
+              vector.argument2)),
+          argument_buffers[1])};
     case 0x0047FD40: return {address, kU32,
         scan_option_flags_47fd40(
             static_cast<const char**>(argument_buffers[0]))};
@@ -1301,9 +1302,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0042B47F:
       clear_global_4ae4bc_42b47f();
       return {address, kVoid, 0};
-    case 0x0042C88D:
-      discard_word_4b0772_42c88d();
-      return {address, kVoid, 0};
+    case 0x0042C88D: return {address, kU16,
+        discard_word_4b0772_42c88d()};
     case 0x004036E0:
       fixed_identity_4927f0_4036e0();
       return {address, kVoid, 0};
@@ -1363,17 +1363,15 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         round_up_word_multiple_4269a5(vector.argument0, vector.argument1)};
     case 0x00426EFE: return {address, kU16,
         find_state_slot_426efe(vector.argument0)};
-    case 0x0042702E:
-      query_state_slot_sentinel_42702e();
-      return {address, kVoid, 0};
+    case 0x0042702E: return {address, kU16,
+        query_state_slot_sentinel_42702e()};
     case 0x00479694: return {address, kU16,
         find_dword_table_index_479694(vector.argument0)};
     case 0x00482F90: return {address, kU32,
         font_attribute_test_482f90(
             vector.argument0, vector.argument1, vector.argument2) ? 1U : 0U};
-    case 0x00482F70:
-      test_low_font_attribute_482f70(vector.argument0);
-      return {address, kVoid, 0};
+    case 0x00482F70: return {address, kU32,
+        test_low_font_attribute_482f70(vector.argument0) ? 1U : 0U};
     case 0x0040AF14: return {address, kPtrModuleOffset,
         initialization_block_pointer_offset_40af14(vector.argument0)};
     case 0x00433340:
@@ -1476,21 +1474,16 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040709A: return {address, kU8,
         doubled_selector_byte_40709a(self, vector.argument0,
                                      vector.argument1)};
-    case 0x0041DE30:
-      query_doubled_selector_0_41de30(self, vector.argument0);
-      return {address, kVoid, 0};
-    case 0x0041DE70:
-      query_doubled_selector_1_41de70(self, vector.argument0);
-      return {address, kVoid, 0};
-    case 0x0041DEB0:
-      query_doubled_selector_2_41deb0(self, vector.argument0);
-      return {address, kVoid, 0};
-    case 0x0041DEF0:
-      query_doubled_selector_4_41def0(self, vector.argument0);
-      return {address, kVoid, 0};
-    case 0x0041DF30:
-      query_doubled_selector_3_41df30(self, vector.argument0);
-      return {address, kVoid, 0};
+    case 0x0041DE30: return {address, kU8,
+        query_doubled_selector_0_41de30(self, vector.argument0)};
+    case 0x0041DE70: return {address, kU8,
+        query_doubled_selector_1_41de70(self, vector.argument0)};
+    case 0x0041DEB0: return {address, kU8,
+        query_doubled_selector_2_41deb0(self, vector.argument0)};
+    case 0x0041DEF0: return {address, kU8,
+        query_doubled_selector_4_41def0(self, vector.argument0)};
+    case 0x0041DF30: return {address, kU8,
+        query_doubled_selector_3_41df30(self, vector.argument0)};
     case 0x00407757: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(copy_nondigits_407757(self)), self)};
     case 0x00430A07:
@@ -1579,12 +1572,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0042B4B0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(
             set_word_ffff_and_clear_byte_42b4b0(self)), self)};
-    case 0x0044F860:
-      query_word_bit_44f860(self, vector.argument0);
-      return {address, kVoid, 0};
-    case 0x0044F7D0:
-      query_word_bit_44f7d0(self, vector.argument0);
-      return {address, kVoid, 0};
+    case 0x0044F860: return {address, kU32,
+        query_word_bit_44f860(self, vector.argument0)};
+    case 0x0044F7D0: return {address, kU32,
+        query_word_bit_44f7d0(self, vector.argument0)};
     case 0x004036A0:
       exchange_u32_4036a0(self, vector.argument0);
       return {address, kVoid, 0};

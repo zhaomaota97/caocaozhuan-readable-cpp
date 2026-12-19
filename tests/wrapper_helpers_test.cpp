@@ -175,8 +175,8 @@ int main() {
   expect_byte(object, 9, 0xcc);
 
   object.fill(0xcc);
-  query_word_bit_44f860(object.data(), 0x1234);
-  query_word_bit_44f7d0(object.data(), 0x5678);
+  expect_equal(query_word_bit_44f860(object.data(), 0x1234), 0U);
+  expect_equal(query_word_bit_44f7d0(object.data(), 0x5678), 0U);
   expect_byte(object, 0x3d04, 0xcc);
   expect_byte(object, 0x3d08, 0xcc);
 
