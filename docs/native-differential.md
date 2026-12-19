@@ -1474,13 +1474,13 @@ python tools\run_trivial_calls_differential.py `
 This suite passes with output SHA-256
 `7d6eac6ea5cdf4dbe67b670652ed964ae19d8064010a654f6c57145de5e1fd53`.
 
-The session-dialog-UI suite isolates nine dialog interaction functions with 37
+The session-dialog-UI suite isolates eleven dialog interaction functions with 41
 native snapshots. It replaces `GetDlgItem`, `EnableWindow`, `SendMessageA`,
 `PtInRect`, `wsprintfA`, `SendDlgItemMessageA`, `SetCapture` and `GetCapture`
 at their import thunks, plus `SetActiveWindow`, and replaces the transitive
-hover refresh/notifier and selected-unit activation targets with matching
-callbacks, so the original control flow, object stores and calling conventions
-remain live.
+hover refresh/notifier, selected-unit activation, draw begin/end, surface
+selection and item/unit rendering targets with matching callbacks, so the
+original control flow, object stores and calling conventions remain live.
 Cases cover the exact two-thirds progress boundary, unsigned
 `0xFFFFFFFF << 1` division, selection `0xFF`, enabled and null dialog
 attachment paths, complete `WM_COMMAND` arguments, the commander-count label,
@@ -1491,7 +1491,8 @@ compares the effective byte return, the complete post-call object buffer,
 ordered dependency calls, dialog item identity, formatted bytes, rectangle
 addresses, selected-unit masks and point coordinates. The process-relative unit
 pointer slot is excluded from the post-call hash while every other object byte
-remains compared:
+remains compared. Empty and multi-entry render loops verify the complete ordered
+begin/item/surface/end/status sequence:
 
 ```powershell
 python tools\run_session_dialog_ui_differential.py `
@@ -1502,4 +1503,4 @@ python tools\run_session_dialog_ui_differential.py `
 ```
 
 This suite passes with output SHA-256
-`439dea328778a3c1b6f84708dc2d334bf76d19fd3ef4ed2c60ae15dcdd4427c2`.
+`5b13a5dfb91ba5641e65b63c1391b3bab99437314c13aa2579087a6c9e539fd1`.

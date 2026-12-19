@@ -11,6 +11,8 @@
 | `0x0045DFA6` | Capture the native hover window, store a hit region, notify owner `0x004B69B0` and refresh only when the point reaches one of the two regions | `enter_session_hover_45dfa6` | `differential-verified` |
 | `0x0045E002` | Resolve the hover region only while the native hover window owns capture and refresh the cached region whenever it changes | `track_session_hover_45e002` | `differential-verified` |
 | `0x0045D7AF` | Resolve the selected unit record with the native `0x0FFF` word mask, activate that unit and then restore the fixed game window as active | `finalize_session_selection_45d7af` | `differential-verified` |
+| `0x0045D217` | Begin drawing, render every counted session item, select and release native dialog surface seven, restore surface zero and update the commander status text | `render_session_items_45d217` | `differential-verified` |
+| `0x0045CE20` | Begin drawing, refresh every active session unit in index order, finish drawing and update the commander status text | `refresh_session_units_45ce20` | `differential-verified` |
 | `0x0040CC65` | Decode the native 654-byte serialized unit record into the fixed object layout and return the first byte beyond the input | `decode_serialized_unit_record_40cc65` | `differential-verified` |
 | `0x0040CF6A` | Encode the fixed object layout into the native 654-byte serialized unit record and return the first byte beyond the output | `encode_serialized_unit_record_40cf6a` | `differential-verified` |
 | `0x0040C7A9` | Scale the entry condition byte by 300 and apply the native state-band and modifier rules while preserving the `0xFFFF` sentinel | `unit_condition_value_40c7a9` | `differential-verified` |

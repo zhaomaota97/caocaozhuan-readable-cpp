@@ -142,4 +142,26 @@ void finalize_session_selection_45d7af(void* object) noexcept {
   (void)dependencies.set_active_window(dependencies.active_window);
 }
 
+void render_session_items_45d217(void* object) noexcept {
+  dependencies.begin_render();
+  const auto count = load_u32(object, 0x04);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    dependencies.render_session_item(object, index);
+  }
+  dependencies.select_surface(7U);
+  dependencies.end_render();
+  dependencies.select_surface(0U);
+  update_session_status_text_45daa5(object);
+}
+
+void refresh_session_units_45ce20(void* object) noexcept {
+  dependencies.begin_render();
+  const auto count = load_u32(object, 0x108);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    dependencies.refresh_session_unit(object, index);
+  }
+  dependencies.end_render();
+  update_session_status_text_45daa5(object);
+}
+
 }  // namespace caocao::native

@@ -196,6 +196,18 @@ void* __stdcall set_active_window(void* window) noexcept {
   return window;
 }
 
+void __cdecl begin_render() noexcept { append_event("b"); }
+void __cdecl end_render() noexcept { append_event("z"); }
+void __cdecl select_surface(std::uint32_t surface) noexcept {
+  append_event("t" + hex32(surface));
+}
+void render_session_item(void*, std::uint32_t index) noexcept {
+  append_event("i" + hex32(index));
+}
+void refresh_session_unit(void*, std::uint32_t index) noexcept {
+  append_event("u" + hex32(index));
+}
+
 void put_u32(std::array<std::uint8_t, 0x120>& object, std::size_t offset,
              std::uint32_t value) {
   std::memcpy(object.data() + offset, &value, sizeof(value));
@@ -253,6 +265,9 @@ std::string run_vector(const Vector& vector) {
     put_pointer(object, 0x00, unit_records.data());
     object[0x08] = static_cast<std::uint8_t>(vector.argument);
   }
+  if (vector.operation == "render-items") {
+    put_u32(object, 0x04, vector.argument);
+  }
   captured_window = reinterpret_cast<void*>(vector.field_10c);
   session_dialog_ui_dependencies().hover_window =
       reinterpret_cast<void*>(vector.window);
@@ -280,6 +295,10 @@ std::string run_vector(const Vector& vector) {
     result = track_session_hover_45e002(object.data(), point.data());
   } else if (vector.operation == "finalize-selection") {
     finalize_session_selection_45d7af(object.data());
+  } else if (vector.operation == "render-items") {
+    render_session_items_45d217(object.data());
+  } else if (vector.operation == "refresh-units") {
+    refresh_session_units_45ce20(object.data());
   } else {
     throw std::runtime_error("unknown operation");
   }
@@ -310,6 +329,11 @@ int main(int argc, char** argv) {
   dependencies.refresh_hover = &refresh_hover;
   dependencies.activate_unit = &activate_unit;
   dependencies.set_active_window = &set_active_window;
+  dependencies.begin_render = &begin_render;
+  dependencies.end_render = &end_render;
+  dependencies.select_surface = &select_surface;
+  dependencies.render_session_item = &render_session_item;
+  dependencies.refresh_session_unit = &refresh_session_unit;
   dependencies.point_rectangles = rectangles.data();
 
   for (const auto& vector : load_vectors(argv[1])) {

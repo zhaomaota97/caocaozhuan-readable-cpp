@@ -94,6 +94,18 @@ void* __stdcall set_active_window(void* window) noexcept {
   return window;
 }
 
+void __cdecl begin_render() noexcept { events += "b;"; }
+void __cdecl end_render() noexcept { events += "z;"; }
+void __cdecl select_surface(std::uint32_t surface) noexcept {
+  events += "t" + std::to_string(surface) + ';';
+}
+void render_session_item(void*, std::uint32_t index) noexcept {
+  events += "i" + std::to_string(index) + ';';
+}
+void refresh_session_unit(void*, std::uint32_t index) noexcept {
+  events += "u" + std::to_string(index) + ';';
+}
+
 #define EXPECT(condition)                                                     \
   do {                                                                        \
     if (!(condition)) {                                                       \
@@ -137,6 +149,11 @@ int main() {
   deps.refresh_hover = &refresh_hover;
   deps.activate_unit = &activate_unit;
   deps.set_active_window = &set_active_window;
+  deps.begin_render = &begin_render;
+  deps.end_render = &end_render;
+  deps.select_surface = &select_surface;
+  deps.render_session_item = &render_session_item;
+  deps.refresh_session_unit = &refresh_session_unit;
   deps.hover_window = reinterpret_cast<void*>(0x55667788U);
   deps.active_window = reinterpret_cast<void*>(0x66778899U);
   deps.point_rectangles = rectangles.data();
@@ -245,6 +262,18 @@ int main() {
   events.clear();
   finalize_session_selection_45d7af(object.data());
   EXPECT(events.empty());
+
+  put_u32(object, 0x04, 2U);
+  put_u32(object, 0x108, 4U);
+  put_u32(object, 0x10c, 3U);
+  events.clear();
+  render_session_items_45d217(object.data());
+  EXPECT(events == "b;i0;i1;t7;z;t0;w:4:3;m1145307136:1388:12:0:status;");
+
+  put_u32(object, 0x108, 2U);
+  events.clear();
+  refresh_session_units_45ce20(object.data());
+  EXPECT(events == "b;u0;u1;z;w:2:3;m1145307136:1388:12:0:status;");
 
   reset_session_dialog_ui_dependencies();
   return 0;

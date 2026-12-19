@@ -26,6 +26,12 @@ using SessionNotifyHoverOwnerEntry = void (__cdecl*)(
 using SessionRefreshHoverEntry = void (*)(void* object) noexcept;
 using SessionActivateUnitEntry = void (__cdecl*)(std::uint32_t value) noexcept;
 using SessionSetActiveWindowEntry = void* (__stdcall*)(void* window) noexcept;
+using SessionBeginRenderEntry = void (__cdecl*)() noexcept;
+using SessionEndRenderEntry = void (__cdecl*)() noexcept;
+using SessionSelectSurfaceEntry = void (__cdecl*)(
+    std::uint32_t surface) noexcept;
+using SessionRenderSessionItemEntry = void (*)(
+    void* object, std::uint32_t index) noexcept;
 
 struct SessionDialogUiDependencies {
   SessionGetDialogItemEntry get_dialog_item;
@@ -40,6 +46,11 @@ struct SessionDialogUiDependencies {
   SessionRefreshHoverEntry refresh_hover;
   SessionActivateUnitEntry activate_unit;
   SessionSetActiveWindowEntry set_active_window;
+  SessionBeginRenderEntry begin_render;
+  SessionEndRenderEntry end_render;
+  SessionSelectSurfaceEntry select_surface;
+  SessionRenderSessionItemEntry render_session_item;
+  SessionRenderSessionItemEntry refresh_session_unit;
   void* hover_window;
   void* active_window;
   const std::uint8_t* point_rectangles;
@@ -61,5 +72,7 @@ std::uint8_t enter_session_hover_45dfa6(
 std::uint8_t track_session_hover_45e002(
     void* object, const void* point) noexcept;
 void finalize_session_selection_45d7af(void* object) noexcept;
+void render_session_items_45d217(void* object) noexcept;
+void refresh_session_units_45ce20(void* object) noexcept;
 
 }  // namespace caocao::native
