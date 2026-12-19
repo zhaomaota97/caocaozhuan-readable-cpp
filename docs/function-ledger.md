@@ -145,6 +145,7 @@
 | `0x0047DF7B` | Draw clipped rectangle edges through the native span paths with the original per-edge selection and early-return rules | `draw_surface_rectangle_outline_47df7b` | `differential-verified` |
 | `0x0047E09B` | Expand or directly read a clipped bitmap, combine it through all native surface states and accumulate the dirty rectangle | `draw_surface_bitmap_47e09b` | `differential-verified` |
 | `0x0047E251` | Capture a clipped surface rectangle through the original packed-mode temporary buffer or direct mode path | `capture_surface_bitmap_47e251` | `differential-verified` |
+| `0x0047E382` | Expand a clipped one-bit mask through the secondary mode palette, original whole-rectangle fast paths and all fallback blend operations | `draw_surface_masked_bitmap_47e382` | `differential-verified` |
 | `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
 | `0x0040E480` | Initialize the fixed text-layout object through `0x0040E48A` | `initialize_fixed_text_layout_40e480` | `differential-verified` |
 | `0x0040E48A` | Initialize the fixed text-layout object at `0x492F38` | `initialize_fixed_text_layout_40e48a` | `differential-verified` |

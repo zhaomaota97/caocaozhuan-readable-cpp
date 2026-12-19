@@ -433,6 +433,27 @@ python tools/run_surface_bitmap_differential.py `
   --output verification\native-surface-bitmap.json
 ```
 
+The surface-masked-bitmap suite covers `0x0047E382`. Twenty-three vectors
+compare the complete framebuffer and source bitmap, output samples and dirty
+rectangles across the secondary-mode palette, one-bit expansion, modes `0`
+through `6`, mode `-1`, whole-rectangle and temporary-buffer paths, clipping,
+signed coordinates, surface offsets and normal, flipped and non-selected
+surface orientations:
+
+```powershell
+python tools/run_surface_masked_bitmap_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_masked_bitmap_probe.exe `
+  --output verification\native-surface-masked-bitmap.json
+```
+
+This suite locks down an easily misread native distinction: the whole-rectangle
+fast path uses the secondary mode table at `0x4B75C0`, not the primary surface
+state. Modes `0` and `5` use paired expansion, mode `4` uses single-color
+expansion, and modes `1`, `2` and `3` must take the temporary-buffer blend path
+even when no pixels are clipped.
+
 The surface-pattern-fill suite covers `0x0047DD8F`. Nineteen vectors compare
 the complete framebuffer and dirty rectangle across repeated eight-byte pattern
 rows, every drawing state, both orientations, mode-7 XOR and clipping:

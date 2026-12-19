@@ -233,6 +233,9 @@ void draw_surface_bitmap_47e09b(
 void capture_surface_bitmap_47e251(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, std::uint8_t* bitmap) noexcept;
+void draw_surface_masked_bitmap_47e382(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap) noexcept;
 void fill_surface_pattern_rectangle_47dd8f(
     const std::array<std::int32_t, 4>& rectangle) noexcept;
 void draw_surface_rectangle_outline_47df7b(
