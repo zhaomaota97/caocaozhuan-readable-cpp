@@ -28,6 +28,18 @@ struct Vector {
   std::uint32_t create_result = 0;
   std::uint32_t rebuild_result = 0;
   std::uint8_t object_seed = 0;
+  std::uint32_t height = 0;
+  std::uint32_t width = 0;
+  std::uint32_t planes = 0;
+  std::uint32_t bits_per_pixel = 0;
+  std::uint32_t allocation_size = 0;
+  std::uint32_t allocation_succeeds = 0;
+  std::uint32_t retry_previous = 0;
+  std::uint32_t selector = 0;
+  std::uint32_t positive = 0;
+  std::uint32_t old_scratch = 0;
+  std::uint32_t source_seed = 0;
+  std::uint32_t output_seed = 0;
 };
 
 struct Context {
@@ -35,6 +47,8 @@ struct Context {
   void* surface = nullptr;
   void* header = nullptr;
   void* bits = nullptr;
+  void* source = nullptr;
+  void* output = nullptr;
   std::string trace;
 };
 
@@ -110,10 +124,11 @@ inline void* __stdcall record_create_dib_bitmap(
   return pointer(context().vector->create_result);
 }
 
-inline void __cdecl record_rebuild_surface(void* surface) noexcept {
+inline void* __cdecl record_rebuild_surface(void* surface) noexcept {
   context().trace += "rebuild=" + hex32(raw(load_pointer(surface, 0x10U))) +
                      ';';
   store_pointer(surface, 0x10U, pointer(context().vector->rebuild_result));
+  return pointer(context().vector->rebuild_result);
 }
 
 inline void* __cdecl record_initialize_surface(
@@ -121,6 +136,78 @@ inline void* __cdecl record_initialize_surface(
   context().trace += "init=" + hex32(raw(load_pointer(surface, 0x10U))) + ';';
   store_pointer(surface, 0x10U, pointer(context().vector->create_result));
   return pointer(context().vector->create_result);
+}
+
+inline void* __stdcall record_create_bitmap(
+    std::int32_t width, std::int32_t height, std::uint32_t planes,
+    std::uint32_t bits_per_pixel, const void* bits) noexcept {
+  context().trace += "createbitmap=" + std::to_string(width) + ':' +
+                     std::to_string(height) + ':' + std::to_string(planes) +
+                     ':' + std::to_string(bits_per_pixel) + ':' +
+                     std::to_string(bits != nullptr ? 1 : 0) + ';';
+  return pointer(context().vector->create_result);
+}
+
+inline void* __cdecl record_prepare_surface_bits(
+    void*, std::uint32_t selector) noexcept {
+  context().trace += "prepare=" + std::to_string(selector) + ';';
+  return pointer(context().vector->rebuild_result);
+}
+
+inline void __cdecl record_release_surface_scratch_method(
+    void* surface) noexcept {
+  context().trace += "release=" +
+                     hex32(raw(load_pointer(surface, 8U))) + ';';
+  store_pointer(surface, 8U, nullptr);
+}
+
+inline void* __cdecl record_materialize_surface_bits(void*) noexcept {
+  context().trace += "materialize;";
+  return pointer(context().vector->rebuild_result);
+}
+
+inline std::uint32_t __cdecl record_nested_word_positive(
+    const void*) noexcept {
+  context().trace += "positive;";
+  return context().vector->positive;
+}
+
+inline std::uint32_t __cdecl record_surface_height(const void*) noexcept {
+  context().trace += "height;";
+  return context().vector->height;
+}
+
+inline std::uint32_t __cdecl record_surface_width(const void*) noexcept {
+  context().trace += "width;";
+  return context().vector->width;
+}
+
+inline std::uint32_t __cdecl record_surface_allocation_size(
+    const void*) noexcept {
+  context().trace += "allocsize;";
+  return context().vector->allocation_size;
+}
+
+inline std::uint32_t __cdecl record_swap_heap_retry(
+    std::uint32_t value) noexcept {
+  context().trace += "swap=" + std::to_string(value) + ';';
+  return context().vector->retry_previous;
+}
+
+inline std::uint32_t __cdecl record_allocate_heap(
+    std::uint32_t size) noexcept {
+  context().trace += "allocate=" + std::to_string(size) + ';';
+  return context().vector->allocation_succeeds != 0U
+             ? raw(context().output)
+             : 0U;
+}
+
+inline void __cdecl record_free_heap(std::uint32_t block) noexcept {
+  context().trace += "free=" + hex32(block) + ';';
+}
+
+inline void __cdecl record_allocation_error(const char*) noexcept {
+  context().trace += "allocerror;";
 }
 
 inline std::vector<Vector> load_vectors(const std::string& path) {
@@ -137,7 +224,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() != 12U) {
+    if (fields.size() != 24U) {
       throw std::runtime_error("malformed bitmap surface vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -156,6 +243,18 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.create_result = number(9);
     vector.rebuild_result = number(10);
     vector.object_seed = static_cast<std::uint8_t>(number(11));
+    vector.height = number(12);
+    vector.width = number(13);
+    vector.planes = number(14);
+    vector.bits_per_pixel = number(15);
+    vector.allocation_size = number(16);
+    vector.allocation_succeeds = number(17);
+    vector.retry_previous = number(18);
+    vector.selector = number(19);
+    vector.positive = number(20);
+    vector.old_scratch = number(21);
+    vector.source_seed = number(22);
+    vector.output_seed = number(23);
     vectors.push_back(vector);
   }
   return vectors;
@@ -165,12 +264,36 @@ inline std::uint32_t crc32(const std::uint8_t* data, std::size_t size) {
   std::uint32_t crc = 0xffffffffU;
   const bool header_present = load_pointer(data, 0) != nullptr;
   const bool bits_present = load_pointer(data, 4) != nullptr;
+  const bool normalize_scratch =
+      context().vector != nullptr &&
+      (context().vector->operation == 0x409b6dU ||
+       context().vector->operation == 0x40a4a2U ||
+       context().vector->operation == 0x40a4f0U ||
+       context().vector->operation == 0x40a363U);
+  const bool scratch_present = normalize_scratch &&
+                               load_pointer(data, 8) != nullptr;
   for (std::size_t index = 0; index < size; ++index) {
-    const auto byte = index < 8U
-                          ? ((index == 0U && header_present) ||
-                             (index == 4U && bits_present) ? 1U : 0U)
-                          : data[index];
+    std::uint8_t byte = data[index];
+    if (index < 4U) {
+      byte = index == 0U && header_present ? 1U : 0U;
+    } else if (index < 8U) {
+      byte = index == 4U && bits_present ? 1U : 0U;
+    } else if (index < 12U && normalize_scratch) {
+      byte = index == 8U && scratch_present ? 1U : 0U;
+    }
     crc ^= byte;
+    for (int bit = 0; bit < 8; ++bit) {
+      crc = (crc >> 1U) ^ (0xedb88320U & (0U - (crc & 1U)));
+    }
+  }
+  return ~crc;
+}
+
+inline std::uint32_t raw_crc32(
+    const std::uint8_t* data, std::size_t size) {
+  std::uint32_t crc = 0xffffffffU;
+  for (std::size_t index = 0; index < size; ++index) {
+    crc ^= data[index];
     for (int bit = 0; bit < 8; ++bit) {
       crc = (crc >> 1U) ^ (0xedb88320U & (0U - (crc & 1U)));
     }
@@ -182,25 +305,46 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   std::array<std::uint8_t, 0x40> header{};
   std::array<std::uint8_t, 0x20> surface{};
+  std::array<std::uint8_t, 0x40> source{};
+  std::array<std::uint8_t, 0x40> output{};
   for (std::size_t index = 0; index < header.size(); ++index) {
     header[index] = static_cast<std::uint8_t>(
         vector.object_seed + index * 7U + 3U);
   }
   const auto native_depth = static_cast<std::uint16_t>(vector.header_depth);
-  std::memcpy(header.data() + 0x0eU, &native_depth, sizeof(native_depth));
+  const auto native_planes = static_cast<std::uint16_t>(vector.planes);
+  const auto native_bits_per_pixel =
+      static_cast<std::uint16_t>(vector.bits_per_pixel);
+  std::memcpy(header.data() + 0x0cU, &native_planes,
+              sizeof(native_planes));
+  std::memcpy(header.data() + 0x04U, &vector.width, sizeof(vector.width));
+  std::memcpy(header.data() + 0x08U, &vector.height, sizeof(vector.height));
+  const auto header_bits = vector.operation == 0x40a363U
+                               ? native_bits_per_pixel
+                               : native_depth;
+  std::memcpy(header.data() + 0x0eU, &header_bits, sizeof(header_bits));
   for (std::size_t index = 0; index < surface.size(); ++index) {
     surface[index] = static_cast<std::uint8_t>(
         vector.object_seed + index * 13U + 7U);
+  }
+  for (std::size_t index = 0; index < source.size(); ++index) {
+    source[index] = static_cast<std::uint8_t>(
+        vector.source_seed + index * 17U + 9U);
+    output[index] = static_cast<std::uint8_t>(
+        vector.output_seed + index * 19U + 5U);
   }
 
   auto& current = context();
   current.vector = &vector;
   current.surface = surface.data();
   current.header = vector.header_present != 0 ? header.data() : nullptr;
-  current.bits = vector.bits_present != 0 ? pointer(0x65000000U) : nullptr;
+  current.source = source.data();
+  current.output = output.data();
+  current.bits = vector.bits_present != 0 ? source.data() : nullptr;
   current.trace.clear();
   store_pointer(surface.data(), 0, current.header);
   store_pointer(surface.data(), 4, current.bits);
+  store_pointer(surface.data(), 8, pointer(vector.old_scratch));
   store_pointer(surface.data(), 0x10U, pointer(vector.old_bitmap));
 
   reset_bitmap_surface_dependencies();
@@ -210,8 +354,20 @@ inline std::string run(const Vector& vector) {
       &record_create_display_dc,
       &record_delete_display_dc,
       &record_get_device_caps,
+      &record_create_bitmap,
       &record_rebuild_surface,
       &record_initialize_surface,
+      &record_prepare_surface_bits,
+      &record_release_surface_scratch_method,
+      &record_materialize_surface_bits,
+      &record_nested_word_positive,
+      &record_surface_height,
+      &record_surface_width,
+      &record_surface_allocation_size,
+      &record_swap_heap_retry,
+      &record_allocate_heap,
+      &record_free_heap,
+      &record_allocation_error,
   };
 
   std::uint32_t result = 0;
@@ -224,6 +380,18 @@ inline std::string run(const Vector& vector) {
         vector.input_dc == 0U ? nullptr : pointer(vector.input_dc)));
   } else if (vector.operation == 0x40a51cU) {
     result = raw(refresh_surface_bitmap_40a51c(surface.data()));
+  } else if (vector.operation == 0x409b6dU) {
+    result = raw(rebuild_surface_bitmap_409b6d(surface.data()));
+  } else if (vector.operation == 0x40a4a2U) {
+    result = raw(prepare_surface_bits_40a4a2(
+        surface.data(), vector.selector));
+    if (current.bits != nullptr && result == raw(current.bits)) result = 1U;
+  } else if (vector.operation == 0x40a4f0U) {
+    release_surface_scratch_40a4f0(surface.data());
+  } else if (vector.operation == 0x40a363U) {
+    result = materialize_surface_bits_40a363(surface.data()) != nullptr
+                 ? 1U
+                 : 0U;
   } else {
     throw std::runtime_error("unknown bitmap surface operation");
   }
@@ -231,7 +399,8 @@ inline std::string run(const Vector& vector) {
 
   return "name=" + vector.name + " trace=" + current.trace +
          " result=" + hex32(result) + " object=" +
-         hex32(crc32(surface.data(), surface.size()));
+         hex32(crc32(surface.data(), surface.size())) + " output=" +
+         hex32(raw_crc32(output.data(), output.size()));
 }
 
 }  // namespace bitmap_surface_test_support

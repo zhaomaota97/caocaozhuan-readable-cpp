@@ -833,6 +833,13 @@ void set_startup_heap_retry_flag_4bd00c(std::uint32_t value) noexcept {
   retry_flag = value;
 }
 
+std::uint32_t swap_startup_heap_retry_flag_480ff0(
+    std::uint32_t value) noexcept {
+  const auto previous = retry_flag;
+  retry_flag = value;
+  return previous;
+}
+
 std::uint32_t startup_heap_vector_begin_4bd890() noexcept {
   return heap_vector_begin;
 }

@@ -23,6 +23,8 @@ let currentVector = null;
 let currentSurface = null;
 let currentHeader = null;
 let currentBits = null;
+let currentSource = null;
+let currentOutput = null;
 let trace = '';
 
 function address(rva) {
@@ -105,15 +107,21 @@ const createDibBitmap = new NativeCallback(
       return ptr(currentVector.create_result >>> 0);
     }, 'pointer',
     ['pointer', 'pointer', 'uint', 'pointer', 'pointer', 'uint'], 'stdcall');
+const createBitmap = new NativeCallback((width, height, planes, bpp, bits) => {
+  trace += 'createbitmap=' + width + ':' + height + ':' + planes + ':' +
+      bpp + ':' + (bits.isNull() ? 0 : 1) + ';';
+  return ptr(currentVector.create_result >>> 0);
+}, 'pointer', ['int', 'int', 'uint', 'uint', 'pointer'], 'stdcall');
 
 keepAlive.push(createDisplayDc, deleteDisplayDc, getDeviceCaps, deleteObject,
-               createDibBitmap);
+               createDibBitmap, createBitmap);
 muteNativeAudioImports();
 replaceIat('CreateDCA', createDisplayDc);
 replaceIat('DeleteDC', deleteDisplayDc);
 replaceIat('GetDeviceCaps', getDeviceCaps);
 replaceIat('DeleteObject', deleteObject);
 replaceIat('CreateDIBitmap', createDibBitmap);
+replaceIat('CreateBitmap', createBitmap);
 
 const displayDepth = new NativeFunction(
     address(0x4096a0), 'int', ['pointer']);
@@ -121,22 +129,45 @@ const initializeBitmap = new NativeFunction(
     address(0x409b08), 'int', ['pointer', 'pointer'], 'thiscall');
 const refreshBitmap = new NativeFunction(
     address(0x40a51c), 'int', ['pointer'], 'thiscall');
-keepAlive.push(displayDepth, initializeBitmap, refreshBitmap);
+const rebuildBitmap = new NativeFunction(
+    address(0x409b6d), 'int', ['pointer'], 'thiscall');
+const prepareBits = new NativeFunction(
+    address(0x40a4a2), 'int', ['pointer', 'uint'], 'thiscall');
+const releaseScratch = new NativeFunction(
+    address(0x40a4f0), 'void', ['pointer'], 'thiscall');
+const materializeBits = new NativeFunction(
+    address(0x40a363), 'int', ['pointer'], 'thiscall');
+keepAlive.push(displayDepth, initializeBitmap, refreshBitmap, rebuildBitmap,
+               prepareBits, releaseScratch, materializeBits);
 
 function initializeState(vector) {
   currentVector = vector;
   trace = '';
   currentHeader = null;
   currentBits = null;
+  currentSource = Memory.alloc(0x40);
+  currentOutput = Memory.alloc(0x40);
+  for (let index = 0; index < 0x40; index += 1) {
+    currentSource.add(index).writeU8(
+        (vector.source_seed + index * 17 + 9) & 0xff);
+    currentOutput.add(index).writeU8(
+        (vector.output_seed + index * 19 + 5) & 0xff);
+  }
   if (vector.header_present !== 0) {
     currentHeader = Memory.alloc(0x40);
     for (let index = 0; index < 0x40; index += 1) {
       currentHeader.add(index).writeU8(
           (vector.object_seed + index * 7 + 3) & 0xff);
     }
-    currentHeader.add(0x0e).writeU16(vector.header_depth & 0xffff);
+    currentHeader.add(4).writeU32(vector.width >>> 0);
+    currentHeader.add(8).writeU32(vector.height >>> 0);
+    currentHeader.add(0x0c).writeU16(vector.planes & 0xffff);
+    currentHeader.add(0x0e).writeU16(
+        (vector.operation === 0x40a363
+             ? vector.bits_per_pixel
+             : vector.header_depth) & 0xffff);
   }
-  if (vector.bits_present !== 0) currentBits = ptr(0x65000000);
+  if (vector.bits_present !== 0) currentBits = currentSource;
   currentSurface = Memory.alloc(0x20);
   for (let index = 0; index < 0x20; index += 1) {
     currentSurface.add(index).writeU8(
@@ -144,23 +175,50 @@ function initializeState(vector) {
   }
   currentSurface.add(0).writePointer(currentHeader || ptr(0));
   currentSurface.add(4).writePointer(currentBits || ptr(0));
+  currentSurface.add(8).writePointer(ptr(vector.old_scratch >>> 0));
   currentSurface.add(0x10).writePointer(ptr(vector.old_bitmap >>> 0));
 }
 
 function surfaceCrc() {
   let crc = 0xffffffff;
+  const normalizeScratch =
+      currentVector.operation === 0x409b6d ||
+      currentVector.operation === 0x40a4a2 ||
+      currentVector.operation === 0x40a4f0 ||
+      currentVector.operation === 0x40a363;
   for (let index = 0; index < 0x20; index += 1) {
     let byte = currentSurface.add(index).readU8();
     if (index === 0) byte = currentSurface.add(0).readPointer().isNull() ? 0 : 1;
     if (index === 4) byte = currentSurface.add(4).readPointer().isNull() ? 0 : 1;
     if (index > 0 && index < 4) byte = 0;
     if (index > 4 && index < 8) byte = 0;
+    if (normalizeScratch && index === 8) {
+      byte = currentSurface.add(8).readPointer().isNull() ? 0 : 1;
+    }
+    if (normalizeScratch && index > 8 && index < 12) byte = 0;
     crc ^= byte;
     for (let bit = 0; bit < 8; bit += 1) {
       crc = ((crc >>> 1) ^ (0xedb88320 & (0 - (crc & 1)))) >>> 0;
     }
   }
   return (~crc) >>> 0;
+}
+
+function outputCrc() {
+  let crc = 0xffffffff;
+  for (let index = 0; index < 0x40; index += 1) {
+    crc ^= currentOutput.add(index).readU8();
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = ((crc >>> 1) ^ (0xedb88320 & (0 - (crc & 1)))) >>> 0;
+    }
+  }
+  return (~crc) >>> 0;
+}
+
+function rowText(vector, result) {
+  return 'name=' + vector.case + ' trace=' + trace +
+      ' result=' + hex32(result) + ' object=' + hex32(surfaceCrc()) +
+      ' output=' + hex32(outputCrc());
 }
 
 function snapshot(vector) {
@@ -174,8 +232,7 @@ function snapshot(vector) {
   } else {
     throw new Error('direct bitmap snapshot received unsupported operation');
   }
-  return 'name=' + vector.case + ' trace=' + trace +
-      ' result=' + hex32(result) + ' object=' + hex32(surfaceCrc());
+  return rowText(vector, result);
 }
 
 const rows = {};
@@ -183,6 +240,89 @@ for (const vector of vectors) {
   if (vector.operation === 0x4096a0 || vector.operation === 0x409b08) {
     rows[vector.case] = snapshot(vector);
   }
+}
+
+const freeBoundary = new NativeCallback(block => {
+  trace += 'free=' + hex32(block) + ';';
+}, 'void', ['uint']);
+Interceptor.replace(address(0x481020), freeBoundary);
+keepAlive.push(freeBoundary);
+for (const vector of vectors) {
+  if (vector.operation !== 0x40a4f0) continue;
+  initializeState(vector);
+  releaseScratch(currentSurface);
+  rows[vector.case] = rowText(vector, 0);
+}
+
+const releaseMethodBoundary = new NativeCallback(surface => {
+  trace += 'release=' + hex32(surface.add(8).readU32()) + ';';
+  surface.add(8).writePointer(ptr(0));
+}, 'void', ['pointer'], 'thiscall');
+const allocationSizeBoundary = new NativeCallback(() => {
+  trace += 'allocsize;';
+  return currentVector.allocation_size >>> 0;
+}, 'uint', ['pointer'], 'thiscall');
+const swapBoundary = new NativeCallback(value => {
+  trace += 'swap=' + value + ';';
+  return currentVector.retry_previous >>> 0;
+}, 'uint', ['uint']);
+const allocateBoundary = new NativeCallback(size => {
+  trace += 'allocate=' + size + ';';
+  return currentVector.allocation_succeeds !== 0
+      ? currentOutput
+      : ptr(0);
+}, 'pointer', ['uint']);
+const errorBoundary = new NativeCallback(() => {
+  trace += 'allocerror;';
+}, 'void', ['pointer']);
+keepAlive.push(releaseMethodBoundary, allocationSizeBoundary, swapBoundary,
+               allocateBoundary,
+               errorBoundary);
+Interceptor.replace(address(0x40a4f0), releaseMethodBoundary);
+Interceptor.attach(address(0x409c11), {onEnter() { trace += 'height;'; }});
+Interceptor.attach(address(0x409bf2), {onEnter() { trace += 'width;'; }});
+Interceptor.replace(address(0x409c47), allocationSizeBoundary);
+Interceptor.replace(address(0x480ff0), swapBoundary);
+Interceptor.replace(address(0x480fe0), allocateBoundary);
+Interceptor.replace(address(0x474bd7), errorBoundary);
+
+for (const vector of vectors) {
+  if (vector.operation !== 0x40a363) continue;
+  initializeState(vector);
+  const result = (materializeBits(currentSurface) >>> 0) === 0 ? 0 : 1;
+  rows[vector.case] = rowText(vector, result);
+}
+
+const positiveBoundary = new NativeCallback(() => {
+  trace += 'positive;';
+  return currentVector.positive >>> 0;
+}, 'uint', ['pointer'], 'thiscall');
+const materializeBoundary = new NativeCallback(() => {
+  trace += 'materialize;';
+  return currentVector.rebuild_result | 0;
+}, 'int', ['pointer'], 'thiscall');
+Interceptor.replace(address(0x40a778), positiveBoundary);
+Interceptor.replace(address(0x40a363), materializeBoundary);
+keepAlive.push(positiveBoundary, materializeBoundary);
+for (const vector of vectors) {
+  if (vector.operation !== 0x40a4a2) continue;
+  initializeState(vector);
+  let result = prepareBits(currentSurface, vector.selector) >>> 0;
+  if (currentBits !== null && result === raw(currentBits)) result = 1;
+  rows[vector.case] = rowText(vector, result);
+}
+
+const prepareBoundary = new NativeCallback((surface, selector) => {
+  trace += 'prepare=' + selector + ';';
+  return currentVector.rebuild_result | 0;
+}, 'int', ['pointer', 'uint'], 'thiscall');
+Interceptor.replace(address(0x40a4a2), prepareBoundary);
+keepAlive.push(prepareBoundary);
+for (const vector of vectors) {
+  if (vector.operation !== 0x409b6d) continue;
+  initializeState(vector);
+  const result = rebuildBitmap(currentSurface) >>> 0;
+  rows[vector.case] = rowText(vector, result);
 }
 
 const rebuildBoundary = new NativeCallback(surface => {
@@ -195,16 +335,15 @@ const initializeBoundary = new NativeCallback(surface => {
   surface.add(0x10).writePointer(ptr(currentVector.create_result >>> 0));
   return currentVector.create_result | 0;
 }, 'int', ['pointer'], 'thiscall');
-keepAlive.push(rebuildBoundary, initializeBoundary);
 Interceptor.replace(address(0x409b6d), rebuildBoundary);
 Interceptor.replace(address(0x409b08), initializeBoundary);
+keepAlive.push(rebuildBoundary, initializeBoundary);
 
 for (const vector of vectors) {
   if (vector.operation !== 0x40a51c) continue;
   initializeState(vector);
   const result = refreshBitmap(currentSurface) >>> 0;
-  rows[vector.case] = 'name=' + vector.case + ' trace=' + trace +
-      ' result=' + hex32(result) + ' object=' + hex32(surfaceCrc());
+  rows[vector.case] = rowText(vector, result);
 }
 
 send({rows: vectors.map(vector => rows[vector.case]), done: true});
@@ -212,7 +351,10 @@ send({rows: vectors.map(vector => rows[vector.case]), done: true});
 
 FIELDS = ('operation', 'input_dc', 'header_present', 'bits_present',
           'old_bitmap', 'display_dc', 'depth', 'header_depth',
-          'create_result', 'rebuild_result', 'object_seed')
+          'create_result', 'rebuild_result', 'object_seed', 'height',
+          'width', 'planes', 'bits_per_pixel', 'allocation_size',
+          'allocation_succeeds', 'retry_previous', 'selector', 'positive',
+          'old_scratch', 'source_seed', 'output_seed')
 
 
 def sha256(path):
@@ -275,7 +417,7 @@ def run_native(vectors, executable, working_directory):
       finished.set()
 
   names = ('CreateDCA', 'DeleteDC', 'GetDeviceCaps', 'DeleteObject',
-           'CreateDIBitmap')
+           'CreateDIBitmap', 'CreateBitmap')
   iat = {name: find_import_iat(executable, name) for name in names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -354,7 +496,10 @@ def main():
         'cxxProbeSha256': sha256(probe),
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
-        'functions': ['0x004096A0', '0x00409B08', '0x0040A51C'],
+        'functions': [
+            '0x004096A0', '0x00409B08', '0x0040A51C', '0x00409B6D',
+            '0x0040A363', '0x0040A4A2', '0x0040A4F0',
+        ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} bitmap surface snapshots match')
   print('output sha256: ' + output_digest)

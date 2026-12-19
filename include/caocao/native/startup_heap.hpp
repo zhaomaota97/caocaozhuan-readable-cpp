@@ -56,6 +56,8 @@ std::uint32_t startup_heap_handle_4bd764() noexcept;
 std::uint32_t startup_heap_current_metadata_491588() noexcept;
 std::uint32_t startup_heap_reclaim_count_4bd010() noexcept;
 void set_startup_heap_retry_flag_4bd00c(std::uint32_t value) noexcept;
+std::uint32_t swap_startup_heap_retry_flag_480ff0(
+    std::uint32_t value) noexcept;
 std::uint32_t startup_heap_vector_begin_4bd890() noexcept;
 std::uint32_t startup_heap_vector_end_4bd88c() noexcept;
 

@@ -14,9 +14,24 @@ using BitmapSurfaceDeleteDisplayDcEntry = std::int32_t (__stdcall*)(
     void* device_context) noexcept;
 using BitmapSurfaceDeviceCapsEntry = std::int32_t (__stdcall*)(
     void* device_context, std::int32_t index) noexcept;
-using BitmapSurfaceRebuildEntry = void (__cdecl*)(void* surface) noexcept;
+using BitmapSurfaceCreateBitmapEntry = void* (__stdcall*)(
+    std::int32_t width, std::int32_t height, std::uint32_t planes,
+    std::uint32_t bits_per_pixel, const void* bits) noexcept;
+using BitmapSurfaceRebuildEntry = void* (__cdecl*)(void* surface) noexcept;
 using BitmapSurfaceInitializeEntry = void* (__cdecl*)(
     void* surface, void* device_context) noexcept;
+using BitmapSurfaceMethodEntry = void (__cdecl*)(void* surface) noexcept;
+using BitmapSurfaceBitsEntry = void* (__cdecl*)(
+    void* surface, std::uint32_t selector) noexcept;
+using BitmapSurfaceU32MethodEntry = std::uint32_t (__cdecl*)(
+    const void* surface) noexcept;
+using BitmapSurfaceSwapU32Entry = std::uint32_t (__cdecl*)(
+    std::uint32_t value) noexcept;
+using BitmapSurfaceAllocateEntry = std::uint32_t (__cdecl*)(
+    std::uint32_t size) noexcept;
+using BitmapSurfaceFreeEntry = void (__cdecl*)(std::uint32_t block) noexcept;
+using BitmapSurfaceAllocationErrorEntry = void (__cdecl*)(
+    const char* message) noexcept;
 
 struct BitmapSurfaceDependencies {
   BitmapSurfaceDeleteObjectEntry delete_object;
@@ -24,8 +39,20 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceCreateDisplayDcEntry create_display_dc;
   BitmapSurfaceDeleteDisplayDcEntry delete_display_dc;
   BitmapSurfaceDeviceCapsEntry get_device_caps;
+  BitmapSurfaceCreateBitmapEntry create_bitmap;
   BitmapSurfaceRebuildEntry rebuild_surface_409b6d;
   BitmapSurfaceInitializeEntry initialize_surface_409b08;
+  BitmapSurfaceBitsEntry prepare_surface_bits_40a4a2;
+  BitmapSurfaceMethodEntry release_surface_scratch_40a4f0;
+  BitmapSurfaceRebuildEntry materialize_surface_bits_40a363;
+  BitmapSurfaceU32MethodEntry nested_word_is_positive_40a778;
+  BitmapSurfaceU32MethodEntry surface_height_409c11;
+  BitmapSurfaceU32MethodEntry surface_width_409bf2;
+  BitmapSurfaceU32MethodEntry surface_allocation_size_409c47;
+  BitmapSurfaceSwapU32Entry swap_heap_retry_480ff0;
+  BitmapSurfaceAllocateEntry allocate_heap_block_480fe0;
+  BitmapSurfaceFreeEntry free_heap_block_481020;
+  BitmapSurfaceAllocationErrorEntry allocation_error_474bd7;
 };
 
 BitmapSurfaceDependencies& bitmap_surface_dependencies() noexcept;
@@ -40,6 +67,20 @@ std::int32_t display_bit_depth_4096a0(void* device_context) noexcept;
 // that handle. Null metadata or bits return null without changing the object.
 void* initialize_surface_bitmap_409b08(
     void* surface, void* device_context) noexcept;
+
+// Native functions 0x00409B6D and its 0x0040A4A2/0x0040A4F0 helpers. The
+// rebuild deletes the current bitmap, materializes a scratch copy when the
+// DIB height is positive, creates a native bitmap with the recovered row order,
+// releases the scratch copy and returns the stored handle.
+void* rebuild_surface_bitmap_409b6d(void* surface) noexcept;
+void* prepare_surface_bits_40a4a2(
+    void* surface, std::uint32_t selector) noexcept;
+void release_surface_scratch_40a4f0(void* surface) noexcept;
+
+// Native function 0x0040A363. Allocate the recovered DIB scratch size with
+// heap retry suspended, restore the previous retry flag and copy source rows in
+// reverse order to the native output stride.
+void* materialize_surface_bits_40a363(void* surface) noexcept;
 
 // Native function 0x0040A51C. Rebuild the native bitmap in a temporary DISPLAY
 // DC and choose the creation path from the current color depth, then return the

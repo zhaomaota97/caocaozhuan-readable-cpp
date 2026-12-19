@@ -82,6 +82,10 @@ address	state	source	behaviour
 0x004096A0	differential-verified	src/native/bitmap_surface.cpp	Query device capability 12 and create and delete a DISPLAY DC only when the caller supplied no DC
 0x00409B08	differential-verified	src/native/bitmap_surface.cpp	Reject null metadata or bits, otherwise delete the old bitmap and create and store a DIB bitmap
 0x0040A51C	differential-verified	src/native/bitmap_surface.cpp	Create a temporary DISPLAY DC, choose the rebuild path by full-width depth comparison, delete the DC and return the stored bitmap handle
+0x00409B6D	differential-verified	src/native/bitmap_surface.cpp	Reject missing bitmap metadata or bits, otherwise delete the old bitmap, prepare selector-one bits, create a bitmap from queried height and width plus header planes and depth, store it and release scratch
+0x0040A363	differential-verified	src/native/bitmap_surface.cpp	Allocate the native surface-size scratch block with the heap retry flag temporarily cleared, reverse source rows into calculated output stride, preserve repeated height queries and return the allocation or report allocation failure
+0x0040A4A2	differential-verified	src/native/bitmap_surface.cpp	Return null for absent bits, materialize scratch bits only for selector-one positive-height or selector-zero nonpositive-height state, and otherwise return the original bits
+0x0040A4F0	differential-verified	src/native/bitmap_surface.cpp	Release the scratch allocation stored at object offset eight through the native heap free boundary and unconditionally clear that field
 0x00418C20	differential-verified	src/native/game_record.cpp	Return the constant zero observed by the native accessor
 0x00418C30	differential-verified	src/native/game_record.cpp	Return configuration byte at offset 0x12
 0x00418C50	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x02

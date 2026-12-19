@@ -1,5 +1,9 @@
 #include <caocao/native/bitmap_surface.hpp>
 
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_heap.hpp>
+
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -15,6 +19,7 @@ namespace {
 constexpr char kDisplayDevice[] = "DISPLAY";
 constexpr std::size_t kBitmapInfoOffset = 0;
 constexpr std::size_t kBitsOffset = 4;
+constexpr std::size_t kScratchBitsOffset = 8;
 constexpr std::size_t kBitmapHandleOffset = 0x10;
 
 std::int32_t __stdcall default_delete_object(void* object) noexcept {
@@ -44,12 +49,71 @@ std::int32_t __stdcall default_get_device_caps(
   return ::GetDeviceCaps(static_cast<HDC>(dc), index);
 }
 
-void __cdecl default_rebuild_surface_409b6d(void*) noexcept {
+void* __stdcall default_create_bitmap(
+    std::int32_t width, std::int32_t height, std::uint32_t planes,
+    std::uint32_t bits_per_pixel, const void* bits) noexcept {
+  return ::CreateBitmap(width, height, planes, bits_per_pixel, bits);
+}
+
+void* __cdecl default_rebuild_surface_409b6d(void* surface) noexcept {
+  return rebuild_surface_bitmap_409b6d(surface);
 }
 
 void* __cdecl default_initialize_surface_409b08(
     void* surface, void* device_context) noexcept {
   return initialize_surface_bitmap_409b08(surface, device_context);
+}
+
+void* __cdecl default_prepare_surface_bits_40a4a2(
+    void* surface, std::uint32_t selector) noexcept {
+  return prepare_surface_bits_40a4a2(surface, selector);
+}
+
+void __cdecl default_release_surface_scratch_40a4f0(
+    void* surface) noexcept {
+  release_surface_scratch_40a4f0(surface);
+}
+
+void* __cdecl default_materialize_surface_bits_40a363(
+    void* surface) noexcept {
+  return materialize_surface_bits_40a363(surface);
+}
+
+std::uint32_t __cdecl default_nested_word_is_positive_40a778(
+    const void* surface) noexcept {
+  return nested_word_is_positive_40a778(surface);
+}
+
+std::uint32_t __cdecl default_surface_height_409c11(
+    const void* surface) noexcept {
+  return nested_signed_absolute_409c11(surface);
+}
+
+std::uint32_t __cdecl default_surface_width_409bf2(
+    const void* surface) noexcept {
+  return nested_word_value_409bf2(surface);
+}
+
+std::uint32_t __cdecl default_surface_allocation_size_409c47(
+    const void* surface) noexcept {
+  return nested_allocation_size_409c47(surface);
+}
+
+std::uint32_t __cdecl default_swap_heap_retry_480ff0(
+    std::uint32_t value) noexcept {
+  return swap_startup_heap_retry_flag_480ff0(value);
+}
+
+std::uint32_t __cdecl default_allocate_heap_block_480fe0(
+    std::uint32_t size) noexcept {
+  return allocate_heap_block_480fe0(size);
+}
+
+void __cdecl default_free_heap_block_481020(std::uint32_t block) noexcept {
+  free_heap_block_481020(block);
+}
+
+void __cdecl default_allocation_error_474bd7(const char*) noexcept {
 }
 
 BitmapSurfaceDependencies dependencies{
@@ -58,8 +122,20 @@ BitmapSurfaceDependencies dependencies{
     &default_create_display_dc,
     &default_delete_display_dc,
     &default_get_device_caps,
+    &default_create_bitmap,
     &default_rebuild_surface_409b6d,
     &default_initialize_surface_409b08,
+    &default_prepare_surface_bits_40a4a2,
+    &default_release_surface_scratch_40a4f0,
+    &default_materialize_surface_bits_40a363,
+    &default_nested_word_is_positive_40a778,
+    &default_surface_height_409c11,
+    &default_surface_width_409bf2,
+    &default_surface_allocation_size_409c47,
+    &default_swap_heap_retry_480ff0,
+    &default_allocate_heap_block_480fe0,
+    &default_free_heap_block_481020,
+    &default_allocation_error_474bd7,
 };
 
 void* load_pointer(const void* address) noexcept {
@@ -76,6 +152,22 @@ std::uint8_t* byte_offset(void* surface, std::size_t offset) noexcept {
   return static_cast<std::uint8_t*>(surface) + offset;
 }
 
+std::uint16_t load_u16(const void* address) noexcept {
+  std::uint16_t value = 0;
+  std::memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+std::uint32_t load_u32(const void* address) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+void store_u32(void* address, std::uint32_t value) noexcept {
+  std::memcpy(address, &value, sizeof(value));
+}
+
 }  // namespace
 
 BitmapSurfaceDependencies& bitmap_surface_dependencies() noexcept {
@@ -89,8 +181,20 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_create_display_dc,
       &default_delete_display_dc,
       &default_get_device_caps,
+      &default_create_bitmap,
       &default_rebuild_surface_409b6d,
       &default_initialize_surface_409b08,
+      &default_prepare_surface_bits_40a4a2,
+      &default_release_surface_scratch_40a4f0,
+      &default_materialize_surface_bits_40a363,
+      &default_nested_word_is_positive_40a778,
+      &default_surface_height_409c11,
+      &default_surface_width_409bf2,
+      &default_surface_allocation_size_409c47,
+      &default_swap_heap_retry_480ff0,
+      &default_allocate_heap_block_480fe0,
+      &default_free_heap_block_481020,
+      &default_allocation_error_474bd7,
   };
 }
 
@@ -118,6 +222,108 @@ void* initialize_surface_bitmap_409b08(
       device_context, bitmap_info, 4U, bits, bitmap_info, 0U);
   store_pointer(byte_offset(surface, kBitmapHandleOffset), bitmap);
   return bitmap;
+}
+
+void release_surface_scratch_40a4f0(void* surface) noexcept {
+  const auto scratch = load_u32(byte_offset(surface, kScratchBitsOffset));
+  dependencies.free_heap_block_481020(scratch);
+  store_u32(byte_offset(surface, kScratchBitsOffset), 0U);
+}
+
+void* materialize_surface_bits_40a363(void* surface) noexcept {
+  void* const bitmap_info = load_pointer(
+      byte_offset(surface, kBitmapInfoOffset));
+  void* const source = load_pointer(byte_offset(surface, kBitsOffset));
+  if (bitmap_info == nullptr || source == nullptr) return nullptr;
+
+  const auto height = dependencies.surface_height_409c11(surface);
+  if (height == 0U) return nullptr;
+
+  dependencies.release_surface_scratch_40a4f0(surface);
+  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+  const auto allocation_size =
+      dependencies.surface_allocation_size_409c47(surface);
+  const auto allocation =
+      dependencies.allocate_heap_block_480fe0(allocation_size);
+  store_u32(byte_offset(surface, kScratchBitsOffset), allocation);
+  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+
+  if (allocation == 0U) {
+    dependencies.allocation_error_474bd7(nullptr);
+    return nullptr;
+  }
+
+  const auto copy_size =
+      dependencies.surface_allocation_size_409c47(surface);
+  const auto copy_height = dependencies.surface_height_409c11(surface);
+  const auto source_stride = copy_size / copy_height;
+  const auto source_stride_signed = std::bit_cast<std::int32_t>(source_stride);
+  const auto width = dependencies.surface_width_409bf2(surface);
+  const auto bits_per_pixel = static_cast<std::uint32_t>(
+      load_u16(static_cast<const std::uint8_t*>(bitmap_info) + 0x0eU));
+  const auto row_bits = std::bit_cast<std::int32_t>(
+      width * bits_per_pixel + 0x0fU);
+  const auto output_stride = (row_bits / 16) * 2;
+  auto* const destination = reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(allocation));
+  const auto* const source_bytes = static_cast<const std::uint8_t*>(source);
+  for (std::int32_t y = 0;; ++y) {
+    const auto loop_height = dependencies.surface_height_409c11(surface);
+    if (y >= std::bit_cast<std::int32_t>(loop_height)) break;
+    for (std::int32_t x = 0; x < source_stride_signed; ++x) {
+      const auto element_height =
+          dependencies.surface_height_409c11(surface);
+      const auto source_row = element_height -
+                              static_cast<std::uint32_t>(y) - 1U;
+      const auto source_index = static_cast<std::uint32_t>(x) +
+                                source_row * source_stride;
+      const auto destination_index = static_cast<std::uint32_t>(y) *
+                                         static_cast<std::uint32_t>(output_stride) +
+                                     static_cast<std::uint32_t>(x);
+      destination[destination_index] = source_bytes[source_index];
+    }
+  }
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(allocation));
+}
+
+void* prepare_surface_bits_40a4a2(
+    void* surface, std::uint32_t selector) noexcept {
+  void* const bits = load_pointer(byte_offset(surface, kBitsOffset));
+  if (bits == nullptr) return nullptr;
+  const auto positive = dependencies.nested_word_is_positive_40a778(surface);
+  if ((selector == 1U && positive != 0U) ||
+      (selector == 0U && positive == 0U)) {
+    return dependencies.materialize_surface_bits_40a363(surface);
+  }
+  return bits;
+}
+
+void* rebuild_surface_bitmap_409b6d(void* surface) noexcept {
+  void* const bitmap_info = load_pointer(
+      byte_offset(surface, kBitmapInfoOffset));
+  if (bitmap_info == nullptr ||
+      load_pointer(byte_offset(surface, kBitsOffset)) == nullptr) {
+    return nullptr;
+  }
+
+  void* const old_bitmap = load_pointer(
+      byte_offset(surface, kBitmapHandleOffset));
+  if (old_bitmap != nullptr) {
+    (void)dependencies.delete_object(old_bitmap);
+  }
+  const auto* header = static_cast<const std::uint8_t*>(bitmap_info);
+  const auto planes = static_cast<std::uint32_t>(load_u16(header + 0x0cU));
+  const auto bits_per_pixel = static_cast<std::uint32_t>(
+      load_u16(header + 0x0eU));
+  void* const bits = dependencies.prepare_surface_bits_40a4a2(surface, 1U);
+  const auto height = dependencies.surface_height_409c11(surface);
+  const auto width = dependencies.surface_width_409bf2(surface);
+  void* const bitmap = dependencies.create_bitmap(
+      static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
+      planes, bits_per_pixel, bits);
+  store_pointer(byte_offset(surface, kBitmapHandleOffset), bitmap);
+  dependencies.release_surface_scratch_40a4f0(surface);
+  return load_pointer(byte_offset(surface, kBitmapHandleOffset));
 }
 
 void* refresh_surface_bitmap_40a51c(void* surface) noexcept {

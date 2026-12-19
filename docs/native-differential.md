@@ -1662,16 +1662,20 @@ python tools\run_window_transition_differential.py `
 This suite passes with output SHA-256
 `cb61882bb50b3e3d98ab6abc6777ff28a3f86abeafbaa6d782879816c4c43b18`.
 
-The bitmap-surface suite verifies `0x004096A0`, `0x00409B08` and
-`0x0040A51C` with fifteen native snapshots. GDI calls and the two deeper
-bitmap-rebuild boundaries are deterministic recording callbacks while the
-three target functions execute normally. Cases cover supplied, created and
-failed display DCs; null header and bit metadata; absent and present old
-bitmaps; successful and failed DIB creation; null metadata refresh; matching
-and mismatching depth; and the full-width comparison in which a high nonzero
-32-bit depth must not compare equal to its low 16 bits. Every row compares the
-ordered call trace, returned handle and complete post-call surface CRC. Run it
-with:
+The bitmap-surface suite verifies `0x004096A0`, `0x00409B08`, `0x0040A51C`,
+`0x00409B6D`, `0x0040A363`, `0x0040A4A2` and `0x0040A4F0` with 31 native
+snapshots. GDI calls and the deeper bitmap, materialization and heap boundaries
+are deterministic recording callbacks while the seven target functions execute
+normally. Cases cover supplied, created and failed display DCs; null header and
+bit metadata; absent and present old bitmaps; successful and failed DIB and
+bitmap creation; matching and mismatching depth including a high nonzero
+32-bit value that must not compare equal to its low 16 bits; scratch release
+and clearing; allocation success and failure; retry-flag round trips;
+reverse-row copying and narrow row strides; zero and missing dimensions or
+bits; and every selector and positive-height branch. Every row compares the
+ordered call trace, returned handle or materialization result and the complete
+post-call surface CRC, with process-relative scratch pointers normalized to
+presence. Run it with:
 
 ```powershell
 python tools\run_bitmap_surface_differential.py `
@@ -1682,4 +1686,4 @@ python tools\run_bitmap_surface_differential.py `
 ```
 
 This suite passes with output SHA-256
-`210b76526606653c69c2978ba51a706977a7bd21593a4768bbb8f705c34a31c9`.
+`e337fd25629afac0b545c96f7ba65b57be1d43f69f4e0f9c2d099b1e3539b94b`.
