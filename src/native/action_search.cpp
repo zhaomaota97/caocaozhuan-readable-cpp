@@ -1,0 +1,260 @@
+#include <caocao/native/action_search.hpp>
+
+#include <caocao/native/action_candidates.hpp>
+#include <caocao/native/action_range.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/record_validation.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/tile_lookup.hpp>
+
+#include <array>
+#include <cstdint>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::uint32_t kUnitRecordBase = 0x004B2C50U;
+constexpr std::uint32_t kUnitRecordStride = 0x24U;
+constexpr std::uint32_t kActionRecordBase = 0x004A1B68U;
+constexpr std::uint32_t kActionRecordStride = 0x48U;
+constexpr std::uint32_t kActionRangeList = 0x004AC748U;
+constexpr std::uint32_t kActionClassEntryBase = 0x004ABFA0U;
+constexpr std::uint32_t kActionClassEntryStride = 0x1BU;
+
+using RawExpandActionRanges = std::uint32_t(__fastcall*)(
+    const void*, void*, const std::uint8_t*, std::uint32_t,
+    std::uint32_t, std::uint32_t) noexcept;
+
+const void* address_pointer(std::uint32_t address) noexcept {
+  return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address));
+}
+
+std::uint32_t load_u32(const void* object) noexcept {
+  const auto* bytes = static_cast<const std::uint8_t*>(object);
+  return static_cast<std::uint32_t>(bytes[0]) |
+      (static_cast<std::uint32_t>(bytes[1]) << 8U) |
+      (static_cast<std::uint32_t>(bytes[2]) << 16U) |
+      (static_cast<std::uint32_t>(bytes[3]) << 24U);
+}
+
+const void* unit_record(std::uint8_t index) noexcept {
+  return address_pointer(
+      kUnitRecordBase + static_cast<std::uint32_t>(index) * kUnitRecordStride);
+}
+
+std::uint8_t __cdecl default_global_enabled() noexcept {
+  return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
+}
+
+std::uint8_t __cdecl default_find_unit_by_action(
+    std::uint32_t action_index) noexcept {
+  if (!global_byte_4ac63c_equals_3_40b922()) return 0xFFU;
+  const auto wanted = static_cast<std::uint16_t>(
+      load_u32(address_pointer(
+          kActionRecordBase + action_index * kActionRecordStride)) & 0x0FFFU);
+  for (std::uint8_t unit = 0; unit < 0x73U; ++unit) {
+    const auto* const record = static_cast<const std::uint8_t*>(
+        address_pointer(kUnitRecordBase +
+                        static_cast<std::uint32_t>(unit) * kUnitRecordStride));
+    if (record[0x0C] != 0U && field_u32_45f670(record) == wanted) {
+      return unit;
+    }
+  }
+  return 0xFFU;
+}
+
+std::uint8_t __fastcall default_unit_configuration(
+    const void* unit_record, void*) noexcept {
+  return static_cast<const std::uint8_t*>(unit_record)[0x0C];
+}
+
+std::uint32_t __fastcall default_unit_value(
+    const void* unit_record, void*) noexcept {
+  return field_u32_472c90(unit_record);
+}
+
+const std::uint8_t* __fastcall default_unit_position(
+    const void* unit_record, void*) noexcept {
+  return static_cast<const std::uint8_t*>(unit_record) + 6;
+}
+
+const std::uint8_t* __cdecl default_neighbor(
+    const std::uint8_t* position, std::uint32_t direction) noexcept {
+  return action_neighbor_coordinates_4359f5(position, direction);
+}
+
+std::uint8_t __cdecl default_occupant(
+    const std::uint8_t* position) noexcept {
+  return action_occupant_at_tile_435884(position);
+}
+
+std::uint32_t __fastcall default_expand_reachable_ranges(
+    const void* unit_record, void*, const std::uint8_t* position,
+    std::uint32_t marker, std::uint32_t first_flag,
+    std::uint32_t second_flag) noexcept {
+  return reinterpret_cast<RawExpandActionRanges>(
+      static_cast<std::uintptr_t>(0x00436586U))(
+          unit_record, nullptr, position, marker, first_flag, second_flag);
+}
+
+const std::uint8_t* __cdecl default_candidate_list() noexcept {
+  return static_cast<const std::uint8_t*>(
+      address_pointer(kActionRangeList));
+}
+
+std::uint8_t __cdecl default_reachable(
+    std::uint8_t source_unit, std::uint8_t target_unit) noexcept {
+  return action_reachability_45b2a8(source_unit, target_unit);
+}
+
+std::uint8_t __cdecl default_target_match(
+    std::uint32_t selector, std::uint8_t x, std::uint8_t y) noexcept {
+  return action_target_match_45b371(selector, x, y);
+}
+
+constexpr ActionSearchDependencies kDefaultDependencies = {
+    &default_global_enabled,
+    &default_find_unit_by_action,
+    &default_unit_configuration,
+    &default_unit_value,
+    &default_unit_position,
+    &default_neighbor,
+    &default_occupant,
+    &default_expand_reachable_ranges,
+    &default_candidate_list,
+    &default_reachable,
+    &default_target_match,
+};
+
+ActionSearchDependencies dependencies = kDefaultDependencies;
+
+}  // namespace
+
+ActionSearchDependencies& action_search_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_action_search_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+std::uint8_t action_reachability_45b2a8(
+    std::uint8_t source_unit, std::uint8_t candidate_unit) noexcept {
+  auto& hooks = action_search_dependencies();
+  const auto* const record = unit_record(source_unit);
+  const auto* const position =
+      static_cast<const std::uint8_t*>(record) + 6;
+  auto marker = record_has_marker_407a09(
+      const_cast<void*>(record), nullptr, 0x2A) != 0U
+      ? record_marker_value_407af2(
+            const_cast<void*>(record), nullptr, 0x2A)
+      : static_cast<const std::uint8_t*>(address_pointer(
+            kActionClassEntryBase +
+            static_cast<std::uint32_t>(
+                static_cast<const std::uint8_t*>(record)[0x2B]) *
+                kActionClassEntryStride))[1];
+
+  const auto action_class = action_class_43b470(record, nullptr);
+  if (action_class == 2U || action_class == 4U || action_class == 5U) {
+    marker = 1U;
+  }
+
+  (void)hooks.expand_reachable_ranges(
+      record, nullptr, position, marker, 0U, 0U);
+  for (const auto* cursor = hooks.candidate_list(); ; ++cursor) {
+    if (*cursor == 0xFFU) return 0U;
+    if (*cursor == candidate_unit) return 1U;
+  }
+}
+
+std::uint8_t action_target_match_45b371(
+    std::uint32_t selector, std::uint8_t x, std::uint8_t y) noexcept {
+  auto& hooks = action_search_dependencies();
+  if (hooks.global_enabled() == 0U || selector == 0xFFFFU) return 0U;
+
+  const auto dimensions = global_state_snapshot();
+  if (x >= dimensions.value_4b422c || y >= dimensions.value_4b422d) {
+    return 0U;
+  }
+
+  const std::uint8_t coordinates[2] = {x, y};
+  const auto occupant = hooks.occupant(coordinates);
+  if (occupant == 0xFFU) return 0U;
+
+  const auto* const record = unit_record(occupant);
+  if (hooks.unit_configuration(record, nullptr) != 2U ||
+      hooks.unit_value(record, nullptr) == 0U) {
+    return 0U;
+  }
+  if (selector == 0x400U) return 1U;
+  if (selector == 0x401U) {
+    return static_cast<const std::uint8_t*>(record)[0x04] < 0x23U ? 1U : 0U;
+  }
+  if (selector == 0x402U) {
+    return static_cast<const std::uint8_t*>(record)[0x04] < 0x23U ? 0U : 1U;
+  }
+  return field_u32_45f670(record) == selector ? 1U : 0U;
+}
+
+std::uint32_t action_search_45afca(
+    std::uint32_t first_action_index, std::uint32_t second_action_index,
+    std::int32_t direct_match) noexcept {
+  auto& hooks = action_search_dependencies();
+  if (hooks.global_enabled() == 0U) return 0U;
+
+  std::array<std::uint8_t, 2> origin{};
+  std::array<std::uint8_t, 2> candidate{};
+  const auto first_unit = hooks.find_unit_by_action(first_action_index);
+
+  if (second_action_index < 0x200U) {
+    const auto second_unit = hooks.find_unit_by_action(second_action_index);
+    if (first_unit == 0xFFU || second_unit == 0xFFU) return 0U;
+    const auto* const first_record = unit_record(first_unit);
+    const auto* const second_record = unit_record(second_unit);
+    if (hooks.unit_configuration(first_record, nullptr) != 2U ||
+        hooks.unit_configuration(second_record, nullptr) != 2U) {
+      return 0U;
+    }
+    if (hooks.unit_value(first_record, nullptr) == 0U ||
+        hooks.unit_value(second_record, nullptr) == 0U) {
+      return 0U;
+    }
+    copy_record_prefix(
+        origin.data(), hooks.unit_position(first_record, nullptr));
+    for (std::uint8_t direction = 0; direction < 8U; ++direction) {
+      copy_record_prefix(
+          candidate.data(), hooks.neighbor(origin.data(), direction));
+      if (candidate[0] != 0xFFU &&
+          hooks.occupant(candidate.data()) == second_unit) {
+        if (direct_match != 0) return 1U;
+        if (hooks.reachable(first_unit, second_unit) != 0U &&
+            hooks.reachable(second_unit, first_unit) != 0U) {
+          return 1U;
+        }
+      }
+    }
+  } else {
+    if (first_unit == 0xFFU) return 0U;
+    const auto* const first_record = unit_record(first_unit);
+    if (hooks.unit_configuration(first_record, nullptr) != 2U ||
+        hooks.unit_value(first_record, nullptr) == 0U) {
+      return 0U;
+    }
+    copy_record_prefix(
+        origin.data(), hooks.unit_position(first_record, nullptr));
+    for (std::uint8_t direction = 0; direction < 8U; ++direction) {
+      copy_record_prefix(
+          candidate.data(), hooks.neighbor(origin.data(), direction));
+      if (candidate[0] != 0xFFU &&
+          hooks.target_match(
+              second_action_index, candidate[0], candidate[1]) != 0U) {
+        return 1U;
+      }
+    }
+  }
+  return 0U;
+}
+
+}  // namespace caocao::native

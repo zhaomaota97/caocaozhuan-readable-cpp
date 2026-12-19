@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Eight hundred ninety-six of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,139
+Eight hundred ninety-seven of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,138
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -87,6 +87,11 @@ The action-priority suite adds `0x0043BFAA` with 32 snapshots covering the
 direct-action gate, relation rejection, validation, early action-point returns,
 condition/strength comparison, all action multiplier groups, record markers,
 both random branches and the final action-point cap.
+
+The action-search suite adds `0x0045AFCA` with 20 snapshots covering the global
+mode gate, both action-index regimes, missing-unit and zero-value rejection,
+direct and bidirectional reachability, eight-direction short-circuiting, and
+the high-selector target matcher.
 
 The window-geometry group adds nine native/C++ snapshots for `0x0047EC2B` and
 `0x0047EC82`. Six Win32 window APIs are replaced with ordered callbacks so the

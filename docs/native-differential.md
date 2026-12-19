@@ -956,3 +956,23 @@ python tools\run_action_priority_differential.py `
 
 The suite passes with output SHA-256
 `4654459eea96b9898c45e72fe5b3047cbc12f92a4cd44f98fc923912f8d32d28`.
+
+The action-search suite isolates `0x0045AFCA` with 20 native snapshots. It
+replaces action lookup, unit configuration and value access, position,
+neighbor, occupant, reciprocal-reachability and target-matching dependencies,
+then compares both the result and the complete ordered call trace. Coverage
+includes the global gate, low and `0x200+` selector paths, missing units,
+configuration and zero-value rejection, direct matching, one-way and reciprocal
+reachability failure, a later adjacent candidate, all eight direction visits,
+early-exit behavior and forwarding through the `0x400..0x402` selector family:
+
+```powershell
+python tools\run_action_search_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_search_probe.exe `
+  --output verification\action-search.json
+```
+
+The suite passes with output SHA-256
+`58d7b597131433c2953fde1beb3c98a9b3f95c250700a18c486bca1278e534bb`.

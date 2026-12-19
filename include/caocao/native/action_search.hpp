@@ -1,0 +1,64 @@
+#pragma once
+
+#include <cstdint>
+
+namespace caocao::native {
+
+using ActionSearchGlobalEntry = std::uint8_t(__cdecl*)() noexcept;
+using ActionSearchFindUnitEntry = std::uint8_t(__cdecl*)(
+    std::uint32_t action_index) noexcept;
+using ActionSearchUnitByteEntry = std::uint8_t(__fastcall*)(
+    const void* unit_record, void* unused_edx) noexcept;
+using ActionSearchUnitValueEntry = std::uint32_t(__fastcall*)(
+    const void* unit_record, void* unused_edx) noexcept;
+using ActionSearchPositionEntry = const std::uint8_t*(__fastcall*)(
+    const void* unit_record, void* unused_edx) noexcept;
+using ActionSearchNeighborEntry = const std::uint8_t*(__cdecl*)(
+    const std::uint8_t* position, std::uint32_t direction) noexcept;
+using ActionSearchOccupantEntry = std::uint8_t(__cdecl*)(
+    const std::uint8_t* position) noexcept;
+using ActionSearchExpandEntry = std::uint32_t(__fastcall*)(
+    const void* unit_record, void* unused_edx,
+    const std::uint8_t* position, std::uint32_t marker,
+    std::uint32_t first_flag, std::uint32_t second_flag) noexcept;
+using ActionSearchCandidateListEntry = const std::uint8_t*(__cdecl*)() noexcept;
+using ActionSearchReachableEntry = std::uint8_t(__cdecl*)(
+    std::uint8_t source_unit, std::uint8_t target_unit) noexcept;
+using ActionSearchTargetMatchEntry = std::uint8_t(__cdecl*)(
+    std::uint32_t selector, std::uint8_t x, std::uint8_t y) noexcept;
+
+struct ActionSearchDependencies {
+  ActionSearchGlobalEntry global_enabled;
+  ActionSearchFindUnitEntry find_unit_by_action;
+  ActionSearchUnitByteEntry unit_configuration;
+  ActionSearchUnitValueEntry unit_value;
+  ActionSearchPositionEntry unit_position;
+  ActionSearchNeighborEntry neighbor;
+  ActionSearchOccupantEntry occupant;
+  ActionSearchExpandEntry expand_reachable_ranges;
+  ActionSearchCandidateListEntry candidate_list;
+  ActionSearchReachableEntry reachable;
+  ActionSearchTargetMatchEntry target_match;
+};
+
+ActionSearchDependencies& action_search_dependencies() noexcept;
+void reset_action_search_dependencies() noexcept;
+
+// Native function 0x0045B2A8. Rebuild the candidate list from one unit's
+// action range and report whether the second unit is present in that list.
+std::uint8_t action_reachability_45b2a8(
+    std::uint8_t source_unit, std::uint8_t candidate_unit) noexcept;
+
+// Native function 0x0045B371. Test a map coordinate against one of the
+// built-in selectors 0x400..0x402 or against a unit action identifier.
+std::uint8_t action_target_match_45b371(
+    std::uint32_t selector, std::uint8_t x, std::uint8_t y) noexcept;
+
+// Native function 0x0045AFCA. Find whether two action users can reach one
+// another around their eight adjacent positions, or whether a high selector
+// reaches a matching target position.
+std::uint32_t action_search_45afca(
+    std::uint32_t first_action_index, std::uint32_t second_action_index,
+    std::int32_t direct_match) noexcept;
+
+}  // namespace caocao::native

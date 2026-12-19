@@ -955,3 +955,11 @@ the action-nine/fifteen early returns, condition plus stat comparison, the
 complete target-action multiplier table, class-0C doubling, the state-zero and
 state-two source markers, the target penalty marker, random jitter, the zero
 minimum and the action-seven or action-sixteen target cap.
+
+The action-search function `0x0045AFCA` adds one differential-verified
+function. It preserves the global mode gate, action-to-unit resolution in both
+the low and `0x200+` selector regimes, movement configuration and nonzero-value
+checks, eight-direction neighbor scans, direct and reciprocal reachability, and
+the ordered high-selector target matching path. The default dependency path now
+implements `0x0045B2A8` range rebuilding and `0x0045B371` selector matching
+instead of returning placeholders.
