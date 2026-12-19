@@ -43,10 +43,12 @@ void expect_byte(const std::array<std::uint8_t, 0x4000>& object,
 std::uint32_t callback_count_480580 = 0;
 std::uint32_t callback_count_403380 = 0;
 std::uint32_t callback_count_481720 = 0;
+std::uint32_t callback_count_481600 = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
 void callback_481720() noexcept { ++callback_count_481720; }
+void callback_481600() noexcept { ++callback_count_481600; }
 
 #if defined(_M_IX86)
 __declspec(naked) void store_argument_38() {
@@ -276,6 +278,20 @@ int main() {
   invoke_startup_callback_range_481720(
       startup_callbacks.data(), startup_callbacks.data() + 4);
   expect_equal(callback_count_481720, 3);
+
+  StartupCallbackTable481600 startup_state;
+  startup_state.optional_4bd894 = &callback_481600;
+  startup_state.initializers_48b000[0] = &callback_481600;
+  startup_state.initializers_48b000[2] = &callback_481600;
+  startup_state.initializers_48b000[71] = &callback_481600;
+  startup_state.initializers_48b120[0] = &callback_481600;
+  startup_state.initializers_48b120[2] = &callback_481600;
+  invoke_startup_initializers_481600(startup_state);
+  expect_equal(callback_count_481600, 6);
+  startup_state.optional_4bd894 = nullptr;
+  callback_count_481600 = 0;
+  invoke_startup_initializers_481600(startup_state);
+  expect_equal(callback_count_481600, 5);
 
   seed_differential_wrapper_global_state(0x0041957fU);
   initialize_fixed_zero_state_41957f();

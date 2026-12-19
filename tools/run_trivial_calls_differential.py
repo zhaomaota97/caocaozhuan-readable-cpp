@@ -635,6 +635,7 @@ CALL_SPECS = {
     0x00472B40: (True, 0, 0, PTR_OFFSET),
     0x00472B60: (True, 1, 4, V),
     0x00403380: (False, 4, 0, V),
+    0x00481600: (False, 0, 0, V),
     0x00481720: (False, 2, 0, V),
     0x0040E2C0: (True, 3, 12, V),
     0x0046DBFC: (True, 0, 0, V),
@@ -1087,6 +1088,35 @@ function snapshot(vector) {
         .add(rangeEnds[vector.argument2] ?? 0).toUInt32();
     vector.startupCounter481720 = counter;
   }
+  let startupState481600 = null;
+  if (vector.address === 0x481600) {
+    const counter = Memory.alloc(4);
+    counter.writeU32(0);
+    const callback = Memory.alloc(Process.pageSize);
+    callback.writeByteArray([0xFF, 0x05]);
+    callback.add(2).writeU32(counter.toUInt32());
+    callback.add(6).writeU8(0xC3);
+    Memory.protect(callback, Process.pageSize, 'rwx');
+    const optionalAddress = moduleBase.add(0x4BD894 - 0x400000);
+    const firstAddress = moduleBase.add(0x48B000 - 0x400000);
+    const secondAddress = moduleBase.add(0x48B120 - 0x400000);
+    startupState481600 = {
+      counter,
+      optionalAddress,
+      optionalBackup: optionalAddress.readByteArray(4),
+      firstAddress,
+      firstBackup: firstAddress.readByteArray(0x120),
+      secondAddress,
+      secondBackup: secondAddress.readByteArray(12),
+    };
+    optionalAddress.writePointer(vector.argument0 === 0 ? callback : ptr(0));
+    firstAddress.writeByteArray(new Uint8Array(0x120));
+    secondAddress.writeByteArray(new Uint8Array(12));
+    for (const offset of [0, 8, 24, 40])
+      firstAddress.add(offset).writePointer(callback);
+    for (const offset of [0, 8])
+      secondAddress.add(offset).writePointer(callback);
+  }
   const returned = spec[4](object, callArguments[0], callArguments[1],
                            callArguments[2], callArguments[3],
                            callArguments[4], callArguments[5],
@@ -1103,6 +1133,14 @@ function snapshot(vector) {
     for (let index = 0; index < 16; index++) {
       argumentBuffers[0].add(index).writeU8(0);
     }
+  }
+  if (startupState481600 !== null) {
+    startupState481600.optionalAddress.writeByteArray(
+        startupState481600.optionalBackup);
+    startupState481600.firstAddress.writeByteArray(
+        startupState481600.firstBackup);
+    startupState481600.secondAddress.writeByteArray(
+        startupState481600.secondBackup);
   }
   let indirectArgument0OffsetAfterCall = 0xFFFFFFFF;
   if (hasIndirectArgument0) {
@@ -1215,6 +1253,9 @@ function snapshot(vector) {
   }
   if (vector.address === 0x481720) {
     memory += hex8(vector.startupCounter481720.readU32());
+  }
+  if (vector.address === 0x481600) {
+    memory += hex8(startupState481600.counter.readU32());
   }
   for (const address of [0x4BC01C, 0x4BC020, 0x4BC024]) {
     memory += hex8(moduleBase.add(address - 0x400000).readU32());

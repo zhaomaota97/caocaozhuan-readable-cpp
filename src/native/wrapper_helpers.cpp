@@ -224,6 +224,17 @@ void invoke_startup_callback_range_481720(
   }
 }
 
+void invoke_startup_initializers_481600(
+    StartupCallbackTable481600& state) noexcept {
+  if (state.optional_4bd894 != nullptr) state.optional_4bd894();
+  invoke_startup_callback_range_481720(
+      state.initializers_48b120.data(),
+      state.initializers_48b120.data() + state.initializers_48b120.size());
+  invoke_startup_callback_range_481720(
+      state.initializers_48b000.data(),
+      state.initializers_48b000.data() + state.initializers_48b000.size());
+}
+
 void dispatch_vtable_04_args3_40e2c0(
     void* object, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {

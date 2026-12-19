@@ -206,10 +206,12 @@ std::vector<Vector> load_vectors(const char* path) {
 std::uint32_t callback_count_480580 = 0;
 std::uint32_t callback_count_403380 = 0;
 std::uint32_t callback_count_481720 = 0;
+std::uint32_t callback_count_481600 = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
 void callback_481720() noexcept { ++callback_count_481720; }
+void callback_481600() noexcept { ++callback_count_481600; }
 
 #if defined(_M_IX86)
 __declspec(naked) void store_argument_38() {
@@ -1608,6 +1610,18 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       std::memset(argument_buffers[0], 0, 16);
       return {address, kVoid, 0};
     }
+    case 0x00481600: {
+      StartupCallbackTable481600 state;
+      if (vector.argument0 == 0) state.optional_4bd894 = &callback_481600;
+      for (const std::size_t offset : {0U, 2U, 5U, 10U}) {
+        state.initializers_48b000[offset] = &callback_481600;
+      }
+      state.initializers_48b120[0] = &callback_481600;
+      state.initializers_48b120[2] = &callback_481600;
+      callback_count_481600 = 0;
+      invoke_startup_initializers_481600(state);
+      return {address, kVoid, 0};
+    }
     case 0x0040E2C0:
       dispatch_vtable_04_args3_40e2c0(
           self, vector.argument0, vector.argument1, vector.argument2);
@@ -1925,6 +1939,9 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x00481720U) {
       std::cout << std::setw(8) << callback_count_481720;
+    }
+    if (vector.address == 0x00481600U) {
+      std::cout << std::setw(8) << callback_count_481600;
     }
     const auto queue = caocao::native::input_queue_state_snapshot();
     std::cout << std::setw(8) << queue.count;

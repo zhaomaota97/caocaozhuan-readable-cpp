@@ -2117,3 +2117,5 @@ initialize-selector-word-42aa80	0x0042AA80	0	0	0
 startup-callback-full-range-481720	0x00481720	0	0	0	0	0	0x10
 startup-callback-partial-range-481720	0x00481720	0	0	1	0	0	0x10
 startup-callback-empty-range-481720	0x00481720	0	0	2	0	0	0x10
+startup-initializers-with-optional-481600	0x00481600	0	0	0
+startup-initializers-without-optional-481600	0x00481600	1	0	0

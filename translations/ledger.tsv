@@ -681,3 +681,4 @@ address	state	source	behaviour
 0x004758D0	differential-verified	src/native/text_scanning.cpp	Forward signed-radix formatting and discard the returned cursor
 0x0042AA80	differential-verified	src/native/scalar_fields.cpp	Initialize selector word 0x3000, clear byte 0x04 and return the object
 0x00481720	differential-verified	src/native/wrapper_helpers.cpp	Invoke each non-null function pointer in the unsigned half-open callback range
+0x00481600	differential-verified	src/native/wrapper_helpers.cpp	Invoke the optional startup callback followed by the native initializer tables

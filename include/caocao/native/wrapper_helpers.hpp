@@ -56,6 +56,13 @@ using StartupCallback481720 = void (*)() noexcept;
 void invoke_startup_callback_range_481720(
     const StartupCallback481720* begin,
     const StartupCallback481720* end) noexcept;
+struct StartupCallbackTable481600 {
+  StartupCallback481720 optional_4bd894{};
+  std::array<StartupCallback481720, 72> initializers_48b000{};
+  std::array<StartupCallback481720, 3> initializers_48b120{};
+};
+void invoke_startup_initializers_481600(
+    StartupCallbackTable481600& state) noexcept;
 void dispatch_vtable_04_args3_40e2c0(void* object, std::uint32_t first,
                                      std::uint32_t second,
                                      std::uint32_t third) noexcept;
