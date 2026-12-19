@@ -2,6 +2,11 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x0045C085` | Store the selected session command and enable dialog item one only when the selection is not `0xFF` and the native two-thirds progress threshold is met | `set_session_selection_45c085` | `differential-verified` |
+| `0x0045C528` | Attach a non-null dialog window and enable item one only when both the progress field is nonzero and its native two-thirds threshold is met | `attach_session_dialog_window_45c528` | `differential-verified` |
+| `0x0045D275` | Send command one through the native `WM_COMMAND` message target with explicit zero loop and notification fields | `send_session_previous_command_45d275` | `differential-verified` |
+| `0x0045D299` | Send command two through the native `WM_COMMAND` message target with explicit zero loop and notification fields | `send_session_next_command_45d299` | `differential-verified` |
+| `0x0045DF3C` | Test the supplied point against the two fixed native hover rectangles in order and return the region index or `0xFF` | `session_hover_region_45df3c` | `differential-verified` |
 | `0x0040CC65` | Decode the native 654-byte serialized unit record into the fixed object layout and return the first byte beyond the input | `decode_serialized_unit_record_40cc65` | `differential-verified` |
 | `0x0040CF6A` | Encode the fixed object layout into the native 654-byte serialized unit record and return the first byte beyond the output | `encode_serialized_unit_record_40cf6a` | `differential-verified` |
 | `0x0040C7A9` | Scale the entry condition byte by 300 and apply the native state-band and modifier rules while preserving the `0xFFFF` sentinel | `unit_condition_value_40c7a9` | `differential-verified` |

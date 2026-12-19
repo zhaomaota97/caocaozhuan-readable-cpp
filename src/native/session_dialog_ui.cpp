@@ -1,0 +1,93 @@
+#include <caocao/native/session_dialog_ui.hpp>
+
+#include <caocao/native/scalar_fields.hpp>
+
+#include <cstddef>
+#include <cstring>
+
+namespace caocao::native {
+namespace {
+
+std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+void store_u8(void* object, std::size_t offset, std::uint8_t value) noexcept {
+  static_cast<std::uint8_t*>(object)[offset] = value;
+}
+
+void store_pointer(void* object, std::size_t offset, const void* value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+void* load_pointer(const void* object, std::size_t offset) noexcept {
+  void* value = nullptr;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+void* dialog_window(const void* object) noexcept {
+  return load_pointer(object, 0x88);
+}
+
+SessionDialogUiDependencies dependencies{};
+
+}  // namespace
+
+SessionDialogUiDependencies& session_dialog_ui_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_session_dialog_ui_dependencies() noexcept {
+  dependencies = {};
+}
+
+void set_session_selection_45c085(
+    void* object, std::uint8_t selection) noexcept {
+  store_u8(object, 0x09, selection);
+  const auto enable = selection != 0xffU &&
+                      field_reaches_two_thirds_45c0ee(object) != 0U;
+  void* const item = dependencies.get_dialog_item(dialog_window(object), 1);
+  (void)dependencies.enable_window(item, enable ? 1 : 0);
+}
+
+void attach_session_dialog_window_45c528(
+    void* object, void* window) noexcept {
+  if (window != nullptr) store_pointer(object, 0x88, window);
+  if (load_u32(object, 0x108) == 0U) return;
+  if (field_reaches_two_thirds_45c0ee(object) == 0U) return;
+
+  void* const item = dependencies.get_dialog_item(dialog_window(object), 1);
+  (void)dependencies.enable_window(item, 1);
+}
+
+void send_session_previous_command_45d275(void* object) noexcept {
+  (void)dependencies.send_message(dialog_window(object), 0x111U, 1U, 0U);
+}
+
+void send_session_next_command_45d299(void* object) noexcept {
+  (void)dependencies.send_message(dialog_window(object), 0x111U, 2U, 0U);
+}
+
+std::uint8_t session_hover_region_45df3c(const void* point) noexcept {
+  std::int32_t x = 0;
+  std::int32_t y = 0;
+  std::memcpy(&x, point, sizeof(x));
+  std::memcpy(&y, static_cast<const std::uint8_t*>(point) + 4U, sizeof(y));
+
+  std::uint8_t region = 0U;
+  while (region < 2U) {
+    const auto* const rectangle =
+        dependencies.point_rectangles + static_cast<std::size_t>(region) * 0x10U;
+    if (dependencies.point_in_rectangle(rectangle, x, y) != 0) break;
+    ++region;
+  }
+  return region < 2U ? region : 0xffU;
+}
+
+}  // namespace caocao::native

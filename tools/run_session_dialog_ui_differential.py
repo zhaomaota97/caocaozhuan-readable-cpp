@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+import threading
+from pathlib import Path
+
+import frida
+import pefile
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'session_dialog_ui.tsv'
+REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
+
+FRIDA_SOURCE = r'''
+const vectors = __VECTORS__;
+const keepAlive = [];
+const moduleBase = Process.getModuleByName('Ekd5.exe').base;
+const object = Memory.alloc(0x120);
+const point = Memory.alloc(8);
+const rectangleBase = moduleBase.add(__RECTANGLE_RVA__);
+const fakeItem = ptr('0x11110000');
+let events = '';
+
+function hex32(value) {
+  return (value >>> 0).toString(16).padStart(8, '0');
+}
+
+function pointer32(value) {
+  return typeof value === 'number' ? value >>> 0 : value.toUInt32();
+}
+
+function append(event) {
+  if (events.length !== 0) events += ',';
+  events += event;
+}
+
+function fnv1a(block, size) {
+  let hash = 2166136261;
+  for (let index = 0; index < size; index += 1) {
+    hash = Math.imul((hash ^ block.add(index).readU8()) >>> 0, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function getDialogItem(window, item) {
+  append('g' + hex32(pointer32(window)) + ':' + item);
+  return fakeItem;
+}
+
+function enableWindow(window, enable) {
+  append('e' + hex32(pointer32(window)) + ':' + enable);
+  return 1;
+}
+
+function sendMessage(window, message, wparam, lparam) {
+  append('s' + hex32(pointer32(window)) + ':' + hex32(message) +
+         ':' + hex32(wparam) + ':' + hex32(lparam));
+  return 0;
+}
+
+const originalPointInRectangle = new NativeFunction(
+    moduleBase.add(__POINT_RECT_IAT__).readPointer(), 'int',
+    ['pointer', 'int32', 'int32'], 'stdcall');
+keepAlive.push(originalPointInRectangle);
+
+function pointInRectangle(rectangle, x, y) {
+  const offset = rectangle.sub(rectangleBase).toUInt32();
+  append('p' + hex32(offset) + ':' + x + ':' + y);
+  return originalPointInRectangle(rectangle, x, y);
+}
+
+function replaceImport(rva, replacement) {
+  const iat = moduleBase.add(rva);
+  Memory.protect(iat, Process.pointerSize, 'rw-');
+  iat.writePointer(replacement);
+}
+
+const getDialogItemReplacement = new NativeCallback(
+    getDialogItem, 'pointer', ['pointer', 'int32'], 'stdcall');
+const enableWindowReplacement = new NativeCallback(
+    enableWindow, 'int', ['pointer', 'int'], 'stdcall');
+const sendMessageReplacement = new NativeCallback(
+    sendMessage, 'int', ['pointer', 'uint', 'uint', 'uint'], 'stdcall');
+const pointInRectangleReplacement = new NativeCallback(
+    pointInRectangle, 'int', ['pointer', 'int32', 'int32'], 'stdcall');
+keepAlive.push(getDialogItemReplacement, enableWindowReplacement,
+               sendMessageReplacement, pointInRectangleReplacement);
+replaceImport(__GET_ITEM_IAT__, getDialogItemReplacement);
+replaceImport(__ENABLE_WINDOW_IAT__, enableWindowReplacement);
+replaceImport(__SEND_MESSAGE_IAT__, sendMessageReplacement);
+replaceImport(__POINT_RECT_IAT__, pointInRectangleReplacement);
+
+function makeThiscallWrapper(address, argc, calleeCleanup) {
+  const trampoline = Memory.alloc(64);
+  const code = [0x55, 0x89, 0xE5, 0x51];
+  for (let index = argc - 1; index >= 0; index -= 1) {
+    code.push(0xFF, 0x75, 0x0C + index * 4);
+  }
+  code.push(0x8B, 0x4D, 0x08);
+  const callOffset = code.length;
+  code.push(0xE8, 0, 0, 0, 0);
+  const nextOffset = code.length;
+  const cleanup = argc * 4 - calleeCleanup;
+  if (cleanup !== 0) code.push(0x83, 0xC4, cleanup);
+  code.push(0x59, 0xC9, 0xC3);
+  Memory.patchCode(trampoline, code.length, cursor => cursor.writeByteArray(code));
+  const target = moduleBase.add(address - 0x400000);
+  trampoline.add(callOffset + 1).writeS32(
+      target.sub(trampoline.add(nextOffset)).toInt32());
+  const argumentTypes = ['pointer'];
+  for (let index = 0; index < argc; index += 1) argumentTypes.push('uint32');
+  const wrapper = new NativeFunction(
+      trampoline, 'uint32', argumentTypes);
+  keepAlive.push(trampoline, wrapper);
+  return wrapper;
+}
+
+const setSelection = makeThiscallWrapper(0x45C085, 1, 4);
+const attachWindow = makeThiscallWrapper(0x45C528, 1, 4);
+const sendPrevious = makeThiscallWrapper(0x45D275, 0, 0);
+const sendNext = makeThiscallWrapper(0x45D299, 0, 0);
+const hoverRegion = makeThiscallWrapper(0x45DF3C, 1, 4);
+
+function runVector(vector) {
+  object.writeByteArray(Array(0x120).fill(0xA5));
+  object.add(0x88).writeU32(vector.window);
+  object.add(0x108).writeU32(vector.field_108);
+  object.add(0x10C).writeU32(vector.field_10C);
+  rectangleBase.writeS32(vector.rect0_left);
+  rectangleBase.add(4).writeS32(vector.rect0_top);
+  rectangleBase.add(8).writeS32(vector.rect0_right);
+  rectangleBase.add(12).writeS32(vector.rect0_bottom);
+  rectangleBase.add(16).writeS32(vector.rect1_left);
+  rectangleBase.add(20).writeS32(vector.rect1_top);
+  rectangleBase.add(24).writeS32(vector.rect1_right);
+  rectangleBase.add(28).writeS32(vector.rect1_bottom);
+  point.writeS32(vector.point_x);
+  point.add(4).writeS32(vector.point_y);
+  events = '';
+
+  let result = 0;
+  if (vector.operation === 'selection') {
+    setSelection(object, vector.argument);
+  } else if (vector.operation === 'attach') {
+    attachWindow(object, vector.argument);
+  } else if (vector.operation === 'previous') {
+    sendPrevious(object);
+  } else if (vector.operation === 'next') {
+    sendNext(object);
+  } else if (vector.operation === 'hover') {
+    result = hoverRegion(point, pointer32(point));
+  } else {
+    throw new Error('unknown operation: ' + vector.operation);
+  }
+
+  return vector.case + '|' + vector.operation + '|' + hex32(result) +
+      '|' + hex32(fnv1a(object, 0x120)) + '|' + events;
+}
+
+try {
+  const rows = [];
+  for (const vector of vectors) {
+    try {
+      rows.push(runVector(vector));
+    } catch (error) {
+      throw new Error(vector.case + ': ' + error.message + '\n' + error.stack);
+    }
+  }
+  send({done: true, rows: rows});
+} catch (error) {
+  send({error: error.message + '\n' + error.stack});
+}
+'''
+
+
+def load_vectors(path):
+  rows = []
+  with path.open(newline='', encoding='utf-8') as stream:
+    for row in csv.DictReader(stream, delimiter='\t'):
+      rows.append({
+          'case': row['case'],
+          'operation': row['operation'],
+          'argument': int(row['argument'], 0),
+          'window': int(row['window'], 0),
+          'field_108': int(row['field_108'], 0),
+          'field_10C': int(row['field_10c'], 0),
+          'point_x': int(row['point_x'], 0),
+          'point_y': int(row['point_y'], 0),
+          'rect0_left': int(row['rect0_left'], 0),
+          'rect0_top': int(row['rect0_top'], 0),
+          'rect0_right': int(row['rect0_right'], 0),
+          'rect0_bottom': int(row['rect0_bottom'], 0),
+          'rect1_left': int(row['rect1_left'], 0),
+          'rect1_top': int(row['rect1_top'], 0),
+          'rect1_right': int(row['rect1_right'], 0),
+          'rect1_bottom': int(row['rect1_bottom'], 0),
+      })
+  if not rows:
+    raise ValueError('differential vector file is empty')
+  return rows
+
+
+def load_reference_digest():
+  modules = json.loads(REFERENCE_MODULES.read_text(encoding='utf-8'))
+  for module in modules['modules']:
+    if module['file'] == 'Ekd5.exe':
+      return module['sha256']
+  raise RuntimeError('Ekd5.exe is absent from the reference manifest')
+
+
+def find_import_iat(executable, import_name):
+  image = pefile.PE(str(executable), fast_load=True)
+  image.parse_data_directories(
+      directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
+  for module in image.DIRECTORY_ENTRY_IMPORT:
+    for imported in module.imports:
+      if imported.name == import_name.encode('ascii'):
+        return imported.address - image.OPTIONAL_HEADER.ImageBase
+  raise RuntimeError(f'{import_name} import is absent')
+
+
+def run_native(vectors, executable, cwd):
+  finished = threading.Event()
+  payloads = []
+  errors = []
+
+  def on_message(message, _data):
+    if message.get('type') == 'error':
+      errors.append(message.get('description', 'native worker failed') + '\n' +
+                    message.get('stack', ''))
+      finished.set()
+      return
+    if message.get('type') != 'send':
+      return
+    payload = message.get('payload', {})
+    if 'error' in payload:
+      errors.append(payload['error'])
+      finished.set()
+    elif payload.get('done'):
+      payloads.append(payload)
+      finished.set()
+
+  source = FRIDA_SOURCE
+  replacements = {
+      '__VECTORS__': json.dumps(vectors, separators=(',', ':')),
+      '__RECTANGLE_RVA__': hex(0x00486798 - 0x00400000),
+      '__GET_ITEM_IAT__': hex(find_import_iat(executable, 'GetDlgItem')),
+      '__ENABLE_WINDOW_IAT__': hex(find_import_iat(executable, 'EnableWindow')),
+      '__SEND_MESSAGE_IAT__': hex(find_import_iat(executable, 'SendMessageA')),
+      '__POINT_RECT_IAT__': hex(find_import_iat(executable, 'PtInRect')),
+  }
+  for marker, value in replacements.items():
+    source = source.replace(marker, value)
+
+  device = frida.get_local_device()
+  pid = device.spawn([str(executable)], cwd=str(cwd), stdio='pipe')
+  session = None
+  try:
+    session = device.attach(pid)
+    script = session.create_script(source)
+    script.on('message', on_message)
+    script.load()
+    if not finished.wait(30):
+      raise RuntimeError('session dialog UI worker produced no snapshot')
+    if errors:
+      raise RuntimeError(errors[0])
+    return payloads[0]['rows']
+  finally:
+    if session is not None:
+      session.detach()
+    try:
+      device.kill(pid)
+    except frida.ProcessNotFoundError:
+      pass
+
+
+def main():
+  parser = argparse.ArgumentParser()
+  parser.add_argument('--exe', type=Path, required=True)
+  parser.add_argument('--working-directory', type=Path)
+  parser.add_argument('--cxx-probe', type=Path, required=True)
+  parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+  parser.add_argument('--output', type=Path)
+  args = parser.parse_args()
+
+  executable = args.exe.resolve()
+  cwd = (args.working_directory or executable.parent).resolve()
+  probe = args.cxx_probe.resolve()
+  vectors_path = args.vectors.resolve()
+  vectors = load_vectors(vectors_path)
+  digest = hashlib.sha256(executable.read_bytes()).hexdigest()
+  if digest != load_reference_digest():
+    raise ValueError('Ekd5.exe digest does not match the reference manifest')
+
+  native_rows = run_native(vectors, executable, cwd)
+  completed = subprocess.run(
+      [str(probe), str(vectors_path)], check=True, capture_output=True,
+      text=True, encoding='utf-8')
+  cxx_rows = completed.stdout.splitlines()
+  if cxx_rows != native_rows:
+    for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):
+      if expected != actual:
+        print(f'mismatch at row {index}: C++={expected!r} native={actual!r}')
+        break
+    if len(cxx_rows) != len(native_rows):
+      print(f'row count mismatch: C++={len(cxx_rows)} native={len(native_rows)}')
+    return 1
+
+  output_digest = hashlib.sha256(
+      ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
+  if args.output:
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps({
+        'schemaVersion': 1,
+        'suite': 'session-dialog-ui',
+        'nativeImage': 'Ekd5.exe',
+        'nativeImageSha256': digest,
+        'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
+        'vectorCount': len(cxx_rows),
+        'outputSha256': output_digest,
+        'functions': [
+            '0x0045C085', '0x0045C528', '0x0045D275',
+            '0x0045D299', '0x0045DF3C',
+        ],
+    }, indent=2) + '\n', encoding='utf-8')
+  print(f'PASS: {len(cxx_rows)} session dialog UI snapshots match')
+  print('output sha256: ' + output_digest)
+  return 0
+
+
+if __name__ == '__main__':
+  raise SystemExit(main())

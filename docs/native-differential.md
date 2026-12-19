@@ -1473,3 +1473,25 @@ python tools\run_trivial_calls_differential.py `
 
 This suite passes with output SHA-256
 `7d6eac6ea5cdf4dbe67b670652ed964ae19d8064010a654f6c57145de5e1fd53`.
+
+The session-dialog-UI suite isolates five dialog interaction functions with 23
+native snapshots. It replaces `GetDlgItem`, `EnableWindow`, `SendMessageA` and
+`PtInRect` at their import thunks so the original control flow, object stores
+and calling conventions remain live. Cases cover the exact two-thirds progress
+boundary, unsigned `0xFFFFFFFF << 1` division, selection `0xFF`, enabled and
+null dialog attachment paths, complete `WM_COMMAND` arguments, both hover
+regions, inclusive top-left and exclusive bottom-right coordinates, negative
+coordinates and an empty rectangle. Every row compares the effective return,
+the complete post-call object buffer, ordered dependency calls, dialog item
+identity, rectangle addresses and point coordinates:
+
+```powershell
+python tools\run_session_dialog_ui_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\session_dialog_ui_probe.exe `
+  --output verification\native-session-dialog-ui.json
+```
+
+This suite passes with output SHA-256
+`002a696eee77d50e404e667fc3614f592bfcd018e47b288d9b728b7f839feea0`.

@@ -456,6 +456,11 @@ address	state	source	behaviour
 0x0045D37A	differential-verified	src/native/session_dialog_layout.cpp	Map a unit-table index to its seven-column grid Y coordinate using native unsigned division
 0x0045D3A2	differential-verified	src/native/session_dialog_layout.cpp	Map a drawable-table index to its seven-column grid X coordinate
 0x0045D3CC	differential-verified	src/native/session_dialog_layout.cpp	Map a drawable-table index to its seven-column grid Y coordinate
+0x0045C085	differential-verified	src/native/session_dialog_ui.cpp	Store the selected session command and enable dialog item one only when the selection is not 0xFF and the native two-thirds progress threshold is met
+0x0045C528	differential-verified	src/native/session_dialog_ui.cpp	Attach a non-null session dialog window and enable item one only when both the progress field is nonzero and its native two-thirds threshold is met
+0x0045D275	differential-verified	src/native/session_dialog_ui.cpp	Send command one through the native WM_COMMAND message target with explicit zero loop and notification fields
+0x0045D299	differential-verified	src/native/session_dialog_ui.cpp	Send command two through the native WM_COMMAND message target with explicit zero loop and notification fields
+0x0045DF3C	differential-verified	src/native/session_dialog_ui.cpp	Test the supplied point against the two fixed native hover rectangles in order and return the region index or 0xFF
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count

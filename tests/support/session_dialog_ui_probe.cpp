@@ -1,0 +1,209 @@
+#include <caocao/native/session_dialog_ui.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace {
+
+struct Vector {
+  std::string case_name;
+  std::string operation;
+  std::uint32_t argument{};
+  std::uint32_t window{};
+  std::uint32_t field_108{};
+  std::uint32_t field_10c{};
+  std::int32_t point_x{};
+  std::int32_t point_y{};
+  std::array<std::int32_t, 4> rectangle0{};
+  std::array<std::int32_t, 4> rectangle1{};
+};
+
+std::array<std::uint8_t, 0x20> rectangles{};
+std::string events;
+constexpr std::uintptr_t kDialogItem = 0x11110000U;
+
+std::uint32_t parse_u32(const std::string& text) {
+  std::size_t used = 0;
+  const auto value = std::stoull(text, &used, 0);
+  if (used != text.size()) throw std::runtime_error("invalid uint32");
+  return static_cast<std::uint32_t>(value);
+}
+
+std::int32_t parse_i32(const std::string& text) {
+  std::size_t used = 0;
+  const auto value = std::stoll(text, &used, 0);
+  if (used != text.size()) throw std::runtime_error("invalid int32");
+  return static_cast<std::int32_t>(value);
+}
+
+std::vector<std::string> split_tabs(const std::string& line) {
+  std::vector<std::string> fields;
+  std::size_t start = 0;
+  while (true) {
+    const auto end = line.find('\t', start);
+    fields.push_back(line.substr(start, end - start));
+    if (end == std::string::npos) break;
+    start = end + 1;
+  }
+  return fields;
+}
+
+std::vector<Vector> load_vectors(const char* path) {
+  std::ifstream stream(path);
+  if (!stream) throw std::runtime_error("cannot open vectors");
+  std::string line;
+  if (!std::getline(stream, line)) throw std::runtime_error("empty vectors");
+  std::vector<Vector> rows;
+  while (std::getline(stream, line)) {
+    if (line.empty()) continue;
+    const auto fields = split_tabs(line);
+    if (fields.size() != 16) throw std::runtime_error("invalid vector row");
+    rows.push_back({
+        fields[0], fields[1], parse_u32(fields[2]), parse_u32(fields[3]),
+        parse_u32(fields[4]), parse_u32(fields[5]), parse_i32(fields[6]),
+        parse_i32(fields[7]), {parse_i32(fields[8]), parse_i32(fields[9]),
+                               parse_i32(fields[10]), parse_i32(fields[11])},
+        {parse_i32(fields[12]), parse_i32(fields[13]), parse_i32(fields[14]),
+         parse_i32(fields[15])}});
+  }
+  return rows;
+}
+
+void append_event(const std::string& event) {
+  if (!events.empty()) events.push_back(',');
+  events += event;
+}
+
+std::string hex32(std::uint32_t value) {
+  std::ostringstream stream;
+  stream << std::hex << std::setfill('0') << std::setw(8) << value;
+  return stream.str();
+}
+
+void* __stdcall get_dialog_item(void* window, std::int32_t item) noexcept {
+  append_event("g" + hex32(static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(window))) +
+               ":" + std::to_string(item));
+  return reinterpret_cast<void*>(kDialogItem);
+}
+
+int __stdcall enable_window(void* window, int enable) noexcept {
+  append_event("e" + hex32(static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(window))) +
+               ":" + std::to_string(enable));
+  return 1;
+}
+
+std::uintptr_t __stdcall send_message(void* window, std::uint32_t message,
+                                      std::uintptr_t wparam,
+                                      std::uintptr_t lparam) noexcept {
+  append_event("s" + hex32(static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(window))) +
+               ":" + hex32(message) + ":" + hex32(
+                   static_cast<std::uint32_t>(wparam)) + ":" + hex32(
+                   static_cast<std::uint32_t>(lparam)));
+  return 0;
+}
+
+int __stdcall point_in_rectangle(const void* rectangle, std::int32_t x,
+                                 std::int32_t y) noexcept {
+  const auto offset = reinterpret_cast<std::uintptr_t>(rectangle) -
+                      reinterpret_cast<std::uintptr_t>(rectangles.data());
+  append_event("p" + hex32(static_cast<std::uint32_t>(offset)) + ":" +
+               std::to_string(x) + ":" + std::to_string(y));
+  if (offset >= rectangles.size()) return 0;
+  std::int32_t left = 0;
+  std::int32_t top = 0;
+  std::int32_t right = 0;
+  std::int32_t bottom = 0;
+  std::memcpy(&left, rectangles.data() + offset, sizeof(left));
+  std::memcpy(&top, rectangles.data() + offset + 4, sizeof(top));
+  std::memcpy(&right, rectangles.data() + offset + 8, sizeof(right));
+  std::memcpy(&bottom, rectangles.data() + offset + 12, sizeof(bottom));
+  return x >= left && x < right && y >= top && y < bottom;
+}
+
+void put_u32(std::array<std::uint8_t, 0x120>& object, std::size_t offset,
+             std::uint32_t value) {
+  std::memcpy(object.data() + offset, &value, sizeof(value));
+}
+
+std::uint32_t fnv1a(const std::array<std::uint8_t, 0x120>& object) {
+  std::uint32_t hash = 2166136261U;
+  for (const auto value : object) {
+    hash ^= value;
+    hash *= 16777619U;
+  }
+  return hash;
+}
+
+std::array<std::uint8_t, 0x120> make_object(const Vector& vector) {
+  std::array<std::uint8_t, 0x120> object{};
+  object.fill(0xa5U);
+  put_u32(object, 0x88, vector.window);
+  put_u32(object, 0x108, vector.field_108);
+  put_u32(object, 0x10c, vector.field_10c);
+  return object;
+}
+
+void put_rectangles(const Vector& vector) {
+  rectangles.fill(0U);
+  std::memcpy(rectangles.data(), vector.rectangle0.data(), 0x10U);
+  std::memcpy(rectangles.data() + 0x10, vector.rectangle1.data(), 0x10U);
+}
+
+std::string run_vector(const Vector& vector) {
+  using namespace caocao::native;
+  events.clear();
+  put_rectangles(vector);
+  auto object = make_object(vector);
+  std::array<std::int32_t, 2> point{{vector.point_x, vector.point_y}};
+  std::uint32_t result = 0;
+  if (vector.operation == "selection") {
+    set_session_selection_45c085(object.data(),
+                                 static_cast<std::uint8_t>(vector.argument));
+  } else if (vector.operation == "attach") {
+    attach_session_dialog_window_45c528(
+        object.data(), reinterpret_cast<void*>(vector.argument));
+  } else if (vector.operation == "previous") {
+    send_session_previous_command_45d275(object.data());
+  } else if (vector.operation == "next") {
+    send_session_next_command_45d299(object.data());
+  } else if (vector.operation == "hover") {
+    result = session_hover_region_45df3c(point.data());
+  } else {
+    throw std::runtime_error("unknown operation");
+  }
+
+  std::ostringstream output;
+  output << vector.case_name << '|' << vector.operation << '|' << hex32(result)
+         << '|' << hex32(fnv1a(object)) << '|' << events;
+  return output.str();
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (argc != 2) return 2;
+  auto& dependencies = caocao::native::session_dialog_ui_dependencies();
+  dependencies.get_dialog_item = &get_dialog_item;
+  dependencies.enable_window = &enable_window;
+  dependencies.send_message = &send_message;
+  dependencies.point_in_rectangle = &point_in_rectangle;
+  dependencies.point_rectangles = rectangles.data();
+
+  for (const auto& vector : load_vectors(argv[1])) {
+    std::cout << run_vector(vector) << '\n';
+  }
+  caocao::native::reset_session_dialog_ui_dependencies();
+  return 0;
+}
