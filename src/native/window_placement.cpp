@@ -2,40 +2,75 @@
 
 #include <cstdint>
 #include <cstring>
+#include <limits>
 
 namespace caocao::native {
 
 std::int32_t mul_div(std::int32_t number, std::int32_t numerator,
                      std::int32_t denominator) noexcept {
+  if (denominator <= 0) return -1;
   const auto product = static_cast<std::int64_t>(number) * numerator;
+  std::int64_t quotient = 0;
   if (product >= 0) {
-    return static_cast<std::int32_t>((product + denominator / 2) / denominator);
+    quotient = (product + denominator / 2) / denominator;
+  } else {
+    quotient = (product - denominator / 2) / denominator;
   }
-  return static_cast<std::int32_t>((product - denominator / 2) / denominator);
+  if (quotient < std::numeric_limits<std::int32_t>::min() ||
+      quotient > std::numeric_limits<std::int32_t>::max()) {
+    return -1;
+  }
+  return static_cast<std::int32_t>(quotient);
 }
 
-Point32 place_floating_window(
-    const FloatingWindowPlacementRequest& request) noexcept {
-  Point32 origin = request.cursor;
+void place_floating_window(FloatingWindowHost& host, void* object) noexcept {
+  host.update_char_bold();
+  host.prepare_window(object);
 
-  // The native routine compares against GetSystemMetrics(SM_CXSCREEN) / 2.
-  if (request.screen.width / 2 < request.cursor.x) {
-    origin.x -= request.window.width;
+  Point32 origin{};
+  (void)host.cursor_position(origin);
+
+  const auto* const object_bytes = static_cast<const std::uint8_t*>(object);
+  std::uintptr_t window = 0;
+  std::memcpy(&window, object_bytes + 4, sizeof(window));
+
+  Rect32 rectangle{};
+  (void)host.window_rectangle(window, rectangle);
+
+  const auto screen_width =
+      host.system_metric(FloatingWindowHost::kSystemMetricScreenWidth);
+  const auto window_width = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(rectangle.right) -
+      static_cast<std::uint32_t>(rectangle.left));
+  if (screen_width / 2 < origin.x) {
+    origin.x = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(origin.x) -
+        static_cast<std::uint32_t>(window_width));
   }
 
-  // GetSystemMetrics(SM_CYSCREEN), GetWindowRect and MulDiv are retained as
-  // separate integer operations because MulDiv rounds instead of truncating.
-  const auto scaled_y =
-      mul_div(request.cursor.y, request.window.height, request.screen.height);
-  origin.y -= scaled_y;
+  const auto screen_height =
+      host.system_metric(FloatingWindowHost::kSystemMetricScreenHeight);
+  const auto window_height = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(rectangle.bottom) -
+      static_cast<std::uint32_t>(rectangle.top));
+  origin.y = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(origin.y) -
+      static_cast<std::uint32_t>(host.multiply_divide(
+          origin.y, window_height, screen_height)));
 
-  const auto maximum_y = request.screen.height - request.window.height;
+  const auto screen_height_for_bounds =
+      host.system_metric(FloatingWindowHost::kSystemMetricScreenHeight);
+  const auto maximum_y = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(screen_height_for_bounds) -
+      static_cast<std::uint32_t>(window_height));
   if (origin.y < 0) {
     origin.y = 0;
-  } else if (maximum_y < origin.y) {
+  } else if (origin.y > maximum_y) {
     origin.y = maximum_y;
   }
-  return origin;
+
+  (void)host.set_window_position(window, origin.x, origin.y, 0, 0,
+                                 FloatingWindowHost::kSetWindowPosFlags);
 }
 
 void set_pane_borders_44a842(void* object,

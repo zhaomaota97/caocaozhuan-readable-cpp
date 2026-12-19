@@ -123,6 +123,10 @@ if(BUILD_TESTING)
   target_link_libraries(window_placement_test PRIVATE caocao_core)
   add_test(NAME window_placement COMMAND window_placement_test)
 
+  add_executable(window_placement_probe
+    tests/support/window_placement_probe.cpp)
+  target_link_libraries(window_placement_probe PRIVATE caocao_core)
+
   add_executable(text_layout_cursor_test tests/text_layout_cursor_test.cpp)
   target_link_libraries(text_layout_cursor_test PRIVATE caocao_core)
   add_test(NAME text_layout_cursor COMMAND text_layout_cursor_test)

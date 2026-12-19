@@ -1,0 +1,15 @@
+case	cursor_x	cursor_y	rect_left	rect_top	rect_right	rect_bottom	screen_width	screen_height_first	screen_height_second	prepared_window
+normal	960	100	-10	-20	259	202	1920	1080	1080	0x22222222
+split-right	961	100	-10	-20	259	202	1920	1080	1080	0x22222222
+screen-half	960	100	10	20	12	22	1920	1080	1080	0x33333333
+after-screen-half	961	100	10	20	12	22	1920	1080	1080	0x33333333
+top-clamp	100	-1	10	20	12	22	1920	1080	1080	0x44444444
+bottom-clamp	100	2000	0	0	269	222	1920	1080	1000	0x55555555
+positive-rounding	100	3	10	20	12	22	1920	1079	1079	0x66666666
+negative-rounding	100	3	10	20	12	22	1001	1080	1080	0x77777777
+negative-half-rounding	100	-3	10	20	12	21	1001	2	2	0x88888888
+muldiv-negative-overflow	100	-2147483648	0	0	0	2147483647	1001	1	1	0x99999999
+muldiv-positive-overflow	100	2147483647	0	0	0	2147483647	1001	1	1	0xAAAAAAAA
+muldiv-zero-denominator	100	3	0	0	0	1	1001	0	0	0xBBBBBBBB
+rect-width-wrap	961	100	2147483647	20	-2147483648	22	1920	1080	1080	0xCCCCCCCC
+rect-height-wrap	100	100	10	-2147483648	12	2147483647	1920	1080	1080	0xDDDDDDDD

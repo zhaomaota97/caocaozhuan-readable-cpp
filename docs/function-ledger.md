@@ -89,7 +89,7 @@
 | `0x00463BAD` | Construct main/subobjects and initialize native layout fields | `initialize_native_layout_object_463bad` | `differential-verified` |
 | `0x0040E250` | Install the text-layout vtable and paired default fields | `initialize_text_layout_object_40e250` | `differential-verified` |
 | `0x0040E210` | Run the text-layout constructor and install the text-base vtable | `initialize_text_base_object_40e210` | `differential-verified` |
-| `0x0046F9BA` | Place a floating window from cursor and desktop metrics | `place_floating_window` | `cxx-draft` |
+| `0x0046F9BA` | Update the floating-window object and place it from cursor and desktop metrics | `place_floating_window` | `differential-verified` |
 | `0x00483BC0` | Create the private heap and destroy it if region initialization fails | `initialize_startup_heap_483bc0` | `differential-verified` |
 | `0x00483EA0` | Initialize or append a 4 MiB private-heap region and its tables | `initialize_private_heap_483ea0` | `differential-verified` |
 | `0x00481000` | Dispatch the optional heap retry callback and return one on success | `retry_heap_allocation_481000` | `differential-verified` |
@@ -109,7 +109,11 @@
 
 The text-layout group has also passed 51 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window function
-still has boundary tests only and remains a draft.
+passes 14 hidden-process native differential vectors recorded in
+`verification/native-window-placement.json`; it covers the object update,
+ordered Win32 reads, both screen-height queries, `MulDiv` rounding and failure
+results, 32-bit rectangle/coordinate wraparound, and the final `SetWindowPos`
+coordinates and flags.
 
 Forty record and configuration accessors in `src/native/game_record.cpp` have
 passed 44 native differential vectors recorded in
