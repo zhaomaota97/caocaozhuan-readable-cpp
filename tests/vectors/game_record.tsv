@@ -38,6 +38,10 @@ set-config-byte-12	0x418D00	1	0x12f	0	12=00
 set-config-byte-04	0x418D20	1	0x12c	0	4=00
 set-config-byte-11	0x418D40	1	0x12e	0	11=00
 set-config-byte-07	0x418D60	1	0x12d	0	7=00
+unit-record-variant-zero	0x408BE3	2	0xefff	0	37=cc,100=01,101=02,102=03,103=04,104=05,105=06,106=07,107=08,108=09,109=0a,10a=0b,10b=0c,10d=34,10e=12,10f=0f,110=10,111=11,112=12,113=13,114=14,115=15,116=16,117=17,118=18,119=19,11a=1a,11b=1b,11c=1c,11d=2d,11e=2e,11f=2f,12d=ff,12e=7f,12f=30
+unit-record-clamp	0x408BE3	2	0x1000	1	2=cc,4=cc,5=cc,37=cc,117=f5,118=02,119=fb,11b=00,11d=ff,11e=7f
+unit-record-boundary	0x408BE3	2	0x0fff	0	117=f4,118=01,119=fa,11b=01,11d=00,11e=fe,11f=55
+unit-record-maximum	0x408BE3	2	0xffff	1	100=ff,101=ff,102=ff,103=ff,104=ff,105=ff,106=ff,107=ff,108=ff,109=ff,10a=ff,10b=ff,10d=ff,10e=ff,10f=ff,110=ff,111=ff,112=ff,113=ff,114=ff,115=ff,116=ff,117=ff,118=ff,119=ff,11a=ff,11b=ff,11c=ff,11d=ff,11e=ff,11f=ff,120=ff,121=ff,122=ff
 config-byte-2a	0x418D80	0	0	0	2a=2a
 clear-config-bits-1e	0x418DA0	1	0xf	0	1e=ff
 nested-record-3	0x418DD0	1	3	0	2104=04

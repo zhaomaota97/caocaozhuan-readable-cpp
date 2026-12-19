@@ -740,3 +740,4 @@ address	state	source	behaviour
 0x00474516	differential-verified	src/native/win32_image_wrappers.cpp	Call CDAudioResume using the device at holder offset four and preserve its result
 0x00474531	differential-verified	src/native/win32_image_wrappers.cpp	Call CDAudioIsPlaying using the device at holder offset four and preserve its result
 0x00474596	differential-verified	src/native/win32_image_wrappers.cpp	Call CDAudioGetNumTracks using the device at holder offset four and preserve its result
+0x00408BE3	differential-verified	src/native/game_record.cpp	Decode the fixed unit record, derive paired visibility flags and apply the native depth, byte and nonzero clamps

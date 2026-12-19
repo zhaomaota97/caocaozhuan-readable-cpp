@@ -83,7 +83,23 @@ function makeWrapper(address, argc, cleanupBytes) {
                             ['pointer', 'uint32', 'uint32']);
 }
 
+function makeUnitParserWrapper(address) {
+  const trampoline = Memory.alloc(48);
+  keepAlive.push(trampoline);
+  const code = [0x55, 0x89, 0xE5, 0x51,
+                0x8B, 0x45, 0x08, 0x05, 0x00, 0x01, 0x00, 0x00,
+                0xFF, 0x75, 0x10, 0x50, 0xFF, 0x75, 0x0C,
+                0x8B, 0x4D, 0x08, 0xE8, 0, 0, 0, 0,
+                0x59, 0xC9, 0xC3];
+  Memory.patchCode(trampoline, code.length, cursor => cursor.writeByteArray(code));
+  const target = moduleBase.add(address - 0x400000);
+  trampoline.add(23).writeS32(target.sub(trampoline.add(27)).toInt32());
+  return new NativeFunction(trampoline, 'pointer',
+                            ['pointer', 'uint32', 'uint32']);
+}
+
 const specs = {
+  0x408BE3: [2, 4],
   0x4065A0: [1, 4], 0x4065D0: [0, 1], 0x4065F0: [1, 1],
   0x406610: [0, 1], 0x406630: [0, 2], 0x406650: [0, 1],
   0x406670: [1, 3], 0x406690: [1, 3], 0x4066C0: [1, 3],
@@ -100,8 +116,12 @@ const specs = {
   0x418DD0: [1, 4], 0x418DF0: [1, 3]
 };
 for (const [address, spec] of Object.entries(specs)) {
-  const cleanup = Number(address) === 0x406783 ? spec[0] * 4 : 0;
-  specs[address].push(makeWrapper(Number(address), spec[0], cleanup));
+  if (Number(address) === 0x408BE3) {
+    specs[address].push(makeUnitParserWrapper(Number(address)));
+  } else {
+    const cleanup = Number(address) === 0x406783 ? spec[0] * 4 : 0;
+    specs[address].push(makeWrapper(Number(address), spec[0], cleanup));
+  }
 }
 
 const ignoredReturns = new Set([
@@ -132,6 +152,7 @@ function hex8(value) {
 }
 
 function snapshot(vector) {
+  send({progress: vector.case});
   const state = Memory.alloc(__RECORD_BYTES__);
   state.writeByteArray(new Array(__RECORD_BYTES__).fill(0));
   for (const [offset, value] of vector.initial) {
@@ -167,10 +188,13 @@ def run_native(vectors, executable, working_directory):
         raise RuntimeError('Frida is required for native differential tests') from error
     finished = threading.Event()
     messages = []
+    last_progress = []
 
     def on_message(message, data):
         messages.append(message)
-        if message.get('type') == 'send':
+        if message.get('type') == 'send' and 'progress' in message.get('payload', {}):
+            last_progress.append(message['payload']['progress'])
+        elif message.get('type') == 'send':
             finished.set()
 
     device = frida.get_local_device()
@@ -185,9 +209,11 @@ def run_native(vectors, executable, working_directory):
         script.on('message', on_message)
         script.load()
         if not finished.wait(20):
-            raise RuntimeError('native differential worker produced no snapshot')
+            progress = last_progress[-1] if last_progress else '<none>'
+            raise RuntimeError('native differential worker produced no snapshot; '
+                               'last vector: ' + progress)
         for message in messages:
-            if message.get('type') == 'send':
+            if message.get('type') == 'send' and 'rows' in message.get('payload', {}):
                 return message['payload']['rows']
         raise RuntimeError(messages[0].get('description', 'native worker failed'))
     finally:

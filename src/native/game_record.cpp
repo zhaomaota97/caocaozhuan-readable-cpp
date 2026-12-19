@@ -73,6 +73,69 @@ std::uint8_t* decode_binary_record_body_40ddaf(
   return const_cast<std::uint8_t*>(source + 0x46);
 }
 
+std::uint8_t* decode_unit_record_408be3(
+    std::uint8_t* record, std::uint16_t selector, const std::uint8_t* source,
+    std::int32_t variant) noexcept {
+  const std::uint16_t stored_selector =
+      static_cast<std::uint16_t>(selector | 0x1000U);
+  record[0] = static_cast<std::uint8_t>(stored_selector);
+  record[1] = static_cast<std::uint8_t>(stored_selector >> 8);
+  for (std::size_t index = 0; index < 12; ++index) {
+    record[8 + index] = source[index];
+  }
+  record[20] = 0;
+
+  if (variant == 0) {
+    record[4] = source[13];
+    record[5] = source[14];
+    record[2] = source[15];
+  }
+
+  const std::uint8_t* cursor = source + 16;
+  record[0x26] = cursor[0];
+  record[0x2A] = cursor[1];
+  record[0x15] = cursor[2];
+  record[0x16] = cursor[3];
+  record[0x17] = cursor[4];
+  record[0x18] = cursor[5];
+  record[0x19] = cursor[6];
+  record[0x21] = record[0x15];
+  record[0x22] = record[0x16];
+  record[0x23] = record[0x17];
+  record[0x24] = record[0x18];
+  record[0x25] = record[0x19];
+  write_u32(record, 0x1C,
+            static_cast<std::uint32_t>(cursor[7]) |
+                (static_cast<std::uint32_t>(cursor[8]) << 8));
+  record[0x20] = cursor[9];
+  record[0x27] = 0;
+  record[0x28] = 0;
+  record[0x29] = 0;
+  record[0x2B] = cursor[10];
+  record[0x2C] = cursor[11];
+  record[0x2D] = cursor[12];
+
+  cursor = source + 0x1D;
+  for (std::size_t index = 0; index < 2; ++index) {
+    const std::uint8_t value = cursor[index];
+    record[0x2E + index * 3] = value;
+    record[0x2F + index * 3] = value == 0xFFU ? 0xFFU : 0x01U;
+    record[0x30 + index * 3] = value == 0xFFU ? 0xFFU : 0x00U;
+  }
+  record[0x34] = cursor[2];
+  record[0x35] = 0xFF;
+  record[0x36] = 0xFF;
+
+  std::uint32_t depth = static_cast<std::uint32_t>(record[0x1C]) |
+                        (static_cast<std::uint32_t>(record[0x1D]) << 8) |
+                        (static_cast<std::uint32_t>(record[0x1E]) << 16) |
+                        (static_cast<std::uint32_t>(record[0x1F]) << 24);
+  if (depth > 500U) write_u32(record, 0x1C, 500U);
+  if (record[0x20] > 0xFAU) record[0x20] = 0xFAU;
+  if (record[0x2C] == 0) record[0x2C] = 1;
+  return const_cast<std::uint8_t*>(cursor + 3);
+}
+
 void decrement_record_key_binding_40d955(
     std::uint8_t* record, std::uint32_t value) noexcept {
   const auto index = keyboard_byte_40d9c4(value);

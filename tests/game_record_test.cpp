@@ -2,12 +2,18 @@
 
 #include <array>
 #include <cstdlib>
+#include <iostream>
 
 namespace {
 
-void check(bool value) {
-  if (!value) std::exit(1);
+void check_impl(bool value, int line) {
+  if (!value) {
+    std::cerr << "game_record check failed at line " << line << '\n';
+    std::exit(1);
+  }
 }
+
+#define check(value) check_impl((value), __LINE__)
 
 }  // namespace
 
@@ -51,6 +57,86 @@ int main() {
     check(binary_output[0x11 + index] == binary_source[0x11 + index]);
   }
   check(binary_output[0x46] == 0xCC);
+
+  std::array<std::uint8_t, 0x40> unit_source{};
+  std::array<std::uint8_t, 0x38> unit_record{};
+  unit_record.fill(0xCC);
+  for (std::size_t index = 0; index < unit_source.size(); ++index) {
+    unit_source[index] = static_cast<std::uint8_t>(index);
+  }
+  unit_source[13] = 0x34;
+  unit_source[14] = 0x12;
+  unit_source[24] = 0x01;
+  auto* const unit_end = caocao::native::decode_unit_record_408be3(
+      unit_record.data(), 0xEFFFU, unit_source.data(), 0);
+  check(unit_end == unit_source.data() + 0x20);
+  check(unit_record[0] == 0xFF);
+  check(unit_record[1] == 0xFF);
+  check(unit_record[2] == 0x0F);
+  check(unit_record[4] == 0x34);
+  check(unit_record[5] == 0x12);
+  for (std::size_t index = 0; index < 12; ++index) {
+    check(unit_record[8 + index] == unit_source[index]);
+  }
+  check(unit_record[20] == 0);
+  check(unit_record[0x15] == 0x12);
+  check(unit_record[0x16] == 0x13);
+  check(unit_record[0x17] == 0x14);
+  check(unit_record[0x18] == 0x15);
+  check(unit_record[0x19] == 0x16);
+  check(unit_record[0x21] == 0x12);
+  check(unit_record[0x22] == 0x13);
+  check(unit_record[0x23] == 0x14);
+  check(unit_record[0x24] == 0x15);
+  check(unit_record[0x25] == 0x16);
+  check(unit_record[0x26] == 0x10);
+  check(unit_record[0x2A] == 0x11);
+  check(unit_record[0x1C] == 0x17);
+  check(unit_record[0x1D] == 0x01);
+  check(unit_record[0x1E] == 0);
+  check(unit_record[0x1F] == 0);
+  check(unit_record[0x20] == 0x19);
+  check(unit_record[0x27] == 0);
+  check(unit_record[0x28] == 0);
+  check(unit_record[0x29] == 0);
+  check(unit_record[0x2B] == 0x1A);
+  check(unit_record[0x2C] == 0x1B);
+  check(unit_record[0x2D] == 0x1C);
+  check(unit_record[0x2E] == 0x1D);
+  check(unit_record[0x2F] == 1);
+  check(unit_record[0x30] == 0);
+  check(unit_record[0x31] == 0x1E);
+  check(unit_record[0x32] == 1);
+  check(unit_record[0x33] == 0);
+  check(unit_record[0x34] == 0x1F);
+  check(unit_record[0x35] == 0xFF);
+  check(unit_record[0x36] == 0xFF);
+  check(unit_record[0x37] == 0xCC);
+
+  unit_record.fill(0xCC);
+  unit_source[23] = 0xF5;
+  unit_source[24] = 0x02;
+  unit_source[25] = 0xFB;
+  unit_source[27] = 0;
+  unit_source[29] = 0xFF;
+  unit_source[30] = 0x7F;
+  caocao::native::decode_unit_record_408be3(
+      unit_record.data(), 0x1000U, unit_source.data(), 1);
+  check(unit_record[2] == 0xCC);
+  check(unit_record[4] == 0xCC);
+  check(unit_record[5] == 0xCC);
+  check(unit_record[0x1C] == 0xF4);
+  check(unit_record[0x1D] == 0x01);
+  check(unit_record[0x1E] == 0);
+  check(unit_record[0x1F] == 0);
+  check(unit_record[0x20] == 0xFA);
+  check(unit_record[0x2C] == 1);
+  check(unit_record[0x2E] == 0xFF);
+  check(unit_record[0x2F] == 0xFF);
+  check(unit_record[0x30] == 0xFF);
+  check(unit_record[0x31] == 0x7F);
+  check(unit_record[0x32] == 1);
+  check(unit_record[0x33] == 0);
 
   record[0x2B] = 11;
   record[0x2C] = 12;

@@ -27,7 +27,10 @@ This prevents a different game build from being accepted as the oracle.
 The record-accessor suite uses the same native oracle mechanism but captures a
 complete `0x3D10` byte record. It compares each returned scalar (at its declared
 width), pointer-return offsets relative to the record, and a CRC-32 of the
-entire post-call buffer:
+entire post-call buffer. The 48-vector suite also invokes `0x00408BE3` through a
+three-argument thiscall trampoline and covers both encoded-record variants,
+unwritten sentinels, oversized depth/hit-point fields, zero normalization and
+the `0xFF`-dependent paired flags:
 
 ```powershell
 python tools/run_game_record_differential.py `

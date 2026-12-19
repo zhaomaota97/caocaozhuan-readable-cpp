@@ -145,12 +145,13 @@ failure results, 32-bit rectangle/coordinate wraparound, target re-reading,
 parent enabling, embedded-object attachment, cursor loading, and the final
 `SetWindowPos` coordinates and flags.
 
-Forty record and configuration accessors in `src/native/game_record.cpp` have
-passed 44 native differential vectors recorded in
+Forty-one record and configuration functions in `src/native/game_record.cpp`
+have passed 48 native differential vectors recorded in
 `verification/native-game-record.json`. That suite covers signed and truncated
 indices, triple-stride arrays, 32-bit multiplication wraparound, bit masks,
-byte truncation, pointer-return offsets, and the complete `0x3D10` byte record
-buffer. The authoritative address-level inventory remains
+byte truncation, pointer-return offsets, both variants of the `0x408BE3` unit
+record decoder, depth/byte clamps, sentinel-derived paired flags, and the
+complete `0x3D10` byte record buffer. The authoritative address-level inventory remains
 `translations/ledger.tsv`.
 
 Ninety small native entry points in `src/native/trivial_calls.cpp` have

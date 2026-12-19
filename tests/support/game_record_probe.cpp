@@ -102,6 +102,9 @@ Invocation invoke(const Vector& v, std::uint8_t* r) {
   using namespace caocao::native;
   switch (v.address) {
   case 0x4065A0: return {static_cast<std::uint32_t>(copy_record_prefix(r, r + v.argument0) - r), pointer};
+  case 0x408BE3: return {static_cast<std::uint32_t>(decode_unit_record_408be3(
+      r, static_cast<std::uint16_t>(v.argument0), r + 0x100,
+      static_cast<std::int32_t>(v.argument1)) - r), pointer};
   case 0x4065D0: return {record_byte_2c(r), u8};
   case 0x4065F0: return {record_triple_2e(r, v.argument0), u8};
   case 0x406610: return {record_byte_2b(r), u8};
