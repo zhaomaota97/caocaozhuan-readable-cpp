@@ -23,7 +23,7 @@ const point = Memory.alloc(8);
 const rectangleBase = moduleBase.add(__RECTANGLE_RVA__);
 const hoverWindowGlobal = moduleBase.add(__HOVER_WINDOW_GLOBAL__);
 const activeWindowGlobal = moduleBase.add(__ACTIVE_WINDOW_GLOBAL__);
-const unitRecord = Memory.alloc(8);
+const unitRecord = Memory.alloc(0x60);
 const unitRecords = Memory.alloc(8 * 4);
 const fakeItem = ptr('0x11110000');
 let events = '';
@@ -148,6 +148,38 @@ function drawBitmap(x, y, width, height, bitmap) {
          ':' + hex32(pointer32(bitmap)));
 }
 
+function captureBitmap(x, y, width, height, bitmap) {
+  append('K' + x + ':' + y + ':' + hex32(width) + ':' + height);
+}
+
+function shadeBitmap(x, y, width, height, bitmap, source, mask, mode,
+                     value0b, value00, optional, value06) {
+  append('V' + x + ':' + y + ':' + hex32(width) + ':' + height + ':' +
+         hex32(pointer32(bitmap)) + ':' + hex32(mode) + ':' +
+         hex32(value0b) + ':' + hex32(value00) + ':' + hex32(value06) +
+         ':' + (pointer32(source) === pointer32(mask) ? '1' : '0') + ':' +
+         (pointer32(optional) === 0 ? '1' : '0'));
+}
+
+function moveText(x, y) {
+  append('X' + hex32(x) + ':' + hex32(y));
+}
+
+function setTextSurfaceState(value) { append('S' + hex32(value)); }
+function setTextShadowEnabled(value) { append('E' + hex32(value)); }
+function setTextShadowIndex(value) { append('I' + hex32(value)); }
+function setTextColor(value) { append('C' + hex32(value)); }
+function setTextTailColor(value) { append('L' + hex32(value)); }
+
+const levelFormat = moduleBase.add(0x8e458);
+function drawFormattedText(ignored, first, value) {
+  if (pointer32(first) === pointer32(levelFormat)) {
+    append('N' + bytesHex(first) + ':' + hex32(value));
+  } else {
+    append('Q' + bytesHex(first));
+  }
+}
+
 const originalPointInRectangle = new NativeFunction(
     moduleBase.add(__POINT_RECT_IAT__).readPointer(), 'int',
     ['pointer', 'int32', 'int32'], 'stdcall');
@@ -221,23 +253,58 @@ const configureSurfaceReplacement = new NativeCallback(
 const drawBitmapReplacement = new NativeCallback(
     drawBitmap, 'void',
     ['int32', 'int32', 'uint', 'int32', 'pointer'], 'mscdecl');
+const captureBitmapReplacement = new NativeCallback(
+    captureBitmap, 'void',
+    ['int32', 'int32', 'uint', 'int32', 'pointer'], 'mscdecl');
+const shadeBitmapReplacement = new NativeCallback(
+    shadeBitmap, 'void',
+    ['int32', 'int32', 'uint', 'int32', 'pointer', 'pointer', 'pointer',
+     'uint', 'uint', 'int32', 'pointer', 'uint'], 'mscdecl');
+const moveTextReplacement = new NativeCallback(
+    moveText, 'void', ['uint', 'uint'], 'mscdecl');
+const setTextSurfaceStateReplacement = new NativeCallback(
+    setTextSurfaceState, 'void', ['uint'], 'mscdecl');
+const setTextShadowEnabledReplacement = new NativeCallback(
+    setTextShadowEnabled, 'void', ['uint'], 'mscdecl');
+const setTextShadowIndexReplacement = new NativeCallback(
+    setTextShadowIndex, 'void', ['uint'], 'mscdecl');
+const setTextColorReplacement = new NativeCallback(
+    setTextColor, 'void', ['uint'], 'mscdecl');
+const setTextTailColorReplacement = new NativeCallback(
+    setTextTailColor, 'void', ['uint'], 'mscdecl');
+const drawFormattedTextReplacement = new NativeCallback(
+    drawFormattedText, 'void', ['pointer', 'pointer', 'uint'], 'mscdecl');
 keepAlive.push(refreshHoverReplacement, notifyHoverOwnerReplacement,
                activateUnitReplacement, beginRenderReplacement,
                endRenderReplacement, selectSurfaceReplacement,
                renderSessionItemReplacement,
                refreshSessionUnitReplacement, configureSurfaceReplacement,
-               drawBitmapReplacement);
+               drawBitmapReplacement, captureBitmapReplacement,
+               shadeBitmapReplacement, moveTextReplacement,
+               setTextSurfaceStateReplacement, setTextShadowEnabledReplacement,
+               setTextShadowIndexReplacement, setTextColorReplacement,
+               setTextTailColorReplacement, drawFormattedTextReplacement);
 Interceptor.replace(moduleBase.add(0x5E3F9), refreshHoverReplacement);
 Interceptor.replace(moduleBase.add(0x746AD), notifyHoverOwnerReplacement);
 Interceptor.replace(moduleBase.add(0x79795), activateUnitReplacement);
 Interceptor.replace(moduleBase.add(0x1E5DB), beginRenderReplacement);
 Interceptor.replace(moduleBase.add(0x1E5F6), endRenderReplacement);
 Interceptor.replace(moduleBase.add(0x7CAE3), selectSurfaceReplacement);
-Interceptor.replace(moduleBase.add(0x5CE6D), renderSessionItemReplacement);
+const renderSessionItemTarget = moduleBase.add(0x5CE6D);
+Interceptor.replace(renderSessionItemTarget, renderSessionItemReplacement);
 const refreshSessionUnitTarget = moduleBase.add(0x5CD34);
 Interceptor.replace(refreshSessionUnitTarget, refreshSessionUnitReplacement);
 Interceptor.replace(moduleBase.add(0x7D1F1), configureSurfaceReplacement);
 Interceptor.replace(moduleBase.add(0x7E09B), drawBitmapReplacement);
+Interceptor.replace(moduleBase.add(0x7E251), captureBitmapReplacement);
+Interceptor.replace(moduleBase.add(0x3030E), shadeBitmapReplacement);
+Interceptor.replace(moduleBase.add(0xEBD7), moveTextReplacement);
+Interceptor.replace(moduleBase.add(0xED36), setTextSurfaceStateReplacement);
+Interceptor.replace(moduleBase.add(0xED0A), setTextShadowEnabledReplacement);
+Interceptor.replace(moduleBase.add(0xECF4), setTextShadowIndexReplacement);
+Interceptor.replace(moduleBase.add(0xEC84), setTextColorReplacement);
+Interceptor.replace(moduleBase.add(0xECBC), setTextTailColorReplacement);
+Interceptor.replace(moduleBase.add(0xFAA0), drawFormattedTextReplacement);
 
 function makeThiscallWrapper(address, argc, calleeCleanup) {
   const trampoline = Memory.alloc(64);
@@ -277,6 +344,7 @@ const renderItems = makeThiscallWrapper(0x45D217, 0, 0);
 const refreshUnits = makeThiscallWrapper(0x45CE20, 0, 0);
 const drawUnit = makeThiscallWrapper(0x45CCA0, 1, 4);
 const drawUnitOverlay = makeThiscallWrapper(0x45CD34, 1, 4);
+const renderSessionItemCall = makeThiscallWrapper(0x45CE6D, 1, 4);
 
 function runVector(vector) {
   object.writeByteArray(Array(0x120).fill(0xA5));
@@ -300,6 +368,28 @@ function runVector(vector) {
   }
   if (vector.operation === 'render-items') {
     object.add(4).writeU32(vector.argument);
+  }
+  const rendersSessionItem = vector.operation === 'render-session-item';
+  if (rendersSessionItem) {
+    unitRecord.writeByteArray(Array(0x60).fill(0));
+    const recordBytes = [0x4C, 0x75, 0x20, 0x42, 0x75, 0x20, 0x31, 0x32,
+                         0x33, 0];
+    unitRecord.add(8).writeByteArray(recordBytes);
+    unitRecord.add(0x2c).writeU8(7);
+    for (let index = 0; index < 8; index += 1) {
+      unitRecords.add(index * 4).writePointer(unitRecord);
+    }
+    object.writePointer(unitRecords);
+    object.add(4).writeU32(1);
+    object.add(0x0a).writeU8(vector.argument);
+    object.add(0x58).writeU32(0x20000000);
+    object.add(0x5c).writeU8(4);
+    object.add(0x44).writeU32(0x30000000);
+    object.add(0x48).writeU8(4);
+    object.add(0x110).writeU32(vector.field_10C);
+    if (vector.argument < 0x25) {
+      object.add(vector.argument * 4 + 0x8c).writeU32(vector.field_108);
+    }
   }
   if (vector.operation.startsWith('draw-unit')) {
     object.add(0x6C).writeU32(0x20000000);
@@ -353,11 +443,20 @@ function runVector(vector) {
       Interceptor.replace(refreshSessionUnitTarget,
                           refreshSessionUnitReplacement);
     }
+  } else if (vector.operation === 'render-session-item') {
+    Interceptor.revert(renderSessionItemTarget);
+    try {
+      renderSessionItemCall(object, vector.argument);
+    } finally {
+      Interceptor.replace(renderSessionItemTarget,
+                          renderSessionItemReplacement);
+    }
   } else {
     throw new Error('unknown operation: ' + vector.operation);
   }
 
-  const skippedSize = vector.operation === 'finalize-selection' ? 4 : 0;
+  const skippedSize = vector.operation === 'finalize-selection' ||
+      rendersSessionItem ? 4 : 0;
   return vector.case + '|' + vector.operation + '|' + hex32(result & 0xff) +
       '|' + hex32(fnv1a(object, 0x120, 0, skippedSize)) + '|' + events;
 }
@@ -537,7 +636,7 @@ def main():
             '0x0045D299', '0x0045DAA5', '0x0045DF3C',
             '0x0045DFA6', '0x0045E002', '0x0045D7AF',
             '0x0045D217', '0x0045CE20', '0x0045CCA0',
-            '0x0045CD34',
+            '0x0045CD34', '0x0045CE6D',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} session dialog UI snapshots match')

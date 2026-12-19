@@ -223,6 +223,61 @@ void __cdecl draw_bitmap(std::int32_t x, std::int32_t y, std::uint32_t width,
                    reinterpret_cast<std::uintptr_t>(bitmap))));
 }
 
+void __cdecl capture_bitmap(std::int32_t x, std::int32_t y,
+                            std::uint32_t width, std::int32_t height,
+                            std::uint8_t*) noexcept {
+  append_event("K" + std::to_string(x) + ":" + std::to_string(y) + ":" +
+               hex32(width) + ":" + std::to_string(height));
+}
+
+void __cdecl shade_bitmap(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap,
+    const std::uint8_t* source, const std::uint8_t* mask,
+    std::uint32_t mode, std::uint8_t value_0b, std::int32_t value_00,
+    const std::uint8_t* optional, std::uint8_t value_06) noexcept {
+  append_event(
+      "V" + std::to_string(x) + ":" + std::to_string(y) + ":" +
+      hex32(width) + ":" + std::to_string(height) + ":" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(bitmap))) + ":" +
+      hex32(mode) + ":" + hex32(value_0b) + ":" + hex32(value_00) + ":" +
+      hex32(value_06) + ":" + (source == mask ? "1" : "0") + ":" +
+      (optional == nullptr ? "1" : "0"));
+}
+
+void __cdecl move_text(std::uint32_t x, std::uint32_t y) noexcept {
+  append_event("X" + hex32(x) + ":" + hex32(y));
+}
+
+void __cdecl set_text_surface_state(std::uint32_t value) noexcept {
+  append_event("S" + hex32(value));
+}
+
+void __cdecl set_text_shadow_enabled(std::uint32_t value) noexcept {
+  append_event("E" + hex32(value));
+}
+
+void __cdecl set_text_shadow_index(std::uint32_t value) noexcept {
+  append_event("I" + hex32(value));
+}
+
+void __cdecl set_text_color(std::uint32_t value) noexcept {
+  append_event("C" + hex32(value));
+}
+
+void __cdecl set_text_tail_color(std::uint32_t value) noexcept {
+  append_event("L" + hex32(value));
+}
+
+void __cdecl draw_level(const char* format, std::uint32_t level) noexcept {
+  append_event("N" + bytes_hex(format) + ":" + hex32(level));
+}
+
+void __cdecl draw_unit_name(const char* name) noexcept {
+  append_event("Q" + bytes_hex(name));
+}
+
 void put_u32(std::array<std::uint8_t, 0x120>& object, std::size_t offset,
              std::uint32_t value) {
   std::memcpy(object.data() + offset, &value, sizeof(value));
@@ -283,6 +338,26 @@ std::string run_vector(const Vector& vector) {
   if (vector.operation == "render-items") {
     put_u32(object, 0x04, vector.argument);
   }
+  std::array<std::uint8_t, 0x60> session_record{};
+  std::array<void*, 8> session_records{};
+  const bool renders_session_item =
+      vector.operation == "render-session-item";
+  if (renders_session_item) {
+    std::memcpy(session_record.data() + 0x08, "Lu Bu 123", 10);
+    session_record[0x2c] = 7U;
+    session_records.fill(session_record.data());
+    put_pointer(object, 0x00, session_records.data());
+    put_u32(object, 0x04, 1U);
+    object[0x0a] = static_cast<std::uint8_t>(vector.argument);
+    put_u32(object, 0x58, 0x20000000U);
+    object[0x5c] = 4U;
+    put_u32(object, 0x44, 0x30000000U);
+    object[0x48] = 4U;
+    put_u32(object, 0x110, vector.field_10c);
+    if (vector.argument < 0x25U) {
+      put_u32(object, vector.argument * 4U + 0x8cU, vector.field_108);
+    }
+  }
   if (vector.operation.starts_with("draw-unit")) {
     put_u32(object, 0x6c, 0x20000000U);
     put_u32(object, 0x70, 1U);
@@ -328,13 +403,17 @@ std::string run_vector(const Vector& vector) {
     draw_session_unit_45cca0(object.data(), vector.argument);
   } else if (vector.operation == "draw-unit-overlay") {
     draw_session_unit_with_overlay_45cd34(object.data(), vector.argument);
+  } else if (vector.operation == "render-session-item") {
+    render_session_item_45ce6d(object.data(), vector.argument);
   } else {
     throw std::runtime_error("unknown operation");
   }
 
   std::ostringstream output;
   const auto skipped_size =
-      vector.operation == "finalize-selection" ? sizeof(void*) : 0U;
+      vector.operation == "finalize-selection" || renders_session_item
+          ? sizeof(void*)
+          : 0U;
   output << vector.case_name << '|' << vector.operation << '|'
          << hex32(result & 0xffU)
          << '|' << hex32(fnv1a(object, 0U, skipped_size)) << '|' << events;
@@ -365,6 +444,16 @@ int main(int argc, char** argv) {
   dependencies.refresh_session_unit = &refresh_session_unit;
   dependencies.configure_surface = &configure_surface;
   dependencies.draw_bitmap = &draw_bitmap;
+  dependencies.capture_bitmap = &capture_bitmap;
+  dependencies.shade_bitmap = &shade_bitmap;
+  dependencies.move_text = &move_text;
+  dependencies.set_text_surface_state = &set_text_surface_state;
+  dependencies.set_text_shadow_enabled = &set_text_shadow_enabled;
+  dependencies.set_text_shadow_index = &set_text_shadow_index;
+  dependencies.set_text_color = &set_text_color;
+  dependencies.set_text_tail_color = &set_text_tail_color;
+  dependencies.draw_level = &draw_level;
+  dependencies.draw_unit_name = &draw_unit_name;
   dependencies.point_rectangles = rectangles.data();
 
   for (const auto& vector : load_vectors(argv[1])) {

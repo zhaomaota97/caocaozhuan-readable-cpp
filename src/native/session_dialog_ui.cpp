@@ -3,7 +3,9 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/session_dialog_layout.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstring>
 
@@ -41,6 +43,19 @@ SessionDialogUiDependencies dependencies{};
 
 constexpr char kSessionStatusFormat[] =
     "\xB3\xF6\xD5\xF3\xCE\xE4\xBD\xAB  - %2d/%2d";
+constexpr char kSessionLevelFormat[] = "Lv. %2d";
+
+std::uint32_t load_u32_at(const std::uint8_t* object,
+                          std::size_t offset) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, object + offset, sizeof(value));
+  return value;
+}
+
+std::uint8_t* pointer_at(std::uint32_t address) noexcept {
+  return reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(address));
+}
 
 }  // namespace
 
@@ -213,6 +228,88 @@ void draw_session_unit_with_overlay_45cd34(
 
   dependencies.configure_surface(0U, 0x1fU, 0U);
   dependencies.end_render();
+  dependencies.select_surface(0U);
+}
+
+void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
+  if (item == 0xffU) return;
+
+  const auto table_address = load_u32(object, 0U);
+  auto* const table = pointer_at(table_address);
+  const auto record_address = load_u32_at(table, item * 4U);
+  if (record_address == 0U) return;
+  auto* const record = pointer_at(record_address);
+
+  dependencies.select_surface(7U);
+  dependencies.begin_render();
+
+  auto x = session_drawable_column_45d3a2(object, item);
+  auto y = session_drawable_row_45d3cc(object, item);
+  dependencies.configure_surface(0U, 0x1fU, 0U);
+  const auto drawable =
+      find_indexed_byte_45d2bd(object, item);
+  auto bitmap_address = container_extent_pointer_47fa40(
+      static_cast<std::uint8_t*>(object) + 0x4cU,
+      static_cast<std::uint32_t>(drawable) * 0xe00U, 0U, 4U);
+  dependencies.draw_bitmap(
+      static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x38U,
+      0x40, reinterpret_cast<const std::uint8_t*>(
+                static_cast<std::uintptr_t>(bitmap_address)));
+
+  x = session_item_column_45d350(object, item);
+  y = session_item_row_45d37a(object, item);
+  dependencies.configure_surface(4U, 0x1fU, 0U);
+  bitmap_address = container_extent_pointer_47fa40(
+      static_cast<std::uint8_t*>(object) + 0x38U, item * 0x900U, 0U, 4U);
+  const auto* const bitmap = reinterpret_cast<const std::uint8_t*>(
+      static_cast<std::uintptr_t>(bitmap_address));
+
+  const auto selected =
+      load_u32_at(static_cast<const std::uint8_t*>(object),
+                  item * 4U + 0x8cU) != 0U;
+  if (selected) {
+    std::array<std::uint8_t, 0x900> captured{};
+    dependencies.capture_bitmap(
+        static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
+        0x30, captured.data());
+    dependencies.shade_bitmap(
+        static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
+        0x30, bitmap, captured.data(), captured.data(), 4U, 0x0bU, 0,
+        nullptr, 6U);
+  } else {
+    dependencies.draw_bitmap(
+        static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
+        0x30, bitmap);
+  }
+
+  dependencies.move_text(x >> 3U, y + 0x20U);
+  dependencies.set_text_surface_state(4U);
+  dependencies.set_text_shadow_enabled(1U);
+  const auto shadow_index =
+      !selected ? 0x3aU
+                : (item < load_u32(object, 0x110U) ? 0x28U : 0x1fU);
+  dependencies.set_text_shadow_index(shadow_index);
+  dependencies.set_text_color(0x12U);
+  dependencies.set_text_tail_color(0U);
+  dependencies.draw_level(kSessionLevelFormat, record_byte_2c(record));
+
+  x = session_drawable_column_45d3a2(object, item);
+  y = session_drawable_row_45d3cc(object, item);
+  auto* const name = reinterpret_cast<char*>(copy_nondigits_407757(record));
+  const auto name_length = string_length_47fc5a(name);
+  dependencies.move_text(
+      (x >> 3U) + ((7U - name_length) >> 1U), y + 0x30U);
+  dependencies.set_text_surface_state(4U);
+  dependencies.set_text_tail_color(0U);
+  dependencies.set_text_shadow_enabled(0U);
+  dependencies.set_text_color(0x12U);
+  dependencies.draw_unit_name(name);
+
+  dependencies.set_text_color(0x12U);
+  dependencies.set_text_shadow_index(0x1fU);
+  dependencies.set_text_shadow_enabled(0U);
+  dependencies.end_render();
+  dependencies.configure_surface(0U, 0x1fU, 0U);
   dependencies.select_surface(0U);
 }
 

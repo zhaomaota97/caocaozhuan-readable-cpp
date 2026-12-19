@@ -120,6 +120,53 @@ void __cdecl draw_bitmap(std::int32_t x, std::int32_t y, std::uint32_t width,
             std::to_string(reinterpret_cast<std::uintptr_t>(bitmap)) + ';';
 }
 
+void __cdecl capture_bitmap(std::int32_t x, std::int32_t y,
+                            std::uint32_t width, std::int32_t height,
+                            std::uint8_t*) noexcept {
+  events += "K" + std::to_string(x) + ":" + std::to_string(y) + ":" +
+            std::to_string(width) + ":" + std::to_string(height) + ';';
+}
+
+void __cdecl shade_bitmap(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap,
+    const std::uint8_t* source, const std::uint8_t* mask,
+    std::uint32_t mode, std::uint8_t value_0b, std::int32_t value_00,
+    const std::uint8_t* optional, std::uint8_t value_06) noexcept {
+  events += "V" + std::to_string(x) + ":" + std::to_string(y) + ":" +
+            std::to_string(width) + ":" + std::to_string(height) + ":" +
+            std::to_string(reinterpret_cast<std::uintptr_t>(bitmap)) + ":" +
+            std::to_string(mode) + ":" + std::to_string(value_0b) + ":" +
+            std::to_string(value_00) + ":" + std::to_string(value_06) + ":" +
+            (source == mask ? "1" : "0") + ":" +
+            (optional == nullptr ? "1" : "0") + ';';
+}
+
+void __cdecl move_text(std::uint32_t x, std::uint32_t y) noexcept {
+  events += "X" + std::to_string(x) + ":" + std::to_string(y) + ';';
+}
+void __cdecl set_text_surface_state(std::uint32_t value) noexcept {
+  events += "S" + std::to_string(value) + ';';
+}
+void __cdecl set_text_shadow_enabled(std::uint32_t value) noexcept {
+  events += "E" + std::to_string(value) + ';';
+}
+void __cdecl set_text_shadow_index(std::uint32_t value) noexcept {
+  events += "I" + std::to_string(value) + ';';
+}
+void __cdecl set_text_color(std::uint32_t value) noexcept {
+  events += "C" + std::to_string(value) + ';';
+}
+void __cdecl set_text_tail_color(std::uint32_t value) noexcept {
+  events += "L" + std::to_string(value) + ';';
+}
+void __cdecl draw_level(const char* format, std::uint32_t level) noexcept {
+  events += "N" + std::string(format) + ":" + std::to_string(level) + ';';
+}
+void __cdecl draw_unit_name(const char* name) noexcept {
+  events += "Q" + std::string(name) + ';';
+}
+
 #define EXPECT(condition)                                                     \
   do {                                                                        \
     if (!(condition)) {                                                       \
@@ -170,6 +217,16 @@ int main() {
   deps.refresh_session_unit = &refresh_session_unit;
   deps.configure_surface = &configure_surface;
   deps.draw_bitmap = &draw_bitmap;
+  deps.capture_bitmap = &capture_bitmap;
+  deps.shade_bitmap = &shade_bitmap;
+  deps.move_text = &move_text;
+  deps.set_text_surface_state = &set_text_surface_state;
+  deps.set_text_shadow_enabled = &set_text_shadow_enabled;
+  deps.set_text_shadow_index = &set_text_shadow_index;
+  deps.set_text_color = &set_text_color;
+  deps.set_text_tail_color = &set_text_tail_color;
+  deps.draw_level = &draw_level;
+  deps.draw_unit_name = &draw_unit_name;
   deps.hover_window = reinterpret_cast<void*>(0x55667788U);
   deps.active_window = reinterpret_cast<void*>(0x66778899U);
   deps.point_rectangles = rectangles.data();
@@ -306,6 +363,55 @@ int main() {
   EXPECT(events ==
          "t8;b;h0:31:0;d101:1:48:48:536875520;h4:31:0;"
          "d101:1:48:48:805310976;h0:31:0;z;t0;");
+
+  std::array<std::uint8_t, 0x120> render_object{};
+  render_object.fill(0xa5U);
+  std::array<std::uint8_t, 0x60> session_record{};
+  std::memcpy(session_record.data() + 0x08, "Lu Bu 123", 10);
+  session_record[0x2c] = 7U;
+  std::array<void*, 8> session_records{};
+  session_records.fill(session_record.data());
+  put_pointer(render_object, 0x00, session_records.data());
+  put_u32(render_object, 0x04, 1U);
+  render_object[0x0a] = 0U;
+  put_u32(render_object, 0x58, 0x20000000U);
+  put_u32(render_object, 0x5c, 4U);
+  put_u32(render_object, 0x44, 0x30000000U);
+  put_u32(render_object, 0x48, 4U);
+  put_u32(render_object, 0x110, 4U);
+  put_u32(render_object, 0x8c, 0U);
+
+  events.clear();
+  render_session_item_45ce6d(render_object.data(), 0xffU);
+  EXPECT(events.empty());
+
+  events.clear();
+  render_session_item_45ce6d(render_object.data(), 0U);
+  EXPECT(events ==
+         "t7;b;h0:31:0;d8:8:56:64:536870912;h4:31:0;"
+         "d8:8:48:48:805306368;X1:40;S4;E1;I58;C18;L0;"
+         "NLv. %2d:7;X1:56;S4;L0;E0;C18;QLu Bu ;C18;I31;E0;"
+         "z;h0:31:0;t0;");
+
+  session_record.fill(0U);
+  std::memcpy(session_record.data() + 0x08, "Lu Bu 123", 10);
+  session_record[0x2c] = 7U;
+  render_object[0x0a] = 7U;
+  put_u32(render_object, 7U * 4U + 0x8cU, 2U);
+  events.clear();
+  render_session_item_45ce6d(render_object.data(), 7U);
+  EXPECT(events.starts_with(
+      "t7;b;h0:31:0;d8:8:56:64:536870912;h4:31:0;"
+      "K8:8:48:48;V8:8:48:48:805322496:4:11:0:6:1:1;"
+      "X1:40;S4;E1;I31;"));
+
+  session_record.fill(0U);
+  std::memcpy(session_record.data() + 0x08, "Lu Bu 123", 10);
+  session_record[0x2c] = 7U;
+  put_u32(render_object, 0x110, 10U);
+  events.clear();
+  render_session_item_45ce6d(render_object.data(), 7U);
+  EXPECT(events.find("X1:40;S4;E1;I40;") != std::string::npos);
 
   reset_session_dialog_ui_dependencies();
   return 0;

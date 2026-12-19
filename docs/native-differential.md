@@ -1474,7 +1474,7 @@ python tools\run_trivial_calls_differential.py `
 This suite passes with output SHA-256
 `7d6eac6ea5cdf4dbe67b670652ed964ae19d8064010a654f6c57145de5e1fd53`.
 
-The session-dialog-UI suite isolates thirteen dialog and unit-drawing functions with 45
+The session-dialog-UI suite isolates fourteen dialog and unit-drawing functions with 49
 native snapshots. It replaces `GetDlgItem`, `EnableWindow`, `SendMessageA`,
 `PtInRect`, `wsprintfA`, `SendDlgItemMessageA`, `SetCapture` and `GetCapture`
 at their import thunks, plus `SetActiveWindow`, and replaces the transitive
@@ -1494,7 +1494,11 @@ pointer slot is excluded from the post-call hash while every other object byte
 remains compared. Empty and multi-entry render loops verify the complete ordered
 begin/item/surface/end/status sequence. Direct unit-drawing vectors additionally
 verify native surface selection, state configuration, grid coordinates,
-indexed bitmap addresses, the `0x30` square dimensions and overlay ordering:
+indexed bitmap addresses, the `0x30` square dimensions and overlay ordering.
+Session-entry vectors cover the invalid-item early return, normal and captured
+shaded unit paths, all three selection palettes, drawable and item grid
+coordinates, the native `Lv. %2d` format, non-digit unit-name extraction and
+centering, and each ordered text-layout operation:
 
 ```powershell
 python tools\run_session_dialog_ui_differential.py `
@@ -1505,4 +1509,4 @@ python tools\run_session_dialog_ui_differential.py `
 ```
 
 This suite passes with output SHA-256
-`449f5410587d8b20e1bfe068b85b1df87d00cc5b3f248a5e4584518a3fb41c90`.
+`d34ca83bbc595adef88c198514f3dc32d17387706496442ff459cee7de99db5f`.
