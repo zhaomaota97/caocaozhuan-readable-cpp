@@ -112,9 +112,32 @@ const createBitmap = new NativeCallback((width, height, planes, bpp, bits) => {
       bpp + ':' + (bits.isNull() ? 0 : 1) + ';';
   return ptr(currentVector.create_result >>> 0);
 }, 'pointer', ['int', 'int', 'uint', 'uint', 'pointer'], 'stdcall');
+const createImageList = new NativeCallback((width, height, flags, initial, grow) => {
+  trace += 'imagelistcreate=' + width + ':' + height + ':' + flags + ':' +
+      initial + ':' + grow + ';';
+  return ptr(currentVector.display_dc >>> 0);
+}, 'pointer', ['int', 'int', 'uint', 'int', 'int'], 'stdcall');
+const addImageList = new NativeCallback((list, bitmap, mask) => {
+  trace += 'imagelistadd=' + hex32(raw(list)) + ':' +
+      (bitmap.equals(currentSurface.add(0x10).readPointer())
+           ? 'bitmap' : 'other') + ':' +
+      (mask.equals(currentSurface.add(0x14).readPointer())
+           ? 'mask' : 'other') + ';';
+  return 1;
+}, 'int', ['pointer', 'pointer', 'pointer'], 'stdcall');
+const drawImageList = new NativeCallback((list, index, dc, x, y, flags) => {
+  trace += 'imagelistdraw=' + hex32(raw(list)) + ':' + index + ':' +
+      hex32(raw(dc)) + ':' + x + ':' + y + ':' + flags + ';';
+  return 1;
+}, 'int', ['pointer', 'int', 'pointer', 'int', 'int', 'uint'], 'stdcall');
+const destroyImageList = new NativeCallback(list => {
+  trace += 'imagelistdestroy=' + hex32(raw(list)) + ';';
+  return 1;
+}, 'int', ['pointer'], 'stdcall');
 
 keepAlive.push(createDisplayDc, deleteDisplayDc, getDeviceCaps, deleteObject,
-               createDibBitmap, createBitmap);
+               createDibBitmap, createBitmap, createImageList, addImageList,
+               drawImageList, destroyImageList);
 muteNativeAudioImports();
 replaceIat('CreateDCA', createDisplayDc);
 replaceIat('DeleteDC', deleteDisplayDc);
@@ -122,6 +145,10 @@ replaceIat('GetDeviceCaps', getDeviceCaps);
 replaceIat('DeleteObject', deleteObject);
 replaceIat('CreateDIBitmap', createDibBitmap);
 replaceIat('CreateBitmap', createBitmap);
+replaceIat('ImageList_Create', createImageList);
+replaceIat('ImageList_Add', addImageList);
+replaceIat('ImageList_Draw', drawImageList);
+replaceIat('ImageList_Destroy', destroyImageList);
 
 const displayDepth = new NativeFunction(
     address(0x4096a0), 'int', ['pointer']);
@@ -137,8 +164,11 @@ const releaseScratch = new NativeFunction(
     address(0x40a4f0), 'void', ['pointer'], 'thiscall');
 const materializeBits = new NativeFunction(
     address(0x40a363), 'int', ['pointer'], 'thiscall');
+const renderImageList = new NativeFunction(
+    address(0x40a1c2), 'int',
+    ['pointer', 'pointer', 'int', 'int', 'uint', 'uint'], 'thiscall');
 keepAlive.push(displayDepth, initializeBitmap, refreshBitmap, rebuildBitmap,
-               prepareBits, releaseScratch, materializeBits);
+               prepareBits, releaseScratch, materializeBits, renderImageList);
 
 function initializeState(vector) {
   currentVector = vector;
@@ -181,6 +211,8 @@ function initializeState(vector) {
     currentSurface.add(0x0c).writePointer(ptr(vector.input_dc >>> 0));
     currentSurface.add(0x14).writePointer(ptr(vector.create_result >>> 0));
     currentSurface.add(0x18).writePointer(ptr(vector.positive >>> 0));
+  } else if (vector.operation === 0x40a1c2) {
+    currentSurface.add(0x14).writePointer(ptr(vector.create_result >>> 0));
   }
 }
 
@@ -372,6 +404,30 @@ for (const vector of vectors) {
   rows[vector.case] = rowText(vector, result);
 }
 
+const refreshBoundaryForRender = new NativeCallback(surface => {
+  trace += 'rebuild=' + hex32(surface.add(0x10).readU32()) + ';';
+  surface.add(0x10).writePointer(ptr(currentVector.rebuild_result >>> 0));
+  return currentVector.rebuild_result | 0;
+}, 'int', ['pointer'], 'thiscall');
+const maskBoundary = new NativeCallback((surface, flag) => {
+  trace += 'mask=' + hex32(surface.add(0x14).readU32()) + ':' +
+      (flag & 0xff) + ';';
+  surface.add(0x14).writePointer(ptr(currentVector.create_result >>> 0));
+  return currentVector.create_result | 0;
+}, 'int', ['pointer', 'uint'], 'thiscall');
+Interceptor.replace(address(0x40a51c), refreshBoundaryForRender);
+Interceptor.replace(address(0x40a58a), maskBoundary);
+keepAlive.push(refreshBoundaryForRender, maskBoundary);
+for (const vector of vectors) {
+  if (vector.operation !== 0x40a1c2) continue;
+  initializeState(vector);
+  const result = renderImageList(
+      currentSurface, ptr(vector.input_dc >>> 0), vector.depth | 0,
+      vector.header_depth | 0, vector.selector >>> 0,
+      vector.positive >>> 0) >>> 0;
+  rows[vector.case] = rowText(vector, result);
+}
+
 send({rows: vectors.map(vector => rows[vector.case]), done: true});
 '''
 
@@ -443,7 +499,8 @@ def run_native(vectors, executable, working_directory):
       finished.set()
 
   names = ('CreateDCA', 'DeleteDC', 'GetDeviceCaps', 'DeleteObject',
-           'CreateDIBitmap', 'CreateBitmap')
+           'CreateDIBitmap', 'CreateBitmap', 'ImageList_Create',
+           'ImageList_Add', 'ImageList_Draw', 'ImageList_Destroy')
   iat = {name: find_import_iat(executable, name) for name in names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -525,6 +582,7 @@ def main():
         'functions': [
             '0x004096A0', '0x00409B08', '0x0040A51C', '0x00409B6D',
             '0x0040A363', '0x0040A4A2', '0x0040A4F0', '0x00409CAA',
+            '0x0040A1C2',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} bitmap surface snapshots match')

@@ -220,6 +220,49 @@ inline void __cdecl record_allocation_error(const char*) noexcept {
   context().trace += "allocerror;";
 }
 
+inline std::int32_t __cdecl record_initialize_surface_mask(
+    void* surface, std::uint32_t flag) noexcept {
+  context().trace += "mask=" + hex32(raw(load_pointer(surface, 0x14U))) +
+                     ':' + std::to_string(flag) + ';';
+  store_pointer(surface, 0x14U, pointer(context().vector->create_result));
+  return static_cast<std::int32_t>(context().vector->create_result);
+}
+
+inline void* __stdcall record_create_image_list(
+    std::int32_t width, std::int32_t height, std::uint32_t flags,
+    std::int32_t initial, std::int32_t grow) noexcept {
+  context().trace += "imagelistcreate=" + std::to_string(width) + ':' +
+                     std::to_string(height) + ':' + std::to_string(flags) +
+                     ':' + std::to_string(initial) + ':' +
+                     std::to_string(grow) + ';';
+  return pointer(context().vector->display_dc);
+}
+
+inline std::int32_t __stdcall record_add_image_list(
+    void* list, void* bitmap, void* mask) noexcept {
+  context().trace += "imagelistadd=" + hex32(raw(list)) + ':' +
+                     (bitmap == load_pointer(context().surface, 0x10U)
+                          ? "bitmap" : "other") + ':' +
+                     (mask == load_pointer(context().surface, 0x14U)
+                          ? "mask" : "other") + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_draw_image_list(
+    void* list, std::int32_t index, void* device_context, std::int32_t x,
+    std::int32_t y, std::uint32_t flags) noexcept {
+  context().trace += "imagelistdraw=" + hex32(raw(list)) + ':' +
+                     std::to_string(index) + ':' + hex32(raw(device_context)) +
+                     ':' + std::to_string(x) + ':' + std::to_string(y) + ':' +
+                     std::to_string(flags) + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_destroy_image_list(void* list) noexcept {
+  context().trace += "imagelistdestroy=" + hex32(raw(list)) + ';';
+  return 1;
+}
+
 inline std::vector<Vector> load_vectors(const std::string& path) {
   std::ifstream stream(path);
   if (!stream) throw std::runtime_error("cannot open bitmap surface vectors");
@@ -361,6 +404,8 @@ inline std::string run(const Vector& vector) {
     store_pointer(surface.data(), 0x0cU, pointer(vector.input_dc));
     store_pointer(surface.data(), 0x14U, pointer(vector.create_result));
     store_pointer(surface.data(), 0x18U, pointer(vector.positive));
+  } else if (vector.operation == 0x40a1c2U) {
+    store_pointer(surface.data(), 0x14U, pointer(vector.create_result));
   }
 
   reset_bitmap_surface_dependencies();
@@ -384,6 +429,12 @@ inline std::string run(const Vector& vector) {
       &record_allocate_heap,
       &record_free_heap,
       &record_allocation_error,
+      &record_rebuild_surface,
+      &record_initialize_surface_mask,
+      &record_create_image_list,
+      &record_add_image_list,
+      &record_draw_image_list,
+      &record_destroy_image_list,
   };
 
   std::uint32_t result = 0;
@@ -406,6 +457,12 @@ inline std::string run(const Vector& vector) {
     release_surface_scratch_40a4f0(surface.data());
   } else if (vector.operation == 0x409caaU) {
     destroy_surface_409caa(surface.data());
+  } else if (vector.operation == 0x40a1c2U) {
+    result = static_cast<std::uint32_t>(render_surface_image_list_40a1c2(
+        surface.data(), pointer(vector.input_dc),
+        static_cast<std::int32_t>(vector.depth),
+        static_cast<std::int32_t>(vector.header_depth),
+        vector.selector, vector.positive));
   } else if (vector.operation == 0x40a363U) {
     result = materialize_surface_bits_40a363(surface.data()) != nullptr
                  ? 1U

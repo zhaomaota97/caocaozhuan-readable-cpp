@@ -1663,7 +1663,8 @@ This suite passes with output SHA-256
 `cb61882bb50b3e3d98ab6abc6777ff28a3f86abeafbaa6d782879816c4c43b18`.
 
 The bitmap-surface suite verifies `0x004096A0`, `0x00409B08`, `0x0040A51C`,
-`0x00409B6D`, `0x0040A363`, `0x0040A4A2`, `0x0040A4F0` and `0x00409CAA` with 34 native
+`0x00409B6D`, `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA` and
+`0x0040A1C2` with 42 native
 snapshots. GDI calls and the deeper bitmap, materialization and heap boundaries
 are deterministic recording callbacks while the seven target functions execute
 normally. Cases cover supplied, created and failed display DCs; null header and
@@ -1672,8 +1673,10 @@ bitmap creation; matching and mismatching depth including a high nonzero
 32-bit value that must not compare equal to its low 16 bits; scratch release
 and clearing; allocation success and failure; retry-flag round trips;
 reverse-row copying and narrow row strides; zero and missing dimensions or
-bits; every selector and positive-height branch; and full, clear-marker and
-partial owner teardown with ordered GDI cleanup. Every row compares the
+bits; every selector and positive-height branch; full, clear-marker and
+partial owner teardown with ordered GDI cleanup; and ImageList rendering with
+existing, refreshed and absent bitmap/mask paths plus both initialization
+failures. Every row compares the
 ordered call trace, returned handle or materialization result and the complete
 post-call surface CRC, with process-relative scratch pointers normalized to
 presence. Run it with:
@@ -1687,4 +1690,4 @@ python tools\run_bitmap_surface_differential.py `
 ```
 
 This suite passes with output SHA-256
-`b3e6be22d75c94623eda804a025b3761be05e7c6dd75cd3a9b51cbd285e4b236`.
+`f65831153c4f241c8434bbe59878c7d743e3da2aa1a0b6440f3d79cd387c4d5c`.

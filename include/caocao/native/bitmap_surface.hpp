@@ -32,6 +32,18 @@ using BitmapSurfaceAllocateEntry = std::uint32_t (__cdecl*)(
 using BitmapSurfaceFreeEntry = void (__cdecl*)(std::uint32_t block) noexcept;
 using BitmapSurfaceAllocationErrorEntry = void (__cdecl*)(
     const char* message) noexcept;
+using BitmapSurfaceMaskEntry = std::int32_t (__cdecl*)(
+    void* surface, std::uint32_t flag) noexcept;
+using BitmapSurfaceImageListCreateEntry = void* (__stdcall*)(std::int32_t width,
+    std::int32_t height, std::uint32_t flags, std::int32_t initial,
+    std::int32_t grow) noexcept;
+using BitmapSurfaceImageListAddEntry = std::int32_t (__stdcall*)(void* list,
+    void* bitmap, void* mask) noexcept;
+using BitmapSurfaceImageListDrawEntry = std::int32_t (__stdcall*)(void* list,
+    std::int32_t index, void* device_context, std::int32_t x, std::int32_t y,
+    std::uint32_t flags) noexcept;
+using BitmapSurfaceImageListDestroyEntry = std::int32_t (__stdcall*)(
+    void* list) noexcept;
 
 struct BitmapSurfaceDependencies {
   BitmapSurfaceDeleteObjectEntry delete_object;
@@ -53,6 +65,12 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceAllocateEntry allocate_heap_block_480fe0;
   BitmapSurfaceFreeEntry free_heap_block_481020;
   BitmapSurfaceAllocationErrorEntry allocation_error_474bd7;
+  BitmapSurfaceRebuildEntry refresh_surface_bitmap_40a51c_method;
+  BitmapSurfaceMaskEntry initialize_surface_mask_40a58a;
+  BitmapSurfaceImageListCreateEntry create_image_list;
+  BitmapSurfaceImageListAddEntry add_image_list;
+  BitmapSurfaceImageListDrawEntry draw_image_list;
+  BitmapSurfaceImageListDestroyEntry destroy_image_list;
 };
 
 BitmapSurfaceDependencies& bitmap_surface_dependencies() noexcept;
@@ -86,6 +104,14 @@ void* materialize_surface_bits_40a363(void* surface) noexcept;
 // initialization marker is nonzero, clear every owned field, release scratch,
 // then delete the three GDI handles in object order.
 void destroy_surface_409caa(void* surface) noexcept;
+
+// Native function 0x0040A1C2. Create a one-image list at the surface width and
+// height, repair a missing bitmap or mask through the native initialization
+// methods, then add, draw and destroy the image list without leaking on the
+// successful path.
+std::int32_t render_surface_image_list_40a1c2(void* surface,
+    void* device_context, std::int32_t x, std::int32_t y,
+    std::uint32_t mask_flag, std::uint32_t draw_flags) noexcept;
 
 // Native function 0x0040A51C. Rebuild the native bitmap in a temporary DISPLAY
 // DC and choose the creation path from the current color depth, then return the

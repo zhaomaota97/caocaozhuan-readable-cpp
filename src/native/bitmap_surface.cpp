@@ -2,6 +2,7 @@
 
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
+#include <caocao/native/win32_image_wrappers.hpp>
 
 #include <bit>
 #include <cstddef>
@@ -12,6 +13,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <commctrl.h>
 
 namespace caocao::native {
 namespace {
@@ -79,6 +81,38 @@ void* __cdecl default_materialize_surface_bits_40a363(
   return materialize_surface_bits_40a363(surface);
 }
 
+void* __cdecl default_refresh_surface_bitmap_40a51c(
+    void* surface) noexcept {
+  return refresh_surface_bitmap_40a51c(surface);
+}
+
+std::int32_t __cdecl default_initialize_surface_mask_40a58a(
+    void*, std::uint32_t) noexcept {
+  return 0;
+}
+
+void* __stdcall default_create_image_list(
+    std::int32_t width, std::int32_t height, std::uint32_t flags,
+    std::int32_t initial, std::int32_t grow) noexcept {
+  return ::ImageList_Create(width, height, flags, initial, grow);
+}
+
+std::int32_t __stdcall default_add_image_list(
+    void* list, void* bitmap, void* mask) noexcept {
+  return ::ImageList_Add(static_cast<HIMAGELIST>(list),
+      static_cast<HBITMAP>(bitmap), static_cast<HBITMAP>(mask));
+}
+
+std::int32_t __stdcall default_draw_image_list(
+    void* list, std::int32_t index, void* device_context, std::int32_t x,
+    std::int32_t y, std::uint32_t flags) noexcept {
+  return get_image_list_draw_entry()(list, index, device_context, x, y, flags);
+}
+
+std::int32_t __stdcall default_destroy_image_list(void* list) noexcept {
+  return get_image_list_destroy_entry()(list);
+}
+
 std::uint32_t __cdecl default_nested_word_is_positive_40a778(
     const void* surface) noexcept {
   return nested_word_is_positive_40a778(surface);
@@ -136,6 +170,12 @@ BitmapSurfaceDependencies dependencies{
     &default_allocate_heap_block_480fe0,
     &default_free_heap_block_481020,
     &default_allocation_error_474bd7,
+    &default_refresh_surface_bitmap_40a51c,
+    &default_initialize_surface_mask_40a58a,
+    &default_create_image_list,
+    &default_add_image_list,
+    &default_draw_image_list,
+    &default_destroy_image_list,
 };
 
 void* load_pointer(const void* address) noexcept {
@@ -195,6 +235,12 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_allocate_heap_block_480fe0,
       &default_free_heap_block_481020,
       &default_allocation_error_474bd7,
+      &default_refresh_surface_bitmap_40a51c,
+      &default_initialize_surface_mask_40a58a,
+      &default_create_image_list,
+      &default_add_image_list,
+      &default_draw_image_list,
+      &default_destroy_image_list,
   };
 }
 
@@ -306,6 +352,40 @@ void destroy_surface_409caa(void* surface) noexcept {
       store_u32(byte_offset(surface, offset), 0U);
     }
   }
+}
+
+std::int32_t render_surface_image_list_40a1c2(
+    void* surface, void* device_context, std::int32_t x, std::int32_t y,
+    std::uint32_t mask_flag, std::uint32_t draw_flags) noexcept {
+  const auto height = dependencies.surface_height_409c11(surface);
+  const auto width = dependencies.surface_width_409bf2(surface);
+  void* const list = dependencies.create_image_list(
+      static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
+      0xffU, 1, 1);
+  if (list == nullptr) {
+    dependencies.allocation_error_474bd7(nullptr);
+    return 0;
+  }
+
+  if (load_u32(byte_offset(surface, 0x10U)) == 0U) {
+    (void)dependencies.refresh_surface_bitmap_40a51c_method(surface);
+  }
+  if (load_u32(byte_offset(surface, 0x14U)) == 0U) {
+    (void)dependencies.initialize_surface_mask_40a58a(
+        surface, static_cast<std::uint8_t>(mask_flag));
+  }
+
+  const auto bitmap = load_u32(byte_offset(surface, 0x10U));
+  const auto mask = load_u32(byte_offset(surface, 0x14U));
+  if (bitmap == 0U || mask == 0U) return 0;
+
+  (void)dependencies.add_image_list(list,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(bitmap)),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(mask)));
+  (void)dependencies.draw_image_list(
+      list, 0, device_context, x, y, draw_flags);
+  (void)dependencies.destroy_image_list(list);
+  return 1;
 }
 
 void* prepare_surface_bits_40a4a2(
