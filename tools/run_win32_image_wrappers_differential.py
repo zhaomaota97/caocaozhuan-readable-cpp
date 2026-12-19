@@ -105,6 +105,27 @@ function recordImageListGetIcon(a0, a1, a2) {
   return ptr(currentVector.returnValue >>> 0);
 }
 
+function recordImageListDraw(a0, a1, a2, a3, a4, a5) {
+  captured.count += 1;
+  captured.arguments = [asU32(a0), asU32(a1), asU32(a2), asU32(a3),
+                        asU32(a4), asU32(a5), 0, 0, 0];
+  return currentVector.returnValue;
+}
+
+function recordImageListGetIconSize(a0, a1, a2) {
+  captured.count += 1;
+  captured.arguments = [asU32(a0), 0, 0, 0, 0, 0, 0, 0, 0];
+  ptr(a1).writeS32(currentVector.arguments[1] | 0);
+  ptr(a2).writeS32(currentVector.arguments[2] | 0);
+  return currentVector.returnValue;
+}
+
+function recordDeleteObject(a0) {
+  captured.count += 1;
+  captured.arguments = [asU32(a0), 0, 0, 0, 0, 0, 0, 0, 0];
+  return currentVector.returnValue;
+}
+
 function recordPointerCheck(a0, a1) {
   captured.count += 1;
   captured.arguments = [asU32(a0), asU32(a1), 0, 0, 0, 0, 0, 0, 0];
@@ -123,16 +144,26 @@ function recordCDAudio(a0) {
   return currentVector.returnValue;
 }
 
-function makeThiscallWrapper(address) {
-  const trampoline = Memory.alloc(32);
+function makeThiscallWrapper(address, stackArgumentTypes = []) {
+  const stackArguments = stackArgumentTypes.length;
+  const trampoline = Memory.alloc(64);
   keepAlive.push(trampoline);
-  const code = [0x55, 0x89, 0xE5, 0x51, 0x8B, 0x4D, 0x08,
-                0xE8, 0, 0, 0, 0, 0x59, 0xC9, 0xC3];
+  const code = [0x55, 0x89, 0xE5, 0x51];
+  for (let index = stackArguments; index >= 1; index--) {
+    code.push(0xFF, 0x75, 8 + index * 4);
+  }
+  code.push(0x8B, 0x4D, 0x08, 0xE8, 0, 0, 0, 0);
+  // The recovered thiscall entry points use `ret n` and therefore remove the
+  // copied stack arguments themselves.
+  code.push(0x59, 0xC9, 0xC3);
   Memory.patchCode(trampoline, code.length,
                    cursor => cursor.writeByteArray(code));
   const target = moduleBase.add(address - 0x400000);
-  trampoline.add(8).writeS32(target.sub(trampoline.add(12)).toInt32());
-  const wrapper = new NativeFunction(trampoline, 'uint32', ['pointer']);
+  const callIndex = code.indexOf(0xE8);
+  trampoline.add(callIndex + 1).writeS32(
+      target.sub(trampoline.add(callIndex + 5)).toInt32());
+  const argumentTypes = ['pointer'].concat(stackArgumentTypes);
+  const wrapper = new NativeFunction(trampoline, 'uint32', argumentTypes);
   keepAlive.push(wrapper);
   return wrapper;
 }
@@ -156,6 +187,14 @@ const imageListDestroyReplacement = new NativeCallback(
 const imageListGetIconReplacement = new NativeCallback(
     recordImageListGetIcon, 'pointer',
     ['pointer', 'int32', 'uint32'], 'stdcall');
+const imageListDrawReplacement = new NativeCallback(
+    recordImageListDraw, 'int32',
+    ['pointer', 'int32', 'pointer', 'int32', 'int32', 'uint32'], 'stdcall');
+const imageListGetIconSizeReplacement = new NativeCallback(
+    recordImageListGetIconSize, 'int32',
+    ['pointer', 'pointer', 'pointer'], 'stdcall');
+const deleteObjectReplacement = new NativeCallback(
+    recordDeleteObject, 'int32', ['pointer'], 'stdcall');
 const pointerCheckReplacement = new NativeCallback(
     recordPointerCheck, 'int32', ['pointer', 'uint'], 'stdcall');
 const codePointerCheckReplacement = new NativeCallback(
@@ -170,7 +209,9 @@ const cdAudioNumTracksReplacement = new NativeCallback(
     recordCDAudio, 'uint32', ['pointer']);
 keepAlive.push(setDibReplacement, createDibReplacement, getObjectReplacement,
                bitBltReplacement, imageListDestroyReplacement,
-               imageListGetIconReplacement, pointerCheckReplacement,
+               imageListGetIconReplacement, imageListDrawReplacement,
+               imageListGetIconSizeReplacement, deleteObjectReplacement,
+               pointerCheckReplacement,
                codePointerCheckReplacement, cdAudioPauseReplacement,
                cdAudioResumeReplacement, cdAudioIsPlayingReplacement,
                cdAudioNumTracksReplacement);
@@ -180,6 +221,10 @@ const getObjectIat = moduleBase.add(__GET_OBJECT_IAT_RVA__);
 const bitBltIat = moduleBase.add(__BITBLT_IAT_RVA__);
 const imageListDestroyIat = moduleBase.add(__IMAGE_LIST_DESTROY_IAT_RVA__);
 const imageListGetIconIat = moduleBase.add(__IMAGE_LIST_GET_ICON_IAT_RVA__);
+const imageListDrawIat = moduleBase.add(__IMAGE_LIST_DRAW_IAT_RVA__);
+const imageListGetIconSizeIat =
+    moduleBase.add(__IMAGE_LIST_GET_ICON_SIZE_IAT_RVA__);
+const deleteObjectIat = moduleBase.add(__DELETE_OBJECT_IAT_RVA__);
 const badReadIat = moduleBase.add(__IS_BAD_READ_PTR_IAT_RVA__);
 const badWriteIat = moduleBase.add(__IS_BAD_WRITE_PTR_IAT_RVA__);
 const badCodeIat = moduleBase.add(__IS_BAD_CODE_PTR_IAT_RVA__);
@@ -193,6 +238,9 @@ Memory.protect(getObjectIat, Process.pointerSize, 'rw-');
 Memory.protect(bitBltIat, Process.pointerSize, 'rw-');
 Memory.protect(imageListDestroyIat, Process.pointerSize, 'rw-');
 Memory.protect(imageListGetIconIat, Process.pointerSize, 'rw-');
+Memory.protect(imageListDrawIat, Process.pointerSize, 'rw-');
+Memory.protect(imageListGetIconSizeIat, Process.pointerSize, 'rw-');
+Memory.protect(deleteObjectIat, Process.pointerSize, 'rw-');
 Memory.protect(badReadIat, Process.pointerSize, 'rw-');
 Memory.protect(badWriteIat, Process.pointerSize, 'rw-');
 Memory.protect(badCodeIat, Process.pointerSize, 'rw-');
@@ -206,6 +254,9 @@ getObjectIat.writePointer(getObjectReplacement);
 bitBltIat.writePointer(bitBltReplacement);
 imageListDestroyIat.writePointer(imageListDestroyReplacement);
 imageListGetIconIat.writePointer(imageListGetIconReplacement);
+imageListDrawIat.writePointer(imageListDrawReplacement);
+imageListGetIconSizeIat.writePointer(imageListGetIconSizeReplacement);
+deleteObjectIat.writePointer(deleteObjectReplacement);
 badReadIat.writePointer(pointerCheckReplacement);
 badWriteIat.writePointer(pointerCheckReplacement);
 badCodeIat.writePointer(codePointerCheckReplacement);
@@ -228,7 +279,17 @@ const bitBlt = new NativeFunction(
     ['pointer', 'int32', 'int32', 'int32', 'int32', 'pointer',
      'int32', 'int32'], 'stdcall');
 const destroyImageList = makeThiscallWrapper(0x40B17F);
+const imageListGetIconFor = makeThiscallWrapper(
+    0x40B38B, ['uint32', 'uint32']);
+const deletePaletteObject = makeThiscallWrapper(0x40B518);
+const imageListDraw = makeThiscallWrapper(
+    0x40B75F, ['pointer', 'int32', 'int32']);
+const imageListWidth = makeThiscallWrapper(0x40B78D);
+const imageListHeight = makeThiscallWrapper(0x40B7BC);
+const imageListSize = makeThiscallWrapper(
+    0x40B7EB, ['pointer', 'pointer']);
 const imageListIcon = makeThiscallWrapper(0x40B80C);
+const deletePaletteWrapper = makeThiscallWrapper(0x40B8E0);
 const isReadable = new NativeFunction(
     moduleBase.add(0x483E20 - 0x400000), 'int32',
     ['pointer', 'uint']);
@@ -243,7 +304,9 @@ const cdAudioResume = makeThiscallWrapper(0x474516);
 const cdAudioIsPlaying = makeThiscallWrapper(0x474531);
 const cdAudioNumTracks = makeThiscallWrapper(0x474596);
 keepAlive.push(setDib, createDib, getObjectBits, bitBlt, destroyImageList,
-               imageListIcon, isReadable, isWritable, isExecutable,
+               imageListGetIconFor, deletePaletteObject, imageListDraw,
+               imageListWidth, imageListHeight, imageListSize, imageListIcon,
+               deletePaletteWrapper, isReadable, isWritable, isExecutable,
                cdAudioPause, cdAudioResume, cdAudioIsPlaying,
                cdAudioNumTracks);
 
@@ -284,6 +347,50 @@ function snapshot(vector) {
       compared = 3;
       result = asU32(imageListIcon(holder));
     }
+  } else if (vector.function === 0x0040B38B) {
+    const holder = Memory.alloc(4);
+    holder.writePointer(ptr(args[0]));
+    compared = 3;
+    imageListGetIconFor(holder, args[1], args[2]);
+    result = 0;
+  } else if (vector.function === 0x0040B75F) {
+    const holder = Memory.alloc(8);
+    holder.writePointer(ptr(args[0]));
+    holder.add(4).writeU32(args[1]);
+    compared = 6;
+    imageListDraw(holder, ptr(args[2]), asU32(args[3]), asU32(args[4]));
+    result = 0;
+  } else if (vector.function === 0x0040B78D ||
+             vector.function === 0x0040B7BC) {
+    const holder = Memory.alloc(4);
+    holder.writePointer(ptr(args[0]));
+    compared = 1;
+    result = vector.function === 0x0040B78D
+        ? asU32(imageListWidth(holder)) : asU32(imageListHeight(holder));
+  } else if (vector.function === 0x0040B7EB) {
+    const holder = Memory.alloc(4);
+    holder.writePointer(ptr(args[0]));
+    const width = Memory.alloc(4);
+    const height = Memory.alloc(4);
+    width.writeS32(args[1] | 0);
+    height.writeS32(args[2] | 0);
+    compared = 3;
+    imageListSize(holder, width, height);
+    captured.arguments[1] = width.readU32();
+    captured.arguments[2] = height.readU32();
+    result = 0;
+  } else if (vector.function === 0x0040B518 ||
+             vector.function === 0x0040B8E0) {
+    const holder = Memory.alloc(4);
+    holder.writePointer(ptr(args[0]));
+    compared = 2;
+    if (vector.function === 0x0040B518) {
+      deletePaletteObject(holder);
+    } else {
+      deletePaletteWrapper(holder);
+    }
+    captured.arguments[1] = holder.readU32();
+    result = 0;
   } else if (vector.function === 0x00483E20) {
     compared = 2;
     result = asU32(isReadable(ptr(args[0]), args[1]));
@@ -317,6 +424,10 @@ function snapshot(vector) {
   if (vector.function === 0x0047F3E6) expected[1] = 0x18;
   if (vector.function === 0x0047F41B) expected[8] = 0x00CC0020;
   if (vector.function === 0x0040B80C) expected[2] = 0;
+  if (vector.function === 0x0040B75F) expected[5] = 0;
+  if (vector.function === 0x0040B518 || vector.function === 0x0040B8E0) {
+    expected[1] = 0;
+  }
   if (vector.function === 0x004744FB || vector.function === 0x00474516 ||
       vector.function === 0x00474531 || vector.function === 0x00474596) {
     expected[0] = args[1];
@@ -412,6 +523,13 @@ def run_native(vectors, executable, cwd):
                        hex(find_import_iat(executable, 'ImageList_Destroy')))
               .replace('__IMAGE_LIST_GET_ICON_IAT_RVA__',
                        hex(find_import_iat(executable, 'ImageList_GetIcon')))
+               .replace('__IMAGE_LIST_DRAW_IAT_RVA__',
+                       hex(find_import_iat(executable, 'ImageList_Draw')))
+               .replace('__IMAGE_LIST_GET_ICON_SIZE_IAT_RVA__',
+                       hex(find_import_iat(executable,
+                                           'ImageList_GetIconSize')))
+               .replace('__DELETE_OBJECT_IAT_RVA__',
+                       hex(find_import_iat(executable, 'DeleteObject')))
               .replace('__IS_BAD_READ_PTR_IAT_RVA__',
                        hex(find_import_iat(executable, 'IsBadReadPtr')))
               .replace('__IS_BAD_WRITE_PTR_IAT_RVA__',
@@ -495,9 +613,10 @@ def main():
             'outputSha256': output_digest,
             'functions': [
                 '0x0047F402', '0x0047F3CC', '0x0047F3E6', '0x0047F41B',
-                '0x0040B17F', '0x0040B80C', '0x00483E20', '0x00483E40',
-                '0x00483E60', '0x004744FB', '0x00474516', '0x00474531',
-                '0x00474596',
+                '0x0040B17F', '0x0040B38B', '0x0040B518', '0x0040B75F',
+                '0x0040B78D', '0x0040B7BC', '0x0040B7EB', '0x0040B80C',
+                '0x0040B8E0', '0x00483E20', '0x00483E40', '0x00483E60',
+                '0x004744FB', '0x00474516', '0x00474531', '0x00474596',
             ],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} image-wrapper snapshots match')

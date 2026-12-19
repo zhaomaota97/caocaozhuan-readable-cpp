@@ -190,14 +190,19 @@ python tools/run_tick_count_differential.py `
 ```
 
 The Win32 image-wrapper suite replaces `SetDIBColorTable`, `CreateDIBSection`,
-`GetObjectA` and `BitBlt` in both implementations with recording callbacks. It checks
+`GetObjectA`, `BitBlt`, `ImageList_Draw`, `ImageList_GetIconSize` and
+`DeleteObject` in both implementations with recording callbacks. It checks
 the argument forwarding, the three fixed zero arguments in the three-argument
 `CreateDIBSection` wrapper, the exact 24-byte `BITMAP` query and `bmBits` read
 at offset 20, the fixed `SRCCOPY` raster operation, stdcall cleanup, ignored
 callback success values where the native function ignores them and preserved
-return values. It also covers both image-list holder functions and all three
-inverted pointer-safety predicates, including an absent image list that must not
-reach `ImageList_Destroy`. Four thiscall CD-audio wrappers are checked against
+return values. It also covers image-list icon reuse, drawing, width, height and
+paired-size queries, plus GDI-object deletion and its forwarding wrapper. The
+callbacks verify the image-list index at holder offset four, the fixed draw
+flags, zero fallback on a failed icon-size query, and clearing the holder after
+deletion. The same suite covers all three inverted pointer-safety predicates,
+including an absent image list that must not reach `ImageList_Destroy`. Four
+thiscall CD-audio wrappers are checked against
 recording `koeicda.dll` import replacements so their holder offset and return
 value are compared without producing sound:
 

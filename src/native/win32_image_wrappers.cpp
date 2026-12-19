@@ -54,6 +54,23 @@ void* __stdcall system_image_list_get_icon(
   return ::ImageList_GetIcon(static_cast<HIMAGELIST>(image_list), index, flags);
 }
 
+std::int32_t __stdcall system_image_list_draw(
+    void* image_list, std::int32_t index, void* device_context,
+    std::int32_t x, std::int32_t y, std::uint32_t flags) noexcept {
+  return ::ImageList_Draw(static_cast<HIMAGELIST>(image_list), index,
+                          static_cast<HDC>(device_context), x, y, flags);
+}
+
+std::int32_t __stdcall system_image_list_get_icon_size(
+    void* image_list, std::int32_t* width, std::int32_t* height) noexcept {
+  return ::ImageList_GetIconSize(static_cast<HIMAGELIST>(image_list), width,
+                                 height);
+}
+
+std::int32_t __stdcall system_delete_object(void* object) noexcept {
+  return ::DeleteObject(static_cast<HGDIOBJ>(object));
+}
+
 std::int32_t __stdcall system_is_bad_read_ptr(
     const void* pointer, std::uintptr_t size) noexcept {
   return ::IsBadReadPtr(pointer, size);
@@ -103,6 +120,10 @@ GetObjectEntry get_object_entry = &system_get_object;
 BitBltEntry bitblt_entry = &system_bitblt;
 ImageListDestroyEntry image_list_destroy_entry = &system_image_list_destroy;
 ImageListGetIconEntry image_list_get_icon_entry = &system_image_list_get_icon;
+ImageListDrawEntry image_list_draw_entry = &system_image_list_draw;
+ImageListGetIconSizeEntry image_list_get_icon_size_entry =
+    &system_image_list_get_icon_size;
+DeleteObjectEntry delete_object_entry = &system_delete_object;
 PointerCheckEntry is_bad_read_ptr_entry = &system_is_bad_read_ptr;
 PointerCheckEntry is_bad_write_ptr_entry = &system_is_bad_write_ptr;
 CodePointerCheckEntry is_bad_code_ptr_entry = &system_is_bad_code_ptr;
@@ -159,6 +180,31 @@ void set_image_list_get_icon_entry(ImageListGetIconEntry entry) noexcept {
 
 ImageListGetIconEntry get_image_list_get_icon_entry() noexcept {
   return image_list_get_icon_entry;
+}
+
+void set_image_list_draw_entry(ImageListDrawEntry entry) noexcept {
+  image_list_draw_entry = entry;
+}
+
+ImageListDrawEntry get_image_list_draw_entry() noexcept {
+  return image_list_draw_entry;
+}
+
+void set_image_list_get_icon_size_entry(
+    ImageListGetIconSizeEntry entry) noexcept {
+  image_list_get_icon_size_entry = entry;
+}
+
+ImageListGetIconSizeEntry get_image_list_get_icon_size_entry() noexcept {
+  return image_list_get_icon_size_entry;
+}
+
+void set_delete_object_entry(DeleteObjectEntry entry) noexcept {
+  delete_object_entry = entry;
+}
+
+DeleteObjectEntry get_delete_object_entry() noexcept {
+  return delete_object_entry;
 }
 
 void set_is_bad_read_ptr_entry(PointerCheckEntry entry) noexcept {
@@ -256,12 +302,67 @@ std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept {
   return static_cast<std::uint32_t>(image_list_destroy_entry(image_list));
 }
 
+void __fastcall image_list_get_icon_40b38b(
+    void* holder, void*, std::int32_t index, std::uint32_t flags) noexcept {
+  image_list_get_icon_entry(*static_cast<void**>(holder), index, flags);
+}
+
+void __fastcall delete_palette_object_40b518(void* holder) noexcept {
+  auto& object = *static_cast<void**>(holder);
+  if (object != nullptr) {
+    delete_object_entry(object);
+    object = nullptr;
+  }
+}
+
+void __fastcall image_list_draw_40b75f(
+    void* holder, void*, void* device_context, std::int32_t x,
+    std::int32_t y) noexcept {
+  auto* fields = static_cast<std::uint8_t*>(holder);
+  void* image_list = *reinterpret_cast<void**>(fields);
+  std::int32_t index = 0;
+  std::memcpy(&index, fields + 4, sizeof(index));
+  image_list_draw_entry(image_list, index, device_context, x, y, 0U);
+}
+
+namespace {
+
+std::int32_t image_list_dimension_40b78d_40b7bc(
+    void* holder, bool height) noexcept {
+  std::int32_t width = 0;
+  std::int32_t image_height = 0;
+  const std::int32_t success = image_list_get_icon_size_entry(
+      *static_cast<void**>(holder), &width, &image_height);
+  if (success == 0) return 0;
+  return height ? image_height : width;
+}
+
+}  // namespace
+
+std::int32_t __fastcall image_list_width_40b78d(void* holder) noexcept {
+  return image_list_dimension_40b78d_40b7bc(holder, false);
+}
+
+std::int32_t __fastcall image_list_height_40b7bc(void* holder) noexcept {
+  return image_list_dimension_40b78d_40b7bc(holder, true);
+}
+
+void __fastcall image_list_size_40b7eb(
+    void* holder, void*, std::int32_t* width,
+    std::int32_t* height) noexcept {
+  image_list_get_icon_size_entry(*static_cast<void**>(holder), width, height);
+}
+
 void* __fastcall image_list_icon_40b80c(void* holder) noexcept {
   auto* fields = static_cast<std::uint8_t*>(holder);
   void* image_list = *reinterpret_cast<void**>(fields);
   std::int32_t index = 0;
   std::memcpy(&index, fields + 4, sizeof(index));
   return image_list_get_icon_entry(image_list, index, 0U);
+}
+
+void __fastcall delete_palette_object_40b8e0(void* holder) noexcept {
+  delete_palette_object_40b518(holder);
 }
 
 std::int32_t __cdecl is_readable_483e20(

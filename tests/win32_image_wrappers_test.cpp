@@ -9,6 +9,8 @@ namespace {
 std::array<std::uintptr_t, 9> arguments{};
 std::uintptr_t callback_result = 0;
 std::uint32_t callback_calls = 0;
+std::int32_t callback_width = 0;
+std::int32_t callback_height = 0;
 
 std::uint32_t __stdcall capture_set_dib(
     void* device_context, std::uint32_t first, std::uint32_t count,
@@ -79,6 +81,37 @@ void* __stdcall capture_image_list_get_icon(
   return reinterpret_cast<void*>(callback_result);
 }
 
+std::int32_t __stdcall capture_image_list_draw(
+    void* image_list, std::int32_t index, void* device_context,
+    std::int32_t x, std::int32_t y, std::uint32_t flags) noexcept {
+  arguments = {reinterpret_cast<std::uintptr_t>(image_list),
+               static_cast<std::uintptr_t>(static_cast<std::uint32_t>(index)),
+               reinterpret_cast<std::uintptr_t>(device_context),
+               static_cast<std::uintptr_t>(static_cast<std::uint32_t>(x)),
+               static_cast<std::uintptr_t>(static_cast<std::uint32_t>(y)),
+               flags, 0, 0, 0};
+  ++callback_calls;
+  return static_cast<std::int32_t>(callback_result);
+}
+
+std::int32_t __stdcall capture_image_list_get_icon_size(
+    void* image_list, std::int32_t* width, std::int32_t* height) noexcept {
+  arguments = {reinterpret_cast<std::uintptr_t>(image_list),
+               reinterpret_cast<std::uintptr_t>(width),
+               reinterpret_cast<std::uintptr_t>(height), 0, 0, 0, 0, 0, 0};
+  *width = callback_width;
+  *height = callback_height;
+  ++callback_calls;
+  return static_cast<std::int32_t>(callback_result);
+}
+
+std::int32_t __stdcall capture_delete_object(void* object) noexcept {
+  arguments = {reinterpret_cast<std::uintptr_t>(object), 0, 0, 0, 0, 0,
+               0, 0, 0};
+  ++callback_calls;
+  return static_cast<std::int32_t>(callback_result);
+}
+
 std::int32_t __stdcall capture_pointer_check(
     const void* pointer, std::uintptr_t size) noexcept {
   arguments = {reinterpret_cast<std::uintptr_t>(pointer), size, 0, 0, 0, 0,
@@ -112,6 +145,10 @@ int main() {
   const auto previous_bitblt = get_bitblt_entry();
   const auto previous_image_list_destroy = get_image_list_destroy_entry();
   const auto previous_image_list_get_icon = get_image_list_get_icon_entry();
+  const auto previous_image_list_draw = get_image_list_draw_entry();
+  const auto previous_image_list_get_icon_size =
+      get_image_list_get_icon_size_entry();
+  const auto previous_delete_object = get_delete_object_entry();
   const auto previous_bad_read = get_is_bad_read_ptr_entry();
   const auto previous_bad_write = get_is_bad_write_ptr_entry();
   const auto previous_bad_code = get_is_bad_code_ptr_entry();
@@ -122,7 +159,10 @@ int main() {
   if (previous_set == nullptr || previous_create == nullptr ||
       previous_get_object == nullptr || previous_bitblt == nullptr ||
       previous_image_list_destroy == nullptr ||
-      previous_image_list_get_icon == nullptr || previous_bad_read == nullptr ||
+      previous_image_list_get_icon == nullptr ||
+      previous_image_list_draw == nullptr ||
+      previous_image_list_get_icon_size == nullptr ||
+      previous_delete_object == nullptr || previous_bad_read == nullptr ||
       previous_bad_write == nullptr || previous_bad_code == nullptr ||
       previous_cd_pause == nullptr || previous_cd_resume == nullptr ||
       previous_cd_is_playing == nullptr ||
@@ -177,6 +217,9 @@ int main() {
 
   set_image_list_destroy_entry(&capture_image_list_destroy);
   set_image_list_get_icon_entry(&capture_image_list_get_icon);
+  set_image_list_draw_entry(&capture_image_list_draw);
+  set_image_list_get_icon_size_entry(&capture_image_list_get_icon_size);
+  set_delete_object_entry(&capture_delete_object);
   set_is_bad_read_ptr_entry(&capture_pointer_check);
   set_is_bad_write_ptr_entry(&capture_pointer_check);
   set_is_bad_code_ptr_entry(&capture_code_pointer_check);
@@ -200,17 +243,65 @@ int main() {
       callback_calls != 2U || arguments[0] != 0x99999999U ||
       arguments[1] != 0x12345678U || arguments[2] != 0U) return 13;
 
+  callback_result = 0xCCCCCCCCU;
+  image_list_get_icon_40b38b(image_list_holder.data(), nullptr, 0x10203040,
+                             0x55667788U);
+  if (callback_calls != 3U || arguments[0] != 0x99999999U ||
+      arguments[1] != 0x10203040U || arguments[2] != 0x55667788U) return 14;
+
+  callback_result = 0x12345679U;
+  image_list_draw_40b75f(image_list_holder.data(), nullptr,
+                         reinterpret_cast<void*>(0x11112222U), -7, 13);
+  if (callback_calls != 4U || arguments[0] != 0x99999999U ||
+      arguments[1] != 0x12345678U || arguments[2] != 0x11112222U ||
+      static_cast<std::int32_t>(arguments[3]) != -7 ||
+      arguments[4] != 13U || arguments[5] != 0U) return 15;
+
+  callback_result = 1U;
+  callback_width = 0x33334444;
+  callback_height = 0x55556666;
+  if (image_list_width_40b78d(image_list_holder.data()) != 0x33334444) {
+    return 16;
+  }
+  if (image_list_height_40b7bc(image_list_holder.data()) != 0x55556666) {
+    return 17;
+  }
+  callback_result = 0U;
+  if (image_list_width_40b78d(image_list_holder.data()) != 0 ||
+      image_list_height_40b7bc(image_list_holder.data()) != 0) return 18;
+
+  callback_result = 1U;
+  std::int32_t width = 0;
+  std::int32_t height = 0;
+  image_list_size_40b7eb(
+      image_list_holder.data(), nullptr, &width, &height);
+  if (width != 0x33334444 || height != 0x55556666) return 19;
+
+  std::array<std::uintptr_t, 1> palette_holder = {0x77778888U};
+  callback_result = 0x24681357U;
+  delete_palette_object_40b518(palette_holder.data());
+  if (palette_holder[0] != 0U || arguments[0] != 0x77778888U) return 20;
+  palette_holder[0] = 0x9999AAAAU;
+  delete_palette_object_40b8e0(palette_holder.data());
+  if (palette_holder[0] != 0U || arguments[0] != 0x9999AAAAU) return 21;
+  const auto calls_before_empty = callback_calls;
+  delete_palette_object_40b518(palette_holder.data());
+  if (callback_calls != calls_before_empty) return 22;
+
+  const auto calls_before_pointer_checks = callback_calls;
   callback_result = 0U;
   if (is_readable_483e20(reinterpret_cast<void*>(0x11111111U), 0x22222222U) != 1 ||
-      callback_calls != 3U || arguments[0] != 0x11111111U ||
-      arguments[1] != 0x22222222U) return 14;
+      callback_calls != calls_before_pointer_checks + 1U ||
+      arguments[0] != 0x11111111U ||
+      arguments[1] != 0x22222222U) return 23;
   callback_result = 1U;
   if (is_writable_483e40(reinterpret_cast<void*>(0x33333333U), 0x44444444U) != 0 ||
-      callback_calls != 4U || arguments[0] != 0x33333333U ||
-      arguments[1] != 0x44444444U) return 15;
+      callback_calls != calls_before_pointer_checks + 2U ||
+      arguments[0] != 0x33333333U ||
+      arguments[1] != 0x44444444U) return 24;
   callback_result = 0U;
   if (is_executable_483e60(reinterpret_cast<void*>(0x55555555U)) != 1 ||
-      arguments[0] != 0x55555555U) return 16;
+      arguments[0] != 0x55555555U) return 25;
 
   set_cd_audio_pause_entry(&capture_cd_audio);
   set_cd_audio_resume_entry(&capture_cd_audio);
@@ -219,16 +310,16 @@ int main() {
   image_list_holder[1] = 0xABCDEF01U;
   callback_result = 0x10203040U;
   if (cd_audio_pause_4744fb(image_list_holder.data()) != 0x10203040U ||
-      arguments[0] != 0xABCDEF01U) return 17;
+      arguments[0] != 0xABCDEF01U) return 26;
   callback_result = 0x50607080U;
   if (cd_audio_resume_474516(image_list_holder.data()) != 0x50607080U ||
-      arguments[0] != 0xABCDEF01U) return 18;
+      arguments[0] != 0xABCDEF01U) return 27;
   callback_result = 0x90A0B0C0U;
   if (cd_audio_is_playing_474531(image_list_holder.data()) != 0x90A0B0C0U ||
-      arguments[0] != 0xABCDEF01U) return 19;
+      arguments[0] != 0xABCDEF01U) return 28;
   callback_result = 0xD0E0F001U;
   if (cd_audio_get_num_tracks_474596(image_list_holder.data()) != 0xD0E0F001U ||
-      arguments[0] != 0xABCDEF01U) return 20;
+      arguments[0] != 0xABCDEF01U) return 29;
 
   set_set_dib_color_table_entry(previous_set);
   set_create_dib_section_entry(previous_create);
@@ -236,6 +327,9 @@ int main() {
   set_bitblt_entry(previous_bitblt);
   set_image_list_destroy_entry(previous_image_list_destroy);
   set_image_list_get_icon_entry(previous_image_list_get_icon);
+  set_image_list_draw_entry(previous_image_list_draw);
+  set_image_list_get_icon_size_entry(previous_image_list_get_icon_size);
+  set_delete_object_entry(previous_delete_object);
   set_is_bad_read_ptr_entry(previous_bad_read);
   set_is_bad_write_ptr_entry(previous_bad_write);
   set_is_bad_code_ptr_entry(previous_bad_code);

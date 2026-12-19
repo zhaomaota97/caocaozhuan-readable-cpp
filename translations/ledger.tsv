@@ -746,3 +746,10 @@ address	state	source	behaviour
 0x0040C7A9	differential-verified	src/native/game_record.cpp	Scale the entry condition byte by 300 and apply the native state-band and modifier rules, preserving the 0xFFFF sentinel
 0x0040D51B	differential-verified	src/native/game_record.cpp	Clear the selected action triplet and derive the native action icon from the referenced entry state and type
 0x0040DA45	differential-verified	src/native/game_record.cpp	Increment the mapped key binding or add the referenced condition value with the native 999999 clamp
+0x0040B38B	differential-verified	src/native/win32_image_wrappers.cpp	Request an image-list icon using the supplied index and flags and discard the returned handle
+0x0040B518	differential-verified	src/native/win32_image_wrappers.cpp	Delete the GDI object at holder offset zero and clear the holder when present
+0x0040B75F	differential-verified	src/native/win32_image_wrappers.cpp	Draw the holder's indexed image-list icon at the supplied device coordinates with flags zero
+0x0040B78D	differential-verified	src/native/win32_image_wrappers.cpp	Query an image list's icon size and return its width, or zero when the query fails
+0x0040B7BC	differential-verified	src/native/win32_image_wrappers.cpp	Query an image list's icon size and return its height, or zero when the query fails
+0x0040B7EB	differential-verified	src/native/win32_image_wrappers.cpp	Query both image-list icon dimensions into the two caller pointers
+0x0040B8E0	differential-verified	src/native/win32_image_wrappers.cpp	Forward the holder to the GDI-object deletion helper

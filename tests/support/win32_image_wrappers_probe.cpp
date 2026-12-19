@@ -14,6 +14,8 @@ std::array<std::uintptr_t, 9> captured{};
 std::uintptr_t callback_result = 0;
 std::uint32_t call_count = 0;
 std::uint32_t callback_bits = 0;
+std::int32_t callback_width = 0;
+std::int32_t callback_height = 0;
 
 std::uint32_t __stdcall capture_set_dib(
     void* device_context, std::uint32_t first, std::uint32_t count,
@@ -85,6 +87,36 @@ void* __stdcall capture_image_list_get_icon(
   return reinterpret_cast<void*>(callback_result);
 }
 
+std::int32_t __stdcall capture_image_list_draw(
+    void* image_list, std::int32_t index, void* device_context,
+    std::int32_t x, std::int32_t y, std::uint32_t flags) noexcept {
+  captured = {reinterpret_cast<std::uintptr_t>(image_list),
+              static_cast<std::uintptr_t>(static_cast<std::uint32_t>(index)),
+              reinterpret_cast<std::uintptr_t>(device_context),
+              static_cast<std::uintptr_t>(static_cast<std::uint32_t>(x)),
+              static_cast<std::uintptr_t>(static_cast<std::uint32_t>(y)),
+              flags, 0, 0, 0};
+  ++call_count;
+  return static_cast<std::int32_t>(callback_result);
+}
+
+std::int32_t __stdcall capture_image_list_get_icon_size(
+    void* image_list, std::int32_t* width, std::int32_t* height) noexcept {
+  captured = {reinterpret_cast<std::uintptr_t>(image_list), 0, 0, 0, 0, 0,
+              0, 0, 0};
+  *width = callback_width;
+  *height = callback_height;
+  ++call_count;
+  return static_cast<std::int32_t>(callback_result);
+}
+
+std::int32_t __stdcall capture_delete_object(void* object) noexcept {
+  captured = {reinterpret_cast<std::uintptr_t>(object), 0, 0, 0, 0, 0,
+              0, 0, 0};
+  ++call_count;
+  return static_cast<std::int32_t>(callback_result);
+}
+
 std::int32_t __stdcall capture_pointer_check(
     const void* pointer, std::uintptr_t size) noexcept {
   captured = {reinterpret_cast<std::uintptr_t>(pointer), size, 0, 0, 0, 0,
@@ -131,6 +163,12 @@ int main(int argc, char** argv) {
       caocao::native::get_image_list_destroy_entry();
   const auto previous_image_list_get_icon =
       caocao::native::get_image_list_get_icon_entry();
+  const auto previous_image_list_draw =
+      caocao::native::get_image_list_draw_entry();
+  const auto previous_image_list_get_icon_size =
+      caocao::native::get_image_list_get_icon_size_entry();
+  const auto previous_delete_object =
+      caocao::native::get_delete_object_entry();
   const auto previous_bad_read =
       caocao::native::get_is_bad_read_ptr_entry();
   const auto previous_bad_write =
@@ -149,6 +187,10 @@ int main(int argc, char** argv) {
   caocao::native::set_bitblt_entry(&capture_bitblt);
   caocao::native::set_image_list_destroy_entry(&capture_image_list_destroy);
   caocao::native::set_image_list_get_icon_entry(&capture_image_list_get_icon);
+  caocao::native::set_image_list_draw_entry(&capture_image_list_draw);
+  caocao::native::set_image_list_get_icon_size_entry(
+      &capture_image_list_get_icon_size);
+  caocao::native::set_delete_object_entry(&capture_delete_object);
   caocao::native::set_is_bad_read_ptr_entry(&capture_pointer_check);
   caocao::native::set_is_bad_write_ptr_entry(&capture_pointer_check);
   caocao::native::set_is_bad_code_ptr_entry(&capture_code_pointer_check);
@@ -170,6 +212,10 @@ int main(int argc, char** argv) {
     }
     callback_result = parse_hex(fields[8]);
     callback_bits = static_cast<std::uint32_t>(arguments[1]);
+    callback_width = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(arguments[1]));
+    callback_height = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(arguments[2]));
     captured = {};
     call_count = 0;
     const auto address = parse_hex(function);
@@ -211,6 +257,49 @@ int main(int argc, char** argv) {
         result = reinterpret_cast<std::uintptr_t>(
             caocao::native::image_list_icon_40b80c(holder.data()));
       }
+    } else if (address == 0x0040b38bU) {
+      std::array<std::uintptr_t, 2> holder = {arguments[0], 0U};
+      caocao::native::image_list_get_icon_40b38b(
+          holder.data(), nullptr, static_cast<std::int32_t>(arguments[1]),
+          static_cast<std::uint32_t>(arguments[2]));
+      result = 0U;
+    } else if (address == 0x0040b75fU) {
+      std::array<std::uintptr_t, 2> holder = {
+          arguments[0], arguments[1]};
+      caocao::native::image_list_draw_40b75f(
+          holder.data(), nullptr, reinterpret_cast<void*>(arguments[2]),
+          static_cast<std::int32_t>(arguments[3]),
+          static_cast<std::int32_t>(arguments[4]));
+      result = 0U;
+    } else if (address == 0x0040b78dU || address == 0x0040b7bcU) {
+      std::array<std::uintptr_t, 1> holder = {arguments[0]};
+      result = address == 0x0040b78dU
+                   ? static_cast<std::uintptr_t>(
+                         caocao::native::image_list_width_40b78d(holder.data()))
+                   : static_cast<std::uintptr_t>(
+                         caocao::native::image_list_height_40b7bc(holder.data()));
+    } else if (address == 0x0040b7ebU) {
+      std::array<std::uintptr_t, 1> holder = {arguments[0]};
+      std::int32_t width = static_cast<std::int32_t>(
+          static_cast<std::uint32_t>(arguments[1]));
+      std::int32_t height = static_cast<std::int32_t>(
+          static_cast<std::uint32_t>(arguments[2]));
+      caocao::native::image_list_size_40b7eb(
+          holder.data(), nullptr, &width, &height);
+      captured[1] = static_cast<std::uintptr_t>(
+          static_cast<std::uint32_t>(width));
+      captured[2] = static_cast<std::uintptr_t>(
+          static_cast<std::uint32_t>(height));
+      result = 0U;
+    } else if (address == 0x0040b518U || address == 0x0040b8e0U) {
+      std::array<std::uintptr_t, 1> holder = {arguments[0]};
+      if (address == 0x0040b518U) {
+        caocao::native::delete_palette_object_40b518(holder.data());
+      } else {
+        caocao::native::delete_palette_object_40b8e0(holder.data());
+      }
+      captured[1] = holder[0];
+      result = 0U;
     } else if (address == 0x00483e20U) {
       result = static_cast<std::uintptr_t>(caocao::native::is_readable_483e20(
           reinterpret_cast<const void*>(arguments[0]), arguments[1]));
@@ -257,6 +346,18 @@ int main(int argc, char** argv) {
     } else if (address == 0x0040b80cU) {
       compared = 3U;
       expected[2] = 0U;
+    } else if (address == 0x0040b38bU) {
+      compared = 3U;
+    } else if (address == 0x0040b75fU) {
+      compared = 6U;
+      expected[5] = 0U;
+    } else if (address == 0x0040b78dU || address == 0x0040b7bcU) {
+      compared = 1U;
+    } else if (address == 0x0040b7ebU) {
+      compared = 3U;
+    } else if (address == 0x0040b518U || address == 0x0040b8e0U) {
+      compared = 2U;
+      expected[1] = 0U;
     } else if (address == 0x00483e20U || address == 0x00483e40U) {
       compared = 2U;
     } else if (address == 0x00483e60U) {
@@ -287,6 +388,10 @@ int main(int argc, char** argv) {
   caocao::native::set_bitblt_entry(previous_bitblt);
   caocao::native::set_image_list_destroy_entry(previous_image_list_destroy);
   caocao::native::set_image_list_get_icon_entry(previous_image_list_get_icon);
+  caocao::native::set_image_list_draw_entry(previous_image_list_draw);
+  caocao::native::set_image_list_get_icon_size_entry(
+      previous_image_list_get_icon_size);
+  caocao::native::set_delete_object_entry(previous_delete_object);
   caocao::native::set_is_bad_read_ptr_entry(previous_bad_read);
   caocao::native::set_is_bad_write_ptr_entry(previous_bad_write);
   caocao::native::set_is_bad_code_ptr_entry(previous_bad_code);

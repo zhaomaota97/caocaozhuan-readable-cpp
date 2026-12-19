@@ -19,6 +19,12 @@ using BitBltEntry = std::int32_t(__stdcall*)(
 using ImageListDestroyEntry = std::int32_t(__stdcall*)(void* image_list);
 using ImageListGetIconEntry = void*(__stdcall*)(
     void* image_list, std::int32_t index, std::uint32_t flags);
+using ImageListDrawEntry = std::int32_t(__stdcall*)(
+    void* image_list, std::int32_t index, void* device_context,
+    std::int32_t x, std::int32_t y, std::uint32_t flags);
+using ImageListGetIconSizeEntry = std::int32_t(__stdcall*)(
+    void* image_list, std::int32_t* width, std::int32_t* height);
+using DeleteObjectEntry = std::int32_t(__stdcall*)(void* object);
 using PointerCheckEntry = std::int32_t(__stdcall*)(
     const void* pointer, std::uintptr_t size);
 using CodePointerCheckEntry = std::int32_t(__stdcall*)(const void* pointer);
@@ -36,6 +42,12 @@ void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept;
 ImageListDestroyEntry get_image_list_destroy_entry() noexcept;
 void set_image_list_get_icon_entry(ImageListGetIconEntry entry) noexcept;
 ImageListGetIconEntry get_image_list_get_icon_entry() noexcept;
+void set_image_list_draw_entry(ImageListDrawEntry entry) noexcept;
+ImageListDrawEntry get_image_list_draw_entry() noexcept;
+void set_image_list_get_icon_size_entry(ImageListGetIconSizeEntry entry) noexcept;
+ImageListGetIconSizeEntry get_image_list_get_icon_size_entry() noexcept;
+void set_delete_object_entry(DeleteObjectEntry entry) noexcept;
+DeleteObjectEntry get_delete_object_entry() noexcept;
 void set_is_bad_read_ptr_entry(PointerCheckEntry entry) noexcept;
 PointerCheckEntry get_is_bad_read_ptr_entry() noexcept;
 void set_is_bad_write_ptr_entry(PointerCheckEntry entry) noexcept;
@@ -62,7 +74,23 @@ std::int32_t __stdcall bitblt_copy_47f41b(
     std::int32_t width, std::int32_t height, void* source,
     std::int32_t source_x, std::int32_t source_y) noexcept;
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept;
+// The native routines are thiscall members. A free-function __fastcall
+// preserves ECX as the object pointer; EDX has no native meaning and is
+// deliberately accepted as an unused parameter for ABI fidelity.
+void __fastcall image_list_get_icon_40b38b(
+    void* holder, void* unused_edx, std::int32_t index,
+    std::uint32_t flags) noexcept;
+void __fastcall delete_palette_object_40b518(void* holder) noexcept;
+void __fastcall image_list_draw_40b75f(
+    void* holder, void* unused_edx, void* device_context,
+    std::int32_t x, std::int32_t y) noexcept;
+std::int32_t __fastcall image_list_width_40b78d(void* holder) noexcept;
+std::int32_t __fastcall image_list_height_40b7bc(void* holder) noexcept;
+void __fastcall image_list_size_40b7eb(
+    void* holder, void* unused_edx, std::int32_t* width,
+    std::int32_t* height) noexcept;
 void* __fastcall image_list_icon_40b80c(void* holder) noexcept;
+void __fastcall delete_palette_object_40b8e0(void* holder) noexcept;
 std::int32_t __cdecl is_readable_483e20(
     const void* pointer, std::uintptr_t size) noexcept;
 std::int32_t __cdecl is_writable_483e40(
