@@ -1147,3 +1147,25 @@ python tools\run_action_neighbor_relation_differential.py `
 
 The suite passes with output SHA-256
 `19ed5f14ac17f23c3b5bc47ac846d852e9085472b2a4f6d7f3ed67d056b13192`.
+
+The action-path-search suite isolates `0x00437E2E` with eight native snapshots.
+It replaces the map storage, mask and group gates, path buffer, occupant lookup,
+coordinate copy and comparison, four-way neighbors, adjacent-opponent gate,
+action code, action cost and failed-search area adjustment. The comparison
+covers the complete ordered trace, returned path byte and sixteen-byte path
+buffer. Cases include direct arrival, the native reverse-looking target/start
+argument order, adjacent-enemy rejection, strict budget rejection, equal-cost
+first-direction stability, two-step reversal, no route, disabled finalization
+and starting at the destination. The no-route cases intentionally preserve the
+original extra path-count increment and previous buffer-byte rotation:
+
+```powershell
+python tools\run_action_path_search_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_path_search_test.exe `
+  --output verification\native-action-path-search.json
+```
+
+The suite passes with output SHA-256
+`c7f8f76fd5b74719a588847044beddb5d819186076c22d637e4f3ad25b2ea2e8`.

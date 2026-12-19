@@ -273,6 +273,7 @@
 | `0x00437CE9` | Sweep the complete map in native y-major and x-minor order, forwarding only the low byte of each argument | `action_write_entire_map_437ce9` | `differential-verified` |
 | `0x00436586` | Expand one of sixteen native range shapes, manage the secondary candidate list, and preserve the selected-or-last-candidate return behavior | `action_expand_range_shape_436586` | `differential-verified` |
 | `0x00437D59` | Scan the four cardinal neighbors and return one when the first occupied neighbor has a different native group classification, unless the selected action record carries marker `0x21` | `action_has_adjacent_opponent_437d59` | `differential-verified` |
+| `0x00437E2E` | Greedily search the four cardinal neighbors from the second coordinate toward the first, preserving native cost and budget comparisons, destination stop, final-area adjustment and reversed direction output | `action_search_path_437e2e` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -1032,3 +1033,12 @@ function. It resolves the `0x48`-byte action record from the object's first
 the four cardinal coordinates for an occupied unit whose `0x00406710` group
 classification differs from the source object. Seven native snapshots compare
 the return value and complete dependency order.
+
+The action-path-search function `0x00437E2E` adds one differential-verified
+function. It starts from the second coordinate and greedily advances toward the
+first through the lowest-cost cardinal neighbor, rejecting equal-or-higher tile
+costs and action costs that exceed the remaining byte budget. It preserves the
+native adjacent-enemy restriction, destination short circuit, failed-search
+area adjustment and reverse direction rotation. Eight native snapshots also
+confirm that a failed search advances the path count once more and may expose
+the previous path-buffer byte after reversal.
