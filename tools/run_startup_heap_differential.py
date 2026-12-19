@@ -59,8 +59,44 @@ function normalizedPageHash(metadata) {
   return hash;
 }
 
+function pageDirectoryHash(metadata) {
+  const descriptor = address(metadata);
+  const regionAddress = descriptor.add(0x10).readU32();
+  const region = address(regionAddress);
+  let hash = 2166136261;
+  for (let page = 0; page < 16; page++) {
+    const bytes = new Uint8Array(region.add(page * 0x1000 + 8).readByteArray(0xf0));
+    for (const value of bytes) {
+      hash ^= value;
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+  }
+  return hash;
+}
+
+function pageAvailableHash(metadata) {
+  const descriptor = address(metadata);
+  const region = address(descriptor.add(0x10).readU32());
+  let hash = 2166136261;
+  for (let page = 0; page < 16; page++) {
+    const value = region.add(page * 0x1000 + 4).readU32();
+    for (let shift = 0; shift < 32; shift += 8) {
+      hash ^= (value >>> shift) & 0xff;
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+  }
+  return hash;
+}
+
 function snapshot(metadata) {
   const descriptor = address(metadata);
+  const cursor = descriptor.add(8).readU32();
+  const candidate = descriptor.add(0xc).readU32();
+  const region = address(descriptor.add(0x10).readU32());
+  const pageAvailable = [];
+  for (let page = 0; page < 16; page++) {
+    pageAvailable.push(region.add(page * 0x1000 + 4).readU32());
+  }
   return {
     metadata: metadata === staticMetadata ? 'static' : 'dynamic',
     next: classify(descriptor.readU32(), metadata),
@@ -70,7 +106,75 @@ function snapshot(metadata) {
     span: descriptor.add(0x14).readU32() - descriptor.add(0x10).readU32(),
     descriptorHash: fnv(descriptor.add(0x18), 0x2000),
     pageHash: normalizedPageHash(metadata),
+    pageDirectoryHash: pageDirectoryHash(metadata),
+    pageAvailableHash: pageAvailableHash(metadata),
+    pageAvailable,
+    current: classify(u32(0x491588), metadata),
+    cursorIndex: cursor === 0 ? -1 : (cursor - metadata - 0x18) / 8,
+    candidateIndex: candidate === 0 ? -1 : (candidate - metadata - 0x18) / 8,
+    reclaimCount: u32(0x4bd010),
   };
+}
+
+function allocationProbe() {
+  const allocate = new NativeFunction(
+      address(0x482890), 'uint32', ['uint32'], 'mscdecl');
+  const freeBlock = new NativeFunction(
+      address(0x482940), 'void', ['uint32'], 'mscdecl');
+  const descriptor = address(staticMetadata);
+  const region = descriptor.add(0x10).readU32();
+  const blocks = [];
+  let retryCalls = 0;
+  const result = {
+    limitResult: allocate(0xffffffe1),
+    offsets: {},
+    allocationFailure: -1,
+  };
+
+  for (let index = 0; index < 256; index++) {
+    const block = allocate(480);
+    if (block === 0) {
+      result.allocationFailure = index;
+      break;
+    }
+    blocks.push(block);
+  }
+  for (const index of [0, 7, 8, 127, 128, 255]) {
+    if (index < blocks.length) {
+      result.offsets[index] = blocks[index] - region;
+    }
+  }
+  for (let index = blocks.length - 1; index >= 0; index--) {
+    freeBlock(blocks[index]);
+  }
+  result.reclaimCount = u32(0x4bd010);
+  result.allocated = snapshot(staticMetadata);
+
+  const zeroBlock = allocate(0);
+  result.zeroBlock = zeroBlock === 0 ? 0 : zeroBlock - region;
+  freeBlock(zeroBlock);
+  result.zeroReclaimCount = u32(0x4bd010);
+
+  const extraBlock = allocate(480);
+  const extraMetadata = u32(0x491588);
+  const extraRegion = address(extraMetadata).add(0x10).readU32();
+  result.postReclaimBlock = extraBlock === 0 ? 0 : extraBlock - extraRegion;
+  result.postReclaim = snapshot(extraMetadata);
+  freeBlock(extraBlock);
+
+  const previousCallback = u32(0x4bcc48);
+  const previousFlag = u32(0x4bd00c);
+  const callback = new NativeCallback(function () {
+    retryCalls++;
+    return retryCalls === 1 ? 1 : 0;
+  }, 'int', ['uint32'], 'mscdecl');
+  address(0x4bcc48).writeU32(callback.toUInt32());
+  address(0x4bd00c).writeU32(1);
+  result.retryResult = allocate(0xffffffe0);
+  result.retryCalls = retryCalls;
+  address(0x4bcc48).writeU32(previousCallback);
+  address(0x4bd00c).writeU32(previousFlag);
+  return result;
 }
 
 Interceptor.attach(address(0x483ea0), {
@@ -93,6 +197,7 @@ Interceptor.attach(address(0x483bc0), {
         secondResultNonzero: secondMetadata !== 0,
         second: snapshot(secondMetadata),
         list: snapshot(staticMetadata),
+        allocation: allocationProbe(),
         done: true,
       });
     } catch (error) {
@@ -111,7 +216,14 @@ def render_snapshot(name, snapshot):
         f'{name}.page-delta={snapshot["pageDelta"]}',
         f'{name}.span={snapshot["span"]}',
         f'{name}.descriptor-hash={snapshot["descriptorHash"]}',
+        f'{name}.page-directory-hash={snapshot["pageDirectoryHash"]}',
+        f'{name}.page-available={",".join(str(value) for value in snapshot["pageAvailable"])}',
+        f'{name}.page-available-hash={snapshot["pageAvailableHash"]}',
         f'{name}.page-hash={snapshot["pageHash"]}',
+        f'{name}.current={snapshot["current"]}',
+        f'{name}.cursor-index={snapshot["cursorIndex"]}',
+        f'{name}.candidate-index={snapshot["candidateIndex"]}',
+        f'{name}.reclaim-count={snapshot["reclaimCount"]}',
     ]
 
 
@@ -126,6 +238,18 @@ def render_native(payload):
     lines.append('second.metadata=dynamic')
     lines.extend(render_snapshot('second', payload['second']))
     lines.extend(render_snapshot('list', payload['list']))
+    allocation = payload['allocation']
+    lines.append(f'limit-result={allocation["limitResult"]}')
+    for index in (0, 7, 8, 127, 128, 255):
+        lines.append(f'block-{index}={allocation["offsets"][str(index)]}')
+    lines.append(f'reclaim-count={allocation["reclaimCount"]}')
+    lines.extend(render_snapshot('allocated', allocation['allocated']))
+    lines.append(f'zero-block={allocation["zeroBlock"]}')
+    lines.append(f'zero-reclaim-count={allocation["zeroReclaimCount"]}')
+    lines.append(f'post-reclaim-block={allocation["postReclaimBlock"]}')
+    lines.extend(render_snapshot('post-reclaim', allocation['postReclaim']))
+    lines.append(f'retry-result={allocation["retryResult"]}')
+    lines.append(f'retry-calls={allocation["retryCalls"]}')
     return lines
 
 
@@ -216,7 +340,12 @@ def main():
             'nativeImageSha256': digest,
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'outputSha256': output_digest,
-            'functions': ['0x00483BC0', '0x00483EA0'],
+            'functions': [
+                '0x00482890', '0x004828B0', '0x00482900',
+                '0x00482940', '0x00484070', '0x00484140',
+                '0x004841A0', '0x00484200', '0x00484440',
+                '0x00483BC0', '0x00483EA0',
+            ],
         }, indent=2) + '\n', encoding='utf-8')
     print('PASS: startup heap snapshots match')
     print('output sha256: ' + output_digest)

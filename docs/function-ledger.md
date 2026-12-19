@@ -93,6 +93,15 @@
 | `0x00483BC0` | Create the private heap and destroy it if region initialization fails | `initialize_startup_heap_483bc0` | `differential-verified` |
 | `0x00483EA0` | Initialize or append a 4 MiB private-heap region and its tables | `initialize_private_heap_483ea0` | `differential-verified` |
 | `0x00481000` | Dispatch the optional heap retry callback and return one on success | `retry_heap_allocation_481000` | `differential-verified` |
+| `0x00482890` | Allocate with the global private-heap retry flag | `allocate_heap_block_482890` | `differential-verified` |
+| `0x004828B0` | Retry failed private-heap allocations through the optional callback | `allocate_heap_block_4828b0` | `differential-verified` |
+| `0x00482900` | Align and route requests to page blocks or `HeapAlloc` | `allocate_heap_block_482900` | `differential-verified` |
+| `0x00482940` | Release managed page blocks or external private-heap blocks | `free_heap_block_482940` | `differential-verified` |
+| `0x00484070` | Decommit empty pages up to the requested limit | `reclaim_committed_pages_484070` | `differential-verified` |
+| `0x00484140` | Locate a page block header from a heap pointer | `locate_block_header_484140` | `differential-verified` |
+| `0x004841A0` | Return a page block to its descriptor and trigger reclamation | `release_page_block_4841a0` | `differential-verified` |
+| `0x00484200` | Search descriptors, commit pages and allocate a small block | `allocate_small_block_484200` | `differential-verified` |
+| `0x00484440` | Allocate units within one page using the native page map | `allocate_page_block_484440` | `differential-verified` |
 
 The text-layout group has also passed 51 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window function
@@ -515,3 +524,16 @@ argument returns one even when the callback itself returns another non-zero
 value, and a callback returning zero is normalized to zero. The injected native
 callback verifies the exact 32-bit allocation size argument, while the C++
 probe checks the same paths and restores the shared global after each call.
+
+The private-heap allocator chain `0x00482890` through `0x00484440` now passes
+a deterministic native/C++ sequence across two initialized heap regions. The
+probe requests 256 aligned 30-unit blocks, verifies page-boundary return
+addresses, releases every block in reverse order, observes the 32-page reclaim
+threshold and its 16-page decommit limit, reuses the resulting hole with a
+zero-length request, and checks that a failing oversize request calls a native
+retry callback exactly twice before returning zero. Descriptor tables, page
+maps, current/cursor/candidate fields, reclaim counters, and all committed page
+headers are compared as normalized snapshots. This also distinguishes the page
+header's own availability counter from the descriptor budget, preserving the
+native behaviour after a block is returned while the page-level cursor remains
+at its post-allocation position.

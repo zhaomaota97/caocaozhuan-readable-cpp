@@ -22,7 +22,26 @@ struct StartupHeapSnapshot {
 
 std::uint32_t initialize_startup_heap_483bc0() noexcept;
 std::uint32_t initialize_private_heap_483ea0() noexcept;
+std::uint32_t allocate_heap_block_482890(std::uint32_t size) noexcept;
+std::uint32_t allocate_heap_block_4828b0(
+    std::uint32_t size, std::uint32_t retry) noexcept;
+std::uint32_t allocate_heap_block_482900(std::uint32_t size) noexcept;
+std::uint32_t allocate_small_block_484200(std::uint32_t units) noexcept;
+std::uint32_t allocate_page_block_484440(
+    std::uint32_t page, std::uint32_t available,
+    std::uint32_t units) noexcept;
+std::uint32_t locate_block_header_484140(
+    std::uint32_t block, std::uint32_t* metadata,
+    std::uint32_t* page) noexcept;
+void release_page_block_4841a0(
+    std::uint32_t metadata, std::uint32_t page,
+    std::uint32_t block_header) noexcept;
+void free_heap_block_482940(std::uint32_t block) noexcept;
+void reclaim_committed_pages_484070(std::uint32_t limit) noexcept;
 StartupHeapSnapshot snapshot_startup_heap(std::uint32_t metadata) noexcept;
 std::uint32_t startup_heap_handle_4bd764() noexcept;
+std::uint32_t startup_heap_current_metadata_491588() noexcept;
+std::uint32_t startup_heap_reclaim_count_4bd010() noexcept;
+void set_startup_heap_retry_flag_4bd00c(std::uint32_t value) noexcept;
 
 }  // namespace caocao::native

@@ -1,4 +1,5 @@
 #include <caocao/native/startup_heap.hpp>
+#include <caocao/native/game_globals.hpp>
 
 #include <cstdint>
 #include <iostream>
@@ -6,6 +7,12 @@
 
 namespace {
 constexpr std::uint32_t kStatic = 0x0048f568U;
+std::uint32_t retry_calls = 0;
+
+int retry_callback(std::uint32_t) noexcept {
+  ++retry_calls;
+  return retry_calls == 1 ? 1 : 0;
+}
 
 std::uint32_t fnv1a(const std::uint8_t* bytes, std::size_t size) {
   std::uint32_t hash = 2166136261U;
@@ -37,6 +44,32 @@ std::uint32_t normalized_page_hash(
   return hash;
 }
 
+std::uint32_t page_directory_hash(
+    const caocao::native::StartupHeapSnapshot& snapshot) {
+  std::uint32_t hash = 2166136261U;
+  for (std::size_t page = 0; page < 16; ++page) {
+    const auto* bytes = snapshot.region_bytes + page * 0x1000U + 8U;
+    for (std::size_t index = 0; index < 0xf0U; ++index) {
+      hash ^= bytes[index];
+      hash *= 16777619U;
+    }
+  }
+  return hash;
+}
+
+std::uint32_t page_available_hash(
+    const caocao::native::StartupHeapSnapshot& snapshot) {
+  std::uint32_t hash = 2166136261U;
+  for (std::size_t page = 0; page < 16; ++page) {
+    const auto offset = page * 0x1000U + 4U;
+    for (std::size_t byte = 0; byte < 4; ++byte) {
+      hash ^= snapshot.region_bytes[offset + byte];
+      hash *= 16777619U;
+    }
+  }
+  return hash;
+}
+
 const char* classify(std::uint32_t value, std::uint32_t metadata) {
   if (value == kStatic) return "static";
   if (value == metadata) return "self";
@@ -58,8 +91,39 @@ void print_snapshot(std::string_view name,
   std::cout << name << ".descriptor-hash="
             << fnv1a(snapshot.descriptor_bytes, 0x2000U)
             << '\n';
+  std::cout << name << ".page-directory-hash="
+            << page_directory_hash(snapshot) << '\n';
+  std::cout << name << ".page-available=";
+  for (std::size_t page = 0; page < 16; ++page) {
+    std::uint32_t value = 0;
+    std::memcpy(&value,
+                snapshot.region_bytes + page * 0x1000U + 4U,
+                sizeof(value));
+    if (page != 0) std::cout << ',';
+    std::cout << value;
+  }
+  std::cout << '\n';
+  std::cout << name << ".page-available-hash="
+            << page_available_hash(snapshot) << '\n';
   std::cout << name << ".page-hash=" << normalized_page_hash(snapshot)
             << '\n';
+  std::cout << name << ".current="
+            << classify(caocao::native::startup_heap_current_metadata_491588(),
+                        snapshot.metadata)
+            << '\n';
+  std::cout << name << ".cursor-index="
+            << ((snapshot.descriptor_table - snapshot.metadata - 0x18U) / 8U)
+            << '\n';
+  std::cout << name << ".candidate-index="
+            << ((snapshot.page_header_table == 0)
+                    ? -1
+                    : static_cast<std::int32_t>(
+                          (snapshot.page_header_table - snapshot.metadata -
+                           0x18U) /
+                          8U))
+            << '\n';
+  std::cout << name << ".reclaim-count="
+            << caocao::native::startup_heap_reclaim_count_4bd010() << '\n';
 }
 
 }  // namespace
@@ -77,5 +141,58 @@ int main() {
   std::cout << "second.metadata=dynamic\n";
   print_snapshot("second", snapshot_startup_heap(second_address));
   print_snapshot("list", snapshot_startup_heap(kStatic));
+
+  const auto region = snapshot_startup_heap(kStatic).region_begin;
+  std::cout << "limit-result="
+            << allocate_heap_block_482890(0xffffffe1U) << '\n';
+
+  std::array<std::uint32_t, 256> blocks{};
+  for (std::size_t index = 0; index < blocks.size(); ++index) {
+    blocks[index] = allocate_heap_block_482890(480);
+    if (blocks[index] == 0) {
+      std::cout << "allocation-failed=" << index << '\n';
+      return 1;
+    }
+  }
+  for (std::size_t index = 0; index < blocks.size(); ++index) {
+    if (index == 0 || index == 7 || index == 8 ||
+        index == 127 || index == 128 || index == 255) {
+      std::cout << "block-" << index << '='
+                << (blocks[index] - region) << '\n';
+    }
+  }
+  for (std::size_t index = blocks.size(); index != 0; --index) {
+    free_heap_block_482940(blocks[index - 1]);
+  }
+  std::cout << "reclaim-count=" << startup_heap_reclaim_count_4bd010()
+            << '\n';
+  print_snapshot("allocated", snapshot_startup_heap(kStatic));
+
+  const auto reused = allocate_heap_block_482890(0);
+  std::cout << "zero-block="
+            << (reused == 0 ? 0 : reused - region) << '\n';
+  free_heap_block_482940(reused);
+  std::cout << "zero-reclaim-count="
+            << startup_heap_reclaim_count_4bd010() << '\n';
+
+  const auto extra = allocate_heap_block_482890(480);
+  const auto extra_metadata =
+      snapshot_startup_heap(startup_heap_current_metadata_491588());
+  std::cout << "post-reclaim-block="
+            << (extra == 0 ? 0 : extra - extra_metadata.region_begin)
+            << '\n';
+  print_snapshot("post-reclaim", extra_metadata);
+  free_heap_block_482940(extra);
+
+  const auto previous_callback = exchange_global_4bcc48(
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &retry_callback)));
+  retry_calls = 0;
+  set_startup_heap_retry_flag_4bd00c(1);
+  const auto retry_result = allocate_heap_block_482890(0xffffffe0U);
+  set_startup_heap_retry_flag_4bd00c(0);
+  std::cout << "retry-result=" << retry_result << '\n';
+  std::cout << "retry-calls=" << retry_calls << '\n';
+  exchange_global_4bcc48(previous_callback);
   return 0;
 }

@@ -698,3 +698,12 @@ address	state	source	behaviour
 0x00483BC0	differential-verified	src/native/startup_heap.cpp	Create the private heap and tear it down when private-heap initialization fails
 0x00483EA0	differential-verified	src/native/startup_heap.cpp	Initialize or append a four-MiB private heap region and its descriptor and page tables
 0x00481000	differential-verified	src/native/game_globals.cpp	Dispatch the optional heap allocation retry callback and normalize its result to one or zero
+0x00482890	differential-verified	src/native/startup_heap.cpp	Allocate a private-heap block using the global retry flag
+0x004828B0	differential-verified	src/native/startup_heap.cpp	Retry failed private-heap allocation through the optional callback
+0x00482900	differential-verified	src/native/startup_heap.cpp	Align the request and route it to a small page block or HeapAlloc
+0x00482940	differential-verified	src/native/startup_heap.cpp	Return a managed page block or release an external private-heap block
+0x00484070	differential-verified	src/native/startup_heap.cpp	Decommit empty pages in the configured region and limit
+0x00484140	differential-verified	src/native/startup_heap.cpp	Locate the page block header for a private-heap pointer
+0x004841A0	differential-verified	src/native/startup_heap.cpp	Return a page block to its descriptor and trigger reclamation
+0x00484200	differential-verified	src/native/startup_heap.cpp	Search heap descriptors, commit pages and allocate a small block
+0x00484440	differential-verified	src/native/startup_heap.cpp	Allocate units within one page using the native run-length page map

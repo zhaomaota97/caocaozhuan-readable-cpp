@@ -1,5 +1,7 @@
 #include <caocao/native/startup_heap.hpp>
 
+#include <caocao/native/game_globals.hpp>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -23,10 +25,17 @@ constexpr std::size_t kCommitSize = 0x10000U;
 constexpr std::size_t kPageSize = 0x1000U;
 constexpr std::size_t kPageCount = kCommitSize / kPageSize;
 constexpr std::uint32_t kUninitializedRegion = 0xffffffffU;
+constexpr std::uint32_t kSmallBlockLimit = 0x1e0U;
+constexpr std::uint32_t kEmptyPageUnits = 0xf0U;
+constexpr std::uint32_t kEmptyPageBound = 0xf1U;
+constexpr std::uint32_t kReclaimThreshold = 0x20U;
 
 alignas(4) std::array<std::uint8_t, kMetadataSize> static_metadata{};
 HANDLE private_heap = nullptr;
 std::uint32_t private_heap_address = 0;
+std::uint32_t current_metadata = kStaticMetadataAddress;
+std::uint32_t reclaim_count = 0;
+std::uint32_t retry_flag = 0;
 
 void store_u32(void* base, std::size_t offset, std::uint32_t value) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(base) + offset, &value,
@@ -66,8 +75,57 @@ void* native_pointer(std::uint32_t value) noexcept {
 }
 
 void* model_pointer(std::uint32_t value) noexcept {
-  if (value == kStaticMetadataAddress) return static_metadata.data();
+  if (value >= kStaticMetadataAddress &&
+      value < kStaticMetadataAddress + kMetadataSize) {
+    return static_metadata.data() + (value - kStaticMetadataAddress);
+  }
   return native_pointer(value);
+}
+
+std::uint32_t model_address(const void* value) noexcept {
+  const auto address = reinterpret_cast<std::uintptr_t>(value);
+  const auto static_begin =
+      reinterpret_cast<std::uintptr_t>(static_metadata.data());
+  if (address >= static_begin && address < static_begin + kMetadataSize) {
+    return kStaticMetadataAddress +
+           static_cast<std::uint32_t>(address - static_begin);
+  }
+  return native_address(value);
+}
+
+std::uint32_t descriptor_address(void* metadata,
+                                 std::size_t index) noexcept {
+  return model_address(metadata) + 0x18U +
+         static_cast<std::uint32_t>(index * 8U);
+}
+
+std::uint32_t page_for_descriptor(const void* metadata,
+                                  std::size_t index) noexcept {
+  return load_u32(metadata, 0x10) +
+         static_cast<std::uint32_t>(index * kPageSize);
+}
+
+std::uint32_t payload_address(std::uint32_t page,
+                              std::uint32_t header) noexcept {
+  return page + 0x100U + ((header - (page + 8U)) << 4U);
+}
+
+void release_heap_region_484010(void* metadata) noexcept {
+  VirtualFree(native_pointer(load_u32(metadata, 0x10)), 0, MEM_RELEASE);
+  const auto metadata_model = model_address(metadata);
+  if (current_metadata == metadata_model) {
+    current_metadata = load_u32(metadata, 0);
+  }
+  if (metadata == static_metadata.data()) {
+    store_u32(metadata, 0x10, kUninitializedRegion);
+    return;
+  }
+
+  const auto next = load_u32(metadata, 0);
+  const auto previous = load_u32(metadata, 4);
+  store_u32(model_pointer(previous), 0, next);
+  store_u32(model_pointer(next), 4, previous);
+  HeapFree(private_heap, 0, metadata);
 }
 
 void ensure_static_metadata() noexcept {
@@ -77,6 +135,9 @@ void ensure_static_metadata() noexcept {
     store_u32(static_metadata.data(), 0x08, kStaticMetadataAddress + 0x18);
     store_u32(static_metadata.data(), 0x0c, kStaticMetadataAddress + 0x98);
     store_u32(static_metadata.data(), 0x10, kUninitializedRegion);
+    current_metadata = kStaticMetadataAddress;
+    reclaim_count = 0;
+    retry_flag = 0;
     return true;
   }();
   (void)initialized;
@@ -159,7 +220,8 @@ std::uint32_t initialize_private_heap_483ea0() noexcept {
   initialize_descriptor_table(metadata);
   std::memset(region, 0, kCommitSize);
   initialize_page_headers(region);
-  return metadata_address;
+  return metadata == static_metadata.data() ? kStaticMetadataAddress
+                                            : metadata_address;
 }
 
 std::uint32_t initialize_startup_heap_483bc0() noexcept {
@@ -172,6 +234,373 @@ std::uint32_t initialize_startup_heap_483bc0() noexcept {
     return 0;
   }
   return 1;
+}
+
+std::uint32_t allocate_page_block_484440(
+    std::uint32_t page, std::uint32_t available,
+    std::uint32_t units) noexcept {
+  auto* const initial =
+      static_cast<std::uint8_t*>(native_pointer(load_u32(native_pointer(page), 0)));
+  const auto end = page + 0xf8U;
+  const auto page_available = load_u32(native_pointer(page), 4);
+
+  if (units <= page_available) {
+    *initial = static_cast<std::uint8_t>(units);
+    if (native_address(initial) + units < end) {
+      store_u32(native_pointer(page), 0, native_address(initial) + units);
+      store_u32(native_pointer(page), 4, page_available - units);
+    } else {
+      store_u32(native_pointer(page), 0, page + 8U);
+      store_u32(native_pointer(page), 4, 0);
+    }
+    return payload_address(page, native_address(initial));
+  }
+
+  auto* candidate = initial;
+  if (initial[page_available] != 0) candidate = initial + page_available;
+  if (native_address(candidate) + units < end) {
+    do {
+      std::uint8_t* next = nullptr;
+      if (*candidate == 0) {
+        next = candidate + 1;
+        std::uint32_t run = 1;
+        while (*next == 0) {
+          ++next;
+          ++run;
+        }
+        if (units <= run) {
+          if (page + 0xf8U <= native_address(candidate) + units) {
+            store_u32(native_pointer(page), 0, page + 8U);
+            store_u32(native_pointer(page), 4, 0);
+          } else {
+            store_u32(native_pointer(page), 0,
+                      native_address(candidate) + units);
+            store_u32(native_pointer(page), 4, run - units);
+          }
+          *candidate = static_cast<std::uint8_t>(units);
+          return payload_address(page, native_address(candidate));
+        }
+        if (candidate == initial) {
+          store_u32(native_pointer(page), 4, run);
+        } else {
+          available -= run;
+          if (available < units) return 0;
+        }
+      } else {
+        next = candidate + *candidate;
+      }
+      candidate = next;
+    } while (native_address(candidate) + units < end);
+  }
+
+  auto* const start = static_cast<std::uint8_t*>(native_pointer(page + 8U));
+  candidate = start;
+  if (start < initial) {
+    while (native_address(candidate) + units < end) {
+      std::uint8_t* next = nullptr;
+      if (*candidate == 0) {
+        next = candidate + 1;
+        std::uint32_t run = 1;
+        while (*next == 0) {
+          ++next;
+          ++run;
+        }
+        if (units <= run) {
+          if (native_address(candidate) + units < end) {
+            store_u32(native_pointer(page), 0,
+                      native_address(candidate) + units);
+            store_u32(native_pointer(page), 4, run - units);
+          } else {
+            store_u32(native_pointer(page), 0, page + 8U);
+            store_u32(native_pointer(page), 4, 0);
+          }
+          *candidate = static_cast<std::uint8_t>(units);
+          return payload_address(page, native_address(candidate));
+        }
+        available -= run;
+        if (available < units) return 0;
+      } else {
+        next = candidate + *candidate;
+      }
+      candidate = next;
+      if (native_address(initial) <= native_address(next)) return 0;
+    }
+  }
+  return 0;
+}
+
+std::uint32_t allocate_small_block_484200(std::uint32_t units) noexcept {
+  ensure_static_metadata();
+  const auto first_metadata = current_metadata;
+  auto metadata_model = first_metadata;
+
+  do {
+    void* const metadata = model_pointer(metadata_model);
+    if (load_u32(metadata, 0x10) != kUninitializedRegion) {
+      const auto initial_cursor_model = load_u32(metadata, 8);
+      auto cursor_model = initial_cursor_model;
+      auto* cursor = static_cast<std::uint32_t*>(
+          model_pointer(cursor_model));
+      const auto table_end = model_address(metadata) + 0x2018U;
+      auto page = page_for_descriptor(
+          metadata, (cursor_model - model_address(metadata) - 0x18U) >> 3U);
+
+      while (cursor_model < table_end) {
+        const auto available = *cursor;
+        if (static_cast<std::int32_t>(available) >=
+                static_cast<std::int32_t>(units) &&
+            static_cast<std::int32_t>(units) <
+                static_cast<std::int32_t>(cursor[1])) {
+          const auto block = allocate_page_block_484440(
+              page, available, units);
+          if (block != 0) {
+            current_metadata = metadata_model;
+            *cursor -= units;
+            store_u32(metadata, 8, cursor_model);
+            return block;
+          }
+          cursor[1] = units;
+        }
+        cursor += 2;
+        cursor_model += 8U;
+        page += static_cast<std::uint32_t>(kPageSize);
+      }
+
+      cursor_model = model_address(metadata) + 0x18U;
+      cursor = static_cast<std::uint32_t*>(model_pointer(cursor_model));
+      page = load_u32(metadata, 0x10);
+      while (cursor_model < initial_cursor_model) {
+        const auto available = *cursor;
+        if (static_cast<std::int32_t>(available) >=
+                static_cast<std::int32_t>(units) &&
+            static_cast<std::int32_t>(units) <
+                static_cast<std::int32_t>(cursor[1])) {
+          const auto block = allocate_page_block_484440(
+              page, available, units);
+          if (block != 0) {
+            current_metadata = metadata_model;
+            *cursor -= units;
+            store_u32(metadata, 8, cursor_model);
+            return block;
+          }
+          cursor[1] = units;
+        }
+        cursor += 2;
+        cursor_model += 8U;
+        page += static_cast<std::uint32_t>(kPageSize);
+      }
+    }
+
+    metadata_model = load_u32(metadata, 0);
+  } while (metadata_model != first_metadata);
+
+  metadata_model = kStaticMetadataAddress;
+  while (true) {
+    void* const metadata = model_pointer(metadata_model);
+    if (load_u32(metadata, 0x10) != kUninitializedRegion &&
+        load_u32(metadata, 0x0c) != 0) {
+      break;
+    }
+    metadata_model = load_u32(metadata, 0);
+    if (metadata_model == kStaticMetadataAddress) {
+      const auto initialized = initialize_private_heap_483ea0();
+      if (initialized == 0) return 0;
+      metadata_model = initialized;
+      const auto region = load_u32(model_pointer(metadata_model), 0x10);
+      auto* const bitmap = static_cast<std::uint8_t*>(
+          native_pointer(region + 8U));
+      *bitmap = static_cast<std::uint8_t>(units);
+      current_metadata = metadata_model;
+      store_u32(native_pointer(region), 0, region + units + 8U);
+      store_u32(native_pointer(region), 4, kEmptyPageUnits - units);
+      store_u32(model_pointer(metadata_model), 0x18,
+                load_u32(model_pointer(metadata_model), 0x18) -
+                    (units & 0xffU));
+      return region + 0x100U;
+    }
+  }
+
+  void* const metadata = model_pointer(metadata_model);
+  const auto candidate_model = load_u32(metadata, 0x0c);
+  auto candidate = model_pointer(candidate_model);
+  std::uint32_t page_count = 0;
+  while (page_count < 16U && load_u32(candidate, 0) == 0xffffffffU) {
+    ++page_count;
+    candidate = static_cast<std::uint8_t*>(candidate) + 8;
+  }
+
+  const auto metadata_model_address = model_address(metadata);
+  const auto page_index =
+      (candidate_model - metadata_model_address - 0x18U) >> 3U;
+  const auto page_address = load_u32(metadata, 0x10) +
+                            page_index * static_cast<std::uint32_t>(kPageSize);
+  if (VirtualAlloc(native_pointer(page_address), page_count * kPageSize,
+                   MEM_COMMIT, PAGE_READWRITE) !=
+      native_pointer(page_address)) {
+    return 0;
+  }
+
+  auto descriptor_model = candidate_model;
+  auto page = page_address;
+  for (std::uint32_t index = 0; index < page_count; ++index) {
+    void* const descriptor = model_pointer(descriptor_model);
+    store_u32(descriptor, 0, kEmptyPageUnits);
+    store_u32(descriptor, 4, kEmptyPageBound);
+    store_u32(native_pointer(page), 0, page + 8U);
+    store_u32(native_pointer(page), 4, kEmptyPageUnits);
+    *static_cast<std::uint8_t*>(native_pointer(page + 0xf8U)) = 0xffU;
+    descriptor_model += 8U;
+    page += static_cast<std::uint32_t>(kPageSize);
+  }
+
+  const auto table_end = metadata_model_address + 0x2018U;
+  while (descriptor_model < table_end &&
+         load_u32(model_pointer(descriptor_model), 0) != 0xffffffffU) {
+    descriptor_model += 8U;
+  }
+  current_metadata = metadata_model_address;
+  store_u32(metadata, 0x0c,
+            descriptor_model < table_end ? descriptor_model : 0);
+
+  auto* const bitmap = static_cast<std::uint8_t*>(
+      native_pointer(page_address + 8U));
+  *bitmap = static_cast<std::uint8_t>(units);
+  store_u32(metadata, 8, candidate_model);
+  const auto descriptor = model_pointer(candidate_model);
+  store_u32(descriptor, 0, load_u32(descriptor, 0) - units);
+  store_u32(native_pointer(page_address), 0, page_address + units + 8U);
+  store_u32(native_pointer(page_address), 4, kEmptyPageUnits - units);
+  return page_address + 0x100U;
+}
+
+std::uint32_t allocate_heap_block_482900(std::uint32_t size) noexcept {
+  const auto aligned = (size + 0x0fU) & 0xfffffff0U;
+  if (aligned <= kSmallBlockLimit) {
+    const auto block = allocate_small_block_484200(aligned >> 4U);
+    if (block != 0) return block;
+  }
+  return native_address(HeapAlloc(private_heap, 0, aligned));
+}
+
+std::uint32_t allocate_heap_block_4828b0(
+    std::uint32_t size, std::uint32_t retry) noexcept {
+  if (size > 0xffffffe0U) return 0;
+  if (size == 0) size = 1;
+  while (true) {
+    const auto block = allocate_heap_block_482900(size);
+    if (block != 0) return block;
+    if (retry == 0 ||
+        retry_heap_allocation_481000(size) == 0) {
+      return 0;
+    }
+  }
+}
+
+std::uint32_t allocate_heap_block_482890(std::uint32_t size) noexcept {
+  return allocate_heap_block_4828b0(size, retry_flag);
+}
+
+std::uint32_t locate_block_header_484140(
+    std::uint32_t block, std::uint32_t* metadata_out,
+    std::uint32_t* page_out) noexcept {
+  ensure_static_metadata();
+  auto metadata_model = kStaticMetadataAddress;
+  while (true) {
+    void* const metadata = model_pointer(metadata_model);
+    const auto begin = load_u32(metadata, 0x10);
+    const auto end = load_u32(metadata, 0x14);
+    if (block > begin && block < end) {
+      if ((block & 0x0fU) != 0 || (block & 0xfffU) < 0x100U) return 0;
+      *metadata_out = metadata_model;
+      const auto page = block & 0xfffff000U;
+      *page_out = page;
+      return page + 8U + ((block - page - 0x100U) >> 4U);
+    }
+    metadata_model = load_u32(metadata, 0);
+    if (metadata_model == kStaticMetadataAddress) return 0;
+  }
+}
+
+void release_page_block_4841a0(
+    std::uint32_t metadata_model, std::uint32_t page,
+    std::uint32_t block_header) noexcept {
+  void* const metadata = model_pointer(metadata_model);
+  const auto page_index =
+      (page - load_u32(metadata, 0x10)) >> 12U;
+  const auto descriptor_model = descriptor_address(metadata, page_index);
+  void* const descriptor = model_pointer(descriptor_model);
+  auto* const header = static_cast<std::uint8_t*>(
+      native_pointer(block_header));
+  const auto released = static_cast<std::uint32_t>(*header);
+  store_u32(descriptor, 0, load_u32(descriptor, 0) + released);
+  *header = 0;
+  store_u32(descriptor, 4, kEmptyPageBound);
+  if (load_u32(descriptor, 0) == kEmptyPageUnits) {
+    ++reclaim_count;
+    if (reclaim_count == kReclaimThreshold) {
+      reclaim_committed_pages_484070(0x10U);
+    }
+  }
+}
+
+void free_heap_block_482940(std::uint32_t block) noexcept {
+  if (block == 0) return;
+  std::uint32_t metadata = 0;
+  std::uint32_t page = 0;
+  const auto header = locate_block_header_484140(block, &metadata, &page);
+  if (header != 0) {
+    release_page_block_4841a0(metadata, page, header);
+  } else {
+    HeapFree(private_heap, 0, native_pointer(block));
+  }
+}
+
+void reclaim_committed_pages_484070(std::uint32_t limit) noexcept {
+  ensure_static_metadata();
+  auto metadata_model = load_u32(static_metadata.data(), 4);
+  while (metadata_model != kStaticMetadataAddress && limit != 0) {
+    void* const metadata = model_pointer(metadata_model);
+    const auto previous = load_u32(metadata, 4);
+    if (load_u32(metadata, 0x10) != kUninitializedRegion) {
+      std::uint32_t reclaimed = 0;
+      auto page_offset = 0x3ff000U;
+      auto descriptor_model = model_address(metadata) + 0x2010U;
+      while (static_cast<std::int32_t>(page_offset) >= 0) {
+        void* const descriptor = model_pointer(descriptor_model);
+        if (load_u32(descriptor, 0) == kEmptyPageUnits &&
+            VirtualFree(native_pointer(load_u32(metadata, 0x10) + page_offset),
+                        0x1000U, MEM_DECOMMIT) != 0) {
+          store_u32(descriptor, 0, 0xffffffffU);
+          --reclaim_count;
+          const auto candidate = load_u32(metadata, 0x0c);
+          if (candidate == 0 || descriptor_model < candidate) {
+            store_u32(metadata, 0x0c, descriptor_model);
+          }
+          ++reclaimed;
+          --limit;
+          if (limit == 0) break;
+        }
+        page_offset -= 0x1000U;
+        descriptor_model -= 8U;
+      }
+
+      if (reclaimed != 0 &&
+          load_u32(model_pointer(model_address(metadata) + 0x18U), 0) ==
+              0xffffffffU) {
+        bool all_uninitialized = true;
+        auto descriptor = model_address(metadata) + 0x20U;
+        for (std::uint32_t index = 1; index < kDescriptorCount; ++index) {
+          if (load_u32(model_pointer(descriptor), 0) != 0xffffffffU) {
+            all_uninitialized = false;
+            break;
+          }
+          descriptor += 8U;
+        }
+        if (all_uninitialized) release_heap_region_484010(metadata);
+      }
+    }
+    metadata_model = previous;
+  }
 }
 
 StartupHeapSnapshot snapshot_startup_heap(std::uint32_t metadata) noexcept {
@@ -211,6 +640,18 @@ StartupHeapSnapshot snapshot_startup_heap(std::uint32_t metadata) noexcept {
 
 std::uint32_t startup_heap_handle_4bd764() noexcept {
   return private_heap_address;
+}
+
+std::uint32_t startup_heap_current_metadata_491588() noexcept {
+  return current_metadata;
+}
+
+std::uint32_t startup_heap_reclaim_count_4bd010() noexcept {
+  return reclaim_count;
+}
+
+void set_startup_heap_retry_flag_4bd00c(std::uint32_t value) noexcept {
+  retry_flag = value;
 }
 
 }  // namespace caocao::native
