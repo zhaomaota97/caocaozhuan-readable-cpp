@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "import-thunks",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "354a0aefb6506511eeffdc6f2f5184562ed4d1b452b9ceb9692d68bd9ce88d53",
+  "vectorCount": 6,
+  "outputSha256": "9450f91f2c4a90960817724d68034620c1c688190bdd212282eb7f9525dbbbb9",
+  "functions": [
+    "0x0047C74E",
+    "0x00484ED0"
+  ]
+}

@@ -126,3 +126,17 @@ python tools/run_dialog_entry_differential.py `
   --cxx-probe build-win32\Release\dialog_entry_probe.exe `
   --output verification\native-dialog-entry.json
 ```
+
+The import-thunk suite replaces both the original executable's
+`DdeClientTransaction` and `RtlUnwind` IAT entries with recording stdcall
+callbacks. It compares zero, patterned and all-bits-set argument vectors,
+verifies the DDE return value and checks that the tail dispatch preserves the
+four-argument unwind path. Run it with:
+
+```powershell
+python tools/run_import_thunks_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\import_thunks_probe.exe `
+  --output verification\native-import-thunks.json
+```

@@ -11,6 +11,7 @@ add_library(caocao_core
   src/native/game_record.cpp
   src/native/game_status.cpp
   src/native/image_memory.cpp
+  src/native/import_thunks.cpp
   src/native/input_queue.cpp
   src/native/memory_copy.cpp
   src/native/native_object.cpp
@@ -176,6 +177,10 @@ if(BUILD_TESTING)
     add_executable(dialog_entry_probe
       tests/support/dialog_entry_probe.cpp)
     target_link_libraries(dialog_entry_probe PRIVATE caocao_core)
+
+    add_executable(import_thunks_probe
+      tests/support/import_thunks_probe.cpp)
+    target_link_libraries(import_thunks_probe PRIVATE caocao_core)
   endif()
 
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)
@@ -193,6 +198,10 @@ if(BUILD_TESTING)
   add_executable(dialog_entry_test tests/dialog_entry_test.cpp)
   target_link_libraries(dialog_entry_test PRIVATE caocao_core)
   add_test(NAME dialog_entry COMMAND dialog_entry_test)
+
+  add_executable(import_thunks_test tests/import_thunks_test.cpp)
+  target_link_libraries(import_thunks_test PRIVATE caocao_core)
+  add_test(NAME import_thunks COMMAND import_thunks_test)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # These cases exercise native 32-bit object-pointer layouts directly.
