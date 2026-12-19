@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Seven hundred ninety-one of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,244
+Seven hundred ninety-two of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,243
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -130,6 +130,12 @@ touching rectangles, containment direction and 32-bit center-sum wraparound.
 The explicit-pattern pixel group adds fifteen snapshots for `0x0047DB25`. It
 covers every native surface mode, clipping and orientation while proving that
 this lower-level helper leaves dirty-rectangle ownership to its caller.
+
+The Bresenham line group adds fourteen snapshots for `0x0047DA09`. It covers
+both major-axis branches, all normalized endpoint directions, shallow and
+steep slopes, 16-byte mask wrapping, clipping, mode-7 XOR and the function's
+deliberate mutation of its four-integer input array without updating the dirty
+rectangle.
 
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.

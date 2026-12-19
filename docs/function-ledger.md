@@ -137,6 +137,7 @@
 | `0x0047D89B` | Draw a vertical native surface span through the selected row stride, state, mode, palette-mask, offset and orientation paths | `draw_surface_vertical_line_47d89b` | `differential-verified` |
 | `0x0047D689` | Intersect signed native rectangles and accept only intersections whose merged center remains inside both inputs | `intersect_surface_rectangle_47d689` | `differential-verified` |
 | `0x0047DB25` | Plot an explicit pattern pixel through native clipping, surface state and color mode without updating dirty state | `plot_surface_pattern_pixel_47db25` | `differential-verified` |
+| `0x0047DA09` | Draw a patterned Bresenham line with native endpoint normalization, x86 signed error arithmetic and deliberate input mutation | `draw_surface_line_47da09` | `differential-verified` |
 | `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
 | `0x0040E480` | Initialize the fixed text-layout object through `0x0040E48A` | `initialize_fixed_text_layout_40e480` | `differential-verified` |
 | `0x0040E48A` | Initialize the fixed text-layout object at `0x492F38` | `initialize_fixed_text_layout_40e48a` | `differential-verified` |
@@ -624,6 +625,13 @@ It verifies all surface states, mode-7 XOR, masked replacement and inclusive
 clip gates. Unlike `0x0047D3EB`, it deliberately leaves caller-owned dirty
 state untouched; the complete framebuffer CRC and sentinel rectangle prove
 that distinction.
+
+The Bresenham line helper `0x0047DA09` passes fourteen native vectors. It
+verifies both major-axis branches, all endpoint normalization directions,
+shallow and steep slopes, 16-byte pattern wrapping, clipping, mode-7 XOR and
+the exact post-call mutation of the four-integer input array. Complete
+framebuffer CRCs and sentinel dirty rectangles prove that it delegates drawing
+to `0x0047DB25` and leaves dirty-rectangle ownership to its caller.
 
 The code-page resolver `0x004836E0` adds five targeted native differential
 vectors. They verify that every call first clears the request flag, positive and

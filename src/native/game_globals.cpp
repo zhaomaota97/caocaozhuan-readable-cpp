@@ -999,6 +999,80 @@ void plot_surface_pattern_pixel_47db25(
   }
 }
 
+void draw_surface_line_47da09(std::array<std::int32_t, 4>& line) noexcept {
+  const auto add_wrapped = [](std::int32_t first,
+                              std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) +
+        static_cast<std::uint32_t>(second));
+  };
+  const auto subtract_wrapped = [](std::int32_t first,
+                                   std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) -
+        static_cast<std::uint32_t>(second));
+  };
+  const auto absolute_wrapped = [](std::int32_t value) noexcept {
+    const auto bits = std::bit_cast<std::uint32_t>(value);
+    return std::bit_cast<std::int32_t>(value < 0 ? 0U - bits : bits);
+  };
+  const auto arithmetic_shift_right_one = [](std::int32_t value) noexcept {
+    const auto bits = std::bit_cast<std::uint32_t>(value);
+    return std::bit_cast<std::int32_t>((bits >> 1U) | (bits & 0x80000000U));
+  };
+
+  const auto delta_x = absolute_wrapped(subtract_wrapped(line[2], line[0]));
+  const auto delta_y = absolute_wrapped(subtract_wrapped(line[3], line[1]));
+  if (delta_y < delta_x) {
+    auto step = line[3] <= line[1] ? -1 : 1;
+    if (line[2] < line[0]) {
+      std::swap(line[0], line[2]);
+      std::swap(line[1], line[3]);
+      step = -step;
+    }
+    plot_surface_pattern_pixel_47db25(line[0], line[1], read_renderer_u8(0x004b78e8U));
+    std::int32_t error = arithmetic_shift_right_one(delta_x);
+    std::uint32_t pattern_index = 1;
+    for (;;) {
+      line[0] = add_wrapped(line[0], 1);
+      if (line[2] < line[0]) break;
+      error = subtract_wrapped(error, delta_y);
+      if (error < 0) {
+        error = add_wrapped(error, delta_x);
+        line[1] = add_wrapped(line[1], step);
+      }
+      plot_surface_pattern_pixel_47db25(
+          line[0], line[1],
+          read_renderer_u8(0x004b78e8U + (pattern_index & 0x0fU)));
+      ++pattern_index;
+    }
+    return;
+  }
+
+  auto step = line[2] <= line[0] ? -1 : 1;
+  if (line[3] < line[1]) {
+    std::swap(line[1], line[3]);
+    std::swap(line[0], line[2]);
+    step = -step;
+  }
+  plot_surface_pattern_pixel_47db25(line[0], line[1], read_renderer_u8(0x004b78e8U));
+  std::int32_t error = arithmetic_shift_right_one(delta_y);
+  std::uint32_t pattern_index = 1;
+  for (;;) {
+    line[1] = add_wrapped(line[1], 1);
+    if (line[3] < line[1]) break;
+    error = subtract_wrapped(error, delta_x);
+    if (error < 0) {
+      error = add_wrapped(error, delta_y);
+      line[0] = add_wrapped(line[0], step);
+    }
+    plot_surface_pattern_pixel_47db25(
+        line[0], line[1],
+        read_renderer_u8(0x004b78e8U + (pattern_index & 0x0fU)));
+    ++pattern_index;
+  }
+}
+
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept {

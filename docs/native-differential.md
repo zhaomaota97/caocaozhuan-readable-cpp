@@ -379,3 +379,16 @@ python tools/run_surface_pattern_pixel_differential.py `
   --cxx-probe build-win32\Release\surface_pattern_pixel_probe.exe `
   --output verification\native-surface-pattern-pixel.json
 ```
+
+The surface-line suite covers `0x0047DA09`. Fourteen vectors compare the
+post-call four-integer array, sentinel dirty rectangle and complete framebuffer
+across horizontal, vertical, diagonal, shallow and steep slopes, reversed
+endpoints, 16-byte mask wrapping, clipping and mode-7 XOR:
+
+```powershell
+python tools/run_surface_line_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_line_probe.exe `
+  --output verification\native-surface-line.json
+```
