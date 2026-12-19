@@ -867,3 +867,11 @@ and the distinct weather gates for action classes `0x40`, `0x41` and `0x42`.
 The native comparison also caught that `0x40` requires bad weather and `0x41`
 requires sunny weather, reversing an ambiguous reading of the decompiler's
 merged condition.
+
+The action-validation suite passes 51 native differential vectors for
+`0x420422`. It covers every action group and jump-table default, the
+state-byte gate, field comparisons, target record masks, range thresholds,
+the self-target rule and the two-stage `0x425AF0`/`0x43FF54` target checks.
+The native call trace also required explicit left-to-right captures in the
+field comparisons because C++ leaves equality operand evaluation order
+unspecified.

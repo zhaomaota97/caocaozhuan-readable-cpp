@@ -862,3 +862,4 @@ address	state	source	behaviour
 0x00407A09	differential-verified	src/native/record_validation.cpp	Search the first two early tagged entries and the trailing tagged entry for a matching marker and return one only when the late-state gates pass
 0x00407AF2	differential-verified	src/native/record_validation.cpp	Resolve the last matching marker value from the early tagged entries and the trailing tagged entry while retaining zero when no marker matches
 0x0041FEC9	differential-verified	src/native/record_validation.cpp	Validate a unit action against weather, HP, tagged action availability and the native 104-entry fallback scan, emitting the original diagnostic formats on rejected visible actions
+0x00420422	differential-verified	src/native/action_validation.cpp	Dispatch the complete native action jump table and apply state-gated field, mask, range, self-target and friendly-target checks with the original diagnostic order

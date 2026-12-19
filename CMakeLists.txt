@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 
 add_library(caocao_core
+  src/native/action_validation.cpp
   src/native/exact_helpers.cpp
   src/native/character_output.cpp
   src/native/character_glyph.cpp
@@ -500,6 +501,16 @@ if(BUILD_TESTING)
   add_executable(record_validation_test tests/record_validation_test.cpp)
   target_link_libraries(record_validation_test PRIVATE caocao_core)
   add_test(NAME record_validation COMMAND record_validation_test)
+
+  add_executable(action_validation_probe
+    tests/support/action_validation_probe.cpp)
+  target_link_libraries(action_validation_probe PRIVATE caocao_core)
+
+  add_executable(action_validation_test tests/action_validation_test.cpp)
+  target_link_libraries(action_validation_test PRIVATE caocao_core)
+  target_compile_definitions(action_validation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_validation COMMAND action_validation_test)
 
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
