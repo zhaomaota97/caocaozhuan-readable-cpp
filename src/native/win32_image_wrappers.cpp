@@ -214,6 +214,45 @@ std::uint32_t __cdecl system_cd_audio_get_num_tracks(void* device) noexcept {
   return call_cd_audio("CDAudioGetNumTracks", device);
 }
 
+void* __stdcall system_create_font(
+    std::int32_t height, std::int32_t width, std::int32_t escapement,
+    std::int32_t orientation, std::int32_t weight, std::uint32_t italic,
+    std::uint32_t underline, std::uint32_t strike_out,
+    std::uint32_t character_set, std::uint32_t output_precision,
+    std::uint32_t clip_precision, std::uint32_t quality,
+    std::uint32_t pitch_and_family, const char* face_name) noexcept {
+  return ::CreateFontA(height, width, escapement, orientation, weight,
+                       italic, underline, strike_out, character_set,
+                       output_precision, clip_precision, quality,
+                       pitch_and_family, face_name);
+}
+
+void* __stdcall system_create_dib_bitmap(
+    void* device_context, const void* bitmap_info_header,
+    std::uint32_t init, const void* bits, const void* bitmap_info,
+    std::uint32_t usage) noexcept {
+  return ::CreateDIBitmap(
+      static_cast<HDC>(device_context),
+      static_cast<const BITMAPINFOHEADER*>(bitmap_info_header), init,
+      const_cast<void*>(bits), static_cast<const BITMAPINFO*>(bitmap_info),
+      usage);
+}
+
+std::int32_t __stdcall system_get_text_metrics(
+    void* device_context, void* metrics) noexcept {
+  static_assert(sizeof(TEXTMETRICA) == 0x38,
+                "native x86 TEXTMETRICA layout changed");
+  return ::GetTextMetricsA(static_cast<HDC>(device_context),
+                           static_cast<TEXTMETRICA*>(metrics));
+}
+
+std::int32_t __stdcall system_get_version_ex(void* version_info) noexcept {
+#pragma warning(push)
+#pragma warning(disable : 4996)
+  return ::GetVersionExA(static_cast<OSVERSIONINFOA*>(version_info));
+#pragma warning(pop)
+}
+
 SetDibColorTableEntry set_dib_color_table_entry =
     &system_set_dib_color_table;
 CreateDibSectionEntry create_dib_section_entry =
@@ -259,6 +298,10 @@ CDAudioEntry cd_audio_pause_entry = &system_cd_audio_pause;
 CDAudioEntry cd_audio_resume_entry = &system_cd_audio_resume;
 CDAudioEntry cd_audio_is_playing_entry = &system_cd_audio_is_playing;
 CDAudioEntry cd_audio_get_num_tracks_entry = &system_cd_audio_get_num_tracks;
+CreateFontEntry create_font_entry = &system_create_font;
+CreateDibBitmapEntry create_dib_bitmap_entry = &system_create_dib_bitmap;
+GetTextMetricsEntry get_text_metrics_entry = &system_get_text_metrics;
+GetVersionExEntry get_version_ex_entry = &system_get_version_ex;
 
 }  // namespace
 
@@ -552,6 +595,38 @@ void set_cd_audio_get_num_tracks_entry(CDAudioEntry entry) noexcept {
 
 CDAudioEntry get_cd_audio_get_num_tracks_entry() noexcept {
   return cd_audio_get_num_tracks_entry;
+}
+
+void set_create_font_entry(CreateFontEntry entry) noexcept {
+  create_font_entry = entry;
+}
+
+CreateFontEntry get_create_font_entry() noexcept {
+  return create_font_entry;
+}
+
+void set_create_dib_bitmap_entry(CreateDibBitmapEntry entry) noexcept {
+  create_dib_bitmap_entry = entry;
+}
+
+CreateDibBitmapEntry get_create_dib_bitmap_entry() noexcept {
+  return create_dib_bitmap_entry;
+}
+
+void set_get_text_metrics_entry(GetTextMetricsEntry entry) noexcept {
+  get_text_metrics_entry = entry;
+}
+
+GetTextMetricsEntry get_get_text_metrics_entry() noexcept {
+  return get_text_metrics_entry;
+}
+
+void set_get_version_ex_entry(GetVersionExEntry entry) noexcept {
+  get_version_ex_entry = entry;
+}
+
+GetVersionExEntry get_get_version_ex_entry() noexcept {
+  return get_version_ex_entry;
 }
 
 std::uint32_t __stdcall set_dib_color_table_47f402(

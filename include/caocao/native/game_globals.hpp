@@ -154,6 +154,25 @@ struct SurfaceInitializationSnapshot {
   std::array<std::uint16_t, kSurfaceSnapshotCapacity> input_queue_values_4ba3c0;
 };
 
+struct RendererSetupSnapshot {
+  std::uint32_t selected_index_4bd044;
+  std::uint32_t surface_count_4bc028;
+  std::uint32_t draw_base_4ba21c;
+  std::uint32_t main_device_context_4b78e0;
+  std::uint32_t main_map_mode_4ba3bc;
+  std::uint32_t main_selected_0_4ba218;
+  std::uint32_t main_selected_1_4b7a88;
+  std::uint32_t main_object_0_4b9e00;
+  std::uint32_t main_object_1_4b9e04;
+  std::uint32_t palette_4b8bdc;
+  std::uint32_t legacy_palette_mode_4b7db0;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> objects_4b7750;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> retained_4b78f8;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> surfaces_4b9948;
+  std::array<std::uint8_t, 0x38> pre_renderer_state_4b7580;
+  std::array<std::uint8_t, 0x38> text_metrics_4bd0e0;
+};
+
 using SystemParametersInfoEntry = std::int32_t(__stdcall*)(
     std::uint32_t action, std::uint32_t parameter, void* data,
     std::uint32_t win_ini);
@@ -167,6 +186,9 @@ using MoveWindowEntry = std::int32_t(__stdcall*)(
     void* window, std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height, std::int32_t repaint);
 using RebuildRendererSurfacesEntry = std::uint32_t(__cdecl*)() noexcept;
+using CreateRendererSurfaceEntry = void*(__cdecl*)(
+    std::uint32_t index, std::int32_t width, std::int32_t height) noexcept;
+using InitializeSurfacePaletteEntry = void(__cdecl*)() noexcept;
 
 struct WindowGeometrySnapshot {
   std::uint32_t requested_width_4b75b8;
@@ -189,6 +211,12 @@ MoveWindowEntry get_move_window_entry() noexcept;
 void set_rebuild_renderer_surfaces_entry(
     RebuildRendererSurfacesEntry entry) noexcept;
 RebuildRendererSurfacesEntry get_rebuild_renderer_surfaces_entry() noexcept;
+void set_create_renderer_surface_entry(
+    CreateRendererSurfaceEntry entry) noexcept;
+CreateRendererSurfaceEntry get_create_renderer_surface_entry() noexcept;
+void set_initialize_surface_palette_entry(
+    InitializeSurfacePaletteEntry entry) noexcept;
+InitializeSurfacePaletteEntry get_initialize_surface_palette_entry() noexcept;
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 std::uint32_t clear_global_4bcb88() noexcept;
@@ -239,6 +267,7 @@ void* create_renderer_surface_47ee63(
     std::uint32_t index, std::int32_t width, std::int32_t height) noexcept;
 std::uint32_t resize_selected_surface_47ee0d(
     std::int32_t width, std::int32_t height) noexcept;
+std::uint32_t rebuild_renderer_surfaces_47cb16() noexcept;
 void set_selected_surface_mode_47d1ca(std::uint32_t value) noexcept;
 void configure_selected_primary_surface_47d1f1(
     std::uint32_t state, std::uint32_t color, std::uint32_t tail_color) noexcept;
@@ -310,6 +339,7 @@ void resize_game_window_47ec82(
 WindowGeometrySnapshot window_geometry_snapshot() noexcept;
 void release_surface_47ef1f(std::uint32_t surface_index) noexcept;
 void destroy_renderer_surfaces_47d107() noexcept;
+RendererSetupSnapshot renderer_setup_snapshot() noexcept;
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept;
 PaletteSnapshot palette_snapshot() noexcept;
 SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept;

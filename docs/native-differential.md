@@ -550,11 +550,11 @@ resulting `BITMAPINFO` header, returned DC, all sixteen surface object and
 retained-object slots, vertical-orientation and height-delta arrays, and every
 ordered graphics call. Cases cover normal creation, zero and negative computed
 heights, negative widths, compatible-DC failure, DIB-section failure and a null
-retained object. The resize path isolates `0x0047CB16`, verifies the saved-index
-dimension writes and width `-1` gate, then compares teardown, rebuild failure,
-post-rebuild selected-index reload, palette deletion and draw-base restoration.
-The native run and C++ probe both expose the same controllable rebuild callback,
-including its success-only selected-index update:
+retained object. The resize path verifies the saved-index dimension writes and
+width `-1` gate, then compares teardown, rebuild failure, post-rebuild
+selected-index reload, palette deletion and draw-base restoration. The native
+run and C++ probe both expose the same controllable rebuild callback, including
+its success-only selected-index update:
 
 ```powershell
 python tools/run_surface_creation_differential.py `
@@ -563,6 +563,29 @@ python tools/run_surface_creation_differential.py `
   --cxx-probe build-win32\Release\surface_creation_probe.exe `
   --output verification\native-surface-creation.json
 ```
+
+The renderer-setup suite isolates `0x0047CB16` directly with eight vectors. It
+replaces the surface creator, palette initializer, `CreateFontA`,
+`CreateDIBitmap`, `GetDC`, `CreateCompatibleDC`, `SelectObject`, `SetMapMode`,
+`GetTextMetricsA`, `GetVersionExA` and the bitmap-color-table helper with
+ordered callbacks. Each row compares the return value, every ordered call, all
+renderer handles, sixteen surface/object/retained slots, the full one-bit
+`BITMAPINFO`, the complete `0x38`-byte `TEXTMETRICA`, the legacy-palette flag
+and reset selected index. Cases exercise early return, zero and negative
+counts, first and middle failures, and all sixteen successful surfaces:
+
+```powershell
+python tools/run_renderer_setup_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\renderer_setup_probe.exe `
+  --output verification\renderer-setup.json
+```
+
+This suite also corrected the modeled `TEXTMETRICA` extent from `0x60` to the
+actual x86 Win32 size of `0x38`. Its last bytes overlap the draw-palette tail at
+`0x4BD0E0`; the reconstruction now mirrors that shared native storage in both
+directions instead of maintaining two inconsistent test-only views.
 
 This pass also corrected `0x0047F3E6` from the misleading one-argument Ghidra
 shape to its assembly-proven two-argument contract: the caller supplies a

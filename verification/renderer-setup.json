@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "renderer-setup",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "51990a3abfc0082cc40da7f9050eaa6da68a2016c09c2db0dfab73e278115658",
+  "vectorCount": 8,
+  "outputSha256": "8944b43e8713c2f40411e6ede451093590c0387c08b15ff9aadda98ec0b6761d",
+  "functions": [
+    "0x0047CB16"
+  ]
+}

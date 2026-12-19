@@ -62,6 +62,20 @@ using PointerCheckEntry = std::int32_t(__stdcall*)(
     const void* pointer, std::uintptr_t size);
 using CodePointerCheckEntry = std::int32_t(__stdcall*)(const void* pointer);
 using CDAudioEntry = std::uint32_t(__cdecl*)(void* device);
+using CreateFontEntry = void*(__stdcall*)(
+    std::int32_t height, std::int32_t width, std::int32_t escapement,
+    std::int32_t orientation, std::int32_t weight, std::uint32_t italic,
+    std::uint32_t underline, std::uint32_t strike_out,
+    std::uint32_t character_set, std::uint32_t output_precision,
+    std::uint32_t clip_precision, std::uint32_t quality,
+    std::uint32_t pitch_and_family, const char* face_name);
+using CreateDibBitmapEntry = void*(__stdcall*)(
+    void* device_context, const void* bitmap_info_header,
+    std::uint32_t init, const void* bits, const void* bitmap_info,
+    std::uint32_t usage);
+using GetTextMetricsEntry = std::int32_t(__stdcall*)(
+    void* device_context, void* metrics);
+using GetVersionExEntry = std::int32_t(__stdcall*)(void* version_info);
 
 void set_set_dib_color_table_entry(SetDibColorTableEntry entry) noexcept;
 SetDibColorTableEntry get_set_dib_color_table_entry() noexcept;
@@ -138,6 +152,14 @@ void set_cd_audio_is_playing_entry(CDAudioEntry entry) noexcept;
 CDAudioEntry get_cd_audio_is_playing_entry() noexcept;
 void set_cd_audio_get_num_tracks_entry(CDAudioEntry entry) noexcept;
 CDAudioEntry get_cd_audio_get_num_tracks_entry() noexcept;
+void set_create_font_entry(CreateFontEntry entry) noexcept;
+CreateFontEntry get_create_font_entry() noexcept;
+void set_create_dib_bitmap_entry(CreateDibBitmapEntry entry) noexcept;
+CreateDibBitmapEntry get_create_dib_bitmap_entry() noexcept;
+void set_get_text_metrics_entry(GetTextMetricsEntry entry) noexcept;
+GetTextMetricsEntry get_get_text_metrics_entry() noexcept;
+void set_get_version_ex_entry(GetVersionExEntry entry) noexcept;
+GetVersionExEntry get_get_version_ex_entry() noexcept;
 
 std::uint32_t __stdcall set_dib_color_table_47f402(
     void* device_context, std::uint32_t first, std::uint32_t count,

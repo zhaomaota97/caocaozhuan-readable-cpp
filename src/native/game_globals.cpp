@@ -114,7 +114,12 @@ GetWindowRectangleEntry get_client_rectangle_entry =
 GetWindowRectangleEntry get_window_rectangle_entry =
     &system_get_window_rectangle;
 MoveWindowEntry move_window_entry = &system_move_window;
-RebuildRendererSurfacesEntry rebuild_renderer_surfaces_entry = nullptr;
+RebuildRendererSurfacesEntry rebuild_renderer_surfaces_entry =
+    &rebuild_renderer_surfaces_47cb16;
+CreateRendererSurfaceEntry create_renderer_surface_entry =
+    &create_renderer_surface_47ee63;
+InitializeSurfacePaletteEntry initialize_surface_palette_entry =
+    &initialize_surface_palette_47cd4f;
 
 // The renderer keeps parallel arrays in one zero-initialized native BSS range.
 // Preserve that shared address space so indexing one array cannot accidentally
@@ -122,6 +127,13 @@ RebuildRendererSurfacesEntry rebuild_renderer_surfaces_entry = nullptr;
 constexpr std::uint32_t kRendererBssBase = 0x004b75b8U;
 constexpr std::size_t kRendererBssSize = 0x3008U;
 std::array<std::uint8_t, kRendererBssSize> renderer_bss{};
+
+constexpr std::uint32_t kPreRendererStateBase = 0x004b7580U;
+constexpr std::size_t kPreRendererStateSize = 0x38U;
+std::array<std::uint8_t, kPreRendererStateSize> pre_renderer_state{};
+constexpr std::uint32_t kTextMetricsBase = 0x004bd0e0U;
+constexpr std::size_t kTextMetricsSize = 0x38U;
+std::array<std::uint8_t, kTextMetricsSize> text_metrics{};
 
 constexpr std::uint32_t kSurfaceWindowBase = 0x004bbe80U;
 constexpr std::size_t kSurfaceWindowSize = 0x100U;
@@ -191,6 +203,41 @@ bool renderer_bss_contains(std::uint32_t address,
                            std::size_t width) noexcept {
   const std::uint32_t delta = address - kRendererBssBase;
   return delta <= kRendererBssSize - width;
+}
+
+bool pre_renderer_state_contains(std::uint32_t address,
+                                 std::size_t width) noexcept {
+  const std::uint32_t delta = address - kPreRendererStateBase;
+  return delta <= kPreRendererStateSize - width;
+}
+
+std::uint8_t* pre_renderer_state_pointer(
+    std::uint32_t address, std::size_t size) noexcept {
+  if (!pre_renderer_state_contains(address, size)) return nullptr;
+  return pre_renderer_state.data() + (address - kPreRendererStateBase);
+}
+
+void write_pre_renderer_u16(std::uint32_t address,
+                            std::uint16_t value) noexcept {
+  if (!pre_renderer_state_contains(address, sizeof(value))) return;
+  const auto offset = static_cast<std::size_t>(
+      address - kPreRendererStateBase);
+  std::memcpy(pre_renderer_state.data() + offset, &value, sizeof(value));
+}
+
+void write_pre_renderer_u8(std::uint32_t address,
+                           std::uint8_t value) noexcept {
+  if (!pre_renderer_state_contains(address, sizeof(value))) return;
+  pre_renderer_state[static_cast<std::size_t>(
+      address - kPreRendererStateBase)] = value;
+}
+
+void write_pre_renderer_u32(std::uint32_t address,
+                            std::uint32_t value) noexcept {
+  if (!pre_renderer_state_contains(address, sizeof(value))) return;
+  const auto offset = static_cast<std::size_t>(
+      address - kPreRendererStateBase);
+  std::memcpy(pre_renderer_state.data() + offset, &value, sizeof(value));
 }
 
 std::uint32_t read_renderer_u32(std::uint32_t address) noexcept {
@@ -286,6 +333,19 @@ void write_draw_palette_u32(std::uint32_t address,
   if (!draw_palette_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(address - kDrawPaletteBase);
   std::memcpy(draw_palette_block.data() + offset, &value, sizeof(value));
+}
+
+void copy_text_metrics_to_draw_palette() noexcept {
+  constexpr std::size_t kOffset = 0x80;
+  static_assert(kOffset + kTextMetricsSize == 0xB8);
+  std::memcpy(draw_palette_block.data() + kOffset, text_metrics.data(),
+              text_metrics.size());
+}
+
+void copy_draw_palette_to_text_metrics() noexcept {
+  constexpr std::size_t kOffset = 0x80;
+  std::memcpy(text_metrics.data(), draw_palette_block.data() + kOffset,
+              text_metrics.size());
 }
 
 const BuiltInCodePage* find_built_in_code_page(
@@ -485,6 +545,24 @@ void set_rebuild_renderer_surfaces_entry(
 
 RebuildRendererSurfacesEntry get_rebuild_renderer_surfaces_entry() noexcept {
   return rebuild_renderer_surfaces_entry;
+}
+
+void set_create_renderer_surface_entry(
+    CreateRendererSurfaceEntry entry) noexcept {
+  create_renderer_surface_entry = entry;
+}
+
+CreateRendererSurfaceEntry get_create_renderer_surface_entry() noexcept {
+  return create_renderer_surface_entry;
+}
+
+void set_initialize_surface_palette_entry(
+    InitializeSurfacePaletteEntry entry) noexcept {
+  initialize_surface_palette_entry = entry;
+}
+
+InitializeSurfacePaletteEntry get_initialize_surface_palette_entry() noexcept {
+  return initialize_surface_palette_entry;
 }
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept {
@@ -822,6 +900,115 @@ void read_selected_surface_dimensions_47d1a5(
   const std::uint32_t height_index = global_4bd044;
   *height = read_renderer_u32(
       advance_address(0x004b9ae0U, height_index));
+}
+
+std::uint32_t rebuild_renderer_surfaces_47cb16() noexcept {
+  if (read_renderer_u32(0x004b9948U) != 0U) return 0U;
+
+  const std::uint32_t count = global_4bc028;
+  if (std::bit_cast<std::int32_t>(count) > 0) {
+    for (std::uint32_t index = 0; index < count; ++index) {
+      const std::uint32_t width = read_renderer_u32(
+          advance_address(0x004b9220U, index));
+      const std::uint32_t height = read_renderer_u32(
+          advance_address(0x004b9ae0U, index));
+      write_renderer_u32(advance_address(0x004b78f8U, index), 0U);
+      void* const surface = create_renderer_surface_entry(
+          index, std::bit_cast<std::int32_t>(width),
+          std::bit_cast<std::int32_t>(height));
+      write_renderer_u32(
+          advance_address(0x004b9948U, index),
+          static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(surface)));
+      if (surface == nullptr) return 0xffffffffU;
+      select_object(surface, reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                                read_renderer_u32(advance_address(
+                                    0x004b7750U, index)))));
+    }
+  }
+
+  std::array<std::uint8_t, 24> bitmap{};
+  const auto bits = get_object_bits_47f3e6(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+          read_renderer_u32(0x004b7750U))), bitmap.data());
+  write_renderer_u32(
+      0x004ba21cU,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(bits)));
+  initialize_surface_palette_entry();
+
+  if (std::bit_cast<std::int32_t>(count) > 0) {
+    auto* colors = renderer_bss_pointer(0x004b9548U, 0x400);
+    for (std::uint32_t index = 0; index < count; ++index) {
+      set_dib_color_table_47f402(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+              read_renderer_u32(advance_address(0x004b9948U, index)))),
+          0U, 256U, colors);
+    }
+  }
+
+  static constexpr char kFontFace[] = "\xCB\xCE\xCC\xE5";
+  void* const font = get_create_font_entry()(
+      -0x10, 8, 0, 0, 0, 0, 0, 0, 0x86, 0, 0, 0, 0, kFontFace);
+  write_renderer_u32(0x004b9e04U,
+                     static_cast<std::uint32_t>(
+                         reinterpret_cast<std::uintptr_t>(font)));
+  write_pre_renderer_u32(0x004b7580U, 0x28U);
+  write_pre_renderer_u32(0x004b7584U, 0x20U);
+  write_pre_renderer_u32(0x004b7588U, 0x10U);
+  write_pre_renderer_u16(0x004b758cU, 1U);
+  write_pre_renderer_u16(0x004b758eU, 1U);
+  write_pre_renderer_u32(0x004b7590U, 0U);
+  write_pre_renderer_u32(0x004b7594U, 0U);
+  write_pre_renderer_u32(0x004b7598U, 0U);
+  write_pre_renderer_u32(0x004b759cU, 0U);
+  write_pre_renderer_u32(0x004b75a0U, 0U);
+  write_pre_renderer_u32(0x004b75a4U, 0U);
+  write_pre_renderer_u8(0x004b75a8U, 0U);
+  write_pre_renderer_u8(0x004b75a9U, 0U);
+  write_pre_renderer_u8(0x004b75aaU, 0U);
+  write_pre_renderer_u8(0x004b75acU, 0xffU);
+  write_pre_renderer_u8(0x004b75adU, 0xffU);
+  write_pre_renderer_u8(0x004b75aeU, 0xffU);
+
+  std::array<std::uint8_t, 0x40> initial_bitmap{};
+  auto* bitmap_info = pre_renderer_state_pointer(0x004b7580U, 0x28U);
+  const std::uint32_t window_value = read_surface_window(0x004bbe80U);
+  void* const window = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(window_value));
+  void* const screen_dc = get_device_context(window);
+  void* const main_dc =
+      get_create_compatible_device_context_entry()(screen_dc);
+  write_renderer_u32(
+      0x004b78e0U,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(main_dc)));
+  void* const main_bitmap = get_create_dib_bitmap_entry()(
+      screen_dc, bitmap_info, 4U, initial_bitmap.data(), bitmap_info, 0U);
+  write_renderer_u32(
+      0x004b9e00U,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(main_bitmap)));
+  write_renderer_u32(
+      0x004b7a88U,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          select_object(main_dc, main_bitmap))));
+  write_renderer_u32(
+      0x004ba3bcU,
+      static_cast<std::uint32_t>(set_map_mode(main_dc, 1)));
+  write_renderer_u32(
+      0x004ba218U,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          select_object(main_dc, font))));
+  get_get_text_metrics_entry()(main_dc, text_metrics.data());
+  copy_text_metrics_to_draw_palette();
+  release_device_context(window, screen_dc);
+
+  std::array<std::uint8_t, 0x94> version{};
+  const std::uint32_t version_size = 0x94U;
+  std::memcpy(version.data(), &version_size, sizeof(version_size));
+  get_get_version_ex_entry()(version.data());
+  std::uint32_t platform = 0;
+  std::memcpy(&platform, version.data() + 16U, sizeof(platform));
+  write_renderer_u32(0x004b7db0U, platform == 1U ? 1U : 0U);
+  global_4bd044 = 0U;
+  return 0U;
 }
 
 std::uint32_t resize_selected_surface_47ee0d(
@@ -2665,6 +2852,35 @@ SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
   return snapshot;
 }
 
+RendererSetupSnapshot renderer_setup_snapshot() noexcept {
+  RendererSetupSnapshot snapshot{};
+  snapshot.selected_index_4bd044 = global_4bd044;
+  snapshot.surface_count_4bc028 = global_4bc028;
+  snapshot.draw_base_4ba21c = read_renderer_u32(0x004ba21cU);
+  snapshot.main_device_context_4b78e0 = read_renderer_u32(0x004b78e0U);
+  snapshot.main_map_mode_4ba3bc = read_renderer_u32(0x004ba3bcU);
+  snapshot.main_selected_0_4ba218 = read_renderer_u32(0x004ba218U);
+  snapshot.main_selected_1_4b7a88 = read_renderer_u32(0x004b7a88U);
+  snapshot.main_object_0_4b9e00 = read_renderer_u32(0x004b9e00U);
+  snapshot.main_object_1_4b9e04 = read_renderer_u32(0x004b9e04U);
+  snapshot.palette_4b8bdc = read_renderer_u32(0x004b8bdcU);
+  snapshot.legacy_palette_mode_4b7db0 = read_renderer_u32(0x004b7db0U);
+  for (std::size_t index = 0; index < kSurfaceSnapshotCapacity; ++index) {
+    const auto word = static_cast<std::uint32_t>(index);
+    snapshot.objects_4b7750[index] =
+        read_renderer_u32(advance_address(0x004b7750U, word));
+    snapshot.retained_4b78f8[index] =
+        read_renderer_u32(advance_address(0x004b78f8U, word));
+    snapshot.surfaces_4b9948[index] =
+        read_renderer_u32(advance_address(0x004b9948U, word));
+  }
+  std::memcpy(snapshot.pre_renderer_state_4b7580.data(),
+              pre_renderer_state.data(), pre_renderer_state.size());
+  std::memcpy(snapshot.text_metrics_4bd0e0.data(), text_metrics.data(),
+              text_metrics.size());
+  return snapshot;
+}
+
 PaletteSnapshot palette_snapshot() noexcept {
   PaletteSnapshot snapshot{};
   snapshot.palette_4b8bdc = read_renderer_u32(0x004b8bdcU);
@@ -2701,6 +2917,7 @@ void expand_draw_palette_47d38d(
           static_cast<std::uint8_t>((packed & 0x0fU) + 0x10U);
       --remaining;
     }
+    copy_draw_palette_to_text_metrics();
     return;
   }
   const std::uint32_t byte_count =
@@ -2708,6 +2925,7 @@ void expand_draw_palette_47d38d(
   if (byte_count != 0) {
     move_bytes_4807f0(draw_palette_block.data(), source, byte_count);
   }
+  copy_draw_palette_to_text_metrics();
 }
 
 void expand_palette_bitmask_47d723(std::uint32_t bits) noexcept {
@@ -2734,6 +2952,7 @@ void expand_palette_bitmask_47d723(std::uint32_t bits) noexcept {
 
 void reset_differential_draw_palette_state() noexcept {
   draw_palette_block.fill(0);
+  copy_draw_palette_to_text_metrics();
   global_4bd760 = 0;
 }
 
@@ -2801,10 +3020,6 @@ void set_differential_global_value(std::uint32_t address,
     write_clip_u32(address, value);
     return;
   }
-  if (draw_palette_contains(address, sizeof(value))) {
-    write_draw_palette_u32(address, value);
-    return;
-  }
   if (address >= kTextConversionBlockBase &&
       address - kTextConversionBlockBase <=
           kTextConversionBlockSize - sizeof(value)) {
@@ -2819,6 +3034,24 @@ void set_differential_global_value(std::uint32_t address,
     const auto offset = static_cast<std::size_t>(
         address - kTextCaseMappingBase);
     std::memcpy(text_case_mapping.data() + offset, &value, sizeof(value));
+    return;
+  }
+  if (pre_renderer_state_contains(address, sizeof(value))) {
+    const auto offset = static_cast<std::size_t>(
+        address - kPreRendererStateBase);
+    std::memcpy(pre_renderer_state.data() + offset, &value, sizeof(value));
+    return;
+  }
+  if (address >= kTextMetricsBase &&
+      address - kTextMetricsBase <= kTextMetricsSize - sizeof(value)) {
+    const auto offset = static_cast<std::size_t>(address - kTextMetricsBase);
+    std::memcpy(text_metrics.data() + offset, &value, sizeof(value));
+    copy_text_metrics_to_draw_palette();
+    return;
+  }
+  if (draw_palette_contains(address, sizeof(value))) {
+    write_draw_palette_u32(address, value);
+    copy_draw_palette_to_text_metrics();
     return;
   }
   switch (address) {

@@ -21,6 +21,7 @@
 | `0x0047CAE3` | Select an in-range surface and load its bitmap-bits pointer into draw base `0x4BA21C` | `select_surface_draw_base_47cae3` | `differential-verified` |
 | `0x0047C754` | Rebuild the active palette, synchronize legacy DIB color tables and invalidate the selected window only when `RealizePalette` reports changes | `rebuild_surface_palette_47c754` | `differential-verified` |
 | `0x0047CD4F` | Initialize the native 256-entry color cube, rebuild its reserved-entry palette and normalize the realized palette into the packed RGB block | `initialize_surface_palette_47cd4f` | `differential-verified` |
+| `0x0047CB16` | Rebuild every native surface, install retained bitmaps and palettes, then create the main compatible DC, one-bit DIB, font and text metrics | `rebuild_renderer_surfaces_47cb16` | `differential-verified` |
 | `0x0047CF49` | Initialize the complete surface arrays, clear input and draw state, refresh every surface and show the first native window | `initialize_renderer_surfaces_47cf49` | `differential-verified` |
 | `0x0047D107` | Release each native surface, clear its handle and delete the main DC, retained GDI objects and palette | `destroy_renderer_surfaces_47d107` | `differential-verified` |
 | `0x0047D340` | Fill the selected surface and merge its full width/height rectangle into the dirty extent | `refresh_surface_rectangle_47d340` | `differential-verified` |
@@ -767,10 +768,17 @@ The surface-creation suite passes fifteen native differential vectors for
 `0x0047EE0D` and `0x0047EE63`. The creator snapshots compare the complete
 initialized `BITMAPINFO` header, all sixteen width, height, object,
 retained-object, orientation and height-delta slots, the returned DC and the
-ordered GDI sequence. The resize snapshots isolate `0x0047CB16`, verify the
-single saved-index dimension writes, the width `-1` fast path, teardown order,
-rebuild failure, post-rebuild selected-index reload and the conditional draw
-base restoration.
+ordered GDI sequence. The resize snapshots verify the single saved-index
+dimension writes, the width `-1` fast path, teardown order, rebuild failure,
+post-rebuild selected-index reload and the conditional draw base restoration.
+
+The renderer-setup suite passes eight native differential vectors for
+`0x0047CB16`. It compares the initialized early return, zero and negative
+surface counts, first and middle creation failures, all sixteen successful
+surface slots, retained bitmap selection, palette installation, font and
+one-bit DIB creation, main DC mapping and metrics, and the OS platform flag.
+The complete `0x38`-byte `TEXTMETRICA` state is included; this pass corrected an
+older `0x60`-byte test extent that also described the native draw-palette tail.
 
 The same differential pass exposed a recovered-signature error in
 `0x0047F3E6`: the shipped body ends in `ret 8`, and `0x0047CAE3` supplies a

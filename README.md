@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Eight hundred fourteen of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,221
+Eight hundred fifteen of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,220
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -99,10 +99,21 @@ and state gates, and every release branch.
 The surface-creation suite adds fifteen snapshots for `0x0047EE0D` and
 `0x0047EE63`. It compares the full DIB header, returned DC, sixteen
 object/orientation/delta slots and the ordered GDI path across success and
-creation failures, then isolates the resize rebuild to verify teardown,
-selected-index writes and reload, rebuild failure and draw-base restoration.
+creation failures, then checks the resize callers that depend on the renderer
+rebuild, selected-index writes and reload, rebuild failure and draw-base
+restoration.
 The same pass corrected `0x0047F3E6` to its assembly-proven caller-buffer
 signature and revalidated all 38 image-wrapper snapshots.
+
+The renderer-setup suite adds eight snapshots for `0x0047CB16`. It replaces the
+surface creator, palette initializer, font, DIB, DC, selection, text-metric and
+version APIs with ordered callbacks and compares every renderer handle, all
+sixteen surface/object/retained slots, the complete one-bit `BITMAPINFO`,
+`TEXTMETRICA`, legacy-palette flag and ordered calls. Cases cover an initialized
+early return, zero and negative counts, first and middle surface failures, and
+all sixteen successful slots. This pass also corrected the modeled text-metric
+extent from `0x60` to the actual 32-bit `TEXTMETRICA` size of `0x38`, including
+its shared tail in the native draw-palette storage.
 
 The thread-lifecycle group adds 52 native/C++ snapshots for suspended-thread
 creation, priority, exit-code polling, suspend/resume, termination, stop-flag
