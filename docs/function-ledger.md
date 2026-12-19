@@ -1112,3 +1112,13 @@ followed by the registration of that subsystem's exit cleanup. The suite covers
 palette, string, surface, window and global-state groups and compares both call
 addresses in exact order. These are the public lifecycle entry points around
 the individually verified initialization and registration functions.
+
+Six small native forwarders are differential-verified with seventeen
+snapshots. `0x0047462C` preserves the effective CD-audio query result.
+`0x004351C0` classifies a tile action and maps its result through the native
+12-to-16 table. `0x004430E0` and `0x00406760` resolve selected `0x48`-byte
+action records before copying their non-digit bytes, including the unsigned
+`0x200` bound. `0x00473010` and `0x004730B0` initialize the same object through
+`0x00473030` and then install their distinct vtables. The suite compares
+effective returns, exact dependency order, record-address arithmetic,
+constructor self arguments and preserved object tails.

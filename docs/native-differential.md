@@ -1320,3 +1320,24 @@ python tools\run_image_context_wrappers_differential.py `
 
 The suite passes with output SHA-256
 `e0f02800d793c3b48507f6699368875613ee093e4a1870d208b38ef790dc3f00`.
+
+The native-forwarder suite isolates `0x0047462C`, `0x004351C0`,
+`0x004430E0`, `0x00406760`, `0x00473010` and `0x004730B0` with seventeen
+native snapshots. It replaces the CD-audio query, tile action and range
+classifiers, non-digit copy operation and base object initializer. Coverage
+includes patterned and zero audio results, four action/range combinations, the
+record selector at indexes zero, one, `0x1FF`, `0x200`, `0xFFFFFFFF` and one
+unbounded max-index wrap, plus both constructor vtables. Every row compares the
+effective return value, exact ordered dependency trace, selected record address,
+constructor self argument, installed vtable and preserved object tail:
+
+```powershell
+python tools\run_native_forwarders_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_forwarders_test.exe `
+  --output verification\native-forwarders.json
+```
+
+The suite passes with output SHA-256
+`8113c35783a6f8481bb0cb66789a1206d78200295afa6e762a9fa381a4889496`.
