@@ -38,6 +38,18 @@ std::uint16_t probe_map_rectangle_4271c7(
     std::uint32_t argument2, std::uint32_t argument3,
     std::uint32_t argument4, std::uint32_t argument5) noexcept;
 
+// Native function 0x004281C7. Apply the direction offset to an anchor and
+// validate the full native footprint against the map-container dimensions.
+std::uint32_t place_map_footprint_4281c7(
+    std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
+    std::uint32_t height, std::uint32_t direction) noexcept;
+
+// Native function 0x0042830A. Place and bounds-check a footprint, then reject
+// it when any layer-zero tile in the rectangle has high byte 0xF0.
+std::uint16_t validate_map_footprint_42830a(
+    std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
+    std::uint32_t height, std::uint32_t direction) noexcept;
+
 // Native function 0x0042789D. Clip a pixel rectangle to the 640x400 viewport,
 // round its edges to tile boundaries, and OR flag 2 into the covered word grid.
 std::uint16_t clip_and_mark_viewport_42789d(

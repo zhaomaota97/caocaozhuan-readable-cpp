@@ -118,6 +118,19 @@ int main(int argc, char** argv) {
       caocao::native::transform_map_coordinates_4272c5(
           &x, &y, vector.arguments[2]);
       std::cout << " x=" << hex16(x) << " y=" << hex16(y);
+    } else if (vector.function == 0x004281C7U ||
+               vector.function == 0x0042830AU) {
+      auto x = static_cast<std::uint16_t>(vector.arguments[0]);
+      auto y = static_cast<std::uint16_t>(vector.arguments[1]);
+      const auto result = vector.function == 0x004281C7U
+                              ? caocao::native::place_map_footprint_4281c7(
+                                    &x, &y, vector.arguments[2],
+                                    vector.arguments[3], vector.arguments[4])
+                              : caocao::native::validate_map_footprint_42830a(
+                                    &x, &y, vector.arguments[2],
+                                    vector.arguments[3], vector.arguments[4]);
+      std::cout << " x=" << hex16(x) << " y=" << hex16(y)
+                << " result=" << hex16(static_cast<std::uint16_t>(result));
     } else if (vector.function == 0x0042789DU) {
       for (std::size_t index = 0;
            index < caocao::native::kMapGridWords; ++index) {

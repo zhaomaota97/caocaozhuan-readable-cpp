@@ -126,6 +126,65 @@ std::uint16_t probe_map_rectangle_4271c7(
   return 0;
 }
 
+std::uint32_t place_map_footprint_4281c7(
+    std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
+    std::uint32_t height, std::uint32_t direction) noexcept {
+  static constexpr std::int16_t kDirectionY[16] = {
+      -1, 0, 1, 0, 0, -1, 1, 0, 0, 1, 0, -1, 0, -1, 1, 0};
+  static constexpr std::int16_t kDirectionX[16] = {
+      0, 1, 0, -1, 0, -1, 1, 0, 10536, 11050, 11564, 12078,
+      12592, 13106, 13620, 14134};
+  const auto direction_index = static_cast<std::uint16_t>(direction);
+  if (direction_index >= std::size(kDirectionX)) return 0;
+
+  const auto width_word = static_cast<std::uint16_t>(width);
+  const auto height_word = static_cast<std::uint16_t>(height);
+  const auto vertical_span =
+      static_cast<std::uint16_t>(height_word - 1U);
+  const auto candidate_y_start = static_cast<std::uint16_t>(
+      static_cast<std::int32_t>(static_cast<std::int16_t>(*y)) +
+      kDirectionY[direction_index] - vertical_span);
+  const auto candidate_x = static_cast<std::uint16_t>(
+      static_cast<std::int32_t>(static_cast<std::int16_t>(*x)) +
+      kDirectionX[direction_index]);
+  const auto candidate_x_end = static_cast<std::uint16_t>(
+      static_cast<std::int32_t>(static_cast<std::int16_t>(candidate_x)) +
+      width_word - 1U);
+  const auto candidate_y_end = static_cast<std::uint16_t>(
+      static_cast<std::int32_t>(static_cast<std::int16_t>(candidate_y_start)) -
+      height_word);
+
+  const auto column_count = read_map_container_word_426bb6(2);
+  const auto row_count = read_map_container_word_426bb6(4);
+  if (static_cast<std::int16_t>(candidate_x) < 0 ||
+      static_cast<std::uint16_t>(candidate_x) >= column_count ||
+      static_cast<std::int16_t>(candidate_x_end) < 0 ||
+      static_cast<std::uint16_t>(candidate_x_end) >= column_count ||
+      static_cast<std::int16_t>(candidate_y_start) < 0 ||
+      static_cast<std::uint16_t>(candidate_y_start) >= row_count ||
+      static_cast<std::int16_t>(candidate_y_end) < 0 ||
+      static_cast<std::uint16_t>(candidate_y_end) >= row_count) {
+    return 0;
+  }
+
+  *x = candidate_x;
+  *y = static_cast<std::uint16_t>(
+      static_cast<std::int32_t>(static_cast<std::int16_t>(*y)) +
+      kDirectionY[direction_index]);
+  return 1;
+}
+
+std::uint16_t validate_map_footprint_42830a(
+    std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
+    std::uint32_t height, std::uint32_t direction) noexcept {
+  if (place_map_footprint_4281c7(x, y, width, height, direction) == 0) {
+    return 0xFFFFU;
+  }
+  return probe_map_rectangle_4271c7(*x, *y, 0, width, height, 1) == 0
+             ? 0U
+             : 0xFFFFU;
+}
+
 std::uint16_t clip_and_mark_viewport_42789d(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height) noexcept {

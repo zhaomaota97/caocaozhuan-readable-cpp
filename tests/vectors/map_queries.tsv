@@ -21,3 +21,15 @@ viewport-right-edge	0x0042789D	0x27F	40	32	32	0	0	0	0	0	0	0	0	0
 viewport-top-clipped	0x0042789D	0	38	16	16	0	0	0	0	0	0	0	0	0
 viewport-outside	0x0042789D	0x280	40	1	1	0	0	0	0	0	0	0	0	0
 viewport-bottom-outside	0x0042789D	0	0x1A8	1	1	0	0	0	0	0	0	0	0	0
+placement-direction-zero	0x004281C7	5	5	2	2	0	0	0	0	10	10	1	0	0
+placement-direction-one	0x004281C7	5	5	2	2	1	0	0	0	10	10	1	0	0
+placement-direction-two	0x004281C7	5	5	2	2	2	0	0	0	10	10	1	0	0
+placement-direction-three	0x004281C7	5	5	2	2	3	0	0	0	10	10	1	0	0
+placement-direction-seven	0x004281C7	5	5	2	2	7	0	0	0	10	10	1	0	0
+placement-left-edge	0x004281C7	0	5	2	2	3	0	0	0	10	10	1	0	0
+placement-right-edge	0x004281C7	9	5	2	2	1	0	0	0	10	10	1	0	0
+placement-low-y-edge	0x004281C7	5	0	2	2	0	0	0	0	10	10	1	0	0
+placement-truncated-arguments	0x004281C7	5	5	0x10002	0x20002	0x30000	0	0	0	10	10	1	0	0
+validation-clear	0x0042830A	2	4	2	2	0	0	0x52	0x0012	10	10	1	0	0
+validation-blocked	0x0042830A	2	4	2	2	0	0	0x52	0xF012	10	10	1	0	0
+validation-outside	0x0042830A	0	0	2	2	3	0	0	0	10	10	1	0	0

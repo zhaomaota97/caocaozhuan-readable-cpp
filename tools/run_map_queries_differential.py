@@ -113,6 +113,21 @@ function snapshot(vector) {
     return `case=${vector.name} x=${hex16(pair.readU16())}`
         + ` y=${hex16(pair.add(2).readU16())}`;
   }
+  if (vector.function === 0x004281C7 || vector.function === 0x0042830A) {
+    const place = new NativeFunction(
+        address, 'uint', ['pointer', 'pointer', 'uint', 'uint', 'uint'],
+        'mscdecl');
+    keepAlive.push(place);
+    const pair = Memory.alloc(4);
+    pair.writeU16(vector.arguments[0]);
+    pair.add(2).writeU16(vector.arguments[1]);
+    const result = place(
+        pair, pair.add(2), vector.arguments[2], vector.arguments[3],
+        vector.arguments[4]);
+    return `case=${vector.name} x=${hex16(pair.readU16())}`
+        + ` y=${hex16(pair.add(2).readU16())}`
+        + ` result=${hex16(result)}`;
+  }
 
   let width = 1;
   if (vector.function === 0x004271C7) width = 6;
