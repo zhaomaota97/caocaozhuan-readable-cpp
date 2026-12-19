@@ -71,6 +71,17 @@ function recordCreateDib(a0, a1, a2, a3, a4, a5) {
   return ptr(currentVector.returnValue >>> 0);
 }
 
+function recordGetObject(a0, a1, a2) {
+  captured.count += 1;
+  captured.arguments = [asU32(a0), asU32(a1), asU32(a2), 0, 0, 0];
+  const output = ptr(a2);
+  for (let index = 0; index < 24; index++) {
+    output.add(index).writeU8((0xA0 + index) & 0xFF);
+  }
+  output.add(20).writeU32(currentVector.arguments[1] >>> 0);
+  return currentVector.returnValue;
+}
+
 muteNativeAudioImports();
 const setDibReplacement = new NativeCallback(
     recordSetDib, 'uint32', ['pointer', 'uint32', 'uint32', 'pointer'],
@@ -79,13 +90,18 @@ const createDibReplacement = new NativeCallback(
     recordCreateDib, 'pointer',
     ['pointer', 'pointer', 'uint32', 'pointer', 'pointer', 'uint32'],
     'stdcall');
-keepAlive.push(setDibReplacement, createDibReplacement);
+const getObjectReplacement = new NativeCallback(
+    recordGetObject, 'int32', ['pointer', 'int32', 'pointer'], 'stdcall');
+keepAlive.push(setDibReplacement, createDibReplacement, getObjectReplacement);
 const setDibIat = moduleBase.add(__SET_DIB_IAT_RVA__);
 const createDibIat = moduleBase.add(__CREATE_DIB_IAT_RVA__);
+const getObjectIat = moduleBase.add(__GET_OBJECT_IAT_RVA__);
 Memory.protect(setDibIat, Process.pointerSize, 'rw-');
 Memory.protect(createDibIat, Process.pointerSize, 'rw-');
+Memory.protect(getObjectIat, Process.pointerSize, 'rw-');
 setDibIat.writePointer(setDibReplacement);
 createDibIat.writePointer(createDibReplacement);
+getObjectIat.writePointer(getObjectReplacement);
 
 const setDib = new NativeFunction(
     moduleBase.add(0x47F402 - 0x400000), 'uint32',
@@ -93,7 +109,10 @@ const setDib = new NativeFunction(
 const createDib = new NativeFunction(
     moduleBase.add(0x47F3CC - 0x400000), 'pointer',
     ['pointer', 'pointer', 'pointer'], 'stdcall');
-keepAlive.push(setDib, createDib);
+const getObjectBits = new NativeFunction(
+    moduleBase.add(0x47F3E6 - 0x400000), 'pointer',
+    ['pointer'], 'stdcall');
+keepAlive.push(setDib, createDib, getObjectBits);
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -111,12 +130,17 @@ function snapshot(vector) {
   } else if (vector.function === 0x0047F3CC) {
     compared = 6;
     result = asU32(createDib(ptr(args[0]), ptr(args[1]), ptr(args[3])));
+  } else if (vector.function === 0x0047F3E6) {
+    compared = 2;
+    result = asU32(getObjectBits(ptr(args[0])));
   } else {
     throw new Error('unknown vector function: ' + vector.name);
   }
+  const expected = args.slice();
+  if (vector.function === 0x0047F3E6) expected[1] = 0x18;
   let matches = 0;
   for (let index = 0; index < compared; index++) {
-    if (captured.arguments[index] === args[index]) matches |= 1 << index;
+    if (captured.arguments[index] === expected[index]) matches |= 1 << index;
   }
   return `name=${vector.name} calls=${captured.count} args=` +
       captured.arguments.slice(0, compared).map(hex8).join(',') +
@@ -196,7 +220,9 @@ def run_native(vectors, executable, cwd):
               .replace('__SET_DIB_IAT_RVA__',
                        hex(find_import_iat(executable, 'SetDIBColorTable')))
               .replace('__CREATE_DIB_IAT_RVA__',
-                       hex(find_import_iat(executable, 'CreateDIBSection'))))
+                       hex(find_import_iat(executable, 'CreateDIBSection')))
+              .replace('__GET_OBJECT_IAT_RVA__',
+                       hex(find_import_iat(executable, 'GetObjectA'))))
     device = frida.get_local_device()
     pid = device.spawn([str(executable)], cwd=str(cwd), stdio='pipe')
     session = None
@@ -263,7 +289,7 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0047F402', '0x0047F3CC'],
+            'functions': ['0x0047F402', '0x0047F3CC', '0x0047F3E6'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} image-wrapper snapshots match')
     print('output sha256: ' + output_digest)

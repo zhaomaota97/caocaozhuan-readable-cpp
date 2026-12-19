@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -12,6 +13,7 @@ namespace {
 std::array<std::uintptr_t, 6> captured{};
 std::uintptr_t callback_result = 0;
 std::uint32_t call_count = 0;
+std::uint32_t callback_bits = 0;
 
 std::uint32_t __stdcall capture_set_dib(
     void* device_context, std::uint32_t first, std::uint32_t count,
@@ -33,6 +35,21 @@ void* __stdcall capture_create_dib(
   return reinterpret_cast<void*>(callback_result);
 }
 
+std::int32_t __stdcall capture_get_object(
+    void* object, std::int32_t size, void* output) noexcept {
+  captured = {
+      reinterpret_cast<std::uintptr_t>(object),
+      static_cast<std::uintptr_t>(static_cast<std::uint32_t>(size)),
+      reinterpret_cast<std::uintptr_t>(output), 0, 0, 0};
+  auto* bytes = static_cast<std::uint8_t*>(output);
+  for (std::size_t index = 0; index < 24; ++index) {
+    bytes[index] = static_cast<std::uint8_t>(0xA0U + index);
+  }
+  std::memcpy(bytes + 20, &callback_bits, sizeof(callback_bits));
+  ++call_count;
+  return static_cast<std::int32_t>(callback_result);
+}
+
 std::uint32_t parse_hex(const std::string& text) {
   return static_cast<std::uint32_t>(std::stoul(text, nullptr, 16));
 }
@@ -50,8 +67,10 @@ int main(int argc, char** argv) {
   if (!stream) return 3;
   const auto previous_set = caocao::native::get_set_dib_color_table_entry();
   const auto previous_create = caocao::native::get_create_dib_section_entry();
+  const auto previous_get_object = caocao::native::get_get_object_entry();
   caocao::native::set_set_dib_color_table_entry(&capture_set_dib);
   caocao::native::set_create_dib_section_entry(&capture_create_dib);
+  caocao::native::set_get_object_entry(&capture_get_object);
 
   std::string name;
   std::string function;
@@ -65,6 +84,7 @@ int main(int argc, char** argv) {
       arguments[index] = parse_hex(fields[index]);
     }
     callback_result = parse_hex(fields[6]);
+    callback_bits = static_cast<std::uint32_t>(arguments[1]);
     captured = {};
     call_count = 0;
     const auto address = parse_hex(function);
@@ -81,10 +101,22 @@ int main(int argc, char** argv) {
               reinterpret_cast<void*>(arguments[0]),
               reinterpret_cast<const void*>(arguments[1]),
               reinterpret_cast<void**>(arguments[3])));
+    } else if (address == 0x0047f3e6U) {
+      result = reinterpret_cast<std::uintptr_t>(
+          caocao::native::get_object_bits_47f3e6(
+              reinterpret_cast<void*>(arguments[0])));
     } else {
       return 6;
     }
-    const std::size_t compared = address == 0x0047f402U ? 4U : 6U;
+    std::size_t compared = 0;
+    if (address == 0x0047f402U) {
+      compared = 4U;
+    } else if (address == 0x0047f3ccU) {
+      compared = 6U;
+    } else if (address == 0x0047f3e6U) {
+      compared = 2U;
+      arguments[1] = 0x18U;
+    }
     std::uint32_t matches = 0;
     for (std::size_t index = 0; index < compared; ++index) {
       if (captured[index] == arguments[index]) matches |= 1U << index;
@@ -102,5 +134,6 @@ int main(int argc, char** argv) {
   }
   caocao::native::set_set_dib_color_table_entry(previous_set);
   caocao::native::set_create_dib_section_entry(previous_create);
+  caocao::native::set_get_object_entry(previous_get_object);
   return 0;
 }

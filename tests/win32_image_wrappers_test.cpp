@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstring>
 
 namespace {
 
@@ -28,13 +29,32 @@ void* __stdcall capture_create_dib(
   return reinterpret_cast<void*>(callback_result);
 }
 
+std::array<std::uint8_t, 24> get_object_output{};
+std::uint32_t callback_bits = 0;
+
+std::int32_t __stdcall capture_get_object(
+    void* object, std::int32_t size, void* output) noexcept {
+  arguments = {
+      reinterpret_cast<std::uintptr_t>(object),
+      static_cast<std::uintptr_t>(static_cast<std::uint32_t>(size)),
+      reinterpret_cast<std::uintptr_t>(output), 0, 0, 0};
+  auto* bytes = static_cast<std::uint8_t*>(output);
+  for (std::size_t index = 0; index < get_object_output.size(); ++index) {
+    bytes[index] = static_cast<std::uint8_t>(0xA0U + index);
+  }
+  std::memcpy(bytes + 20, &callback_bits, sizeof(callback_bits));
+  return static_cast<std::int32_t>(callback_result);
+}
+
 }  // namespace
 
 int main() {
   using namespace caocao::native;
   const auto previous_set = get_set_dib_color_table_entry();
   const auto previous_create = get_create_dib_section_entry();
-  if (previous_set == nullptr || previous_create == nullptr) return 1;
+  const auto previous_get_object = get_get_object_entry();
+  if (previous_set == nullptr || previous_create == nullptr ||
+      previous_get_object == nullptr) return 1;
 
   set_set_dib_color_table_entry(&capture_set_dib);
   callback_result = 0x12345678U;
@@ -56,7 +76,23 @@ int main() {
       arguments[2] != 0U || arguments[3] != 0x55555555U ||
       arguments[4] != 0U || arguments[5] != 0U) return 5;
 
+  set_get_object_entry(&capture_get_object);
+  callback_bits = 0x89ABCDEFU;
+  callback_result = 0U;
+  const auto bits = get_object_bits_47f3e6(
+      reinterpret_cast<void*>(0x66666666U));
+  if (reinterpret_cast<std::uintptr_t>(bits) != 0x89ABCDEFU) return 6;
+  if (arguments[0] != 0x66666666U || arguments[1] != 24U ||
+      arguments[2] == 0U) return 7;
+  callback_result = 1U;
+  const auto bits_after_success = get_object_bits_47f3e6(
+      reinterpret_cast<void*>(0x77777777U));
+  if (reinterpret_cast<std::uintptr_t>(bits_after_success) != 0x89ABCDEFU) {
+    return 8;
+  }
+
   set_set_dib_color_table_entry(previous_set);
   set_create_dib_section_entry(previous_create);
+  set_get_object_entry(previous_get_object);
   return 0;
 }
