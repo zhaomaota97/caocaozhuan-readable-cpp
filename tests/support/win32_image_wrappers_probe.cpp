@@ -10,7 +10,7 @@
 
 namespace {
 
-std::array<std::uintptr_t, 6> captured{};
+std::array<std::uintptr_t, 9> captured{};
 std::uintptr_t callback_result = 0;
 std::uint32_t call_count = 0;
 std::uint32_t callback_bits = 0;
@@ -19,7 +19,7 @@ std::uint32_t __stdcall capture_set_dib(
     void* device_context, std::uint32_t first, std::uint32_t count,
     void* colors) noexcept {
   captured = {reinterpret_cast<std::uintptr_t>(device_context), first, count,
-              reinterpret_cast<std::uintptr_t>(colors), 0, 0};
+              reinterpret_cast<std::uintptr_t>(colors), 0, 0, 0, 0, 0};
   ++call_count;
   return static_cast<std::uint32_t>(callback_result);
 }
@@ -30,7 +30,7 @@ void* __stdcall capture_create_dib(
   captured = {reinterpret_cast<std::uintptr_t>(device_context),
               reinterpret_cast<std::uintptr_t>(bitmap_info), usage,
               reinterpret_cast<std::uintptr_t>(bits),
-              reinterpret_cast<std::uintptr_t>(section), offset};
+              reinterpret_cast<std::uintptr_t>(section), offset, 0, 0, 0};
   ++call_count;
   return reinterpret_cast<void*>(callback_result);
 }
@@ -40,12 +40,31 @@ std::int32_t __stdcall capture_get_object(
   captured = {
       reinterpret_cast<std::uintptr_t>(object),
       static_cast<std::uintptr_t>(static_cast<std::uint32_t>(size)),
-      reinterpret_cast<std::uintptr_t>(output), 0, 0, 0};
+      reinterpret_cast<std::uintptr_t>(output), 0, 0, 0, 0, 0, 0};
   auto* bytes = static_cast<std::uint8_t*>(output);
   for (std::size_t index = 0; index < 24; ++index) {
     bytes[index] = static_cast<std::uint8_t>(0xA0U + index);
   }
   std::memcpy(bytes + 20, &callback_bits, sizeof(callback_bits));
+  ++call_count;
+  return static_cast<std::int32_t>(callback_result);
+}
+
+std::int32_t __stdcall capture_bitblt(
+    void* destination, std::int32_t destination_x, std::int32_t destination_y,
+    std::int32_t width, std::int32_t height, void* source,
+    std::int32_t source_x, std::int32_t source_y,
+    std::uint32_t operation) noexcept {
+  captured = {
+      reinterpret_cast<std::uintptr_t>(destination),
+      static_cast<std::uintptr_t>(static_cast<std::uint32_t>(destination_x)),
+      static_cast<std::uintptr_t>(static_cast<std::uint32_t>(destination_y)),
+      static_cast<std::uintptr_t>(static_cast<std::uint32_t>(width)),
+      static_cast<std::uintptr_t>(static_cast<std::uint32_t>(height)),
+      reinterpret_cast<std::uintptr_t>(source),
+      static_cast<std::uintptr_t>(static_cast<std::uint32_t>(source_x)),
+      static_cast<std::uintptr_t>(static_cast<std::uint32_t>(source_y)),
+      operation};
   ++call_count;
   return static_cast<std::int32_t>(callback_result);
 }
@@ -68,22 +87,24 @@ int main(int argc, char** argv) {
   const auto previous_set = caocao::native::get_set_dib_color_table_entry();
   const auto previous_create = caocao::native::get_create_dib_section_entry();
   const auto previous_get_object = caocao::native::get_get_object_entry();
+  const auto previous_bitblt = caocao::native::get_bitblt_entry();
   caocao::native::set_set_dib_color_table_entry(&capture_set_dib);
   caocao::native::set_create_dib_section_entry(&capture_create_dib);
   caocao::native::set_get_object_entry(&capture_get_object);
+  caocao::native::set_bitblt_entry(&capture_bitblt);
 
   std::string name;
   std::string function;
-  std::array<std::string, 7> fields{};
+  std::array<std::string, 9> fields{};
   std::string header;
   if (!std::getline(stream, header)) return 4;
   while (stream >> name >> function) {
     for (auto& field : fields) if (!(stream >> field)) return 5;
-    std::array<std::uintptr_t, 6> arguments{};
+    std::array<std::uintptr_t, 8> arguments{};
     for (std::size_t index = 0; index < arguments.size(); ++index) {
       arguments[index] = parse_hex(fields[index]);
     }
-    callback_result = parse_hex(fields[6]);
+    callback_result = parse_hex(fields[8]);
     callback_bits = static_cast<std::uint32_t>(arguments[1]);
     captured = {};
     call_count = 0;
@@ -105,8 +126,22 @@ int main(int argc, char** argv) {
       result = reinterpret_cast<std::uintptr_t>(
           caocao::native::get_object_bits_47f3e6(
               reinterpret_cast<void*>(arguments[0])));
+    } else if (address == 0x0047f41bU) {
+      result = static_cast<std::uintptr_t>(caocao::native::bitblt_copy_47f41b(
+          reinterpret_cast<void*>(arguments[0]),
+          static_cast<std::int32_t>(arguments[1]),
+          static_cast<std::int32_t>(arguments[2]),
+          static_cast<std::int32_t>(arguments[3]),
+          static_cast<std::int32_t>(arguments[4]),
+          reinterpret_cast<void*>(arguments[5]),
+          static_cast<std::int32_t>(arguments[6]),
+          static_cast<std::int32_t>(arguments[7])));
     } else {
       return 6;
+    }
+    std::array<std::uintptr_t, 9> expected{};
+    for (std::size_t index = 0; index < arguments.size(); ++index) {
+      expected[index] = arguments[index];
     }
     std::size_t compared = 0;
     if (address == 0x0047f402U) {
@@ -115,11 +150,14 @@ int main(int argc, char** argv) {
       compared = 6U;
     } else if (address == 0x0047f3e6U) {
       compared = 2U;
-      arguments[1] = 0x18U;
+      expected[1] = 0x18U;
+    } else if (address == 0x0047f41bU) {
+      compared = 9U;
+      expected[8] = 0x00CC0020U;
     }
     std::uint32_t matches = 0;
     for (std::size_t index = 0; index < compared; ++index) {
-      if (captured[index] == arguments[index]) matches |= 1U << index;
+      if (captured[index] == expected[index]) matches |= 1U << index;
     }
     std::cout << "name=" << name << " calls=" << call_count << " args=";
     for (std::size_t index = 0; index < compared; ++index) {
@@ -135,5 +173,6 @@ int main(int argc, char** argv) {
   caocao::native::set_set_dib_color_table_entry(previous_set);
   caocao::native::set_create_dib_section_entry(previous_create);
   caocao::native::set_get_object_entry(previous_get_object);
+  caocao::native::set_bitblt_entry(previous_bitblt);
   return 0;
 }

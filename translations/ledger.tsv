@@ -730,3 +730,4 @@ address	state	source	behaviour
 0x0047F402	differential-verified	src/native/win32_image_wrappers.cpp	Forward the four SetDIBColorTable arguments and return the native result
 0x0047F3CC	differential-verified	src/native/win32_image_wrappers.cpp	Forward the first three CreateDIBSection arguments, pad usage and section with zero and return the bitmap handle
 0x0047F3E6	differential-verified	src/native/win32_image_wrappers.cpp	Query a 24-byte BITMAP through GetObjectA and return the bmBits pointer at offset 20
+0x0047F41B	differential-verified	src/native/win32_image_wrappers.cpp	Forward eight BitBlt arguments, append SRCCOPY and preserve the native result

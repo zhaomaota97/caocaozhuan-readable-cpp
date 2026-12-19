@@ -60,25 +60,35 @@ function asU32(value) {
 
 function recordSetDib(a0, a1, a2, a3) {
   captured.count += 1;
-  captured.arguments = [asU32(a0), asU32(a1), asU32(a2), asU32(a3), 0, 0];
+  captured.arguments = [asU32(a0), asU32(a1), asU32(a2), asU32(a3),
+                        0, 0, 0, 0, 0];
   return currentVector.returnValue >>> 0;
 }
 
 function recordCreateDib(a0, a1, a2, a3, a4, a5) {
   captured.count += 1;
   captured.arguments = [asU32(a0), asU32(a1), asU32(a2), asU32(a3),
-                        asU32(a4), asU32(a5)];
+                        asU32(a4), asU32(a5), 0, 0, 0];
   return ptr(currentVector.returnValue >>> 0);
 }
 
 function recordGetObject(a0, a1, a2) {
   captured.count += 1;
-  captured.arguments = [asU32(a0), asU32(a1), asU32(a2), 0, 0, 0];
+  captured.arguments = [asU32(a0), asU32(a1), asU32(a2),
+                        0, 0, 0, 0, 0, 0];
   const output = ptr(a2);
   for (let index = 0; index < 24; index++) {
     output.add(index).writeU8((0xA0 + index) & 0xFF);
   }
   output.add(20).writeU32(currentVector.arguments[1] >>> 0);
+  return currentVector.returnValue;
+}
+
+function recordBitBlt(a0, a1, a2, a3, a4, a5, a6, a7, a8) {
+  captured.count += 1;
+  captured.arguments = [asU32(a0), asU32(a1), asU32(a2), asU32(a3),
+                        asU32(a4), asU32(a5), asU32(a6), asU32(a7),
+                        asU32(a8)];
   return currentVector.returnValue;
 }
 
@@ -92,16 +102,24 @@ const createDibReplacement = new NativeCallback(
     'stdcall');
 const getObjectReplacement = new NativeCallback(
     recordGetObject, 'int32', ['pointer', 'int32', 'pointer'], 'stdcall');
-keepAlive.push(setDibReplacement, createDibReplacement, getObjectReplacement);
+const bitBltReplacement = new NativeCallback(
+    recordBitBlt, 'int32',
+    ['pointer', 'int32', 'int32', 'int32', 'int32', 'pointer',
+     'int32', 'int32', 'uint32'], 'stdcall');
+keepAlive.push(setDibReplacement, createDibReplacement, getObjectReplacement,
+               bitBltReplacement);
 const setDibIat = moduleBase.add(__SET_DIB_IAT_RVA__);
 const createDibIat = moduleBase.add(__CREATE_DIB_IAT_RVA__);
 const getObjectIat = moduleBase.add(__GET_OBJECT_IAT_RVA__);
+const bitBltIat = moduleBase.add(__BITBLT_IAT_RVA__);
 Memory.protect(setDibIat, Process.pointerSize, 'rw-');
 Memory.protect(createDibIat, Process.pointerSize, 'rw-');
 Memory.protect(getObjectIat, Process.pointerSize, 'rw-');
+Memory.protect(bitBltIat, Process.pointerSize, 'rw-');
 setDibIat.writePointer(setDibReplacement);
 createDibIat.writePointer(createDibReplacement);
 getObjectIat.writePointer(getObjectReplacement);
+bitBltIat.writePointer(bitBltReplacement);
 
 const setDib = new NativeFunction(
     moduleBase.add(0x47F402 - 0x400000), 'uint32',
@@ -112,7 +130,11 @@ const createDib = new NativeFunction(
 const getObjectBits = new NativeFunction(
     moduleBase.add(0x47F3E6 - 0x400000), 'pointer',
     ['pointer'], 'stdcall');
-keepAlive.push(setDib, createDib, getObjectBits);
+const bitBlt = new NativeFunction(
+    moduleBase.add(0x47F41B - 0x400000), 'int32',
+    ['pointer', 'int32', 'int32', 'int32', 'int32', 'pointer',
+     'int32', 'int32'], 'stdcall');
+keepAlive.push(setDib, createDib, getObjectBits, bitBlt);
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -120,7 +142,7 @@ function hex8(value) {
 
 function snapshot(vector) {
   currentVector = vector;
-  captured = {count: 0, arguments: [0, 0, 0, 0, 0, 0]};
+  captured = {count: 0, arguments: [0, 0, 0, 0, 0, 0, 0, 0, 0]};
   const args = vector.arguments;
   let result = 0;
   let compared = 0;
@@ -133,11 +155,17 @@ function snapshot(vector) {
   } else if (vector.function === 0x0047F3E6) {
     compared = 2;
     result = asU32(getObjectBits(ptr(args[0])));
+  } else if (vector.function === 0x0047F41B) {
+    compared = 9;
+    result = asU32(bitBlt(
+        ptr(args[0]), args[1], args[2], args[3], args[4], ptr(args[5]),
+        args[6], args[7]));
   } else {
     throw new Error('unknown vector function: ' + vector.name);
   }
   const expected = args.slice();
   if (vector.function === 0x0047F3E6) expected[1] = 0x18;
+  if (vector.function === 0x0047F41B) expected[8] = 0x00CC0020;
   let matches = 0;
   for (let index = 0; index < compared; index++) {
     if (captured.arguments[index] === expected[index]) matches |= 1 << index;
@@ -168,7 +196,7 @@ def load_vectors(path):
             rows.append({
                 'name': row['case'],
                 'function': int(row['function'], 16),
-                'arguments': [int(row[f'a{index}'], 16) for index in range(6)],
+                'arguments': [int(row[f'a{index}'], 16) for index in range(8)],
                 'returnValue': int(row['return_value'], 16),
             })
     if not rows:
@@ -222,7 +250,9 @@ def run_native(vectors, executable, cwd):
               .replace('__CREATE_DIB_IAT_RVA__',
                        hex(find_import_iat(executable, 'CreateDIBSection')))
               .replace('__GET_OBJECT_IAT_RVA__',
-                       hex(find_import_iat(executable, 'GetObjectA'))))
+                       hex(find_import_iat(executable, 'GetObjectA')))
+              .replace('__BITBLT_IAT_RVA__',
+                       hex(find_import_iat(executable, 'BitBlt'))))
     device = frida.get_local_device()
     pid = device.spawn([str(executable)], cwd=str(cwd), stdio='pipe')
     session = None
@@ -289,7 +319,9 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0047F402', '0x0047F3CC', '0x0047F3E6'],
+            'functions': [
+                '0x0047F402', '0x0047F3CC', '0x0047F3E6', '0x0047F41B',
+            ],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} image-wrapper snapshots match')
     print('output sha256: ' + output_digest)

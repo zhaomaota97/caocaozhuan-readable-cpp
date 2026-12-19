@@ -34,11 +34,22 @@ std::int32_t __stdcall system_get_object(
   return ::GetObjectA(static_cast<HANDLE>(object), size, output);
 }
 
+std::int32_t __stdcall system_bitblt(
+    void* destination, std::int32_t destination_x, std::int32_t destination_y,
+    std::int32_t width, std::int32_t height, void* source,
+    std::int32_t source_x, std::int32_t source_y,
+    std::uint32_t operation) noexcept {
+  return ::BitBlt(static_cast<HDC>(destination), destination_x, destination_y,
+                  width, height, static_cast<HDC>(source), source_x, source_y,
+                  operation);
+}
+
 SetDibColorTableEntry set_dib_color_table_entry =
     &system_set_dib_color_table;
 CreateDibSectionEntry create_dib_section_entry =
     &system_create_dib_section;
 GetObjectEntry get_object_entry = &system_get_object;
+BitBltEntry bitblt_entry = &system_bitblt;
 
 }  // namespace
 
@@ -66,6 +77,14 @@ GetObjectEntry get_get_object_entry() noexcept {
   return get_object_entry;
 }
 
+void set_bitblt_entry(BitBltEntry entry) noexcept {
+  bitblt_entry = entry;
+}
+
+BitBltEntry get_bitblt_entry() noexcept {
+  return bitblt_entry;
+}
+
 std::uint32_t __stdcall set_dib_color_table_47f402(
     void* device_context, std::uint32_t first, std::uint32_t count,
     void* colors) noexcept {
@@ -87,6 +106,14 @@ void* __stdcall get_object_bits_47f3e6(void* object) noexcept {
   std::uint32_t bits = 0;
   std::memcpy(&bits, bitmap.data() + 20, sizeof(bits));
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(bits));
+}
+
+std::int32_t __stdcall bitblt_copy_47f41b(
+    void* destination, std::int32_t destination_x, std::int32_t destination_y,
+    std::int32_t width, std::int32_t height, void* source,
+    std::int32_t source_x, std::int32_t source_y) noexcept {
+  return bitblt_entry(destination, destination_x, destination_y, width, height,
+                      source, source_x, source_y, 0x00CC0020U);
 }
 
 }  // namespace caocao::native

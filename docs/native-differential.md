@@ -180,12 +180,13 @@ python tools/run_tick_count_differential.py `
   --output verification\native-tick-count.json
 ```
 
-The Win32 image-wrapper suite replaces `SetDIBColorTable`, `CreateDIBSection`
-and `GetObjectA` in both implementations with recording callbacks. It checks
+The Win32 image-wrapper suite replaces `SetDIBColorTable`, `CreateDIBSection`,
+`GetObjectA` and `BitBlt` in both implementations with recording callbacks. It checks
 the argument forwarding, the three fixed zero arguments in the three-argument
 `CreateDIBSection` wrapper, the exact 24-byte `BITMAP` query and `bmBits` read
-at offset 20, stdcall cleanup, ignored callback success values where the
-native function ignores them and preserved return values:
+at offset 20, the fixed `SRCCOPY` raster operation, stdcall cleanup, ignored
+callback success values where the native function ignores them and preserved
+return values:
 
 ```powershell
 python tools/run_win32_image_wrappers_differential.py `
