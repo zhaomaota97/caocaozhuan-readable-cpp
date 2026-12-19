@@ -210,6 +210,25 @@ thiscall CD-audio wrappers are checked against
 recording `koeicda.dll` import replacements so their holder offset and return
 value are compared without producing sound:
 
+The MCI-audio suite covers `0x0041F707`, `0x0041F76B`, `0x0041F7A1`,
+`0x0041F8BA` and `0x0041F8C9` with twelve vectors. Both implementations replace
+`mciSendCommandA` with a recording callback, and the native worker also mutes
+every WINMM and KOEI audio import before resuming the suspended process. The
+vectors verify the device-present gate, status item 4, stopped states `0x20E`
+and `0x211`, pause commands and flags, the low-16-bit window notification, the
+post-play device recheck, device disappearance during playback and both fixed
+wrappers. Only API-defined fields are compared: the otherwise uninitialized
+callback slot in pause and status parameter blocks is not treated as an
+observable value.
+
+```powershell
+python tools/run_mci_audio_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\mci_audio_probe.exe `
+  --output verification\mci-audio.json
+```
+
 ```powershell
 python tools/run_win32_image_wrappers_differential.py `
   --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `

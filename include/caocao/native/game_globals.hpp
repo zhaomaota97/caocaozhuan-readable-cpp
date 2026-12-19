@@ -201,6 +201,9 @@ using ResizeGameWindowEntry = void(__cdecl*)(
     std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept;
 using SelectSurfaceDrawBaseEntry = void(__cdecl*)(
     std::int32_t surface_index) noexcept;
+using MciSendCommandEntry = std::uint32_t(__stdcall*)(
+    std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
+    void* parameters) noexcept;
 
 struct WindowGeometrySnapshot {
   std::uint32_t requested_width_4b75b8;
@@ -254,6 +257,8 @@ ResizeGameWindowEntry get_resize_game_window_entry() noexcept;
 void set_select_surface_draw_base_entry(
     SelectSurfaceDrawBaseEntry entry) noexcept;
 SelectSurfaceDrawBaseEntry get_select_surface_draw_base_entry() noexcept;
+void set_mci_send_command_entry(MciSendCommandEntry entry) noexcept;
+MciSendCommandEntry get_mci_send_command_entry() noexcept;
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 void set_window_callback_4bc010(std::uintptr_t callback) noexcept;
@@ -290,6 +295,12 @@ std::uint32_t match_one_and_global_word_41f480(
     void* object, std::uint32_t expected_one,
     std::uint32_t expected_word) noexcept;
 std::uint32_t global_497ae0_is_not_ffff() noexcept;
+std::uint32_t mci_playback_state_41f707() noexcept;
+void pause_mci_playback_41f76b() noexcept;
+std::uint32_t play_mci_with_notification_41f7a1(
+    std::uint32_t window) noexcept;
+void pause_current_mci_audio_41f8ba() noexcept;
+std::uint32_t resume_current_mci_audio_41f8c9() noexcept;
 void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept;
 void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept;
 std::uint8_t read_global_byte_4ac63c() noexcept;

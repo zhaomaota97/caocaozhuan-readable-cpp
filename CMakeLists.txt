@@ -15,6 +15,7 @@ add_library(caocao_core
   src/native/image_memory.cpp
   src/native/import_thunks.cpp
   src/native/input_queue.cpp
+  src/native/mci_audio.cpp
   src/native/memory_copy.cpp
   src/native/native_object.cpp
   src/native/pixel_operations.cpp
@@ -35,7 +36,7 @@ add_library(caocao_core
 target_include_directories(caocao_core PUBLIC include)
 target_compile_features(caocao_core PUBLIC cxx_std_20)
 if(WIN32)
-  target_link_libraries(caocao_core PUBLIC user32 gdi32 comctl32)
+  target_link_libraries(caocao_core PUBLIC user32 gdi32 comctl32 winmm)
 endif()
 
 if(MSVC)
@@ -471,6 +472,15 @@ if(BUILD_TESTING)
 
   add_executable(window_layout_probe tests/support/window_layout_probe.cpp)
   target_link_libraries(window_layout_probe PRIVATE caocao_core)
+
+  add_executable(mci_audio_test tests/mci_audio_test.cpp)
+  target_link_libraries(mci_audio_test PRIVATE caocao_core)
+  target_compile_definitions(mci_audio_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME mci_audio COMMAND mci_audio_test)
+
+  add_executable(mci_audio_probe tests/support/mci_audio_probe.cpp)
+  target_link_libraries(mci_audio_probe PRIVATE caocao_core)
 
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)

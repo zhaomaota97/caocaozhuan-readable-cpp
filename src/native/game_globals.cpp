@@ -22,10 +22,20 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <mmsystem.h>
 
 namespace caocao::native {
 
 namespace {
+
+std::uint32_t __stdcall system_mci_send_command(
+    std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
+    void* parameters) noexcept {
+  return static_cast<std::uint32_t>(::mciSendCommandA(
+      static_cast<MCIDEVICEID>(device), message,
+      static_cast<DWORD_PTR>(flags),
+      reinterpret_cast<DWORD_PTR>(parameters)));
+}
 
 std::uintptr_t global_4bc010 = 0;
 std::uintptr_t global_4bc014 = 0;
@@ -109,6 +119,7 @@ std::int32_t __stdcall system_move_window(
 SystemParametersInfoEntry system_parameters_info_entry =
     &system_parameters_info;
 GetSystemMetricsEntry get_system_metrics_entry = &system_get_system_metrics;
+MciSendCommandEntry mci_send_command_entry = &system_mci_send_command;
 SetWindowPositionEntry set_window_position_entry =
     &system_set_window_position;
 GetWindowRectangleEntry get_client_rectangle_entry =
@@ -508,6 +519,14 @@ void set_get_system_metrics_entry(GetSystemMetricsEntry entry) noexcept {
 
 GetSystemMetricsEntry get_get_system_metrics_entry() noexcept {
   return get_system_metrics_entry;
+}
+
+void set_mci_send_command_entry(MciSendCommandEntry entry) noexcept {
+  mci_send_command_entry = entry;
+}
+
+MciSendCommandEntry get_mci_send_command_entry() noexcept {
+  return mci_send_command_entry;
 }
 
 void set_set_window_position_entry(

@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Eight hundred thirty-five of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,200
+Eight hundred forty of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,195
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -164,6 +164,12 @@ The window-layout suite adds nineteen snapshots for ten functions from
 object and ordered Win32 event stream across grid truncation, signed limits,
 iconic and zoomed restoration, style masking, client clamping, title
 restoration, surface clipping, work-area centering and auxiliary frame sizing.
+
+The MCI-audio suite adds twelve snapshots for `0x0041F707`, `0x0041F76B`,
+`0x0041F7A1`, `0x0041F8BA` and `0x0041F8C9`. It replaces the native command API
+with a recording callback and verifies device gating, status item and stopped
+codes, pause flags, low-word window notification, playback state transitions
+and both fixed-object wrappers without emitting sound.
 
 The thread-lifecycle group adds 52 native/C++ snapshots for suspended-thread
 creation, priority, exit-code polling, suspend/resume, termination, stop-flag

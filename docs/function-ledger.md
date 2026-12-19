@@ -213,6 +213,11 @@
 | `0x0040E250` | Install the text-layout vtable and paired default fields | `initialize_text_layout_object_40e250` | `differential-verified` |
 | `0x0040E210` | Run the text-layout constructor and install the text-base vtable | `initialize_text_base_object_40e210` | `differential-verified` |
 | `0x0046F9BA` | Update the floating-window object and place it from cursor and desktop metrics | `place_floating_window` | `differential-verified` |
+| `0x0041F707` | Query MCI status for item 4 when a device is present and report stopped for status `0x20E` or `0x211` | `mci_playback_state_41f707` | `differential-verified` |
+| `0x0041F76B` | Pause MCI playback with command `0x809` when a device is present | `pause_mci_playback_41f76b` | `differential-verified` |
+| `0x0041F7A1` | Play MCI command `0x806` with notification enabled and the low 16 bits of the window handle, then apply the native post-play state gate | `play_mci_with_notification_41f7a1` | `differential-verified` |
+| `0x0041F8BA` | Pause playback through the fixed native MCI object | `pause_current_mci_audio_41f8ba` | `differential-verified` |
+| `0x0041F8C9` | Resume playback through the fixed native MCI object using the current game-window handle and preserve the callee result | `resume_current_mci_audio_41f8c9` | `differential-verified` |
 | `0x0046E982` | Enable the parent window, attach the embedded window and set the arrow cursor | `prepare_floating_window` | `differential-verified` |
 | `0x00483BC0` | Create the private heap and destroy it if region initialization fails | `initialize_startup_heap_483bc0` | `differential-verified` |
 | `0x00483EA0` | Initialize or append a 4 MiB private-heap region and its tables | `initialize_private_heap_483ea0` | `differential-verified` |
