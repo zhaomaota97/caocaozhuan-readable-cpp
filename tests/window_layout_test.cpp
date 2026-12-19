@@ -66,6 +66,42 @@ int main() {
              "bounds=fffffff8:ffffffe1:00000278:000001e7")) {
       return 15;
     }
+    const auto restore = find("restore-frame");
+    if (restore == vectors.end() ||
+        !has(run(*restore),
+             "setpos:40000000:00000000:00000000:00000000:00000280:00000207:00000062/") ||
+        !has(run(*restore),
+             "send:41000000:00000005:00000000:00020680/")) {
+      return 16;
+    }
+    const auto maximize = find("maximize-window");
+    if (maximize == vectors.end() ||
+        !has(run(*maximize), "events=show:40000000:00000003/")) {
+      return 17;
+    }
+    const auto border_clear = find("border-clear");
+    const auto border_set = find("border-set");
+    if (border_clear == vectors.end() || border_set == vectors.end() ||
+        !has(run(*border_clear),
+             "setstyle:40000000:fffffff0:abc8ef01/") ||
+        !has(run(*border_set),
+             "setstyle:40000000:fffffff0:abcbef01/") ||
+        !has(run(*border_set),
+             "windowrect=ffffff9c:00000032:00000400:00000300")) {
+      return 18;
+    }
+    const auto preserve = find("preserve-extents");
+    if (preserve == vectors.end() ||
+        !has(run(*preserve),
+             ":12345678:9abcdef0:12345678:9abcdef0:00000000")) {
+      return 19;
+    }
+    const auto placement = find("placement-normal");
+    if (placement == vectors.end() ||
+        !has(run(*placement),
+             "placement=11223344:11223344:00000268:00000027:11223344:11223344:00000268:00000027:00000268:00000027")) {
+      return 20;
+    }
   } catch (const std::exception&) {
     return 40;
   }

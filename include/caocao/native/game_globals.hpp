@@ -208,12 +208,20 @@ struct WindowGeometrySnapshot {
   std::uint32_t resize_flags_4b9e08;
 };
 
+struct WindowLayoutRectangle {
+  std::int32_t left;
+  std::int32_t top;
+  std::int32_t right;
+  std::int32_t bottom;
+};
+
 struct WindowLayoutSnapshot {
   std::array<std::uint8_t, 0x44> rectangle_4b4250;
   std::uint32_t width_48e858;
   std::uint32_t height_48e85c;
   std::uint32_t game_window_4b6a68;
   std::uint32_t size_window_4b6a8c;
+  WindowLayoutRectangle rectangle_4b7548;
 };
 
 void set_system_parameters_info_entry(SystemParametersInfoEntry entry) noexcept;
@@ -383,6 +391,11 @@ NativeWindowRectangle* window_frame_bounds_47b75a(
     NativeWindowRectangle* rectangle) noexcept;
 NativeWindowRectangle* auxiliary_frame_bounds_47bac7(
     NativeWindowRectangle* rectangle) noexcept;
+void restore_window_frame_47bb9f() noexcept;
+void maximize_game_window_47bc6b() noexcept;
+void set_game_window_border_47bc88(std::int32_t enabled) noexcept;
+void preserve_window_layout_extents_47bd6e() noexcept;
+void* choose_window_placement_47bde5(void* window, void* placement) noexcept;
 void constrain_window_layout_47b410(std::int32_t x, std::int32_t y) noexcept;
 void reset_window_layout_47b4f7() noexcept;
 WindowGeometrySnapshot window_geometry_snapshot() noexcept;

@@ -17,7 +17,7 @@ namespace window_layout_test_support {
 
 using namespace caocao::native;
 
-constexpr std::array<const char*, 48> kFields = {
+constexpr std::array<const char*, 53> kFields = {
     "operation", "layout_0", "layout_1", "layout_2", "layout_3", "layout_4",
     "layout_5", "layout_6", "layout_7", "layout_8", "layout_9", "layout_10",
     "layout_11", "layout_12", "layout_13", "layout_14", "width_limit",
@@ -28,7 +28,8 @@ constexpr std::array<const char*, 48> kFields = {
     "repaint_result", "adjust_result", "surface_width", "surface_height",
     "x", "y", "layout_15", "layout_16", "workarea_result", "workarea_left", "workarea_top",
     "workarea_right", "workarea_bottom", "metric_55", "metric_4",
-    "metric_screen_height"};
+    "metric_screen_height", "window_rect_left", "window_rect_top",
+    "window_rect_right", "window_rect_bottom", "position_result"};
 
 struct Vector {
   std::string name;
@@ -79,6 +80,7 @@ namespace detail {
 inline std::string events;
 inline const Vector* current = nullptr;
 inline std::array<std::int32_t, 4> query_rectangle{};
+inline std::array<std::int32_t, 10> placement{};
 
 inline std::uint32_t word(const void* pointer) noexcept {
   return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pointer));
@@ -202,6 +204,31 @@ inline std::int32_t __stdcall system_parameters_info(
   return static_cast<std::int32_t>((*current)["workarea_result"]);
 }
 
+inline std::int32_t __stdcall window_rectangle(
+    void* window, void* rectangle) noexcept {
+  events += "windowrect:" + hex8(word(window)) + '/';
+  if (rectangle != nullptr) {
+    auto* rect = static_cast<std::int32_t*>(rectangle);
+    rect[0] = static_cast<std::int32_t>((*current)["window_rect_left"]);
+    rect[1] = static_cast<std::int32_t>((*current)["window_rect_top"]);
+    rect[2] = static_cast<std::int32_t>((*current)["window_rect_right"]);
+    rect[3] = static_cast<std::int32_t>((*current)["window_rect_bottom"]);
+  }
+  return 1;
+}
+
+inline std::int32_t __stdcall set_window_position(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept {
+  events += "setpos:" + hex8(word(window)) + ':' + hex8(word(insert_after)) +
+            ':' + hex8(static_cast<std::uint32_t>(x)) + ':' +
+            hex8(static_cast<std::uint32_t>(y)) + ':' +
+            hex8(static_cast<std::uint32_t>(width)) + ':' +
+            hex8(static_cast<std::uint32_t>(height)) + ':' + hex8(flags) + '/';
+  return static_cast<std::int32_t>((*current)["position_result"]);
+}
+
 struct CallbackState {
   IsIconicEntry iconic = get_is_iconic_entry();
   IsZoomedEntry zoomed = get_is_zoomed_entry();
@@ -216,6 +243,8 @@ struct CallbackState {
   ResizeGameWindowEntry resize = get_resize_game_window_entry();
   SystemParametersInfoEntry parameters = get_system_parameters_info_entry();
   GetSystemMetricsEntry metrics = get_get_system_metrics_entry();
+  SetWindowPositionEntry position = get_set_window_position_entry();
+  GetWindowRectangleEntry window_rect = get_window_geometry_rectangle_entry();
 
   CallbackState() noexcept {
     set_is_iconic_entry(&is_iconic);
@@ -231,6 +260,8 @@ struct CallbackState {
     set_resize_game_window_entry(&resize_window);
     set_system_parameters_info_entry(&system_parameters_info);
     set_get_system_metrics_entry(&get_system_metrics);
+    set_set_window_position_entry(&set_window_position);
+    set_window_geometry_rectangle_entry(&window_rectangle);
   }
 
   ~CallbackState() noexcept {
@@ -247,6 +278,8 @@ struct CallbackState {
     set_resize_game_window_entry(resize);
     set_system_parameters_info_entry(parameters);
     set_get_system_metrics_entry(metrics);
+    set_set_window_position_entry(position);
+    set_window_geometry_rectangle_entry(window_rect);
   }
 };
 
@@ -267,6 +300,7 @@ inline std::string run(const Vector& vector) {
   detail::events.clear();
   detail::current = &vector;
   detail::query_rectangle = {};
+  detail::placement.fill(0x11223344);
   detail::CallbackState callbacks;
 
   WindowLayoutSnapshot state{};
@@ -282,6 +316,11 @@ inline std::string run(const Vector& vector) {
   state.height_48e85c = vector["height_limit"];
   state.game_window_4b6a68 = vector["game_window"];
   state.size_window_4b6a8c = vector["size_window"];
+  state.rectangle_4b7548 = {
+      static_cast<std::int32_t>(vector["window_rect_left"]),
+      static_cast<std::int32_t>(vector["window_rect_top"]),
+      static_cast<std::int32_t>(vector["window_rect_right"]),
+      static_cast<std::int32_t>(vector["window_rect_bottom"])};
   set_window_layout_state(state);
 
   set_differential_global_value(0x004bc028U, 1U);
@@ -300,7 +339,7 @@ inline std::string run(const Vector& vector) {
     set_window_layout_origin_47b739(
         static_cast<std::int32_t>(vector["x"]),
         static_cast<std::int32_t>(vector["y"]));
-  } else {
+  } else if (operation == 3U || operation == 4U) {
     NativeWindowRectangle rectangle{};
     if (operation == 3U) {
       window_frame_bounds_47b75a(&rectangle);
@@ -311,6 +350,21 @@ inline std::string run(const Vector& vector) {
     }
     detail::query_rectangle = {
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom};
+  } else if (operation == 5U) {
+    restore_window_frame_47bb9f();
+  } else if (operation == 6U) {
+    maximize_game_window_47bc6b();
+  } else if (operation == 7U) {
+    set_game_window_border_47bc88(static_cast<std::int32_t>(vector["x"]));
+  } else if (operation == 8U) {
+    preserve_window_layout_extents_47bd6e();
+  } else if (operation == 9U) {
+    choose_window_placement_47bde5(
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector["game_window"])),
+        detail::placement.data());
+  } else {
+    throw std::runtime_error("unsupported window-layout operation");
   }
 
   const auto layout = window_layout_snapshot();
@@ -329,6 +383,16 @@ inline std::string run(const Vector& vector) {
   for (std::size_t index = 0; index < detail::query_rectangle.size(); ++index) {
     if (index != 0) output << ':';
     output << hex8(static_cast<std::uint32_t>(detail::query_rectangle[index]));
+  }
+  output << " windowrect="
+         << hex8(static_cast<std::uint32_t>(layout.rectangle_4b7548.left)) << ':'
+         << hex8(static_cast<std::uint32_t>(layout.rectangle_4b7548.top)) << ':'
+         << hex8(static_cast<std::uint32_t>(layout.rectangle_4b7548.right)) << ':'
+         << hex8(static_cast<std::uint32_t>(layout.rectangle_4b7548.bottom))
+         << " placement=";
+  for (std::size_t index = 0; index < detail::placement.size(); ++index) {
+    if (index != 0) output << ':';
+    output << hex8(static_cast<std::uint32_t>(detail::placement[index]));
   }
   return output.str();
 }

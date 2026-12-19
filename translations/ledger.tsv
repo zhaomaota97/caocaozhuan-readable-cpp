@@ -829,3 +829,8 @@ address	state	source	behaviour
 0x0047B739	differential-verified	src/native/window_layout.cpp	Store the requested window origin as the native layout width and height fields at offsets 0x2C and 0x30
 0x0047B75A	differential-verified	src/native/window_layout.cpp	Clamp the native client size to the work area and 0x500-by-0x400 limits, align it to the 0x30-pixel grid, adjust the outer frame and return its centered work-area rectangle
 0x0047BAC7	differential-verified	src/native/window_layout.cpp	Derive the auxiliary 0x270-wide outer frame height from the primary-display metric, grid alignment and native AdjustWindowRect behavior
+0x0047BB9F	differential-verified	src/native/window_layout.cpp	Restore the auxiliary frame position, notify the size window with the inner height, then restore the native title and repaint the game window
+0x0047BC6B	differential-verified	src/native/window_layout.cpp	Show the main game window in maximized mode
+0x0047BC88	differential-verified	src/native/window_layout.cpp	Toggle the native bordered and thick-frame style bits, capture the non-iconic window rectangle, then restore the title and repaint
+0x0047BD6E	differential-verified	src/native/window_layout.cpp	Copy the native layout width and height from offsets 0x14 and 0x18 to offsets 0x1C and 0x20
+0x0047BDE5	differential-verified	src/native/window_layout.cpp	Choose direct client placement or centered framed placement and populate all ten native placement fields

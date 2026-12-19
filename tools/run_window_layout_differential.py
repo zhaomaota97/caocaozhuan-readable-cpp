@@ -157,12 +157,30 @@ const parametersReplacement = new NativeCallback((action, parameter, data, ini) 
   }
   return current.workarea_result || 0;
 }, 'int', ['uint', 'uint', 'pointer', 'uint'], 'stdcall');
+const windowRectReplacement = new NativeCallback((window, rectangle) => {
+  events += 'windowrect:' + hex8(window.toUInt32()) + '/';
+  if (!rectangle.isNull()) {
+    rectangle.writeS32(current.window_rect_left || 0);
+    rectangle.add(4).writeS32(current.window_rect_top || 0);
+    rectangle.add(8).writeS32(current.window_rect_right || 0);
+    rectangle.add(12).writeS32(current.window_rect_bottom || 0);
+  }
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+const setPositionReplacement = new NativeCallback(
+    (window, insertAfter, x, y, width, height, flags) => {
+  events += 'setpos:' + hex8(window.toUInt32()) + ':' +
+            hex8(insertAfter.toUInt32()) + ':' + hex8(x) + ':' + hex8(y) + ':' +
+            hex8(width) + ':' + hex8(height) + ':' + hex8(flags) + '/';
+  return current.position_result || 0;
+}, 'int', ['pointer', 'pointer', 'int', 'int', 'int', 'int', 'uint'], 'stdcall');
 
 keepAlive.push(iconicReplacement, zoomedReplacement, showReplacement,
                sendReplacement, getStyleReplacement, setStyleReplacement,
                adjustReplacement, textReplacement, repaintReplacement,
                selectReplacement, resizeReplacement, metricReplacement,
-               parametersReplacement);
+               parametersReplacement, windowRectReplacement,
+               setPositionReplacement);
 
 muteNativeAudioImports();
 replaceIat('IsIconic', iconicReplacement);
@@ -176,6 +194,8 @@ replaceIat('SetWindowTextA', textReplacement);
 replaceIat('UpdateWindow', repaintReplacement);
 replaceIat('GetSystemMetrics', metricReplacement);
 replaceIat('SystemParametersInfoA', parametersReplacement);
+replaceIat('GetWindowRect', windowRectReplacement);
+replaceIat('SetWindowPos', setPositionReplacement);
 
 const resizeHook = Interceptor.replace(address(0x47ec82), resizeReplacement);
 const selectHook = Interceptor.replace(address(0x47cae3), selectReplacement);
@@ -189,7 +209,19 @@ const frameBounds = new NativeFunction(
     address(0x47b75a), 'pointer', ['pointer'], 'mscdecl');
 const auxiliaryBounds = new NativeFunction(
     address(0x47bac7), 'pointer', ['pointer'], 'mscdecl');
-keepAlive.push(constrain, reset, setOrigin, frameBounds, auxiliaryBounds);
+const restoreFrame = new NativeFunction(
+    address(0x47bb9f), 'void', [], 'mscdecl');
+const maximizeWindow = new NativeFunction(
+    address(0x47bc6b), 'void', [], 'mscdecl');
+const setBorder = new NativeFunction(
+    address(0x47bc88), 'void', ['int'], 'mscdecl');
+const preserveExtents = new NativeFunction(
+    address(0x47bd6e), 'void', [], 'mscdecl');
+const choosePlacement = new NativeFunction(
+    address(0x47bde5), 'pointer', ['pointer', 'pointer'], 'mscdecl');
+keepAlive.push(constrain, reset, setOrigin, frameBounds, auxiliaryBounds,
+               restoreFrame, maximizeWindow, setBorder, preserveExtents,
+               choosePlacement);
 
 const rows = [];
 for (const vector of vectors) {
@@ -204,18 +236,25 @@ for (const vector of vectors) {
   setWord(0x48e85c, vector.height_limit);
   setWord(0x4b6a68, vector.game_window);
   setWord(0x4b6a8c, vector.size_window);
+  setWord(0x4b7548, vector.window_rect_left || 0);
+  setWord(0x4b754c, vector.window_rect_top || 0);
+  setWord(0x4b7550, vector.window_rect_right || 0);
+  setWord(0x4b7554, vector.window_rect_bottom || 0);
   setWord(0x4bc028, 1);
   setWord(0x4bd044, 0);
   setWord(0x4b9220, vector.surface_width);
   setWord(0x4b9ae0, vector.surface_height);
   let queryRectangle = [0, 0, 0, 0];
+  let placement = [0x11223344, 0x11223344, 0x11223344, 0x11223344,
+                   0x11223344, 0x11223344, 0x11223344, 0x11223344,
+                   0x11223344, 0x11223344];
   if (vector.operation === 0) {
     constrain(vector.x, vector.y);
   } else if (vector.operation === 1) {
     reset();
   } else if (vector.operation === 2) {
     setOrigin(vector.x, vector.y);
-  } else {
+  } else if (vector.operation === 3 || vector.operation === 4) {
     const output = Memory.alloc(16);
     output.writeByteArray([0, 0, 0, 0, 0, 0, 0, 0,
                            0, 0, 0, 0, 0, 0, 0, 0]);
@@ -224,6 +263,26 @@ for (const vector of vectors) {
     else throw new Error('unsupported window-layout operation');
     queryRectangle = [output.readS32(), output.add(4).readS32(),
                       output.add(8).readS32(), output.add(12).readS32()];
+  } else if (vector.operation === 5) {
+    restoreFrame();
+  } else if (vector.operation === 6) {
+    maximizeWindow();
+  } else if (vector.operation === 7) {
+    setBorder(vector.x);
+  } else if (vector.operation === 8) {
+    preserveExtents();
+  } else if (vector.operation === 9) {
+    const output = Memory.alloc(40);
+    for (let index = 0; index < 10; index += 1) {
+      output.add(index * 4).writeS32(0x11223344);
+    }
+    choosePlacement(address(vector.game_window), output);
+    placement = [];
+    for (let index = 0; index < 10; index += 1) {
+      placement.push(output.add(index * 4).readS32());
+    }
+  } else {
+    throw new Error('unsupported window-layout operation');
   }
 
   let row = 'name=' + vector.name + ' rect=';
@@ -237,7 +296,10 @@ for (const vector of vectors) {
          ' clip=' + hex8(readWord(0x4bd120)) + ':' +
          hex8(readWord(0x4bd124)) + ':' + hex8(readWord(0x4bd128)) + ':' +
          hex8(readWord(0x4bd12c)) + ' bounds=' +
-         queryRectangle.map(hex8).join(':');
+         queryRectangle.map(hex8).join(':') + ' windowrect=' +
+         [readWord(0x4b7548), readWord(0x4b754c), readWord(0x4b7550),
+          readWord(0x4b7554)].map(hex8).join(':') + ' placement=' +
+         placement.map(hex8).join(':');
   rows.push(row);
 }
 send({done: true, rows: rows});
@@ -305,7 +367,7 @@ def run_native(vectors, executable, working_directory):
     names = ('IsIconic', 'IsZoomed', 'ShowWindow', 'SendMessageA',
              'GetWindowLongA', 'SetWindowLongA', 'AdjustWindowRect',
              'SetWindowTextA', 'UpdateWindow', 'GetSystemMetrics',
-             'SystemParametersInfoA')
+             'SystemParametersInfoA', 'GetWindowRect', 'SetWindowPos')
     iat = {name: find_import_iat(executable, name) for name in names}
     source = (FRIDA_SOURCE
               .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -379,7 +441,9 @@ def main():
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
             'functions': ['0x0047B410', '0x0047B4F7', '0x0047B739',
-                          '0x0047B75A', '0x0047BAC7'],
+                          '0x0047B75A', '0x0047BAC7', '0x0047BB9F',
+                          '0x0047BC6B', '0x0047BC88', '0x0047BD6E',
+                          '0x0047BDE5'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} window-layout snapshots match')
     print('output sha256: ' + output_digest)

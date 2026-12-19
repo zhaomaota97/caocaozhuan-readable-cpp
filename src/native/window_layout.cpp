@@ -15,6 +15,7 @@ std::uint32_t window_width_48e858 = 0x280U;
 std::uint32_t window_height_48e85c = 0x1e0U;
 std::uint32_t game_window_4b6a68 = 0;
 std::uint32_t size_window_4b6a8c = 0;
+NativeWindowRectangle window_rectangle_4b7548{};
 
 constexpr std::array<char, 8> window_title_48e848{
     '\xc8', '\xfd', '\xb9', '\xfa', '\xd6', '\xbe', '\xb2', '\xdc'};
@@ -72,12 +73,17 @@ void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept {
   window_height_48e85c = state.height_48e85c;
   game_window_4b6a68 = state.game_window_4b6a68;
   size_window_4b6a8c = state.size_window_4b6a8c;
+  window_rectangle_4b7548 = {
+      state.rectangle_4b7548.left, state.rectangle_4b7548.top,
+      state.rectangle_4b7548.right, state.rectangle_4b7548.bottom};
 }
 
 WindowLayoutSnapshot window_layout_snapshot() noexcept {
   return {window_rectangle_4b4250, window_width_48e858,
           window_height_48e85c, game_window_4b6a68,
-          size_window_4b6a8c};
+          size_window_4b6a8c,
+          {window_rectangle_4b7548.left, window_rectangle_4b7548.top,
+           window_rectangle_4b7548.right, window_rectangle_4b7548.bottom}};
 }
 
 void set_window_layout_origin_47b739(std::int32_t x,
@@ -163,6 +169,119 @@ NativeWindowRectangle* auxiliary_frame_bounds_47bac7(
   get_adjust_window_rect_entry()(&adjusted, 0x023f0000U, 0);
   if (output != nullptr) *output = adjusted;
   return output;
+}
+
+void restore_window_frame_47bb9f() noexcept {
+  NativeWindowRectangle auxiliary{};
+  auxiliary_frame_bounds_47bac7(&auxiliary);
+  const auto game_window = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(game_window_4b6a68));
+  const auto size_window = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(size_window_4b6a8c));
+  if (get_is_iconic_entry()(game_window) != 0) {
+    get_show_window_entry()(game_window, 9);
+  }
+  const auto width = wrapping_subtract(auxiliary.right, auxiliary.left);
+  const auto message_height =
+      wrapping_subtract(auxiliary.bottom, auxiliary.top);
+  const auto window_height = wrapping_add(message_height, 1);
+  get_set_window_position_entry()(
+      game_window, nullptr, 0, 0, width, window_height, 0x62U);
+  get_send_message_entry()(size_window, 5U, 0,
+                          static_cast<std::intptr_t>(
+                              static_cast<std::uint32_t>(
+                                  low_word_pair(width, message_height))));
+
+  char title[13]{};
+  for (std::size_t index = 0; index < window_title_48e848.size(); ++index) {
+    title[index] = window_title_48e848[index];
+  }
+  for (std::size_t index = 0; index < window_title_tail_48e850.size(); ++index) {
+    title[window_title_48e848.size() + index] =
+        window_title_tail_48e850[index];
+  }
+  get_set_window_text_entry()(game_window, title);
+  get_repaint_window_entry()(game_window);
+}
+
+void maximize_game_window_47bc6b() noexcept {
+  get_show_window_entry()(
+      reinterpret_cast<void*>(
+          static_cast<std::uintptr_t>(game_window_4b6a68)),
+      3);
+}
+
+void set_game_window_border_47bc88(std::int32_t enabled) noexcept {
+  const auto game_window = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(game_window_4b6a68));
+  auto style = get_get_window_long_entry()(game_window, -16);
+  if (enabled == 0) {
+    style = static_cast<std::int32_t>(static_cast<std::uint32_t>(style) &
+                                      0xfffcffffU);
+  } else {
+    style = static_cast<std::int32_t>(static_cast<std::uint32_t>(style) |
+                                      0x00030000U);
+  }
+  get_set_window_long_entry()(game_window, -16, style);
+  if (get_is_iconic_entry()(game_window) == 0) {
+    get_window_geometry_rectangle_entry()(game_window,
+                                          &window_rectangle_4b7548);
+  }
+
+  char title[13]{};
+  for (std::size_t index = 0; index < window_title_48e848.size(); ++index) {
+    title[index] = window_title_48e848[index];
+  }
+  for (std::size_t index = 0; index < window_title_tail_48e850.size(); ++index) {
+    title[window_title_48e848.size() + index] =
+        window_title_tail_48e850[index];
+  }
+  get_set_window_text_entry()(game_window, title);
+  get_repaint_window_entry()(game_window);
+}
+
+void preserve_window_layout_extents_47bd6e() noexcept {
+  auto* rectangle = window_rectangle_4b4250.data();
+  store_u32_455ea3(rectangle, field_u32_455e44(rectangle));
+  store_u32_455eca(rectangle, field_u32_455e6b(rectangle));
+}
+
+void* choose_window_placement_47bde5(void* window,
+                                     void* placement) noexcept {
+  auto* output = static_cast<std::int32_t*>(placement);
+  if (field_u32_455d83(window_rectangle_4b4250.data()) == 0) {
+    NativeWindowRectangle adjusted{};
+    adjusted.right = static_cast<std::int32_t>(
+        field_u32_455e44(window_rectangle_4b4250.data()) - 1U);
+    adjusted.bottom = static_cast<std::int32_t>(
+        field_u32_455e6b(window_rectangle_4b4250.data()) - 1U);
+    const auto style = get_get_window_long_entry()(window, -16);
+    get_adjust_window_rect_entry()(&adjusted, static_cast<std::uint32_t>(style),
+                                   1);
+    output[6] = wrapping_add(wrapping_subtract(adjusted.right, adjusted.left), 1);
+    output[7] = wrapping_add(wrapping_subtract(adjusted.bottom, adjusted.top), 1);
+    output[2] = output[6];
+    output[3] = output[7];
+    output[8] = output[2];
+    output[9] = output[3];
+    return placement;
+  }
+
+  NativeWindowRectangle bounds{};
+  window_frame_bounds_47b75a(&bounds);
+  NativeWindowRectangle auxiliary{};
+  auxiliary_frame_bounds_47bac7(&auxiliary);
+
+  output[6] = wrapping_subtract(auxiliary.right, auxiliary.left);
+  output[7] = wrapping_add(
+      wrapping_subtract(auxiliary.bottom, auxiliary.top), 1);
+  output[2] = wrapping_subtract(bounds.right, bounds.left);
+  output[3] = wrapping_add(wrapping_subtract(bounds.bottom, bounds.top), 1);
+  output[4] = bounds.left;
+  output[5] = bounds.top;
+  output[8] = output[2];
+  output[9] = output[3];
+  return placement;
 }
 
 void constrain_window_layout_47b410(std::int32_t x,

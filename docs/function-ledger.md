@@ -103,6 +103,11 @@
 | `0x0047B739` | Store the requested window origin as the native layout width and height fields at offsets `0x2C` and `0x30` | `set_window_layout_origin_47b739` | `differential-verified` |
 | `0x0047B75A` | Clamp the native client size to the work area and `0x500` by `0x400` limits, align it to the `0x30`-pixel grid, adjust the outer frame and return its centered work-area rectangle | `window_frame_bounds_47b75a` | `differential-verified` |
 | `0x0047BAC7` | Derive the auxiliary `0x270`-wide outer frame height from the primary-display metric, grid alignment and native `AdjustWindowRect` behavior | `auxiliary_frame_bounds_47bac7` | `differential-verified` |
+| `0x0047BB9F` | Restore the auxiliary frame position, notify the size window with the inner height, then restore the native title and repaint the game window | `restore_window_frame_47bb9f` | `differential-verified` |
+| `0x0047BC6B` | Show the main game window in maximized mode | `maximize_game_window_47bc6b` | `differential-verified` |
+| `0x0047BC88` | Toggle the native bordered and thick-frame style bits, capture the non-iconic window rectangle, then restore the title and repaint | `set_game_window_border_47bc88` | `differential-verified` |
+| `0x0047BD6E` | Copy the native layout width and height from offsets `0x14` and `0x18` to offsets `0x1C` and `0x20` | `preserve_window_layout_extents_47bd6e` | `differential-verified` |
+| `0x0047BDE5` | Choose direct client placement or centered framed placement and populate all ten native placement fields | `choose_window_placement_47bde5` | `differential-verified` |
 | `0x0047FB13` | Return zero for a limit below two or apply unsigned PRNG modulo | `random_modulo_47fb13` | `differential-verified` |
 | `0x0047FB32` | Compare the PRNG value modulo 100 with a threshold | `random_less_than_47fb32` | `differential-verified` |
 | `0x0047FBF4` | Format an unsigned value into uppercase radix digits | `format_radix_47fbf4` | `differential-verified` |

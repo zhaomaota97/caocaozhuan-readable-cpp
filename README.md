@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Eight hundred thirty of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,205
+Eight hundred thirty-five of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,200
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -159,8 +159,8 @@ activation and close callbacks plus the shutdown hand-off and exit path. The
 activation case distinguishes the `0x4BC010` callback from the independent
 `0x4BC014` close hand-off.
 
-The window-layout suite adds twelve snapshots for `0x0047B410`, `0x0047B4F7`,
-`0x0047B739`, `0x0047B75A` and `0x0047BAC7`. It compares the native layout
+The window-layout suite adds nineteen snapshots for ten functions from
+`0x0047B410` through `0x0047BDE5`. It compares the native layout
 object and ordered Win32 event stream across grid truncation, signed limits,
 iconic and zoomed restoration, style masking, client clamping, title
 restoration, surface clipping, work-area centering and auxiliary frame sizing.
