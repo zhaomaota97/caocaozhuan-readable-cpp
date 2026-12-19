@@ -22,6 +22,7 @@ std::uint32_t reset_game_status_return_one_413652() noexcept;
 std::uint16_t select_highest_status_slot_427040() noexcept;
 void select_status_objects_427e77() noexcept;
 void sort_status_objects_427c37() noexcept;
+void* selected_status_object(std::uint16_t index) noexcept;
 void reduce_status_word_table_427f8e() noexcept;
 void set_game_status_state_byte(
     std::uint16_t slot, std::uint8_t value) noexcept;
@@ -31,6 +32,8 @@ const StatusWordTable& status_word_table_snapshot() noexcept;
 void seed_differential_status_word_table() noexcept;
 void set_differential_game_status_value(std::uint32_t address,
                                         std::uint32_t value) noexcept;
+void set_differential_selected_status_object_offset(
+    std::uint16_t index, std::uint16_t offset) noexcept;
 void seed_differential_game_status_state(std::uint32_t function_address,
                                          std::uint32_t variant) noexcept;
 

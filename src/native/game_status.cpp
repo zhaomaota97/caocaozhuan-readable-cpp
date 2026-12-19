@@ -132,6 +132,16 @@ void sort_status_objects_427c37() noexcept {
   }
 }
 
+void* selected_status_object(std::uint16_t index) noexcept {
+  if (index >= selected_object_offsets_49efc0.size() ||
+      index >= selected_status_object_count_498074()) {
+    return nullptr;
+  }
+  const auto offset = selected_object_offsets_49efc0[index];
+  if (offset >= objects_49cf68.size()) return nullptr;
+  return objects_49cf68.data() + offset;
+}
+
 void reduce_status_word_table_427f8e() noexcept {
   for (auto& value : status_words_49f1c0) {
     value = static_cast<std::uint16_t>((value & 2U) >> 1U);
@@ -193,6 +203,13 @@ void set_differential_game_status_value(std::uint32_t address,
     std::memcpy(reinterpret_cast<std::uint8_t*>(
                     status_words_49f1c0.data()) + offset,
                 &value, sizeof(value));
+  }
+}
+
+void set_differential_selected_status_object_offset(
+    std::uint16_t index, std::uint16_t offset) noexcept {
+  if (index < selected_object_offsets_49efc0.size()) {
+    selected_object_offsets_49efc0[index] = offset;
   }
 }
 

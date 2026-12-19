@@ -109,6 +109,16 @@ int main() {
   check(read_word(state.objects_49cf68.data() + 0x80U + 0x26U), 0x005bU);
   check(read_word(state.objects_49cf68.data() + 0xc0U + 0x26U), 0x0111U);
 
+  const auto* selected_zero =
+      static_cast<const std::uint8_t*>(selected_status_object(0U));
+  const auto* selected_three =
+      static_cast<const std::uint8_t*>(selected_status_object(3U));
+  check(selected_zero != nullptr, 1U);
+  check(selected_three != nullptr, 1U);
+  check(read_word(selected_zero + 0x26U), 0x0111U);
+  check(read_word(selected_three + 0x26U), 0x005bU);
+  check(selected_status_object(4U) == nullptr, 1U);
+
   set_differential_global_value(0x00498070U, 0x00000003U);
   check(allocate_first_clear_bit_4284c5(), 2U);
   check(global_state_snapshot().value_498070, 0x00000007U);
