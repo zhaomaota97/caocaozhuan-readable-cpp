@@ -1109,3 +1109,22 @@ python tools\run_action_tile_walk_differential.py `
 
 The suite passes with output SHA-256
 `49f9a0dc6273e55be821d713d5df3432dce6853aa97ac5d9c91fca61a8c03e08`.
+
+The action-range-expansion suite isolates `0x00436586` with 21 native
+snapshots. It replaces the four lower tile/neighbor/sweep routines and compares
+the returned candidate byte, every ordered shape callback and the complete
+secondary candidate list. Coverage includes all sixteen jump-table entries,
+center-before-shape order, the ignored mode high bit, the invalid `0xFF` mode,
+blocked returns, list reset, candidate hit and the non-intuitive candidate miss
+that returns the last examined candidate rather than the sentinel:
+
+```powershell
+python tools\run_action_range_expansion_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_range_expansion_test.exe `
+  --output verification\native-action-range-expansion.json
+```
+
+The suite passes with output SHA-256
+`220376e197352ac69b360226e7b56a33ed28698c0cb290de5a746d7d7d1b9baf`.

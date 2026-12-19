@@ -3,6 +3,7 @@
 #include <caocao/native/action_candidate_selection.hpp>
 #include <caocao/native/action_candidates.hpp>
 #include <caocao/native/action_selection.hpp>
+#include <caocao/native/action_tile_walk.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/tile_lookup.hpp>
@@ -20,10 +21,6 @@ constexpr std::uintptr_t kSecondaryCandidateList = 0x004AC748U;
 constexpr std::uintptr_t kSelectedCandidate = 0x004B2C2CU;
 constexpr std::uintptr_t kSelectedAction = 0x004B2C40U;
 constexpr std::uint8_t kEmpty = 0xFFU;
-
-using RawExpandRanges = std::uint8_t(__fastcall*)(
-    void*, void*, const std::uint8_t*, std::uint32_t,
-    std::uint8_t, std::uint32_t) noexcept;
 
 const void* state_record(std::uint8_t action) noexcept {
   return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(
@@ -86,9 +83,9 @@ std::uint8_t __fastcall default_expand_ranges(
     void* object, void*, const std::uint8_t* coordinates,
     std::uint32_t first, std::uint8_t second,
     std::uint32_t third) noexcept {
-  return reinterpret_cast<RawExpandRanges>(
-      static_cast<std::uintptr_t>(0x00436586U))(
-          object, nullptr, coordinates, first, second, third);
+  return action_expand_range_shape_436586(
+      object, nullptr, coordinates, first, second,
+      static_cast<std::uint8_t>(third));
 }
 
 void __cdecl default_store_candidate(std::uint8_t value) noexcept {

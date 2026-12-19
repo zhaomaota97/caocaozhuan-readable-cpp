@@ -15,6 +15,8 @@ namespace {
 constexpr std::uintptr_t kRangeContainer = 0x004AEB38U;
 constexpr std::uintptr_t kBlockContainer = 0x004AAB68U;
 constexpr std::uintptr_t kCandidateCursor = 0x004B2C34U;
+constexpr std::uintptr_t kSecondaryCandidates = 0x004AC748U;
+constexpr std::uintptr_t kSelectedCandidate = 0x004B2C28U;
 constexpr std::uint32_t kUnitRecordBase = 0x004B2C50U;
 constexpr std::uint32_t kUnitRecordStride = 0x24U;
 constexpr std::uint32_t kRangeMapOffset = 0x12C0U;
@@ -95,6 +97,20 @@ std::uintptr_t __cdecl default_append_candidate(
   return *cursor;
 }
 
+void __cdecl default_reset_candidates(bool reset) noexcept {
+  if (reset) {
+    *reinterpret_cast<std::uintptr_t*>(kCandidateCursor) = kSecondaryCandidates;
+  }
+}
+
+const std::uint8_t* __cdecl default_secondary_candidates() noexcept {
+  return reinterpret_cast<const std::uint8_t*>(kSecondaryCandidates);
+}
+
+std::uint8_t __cdecl default_selected_candidate() noexcept {
+  return *reinterpret_cast<const std::uint8_t*>(kSelectedCandidate);
+}
+
 const std::uint8_t* __cdecl default_neighbor_coordinates(
     const std::uint8_t* position, std::uint32_t direction) noexcept {
   return action_neighbor_coordinates_4359f5(position, direction);
@@ -120,6 +136,12 @@ constexpr ActionTileWalkDependencies kDefaultDependencies = {
     &default_neighbor_coordinates,
     &default_copy_pair,
     &action_write_range_tile_437a04,
+    &action_write_direct_neighbors_437bfa,
+    &action_write_diagonal_neighbors_437c7a,
+    &action_write_entire_map_437ce9,
+    &default_reset_candidates,
+    &default_secondary_candidates,
+    &default_selected_candidate,
 };
 
 ActionTileWalkDependencies dependencies = kDefaultDependencies;
@@ -223,6 +245,187 @@ void __cdecl action_write_entire_map_437ce9(
     for (std::uint8_t x = 0; x < width; ++x) {
       (void)hooks.write_range_tile(x, y, marker, flag_byte, blocked_byte);
     }
+  }
+}
+
+std::uint8_t __fastcall action_expand_range_shape_436586(
+    const void* object, void*, const std::uint8_t* position,
+    std::uint32_t mode, std::uint8_t flags,
+    std::uint8_t blocked) noexcept {
+  const auto mode_byte = static_cast<std::uint8_t>(mode);
+  if (mode_byte == kEmpty) return kEmpty;
+
+  auto& hooks = action_tile_walk_dependencies();
+  if (blocked == 0U) hooks.reset_candidates(true);
+
+  const auto* const object_bytes =
+      static_cast<const std::uint8_t*>(object);
+  const auto marker = object_bytes[4];
+  const auto x = position[0];
+  const auto y = position[1];
+  const auto write = [&](int delta_x, int delta_y) {
+    (void)hooks.write_range_tile(
+        static_cast<std::uint8_t>(x + delta_x),
+        static_cast<std::uint8_t>(y + delta_y),
+        marker, flags, blocked);
+  };
+
+  if ((flags & 1U) != 0U) write(0, 0);
+
+  switch (mode_byte & 0x7fU) {
+    case 0:
+      hooks.write_direct_neighbors(position, flags, blocked, marker);
+      break;
+    case 1:
+      hooks.write_direct_neighbors(position, flags, blocked, marker);
+      hooks.write_diagonal_neighbors(position, flags, blocked, marker);
+      break;
+    case 2:
+      hooks.write_diagonal_neighbors(position, flags, blocked, marker);
+      write(-2, 0); write(+2, 0); write(0, -2); write(0, +2);
+      break;
+    case 3:
+      hooks.write_diagonal_neighbors(position, flags, blocked, marker);
+      for (int index = 0; index < 3; ++index) {
+        write(-1 + index, -2);
+        write(-1 + index, +2);
+      }
+      for (int index = 0; index < 3; ++index) {
+        write(+2, -1 + index);
+        write(-2, -1 + index);
+      }
+      write(-3, 0); write(+3, 0); write(0, -3); write(0, +3);
+      break;
+    case 4:
+      hooks.write_diagonal_neighbors(position, flags, blocked, marker);
+      for (int index = 0; index < 3; ++index) {
+        write(-1 + index, -2);
+        write(-1 + index, +2);
+      }
+      for (int index = 0; index < 3; ++index) {
+        write(+2, -1 + index);
+        write(-2, -1 + index);
+      }
+      for (int index = 0; index < 3; ++index) {
+        write(-1 + index, -3);
+        write(-1 + index, +3);
+      }
+      for (int index = 0; index < 3; ++index) {
+        write(+3, -1 + index);
+        write(-3, -1 + index);
+      }
+      write(-2, -2); write(+2, +2); write(+2, -2); write(-2, +2);
+      write(-4, 0); write(+4, 0); write(0, -4); write(0, +4);
+      break;
+    case 5:
+      hooks.write_direct_neighbors(position, flags, blocked, marker);
+      write(-2, 0); write(+2, 0); write(0, -2); write(0, +2);
+      break;
+    case 6:
+      hooks.write_direct_neighbors(position, flags, blocked, marker);
+      hooks.write_diagonal_neighbors(position, flags, blocked, marker);
+      write(-2, 0); write(+2, 0); write(0, -2); write(0, +2);
+      break;
+    case 7:
+      for (int delta_y = -4; delta_y < 5; ++delta_y) {
+        for (int delta_x = -4; delta_x < 5; ++delta_x) {
+          if ((delta_y < 0 ? -delta_y : delta_y) +
+                  (delta_x < 0 ? -delta_x : delta_x) == 4) {
+            write(delta_x, delta_y);
+          }
+        }
+      }
+      break;
+    case 8:
+      for (int delta_y = -4; delta_y < 5; ++delta_y) {
+        for (int delta_x = -4; delta_x < 5; ++delta_x) {
+          if ((delta_y < 0 ? -delta_y : delta_y) +
+                  (delta_x < 0 ? -delta_x : delta_x) == 4) {
+            write(delta_x, delta_y);
+          }
+        }
+      }
+      for (int delta_y = -5; delta_y < 6; ++delta_y) {
+        for (int delta_x = -5; delta_x < 6; ++delta_x) {
+          if ((delta_y < 0 ? -delta_y : delta_y) +
+                  (delta_x < 0 ? -delta_x : delta_x) == 5) {
+            write(delta_x, delta_y);
+          }
+        }
+      }
+      break;
+    case 9:
+      write(-2, 0); write(+2, 0); write(0, -2); write(0, +2);
+      break;
+    case 10:
+      hooks.write_entire_map(marker, flags, blocked);
+      break;
+    case 11:
+      break;
+    case 12:
+      hooks.write_direct_neighbors(position, flags, blocked, marker);
+      hooks.write_diagonal_neighbors(position, flags, blocked, marker);
+      for (int index = 0; index < 3; ++index) {
+        write(-1 + index, -2);
+        write(-1 + index, +2);
+      }
+      for (int index = 0; index < 3; ++index) {
+        write(+2, -1 + index);
+        write(-2, -1 + index);
+      }
+      write(-3, 0); write(+3, 0); write(0, -3); write(0, +3);
+      break;
+    case 13:
+      hooks.write_direct_neighbors(position, flags, blocked, marker);
+      hooks.write_diagonal_neighbors(position, flags, blocked, marker);
+      for (int index = 0; index < 3; ++index) {
+        write(-1 + index, -2);
+        write(-1 + index, +2);
+      }
+      for (int index = 0; index < 3; ++index) {
+        write(+2, -1 + index);
+        write(-2, -1 + index);
+      }
+      for (int index = 0; index < 3; ++index) {
+        write(-1 + index, -3);
+        write(-1 + index, +3);
+      }
+      for (int index = 0; index < 3; ++index) {
+        write(+3, -1 + index);
+        write(-3, -1 + index);
+      }
+      write(-2, -2); write(+2, +2); write(+2, -2); write(-2, +2);
+      write(-4, 0); write(+4, 0); write(0, -4); write(0, +4);
+      break;
+    case 14:
+      for (int index = 0; index < 3; ++index) {
+        write(-3, -1 + index);
+        write(+3, -1 + index);
+        write(-1 + index, -3);
+        write(-1 + index, +3);
+      }
+      break;
+    case 15:
+      for (int index = 0; index < 5; ++index) {
+        write(-2 + index, -3);
+        write(-2 + index, +3);
+        write(-3, -2 + index);
+        write(+3, -2 + index);
+      }
+      break;
+    default:
+      break;
+  }
+
+  if (blocked != 0U) return kEmpty;
+  (void)hooks.append_candidate(kEmpty);
+  auto result = kEmpty;
+  for (const std::uint8_t* candidate = hooks.secondary_candidates();;
+       ++candidate) {
+    const auto value = *candidate;
+    if (value == kEmpty) return result;
+    result = value;
+    if (value == hooks.selected_candidate()) return result;
   }
 }
 

@@ -16,11 +16,20 @@ using ActionTileAppendCandidateEntry = std::uintptr_t (__cdecl*)(
     std::uint8_t candidate) noexcept;
 using ActionTileNeighborEntry = const std::uint8_t* (__cdecl*)(
     const std::uint8_t* position, std::uint32_t direction) noexcept;
+using ActionTileDirectionEntry = void (__cdecl*)(
+    const std::uint8_t* position, std::uint8_t flags,
+    std::uint8_t blocked, std::uint8_t marker) noexcept;
 using ActionTilePairCopyEntry = std::uint8_t* (__cdecl*)(
     std::uint8_t* destination, const std::uint8_t* source) noexcept;
 using ActionTileRangeEntry = std::uint8_t (__cdecl*)(
     std::uint8_t x, std::uint8_t y, std::uint8_t marker,
     std::uint32_t flags, std::uint8_t blocked) noexcept;
+using ActionTileEntireMapEntry = void (__cdecl*)(
+    std::uint8_t marker, std::uint32_t flags,
+    std::uint32_t blocked) noexcept;
+using ActionTileCandidateResetEntry = void (__cdecl*)(bool reset) noexcept;
+using ActionTileCandidateListEntry = const std::uint8_t* (__cdecl*)() noexcept;
+using ActionTileSelectedCandidateEntry = std::uint8_t (__cdecl*)() noexcept;
 
 struct ActionTileWalkDependencies {
   ActionTileDimensionEntry map_width;
@@ -35,6 +44,12 @@ struct ActionTileWalkDependencies {
   ActionTileNeighborEntry neighbor_coordinates;
   ActionTilePairCopyEntry copy_pair;
   ActionTileRangeEntry write_range_tile;
+  ActionTileDirectionEntry write_direct_neighbors;
+  ActionTileDirectionEntry write_diagonal_neighbors;
+  ActionTileEntireMapEntry write_entire_map;
+  ActionTileCandidateResetEntry reset_candidates;
+  ActionTileCandidateListEntry secondary_candidates;
+  ActionTileSelectedCandidateEntry selected_candidate;
 };
 
 ActionTileWalkDependencies& action_tile_walk_dependencies() noexcept;
@@ -63,5 +78,12 @@ void __cdecl action_write_diagonal_neighbors_437c7a(
 void __cdecl action_write_entire_map_437ce9(
     std::uint8_t marker, std::uint32_t flags,
     std::uint32_t blocked) noexcept;
+
+// Native function 0x00436586. Expand one of the sixteen native range shapes,
+// initialize or append to the secondary candidate list, and return the first
+// candidate matching the selected candidate byte.
+std::uint8_t __fastcall action_expand_range_shape_436586(
+    const void* object, void* unused_edx, const std::uint8_t* position,
+    std::uint32_t mode, std::uint8_t flags, std::uint8_t blocked) noexcept;
 
 }  // namespace caocao::native

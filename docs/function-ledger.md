@@ -271,6 +271,7 @@
 | `0x00437BFA` | Expand the four direct neighbor directions through the native coordinate helper and forward the original range-writer arguments | `action_write_direct_neighbors_437bfa` | `differential-verified` |
 | `0x00437C7A` | Expand the four diagonal neighbor directions through the recovered offset table and preserve native call order | `action_write_diagonal_neighbors_437c7a` | `differential-verified` |
 | `0x00437CE9` | Sweep the complete map in native y-major and x-minor order, forwarding only the low byte of each argument | `action_write_entire_map_437ce9` | `differential-verified` |
+| `0x00436586` | Expand one of sixteen native range shapes, manage the secondary candidate list, and preserve the selected-or-last-candidate return behavior | `action_expand_range_shape_436586` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -1014,3 +1015,12 @@ expand the four direct and four diagonal directions in native order.
 of its three arguments. Thirteen native snapshots verify bounds checks, buffer
 offsets, callback order, low-byte arguments, candidate appends, return values,
 the full-map sweep and zero-size maps.
+
+The range-expansion function `0x00436586` adds one differential-verified
+function. It reproduces all sixteen jump-table shapes in native order, masks the
+mode to seven bits, ignores the high mode bit after validation, writes the
+center only when flag bit zero is set, resets the secondary candidate list only
+for the non-blocked path, and appends the sentinel before scanning. The native
+trace proved that a sentinel with no matching target returns the last examined
+candidate; an empty list returns `0xFF`. Twenty-one snapshots cover every shape,
+the center path, invalid mode, candidate hit and candidate miss.

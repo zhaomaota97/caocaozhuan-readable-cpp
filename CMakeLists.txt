@@ -624,6 +624,12 @@ if(BUILD_TESTING)
   add_test(NAME action_tile_walk
     COMMAND action_tile_walk_test)
 
+  add_executable(action_range_expansion_test
+    tests/action_range_expansion_test.cpp)
+  target_link_libraries(action_range_expansion_test PRIVATE caocao_core)
+  add_test(NAME action_range_expansion
+    COMMAND action_range_expansion_test)
+
   add_executable(action_expand_candidates_probe
     tests/support/action_expand_candidates_probe.cpp)
   target_link_libraries(action_expand_candidates_probe PRIVATE caocao_core)
