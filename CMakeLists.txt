@@ -12,6 +12,7 @@ add_library(caocao_core
   src/native/action_candidate_aggregate.cpp
   src/native/action_tile_bonus.cpp
   src/native/action_record_variant.cpp
+  src/native/action_record_state.cpp
   src/native/action_neighbor_relation.cpp
   src/native/action_path_search.cpp
   src/native/action_tile_walk.cpp
@@ -655,6 +656,12 @@ if(BUILD_TESTING)
   add_executable(action_cost_test tests/action_cost_test.cpp)
   target_link_libraries(action_cost_test PRIVATE caocao_core)
   add_test(NAME action_cost COMMAND action_cost_test)
+
+  add_executable(action_record_state_test
+    tests/action_record_state_test.cpp)
+  target_link_libraries(action_record_state_test PRIVATE caocao_core)
+  add_test(NAME action_record_state
+    COMMAND action_record_state_test)
 
   add_executable(action_expand_candidates_probe
     tests/support/action_expand_candidates_probe.cpp)

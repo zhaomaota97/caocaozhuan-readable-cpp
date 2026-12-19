@@ -1060,3 +1060,14 @@ It resolves the unit class through `0x0043B470`, rejects classes at or above
 row, and always checks marker `0x22` for valid classes. A present marker changes
 every value except `0xFF` to one. Eight native snapshots cover the class bounds,
 high-bit action masking, unavailable values and marker behavior.
+
+The action-record-state functions add four differential-verified entries.
+`0x00407818` maps classes `0x10` and `0x11` to one, class `0x2B` to four, and
+otherwise falls back to marker `0x2B`. `0x0043F917` resolves the selected
+action record and calls that function while discarding its result. `0x0043F935`
+preserves state zero and `0xFF` but stores and returns `0xFF` for every other
+value. `0x0043F98E` updates one of six direction-state bytes at offsets
+`0x18..0x1D` with the native zero-to-three, exact-three, above-three and
+enabled-flag mappings, ignoring indexes above five. Twenty-one native snapshots
+compare return values, resulting state, the complete object and ordered
+dependency calls.

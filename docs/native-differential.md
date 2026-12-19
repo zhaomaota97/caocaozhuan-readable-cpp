@@ -1209,3 +1209,24 @@ python tools\run_action_cost_differential.py `
 
 The suite passes with output SHA-256
 `1d422a5c3d5663dd37bd09495f1dbd838470484761d53fe8764977093f4c52c2`.
+
+The action-record-state suite isolates `0x00407818`, `0x0043F917`,
+`0x0043F935` and `0x0043F98E` with 21 native snapshots. It replaces the action
+class byte, marker presence and value, state read and state store dependencies,
+then attaches to `0x00407818` to prove that `0x0043F917` invokes it even though
+the result is discarded. Every row compares the return byte, resulting state,
+the complete 64-byte object and the exact ordered dependency trace. Coverage
+includes special classes `0x10`, `0x11` and `0x2B`, marker fallback values,
+state values zero, one, `0xFE` and `0xFF`, all six direction-state selectors,
+both enabled-flag paths, negative truth values and indexes above five:
+
+```powershell
+python tools\run_action_record_state_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_record_state_test.exe `
+  --output verification\native-action-record-state.json
+```
+
+The suite passes with output SHA-256
+`bd4c303522c18f4b7325060a955d8a56f98d5d6615c088dd11440a50e4280683`.

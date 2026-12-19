@@ -917,3 +917,7 @@ address	state	source	behaviour
 0x00437E2E	differential-verified	src/native/action_path_search.cpp	Build the native greedy four-direction movement path from the second coordinate toward the first with exact cost, budget, adjacency, final-area and reversed direction semantics
 0x00438178	differential-verified	src/native/action_area_fill.cpp	Recursively add block-map weight only to empty cells for eligible units at the coordinate or an empty tile, while preserving the repeated class gate and native depth-dependent decrement
 0x0043F7CF	differential-verified	src/native/action_cost.cpp	Select movement cost from the acting unit's class row with a low-byte action index, return 0xFF for classes at least 0x1B, and replace any defined cost with one under action-record marker 0x22
+0x00407818	differential-verified	src/native/action_record_state.cpp	Map action-record classes 0x10 and 0x11 to one and class 0x2B to four, otherwise return marker 0x2B when present or zero
+0x0043F917	differential-verified	src/native/action_record_state.cpp	Resolve the selected action record from the unit's first dword and invoke the special-class function while discarding its return value
+0x0043F935	differential-verified	src/native/action_record_state.cpp	Preserve action-record state zero and 0xFF, otherwise store 0xFF and return it
+0x0043F98E	differential-verified	src/native/action_record_state.cpp	Update one of six direction-state bytes by index with the exact current-value ranges and enabled-flag mapping, ignoring indexes above five
