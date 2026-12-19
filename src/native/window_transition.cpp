@@ -1,5 +1,7 @@
 #include <caocao/native/window_transition.hpp>
 
+#include <caocao/native/bitmap_surface.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -69,12 +71,13 @@ void __cdecl default_begin_visible_462bde(void*) noexcept {
 void __cdecl default_end_visible_462cf4(void*) noexcept {
 }
 
-std::int32_t __cdecl default_initialize_surface_409b08(
-    void*, void*) noexcept {
-  return 0;
+void* __cdecl default_initialize_surface_409b08(
+    void* object, void* device_context) noexcept {
+  return initialize_surface_bitmap_409b08(object, device_context);
 }
 
-void __cdecl default_destroy_surface_40a51c(void*) noexcept {
+void* __cdecl default_refresh_surface_40a51c(void* object) noexcept {
+  return refresh_surface_bitmap_40a51c(object);
 }
 
 WindowTransitionDependencies dependencies{
@@ -92,7 +95,7 @@ WindowTransitionDependencies dependencies{
     &default_begin_visible_462bde,
     &default_end_visible_462cf4,
     &default_initialize_surface_409b08,
-    &default_destroy_surface_40a51c,
+    &default_refresh_surface_40a51c,
 };
 
 alignas(8) std::uint8_t transition_window_storage_4b6a98[0x10c]{};
@@ -150,7 +153,7 @@ void reset_window_transition_dependencies() noexcept {
       &default_begin_visible_462bde,
       &default_end_visible_462cf4,
       &default_initialize_surface_409b08,
-      &default_destroy_surface_40a51c,
+      &default_refresh_surface_40a51c,
   };
 }
 
@@ -198,7 +201,7 @@ void release_window_surface_463111(void* object) noexcept {
   store_u32(subobject(object, 0x0cU), remaining);
   void* const window = object_window(object);
   if (remaining == 0U && dependencies.is_window(window) != 0) {
-    dependencies.destroy_surface_40a51c(subobject(object, 0x10U));
+    (void)dependencies.refresh_surface_40a51c(subobject(object, 0x10U));
     (void)dependencies.invalidate_rect(window, nullptr, 0);
     (void)dependencies.update_window(window);
     return;

@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 
 add_library(caocao_core
+  src/native/bitmap_surface.cpp
   src/native/action_chance.cpp
   src/native/action_area_fill.cpp
   src/native/action_cost.cpp
@@ -1058,6 +1059,16 @@ if(BUILD_TESTING)
   add_executable(window_transition_probe
     tests/support/window_transition_probe.cpp)
   target_link_libraries(window_transition_probe PRIVATE caocao_core)
+
+  add_executable(bitmap_surface_test tests/bitmap_surface_test.cpp)
+  target_link_libraries(bitmap_surface_test PRIVATE caocao_core)
+  target_compile_definitions(bitmap_surface_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME bitmap_surface COMMAND bitmap_surface_test)
+
+  add_executable(bitmap_surface_probe
+    tests/support/bitmap_surface_probe.cpp)
+  target_link_libraries(bitmap_surface_probe PRIVATE caocao_core)
 
   add_executable(render_frame_counter_test tests/render_frame_counter_test.cpp)
   target_link_libraries(render_frame_counter_test PRIVATE caocao_core)

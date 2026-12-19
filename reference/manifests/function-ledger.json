@@ -14127,8 +14127,8 @@
         "bytes": 82,
         "calleeCount": 3,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/bitmap_surface.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_004096a0"
       },
       {
@@ -14181,8 +14181,8 @@
         "bytes": 101,
         "calleeCount": 2,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/bitmap_surface.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00409b08"
       },
       {
@@ -14334,8 +14334,8 @@
         "bytes": 110,
         "calleeCount": 5,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/bitmap_surface.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0040a51c"
       },
       {

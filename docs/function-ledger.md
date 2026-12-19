@@ -2,6 +2,9 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x004096A0` | Query `GetDeviceCaps` capability 12 and create/delete a temporary `DISPLAY` DC only when the caller supplied no DC, without adding a failure check | `display_bit_depth_4096a0` | `differential-verified` |
+| `0x00409B08` | Reject null bitmap metadata or bits without changing the object, otherwise delete the old native bitmap and create/store a DIB bitmap | `initialize_surface_bitmap_409b08` | `differential-verified` |
+| `0x0040A51C` | Create a temporary `DISPLAY` DC, compare the full 32-bit queried depth with the header's 16-bit bit count, rebuild through the matching native path, delete the DC and return the stored handle | `refresh_surface_bitmap_40a51c` | `differential-verified` |
 | `0x0045C085` | Store the selected session command and enable dialog item one only when the selection is not `0xFF` and the native two-thirds progress threshold is met | `set_session_selection_45c085` | `differential-verified` |
 | `0x0045C528` | Attach a non-null dialog window and enable item one only when both the progress field is nonzero and its native two-thirds threshold is met | `attach_session_dialog_window_45c528` | `differential-verified` |
 | `0x0045D275` | Send command one through the native `WM_COMMAND` message target with explicit zero loop and notification fields | `send_session_previous_command_45d275` | `differential-verified` |
@@ -37,7 +40,7 @@
 | `0x00462D7C` | Run the first-visible initialization only when the main and visibility windows are valid and the activation count is zero, then increment that count | `retain_window_activation_462d7c` | `differential-verified` |
 | `0x00462DC9` | Decrement the activation count, run the exact zero-result cleanup with a valid window and clamp only a negative result to zero | `release_window_activation_462dc9` | `differential-verified` |
 | `0x0046308D` | Run first-surface initialization with `GetDC`, `409B08`, `ReleaseDC`, invalidation and update, then increment the surface count | `retain_window_surface_46308d` | `differential-verified` |
-| `0x00463111` | Decrement the surface count, destroy the surface and refresh on an exact zero result with a valid window, and clamp only negatives | `release_window_surface_463111` | `differential-verified` |
+| `0x00463111` | Decrement the surface count, rebuild the bitmap surface and refresh the window on an exact zero result with a valid window, and clamp only negatives | `release_window_surface_463111` | `differential-verified` |
 | `0x00475EFA` | Release three string subobjects and two secondary subobjects at the exact native offsets and in order | `release_transition_object_475efa` | `differential-verified` |
 | `0x00475F45` | Guard lock and unlock with independent `IsWindow` calls, surround three string deactivations, and finish with two secondary deactivations | `flush_transition_object_475f45` | `differential-verified` |
 | `0x0040CC65` | Decode the native 654-byte serialized unit record into the fixed object layout and return the first byte beyond the input | `decode_serialized_unit_record_40cc65` | `differential-verified` |

@@ -131,17 +131,20 @@ inline void __cdecl record_end_visible(void*) noexcept {
   context().trace += "end462cf4;";
 }
 
-inline std::int32_t __cdecl record_initialize_surface(
+inline void* __cdecl record_initialize_surface(
     void* surface_object, void* device_context) noexcept {
   context().trace += "init409b08=" + hex32(method_offset(surface_object)) +
       ':' + hex32(static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(device_context))) + ';';
-  return 0x42424242;
+  return reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(0x42424242U));
 }
 
-inline void __cdecl record_destroy_surface(void* surface_object) noexcept {
-  context().trace += "destroy40a51c=" + hex32(method_offset(surface_object)) +
+inline void* __cdecl record_refresh_surface(void* surface_object) noexcept {
+  context().trace += "refresh40a51c=" + hex32(method_offset(surface_object)) +
       ';';
+  return reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(0x43434343U));
 }
 
 inline std::vector<Vector> load_vectors(const std::string& path) {
@@ -236,7 +239,7 @@ inline std::string run(const Vector& vector) {
       &record_begin_visible,
       &record_end_visible,
       &record_initialize_surface,
-      &record_destroy_surface,
+      &record_refresh_surface,
   };
 
   if (vector.operation == 0x475efaU) {

@@ -127,13 +127,14 @@ const initializeSurface = new NativeCallback((surfaceObject, deviceContext) => {
       hex32(deviceContext.toUInt32()) + ';';
   return 0x42424242;
 }, 'int', ['pointer', 'pointer'], 'thiscall');
-const destroySurface = new NativeCallback(surfaceObject => {
-  trace += 'destroy40a51c=' + hex32(methodOffset(surfaceObject)) + ';';
-}, 'void', ['pointer'], 'thiscall');
+const refreshSurface = new NativeCallback(surfaceObject => {
+  trace += 'refresh40a51c=' + hex32(methodOffset(surfaceObject)) + ';';
+  return 0x43434343;
+}, 'int', ['pointer'], 'thiscall');
 
 keepAlive.push(isWindow, isWindowVisible, lockWindow, getDeviceContext,
                releaseDeviceContext, invalidateRect, updateWindow,
-               beginVisible, endVisible, initializeSurface, destroySurface);
+               beginVisible, endVisible, initializeSurface, refreshSurface);
 muteNativeAudioImports();
 replaceIat('IsWindow', isWindow);
 replaceIat('IsWindowVisible', isWindowVisible);
@@ -145,7 +146,7 @@ replaceIat('UpdateWindow', updateWindow);
 Interceptor.replace(address(0x462bde), beginVisible);
 Interceptor.replace(address(0x462cf4), endVisible);
 Interceptor.replace(address(0x409b08), initializeSurface);
-Interceptor.replace(address(0x40a51c), destroySurface);
+Interceptor.replace(address(0x40a51c), refreshSurface);
 
 const releaseObject = new NativeFunction(
     address(0x475efa), 'void', ['pointer'], 'thiscall');

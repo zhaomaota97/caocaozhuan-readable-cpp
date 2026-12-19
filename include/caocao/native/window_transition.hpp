@@ -17,8 +17,10 @@ using WindowTransitionInvalidateRectEntry = std::int32_t (__stdcall*)(
 using WindowTransitionUpdateWindowEntry = std::int32_t (__stdcall*)(
     void* window) noexcept;
 using WindowTransitionMethodEntry = void (__cdecl*)(void* object) noexcept;
-using WindowTransitionSurfaceInitializeEntry = std::int32_t (__cdecl*)(
+using WindowTransitionSurfaceInitializeEntry = void* (__cdecl*)(
     void* object, void* device_context) noexcept;
+using WindowTransitionSurfaceRefreshEntry = void* (__cdecl*)(
+    void* object) noexcept;
 
 struct WindowTransitionDependencies {
   WindowTransitionIsWindowEntry is_window;
@@ -35,7 +37,7 @@ struct WindowTransitionDependencies {
   WindowTransitionMethodEntry begin_visible_462bde;
   WindowTransitionMethodEntry end_visible_462cf4;
   WindowTransitionSurfaceInitializeEntry initialize_surface_409b08;
-  WindowTransitionMethodEntry destroy_surface_40a51c;
+  WindowTransitionSurfaceRefreshEntry refresh_surface_40a51c;
 };
 
 WindowTransitionDependencies& window_transition_dependencies() noexcept;
@@ -58,8 +60,9 @@ void release_window_activation_462dc9(void* object) noexcept;
 // window is valid and its counter is zero, refresh the window, then increment.
 void retain_window_surface_46308d(void* object) noexcept;
 
-// Native function 0x00463111. Decrement the surface counter, destroy on an
-// exact zero-to-zero transition when the window is valid, and clamp negatives.
+// Native function 0x00463111. Decrement the surface counter and, on an exact
+// zero-to-zero transition when the window is valid, rebuild the bitmap surface
+// and refresh the window. Only a negative result is clamped back to zero.
 void release_window_surface_463111(void* object) noexcept;
 
 // Native function 0x00475EFA. Invoke three 0x00462D7C releases followed by

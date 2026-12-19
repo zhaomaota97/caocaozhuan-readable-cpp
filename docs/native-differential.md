@@ -1647,7 +1647,7 @@ boundaries are deterministic callbacks while all six reconstructed control
 functions execute normally. Cases cover invisible and visible first activation,
 locked and wrapping activation counts, exact-zero deactivation, negative count
 clamping, first surface initialization with the complete GDI call order,
-locked and invalid acquisitions, exact-zero surface destruction and all
+locked and invalid acquisitions, exact-zero surface rebuilding and all
 five-method release/flush orderings. Every row compares the complete ordered
 call trace and full post-call object CRC. Run it with:
 
@@ -1660,4 +1660,26 @@ python tools\run_window_transition_differential.py `
 ```
 
 This suite passes with output SHA-256
-`158ef196190ea21f46b6d701cebdea3c5ebecf88ef639d927a271f73d92e9b68`.
+`cb61882bb50b3e3d98ab6abc6777ff28a3f86abeafbaa6d782879816c4c43b18`.
+
+The bitmap-surface suite verifies `0x004096A0`, `0x00409B08` and
+`0x0040A51C` with fifteen native snapshots. GDI calls and the two deeper
+bitmap-rebuild boundaries are deterministic recording callbacks while the
+three target functions execute normally. Cases cover supplied, created and
+failed display DCs; null header and bit metadata; absent and present old
+bitmaps; successful and failed DIB creation; null metadata refresh; matching
+and mismatching depth; and the full-width comparison in which a high nonzero
+32-bit depth must not compare equal to its low 16 bits. Every row compares the
+ordered call trace, returned handle and complete post-call surface CRC. Run it
+with:
+
+```powershell
+python tools\run_bitmap_surface_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\bitmap_surface_probe.exe `
+  --output verification\bitmap-surface.json
+```
+
+This suite passes with output SHA-256
+`210b76526606653c69c2978ba51a706977a7bd21593a4768bbb8f705c34a31c9`.
