@@ -1511,3 +1511,25 @@ python tools\run_session_dialog_ui_differential.py `
 
 This suite passes with output SHA-256
 `8aa98edc3231e0b9059aefc5e98259293b43b6c703c4b0ff7456d5ecc2b05466`.
+
+The indexed-palette-blend suite isolates `0x0042FD5A` with fourteen native
+snapshots. Each row supplies deterministic `0x300`-byte palette and
+`0x1000`-byte reverse-lookup tables, then compares the complete destination
+buffer and both post-call tables. Cases cover the zero-blend mask mapping,
+optional mask palettes, the `factor == 0 && blend == 0x10` full-copy path,
+both brightness modes, zero-weight output, all-zero masks, low-nibble masks and
+high-weight 32-bit wraparound. The high-weight vectors caught a native detail
+that is easy to miss: the intermediate shifted result is narrowed to 8 bits
+before the `> 15` clamp. Saturating the full 32-bit result produces different
+palette indices and therefore different pixels. Run it with:
+
+```powershell
+python tools\run_palette_blend_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\palette_blend_probe.exe `
+  --output verification\palette-blend.json
+```
+
+This suite passes with output SHA-256
+`227506170ad4a950e342ae5381e7c43731fff78fe504e72837f026412433f1af`.

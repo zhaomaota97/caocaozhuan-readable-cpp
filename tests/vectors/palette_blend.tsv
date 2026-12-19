@@ -1,0 +1,15 @@
+case	width	height	blend_amount	mode	factor	use_optional_palette	palette_seed	lookup_seed	mask_seed	mask_pattern	source_seed
+mask-zero-copy	4	3	00	0	0	0	11	27	33	1	55
+mask-zero-optional-copy	5	2	00	0	0	1	12	28	34	1	56
+full-copy-factor-zero	3	3	10	0	0	0	13	29	35	2	57
+mode-zero-mix	6	4	0B	0	6	0	14	2A	36	1	58
+mode-nonzero-mix	6	4	0C	1	7	0	15	2B	37	1	59
+optional-palette-mix	4	5	0D	1	5	1	16	2C	38	2	5A
+all-zero-mask	7	2	0F	0	0	0	17	2D	39	0	5B
+low-nibble-mask	5	5	0E	0	1	0	18	2E	3A	3	5C
+high-mask-stress	4	4	FF	1	FF	0	19	2F	3B	4	5D
+single-pixel	1	1	10	0	0	0	1A	30	3C	2	5E
+stress-single-source-d4	1	1	FF	1	FF	0	19	2F	7F	2	D1
+stress-single-source-9f	1	1	FF	1	FF	0	19	2F	7F	2	9C
+stress-prefix-five	5	1	FF	1	FF	0	19	2F	7F	2	5D
+stress-zero-prefix-five	5	1	FF	1	FF	0	19	2F	7F	4	5D

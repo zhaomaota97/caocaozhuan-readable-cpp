@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "palette-blend",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4a16e8c150b987392af2d5f4ea56b1bbc39d54b5329b0f6c310cd871bf01d835",
+  "vectorCount": 14,
+  "outputSha256": "227506170ad4a950e342ae5381e7c43731fff78fe504e72837f026412433f1af",
+  "functions": [
+    "0x0042FD5A"
+  ]
+}

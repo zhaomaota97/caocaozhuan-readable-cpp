@@ -315,16 +315,17 @@ void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
 
 void render_shaded_bitmap_43030e(
     std::int32_t x, std::int32_t y, std::uint32_t width,
-    std::int32_t height, const std::uint8_t* bitmap,
-    std::uint8_t* source, std::uint8_t* mask, std::uint32_t ignored_mode,
-    std::uint8_t value_0b, std::int32_t value_00, std::uint8_t* optional,
-    std::uint8_t value_06) noexcept {
+    std::int32_t height, const std::uint8_t* mask,
+    std::uint8_t* source, std::uint8_t* destination,
+    std::uint32_t ignored_mode, std::uint8_t blend_amount,
+    std::int32_t mode, std::uint8_t* optional_palette,
+    std::uint8_t factor) noexcept {
   (void)ignored_mode;
   dependencies.shade_palette(
-      width, height, bitmap, source, mask, value_0b, value_00, optional,
-      value_06);
+      width, height, mask, source, destination, blend_amount, mode,
+      optional_palette, factor);
   dependencies.configure_surface(0U, 0U, 0U);
-  dependencies.draw_bitmap(x, y, width, height, mask);
+  dependencies.draw_bitmap(x, y, width, height, destination);
 }
 
 }  // namespace caocao::native

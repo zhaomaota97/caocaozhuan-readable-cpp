@@ -51,6 +51,7 @@ add_library(caocao_core
   src/native/mci_audio.cpp
   src/native/memory_copy.cpp
   src/native/native_object.cpp
+  src/native/palette_blend.cpp
   src/native/pixel_operations.cpp
   src/native/record_validation.cpp
   src/native/runtime_primitives.cpp
@@ -1002,6 +1003,16 @@ if(BUILD_TESTING)
   add_executable(session_dialog_ui_probe
     tests/support/session_dialog_ui_probe.cpp)
   target_link_libraries(session_dialog_ui_probe PRIVATE caocao_core)
+
+  add_executable(palette_blend_test tests/palette_blend_test.cpp)
+  target_link_libraries(palette_blend_test PRIVATE caocao_core)
+  target_compile_definitions(palette_blend_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME palette_blend COMMAND palette_blend_test)
+
+  add_executable(palette_blend_probe
+    tests/support/palette_blend_probe.cpp)
+  target_link_libraries(palette_blend_probe PRIVATE caocao_core)
 
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)

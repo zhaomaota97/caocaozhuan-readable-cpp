@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand thirty-nine of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 1,996
+One thousand forty-four of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 1,991
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -95,12 +95,14 @@ map a selected unit or drawable entry into the native seven-column grid. It
 covers found and missing entries for both column and row coordinate helpers,
 including the native unsigned wrapping of the `0xFF` miss result.
 
-The session-dialog-UI suite adds fifteen differential-verified functions for
+The session-dialog-UI path adds sixteen differential-verified functions for
 selection enablement, dialog attachment, previous/next commands, the
 commander-count status line, selection activation and the two-stage hover state
 machine, complete item-render and unit-refresh orchestration, plus both
 grid-mapped unit bitmap drawing paths, the shaded-bitmap state transition and
-the complete session-entry renderer.
+the complete session-entry renderer. The underlying indexed-palette blend at
+`0x0042FD5A` is verified separately against the native fixed palettes and the
+complete reverse-lookup table, including the original narrow-before-clamp order.
 Its 49 native
 snapshots compare dialog-item and enable calls, all `WM_COMMAND` arguments, the
 formatted label buffer, threshold boundaries, capture ownership, changed-region
