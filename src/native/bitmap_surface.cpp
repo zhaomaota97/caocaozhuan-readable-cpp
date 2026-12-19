@@ -430,6 +430,38 @@ void shade_palette_bitmap_4306aa(std::uint8_t* pixels,
   }
 }
 
+void grayscale_palette_bitmap_43087a(std::uint8_t* pixels,
+    std::int32_t width, std::int32_t height) noexcept {
+  auto& state = palette_blend_state();
+  const auto* palette = state.palette_497770.data();
+  const std::uint32_t count = static_cast<std::uint32_t>(width) *
+                              static_cast<std::uint32_t>(height);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    const auto pixel = pixels[index];
+    if (pixel == 0U) continue;
+    const std::size_t offset = static_cast<std::size_t>(pixel) * 3U;
+    const auto sum = static_cast<std::uint8_t>(
+        static_cast<std::uint32_t>(palette[offset]) + palette[offset + 1U] +
+        palette[offset + 2U]);
+    const std::uint32_t average = static_cast<std::uint32_t>(sum) / 3U;
+    const std::uint32_t lookup_index =
+        average + average * 0x10U + average * 0x100U;
+    pixels[index] = state.lookup_4b1b28[lookup_index];
+  }
+}
+
+void checkerboard_fill_bitmap_430948(std::uint8_t* pixels,
+    std::uint32_t width, std::uint32_t height, std::int32_t clear,
+    std::uint8_t fill) noexcept {
+  for (std::uint32_t y = 0; y < height; ++y) {
+    for (std::uint32_t x = 0; x < width; ++x) {
+      if ((x & 1U) != (y & 1U)) continue;
+      const std::uint32_t index = y * width + x;
+      pixels[index] = clear != 0 ? 0U : (pixels[index] != 0U ? fill : 0U);
+    }
+  }
+}
+
 std::int32_t __fastcall shade_surface_palette_40aa39(
     void* surface, std::uint32_t color, std::int32_t mode) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(surface);

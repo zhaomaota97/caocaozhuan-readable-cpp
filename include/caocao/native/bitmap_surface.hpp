@@ -232,6 +232,17 @@ void shade_palette_bitmap_4306aa(std::uint8_t* pixels,
     std::uint8_t green, std::uint8_t red, std::uint8_t transparent,
     std::int32_t mode) noexcept;
 
+// Native function 0x0043087A. Replace each nonzero palette index with the
+// reverse-palette entry for its byte-wrapped average RGB component.
+void grayscale_palette_bitmap_43087a(std::uint8_t* pixels,
+    std::int32_t width, std::int32_t height) noexcept;
+
+// Native function 0x00430948. Fill one parity of a row-major indexed bitmap,
+// preserving zero source pixels when requested unless the clear mode is active.
+void checkerboard_fill_bitmap_430948(std::uint8_t* pixels,
+    std::uint32_t width, std::uint32_t height, std::int32_t clear,
+    std::uint8_t fill) noexcept;
+
 // Native function 0x0040AA39. Normalize the requested colour, then either
 // proportionally scale every palette entry of an initialized surface or use the
 // low-depth bitmap shader when palette entry 0x12 exceeds 0x0E.

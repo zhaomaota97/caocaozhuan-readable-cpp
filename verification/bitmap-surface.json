@@ -3,9 +3,9 @@
   "suite": "bitmap-surface",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "75d9b5f55303c55eedae50cb064a5083c8e88ac685ab1e6de14ca49bd0f35db1",
-  "vectorCount": 134,
-  "outputSha256": "391b820fb9eb86fd6a67a25648f87718c51a35d0b620d68dc92a12ad305a4fd6",
+  "cxxProbeSha256": "232f81ae89b3fc3776dfe4bfdea7d978ddc0ea170de89552b3e121569f7bcf4d",
+  "vectorCount": 137,
+  "outputSha256": "63ee5e70afd925b6ec53d0072e6c2d88538d744ab1cf2e6605b68c753d929cb1",
   "functions": [
     "0x004096A0",
     "0x0040971D",
@@ -30,6 +30,8 @@
     "0x0040A58A",
     "0x0040A79D",
     "0x0040AA39",
-    "0x004306AA"
+    "0x004306AA",
+    "0x0043087A",
+    "0x00430948"
   ]
 }

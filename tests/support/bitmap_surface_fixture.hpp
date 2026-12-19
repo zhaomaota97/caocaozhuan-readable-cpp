@@ -601,7 +601,8 @@ inline std::string run(const Vector& vector) {
   const bool raw_initialization = vector.operation == 0x40979dU;
   const bool raw_surface = raw_initialization ||
                            vector.operation == 0x40995fU;
-  const bool palette_shading = vector.operation == 0x4306aaU;
+  const bool palette_shading = vector.operation == 0x4306aaU ||
+                               vector.operation == 0x43087aU;
   const bool surface_shading = vector.operation == 0x40aa39U;
   std::vector<std::uint8_t> header(
       vector.operation == 0x409d6eU || vector.operation == 0x409f80U ||
@@ -683,6 +684,11 @@ inline std::string run(const Vector& vector) {
       palette[index] = static_cast<std::uint8_t>(
           (raw_initialization ? vector.source_seed : vector.output_seed) +
           index * 29U + 13U);
+    }
+    if (vector.operation == 0x43087aU && vector.selector == 3U) {
+      for (std::size_t index = 0; index < palette.size(); ++index) {
+        palette[index] = static_cast<std::uint8_t>(index * 5U + 3U) & 0x0fU;
+      }
     }
     caocao::native::rebuild_reverse_palette_42fcc6(palette.data());
   }
@@ -809,6 +815,15 @@ inline std::string run(const Vector& vector) {
         static_cast<std::uint8_t>(vector.foreground_color >> 16U),
         static_cast<std::uint8_t>(vector.mask_flag),
         static_cast<std::int32_t>(vector.draw_flags));
+  } else if (vector.operation == 0x43087aU) {
+    grayscale_palette_bitmap_43087a(
+        source.data(), static_cast<std::int32_t>(vector.width),
+        static_cast<std::int32_t>(vector.height));
+  } else if (vector.operation == 0x430948U) {
+    checkerboard_fill_bitmap_430948(
+        source.data(), vector.width, vector.height,
+        static_cast<std::int32_t>(vector.draw_flags),
+        static_cast<std::uint8_t>(vector.mask_flag));
   } else if (vector.operation == 0x40aa39U) {
     result = static_cast<std::uint32_t>(shade_surface_palette_40aa39(
         surface.data(), vector.foreground_color,
@@ -901,7 +916,8 @@ inline std::string run(const Vector& vector) {
               " result=" + hex32(result) + " object=" +
               hex32(crc32(surface.data(), surface.size())) + " output=" +
               hex32(raw_crc32(output.data(), compared_output_size));
-  if (vector.operation == 0x4306aaU || vector.operation == 0x40aa39U) {
+  if (vector.operation == 0x4306aaU || vector.operation == 0x43087aU ||
+      vector.operation == 0x430948U || vector.operation == 0x40aa39U) {
     text += " source=" + hex32(raw_crc32(source.data(), source.size()));
   }
   if (raw_surface) {

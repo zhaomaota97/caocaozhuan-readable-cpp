@@ -1672,7 +1672,7 @@ The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,
 `0x00409EEC`, `0x00409F80`, `0x00409FE8`, `0x0040A095`, `0x0040A154`,
 `0x0040A1C2`, `0x0040A28B`, `0x0040A58A`, `0x0040A79D`, `0x0040AA39` and
-`0x004306AA` with 134 native
+`0x004306AA`, `0x0043087A` and `0x00430948` with 137 native
 snapshots. GDI calls and the deeper bitmap, materialization and heap boundaries
 are deterministic recording callbacks while the target functions execute
 normally. Cases cover supplied, created and failed display DCs; null header and
@@ -1725,6 +1725,10 @@ lookup. The surface palette shader covers exact `0x01000000` indexed-colour
 decoding, direct RGB decoding, initialized high-depth palette scaling, a zero
 base-colour fallback, low-depth dispatch when palette entry `0x12` is at least
 `0x0F`, and the no-op low-highlight result.
+The grayscale path covers zero-index preservation, byte-wrapped RGB component
+summation, native division by three and reverse-palette lookup. The checkerboard
+path covers matching x/y parity, row-major indexing, zero-source preservation
+in fill mode and unconditional zeroing in clear mode.
 Every row compares the
 ordered call trace, returned handle or materialization result and the complete
 post-call surface CRC, with process-relative scratch pointers normalized to
@@ -1739,4 +1743,4 @@ python tools\run_bitmap_surface_differential.py `
 ```
 
 This suite passes with output SHA-256
-`391b820fb9eb86fd6a67a25648f87718c51a35d0b620d68dc92a12ad305a4fd6`.
+`63ee5e70afd925b6ec53d0072e6c2d88538d744ab1cf2e6605b68c753d929cb1`.

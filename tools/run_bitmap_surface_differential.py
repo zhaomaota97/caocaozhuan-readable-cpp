@@ -310,6 +310,11 @@ const shadePaletteBitmap = new NativeFunction(
     address(0x4306aa), 'void',
     ['pointer', 'int', 'int', 'uint', 'uint', 'uint', 'uint', 'int'],
     'mscdecl');
+const grayscalePaletteBitmap = new NativeFunction(
+    address(0x43087a), 'void', ['pointer', 'int', 'int'], 'mscdecl');
+const checkerboardFillBitmap = new NativeFunction(
+    address(0x430948), 'void', ['pointer', 'uint', 'uint', 'int', 'uint'],
+    'mscdecl');
 const shadeSurfaceColor = new NativeFunction(
     address(0x40aa39), 'int', ['pointer', 'uint', 'int'], 'thiscall');
 const rebuildReversePalette = new NativeFunction(
@@ -320,8 +325,9 @@ keepAlive.push(displayDepth, initializeBitmap, refreshBitmap, rebuildBitmap,
                surfaceBitsPerPixel, loadBitmapResource, createSurfacePalette,
                selectSurfacePalette, stretchSurfaceDibBits,
                stretchSurfaceBitmap, renderSurface, renderImageListEx,
-               resourceTripletsDiffer, shadePaletteBitmap, shadeSurfaceColor,
-               rebuildReversePalette);
+               resourceTripletsDiffer, shadePaletteBitmap,
+               grayscalePaletteBitmap, checkerboardFillBitmap,
+               shadeSurfaceColor, rebuildReversePalette);
 
 function initializeState(vector) {
   currentVector = vector;
@@ -330,7 +336,8 @@ function initializeState(vector) {
   currentBits = null;
   const rawInitialization = vector.operation === 0x40979d;
   const rawSurface = rawInitialization || vector.operation === 0x40995f;
-  const paletteShading = vector.operation === 0x4306aa;
+  const paletteShading = vector.operation === 0x4306aa ||
+      vector.operation === 0x43087a;
   const surfaceShading = vector.operation === 0x40aa39;
   const paletteOperation = vector.operation === 0x409d6e ||
       vector.operation === 0x409f80 || vector.operation === 0x409fe8 ||
@@ -349,6 +356,11 @@ function initializeState(vector) {
       palette.add(index).writeU8(
           ((rawInitialization ? vector.source_seed : vector.output_seed) +
            index * 29 + 13) & 0xff);
+    }
+    if (vector.operation === 0x43087a && vector.selector === 3) {
+      for (let index = 0; index < 0x300; index += 1) {
+        palette.add(index).writeU8((index * 5 + 3) & 0x0f);
+      }
     }
     rebuildReversePalette(palette);
   }
@@ -525,8 +537,10 @@ function rowText(vector, result) {
         (currentSurface.add(4).readU32() -
          currentSurface.add(0).readU32()) >>> 0);
   }
-  if (vector.operation === 0x4306aa || vector.operation === 0x40aa39) {
-    text += ' source=' + hex32(crc32Pointer(currentSource, 0x900));
+  if (vector.operation === 0x4306aa || vector.operation === 0x43087a ||
+      vector.operation === 0x430948 || vector.operation === 0x40aa39) {
+    const sourceSize = vector.operation === 0x430948 ? 0x40 : 0x900;
+    text += ' source=' + hex32(crc32Pointer(currentSource, sourceSize));
   }
   return text;
 }
@@ -883,6 +897,23 @@ for (const vector of vectors) {
 }
 
 for (const vector of vectors) {
+  if (vector.operation !== 0x43087a) continue;
+  initializeState(vector);
+  grayscalePaletteBitmap(
+      currentSource, vector.width | 0, vector.height | 0);
+  rows[vector.case] = rowText(vector, 0);
+}
+
+for (const vector of vectors) {
+  if (vector.operation !== 0x430948) continue;
+  initializeState(vector);
+  checkerboardFillBitmap(
+      currentSource, vector.width >>> 0, vector.height >>> 0,
+      vector.draw_flags | 0, vector.mask_flag & 0xff);
+  rows[vector.case] = rowText(vector, 0);
+}
+
+for (const vector of vectors) {
   if (vector.operation !== 0x40aa39) continue;
   initializeState(vector);
   const result = shadeSurfaceColor(
@@ -1062,7 +1093,8 @@ def main():
             '0x0040A4A2', '0x0040A4F0', '0x00409CAA', '0x00409D6E',
             '0x00409EEC', '0x00409F80', '0x00409FE8', '0x0040A095',
             '0x0040A154', '0x0040A1C2', '0x0040A28B', '0x0040A58A',
-            '0x0040A79D', '0x0040AA39', '0x004306AA',
+            '0x0040A79D', '0x0040AA39', '0x004306AA', '0x0043087A',
+            '0x00430948',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} bitmap surface snapshots match')
