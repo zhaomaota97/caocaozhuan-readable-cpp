@@ -10,6 +10,7 @@
 #include <caocao/native/pixel_operations.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/win32_image_wrappers.hpp>
+#include <caocao/native/window_placement.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <algorithm>
@@ -65,11 +66,60 @@ std::uint32_t global_4bc018 = 0;
 std::uint32_t global_4bc028 = 0;
 std::uint32_t global_4bc02c = 0;
 
+std::int32_t __stdcall system_parameters_info(
+    std::uint32_t action, std::uint32_t parameter, void* data,
+    std::uint32_t win_ini) noexcept {
+  return ::SystemParametersInfoA(action, parameter, data, win_ini);
+}
+
+std::int32_t __stdcall system_get_system_metrics(
+    std::int32_t index) noexcept {
+  return ::GetSystemMetrics(index);
+}
+
+std::int32_t __stdcall system_set_window_position(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept {
+  return ::SetWindowPos(static_cast<HWND>(window),
+                        static_cast<HWND>(insert_after), x, y, width, height,
+                        flags);
+}
+
+std::int32_t __stdcall system_get_client_rectangle(
+    void* window, void* rectangle) noexcept {
+  return ::GetClientRect(static_cast<HWND>(window),
+                         static_cast<RECT*>(rectangle));
+}
+
+std::int32_t __stdcall system_get_window_rectangle(
+    void* window, void* rectangle) noexcept {
+  return ::GetWindowRect(static_cast<HWND>(window),
+                         static_cast<RECT*>(rectangle));
+}
+
+std::int32_t __stdcall system_move_window(
+    void* window, std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height, std::int32_t repaint) noexcept {
+  return ::MoveWindow(static_cast<HWND>(window), x, y, width, height,
+                      repaint);
+}
+
+SystemParametersInfoEntry system_parameters_info_entry =
+    &system_parameters_info;
+GetSystemMetricsEntry get_system_metrics_entry = &system_get_system_metrics;
+SetWindowPositionEntry set_window_position_entry =
+    &system_set_window_position;
+GetWindowRectangleEntry get_client_rectangle_entry =
+    &system_get_client_rectangle;
+GetWindowRectangleEntry get_window_rectangle_entry =
+    &system_get_window_rectangle;
+MoveWindowEntry move_window_entry = &system_move_window;
+
 // The renderer keeps parallel arrays in one zero-initialized native BSS range.
 // Preserve that shared address space so indexing one array cannot accidentally
 // diverge from the adjacent arrays used by later reconstructed functions.
-constexpr std::uint32_t kRendererBssBase = 0x004b75c0U;
-constexpr std::size_t kRendererBssSize = 0x3000U;
+constexpr std::uint32_t kRendererBssBase = 0x004b75b8U;
+constexpr std::size_t kRendererBssSize = 0x3008U;
 std::array<std::uint8_t, kRendererBssSize> renderer_bss{};
 
 constexpr std::uint32_t kSurfaceWindowBase = 0x004bbe80U;
@@ -374,6 +424,58 @@ std::uint32_t advance_address(std::uint32_t base,
 }
 
 }  // namespace
+
+void set_system_parameters_info_entry(
+    SystemParametersInfoEntry entry) noexcept {
+  system_parameters_info_entry = entry;
+}
+
+SystemParametersInfoEntry get_system_parameters_info_entry() noexcept {
+  return system_parameters_info_entry;
+}
+
+void set_get_system_metrics_entry(GetSystemMetricsEntry entry) noexcept {
+  get_system_metrics_entry = entry;
+}
+
+GetSystemMetricsEntry get_get_system_metrics_entry() noexcept {
+  return get_system_metrics_entry;
+}
+
+void set_set_window_position_entry(
+    SetWindowPositionEntry entry) noexcept {
+  set_window_position_entry = entry;
+}
+
+SetWindowPositionEntry get_set_window_position_entry() noexcept {
+  return set_window_position_entry;
+}
+
+void set_get_client_rectangle_entry(
+    GetWindowRectangleEntry entry) noexcept {
+  get_client_rectangle_entry = entry;
+}
+
+GetWindowRectangleEntry get_get_client_rectangle_entry() noexcept {
+  return get_client_rectangle_entry;
+}
+
+void set_get_window_rectangle_entry(
+    GetWindowRectangleEntry entry) noexcept {
+  get_window_rectangle_entry = entry;
+}
+
+GetWindowRectangleEntry get_get_window_rectangle_entry() noexcept {
+  return get_window_rectangle_entry;
+}
+
+void set_move_window_entry(MoveWindowEntry entry) noexcept {
+  move_window_entry = entry;
+}
+
+MoveWindowEntry get_move_window_entry() noexcept {
+  return move_window_entry;
+}
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept {
   global_4bc014 = value;
@@ -2032,6 +2134,114 @@ void refresh_surface_rectangle_47d340() noexcept {
   add_surface_dirty_rectangle_47c883(
       0, 0, std::bit_cast<std::int32_t>(width),
       std::bit_cast<std::int32_t>(height));
+}
+
+void query_work_area_47ec2b(
+    std::int32_t& width, std::int32_t& height) noexcept {
+  Rect32 work_area{};
+  if (system_parameters_info_entry(0x30U, 0U, &work_area, 0U) == 0) {
+    width = get_system_metrics_entry(0);
+    height = get_system_metrics_entry(1);
+  } else {
+    width = work_area.right;
+    height = work_area.bottom;
+  }
+  const auto caption = get_system_metrics_entry(0x0f);
+  const auto frame = get_system_metrics_entry(4);
+  height = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(height) -
+      static_cast<std::uint32_t>(caption + frame));
+}
+
+void resize_game_window_47ec82(
+    std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept {
+  write_renderer_u32(0x004ba220U, std::bit_cast<std::uint32_t>(height));
+  write_renderer_u32(0x004b75b8U, std::bit_cast<std::uint32_t>(width));
+  write_renderer_u32(0x004b9e08U, flags);
+  if (global_4bc02c != 0U) return;
+
+  Rect32 work_area{};
+  std::int32_t screen_width = 0;
+  std::int32_t screen_height = 0;
+  if (system_parameters_info_entry(0x30U, 0U, &work_area, 0U) == 0) {
+    screen_width = get_system_metrics_entry(0);
+    screen_height = get_system_metrics_entry(1);
+  } else {
+    screen_width = work_area.right;
+    screen_height = work_area.bottom;
+  }
+
+  const auto surface_width = std::bit_cast<std::int32_t>(
+      read_renderer_u32(advance_address(0x004b9220U, global_4bd044)));
+  const auto surface_height = std::bit_cast<std::int32_t>(
+      read_renderer_u32(advance_address(0x004b9ae0U, global_4bd044)));
+  std::int32_t target_width = width;
+  std::int32_t target_height = height;
+  if (surface_width < target_width) target_width = surface_width;
+  if (surface_height < target_height) target_height = surface_height;
+
+  const auto window = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      read_surface_window(advance_address(0x004bbe80U, global_4bd044))));
+  std::int32_t previous_client_width = -1;
+  std::int32_t previous_client_height = -1;
+  Rect32 rectangle{};
+  do {
+    set_window_position_entry(
+        window, nullptr, 0, 0, target_width, target_height, 6U);
+    get_client_rectangle_entry(window, &rectangle);
+    if (rectangle.right != width || rectangle.bottom != height) {
+      if (rectangle.right == previous_client_width &&
+          rectangle.bottom == previous_client_height) {
+        break;
+      }
+      previous_client_width = rectangle.right;
+      target_width = std::bit_cast<std::int32_t>(
+          std::bit_cast<std::uint32_t>(target_width) +
+          std::bit_cast<std::uint32_t>(width) -
+          std::bit_cast<std::uint32_t>(rectangle.right));
+      target_height = std::bit_cast<std::int32_t>(
+          std::bit_cast<std::uint32_t>(target_height) +
+          std::bit_cast<std::uint32_t>(height) -
+          std::bit_cast<std::uint32_t>(rectangle.bottom));
+      previous_client_height = rectangle.bottom;
+    }
+  } while (rectangle.right != width || rectangle.bottom != height);
+
+  get_window_rectangle_entry(window, &rectangle);
+  const auto window_width = std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(rectangle.right) -
+      static_cast<std::uint32_t>(rectangle.left));
+  const auto window_height = std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(rectangle.bottom) -
+      static_cast<std::uint32_t>(rectangle.top));
+  if ((flags & 1U) == 0U) {
+    if ((flags & 0x8000U) != 0U) {
+      if (screen_width < rectangle.right) {
+        rectangle.left = std::bit_cast<std::int32_t>(
+            static_cast<std::uint32_t>(screen_width) -
+            static_cast<std::uint32_t>(window_width));
+      }
+      if (screen_height < rectangle.bottom) {
+        rectangle.top = std::bit_cast<std::int32_t>(
+            static_cast<std::uint32_t>(screen_height) -
+            static_cast<std::uint32_t>(window_height));
+      }
+    }
+  } else {
+    rectangle.left = (screen_width - window_width) / 2;
+    rectangle.top = (screen_height - window_height) / 2;
+  }
+  move_window_entry(window, rectangle.left, rectangle.top, window_width,
+                    window_height, 1);
+}
+
+WindowGeometrySnapshot window_geometry_snapshot() noexcept {
+  return {
+      read_renderer_u32(0x004b75b8U),
+      read_renderer_u32(0x004ba220U),
+      read_renderer_u32(0x004b9e08U),
+  };
 }
 
 void release_surface_47ef1f(std::uint32_t surface_index) noexcept {

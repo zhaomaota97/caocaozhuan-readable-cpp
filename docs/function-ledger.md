@@ -25,6 +25,8 @@
 | `0x0047D107` | Release each native surface, clear its handle and delete the main DC, retained GDI objects and palette | `destroy_renderer_surfaces_47d107` | `differential-verified` |
 | `0x0047D340` | Fill the selected surface and merge its full width/height rectangle into the dirty extent | `refresh_surface_rectangle_47d340` | `differential-verified` |
 | `0x0047EF1F` | Restore a surface's retained GDI object, delete its bitmap and then delete the surface DC | `release_surface_47ef1f` | `differential-verified` |
+| `0x0047EC2B` | Read the work area or screen fallback and subtract the native caption and resize-frame metrics from the usable height | `query_work_area_47ec2b` | `differential-verified` |
+| `0x0047EC82` | Resize the selected native window until the requested client size is reached, then center or clamp it and move the outer window | `resize_game_window_47ec82` | `differential-verified` |
 | `0x0047F445` | Build a system-reserved logical palette from the selected palette range and preserve the `CreatePalette` return handle | `allocate_system_palette_47f445` | `differential-verified` |
 | `0x0047F56C` | Select and realize an all-black reserved-entry palette, restore the previous palette and delete the restored object | `rebuild_black_reserved_palette_47f56c` | `differential-verified` |
 | `0x00484ED0` | Tail-dispatch `RtlUnwind` with all four stdcall arguments | `rtl_unwind_484ed0` | `differential-verified` |

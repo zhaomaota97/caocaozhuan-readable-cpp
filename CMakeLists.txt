@@ -135,6 +135,16 @@ if(BUILD_TESTING)
     tests/support/window_placement_probe.cpp)
   target_link_libraries(window_placement_probe PRIVATE caocao_core)
 
+  add_executable(window_geometry_test tests/window_geometry_test.cpp)
+  target_link_libraries(window_geometry_test PRIVATE caocao_core)
+  target_compile_definitions(window_geometry_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_geometry COMMAND window_geometry_test)
+
+  add_executable(window_geometry_probe
+    tests/support/window_geometry_probe.cpp)
+  target_link_libraries(window_geometry_probe PRIVATE caocao_core)
+
   add_executable(text_layout_cursor_test tests/text_layout_cursor_test.cpp)
   target_link_libraries(text_layout_cursor_test PRIVATE caocao_core)
   add_test(NAME text_layout_cursor COMMAND text_layout_cursor_test)

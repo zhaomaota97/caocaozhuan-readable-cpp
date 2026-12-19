@@ -152,6 +152,38 @@ struct SurfaceInitializationSnapshot {
   std::array<std::uint16_t, kSurfaceSnapshotCapacity> input_queue_values_4ba3c0;
 };
 
+using SystemParametersInfoEntry = std::int32_t(__stdcall*)(
+    std::uint32_t action, std::uint32_t parameter, void* data,
+    std::uint32_t win_ini);
+using GetSystemMetricsEntry = std::int32_t(__stdcall*)(std::int32_t index);
+using SetWindowPositionEntry = std::int32_t(__stdcall*)(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height, std::uint32_t flags);
+using GetWindowRectangleEntry = std::int32_t(__stdcall*)(
+    void* window, void* rectangle);
+using MoveWindowEntry = std::int32_t(__stdcall*)(
+    void* window, std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height, std::int32_t repaint);
+
+struct WindowGeometrySnapshot {
+  std::uint32_t requested_width_4b75b8;
+  std::uint32_t requested_height_4ba220;
+  std::uint32_t resize_flags_4b9e08;
+};
+
+void set_system_parameters_info_entry(SystemParametersInfoEntry entry) noexcept;
+SystemParametersInfoEntry get_system_parameters_info_entry() noexcept;
+void set_get_system_metrics_entry(GetSystemMetricsEntry entry) noexcept;
+GetSystemMetricsEntry get_get_system_metrics_entry() noexcept;
+void set_set_window_position_entry(SetWindowPositionEntry entry) noexcept;
+SetWindowPositionEntry get_set_window_position_entry() noexcept;
+void set_get_client_rectangle_entry(GetWindowRectangleEntry entry) noexcept;
+GetWindowRectangleEntry get_get_client_rectangle_entry() noexcept;
+void set_get_window_rectangle_entry(GetWindowRectangleEntry entry) noexcept;
+GetWindowRectangleEntry get_get_window_rectangle_entry() noexcept;
+void set_move_window_entry(MoveWindowEntry entry) noexcept;
+MoveWindowEntry get_move_window_entry() noexcept;
+
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 std::uint32_t clear_global_4bcb88() noexcept;
 std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept;
@@ -260,6 +292,12 @@ void rebuild_surface_palette_47c754(
 void initialize_surface_palette_47cd4f() noexcept;
 void refresh_surface_rectangle_47d340() noexcept;
 void initialize_renderer_surfaces_47cf49() noexcept;
+void query_work_area_47ec2b(
+    std::int32_t& width, std::int32_t& height) noexcept;
+void resize_game_window_47ec82(
+    std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept;
+WindowGeometrySnapshot window_geometry_snapshot() noexcept;
 void release_surface_47ef1f(std::uint32_t surface_index) noexcept;
 void destroy_renderer_surfaces_47d107() noexcept;
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept;

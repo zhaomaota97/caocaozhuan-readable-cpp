@@ -509,3 +509,20 @@ python tools/run_input_pump_differential.py `
   --cxx-probe build-win32\Release\input_pump_probe.exe `
   --output verification\native-input-pump.json
 ```
+
+The window-geometry suite covers work-area query `0x0047EC2B` and client-size
+window resizing `0x0047EC82`. Nine vectors replace
+`SystemParametersInfoA`, `GetSystemMetrics`, `SetWindowPos`, `GetClientRect`,
+`GetWindowRect` and `MoveWindow` with ordered recording callbacks. They compare
+work-area and screen fallbacks, caption and frame subtraction, early block-copy
+behavior, client-size correction loops, repeated-client termination, initial
+surface clamping, centering, bottom-right clamping, default positioning and the
+final outer-window dimensions and coordinates:
+
+```powershell
+python tools/run_window_geometry_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\window_geometry_probe.exe `
+  --output verification\native-window-geometry.json
+```
