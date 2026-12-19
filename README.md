@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand twenty-one of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,014
+One thousand twenty-four of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,011
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -82,6 +82,13 @@ their native quality bands and 400 limit. The action-priority suite adds
 `0x0043B73F` with 39 snapshots for swapped unit resolution, validation
 short-circuits, strength bands, record markers, every action multiplier and the
 class-0C action-14 bonus.
+
+The session-image initialization suite adds three differential-verified
+functions: unit action-icon selection `0x00406947`, shaded palette remapping
+`0x00430480`, and `0x0045C119`, which loads the native movement image set,
+tints the drawable prefix, initializes ordering tables, action markers and the
+512-entry unit-word table. The extended constructor suite now compares 113
+native snapshots.
 
 The action-priority suite adds `0x0043BFAA` with 32 snapshots covering the
 direct-action gate, relation rejection, validation, early action-point returns,

@@ -1418,7 +1418,7 @@ The suite passes with output SHA-256
 The game-session-constructor suite isolates `0x0045BE6D`, `0x004613F3`,
 `0x0045C01B` and `0x0045F680`, plus the session-ordering chain, rank mapper,
 active-mode refresh wrapper and session-initialization dependencies, with
-seventy-eight native snapshots. It boots the shipped image through `0x00483BC0`, patches
+one hundred thirteen native snapshots. It boots the shipped image through `0x00483BC0`, patches
 every constructor dependency call site in place, and mutes WINMM and KOEICDA.
 The six constructor rows compare its returned object, exact initialization and
 allocation order, all four holder addresses, buffer sizes, mode flags, failure
@@ -1436,6 +1436,15 @@ the 512-record boundary. Five owned-handle rows compare null, `CloseHandle`
 failure and successful release through all forwarding layers, including the exact
 closure argument trace and post-call handle state:
 
+Twenty-five unit-action rows cover direct action mapping, 53-entry type-table
+fallbacks, the `0x35` boundary and the low-12-bit action mask. Five palette-tint
+rows compare every remapped byte and zero-pixel preservation. Five complete
+session rows compare decode indices, ordered callbacks, 0x900-byte image copies,
+the tinted drawable prefix, mode-dependent ordering, marker and limit fields,
+and the complete 512-entry unit-word table. Session pointer slots are excluded
+from the object hash because process-relative addresses are not observable
+state.
+
 ```powershell
 python tools\run_dialog_session_constructor_differential.py `
   --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
@@ -1445,4 +1454,4 @@ python tools\run_dialog_session_constructor_differential.py `
 ```
 
 The suite passes with output SHA-256
-`a8108d7ce8260b4481abc3b16179f8660011db3dac7f82f682eecc0da3bebbdb`.
+`7559e3dc5431c7ab52c04d2ed9f3e133f7edb7e721380cab270889129385bda7`.

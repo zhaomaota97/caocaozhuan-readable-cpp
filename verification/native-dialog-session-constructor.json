@@ -3,9 +3,9 @@
   "suite": "dialog-session-constructor",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "428a2ecac8d9689f5a6c7475558f8808613783e837cd3843d1fb20d2325dcea7",
-  "vectorCount": 78,
-  "outputSha256": "a8108d7ce8260b4481abc3b16179f8660011db3dac7f82f682eecc0da3bebbdb",
+  "cxxProbeSha256": "3d5bf0491c8a26e2d9dd5ca25a1ebb172a80a52f83eeb95fd512617275f16254",
+  "vectorCount": 113,
+  "outputSha256": "7559e3dc5431c7ab52c04d2ed9f3e133f7edb7e721380cab270889129385bda7",
   "functions": [
     "0x0045BE6D",
     "0x004613F3",
@@ -24,6 +24,9 @@
     "0x00406A75",
     "0x004032D0",
     "0x00418F49",
-    "0x004192C5"
+    "0x004192C5",
+    "0x00406947",
+    "0x00430480",
+    "0x0045C119"
   ]
 }

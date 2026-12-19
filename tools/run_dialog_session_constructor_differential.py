@@ -38,6 +38,43 @@ const actionIconCases = [
   [0x0A8, 0x00], [0x0A9, 0x00], [0x1FF, 0x00],
   [0x200, 0x00], [0xFFFFFFFF, 0x00],
 ];
+const unitActionCases = [
+  [0x0000, 0x00, 0x00], [0x0000, 0x01, 0x01],
+  [0x0000, 0x02, 0x02], [0x0001, 0x00, 0x00],
+  [0x0001, 0x01, 0x01], [0x0001, 0x02, 0x02],
+  [0x0002, 0x00, 0x00], [0x0003, 0x00, 0x00],
+  [0x0003, 0x00, 0x01], [0x0004, 0x00, 0x00],
+  [0x0004, 0x01, 0x01], [0x0004, 0x22, 0x10],
+  [0x0004, 0x23, 0x10], [0x0004, 0x2B, 0x00],
+  [0x0004, 0x34, 0x20], [0x0004, 0x35, 0x20],
+  [0x0004, 0xFF, 0x20], [0x000F, 0x00, 0x01],
+  [0x0020, 0x00, 0x02], [0x0021, 0x00, 0x01],
+  [0x0065, 0x00, 0xFF], [0x00A5, 0x00, 0x00],
+  [0x0200, 0x17, 0x00], [0xFFFF, 0x34, 0x00],
+  [0xFF04, 0x2B, 0x02],
+];
+const tintInput = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+                   15, 16, 255];
+const tintBlock = Memory.alloc(18);
+const sessionImageCases = [
+  {name: 'image-basic', words: [0x1234, 0x0ABC, 0x0FFF, 0],
+   types: [0x02, 0x30, 0x45, 0], count: 3, drawable: 2, limit: 1,
+   build: 2, active: 1},
+  {name: 'image-draw-all', words: [0x0010, 0x0020, 0x0030, 0x0FFF],
+   types: [0x00, 0x21, 0x22, 0x29], count: 4, drawable: 4, limit: 9,
+   build: 3, active: 3},
+  {name: 'image-empty', words: [0, 0, 0, 0], types: [0, 0, 0, 0],
+   count: 0, drawable: 0, limit: 0, build: 0, active: 0},
+  {name: 'image-loaded-only', words: [0x0101, 0x0202, 0, 0],
+   types: [0x01, 0x02, 0, 0], count: 2, drawable: 0, limit: -1,
+   build: 1, active: 5},
+  {name: 'image-oversize', words: [0x0303, 0x0404, 0x0505, 0],
+   types: [0x03, 0x04, 0x05, 0], count: 3, drawable: 9, limit: 8,
+   build: 4, active: 4},
+];
+const imageResourceBuffer = Memory.alloc(0x5000);
+const imageSessionBuffer = Memory.alloc(4 * 0x900);
+const imageUnitWords = address(0x4B6CF0);
 const initSites = [0x5BE7A, 0x5BE85, 0x5BE90, 0x5BE9B];
 const renderSites = [0x5BEB1, 0x5BEC7, 0x5BEDD, 0x5BEF3,
                      0x5BF09, 0x5BF1F, 0x5BF35, 0x5BF4B];
@@ -66,6 +103,10 @@ let orderContext = 0;
 let orderBytesOffset = 0xFFFFFFFF;
 let closeResult = 1;
 let closeEvents = '';
+let imageEvents = '';
+let imageSession = null;
+let imageBuildMode = 0;
+let imageActiveMode = 0;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function hex8(value) { return (value >>> 0).toString(16).padStart(8, '0'); }
@@ -87,6 +128,14 @@ function fnv1a(block, size) {
   let hash = 2166136261;
   for (let index = 0; index < size; index += 1) {
     hash = Math.imul((hash ^ block.add(index).readU8()) >>> 0,
+                     16777619) >>> 0;
+  }
+  return hash >>> 0;
+}
+function fnv1aRange(block, start, size) {
+  let hash = 2166136261;
+  for (let index = 0; index < size; index += 1) {
+    hash = Math.imul((hash ^ block.add(start + index).readU8()) >>> 0,
                      16777619) >>> 0;
   }
   return hash >>> 0;
@@ -233,6 +282,104 @@ const closeHandleCallback = new NativeCallback(handle => {
 }, 'int', ['pointer'], 'stdcall');
 keepAlive.push(closeHandleCallback);
 installSixByteCall(0x192DA, closeHandleCallback);
+const imageResetCallback = new NativeCallback(resource => {
+  imageEvents += 'r;';
+  resource.writeU32(0);
+  return resource;
+}, 'pointer', ['pointer'], 'thiscall');
+const imageOpenCallback = new NativeCallback((resource, path) => {
+  imageEvents += 'o' + path.readUtf8String() + ';';
+  resource.writeU32(0x12345678);
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'thiscall');
+const imageDecodeCallback = new NativeCallback((resource, index, output) => {
+  try {
+    imageEvents += 'd' + (index >>> 0).toString() + ';';
+    for (let offset = 0; offset < 0x900; offset += 1) {
+      output.add(offset).writeU8(
+          (Math.imul(index, 7) + offset + 3) & 0xFF);
+      imageResourceBuffer.add(0x3600 + offset).writeU8(
+          (Math.imul(index, 11) + offset + 5) & 0xFF);
+    }
+    return 0x900;
+  } catch (error) {
+    send({error: 'image decode: ' + String(error && error.stack || error)});
+    return 0;
+  }
+}, 'uint', ['pointer', 'int', 'pointer'], 'thiscall');
+const imageInitialOutputCallback = new NativeCallback(object => {
+  return imageResourceBuffer.toUInt32();
+}, 'uint', ['pointer'], 'thiscall');
+const imageContainerCallback = new NativeCallback(
+    (object, offset) => {
+      if (pointerValue(object) === imageSession.add(0x38).toUInt32()) {
+        return imageSessionBuffer.add(offset >>> 0).toUInt32();
+      }
+      return imageResourceBuffer.add(offset >>> 0).toUInt32();
+    }, 'uint', ['pointer', 'uint', 'uint', 'uint'], 'thiscall');
+const imageCopyCallback = new NativeCallback((source, destination, size) => {
+  imageEvents += 'c' + (size >>> 0).toString() + ';';
+  Memory.copy(destination, source, size);
+}, 'void', ['pointer', 'pointer', 'uint'], 'mscdecl');
+const imagePumpCallback = new NativeCallback(() => {
+  imageEvents += 'p;';
+}, 'void', [], 'mscdecl');
+const imageCloseCallback = new NativeCallback(resource => {
+  const value = resource.readU32();
+  imageEvents += 'h' + hex8(value) + ';';
+  resource.writeU32(0);
+  return 1;
+}, 'uint', ['pointer'], 'thiscall');
+const imageClearCallback = new NativeCallback(object => {
+  imageEvents += 'l;';
+  object.add(0x8C).writeByteArray(Array(0x1E * 4).fill(0));
+  object.add(0x28).writeByteArray(Array(0x0F).fill(0xFF));
+  object.add(0x108).writeU32(0);
+}, 'void', ['pointer'], 'thiscall');
+const imageOrderCallback = new NativeCallback((object, mode) => {
+  imageEvents += 's' + (mode >>> 0).toString() + ';';
+}, 'void', ['pointer', 'uint'], 'thiscall');
+const imageRefreshCallback = new NativeCallback(() => {
+  imageEvents += 'q;';
+}, 'void', ['pointer'], 'thiscall');
+const imageUnitWordCallback = new NativeCallback(unit => {
+  return unit.readU16() & 0x0FFF;
+}, 'uint', ['pointer'], 'thiscall');
+const imageUnitIconCallback = new NativeCallback(unit => {
+  return unit.add(0x2B).readU8();
+}, 'uint', ['pointer'], 'thiscall');
+const imageFillCallback = new NativeCallback((pixels, width, height, shade) => {
+  imageEvents += 'f' + (width >>> 0).toString() + 'x' +
+      (height >>> 0).toString() + ':' + (shade >>> 0).toString() + ';';
+  const size = (width >>> 0) * (height >>> 0);
+  const bytes = Array(size);
+  for (let index = 0; index < size; index += 1) {
+    bytes[index] = (Math.imul(shade, 33) + index) & 0xFF;
+  }
+  pixels.writeByteArray(bytes);
+}, 'void', ['pointer', 'int', 'int', 'uint8'], 'mscdecl');
+keepAlive.push(imageResetCallback, imageOpenCallback, imageDecodeCallback,
+               imageInitialOutputCallback, imageContainerCallback,
+               imageCopyCallback, imagePumpCallback,
+               imageCloseCallback, imageClearCallback, imageOrderCallback,
+               imageRefreshCallback, imageUnitWordCallback,
+               imageUnitIconCallback, imageFillCallback);
+installCall(0x5C19A, imageResetCallback);
+installCall(0x5C1B1, imageOpenCallback);
+installCall(0x5C20D, imageInitialOutputCallback);
+installCall(0x5C226, imageDecodeCallback);
+installCall(0x5C24A, imageContainerCallback);
+installCall(0x5C25E, imageContainerCallback);
+installCall(0x5C264, imageCopyCallback);
+installCall(0x5C297, imageContainerCallback);
+installCall(0x5C29D, imageFillCallback);
+installCall(0x5C2BD, imagePumpCallback);
+installCall(0x5C2CD, imageCloseCallback);
+installCall(0x5C2E7, imageClearCallback);
+installCall(0x5C3AF, imageOrderCallback);
+installCall(0x5C3C7, imageRefreshCallback);
+installCall(0x5C4B3, imageUnitWordCallback);
+installCall(0x5C513, imageCloseCallback);
 
 const construct = new NativeFunction(
     address(0x45BE6D), 'pointer', ['pointer'], 'thiscall');
@@ -258,6 +405,13 @@ const releaseHandle = new NativeFunction(
     address(0x418F49), 'uint', ['pointer'], 'thiscall');
 const closeHandle = new NativeFunction(
     address(0x4192C5), 'uint', ['pointer'], 'thiscall');
+const unitActionCode = new NativeFunction(
+    address(0x406947), 'uint', ['pointer'], 'thiscall');
+const tintSessionImage = new NativeFunction(
+    address(0x430480), 'void', ['pointer', 'int', 'int', 'uint8'], 'mscdecl');
+const initializeSessionImages = new NativeFunction(
+    address(0x45C119), 'void', ['pointer', 'pointer', 'uint', 'int'],
+    'thiscall');
 const comparatorFunctions = [
   new NativeFunction(address(0x45DCEE), 'int',
                      ['uint', 'uint', 'pointer'], 'mscdecl'),
@@ -275,6 +429,7 @@ const comparatorFunctions = [
 keepAlive.push(construct, initializeRender, clearImages, destroySession,
                sortSessionBytes, orderSession, refreshSession,
                actionIconCode, destroyHandle, releaseHandle, closeHandle,
+               unitActionCode, tintSessionImage, initializeSessionImages,
                ...comparatorFunctions);
 
 function renderSnapshot() {
@@ -398,6 +553,85 @@ function handleSnapshot(name, entry, handleValue, resultValue) {
       ' calls=' + closeEvents;
 }
 
+function unitActionSnapshot(actionCase) {
+  const word = actionCase[0] & 0xFFFF;
+  const type = actionCase[1] & 0xFF;
+  const actionByte = actionCase[2] & 0xFF;
+  const block = Memory.alloc(0x40);
+  fill(block, 0x40);
+  block.writeU16(word);
+  block.add(0x2B).writeU8(type);
+  const actionIndex = word & 0x0FFF;
+  if (actionIndex < 0x200) {
+    address(0x4A1B68 + actionIndex * 0x48).add(0x2B).writeU8(actionByte);
+  }
+  const result = unitActionCode(block) & 0xFF;
+  return 'name=unit-action-' + word.toString(16).padStart(4, '0') + '-' +
+      type.toString(16).padStart(2, '0') + '-' +
+      actionByte.toString(16).padStart(2, '0') + ' result=' + hex8(result);
+}
+
+function prepareColorTables() {
+  const palette = [];
+  const mapping = [];
+  for (let index = 0; index < 0x300; index += 1) {
+    palette.push((index * 37 + Math.floor(index / 7) * 13) & 0x0F);
+  }
+  for (let index = 0; index < 0x1000; index += 1) {
+    mapping.push((index * 29 + Math.floor(index / 16) * 5) & 0xFF);
+  }
+  address(0x497770).writeByteArray(palette);
+  address(0x4B1B28).writeByteArray(mapping);
+}
+
+function tintSnapshot(name, input, width, height, shade) {
+  tintBlock.writeByteArray(input);
+  tintSessionImage(tintBlock, width, height, shade);
+  const bytes = [];
+  for (let index = 0; index < input.length; index += 1) {
+    bytes.push(tintBlock.add(index).readU8());
+  }
+  return 'name=' + name + ' hash=' + hex8(fnv1a(tintBlock, input.length)) +
+      ' bytes=' + bytes.join(',');
+}
+
+function imageSnapshot(imageCase) {
+  const session = Memory.alloc(0x214);
+  fill(session, 0x214);
+  imageSessionBuffer.writeByteArray(Array(4 * 0x900).fill(0x5A));
+  imageResourceBuffer.writeByteArray(Array(0x5000).fill(0x3C));
+  imageUnitWords.writeByteArray(Array(0x200 * 4).fill(0xDD));
+  imageEvents = '';
+  imageSession = session;
+  imageBuildMode = imageCase.build >>> 0;
+  imageActiveMode = imageCase.active >>> 0;
+  address(0x48E3B4).writeU32(imageBuildMode);
+  address(0x48E3A8).writeU32(imageActiveMode);
+
+  const units = Memory.alloc((imageCase.count + 1) * 4);
+  const records = [];
+  for (let index = 0; index < imageCase.count; index += 1) {
+    const record = Memory.alloc(0x40);
+    fill(record, 0x40);
+    record.writeU16(imageCase.words[index] & 0xFFFF);
+    record.add(0x2B).writeU8(imageCase.types[index] & 0xFF);
+    units.add(index * 4).writePointer(record);
+    records.push(record);
+  }
+  units.add(imageCase.count * 4).writePointer(NULL);
+
+  initializeSessionImages(session, units, imageCase.drawable >>> 0,
+                          imageCase.limit);
+
+  return 'name=' + imageCase.name + ' events=' + imageEvents +
+      ' object=' + hex8(fnv1aRange(session, 4, 0x214 - 4)) +
+      ' images=' + hex8(fnv1a(imageSessionBuffer, 4 * 0x900)) +
+      ' words=' + hex8(fnv1a(imageUnitWords, 0x200 * 4)) +
+      ' count=' + session.add(4).readU32() +
+      ' limit=' + session.add(0x10C).readU32() +
+      ' drawable=' + session.add(0x110).readU32();
+}
+
 function prepareComparatorRecords() {
   comparatorLeft.writeByteArray(Array(0x48).fill(0));
   comparatorRight.writeByteArray(Array(0x48).fill(0));
@@ -461,6 +695,7 @@ function snapshot(vector) {
 Interceptor.attach(address(0x483BC0), {
   onLeave() {
     try {
+      prepareColorTables();
       send({rows: [
         renderSnapshot(),
         lifecycleSnapshot('clear-images', null),
@@ -496,7 +731,14 @@ Interceptor.attach(address(0x483BC0), {
         handleSnapshot('destroy-success', destroyHandle, 0x12345678, 1),
         handleSnapshot('release-success-high', releaseHandle, 0xFFFFFFFF, 1),
         handleSnapshot('close-success', closeHandle, 0x01020304, 1),
-      ]).concat(vectors.map(snapshot)), done: true});
+      ]).concat(unitActionCases.map(unitActionSnapshot)).concat([
+        tintSnapshot('tint-5x3-shade6', tintInput, 5, 3, 6),
+        tintSnapshot('tint-3x2-shade32', tintInput, 3, 2, 0x20),
+        tintSnapshot('tint-6x3-shadeff', tintInput, 6, 3, 0xFF),
+        tintSnapshot('tint-empty', Array(18).fill(0), 17, 1, 7),
+        tintSnapshot('tint-zero-count', tintInput, 0, 17, 7),
+      ]).concat(sessionImageCases.map(imageSnapshot))
+        .concat(vectors.map(snapshot)), done: true});
     } catch (error) {
       send({error: String(error && error.stack || error)});
     }
@@ -636,6 +878,7 @@ def main():
             '0x0045DD81', '0x0045DDD0', '0x0045DE14', '0x0045DE58',
             '0x00407872', '0x0045F7D0', '0x00406A75', '0x004032D0',
             '0x00418F49', '0x004192C5',
+            '0x00406947', '0x00430480', '0x0045C119',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} dialog constructor snapshots match')

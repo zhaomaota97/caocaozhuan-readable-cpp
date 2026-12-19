@@ -33,6 +33,9 @@
 | `0x004613F3` | Initialize a render block's first three words and write its count, stride, foreground color, zero field and background color through offset `0x1F` | `initialize_render_block_4613f3` | `differential-verified` |
 | `0x0045C01B` | Release the four global-memory image holders at offsets `0x38`, `0x4C`, `0x60` and `0x74` in native order | `clear_command_images_45c01b` | `differential-verified` |
 | `0x0045F680` | Clear the four command-image holders and free the session object only when flag bit zero is set, returning the original object | `destroy_game_session_45f680` | `differential-verified` |
+| `0x00406947` | Resolve a unit action icon from its low 12-bit action index and fall back to the exact 53-entry type table or `0x45` | `unit_action_icon_406947` | `differential-verified` |
+| `0x00430480` | Subtract the native shade from every nonzero indexed pixel and remap it through the 4096-byte RGB table | `tint_session_image_430480` | `differential-verified` |
+| `0x0045C119` | Load and optionally tint movement images, initialize the session ordering tables, action markers and the 512-entry unit-word table | `initialize_session_images_45c119` | `differential-verified` |
 | `0x0045BDC3` | Run the native stable insertion sort with byte-only comparator arguments, direction-selected swap predicate and preserved context | `sort_session_bytes_45bdc3` | `differential-verified` |
 | `0x0045DE9C` | Dispatch modes zero through five to their fixed comparators and sort the byte array at object offset `0x0A` through the native count and context fields | `order_session_45de9c` | `differential-verified` |
 | `0x0045DCEE` | Compare mode-zero records by their offset-zero word and return the native left-minus-right result | `compare_session_mode0_45dcee` | `differential-verified` |
@@ -1201,3 +1204,11 @@ refresh mode for every valid value and the invalid rejection path, and the
 post-call record state. The three action-stat call sites are replaced only for this isolated
 comparator test because their original functions are already independently
 differential-verified.
+
+The session-image extension verifies `0x00406947`, `0x00430480` and
+`0x0045C119`. Twenty-five unit-action cases cover direct action mappings,
+fallback table entries and the `0x35` type boundary. Five tint rows cover
+shade clipping, zero pixels and empty dimensions. Five complete session rows
+compare image-decode indices, ordered callback traces, copied and tinted image
+buffers, object state after pointer normalization, mode changes and the exact
+content of the 512-entry unit-word table.
