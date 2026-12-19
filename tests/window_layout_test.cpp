@@ -44,6 +44,28 @@ int main() {
         !has(run(*reset), "repaint:40000000/")) {
       return 12;
     }
+    const auto origin = find("origin-store");
+    if (origin == vectors.end() ||
+        !has(run(*origin),
+             ":00000123:fffffffe:00000000:00000000 events=")) {
+      return 13;
+    }
+    const auto bounds = find("frame-bounds-normal");
+    if (bounds == vectors.end() ||
+        !has(run(*bounds),
+             "events=metric:00000037/metric:00000004/") ||
+        !has(run(*bounds),
+             "bounds=000000f0:0000010d:00000400:000002f3")) {
+      return 14;
+    }
+    const auto auxiliary = find("auxiliary-bounds");
+    if (auxiliary == vectors.end() ||
+        !has(run(*auxiliary),
+             "events=metric:00000037/metric:00000004/metric:00000001/") ||
+        !has(run(*auxiliary),
+             "bounds=fffffff8:ffffffe1:00000278:000001e7")) {
+      return 15;
+    }
   } catch (const std::exception&) {
     return 40;
   }

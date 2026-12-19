@@ -17,7 +17,7 @@ namespace window_layout_test_support {
 
 using namespace caocao::native;
 
-constexpr std::array<const char*, 38> kFields = {
+constexpr std::array<const char*, 48> kFields = {
     "operation", "layout_0", "layout_1", "layout_2", "layout_3", "layout_4",
     "layout_5", "layout_6", "layout_7", "layout_8", "layout_9", "layout_10",
     "layout_11", "layout_12", "layout_13", "layout_14", "width_limit",
@@ -26,7 +26,9 @@ constexpr std::array<const char*, 38> kFields = {
     "adjust_right", "adjust_bottom", "adjust_style", "send_result",
     "show_result", "set_style_result", "set_text_result",
     "repaint_result", "adjust_result", "surface_width", "surface_height",
-    "x", "y"};
+    "x", "y", "layout_15", "layout_16", "workarea_result", "workarea_left", "workarea_top",
+    "workarea_right", "workarea_bottom", "metric_55", "metric_4",
+    "metric_screen_height"};
 
 struct Vector {
   std::string name;
@@ -54,13 +56,12 @@ inline std::vector<Vector> load_vectors(const char* path) {
     if (line.empty()) continue;
     std::istringstream row(line);
     Vector vector;
-    row >> vector.name;
-    for (auto& value : vector.values) {
+    std::getline(row, vector.name, '\t');
+    for (std::size_t index = 0; index < vector.values.size(); ++index) {
       std::string text;
-      row >> text;
-      value = parse_hex(text);
+      if (!std::getline(row, text, '\t')) break;
+      vector.values[index] = parse_hex(text);
     }
-    if (!row) throw std::runtime_error("malformed window-layout vector");
     vectors.push_back(std::move(vector));
   }
   return vectors;
@@ -77,6 +78,7 @@ namespace detail {
 
 inline std::string events;
 inline const Vector* current = nullptr;
+inline std::array<std::int32_t, 4> query_rectangle{};
 
 inline std::uint32_t word(const void* pointer) noexcept {
   return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pointer));
@@ -170,6 +172,36 @@ inline void __cdecl resize_window(std::int32_t width, std::int32_t height,
             hex8(static_cast<std::uint32_t>(height)) + ':' + hex8(flags) + '/';
 }
 
+inline std::int32_t __stdcall get_system_metrics(
+    std::int32_t index) noexcept {
+  events += "metric:" + hex8(static_cast<std::uint32_t>(index)) + '/';
+  switch (index) {
+    case 1:
+      return static_cast<std::int32_t>((*current)["metric_screen_height"]);
+    case 4:
+      return static_cast<std::int32_t>((*current)["metric_4"]);
+    case 0x37:
+      return static_cast<std::int32_t>((*current)["metric_55"]);
+    default:
+      return 0;
+  }
+}
+
+inline std::int32_t __stdcall system_parameters_info(
+    std::uint32_t action, std::uint32_t parameter, void* data,
+    std::uint32_t win_ini) noexcept {
+  events += "spi:" + hex8(action) + ':' + hex8(parameter) + ':' +
+            hex8(win_ini) + '/';
+  if (action == 0x30U && data != nullptr) {
+    auto* rectangle = static_cast<std::int32_t*>(data);
+    rectangle[0] = static_cast<std::int32_t>((*current)["workarea_left"]);
+    rectangle[1] = static_cast<std::int32_t>((*current)["workarea_top"]);
+    rectangle[2] = static_cast<std::int32_t>((*current)["workarea_right"]);
+    rectangle[3] = static_cast<std::int32_t>((*current)["workarea_bottom"]);
+  }
+  return static_cast<std::int32_t>((*current)["workarea_result"]);
+}
+
 struct CallbackState {
   IsIconicEntry iconic = get_is_iconic_entry();
   IsZoomedEntry zoomed = get_is_zoomed_entry();
@@ -182,6 +214,8 @@ struct CallbackState {
   RepaintWindowEntry repaint = get_repaint_window_entry();
   SelectSurfaceDrawBaseEntry select = get_select_surface_draw_base_entry();
   ResizeGameWindowEntry resize = get_resize_game_window_entry();
+  SystemParametersInfoEntry parameters = get_system_parameters_info_entry();
+  GetSystemMetricsEntry metrics = get_get_system_metrics_entry();
 
   CallbackState() noexcept {
     set_is_iconic_entry(&is_iconic);
@@ -195,6 +229,8 @@ struct CallbackState {
     set_repaint_window_entry(&repaint_window);
     set_select_surface_draw_base_entry(&select_draw_base);
     set_resize_game_window_entry(&resize_window);
+    set_system_parameters_info_entry(&system_parameters_info);
+    set_get_system_metrics_entry(&get_system_metrics);
   }
 
   ~CallbackState() noexcept {
@@ -209,14 +245,16 @@ struct CallbackState {
     set_repaint_window_entry(repaint);
     set_select_surface_draw_base_entry(select);
     set_resize_game_window_entry(resize);
+    set_system_parameters_info_entry(parameters);
+    set_get_system_metrics_entry(metrics);
   }
 };
 
 }  // namespace detail
 
-inline std::string rect_text(const std::array<std::uint8_t, 0x3C>& bytes) {
+inline std::string rect_text(const std::array<std::uint8_t, 0x44>& bytes) {
   std::string output;
-  for (std::size_t index = 0; index < bytes.size() / 4; ++index) {
+  for (std::size_t index = 0; index < 15; ++index) {
     std::uint32_t value = 0;
     std::memcpy(&value, bytes.data() + index * 4, sizeof(value));
     if (!output.empty()) output += ':';
@@ -228,6 +266,7 @@ inline std::string rect_text(const std::array<std::uint8_t, 0x3C>& bytes) {
 inline std::string run(const Vector& vector) {
   detail::events.clear();
   detail::current = &vector;
+  detail::query_rectangle = {};
   detail::CallbackState callbacks;
 
   WindowLayoutSnapshot state{};
@@ -235,6 +274,10 @@ inline std::string run(const Vector& vector) {
     std::memcpy(state.rectangle_4b4250.data() + index * 4,
                 &vector.values[index + 1], 4);
   }
+  const auto layout_15 = vector["layout_15"];
+  const auto layout_16 = vector["layout_16"];
+  std::memcpy(state.rectangle_4b4250.data() + 15 * 4, &layout_15, 4);
+  std::memcpy(state.rectangle_4b4250.data() + 16 * 4, &layout_16, 4);
   state.width_48e858 = vector["width_limit"];
   state.height_48e85c = vector["height_limit"];
   state.game_window_4b6a68 = vector["game_window"];
@@ -246,12 +289,28 @@ inline std::string run(const Vector& vector) {
   set_differential_global_value(0x004b9220U, vector["surface_width"]);
   set_differential_global_value(0x004b9ae0U, vector["surface_height"]);
 
-  if (vector["operation"] == 0U) {
+  const auto operation = vector["operation"];
+  if (operation == 0U) {
     constrain_window_layout_47b410(
         static_cast<std::int32_t>(vector["x"]),
         static_cast<std::int32_t>(vector["y"]));
-  } else {
+  } else if (operation == 1U) {
     reset_window_layout_47b4f7();
+  } else if (operation == 2U) {
+    set_window_layout_origin_47b739(
+        static_cast<std::int32_t>(vector["x"]),
+        static_cast<std::int32_t>(vector["y"]));
+  } else {
+    NativeWindowRectangle rectangle{};
+    if (operation == 3U) {
+      window_frame_bounds_47b75a(&rectangle);
+    } else if (operation == 4U) {
+      auxiliary_frame_bounds_47bac7(&rectangle);
+    } else {
+      throw std::runtime_error("unsupported window-layout operation");
+    }
+    detail::query_rectangle = {
+        rectangle.left, rectangle.top, rectangle.right, rectangle.bottom};
   }
 
   const auto layout = window_layout_snapshot();
@@ -266,7 +325,11 @@ inline std::string run(const Vector& vector) {
          << hex8(renderer.clip_left_4bd120) << ':'
          << hex8(renderer.clip_top_4bd124) << ':'
          << hex8(renderer.clip_right_4bd128) << ':'
-         << hex8(renderer.clip_bottom_4bd12c);
+         << hex8(renderer.clip_bottom_4bd12c) << " bounds=";
+  for (std::size_t index = 0; index < detail::query_rectangle.size(); ++index) {
+    if (index != 0) output << ':';
+    output << hex8(static_cast<std::uint32_t>(detail::query_rectangle[index]));
+  }
   return output.str();
 }
 

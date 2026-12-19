@@ -10,7 +10,7 @@ namespace caocao::native {
 
 namespace {
 
-std::array<std::uint8_t, 0x3C> window_rectangle_4b4250{};
+std::array<std::uint8_t, 0x44> window_rectangle_4b4250{};
 std::uint32_t window_width_48e858 = 0x280U;
 std::uint32_t window_height_48e85c = 0x1e0U;
 std::uint32_t game_window_4b6a68 = 0;
@@ -30,6 +30,40 @@ std::int32_t signed_value(std::uint32_t value) noexcept {
   return std::bit_cast<std::int32_t>(value);
 }
 
+std::int32_t wrapping_add(std::int32_t left,
+                          std::int32_t right) noexcept {
+  return signed_value(static_cast<std::uint32_t>(left) +
+                      static_cast<std::uint32_t>(right));
+}
+
+std::int32_t wrapping_subtract(std::int32_t left,
+                               std::int32_t right) noexcept {
+  return signed_value(static_cast<std::uint32_t>(left) -
+                      static_cast<std::uint32_t>(right));
+}
+
+std::int32_t clamp_minimum(std::int32_t value,
+                           std::int32_t minimum) noexcept {
+  return value < minimum ? minimum : value;
+}
+
+std::int32_t signed_minimum(std::int32_t first,
+                            std::int32_t second) noexcept {
+  return first < second ? first : second;
+}
+
+std::int32_t grid_floor(std::int32_t value) noexcept {
+  return signed_value(static_cast<std::uint32_t>((value / 0x30) * 0x30));
+}
+
+std::int32_t centered_offset(std::int32_t available,
+                             std::int32_t adjusted_start,
+                             std::int32_t adjusted_end) noexcept {
+  const auto difference = wrapping_add(
+      wrapping_subtract(available, adjusted_end), adjusted_start);
+  return difference / 2;
+}
+
 }  // namespace
 
 void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept {
@@ -44,6 +78,91 @@ WindowLayoutSnapshot window_layout_snapshot() noexcept {
   return {window_rectangle_4b4250, window_width_48e858,
           window_height_48e85c, game_window_4b6a68,
           size_window_4b6a8c};
+}
+
+void set_window_layout_origin_47b739(std::int32_t x,
+                                     std::int32_t y) noexcept {
+  auto* rectangle = window_rectangle_4b4250.data();
+  store_u32_455f3f(rectangle, static_cast<std::uint32_t>(x));
+  store_u32_455f66(rectangle, static_cast<std::uint32_t>(y));
+}
+
+NativeWindowRectangle* window_frame_bounds_47b75a(
+    NativeWindowRectangle* output) noexcept {
+  const auto first_metric = get_get_system_metrics_entry()(0x37);
+  const auto second_metric = get_get_system_metrics_entry()(4);
+  const auto frame_extra = wrapping_add(
+      wrapping_add(first_metric, second_metric),
+      signed_value(field_u32_451a60(window_rectangle_4b4250.data())));
+
+  NativeWindowRectangle work_area{};
+  get_system_parameters_info_entry()(0x30, 0, &work_area, 0);
+
+  const auto work_width = wrapping_subtract(work_area.right, work_area.left);
+  const auto work_height = wrapping_subtract(work_area.bottom, work_area.top);
+  const auto horizontal_limit = clamp_minimum(work_width, 0x280);
+  const auto vertical_limit = clamp_minimum(work_height, 0x1e0);
+
+  const auto configured_width = signed_value(
+      field_u32_455f2e(window_rectangle_4b4250.data()));
+  const auto configured_height = signed_value(
+      field_u32_455f55(window_rectangle_4b4250.data()));
+  const auto layout_width = signed_minimum(
+      signed_minimum(configured_width, horizontal_limit), 0x500);
+  const auto layout_height = signed_minimum(
+      signed_minimum(configured_height, vertical_limit), 0x400);
+
+  const auto grid_width = signed_minimum(
+      signed_value(field_u32_455f7c(window_rectangle_4b4250.data())),
+      grid_floor(layout_width));
+  const auto available_height = wrapping_subtract(layout_height, frame_extra);
+  const auto grid_height = wrapping_add(
+      frame_extra,
+      signed_minimum(
+          signed_value(field_u32_455fa3(window_rectangle_4b4250.data())),
+          grid_floor(available_height)));
+
+  NativeWindowRectangle adjusted{};
+  adjusted.right = grid_width;
+  adjusted.bottom = grid_height;
+  get_adjust_window_rect_entry()(&adjusted, 0x023f0000U, 0);
+
+  auto horizontal_offset = centered_offset(
+      layout_width, adjusted.left, adjusted.right);
+  auto vertical_offset = centered_offset(
+      layout_height, adjusted.top, adjusted.bottom);
+  if (horizontal_offset < 0) horizontal_offset = 0;
+  if (vertical_offset < 0) vertical_offset = 0;
+
+  output->left = wrapping_add(
+      wrapping_add(work_area.left, adjusted.left), horizontal_offset);
+  output->top = wrapping_add(work_area.top, vertical_offset);
+  output->right = wrapping_add(
+      wrapping_add(work_area.left, adjusted.right), horizontal_offset);
+  output->bottom = wrapping_add(
+      adjusted.bottom,
+      wrapping_subtract(output->top, adjusted.top));
+  return output;
+}
+
+NativeWindowRectangle* auxiliary_frame_bounds_47bac7(
+    NativeWindowRectangle* output) noexcept {
+  const auto first_metric = get_get_system_metrics_entry()(0x37);
+  const auto second_metric = get_get_system_metrics_entry()(4);
+  auto frame_extra = wrapping_add(
+      wrapping_add(first_metric, second_metric),
+      signed_value(field_u32_451a60(window_rectangle_4b4250.data())));
+  const auto screen_height = get_get_system_metrics_entry()(1);
+  const auto available_height = wrapping_subtract(screen_height, frame_extra);
+  frame_extra = wrapping_add(
+      frame_extra, signed_minimum(0x180, grid_floor(available_height)));
+
+  NativeWindowRectangle adjusted{};
+  adjusted.right = 0x270;
+  adjusted.bottom = frame_extra;
+  get_adjust_window_rect_entry()(&adjusted, 0x023f0000U, 0);
+  if (output != nullptr) *output = adjusted;
+  return output;
 }
 
 void constrain_window_layout_47b410(std::int32_t x,

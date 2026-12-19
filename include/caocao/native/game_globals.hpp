@@ -6,6 +6,8 @@
 
 namespace caocao::native {
 
+struct NativeWindowRectangle;
+
 struct GlobalStateSnapshot {
   std::uint32_t value_4bc014;
   std::uint32_t value_4bcb88;
@@ -207,7 +209,7 @@ struct WindowGeometrySnapshot {
 };
 
 struct WindowLayoutSnapshot {
-  std::array<std::uint8_t, 0x3C> rectangle_4b4250;
+  std::array<std::uint8_t, 0x44> rectangle_4b4250;
   std::uint32_t width_48e858;
   std::uint32_t height_48e85c;
   std::uint32_t game_window_4b6a68;
@@ -375,6 +377,12 @@ void resize_game_window_47ec82(
     std::uint32_t flags) noexcept;
 void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept;
 WindowLayoutSnapshot window_layout_snapshot() noexcept;
+void set_window_layout_origin_47b739(std::int32_t x,
+                                     std::int32_t y) noexcept;
+NativeWindowRectangle* window_frame_bounds_47b75a(
+    NativeWindowRectangle* rectangle) noexcept;
+NativeWindowRectangle* auxiliary_frame_bounds_47bac7(
+    NativeWindowRectangle* rectangle) noexcept;
 void constrain_window_layout_47b410(std::int32_t x, std::int32_t y) noexcept;
 void reset_window_layout_47b4f7() noexcept;
 WindowGeometrySnapshot window_geometry_snapshot() noexcept;

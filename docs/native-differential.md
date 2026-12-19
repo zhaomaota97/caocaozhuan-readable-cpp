@@ -719,14 +719,17 @@ The activation vector uses `0x4BC010`; the close hand-off uses the separate
 `0x4BC014` slot. Keeping both paths distinct is required for the callback event
 stream to match the shipped executable.
 
-The window-layout suite isolates `0x0047B410` and `0x0047B4F7` with eight
-vectors. It replaces the iconic, zoomed, show, message, window-style,
+The window-layout suite isolates `0x0047B410`, `0x0047B4F7`, `0x0047B739`,
+`0x0047B75A` and `0x0047BAC7` with twelve vectors. It replaces the iconic,
+zoomed, show, message, window-style,
 rectangle-adjustment, title, repaint, surface-selection and window-resize calls
 and compares the complete fifteen-word layout object plus the ordered native
 event stream. Coverage includes positive, negative and overflowing grid
 coordinates, signed height limits, already-normal windows, both iconic and
 zoomed restoration, client-size clamping, the native style mask, title bytes,
-surface clipping and the outer-window dimensions:
+surface clipping, work-area centering and both primary and auxiliary outer-frame
+dimensions. The frame vectors also fix the observable metric-call order:
+`GetSystemMetrics(0x37)` precedes `GetSystemMetrics(4)`:
 
 ```powershell
 python tools\run_window_layout_differential.py `

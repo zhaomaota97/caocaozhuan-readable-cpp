@@ -100,6 +100,9 @@
 | `0x0047F304` | On the first termination request clear the window callback, mark shutdown started, store the exit code, destroy the main window and exit the process | `terminate_renderer_47f304` | `differential-verified` |
 | `0x0047B410` | Snap the native surface origin to the 0x30-pixel grid with signed truncating division and write the recovered 15-entry layout object | `constrain_window_layout_47b410` | `differential-verified` |
 | `0x0047B4F7` | Restore iconic and zoomed windows, clamp the client size, apply the native style mask, adjust and resize the window, then reset the surface clip and title | `reset_window_layout_47b4f7` | `differential-verified` |
+| `0x0047B739` | Store the requested window origin as the native layout width and height fields at offsets `0x2C` and `0x30` | `set_window_layout_origin_47b739` | `differential-verified` |
+| `0x0047B75A` | Clamp the native client size to the work area and `0x500` by `0x400` limits, align it to the `0x30`-pixel grid, adjust the outer frame and return its centered work-area rectangle | `window_frame_bounds_47b75a` | `differential-verified` |
+| `0x0047BAC7` | Derive the auxiliary `0x270`-wide outer frame height from the primary-display metric, grid alignment and native `AdjustWindowRect` behavior | `auxiliary_frame_bounds_47bac7` | `differential-verified` |
 | `0x0047FB13` | Return zero for a limit below two or apply unsigned PRNG modulo | `random_modulo_47fb13` | `differential-verified` |
 | `0x0047FB32` | Compare the PRNG value modulo 100 with a threshold | `random_less_than_47fb32` | `differential-verified` |
 | `0x0047FBF4` | Format an unsigned value into uppercase radix digits | `format_radix_47fbf4` | `differential-verified` |

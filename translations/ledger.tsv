@@ -826,3 +826,6 @@ address	state	source	behaviour
 0x0047F304	differential-verified	src/native/game_globals.cpp	On the first termination request clear the window callback, mark shutdown started, store the exit code, destroy the main window and exit the process
 0x0047B410	differential-verified	src/native/window_layout.cpp	Snap the native surface origin to the 0x30-pixel grid with signed truncating division and write the recovered 15-entry layout object
 0x0047B4F7	differential-verified	src/native/window_layout.cpp	Restore iconic and zoomed windows, clamp the client size, apply the native style mask, adjust and resize the window, then reset the surface clip and title
+0x0047B739	differential-verified	src/native/window_layout.cpp	Store the requested window origin as the native layout width and height fields at offsets 0x2C and 0x30
+0x0047B75A	differential-verified	src/native/window_layout.cpp	Clamp the native client size to the work area and 0x500-by-0x400 limits, align it to the 0x30-pixel grid, adjust the outer frame and return its centered work-area rectangle
+0x0047BAC7	differential-verified	src/native/window_layout.cpp	Derive the auxiliary 0x270-wide outer frame height from the primary-display metric, grid alignment and native AdjustWindowRect behavior

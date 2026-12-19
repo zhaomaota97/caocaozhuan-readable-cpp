@@ -140,11 +140,29 @@ const resizeReplacement = new NativeCallback((width, height, flags) => {
   events += 'resize:' + hex8(width) + ':' + hex8(height) + ':' +
             hex8(flags) + '/';
 }, 'void', ['int', 'int', 'uint'], 'mscdecl');
+const metricReplacement = new NativeCallback((index) => {
+  events += 'metric:' + hex8(index) + '/';
+  if (index === 1) return current.metric_screen_height || 0;
+  if (index === 4) return current.metric_4 || 0;
+  if (index === 0x37) return current.metric_55 || 0;
+  return 0;
+}, 'int', ['int'], 'stdcall');
+const parametersReplacement = new NativeCallback((action, parameter, data, ini) => {
+  events += 'spi:' + hex8(action) + ':' + hex8(parameter) + ':' + hex8(ini) + '/';
+  if (action === 0x30 && !data.isNull()) {
+    data.writeS32(current.workarea_left || 0);
+    data.add(4).writeS32(current.workarea_top || 0);
+    data.add(8).writeS32(current.workarea_right || 0);
+    data.add(12).writeS32(current.workarea_bottom || 0);
+  }
+  return current.workarea_result || 0;
+}, 'int', ['uint', 'uint', 'pointer', 'uint'], 'stdcall');
 
 keepAlive.push(iconicReplacement, zoomedReplacement, showReplacement,
                sendReplacement, getStyleReplacement, setStyleReplacement,
                adjustReplacement, textReplacement, repaintReplacement,
-               selectReplacement, resizeReplacement);
+               selectReplacement, resizeReplacement, metricReplacement,
+               parametersReplacement);
 
 muteNativeAudioImports();
 replaceIat('IsIconic', iconicReplacement);
@@ -156,6 +174,8 @@ replaceIat('SetWindowLongA', setStyleReplacement);
 replaceIat('AdjustWindowRect', adjustReplacement);
 replaceIat('SetWindowTextA', textReplacement);
 replaceIat('UpdateWindow', repaintReplacement);
+replaceIat('GetSystemMetrics', metricReplacement);
+replaceIat('SystemParametersInfoA', parametersReplacement);
 
 const resizeHook = Interceptor.replace(address(0x47ec82), resizeReplacement);
 const selectHook = Interceptor.replace(address(0x47cae3), selectReplacement);
@@ -163,7 +183,13 @@ keepAlive.push(resizeHook, selectHook);
 const constrain = new NativeFunction(
     address(0x47b410), 'void', ['int', 'int'], 'mscdecl');
 const reset = new NativeFunction(address(0x47b4f7), 'void', [], 'mscdecl');
-keepAlive.push(constrain, reset);
+const setOrigin = new NativeFunction(
+    address(0x47b739), 'void', ['int', 'int'], 'mscdecl');
+const frameBounds = new NativeFunction(
+    address(0x47b75a), 'pointer', ['pointer'], 'mscdecl');
+const auxiliaryBounds = new NativeFunction(
+    address(0x47bac7), 'pointer', ['pointer'], 'mscdecl');
+keepAlive.push(constrain, reset, setOrigin, frameBounds, auxiliaryBounds);
 
 const rows = [];
 for (const vector of vectors) {
@@ -172,6 +198,8 @@ for (const vector of vectors) {
   for (let index = 0; index < 15; index += 1) {
     setWord(0x4b4250 + index * 4, vector['layout_' + index]);
   }
+  setWord(0x4b4250 + 15 * 4, vector.layout_15 || 0);
+  setWord(0x4b4250 + 16 * 4, vector.layout_16 || 0);
   setWord(0x48e858, vector.width_limit);
   setWord(0x48e85c, vector.height_limit);
   setWord(0x4b6a68, vector.game_window);
@@ -180,7 +208,23 @@ for (const vector of vectors) {
   setWord(0x4bd044, 0);
   setWord(0x4b9220, vector.surface_width);
   setWord(0x4b9ae0, vector.surface_height);
-  if (vector.operation === 0) constrain(vector.x, vector.y); else reset();
+  let queryRectangle = [0, 0, 0, 0];
+  if (vector.operation === 0) {
+    constrain(vector.x, vector.y);
+  } else if (vector.operation === 1) {
+    reset();
+  } else if (vector.operation === 2) {
+    setOrigin(vector.x, vector.y);
+  } else {
+    const output = Memory.alloc(16);
+    output.writeByteArray([0, 0, 0, 0, 0, 0, 0, 0,
+                           0, 0, 0, 0, 0, 0, 0, 0]);
+    if (vector.operation === 3) frameBounds(output);
+    else if (vector.operation === 4) auxiliaryBounds(output);
+    else throw new Error('unsupported window-layout operation');
+    queryRectangle = [output.readS32(), output.add(4).readS32(),
+                      output.add(8).readS32(), output.add(12).readS32()];
+  }
 
   let row = 'name=' + vector.name + ' rect=';
   for (let index = 0; index < 15; index += 1) {
@@ -192,7 +236,8 @@ for (const vector of vectors) {
          hex8(readWord(0x4b6a68)) + ':' + hex8(readWord(0x4b6a8c)) +
          ' clip=' + hex8(readWord(0x4bd120)) + ':' +
          hex8(readWord(0x4bd124)) + ':' + hex8(readWord(0x4bd128)) + ':' +
-         hex8(readWord(0x4bd12c));
+         hex8(readWord(0x4bd12c)) + ' bounds=' +
+         queryRectangle.map(hex8).join(':');
   rows.push(row);
 }
 send({done: true, rows: rows});
@@ -212,7 +257,7 @@ def load_vectors(path):
     for row in rows:
         vector = {'name': row['case']}
         for field, value in row.items():
-            if field != 'case':
+            if field != 'case' and value not in (None, ''):
                 vector[field] = int(value, 16)
         loaded.append(vector)
     return loaded
@@ -259,7 +304,8 @@ def run_native(vectors, executable, working_directory):
 
     names = ('IsIconic', 'IsZoomed', 'ShowWindow', 'SendMessageA',
              'GetWindowLongA', 'SetWindowLongA', 'AdjustWindowRect',
-             'SetWindowTextA', 'UpdateWindow')
+             'SetWindowTextA', 'UpdateWindow', 'GetSystemMetrics',
+             'SystemParametersInfoA')
     iat = {name: find_import_iat(executable, name) for name in names}
     source = (FRIDA_SOURCE
               .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -332,7 +378,8 @@ def main():
             'cxxProbeSha256': sha256(probe),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0047B410', '0x0047B4F7'],
+            'functions': ['0x0047B410', '0x0047B4F7', '0x0047B739',
+                          '0x0047B75A', '0x0047BAC7'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} window-layout snapshots match')
     print('output sha256: ' + output_digest)
