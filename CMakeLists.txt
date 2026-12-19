@@ -11,6 +11,7 @@ add_library(caocao_core
   src/native/action_range.cpp
   src/native/action_records.cpp
   src/native/action_scores.cpp
+  src/native/combat_score.cpp
   src/native/action_priority.cpp
   src/native/action_search.cpp
   src/native/action_stats.cpp
@@ -666,6 +667,15 @@ if(BUILD_TESTING)
   target_compile_definitions(action_probability_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_probability COMMAND action_probability_test)
+
+  add_executable(combat_score_probe tests/support/combat_score_probe.cpp)
+  target_link_libraries(combat_score_probe PRIVATE caocao_core)
+
+  add_executable(combat_score_test tests/combat_score_test.cpp)
+  target_link_libraries(combat_score_test PRIVATE caocao_core)
+  target_compile_definitions(combat_score_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME combat_score COMMAND combat_score_test)
 
   add_executable(action_priority_probe
     tests/support/action_priority_probe.cpp)
