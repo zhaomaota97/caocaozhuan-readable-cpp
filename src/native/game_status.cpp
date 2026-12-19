@@ -82,6 +82,13 @@ void reduce_status_word_table_427f8e() noexcept {
   }
 }
 
+void set_game_status_state_byte(
+    std::uint16_t slot, std::uint8_t value) noexcept {
+  if (slot < state_bytes_49efb0.size()) {
+    state_bytes_49efb0[slot] = value;
+  }
+}
+
 GameStatusSnapshot game_status_snapshot() noexcept {
   return {state_bytes_49efb0, age_bytes_498060, objects_49cf68,
           selected_word_49cee4};
@@ -139,6 +146,16 @@ void seed_differential_game_status_state(std::uint32_t function_address,
   age_bytes_498060.fill(0U);
   objects_49cf68.fill(0U);
   selected_word_49cee4 = 0xffffU;
+
+  if (function_address == 0x00426ff1U) {
+    if (variant == 1U) {
+      state_bytes_49efb0.fill(0xffU);
+      for (std::size_t index = 0; index < kSlotCount; ++index) {
+        age_bytes_498060[index] = static_cast<std::uint8_t>(index * 9U + 1U);
+      }
+      return;
+    }
+  }
 
   if (function_address == 0x00426f52U) {
     if (variant == 1U) {

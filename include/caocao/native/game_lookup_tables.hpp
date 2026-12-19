@@ -34,6 +34,7 @@ std::uint16_t find_state_slot_426efe(std::uint32_t value) noexcept;
 // Native function 0x0042702E. Queries the state-table sentinel and returns
 // the matching index, or 15 when it is absent.
 std::uint16_t query_state_slot_sentinel_42702e() noexcept;
+std::uint16_t assign_status_slot_426ff1(std::uint32_t value) noexcept;
 
 // Native function 0x00479694. Searches the fixed 512-entry dword table and
 // returns 0xFFFF when the value is absent.

@@ -1569,6 +1569,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         find_state_slot_426efe(vector.argument0)};
     case 0x0042702E: return {address, kU16,
         query_state_slot_sentinel_42702e()};
+    case 0x00426FF1: return {address, kU16,
+        assign_status_slot_426ff1(vector.argument0)};
     case 0x00479694: return {address, kU16,
         find_dword_table_index_479694(vector.argument0)};
     case 0x00482F90: return {address, kU32,
@@ -2008,13 +2010,15 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x00426F52U || vector.address == 0x00426BD5U ||
         vector.address == 0x00426C32U || vector.address == 0x00413652U ||
-        vector.address == 0x00427040U) {
+        vector.address == 0x00427040U || vector.address == 0x00426FF1U) {
       caocao::native::seed_differential_game_status_state(
           vector.address,
           vector.address == 0x00426F52U ? vector.argument1
                                         : (vector.address == 0x00427040U
                                                ? vector.argument0
-                                               : 0));
+                                               : (vector.address == 0x00426FF1U
+                                                      ? vector.argument1
+                                                      : 0)));
     }
     DifferentialListNode list_first{};
     DifferentialListNode list_second{};
@@ -2416,7 +2420,7 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x00426F52U || vector.address == 0x00426BD5U ||
         vector.address == 0x00426C32U || vector.address == 0x00413652U ||
-        vector.address == 0x00427040U) {
+        vector.address == 0x00427040U || vector.address == 0x00426FF1U) {
       const auto status = caocao::native::game_status_snapshot();
       for (const std::uint8_t value : status.state_bytes_49efb0) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);

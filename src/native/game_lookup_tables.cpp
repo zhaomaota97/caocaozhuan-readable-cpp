@@ -99,6 +99,13 @@ std::uint16_t query_state_slot_sentinel_42702e() noexcept {
   return find_state_slot_426efe(0xffU);
 }
 
+std::uint16_t assign_status_slot_426ff1(std::uint32_t value) noexcept {
+  auto slot = query_state_slot_sentinel_42702e();
+  if (slot == 15) slot = select_highest_status_slot_427040();
+  set_game_status_state_byte(slot, static_cast<std::uint8_t>(value));
+  return slot;
+}
+
 std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept {
   for (std::uint16_t index = 0; index < 0x200; ++index) {
     if (dword_table_4b6cf0[index] == value) return index;

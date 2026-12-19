@@ -684,6 +684,7 @@ CALL_SPECS = {
     0x004269A5: (False, 2, 0, U16),
     0x00426EFE: (False, 1, 0, U16),
     0x0042702E: (False, 0, 0, U16),
+    0x00426FF1: (False, 1, 0, U16),
     0x00479694: (False, 1, 0, U16),
     0x00482F90: (False, 3, 0, U32),
     0x00482F70: (False, 1, 0, U32),
@@ -872,7 +873,7 @@ let paletteGroupInitialized = false;
 function seedGameStatus(vector) {
   if (vector.address !== 0x426F52 && vector.address !== 0x426BD5 &&
       vector.address !== 0x426C32 && vector.address !== 0x413652 &&
-      vector.address !== 0x427040) return;
+      vector.address !== 0x427040 && vector.address !== 0x426FF1) return;
   const state = moduleBase.add(0x49EFB0 - 0x400000);
   const ages = moduleBase.add(0x498060 - 0x400000);
   const objects = moduleBase.add(0x49CF68 - 0x400000);
@@ -922,6 +923,14 @@ function seedGameStatus(vector) {
       }
       state.add(5).writeU8(0);
       ages.add(5).writeU8(7);
+    }
+    return;
+  }
+
+  if (vector.address === 0x426FF1 && vector.argument1 === 1) {
+    for (let index = 0; index < 15; index++) {
+      state.add(index).writeU8(0xFF);
+      ages.add(index).writeU8(index * 9 + 1);
     }
     return;
   }
@@ -1629,7 +1638,7 @@ function snapshot(vector, invokeFunction = true) {
   }
   if (vector.address === 0x426F52 || vector.address === 0x426BD5 ||
       vector.address === 0x426C32 || vector.address === 0x413652 ||
-      vector.address === 0x427040) {
+      vector.address === 0x427040 || vector.address === 0x426FF1) {
     for (let index = 0; index < 15; index++) {
       memory += moduleBase.add(0x49EFB0 - 0x400000 + index).readU8()
           .toString(16).padStart(2, '0');

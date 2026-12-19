@@ -1,5 +1,6 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/game_status.hpp>
 
 #include <cstdint>
 #include <cstdio>
@@ -46,6 +47,13 @@ int main() {
   expect_equal(find_state_slot_426efe(0x12), 15);
   query_state_slot_sentinel_42702e();
   expect_equal(find_state_slot_426efe(0x11), 3);
+
+  seed_differential_game_status_state(0x00426ff1U, 0U);
+  expect_equal(assign_status_slot_426ff1(0xabcdefabU), 14);
+  expect_equal(game_status_snapshot().state_bytes_49efb0[14], 0xab);
+  seed_differential_game_status_state(0x00426ff1U, 1U);
+  expect_equal(assign_status_slot_426ff1(0x123456cdU), 0);
+  expect_equal(game_status_snapshot().state_bytes_49efb0[0], 0xcd);
 
   expect_equal(find_dword_table_index_479694(0), 0);
   expect_equal(find_dword_table_index_479694(0x11223344U), 0xffffU);
