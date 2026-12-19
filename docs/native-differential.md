@@ -837,3 +837,16 @@ python tools\run_action_expand_candidates_differential.py `
   --cxx-probe build-win32\Release\action_expand_candidates_probe.exe `
   --output verification\action-expand-candidates.json
 ```
+
+The candidate-expansion suite isolates `0x00435D06` by replacing its neighbor,
+occupant, group and direction callbacks. Twelve snapshots compare every callback
+argument and the full 64-byte output across all shape selectors, filters,
+limits, wrapping paths and the shape-6 perimeter:
+
+```powershell
+python tools\run_candidate_expansion_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\candidate_expansion_probe.exe `
+  --output verification\candidate-expansion.json
+```

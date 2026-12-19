@@ -916,3 +916,12 @@ snapshots. Its reconstruction copies the indexed unit record's coordinate pair
 from offset `+6`, preserves 32-bit input masking and little-endian word
 packing, forwards every callback argument, and returns the expansion cursor
 without rewriting it.
+
+The candidate generator `0x435D06` is covered by 12 native snapshots spanning
+all seven shape selectors and the out-of-range selector. The suite records every
+neighbor lookup, occupant lookup, group test and direction-callback coordinate,
+and compares the full output buffer. This specifically locks the assembly-level
+filter semantics: selector `0` emits the opposite group, `1` emits the matching
+group, and `2` emits every occupied tile. It also covers sentinel limit
+substitution, five-step repetition, byte wrapping and the complete shape-6
+perimeter.

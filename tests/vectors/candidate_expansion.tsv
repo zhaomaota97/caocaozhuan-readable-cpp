@@ -1,0 +1,13 @@
+case	position	shape	filter	first_limit	second_limit	object_first	object_second	object_group	target_group	blocked_direction
+shape_zero	0807	00	02	00	00	00	00	00	00	ff
+shape_one_different	0807	01	00	ff	ff	00	00	01	00	ff
+shape_one_same	0807	01	00	ff	ff	00	00	01	01	ff
+shape_two_same	0807	02	01	ff	ff	00	00	00	00	03
+shape_two_all	0807	02	02	ff	ff	00	00	01	00	05
+shape_three_different	0807	03	00	ff	ff	00	00	00	01	03
+shape_four_sentinel	0807	04	02	ff	ff	0a	09	00	00	ff
+shape_four_explicit	0807	04	01	06	05	00	00	00	00	ff
+shape_five_explicit	0807	05	00	03	02	00	00	01	00	ff
+shape_five_wrap	ff00	05	02	03	01	00	00	00	00	ff
+shape_six_same	0807	06	01	ff	ff	00	00	00	00	03
+shape_unknown	0807	07	02	ff	ff	00	00	00	00	ff
