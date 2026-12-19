@@ -863,6 +863,7 @@ address	state	source	behaviour
 0x00407AF2	differential-verified	src/native/record_validation.cpp	Resolve the last matching marker value from the early tagged entries and the trailing tagged entry while retaining zero when no marker matches
 0x0041FEC9	differential-verified	src/native/record_validation.cpp	Validate a unit action against weather, HP, tagged action availability and the native 104-entry fallback scan, emitting the original diagnostic formats on rejected visible actions
 0x00420422	differential-verified	src/native/action_validation.cpp	Dispatch the complete native action jump table and apply state-gated field, mask, range, self-target and friendly-target checks with the original diagnostic order
+0x00435991	differential-verified	src/native/tile_lookup.cpp	Reject coordinates outside the unsigned map dimensions and otherwise return the byte at the map-container base plus the native 0x640 header and row-major tile offset
 0x0043B470	differential-verified	src/native/action_range.cpp	Read the unit action index directly from the first 32-bit field, select the 0x48-byte action record and return its state class
 0x0043FFED	differential-verified	src/native/action_range.cpp	Return one only for native action state classes 8 through 11 or 0x12 through 0x14
 0x00420BBD	differential-verified	src/native/action_range.cpp	Map each native range action to its direct state byte or the class-gated byte pair and return the jump-table default value three for unsupported actions

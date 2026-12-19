@@ -28,6 +28,7 @@ add_library(caocao_core
   src/native/startup_heap.cpp
   src/native/text_scanning.cpp
   src/native/thread_lifecycle.cpp
+  src/native/tile_lookup.cpp
   src/native/trivial_calls.cpp
   src/native/text_layout_cursor.cpp
   src/native/win32_image_wrappers.cpp
@@ -521,6 +522,15 @@ if(BUILD_TESTING)
   target_compile_definitions(action_range_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_range COMMAND action_range_test)
+
+  add_executable(tile_lookup_probe tests/support/tile_lookup_probe.cpp)
+  target_link_libraries(tile_lookup_probe PRIVATE caocao_core)
+
+  add_executable(tile_lookup_test tests/tile_lookup_test.cpp)
+  target_link_libraries(tile_lookup_test PRIVATE caocao_core)
+  target_compile_definitions(tile_lookup_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME tile_lookup COMMAND tile_lookup_test)
 
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)

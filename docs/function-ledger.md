@@ -882,3 +882,11 @@ the class-gated `0x18`/`0x1A` selection for `0x1B`, `0x1C`, `0x35` and
 `0x36`, plus the jump-table default and low-byte target masking. The native
 trace corrected `0x43B470`: it reads the action index directly from the first
 32-bit unit field and does not call the `0x45F670` accessor.
+
+The tile-lookup suite passes 18 native differential vectors for `0x435991`.
+It constructs the native `0x4AEB38` map container, exercises the exact
+`0x640`-byte map header and unsigned byte-coordinate gates, and compares the
+returned action byte plus the ordered `0x47FA40` container access. Coverage
+includes first and last cells, non-square maps, zero dimensions, the `0xFF`
+out-of-range sentinel, high-bit input truncation, both `0x00` and `0xFF` map
+bytes, and exact width/height boundaries for 16x16 maps.

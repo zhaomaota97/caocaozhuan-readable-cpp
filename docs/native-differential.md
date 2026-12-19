@@ -762,3 +762,16 @@ python tools\run_window_layout_differential.py `
   --cxx-probe build-win32\Release\window_layout_probe.exe `
   --output verification\window-layout.json
 ```
+
+The tile-lookup suite isolates `0x00435991` with eighteen vectors. It builds
+the native `0x004AEB38` map container with a `0x640`-byte header and compares
+the returned map byte, the unsigned-dimension rejection sentinel and the
+ordered `0x0047FA40` container access:
+
+```powershell
+python tools\run_tile_lookup_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\tile_lookup_probe.exe `
+  --output verification\tile-lookup.json
+```

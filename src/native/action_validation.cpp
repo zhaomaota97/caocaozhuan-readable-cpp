@@ -4,6 +4,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/tile_lookup.hpp>
 
 namespace caocao::native {
 namespace {
@@ -20,7 +21,6 @@ constexpr char kInvalidFriendlyTarget[] =
     "\xB2\xBB\xC4\xDC\xB6\xD4\xCE\xD2\xB7\xBD\xB2\xBF\xB6\xD3\xCA\xB9"
     "\xD3\xC3\xA1\xA3";
 
-using RawActionCode = std::uint8_t(__cdecl*)(const void*) noexcept;
 using RawProjectedField = std::uint32_t(__fastcall*)(
     const void*, void*) noexcept;
 using RawMessage = std::uint32_t(__cdecl*)(
@@ -50,8 +50,8 @@ std::uintptr_t __fastcall default_target_small_record(
 }
 
 std::uint8_t default_target_action_code(const void* record) noexcept {
-  return reinterpret_cast<RawActionCode>(
-      static_cast<std::uintptr_t>(0x00435991U))(record);
+  return action_code_at_tile_435991(
+      static_cast<const std::uint8_t*>(record));
 }
 
 std::uint32_t default_first_action_group(std::uint32_t value) noexcept {
