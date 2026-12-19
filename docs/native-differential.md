@@ -1670,7 +1670,8 @@ This suite passes with output SHA-256
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,
-`0x00409EEC`, `0x0040A1C2` and `0x0040A58A` with 89 native
+`0x00409EEC`, `0x00409F80`, `0x00409FE8`, `0x0040A1C2` and `0x0040A58A`
+with 106 native
 snapshots. GDI calls and the deeper bitmap, materialization and heap boundaries
 are deterministic recording callbacks while the target functions execute
 normally. Cases cover supplied, created and failed display DCs; null header and
@@ -1694,6 +1695,14 @@ The palette-creation path covers halftone success/failure and null DC, missing
 bits, explicit and default entry counts, heap-retry restoration, descriptor
 allocation failure, BGRX color conversion, palette creation failure and
 descriptor release.
+The palette-selection path covers the signed display-depth threshold, existing
+and missing palettes, halftone and bitmap palette creation success/failure,
+background-realization flag zero, `RealizePalette` return propagation and the
+null-DC temporary-display path. The stretch path covers missing metadata and
+bits, positive, zero and negative destination dimensions, exact destination and
+source dimension query order, palette creation failure continuing through
+stretch setup, mode `3`, source origin zero, source geometry, bitmap metadata
+and bits identity, usage zero and raster operation `0x00CC0020`.
 Every row compares the
 ordered call trace, returned handle or materialization result and the complete
 post-call surface CRC, with process-relative scratch pointers normalized to
@@ -1708,4 +1717,4 @@ python tools\run_bitmap_surface_differential.py `
 ```
 
 This suite passes with output SHA-256
-`0b2de40796280edcba1efc016a8f5ad04472ccf8dbc94f97ea9333dc6c506aaf`.
+`99b1e1267df291dcbac52f3956930366ca1bad1c40ce1258d6d2d348eb03d18f`.

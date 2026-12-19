@@ -42,6 +42,10 @@ struct Vector {
   std::uint32_t old_scratch = 0;
   std::uint32_t source_seed = 0;
   std::uint32_t output_seed = 0;
+  std::int32_t destination_x = 0;
+  std::int32_t destination_y = 0;
+  std::int32_t destination_width = 0;
+  std::int32_t destination_height = 0;
 };
 
 struct Context {
@@ -236,7 +240,9 @@ inline std::uint32_t __cdecl record_allocate_heap(
 }
 
 inline void __cdecl record_free_heap(std::uint32_t block) noexcept {
-  if (context().vector->operation == 0x409d6eU &&
+  if ((context().vector->operation == 0x409d6eU ||
+       context().vector->operation == 0x409f80U ||
+       context().vector->operation == 0x409fe8U) &&
       context().output != nullptr && block == raw(context().output)) {
     context().trace += "free=palette;";
     return;
@@ -357,6 +363,50 @@ inline void* __stdcall record_create_palette(const void* palette) noexcept {
   return pointer(context().vector->create_result);
 }
 
+inline void* __stdcall record_select_palette(
+    void* device_context, void* palette, std::int32_t background) noexcept {
+  context().trace += "select=" + hex32(raw(device_context)) + ':' +
+                     hex32(raw(palette)) + ':' +
+                     std::to_string(background) + ';';
+  return pointer(context().vector->display_dc);
+}
+
+inline std::uint32_t __stdcall record_realize_palette(
+    void* device_context) noexcept {
+  context().trace += "realize=" + hex32(raw(device_context)) + ';';
+  return context().vector->selector;
+}
+
+inline std::int32_t __stdcall record_set_stretch_blt_mode(
+    void* device_context, std::int32_t mode) noexcept {
+  context().trace += "stretchmode=" + hex32(raw(device_context)) + ':' +
+                     std::to_string(mode) + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_stretch_dib_bits(
+    void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height, std::int32_t source_x,
+    std::int32_t source_y, std::int32_t source_width,
+    std::int32_t source_height, const void* bits, const void* bitmap_info,
+    std::uint32_t usage, std::uint32_t raster_operation) noexcept {
+  context().trace += "stretch=" + hex32(raw(device_context)) + ':' +
+                     std::to_string(destination_x) + ':' +
+                     std::to_string(destination_y) + ':' +
+                     std::to_string(destination_width) + ':' +
+                     std::to_string(destination_height) + ':' +
+                     std::to_string(source_x) + ':' +
+                     std::to_string(source_y) + ':' +
+                     std::to_string(source_width) + ':' +
+                     std::to_string(source_height) + ':' +
+                     (bits == context().bits ? "bits" : "other") + ':' +
+                     (bitmap_info == context().header ? "header" : "other") +
+                     ':' + std::to_string(usage) + ':' +
+                     hex32(raster_operation) + ';';
+  return 1;
+}
+
 inline std::vector<Vector> load_vectors(const std::string& path) {
   std::ifstream stream(path);
   if (!stream) throw std::runtime_error("cannot open bitmap surface vectors");
@@ -371,7 +421,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() != 24U) {
+    if (fields.size() != 24U && fields.size() != 28U) {
       throw std::runtime_error("malformed bitmap surface vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -402,6 +452,12 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.old_scratch = number(21);
     vector.source_seed = number(22);
     vector.output_seed = number(23);
+    if (fields.size() == 28U) {
+      vector.destination_x = static_cast<std::int32_t>(number(24));
+      vector.destination_y = static_cast<std::int32_t>(number(25));
+      vector.destination_width = static_cast<std::int32_t>(number(26));
+      vector.destination_height = static_cast<std::int32_t>(number(27));
+    }
     vectors.push_back(vector);
   }
   return vectors;
@@ -455,11 +511,18 @@ inline std::string run(const Vector& vector) {
   const bool raw_surface = raw_initialization ||
                            vector.operation == 0x40995fU;
   std::vector<std::uint8_t> header(
-      vector.operation == 0x409d6eU ? 0x428U : 0x40U);
+      vector.operation == 0x409d6eU || vector.operation == 0x409f80U ||
+              vector.operation == 0x409fe8U
+          ? 0x428U
+          : 0x40U);
   std::array<std::uint8_t, 0x20> surface{};
   std::vector<std::uint8_t> source(raw_surface ? 0x200U : 0x40U);
   std::vector<std::uint8_t> output(
-      raw_initialization || vector.operation == 0x409d6eU ? 0x428U : 0x40U);
+      raw_initialization || vector.operation == 0x409d6eU ||
+              vector.operation == 0x409f80U ||
+              vector.operation == 0x409fe8U
+          ? 0x428U
+          : 0x40U);
   std::vector<std::uint8_t> scratch(raw_surface ? 0x800U : 1U);
   for (std::size_t index = 0; index < header.size(); ++index) {
     header[index] = static_cast<std::uint8_t>(
@@ -534,6 +597,9 @@ inline std::string run(const Vector& vector) {
     store_pointer(surface.data(), 0x18U, nullptr);
   } else if (vector.operation == 0x409d6eU) {
     store_pointer(surface.data(), 0x0cU, pointer(vector.old_bitmap));
+  } else if (vector.operation == 0x409f80U ||
+             vector.operation == 0x409fe8U) {
+    store_pointer(surface.data(), 0x0cU, pointer(vector.old_bitmap));
   }
 
   reset_bitmap_surface_dependencies();
@@ -568,6 +634,10 @@ inline std::string run(const Vector& vector) {
       &record_lock_resource,
       &record_create_halftone_palette,
       &record_create_palette,
+      &record_select_palette,
+      &record_realize_palette,
+      &record_set_stretch_blt_mode,
+      &record_stretch_dib_bits,
   };
 
   std::uint32_t result = 0;
@@ -635,6 +705,15 @@ inline std::string run(const Vector& vector) {
     result = static_cast<std::uint32_t>(create_surface_palette_409d6e(
         surface.data(),
         vector.input_dc == 0U ? nullptr : pointer(vector.input_dc)));
+  } else if (vector.operation == 0x409f80U) {
+    result = select_surface_palette_409f80(
+        surface.data(),
+        vector.input_dc == 0U ? nullptr : pointer(vector.input_dc));
+  } else if (vector.operation == 0x409fe8U) {
+    result = static_cast<std::uint32_t>(stretch_surface_dibits_409fe8(
+        surface.data(), pointer(vector.input_dc),
+        vector.destination_x, vector.destination_y,
+        vector.destination_width, vector.destination_height));
   } else {
     throw std::runtime_error("unknown bitmap surface operation");
   }

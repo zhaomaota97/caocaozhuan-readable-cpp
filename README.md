@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eighty-four of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 1,951
+One thousand eighty-six of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 1,949
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -83,8 +83,8 @@ their native quality bands and 400 limit. The action-priority suite adds
 short-circuits, strength bands, record markers, every action multiplier and the
 class-0C action-14 bonus.
 
-The bitmap-surface suite extends the original reconstruction to sixteen
-differential-verified functions with 89 native snapshots. It covers raw
+The bitmap-surface suite extends the original reconstruction to eighteen
+differential-verified functions with 106 native snapshots. It covers raw
 eight-bit DIB metadata and palette construction, geometry updates, padded
 source-row copying, native DIB creation and refresh, full-width depth comparison, bitmap rebuild
 ordering, scratch allocation and release, heap retry state, reverse-row
@@ -103,6 +103,11 @@ supported bitmap formats, header-word fallback, and the exact
 The palette-creation path covers the halftone DC/null/failure branches,
 heap-retry restoration, `LOGPALETTE` sizing, BGRX-to-RGB channel mapping,
 palette creation failure and descriptor cleanup.
+The palette-selection and stretch path covers the signed eight-bit display
+threshold, palette creation fallbacks, `RealizePalette` return propagation,
+missing metadata short-circuits, positive/negative destination dimensions,
+source dimension query order, stretch mode `3`, zero source origin and the
+fixed `0x00CC0020` raster operation.
 
 The session-image initialization suite adds three differential-verified
 functions: unit action-icon selection `0x00406947`, shaded palette remapping

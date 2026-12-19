@@ -1,4 +1,4 @@
-case	operation	input_dc	header_present	bits_present	old_bitmap	display_dc	depth	header_depth	create_result	rebuild_result	object_seed	height	width	planes	bits_per_pixel	allocation_size	allocation_succeeds	retry_previous	selector	positive	old_scratch	source_seed	output_seed
+case	operation	input_dc	header_present	bits_present	old_bitmap	display_dc	depth	header_depth	create_result	rebuild_result	object_seed	height	width	planes	bits_per_pixel	allocation_size	allocation_succeeds	retry_previous	selector	positive	old_scratch	source_seed	output_seed	destination_x	destination_y	destination_width	destination_height
 depth_supplied_dc	004096a0	62000000	0	0	0	61000000	00000018	0000	0	0	11	0	0	0	0	0	0	0	0	0	0	0	0
 depth_created_dc	004096a0	0	0	0	0	61000001	00000010	0000	0	0	12	0	0	0	0	0	0	0	0	0	0	0	0
 depth_create_failed	004096a0	0	0	0	0	0	00000000	0000	0	0	13	0	0	0	0	0	0	0	0	0	0	0	0
@@ -88,3 +88,20 @@ palette_one_bit	00409d6e	0	1	1	8400C00C	0	0	0001	8500C000	0	E2	0	0	0	0	0	1	00000
 palette_explicit_entries	00409d6e	0	1	1	8400D00C	0	0	0000	8500D000	0	E3	0	0	0	0	0	1	0000005B	0	00000005	0	13	23
 palette_allocation_failure	00409d6e	0	1	1	8400E00C	0	0	0008	8500E000	0	E4	0	0	0	0	0	0	0000005C	0	0	0	14	24
 palette_creation_failure	00409d6e	0	1	1	8400F00C	0	0	0008	0	0	E5	0	0	0	0	0	1	0000005D	0	0	0	15	25
+select_palette_high_depth	00409f80	61010000	1	1	8601000C	61000001	00000009	0008	0	0	A1	0	0	0	0	0	0	0	00000007	0	0	0	0	0	0	0	0
+select_palette_existing	00409f80	61010100	1	1	8601010C	61000002	00000008	0008	0	0	A2	0	0	0	0	0	0	0	00000003	0	0	0	0	0	0	0	0
+select_palette_halftone_success	00409f80	61010200	1	1	0	71010200	00000008	0000	0	0	A3	0	0	0	0	0	0	0	00000004	0	0	0	0	0	0	0	0
+select_palette_halftone_failure	00409f80	61010300	1	1	0	0	00000008	0000	0	0	A4	0	0	0	0	0	0	0	00000005	0	0	0	0	0	0	0	0
+select_palette_bitmap_success	00409f80	0	1	1	0	71010400	00000008	0008	85010400	0	A5	0	0	0	0	0	1	00000006	00000007	0	0	0	0	0	0	0	0
+select_palette_bitmap_failure	00409f80	0	1	1	0	71010500	00000008	0008	0	0	A6	0	0	0	0	0	1	00000008	00000009	0	0	0	0	0	0	0	0
+stretch_existing_high_depth	00409fe8	61020000	1	1	8602000C	0	00000009	0008	0	0	B1	2	5	1	8	0	0	0	0000000A	0	0	0	0	0000000C	00000022	00000037	0000004B
+stretch_existing_eight_bit	00409fe8	61020100	1	1	8602010C	0	00000008	0008	0	0	B2	2	5	1	8	0	0	0	0000000B	0	0	0	0	FFFFFFF4	FFFFFFDE	FFFFFFFF	FFFFFFFF
+stretch_resolve_width	00409fe8	61020200	1	1	8602020C	0	00000008	0008	0	0	B3	2	5	1	8	0	0	0	0000000C	0	0	0	0	1	2	FFFFFFFF	0000004B
+stretch_resolve_height	00409fe8	61020300	1	1	8602030C	0	00000008	0008	0	0	B4	2	5	1	8	0	0	0	0000000D	0	0	0	0	3	4	00000037	FFFFFFFF
+stretch_zero_dimensions	00409fe8	61020400	1	1	8602040C	0	00000008	0008	0	0	B5	2	5	1	8	0	0	0	0000000E	0	0	0	0	5	6	0	0
+stretch_missing_header	00409fe8	61020500	0	1	8602050C	0	00000008	0008	0	0	B6	2	5	1	8	0	0	0	0000000F	0	0	0	0	0	0	0	0
+stretch_missing_bits	00409fe8	61020600	1	0	8602060C	0	00000008	0008	0	0	B7	2	5	1	8	0	0	0	00000010	0	0	0	0	0	0	0	0
+stretch_create_palette	00409fe8	61020700	1	1	0	0	00000008	0008	85020700	0	B8	2	5	1	8	0	1	00000003	00000011	0	0	0	0	7	8	00000009	0000000A
+stretch_palette_create_failure	00409fe8	61020800	1	1	0	0	00000008	0008	0	0	B9	2	5	1	8	0	1	00000004	00000012	0	0	0	0	9	10	00000005	00000006
+stretch_palette_allocation_failure	00409fe8	61020900	1	1	0	0	00000008	0008	85020900	0	BA	2	5	1	8	0	0	00000005	00000013	0	0	0	0	11	12	00000003	00000004
+stretch_high_depth_missing_palette	00409fe8	61020A00	1	1	0	0	00000009	0008	0	0	BB	2	5	1	8	0	0	0	00000014	0	0	0	0	13	14	00000001	00000002

@@ -139,6 +139,35 @@ void* __stdcall default_create_palette(const void* palette) noexcept {
   return ::CreatePalette(static_cast<const LOGPALETTE*>(palette));
 }
 
+void* __stdcall default_select_palette(
+    void* device_context, void* palette, std::int32_t background) noexcept {
+  return ::SelectPalette(static_cast<HDC>(device_context),
+      static_cast<HPALETTE>(palette), background);
+}
+
+std::uint32_t __stdcall default_realize_palette(
+    void* device_context) noexcept {
+  return ::RealizePalette(static_cast<HDC>(device_context));
+}
+
+std::int32_t __stdcall default_set_stretch_blt_mode(
+    void* device_context, std::int32_t mode) noexcept {
+  return ::SetStretchBltMode(static_cast<HDC>(device_context), mode);
+}
+
+std::int32_t __stdcall default_stretch_dib_bits(
+    void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height, std::int32_t source_x,
+    std::int32_t source_y, std::int32_t source_width,
+    std::int32_t source_height, const void* bits, const void* bitmap_info,
+    std::uint32_t usage, std::uint32_t raster_operation) noexcept {
+  return ::StretchDIBits(static_cast<HDC>(device_context), destination_x,
+      destination_y, destination_width, destination_height, source_x,
+      source_y, source_width, source_height, bits,
+      static_cast<const BITMAPINFO*>(bitmap_info), usage, raster_operation);
+}
+
 std::uint32_t __cdecl default_nested_word_is_positive_40a778(
     const void* surface) noexcept {
   return nested_word_is_positive_40a778(surface);
@@ -207,6 +236,10 @@ BitmapSurfaceDependencies dependencies{
     &default_lock_resource,
     &default_create_halftone_palette,
     &default_create_palette,
+    &default_select_palette,
+    &default_realize_palette,
+    &default_set_stretch_blt_mode,
+    &default_stretch_dib_bits,
 };
 
 void* load_pointer(const void* address) noexcept {
@@ -277,6 +310,10 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_lock_resource,
       &default_create_halftone_palette,
       &default_create_palette,
+      &default_select_palette,
+      &default_realize_palette,
+      &default_set_stretch_blt_mode,
+      &default_stretch_dib_bits,
   };
 }
 
@@ -354,6 +391,57 @@ std::int32_t create_surface_palette_409d6e(
     return handle != nullptr ? 1 : 0;
   }
   return 0;
+}
+
+std::uint32_t select_surface_palette_409f80(
+    void* surface, void* device_context) noexcept {
+  std::uint32_t realized = 0;
+  const auto depth = display_bit_depth_4096a0(device_context);
+  if (depth > 8) return realized;
+
+  if (load_pointer(static_cast<const std::uint8_t*>(surface) + 0x0cU) ==
+      nullptr) {
+    (void)create_surface_palette_409d6e(surface, device_context);
+  }
+  const auto palette = load_pointer(
+      static_cast<const std::uint8_t*>(surface) + 0x0cU);
+  if (palette != nullptr) {
+    (void)dependencies.select_palette(device_context, palette, 0);
+    realized = dependencies.realize_palette(device_context);
+  }
+  return realized;
+}
+
+std::int32_t stretch_surface_dibits_409fe8(
+    void* surface, void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height) noexcept {
+  const auto* const surface_bytes =
+      static_cast<const std::uint8_t*>(surface);
+  if (load_pointer(surface_bytes + kBitmapInfoOffset) == nullptr ||
+      load_pointer(surface_bytes + kBitsOffset) == nullptr) {
+    return 0;
+  }
+  if (destination_width < 0) {
+    destination_width = static_cast<std::int32_t>(
+        dependencies.surface_width_409bf2(surface));
+  }
+  if (destination_height < 0) {
+    destination_height = static_cast<std::int32_t>(
+        dependencies.surface_height_409c11(surface));
+  }
+
+  (void)select_surface_palette_409f80(surface, device_context);
+  (void)dependencies.set_stretch_blt_mode(device_context, 3);
+  const auto source_height = static_cast<std::int32_t>(
+      dependencies.surface_height_409c11(surface));
+  const auto source_width = static_cast<std::int32_t>(
+      dependencies.surface_width_409bf2(surface));
+  (void)dependencies.stretch_dib_bits(device_context, destination_x,
+      destination_y, destination_width, destination_height, 0, 0,
+      source_width, source_height, load_pointer(surface_bytes + kBitsOffset),
+      load_pointer(surface_bytes + kBitmapInfoOffset), 0U, 0x00cc0020U);
+  return 1;
 }
 
 bool load_bitmap_resource_40971d(

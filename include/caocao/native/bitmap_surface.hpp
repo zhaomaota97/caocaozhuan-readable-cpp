@@ -54,6 +54,19 @@ using BitmapSurfaceCreateHalftonePaletteEntry = void* (__stdcall*)(
     void* device_context) noexcept;
 using BitmapSurfaceCreatePaletteEntry = void* (__stdcall*)(
     const void* palette) noexcept;
+using BitmapSurfaceSelectPaletteEntry = void* (__stdcall*)(
+    void* device_context, void* palette, std::int32_t background) noexcept;
+using BitmapSurfaceRealizePaletteEntry = std::uint32_t (__stdcall*)(
+    void* device_context) noexcept;
+using BitmapSurfaceSetStretchBltModeEntry = std::int32_t (__stdcall*)(
+    void* device_context, std::int32_t mode) noexcept;
+using BitmapSurfaceStretchDibBitsEntry = std::int32_t (__stdcall*)(
+    void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height, std::int32_t source_x,
+    std::int32_t source_y, std::int32_t source_width,
+    std::int32_t source_height, const void* bits, const void* bitmap_info,
+    std::uint32_t usage, std::uint32_t raster_operation) noexcept;
 
 struct BitmapSurfaceDependencies {
   BitmapSurfaceDeleteObjectEntry delete_object;
@@ -86,6 +99,10 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceLockResourceEntry lock_resource;
   BitmapSurfaceCreateHalftonePaletteEntry create_halftone_palette;
   BitmapSurfaceCreatePaletteEntry create_palette;
+  BitmapSurfaceSelectPaletteEntry select_palette;
+  BitmapSurfaceRealizePaletteEntry realize_palette;
+  BitmapSurfaceSetStretchBltModeEntry set_stretch_blt_mode;
+  BitmapSurfaceStretchDibBitsEntry stretch_dib_bits;
 };
 
 BitmapSurfaceDependencies& bitmap_surface_dependencies() noexcept;
@@ -107,6 +124,20 @@ std::uint32_t surface_palette_entry_count_409eec(
 // create the palette, free the descriptor and store the resulting handle.
 std::int32_t create_surface_palette_409d6e(
     void* surface, void* device_context) noexcept;
+
+// Native function 0x00409F80. For an eight-bit-or-lower device, create a
+// missing surface palette, select it into the DC without forcing background
+// realization, and return the native RealizePalette count.
+std::uint32_t select_surface_palette_409f80(
+    void* surface, void* device_context) noexcept;
+
+// Native function 0x00409FE8. Resolve negative destination dimensions from the
+// surface geometry, select its palette, set native mode 3 and stretch the DIB
+// from source origin zero with the fixed 0x00CC0020 raster operation.
+std::int32_t stretch_surface_dibits_409fe8(
+    void* surface, void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::int32_t destination_width,
+    std::int32_t destination_height) noexcept;
 
 // Native function 0x0040971D. Destroy the prior surface, load resource type 2
 // from the low 16 bits of the requested identifier, store the locked bytes at
