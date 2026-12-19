@@ -80,6 +80,7 @@ address	state	source	behaviour
 0x00409650	differential-verified	src/native/game_record.cpp	Store an argument byte in triple-stride record data at base 0x30
 0x00409680	differential-verified	src/native/game_record.cpp	Return a triple-stride record byte at base 0x30 using an 8-bit index
 0x004096A0	differential-verified	src/native/bitmap_surface.cpp	Query device capability 12 and create and delete a DISPLAY DC only when the caller supplied no DC
+0x0040971D	differential-verified	src/native/bitmap_surface.cpp	Destroy the prior surface, load resource type 2 by the low 16-bit identifier, lock the data into both pointer fields and advance the bits by the fixed header plus format-selected palette bytes
 0x0040979D	differential-verified	src/native/bitmap_surface.cpp	Destroy the prior surface, allocate and initialize the native 0x428-byte eight-bit DIB header and 256-entry palette, copy source rows and clear both allocations on failure
 0x0040995F	differential-verified	src/native/bitmap_surface.cpp	Update an initialized eight-bit surface's width, inverted height and data size, repopulate its bitmap and clear the three geometry fields when bitmap allocation fails
 0x004099F5	differential-verified	src/native/bitmap_surface.cpp	Query surface width and height, calculate signed four-byte row padding, release the old bits, allocate the header data size with heap retry suspended and copy rows into the padded bitmap
@@ -90,6 +91,7 @@ address	state	source	behaviour
 0x0040A4A2	differential-verified	src/native/bitmap_surface.cpp	Return null for absent bits, materialize scratch bits only for selector-one positive-height or selector-zero nonpositive-height state, and otherwise return the original bits
 0x0040A4F0	differential-verified	src/native/bitmap_surface.cpp	Release the scratch allocation stored at object offset eight through the native heap free boundary and unconditionally clear that field
 0x00409CAA	differential-verified	src/native/bitmap_surface.cpp	Free the two owner fields only when offset 0x18 is nonzero, clear those markers, release scratch, then delete and clear the three native GDI handles
+0x00409EEC	differential-verified	src/native/bitmap_surface.cpp	Return one shifted by the header bit count for formats 1, 2, 4 and 8 when the explicit color count is zero, otherwise substitute that count's low 16 bits while preserving the surface pointer's high 16 bits
 0x0040A1C2	differential-verified	src/native/bitmap_surface.cpp	Create a one-image native list at the queried width and height, repair absent bitmap or mask handles through the native methods, then add, draw and destroy the list only when both handles exist
 0x0040A58A	differential-verified	src/native/bitmap_surface.cpp	Validate eight-bit metadata, calculate packed and source strides, allocate mask storage with retry suspended, pack low-to-high source matches into a one-bit row bitmap, store and return it, then release surface scratch
 0x00418C20	differential-verified	src/native/game_record.cpp	Return the constant zero observed by the native accessor

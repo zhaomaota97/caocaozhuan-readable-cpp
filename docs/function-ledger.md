@@ -3,6 +3,7 @@
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
 | `0x004096A0` | Query `GetDeviceCaps` capability 12 and create/delete a temporary `DISPLAY` DC only when the caller supplied no DC, without adding a failure check | `display_bit_depth_4096a0` | `differential-verified` |
+| `0x0040971D` | Destroy the prior surface, load resource type `2` by the low `16` bits of the identifier, lock the data into both pointer fields, then add the fixed header and format-selected palette size to the bits pointer | `load_bitmap_resource_40971d` | `differential-verified` |
 | `0x0040979D` | Destroy the prior surface, allocate and initialize the native `0x428`-byte eight-bit DIB header and 256-entry palette, copy source rows, and clear both allocations on failure | `initialize_raw_surface_40979d` | `differential-verified` |
 | `0x0040995F` | Update an initialized eight-bit surface's DIB width, inverted height and data size, repopulate its bitmap, and clear the three geometry fields when bitmap allocation fails | `resize_raw_surface_40995f` | `differential-verified` |
 | `0x004099F5` | Query surface width and height, calculate the native signed four-byte row padding, release old bits, allocate the header data size with heap retry suspended, and copy rows into the padded bitmap | `populate_surface_bits_4099f5` | `differential-verified` |
@@ -13,6 +14,7 @@
 | `0x0040A4A2` | Return null for absent bits, materialize scratch bits only for selector-one positive-height or selector-zero nonpositive-height state, and otherwise return the original bits | `prepare_surface_bits_40a4a2` | `differential-verified` |
 | `0x0040A4F0` | Release the scratch allocation stored at object offset eight through the native heap free boundary and unconditionally clear that field | `release_surface_scratch_40a4f0` | `differential-verified` |
 | `0x00409CAA` | Free the two owner fields only when offset `0x18` is nonzero, clear those markers, release scratch, then delete and clear the three native GDI handles | `destroy_surface_409caa` | `differential-verified` |
+| `0x00409EEC` | Return `1 << format` for the four supported bitmap depths when the explicit color count is zero; otherwise return its low `16` bits while preserving the surface pointer's high word | `surface_palette_entry_count_409eec` | `differential-verified` |
 | `0x0040A1C2` | Create a one-image native list at the queried width and height, repair absent bitmap or mask handles through the native methods, then add, draw and destroy the list only when both handles exist | `render_surface_image_list_40a1c2` | `differential-verified` |
 | `0x0040A58A` | Validate eight-bit metadata, calculate packed and source strides, allocate mask storage with retry suspended, pack low-to-high source matches into a one-bit row bitmap, store and return it, then release surface scratch | `initialize_surface_mask_40a58a` | `differential-verified` |
 | `0x0045C085` | Store the selected session command and enable dialog item one only when the selection is not `0xFF` and the native two-thirds progress threshold is met | `set_session_selection_45c085` | `differential-verified` |

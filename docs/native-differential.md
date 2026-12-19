@@ -1667,9 +1667,10 @@ python tools\run_window_transition_differential.py `
 This suite passes with output SHA-256
 `9cfe1849f2561d3aac7bec660de9db051dbf4e4b93cbf1462eefa369765ce093`.
 
-The bitmap-surface suite verifies `0x004096A0`, `0x0040979D`, `0x0040995F`,
-`0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`, `0x0040A363`,
-`0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x0040A1C2` and `0x0040A58A` with 65 native
+The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
+`0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
+`0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409EEC`,
+`0x0040A1C2` and `0x0040A58A` with 80 native
 snapshots. GDI calls and the deeper bitmap, materialization and heap boundaries
 are deterministic recording callbacks while the target functions execute
 normally. Cases cover supplied, created and failed display DCs; null header and
@@ -1685,7 +1686,11 @@ positive-height branch; full, clear-marker and partial owner teardown with
 ordered GDI cleanup; ImageList rendering with existing, refreshed and absent
 bitmap/mask paths plus both initialization failures; and packed one-bit mask
 generation with output CRCs, source/output strides, allocation failure,
-preparation failure, zero width, zero height and non-eight-bit metadata. Every row compares the
+preparation failure, zero width, zero height and non-eight-bit metadata. The
+resource path additionally covers type-2 lookup with low-16-bit identifier
+masking, find/load/lock failure order, null locked data, the four supported
+bitmap formats, header-word fallback and exact palette-pointer advancement.
+Every row compares the
 ordered call trace, returned handle or materialization result and the complete
 post-call surface CRC, with process-relative scratch pointers normalized to
 presence. Run it with:
@@ -1699,4 +1704,4 @@ python tools\run_bitmap_surface_differential.py `
 ```
 
 This suite passes with output SHA-256
-`6c9752ce86616dad18cf1ad6b041097d26eab601b970b88cefe37d9d0d5e421a`.
+`a62fb946dc7673cd8e0700aae9a98f7c00cbda77e85e09a3bdeb8452242c8ed6`.

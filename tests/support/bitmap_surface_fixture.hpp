@@ -316,6 +316,25 @@ inline std::int32_t __stdcall record_destroy_image_list(void* list) noexcept {
   return 1;
 }
 
+inline void* __stdcall record_find_resource(
+    void* module, const char* name, const char* type) noexcept {
+  context().trace += "find=" + hex32(raw(module)) + ':' +
+                     hex32(raw(name)) + ':' + hex32(raw(type)) + ';';
+  return pointer(context().vector->display_dc);
+}
+
+inline void* __stdcall record_load_resource(
+    void* module, void* resource_info) noexcept {
+  context().trace += "load=" + hex32(raw(module)) + ':' +
+                     hex32(raw(resource_info)) + ';';
+  return pointer(context().vector->create_result);
+}
+
+inline void* __stdcall record_lock_resource(void* resource_data) noexcept {
+  context().trace += "lock=" + hex32(raw(resource_data)) + ';';
+  return context().header;
+}
+
 inline std::vector<Vector> load_vectors(const std::string& path) {
   std::ifstream stream(path);
   if (!stream) throw std::runtime_error("cannot open bitmap surface vectors");
@@ -434,6 +453,8 @@ inline std::string run(const Vector& vector) {
                                ? native_bits_per_pixel
                                : native_depth;
   std::memcpy(header.data() + 0x0eU, &header_bits, sizeof(header_bits));
+  std::memcpy(header.data() + 0x20U, &vector.positive,
+              sizeof(vector.positive));
   for (std::size_t index = 0; index < surface.size(); ++index) {
     surface[index] = static_cast<std::uint8_t>(
         vector.object_seed + index * 13U + 7U);
@@ -485,6 +506,8 @@ inline std::string run(const Vector& vector) {
     store_pointer(surface.data(), 0x18U, nullptr);
   } else if (vector.operation == 0x40995fU) {
     store_pointer(surface.data(), 0x18U, pointer(vector.positive));
+  } else if (vector.operation == 0x40971dU) {
+    store_pointer(surface.data(), 0x18U, nullptr);
   }
 
   reset_bitmap_surface_dependencies();
@@ -514,6 +537,9 @@ inline std::string run(const Vector& vector) {
       &record_add_image_list,
       &record_draw_image_list,
       &record_destroy_image_list,
+      &record_find_resource,
+      &record_load_resource,
+      &record_lock_resource,
   };
 
   std::uint32_t result = 0;
@@ -555,6 +581,28 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x40995fU) {
     result = static_cast<std::uint32_t>(resize_raw_surface_40995f(
         surface.data(), source.data(), vector.width, vector.height));
+  } else if (vector.operation == 0x409eecU) {
+    const auto full_result =
+        surface_palette_entry_count_409eec(surface.data());
+    const bool supported_format = vector.header_present != 0U &&
+                                  vector.bits_present != 0U &&
+                                  vector.positive == 0U &&
+                                  (vector.header_depth == 1U ||
+                                   vector.header_depth == 2U ||
+                                   vector.header_depth == 4U ||
+                                   vector.header_depth == 8U);
+    const auto expected_high = raw(surface.data()) & 0xffff0000U;
+    if (!supported_format &&
+        (full_result & 0xffff0000U) != expected_high) {
+      throw std::runtime_error(
+          "bitmap format fallback did not preserve pointer high word");
+    }
+    result = full_result & 0xffffU;
+  } else if (vector.operation == 0x40971dU) {
+    result = load_bitmap_resource_40971d(
+                 surface.data(), pointer(vector.input_dc), vector.selector)
+                 ? 1U
+                 : 0U;
   } else {
     throw std::runtime_error("unknown bitmap surface operation");
   }
@@ -566,6 +614,11 @@ inline std::string run(const Vector& vector) {
               hex32(raw_crc32(output.data(), output.size()));
   if (raw_surface) {
     text += " scratch=" + hex32(raw_crc32(scratch.data(), scratch.size()));
+  }
+  if (vector.operation == 0x40971dU) {
+    const auto header_value = raw(load_pointer(surface.data(), 0));
+    const auto bits_value = raw(load_pointer(surface.data(), 4));
+    text += " bits=" + hex32(bits_value - header_value);
   }
   return text;
 }

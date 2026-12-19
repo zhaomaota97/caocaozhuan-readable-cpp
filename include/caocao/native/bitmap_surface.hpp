@@ -44,6 +44,12 @@ using BitmapSurfaceImageListDrawEntry = std::int32_t (__stdcall*)(void* list,
     std::uint32_t flags) noexcept;
 using BitmapSurfaceImageListDestroyEntry = std::int32_t (__stdcall*)(
     void* list) noexcept;
+using BitmapSurfaceFindResourceEntry = void* (__stdcall*)(
+    void* module, const char* name, const char* type) noexcept;
+using BitmapSurfaceLoadResourceEntry = void* (__stdcall*)(
+    void* module, void* resource_info) noexcept;
+using BitmapSurfaceLockResourceEntry = void* (__stdcall*)(
+    void* resource_data) noexcept;
 
 struct BitmapSurfaceDependencies {
   BitmapSurfaceDeleteObjectEntry delete_object;
@@ -71,6 +77,9 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceImageListAddEntry add_image_list;
   BitmapSurfaceImageListDrawEntry draw_image_list;
   BitmapSurfaceImageListDestroyEntry destroy_image_list;
+  BitmapSurfaceFindResourceEntry find_resource;
+  BitmapSurfaceLoadResourceEntry load_resource;
+  BitmapSurfaceLockResourceEntry lock_resource;
 };
 
 BitmapSurfaceDependencies& bitmap_surface_dependencies() noexcept;
@@ -79,6 +88,19 @@ void reset_bitmap_surface_dependencies() noexcept;
 // Native function 0x004096A0. Query the 12th device capability, creating and
 // deleting a DISPLAY DC only when the caller supplied no device context.
 std::int32_t display_bit_depth_4096a0(void* device_context) noexcept;
+
+// Native function 0x00409EEC. Return the default palette entry count for the
+// four native DIB depths or the header's explicit color count, preserving the
+// high 16 bits of the native surface pointer when the low word is substituted.
+std::uint32_t surface_palette_entry_count_409eec(
+    const void* surface) noexcept;
+
+// Native function 0x0040971D. Destroy the prior surface, load resource type 2
+// from the low 16 bits of the requested identifier, store the locked bytes at
+// offsets 0 and 4, then advance the bit pointer by the fixed header and palette
+// size selected by the loaded bitmap format.
+bool load_bitmap_resource_40971d(
+    void* surface, void* module, std::uint32_t resource_id) noexcept;
 
 // Native function 0x00409B08. Delete any old native bitmap, create a DIB from
 // the object's bitmap-info-header and bits, store it at offset 0x10 and return

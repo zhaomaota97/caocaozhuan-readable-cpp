@@ -115,6 +115,21 @@ std::int32_t __stdcall default_destroy_image_list(void* list) noexcept {
   return get_image_list_destroy_entry()(list);
 }
 
+void* __stdcall default_find_resource(
+    void* module, const char* name, const char* type) noexcept {
+  return ::FindResourceA(static_cast<HMODULE>(module), name, type);
+}
+
+void* __stdcall default_load_resource(
+    void* module, void* resource_info) noexcept {
+  return ::LoadResource(
+      static_cast<HMODULE>(module), static_cast<HRSRC>(resource_info));
+}
+
+void* __stdcall default_lock_resource(void* resource_data) noexcept {
+  return ::LockResource(static_cast<HGLOBAL>(resource_data));
+}
+
 std::uint32_t __cdecl default_nested_word_is_positive_40a778(
     const void* surface) noexcept {
   return nested_word_is_positive_40a778(surface);
@@ -178,6 +193,9 @@ BitmapSurfaceDependencies dependencies{
     &default_add_image_list,
     &default_draw_image_list,
     &default_destroy_image_list,
+    &default_find_resource,
+    &default_load_resource,
+    &default_lock_resource,
 };
 
 void* load_pointer(const void* address) noexcept {
@@ -243,6 +261,9 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_add_image_list,
       &default_draw_image_list,
       &default_destroy_image_list,
+      &default_find_resource,
+      &default_load_resource,
+      &default_lock_resource,
   };
 }
 
@@ -252,6 +273,55 @@ std::int32_t display_bit_depth_4096a0(void* device_context) noexcept {
   const auto depth = dependencies.get_device_caps(device_context, 12);
   if (created) (void)dependencies.delete_display_dc(device_context);
   return depth;
+}
+
+std::uint32_t surface_palette_entry_count_409eec(
+    const void* surface) noexcept {
+  const auto surface_value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(surface));
+  const auto high_word = surface_value & 0xffff0000U;
+  const void* const bitmap_info =
+      load_pointer(static_cast<const std::uint8_t*>(surface) +
+                   kBitmapInfoOffset);
+  const void* const bits =
+      load_pointer(static_cast<const std::uint8_t*>(surface) + kBitsOffset);
+  if (bitmap_info == nullptr || bits == nullptr) return high_word;
+
+  const auto* const header =
+      static_cast<const std::uint8_t*>(bitmap_info);
+  const auto header_word = load_u32(header + 0x20U);
+  const auto format = load_u16(header + 0x0eU);
+  if (header_word == 0U) {
+    if (format == 1U || format == 2U || format == 4U || format == 8U) {
+      return 1U << static_cast<unsigned>(format & 0x1fU);
+    }
+  }
+  return high_word | static_cast<std::uint16_t>(header_word);
+}
+
+bool load_bitmap_resource_40971d(
+    void* surface, void* module, std::uint32_t resource_id) noexcept {
+  destroy_surface_409caa(surface);
+  const auto* const name = reinterpret_cast<const char*>(
+      static_cast<std::uintptr_t>(resource_id & 0xffffU));
+  const auto* const type = reinterpret_cast<const char*>(
+      static_cast<std::uintptr_t>(2U));
+  void* const resource_info = dependencies.find_resource(module, name, type);
+  void* const resource_data =
+      dependencies.load_resource(module, resource_info);
+  if (resource_data == nullptr) return false;
+
+  void* const locked = dependencies.lock_resource(resource_data);
+  store_pointer(byte_offset(surface, kBitmapInfoOffset), locked);
+  store_pointer(byte_offset(surface, kBitsOffset), locked);
+  const auto palette_entries =
+      surface_palette_entry_count_409eec(surface) & 0xffffU;
+  const auto bits_value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(locked));
+  store_pointer(byte_offset(surface, kBitsOffset),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+          bits_value + 0x28U + palette_entries * 4U)));
+  return true;
 }
 
 void* initialize_surface_bitmap_409b08(
