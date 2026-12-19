@@ -87,6 +87,9 @@ std::uint32_t forward_nested_message_46ee94(
 std::int32_t compare_via_context_46cfc3(
     std::uint32_t first, std::uint32_t second,
     const std::uint32_t* context) noexcept;
+std::int32_t compare_via_vtable_54_46cb68(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t selector) noexcept;
 void decrement_and_dispatch_463e95(void* object) noexcept;
 void store_and_dispatch_464d2b(
     void* object, std::uint32_t value, std::uint32_t preserve_value) noexcept;

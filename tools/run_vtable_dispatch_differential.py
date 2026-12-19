@@ -61,13 +61,14 @@ function muteNativeAudioImports() {
 
 muteNativeAudioImports();
 
-function makeWrapper(address, argc, calleeCleanup) {
+function makeWrapper(address, argc, calleeCleanup, zeroEdx = false) {
   const trampoline = Memory.alloc(32);
   const code = [0x55, 0x89, 0xE5, 0x51];
   for (let index = argc - 1; index >= 0; index--) {
     code.push(0xFF, 0x75, 0x0C + index * 4);
   }
   code.push(0x8B, 0x4D, 0x08);
+  if (zeroEdx) code.push(0x31, 0xD2);
   const callOffset = code.length;
   code.push(0xE8, 0, 0, 0, 0);
   const nextOffset = code.length;
@@ -91,6 +92,7 @@ function makeWrapper(address, argc, calleeCleanup) {
 
 const decrement = makeWrapper(0x463E95, 0, 0);
 const store = makeWrapper(0x464D2B, 2, 8);
+const compare = makeWrapper(0x46CB68, 3, 12, true);
 
 function pointerInCode(stub, position, pointer) {
   stub.add(position).writeU32(pointer.toUInt32());
@@ -135,14 +137,52 @@ function makeStoreCallback(state) {
   return stub;
 }
 
+function makeCompareCallback(state) {
+  const stub = Memory.alloc(Process.pageSize);
+  stub.writeByteArray([
+    0xFF, 0x05, 0, 0, 0, 0,
+    0xA1, 0, 0, 0, 0,
+    0x83, 0xF8, 0x01,
+    0x75, 0x20,
+    0x89, 0x0D, 0, 0, 0, 0,
+    0x8B, 0x44, 0x24, 0x04,
+    0xA3, 0, 0, 0, 0,
+    0x8B, 0x44, 0x24, 0x08,
+    0xA3, 0, 0, 0, 0,
+    0xB8, 0x44, 0x33, 0x22, 0x11,
+    0xC2, 0x08, 0x00,
+    0x89, 0x0D, 0, 0, 0, 0,
+    0x8B, 0x44, 0x24, 0x04,
+    0xA3, 0, 0, 0, 0,
+    0x8B, 0x44, 0x24, 0x08,
+    0xA3, 0, 0, 0, 0,
+    0xB8, 0x04, 0x03, 0x02, 0x01,
+    0xC2, 0x08, 0x00,
+  ]);
+  pointerInCode(stub, 2, state.add(0));
+  pointerInCode(stub, 7, state.add(0));
+  pointerInCode(stub, 18, state.add(4));
+  pointerInCode(stub, 27, state.add(8));
+  pointerInCode(stub, 36, state.add(12));
+  pointerInCode(stub, 50, state.add(16));
+  pointerInCode(stub, 59, state.add(20));
+  pointerInCode(stub, 68, state.add(24));
+  Memory.protect(stub, Process.pageSize, 'rwx');
+  keepAlive.push(stub);
+  return stub;
+}
+
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
 }
 
 function snapshot(vector) {
-  const state = Memory.alloc(16);
-  state.writeByteArray([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-  const vtable = Memory.alloc(0x44);
+  const state = Memory.alloc(32);
+  state.writeByteArray([
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  ]);
+  const vtable = Memory.alloc(0x58);
   const object = Memory.alloc(0x100);
   object.writeByteArray(Array(0x100).fill(0));
 
@@ -157,17 +197,41 @@ function snapshot(vector) {
     stub = makeStoreCallback(state);
     fieldOffset = 0x1c;
     vtableOffset = 0x3c;
+  } else if (vector.function === 0x0046CB68) {
+    stub = makeCompareCallback(state);
+    vtableOffset = 0x54;
   } else {
     throw new Error('unknown vector function: ' + vector.name);
   }
 
   vtable.add(vtableOffset).writePointer(stub);
   object.writePointer(vtable);
-  object.add(fieldOffset).writeU32(vector.field);
+  if (fieldOffset !== undefined) object.add(fieldOffset).writeU32(vector.field);
   if (vector.function === 0x00463E95) {
     decrement(object, 0, 0, 0, 0, 0, 0, 0);
-  } else {
+  } else if (vector.function === 0x00464D2B) {
     store(object, vector.argument0, vector.argument1, 0, 0, 0, 0, 0);
+  } else {
+    const result = compare(
+        object, vector.argument0, vector.argument1, vector.field,
+        0, 0, 0, 0);
+    const calls = state.readU32();
+    const firstEcx = state.add(4).readU32() === object.toUInt32() ? 1 : 0;
+    const firstArg0 = state.add(8).readU32();
+    const firstArg1 = state.add(12).readU32();
+    const secondEcx = state.add(16).readU32() === object.toUInt32() ? 1 : 0;
+    const secondArg0 = state.add(20).readU32();
+    const secondArg1 = state.add(24).readU32();
+    const secondArg0HighEcx =
+        (secondArg0 & 0xffffff00) === (object.toUInt32() & 0xffffff00)
+            ? 1 : 0;
+    keepAlive.push(state, vtable, object);
+    return `name=${vector.name} result=${hex8(result)} calls=${calls} ` +
+           `first_ecx=${firstEcx} first_arg0=${hex8(firstArg0)} ` +
+           `first_arg1=${hex8(firstArg1)} second_ecx=${secondEcx} ` +
+           `second_arg0_low=${hex8(secondArg0 & 0xff)} ` +
+           `second_arg0_high_ecx=${secondArg0HighEcx} ` +
+           `second_arg1=${hex8(secondArg1)}`;
   }
 
   const field = object.add(fieldOffset).readU32();
@@ -183,7 +247,13 @@ function snapshot(vector) {
 Interceptor.attach(moduleBase.add(0x483BC0 - 0x400000), {
   onLeave() {
     try {
-      const rows = vectors.map(snapshot);
+      const rows = vectors.map(vector => {
+        try {
+          return snapshot(vector);
+        } catch (error) {
+          throw new Error(vector.name + ': ' + String(error && error.stack || error));
+        }
+      });
       send({rows, done: true});
     } catch (error) {
       send({error: String(error && error.stack || error)});
@@ -307,7 +377,7 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x00463E95', '0x00464D2B'],
+            'functions': ['0x00463E95', '0x00464D2B', '0x0046CB68'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} vtable dispatch snapshots match')
     print('output sha256: ' + output_digest)

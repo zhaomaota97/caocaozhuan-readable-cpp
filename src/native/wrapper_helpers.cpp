@@ -78,6 +78,18 @@ __declspec(naked) std::uint32_t __stdcall call_thiscall_u32_return_raw(
   }
 }
 
+__declspec(naked) std::uint32_t __stdcall call_thiscall_u32x2_return_raw(
+    void*, void*, std::uint32_t, std::uint32_t) {
+  __asm {
+    push dword ptr [esp + 16]
+    push dword ptr [esp + 16]
+    mov eax, dword ptr [esp + 12]
+    mov ecx, dword ptr [esp + 16]
+    call eax
+    ret 16
+  }
+}
+
 __declspec(naked) std::uint32_t __stdcall call_thiscall_u32x3_return_raw(
     void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) {
   __asm {
@@ -464,6 +476,51 @@ std::int32_t compare_via_context_46cfc3(
   std::uint32_t result = method(object, first, second, third);
 #endif
   if (reverse != 0U) result = 0U - result;
+  return static_cast<std::int32_t>(result);
+}
+
+std::int32_t compare_via_vtable_54_46cb68(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t selector) noexcept {
+  std::uint32_t result = 0;
+  if (selector == 0xffffffffU) {
+    result = first - second;
+  } else {
+    const auto table_address = *static_cast<const std::uintptr_t*>(object);
+    std::uintptr_t method_address = 0;
+    std::memcpy(&method_address,
+                reinterpret_cast<const void*>(table_address + 0x54U),
+                sizeof(method_address));
+    const auto second_low = static_cast<std::uint32_t>(
+        static_cast<std::uint8_t>(second));
+    const auto first_low = static_cast<std::uint32_t>(
+        static_cast<std::uint8_t>(first));
+    const auto selector_low = static_cast<std::uint32_t>(
+        static_cast<std::uint8_t>(selector));
+    const auto object_bits = static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(object));
+    const auto object_with_selector_low =
+        (object_bits & 0xffffff00U) | selector_low;
+#if defined(_M_IX86)
+    const auto first_result = call_thiscall_u32x2_return_raw(
+        reinterpret_cast<void*>(method_address), object, selector,
+        second_low);
+    const auto first_result_with_first_low =
+        (first_result & 0xffffff00U) | first_low;
+    const auto second_result = call_thiscall_u32x2_return_raw(
+        reinterpret_cast<void*>(method_address), object,
+        object_with_selector_low, first_result_with_first_low);
+#else
+    const auto method = reinterpret_cast<std::uint32_t (*)(
+        void*, std::uint32_t, std::uint32_t)>(method_address);
+    const auto first_result = method(object, selector, second_low);
+    const auto first_result_with_first_low =
+        (first_result & 0xffffff00U) | first_low;
+    const auto second_result = method(
+        object, object_with_selector_low, first_result_with_first_low);
+#endif
+    result = first_result - second_result;
+  }
   return static_cast<std::int32_t>(result);
 }
 
