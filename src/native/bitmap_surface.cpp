@@ -462,6 +462,61 @@ void checkerboard_fill_bitmap_430948(std::uint8_t* pixels,
   }
 }
 
+void add_tint_palette_bitmap_4303c0(std::uint8_t* pixels,
+    std::int32_t width, std::int32_t height, std::uint8_t tint) noexcept {
+  auto& state = palette_blend_state();
+  const auto* palette = state.palette_497770.data();
+  const std::uint32_t count = static_cast<std::uint32_t>(width) *
+                              static_cast<std::uint32_t>(height);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    const auto pixel = pixels[index];
+    if (pixel == 0U) continue;
+    const std::size_t offset = static_cast<std::size_t>(pixel) * 3U;
+    std::array<std::uint8_t, 3> channels{};
+    for (std::size_t channel = 0; channel < channels.size(); ++channel) {
+      channels[channel] = static_cast<std::uint8_t>(saturating_byte_sum_47fab5(
+          palette[offset + channel], tint, 0x0fU));
+    }
+    const std::uint32_t lookup_index =
+        static_cast<std::uint32_t>(channels[0]) * 0x100U +
+        static_cast<std::uint32_t>(channels[1]) * 0x10U + channels[2];
+    pixels[index] = state.lookup_4b1b28[lookup_index];
+  }
+}
+
+void adjust_palette_bitmap_43053e(std::uint8_t* pixels,
+    std::int32_t width, std::int32_t height, std::uint8_t blue,
+    std::uint8_t green, std::uint8_t red) noexcept {
+  auto& state = palette_blend_state();
+  const auto* palette = state.palette_497770.data();
+  const std::array<std::uint8_t, 3> setting{red, blue, green};
+  const std::uint32_t count = static_cast<std::uint32_t>(width) *
+                              static_cast<std::uint32_t>(height);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    const auto pixel = pixels[index];
+    if (pixel == 0U) continue;
+    const std::size_t offset = static_cast<std::size_t>(pixel) * 3U;
+    std::array<std::uint8_t, 3> channels{};
+    for (std::size_t channel = 0; channel < channels.size(); ++channel) {
+      const auto value = setting[channel];
+      channels[channel] = value < 8U
+                              ? byte_saturating_subtract_47fad0(
+                                    palette[offset + channel],
+                                    value == 0U ? 0x0fU : (7U - value) * 2U)
+                              : static_cast<std::uint8_t>(
+                                    saturating_byte_sum_47fab5(
+                                        palette[offset + channel],
+                                        static_cast<std::uint8_t>(
+                                            value * 2U - 0x0eU),
+                                        0x0fU));
+    }
+    const std::uint32_t lookup_index =
+        static_cast<std::uint32_t>(channels[0]) * 0x100U +
+        static_cast<std::uint32_t>(channels[1]) * 0x10U + channels[2];
+    pixels[index] = state.lookup_4b1b28[lookup_index];
+  }
+}
+
 std::int32_t __fastcall shade_surface_palette_40aa39(
     void* surface, std::uint32_t color, std::int32_t mode) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(surface);

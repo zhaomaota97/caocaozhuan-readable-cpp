@@ -105,6 +105,8 @@ address	state	source	behaviour
 0x004306AA	differential-verified	src/native/bitmap_surface.cpp	Recolor every nonzero indexed pixel through the fixed palette, transparent-reference or direct RGB sum, native MulDiv, four-bit channel clamp and 16x16x16 reverse lookup, clearing the selected transparent index only in mode-dependent paths
 0x0043087A	differential-verified	src/native/bitmap_surface.cpp	Replace each nonzero indexed pixel with the reverse-palette lookup for the byte-wrapped average of its three RGB components after native division by three
 0x00430948	differential-verified	src/native/bitmap_surface.cpp	Visit the row-major bitmap and fill cells whose x/y parities match, preserving only nonzero source pixels in fill mode and unconditionally clearing them in clear mode
+0x004303C0	differential-verified	src/native/bitmap_surface.cpp	Add one common tint to all three RGB components of every nonzero palette index, saturating each at 0x0F before reverse lookup
+0x0043053E	differential-verified	src/native/bitmap_surface.cpp	Apply red, blue and green component settings per palette index, subtracting a doubled distance below eight and adding a doubled distance above eight with four-bit saturation and reverse lookup
 0x00418C20	differential-verified	src/native/game_record.cpp	Return the constant zero observed by the native accessor
 0x00418C30	differential-verified	src/native/game_record.cpp	Return configuration byte at offset 0x12
 0x00418C50	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x02

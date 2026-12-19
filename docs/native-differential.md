@@ -1672,7 +1672,8 @@ The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,
 `0x00409EEC`, `0x00409F80`, `0x00409FE8`, `0x0040A095`, `0x0040A154`,
 `0x0040A1C2`, `0x0040A28B`, `0x0040A58A`, `0x0040A79D`, `0x0040AA39` and
-`0x004306AA`, `0x0043087A` and `0x00430948` with 137 native
+`0x004306AA`, `0x0043087A`, `0x00430948`, `0x004303C0` and `0x0043053E`
+with 140 native
 snapshots. GDI calls and the deeper bitmap, materialization and heap boundaries
 are deterministic recording callbacks while the target functions execute
 normally. Cases cover supplied, created and failed display DCs; null header and
@@ -1729,6 +1730,11 @@ The grayscale path covers zero-index preservation, byte-wrapped RGB component
 summation, native division by three and reverse-palette lookup. The checkerboard
 path covers matching x/y parity, row-major indexing, zero-source preservation
 in fill mode and unconditional zeroing in clear mode.
+The common-tint path verifies saturated RGB addition before reverse lookup.
+The exposure path covers component settings below eight, including the
+zero-valued maximum subtraction, and settings above eight with component-wise
+addition, four-bit saturation and the native `red, blue, green` parameter
+ordering.
 Every row compares the
 ordered call trace, returned handle or materialization result and the complete
 post-call surface CRC, with process-relative scratch pointers normalized to
@@ -1743,4 +1749,4 @@ python tools\run_bitmap_surface_differential.py `
 ```
 
 This suite passes with output SHA-256
-`63ee5e70afd925b6ec53d0072e6c2d88538d744ab1cf2e6605b68c753d929cb1`.
+`6a7e29fe43821e7da34af60478e34064c4e9b8ce63735f24c95a18c7ee11ea14`.

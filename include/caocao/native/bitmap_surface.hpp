@@ -243,6 +243,17 @@ void checkerboard_fill_bitmap_430948(std::uint8_t* pixels,
     std::uint32_t width, std::uint32_t height, std::int32_t clear,
     std::uint8_t fill) noexcept;
 
+// Native function 0x004303C0. Add a common tint to every RGB palette channel,
+// saturating each component at the native four-bit limit.
+void add_tint_palette_bitmap_4303c0(std::uint8_t* pixels,
+    std::int32_t width, std::int32_t height, std::uint8_t tint) noexcept;
+
+// Native function 0x0043053E. Apply asymmetric per-channel exposure to each
+// nonzero palette index, subtracting below eight and adding from eight upward.
+void adjust_palette_bitmap_43053e(std::uint8_t* pixels,
+    std::int32_t width, std::int32_t height, std::uint8_t blue,
+    std::uint8_t green, std::uint8_t red) noexcept;
+
 // Native function 0x0040AA39. Normalize the requested colour, then either
 // proportionally scale every palette entry of an initialized surface or use the
 // low-depth bitmap shader when palette entry 0x12 exceeds 0x0E.

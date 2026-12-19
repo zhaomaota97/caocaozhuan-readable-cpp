@@ -602,7 +602,9 @@ inline std::string run(const Vector& vector) {
   const bool raw_surface = raw_initialization ||
                            vector.operation == 0x40995fU;
   const bool palette_shading = vector.operation == 0x4306aaU ||
-                               vector.operation == 0x43087aU;
+                               vector.operation == 0x43087aU ||
+                               vector.operation == 0x4303c0U ||
+                               vector.operation == 0x43053eU;
   const bool surface_shading = vector.operation == 0x40aa39U;
   std::vector<std::uint8_t> header(
       vector.operation == 0x409d6eU || vector.operation == 0x409f80U ||
@@ -685,7 +687,8 @@ inline std::string run(const Vector& vector) {
           (raw_initialization ? vector.source_seed : vector.output_seed) +
           index * 29U + 13U);
     }
-    if (vector.operation == 0x43087aU && vector.selector == 3U) {
+    if ((vector.operation == 0x43087aU || vector.operation == 0x4303c0U ||
+         vector.operation == 0x43053eU) && vector.selector == 3U) {
       for (std::size_t index = 0; index < palette.size(); ++index) {
         palette[index] = static_cast<std::uint8_t>(index * 5U + 3U) & 0x0fU;
       }
@@ -824,6 +827,18 @@ inline std::string run(const Vector& vector) {
         source.data(), vector.width, vector.height,
         static_cast<std::int32_t>(vector.draw_flags),
         static_cast<std::uint8_t>(vector.mask_flag));
+  } else if (vector.operation == 0x4303c0U) {
+    add_tint_palette_bitmap_4303c0(
+        source.data(), static_cast<std::int32_t>(vector.width),
+        static_cast<std::int32_t>(vector.height),
+        static_cast<std::uint8_t>(vector.mask_flag));
+  } else if (vector.operation == 0x43053eU) {
+    adjust_palette_bitmap_43053e(
+        source.data(), static_cast<std::int32_t>(vector.width),
+        static_cast<std::int32_t>(vector.height),
+        static_cast<std::uint8_t>(vector.foreground_color),
+        static_cast<std::uint8_t>(vector.foreground_color >> 8U),
+        static_cast<std::uint8_t>(vector.foreground_color >> 16U));
   } else if (vector.operation == 0x40aa39U) {
     result = static_cast<std::uint32_t>(shade_surface_palette_40aa39(
         surface.data(), vector.foreground_color,
@@ -917,7 +932,8 @@ inline std::string run(const Vector& vector) {
               hex32(crc32(surface.data(), surface.size())) + " output=" +
               hex32(raw_crc32(output.data(), compared_output_size));
   if (vector.operation == 0x4306aaU || vector.operation == 0x43087aU ||
-      vector.operation == 0x430948U || vector.operation == 0x40aa39U) {
+      vector.operation == 0x430948U || vector.operation == 0x4303c0U ||
+      vector.operation == 0x43053eU || vector.operation == 0x40aa39U) {
     text += " source=" + hex32(raw_crc32(source.data(), source.size()));
   }
   if (raw_surface) {
