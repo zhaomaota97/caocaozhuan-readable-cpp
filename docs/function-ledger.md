@@ -326,6 +326,7 @@
 | `0x00428A69` | Map resolved record states 0/1 to 1, 2/3 to 3 and all other paths to `0xFF` | `classify_status_record_428a69` | `differential-verified` |
 | `0x00428B22` | Clear a resolved record's active word and clear the selected word for identifier `0x1000` | `clear_status_record_428b22` | `differential-verified` |
 | `0x00428B87` | Clear and configure a resolved record, apply its template, redraw the status map and return success | `configure_status_record_428b87` | `differential-verified` |
+| `0x00428C1E` | Initialize a supplied 64-byte status record, select `0x1000`, set subtype `0x4001` for nonzero `0x1xxx`, install template fields and return the record index low word | `initialize_status_record_428c1e` | `differential-verified` |
 | `0x0042A4B0` | Store the encoded nine-byte template address and zero-extended byte 1 in a status record | `assign_status_record_template_42a4b0` | `differential-verified` |
 | `0x00462650` | Search a native linked list by key and copy the matched value | `lookup_linked_list_value_462650` | `differential-verified` |
 | `0x00462765` | Install the base vtable and maintain the live-object count | `initialize_native_object_462765` | `differential-verified` |

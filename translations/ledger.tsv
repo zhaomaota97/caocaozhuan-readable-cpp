@@ -1152,3 +1152,4 @@ address	state	source	behaviour
 0x00428B22	differential-verified	src/native/status_records.cpp	Clear the resolved record's active word, additionally clear the selected status word for identifier 0x1000, and return 0 or the 0xFFFF miss sentinel
 0x00428B87	differential-verified	src/native/status_records.cpp	Resolve and clear a status record, optionally write template fields 0x2C/0x2A and field 0x2E, then render the status map and return success
 0x0042A4B0	differential-verified	src/native/status_records.cpp	Resolve the encoded nine-byte template, store its native address at record +0x34, and zero-extend template byte 1 into record +0x2A
+0x00428C1E	differential-verified	src/native/status_records.cpp	Initialize all fixed status-record fields, select the target for identifier 0x1000, set subtype flags 0x4001 for identifier 0x1xxx with a nonzero low twelve bits, and install the encoded template

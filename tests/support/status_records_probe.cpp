@@ -99,11 +99,21 @@ Vector parse_vector(const std::string& line) {
 
 std::string run_vector(const Vector& vector) {
   seed_differential_game_status_state(0U, 0U);
-  seed_record(vector.inactive_index, vector.identifier, 0x0001U,
-              0U, 0U, 0U);
-  seed_record(vector.match_index, vector.identifier, vector.active_value,
-              vector.record_state, vector.x, vector.y);
-  set_selected_status_record_word_49cee4(vector.selected_word);
+  if (vector.function == 0x00428C1EU) {
+    if (vector.match_index < 0x80U) {
+      set_differential_game_status_word(
+          0x0049cf68U + static_cast<std::uint32_t>(vector.match_index) *
+              0x40U + 0x28U,
+          vector.active_value);
+    }
+  } else {
+    seed_record(vector.inactive_index, vector.identifier, 0x0001U,
+                0U, 0U, 0U);
+    seed_record(vector.match_index, vector.identifier, vector.active_value,
+                vector.record_state, vector.x, vector.y);
+  }
+  set_selected_status_record_word_49cee4(
+      vector.function == 0x00428C1EU ? 0x1234U : vector.selected_word);
   set_differential_byte_table_byte(
       vector.table_encoded, 1U, vector.table_byte);
   status_record_dependencies() = {&render_status_map};
@@ -133,6 +143,12 @@ std::string run_vector(const Vector& vector) {
         static_cast<std::int16_t>(vector.identifier),
         static_cast<std::int16_t>(vector.first_value),
         static_cast<std::int16_t>(vector.second_value));
+  } else if (vector.function == 0x00428C1EU) {
+    result = initialize_status_record_428c1e(
+        vector.identifier, vector.record_state, vector.x, vector.y,
+        vector.first_value, vector.second_value, vector.selected_word,
+        vector.inactive_index, vector.table_encoded,
+        status_record_object_426aa8(vector.match_index));
   }
 
   const auto snapshot = game_status_snapshot();

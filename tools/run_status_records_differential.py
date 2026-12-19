@@ -66,8 +66,12 @@ const clearRecord = new NativeFunction(
     moduleBase.add(0x28B22), 'uint', ['int'], 'mscdecl');
 const configureRecord = new NativeFunction(
     moduleBase.add(0x28B87), 'uint', ['int', 'int', 'int'], 'mscdecl');
+const initializeRecord = new NativeFunction(
+    moduleBase.add(0x28C1E), 'uint',
+    ['uint', 'uint', 'uint', 'uint', 'uint', 'uint', 'uint', 'uint',
+     'uint', 'pointer'], 'mscdecl');
 keepAlive.push(lookupRecord, recordCoordinates, recordCategory,
-               clearRecord, configureRecord);
+               clearRecord, configureRecord, initializeRecord);
 
 const records = moduleBase.add(0x49CF68 - 0x400000);
 const coordinates = moduleBase.add(0x49CED8 - 0x400000);
@@ -89,12 +93,20 @@ function seedState(vector) {
   for (let index = 0; index < 0x2000; index++) {
     records.add(index).writeU8((index * 13 + 5) & 0xFF);
   }
-  seedRecord(vector.inactive_index, vector.identifier, 0x0001, 0, 0, 0);
-  seedRecord(vector.match_index, vector.identifier, vector.active_value,
-             vector.record_state, vector.x, vector.y);
+  if (vector.function === 0x00428C1E) {
+    if (vector.match_index < 0x80) {
+      records.add(vector.match_index * 0x40 + 0x28)
+          .writeU16(vector.active_value);
+    }
+  } else {
+    seedRecord(vector.inactive_index, vector.identifier, 0x0001, 0, 0, 0);
+    seedRecord(vector.match_index, vector.identifier, vector.active_value,
+               vector.record_state, vector.x, vector.y);
+  }
   coordinates.writeU16(0);
   coordinates.add(4).writeU16(0);
-  selectedWord.writeU16(vector.selected_word);
+  selectedWord.writeU16(
+      vector.function === 0x00428C1E ? 0x1234 : vector.selected_word);
   byteTable.add(vector.table_encoded * 9 + 1).writeU8(vector.table_byte);
   identifierBuffer.writeU16(vector.identifier);
   renderCalls = 0;
@@ -127,6 +139,12 @@ function run(vector) {
   } else if (vector.function === 0x00428B87) {
     result = configureRecord(vector.identifier, vector.first_value,
                              vector.second_value);
+  } else if (vector.function === 0x00428C1E) {
+    result = initializeRecord(
+        vector.identifier, vector.record_state, vector.x, vector.y,
+        vector.first_value, vector.second_value, vector.selected_word,
+        vector.inactive_index, vector.table_encoded,
+        records.add(vector.match_index * 0x40)) & 0xffff;
   } else {
     throw new Error('unsupported function');
   }
@@ -260,7 +278,8 @@ def main():
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
             'functions': ['0x0042896A', '0x004289F8', '0x00428A69',
-                          '0x00428B22', '0x00428B87', '0x0042A4B0'],
+                          '0x00428B22', '0x00428B87', '0x0042A4B0',
+                          '0x00428C1E'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} status record traces match')
     print('output sha256: ' + output_digest)

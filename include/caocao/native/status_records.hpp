@@ -23,6 +23,12 @@ std::uint32_t clear_status_record_428b22(
 std::uint32_t configure_status_record_428b87(
     std::int16_t identifier, std::int16_t first_value,
     std::int16_t second_value) noexcept;
+std::uint32_t initialize_status_record_428c1e(
+    std::uint16_t identifier, std::uint16_t field_04,
+    std::uint16_t field_06, std::uint16_t field_08,
+    std::uint16_t field_0a, std::uint16_t field_0c,
+    std::uint16_t field_0e, std::uint16_t field_2e,
+    std::uint16_t template_index, void* record) noexcept;
 
 // Native function 0x0042A4B0. Resolve the encoded 9-byte table entry, store
 // its native address at record +0x34 and zero-extend entry byte 1 to +0x2A.

@@ -26,6 +26,7 @@ void select_status_objects_427e77() noexcept;
 void sort_status_objects_427c37() noexcept;
 void* selected_status_object(std::uint16_t index) noexcept;
 void* status_record_object_426aa8(std::uint16_t index) noexcept;
+std::uint32_t status_record_index_42689a(const void* record) noexcept;
 void set_status_record_coordinates_49ced8(
     std::uint16_t x, std::uint16_t y) noexcept;
 std::uint32_t* status_record_coordinates_49ced8() noexcept;

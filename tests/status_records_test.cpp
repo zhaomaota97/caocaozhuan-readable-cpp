@@ -112,6 +112,50 @@ int main() {
   check(record_word(7U, 0x2cU) == 0x1000U);
   check(record_word(7U, 0x2eU) == 9U);
 
+  seed_differential_game_status_state(0U, 0U);
+  set_differential_game_status_word(0x0049cee4U, 0x1234U);
+  auto* initializer_record = status_record_object_426aa8(9U);
+  const auto initial_flags = record_word(9U, 0x28U);
+  set_differential_byte_table_byte(0x1002U, 1U, 0x6dU);
+  check(initialize_status_record_428c1e(
+            0x1000U, 4U, 5U, 6U, 7U, 8U, 9U, 10U, 0x1002U,
+            initializer_record) == 9U);
+  check(game_status_snapshot().selected_word_49cee4 == 9U);
+  check(record_word(9U, 0x00U) == 0U);
+  check(record_word(9U, 0x02U) == 0U);
+  check(record_word(9U, 0x04U) == 4U);
+  check(record_word(9U, 0x06U) == 5U);
+  check(record_word(9U, 0x08U) == 6U);
+  check(record_word(9U, 0x0aU) == 7U);
+  check(record_word(9U, 0x0cU) == 8U);
+  check(record_word(9U, 0x0eU) == 9U);
+  check(record_word(9U, 0x16U) == 0U);
+  check(record_word(9U, 0x18U) == 0U);
+  check(record_word(9U, 0x1aU) == 0U);
+  check(record_word(9U, 0x1eU) == 0xffffU);
+  check(record_word(9U, 0x20U) == 0xffffU);
+  check(record_word(9U, 0x22U) == 0xffffU);
+  check(record_word(9U, 0x24U) == 0xffffU);
+  check(record_word(9U, 0x28U) ==
+        static_cast<std::uint16_t>((initial_flags & 0xfffeU) | 1U));
+  check(record_word(9U, 0x2aU) == 0x006dU);
+  check(record_word(9U, 0x2cU) == 0x1002U);
+  check(record_word(9U, 0x2eU) == 10U);
+  check(record_word(9U, 0x30U) == 4U);
+  check(record_u32(9U, 0x34U) == 0x00494932U);
+  check(record_word(9U, 0x3cU) == 0xffffU);
+
+  seed_differential_game_status_state(0U, 0U);
+  set_differential_game_status_word(0x0049cee4U, 0x1234U);
+  initializer_record = status_record_object_426aa8(9U);
+  set_word(0x0049cf68U + 9U * 0x40U + 0x28U, 0xaaaaU);
+  check(initialize_status_record_428c1e(
+            0x1005U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0x1000U,
+            initializer_record) == 9U);
+  check(game_status_snapshot().selected_word_49cee4 == 0x1234U);
+  check((record_word(9U, 0x28U) & 0x4001U) == 0x4001U);
+  check(record_word(9U, 0x28U) == 0xeaabU);
+
   reset_status_record_dependencies();
   return 0;
 }

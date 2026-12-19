@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand one hundred fifty-three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,882
+One thousand one hundred fifty-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,881
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -161,12 +161,15 @@ count-`0xEC` and source-offset-`0x1E` palette animation arguments.
 The render-frame lock pair `0x0041E5DB` and `0x0041E5F6` is also verified,
 including the increment-before-update order, release update-before-decrement
 order, zero-release no-op and byte wraparound at `0xFF`.
-The status-record suite adds six verified functions. It compares all 8,192
+The status-record suite adds seven verified functions. It compares all 8,192
 record bytes for inactive-first lookup, the final record slot, signed identifier
 words, coordinate globals with their native four-byte spacing, category state
 bands, the two clear sentinels and every optional `0x00428B87` field path. The
 native oracle also checks the nine-byte template address and byte copied by
-`0x0042A4B0` through twenty deterministic traces.
+`0x0042A4B0`. The record initializer `0x00428C1E` is covered across ordinary
+identifiers, both `0x1000` selected-record branches, the complete `0x4001`
+subtype branch, boundary record slots and both tested templates, for thirty-one
+deterministic traces in total.
 The five-function timing chain `0x00403340`, `0x0042C45F`, `0x0042C479`,
 `0x0042F7F0` and `0x0042C4E0` now matches deterministic tick and pump traces,
 including the native signed comparison and second tick sample.

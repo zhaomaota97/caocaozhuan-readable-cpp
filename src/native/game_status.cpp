@@ -149,6 +149,13 @@ void* status_record_object_426aa8(std::uint16_t index) noexcept {
       static_cast<std::size_t>(index) * kObjectStride;
 }
 
+std::uint32_t status_record_index_42689a(const void* record) noexcept {
+  const auto address = reinterpret_cast<std::uintptr_t>(record);
+  const auto base = reinterpret_cast<std::uintptr_t>(objects_49cf68.data());
+  const auto difference = static_cast<std::int32_t>(address - base);
+  return static_cast<std::uint32_t>(difference >> 6);
+}
+
 void set_status_record_coordinates_49ced8(
     std::uint16_t x, std::uint16_t y) noexcept {
   coordinates_49ced8 = {x, y};

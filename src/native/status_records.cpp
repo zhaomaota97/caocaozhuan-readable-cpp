@@ -123,4 +123,42 @@ std::uint32_t configure_status_record_428b87(
   return 0U;
 }
 
+std::uint32_t initialize_status_record_428c1e(
+    std::uint16_t identifier, std::uint16_t field_04,
+    std::uint16_t field_06, std::uint16_t field_08,
+    std::uint16_t field_0a, std::uint16_t field_0c,
+    std::uint16_t field_0e, std::uint16_t field_2e,
+    std::uint16_t template_index, void* record) noexcept {
+  std::uint16_t record_flags = 1U;
+  if ((identifier & 0xf000U) == 0x1000U) {
+    if (low_twelve_bits_4268bc(identifier) == 0U) {
+      set_selected_status_record_word_49cee4(
+          static_cast<std::uint16_t>(status_record_index_42689a(record)));
+    } else {
+      record_flags = 0x4001U;
+    }
+  }
+
+  store_u16_42ac30(record, 0U);
+  store_u16_42af50(record, field_2e);
+  store_u16_42ac10(record, 0U);
+  store_u16_42acb0(record, 0U);
+  store_u16_40e180(record, 0U);
+  store_u16_42ac50(record, 0U);
+  store_u16_42ad90(record, field_04);
+  store_u16_42adb0(record, field_06);
+  store_u16_42aa40(record, field_08);
+  store_u16_42acd0(record, field_0a);
+  store_u16_42aa60(record, field_0c);
+  store_u16_42ad30(record, field_0e);
+  store_word_pair_42ae60(record, 0xffffU, 0xffffU);
+  store_word_pair_42aec0(record, 0xffffU, 0xffffU);
+  store_u16_42af90(record, 4U);
+  store_u16_42aef0(record, 0xffffU);
+  set_word_bits_28_42ae10(record, record_flags, record_flags);
+  store_u16_42af30(record, template_index);
+  assign_status_record_template_42a4b0(record, template_index);
+  return static_cast<std::uint16_t>(status_record_index_42689a(record));
+}
+
 }  // namespace caocao::native
