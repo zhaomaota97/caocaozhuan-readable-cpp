@@ -124,4 +124,17 @@ std::int32_t initialize_surface_mask_40a58a(
 // handle stored at object offset 0x10.
 void* refresh_surface_bitmap_40a51c(void* surface) noexcept;
 
+// Native function 0x004099F5. Release the current surface bits, allocate the
+// native bitmap-info allocation size with heap retry suspended, and copy each
+// source row using the native signed four-byte row padding rule.
+void* populate_surface_bits_4099f5(
+    void* surface, const void* source) noexcept;
+
+// Native function 0x0040979D. Destroy the existing surface, allocate the fixed
+// 0x428-byte eight-bit bitmap-info block with retry suspended, initialize its
+// header and 256-entry palette, then copy the source rows through 0x004099F5.
+std::int32_t initialize_raw_surface_40979d(
+    void* surface, const void* source, std::uint32_t width,
+    std::uint32_t height) noexcept;
+
 }  // namespace caocao::native

@@ -112,8 +112,9 @@ void __cdecl default_capture_surface_47e251(
 }
 
 std::int32_t __cdecl default_initialize_surface_payload_40979d(
-    void*, const void*, std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+    void* surface, const void* bits, std::uint32_t width,
+    std::uint32_t height) noexcept {
+  return initialize_raw_surface_40979d(surface, bits, width, height);
 }
 
 std::uint32_t __cdecl default_surface_height_409c11(

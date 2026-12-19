@@ -14154,8 +14154,8 @@
         "bytes": 450,
         "calleeCount": 6,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/bitmap_surface.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0040979d"
       },
       {
@@ -14172,8 +14172,8 @@
         "bytes": 275,
         "calleeCount": 6,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/bitmap_surface.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_004099f5"
       },
       {

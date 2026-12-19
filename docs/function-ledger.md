@@ -3,6 +3,8 @@
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
 | `0x004096A0` | Query `GetDeviceCaps` capability 12 and create/delete a temporary `DISPLAY` DC only when the caller supplied no DC, without adding a failure check | `display_bit_depth_4096a0` | `differential-verified` |
+| `0x0040979D` | Destroy the prior surface, allocate and initialize the native `0x428`-byte eight-bit DIB header and 256-entry palette, copy source rows, and clear both allocations on failure | `initialize_raw_surface_40979d` | `differential-verified` |
+| `0x004099F5` | Query surface width and height, calculate the native signed four-byte row padding, release old bits, allocate the header data size with heap retry suspended, and copy rows into the padded bitmap | `populate_surface_bits_4099f5` | `differential-verified` |
 | `0x00409B08` | Reject null bitmap metadata or bits without changing the object, otherwise delete the old native bitmap and create/store a DIB bitmap | `initialize_surface_bitmap_409b08` | `differential-verified` |
 | `0x0040A51C` | Create a temporary `DISPLAY` DC, compare the full 32-bit queried depth with the header's 16-bit bit count, rebuild through the matching native path, delete the DC and return the stored handle | `refresh_surface_bitmap_40a51c` | `differential-verified` |
 | `0x00409B6D` | Reject missing bitmap metadata or bits, otherwise delete the old bitmap, prepare selector-one bits, create a bitmap from queried height and width plus header planes and depth, store it and release scratch | `rebuild_surface_bitmap_409b6d` | `differential-verified` |

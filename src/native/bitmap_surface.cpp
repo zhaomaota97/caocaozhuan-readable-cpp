@@ -1,5 +1,7 @@
 #include <caocao/native/bitmap_surface.hpp>
 
+#include <caocao/native/memory_copy.hpp>
+#include <caocao/native/palette_blend.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/win32_image_wrappers.hpp>
@@ -352,6 +354,102 @@ void destroy_surface_409caa(void* surface) noexcept {
       store_u32(byte_offset(surface, offset), 0U);
     }
   }
+}
+
+void* populate_surface_bits_4099f5(
+    void* surface, const void* source) noexcept {
+  const auto bitmap_info = load_u32(byte_offset(surface, 0x00U));
+  const auto width = dependencies.surface_width_409bf2(surface);
+  const auto height = dependencies.surface_height_409c11(surface);
+
+  const auto sign_mask = static_cast<std::uint32_t>(
+      std::bit_cast<std::int32_t>(width) >> 31);
+  const auto absolute_width = (width ^ sign_mask) - sign_mask;
+  const auto low_remainder = absolute_width & 3U;
+  const auto remainder = (low_remainder ^ sign_mask) - sign_mask;
+  const auto padding = remainder == 0U ? 0U : 4U - remainder;
+
+  if (load_u32(byte_offset(surface, 0x04U)) != 0U) {
+    dependencies.free_heap_block_481020(
+        load_u32(byte_offset(surface, 0x04U)));
+  }
+
+  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+  const auto allocation_size = load_u32(
+      byte_offset(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                      bitmap_info)), 0x14U));
+  const auto allocation = dependencies.allocate_heap_block_480fe0(
+      allocation_size);
+  store_u32(byte_offset(surface, 0x04U), allocation);
+  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+  if (allocation == 0U) return nullptr;
+
+  auto* destination = reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(allocation));
+  auto* source_bytes = static_cast<const std::uint8_t*>(source);
+  const auto height_signed = std::bit_cast<std::int32_t>(height);
+  for (std::int32_t row = 0; row < height_signed; ++row) {
+    (void)move_bytes_4807f0(destination, source_bytes, width);
+    source_bytes += width;
+    destination += width + padding;
+  }
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(allocation));
+}
+
+std::int32_t initialize_raw_surface_40979d(
+    void* surface, const void* source, std::uint32_t width,
+    std::uint32_t height) noexcept {
+  destroy_surface_409caa(surface);
+
+  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+  const auto header_allocation = dependencies.allocate_heap_block_480fe0(
+      0x428U);
+  store_u32(byte_offset(surface, 0x00U), header_allocation);
+  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+
+  if (header_allocation != 0U) {
+    auto* const header = reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(header_allocation));
+    const auto adjusted_width = std::bit_cast<std::int32_t>(width + 3U);
+    const auto aligned_width = std::bit_cast<std::uint32_t>(
+        (adjusted_width / 4) * 4);
+    store_u32(header + 0x00U, 0x28U);
+    store_u32(header + 0x04U, width);
+    store_u32(header + 0x08U,
+              std::bit_cast<std::uint32_t>(0U - height));
+    std::uint16_t planes = 1;
+    std::uint16_t bits_per_pixel = 8;
+    std::memcpy(header + 0x0cU, &planes, sizeof(planes));
+    std::memcpy(header + 0x0eU, &bits_per_pixel, sizeof(bits_per_pixel));
+    store_u32(header + 0x10U, 0U);
+    store_u32(header + 0x14U, aligned_width * height);
+    store_u32(header + 0x18U, 0U);
+    store_u32(header + 0x1cU, 0U);
+    store_u32(header + 0x20U, 0x100U);
+    store_u32(header + 0x24U, 0U);
+
+    auto* palette_destination = header + 0x28U;
+    const auto& palette = palette_blend_state().palette_497770;
+    for (std::size_t index = 0; index < 0x100U; ++index) {
+      const auto* const source_color = palette.data() + index * 3U;
+      palette_destination[0] = static_cast<std::uint8_t>(source_color[0] << 4U);
+      palette_destination[2] = static_cast<std::uint8_t>(source_color[1] << 4U);
+      palette_destination[1] = static_cast<std::uint8_t>(source_color[2] << 4U);
+      palette_destination += 4U;
+    }
+
+    if (populate_surface_bits_4099f5(surface, source) != nullptr) {
+      store_u32(byte_offset(surface, 0x18U), 1U);
+      return 1;
+    }
+  }
+
+  dependencies.allocation_error_474bd7(nullptr);
+  dependencies.free_heap_block_481020(load_u32(byte_offset(surface, 0x00U)));
+  dependencies.free_heap_block_481020(load_u32(byte_offset(surface, 0x04U)));
+  store_u32(byte_offset(surface, 0x00U), 0U);
+  store_u32(byte_offset(surface, 0x04U), 0U);
+  return 0;
 }
 
 std::int32_t render_surface_image_list_40a1c2(
