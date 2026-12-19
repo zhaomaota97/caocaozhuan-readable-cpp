@@ -201,6 +201,13 @@ const calls = {
   0x47c4a5: { fn: makeThiscallWrapper(0x47c4a5, 1), voidResult: true },
   0x47c4da: { fn: makeThiscallWrapper(0x47c4da, 0), voidResult: false },
   0x47c521: { fn: makeThiscallWrapper(0x47c521, 0), voidResult: false },
+  0x47c534: { fn: makeThiscallWrapper(0x47c534, 0), voidResult: false },
+  0x47c545: { fn: makeThiscallWrapper(0x47c545, 0), voidResult: false },
+  0x47c556: { fn: makeThiscallWrapper(0x47c556, 0), voidResult: false },
+  0x47c567: { fn: makeThiscallWrapper(0x47c567, 1), voidResult: true },
+  0x47c57d: { fn: makeThiscallWrapper(0x47c57d, 1), voidResult: true },
+  0x47c593: { fn: makeThiscallWrapper(0x47c593, 1), voidResult: true },
+  0x47c5a9: { fn: makeThiscallWrapper(0x47c5a9, 0), voidResult: true },
 };
 
 function crc32(bytes) {
@@ -229,7 +236,10 @@ function invoke(vector, object) {
   if (vector.address === 0x47c2aa) {
     result = call.fn(object, vector.argument0, vector.argument1);
   } else if (vector.address === 0x47c2ff ||
-             vector.address === 0x47c4a5) {
+             vector.address === 0x47c4a5 ||
+             vector.address === 0x47c567 ||
+             vector.address === 0x47c57d ||
+             vector.address === 0x47c593) {
     result = call.fn(object, vector.argument0);
   } else {
     result = call.fn(object);
@@ -436,6 +446,8 @@ def main():
             "0x0047C2AA", "0x0047C2FF", "0x0047C32A", "0x0047C368",
             "0x0047C39A", "0x0047C3CC", "0x0047C434", "0x0047C468",
             "0x0047C4A5", "0x0047C4DA", "0x0047C521",
+            "0x0047C534", "0x0047C545", "0x0047C556", "0x0047C567",
+            "0x0047C57D", "0x0047C593", "0x0047C5A9",
         ],
     }
     if args.output:

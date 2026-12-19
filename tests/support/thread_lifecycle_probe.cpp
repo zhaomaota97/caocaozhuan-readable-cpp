@@ -1,4 +1,7 @@
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/thread_lifecycle.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <array>
 #include <cstddef>
@@ -285,6 +288,24 @@ std::uint32_t invoke(const Vector& vector,
       return initialize_thread_vector_47c4da(target) == target ? 0 : 1;
     case 0x47C521:
       return thread_is_running_wrapper_47c521(host, target);
+    case 0x47C534:
+      return field_u32_47c534(target);
+    case 0x47C545:
+      return field_u32_47c545(target);
+    case 0x47C556:
+      return field_u32_47c556(target);
+    case 0x47C567:
+      store_u32_47c567(target, vector.argument0);
+      return 0;
+    case 0x47C57D:
+      store_u32_47c57d(target, vector.argument0);
+      return 0;
+    case 0x47C593:
+      store_u32_47c593(target, vector.argument0);
+      return 0;
+    case 0x47C5A9:
+      empty_thiscall_47c5a9(target);
+      return 0;
     default:
       return 0xFFFFFFFFU;
   }

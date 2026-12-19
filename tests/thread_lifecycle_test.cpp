@@ -1,3 +1,5 @@
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/thread_lifecycle.hpp>
 
 #include <array>
@@ -223,6 +225,19 @@ int main() {
     check(load<std::uint32_t>(object, offset) == 0);
   }
   check(load<std::uint32_t>(object, 0x04) == 0xCCCCCCCCU);
+
+  store<std::uint32_t>(object, 0x18, 0x11223344U);
+  store<std::uint32_t>(object, 0x1C, 0x55667788U);
+  store<std::uint32_t>(object, 0x20, 0x99AABBCCU);
+  check(field_u32_47c534(object.data()) == 0x11223344U);
+  check(field_u32_47c545(object.data()) == 0x55667788U);
+  check(field_u32_47c556(object.data()) == 0x99AABBCCU);
+  store_u32_47c567(object.data(), 0xDEADBEEFU);
+  store_u32_47c57d(object.data(), 0xCAFEBABEU);
+  store_u32_47c593(object.data(), 0x01234567U);
+  check(load<std::uint32_t>(object, 0x18) == 0xDEADBEEFU);
+  check(load<std::uint32_t>(object, 0x1C) == 0xCAFEBABEU);
+  check(load<std::uint32_t>(object, 0x20) == 0x01234567U);
   return 0;
 }
 

@@ -90,6 +90,13 @@
 | `0x0047C4A5` | Store the wait value and pump until the completion flag is set | `set_thread_wait_value_47c4a5` | `differential-verified` |
 | `0x0047C4DA` | Initialize the vector base and tail fields while preserving the thread ID | `initialize_thread_vector_47c4da` | `differential-verified` |
 | `0x0047C521` | Forward the worker-running query through the native wrapper | `thread_is_running_wrapper_47c521` | `differential-verified` |
+| `0x0047C534` | Read the first thread-vector field at object offset 0x18 | `field_u32_47c534` | `differential-verified` |
+| `0x0047C545` | Read the second thread-vector field at object offset 0x1C | `field_u32_47c545` | `differential-verified` |
+| `0x0047C556` | Read the third thread-vector field at object offset 0x20 | `field_u32_47c556` | `differential-verified` |
+| `0x0047C567` | Store the first thread-vector field at object offset 0x18 | `store_u32_47c567` | `differential-verified` |
+| `0x0047C57D` | Store the second thread-vector field at object offset 0x1C | `store_u32_47c57d` | `differential-verified` |
+| `0x0047C593` | Store the third thread-vector field at object offset 0x20 | `store_u32_47c593` | `differential-verified` |
+| `0x0047C5A9` | Preserve the native no-op member entry without mutating the thread object | `empty_thiscall_47c5a9` | `differential-verified` |
 | `0x00480061` | Format and truncate a string field with native width and alignment rules | `write_string_field_480061` | `differential-verified` |
 | `0x00480138` | Dispatch native `%` message formatting to numeric and string field helpers | `format_message_480138` | `differential-verified` |
 | `0x004819E0` | Move overlapping bytes and return the destination | `move_bytes_4819e0` | `differential-verified` |
@@ -184,12 +191,15 @@ state deltas, all 200 action triplets, both key-binding sentinel checks and the
 full action-record initialization. The authoritative address-level inventory
 remains `translations/ledger.tsv`.
 
-Eleven thread-lifecycle functions in `src/native/thread_lifecycle.cpp` pass 30
-native/C++ vectors in `verification/native-thread-lifecycle.json`. The suite
+The thread-lifecycle suite covers 18 contiguous entries: 11 implementations in
+`src/native/thread_lifecycle.cpp`, six existing scalar field helpers and the
+existing no-op member. All 40 native/C++ vectors in
+`verification/native-thread-lifecycle.json` pass. The suite
 checks suspended creation flags, thread ID and handle writes, priority,
 `0x103` exit-code classification, suspend/resume gates, stop-flag exit,
-terminate-versus-pump decisions, wait completion and the vector-field
-initializer. Every row compares the complete `0x40`-byte object, return value
+terminate-versus-pump decisions, wait completion, the vector-field
+initializer, all three field getters and setters and the no-op member entry.
+Every row compares the complete `0x40`-byte object, return value
 and ordered Win32 API event sequence, including deterministic message-pump
 callbacks through `PeekMessageA`.
 

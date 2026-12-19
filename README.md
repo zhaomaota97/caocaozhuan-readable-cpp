@@ -76,9 +76,9 @@ post-call object buffer across 2,115 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
 
-The thread-lifecycle group adds 30 native/C++ snapshots for suspended-thread
+The thread-lifecycle group adds 40 native/C++ snapshots for suspended-thread
 creation, priority, exit-code polling, suspend/resume, termination, stop-flag
-shutdown, message pumping and vector-field initialization. Each row compares
+shutdown, message pumping, vector-field access and initialization. Each row compares
 the complete `0x40`-byte thread object, return value and ordered Win32 API
 event sequence.
 
