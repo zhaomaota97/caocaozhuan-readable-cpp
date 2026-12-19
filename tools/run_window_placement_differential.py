@@ -9,18 +9,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'window_placement.tsv'
+DEFAULT_PREPARATION_VECTORS = ROOT / 'tests' / 'vectors' / 'window_preparation.tsv'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
 
 FRIDA_SOURCE = r'''
 const vectors = __VECTORS__;
+const preparationVectors = __PREPARATION_VECTORS__;
 const module = Process.getModuleByName('Ekd5.exe');
 const base = module.base;
 const keepAlive = [];
 let vector = null;
+let preparation = null;
 let events = [];
 let heightIndex = 0;
 let placement = null;
 let object = null;
+let attachedOffset = -1;
+let selectedCursor = 0;
 
 function callback(signature, arguments_, implementation) {
   const value = new NativeCallback(implementation, signature, arguments_,
@@ -77,12 +82,36 @@ const setWindowPosCallback = callback(
       return 1;
     });
 
-const getParentCallback = callback('uint32', ['uint32'], _window => 0);
+const getParentCallback = callback('uint32', ['uint32'], window => {
+  if (preparation !== null) {
+    events.push('parent:' + window);
+    return preparation.parent_window;
+  }
+  return 0;
+});
 const enableWindowCallback = callback('int', ['uint32', 'int'],
-                                      (_window, _enable) => 0);
+                                      (window, enable) => {
+  if (preparation !== null) {
+    events.push('enable:' + window + ':' + enable);
+    object.add(4).writeU32(preparation.mutated_window);
+  }
+  return 0;
+});
 const loadCursorCallback = callback('uint32', ['uint32', 'uint32'],
-                                    (_instance, _name) => 0);
-const setCursorCallback = callback('uint32', ['uint32'], _cursor => 0);
+                                    (instance, resource) => {
+  if (preparation !== null) {
+    events.push('load:' + instance + ':' + resource);
+    return preparation.cursor;
+  }
+  return 0;
+});
+const setCursorCallback = callback('uint32', ['uint32'], cursor => {
+  if (preparation !== null) {
+    events.push('set-cursor:' + cursor);
+    selectedCursor = cursor;
+  }
+  return 0;
+});
 
 installIat(0x86268, cursorCallback);
 installIat(0x86398, rectangleCallback);
@@ -96,8 +125,10 @@ installIat(0x86294, setCursorCallback);
 
 Interceptor.attach(base.add(0x6E982), {
   onEnter() {
-    events.push('prepare');
-    object.add(4).writeU32(vector.prepared_window);
+    if (vector !== null) {
+      events.push('prepare');
+      object.add(4).writeU32(vector.prepared_window);
+    }
   },
 });
 
@@ -122,9 +153,19 @@ function makeFastcall0(rva) {
 }
 
 const placeFloatingWindow = makeFastcall0(0x6F9BA);
+const prepareFloatingWindow = makeFastcall0(0x6E982);
+
+const attachEmbeddedCallback = new NativeCallback(
+    (embedded, window, parent) => {
+      events.push('attach:' + window + ':' + parent);
+      attachedOffset = embedded.sub(object).toInt32();
+    }, 'void', ['pointer', 'uint32', 'uint32'], 'thiscall');
+keepAlive.push(attachEmbeddedCallback);
+Interceptor.replace(base.add(0x6E523), attachEmbeddedCallback);
 
 function snapshot(value) {
   vector = value;
+  preparation = null;
   events = [];
   heightIndex = 0;
   placement = null;
@@ -145,7 +186,31 @@ function snapshot(value) {
   ].join('\t');
 }
 
-send({rows: vectors.map(snapshot)});
+function snapshotPreparation(value) {
+  vector = null;
+  preparation = value;
+  events = [];
+  attachedOffset = -1;
+  selectedCursor = 0;
+  if (object === null) object = Memory.alloc(0x30);
+  object.writeByteArray(new Array(0x30).fill(0));
+  object.writeU32(0x12345678);
+  object.add(4).writeU32(value.initial_window);
+  object.add(8).writeU32(0xAABBCCDD);
+  object.add(12).writeU32(0x11223344);
+
+  prepareFloatingWindow(object);
+  return [
+    value.case,
+    events.join(','),
+    object.add(4).readU32(),
+    attachedOffset,
+    selectedCursor,
+  ].join('\t');
+}
+
+send({rows: vectors.map(snapshot).concat(
+    preparationVectors.map(snapshotPreparation))});
 '''
 
 
@@ -169,7 +234,7 @@ def load_reference_digest():
     raise RuntimeError('Ekd5.exe is absent from the reference manifest')
 
 
-def run_native(executable, cwd, vectors):
+def run_native(executable, cwd, vectors, preparation_vectors):
     try:
         import frida
     except ImportError as error:
@@ -199,8 +264,12 @@ def run_native(executable, cwd, vectors):
     session = None
     try:
         session = device.attach(pid)
-        source = FRIDA_SOURCE.replace(
-            '__VECTORS__', json.dumps(vectors, separators=(',', ':')))
+        source = (FRIDA_SOURCE
+                  .replace('__VECTORS__',
+                           json.dumps(vectors, separators=(',', ':')))
+                  .replace('__PREPARATION_VECTORS__',
+                           json.dumps(preparation_vectors,
+                                      separators=(',', ':'))))
         script = session.create_script(source)
         script.on('message', on_message)
         script.load()
@@ -221,22 +290,26 @@ def main():
     parser.add_argument('--working-directory', type=Path)
     parser.add_argument('--cxx-probe', type=Path, required=True)
     parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+    parser.add_argument('--preparation-vectors', type=Path,
+                        default=DEFAULT_PREPARATION_VECTORS)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
 
     executable = args.exe.resolve()
     cwd = (args.working_directory or executable.parent).resolve()
     vectors_path = args.vectors.resolve()
+    preparation_vectors_path = args.preparation_vectors.resolve()
     probe = args.cxx_probe.resolve()
     digest = hashlib.sha256(executable.read_bytes()).hexdigest()
     if digest != load_reference_digest():
         raise ValueError('Ekd5.exe digest does not match the reference manifest')
 
     vectors = load_vectors(vectors_path)
-    native = run_native(executable, cwd, vectors)
+    preparation_vectors = load_vectors(preparation_vectors_path)
+    native = run_native(executable, cwd, vectors, preparation_vectors)
     completed = subprocess.run(
-        [str(probe), str(vectors_path)], check=True, capture_output=True,
-        text=True, encoding='utf-8')
+        [str(probe), str(vectors_path), str(preparation_vectors_path)],
+        check=True, capture_output=True, text=True, encoding='utf-8')
     cxx = completed.stdout.splitlines()
     if cxx != native:
         for index, (expected, actual) in enumerate(zip(cxx, native)):
@@ -254,13 +327,13 @@ def main():
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps({
             'schemaVersion': 1,
-            'suite': 'window-placement',
+            'suite': 'window-placement-and-preparation',
             'nativeImage': 'Ekd5.exe',
             'nativeImageSha256': digest,
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
-            'vectorCount': len(vectors),
+            'vectorCount': len(vectors) + len(preparation_vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0046F9BA'],
+            'functions': ['0x0046F9BA', '0x0046E982'],
         }, indent=2) + '\n', encoding='utf-8')
     print('PASS: ' + str(len(cxx)) + ' native/C++ snapshots match')
     print('output sha256: ' + output_digest)

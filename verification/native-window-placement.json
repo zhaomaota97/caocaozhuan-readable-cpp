@@ -1,12 +1,13 @@
 {
   "schemaVersion": 1,
-  "suite": "window-placement",
+  "suite": "window-placement-and-preparation",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "ec01de7263a6c3ca42ed0222b281336410816929742520daf274651820459bd1",
-  "vectorCount": 14,
-  "outputSha256": "fc92c97b291afc6ca4049b8dfe89e670dd9c259b00deee434ab766a12371523a",
+  "cxxProbeSha256": "deb9ec0b8dc6e616e622f02838530f8d9394270acfe98a3a5f1fa8d05e214111",
+  "vectorCount": 18,
+  "outputSha256": "be09baafa044ac6afa93fc403c803b2823b700852237bb75d9fb1f23e3913a73",
   "functions": [
-    "0x0046F9BA"
+    "0x0046F9BA",
+    "0x0046E982"
   ]
 }

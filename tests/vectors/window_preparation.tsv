@@ -1,0 +1,5 @@
+case	initial_window	parent_window	mutated_window	cursor
+without-parent	0x11111111	0	0	0xCAFE1234
+with-parent-reread	0x11111111	0x77777777	0x22222222	0xCAFE1234
+with-parent-same-target	0x12345678	0x87654321	0x12345678	0x00000001
+parent-low-bit	0x00000001	0x00000001	0	0xFFFFFFFF

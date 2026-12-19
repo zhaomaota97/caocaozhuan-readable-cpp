@@ -31,7 +31,7 @@ void place_floating_window(FloatingWindowHost& host, void* object) noexcept {
   (void)host.cursor_position(origin);
 
   const auto* const object_bytes = static_cast<const std::uint8_t*>(object);
-  std::uintptr_t window = 0;
+  std::uint32_t window = 0;
   std::memcpy(&window, object_bytes + 4, sizeof(window));
 
   Rect32 rectangle{};
@@ -71,6 +71,24 @@ void place_floating_window(FloatingWindowHost& host, void* object) noexcept {
 
   (void)host.set_window_position(window, origin.x, origin.y, 0, 0,
                                  FloatingWindowHost::kSetWindowPosFlags);
+}
+
+void prepare_floating_window(FloatingWindowPreparationHost& host,
+                             void* object) noexcept {
+  auto* const object_bytes = static_cast<std::uint8_t*>(object);
+  std::uint32_t window = 0;
+  std::memcpy(&window, object_bytes + 4, sizeof(window));
+
+  const auto parent = host.parent_window(window);
+  host.enable_window(parent, 1);
+  if (parent != 0) {
+    std::memcpy(&window, object_bytes + 4, sizeof(window));
+    host.attach_embedded_window(object_bytes + 0xC, window, parent);
+  }
+
+  const auto cursor =
+      host.load_cursor(0, FloatingWindowPreparationHost::kArrowCursorResource);
+  host.set_cursor(cursor);
 }
 
 void set_pane_borders_44a842(void* object,

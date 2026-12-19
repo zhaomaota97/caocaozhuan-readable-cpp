@@ -8,6 +8,7 @@
 #include <vector>
 
 using caocao::native::FloatingWindowHost;
+using caocao::native::FloatingWindowPreparationHost;
 using caocao::native::Point32;
 using caocao::native::Rect32;
 
@@ -15,12 +16,12 @@ namespace {
 
 struct Object {
   std::uint32_t prefix;
-  std::uintptr_t window;
+  std::uint32_t window;
   std::uint32_t tail;
 };
 
 struct WindowCall {
-  std::uintptr_t window;
+  std::uint32_t window;
   std::int32_t x;
   std::int32_t y;
   std::int32_t width;
@@ -31,7 +32,7 @@ struct WindowCall {
 class TestHost final : public FloatingWindowHost {
  public:
   TestHost(Point32 cursor_value, Rect32 rectangle_value,
-           std::uintptr_t prepared_value,
+           std::uint32_t prepared_value,
            std::array<std::int32_t, 2> heights_value,
            std::int32_t width_value = 1920)
       : cursor(cursor_value),
@@ -53,7 +54,7 @@ class TestHost final : public FloatingWindowHost {
     return true;
   }
 
-  bool window_rectangle(std::uintptr_t window,
+  bool window_rectangle(std::uint32_t window,
                         Rect32& value) noexcept override {
     events.emplace_back("rectangle:" + std::to_string(window));
     value = rectangle;
@@ -77,7 +78,7 @@ class TestHost final : public FloatingWindowHost {
     return caocao::native::mul_div(number, numerator, denominator);
   }
 
-  bool set_window_position(std::uintptr_t window, std::int32_t x,
+  bool set_window_position(std::uint32_t window, std::int32_t x,
                            std::int32_t y, std::int32_t window_width,
                            std::int32_t window_height,
                            std::uint32_t flags) noexcept override {
@@ -88,12 +89,65 @@ class TestHost final : public FloatingWindowHost {
 
   Point32 cursor;
   Rect32 rectangle;
-  std::uintptr_t prepared_window;
+  std::uint32_t prepared_window;
   std::array<std::int32_t, 2> heights;
   std::int32_t width;
   std::size_t height_index{0};
   std::vector<std::string> events;
   WindowCall placement{};
+};
+
+struct PreparationObject {
+  std::uint32_t prefix;
+  std::uint32_t window;
+  std::uint32_t embedded_prefix;
+  std::uint32_t embedded_marker;
+};
+
+class PreparationTestHost final : public FloatingWindowPreparationHost {
+ public:
+  explicit PreparationTestHost(std::uint32_t parent_value)
+      : parent(parent_value) {}
+
+  std::uint32_t parent_window(std::uint32_t window_value) noexcept override {
+    events.emplace_back("parent:" + std::to_string(window_value));
+    return parent;
+  }
+
+  void enable_window(std::uint32_t window,
+                     std::int32_t enable) noexcept override {
+    events.emplace_back("enable:" + std::to_string(window) + ":" +
+                        std::to_string(enable));
+    if (mutated_window == 0) return;
+    static_cast<PreparationObject*>(object)->window = mutated_window;
+  }
+
+  void attach_embedded_window(void* embedded_object, std::uint32_t window,
+                              std::uint32_t parent_value) noexcept override {
+    events.emplace_back("attach:" + std::to_string(window) + ":" +
+                        std::to_string(parent_value));
+    attached = embedded_object;
+  }
+
+  std::uint32_t load_cursor(std::uint32_t instance,
+                            std::uint32_t resource) noexcept override {
+    events.emplace_back("load:" + std::to_string(instance) + ":" +
+                        std::to_string(resource));
+    return cursor;
+  }
+
+  void set_cursor(std::uint32_t cursor_value) noexcept override {
+    events.emplace_back("set-cursor:" + std::to_string(cursor_value));
+    selected = cursor_value;
+  }
+
+  std::uint32_t parent;
+  std::uint32_t mutated_window{0};
+  std::uint32_t cursor{0xCAFE1234};
+  std::uint32_t selected{0};
+  PreparationObject* object{nullptr};
+  void* attached{nullptr};
+  std::vector<std::string> events;
 };
 
 void check(bool value) {
@@ -150,11 +204,41 @@ void test_signed_coordinate_and_muldiv_boundaries() {
             std::numeric_limits<std::int32_t>::max(), 1) == -1);
 }
 
+void test_prepare_window_without_parent() {
+  PreparationObject object{1, 0x11111111, 2, 3};
+  PreparationTestHost host(0);
+  host.object = &object;
+  caocao::native::prepare_floating_window(host, &object);
+
+  check(host.events == std::vector<std::string>{
+                           "parent:286331153", "enable:0:1",
+                           "load:0:32512", "set-cursor:3405648436"});
+  check(host.attached == nullptr);
+  check(host.selected == 0xCAFE1234);
+}
+
+void test_prepare_window_rereads_changed_target() {
+  PreparationObject object{1, 0x11111111, 2, 3};
+  PreparationTestHost host(0x77777777);
+  host.object = &object;
+  host.mutated_window = 0x22222222;
+  caocao::native::prepare_floating_window(host, &object);
+
+  check(host.events == std::vector<std::string>{
+                           "parent:286331153", "enable:2004318071:1",
+                           "attach:572662306:2004318071", "load:0:32512",
+                           "set-cursor:3405648436"});
+  check(host.attached == &object.embedded_marker);
+  check(host.selected == 0xCAFE1234);
+}
+
 }  // namespace
 
 int main() {
   test_normal_placement();
   test_right_edge_and_bottom_clamp();
   test_signed_coordinate_and_muldiv_boundaries();
+  test_prepare_window_without_parent();
+  test_prepare_window_rereads_changed_target();
   return 0;
 }

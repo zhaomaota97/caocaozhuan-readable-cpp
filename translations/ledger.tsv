@@ -53,6 +53,7 @@ address	state	source	behaviour
 0x0040ED8C	differential-verified	src/native/text_layout_cursor.cpp	Store the checked text right limit
 0x0040EDAB	differential-verified	src/native/text_layout_cursor.cpp	Reset the text right limit to 0x9F
 0x0046F9BA	differential-verified	src/native/window_placement.cpp	Update the floating-window object and place it from cursor and desktop metrics
+0x0046E982	differential-verified	src/native/window_placement.cpp	Enable the parent window, attach the embedded window and set the arrow cursor
 0x004065A0	differential-verified	src/native/game_record.cpp	Copy source record bytes 0 and 1 into the destination record
 0x004065D0	differential-verified	src/native/game_record.cpp	Return record byte at offset 0x2C
 0x004065F0	differential-verified	src/native/game_record.cpp	Return a triple-stride record byte using an 8-bit index
