@@ -67,6 +67,10 @@
 | `0x0042C4E0` | Pump one window message repeatedly until the native deadline predicate succeeds | `wait_for_timing_42c4e0` | `differential-verified` |
 | `0x0042C858` | Store the low 16-bit action value at `0x004B0772` and invoke the mode-two action hook | `set_dialog_action_word_42c858` | `differential-verified` |
 | `0x0042C8B0` | Render a NUL/line-feed dialog fragment with native byte advancement, interactive interruption and control-code delays | `render_dialog_text_42c8b0` | `differential-verified` |
+| `0x004075A7` | Select the native dialog unit-name width from the low 12-bit record identifier, action flags and mode, preserving every special width branch | `dialog_record_width_4075a7` | `differential-verified` |
+| `0x0041E6A3` | Configure the selected primary surface for the requested color and draw an inclusive rectangle from the native coordinate arguments | `fill_dialog_rectangle_41e6a3` | `differential-verified` |
+| `0x0041EE53` | Reverse each fixed-width dialog row independently with the native 16-bit row counter and masked source width | `reverse_dialog_rows_41ee53` | `differential-verified` |
+| `0x004735BB` | Prepare the fixed dialog-window object and draw its background through the native wrapped geometry and style calls | `draw_dialog_window_4735bb` | `differential-verified` |
 | `0x00462BDE` | Capture the client area into a retry-suspended heap buffer, initialize and attach the bitmap surface, hide the visibility window, restore selection and free the buffer | `begin_visible_window_462bde` | `differential-verified` |
 | `0x00462CF4` | On a nonzero visibility message, show and clear the window, resize to the absolute surface dimensions plus two, then destroy the surface unconditionally | `end_visible_window_462cf4` | `differential-verified` |
 | `0x00462D7C` | Run the first-visible initialization only when the main and visibility windows are valid and the activation count is zero, then increment that count | `retain_window_activation_462d7c` | `differential-verified` |

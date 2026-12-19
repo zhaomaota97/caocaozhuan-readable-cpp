@@ -519,6 +519,10 @@ address	state	source	behaviour
 0x0042C4E0	differential-verified	src/native/timing_wait.cpp	Pump one window message repeatedly until the native deadline predicate succeeds
 0x0042C858	differential-verified	src/native/dialog_text.cpp	Store the low 16-bit action value at 0x004B0772 and invoke the mode-two action callback while returning zero
 0x0042C8B0	differential-verified	src/native/dialog_text.cpp	Render a NUL- or line-feed-terminated dialog fragment with native single/double-byte advancement, interactive cursor polling, control-code delays and the final count rules
+0x004075A7	differential-verified	src/native/dialog_support.cpp	Select the native dialog unit-name width from the low 12-bit record identifier, action flags and mode, preserving every special width branch
+0x0041E6A3	differential-verified	src/native/dialog_support.cpp	Configure the selected primary surface for the requested color and draw an inclusive rectangle from the native coordinate arguments
+0x0041EE53	differential-verified	src/native/dialog_support.cpp	Reverse each fixed-width dialog row independently with the native 16-bit row counter and masked source width
+0x004735BB	differential-verified	src/native/dialog_support.cpp	Prepare the fixed dialog-window object and draw its background through the native wrapped geometry and style calls
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count
