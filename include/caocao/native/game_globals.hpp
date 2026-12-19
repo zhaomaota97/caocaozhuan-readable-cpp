@@ -92,6 +92,16 @@ struct SurfaceUpdateSnapshot {
   std::uint32_t draw_base_4ba21c;
 };
 
+struct PaletteSnapshot {
+  std::uint32_t palette_4b8bdc;
+  std::uint32_t range_first_4b8bd8;
+  std::uint32_t range_count_4b9ad8;
+  std::uint32_t legacy_palette_mode_4b7db0;
+  std::uint32_t surface_count_4bc028;
+  std::array<std::uint8_t, 0x400> palette_block_4b9548;
+  std::array<std::uint8_t, 0x400> native_entries_4b9e10;
+};
+
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 std::uint32_t clear_global_4bcb88() noexcept;
 std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept;
@@ -154,7 +164,14 @@ void add_surface_dirty_rectangle_47c883(
     std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height) noexcept;
 void select_surface_draw_base_47cae3(std::int32_t surface_index) noexcept;
+void* allocate_system_palette_47f445(
+    std::int32_t first, std::int32_t count,
+    std::uint8_t* palette_entries) noexcept;
+void rebuild_black_reserved_palette_47f56c() noexcept;
+void rebuild_surface_palette_47c754(
+    std::int32_t first, std::int32_t count) noexcept;
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept;
+PaletteSnapshot palette_snapshot() noexcept;
 void expand_draw_palette_47d38d(
     std::uint32_t ignored, std::int32_t count,
     const std::uint8_t* source) noexcept;

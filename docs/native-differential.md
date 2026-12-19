@@ -257,3 +257,23 @@ python tools/run_renderer_surface_differential.py `
   --cxx-probe build-win32\Release\renderer_surface_probe.exe `
   --output verification\native-renderer-surface.json
 ```
+
+The palette-rebuild suite covers `0x0047F445`, `0x0047F56C` and
+`0x0047C754`. It replaces `GetDC`, `GetDeviceCaps`,
+`GetSystemPaletteEntries`, `CreatePalette`, `SelectPalette`,
+`RealizePalette`, `GetPaletteEntries`, `SetDIBColorTable`, `DeleteObject`,
+`InvalidateRect`, `UpdateWindow` and `ReleaseDC` with ordered recording
+callbacks. Nine vectors compare the complete `0x404`-byte logical palette
+payload, the full `0x400`-byte palette and native-entry blocks, range globals,
+returned handles and every platform call. Cases cover the system-color reserve
+at low, middle and high ranges, an odd device-capacity value, the all-black
+reserved-entry path, a zero initial palette, legacy updates across one or two
+DIB surfaces, and both zero and non-zero `RealizePalette` outcomes:
+
+```powershell
+python tools/run_palette_rebuild_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\palette_rebuild_probe.exe `
+  --output verification\native-palette-rebuild.json
+```

@@ -19,6 +19,9 @@
 | `0x0047C883` | Merge a non-empty rectangle into the selected surface's dirty extent, or dispatch the direct copy path when update mode is zero | `add_surface_dirty_rectangle_47c883` | `differential-verified` |
 | `0x0047C966` | Clamp and copy a source surface rectangle, including the legacy palette-to-DIB channel swap | `blend_surface_rectangle_47c966` | `differential-verified` |
 | `0x0047CAE3` | Select an in-range surface and load its bitmap-bits pointer into draw base `0x4BA21C` | `select_surface_draw_base_47cae3` | `differential-verified` |
+| `0x0047C754` | Rebuild the active palette, synchronize legacy DIB color tables and invalidate the selected window only when `RealizePalette` reports changes | `rebuild_surface_palette_47c754` | `differential-verified` |
+| `0x0047F445` | Build a system-reserved logical palette from the selected palette range and preserve the `CreatePalette` return handle | `allocate_system_palette_47f445` | `differential-verified` |
+| `0x0047F56C` | Select and realize an all-black reserved-entry palette, restore the previous palette and delete the restored object | `rebuild_black_reserved_palette_47f56c` | `differential-verified` |
 | `0x00484ED0` | Tail-dispatch `RtlUnwind` with all four stdcall arguments | `rtl_unwind_484ed0` | `differential-verified` |
 | `0x00482430` | Match the native MSVC C++ exception code, parameter count, magic and zero type-information slot | `is_cpp_exception_record_482430` | `differential-verified` |
 | `0x00480F9A` | Compare the current exception registration with its nested registration and report whether the `0x480F10` chain saved state matches | `abnormal_termination_480f9a` | `differential-verified` |
@@ -644,3 +647,11 @@ both managed and external blocks. The pageless realloc path never falls through
 to `HeapAlloc`; only managed blocks use that fallback. The full 32-page release
 also removes the second dynamic descriptor and resets the current descriptor to
 the native previous-list neighbour before the normal state hashes are compared.
+
+The palette rebuild chain `0x0047F445`, `0x0047F56C` and `0x0047C754` passes
+nine native differential vectors. The snapshots compare the complete
+`0x400`-byte palette and native-entry blocks, palette range globals, returned
+palette handles and every ordered GDI call. Coverage includes the system-color
+reservation window at low, middle and high ranges, odd `GetDeviceCaps` results,
+the all-black reserved-entry realization path, a zero initial palette, one and
+two legacy DIB surfaces, and both zero and non-zero `RealizePalette` results.

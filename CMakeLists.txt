@@ -166,6 +166,16 @@ if(BUILD_TESTING)
     tests/support/renderer_surface_probe.cpp)
   target_link_libraries(renderer_surface_probe PRIVATE caocao_core)
 
+  add_executable(palette_rebuild_test tests/palette_rebuild_test.cpp)
+  target_link_libraries(palette_rebuild_test PRIVATE caocao_core)
+  target_compile_definitions(palette_rebuild_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME palette_rebuild COMMAND palette_rebuild_test)
+
+  add_executable(palette_rebuild_probe
+    tests/support/palette_rebuild_probe.cpp)
+  target_link_libraries(palette_rebuild_probe PRIVATE caocao_core)
+
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 

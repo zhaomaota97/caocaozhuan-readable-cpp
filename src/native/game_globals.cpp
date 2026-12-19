@@ -153,6 +153,17 @@ std::uint8_t read_renderer_u8(std::uint32_t address) noexcept {
   return renderer_bss[static_cast<std::size_t>(address - kRendererBssBase)];
 }
 
+void write_renderer_u8(std::uint32_t address, std::uint8_t value) noexcept {
+  if (!renderer_bss_contains(address, sizeof(value))) return;
+  renderer_bss[static_cast<std::size_t>(address - kRendererBssBase)] = value;
+}
+
+std::uint8_t* renderer_bss_pointer(std::uint32_t address,
+                                   std::size_t size) noexcept {
+  if (!renderer_bss_contains(address, size)) return nullptr;
+  return renderer_bss.data() + (address - kRendererBssBase);
+}
+
 bool surface_window_contains(std::uint32_t address,
                              std::size_t width) noexcept {
   const std::uint32_t delta = address - kSurfaceWindowBase;
@@ -849,6 +860,139 @@ void blend_surface_rectangle_47c966(
 
 namespace {
 
+std::int32_t palette_add_wrapped(std::int32_t left,
+                                 std::int32_t right) noexcept {
+  return std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(left) + static_cast<std::uint32_t>(right));
+}
+
+std::int32_t palette_subtract_wrapped(std::int32_t left,
+                                      std::int32_t right) noexcept {
+  return std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(left) - static_cast<std::uint32_t>(right));
+}
+
+}  // namespace
+
+void* allocate_system_palette_47f445(
+    std::int32_t first, std::int32_t count,
+    std::uint8_t* palette_entries) noexcept {
+  std::array<std::uint8_t, 0x408> logical_palette{};
+  const std::uint16_t version = 0x0300U;
+  const std::uint16_t entries = 0x0100U;
+  std::memcpy(logical_palette.data(), &version, sizeof(version));
+  std::memcpy(logical_palette.data() + 2, &entries, sizeof(entries));
+  auto* destination = logical_palette.data() + 4;
+
+  void* device_context = get_device_context(nullptr);
+  std::int32_t end = palette_add_wrapped(first, count);
+  end = palette_subtract_wrapped(end, 1);
+  const std::int32_t reserved =
+      get_device_caps(device_context, 0x18) / 2;
+  get_system_palette_entries(device_context, 0, 256, destination);
+  if (first < reserved) first = reserved;
+  const std::int32_t maximum = palette_subtract_wrapped(0xff, reserved);
+  if (end > maximum) end = maximum;
+
+  std::int32_t index = 0;
+  for (; index < first; ++index) destination[index * 4 + 3] = 0;
+  if (index <= end) {
+    const std::int32_t copy_count = palette_subtract_wrapped(end, index) + 1;
+    for (std::int32_t offset = 0; offset < copy_count; ++offset) {
+      const auto source_offset =
+          static_cast<std::size_t>(index) * 4U + 1U;
+      destination[static_cast<std::size_t>(index) * 4U] =
+          palette_entries[source_offset + 1U];
+      destination[static_cast<std::size_t>(index) * 4U + 1U] =
+          palette_entries[source_offset];
+      destination[static_cast<std::size_t>(index) * 4U + 2U] =
+          palette_entries[source_offset - 1U];
+      destination[static_cast<std::size_t>(index) * 4U + 3U] = 1;
+      ++index;
+    }
+  }
+  for (; index < 0x100; ++index) destination[index * 4 + 3] = 0;
+  release_device_context(nullptr, device_context);
+  return create_palette(logical_palette.data());
+}
+
+void rebuild_black_reserved_palette_47f56c() noexcept {
+  std::array<std::uint8_t, 0x408> logical_palette{};
+  const std::uint16_t version = 0x0300U;
+  const std::uint16_t entries = 0x0100U;
+  std::memcpy(logical_palette.data(), &version, sizeof(version));
+  std::memcpy(logical_palette.data() + 2, &entries, sizeof(entries));
+  auto* destination = logical_palette.data() + 4;
+  for (std::int32_t index = 0; index < 0x100; ++index) {
+    destination[index * 4] = 0;
+    destination[index * 4 + 1] = 0;
+    destination[index * 4 + 2] = 0;
+    destination[index * 4 + 3] = 4;
+  }
+  void* device_context = get_device_context(nullptr);
+  void* palette = create_palette(logical_palette.data());
+  void* previous = select_palette(device_context, palette, 0);
+  realize_palette(device_context);
+  void* restored = select_palette(device_context, previous, 0);
+  get_delete_object_entry()(restored);
+  release_device_context(nullptr, device_context);
+}
+
+void rebuild_surface_palette_47c754(
+    std::int32_t first, std::int32_t count) noexcept {
+  const std::uint32_t old_palette_value = read_renderer_u32(0x004b8bdcU);
+  if (old_palette_value == 0) return;
+  get_delete_object_entry()(reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(old_palette_value)));
+  rebuild_black_reserved_palette_47f56c();
+
+  auto* palette_entries = renderer_bss_pointer(0x004b9548U, 0x400);
+  void* palette = allocate_system_palette_47f445(
+      first, count, palette_entries);
+  write_renderer_u32(
+      0x004b8bdcU,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(palette)));
+  auto* native_entries = renderer_bss_pointer(0x004b9e10U, 0x400);
+  get_palette_entries(palette, 0, 256, native_entries);
+  for (std::uint32_t offset = 0; offset < 0x400; offset += 4) {
+    write_renderer_u8(0x004b9548U + offset,
+                      read_renderer_u8(0x004b9e12U + offset));
+    write_renderer_u8(0x004b954aU + offset,
+                      read_renderer_u8(0x004b9e10U + offset));
+    write_renderer_u8(0x004b9549U + offset,
+                      read_renderer_u8(0x004b9e11U + offset));
+  }
+
+  if (read_renderer_u32(0x004b7db0U) != 0 &&
+      std::bit_cast<std::int32_t>(global_4bc028) > 0) {
+    for (std::int32_t index = 0; index <
+             std::bit_cast<std::int32_t>(global_4bc028); ++index) {
+      const std::uint32_t source_value = read_renderer_u32(
+          0x004b9948U + static_cast<std::uint32_t>(index) *
+                            sizeof(std::uint32_t));
+      set_dib_color_table_47f402(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(source_value)),
+          0, 256, palette_entries);
+    }
+  }
+
+  const std::uint32_t window_value = read_surface_window(
+      0x004bbe80U + global_4bd044 * sizeof(std::uint32_t));
+  void* window = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(window_value));
+  void* device_context = get_device_context(window);
+  select_palette(device_context, palette, 0);
+  if (realize_palette(device_context) != 0) {
+    invalidate_rect(window, nullptr, 1);
+    update_window(window);
+  }
+  release_device_context(window, device_context);
+  write_renderer_u32(0x004b8bd8U, std::bit_cast<std::uint32_t>(first));
+  write_renderer_u32(0x004b9ad8U, std::bit_cast<std::uint32_t>(count));
+}
+
+namespace {
+
 std::int32_t add_wrapped(std::int32_t left, std::int32_t right) noexcept {
   return std::bit_cast<std::int32_t>(
       static_cast<std::uint32_t>(left) + static_cast<std::uint32_t>(right));
@@ -956,6 +1100,24 @@ SurfaceUpdateSnapshot surface_update_snapshot() noexcept {
       std::bit_cast<std::int32_t>(read_renderer_u32(0x004b7a90U + offset)),
       std::bit_cast<std::int32_t>(read_renderer_u32(0x004b7c20U + offset)),
       read_renderer_u32(0x004ba21cU)};
+}
+
+PaletteSnapshot palette_snapshot() noexcept {
+  PaletteSnapshot snapshot{};
+  snapshot.palette_4b8bdc = read_renderer_u32(0x004b8bdcU);
+  snapshot.range_first_4b8bd8 = read_renderer_u32(0x004b8bd8U);
+  snapshot.range_count_4b9ad8 = read_renderer_u32(0x004b9ad8U);
+  snapshot.legacy_palette_mode_4b7db0 =
+      read_renderer_u32(0x004b7db0U);
+  snapshot.surface_count_4bc028 = global_4bc028;
+  for (std::size_t index = 0; index < snapshot.palette_block_4b9548.size();
+       ++index) {
+    snapshot.palette_block_4b9548[index] = read_renderer_u8(
+        0x004b9548U + static_cast<std::uint32_t>(index));
+    snapshot.native_entries_4b9e10[index] = read_renderer_u8(
+        0x004b9e10U + static_cast<std::uint32_t>(index));
+  }
+  return snapshot;
 }
 
 void expand_draw_palette_47d38d(

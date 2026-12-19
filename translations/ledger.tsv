@@ -726,6 +726,9 @@ address	state	source	behaviour
 0x0047C883	differential-verified	src/native/game_globals.cpp	Merge a non-empty rectangle into the current surface dirty extent or dispatch the surface copy path
 0x0047C966	differential-verified	src/native/game_globals.cpp	Clamp and copy a source surface rectangle, rebuilding a swapped-RGB DIB palette for legacy display mode
 0x0047CAE3	differential-verified	src/native/game_globals.cpp	Select an in-range surface index and load its bitmap-bits pointer into the global draw base
+0x0047C754	differential-verified	src/native/game_globals.cpp	Rebuild the active palette, synchronize legacy DIB color tables and invalidate the selected window only when RealizePalette reports changes
+0x0047F445	differential-verified	src/native/game_globals.cpp	Build a system-reserved logical palette from the selected palette range and preserve the CreatePalette return handle
+0x0047F56C	differential-verified	src/native/game_globals.cpp	Select and realize an all-black reserved-entry palette, restore the previous palette and delete the restored object
 0x00484ED0	differential-verified	src/native/import_thunks.cpp	Tail-dispatch RtlUnwind with all four stdcall arguments
 0x00482430	differential-verified	src/native/runtime_primitives.cpp	Match the native MSVC C++ exception code, parameter count, magic and zero type-information slot
 0x00480F9A	differential-verified	src/native/runtime_primitives.cpp	Determine whether the current exception registration continues the 0x480F10 chain with matching saved state

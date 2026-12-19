@@ -71,6 +71,33 @@ std::uint32_t __stdcall system_realize_palette(void* device_context) noexcept {
   return ::RealizePalette(static_cast<HDC>(device_context));
 }
 
+void* __stdcall system_create_palette(const void* palette) noexcept {
+  return ::CreatePalette(static_cast<const LOGPALETTE*>(palette));
+}
+
+std::uint32_t __stdcall system_get_system_palette_entries(
+    void* device_context, std::uint32_t first, std::uint32_t count,
+    void* entries) noexcept {
+  return ::GetSystemPaletteEntries(
+      static_cast<HDC>(device_context), first, count,
+      static_cast<PALETTEENTRY*>(entries));
+}
+
+std::int32_t __stdcall system_get_device_caps(
+    void* device_context, std::int32_t index) noexcept {
+  return ::GetDeviceCaps(static_cast<HDC>(device_context), index);
+}
+
+std::int32_t __stdcall system_invalidate_rect(
+    void* window, const void* rectangle, std::int32_t erase) noexcept {
+  return ::InvalidateRect(static_cast<HWND>(window),
+                          static_cast<const RECT*>(rectangle), erase);
+}
+
+std::int32_t __stdcall system_update_window(void* window) noexcept {
+  return ::UpdateWindow(static_cast<HWND>(window));
+}
+
 std::int32_t __stdcall system_image_list_destroy(void* image_list) noexcept {
   return ::ImageList_Destroy(static_cast<HIMAGELIST>(image_list));
 }
@@ -151,6 +178,12 @@ ReleaseDeviceContextEntry release_device_context_entry =
     &system_release_device_context;
 SelectPaletteEntry select_palette_entry = &system_select_palette;
 RealizePaletteEntry realize_palette_entry = &system_realize_palette;
+CreatePaletteEntry create_palette_entry = &system_create_palette;
+GetSystemPaletteEntriesEntry get_system_palette_entries_entry =
+    &system_get_system_palette_entries;
+GetDeviceCapsEntry get_device_caps_entry = &system_get_device_caps;
+InvalidateRectEntry invalidate_rect_entry = &system_invalidate_rect;
+UpdateWindowEntry update_window_entry = &system_update_window;
 ImageListDestroyEntry image_list_destroy_entry = &system_image_list_destroy;
 ImageListGetIconEntry image_list_get_icon_entry = &system_image_list_get_icon;
 ImageListDrawEntry image_list_draw_entry = &system_image_list_draw;
@@ -237,6 +270,47 @@ void set_realize_palette_entry(RealizePaletteEntry entry) noexcept {
 
 RealizePaletteEntry get_realize_palette_entry() noexcept {
   return realize_palette_entry;
+}
+
+void set_create_palette_entry(CreatePaletteEntry entry) noexcept {
+  create_palette_entry = entry;
+}
+
+CreatePaletteEntry get_create_palette_entry() noexcept {
+  return create_palette_entry;
+}
+
+void set_get_system_palette_entries_entry(
+    GetSystemPaletteEntriesEntry entry) noexcept {
+  get_system_palette_entries_entry = entry;
+}
+
+GetSystemPaletteEntriesEntry get_get_system_palette_entries_entry() noexcept {
+  return get_system_palette_entries_entry;
+}
+
+void set_get_device_caps_entry(GetDeviceCapsEntry entry) noexcept {
+  get_device_caps_entry = entry;
+}
+
+GetDeviceCapsEntry get_get_device_caps_entry() noexcept {
+  return get_device_caps_entry;
+}
+
+void set_invalidate_rect_entry(InvalidateRectEntry entry) noexcept {
+  invalidate_rect_entry = entry;
+}
+
+InvalidateRectEntry get_invalidate_rect_entry() noexcept {
+  return invalidate_rect_entry;
+}
+
+void set_update_window_entry(UpdateWindowEntry entry) noexcept {
+  update_window_entry = entry;
+}
+
+UpdateWindowEntry get_update_window_entry() noexcept {
+  return update_window_entry;
 }
 
 void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept {
@@ -389,6 +463,31 @@ void* select_palette(
 
 std::uint32_t realize_palette(void* device_context) noexcept {
   return realize_palette_entry(device_context);
+}
+
+void* create_palette(const void* palette) noexcept {
+  return create_palette_entry(palette);
+}
+
+std::uint32_t get_system_palette_entries(
+    void* device_context, std::uint32_t first, std::uint32_t count,
+    void* entries) noexcept {
+  return get_system_palette_entries_entry(
+      device_context, first, count, entries);
+}
+
+std::int32_t get_device_caps(
+    void* device_context, std::int32_t index) noexcept {
+  return get_device_caps_entry(device_context, index);
+}
+
+std::int32_t invalidate_rect(
+    void* window, const void* rectangle, std::int32_t erase) noexcept {
+  return invalidate_rect_entry(window, rectangle, erase);
+}
+
+std::int32_t update_window(void* window) noexcept {
+  return update_window_entry(window);
 }
 
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept {

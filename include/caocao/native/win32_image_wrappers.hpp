@@ -24,6 +24,15 @@ using ReleaseDeviceContextEntry = std::int32_t(__stdcall*)(
 using SelectPaletteEntry = void*(__stdcall*)(
     void* device_context, void* palette, std::int32_t background);
 using RealizePaletteEntry = std::uint32_t(__stdcall*)(void* device_context);
+using CreatePaletteEntry = void*(__stdcall*)(const void* palette);
+using GetSystemPaletteEntriesEntry = std::uint32_t(__stdcall*)(
+    void* device_context, std::uint32_t first, std::uint32_t count,
+    void* entries);
+using GetDeviceCapsEntry = std::int32_t(__stdcall*)(
+    void* device_context, std::int32_t index);
+using InvalidateRectEntry = std::int32_t(__stdcall*)(
+    void* window, const void* rectangle, std::int32_t erase);
+using UpdateWindowEntry = std::int32_t(__stdcall*)(void* window);
 using ImageListDestroyEntry = std::int32_t(__stdcall*)(void* image_list);
 using ImageListGetIconEntry = void*(__stdcall*)(
     void* image_list, std::int32_t index, std::uint32_t flags);
@@ -56,6 +65,17 @@ void set_select_palette_entry(SelectPaletteEntry entry) noexcept;
 SelectPaletteEntry get_select_palette_entry() noexcept;
 void set_realize_palette_entry(RealizePaletteEntry entry) noexcept;
 RealizePaletteEntry get_realize_palette_entry() noexcept;
+void set_create_palette_entry(CreatePaletteEntry entry) noexcept;
+CreatePaletteEntry get_create_palette_entry() noexcept;
+void set_get_system_palette_entries_entry(
+    GetSystemPaletteEntriesEntry entry) noexcept;
+GetSystemPaletteEntriesEntry get_get_system_palette_entries_entry() noexcept;
+void set_get_device_caps_entry(GetDeviceCapsEntry entry) noexcept;
+GetDeviceCapsEntry get_get_device_caps_entry() noexcept;
+void set_invalidate_rect_entry(InvalidateRectEntry entry) noexcept;
+InvalidateRectEntry get_invalidate_rect_entry() noexcept;
+void set_update_window_entry(UpdateWindowEntry entry) noexcept;
+UpdateWindowEntry get_update_window_entry() noexcept;
 void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept;
 ImageListDestroyEntry get_image_list_destroy_entry() noexcept;
 void set_image_list_get_icon_entry(ImageListGetIconEntry entry) noexcept;
@@ -100,6 +120,15 @@ std::int32_t release_device_context(void* window,
 void* select_palette(void* device_context, void* palette,
                      std::int32_t background) noexcept;
 std::uint32_t realize_palette(void* device_context) noexcept;
+void* create_palette(const void* palette) noexcept;
+std::uint32_t get_system_palette_entries(
+    void* device_context, std::uint32_t first, std::uint32_t count,
+    void* entries) noexcept;
+std::int32_t get_device_caps(void* device_context,
+                             std::int32_t index) noexcept;
+std::int32_t invalidate_rect(void* window, const void* rectangle,
+                             std::int32_t erase) noexcept;
+std::int32_t update_window(void* window) noexcept;
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept;
 // The native routines are thiscall members. A free-function __fastcall
 // preserves ECX as the object pointer; EDX has no native meaning and is

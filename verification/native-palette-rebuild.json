@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "palette-rebuild",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "48716cffbd570aa59b6f57efe0493b5f6facb69ca48a3ae7eb2f6f99621adf02",
+  "vectorCount": 9,
+  "outputSha256": "81e71dad018ee69b9df032de0fd5579482a186a5908340f55ecb802f30a9a150",
+  "functions": [
+    "0x0047F445",
+    "0x0047F56C",
+    "0x0047C754"
+  ]
+}
