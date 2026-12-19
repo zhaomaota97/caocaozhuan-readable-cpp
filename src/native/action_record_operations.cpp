@@ -31,6 +31,11 @@ std::uint32_t __fastcall default_score_limit(
   return action_score_limit_250_40724a(record, nullptr);
 }
 
+std::uint32_t __fastcall default_score_limit_500(
+    const void* record, void*) noexcept {
+  return action_score_limit_500_40721b(record, nullptr);
+}
+
 std::uint32_t __fastcall default_test_mask(
     const void* object, void*, std::uint32_t mask) noexcept {
   return test_record_bits_1e(
@@ -50,6 +55,7 @@ constexpr ActionRecordOperationDependencies kDefaultDependencies = {
     &action_record_score_40727b,
     &default_test_mask,
     &default_saturating_subtract,
+    &default_score_limit_500,
 };
 
 ActionRecordOperationDependencies dependencies = kDefaultDependencies;
@@ -72,6 +78,15 @@ std::uint8_t __fastcall action_record_score_40727b(
   const auto score = hooks.record_score(record, nullptr, 7U);
   return static_cast<std::uint8_t>(hooks.saturating_sum(
       class_byte, score, 0xFFU));
+}
+
+void __fastcall action_record_apply_score_cap_500_43f6cd(
+    std::uint32_t* object, void*, std::uint32_t limit) noexcept {
+  auto& hooks = action_record_operation_dependencies();
+  const auto record = reinterpret_cast<const void*>(
+      0x004A1B68U + static_cast<std::uintptr_t>(object[0]) * 0x48U);
+  const auto score = hooks.score_limit_500(record, nullptr);
+  object[4] = score < limit ? score : limit;
 }
 
 void __fastcall action_record_apply_score_cap_43f70e(

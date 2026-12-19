@@ -14,6 +14,7 @@ using namespace caocao::native;
 enum class Operation {
   score,
   cap,
+  cap500,
   adjusted,
 };
 
@@ -29,6 +30,7 @@ struct Vector {
   std::uint32_t mask_result = 0;
   std::uint8_t object_state = 0;
   std::uint32_t subtract_result = 0;
+  std::uint32_t score500 = 0;
 };
 
 struct State {
@@ -38,6 +40,7 @@ struct State {
   std::uint32_t score250 = 0;
   std::uint32_t mask_result = 0;
   std::uint32_t subtract_result = 0;
+  std::uint32_t score500 = 0;
   std::ostringstream events;
 };
 
@@ -79,6 +82,11 @@ std::uint32_t __fastcall limit_entry(const void*, void*) noexcept {
   return active->score250;
 }
 
+std::uint32_t __fastcall limit500_entry(const void*, void*) noexcept {
+  active->events << "limit500:";
+  return active->score500;
+}
+
 std::uint32_t __fastcall mask_entry(
     const void*, void*, std::uint32_t mask) noexcept {
   active->events << "mask:" << mask << ':';
@@ -103,6 +111,7 @@ void install(State& state) {
   hooks.record_score_40727b = &record_score_entry;
   hooks.test_mask = &mask_entry;
   hooks.saturating_subtract = &subtract_entry;
+  hooks.score_limit_500 = &limit500_entry;
 }
 
 std::array<std::uint8_t, 64> make_object(const Vector& vector) {
@@ -126,6 +135,7 @@ Result execute(const Vector& vector) {
   state.score250 = vector.score250;
   state.mask_result = vector.mask_result;
   state.subtract_result = vector.subtract_result;
+  state.score500 = vector.score500;
   install(state);
 
   auto object = make_object(vector);
@@ -138,6 +148,11 @@ Result execute(const Vector& vector) {
       break;
     case Operation::cap:
       action_record_apply_score_cap_43f70e(
+          reinterpret_cast<std::uint32_t*>(object.data()), nullptr,
+          vector.limit);
+      break;
+    case Operation::cap500:
+      action_record_apply_score_cap_500_43f6cd(
           reinterpret_cast<std::uint32_t*>(object.data()), nullptr,
           vector.limit);
       break;
@@ -220,6 +235,43 @@ bool test_cap() {
   return expect(result.object[0x14] == 255U, "score cap equality");
 }
 
+bool test_cap500() {
+  Vector vector;
+  vector.operation = Operation::cap500;
+  vector.score500 = 600;
+  vector.limit = 500;
+  auto result = execute(vector);
+  if (!expect(result.object[0x10] == 0xF4U &&
+                  result.object[0x11] == 0x01U &&
+                  result.object[0x12] == 0U &&
+                  result.object[0x13] == 0U,
+              "score cap 500 caller limit")) {
+    return false;
+  }
+  if (!expect(result.events == "limit500:", "score cap 500 call order")) {
+    return false;
+  }
+
+  vector.score500 = 400;
+  result = execute(vector);
+  if (!expect(result.object[0x10] == 0x90U &&
+                  result.object[0x11] == 0x01U &&
+                  result.object[0x12] == 0U &&
+                  result.object[0x13] == 0U,
+              "score cap 500 record limit")) {
+    return false;
+  }
+
+  vector.score500 = 500;
+  vector.limit = 500;
+  result = execute(vector);
+  return expect(result.object[0x10] == 0xF4U &&
+                    result.object[0x11] == 0x01U &&
+                    result.object[0x12] == 0U &&
+                    result.object[0x13] == 0U,
+                "score cap 500 equality");
+}
+
 bool test_adjusted() {
   Vector vector;
   vector.operation = Operation::adjusted;
@@ -251,7 +303,7 @@ bool test_adjusted() {
   return expect(result.value == 23U, "high state addition");
 }
 
-std::array<Vector, 15> probe_vectors() {
+std::array<Vector, 18> probe_vectors() {
   return {{
       {"score-zero", Operation::score, 3, 0, 0, 0},
       {"score-normal", Operation::score, 3, 10, 20, 30},
@@ -259,6 +311,9 @@ std::array<Vector, 15> probe_vectors() {
       {"cap-caller", Operation::cap, 4, 0, 0, 0, 200, 100},
       {"cap-record", Operation::cap, 4, 0, 0, 0, 50, 100},
       {"cap-equal", Operation::cap, 4, 0, 0, 0, 255, 255},
+      {"cap500-caller", Operation::cap500, 4, 0, 0, 0, 0, 500, 0, 0, 0, 600},
+      {"cap500-record", Operation::cap500, 4, 0, 0, 0, 0, 500, 0, 0, 0, 400},
+      {"cap500-equal", Operation::cap500, 4, 0, 0, 0, 0, 500, 0, 0, 0, 500},
       {"adjusted-mask", Operation::adjusted, 5, 10, 20, 20, 0, 0, 2, 0, 19},
       {"adjusted-state0", Operation::adjusted, 5, 10, 20, 20, 0, 0, 0, 0, 19},
       {"adjusted-state2", Operation::adjusted, 5, 10, 20, 20, 0, 0, 0, 2, 19},
@@ -280,6 +335,7 @@ int main(int argc, char** argv) {
     }
     return 0;
   }
-  const bool passed = test_score() && test_cap() && test_adjusted();
+  const bool passed = test_score() && test_cap() && test_cap500() &&
+      test_adjusted();
   return passed ? 0 : 1;
 }

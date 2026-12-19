@@ -94,6 +94,11 @@ const limitEntry = new NativeCallback((record) => {
   return current.score250 >>> 0;
 }, 'uint', ['pointer'], 'mscdecl');
 
+const limit500Entry = new NativeCallback((record) => {
+  event('limit500:');
+  return current.score500 >>> 0;
+}, 'uint', ['pointer'], 'mscdecl');
+
 const maskEntry = new NativeCallback((object, mask) => {
   event('mask:' + (mask >>> 0) + ':');
   return current.maskResult >>> 0;
@@ -109,6 +114,7 @@ const replacements = [
   [0x407c0e, makeReplacement(scoreEntry, 1, true, true)],
   [0x47fab5, makeReplacement(sumEntry, 3, false, false)],
   [0x40724a, makeReplacement(limitEntry, 0, true, false)],
+  [0x40721b, makeReplacement(limit500Entry, 0, true, false)],
   [0x4066e0, makeReplacement(maskEntry, 1, true, true)],
   [0x47fad0, makeReplacement(subtractEntry, 2, false, false)]
 ];
@@ -124,9 +130,10 @@ Interceptor.attach(address(0x40727b), {
 });
 
 const score = new NativeFunction(address(0x40727b), 'uint', ['pointer'], 'thiscall');
+const cap500 = new NativeFunction(address(0x43f6cd), 'void', ['pointer', 'uint'], 'thiscall');
 const cap = new NativeFunction(address(0x43f70e), 'void', ['pointer', 'uint'], 'thiscall');
 const adjusted = new NativeFunction(address(0x43f74f), 'uint', ['pointer'], 'thiscall');
-keepAlive.push(score, cap, adjusted);
+keepAlive.push(score, cap500, cap, adjusted);
 
 function makeObject(vector) {
   const object = Memory.alloc(64);
@@ -145,6 +152,8 @@ function snapshot(vector) {
   let result = 0;
   if (current.operation === 'score')
     result = score(object) & 0xff;
+  else if (current.operation === 'cap500')
+    cap500(object, current.limit >>> 0);
   else if (current.operation === 'cap')
     cap(object, current.limit >>> 0);
   else if (current.operation === 'adjusted')
@@ -179,7 +188,7 @@ def load_reference_image():
 
 def vector(name, operation, action_index=3, class_table_byte=0,
            score7=0, sum_result=0, score250=0, limit=0,
-           mask_result=0, object_state=0, subtract_result=0):
+           mask_result=0, object_state=0, subtract_result=0, score500=0):
   return {
       'name': name,
       'operation': operation,
@@ -192,6 +201,7 @@ def vector(name, operation, action_index=3, class_table_byte=0,
       'maskResult': mask_result,
       'objectState': object_state,
       'subtractResult': subtract_result,
+      'score500': score500,
   }
 
 
@@ -208,6 +218,12 @@ def vectors():
              score250=50, limit=100),
       vector('cap-equal', 'cap', action_index=4,
              score250=255, limit=255),
+      vector('cap500-caller', 'cap500', action_index=4,
+             score500=600, limit=500),
+      vector('cap500-record', 'cap500', action_index=4,
+             score500=400, limit=500),
+      vector('cap500-equal', 'cap500', action_index=4,
+             score500=500, limit=500),
       vector('adjusted-mask', 'adjusted', action_index=5,
              class_table_byte=10, score7=20, sum_result=20,
              mask_result=2, subtract_result=19),
@@ -322,6 +338,7 @@ def main():
     'outputSha256': output_digest,
     'functions': [
       '0x0040727B',
+      '0x0043F6CD',
       '0x0043F70E',
       '0x0043F74F',
     ],

@@ -8,6 +8,8 @@ using RecordOperationMaskEntry = std::uint32_t(__fastcall*)(
     const void* object, void* unused_edx, std::uint32_t mask) noexcept;
 using RecordOperationScoreEntry = std::uint32_t(__fastcall*)(
     const void* record, void* unused_edx) noexcept;
+using RecordOperationLimit500Entry = std::uint32_t(__fastcall*)(
+    const void* record, void* unused_edx) noexcept;
 using RecordOperationRecordScoreEntry = std::uint8_t(__fastcall*)(
     const void* record, void* unused_edx) noexcept;
 using RecordOperationLimitScoreEntry = std::uint32_t(__fastcall*)(
@@ -25,6 +27,7 @@ struct ActionRecordOperationDependencies {
   RecordOperationRecordScoreEntry record_score_40727b;
   RecordOperationMaskEntry test_mask;
   RecordOperationByteMathEntry saturating_subtract;
+  RecordOperationLimit500Entry score_limit_500;
 };
 
 ActionRecordOperationDependencies&
@@ -35,6 +38,11 @@ void reset_action_record_operation_dependencies() noexcept;
 // score class 7, saturating at 0xFF.
 std::uint8_t __fastcall action_record_score_40727b(
     const void* record, void* unused_edx) noexcept;
+
+// Native function 0x0043F6CD. Store the smaller of the class-five score limit
+// and the caller-supplied unsigned limit at object offset 0x10.
+void __fastcall action_record_apply_score_cap_500_43f6cd(
+    std::uint32_t* object, void* unused_edx, std::uint32_t limit) noexcept;
 
 // Native function 0x0043F70E. Store the smaller of the class-six score limit
 // and the caller-supplied unsigned limit at object offset 0x14.

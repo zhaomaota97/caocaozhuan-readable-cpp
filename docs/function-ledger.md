@@ -1072,12 +1072,12 @@ enabled-flag mappings, ignoring indexes above five. Twenty-one native snapshots
 compare return values, resulting state, the complete object and ordered
 dependency calls.
 
-The action-record-operations functions add three differential-verified entries.
+The action-record-operations functions add four differential-verified entries.
 `0x0040727B` adds the class-table first byte to score class seven with `0xFF`
-saturation. `0x0043F70E` stores the smaller of the class-six record score and
-the caller limit at object offset `0x14`. `0x0043F74F` returns zero when flag
-bit two is set, otherwise adjusts the score by state byte `0x1D`: values zero
-through two subtract one, three is unchanged and four or above adds two with
-saturation. Fifteen native snapshots compare results, complete object state and
-every ordered dependency call. `0x0043F84D` remains covered by the earlier
-action-chance stat suite.
+saturation. `0x0043F6CD` and `0x0043F70E` store the smaller of a class-five or
+class-six record score and the caller limit at object offsets `0x10` and `0x14`.
+`0x0043F74F` returns zero when flag bit two is set, otherwise adjusts the score
+by state byte `0x1D`: values zero through two subtract one, three is unchanged
+and four or above adds two with saturation. Eighteen native snapshots compare
+results, complete object state and every ordered dependency call.
+`0x0043F84D` remains covered by the earlier action-chance stat suite.
