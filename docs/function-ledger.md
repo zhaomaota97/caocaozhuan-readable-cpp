@@ -97,11 +97,15 @@
 | `0x004828B0` | Retry failed private-heap allocations through the optional callback | `allocate_heap_block_4828b0` | `differential-verified` |
 | `0x00482900` | Align and route requests to page blocks or `HeapAlloc` | `allocate_heap_block_482900` | `differential-verified` |
 | `0x00482940` | Release managed page blocks or external private-heap blocks | `free_heap_block_482940` | `differential-verified` |
+| `0x00482A20` | Reallocate through page, `HeapReAlloc` or `HeapAlloc` paths | `reallocate_heap_block_482a20` | `differential-verified` |
+| `0x00482BC0` | Query a managed block or `HeapSize` allocation | `heap_block_size_482bc0` | `differential-verified` |
+| `0x00484010` | Release a region and unlink dynamic metadata | `release_heap_region_484010` | `differential-verified` |
 | `0x00484070` | Decommit empty pages up to the requested limit | `reclaim_committed_pages_484070` | `differential-verified` |
 | `0x00484140` | Locate a page block header from a heap pointer | `locate_block_header_484140` | `differential-verified` |
 | `0x004841A0` | Return a page block to its descriptor and trigger reclamation | `release_page_block_4841a0` | `differential-verified` |
 | `0x00484200` | Search descriptors, commit pages and allocate a small block | `allocate_small_block_484200` | `differential-verified` |
 | `0x00484440` | Allocate units within one page using the native page map | `allocate_page_block_484440` | `differential-verified` |
+| `0x004845C0` | Grow or shrink one page run and adjust its descriptor | `reallocate_page_block_4845c0` | `differential-verified` |
 
 The text-layout group has also passed 51 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window function
@@ -537,3 +541,12 @@ headers are compared as normalized snapshots. This also distinguishes the page
 header's own availability counter from the descriptor budget, preserving the
 native behaviour after a block is returned while the page-level cursor remains
 at its post-allocation position.
+
+The heap resize and size-query path adds native vectors for null-to-allocation,
+allocation-to-zero, in-page growth into a released neighbour, in-place shrink,
+the native equal-unit fallback that moves the block, blocked growth that copies
+through a new managed allocation, external `HeapReAlloc`, and `HeapSize` on
+both managed and external blocks. The pageless realloc path never falls through
+to `HeapAlloc`; only managed blocks use that fallback. The full 32-page release
+also removes the second dynamic descriptor and resets the current descriptor to
+the native previous-list neighbour before the normal state hashes are compared.

@@ -702,8 +702,12 @@ address	state	source	behaviour
 0x004828B0	differential-verified	src/native/startup_heap.cpp	Retry failed private-heap allocation through the optional callback
 0x00482900	differential-verified	src/native/startup_heap.cpp	Align the request and route it to a small page block or HeapAlloc
 0x00482940	differential-verified	src/native/startup_heap.cpp	Return a managed page block or release an external private-heap block
+0x00482A20	differential-verified	src/native/startup_heap.cpp	Reallocate a private-heap block through page, HeapReAlloc or HeapAlloc paths
+0x00482BC0	differential-verified	src/native/startup_heap.cpp	Return a managed block size from its header or an external block size from HeapSize
+0x00484010	differential-verified	src/native/startup_heap.cpp	Release a heap region and unlink a dynamic metadata descriptor
 0x00484070	differential-verified	src/native/startup_heap.cpp	Decommit empty pages in the configured region and limit
 0x00484140	differential-verified	src/native/startup_heap.cpp	Locate the page block header for a private-heap pointer
 0x004841A0	differential-verified	src/native/startup_heap.cpp	Return a page block to its descriptor and trigger reclamation
 0x00484200	differential-verified	src/native/startup_heap.cpp	Search heap descriptors, commit pages and allocate a small block
 0x00484440	differential-verified	src/native/startup_heap.cpp	Allocate units within one page using the native run-length page map
+0x004845C0	differential-verified	src/native/startup_heap.cpp	Grow or shrink an allocated run within one page and adjust its descriptor

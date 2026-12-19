@@ -23,6 +23,21 @@ std::uint32_t fnv1a(const std::uint8_t* bytes, std::size_t size) {
   return hash;
 }
 
+void fill_block(std::uint32_t block, std::size_t size) {
+  auto* bytes = static_cast<std::uint8_t*>(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(block)));
+  for (std::size_t index = 0; index < size; ++index) {
+    bytes[index] = static_cast<std::uint8_t>(index * 37U + 11U);
+  }
+}
+
+std::uint32_t block_hash(std::uint32_t block, std::size_t size) {
+  return fnv1a(static_cast<const std::uint8_t*>(
+                   reinterpret_cast<const void*>(
+                       static_cast<std::uintptr_t>(block))),
+               size);
+}
+
 std::uint32_t normalized_page_hash(
     const caocao::native::StartupHeapSnapshot& snapshot) {
   std::uint32_t hash = 2166136261U;
@@ -183,6 +198,62 @@ int main() {
             << '\n';
   print_snapshot("post-reclaim", extra_metadata);
   free_heap_block_482940(extra);
+
+  const auto null_resized = reallocate_heap_block_482a20(0, 37);
+  fill_block(null_resized, 37);
+  std::cout << "realloc-null-size="
+            << heap_block_size_482bc0(null_resized) << '\n';
+  std::cout << "realloc-null-hash=" << block_hash(null_resized, 37) << '\n';
+  std::cout << "realloc-zero-result="
+            << reallocate_heap_block_482a20(null_resized, 0) << '\n';
+
+  const auto grow_original = allocate_heap_block_482890(16);
+  const auto grow_neighbor = allocate_heap_block_482890(480);
+  fill_block(grow_original, 16);
+  free_heap_block_482940(grow_neighbor);
+  const auto grown = reallocate_heap_block_482a20(grow_original, 480);
+  std::cout << "realloc-grow-same=" << (grown == grow_original) << '\n';
+  std::cout << "realloc-grow-size=" << heap_block_size_482bc0(grown)
+            << '\n';
+  std::cout << "realloc-grow-hash=" << block_hash(grown, 16) << '\n';
+
+  const auto shrunk = reallocate_heap_block_482a20(grown, 100);
+  std::cout << "realloc-shrink-same=" << (shrunk == grown) << '\n';
+  std::cout << "realloc-shrink-size=" << heap_block_size_482bc0(shrunk)
+            << '\n';
+  std::cout << "realloc-shrink-hash=" << block_hash(shrunk, 16) << '\n';
+
+  const auto same_size = allocate_heap_block_482890(480);
+  fill_block(same_size, 16);
+  const auto same_resized = reallocate_heap_block_482a20(same_size, 470);
+  std::cout << "realloc-same-moved=" << (same_resized != same_size)
+            << '\n';
+  std::cout << "realloc-same-size=" << heap_block_size_482bc0(same_resized)
+            << '\n';
+  std::cout << "realloc-same-hash=" << block_hash(same_resized, 16)
+            << '\n';
+  free_heap_block_482940(same_resized);
+
+  const auto blocked = allocate_heap_block_482890(32);
+  const auto blocker = allocate_heap_block_482890(32);
+  fill_block(blocked, 32);
+  const auto moved = reallocate_heap_block_482a20(blocked, 480);
+  std::cout << "realloc-moved-different=" << (moved != blocked) << '\n';
+  std::cout << "realloc-moved-size=" << heap_block_size_482bc0(moved)
+            << '\n';
+  std::cout << "realloc-moved-hash=" << block_hash(moved, 32) << '\n';
+  free_heap_block_482940(blocker);
+  free_heap_block_482940(moved);
+  free_heap_block_482940(shrunk);
+
+  const auto external = allocate_heap_block_482890(481);
+  fill_block(external, 481);
+  const auto external_resized = reallocate_heap_block_482a20(external, 700);
+  std::cout << "realloc-external-size="
+            << heap_block_size_482bc0(external_resized) << '\n';
+  std::cout << "realloc-external-hash="
+            << block_hash(external_resized, 481) << '\n';
+  free_heap_block_482940(external_resized);
 
   const auto previous_callback = exchange_global_4bcc48(
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(

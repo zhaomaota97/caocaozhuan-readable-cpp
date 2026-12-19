@@ -119,6 +119,10 @@ function snapshot(metadata) {
 function allocationProbe() {
   const allocate = new NativeFunction(
       address(0x482890), 'uint32', ['uint32'], 'mscdecl');
+  const reallocate = new NativeFunction(
+      address(0x482a20), 'uint32', ['uint32', 'uint32'], 'mscdecl');
+  const blockSize = new NativeFunction(
+      address(0x482bc0), 'uint32', ['uint32'], 'mscdecl');
   const freeBlock = new NativeFunction(
       address(0x482940), 'void', ['uint32'], 'mscdecl');
   const descriptor = address(staticMetadata);
@@ -161,6 +165,59 @@ function allocationProbe() {
   result.postReclaimBlock = extraBlock === 0 ? 0 : extraBlock - extraRegion;
   result.postReclaim = snapshot(extraMetadata);
   freeBlock(extraBlock);
+
+  function fillBlock(block, size) {
+    const pointer = address(block);
+    for (let index = 0; index < size; index++) {
+      pointer.add(index).writeU8((index * 37 + 11) & 0xff);
+    }
+  }
+
+  const nullResized = reallocate(0, 37);
+  fillBlock(nullResized, 37);
+  result.reallocNullSize = blockSize(nullResized);
+  result.reallocNullHash = fnv(address(nullResized), 37);
+  result.reallocZeroResult = reallocate(nullResized, 0);
+
+  const growOriginal = allocate(16);
+  const growNeighbor = allocate(480);
+  fillBlock(growOriginal, 16);
+  freeBlock(growNeighbor);
+  const grown = reallocate(growOriginal, 480);
+  result.reallocGrowSame = grown === growOriginal ? 1 : 0;
+  result.reallocGrowSize = blockSize(grown);
+  result.reallocGrowHash = fnv(address(grown), 16);
+
+  const shrunk = reallocate(grown, 100);
+  result.reallocShrinkSame = shrunk === grown ? 1 : 0;
+  result.reallocShrinkSize = blockSize(shrunk);
+  result.reallocShrinkHash = fnv(address(shrunk), 16);
+
+  const sameSize = allocate(480);
+  fillBlock(sameSize, 16);
+  const sameResized = reallocate(sameSize, 470);
+  result.reallocSameMoved = sameResized !== sameSize ? 1 : 0;
+  result.reallocSameSize = blockSize(sameResized);
+  result.reallocSameHash = fnv(address(sameResized), 16);
+  freeBlock(sameResized);
+
+  const blocked = allocate(32);
+  const blocker = allocate(32);
+  fillBlock(blocked, 32);
+  const moved = reallocate(blocked, 480);
+  result.reallocMovedDifferent = moved !== blocked ? 1 : 0;
+  result.reallocMovedSize = blockSize(moved);
+  result.reallocMovedHash = fnv(address(moved), 32);
+  freeBlock(blocker);
+  freeBlock(moved);
+  freeBlock(shrunk);
+
+  const external = allocate(481);
+  fillBlock(external, 481);
+  const externalResized = reallocate(external, 700);
+  result.reallocExternalSize = blockSize(externalResized);
+  result.reallocExternalHash = fnv(address(externalResized), 481);
+  freeBlock(externalResized);
 
   const previousCallback = u32(0x4bcc48);
   const previousFlag = u32(0x4bd00c);
@@ -248,6 +305,23 @@ def render_native(payload):
     lines.append(f'zero-reclaim-count={allocation["zeroReclaimCount"]}')
     lines.append(f'post-reclaim-block={allocation["postReclaimBlock"]}')
     lines.extend(render_snapshot('post-reclaim', allocation['postReclaim']))
+    lines.append(f'realloc-null-size={allocation["reallocNullSize"]}')
+    lines.append(f'realloc-null-hash={allocation["reallocNullHash"]}')
+    lines.append(f'realloc-zero-result={allocation["reallocZeroResult"]}')
+    lines.append(f'realloc-grow-same={allocation["reallocGrowSame"]}')
+    lines.append(f'realloc-grow-size={allocation["reallocGrowSize"]}')
+    lines.append(f'realloc-grow-hash={allocation["reallocGrowHash"]}')
+    lines.append(f'realloc-shrink-same={allocation["reallocShrinkSame"]}')
+    lines.append(f'realloc-shrink-size={allocation["reallocShrinkSize"]}')
+    lines.append(f'realloc-shrink-hash={allocation["reallocShrinkHash"]}')
+    lines.append(f'realloc-same-moved={allocation["reallocSameMoved"]}')
+    lines.append(f'realloc-same-size={allocation["reallocSameSize"]}')
+    lines.append(f'realloc-same-hash={allocation["reallocSameHash"]}')
+    lines.append(f'realloc-moved-different={allocation["reallocMovedDifferent"]}')
+    lines.append(f'realloc-moved-size={allocation["reallocMovedSize"]}')
+    lines.append(f'realloc-moved-hash={allocation["reallocMovedHash"]}')
+    lines.append(f'realloc-external-size={allocation["reallocExternalSize"]}')
+    lines.append(f'realloc-external-hash={allocation["reallocExternalHash"]}')
     lines.append(f'retry-result={allocation["retryResult"]}')
     lines.append(f'retry-calls={allocation["retryCalls"]}')
     return lines
@@ -342,9 +416,10 @@ def main():
             'outputSha256': output_digest,
             'functions': [
                 '0x00482890', '0x004828B0', '0x00482900',
-                '0x00482940', '0x00484070', '0x00484140',
+                '0x00482940', '0x00482A20', '0x00482BC0',
+                '0x00484010', '0x00484070', '0x00484140',
                 '0x004841A0', '0x00484200', '0x00484440',
-                '0x00483BC0', '0x00483EA0',
+                '0x004845C0', '0x00483BC0', '0x00483EA0',
             ],
         }, indent=2) + '\n', encoding='utf-8')
     print('PASS: startup heap snapshots match')
