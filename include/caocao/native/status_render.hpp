@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace caocao::native {
@@ -19,6 +20,15 @@ using StatusDrawBitmapEntry = void (__cdecl*)(
 using StatusClipFootprintEntry = std::uint16_t (__cdecl*)(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height) noexcept;
+using StatusClipConfigureEntry = void (__cdecl*)(
+    std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height) noexcept;
+using StatusVoidEntry = void (__cdecl*)() noexcept;
+using StatusWordIndexEntry = std::uint16_t (__cdecl*)(
+    std::size_t index) noexcept;
+using StatusWordEntry = std::uint16_t (__cdecl*)() noexcept;
+using StatusTileSourceEntry = std::uint32_t (__cdecl*)(
+    std::uint32_t tile_byte_offset) noexcept;
 
 struct StatusRenderDependencies {
   StatusSelectSurfaceEntry select_surface_47cae3;
@@ -30,8 +40,21 @@ struct StatusRenderDependencies {
   StatusClipFootprintEntry clip_footprint_42789d;
 };
 
+struct StatusMapRenderDependencies {
+  StatusVoidEntry select_status_objects_427e77;
+  StatusVoidEntry sort_status_objects_427c37;
+  StatusClipConfigureEntry configure_clip_47d281;
+  StatusWordIndexEntry map_grid_flag_word_49f1c0;
+  StatusWordIndexEntry map_grid_word_from_current_pointer;
+  StatusWordEntry map_tile_draw_origin_x_49cef0;
+  StatusWordEntry map_grid_row_advance_49ceb0;
+  StatusTileSourceEntry tile_source_4aab80;
+};
+
 StatusRenderDependencies& status_render_dependencies() noexcept;
 void reset_status_render_dependencies() noexcept;
+StatusMapRenderDependencies& status_map_render_dependencies() noexcept;
+void reset_status_map_render_dependencies() noexcept;
 
 // Native function 0x0042A2C4. Mirror the object's source coordinate pair,
 // update its rendered footprint, select the nested bitmap record, draw a
@@ -43,5 +66,10 @@ void draw_status_object_42a2c4(
 // order, convert their map coordinates, raise each sprite by 40 pixels, and
 // render it through 0x0042A2C4 while the selected surface is configured.
 void draw_status_objects_427a94() noexcept;
+
+// Native function 0x00427FF2. Rebuild and sort the status object list, draw
+// the 50x80 map-tile flag layer at eight-pixel spacing, render the selected
+// status objects over it, and restore the 0,0x28,0x280,0x1B8 clip rectangle.
+void draw_status_map_layer_427ff2() noexcept;
 
 }  // namespace caocao::native

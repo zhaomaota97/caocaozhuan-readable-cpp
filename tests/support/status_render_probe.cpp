@@ -1,5 +1,6 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/grid_tables.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/status_render.hpp>
 
@@ -102,6 +103,39 @@ std::uint16_t __cdecl clip_footprint(std::uint32_t x, std::uint32_t y,
   return 1;
 }
 
+void __cdecl select_status_objects_traced() noexcept {
+  trace += "select-objects;";
+}
+
+void __cdecl sort_status_objects_traced() noexcept {
+  trace += "sort-objects;";
+}
+
+void __cdecl configure_clip_traced(std::int32_t x, std::int32_t y,
+                                  std::int32_t width,
+                                  std::int32_t height) noexcept {
+  trace += "clip-config=";
+  for (const auto value : {x, y, width, height}) {
+    append_hex(trace, static_cast<std::uint32_t>(value));
+    trace.push_back(',');
+  }
+  trace.push_back(';');
+}
+
+std::uint16_t __cdecl map_grid_word_traced(std::size_t index) noexcept {
+  return caocao::native::map_grid_word_from_current_pointer(index);
+}
+
+std::uint32_t __cdecl tile_source_traced(std::uint32_t offset) noexcept {
+  const auto address = 0x001000U;
+  trace += "tile=";
+  append_hex(trace, offset);
+  trace.push_back(',');
+  append_hex(trace, address);
+  trace.push_back(';');
+  return address;
+}
+
 void install_dependencies() {
   caocao::native::status_render_dependencies() = {
       &select_surface,
@@ -111,6 +145,19 @@ void install_dependencies() {
       &nested_offset,
       &draw_bitmap,
       &clip_footprint,
+  };
+}
+
+void install_map_dependencies() {
+  caocao::native::status_map_render_dependencies() = {
+      &select_status_objects_traced,
+      &sort_status_objects_traced,
+      &configure_clip_traced,
+      &caocao::native::map_grid_flag_word,
+      &map_grid_word_traced,
+      &caocao::native::map_tile_draw_origin_x_49cef0,
+      &caocao::native::map_grid_row_advance_49ceb0,
+      &tile_source_traced,
   };
 }
 
@@ -154,6 +201,23 @@ void seed_object(std::uint8_t* object, std::size_t index) {
   store_word(object, 0x2aU, 3U);
 }
 
+void seed_map_scene() {
+  using namespace caocao::native;
+  set_differential_map_grid_pointer_offset(0U);
+  for (std::size_t index = 0; index < kMapGridWords; ++index) {
+    set_differential_map_grid_flag_word(index, 0U);
+  }
+  for (std::size_t index = 0; index < 0x9c50U / sizeof(std::uint16_t);
+       ++index) {
+    set_differential_map_grid_word(
+        index, static_cast<std::uint16_t>(0x100U + (index * 17U & 0x3ffU)));
+  }
+  set_differential_map_grid_flag_word(0U, 1U);
+  set_differential_map_grid_flag_word(kMapGridColumns, 1U);
+  set_differential_map_grid_flag_word(kMapGridColumns + 1U, 3U);
+  set_differential_map_grid_flag_word(kMapGridWords - 1U, 2U);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -178,6 +242,7 @@ int main(int argc, char** argv) {
                         parse_hex(fields[4])};
 
     install_dependencies();
+    install_map_dependencies();
     trace.clear();
     seed_differential_game_status_state(0x00427e77U, 0U);
     std::string object_output;
@@ -207,6 +272,26 @@ int main(int argc, char** argv) {
         append_object(object_output, static_cast<const std::uint8_t*>(
             selected_status_object(static_cast<std::uint16_t>(index))));
       }
+    } else if (vector.function == 0x00427ff2U) {
+      set_differential_map_tile_globals(
+          static_cast<std::uint16_t>(vector.x),
+          static_cast<std::uint16_t>(vector.y));
+      seed_map_scene();
+      set_differential_global_value(0x00498074U, vector.count);
+      for (std::size_t index = 0; index < vector.count; ++index) {
+        set_differential_selected_status_object_offset(
+            static_cast<std::uint16_t>(index),
+            static_cast<std::uint16_t>(index * 0x40U));
+        auto* object = static_cast<std::uint8_t*>(
+            selected_status_object(static_cast<std::uint16_t>(index)));
+        if (object == nullptr) return 6;
+        seed_object(object, index);
+      }
+      draw_status_map_layer_427ff2();
+      for (std::size_t index = 0; index < vector.count; ++index) {
+        append_object(object_output, static_cast<const std::uint8_t*>(
+            selected_status_object(static_cast<std::uint16_t>(index))));
+      }
     } else {
       return 5;
     }
@@ -214,5 +299,6 @@ int main(int argc, char** argv) {
               << " object=" << object_output << '\n';
   }
   reset_status_render_dependencies();
+  reset_status_map_render_dependencies();
   return 0;
 }

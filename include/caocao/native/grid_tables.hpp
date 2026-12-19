@@ -65,6 +65,19 @@ void transform_map_coordinates_4272c5(
 MapGridSnapshot map_grid_snapshot() noexcept;
 MapGridSnapshot map_grid_flags_snapshot() noexcept;
 
+// Read a word through the native pointer at 0x0049CEA4. The offset is in
+// words from that pointer, matching the pointer arithmetic in the original.
+std::uint16_t map_grid_word_from_current_pointer(
+    std::size_t word_offset) noexcept;
+std::uint16_t map_grid_flag_word(std::size_t word_index) noexcept;
+
+// Draw-state words used by the native status-layer renderer: the initial x
+// pixel at 0x0049CEF0 and the extra word advance at 0x0049CEB0 between rows.
+std::uint16_t map_tile_draw_origin_x_49cef0() noexcept;
+std::uint16_t map_grid_row_advance_49ceb0() noexcept;
+void set_differential_map_tile_globals(
+    std::uint16_t draw_origin_x, std::uint16_t row_advance) noexcept;
+
 void set_differential_map_grid_pointer_offset(std::size_t word_offset) noexcept;
 void set_differential_map_grid_word(std::size_t index, std::uint16_t value) noexcept;
 void set_differential_map_grid_byte(

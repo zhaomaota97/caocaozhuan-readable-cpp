@@ -7,6 +7,7 @@
 #include <caocao/native/scalar_fields.hpp>
 
 #include <bit>
+#include <cstddef>
 #include <cstdint>
 
 namespace caocao::native {
@@ -24,6 +25,25 @@ const StatusRenderDependencies kDefaultDependencies = {
 
 StatusRenderDependencies dependencies = kDefaultDependencies;
 
+std::uint32_t default_tile_source(std::uint32_t offset) noexcept {
+  return container_extent_pointer_47fa40(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004aab80U)),
+      offset, 0U, 4U);
+}
+
+const StatusMapRenderDependencies kDefaultMapDependencies = {
+    &select_status_objects_427e77,
+    &sort_status_objects_427c37,
+    &calculate_selected_surface_clip_47d281,
+    &map_grid_flag_word,
+    &map_grid_word_from_current_pointer,
+    &map_tile_draw_origin_x_49cef0,
+    &map_grid_row_advance_49ceb0,
+    &default_tile_source,
+};
+
+StatusMapRenderDependencies map_dependencies = kDefaultMapDependencies;
+
 }  // namespace
 
 StatusRenderDependencies& status_render_dependencies() noexcept {
@@ -32,6 +52,14 @@ StatusRenderDependencies& status_render_dependencies() noexcept {
 
 void reset_status_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+StatusMapRenderDependencies& status_map_render_dependencies() noexcept {
+  return map_dependencies;
+}
+
+void reset_status_map_render_dependencies() noexcept {
+  map_dependencies = kDefaultMapDependencies;
 }
 
 void draw_status_object_42a2c4(
@@ -74,6 +102,52 @@ void draw_status_objects_427a94() noexcept {
   }
 
   dependencies.configure_surface_47d1f1(0U, 0U, 0U);
+}
+
+void draw_status_map_layer_427ff2() noexcept {
+  map_dependencies.select_status_objects_427e77();
+  map_dependencies.sort_status_objects_427c37();
+  map_dependencies.configure_clip_47d281(0, 0x28, 0x280, 0x1b8);
+
+  const auto draw_origin_x =
+      map_dependencies.map_tile_draw_origin_x_49cef0();
+  const auto row_advance =
+      map_dependencies.map_grid_row_advance_49ceb0();
+  auto draw_x = draw_origin_x;
+  auto draw_y = static_cast<std::uint16_t>(0x28U);
+  std::size_t flag_index = 0;
+  std::size_t row_word_offset = 0;
+
+  dependencies.select_surface_47cae3(0);
+  dependencies.configure_surface_47d1f1(0U, 0U, 0U);
+  for (std::uint16_t row = 0;
+       static_cast<std::int32_t>(row) < 0x32; ++row) {
+    for (std::uint16_t column = 0;
+         static_cast<std::int32_t>(column) < 0x50; ++column) {
+      const auto flags =
+          map_dependencies.map_grid_flag_word_49f1c0(flag_index++);
+      if ((flags & 3U) != 0U) {
+        const auto tile =
+            map_dependencies.map_grid_word_from_current_pointer(
+                row_word_offset + column);
+        const auto bitmap = map_dependencies.tile_source_4aab80(
+            static_cast<std::uint32_t>(tile) << 6U);
+        dependencies.draw_bitmap_47e09b(
+            draw_x, draw_y, 8U, 8,
+            reinterpret_cast<const std::uint8_t*>(
+                static_cast<std::uintptr_t>(bitmap)));
+      }
+      draw_x = static_cast<std::uint16_t>(draw_x + 8U);
+    }
+    draw_x = draw_origin_x;
+    draw_y = static_cast<std::uint16_t>(draw_y + 8U);
+    // The original advances the map pointer by DAT_0049CEB0 only after
+    // consuming one complete 80-word row; it does not also add the row width.
+    row_word_offset += row_advance;
+  }
+
+  draw_status_objects_427a94();
+  map_dependencies.configure_clip_47d281(0, 0x28, 0x280, 0x1b8);
 }
 
 }  // namespace caocao::native

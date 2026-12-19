@@ -316,6 +316,7 @@
 | `0x00426BD5` | Clear three constructor fields in each fixed status object | `reset_game_status_objects_426bd5` | `differential-verified` |
 | `0x00426C32` | Reset both status tables, the fixed objects and the selected-word sentinel | `reset_game_status_426c32` | `differential-verified` |
 | `0x00427F8E` | Reduce each of 4000 status words from bit 1 into bit 0 | `reduce_status_word_table_427f8e` | `differential-verified` |
+| `0x00427FF2` | Rebuild and sort status objects, draw the flagged 50x80 map-tile layer with the native row-advance rule, render the selected status sprites and restore the clip | `draw_status_map_layer_427ff2` | `differential-verified` |
 | `0x00462650` | Search a native linked list by key and copy the matched value | `lookup_linked_list_value_462650` | `differential-verified` |
 | `0x00462765` | Install the base vtable and maintain the live-object count | `initialize_native_object_462765` | `differential-verified` |
 | `0x0040E290` | Construct a native base object and install the text-object vtable | `initialize_text_object_40e290` | `differential-verified` |

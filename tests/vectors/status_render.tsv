@@ -2,3 +2,6 @@ name	function	x	y	count
 draw-object-normal	0x0042A2C4	0x0123	0x00C3	1
 draw-object-high-x	0x0042A2C4	0x8000	0x0040	1
 draw-selected-two	0x00427A94	0	0	2
+map-layer-row-stride	0x00427FF2	0	200	0
+map-layer-origin-wrap	0x00427FF2	0xFFF8	200	0
+map-layer-staggered-rows	0x00427FF2	0x0010	3	0

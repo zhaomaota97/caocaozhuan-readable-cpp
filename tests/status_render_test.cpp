@@ -1,5 +1,6 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/grid_tables.hpp>
 #include <caocao/native/status_render.hpp>
 
 #include <algorithm>
@@ -112,6 +113,36 @@ std::uint16_t __cdecl clip_footprint(std::uint32_t x, std::uint32_t y,
   return 1;
 }
 
+void __cdecl select_map_status_objects() noexcept {
+  trace.calls += "select-objects;";
+}
+
+void __cdecl sort_map_status_objects() noexcept {
+  trace.calls += "sort-objects;";
+}
+
+void __cdecl configure_map_clip(std::int32_t x, std::int32_t y,
+                                std::int32_t width,
+                                std::int32_t height) noexcept {
+  trace.calls += "clip-config=";
+  for (const auto value : {x, y, width, height}) {
+    append_word(trace.calls, static_cast<std::uint32_t>(value));
+    trace.calls.push_back(',');
+  }
+  trace.calls.push_back(';');
+}
+
+std::uint16_t __cdecl read_map_word(std::size_t index) noexcept {
+  return caocao::native::map_grid_word_from_current_pointer(index);
+}
+
+std::uint32_t __cdecl map_tile_source(std::uint32_t offset) noexcept {
+  trace.calls += "tile=";
+  append_word(trace.calls, offset);
+  trace.calls += ",00001000;";
+  return 0x001000U;
+}
+
 void reset_trace() {
   trace.calls.clear();
   trace.nested_address = 0x004aeb38U;
@@ -130,6 +161,19 @@ void install_trace_dependencies() {
   };
 }
 
+void install_map_trace_dependencies() {
+  caocao::native::status_map_render_dependencies() = {
+      &select_map_status_objects,
+      &sort_map_status_objects,
+      &configure_map_clip,
+      &caocao::native::map_grid_flag_word,
+      &read_map_word,
+      &caocao::native::map_tile_draw_origin_x_49cef0,
+      &caocao::native::map_grid_row_advance_49ceb0,
+      &map_tile_source,
+  };
+}
+
 void set_object_word(std::uint8_t* object, std::size_t offset,
                      std::uint16_t value) {
   std::memcpy(object + offset, &value, sizeof(value));
@@ -145,7 +189,9 @@ void set_object_u32(std::uint8_t* object, std::size_t offset,
 int main() {
   using namespace caocao::native;
   reset_status_render_dependencies();
+  reset_status_map_render_dependencies();
   install_trace_dependencies();
+  install_map_trace_dependencies();
 
   seed_differential_game_status_state(0x00427e77U, 0U);
   std::array<std::uint8_t, 0x40> object{};
@@ -193,6 +239,35 @@ int main() {
       "copy;pair=0000fff0,00000004;draw=fffffff1,00000004,00000030,00000040,004aeb38;"
       "clip=0000fff0,00000004,00000030,00000040,;"
       "configure=00000000,00000000,00000000;");
+
+  reset_trace();
+  set_differential_map_tile_globals(0xfff8U, 3U);
+  set_differential_map_grid_pointer_offset(0U);
+  for (std::size_t index = 0; index < kMapGridWords; ++index) {
+    set_differential_map_grid_flag_word(index, 0U);
+  }
+  set_differential_map_grid_word(0U, 0x10U);
+  set_differential_map_grid_word(3U, 0x11U);
+  set_differential_map_grid_word(4U, 0x12U);
+  set_differential_map_grid_word(226U, 0x13U);
+  set_differential_map_grid_flag_word(0U, 1U);
+  set_differential_map_grid_flag_word(kMapGridColumns, 1U);
+  set_differential_map_grid_flag_word(kMapGridColumns + 1U, 3U);
+  set_differential_map_grid_flag_word(kMapGridWords - 1U, 2U);
+  set_differential_global_value(0x00498074U, 0U);
+  draw_status_map_layer_427ff2();
+  check_trace(
+      "select-objects;sort-objects;"
+      "clip-config=00000000,00000028,00000280,000001b8,;"
+      "select=00000000;configure=00000000,00000000,00000000;"
+      "tile=00000400,00001000;draw=0000fff8,00000028,00000008,00000008,00001000;"
+      "tile=00000440,00001000;draw=0000fff8,00000030,00000008,00000008,00001000;"
+      "tile=00000480,00001000;draw=00000000,00000030,00000008,00000008,00001000;"
+      "tile=000004c0,00001000;draw=00000270,000001b0,00000008,00000008,00001000;"
+      "select=00000000;configure=00000004,00000000,00000000;"
+      "configure=00000000,00000000,00000000;"
+      "clip-config=00000000,00000028,00000280,000001b8,;");
   reset_status_render_dependencies();
+  reset_status_map_render_dependencies();
   return 0;
 }

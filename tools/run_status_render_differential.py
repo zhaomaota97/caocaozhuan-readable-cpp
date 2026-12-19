@@ -18,6 +18,12 @@ const vectors = __VECTORS__;
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 const keepAlive = [];
 let trace = '';
+let currentVectorName = '';
+let mapTileOverride = false;
+let mapTileCallsRemaining = 0;
+const testMap = Memory.alloc(0x9c50);
+const mapFlaggedTileCount = 4;
+keepAlive.push(testMap);
 
 function muteNativeAudioImports() {
   const noAudio = new NativeCallback(() => 0, 'int', [], 'mscdecl');
@@ -93,13 +99,40 @@ Interceptor.replace(moduleBase.add(0x42789D - 0x400000), new NativeCallback(
           hex32(width & 0xffff) + ',' + hex32(height & 0xffff) + ',;';
       return 1;
     }, 'uint16', ['uint', 'uint', 'uint', 'uint'], 'mscdecl'));
+Interceptor.replace(moduleBase.add(0x427E77 - 0x400000), new NativeCallback(
+    () => { trace += 'select-objects;'; }, 'void', [], 'mscdecl'));
+Interceptor.replace(moduleBase.add(0x427C37 - 0x400000), new NativeCallback(
+    () => { trace += 'sort-objects;'; }, 'void', [], 'mscdecl'));
+Interceptor.replace(moduleBase.add(0x47D281 - 0x400000), new NativeCallback(
+    (x, y, width, height) => {
+      trace += 'clip-config=' + hex32(x) + ',' + hex32(y) + ',' +
+          hex32(width) + ',' + hex32(height) + ',;';
+    }, 'void', ['int', 'int', 'int', 'int'], 'mscdecl'));
+Interceptor.attach(moduleBase.add(0x47FA40 - 0x400000), {
+  onEnter(args) {
+    this.mapTile = mapTileOverride && mapTileCallsRemaining > 0;
+    if (!this.mapTile) return;
+    mapTileCallsRemaining--;
+    // 0x0047FA40 is thiscall: args[0] is the first stack parameter.
+    this.offset = args[0].toUInt32();
+  },
+  onLeave(retval) {
+    if (!this.mapTile) return;
+    const address = moduleBase.add(0x1000);
+    retval.replace(address);
+    trace += 'tile=' + hex32(this.offset) + ',' +
+        '00001000;';
+  }
+});
 
 const drawObject = new NativeFunction(
     moduleBase.add(0x42A2C4 - 0x400000), 'void',
     ['pointer', 'uint', 'uint'], 'thiscall');
 const drawObjects = new NativeFunction(
     moduleBase.add(0x427A94 - 0x400000), 'void', [], 'mscdecl');
-keepAlive.push(drawObject, drawObjects);
+const drawMapLayer = new NativeFunction(
+    moduleBase.add(0x427FF2 - 0x400000), 'void', [], 'mscdecl');
+keepAlive.push(drawObject, drawObjects, drawMapLayer);
 
 function seedObject(object, index) {
   object.add(0x04).writeU16(index + 1);
@@ -131,7 +164,30 @@ function prepareWorld() {
   moduleBase.add(0x49CEB6 - 0x400000).writeU16(0);
 }
 
+function seedMapScene(drawOriginX, rowAdvance) {
+  const map = testMap;
+  const flags = moduleBase.add(0x49F1C0 - 0x400000);
+  const tileContainer = moduleBase.add(0x4AAB80 - 0x400000);
+  tileContainer.add(4).writeU32(0xffffffff);
+  tileContainer.add(0xc).writePointer(moduleBase);
+  tileContainer.add(0x10).writeU8(1);
+  moduleBase.add(0x49CEA4 - 0x400000).writePointer(map);
+  moduleBase.add(0x49CEB0 - 0x400000).writeU16(rowAdvance & 0xffff);
+  moduleBase.add(0x49CEF0 - 0x400000).writeU16(drawOriginX & 0xffff);
+  for (let index = 0; index < 0x4e28; index++) {
+    map.add(index * 2).writeU16((0x100 + ((index * 17) & 0x3ff)) & 0xffff);
+  }
+  for (let index = 0; index < 4000; index++) {
+    flags.add(index * 2).writeU16(0);
+  }
+  flags.add(0).writeU16(1);
+  flags.add(80 * 2).writeU16(1);
+  flags.add(81 * 2).writeU16(3);
+  flags.add(3999 * 2).writeU16(2);
+}
+
 function run(vector) {
+  currentVectorName = vector.name;
   trace = '';
   prepareWorld();
   const objectBase = moduleBase.add(0x49CF68 - 0x400000);
@@ -139,6 +195,24 @@ function run(vector) {
     seedObject(objectBase, 0);
     drawObject(objectBase, vector.x, vector.y);
     return `case=${vector.name} trace=${trace} object=${objectWords(objectBase)}`;
+  }
+  if (vector.function === 0x00427FF2) {
+    seedMapScene(vector.x, vector.y);
+    moduleBase.add(0x498074 - 0x400000).writeU16(vector.count);
+    for (let index = 0; index < vector.count; index++) {
+      const object = objectBase.add(index * 0x40);
+      seedObject(object, index);
+      moduleBase.add(0x49EFC0 - 0x400000 + index * 4).writePointer(object);
+    }
+    mapTileOverride = true;
+    mapTileCallsRemaining = mapFlaggedTileCount;
+    drawMapLayer();
+    mapTileOverride = false;
+    let output = '';
+    for (let index = 0; index < vector.count; index++) {
+      output += objectWords(objectBase.add(index * 0x40));
+    }
+    return `case=${vector.name} trace=${trace} object=${output}`;
   }
   moduleBase.add(0x498074 - 0x400000).writeU16(vector.count);
   for (let index = 0; index < vector.count; index++) {
@@ -158,7 +232,8 @@ setImmediate(() => {
   try {
     send({rows: vectors.map(run), done: true});
   } catch (error) {
-    send({error: String(error && error.stack || error)});
+    send({error: 'case=' + currentVectorName + ': ' +
+        String(error && error.stack || error)});
   }
 });
 '''
@@ -269,7 +344,7 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0042A2C4', '0x00427A94'],
+            'functions': ['0x0042A2C4', '0x00427A94', '0x00427FF2'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} status render call traces match')
     print('output sha256: ' + output_digest)

@@ -18,6 +18,8 @@ std::array<std::uint16_t, kMapGridStorageWords> map_grid_storage_4aeb38{};
 std::array<std::uint16_t, kMapGridWords> map_grid_flags_49f1c0{};
 std::size_t map_grid_pointer_offset_49cea4 =
     kDefaultMapGridPointerOffset;
+std::uint16_t map_tile_draw_origin_49cef0 = 0U;
+std::uint16_t map_grid_row_advance_value_49ceb0 = 0U;
 
 std::uint16_t* current_map_grid() noexcept {
   return map_grid_storage_4aeb38.data() + map_grid_pointer_offset_49cea4;
@@ -287,6 +289,36 @@ MapGridSnapshot map_grid_flags_snapshot() noexcept {
   return map_grid_flags_49f1c0;
 }
 
+std::uint16_t map_grid_word_from_current_pointer(
+    std::size_t word_offset) noexcept {
+  if (map_grid_pointer_offset_49cea4 >= map_grid_storage_4aeb38.size() ||
+      word_offset >= map_grid_storage_4aeb38.size() -
+                        map_grid_pointer_offset_49cea4) {
+    return 0U;
+  }
+  return current_map_grid_const()[word_offset];
+}
+
+std::uint16_t map_grid_flag_word(std::size_t word_index) noexcept {
+  return word_index < map_grid_flags_49f1c0.size()
+             ? map_grid_flags_49f1c0[word_index]
+             : 0U;
+}
+
+std::uint16_t map_tile_draw_origin_x_49cef0() noexcept {
+  return map_tile_draw_origin_49cef0;
+}
+
+std::uint16_t map_grid_row_advance_49ceb0() noexcept {
+  return map_grid_row_advance_value_49ceb0;
+}
+
+void set_differential_map_tile_globals(
+    std::uint16_t draw_origin_x, std::uint16_t row_advance) noexcept {
+  map_tile_draw_origin_49cef0 = draw_origin_x;
+  map_grid_row_advance_value_49ceb0 = row_advance;
+}
+
 void set_differential_map_grid_pointer_offset(
     std::size_t word_offset) noexcept {
   if (word_offset > map_grid_storage_4aeb38.size() - kMapGridWords) {
@@ -297,7 +329,11 @@ void set_differential_map_grid_pointer_offset(
 
 void set_differential_map_grid_word(
     std::size_t index, std::uint16_t value) noexcept {
-  if (index < kMapGridWords) current_map_grid()[index] = value;
+  if (map_grid_pointer_offset_49cea4 < map_grid_storage_4aeb38.size() &&
+      index < map_grid_storage_4aeb38.size() -
+                  map_grid_pointer_offset_49cea4) {
+    current_map_grid()[index] = value;
+  }
 }
 
 void set_differential_map_grid_byte(
