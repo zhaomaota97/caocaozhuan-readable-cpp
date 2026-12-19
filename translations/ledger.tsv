@@ -81,6 +81,7 @@ address	state	source	behaviour
 0x00409680	differential-verified	src/native/game_record.cpp	Return a triple-stride record byte at base 0x30 using an 8-bit index
 0x004096A0	differential-verified	src/native/bitmap_surface.cpp	Query device capability 12 and create and delete a DISPLAY DC only when the caller supplied no DC
 0x0040979D	differential-verified	src/native/bitmap_surface.cpp	Destroy the prior surface, allocate and initialize the native 0x428-byte eight-bit DIB header and 256-entry palette, copy source rows and clear both allocations on failure
+0x0040995F	differential-verified	src/native/bitmap_surface.cpp	Update an initialized eight-bit surface's width, inverted height and data size, repopulate its bitmap and clear the three geometry fields when bitmap allocation fails
 0x004099F5	differential-verified	src/native/bitmap_surface.cpp	Query surface width and height, calculate signed four-byte row padding, release the old bits, allocate the header data size with heap retry suspended and copy rows into the padded bitmap
 0x00409B08	differential-verified	src/native/bitmap_surface.cpp	Reject null metadata or bits, otherwise delete the old bitmap and create and store a DIB bitmap
 0x0040A51C	differential-verified	src/native/bitmap_surface.cpp	Create a temporary DISPLAY DC, choose the rebuild path by full-width depth comparison, delete the DC and return the stored bitmap handle

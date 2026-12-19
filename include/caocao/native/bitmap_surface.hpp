@@ -130,6 +130,13 @@ void* refresh_surface_bitmap_40a51c(void* surface) noexcept;
 void* populate_surface_bits_4099f5(
     void* surface, const void* source) noexcept;
 
+// Native function 0x0040995F. Update an initialized eight-bit surface's DIB
+// width, inverted height and data size, then repopulate it from the source.
+// Clear those three geometry fields when the bitmap allocation still fails.
+std::int32_t resize_raw_surface_40995f(
+    void* surface, const void* source, std::uint32_t width,
+    std::uint32_t height) noexcept;
+
 // Native function 0x0040979D. Destroy the existing surface, allocate the fixed
 // 0x428-byte eight-bit bitmap-info block with retry suspended, initialize its
 // header and 256-entry palette, then copy the source rows through 0x004099F5.

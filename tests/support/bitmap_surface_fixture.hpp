@@ -229,11 +229,19 @@ inline std::uint32_t __cdecl record_allocate_heap(
     return size == 0x428U ? raw(context().output)
                           : raw(context().scratch);
   }
+  if (context().vector->operation == 0x40995fU) {
+    return succeeds != 0U ? raw(context().scratch) : 0U;
+  }
   return succeeds != 0U ? raw(context().output) : 0U;
 }
 
 inline void __cdecl record_free_heap(std::uint32_t block) noexcept {
-  if (context().vector->operation == 0x40979dU) {
+  if (context().vector->operation == 0x40979dU ||
+      context().vector->operation == 0x40995fU) {
+    if (context().bits != nullptr && block == raw(context().bits)) {
+      context().trace += "free=bits;";
+      return;
+    }
     if (context().output != nullptr && block == raw(context().output)) {
       context().trace += "free=header;";
       return;
@@ -403,11 +411,13 @@ inline std::uint32_t raw_crc32(
 inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   const bool raw_initialization = vector.operation == 0x40979dU;
+  const bool raw_surface = raw_initialization ||
+                           vector.operation == 0x40995fU;
   std::array<std::uint8_t, 0x40> header{};
   std::array<std::uint8_t, 0x20> surface{};
-  std::vector<std::uint8_t> source(raw_initialization ? 0x200U : 0x40U);
+  std::vector<std::uint8_t> source(raw_surface ? 0x200U : 0x40U);
   std::vector<std::uint8_t> output(raw_initialization ? 0x428U : 0x40U);
-  std::vector<std::uint8_t> scratch(raw_initialization ? 0x800U : 1U);
+  std::vector<std::uint8_t> scratch(raw_surface ? 0x800U : 1U);
   for (std::size_t index = 0; index < header.size(); ++index) {
     header[index] = static_cast<std::uint8_t>(
         vector.object_seed + index * 7U + 3U);
@@ -447,7 +457,7 @@ inline std::string run(const Vector& vector) {
   current.header = vector.header_present != 0 ? header.data() : nullptr;
   current.source = source.data();
   current.output = output.data();
-  current.scratch = raw_initialization ? scratch.data() : nullptr;
+  current.scratch = raw_surface ? scratch.data() : nullptr;
   current.retry_flag = vector.retry_previous;
   if (raw_initialization) {
     auto& palette = caocao::native::palette_blend_state().palette_497770;
@@ -473,6 +483,8 @@ inline std::string run(const Vector& vector) {
     store_pointer(surface.data(), 0x0cU, nullptr);
     store_pointer(surface.data(), 0x14U, nullptr);
     store_pointer(surface.data(), 0x18U, nullptr);
+  } else if (vector.operation == 0x40995fU) {
+    store_pointer(surface.data(), 0x18U, pointer(vector.positive));
   }
 
   reset_bitmap_surface_dependencies();
@@ -540,6 +552,9 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x40979dU) {
     result = static_cast<std::uint32_t>(initialize_raw_surface_40979d(
         surface.data(), source.data(), vector.width, vector.height));
+  } else if (vector.operation == 0x40995fU) {
+    result = static_cast<std::uint32_t>(resize_raw_surface_40995f(
+        surface.data(), source.data(), vector.width, vector.height));
   } else {
     throw std::runtime_error("unknown bitmap surface operation");
   }
@@ -549,7 +564,7 @@ inline std::string run(const Vector& vector) {
               " result=" + hex32(result) + " object=" +
               hex32(crc32(surface.data(), surface.size())) + " output=" +
               hex32(raw_crc32(output.data(), output.size()));
-  if (raw_initialization) {
+  if (raw_surface) {
     text += " scratch=" + hex32(raw_crc32(scratch.data(), scratch.size()));
   }
   return text;

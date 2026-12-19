@@ -14163,8 +14163,8 @@
         "bytes": 150,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/bitmap_surface.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0040995f"
       },
       {

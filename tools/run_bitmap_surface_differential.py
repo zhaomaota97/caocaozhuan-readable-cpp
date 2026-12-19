@@ -175,12 +175,15 @@ const initializeMask = new NativeFunction(
 const initializeRawSurface = new NativeFunction(
     address(0x40979d), 'int',
     ['pointer', 'pointer', 'uint', 'uint'], 'thiscall');
+const resizeRawSurface = new NativeFunction(
+    address(0x40995f), 'int',
+    ['pointer', 'pointer', 'uint', 'uint'], 'thiscall');
 const renderImageList = new NativeFunction(
     address(0x40a1c2), 'int',
     ['pointer', 'pointer', 'int', 'int', 'uint', 'uint'], 'thiscall');
 keepAlive.push(displayDepth, initializeBitmap, refreshBitmap, rebuildBitmap,
                prepareBits, releaseScratch, materializeBits, renderImageList,
-               initializeMask, initializeRawSurface);
+               initializeMask, initializeRawSurface, resizeRawSurface);
 
 function initializeState(vector) {
   currentVector = vector;
@@ -188,9 +191,10 @@ function initializeState(vector) {
   currentHeader = null;
   currentBits = null;
   const rawInitialization = vector.operation === 0x40979d;
-  const sourceSize = rawInitialization ? 0x200 : 0x40;
+  const rawSurface = rawInitialization || vector.operation === 0x40995f;
+  const sourceSize = rawSurface ? 0x200 : 0x40;
   const outputSize = rawInitialization ? 0x428 : 0x40;
-  const scratchSize = rawInitialization ? 0x800 : 1;
+  const scratchSize = rawSurface ? 0x800 : 1;
   currentSource = Memory.alloc(sourceSize);
   currentOutput = Memory.alloc(outputSize);
   currentScratch = Memory.alloc(scratchSize);
@@ -249,6 +253,8 @@ function initializeState(vector) {
     currentSurface.add(0x0c).writePointer(ptr(0));
     currentSurface.add(0x14).writePointer(ptr(0));
     currentSurface.add(0x18).writePointer(ptr(0));
+  } else if (vector.operation === 0x40995f) {
+    currentSurface.add(0x18).writePointer(ptr(vector.positive >>> 0));
   }
 }
 
@@ -313,7 +319,7 @@ function rowText(vector, result) {
   let text = 'name=' + vector.case + ' trace=' + trace +
       ' result=' + hex32(result) + ' object=' + hex32(surfaceCrc()) +
       ' output=' + hex32(outputCrc());
-  if (vector.operation === 0x40979d) {
+  if (vector.operation === 0x40979d || vector.operation === 0x40995f) {
     text += ' scratch=' + hex32(crc32Pointer(currentScratch, 0x800));
   }
   return text;
@@ -341,7 +347,12 @@ for (const vector of vectors) {
 }
 
 const freeBoundary = new NativeCallback(block => {
-  if (currentVector.operation === 0x40979d) {
+  if (currentVector.operation === 0x40979d ||
+      currentVector.operation === 0x40995f) {
+    if (currentBits !== null && (block >>> 0) === raw(currentBits)) {
+      trace += 'free=bits;';
+      return;
+    }
     if (currentOutput !== null && (block >>> 0) === raw(currentOutput)) {
       trace += 'free=header;';
       return;
@@ -401,6 +412,9 @@ const allocateBoundary = new NativeCallback(size => {
     if (succeeds === 0 || (succeeds === 2 && size !== 0x428)) return ptr(0);
     return size === 0x428 ? currentOutput : currentScratch;
   }
+  if (currentVector.operation === 0x40995f) {
+    return succeeds !== 0 ? currentScratch : ptr(0);
+  }
   return succeeds !== 0
       ? currentOutput
       : ptr(0);
@@ -423,6 +437,15 @@ for (const vector of vectors) {
   if (vector.operation !== 0x40979d) continue;
   initializeState(vector);
   const result = initializeRawSurface(
+      currentSurface, currentSource, vector.width >>> 0,
+      vector.height >>> 0) >>> 0;
+  rows[vector.case] = rowText(vector, result);
+}
+
+for (const vector of vectors) {
+  if (vector.operation !== 0x40995f) continue;
+  initializeState(vector);
+  const result = resizeRawSurface(
       currentSurface, currentSource, vector.width >>> 0,
       vector.height >>> 0) >>> 0;
   rows[vector.case] = rowText(vector, result);
@@ -681,9 +704,10 @@ def main():
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
         'functions': [
-            '0x004096A0', '0x0040979D', '0x004099F5', '0x00409B08',
-            '0x0040A51C', '0x00409B6D', '0x0040A363', '0x0040A4A2',
-            '0x0040A4F0', '0x00409CAA', '0x0040A1C2', '0x0040A58A',
+            '0x004096A0', '0x0040979D', '0x0040995F', '0x004099F5',
+            '0x00409B08', '0x0040A51C', '0x00409B6D', '0x0040A363',
+            '0x0040A4A2', '0x0040A4F0', '0x00409CAA', '0x0040A1C2',
+            '0x0040A58A',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} bitmap surface snapshots match')

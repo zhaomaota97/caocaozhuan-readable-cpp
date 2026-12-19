@@ -396,6 +396,31 @@ void* populate_surface_bits_4099f5(
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(allocation));
 }
 
+std::int32_t resize_raw_surface_40995f(
+    void* surface, const void* source, std::uint32_t width,
+    std::uint32_t height) noexcept {
+  if (load_u32(byte_offset(surface, 0x18U)) == 0U) return 0;
+
+  const auto bitmap_info = load_u32(byte_offset(surface, 0x00U));
+  auto* const header = reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(bitmap_info));
+  if (load_u16(header + 0x0eU) != 8U) return 0;
+
+  store_u32(header + 0x04U, width);
+  store_u32(header + 0x08U, 0U - height);
+  const auto adjusted_width = std::bit_cast<std::int32_t>(width + 3U);
+  const auto aligned_width = std::bit_cast<std::uint32_t>(
+      (adjusted_width / 4) * 4);
+  store_u32(header + 0x14U, aligned_width * height);
+
+  if (populate_surface_bits_4099f5(surface, source) != nullptr) return 1;
+
+  store_u32(header + 0x04U, 0U);
+  store_u32(header + 0x08U, 0U);
+  store_u32(header + 0x14U, 0U);
+  return 0;
+}
+
 std::int32_t initialize_raw_surface_40979d(
     void* surface, const void* source, std::uint32_t width,
     std::uint32_t height) noexcept {
