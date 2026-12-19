@@ -1640,14 +1640,16 @@ python tools\run_palette_transition_differential.py `
 This suite passes with output SHA-256
 `3dae93fb16d46cf398857957607141a809c711b81e739cc93cf13a62a66a0b3e`.
 
-The window-transition suite verifies `0x00475EFA` and `0x00475F45` with four
-native snapshots. It replaces `IsWindow`, `LockWindowUpdate`, all three
-`0x00462D7C/0x00462DC9` boundaries and both `0x0046308D/0x00463111`
-boundaries with recording callbacks. Cases cover the five-method release order,
-a valid window with both lock and unlock, an invalid window with neither lock,
-and a valid null handle where the native `IsWindow` result still controls both
-lock operations. Every row compares the exact ordered offsets and window
-arguments plus the complete unchanged object CRC. Run it with:
+The window-transition suite verifies `0x00462D7C`, `0x00462DC9`, `0x0046308D`,
+`0x00463111`, `0x00475EFA` and `0x00475F45` with nineteen native snapshots.
+Windows, device contexts, rectangle updates and the four bitmap/painting
+boundaries are deterministic callbacks while all six reconstructed control
+functions execute normally. Cases cover invisible and visible first activation,
+locked and wrapping activation counts, exact-zero deactivation, negative count
+clamping, first surface initialization with the complete GDI call order,
+locked and invalid acquisitions, exact-zero surface destruction and all
+five-method release/flush orderings. Every row compares the complete ordered
+call trace and full post-call object CRC. Run it with:
 
 ```powershell
 python tools\run_window_transition_differential.py `
@@ -1658,4 +1660,4 @@ python tools\run_window_transition_differential.py `
 ```
 
 This suite passes with output SHA-256
-`4b9d7c96edc308d36f2ab72ae88ca5a22018cef3842a10110e7ac56cf6e2f270`.
+`158ef196190ea21f46b6d701cebdea3c5ebecf88ef639d927a271f73d92e9b68`.

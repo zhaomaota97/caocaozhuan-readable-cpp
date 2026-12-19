@@ -19,7 +19,11 @@ struct Vector {
   std::string name;
   std::uint32_t operation = 0;
   std::uint32_t window_valid = 0;
+  std::uint32_t visible_valid = 0;
   std::uint32_t window_handle = 0;
+  std::uint32_t visible_handle = 0;
+  std::uint32_t activation_count = 0;
+  std::uint32_t surface_count = 0;
   std::uint8_t object_seed = 0;
 };
 
@@ -78,20 +82,66 @@ inline std::int32_t __stdcall record_lock_window_update(void* window) noexcept {
   return 1;
 }
 
-inline void __cdecl record_release_string(void* method_object) noexcept {
-  context().trace += "m7c=" + hex32(method_offset(method_object)) + ';';
+inline std::int32_t __stdcall record_is_window_visible(void* window) noexcept {
+  const auto value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window));
+  context().trace += "visible=" + hex32(value) + ';';
+  return context().vector->visible_valid != 0 ? 1 : 0;
 }
 
-inline void __cdecl record_deactivate_string(void* method_object) noexcept {
-  context().trace += "mdc9=" + hex32(method_offset(method_object)) + ';';
+inline void* __stdcall record_get_device_context(void* window) noexcept {
+  const auto value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window));
+  context().trace += "getdc=" + hex32(value) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x50000000U));
 }
 
-inline void __cdecl record_release_secondary(void* method_object) noexcept {
-  context().trace += "m8d=" + hex32(method_offset(method_object)) + ';';
+inline std::int32_t __stdcall record_release_device_context(
+    void* window, void* device_context) noexcept {
+  context().trace += "releasedc=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ';';
+  return 1;
 }
 
-inline void __cdecl record_deactivate_secondary(void* method_object) noexcept {
-  context().trace += "m111=" + hex32(method_offset(method_object)) + ';';
+inline std::int32_t __stdcall record_invalidate_rect(
+    void* window, const void* rectangle, std::int32_t erase) noexcept {
+  context().trace += "invalidate=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      std::to_string(erase) + ':' +
+      (rectangle == nullptr ? "0" : "1") + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_update_window(void* window) noexcept {
+  context().trace += "update=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ';';
+  return 1;
+}
+
+inline void __cdecl record_begin_visible(void*) noexcept {
+  context().trace += "begin462bde;";
+}
+
+inline void __cdecl record_end_visible(void*) noexcept {
+  context().trace += "end462cf4;";
+}
+
+inline std::int32_t __cdecl record_initialize_surface(
+    void* surface_object, void* device_context) noexcept {
+  context().trace += "init409b08=" + hex32(method_offset(surface_object)) +
+      ':' + hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ';';
+  return 0x42424242;
+}
+
+inline void __cdecl record_destroy_surface(void* surface_object) noexcept {
+  context().trace += "destroy40a51c=" + hex32(method_offset(surface_object)) +
+      ';';
 }
 
 inline std::vector<Vector> load_vectors(const std::string& path) {
@@ -109,7 +159,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() != 5U) {
+    if (fields.size() != 9U) {
       throw std::runtime_error("malformed window transition vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -119,8 +169,12 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.name = fields[0];
     vector.operation = number(1);
     vector.window_valid = number(2);
-    vector.window_handle = number(3);
-    vector.object_seed = static_cast<std::uint8_t>(number(4));
+    vector.visible_valid = number(3);
+    vector.window_handle = number(4);
+    vector.visible_handle = number(5);
+    vector.activation_count = number(6);
+    vector.surface_count = number(7);
+    vector.object_seed = static_cast<std::uint8_t>(number(8));
     vectors.push_back(vector);
   }
   return vectors;
@@ -133,7 +187,34 @@ inline std::string run(const Vector& vector) {
     object[index] = generated_byte(vector.object_seed, index, 11U, 5U);
   }
   const auto window = static_cast<std::uintptr_t>(vector.window_handle);
+  const auto visible_window = static_cast<std::uintptr_t>(
+      vector.visible_handle);
   std::memcpy(object.data() + 8U, &window, sizeof(window));
+  std::memcpy(object.data() + 0x14U, &vector.activation_count,
+              sizeof(vector.activation_count));
+  if (vector.operation == 0x46308dU || vector.operation == 0x463111U) {
+    std::memcpy(object.data() + 0x0cU, &vector.surface_count,
+                sizeof(vector.surface_count));
+  } else {
+    std::memcpy(object.data() + 0x0cU, &visible_window,
+                sizeof(visible_window));
+  }
+  if (vector.operation == 0x475efaU || vector.operation == 0x475f45U) {
+    constexpr std::size_t string_offsets[] = {0x18U, 0x4cU, 0x80U};
+    for (const auto offset : string_offsets) {
+      std::memcpy(object.data() + offset + 8U, &window, sizeof(window));
+      std::memcpy(object.data() + offset + 0x0cU, &visible_window,
+                  sizeof(visible_window));
+      std::memcpy(object.data() + offset + 0x14U, &vector.activation_count,
+                  sizeof(vector.activation_count));
+    }
+    constexpr std::size_t secondary_offsets[] = {0xb4U, 0xe0U};
+    for (const auto offset : secondary_offsets) {
+      std::memcpy(object.data() + offset + 8U, &window, sizeof(window));
+      std::memcpy(object.data() + offset + 0x0cU, &vector.surface_count,
+                  sizeof(vector.surface_count));
+    }
+  }
 
   auto& current = context();
   current.vector = &vector;
@@ -143,16 +224,33 @@ inline std::string run(const Vector& vector) {
   window_transition_dependencies() = {
       &record_is_window,
       &record_lock_window_update,
-      &record_release_string,
-      &record_deactivate_string,
-      &record_release_secondary,
-      &record_deactivate_secondary,
+      &retain_window_activation_462d7c,
+      &release_window_activation_462dc9,
+      &retain_window_surface_46308d,
+      &release_window_surface_463111,
+      &record_is_window_visible,
+      &record_get_device_context,
+      &record_release_device_context,
+      &record_invalidate_rect,
+      &record_update_window,
+      &record_begin_visible,
+      &record_end_visible,
+      &record_initialize_surface,
+      &record_destroy_surface,
   };
 
   if (vector.operation == 0x475efaU) {
     release_transition_object_475efa(object.data());
   } else if (vector.operation == 0x475f45U) {
     flush_transition_object_475f45(object.data());
+  } else if (vector.operation == 0x462d7cU) {
+    retain_window_activation_462d7c(object.data());
+  } else if (vector.operation == 0x462dc9U) {
+    release_window_activation_462dc9(object.data());
+  } else if (vector.operation == 0x46308dU) {
+    retain_window_surface_46308d(object.data());
+  } else if (vector.operation == 0x463111U) {
+    release_window_surface_463111(object.data());
   } else {
     throw std::runtime_error("unknown window transition operation");
   }

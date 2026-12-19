@@ -1061,3 +1061,7 @@ address	state	source	behaviour
 0x0041E5C2	differential-verified	src/native/palette_transition.cpp	Release the fixed native window objects and then call the shared palette transition with a nonzero fade mode
 0x00475EFA	differential-verified	src/native/window_transition.cpp	Invoke three string-object release methods at offsets 0x18, 0x4C and 0x80 followed by two secondary-object release methods at offsets 0xB4 and 0xE0
 0x00475F45	differential-verified	src/native/window_transition.cpp	Lock the object window when valid, invoke three string deactivations, test and unlock the same window independently, then invoke two secondary deactivations
+0x00462D7C	differential-verified	src/native/window_transition.cpp	Initialize a window when both handles are valid and the activation count is zero, then increment the count with 32-bit wraparound
+0x00462DC9	differential-verified	src/native/window_transition.cpp	Decrement the activation count, invoke deactivation only on an exact zero result with a valid window, and clamp only negative results to zero
+0x0046308D	differential-verified	src/native/window_transition.cpp	Initialize the bitmap surface and refresh the window only on the first valid acquisition, then increment the surface count
+0x00463111	differential-verified	src/native/window_transition.cpp	Decrement the surface count, destroy and refresh only on an exact zero result with a valid window, and clamp only negative results to zero

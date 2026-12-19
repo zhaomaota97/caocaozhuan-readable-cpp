@@ -5,8 +5,20 @@
 namespace caocao::native {
 
 using WindowTransitionIsWindowEntry = std::int32_t (__stdcall*)(void* window) noexcept;
+using WindowTransitionIsWindowVisibleEntry = std::int32_t (__stdcall*)(
+    void* window) noexcept;
 using WindowTransitionLockEntry = std::int32_t (__stdcall*)(void* window) noexcept;
+using WindowTransitionGetDeviceContextEntry = void* (__stdcall*)(
+    void* window) noexcept;
+using WindowTransitionReleaseDeviceContextEntry = std::int32_t (__stdcall*)(
+    void* window, void* device_context) noexcept;
+using WindowTransitionInvalidateRectEntry = std::int32_t (__stdcall*)(
+    void* window, const void* rectangle, std::int32_t erase) noexcept;
+using WindowTransitionUpdateWindowEntry = std::int32_t (__stdcall*)(
+    void* window) noexcept;
 using WindowTransitionMethodEntry = void (__cdecl*)(void* object) noexcept;
+using WindowTransitionSurfaceInitializeEntry = std::int32_t (__cdecl*)(
+    void* object, void* device_context) noexcept;
 
 struct WindowTransitionDependencies {
   WindowTransitionIsWindowEntry is_window;
@@ -15,6 +27,15 @@ struct WindowTransitionDependencies {
   WindowTransitionMethodEntry deactivate_string_object_462dc9;
   WindowTransitionMethodEntry release_secondary_object_46308d;
   WindowTransitionMethodEntry deactivate_secondary_object_463111;
+  WindowTransitionIsWindowVisibleEntry is_window_visible;
+  WindowTransitionGetDeviceContextEntry get_device_context;
+  WindowTransitionReleaseDeviceContextEntry release_device_context;
+  WindowTransitionInvalidateRectEntry invalidate_rect;
+  WindowTransitionUpdateWindowEntry update_window;
+  WindowTransitionMethodEntry begin_visible_462bde;
+  WindowTransitionMethodEntry end_visible_462cf4;
+  WindowTransitionSurfaceInitializeEntry initialize_surface_409b08;
+  WindowTransitionMethodEntry destroy_surface_40a51c;
 };
 
 WindowTransitionDependencies& window_transition_dependencies() noexcept;
@@ -22,6 +43,24 @@ void reset_window_transition_dependencies() noexcept;
 
 // Readable backing storage for the native fixed window object at 0x004B6A98.
 void* transition_window_object_4b6a98() noexcept;
+
+// Native function 0x00462D7C. Initialize the window once when it and its
+// visibility window are valid and the native activation counter is zero, then
+// increment that counter with 32-bit wraparound.
+void retain_window_activation_462d7c(void* object) noexcept;
+
+// Native function 0x00462DC9. Decrement the activation counter, deactivate on
+// an exact zero-to-zero transition when the window is valid, and clamp only a
+// negative result back to zero.
+void release_window_activation_462dc9(void* object) noexcept;
+
+// Native function 0x0046308D. Initialize the bitmap surface once when the
+// window is valid and its counter is zero, refresh the window, then increment.
+void retain_window_surface_46308d(void* object) noexcept;
+
+// Native function 0x00463111. Decrement the surface counter, destroy on an
+// exact zero-to-zero transition when the window is valid, and clamp negatives.
+void release_window_surface_463111(void* object) noexcept;
 
 // Native function 0x00475EFA. Invoke three 0x00462D7C releases followed by
 // two 0x0046308D releases on fixed subobjects of the supplied window object.

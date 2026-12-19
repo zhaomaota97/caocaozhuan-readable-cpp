@@ -34,6 +34,10 @@
 | `0x0042C479` | Compare the first tick sample to the deadline and sample again only when it is signed-less, then return the unsigned remaining distance | `remaining_timing_ticks_42c479` | `differential-verified` |
 | `0x0042F7F0` | Return one exactly when the native remaining timing count is zero | `wait_timing_ready_42f7f0` | `differential-verified` |
 | `0x0042C4E0` | Pump one window message repeatedly until the native deadline predicate succeeds | `wait_for_timing_42c4e0` | `differential-verified` |
+| `0x00462D7C` | Run the first-visible initialization only when the main and visibility windows are valid and the activation count is zero, then increment that count | `retain_window_activation_462d7c` | `differential-verified` |
+| `0x00462DC9` | Decrement the activation count, run the exact zero-result cleanup with a valid window and clamp only a negative result to zero | `release_window_activation_462dc9` | `differential-verified` |
+| `0x0046308D` | Run first-surface initialization with `GetDC`, `409B08`, `ReleaseDC`, invalidation and update, then increment the surface count | `retain_window_surface_46308d` | `differential-verified` |
+| `0x00463111` | Decrement the surface count, destroy the surface and refresh on an exact zero result with a valid window, and clamp only negatives | `release_window_surface_463111` | `differential-verified` |
 | `0x00475EFA` | Release three string subobjects and two secondary subobjects at the exact native offsets and in order | `release_transition_object_475efa` | `differential-verified` |
 | `0x00475F45` | Guard lock and unlock with independent `IsWindow` calls, surround three string deactivations, and finish with two secondary deactivations | `flush_transition_object_475f45` | `differential-verified` |
 | `0x0040CC65` | Decode the native 654-byte serialized unit record into the fixed object layout and return the first byte beyond the input | `decode_serialized_unit_record_40cc65` | `differential-verified` |

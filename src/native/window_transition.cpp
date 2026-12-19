@@ -27,6 +27,30 @@ std::int32_t __stdcall default_lock_window_update(void* window) noexcept {
   return ::LockWindowUpdate(static_cast<HWND>(window));
 }
 
+std::int32_t __stdcall default_is_window_visible(void* window) noexcept {
+  return ::IsWindowVisible(static_cast<HWND>(window));
+}
+
+void* __stdcall default_get_device_context(void* window) noexcept {
+  return ::GetDC(static_cast<HWND>(window));
+}
+
+std::int32_t __stdcall default_release_device_context(
+    void* window, void* device_context) noexcept {
+  return ::ReleaseDC(static_cast<HWND>(window),
+                     static_cast<HDC>(device_context));
+}
+
+std::int32_t __stdcall default_invalidate_rect(
+    void* window, const void* rectangle, std::int32_t erase) noexcept {
+  return ::InvalidateRect(static_cast<HWND>(window),
+                          static_cast<const RECT*>(rectangle), erase);
+}
+
+std::int32_t __stdcall default_update_window(void* window) noexcept {
+  return ::UpdateWindow(static_cast<HWND>(window));
+}
+
 void __cdecl default_release_string_object_462d7c(void*) noexcept {
 }
 
@@ -39,13 +63,36 @@ void __cdecl default_release_secondary_object_46308d(void*) noexcept {
 void __cdecl default_deactivate_secondary_object_463111(void*) noexcept {
 }
 
+void __cdecl default_begin_visible_462bde(void*) noexcept {
+}
+
+void __cdecl default_end_visible_462cf4(void*) noexcept {
+}
+
+std::int32_t __cdecl default_initialize_surface_409b08(
+    void*, void*) noexcept {
+  return 0;
+}
+
+void __cdecl default_destroy_surface_40a51c(void*) noexcept {
+}
+
 WindowTransitionDependencies dependencies{
     &default_is_window,
     &default_lock_window_update,
-    &default_release_string_object_462d7c,
-    &default_deactivate_string_object_462dc9,
-    &default_release_secondary_object_46308d,
-    &default_deactivate_secondary_object_463111,
+    &retain_window_activation_462d7c,
+    &release_window_activation_462dc9,
+    &retain_window_surface_46308d,
+    &release_window_surface_463111,
+    &default_is_window_visible,
+    &default_get_device_context,
+    &default_release_device_context,
+    &default_invalidate_rect,
+    &default_update_window,
+    &default_begin_visible_462bde,
+    &default_end_visible_462cf4,
+    &default_initialize_surface_409b08,
+    &default_destroy_surface_40a51c,
 };
 
 alignas(8) std::uint8_t transition_window_storage_4b6a98[0x10c]{};
@@ -59,6 +106,22 @@ void* object_window(void* object) noexcept {
   std::memcpy(&window, subobject(object, kWindowHandleOffset),
               sizeof(window));
   return window;
+}
+
+std::uint32_t load_u32(const void* address) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+void store_u32(void* address, std::uint32_t value) noexcept {
+  std::memcpy(address, &value, sizeof(value));
+}
+
+void* load_pointer(const void* address) noexcept {
+  void* value = nullptr;
+  std::memcpy(&value, address, sizeof(value));
+  return value;
 }
 
 }  // namespace
@@ -75,11 +138,74 @@ void reset_window_transition_dependencies() noexcept {
   dependencies = {
       &default_is_window,
       &default_lock_window_update,
-      &default_release_string_object_462d7c,
-      &default_deactivate_string_object_462dc9,
-      &default_release_secondary_object_46308d,
-      &default_deactivate_secondary_object_463111,
+      &retain_window_activation_462d7c,
+      &release_window_activation_462dc9,
+      &retain_window_surface_46308d,
+      &release_window_surface_463111,
+      &default_is_window_visible,
+      &default_get_device_context,
+      &default_release_device_context,
+      &default_invalidate_rect,
+      &default_update_window,
+      &default_begin_visible_462bde,
+      &default_end_visible_462cf4,
+      &default_initialize_surface_409b08,
+      &default_destroy_surface_40a51c,
   };
+}
+
+void retain_window_activation_462d7c(void* object) noexcept {
+  void* const window = object_window(object);
+  if (dependencies.is_window(window) != 0 &&
+      dependencies.is_window_visible(
+          load_pointer(subobject(object, 0x0cU))) != 0 &&
+      load_u32(subobject(object, 0x14U)) == 0U) {
+    dependencies.begin_visible_462bde(object);
+  }
+  store_u32(subobject(object, 0x14U),
+            load_u32(subobject(object, 0x14U)) + 1U);
+}
+
+void release_window_activation_462dc9(void* object) noexcept {
+  const auto remaining = load_u32(subobject(object, 0x14U)) - 1U;
+  store_u32(subobject(object, 0x14U), remaining);
+  if (remaining == 0U && dependencies.is_window(object_window(object)) != 0) {
+    dependencies.end_visible_462cf4(object);
+    return;
+  }
+  if (static_cast<std::int32_t>(remaining) < 0) {
+    store_u32(subobject(object, 0x14U), 0U);
+  }
+}
+
+void retain_window_surface_46308d(void* object) noexcept {
+  void* const window = object_window(object);
+  if (dependencies.is_window(window) != 0 &&
+      load_u32(subobject(object, 0x0cU)) == 0U) {
+    void* const device_context = dependencies.get_device_context(window);
+    (void)dependencies.initialize_surface_409b08(
+        subobject(object, 0x10U), device_context);
+    (void)dependencies.release_device_context(window, device_context);
+    (void)dependencies.invalidate_rect(window, nullptr, 0);
+    (void)dependencies.update_window(window);
+  }
+  store_u32(subobject(object, 0x0cU),
+            load_u32(subobject(object, 0x0cU)) + 1U);
+}
+
+void release_window_surface_463111(void* object) noexcept {
+  const auto remaining = load_u32(subobject(object, 0x0cU)) - 1U;
+  store_u32(subobject(object, 0x0cU), remaining);
+  void* const window = object_window(object);
+  if (remaining == 0U && dependencies.is_window(window) != 0) {
+    dependencies.destroy_surface_40a51c(subobject(object, 0x10U));
+    (void)dependencies.invalidate_rect(window, nullptr, 0);
+    (void)dependencies.update_window(window);
+    return;
+  }
+  if (static_cast<std::int32_t>(remaining) < 0) {
+    store_u32(subobject(object, 0x0cU), 0U);
+  }
 }
 
 void release_transition_object_475efa(void* object) noexcept {
