@@ -75,11 +75,14 @@ function muteNativeAudioImports() {
 
 const mciReplacement = new NativeCallback((device, message, flags, parameters) => {
   events += 'mci:' + hex8(device) + ':' + hex8(message) + ':' + hex8(flags);
-  if (current.operation === 14 && message === 0x803 && !parameters.isNull()) {
+  if ((current.operation === 14 || current.operation === 15) &&
+      message === 0x803 && !parameters.isNull()) {
     const attempt = parameters.add(0x1c).readU32();
-    const opened = current.clear_after_play === attempt + 1;
+    const target = current.operation === 15
+        ? current.open_success_attempt : current.clear_after_play;
+    const opened = target === attempt + 1;
     if (opened) parameters.add(4).writeU32(current.device);
-    events += 'O';
+    events += 'O|' + parameters.add(0x0c).readPointer().readUtf8String();
     return opened ? 0 : (current.mci_result || 1);
   }
   if (!parameters.isNull()) {
@@ -176,12 +179,66 @@ const setWindowsHookExReplacement = new NativeCallback(
       hookInstallCalls += 1;
       return ptr(0x7777);
     }, 'pointer', ['int', 'pointer', 'pointer', 'uint'], 'stdcall');
+let menuLockCalls = 0;
+let menuEnableCalls = 0;
+let prepareCalls = 0;
+let paletteZeroCalls = 0;
+let paletteRestoreCalls = 0;
+let retryPromptCalls = 0;
+let pumpCalls = 0;
+let inputCallbackCalls = 0;
+let motionQueryCalls = 0;
+let currentPlayer = null;
+let tracking = false;
+let trackingThread = 0;
+function isTracking() {
+  return tracking && current.operation === 15 &&
+      Process.getCurrentThreadId() === trackingThread;
+}
+const menuLockReplacement = new NativeCallback((state) => {
+  if (isTracking()) menuLockCalls += 1;
+}, 'void', ['int'], 'stdcall');
+const menuEnableReplacement = new NativeCallback((disabled) => {
+  if (isTracking()) menuEnableCalls += 1;
+}, 'void', ['uint'], 'mscdecl');
+const prepareReplacement = new NativeCallback(() => {
+  if (isTracking()) prepareCalls += 1;
+}, 'void', [], 'mscdecl');
+const paletteReplacement = new NativeCallback((first, count) => {
+  if (isTracking() && first === 0 && count === 0) paletteZeroCalls += 1;
+  if (isTracking() && first === 0 && count === 0x100) paletteRestoreCalls += 1;
+}, 'void', ['int', 'int'], 'mscdecl');
+const retryPromptReplacement = new NativeCallback((path) => {
+  if (isTracking()) retryPromptCalls += 1;
+  return current.retry_result;
+}, 'int', ['pointer'], 'mscdecl');
+const messagePumpReplacement = new NativeCallback(() => {
+  if (!isTracking()) return;
+  pumpCalls += 1;
+  if (!currentPlayer.isNull() && current.stop_after_pump === pumpCalls) {
+    currentPlayer.add(0x14).writeU32(0);
+  }
+  if (current.completion_after_pump === pumpCalls) {
+    address(0x497a90).writeU32(1);
+  }
+}, 'void', [], 'mscdecl');
+const inputCallbackReplacement = new NativeCallback((count) => {
+  if (isTracking()) inputCallbackCalls += 1;
+}, 'void', ['uint'], 'mscdecl');
+const motionQueryReplacement = new NativeCallback((window) => {
+  if (isTracking()) motionQueryCalls += 1;
+  return current.motion_result;
+}, 'int', ['pointer'], 'stdcall');
 keepAlive.push(unhookReplacement, clientRectangleReplacement,
                clientToScreenReplacement, setWindowPositionReplacement,
                invalidateReplacement, updateReplacement,
                messageBoxReplacement, setActiveWindowReplacement,
                getWindowThreadProcessIdReplacement,
-               setWindowsHookExReplacement);
+               setWindowsHookExReplacement, menuLockReplacement,
+               menuEnableReplacement, prepareReplacement,
+               paletteReplacement, retryPromptReplacement,
+               messagePumpReplacement, inputCallbackReplacement,
+               motionQueryReplacement);
 
 muteNativeAudioImports();
 replaceIat('mciSendCommandA', mciReplacement);
@@ -195,6 +252,14 @@ replaceIat('MessageBoxA', messageBoxReplacement);
 replaceIat('SetActiveWindow', setActiveWindowReplacement);
 replaceIat('GetWindowThreadProcessId', getWindowThreadProcessIdReplacement);
 replaceIat('SetWindowsHookExA', setWindowsHookExReplacement);
+Interceptor.replace(address(0x475e67), menuLockReplacement);
+Interceptor.replace(address(0x4759bc), menuEnableReplacement);
+Interceptor.replace(address(0x42c557), prepareReplacement);
+Interceptor.replace(address(0x47c754), paletteReplacement);
+Interceptor.replace(address(0x474c11), retryPromptReplacement);
+Interceptor.replace(address(0x47eac4), messagePumpReplacement);
+Interceptor.replace(address(0x42c646), inputCallbackReplacement);
+Interceptor.replace(address(0x4263c5), motionQueryReplacement);
 
 const queryState = new NativeFunction(
     address(0x41f707), 'int', ['pointer'], 'thiscall');
@@ -226,10 +291,13 @@ const resumeWrapper = new NativeFunction(
     address(0x41f8c9), 'int', [], 'mscdecl');
 const initializeAviPlayer = new NativeFunction(
     address(0x41f13b), 'int', ['pointer', 'pointer', 'pointer'], 'thiscall');
+const playAvi = new NativeFunction(
+    address(0x41f4bd), 'uint', ['pointer', 'pointer', 'uint', 'int', 'int',
+                               'int', 'uint', 'uint'], 'thiscall');
 keepAlive.push(queryState, pause, play, pauseWrapper, resumeWrapper,
                initializeAvi, initializeAviWrapper, initializeAviAltWrapper,
                queryPaused, seekAndPlay, closeAvi, centerAvi, closeFixedAvi,
-               centerFixedAvi, initializeAviPlayer);
+               centerFixedAvi, initializeAviPlayer, playAvi);
 
 const rows = [];
 const player = Memory.alloc(0x20);
@@ -241,7 +309,19 @@ for (const vector of vectors) {
   activeWindowCalls = 0;
   threadIdCalls = 0;
   hookInstallCalls = 0;
+  menuLockCalls = 0;
+  menuEnableCalls = 0;
+  prepareCalls = 0;
+  paletteZeroCalls = 0;
+  paletteRestoreCalls = 0;
+  retryPromptCalls = 0;
+  pumpCalls = 0;
+  inputCallbackCalls = 0;
+  motionQueryCalls = 0;
+  currentPlayer = player;
   address(0x497ae0).writeU16(vector.device & 0xffff);
+  address(0x497a90).writeU32(0);
+  address(0x497a94).writeU32(0);
   setWord(0x4b6a68, vector.window);
   setWord(0x4b6a60, 0x4b6a60);
   setWord(0x497a98, vector.hook);
@@ -250,6 +330,8 @@ for (const vector of vectors) {
   player.add(0x10).writeU32(vector.player_state_10);
   address(0x497a78).writeByteArray(new Uint8Array(0x18));
   address(0x497a78).add(0x10).writeU32(vector.player_state_10);
+  tracking = true;
+  trackingThread = Process.getCurrentThreadId();
   let result = 0;
   if (vector.operation === 0) result = queryState(address(0x497a78));
   else if (vector.operation === 1) pause(address(0x497a78));
@@ -274,13 +356,24 @@ for (const vector of vectors) {
     centerFixedAvi(ptr(vector.window));
   } else if (vector.operation === 14) {
     result = initializeAviPlayer(player, ptr(vector.window), testAviPath);
+  } else if (vector.operation === 15) {
+    result = playAvi(player, ptr(vector.window), vector.notify_result,
+                     vector.play_loop, vector.play_continue,
+                     vector.play_keep_open, vector.unused_argument,
+                     vector.input_callback_count);
   }
   else throw new Error('unsupported MCI operation');
+  tracking = false;
   events += hex8(address(0x497ae0).readU16()) + ':' +
             hex8(address(0x497a98).readU32()) + ':' +
             hex8(address(0x497a9c).readU32()) + ':' +
             hex8(messageBoxCalls) + ':' + hex8(activeWindowCalls) + ':' +
-            hex8(threadIdCalls) + ':' + hex8(hookInstallCalls);
+            hex8(threadIdCalls) + ':' + hex8(hookInstallCalls) + ':' +
+            hex8(menuLockCalls) + ':' + hex8(menuEnableCalls) + ':' +
+            hex8(prepareCalls) + ':' + hex8(paletteZeroCalls) + ':' +
+            hex8(paletteRestoreCalls) + ':' + hex8(retryPromptCalls) + ':' +
+            hex8(pumpCalls) + ':' + hex8(inputCallbackCalls) + ':' +
+            hex8(motionQueryCalls);
   const observed = vector.operation === 11 || vector.operation === 13
       ? address(0x497a78) : player;
   rows.push('name=' + vector.name + ' result=' + hex8(result) +
@@ -434,7 +527,7 @@ def main():
             'outputSha256': output_digest,
             'functions': ['0x0041F05F', '0x0041F072', '0x0041F0CB',
                           '0x0041F13B', '0x0041F2DA', '0x0041F3E4',
-                          '0x0041F6B3',
+                          '0x0041F4BD', '0x0041F6B3',
                           '0x0041F707', '0x0041F76B', '0x0041F7A1',
                           '0x0041F7FE', '0x0041F80D', '0x0041F84F',
                           '0x0041F8BA', '0x0041F8C9'],

@@ -846,6 +846,7 @@ address	state	source	behaviour
 0x0041F7FE	differential-verified	src/native/mci_audio.cpp	Initialize the AVI MCI device through the alternate wrapper and preserve the result
 0x0041F0CB	differential-verified	src/native/mci_audio.cpp	Unhook the AVI window hook, close MCI playback, clear both player flags, invalidate and update the client window when active
 0x0041F13B	differential-verified	src/native/mci_audio.cpp	Open an AVI player with five MCI retries, configure frame playback, publish the video window, center the overlay and install the mouse hook
+0x0041F4BD	differential-verified	src/native/mci_audio.cpp	Play a selected AVI with retry prompting, callback and motion-driven interruption, optional looping, completion handling and conditional player cleanup
 0x0041F2DA	differential-verified	src/native/mci_audio.cpp	Query the MCI video rectangle, center it in the client area, convert the origin to screen coordinates and place the overlay sixteen pixels below it
 0x0041F80D	differential-verified	src/native/mci_audio.cpp	Close the fixed AVI player, rebuild the surface palette and preserve the close result
 0x0041F84F	differential-verified	src/native/mci_audio.cpp	Center the fixed AVI player's overlay window for the supplied client window

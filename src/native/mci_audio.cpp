@@ -1,7 +1,10 @@
+#include <caocao/native/avi_playback.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/input_queue.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
+#include <cstddef>
 #include <cstdint>
 
 namespace caocao::native {
@@ -58,8 +61,108 @@ constexpr std::uint8_t kAviOpenFailureText[] = {
 constexpr std::uint8_t kGameCaption[] = {
     0xa1, 0xb8, 0xc8, 0xfd, 0xb9, 0xfa, 0xd6, 0xbe, 0xa1,
     0xa4, 0xb2, 0xdc, 0xb2, 0xd9, 0xb4, 0xab, 0xa1, 0xb9, 0x00};
+constexpr std::uint8_t kLogoAvi[] = {
+    'L', 'O', 'G', 'O', '.', 'A', 'V', 'I', 0x00};
+constexpr std::uint8_t kOpenAvi[] = {
+    'O', 'P', 'E', 'N', '.', 'A', 'V', 'I', 0x00};
+constexpr std::uint8_t kEndAvi[] = {
+    'E', 'N', 'D', '.', 'A', 'V', 'I', 0x00};
+constexpr std::uint8_t kPressAvi[] = {
+    'P', 'R', 'E', 'S', 'S', '.', 'A', 'V', 'I', 0x00};
+constexpr const std::uint8_t* kAviNames[] = {
+    kLogoAvi, kOpenAvi, kEndAvi, kPressAvi};
+
+void __fastcall ignore_menu_lock(
+    void*, void*, std::int32_t) noexcept {}
+void __cdecl ignore_menu_enable(std::uint32_t) noexcept {}
+void __cdecl ignore_playback_prepare() noexcept {}
+std::int32_t __cdecl default_retry_prompt(const char*) noexcept {
+  return 0;
+}
+void __cdecl ignore_input_callback(std::uint32_t) noexcept {}
+std::uint32_t __fastcall no_motion_change(
+    void*, void*, void*) noexcept {
+  return 0U;
+}
+
+AviMenuLockEntry avi_menu_lock_entry = &ignore_menu_lock;
+AviMenuEnableEntry avi_menu_enable_entry = &ignore_menu_enable;
+AviPlaybackPrepareEntry avi_playback_prepare_entry =
+    &ignore_playback_prepare;
+AviPaletteRebuildEntry avi_palette_rebuild_entry =
+    &rebuild_surface_palette_47c754;
+AviRetryPromptEntry avi_retry_prompt_entry = &default_retry_prompt;
+AviMessagePumpEntry avi_message_pump_entry =
+    &pump_window_message_47eac4;
+AviInputCallbackEntry avi_input_callback_entry = &ignore_input_callback;
+AviMotionQueryEntry avi_motion_query_entry = &no_motion_change;
 
 }  // namespace
+
+void set_avi_menu_lock_entry(AviMenuLockEntry entry) noexcept {
+  avi_menu_lock_entry = entry;
+}
+
+AviMenuLockEntry get_avi_menu_lock_entry() noexcept {
+  return avi_menu_lock_entry;
+}
+
+void set_avi_menu_enable_entry(AviMenuEnableEntry entry) noexcept {
+  avi_menu_enable_entry = entry;
+}
+
+AviMenuEnableEntry get_avi_menu_enable_entry() noexcept {
+  return avi_menu_enable_entry;
+}
+
+void set_avi_playback_prepare_entry(
+    AviPlaybackPrepareEntry entry) noexcept {
+  avi_playback_prepare_entry = entry;
+}
+
+AviPlaybackPrepareEntry get_avi_playback_prepare_entry() noexcept {
+  return avi_playback_prepare_entry;
+}
+
+void set_avi_palette_rebuild_entry(AviPaletteRebuildEntry entry) noexcept {
+  avi_palette_rebuild_entry = entry;
+}
+
+AviPaletteRebuildEntry get_avi_palette_rebuild_entry() noexcept {
+  return avi_palette_rebuild_entry;
+}
+
+void set_avi_retry_prompt_entry(AviRetryPromptEntry entry) noexcept {
+  avi_retry_prompt_entry = entry;
+}
+
+AviRetryPromptEntry get_avi_retry_prompt_entry() noexcept {
+  return avi_retry_prompt_entry;
+}
+
+void set_avi_message_pump_entry(AviMessagePumpEntry entry) noexcept {
+  avi_message_pump_entry = entry;
+}
+
+AviMessagePumpEntry get_avi_message_pump_entry() noexcept {
+  return avi_message_pump_entry;
+}
+
+void set_avi_input_callback_entry(AviInputCallbackEntry entry) noexcept {
+  avi_input_callback_entry = entry;
+}
+
+AviInputCallbackEntry get_avi_input_callback_entry() noexcept {
+  return avi_input_callback_entry;
+}
+
+void set_avi_motion_query_entry(AviMotionQueryEntry entry) noexcept {
+  avi_motion_query_entry = entry;
+}
+
+AviMotionQueryEntry get_avi_motion_query_entry() noexcept {
+  return avi_motion_query_entry;
+}
 
 std::uint32_t mci_playback_state_41f707() noexcept {
   if (global_497ae0_is_not_ffff() == 0U) return 1U;
@@ -171,6 +274,81 @@ std::uint32_t initialize_avi_player_41f13b(
   set_avi_hook_handle_497a98(
       reinterpret_cast<std::uintptr_t>(hook));
   return 1U;
+}
+
+std::uint32_t play_avi_41f4bd(
+    void* player, void* window, std::uint16_t index, std::int32_t loop,
+    std::int32_t wait_for_change, std::int32_t keep_open,
+    std::uint32_t unused, std::uint32_t callback_count) noexcept {
+  (void)unused;
+  std::uint32_t result = 1U;
+  std::uint32_t callbacks = callback_count;
+  if (index >= 4U) return 0U;
+
+  get_avi_menu_lock_entry()(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004b6a98U)),
+      nullptr, 0);
+  get_avi_menu_enable_entry()(0U);
+  get_avi_playback_prepare_entry()();
+
+  char path[65] = {'.', '\\'};
+  const auto* filename = kAviNames[index];
+  for (std::size_t position = 0; position < 62U; ++position) {
+    path[position + 2U] = static_cast<char>(filename[position]);
+    if (filename[position] == 0U) break;
+  }
+
+  get_avi_palette_rebuild_entry()(0, 0);
+  initialize_avi_player_41f13b(player, window, path);
+  auto* words = static_cast<std::uint32_t*>(player);
+  if (words[4] == 0U && get_avi_retry_prompt_entry()(path) == 0) {
+    get_avi_palette_rebuild_entry()(0, 0x100);
+    return 0U;
+  }
+
+  set_avi_completion_flag_497a90(0U);
+  set_avi_continue_flag_497a94(
+      static_cast<std::uint32_t>(wait_for_change));
+
+  for (;;) {
+    seek_and_play_avi_41f3e4(
+        player, static_cast<std::uint32_t>(
+            reinterpret_cast<std::uintptr_t>(window)));
+    bool interrupted = false;
+    while (words[5] != 0U) {
+      get_avi_message_pump_entry()();
+      if (callbacks != 0U) {
+        get_avi_input_callback_entry()(callbacks);
+        wait_for_change = 1;
+        callbacks = 0U;
+        set_avi_continue_flag_497a94(1U);
+      }
+
+      const auto motion = get_avi_motion_query_entry()(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x00497aa0U)),
+          nullptr, reinterpret_cast<void*>(avi_overlay_window_497a9c()));
+      const bool changed =
+          motion != 0U || avi_completion_flag_497a90() != 0U;
+      if (wait_for_change != 0 && changed) {
+        interrupted = true;
+        break;
+      }
+    }
+
+    if (interrupted) {
+      result = 0U;
+      loop = 0;
+    }
+    if (loop == 0) {
+      if (keep_open == 0) {
+        close_avi_player_41f0cb(player, window);
+        get_avi_palette_rebuild_entry()(0, 0x100);
+      }
+      return result;
+    }
+    get_mci_send_command_entry()(
+        avi_mci_device_497ae0(), kMciSeek, 0x100U, nullptr);
+  }
 }
 
 std::uint32_t initialize_avi_device_41f7fe() noexcept {

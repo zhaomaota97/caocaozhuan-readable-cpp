@@ -1,5 +1,6 @@
 #pragma once
 
+#include <caocao/native/avi_playback.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -47,6 +48,16 @@ struct Vector {
   std::int32_t video_bottom;
   std::uint32_t hook;
   std::uint32_t overlay;
+  std::uint32_t open_success_attempt;
+  std::uint32_t play_loop;
+  std::uint32_t play_continue;
+  std::uint32_t play_keep_open;
+  std::uint32_t retry_result;
+  std::uint32_t unused_argument;
+  std::uint32_t input_callback_count;
+  std::uint32_t stop_after_pump;
+  std::uint32_t completion_after_pump;
+  std::uint32_t motion_result;
 };
 
 inline std::uint32_t parse_hex(const std::string& text) {
@@ -101,6 +112,13 @@ inline std::vector<Vector> load_vectors(const char* path) {
       vector.hook = parse_hex(hook);
       vector.overlay = parse_hex(overlay);
     }
+    if (vector.operation == 15U) {
+      row >> std::hex >> vector.open_success_attempt >> vector.play_loop >>
+          vector.play_continue >> vector.play_keep_open >>
+          vector.retry_result >> vector.unused_argument >>
+          vector.input_callback_count >> vector.stop_after_pump >>
+          vector.completion_after_pump >> vector.motion_result;
+    }
     vectors.push_back(std::move(vector));
   }
   return vectors;
@@ -121,6 +139,16 @@ inline std::uint32_t message_box_calls = 0;
 inline std::uint32_t active_window_calls = 0;
 inline std::uint32_t thread_id_calls = 0;
 inline std::uint32_t hook_install_calls = 0;
+inline std::uint32_t menu_lock_calls = 0;
+inline std::uint32_t menu_enable_calls = 0;
+inline std::uint32_t prepare_calls = 0;
+inline std::uint32_t palette_zero_calls = 0;
+inline std::uint32_t palette_restore_calls = 0;
+inline std::uint32_t retry_prompt_calls = 0;
+inline std::uint32_t pump_calls = 0;
+inline std::uint32_t input_callback_calls = 0;
+inline std::uint32_t motion_query_calls = 0;
+inline std::uint32_t* current_player = nullptr;
 inline constexpr char test_avi_path[] = {
     'T', 'E', 'S', 'T', '.', 'A', 'V', 'I', 0};
 
@@ -209,6 +237,52 @@ inline void* __stdcall record_set_windows_hook_ex(
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x7777U));
 }
 
+inline void __fastcall record_menu_lock(
+    void*, void*, std::int32_t) noexcept {
+  ++menu_lock_calls;
+}
+
+inline void __cdecl record_menu_enable(std::uint32_t) noexcept {
+  ++menu_enable_calls;
+}
+
+inline void __cdecl record_playback_prepare() noexcept {
+  ++prepare_calls;
+}
+
+inline void __cdecl record_palette_rebuild(
+    std::int32_t first, std::int32_t count) noexcept {
+  if (first == 0 && count == 0) {
+    ++palette_zero_calls;
+  } else if (first == 0 && count == 0x100) {
+    ++palette_restore_calls;
+  }
+}
+
+inline std::int32_t __cdecl record_retry_prompt(const char*) noexcept {
+  ++retry_prompt_calls;
+  return static_cast<std::int32_t>(current->retry_result);
+}
+
+inline void __cdecl record_message_pump() noexcept {
+  ++pump_calls;
+  if (current_player == nullptr) return;
+  if (current->stop_after_pump == pump_calls) current_player[5] = 0U;
+  if (current->completion_after_pump == pump_calls) {
+    set_avi_completion_flag_497a90(1U);
+  }
+}
+
+inline void __cdecl record_input_callback(std::uint32_t) noexcept {
+  ++input_callback_calls;
+}
+
+inline std::uint32_t __fastcall record_motion_query(
+    void*, void*, void*) noexcept {
+  ++motion_query_calls;
+  return current->motion_result;
+}
+
 inline std::uint32_t __stdcall send_command(
     std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
     void* parameters) noexcept {
@@ -216,12 +290,19 @@ inline std::uint32_t __stdcall send_command(
             hex8(static_cast<std::uint32_t>(flags));
   if (parameters != nullptr) {
     auto* words = static_cast<std::uint32_t*>(parameters);
-    if (current->operation == 14U && message == 0x0803U) {
+    if ((current->operation == 14U || current->operation == 15U) &&
+        message == 0x0803U) {
       const auto attempt = *reinterpret_cast<const std::uint32_t*>(
           static_cast<const char*>(parameters) + 0x1c);
-      const bool opened = current->clear_after_play == attempt + 1U;
+      const auto target = current->operation == 15U
+          ? current->open_success_attempt : current->clear_after_play;
+      const bool opened = target == attempt + 1U;
       if (opened) words[1] = current->device;
       events += 'O';
+      events += '|';
+      const auto* path = *reinterpret_cast<const char* const*>(
+          static_cast<const char*>(parameters) + 0x0c);
+      if (path != nullptr) events += path;
       return opened ? 0U :
           (current->mci_result != 0U ? current->mci_result : 1U);
     }
@@ -272,6 +353,15 @@ struct CallbackState {
       get_get_window_thread_process_id_entry();
   SetWindowsHookExEntry set_hook = get_set_windows_hook_ex_entry();
   MessageBoxEntry message_box = get_message_box_entry();
+  AviMenuLockEntry menu_lock = get_avi_menu_lock_entry();
+  AviMenuEnableEntry menu_enable = get_avi_menu_enable_entry();
+  AviPlaybackPrepareEntry playback_prepare =
+      get_avi_playback_prepare_entry();
+  AviPaletteRebuildEntry palette_rebuild = get_avi_palette_rebuild_entry();
+  AviRetryPromptEntry retry_prompt = get_avi_retry_prompt_entry();
+  AviMessagePumpEntry message_pump = get_avi_message_pump_entry();
+  AviInputCallbackEntry input_callback = get_avi_input_callback_entry();
+  AviMotionQueryEntry motion_query = get_avi_motion_query_entry();
 
   CallbackState() noexcept {
     set_mci_send_command_entry(&send_command);
@@ -286,6 +376,14 @@ struct CallbackState {
         &record_get_window_thread_process_id);
     set_set_windows_hook_ex_entry(&record_set_windows_hook_ex);
     set_message_box_entry(&record_message_box);
+    set_avi_menu_lock_entry(&record_menu_lock);
+    set_avi_menu_enable_entry(&record_menu_enable);
+    set_avi_playback_prepare_entry(&record_playback_prepare);
+    set_avi_palette_rebuild_entry(&record_palette_rebuild);
+    set_avi_retry_prompt_entry(&record_retry_prompt);
+    set_avi_message_pump_entry(&record_message_pump);
+    set_avi_input_callback_entry(&record_input_callback);
+    set_avi_motion_query_entry(&record_motion_query);
   }
   ~CallbackState() noexcept {
     set_mci_send_command_entry(entry);
@@ -299,6 +397,14 @@ struct CallbackState {
     set_get_window_thread_process_id_entry(thread_process);
     set_set_windows_hook_ex_entry(set_hook);
     set_message_box_entry(message_box);
+    set_avi_menu_lock_entry(menu_lock);
+    set_avi_menu_enable_entry(menu_enable);
+    set_avi_playback_prepare_entry(playback_prepare);
+    set_avi_palette_rebuild_entry(palette_rebuild);
+    set_avi_retry_prompt_entry(retry_prompt);
+    set_avi_message_pump_entry(message_pump);
+    set_avi_input_callback_entry(input_callback);
+    set_avi_motion_query_entry(motion_query);
   }
 };
 
@@ -311,6 +417,16 @@ inline std::string run(const Vector& vector) {
   detail::active_window_calls = 0;
   detail::thread_id_calls = 0;
   detail::hook_install_calls = 0;
+  detail::menu_lock_calls = 0;
+  detail::menu_enable_calls = 0;
+  detail::prepare_calls = 0;
+  detail::palette_zero_calls = 0;
+  detail::palette_restore_calls = 0;
+  detail::retry_prompt_calls = 0;
+  detail::pump_calls = 0;
+  detail::input_callback_calls = 0;
+  detail::motion_query_calls = 0;
+  detail::current_player = nullptr;
   detail::CallbackState callbacks;
   set_differential_global_value(0x00497ae0U, vector.device);
   set_game_window_handle_4b6a68(vector.window);
@@ -321,6 +437,7 @@ inline std::string run(const Vector& vector) {
 
   std::uint32_t result = 0;
   std::array<std::uint32_t, 6> player{};
+  detail::current_player = player.data();
   player[4] = vector.player_state_10;
   reinterpret_cast<std::uint32_t*>(fixed_string_state_497a78().data())[4] =
       vector.player_state_10;
@@ -354,6 +471,16 @@ inline std::string run(const Vector& vector) {
               static_cast<std::uintptr_t>(vector.window)),
           detail::test_avi_path);
       break;
+    case 15:
+      result = play_avi_41f4bd(
+          &player, reinterpret_cast<void*>(
+              static_cast<std::uintptr_t>(vector.window)),
+          static_cast<std::uint16_t>(vector.notify_result),
+          static_cast<std::int32_t>(vector.play_loop),
+          static_cast<std::int32_t>(vector.play_continue),
+          static_cast<std::int32_t>(vector.play_keep_open),
+          vector.unused_argument, vector.input_callback_count);
+      break;
     case 13: center_fixed_avi_overlay_41f84f(reinterpret_cast<void*>(
                   static_cast<std::uintptr_t>(vector.window)));
       break;
@@ -375,6 +502,24 @@ inline std::string run(const Vector& vector) {
   detail::events += hex8(detail::thread_id_calls);
   detail::events += ':';
   detail::events += hex8(detail::hook_install_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::menu_lock_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::menu_enable_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::prepare_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::palette_zero_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::palette_restore_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::retry_prompt_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::pump_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::input_callback_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::motion_query_calls);
 
   std::ostringstream output;
   const auto* observed = vector.operation == 11U || vector.operation == 13U
