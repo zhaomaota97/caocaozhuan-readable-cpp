@@ -168,6 +168,9 @@ CALL_SPECS = {
     0x0040EA71: (False, 1, 0, U32),
     0x0041F480: (True, 2, 8, U32),
     0x00481190: (False, 2, 0, PTR_ARGUMENT0),
+    0x004834D0: (False, 1, 0, U32),
+    0x004837D0: (False, 0, 0, V),
+    0x004839B0: (False, 0, 0, V),
     0x00483730: (False, 1, 0, U32),
     0x004836E0: (False, 1, 0, U32),
     0x0047D723: (False, 3, 0, V),
@@ -905,7 +908,7 @@ function seedWrapperGlobalState(address) {
   }
 }
 
-function snapshot(vector) {
+function snapshot(vector, invokeFunction = true) {
   const spec = specs[vector.address];
   if (!spec) throw new Error('missing native wrapper');
   seedGameStatus(vector);
@@ -1158,10 +1161,11 @@ function snapshot(vector) {
       };
     }
   }
-  const returned = spec[4](object, callArguments[0], callArguments[1],
-                           callArguments[2], callArguments[3],
-                           callArguments[4], callArguments[5],
-                           callArguments[6]);
+  const returned = invokeFunction
+      ? spec[4](object, callArguments[0], callArguments[1],
+                callArguments[2], callArguments[3],
+                callArguments[4], callArguments[5], callArguments[6])
+      : 0;
   if (vector.address === 0x462650) {
     object.writeU64(0);
     object.add(4).writeU32(0);
@@ -1363,13 +1367,18 @@ function snapshot(vector) {
     }
     memory += hex8(moduleBase.add(0x4BD760 - 0x400000).readU32());
   }
-  if (vector.address === 0x483790) {
+  if (vector.address === 0x483790 || vector.address === 0x4837D0 ||
+      vector.address === 0x4834D0 || vector.address === 0x4839B0) {
     for (let index = 0; index < 0x101; index++) {
       memory += moduleBase.add(0x4BCDE8 - 0x400000).add(index).readU8()
           .toString(16).padStart(2, '0');
     }
+    for (let index = 0; index < 0x100; index++) {
+      memory += moduleBase.add(0x4BCEF0 - 0x400000).add(index).readU8()
+          .toString(16).padStart(2, '0');
+    }
     for (const address of [0x4BCFF0, 0x4BD884, 0x4BCFF4, 0x4BCFF8,
-                           0x4BCFFC, 0x4BD000]) {
+                           0x4BCFFC, 0x4BD000, 0x4BD018, 0x4BD020]) {
       memory += hex8(moduleBase.add(address - 0x400000).readU32());
     }
   }
@@ -1468,24 +1477,53 @@ for (let address = 0x4BA3C0; address < 0x4BA3E0; address += 2) {
 for (const address of [0x4BC01C, 0x4BC020, 0x4BC024]) {
   moduleBase.add(address - 0x400000).writeU32(0);
 }
-setImmediate(() => {
-  const output = [];
-  try {
-    for (const vector of vectors) {
-      try {
-        output.push(snapshot(vector));
-      } catch (error) {
-        throw new Error(vector.case + ': ' + String(error));
-      }
-    }
-  } catch (error) {
-    send({error: String(error && error.stack || error)});
-    return;
-  }
-  for (let index = 0; index < output.length; index += 64) {
-    send({rows: output.slice(index, index + 64)});
+function emitRows(rows) {
+  for (let index = 0; index < rows.length; index += 64) {
+    send({rows: rows.slice(index, index + 64)});
   }
   send({done: true});
+}
+
+setImmediate(() => {
+  const deferred = vectors.some(vector =>
+      vector.address === 0x4834D0 || vector.address === 0x4837D0 ||
+      vector.address === 0x4839B0);
+  if (!deferred) {
+    const output = [];
+    try {
+      for (const vector of vectors) output.push(snapshot(vector));
+    } catch (error) {
+      send({error: String(error && error.stack || error)});
+      return;
+    }
+    emitRows(output);
+    return;
+  }
+
+  Interceptor.attach(moduleBase.add(0x4839B0 - 0x400000), {
+    onEnter() {
+      const output = [];
+      try {
+        for (const vector of vectors) {
+          if (vector.address === 0x4839B0) {
+            const initializeCodePage = new NativeFunction(
+                moduleBase.add(0x4834D0 - 0x400000), 'int', ['int'],
+                'mscdecl');
+            initializeCodePage(-3);
+            output.push(snapshot(vector, false));
+          } else {
+            output.push(snapshot(vector));
+          }
+        }
+      } catch (error) {
+        send({error: String(error && error.stack || error)});
+        return;
+      }
+      emitRows(output);
+      this.context.eip = this.returnAddress;
+      this.context.esp = this.context.esp.add(4);
+    }
+  });
 });
 '''
 
@@ -1529,6 +1567,9 @@ def run_native(vectors, executable, working_directory):
         script = session.create_script(source)
         script.on('message', on_message)
         script.load()
+        if any(vector['address'] in {0x004834D0, 0x004837D0, 0x004839B0}
+               for vector in vectors):
+            device.resume(pid)
         if not finished.wait(300):
             raise RuntimeError('native differential worker produced no snapshot')
         if worker_errors:

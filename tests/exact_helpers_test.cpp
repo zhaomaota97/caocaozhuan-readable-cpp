@@ -272,5 +272,29 @@ int main() {
   expect_equal(global_state_snapshot().value_4bd004, 1);
   expect_equal(resolve_code_page_4836e0(-5), 0xfffffffbU);
   expect_equal(global_state_snapshot().value_4bd004, 0);
+
+  expect_equal(initialize_code_page_4834d0(936), 0U);
+  auto text_state = renderer_global_state_snapshot();
+  expect_equal(text_state.text_codepage_4bcff0, 936U);
+  expect_equal(text_state.text_wide_encoding_4bd884, 1U);
+  expect_equal(text_state.text_default_char_4bcff4, 0x804U);
+  expect_equal(text_state.text_lead_byte_1_4bcff8, 0xa3daa3c1U);
+  expect_equal(text_state.text_lead_byte_2_4bcffc, 0x20U);
+  expect_equal(text_state.text_lead_byte_3_4bd000, 0U);
+  expect_equal(text_state.text_conversion_block_4bcde8[0x42], 0x18U);
+  expect_equal(text_state.text_conversion_block_4bcde8[0x62], 0x28U);
+  expect_equal(text_state.text_case_mapping_4bcef0[0x41], 0x61U);
+  expect_equal(text_state.text_case_mapping_4bcef0[0x61], 0x41U);
+  expect_equal(text_state.text_mapping_api_mode_4bd018, 1U);
+  expect_equal(text_state.text_string_type_api_mode_4bd020, 1U);
+
+  set_differential_global_value(0x004bcef0U, 0x11223344U);
+  expect_equal(initialize_code_page_4834d0(936), 0U);
+  expect_equal(text_case_mapping_byte_4bcef0(0), 0x44U);
+
+  expect_equal(initialize_code_page_4834d0(9999), 0xffffffffU);
+  text_state = renderer_global_state_snapshot();
+  expect_equal(text_state.text_codepage_4bcff0, 936U);
+  expect_equal(global_state_snapshot().value_4bd004, 0U);
   return 0;
 }

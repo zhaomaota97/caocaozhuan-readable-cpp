@@ -639,6 +639,9 @@ address	state	source	behaviour
 0x00481190	differential-verified	src/native/exact_helpers.cpp	Copy a zero-terminated byte string and return the destination
 0x00483730	differential-verified	src/native/exact_helpers.cpp	Map native East Asian code-page identifiers to Windows code pages
 0x004836E0	differential-verified	src/native/game_globals.cpp	Resolve native and requested code pages while updating the request flag
+0x004834D0	differential-verified	src/native/game_globals.cpp	Initialize code-page fields, classification bytes and case conversion tables
+0x004837D0	differential-verified	src/native/game_globals.cpp	Rebuild character classification and case conversion tables for the active code page
+0x004839B0	differential-verified	src/native/game_globals.cpp	Initialize the default ANSI code page through the native code-page chain
 0x004826F0	differential-verified	src/native/exact_helpers.cpp	Resolve a base plus an optionally indexed nested-member address
 0x0040EAB7	differential-verified	src/native/text_layout_cursor.cpp	Initialize the native text-layout fields and clear its ten-byte tail
 0x0040E480	differential-verified	src/native/text_layout_cursor.cpp	Initialize the fixed text-layout object at 0x492F38 through 0x0040E48A

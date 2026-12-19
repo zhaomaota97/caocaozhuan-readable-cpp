@@ -1,5 +1,6 @@
 #include <caocao/native/game_globals.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/input_queue.hpp>
@@ -53,6 +54,7 @@ std::uint8_t global_4b422c = 0;
 std::uint8_t global_4b422d = 0;
 std::uint8_t global_4ac63c = 0;
 std::uint8_t global_4bcc3c = 0;
+std::uint32_t global_4bccc0 = 0;
 std::uint32_t global_4bccd0 = 0;
 std::uint32_t global_4bd004 = 0;
 std::uint32_t global_4bd044 = 0;
@@ -75,6 +77,8 @@ std::array<std::uint8_t, kDrawPaletteSize> draw_palette_block{};
 constexpr std::uint32_t kTextConversionBlockBase = 0x004bcde8U;
 constexpr std::size_t kTextConversionBlockSize = 0x101U;
 std::array<std::uint8_t, kTextConversionBlockSize> text_conversion_block{};
+constexpr std::uint32_t kTextCaseMappingBase = 0x004bcef0U;
+std::array<std::uint8_t, 0x100> text_case_mapping{};
 
 std::uint32_t global_4bcff0 = 0;
 std::uint32_t global_4bd884 = 0;
@@ -82,7 +86,45 @@ std::uint32_t global_4bcff4 = 0;
 std::uint32_t global_4bcff8 = 0;
 std::uint32_t global_4bcffc = 0;
 std::uint32_t global_4bd000 = 0;
+std::uint32_t global_4bd018 = 0;
+std::uint32_t global_4bd020 = 0;
 std::uint32_t global_4bd760 = 0;
+
+struct BuiltInCodePage {
+  std::uint32_t code_page;
+  std::uint32_t field_4;
+  std::uint32_t field_8;
+  std::uint32_t field_12;
+  std::array<std::array<std::uint8_t, 8>, 4> ranges;
+};
+
+constexpr std::array<BuiltInCodePage, 5> kBuiltInCodePages{{
+    {932U, 0x82798260U, 0x00000021U, 0U,
+     {{{0xa6U, 0xdfU, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0xa1U, 0xa5U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x81U, 0x9fU, 0xe0U, 0xfcU, 0U, 0U, 0U, 0U},
+       {0x40U, 0x7eU, 0x80U, 0xfcU, 0U, 0U, 0U, 0U}}}},
+    {936U, 0xa3daa3c1U, 0x00000020U, 0U,
+     {{{0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x81U, 0xfeU, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x40U, 0xfeU, 0U, 0U, 0U, 0U, 0U, 0U}}}},
+    {949U, 0xa3daa3c1U, 0x00000020U, 0U,
+     {{{0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x81U, 0xfeU, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x41U, 0xfeU, 0U, 0U, 0U, 0U, 0U, 0U}}}},
+    {950U, 0xa2e4a2cfU, 0xa2e5001aU, 0x005ba2e8U,
+     {{{0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x81U, 0xfeU, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x40U, 0x7eU, 0xa1U, 0xfeU, 0U, 0U, 0U, 0U}}}},
+    {1361U, 0xda5eda51U, 0xda5f0020U, 0x0032da6aU,
+     {{{0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x81U, 0xd3U, 0xd8U, 0xdeU, 0xe0U, 0xf9U, 0U, 0U},
+       {0x31U, 0x7eU, 0x81U, 0xfeU, 0U, 0U, 0U, 0U}}}},
+}};
 
 bool renderer_bss_contains(std::uint32_t address,
                            std::size_t width) noexcept {
@@ -151,6 +193,137 @@ void write_draw_palette_u32(std::uint32_t address,
   if (!draw_palette_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(address - kDrawPaletteBase);
   std::memcpy(draw_palette_block.data() + offset, &value, sizeof(value));
+}
+
+const BuiltInCodePage* find_built_in_code_page(
+    std::uint32_t code_page) noexcept {
+  const auto found = std::find_if(
+      kBuiltInCodePages.begin(), kBuiltInCodePages.end(),
+      [code_page](const BuiltInCodePage& entry) {
+        return entry.code_page == code_page;
+      });
+  return found == kBuiltInCodePages.end() ? nullptr : &*found;
+}
+
+void mask_code_page_lead_ranges(std::array<char, 0x100>& values,
+                                const CPINFO& code_page_info) noexcept {
+  for (std::size_t index = 0;
+       index + 1 < sizeof(code_page_info.LeadByte) &&
+       code_page_info.LeadByte[index] != 0;
+       index += 2) {
+    const auto first = code_page_info.LeadByte[index];
+    const auto last = code_page_info.LeadByte[index + 1];
+    if (last == 0) break;
+    for (std::uint32_t value = first; value <= last; ++value) {
+      values[value] = ' ';
+    }
+  }
+}
+
+/*
+void ensure_text_conversion_api_modes() noexcept {
+  WCHAR wide_probe[1] = {};
+  CHAR narrow_probe[1] = {};
+  if (global_4bd020 == 0) {
+    WORD character_type = 0;
+    if (::GetStringTypeW(CT_CTYPE1, wide_probe, 1, &character_type) != 0) {
+      global_4bd020 = 1;
+    } else if (::GetStringTypeA(0, CT_CTYPE1, ", 1,
+                               &character_type) != 0) {
+      global_4bd020 = 2;
+    }
+  }
+  if (global_4bd018 == 0) {
+    if (::LCMapStringW(0, LCMAP_LOWERCASE, L\0, 1, nullptr, 0) != 0) {
+      global_4bd018 = 1;
+    } else if (::LCMapStringA(0, LCMAP_LOWERCASE, ", 1,
+                             nullptr, 0) != 0) {
+      global_4bd018 = 2;
+    }
+  }
+}
+*/
+void ensure_text_conversion_api_modes() noexcept {
+  WCHAR wide_probe[1] = {};
+  CHAR narrow_probe[1] = {};
+  if (global_4bd020 == 0) {
+    WORD character_type = 0;
+    if (::GetStringTypeW(CT_CTYPE1, wide_probe, 1,
+                         &character_type) != 0) {
+      global_4bd020 = 1;
+    } else if (::GetStringTypeA(0, CT_CTYPE1, narrow_probe, 1,
+                               &character_type) != 0) {
+      global_4bd020 = 2;
+    }
+  }
+  if (global_4bd018 == 0) {
+    if (::LCMapStringW(0, LCMAP_LOWERCASE, wide_probe, 1,
+                       nullptr, 0) != 0) {
+      global_4bd018 = 1;
+    } else if (::LCMapStringA(0, LCMAP_LOWERCASE, narrow_probe, 1,
+                             nullptr, 0) != 0) {
+      global_4bd018 = 2;
+    }
+  }
+}
+
+void map_multibyte_case_4837d0(
+    UINT code_page, LCID locale, DWORD flags,
+    const std::array<char, 0x100>& source, std::size_t source_length,
+    std::array<std::uint8_t, 0x100>& destination) noexcept {
+  destination.fill(0);
+  if (source_length == 0 || source_length > source.size()) return;
+  if (global_4bd018 == 2) {
+    std::array<char, 0x100> mapped{};
+    const int count = ::LCMapStringA(
+        locale, flags, source.data(), static_cast<int>(source_length),
+        mapped.data(), static_cast<int>(mapped.size()));
+    if (count > 0) {
+      std::memcpy(destination.data(), mapped.data(),
+                  static_cast<std::size_t>(count));
+    }
+    return;
+  }
+  if (global_4bd018 != 1) return;
+
+  if (code_page == 0) code_page = global_4bccd0;
+
+  const int wide_count = ::MultiByteToWideChar(
+      code_page, 1, source.data(), static_cast<int>(source_length), nullptr,
+      0);
+  if (wide_count <= 0 || static_cast<std::size_t>(wide_count) > 0x100U) {
+    return;
+  }
+  std::array<wchar_t, 0x100> wide{};
+  if (::MultiByteToWideChar(code_page, 1, source.data(),
+                            static_cast<int>(source_length), wide.data(),
+                            wide_count) != wide_count) {
+    return;
+  }
+  const int mapped_count = ::LCMapStringW(
+      locale, flags, wide.data(), wide_count, nullptr, 0);
+  if (mapped_count <= 0 || static_cast<std::size_t>(mapped_count) > 0x100U) {
+    return;
+  }
+  std::array<wchar_t, 0x100> mapped{};
+  if (::LCMapStringW(locale, flags, wide.data(), wide_count, mapped.data(),
+                     mapped_count) != mapped_count) {
+    return;
+  }
+  const int output_count = ::WideCharToMultiByte(
+      code_page, 0x220, mapped.data(), mapped_count, nullptr, 0, nullptr,
+      nullptr);
+  if (output_count <= 0 || static_cast<std::size_t>(output_count) > 0x100U) {
+    return;
+  }
+  std::array<char, 0x100> output{};
+  if (::WideCharToMultiByte(code_page, 0x220, mapped.data(), mapped_count,
+                            output.data(), output_count, nullptr,
+                            nullptr) != output_count) {
+    return;
+  }
+  std::memcpy(destination.data(), output.data(),
+              static_cast<std::size_t>(output_count));
 }
 
 std::uint32_t advance_address(std::uint32_t base,
@@ -297,6 +470,172 @@ std::int32_t resolve_code_page_4836e0(std::int32_t requested) noexcept {
     return static_cast<std::int32_t>(global_4bccd0);
   }
   return requested;
+}
+
+std::uint32_t initialize_code_page_4834d0(
+    std::int32_t requested) noexcept {
+  const std::uint32_t code_page = static_cast<std::uint32_t>(
+      resolve_code_page_4836e0(requested));
+  if (code_page == global_4bcff0) return 0;
+  if (code_page == 0) {
+    clear_text_conversion_state_483790();
+    rebuild_text_conversion_tables_4837d0();
+    return 0;
+  }
+
+  if (const BuiltInCodePage* const built_in =
+          find_built_in_code_page(code_page);
+      built_in != nullptr) {
+    clear_text_conversion_state_483790();
+    constexpr std::array<std::uint8_t, 4> kCategoryBits{
+        1U, 2U, 4U, 8U};
+    for (std::size_t group = 0; group < built_in->ranges.size(); ++group) {
+      const auto& ranges = built_in->ranges[group];
+      for (std::size_t index = 0;
+           index + 1 < ranges.size() && ranges[index] != 0;
+           index += 2) {
+        const std::uint32_t first = ranges[index];
+        const std::uint32_t last = ranges[index + 1];
+        if (last == 0 || first > last) continue;
+        for (std::uint32_t value = first; value <= last; ++value) {
+          text_conversion_block[value + 1U] |= kCategoryBits[group];
+        }
+      }
+    }
+    global_4bd884 = 1;
+    global_4bcff0 = code_page;
+    global_4bcff4 =
+        map_code_page_to_windows_codepage_483730(code_page);
+    global_4bcff8 = built_in->field_4;
+    global_4bcffc = built_in->field_8;
+    global_4bd000 = built_in->field_12;
+    rebuild_text_conversion_tables_4837d0();
+    return 0;
+  }
+
+  CPINFO code_page_info{};
+  if (::GetCPInfo(code_page, &code_page_info) == 0) {
+    if (global_4bd004 == 0) return 0xffffffffU;
+    clear_text_conversion_state_483790();
+    rebuild_text_conversion_tables_4837d0();
+    return 0;
+  }
+
+  clear_text_conversion_state_483790();
+  global_4bcff4 = 0;
+  if (code_page_info.MaxCharSize < 2) {
+    global_4bd884 = 0;
+    global_4bcff0 = code_page;
+  } else {
+    global_4bcff0 = code_page;
+    for (std::size_t index = 0;
+         index + 1 < sizeof(code_page_info.LeadByte) &&
+         code_page_info.LeadByte[index] != 0;
+         index += 2) {
+      const std::uint32_t first = code_page_info.LeadByte[index];
+      const std::uint32_t last = code_page_info.LeadByte[index + 1];
+      if (last == 0) break;
+      for (std::uint32_t value = first; value <= last; ++value) {
+        text_conversion_block[value + 1U] |= 4U;
+      }
+    }
+    for (std::uint32_t value = 1; value < 0xffU; ++value) {
+      text_conversion_block[value + 1U] |= 8U;
+    }
+    global_4bcff4 =
+        map_code_page_to_windows_codepage_483730(code_page);
+    global_4bd884 = 1;
+  }
+  global_4bcff8 = 0;
+  global_4bcffc = 0;
+  global_4bd000 = 0;
+  rebuild_text_conversion_tables_4837d0();
+  return 0;
+}
+
+void initialize_default_code_page_4839b0() noexcept {
+  initialize_code_page_4834d0(-3);
+}
+
+void rebuild_text_conversion_tables_4837d0() noexcept {
+  CPINFO code_page_info{};
+  if (::GetCPInfo(global_4bcff0, &code_page_info) == 0) {
+    for (std::uint32_t value = 0; value < 0x100U; ++value) {
+      if (value >= 0x41U && value <= 0x5aU) {
+        text_conversion_block[value + 1U] |= 0x10U;
+        text_case_mapping[value] = static_cast<std::uint8_t>(value + 0x20U);
+      } else if (value >= 0x61U && value <= 0x7aU) {
+        text_conversion_block[value + 1U] |= 0x20U;
+        text_case_mapping[value] = static_cast<std::uint8_t>(value - 0x20U);
+      } else {
+        text_case_mapping[value] = 0;
+      }
+    }
+    return;
+  }
+
+  ensure_text_conversion_api_modes();
+  std::array<char, 0x100> source{};
+  for (std::uint32_t value = 0; value < 0x100U; ++value) {
+    source[value] = static_cast<char>(value);
+  }
+  source[0] = ' ';
+  mask_code_page_lead_ranges(source, code_page_info);
+
+  std::array<WORD, 0x100> character_types{};
+  std::size_t character_count = 0;
+  if (global_4bd020 == 2) {
+    const LCID locale = global_4bcff4 == 0 ? global_4bccc0
+                                           : global_4bcff4;
+    if (::GetStringTypeA(locale, CT_CTYPE1, source.data(),
+                         static_cast<int>(source.size()),
+                         character_types.data()) != 0) {
+      character_count = source.size();
+    }
+  } else if (global_4bd020 == 1) {
+    const UINT conversion_code_page = global_4bcff0 == 0
+        ? global_4bccd0
+        : global_4bcff0;
+    const int wide_count = ::MultiByteToWideChar(
+        conversion_code_page, 1, source.data(),
+        static_cast<int>(source.size()),
+        nullptr, 0);
+    if (wide_count > 0 && static_cast<std::size_t>(wide_count) <= 0x100U) {
+      std::array<wchar_t, 0x100> wide{};
+      if (::MultiByteToWideChar(conversion_code_page, 1, source.data(),
+                                static_cast<int>(source.size()),
+                                wide.data(), wide_count) == wide_count) {
+        if (::GetStringTypeW(CT_CTYPE1, wide.data(), wide_count,
+                             character_types.data()) != 0) {
+          character_count = static_cast<std::size_t>(wide_count);
+        }
+      }
+    }
+  }
+
+  std::array<std::uint8_t, 0x100> lowercase{};
+  std::array<std::uint8_t, 0x100> uppercase{};
+  const LCID locale = static_cast<LCID>(global_4bcff4);
+  map_multibyte_case_4837d0(
+      global_4bcff0, locale, LCMAP_LOWERCASE, source, source.size(),
+      lowercase);
+  map_multibyte_case_4837d0(
+      global_4bcff0, locale, LCMAP_UPPERCASE, source, source.size(),
+      uppercase);
+
+  for (std::size_t value = 0; value < source.size(); ++value) {
+    const WORD character_type =
+        value < character_count ? character_types[value] : 0;
+    if ((character_type & C1_UPPER) != 0) {
+      text_conversion_block[value + 1U] |= 0x10U;
+      text_case_mapping[value] = lowercase[value];
+    } else if ((character_type & C1_LOWER) != 0) {
+      text_conversion_block[value + 1U] |= 0x20U;
+      text_case_mapping[value] = uppercase[value];
+    } else {
+      text_case_mapping[value] = 0;
+    }
+  }
 }
 
 bool global_byte_4ac63c_equals_3_40b922() noexcept {
@@ -481,6 +820,10 @@ std::uint8_t text_conversion_byte_4bcde8(std::size_t index) noexcept {
   return index < text_conversion_block.size() ? text_conversion_block[index] : 0;
 }
 
+std::uint8_t text_case_mapping_byte_4bcef0(std::size_t index) noexcept {
+  return index < text_case_mapping.size() ? text_case_mapping[index] : 0;
+}
+
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
   if (address == 0x004b68c8U) {
@@ -531,6 +874,14 @@ void set_differential_global_value(std::uint32_t address,
     std::memcpy(text_conversion_block.data() + offset, &value, sizeof(value));
     return;
   }
+  if (address >= kTextCaseMappingBase &&
+      address - kTextCaseMappingBase <=
+          text_case_mapping.size() - sizeof(value)) {
+    const auto offset = static_cast<std::size_t>(
+        address - kTextCaseMappingBase);
+    std::memcpy(text_case_mapping.data() + offset, &value, sizeof(value));
+    return;
+  }
   switch (address) {
     case 0x0048ecd4U: global_48ecd4 = value; break;
     case 0x004ae4c0U: global_4ae4c0 = value; break;
@@ -553,6 +904,8 @@ void set_differential_global_value(std::uint32_t address,
     case 0x004bcff8U: global_4bcff8 = value; break;
     case 0x004bcffcU: global_4bcffc = value; break;
     case 0x004bd000U: global_4bd000 = value; break;
+    case 0x004bd018U: global_4bd018 = value; break;
+    case 0x004bd020U: global_4bd020 = value; break;
     case 0x004bc01cU:
     case 0x004bc020U:
     case 0x004bc024U:
@@ -604,6 +957,9 @@ RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
           global_4bcff8,
           global_4bcffc,
           global_4bd000,
+          text_case_mapping,
+          global_4bd018,
+          global_4bd020,
           palette_bitmask_snapshot_4b78e8()};
 }
 

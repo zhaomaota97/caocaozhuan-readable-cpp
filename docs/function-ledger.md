@@ -483,3 +483,15 @@ vectors. They verify that every call first clears the request flag, positive and
 unrecognized negative code pages are returned unchanged, `-2` and `-3` dispatch
 to the native OEM and ANSI code pages and set the flag, and `-4` returns the
 global code page at `0x4BCCD0` while setting the same flag.
+
+The code-page initialization chain `0x004834D0`, `0x004837D0` and
+`0x004839B0` passes twelve initialized-process native differential vectors.
+Coverage includes the built-in Shift-JIS, GBK, UHC, Big5 and Johab tables,
+Latin-1 through `GetCPInfo`, code-page zero, invalid input, the same-code-page
+early return and the default ANSI entry point. Snapshots compare all 257
+classification bytes, all 256 case-conversion bytes, the code-page/LCID fields,
+the three built-in range words and both CRT API-mode caches. The differential
+runner now defers only this CRT-dependent group until the original process has
+reached its real `0x4839B0` startup call, while keeping the process window
+hidden and audio imports muted; the original entry is skipped after sampling
+so startup cannot alter the captured state.

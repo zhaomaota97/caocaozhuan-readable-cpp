@@ -270,6 +270,15 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
   void* self = object.data();
   using namespace caocao::native;
   switch (address) {
+    case 0x004834D0: return {address, kU32,
+        initialize_code_page_4834d0(
+            static_cast<std::int32_t>(vector.argument0))};
+    case 0x004839B0:
+      initialize_default_code_page_4839b0();
+      return {address, kVoid, 0};
+    case 0x004837D0:
+      rebuild_text_conversion_tables_4837d0();
+      return {address, kVoid, 0};
     case 0x004836E0: return {address, kU32,
         static_cast<std::uint32_t>(resolve_code_page_4836e0(
             static_cast<std::int32_t>(vector.argument0)))};
@@ -2059,9 +2068,16 @@ int main(int argc, char** argv) {
         std::cout << std::setw(2) << static_cast<unsigned>(byte);
       }
     }
-    if (vector.address == 0x00483790U) {
+    if (vector.address == 0x00483790U ||
+        vector.address == 0x004837D0U ||
+        vector.address == 0x004834D0U ||
+        vector.address == 0x004839B0U) {
       for (const std::uint8_t byte :
            renderer.text_conversion_block_4bcde8) {
+        std::cout << std::setw(2) << static_cast<unsigned>(byte);
+      }
+      for (const std::uint8_t byte :
+           renderer.text_case_mapping_4bcef0) {
         std::cout << std::setw(2) << static_cast<unsigned>(byte);
       }
       for (const std::uint32_t value : {
@@ -2070,7 +2086,9 @@ int main(int argc, char** argv) {
                renderer.text_default_char_4bcff4,
                renderer.text_lead_byte_1_4bcff8,
                renderer.text_lead_byte_2_4bcffc,
-               renderer.text_lead_byte_3_4bd000}) {
+               renderer.text_lead_byte_3_4bd000,
+               renderer.text_mapping_api_mode_4bd018,
+               renderer.text_string_type_api_mode_4bd020}) {
         std::cout << std::setw(8) << value;
       }
     }

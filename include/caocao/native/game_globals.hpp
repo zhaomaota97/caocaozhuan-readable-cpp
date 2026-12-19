@@ -71,6 +71,9 @@ struct RendererGlobalSnapshot {
   std::uint32_t text_lead_byte_1_4bcff8;
   std::uint32_t text_lead_byte_2_4bcffc;
   std::uint32_t text_lead_byte_3_4bd000;
+  std::array<std::uint8_t, 0x100> text_case_mapping_4bcef0;
+  std::uint32_t text_mapping_api_mode_4bd018;
+  std::uint32_t text_string_type_api_mode_4bd020;
   std::array<std::uint8_t, 0x10> palette_bitmask_4b78e8;
 };
 
@@ -110,6 +113,10 @@ std::uint8_t read_global_byte_4ac63c() noexcept;
 bool global_byte_4ac63c_equals_3_40b922() noexcept;
 std::uint8_t global_palette_stretch_enabled_4bcc3c() noexcept;
 std::int32_t resolve_code_page_4836e0(std::int32_t requested) noexcept;
+std::uint32_t initialize_code_page_4834d0(
+    std::int32_t requested) noexcept;
+void initialize_default_code_page_4839b0() noexcept;
+void rebuild_text_conversion_tables_4837d0() noexcept;
 std::uint32_t coordinate_within_global_limits_435cd1(
     const std::uint8_t* coordinate) noexcept;
 void read_selected_surface_dimensions_47d1a5(
@@ -131,6 +138,7 @@ void expand_palette_bitmask_47d723(std::uint32_t bits) noexcept;
 void reset_differential_draw_palette_state() noexcept;
 void clear_text_conversion_state_483790() noexcept;
 std::uint8_t text_conversion_byte_4bcde8(std::size_t index) noexcept;
+std::uint8_t text_case_mapping_byte_4bcef0(std::size_t index) noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
 GlobalStateSnapshot global_state_snapshot() noexcept;

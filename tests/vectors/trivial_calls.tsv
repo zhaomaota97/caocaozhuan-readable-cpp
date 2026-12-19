@@ -2157,3 +2157,15 @@ codepage-other-negative-4836e0	0x004836E0	0xFFFFFFFB	0	0
 codepage-acp-4836e0	0x004836E0	0xFFFFFFFD	0	0
 codepage-oem-4836e0	0x004836E0	0xFFFFFFFE	0	0
 codepage-global-4836e0	0x004836E0	0xFFFFFFFC	0	0	0	0	0	0	0	0	0	0	0x004BCCD0	0x000003A8
+codepage-init-gbk-4834d0	0x004834D0	0x000003A8	0	0
+codepage-init-shiftjis-4834d0	0x004834D0	0x000003A4	0	0
+codepage-init-uhc-4834d0	0x004834D0	0x000003B5	0	0
+codepage-init-big5-4834d0	0x004834D0	0x000003B6	0	0
+codepage-init-johab-4834d0	0x004834D0	0x00000551	0	0
+codepage-init-same-gbk-4834d0	0x004834D0	0x000003A8	0	0	0	0	0	0	0	0	0	0	0x004BCFF0	0x000003A8
+codepage-init-latin1-4834d0	0x004834D0	0x000001B5	0	0
+codepage-init-invalid-4834d0	0x004834D0	0x0000270F	0	0
+codepage-init-zero-4834d0	0x004834D0	0	0	0	0	0	0	0	0	0	0	0	0x004BCFF0	0x00000001
+codepage-rebuild-gbk-4837d0	0x004837D0	0	0	0	0	0	0	0	0	0	0	0	0x004BCFF0	0x000003A8
+codepage-rebuild-latin1-4837d0	0x004837D0	0	0	0	0	0	0	0	0	0	0	0	0x004BCFF0	0x000001B5
+codepage-default-4839b0	0x004839B0	0	0	0
