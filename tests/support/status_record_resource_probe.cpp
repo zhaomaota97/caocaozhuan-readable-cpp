@@ -173,6 +173,14 @@ std::string run_vector(const Vector& vector) {
     status_record_dependencies().record_address_426aa8 =
         &record_address_callback;
     result = finish_status_record_selection_426abd();
+  } else if (vector.function == 0x00426AF3U) {
+    if (vector.type < 0x80U) {
+      set_differential_game_status_word(
+          0x0049cf68U + static_cast<std::uint32_t>(vector.type) * 0x40U +
+              0x28U,
+          vector.slot);
+    }
+    result = selected_status_record_is_active_426af3();
   } else {
     return "unsupported";
   }

@@ -96,6 +96,7 @@ void* create_status_record_426db2(
 void initialize_status_record_slot_426c6a(
     std::uint16_t type, std::uint16_t slot) noexcept;
 std::uint32_t finish_status_record_selection_426abd() noexcept;
+std::uint32_t selected_status_record_is_active_426af3() noexcept;
 std::uint32_t create_status_record_with_fallback_428eb0(
     std::uint16_t identifier, std::uint16_t x, std::uint16_t y,
     std::uint16_t field_08, std::uint16_t field_0a,

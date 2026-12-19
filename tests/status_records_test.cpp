@@ -469,6 +469,16 @@ int main() {
   check(finish_status_record_selection_426abd() == 0xabcdef01U);
   check(selected_record_index == 0x1234U);
 
+  seed_record(12U, 0x1234U, 0x8000U, 0U, 0U, 0U);
+  set_selected_status_record_word_49cee4(12U);
+  check(selected_status_record_is_active_426af3() == 1U);
+  seed_record(12U, 0x1234U, 0U, 0U, 0U, 0U);
+  check(selected_status_record_is_active_426af3() == 0U);
+  set_selected_status_record_word_49cee4(0xffffU);
+  check(selected_status_record_is_active_426af3() == 0U);
+  set_selected_status_record_word_49cee4(0x0123U);
+  check(selected_status_record_is_active_426af3() == 0U);
+
   status_record_dependencies().reset_resource_4032b0 =
       &scripted_resource_reset;
   status_record_dependencies().open_resource_41fb35 =

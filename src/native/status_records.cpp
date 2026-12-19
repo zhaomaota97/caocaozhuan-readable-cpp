@@ -412,6 +412,15 @@ std::uint32_t finish_status_record_selection_426abd() noexcept {
   return dependencies.record_address_426aa8(selected);
 }
 
+std::uint32_t selected_status_record_is_active_426af3() noexcept {
+  const auto selected = game_status_snapshot().selected_word_49cee4;
+  if (selected == 0xffffU) return 0U;
+  (void)finish_status_record_selection_426abd();
+  if (selected >= kRecordCount) return 0U;
+  return (field_u16_418e50(status_record_object_426aa8(selected)) & 0x8000U)
+      != 0U ? 1U : 0U;
+}
+
 void set_differential_status_base_record(
     std::uint16_t index, std::uint16_t marker,
     std::uint16_t x, std::uint16_t y) noexcept {

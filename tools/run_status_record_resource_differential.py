@@ -19,6 +19,7 @@ const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 const imageBase = 0x400000;
 const keepAlive = [];
 const mapBuffer = Memory.alloc(0x3c000);
+const records = moduleBase.add(0x49CF68 - imageBase);
 const selectedWord = moduleBase.add(0x49CEE4 - imageBase);
 const resourceSelection = moduleBase.add(0x48BAEC - imageBase);
 let events = [];
@@ -169,7 +170,9 @@ const initializeSlot = new NativeFunction(
     at(0x426C6A), 'void', ['uint', 'uint'], 'mscdecl');
 const finishSelection = new NativeFunction(
     at(0x426ABD), 'pointer', [], 'mscdecl');
-keepAlive.push(initializeSlot, finishSelection);
+const checkSelection = new NativeFunction(
+    at(0x426AF3), 'uint', [], 'mscdecl');
+keepAlive.push(initializeSlot, finishSelection, checkSelection);
 
 function seed(vector) {
   events = [];
@@ -193,6 +196,12 @@ function run(vector) {
       addressInstalled = true;
     }
     result = finishSelection().toUInt32();
+  } else if (vector.function === 0x00426AF3) {
+    for (let index = 0; index < 0x2000; index++)
+      records.add(index).writeU8(0);
+    if (vector.type < 0x80)
+      records.add(vector.type * 0x40 + 0x28).writeU16(vector.slot);
+    result = checkSelection();
   } else {
     throw new Error('unsupported function ' + hex32(vector.function));
   }
@@ -318,7 +327,7 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x00426C6A', '0x00426ABD'],
+            'functions': ['0x00426C6A', '0x00426ABD', '0x00426AF3'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} status record resource traces match')
     print('output sha256: ' + output_digest)

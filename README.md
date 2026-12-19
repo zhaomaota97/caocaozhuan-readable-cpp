@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand one hundred sixty-two of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,873
+One thousand one hundred sixty-three of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,872
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -184,14 +184,15 @@ identifier and template bounds, and the field-`0x30` state-four predicate.
 Each row compares the complete 8,192-byte record region, 15 state bytes, 15 age
 bytes, the four-entry `0x38`-byte base table, selected word and ordered
 dependency-call trace.
-The status-record resource suite executes the real slot-initialization and
-selection-finish routines. Seven vectors compare the ordered reset, container,
+The status-record resource suite executes the real slot-initialization,
+selection-finish and selected-record validity routines. Eleven vectors compare the ordered reset, container,
 resource-open, two decode destinations, close, two reverse row-copy operations
 and destructor call stream against the native executable. Each map vector also
 hashes the complete 245,760-byte slot buffer, including 16-bit index truncation,
 16-bit slot multiplication and the resulting 32-bit container offset. Selection
 vectors compare the returned native record address and the `0xFFFF` to `0x80`
-fallback.
+fallback, while four validity vectors cover active, inactive, unselected and
+out-of-range selected words.
 The five-function timing chain `0x00403340`, `0x0042C45F`, `0x0042C479`,
 `0x0042F7F0` and `0x0042C4E0` now matches deterministic tick and pump traces,
 including the native signed comparison and second tick sample.
