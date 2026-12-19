@@ -1,0 +1,204 @@
+#include <caocao/native/cursor_lifecycle.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/window_state.hpp>
+
+#include <array>
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <string>
+
+namespace {
+
+using namespace caocao::native;
+
+struct Vector {
+  std::string name;
+  std::uint32_t function;
+  std::uint32_t variant;
+};
+
+std::string events;
+std::array<void*, 24> cursor_table{};
+
+std::uint32_t parse_hex(const std::string& value) {
+  return static_cast<std::uint32_t>(std::stoul(value, nullptr, 0));
+}
+
+std::string hex32(std::uint32_t value) {
+  std::ostringstream output;
+  output << std::hex << std::setfill('0') << std::setw(8) << value;
+  return output.str();
+}
+
+std::uint32_t read_u32(const std::uint8_t* object,
+                       std::size_t offset) {
+  std::uint32_t value = 0;
+  std::memcpy(&value, object + offset, sizeof(value));
+  return value;
+}
+
+void write_u32(std::uint8_t* object, std::size_t offset,
+               std::uint32_t value) {
+  std::memcpy(object + offset, &value, sizeof(value));
+}
+
+std::uint32_t fnv1a(const std::uint8_t* bytes, std::size_t size) {
+  std::uint32_t hash = 2166136261U;
+  for (std::size_t index = 0; index < size; ++index) {
+    hash ^= bytes[index];
+    hash *= 16777619U;
+  }
+  return hash;
+}
+
+void append_event(const std::string& event) {
+  if (!events.empty()) events.push_back('/');
+  events += event;
+}
+
+std::int32_t __stdcall probe_show_cursor(std::int32_t show) noexcept {
+  append_event("show:" + hex32(static_cast<std::uint32_t>(show)));
+  return show + 7;
+}
+
+Vector current_vector{};
+
+std::int32_t __stdcall probe_get_cursor_position_for_current(
+    void* point) noexcept {
+  const auto x = 0x1200U + current_vector.variant * 7U;
+  const auto y = 0x2300U + current_vector.variant * 11U;
+  auto* values = static_cast<std::uint8_t*>(point);
+  write_u32(values, 0, x);
+  write_u32(values, 4, y);
+  append_event("cursor:" + hex32(x) + ":" + hex32(y));
+  return 1;
+}
+
+std::int32_t __stdcall probe_client_to_screen(
+    void* window, void* point) noexcept {
+  auto* values = static_cast<std::uint8_t*>(point);
+  const auto x = static_cast<std::int32_t>(read_u32(values, 0));
+  const auto y = static_cast<std::int32_t>(read_u32(values, 4));
+  append_event("client:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))) + ":" +
+      hex32(static_cast<std::uint32_t>(x)) + ":" +
+      hex32(static_cast<std::uint32_t>(y)));
+  write_u32(values, 0, static_cast<std::uint32_t>(
+      x + 0x20 + static_cast<std::int32_t>(current_vector.variant)));
+  write_u32(values, 4, static_cast<std::uint32_t>(
+      y - 0x10 - static_cast<std::int32_t>(current_vector.variant)));
+  return 1;
+}
+
+std::int32_t __stdcall probe_set_cursor_position(
+    std::int32_t x, std::int32_t y) noexcept {
+  append_event("setpos:" + hex32(static_cast<std::uint32_t>(x)) + ":" +
+               hex32(static_cast<std::uint32_t>(y)));
+  return 1;
+}
+
+void* __stdcall probe_set_cursor(void* cursor) noexcept {
+  append_event("setcursor:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(cursor))));
+  return cursor;
+}
+
+void* __stdcall probe_active_window() noexcept {
+  const auto handle = 0x60001000U + current_vector.variant * 4U;
+  append_event("active:" + hex32(handle));
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(handle));
+}
+
+Vector parse_vector(const std::string& line) {
+  std::array<std::string, 3> fields;
+  std::size_t start = 0;
+  for (std::size_t index = 0; index < fields.size(); ++index) {
+    const auto end = line.find('\t', start);
+    fields[index] = line.substr(
+        start, end == std::string::npos ? std::string::npos : end - start);
+    start = end == std::string::npos ? line.size() : end + 1U;
+  }
+  return {fields[0], parse_hex(fields[1]), parse_hex(fields[2])};
+}
+
+std::string run_vector(const Vector& vector) {
+  current_vector = vector;
+  events.clear();
+  for (std::size_t index = 0; index < cursor_table.size(); ++index) {
+    cursor_table[index] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+        0x70000000U + index * 0x100U + vector.variant));
+  }
+  cursor_lifecycle_dependencies().cursor_table = cursor_table.data();
+  mouse_input_dependencies() = {
+      &probe_show_cursor,
+      &probe_set_cursor_position,
+      &probe_set_cursor,
+  };
+  set_get_cursor_position_entry(&probe_get_cursor_position_for_current);
+  set_client_to_screen_entry(&probe_client_to_screen);
+  set_get_active_window_entry(&probe_active_window);
+
+  std::array<std::uint8_t, 0x40> object{};
+  for (std::size_t index = 0; index < object.size(); ++index) {
+    object[index] = static_cast<std::uint8_t>(
+        index * 19U + 5U + vector.variant * 31U);
+  }
+
+  if (vector.function == 0x00426066U || vector.function == 0x0042608CU) {
+    write_u32(object.data(), 0x08,
+              vector.variant == 0 ? 0U : 0x12345678U);
+  } else if (vector.function == 0x004260B2U) {
+    write_u32(object.data(), 0x28, 0x11110000U + vector.variant);
+    write_u32(object.data(), 0x2c, 0x22220000U + vector.variant);
+    write_u32(object.data(), 0x30, 0x33330000U + vector.variant);
+    write_u32(object.data(), 0x34, 0x44440000U + vector.variant);
+  } else if (vector.function == 0x004262E3U) {
+    const auto active = 0x60001000U + vector.variant * 4U;
+    write_u32(object.data(), 0x00,
+              vector.variant == 2 ? active + 4U : active);
+    write_u32(object.data(), 0x0c, vector.variant == 1 ? 17U : 0U);
+  }
+
+  if (vector.function == 0x00426066U) {
+    show_tracker_cursor_426066(object.data());
+  } else if (vector.function == 0x0042608CU) {
+    hide_tracker_cursor_42608c(object.data());
+  } else if (vector.function == 0x004260B2U) {
+    update_mouse_button_state_4260b2(
+        object.data(), 0x11223344U + vector.variant * 3U,
+        0x200 + static_cast<std::int32_t>(vector.variant),
+        0x55667788U + vector.variant * 5U);
+  } else if (vector.function == 0x00426241U) {
+    const NativeWindowPoint point{
+        static_cast<std::int32_t>(0x0456U + vector.variant * 13U),
+        static_cast<std::int32_t>(0x0789U + vector.variant * 17U)};
+    position_cursor_from_client_point_426241(
+        object.data(), reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            0x50002000U + vector.variant * 4U)), &point);
+  } else if (vector.function == 0x004262E3U) {
+    apply_active_window_cursor_4262e3(object.data());
+  }
+
+  return std::string("case=") + vector.name +
+         " result=00000000"
+         " hash=" + hex32(fnv1a(object.data(), object.size())) +
+         " events=" + events;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (argc != 2) return 2;
+  std::ifstream stream(argv[1]);
+  if (!stream) return 3;
+  std::string line;
+  std::getline(stream, line);
+  while (std::getline(stream, line)) {
+    if (!line.empty()) std::cout << run_vector(parse_vector(line)) << '\n';
+  }
+  return 0;
+}

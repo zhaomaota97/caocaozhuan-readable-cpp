@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+import threading
+from pathlib import Path
+
+import frida
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'mouse_input.tsv'
+REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
+
+FRIDA_SOURCE = r'''
+const vectors = __VECTORS__;
+const keepAlive = [];
+const moduleBase = Process.getModuleByName('Ekd5.exe').base;
+let currentVector = null;
+let events = '';
+
+function address(rva) { return moduleBase.add(rva - 0x400000); }
+function hex32(value) {
+  return (value >>> 0).toString(16).padStart(8, '0');
+}
+function appendEvent(text) {
+  if (events.length !== 0) events += '/';
+  events += text;
+}
+
+function muteNativeAudioImports() {
+  const noAudio = new NativeCallback(() => 0, 'int', [], 'mscdecl');
+  const noSound = new NativeCallback(
+      () => 0, 'int', ['pointer', 'uint'], 'stdcall');
+  const noMci = new NativeCallback(
+      () => 0, 'int', ['uint', 'uint', 'uint', 'uint'], 'stdcall');
+  keepAlive.push(noAudio, noSound, noMci);
+  const headers = moduleBase.add(moduleBase.add(0x3c).readU32()).add(4);
+  const importDirectory = headers.add(20).add(0x60 + 8);
+  for (let descriptor = moduleBase.add(importDirectory.readU32()); ;
+       descriptor = descriptor.add(20)) {
+    const nameRva = descriptor.add(12).readU32();
+    if (nameRva === 0) break;
+    const dll = moduleBase.add(nameRva).readUtf8String().toLowerCase();
+    if (dll !== 'winmm.dll' && dll !== 'koeicda.dll') continue;
+    const lookupRva = descriptor.readU32();
+    const firstThunkRva = descriptor.add(16).readU32();
+    const lookup = moduleBase.add(lookupRva !== 0 ? lookupRva : firstThunkRva);
+    const iat = moduleBase.add(firstThunkRva);
+    for (let index = 0; ; index += 1) {
+      if (lookup.add(index * 4).readU32() === 0) break;
+      iat.add(index * 4).writePointer(
+          dll === 'winmm.dll' ? noSound : noMci);
+    }
+  }
+}
+
+muteNativeAudioImports();
+
+const showCursor = new NativeCallback(show => {
+  appendEvent('show:' + hex32(show));
+  return show + 7;
+}, 'int', ['int'], 'stdcall');
+
+const getCursorPosition = new NativeCallback(point => {
+  const x = (0x1200 + currentVector.variant * 7) | 0;
+  const y = (0x2300 + currentVector.variant * 11) | 0;
+  point.writeS32(x);
+  point.add(4).writeS32(y);
+  appendEvent('cursor:' + hex32(x) + ':' + hex32(y));
+  return 1;
+}, 'int', ['pointer'], 'stdcall');
+
+const clientToScreen = new NativeCallback((window, point) => {
+  const x = point.readS32();
+  const y = point.add(4).readS32();
+  appendEvent('client:' + hex32(window.toUInt32()) + ':' +
+              hex32(x) + ':' + hex32(y));
+  point.writeS32(x + 0x20 + currentVector.variant);
+  point.add(4).writeS32(y - 0x10 - currentVector.variant);
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+
+const setCursorPosition = new NativeCallback((x, y) => {
+  appendEvent('setpos:' + hex32(x) + ':' + hex32(y));
+  return 1;
+}, 'int', ['int', 'int'], 'stdcall');
+
+const setCursor = new NativeCallback(cursor => {
+  appendEvent('setcursor:' + hex32(cursor.toUInt32()));
+  return cursor;
+}, 'pointer', ['pointer'], 'stdcall');
+
+const activeWindow = new NativeCallback(() => {
+  const handle = (0x60001000 + currentVector.variant * 4) >>> 0;
+  appendEvent('active:' + hex32(handle));
+  return ptr(handle);
+}, 'pointer', [], 'stdcall');
+
+keepAlive.push(showCursor, getCursorPosition, clientToScreen,
+               setCursorPosition, setCursor, activeWindow);
+
+function replaceSlot(rva, callback) {
+  const slot = address(rva);
+  Memory.protect(slot, 4, 'rw-');
+  slot.writePointer(callback);
+}
+
+replaceSlot(0x486260, activeWindow);
+replaceSlot(0x486268, getCursorPosition);
+replaceSlot(0x48626c, showCursor);
+replaceSlot(0x486270, setCursorPosition);
+replaceSlot(0x486294, setCursor);
+replaceSlot(0x486320, clientToScreen);
+
+const functions = {};
+for (const vector of vectors) {
+  if (functions[vector.function] !== undefined) continue;
+  if (vector.function === 0x00426066 || vector.function === 0x0042608c ||
+      vector.function === 0x004262e3) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void', ['pointer'], 'thiscall');
+  } else if (vector.function === 0x004260b2) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void',
+        ['pointer', 'uint', 'int', 'uint'], 'thiscall');
+  } else {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void',
+        ['pointer', 'pointer', 'pointer'], 'thiscall');
+  }
+}
+keepAlive.push(...Object.values(functions));
+
+const cursorTable = address(0x497ff0);
+
+function fnv1a(pointer, size) {
+  let hash = 2166136261 >>> 0;
+  for (let index = 0; index < size; index += 1) {
+    hash = Math.imul(hash ^ pointer.add(index).readU8(), 16777619) >>> 0;
+  }
+  return hash;
+}
+
+function seedObject(pointer, variant) {
+  for (let index = 0; index < 0x40; index += 1) {
+    pointer.add(index).writeU8((index * 19 + 5 + variant * 31) & 0xff);
+  }
+}
+
+function run(vector) {
+  currentVector = vector;
+  events = '';
+  const object = Memory.alloc(0x40);
+  const point = Memory.alloc(8);
+  seedObject(object, vector.variant);
+  for (let index = 0; index < 24; index += 1) {
+    cursorTable.add(index * 4).writeU32(
+        (0x70000000 + index * 0x100 + vector.variant) >>> 0);
+  }
+
+  if (vector.function === 0x00426066 || vector.function === 0x0042608c) {
+    object.add(8).writeU32(vector.variant === 0 ? 0 : 0x12345678);
+  } else if (vector.function === 0x004260b2) {
+    object.add(0x28).writeU32((0x11110000 + vector.variant) >>> 0);
+    object.add(0x2c).writeU32((0x22220000 + vector.variant) >>> 0);
+    object.add(0x30).writeU32((0x33330000 + vector.variant) >>> 0);
+    object.add(0x34).writeU32((0x44440000 + vector.variant) >>> 0);
+  } else if (vector.function === 0x004262e3) {
+    const active = (0x60001000 + vector.variant * 4) >>> 0;
+    object.writeU32(vector.variant === 2 ? (active + 4) >>> 0 : active);
+    object.add(0x0c).writeU32(vector.variant === 1 ? 17 : 0);
+  }
+
+  if (vector.function === 0x00426066 ||
+      vector.function === 0x0042608c ||
+      vector.function === 0x004262e3) {
+    functions[vector.function](object);
+  } else if (vector.function === 0x004260b2) {
+    functions[vector.function](
+        object, (0x11223344 + vector.variant * 3) >>> 0,
+        0x200 + vector.variant, (0x55667788 + vector.variant * 5) >>> 0);
+  } else if (vector.function === 0x00426241) {
+    point.writeU32((0x0456 + vector.variant * 13) >>> 0);
+    point.add(4).writeU32((0x0789 + vector.variant * 17) >>> 0);
+    functions[vector.function](
+        object, ptr((0x50002000 + vector.variant * 4) >>> 0), point);
+  }
+
+  return 'case=' + vector.name +
+      ' result=' + hex32(0) +
+      ' hash=' + hex32(fnv1a(object, 0x40)) +
+      ' events=' + events;
+}
+
+setImmediate(() => {
+  try {
+    send({rows: vectors.map(run), done: true});
+  } catch (error) {
+    send({error: String(error && error.stack || error)});
+  }
+});
+'''
+
+def load_vectors(path):
+  with path.open(newline='', encoding='utf-8') as stream:
+    rows = list(csv.DictReader(stream, delimiter=chr(9)))
+  return [{
+      'name': row['name'],
+      'function': int(row['function'], 0),
+      'variant': int(row['variant'], 0),
+  } for row in rows]
+
+
+def reference_digest():
+  modules = json.loads(REFERENCE_MODULES.read_text(encoding='utf-8'))
+  return next(module['sha256'] for module in modules['modules']
+              if module['file'] == 'Ekd5.exe')
+
+
+def sha256(path):
+  digest = hashlib.sha256()
+  with Path(path).open('rb') as stream:
+    for block in iter(lambda: stream.read(1024 * 1024), b''):
+      digest.update(block)
+  return digest.hexdigest()
+
+
+def run_native(vectors, executable, cwd):
+  finished = threading.Event()
+  result = []
+  errors = []
+
+  def on_message(message, _data):
+    if message.get('type') == 'error':
+      errors.append(message.get('stack') or
+                    message.get('description', 'native worker failed'))
+      finished.set()
+    elif message.get('type') == 'send':
+      payload = message.get('payload', {})
+      if 'error' in payload:
+        errors.append(payload['error'])
+        finished.set()
+      elif payload.get('done'):
+        result.extend(payload.get('rows', []))
+        finished.set()
+
+  source = FRIDA_SOURCE.replace(
+      '__VECTORS__', json.dumps(vectors, separators=(',', ':')))
+  device = frida.get_local_device()
+  pid = device.spawn([str(executable)], cwd=str(cwd), stdio='pipe')
+  session = None
+  try:
+    session = device.attach(pid)
+    script = session.create_script(source)
+    script.on('message', on_message)
+    script.load()
+    if not finished.wait(45):
+      raise RuntimeError('mouse input worker produced no snapshot')
+    if errors:
+      raise RuntimeError(errors[0])
+    return result
+  finally:
+    if session is not None:
+      session.detach()
+    try:
+      device.kill(pid)
+    except frida.ProcessNotFoundError:
+      pass
+
+
+def main():
+  parser = argparse.ArgumentParser()
+  parser.add_argument('--exe', type=Path, required=True)
+  parser.add_argument('--working-directory', type=Path)
+  parser.add_argument('--cxx-probe', type=Path, required=True)
+  parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+  parser.add_argument('--output', type=Path)
+  args = parser.parse_args()
+
+  executable = args.exe.resolve()
+  cwd = (args.working_directory or executable.parent).resolve()
+  probe = args.cxx_probe.resolve()
+  vectors_path = args.vectors.resolve()
+  vectors = load_vectors(vectors_path)
+  digest = sha256(executable)
+  if digest != reference_digest():
+    raise ValueError('Ekd5.exe digest does not match the reference manifest')
+
+  native_rows = run_native(vectors, executable, cwd)
+  completed = subprocess.run(
+      [str(probe), str(vectors_path)], check=True,
+      capture_output=True, text=True, encoding='utf-8')
+  cxx_rows = completed.stdout.splitlines()
+  if cxx_rows != native_rows:
+    for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):
+      if expected != actual:
+        print(f'mismatch at row {index}: C++={expected!r} native={actual!r}')
+        break
+    if len(cxx_rows) != len(native_rows):
+      print(f'row count mismatch: C++={len(cxx_rows)} native={len(native_rows)}')
+    return 1
+
+  output_digest = hashlib.sha256(
+      (chr(10).join(cxx_rows) + chr(10)).encode('utf-8')).hexdigest()
+  if args.output:
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps({
+        'schemaVersion': 1,
+        'suite': 'mouse-input',
+        'nativeImage': 'Ekd5.exe',
+        'nativeImageSha256': digest,
+        'cxxProbeSha256': sha256(probe),
+        'vectorCount': len(vectors),
+        'outputSha256': output_digest,
+        'functions': ['0x00426066', '0x0042608C', '0x004260B2',
+                      '0x00426241', '0x004262E3'],
+    }, indent=2) + chr(10), encoding='utf-8')
+  print(f'PASS: {len(vectors)} mouse input traces match')
+  print('output sha256: ' + output_digest)
+  return 0
+
+
+if __name__ == '__main__':
+  raise SystemExit(main())

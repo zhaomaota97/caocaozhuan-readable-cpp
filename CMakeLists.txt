@@ -53,6 +53,7 @@ add_library(caocao_core
   src/native/mci_audio.cpp
   src/native/memory_copy.cpp
   src/native/menu_state.cpp
+  src/native/mouse_input.cpp
   src/native/native_object.cpp
   src/native/object_lifecycle.cpp
   src/native/palette_blend.cpp
@@ -227,6 +228,9 @@ if(BUILD_TESTING)
 
   add_executable(window_hit_probe tests/support/window_hit_probe.cpp)
   target_link_libraries(window_hit_probe PRIVATE caocao_core)
+
+  add_executable(mouse_input_probe tests/support/mouse_input_probe.cpp)
+  target_link_libraries(mouse_input_probe PRIVATE caocao_core)
 
   add_executable(character_glyph_test tests/character_glyph_test.cpp)
   target_link_libraries(character_glyph_test PRIVATE caocao_core)
