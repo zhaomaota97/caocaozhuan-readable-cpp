@@ -156,6 +156,10 @@ if(BUILD_TESTING)
 
     add_executable(startup_heap_probe tests/support/startup_heap_probe.cpp)
     target_link_libraries(startup_heap_probe PRIVATE caocao_core)
+
+    add_executable(exception_raise_probe
+      tests/support/exception_raise_probe.cpp)
+    target_link_libraries(exception_raise_probe PRIVATE caocao_core)
   endif()
 
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)

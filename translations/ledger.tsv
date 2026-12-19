@@ -445,6 +445,7 @@ address	state	source	behaviour
 0x00480FF0	differential-verified	src/native/game_globals.cpp	Exchange global 0x4BCC48 and return its previous value
 0x00480FE0	differential-verified	src/native/startup_heap.cpp	Allocate through the private heap with retry enabled
 0x00481020	differential-verified	src/native/startup_heap.cpp	Free a private heap block through the native one-argument wrapper
+0x00481030	differential-verified	src/native/runtime_primitives.cpp	Raise the native noncontinuable MSVC C++ exception with object and type metadata
 0x00481080	differential-verified	src/native/startup_heap.cpp	Append a dword to the startup heap vector and grow its native capacity by 16 bytes
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays

@@ -2,6 +2,11 @@
 
 #include <cstddef>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 
 std::uint32_t native_strlen_4813c0(const char* text) noexcept {
@@ -41,6 +46,14 @@ void* native_memset_480b30(
     bytes[index] = byte_value;
   }
   return destination;
+}
+
+void raise_cpp_exception_481030(
+    std::uint32_t object, std::uint32_t type_info) noexcept {
+  ULONG_PTR arguments[3] = {
+      0x19930520U, static_cast<ULONG_PTR>(object),
+      static_cast<ULONG_PTR>(type_info)};
+  ::RaiseException(0xE06D7363U, EXCEPTION_NONCONTINUABLE, 3, arguments);
 }
 
 }  // namespace caocao::native

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "suite": "exception-raise",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "1f7d5364735b7ce660fbb8a59c02e66f60c5680125016b558dd6325dd1d70265",
+  "outputSha256": "d76704e9b58862789542ff728e279273840e147d580db4949685c3e81cd692f3",
+  "functions": [
+    "0x00481030"
+  ]
+}

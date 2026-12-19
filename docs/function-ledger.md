@@ -96,6 +96,7 @@
 | `0x00481000` | Dispatch the optional heap retry callback and return one on success | `retry_heap_allocation_481000` | `differential-verified` |
 | `0x00480FE0` | Allocate through the private heap with retry enabled | `allocate_heap_block_480fe0` | `differential-verified` |
 | `0x00481020` | Free a private heap block through the native one-argument wrapper | `free_heap_block_481020` | `differential-verified` |
+| `0x00481030` | Raise the noncontinuable MSVC C++ exception with object and type metadata | `raise_cpp_exception_481030` | `differential-verified` |
 | `0x00481080` | Append a dword to the startup heap vector and grow capacity by 16 bytes | `append_heap_vector_481080` | `differential-verified` |
 | `0x00481100` | Convert the nullable vector append result into zero or minus one | `append_heap_vector_boolean_481100` | `differential-verified` |
 | `0x00482890` | Allocate with the global private-heap retry flag | `allocate_heap_block_482890` | `differential-verified` |
