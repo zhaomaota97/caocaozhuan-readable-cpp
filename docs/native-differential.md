@@ -873,3 +873,20 @@ python tools\run_neighbor_coordinates_differential.py `
 
 The suite passes with output SHA-256
 `d007b3df5d71f67e6e79f7e90eb53a802028c0e2d47e34f7c7624684d28e741e`.
+
+The direction-candidate suite isolates `0x00435BF2` with twelve snapshots. It
+replaces bounds, occupant and allegiance dependencies while exercising the real
+`0x00418CD0` coordinate-pair constructor. The vectors cover enemy, ally and
+unfiltered selection, empty tiles, out-of-bounds coordinates, input and filter
+low-byte masking, output cursor behavior and the exact dependency-call order:
+
+```powershell
+python tools\run_direction_candidate_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\direction_candidate_probe.exe `
+  --output verification\direction-candidate.json
+```
+
+The suite passes with output SHA-256
+`6cfd3c58a082fc1637d3528d4a58d8fbfdea0acf9e386f312cf01b67c07a75b2`.

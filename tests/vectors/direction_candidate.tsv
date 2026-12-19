@@ -1,0 +1,13 @@
+case	object_group	target_group	bounds	occupant	filter	first	second	result_offset	result_byte
+enemy_emit	01	00	01	05	00	01	02	01	05
+enemy_same_group_rejects	01	01	01	05	00	01	02	00	cc
+ally_emit	01	01	01	05	01	01	02	01	05
+ally_different_group_rejects	01	00	01	05	01	01	02	00	cc
+unfiltered_emit	01	00	01	05	02	01	02	01	05
+unknown_filter_rejects	01	00	01	05	03	01	02	00	cc
+empty_tile_rejects	01	00	01	ff	02	01	02	00	cc
+out_of_bounds_rejects	01	00	00	05	02	01	02	00	cc
+coordinate_low_byte_masks	01	00	01	05	02	100	1ff	01	05
+filter_low_byte_masks_enemy	01	01	01	05	100	01	02	00	cc
+filter_low_byte_masks_ally	01	01	01	05	101	01	02	01	05
+high_occupant_index	01	00	01	fe	02	03	04	01	fe

@@ -26,6 +26,8 @@ using ActionCandidateDirectionEntry = std::uint8_t* (__fastcall*)(
 using ActionCandidateMapDimensionEntry = std::uint8_t (*)() noexcept;
 using ActionCandidateCleanupRegistrationEntry =
     std::int32_t (*)(std::uint32_t) noexcept;
+using ActionCandidateBoundsEntry = std::uint32_t (__cdecl*)(
+    const std::uint8_t* position) noexcept;
 
 struct ActionCandidateDependencies {
   ActionCandidateExpansionEntry expand_neighbors;
@@ -37,6 +39,7 @@ struct ActionCandidateDependencies {
   ActionCandidateDirectionEntry add_direction_candidate;
   ActionCandidateMapDimensionEntry map_width;
   ActionCandidateMapDimensionEntry map_height;
+  ActionCandidateBoundsEntry within_bounds;
   ActionCandidateCleanupRegistrationEntry register_cleanup;
 };
 
@@ -56,6 +59,11 @@ std::uint8_t* __fastcall action_expand_candidates_435d06(
 std::uint8_t* __cdecl action_neighbor_coordinates_4359f5(
     const std::uint8_t* position, std::uint32_t direction) noexcept;
 void reset_neighbor_coordinate_scratch_4359f5() noexcept;
+
+std::uint8_t* __fastcall action_add_direction_candidate_435bf2(
+    const void* object, void* unused_edx, std::uint8_t first,
+    std::uint8_t second, std::uint8_t* output,
+    std::uint8_t filter) noexcept;
 
 std::uint8_t* __fastcall action_seed_candidates_435aad(
     const void* object, void* unused_edx, std::uint8_t unit,

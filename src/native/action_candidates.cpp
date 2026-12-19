@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
@@ -278,6 +279,11 @@ std::int32_t default_register_cleanup(std::uint32_t callback) noexcept {
   return append_heap_vector_boolean_481100(callback);
 }
 
+std::uint32_t default_within_bounds(
+    const std::uint8_t* position) noexcept {
+  return coordinate_within_global_limits_435cd1(position);
+}
+
 std::uint8_t default_map_width() noexcept {
   return *reinterpret_cast<const std::uint8_t*>(kMapWidth);
 }
@@ -322,9 +328,8 @@ bool __cdecl default_record_is_first_group(const void* record) noexcept {
 std::uint8_t* __fastcall default_add_direction_candidate(
     const void* object, void*, std::uint8_t first, std::uint8_t second,
     std::uint8_t* output, std::uint8_t filter) noexcept {
-  return reinterpret_cast<ActionCandidateDirectionEntry>(
-      static_cast<std::uintptr_t>(0x00435BF2U))(
-          object, nullptr, first, second, output, filter);
+  return action_add_direction_candidate_435bf2(
+      object, nullptr, first, second, output, filter);
 }
 
 std::uint8_t* __fastcall default_expand_neighbors(
@@ -346,6 +351,7 @@ constexpr ActionCandidateDependencies kDefaultDependencies = {
     &default_add_direction_candidate,
     &default_map_width,
     &default_map_height,
+    &default_within_bounds,
     &default_register_cleanup,
 };
 
@@ -386,6 +392,40 @@ std::uint8_t* __cdecl action_neighbor_coordinates_4359f5(
     neighbor_scratch_4b2c3c[0] = 0xFFU;
   }
   return neighbor_scratch_4b2c3c;
+}
+
+std::uint8_t* __fastcall action_add_direction_candidate_435bf2(
+    const void* object, void*, std::uint8_t first, std::uint8_t second,
+    std::uint8_t* output, std::uint8_t filter) noexcept {
+  std::uint8_t coordinates[2];
+  (void)set_configuration_pair(coordinates, first, second);
+  auto& hooks = action_candidate_dependencies();
+  if (!hooks.within_bounds(coordinates)) return output;
+
+  const auto occupant = hooks.tile_occupant(coordinates);
+  if (occupant == 0xFFU) return output;
+
+  const auto* const target = reinterpret_cast<const void*>(
+      static_cast<std::uintptr_t>(
+          kUnitRecordBase +
+          static_cast<std::uint32_t>(occupant) * kUnitRecordStride));
+  const auto normalized_filter = filter & 0xFFU;
+  if (normalized_filter == 0U) {
+    const auto same_group =
+        hooks.record_is_first_group(target) ==
+        hooks.record_is_first_group(object);
+    if (same_group) return output;
+  } else if (normalized_filter == 1U) {
+    const auto same_group =
+        hooks.record_is_first_group(target) ==
+        hooks.record_is_first_group(object);
+    if (!same_group) return output;
+  } else if (normalized_filter != 2U) {
+    return output;
+  }
+
+  *output = occupant;
+  return output + 1;
 }
 
 std::uint8_t* __fastcall action_expand_candidates_435d06(
