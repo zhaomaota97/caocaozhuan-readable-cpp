@@ -16,6 +16,7 @@ add_library(caocao_core
   src/native/pixel_operations.cpp
   src/native/runtime_primitives.cpp
   src/native/scalar_fields.cpp
+  src/native/startup_heap.cpp
   src/native/text_scanning.cpp
   src/native/trivial_calls.cpp
   src/native/text_layout_cursor.cpp
@@ -143,6 +144,15 @@ if(BUILD_TESTING)
   add_executable(exact_helpers_test tests/exact_helpers_test.cpp)
   target_link_libraries(exact_helpers_test PRIVATE caocao_core)
   add_test(NAME exact_helpers COMMAND exact_helpers_test)
+
+  if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+    add_executable(startup_heap_test tests/startup_heap_test.cpp)
+    target_link_libraries(startup_heap_test PRIVATE caocao_core)
+    add_test(NAME startup_heap COMMAND startup_heap_test)
+
+    add_executable(startup_heap_probe tests/support/startup_heap_probe.cpp)
+    target_link_libraries(startup_heap_probe PRIVATE caocao_core)
+  endif()
 
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)
   target_link_libraries(game_lookup_tables_test PRIVATE caocao_core)
