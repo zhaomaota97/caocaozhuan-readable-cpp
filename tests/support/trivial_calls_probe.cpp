@@ -1824,6 +1824,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       forward_fallback_return = vector.argument2;
       return {address, kU32, forward_nested_message_46ee94(
           self, vector.argument0, vector.argument1, vector.argument2)};
+    case 0x0046CFC3:
+      forward_fallback_return = vector.argument5;
+      return {address, kU32, static_cast<std::uint32_t>(
+          compare_via_context_46cfc3(
+              vector.argument0, vector.argument1,
+              static_cast<const std::uint32_t*>(argument_buffers[2])))};
     case 0x00403380:
       repeat_callback_403380(
           vector.argument0, vector.argument1,
@@ -2079,6 +2085,22 @@ int main(int argc, char** argv) {
       std::memcpy(object.data() + nested_offset, &nested_table,
                   sizeof(nested_table));
     }
+    if (vector.address == 0x0046CFC3U) {
+      if (vector.argument_buffer_sizes[2] < 12U) return 3;
+      std::memset(object.data() + 0x60, 0, 0x18);
+      const auto method = reinterpret_cast<std::uintptr_t>(
+          &record_forward_fallback_probe);
+      std::memcpy(fake_vtable.data() + 0x1c, &method, sizeof(method));
+      const auto table = reinterpret_cast<std::uintptr_t>(fake_vtable.data());
+      std::memcpy(object.data(), &table, sizeof(table));
+      auto* const context =
+          reinterpret_cast<std::uint32_t*>(argument_buffers[2].data());
+      const auto self = static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(object.data()));
+      std::memcpy(context, &self, sizeof(self));
+      std::memcpy(context + 1, &vector.argument3, sizeof(vector.argument3));
+      std::memcpy(context + 2, &vector.argument4, sizeof(vector.argument4));
+    }
     if (vector.address == 0x00480580U) {
       callback_count_480580 = 0;
       caocao::native::set_callback_480580(&callback_480580);
@@ -2104,6 +2126,10 @@ int main(int argc, char** argv) {
       const auto nested_offset = vector.address == 0x0046EE94U ? 0x0cU : 0x24U;
       std::memset(object.data() + nested_offset, 0,
                   sizeof(std::uint32_t));
+    }
+    if (vector.address == 0x0046CFC3U) {
+      std::memset(object.data(), 0, sizeof(std::uint32_t));
+      std::memset(argument_buffers[2].data(), 0, sizeof(std::uint32_t));
     }
     std::uint32_t indirect_argument0_offset_after_call = 0xffffffffU;
     if (has_indirect_argument0) {

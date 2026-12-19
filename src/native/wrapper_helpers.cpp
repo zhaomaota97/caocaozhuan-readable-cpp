@@ -438,6 +438,35 @@ std::uint32_t forward_nested_message_46ee94(
   return forward_nested_message(object, 0x0cU, message, wparam, lparam);
 }
 
+std::int32_t compare_via_context_46cfc3(
+    std::uint32_t first, std::uint32_t second,
+    const std::uint32_t* context) noexcept {
+  std::uint32_t object_pointer = 0;
+  std::uint32_t reverse = 0;
+  std::uint32_t third = 0;
+  std::memcpy(&object_pointer, context, sizeof(object_pointer));
+  std::memcpy(&reverse, context + 1, sizeof(reverse));
+  std::memcpy(&third, context + 2, sizeof(third));
+  void* const object = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(object_pointer));
+
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + 0x1cU),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  std::uint32_t result = call_thiscall_u32x3_return_raw(
+      reinterpret_cast<void*>(method_address), object, first, second, third);
+#else
+  const auto method = reinterpret_cast<std::uint32_t (*)(
+      void*, std::uint32_t, std::uint32_t, std::uint32_t)>(method_address);
+  std::uint32_t result = method(object, first, second, third);
+#endif
+  if (reverse != 0U) result = 0U - result;
+  return static_cast<std::int32_t>(result);
+}
+
 void decrement_and_dispatch_463e95(void* object) noexcept {
   auto& counter = *reinterpret_cast<std::uint32_t*>(
       static_cast<std::uint8_t*>(object) + 0x20U);

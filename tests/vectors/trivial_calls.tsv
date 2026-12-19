@@ -2251,3 +2251,7 @@ nested-forward-inner-nonzero-46eb1a	0x0046EB1A	0x21	0x22334455	0x66778899
 nested-forward-inner-zero-46eb1a	0x0046EB1A	0x21	0	0x66778899
 nested-forward-inner-nonzero-46ee94	0x0046EE94	0x22	0x33445566	0x778899aa
 nested-forward-inner-zero-46ee94	0x0046EE94	0x22	0	0x778899aa
+context-compare-forward-46cfc3	0x0046CFC3	0x11223344	0x55667788	0	0	0	0	0	12	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0x01020304	0x00000005
+context-compare-reverse-5-46cfc3	0x0046CFC3	0x11223344	0x55667788	0	0	0	0	0	12	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0x01020304	0x00000005
+context-compare-reverse-min-46cfc3	0x0046CFC3	0x11223344	0x55667788	0	0	0	0	0	12	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0x01020304	0x80000000
+context-compare-forward-all-ones-46cfc3	0x0046CFC3	0x11223344	0x55667788	0	0	0	0	0	12	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0xFFFFFFFF	0xFFFFFFFF

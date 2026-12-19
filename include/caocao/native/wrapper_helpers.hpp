@@ -84,6 +84,9 @@ std::uint32_t forward_nested_message_46eb1a(
 std::uint32_t forward_nested_message_46ee94(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
+std::int32_t compare_via_context_46cfc3(
+    std::uint32_t first, std::uint32_t second,
+    const std::uint32_t* context) noexcept;
 void decrement_and_dispatch_463e95(void* object) noexcept;
 void store_and_dispatch_464d2b(
     void* object, std::uint32_t value, std::uint32_t preserve_value) noexcept;

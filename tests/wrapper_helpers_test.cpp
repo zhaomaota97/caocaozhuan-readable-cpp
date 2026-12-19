@@ -478,6 +478,32 @@ int main() {
   }
 
   object.fill(0);
+  std::memcpy(vtable.data() + 0x1c, &forward_fallback_method,
+              sizeof(forward_fallback_method));
+  const auto compare_table = reinterpret_cast<std::uintptr_t>(vtable.data());
+  std::memcpy(object.data(), &compare_table, sizeof(compare_table));
+  std::array<std::uint32_t, 3> compare_context = {
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(object.data())),
+      0U, 0x01020304U};
+  forward_fallback_calls = 0;
+  forward_fallback_return = 5U;
+  expect_equal(static_cast<std::uint32_t>(compare_via_context_46cfc3(
+                   0x11223344U, 0x55667788U, compare_context.data())),
+               5U);
+  expect_equal(forward_fallback_calls, 1U);
+  expect_equal(forward_fallback_first, 0x11223344U);
+  expect_equal(forward_fallback_second, 0x55667788U);
+  expect_equal(forward_fallback_third, 0x01020304U);
+  compare_context[1] = 1U;
+  expect_equal(static_cast<std::uint32_t>(compare_via_context_46cfc3(
+                   0x11223344U, 0x55667788U, compare_context.data())),
+               0xfffffffbU);
+  forward_fallback_return = 0x80000000U;
+  expect_equal(static_cast<std::uint32_t>(compare_via_context_46cfc3(
+                   0x11223344U, 0x55667788U, compare_context.data())),
+               0x80000000U);
+
+  object.fill(0);
   const auto decrement_method = reinterpret_cast<std::uintptr_t>(
       &record_decrement_callback);
   std::memcpy(vtable.data() + 0x40, &decrement_method,
