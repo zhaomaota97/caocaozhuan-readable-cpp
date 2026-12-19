@@ -890,3 +890,20 @@ python tools\run_direction_candidate_differential.py `
 
 The suite passes with output SHA-256
 `6cfd3c58a082fc1637d3528d4a58d8fbfdea0acf9e386f312cf01b67c07a75b2`.
+
+The action-record suite isolates `0x0043E3F0` and `0x0043E4D6` with thirteen
+native snapshots. It replaces the action-record byte reader and unit-field
+reader to verify the selected `0x48`-byte record address, the complete `0x73`
+record scan order, first-match behavior, the inclusive `0x72` boundary, and the
+assembly-proven EAX high bits that Ghidra's narrow return types do not retain:
+
+```powershell
+python tools\run_action_records_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_records_probe.exe `
+  --output verification\action-records.json
+```
+
+The suite passes with output SHA-256
+`ddabdff80f6150500ab910441616d3fa058005625f9c5ad75b83f03f8c254554`.

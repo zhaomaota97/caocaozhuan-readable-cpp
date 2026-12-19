@@ -233,6 +233,8 @@ address	state	source	behaviour
 0x00455D83	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x00
 0x0045F670	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x00
 0x0044F8F0	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x4B0758
+0x0043E3F0	differential-verified	src/native/action_records.cpp	Select the 0x48-byte action record from the caller's 32-bit index and return its offset 0x2C byte while retaining the selection pointer bits in upper EAX
+0x0043E4D6	differential-verified	src/native/action_records.cpp	Scan all 0x73 unit records for the first matching 32-bit field, return the index and matched high EAX bits, or return 0xFF when absent
 0x00472860	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x486940
 0x00472870	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x486968
 0x0047B340	differential-verified	src/native/exact_helpers.cpp	Return constant native address 0x486950

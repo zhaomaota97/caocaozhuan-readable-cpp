@@ -1,0 +1,14 @@
+case	operation	selection	action_byte	value	match_index	expected
+record_zero	record_byte	00000000	00	00000000	ffffffff	00000000
+record_one	record_byte	00000001	7f	00000000	ffffffff	0000007f
+record_two	record_byte	00000002	ff	00000000	ffffffff	000000ff
+record_negative	record_byte	ffffffff	01	00000000	ffffffff	00000001
+record_high_index	record_byte	01000000	a5	00000000	ffffffff	000000a5
+unit_zero	unit_lookup	00000000	00	12345678	00000000	12345600
+unit_one	unit_lookup	00000000	00	00abcdef	00000001	00abcd01
+unit_0x71	unit_lookup	00000000	00	80000000	00000071	80000071
+unit_0x72	unit_lookup	00000000	00	ffffffff	00000072	ffffff72
+unit_first_duplicate	unit_lookup	00000000	00	00000123	00000022	00000122
+unit_zero_high	unit_lookup	00000000	00	00000007	00000071	00000071
+unit_not_found	unit_lookup	00000000	00	13579bdf	ffffffff	000000ff
+unit_zero_not_found	unit_lookup	00000000	00	00000000	ffffffff	000000ff

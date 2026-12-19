@@ -8,6 +8,7 @@ add_library(caocao_core
   src/native/action_selection.cpp
   src/native/action_validation.cpp
   src/native/action_range.cpp
+  src/native/action_records.cpp
   src/native/exact_helpers.cpp
   src/native/character_output.cpp
   src/native/character_glyph.cpp
@@ -610,6 +611,16 @@ if(BUILD_TESTING)
   target_compile_definitions(action_range_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_range COMMAND action_range_test)
+
+  add_executable(action_records_probe
+    tests/support/action_records_probe.cpp)
+  target_link_libraries(action_records_probe PRIVATE caocao_core)
+
+  add_executable(action_records_test tests/action_records_test.cpp)
+  target_link_libraries(action_records_test PRIVATE caocao_core)
+  target_compile_definitions(action_records_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_records COMMAND action_records_test)
 
   add_executable(tile_lookup_probe tests/support/tile_lookup_probe.cpp)
   target_link_libraries(tile_lookup_probe PRIVATE caocao_core)

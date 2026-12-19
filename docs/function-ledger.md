@@ -252,6 +252,8 @@
 | `0x004359F5` | Step from a copied coordinate through the recovered native direction bytes and preserve the shared scratch result | `action_neighbor_coordinates_4359f5` | `differential-verified` |
 | `0x00435884` | Read the separate native occupant table and convert values above `0x72` to the empty-cell sentinel | `action_occupant_at_tile_435884` | `differential-verified` |
 | `0x00435BF2` | Build a bounded candidate coordinate, apply the native relationship filter and append the occupant byte | `action_add_direction_candidate_435bf2` | `differential-verified` |
+| `0x0043E3F0` | Select the 0x48-byte action record from the caller's 32-bit index and return its offset 0x2C byte while retaining the selection pointer bits in upper EAX | `selected_action_record_byte_43e3f0` | `differential-verified` |
+| `0x0043E4D6` | Scan all 0x73 unit records for the first matching 32-bit field, return the index and matched high EAX bits, or return 0xFF when absent | `unit_index_by_field_43e4d6` | `differential-verified` |
 
 The text-layout group has also passed 51 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window placement
