@@ -1001,6 +1001,14 @@ if(BUILD_TESTING)
   add_executable(status_records_probe tests/support/status_records_probe.cpp)
   target_link_libraries(status_records_probe PRIVATE caocao_core)
 
+    add_executable(position_records_test tests/position_records_test.cpp)
+    target_link_libraries(position_records_test PRIVATE caocao_core)
+    add_test(NAME position_records COMMAND position_records_test)
+
+    add_executable(position_records_probe
+      tests/support/position_records_probe.cpp)
+    target_link_libraries(position_records_probe PRIVATE caocao_core)
+
   add_executable(game_time_test tests/game_time_test.cpp)
   target_link_libraries(game_time_test PRIVATE caocao_core)
   add_test(NAME game_time COMMAND game_time_test)

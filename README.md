@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand one hundred fifty-four of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,881
+One thousand one hundred fifty-five of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,880
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -170,6 +170,12 @@ native oracle also checks the nine-byte template address and byte copied by
 identifiers, both `0x1000` selected-record branches, the complete `0x4001`
 subtype branch, boundary record slots and both tested templates, for thirty-one
 deterministic traces in total.
+The free-position selector `0x00428DAB` adds another verified function. Eleven
+native snapshots cover the second PRNG draw, invalid-footprint retries,
+non-avoidance mode, inactive and active record filtering, the occupied-first and
+occupied-last slots, X-only and Y-only comparisons, unsigned `0xFFFF` mode
+narrowing and multi-candidate retries while comparing the complete 8,192-byte
+record buffer and exact callback counts.
 The five-function timing chain `0x00403340`, `0x0042C45F`, `0x0042C479`,
 `0x0042F7F0` and `0x0042C4E0` now matches deterministic tick and pump traces,
 including the native signed comparison and second tick sample.

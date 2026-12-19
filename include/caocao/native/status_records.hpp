@@ -5,9 +5,16 @@
 namespace caocao::native {
 
 using StatusRecordRenderEntry = std::uint32_t (__cdecl*)() noexcept;
+using StatusRecordRandomEntry =
+    std::uint32_t (__cdecl*)(std::uint32_t) noexcept;
+using StatusRecordFootprintValidator = std::uint16_t (__cdecl*)(
+    std::uint16_t*, std::uint16_t*, std::uint32_t, std::uint32_t,
+    std::uint32_t) noexcept;
 
 struct StatusRecordDependencies {
   StatusRecordRenderEntry render_status_map_428b05;
+  StatusRecordRandomEntry random_modulo_47fb13;
+  StatusRecordFootprintValidator validate_map_footprint_42830a;
 };
 
 StatusRecordDependencies& status_record_dependencies() noexcept;
@@ -29,6 +36,9 @@ std::uint32_t initialize_status_record_428c1e(
     std::uint16_t field_0a, std::uint16_t field_0c,
     std::uint16_t field_0e, std::uint16_t field_2e,
     std::uint16_t template_index, void* record) noexcept;
+void choose_free_record_position_428dab(
+    std::uint16_t* x, std::uint16_t* y,
+    std::uint16_t avoid_occupied) noexcept;
 
 // Native function 0x0042A4B0. Resolve the encoded 9-byte table entry, store
 // its native address at record +0x34 and zero-extend entry byte 1 to +0x2A.

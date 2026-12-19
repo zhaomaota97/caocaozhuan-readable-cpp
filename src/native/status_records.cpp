@@ -1,7 +1,9 @@
 #include <caocao/native/status_records.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/grid_tables.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/status_render.hpp>
 
@@ -27,6 +29,8 @@ void store_u32(void* object, std::size_t offset,
 
 const StatusRecordDependencies kDefaultDependencies = {
     &render_status_map_428b05,
+    &random_modulo_47fb13,
+    &validate_map_footprint_42830a,
 };
 
 StatusRecordDependencies dependencies = kDefaultDependencies;
@@ -159,6 +163,31 @@ std::uint32_t initialize_status_record_428c1e(
   store_u16_42af30(record, template_index);
   assign_status_record_template_42a4b0(record, template_index);
   return static_cast<std::uint16_t>(status_record_index_42689a(record));
+}
+
+void choose_free_record_position_428dab(
+    std::uint16_t* x, std::uint16_t* y,
+    std::uint16_t avoid_occupied) noexcept {
+  for (;;) {
+    *x = static_cast<std::uint16_t>(dependencies.random_modulo_47fb13(100U));
+    *y = static_cast<std::uint16_t>(dependencies.random_modulo_47fb13(100U));
+    if (dependencies.validate_map_footprint_42830a(
+            x, y, 3U, 3U, 4U) == 0xffffU) {
+      continue;
+    }
+    if (avoid_occupied != 1U) return;
+
+    std::uint16_t index = 0U;
+    for (; index < kRecordCount; ++index) {
+      const auto* record = status_record_object_426aa8(index);
+      if ((field_u16_418e50(record) & 0x8000U) != 0U &&
+          *x == field_u16_42aa20(record) &&
+          *y == field_u16_42add0(record)) {
+        break;
+      }
+    }
+    if (index == kRecordCount) return;
+  }
 }
 
 }  // namespace caocao::native

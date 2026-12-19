@@ -1,0 +1,12 @@
+name	function	mode	random_values	validation_values	r0index	r0active	r0x	r0y	r1index	r1active	r1x	r1y
+normal-first-candidate	0x00428DAB	0	17|29	0	0xFFFF	0	0	0	0xFFFF	0	0	0
+non-one-mode-returns	0x00428DAB	2	17|29	0	0xFFFF	0	0	0	0xFFFF	0	0	0
+mode-high-word-truncated	0x00428DAB	0xFFFF	65|67	0	0xFFFF	0	0	0	0xFFFF	0	0	0
+inactive-record-ignored	0x00428DAB	1	17|29	0	0	0x0000	17	29	1	0x8000	18	29
+active-record-retries	0x00428DAB	1	17|29|41|43	0|0	0	0x8000	17	29	0xFFFF	0	0	0
+last-record-retries	0x00428DAB	1	17|29|51|53	0|0	127	0x8001	17	29	0xFFFF	0	0	0
+invalid-footprint-retries	0x00428DAB	2	1|2|3|4	0xFFFF|0	0xFFFF	0	0	0	0xFFFF	0	0	0
+active-x-y-miss	0x00428DAB	1	17|29	0	0	0x8000	17	30	0xFFFF	0	0	0
+active-x-miss-y-match	0x00428DAB	1	17|29	0	0	0x8000	18	29	0xFFFF	0	0	0
+active-bit-missing	0x00428DAB	1	17|29	0	0	0x7FFF	17	29	0xFFFF	0	0	0
+second-seeded-record-matches	0x00428DAB	1	17|29|71|73	0|0	0	0x8000	1	2	5	0x8000	17	29

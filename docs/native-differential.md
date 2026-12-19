@@ -1780,3 +1780,23 @@ python tools/run_status_records_differential.py `
 
 This suite passes with output SHA-256
 `c71b7526d1707ff877558d3a8e86b25cd97f8b4113b370dee1fed900251f6a65`.
+
+The free-position suite verifies `0x00428DAB` with eleven vectors. Both the
+native worker and C++ probe replace the PRNG and footprint validator with
+ordered callbacks, then invoke the real selector and compare its X/Y outputs,
+callback counts, errors and the complete 8,192-byte status-record region. Cases
+cover the second draw, non-avoidance mode, unsigned mode narrowing, retries
+after an invalid footprint, inactive-record filtering, occupied first and last
+slots, independent X/Y mismatches, the legacy `0x7FFF` active mask and a match
+on the second seeded record. Run it with:
+
+```powershell
+python tools\run_position_records_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\position_records_probe.exe `
+  --output verification\position-records.json
+```
+
+This suite passes with output SHA-256
+`57f8a3290664650d8cc510dc67f387f4fd72e99f41de4e168b3f4ff8f5071a0e`.

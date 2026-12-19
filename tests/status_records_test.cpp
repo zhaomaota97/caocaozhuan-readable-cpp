@@ -87,7 +87,8 @@ int main() {
   set_word(0x0049cf68U + 7U * 0x40U + 0x2cU, 0xbbbbU);
   set_word(0x0049cf68U + 7U * 0x40U + 0x2eU, 0xccccU);
   set_differential_byte_table_byte(0x1000U, 1U, 0x5aU);
-  status_record_dependencies() = {&render_status_map};
+  status_record_dependencies().render_status_map_428b05 =
+      &render_status_map;
   render_calls = 0U;
   check(configure_status_record_428b87(0x1001, 0x1000, 9) == 0U);
   check(render_calls == 1U);

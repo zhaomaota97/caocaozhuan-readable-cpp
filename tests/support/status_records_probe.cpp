@@ -116,7 +116,8 @@ std::string run_vector(const Vector& vector) {
       vector.function == 0x00428C1EU ? 0x1234U : vector.selected_word);
   set_differential_byte_table_byte(
       vector.table_encoded, 1U, vector.table_byte);
-  status_record_dependencies() = {&render_status_map};
+  status_record_dependencies().render_status_map_428b05 =
+      &render_status_map;
   render_calls = 0U;
   const auto pre_hash = records_hash();
 

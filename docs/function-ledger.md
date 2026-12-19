@@ -1303,3 +1303,11 @@ The session-dialog-layout extension verifies `0x0045D350`, `0x0045D37A`,
 exercise the row-zero and column-one paths; misses verify that the native code
 does not preserve `0xFF` but performs the same unsigned division and modulo
 before applying the `0x38` and `0x48` grid strides.
+
+The free-position selector `0x00428DAB` is differential-verified with eleven
+native snapshots. It preserves the two ordered PRNG draws, the 3x3
+direction-4 footprint validation and its retry loop, unsigned 16-bit mode
+narrowing, avoidance only for mode one, the 128-record scan and the
+`record+0x28` active bit `0x8000`. The vectors cover inactive and active
+records, occupied first and final slots, independent X and Y mismatches,
+invalid footprints and complete record-buffer equality.

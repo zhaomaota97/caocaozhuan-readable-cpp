@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "position-records",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "83d8a0ad2a905741a1003a67e87fedd028e96905223ba881a2e180030cc11c10",
+  "vectorCount": 11,
+  "outputSha256": "57f8a3290664650d8cc510dc67f387f4fd72e99f41de4e168b3f4ff8f5071a0e",
+  "functions": [
+    "0x00428DAB"
+  ]
+}
