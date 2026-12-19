@@ -59,6 +59,8 @@
 | `0x0041E5DB` | Increment the byte render-frame lock counter and issue the renderer update with adjustment zero | `retain_render_frame_41e5db` | `differential-verified` |
 | `0x0041E5F6` | Issue the renderer update with adjustment one only when the frame-lock counter is nonzero, then decrement it | `release_render_frame_41e5f6` | `differential-verified` |
 | `0x00403340` | Forward a timed deadline object and amount through the thiscall deadline-setter wrapper | `set_timing_deadline_403340` | `differential-verified` |
+| `0x0042C4AC` | Record the current native 50-tick clock as the global elapsed-time epoch | `capture_timing_epoch_42c4ac` | `differential-verified` |
+| `0x0042C4BB` | Return the unsigned 50-tick distance from the recorded epoch with native 32-bit wraparound | `elapsed_timing_ticks_42c4bb` | `differential-verified` |
 | `0x0042C45F` | Store the current 50-tick clock plus the supplied amount as a timed deadline | `set_timing_deadline_42c45f` | `differential-verified` |
 | `0x0042C479` | Compare the first tick sample to the deadline and sample again only when it is signed-less, then return the unsigned remaining distance | `remaining_timing_ticks_42c479` | `differential-verified` |
 | `0x0042F7F0` | Return one exactly when the native remaining timing count is zero | `wait_timing_ready_42f7f0` | `differential-verified` |

@@ -86,7 +86,12 @@ const ready = new NativeFunction(
     address(0x42f7f0), 'uchar', ['pointer', 'pointer'], 'fastcall');
 const wait = new NativeFunction(
     address(0x42c4e0), 'void', [], 'mscdecl');
-keepAlive.push(setDirect, setWrapper, remaining, ready, wait);
+const captureEpoch = new NativeFunction(
+    address(0x42c4ac), 'void', [], 'mscdecl');
+const elapsed = new NativeFunction(
+    address(0x42c4bb), 'uint', [], 'mscdecl');
+keepAlive.push(setDirect, setWrapper, remaining, ready, wait, captureEpoch,
+    elapsed);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -94,8 +99,15 @@ function snapshot(vector) {
   pumpCount = 0;
   const object = Memory.alloc(4);
   object.writeU32(vector.deadline >>> 0);
+  let epoch = vector.deadline >>> 0;
   let result = 0;
-  if (vector.operation === 0x42c45f) {
+  address(0x4b1b1c).writeU32(epoch);
+  if (vector.operation === 0x42c4ac) {
+    captureEpoch();
+    epoch = address(0x4b1b1c).readU32();
+  } else if (vector.operation === 0x42c4bb) {
+    result = elapsed() >>> 0;
+  } else if (vector.operation === 0x42c45f) {
     setDirect(object, ptr(0), vector.amount >>> 0);
   } else if (vector.operation === 0x403340) {
     setWrapper(object, ptr(0), vector.amount >>> 0);
@@ -112,6 +124,7 @@ function snapshot(vector) {
   }
   return 'name=' + vector.case + ' result=' + hex32(result) +
       ' deadline=' + hex32(object.readU32()) +
+      ' epoch=' + hex32(epoch) +
       ' ticks=' + tickIndex + ' pumps=' + pumpCount;
 }
 
@@ -236,7 +249,8 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x00403340', '0x0042C45F', '0x0042C479',
+            'functions': ['0x00403340', '0x0042C4AC', '0x0042C4BB',
+                          '0x0042C45F', '0x0042C479',
                           '0x0042F7F0', '0x0042C4E0'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} timing wait snapshots match')

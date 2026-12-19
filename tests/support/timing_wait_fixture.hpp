@@ -89,8 +89,15 @@ inline std::string run(const Vector& vector) {
   set_timing_pump_entry(&record_pump);
 
   std::uint32_t object_deadline = vector.deadline;
+  std::uint32_t epoch = vector.deadline;
   std::uint32_t result = 0;
-  if (vector.operation == 0x42c45fU) {
+  set_timing_epoch_4b1b1c(vector.deadline);
+  if (vector.operation == 0x42c4acU) {
+    capture_timing_epoch_42c4ac();
+    epoch = timing_epoch_4b1b1c();
+  } else if (vector.operation == 0x42c4bbU) {
+    result = elapsed_timing_ticks_42c4bb();
+  } else if (vector.operation == 0x42c45fU) {
     set_timing_deadline_42c45f(&object_deadline, nullptr, vector.amount);
   } else if (vector.operation == 0x403340U) {
     set_timing_deadline_403340(&object_deadline, nullptr, vector.amount);
@@ -108,6 +115,7 @@ inline std::string run(const Vector& vector) {
 
   return "name=" + vector.name + " result=" + hex32(result) +
          " deadline=" + hex32(object_deadline) +
+         " epoch=" + hex32(epoch) +
          " ticks=" + std::to_string(current.tick_index) +
          " pumps=" + std::to_string(current.pump_count);
 }

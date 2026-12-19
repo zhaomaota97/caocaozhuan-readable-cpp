@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand one hundred ninety-three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,842
+One thousand two hundred eight of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,827
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -231,9 +231,10 @@ hashes the complete 245,760-byte slot buffer, including 16-bit index truncation,
 vectors compare the returned native record address and the `0xFFFF` to `0x80`
 fallback, while four validity vectors cover active, inactive, unselected and
 out-of-range selected words.
-The five-function timing chain `0x00403340`, `0x0042C45F`, `0x0042C479`,
-`0x0042F7F0` and `0x0042C4E0` now matches deterministic tick and pump traces,
-including the native signed comparison and second tick sample.
+The seven-function timing chain `0x00403340`, `0x0042C4AC`, `0x0042C4BB`,
+`0x0042C45F`, `0x0042C479`, `0x0042F7F0` and `0x0042C4E0` now matches
+twelve deterministic tick and pump traces, including the global elapsed-time
+epoch, DWORD wraparound, the native signed comparison and second tick sample.
 Its 49 native
 snapshots compare dialog-item and enable calls, all `WM_COMMAND` arguments, the
 formatted label buffer, threshold boundaries, capture ownership, changed-region

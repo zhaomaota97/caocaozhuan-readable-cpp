@@ -9,11 +9,21 @@ using TimingPumpEntry = void (__cdecl*)() noexcept;
 
 std::uint32_t timing_deadline_4b1b18() noexcept;
 void set_timing_deadline_4b1b18(std::uint32_t value) noexcept;
+std::uint32_t timing_epoch_4b1b1c() noexcept;
+void set_timing_epoch_4b1b1c(std::uint32_t value) noexcept;
 TimingTickEntry get_timing_tick_entry() noexcept;
 void set_timing_tick_entry(TimingTickEntry entry) noexcept;
 TimingPumpEntry get_timing_pump_entry() noexcept;
 void set_timing_pump_entry(TimingPumpEntry entry) noexcept;
 void reset_timing_wait_dependencies() noexcept;
+
+// Native function 0x0042C4AC. Record the current 50-tick clock as the global
+// elapsed-time epoch.
+void capture_timing_epoch_42c4ac() noexcept;
+
+// Native function 0x0042C4BB. Return the unsigned elapsed 50-tick units since
+// the recorded epoch, preserving native DWORD wraparound.
+std::uint32_t elapsed_timing_ticks_42c4bb() noexcept;
 
 // Native function 0x0042C45F. Set a deadline to the current 50-tick clock plus
 // the supplied amount.

@@ -9,6 +9,7 @@ namespace caocao::native {
 namespace {
 
 std::uint32_t deadline_4b1b18 = 0;
+std::uint32_t epoch_4b1b1c = 0;
 
 std::uint32_t __cdecl default_timing_tick() noexcept {
   return tick_count_divided_by_50_47eb97();
@@ -41,6 +42,14 @@ void set_timing_deadline_4b1b18(std::uint32_t value) noexcept {
   deadline_4b1b18 = value;
 }
 
+std::uint32_t timing_epoch_4b1b1c() noexcept {
+  return epoch_4b1b1c;
+}
+
+void set_timing_epoch_4b1b1c(std::uint32_t value) noexcept {
+  epoch_4b1b1c = value;
+}
+
 TimingTickEntry get_timing_tick_entry() noexcept {
   return timing_tick_entry;
 }
@@ -60,6 +69,14 @@ void set_timing_pump_entry(TimingPumpEntry entry) noexcept {
 void reset_timing_wait_dependencies() noexcept {
   timing_tick_entry = &default_timing_tick;
   timing_pump_entry = &default_timing_pump;
+}
+
+void capture_timing_epoch_42c4ac() noexcept {
+  epoch_4b1b1c = timing_tick_entry();
+}
+
+std::uint32_t elapsed_timing_ticks_42c4bb() noexcept {
+  return timing_tick_entry() - epoch_4b1b1c;
 }
 
 void __fastcall set_timing_deadline_42c45f(

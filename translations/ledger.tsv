@@ -511,6 +511,8 @@ address	state	source	behaviour
 0x0041E5DB	differential-verified	src/native/render_frame_counter.cpp	Increment the byte render-frame lock counter and issue the renderer update with adjustment zero
 0x0041E5F6	differential-verified	src/native/render_frame_counter.cpp	Issue the renderer update with adjustment one only when the byte frame-lock counter is nonzero, then decrement that counter
 0x00403340	differential-verified	src/native/timing_wait.cpp	Forward a timed deadline object and amount through the thiscall deadline-setter wrapper
+0x0042C4AC	differential-verified	src/native/timing_wait.cpp	Record the current native 50-tick clock as the global elapsed-time epoch
+0x0042C4BB	differential-verified	src/native/timing_wait.cpp	Return the unsigned number of native 50-tick units elapsed since the recorded epoch with 32-bit wraparound
 0x0042C45F	differential-verified	src/native/timing_wait.cpp	Store the current 50-tick clock plus the supplied amount as a timed deadline
 0x0042C479	differential-verified	src/native/timing_wait.cpp	Compare the first tick sample to the deadline and sample again only when it is signed-less, then return the unsigned remaining distance
 0x0042F7F0	differential-verified	src/native/timing_wait.cpp	Return one exactly when the native remaining timing count is zero
