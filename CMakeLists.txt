@@ -1013,6 +1013,9 @@ if(BUILD_TESTING)
   add_executable(menu_state_probe tests/support/menu_state_probe.cpp)
   target_link_libraries(menu_state_probe PRIVATE caocao_core)
 
+  add_executable(status_source_probe tests/support/status_source_probe.cpp)
+  target_link_libraries(status_source_probe PRIVATE caocao_core)
+
     add_executable(position_records_test tests/position_records_test.cpp)
     target_link_libraries(position_records_test PRIVATE caocao_core)
     add_test(NAME position_records COMMAND position_records_test)

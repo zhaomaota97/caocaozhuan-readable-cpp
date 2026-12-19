@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand one hundred sixty-seven of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,868
+One thousand one hundred sixty-nine of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,866
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -87,6 +87,11 @@ The menu-state suite adds four differential-verified functions with 24 native
 traces. It covers checked-state early exits, top-level and submenu enable flags,
 mode-three exceptions, exact command order, low-16-bit argument truncation,
 state-bit updates and selected-word propagation from `4B0772`.
+
+The status-source suite adds two differential-verified functions with 11 native
+traces. It covers the fixed source path, typed table resolution, low-12-bit
+indexing, out-of-table null results, default-object fallthrough, and exact
+digit filtering including the native fifteen-character limit.
 
 The bitmap-surface suite extends the original reconstruction to twenty-nine
 differential-verified functions with 152 native snapshots. It covers raw

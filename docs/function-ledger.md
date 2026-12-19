@@ -315,6 +315,8 @@
 | `0x00426F52` | Age active status slots while resetting the selected slot to zero | `age_game_status_slots_426f52` | `differential-verified` |
 | `0x00426BD5` | Clear three constructor fields in each fixed status object | `reset_game_status_objects_426bd5` | `differential-verified` |
 | `0x00426C32` | Reset both status tables, the fixed objects and the selected-word sentinel | `reset_game_status_426c32` | `differential-verified` |
+| `0x004268CC` | Return the fixed default source outside type `0x1000`, otherwise resolve the low twelve bits in the native record table | `status_source_object_4268cc` | `differential-verified` |
+| `0x00426923` | Copy up to fifteen non-digit characters from a typed source record, or discard the default source offset | `release_status_source_426923` | `differential-verified` |
 | `0x00427F8E` | Reduce each of 4000 status words from bit 1 into bit 0 | `reduce_status_word_table_427f8e` | `differential-verified` |
 | `0x00427FF2` | Rebuild and sort status objects, draw the flagged 50x80 map-tile layer with the native row-advance rule, render the selected status sprites and restore the clip | `draw_status_map_layer_427ff2` | `differential-verified` |
 | `0x00428160` | Reduce the status word table, overwrite all 4000 map flags with 9 and redraw the status map layer | `redraw_status_map_flags_428160` | `differential-verified` |

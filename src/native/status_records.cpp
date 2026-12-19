@@ -273,6 +273,16 @@ void* status_source_object_4268cc(std::uint16_t identifier) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004a1100U));
 }
 
+void release_status_source_426923(std::uint16_t identifier) noexcept {
+  if ((identifier & 0xf000U) == 0x1000U) {
+    (void)copy_nondigits_407757(
+        dependencies.source_record_4268cc(identifier));
+    return;
+  }
+  (void)pointer_offset_42aad0(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004a1100U)));
+}
+
 void initialize_status_record_slot_426c6a(
     std::uint16_t type, std::uint16_t slot) noexcept {
   std::array<std::uint8_t, 0x114> resource{};

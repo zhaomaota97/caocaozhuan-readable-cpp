@@ -1,0 +1,12 @@
+case	function	identifier	text	seed
+source-type-zero	0x004268CC	0x1000	0	0
+source-type-one	0x004268CC	0x1001	0	0
+source-type-last-table-entry	0x004268CC	0x11FF	0	0
+source-type-beyond-table	0x004268CC	0x1200	0	0
+source-type-wide	0x004268CC	0x19001	0	0
+release-digit-filter	0x00426923	0x1001	A1B2C3D4	0x11
+release-long-filter	0x00426923	0x1010	ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	0x22
+release-all-digits	0x00426923	0x1020	0012345678901234567890	0x33
+release-leading-zero	0x00426923	0x1030	00500abc	0x44
+release-default	0x00426923	0x2000	unchanged	0x55
+release-wide-default	0x00426923	0x92000	unchanged	0x66

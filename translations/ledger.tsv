@@ -156,6 +156,8 @@ address	state	source	behaviour
 0x0042689A	differential-verified	src/native/exact_helpers.cpp	Subtract record base 0x49CF68 and perform a 32-bit arithmetic right shift by 6
 0x004268AA	differential-verified	src/native/exact_helpers.cpp	Extract the high nibble of the low 16-bit value
 0x004268BC	differential-verified	src/native/exact_helpers.cpp	Extract the low twelve bits
+0x004268CC	differential-verified	src/native/status_records.cpp	Return the fixed 4A1100 source object outside type 0x1000, otherwise resolve the low twelve bits in the native 0x48-byte record table or return null
+0x00426923	differential-verified	src/native/status_records.cpp	Resolve a 0x1000-prefixed source record and copy its up-to-fifteen non-digit characters, otherwise discard the fixed default object offset by four
 0x00426AA8	differential-verified	src/native/exact_helpers.cpp	Mask a 16-bit record index, shift left by 6 and add base 0x49CF68
 0x00406906	differential-verified	src/native/exact_helpers.cpp	Classify a low byte into quotient or offset ranges
 0x0042C45A	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void

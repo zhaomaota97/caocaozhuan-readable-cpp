@@ -20463,8 +20463,8 @@
         "bytes": 87,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/status_records.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_004268cc"
       },
       {
@@ -20472,8 +20472,8 @@
         "bytes": 91,
         "calleeCount": 3,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/status_records.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00426923"
       },
       {

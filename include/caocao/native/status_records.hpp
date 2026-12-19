@@ -91,6 +91,7 @@ void choose_free_record_position_428dab(
     std::uint16_t avoid_occupied) noexcept;
 
 void* status_source_object_4268cc(std::uint16_t identifier) noexcept;
+void release_status_source_426923(std::uint16_t identifier) noexcept;
 void* create_status_record_426db2(
     std::uint16_t identifier, std::uint16_t type) noexcept;
 void initialize_status_record_slot_426c6a(
