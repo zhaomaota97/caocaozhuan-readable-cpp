@@ -10,6 +10,7 @@ inline constexpr std::size_t kMapGridRows = 0x32;
 inline constexpr std::size_t kMapGridColumns = 0x50;
 inline constexpr std::size_t kMapGridRowStride = 0xC8;
 inline constexpr std::size_t kMapGridWords = kMapGridRows * kMapGridColumns;
+inline constexpr std::size_t kMapGridStorageBytes = 0x9C50;
 
 using MapGridSnapshot = std::array<std::uint16_t, kMapGridWords>;
 
@@ -23,11 +24,33 @@ void or_map_grid_rectangle_427789(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height, std::uint32_t value) noexcept;
 
+// Native functions 0x00426BB6 and 0x004270D3. Map-container offsets are bytes
+// until the final tile lookup, which scales the computed tile index by two.
+std::uint16_t read_map_container_word_426bb6(
+    std::uint32_t byte_offset) noexcept;
+std::uint16_t map_tile_value_4270d3(
+    std::uint32_t x, std::uint32_t y, std::uint32_t layer) noexcept;
+
+// Native function 0x004271C7. Exhaustively probe a three-dimensional tile
+// rectangle and return 0xFFFF when any tile has high byte 0xF0.
+std::uint16_t probe_map_rectangle_4271c7(
+    std::uint32_t argument0, std::uint32_t argument1,
+    std::uint32_t argument2, std::uint32_t argument3,
+    std::uint32_t argument4, std::uint32_t argument5) noexcept;
+
+// Native function 0x004272C5. Convert a mutable map-coordinate word pair
+// with the fixed 8-pixel tile geometry and native camera offsets.
+void transform_map_coordinates_4272c5(
+    std::uint16_t* argument0, std::uint16_t* argument1,
+    std::uint32_t argument2) noexcept;
+
 MapGridSnapshot map_grid_snapshot() noexcept;
 MapGridSnapshot map_grid_flags_snapshot() noexcept;
 
 void set_differential_map_grid_pointer_offset(std::size_t word_offset) noexcept;
 void set_differential_map_grid_word(std::size_t index, std::uint16_t value) noexcept;
+void set_differential_map_grid_byte(
+    std::size_t byte_offset, std::uint8_t value) noexcept;
 void set_differential_map_grid_flag_word(
     std::size_t index, std::uint16_t value) noexcept;
 

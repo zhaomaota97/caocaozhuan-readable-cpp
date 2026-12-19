@@ -1,0 +1,17 @@
+case	function	arg0	arg1	arg2	arg3	arg4	arg5	map_offset	map_value	meta_width	meta_height	meta_layers	camera_x	camera_y
+word-byte-2	0x00426BB6	0x00000002	0	0	0	0	0	0x0002	0xABCD	0	0	0	0	0
+word-low-offset	0x00426BB6	0x123400FF	0	0	0	0	0	0x00FF	0x2468	0	0	0	0	0
+tile-origin	0x004270D3	0	0	0	0	0	0	0x0010	0x1357	4	3	2	0	0
+tile-row-column	0x004270D3	3	2	1	0	0	0	0x003E	0xBEEF	4	3	2	0	0
+tile-column-out	0x004270D3	4	0	0	0	0	0	0	0	4	3	2	0	0
+tile-row-out	0x004270D3	0	3	0	0	0	0	0	0	4	3	2	0	0
+tile-layer-out	0x004270D3	0	0	2	0	0	0	0	0	4	3	2	0	0
+tile-truncated-arguments	0x004270D3	0xAAAABEEF	0x11110002	0x22220001	0	0	0	0x0038	0xCAFE	4	3	2	0	0
+probe-empty-width	0x004271C7	0	2	1	0	0	1	0	0	4	3	2	0	0
+probe-single-clear	0x004271C7	0	0	0	0	0	1	0	0	4	3	2	0	0
+probe-finds-sentinel	0x004271C7	0	2	0	2	1	1	0x0022	0xF012	4	3	2	0	0
+probe-ignores-outside	0x004271C7	0	1	0	1	1	1	0x001A	0xF034	4	3	2	0	0
+probe-crosses-level	0x004271C7	0	0	0	2	1	2	0x0028	0xF056	4	3	2	0	0
+coordinate-origin	0x004272C5	0	0	0	0	0	0	0x0008	0x0000	0	0	0	0	0
+coordinate-tile	0x004272C5	3	2	1	0	0	0	0x0008	0x0000	0	0	0	2	4
+coordinate-truncated	0x004272C5	0x1234FFFE	0xABCD0003	0x11110002	0	0	0	0x0008	0x0000	0	0	0	0xFFFF	0x0102

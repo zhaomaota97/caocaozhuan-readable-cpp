@@ -47,6 +47,8 @@ struct GlobalStateSnapshot {
   std::uint32_t value_4bc030;
   std::uint32_t value_4bc028;
   std::uint32_t value_4bc02c;
+  std::uint16_t value_49ceb4;
+  std::uint16_t value_49ceb6;
   std::array<std::uint8_t, 0x79> fixed_six_stride_state_4b6930;
   std::array<std::uint8_t, 0x4A> fixed_text_layout_state_492f38;
 };

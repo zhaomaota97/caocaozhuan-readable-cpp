@@ -921,6 +921,10 @@ if(BUILD_TESTING)
       tests/support/grid_tables_probe.cpp)
     target_link_libraries(grid_tables_probe PRIVATE caocao_core)
 
+    add_executable(map_queries_probe
+      tests/support/map_queries_probe.cpp)
+    target_link_libraries(map_queries_probe PRIVATE caocao_core)
+
     add_executable(dialog_entry_probe
       tests/support/dialog_entry_probe.cpp)
     target_link_libraries(dialog_entry_probe PRIVATE caocao_core)
@@ -968,6 +972,10 @@ if(BUILD_TESTING)
   add_executable(grid_tables_test tests/grid_tables_test.cpp)
   target_link_libraries(grid_tables_test PRIVATE caocao_core)
   add_test(NAME grid_tables COMMAND grid_tables_test)
+
+  add_executable(map_queries_test tests/map_queries_test.cpp)
+  target_link_libraries(map_queries_test PRIVATE caocao_core)
+  add_test(NAME map_queries COMMAND map_queries_test)
 
   add_executable(game_status_test tests/game_status_test.cpp)
   target_link_libraries(game_status_test PRIVATE caocao_core)

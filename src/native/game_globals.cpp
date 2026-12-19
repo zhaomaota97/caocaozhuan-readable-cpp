@@ -110,6 +110,8 @@ std::uint32_t global_4bc018 = 0;
 std::uint32_t global_4bc028 = 0;
 std::uint32_t global_4bc02c = 0;
 std::uint32_t global_4bc030 = 0;
+std::uint16_t global_49ceb4 = 0;
+std::uint16_t global_49ceb6 = 0;
 
 std::int32_t __stdcall system_parameters_info(
     std::uint32_t action, std::uint32_t parameter, void* data,
@@ -3462,6 +3464,14 @@ std::uint8_t text_case_mapping_byte_4bcef0(std::size_t index) noexcept {
 
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
+  if (address == 0x0049ceb4U) {
+    global_49ceb4 = static_cast<std::uint16_t>(value);
+    return;
+  }
+  if (address == 0x0049ceb6U) {
+    global_49ceb6 = static_cast<std::uint16_t>(value);
+    return;
+  }
   if (address == 0x004b68c8U) {
     set_differential_native_object_value(address, value);
     return;
@@ -3592,6 +3602,7 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_4bccd0, global_4bd004,
           read_renderer_u32(0x004b93b4U), global_4bc030,
           global_4bc028, global_4bc02c,
+          global_49ceb4, global_49ceb6,
           fixed_six_stride_state_snapshot(),
           fixed_text_layout_state_snapshot()};
 }
