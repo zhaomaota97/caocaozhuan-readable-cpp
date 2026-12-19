@@ -25,6 +25,11 @@
 | `0x0041E1E9` | Forward the loaded-palette animation refresh entry | `refresh_loaded_palette_41e1e9` | `differential-verified` |
 | `0x0041E5DB` | Increment the byte render-frame lock counter and issue the renderer update with adjustment zero | `retain_render_frame_41e5db` | `differential-verified` |
 | `0x0041E5F6` | Issue the renderer update with adjustment one only when the frame-lock counter is nonzero, then decrement it | `release_render_frame_41e5f6` | `differential-verified` |
+| `0x00403340` | Forward a timed deadline object and amount through the thiscall deadline-setter wrapper | `set_timing_deadline_403340` | `differential-verified` |
+| `0x0042C45F` | Store the current 50-tick clock plus the supplied amount as a timed deadline | `set_timing_deadline_42c45f` | `differential-verified` |
+| `0x0042C479` | Compare the first tick sample to the deadline and sample again only when it is signed-less, then return the unsigned remaining distance | `remaining_timing_ticks_42c479` | `differential-verified` |
+| `0x0042F7F0` | Return one exactly when the native remaining timing count is zero | `wait_timing_ready_42f7f0` | `differential-verified` |
+| `0x0042C4E0` | Pump one window message repeatedly until the native deadline predicate succeeds | `wait_for_timing_42c4e0` | `differential-verified` |
 | `0x0040CC65` | Decode the native 654-byte serialized unit record into the fixed object layout and return the first byte beyond the input | `decode_serialized_unit_record_40cc65` | `differential-verified` |
 | `0x0040CF6A` | Encode the fixed object layout into the native 654-byte serialized unit record and return the first byte beyond the output | `encode_serialized_unit_record_40cf6a` | `differential-verified` |
 | `0x0040C7A9` | Scale the entry condition byte by 300 and apply the native state-band and modifier rules while preserving the `0xFFFF` sentinel | `unit_condition_value_40c7a9` | `differential-verified` |

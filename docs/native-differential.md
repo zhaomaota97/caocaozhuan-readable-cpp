@@ -1596,3 +1596,24 @@ python tools\run_render_frame_counter_differential.py `
 
 This suite passes with output SHA-256
 `436820c7163b7046e3edbb2e2154c9415112d964762eb490e54501709a49a940`.
+
+The timing-wait suite verifies `0x00403340`, `0x0042C45F`, `0x0042C479`,
+`0x0042F7F0` and `0x0042C4E0` with nine native snapshots. The tick provider is
+deterministic and each call advances by seventeen units; the message pump is a
+recording callback. Cases cover direct and wrapped deadline assignment,
+first-sample-after-deadline, a second sample exactly at the deadline, signed
+comparison followed by a second sample that overshoots, ready and not-ready
+predicates, and one zero-pump plus one two-pump wait loop. Every row compares
+the unsigned result, deadline bytes, exact tick count and pump count. Run it
+with:
+
+```powershell
+python tools\run_timing_wait_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\timing_wait_probe.exe `
+  --output verification\timing-wait.json
+```
+
+This suite passes with output SHA-256
+`9dd5b503e57392fce3a65ac00d6109f5bbfd010d4a64bf65fc0b2e44eaac4a4f`.

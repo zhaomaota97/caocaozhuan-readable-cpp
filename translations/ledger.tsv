@@ -479,6 +479,11 @@ address	state	source	behaviour
 0x0041E1E9	differential-verified	src/native/palette_loading.cpp	Forward the loaded-palette animation refresh entry
 0x0041E5DB	differential-verified	src/native/render_frame_counter.cpp	Increment the byte render-frame lock counter and issue the renderer update with adjustment zero
 0x0041E5F6	differential-verified	src/native/render_frame_counter.cpp	Issue the renderer update with adjustment one only when the byte frame-lock counter is nonzero, then decrement that counter
+0x00403340	differential-verified	src/native/timing_wait.cpp	Forward a timed deadline object and amount through the thiscall deadline-setter wrapper
+0x0042C45F	differential-verified	src/native/timing_wait.cpp	Store the current 50-tick clock plus the supplied amount as a timed deadline
+0x0042C479	differential-verified	src/native/timing_wait.cpp	Compare the first tick sample to the deadline and sample again only when it is signed-less, then return the unsigned remaining distance
+0x0042F7F0	differential-verified	src/native/timing_wait.cpp	Return one exactly when the native remaining timing count is zero
+0x0042C4E0	differential-verified	src/native/timing_wait.cpp	Pump one window message repeatedly until the native deadline predicate succeeds
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count

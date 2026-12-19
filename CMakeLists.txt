@@ -65,6 +65,7 @@ add_library(caocao_core
   src/native/text_scanning.cpp
   src/native/thread_lifecycle.cpp
   src/native/tile_lookup.cpp
+  src/native/timing_wait.cpp
   src/native/trivial_calls.cpp
   src/native/text_layout_cursor.cpp
   src/native/win32_image_wrappers.cpp
@@ -1045,6 +1046,15 @@ if(BUILD_TESTING)
   add_executable(render_frame_counter_probe
     tests/support/render_frame_counter_probe.cpp)
   target_link_libraries(render_frame_counter_probe PRIVATE caocao_core)
+
+  add_executable(timing_wait_test tests/timing_wait_test.cpp)
+  target_link_libraries(timing_wait_test PRIVATE caocao_core)
+  target_compile_definitions(timing_wait_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME timing_wait COMMAND timing_wait_test)
+
+  add_executable(timing_wait_probe tests/support/timing_wait_probe.cpp)
+  target_link_libraries(timing_wait_probe PRIVATE caocao_core)
 
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)
