@@ -42,6 +42,10 @@ using BitmapSurfaceImageListAddEntry = std::int32_t (__stdcall*)(void* list,
 using BitmapSurfaceImageListDrawEntry = std::int32_t (__stdcall*)(void* list,
     std::int32_t index, void* device_context, std::int32_t x, std::int32_t y,
     std::uint32_t flags) noexcept;
+using BitmapSurfaceImageListDrawExEntry = std::int32_t (__stdcall*)(void* list,
+    std::int32_t index, void* device_context, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height, std::uint32_t background_color,
+    std::uint32_t foreground_color, std::uint32_t flags) noexcept;
 using BitmapSurfaceImageListDestroyEntry = std::int32_t (__stdcall*)(
     void* list) noexcept;
 using BitmapSurfaceFindResourceEntry = void* (__stdcall*)(
@@ -103,6 +107,7 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceImageListCreateEntry create_image_list;
   BitmapSurfaceImageListAddEntry add_image_list;
   BitmapSurfaceImageListDrawEntry draw_image_list;
+  BitmapSurfaceImageListDrawExEntry draw_image_list_ex;
   BitmapSurfaceImageListDestroyEntry destroy_image_list;
   BitmapSurfaceFindResourceEntry find_resource;
   BitmapSurfaceLoadResourceEntry load_resource;
@@ -167,6 +172,15 @@ std::int32_t render_surface_40a154(
     void* surface, void* device_context, std::int32_t destination_x,
     std::int32_t destination_y, std::int32_t destination_width,
     std::int32_t destination_height) noexcept;
+
+// Native function 0x0040A28B. Create a one-image list at the surface geometry,
+// repair a missing bitmap or mask, add both handles, draw item zero with the
+// native colors and flags, destroy the list, and return success.
+std::int32_t render_surface_image_list_ex_40a28b(
+    void* surface, void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::uint32_t foreground_color,
+    std::uint32_t background_color, std::uint32_t draw_flags,
+    std::uint8_t mask_flag) noexcept;
 
 // Native function 0x0040971D. Destroy the prior surface, load resource type 2
 // from the low 16 bits of the requested identifier, store the locked bytes at

@@ -46,6 +46,10 @@ struct Vector {
   std::int32_t destination_y = 0;
   std::int32_t destination_width = 0;
   std::int32_t destination_height = 0;
+  std::uint32_t foreground_color = 0;
+  std::uint32_t background_color = 0;
+  std::uint32_t draw_flags = 0;
+  std::uint32_t mask_flag = 0;
 };
 
 struct Context {
@@ -289,8 +293,11 @@ inline std::int32_t __cdecl record_initialize_surface_mask(
     void* surface, std::uint32_t flag) noexcept {
   context().trace += "mask=" + hex32(raw(load_pointer(surface, 0x14U))) +
                      ':' + std::to_string(flag) + ';';
-  store_pointer(surface, 0x14U, pointer(context().vector->create_result));
-  return static_cast<std::int32_t>(context().vector->create_result);
+  const auto result = context().vector->operation == 0x40a28bU
+                          ? context().vector->selector
+                          : context().vector->create_result;
+  store_pointer(surface, 0x14U, pointer(result));
+  return static_cast<std::int32_t>(result);
 }
 
 inline void* __stdcall record_create_image_list(
@@ -320,6 +327,20 @@ inline std::int32_t __stdcall record_draw_image_list(
                      std::to_string(index) + ':' + hex32(raw(device_context)) +
                      ':' + std::to_string(x) + ':' + std::to_string(y) + ':' +
                      std::to_string(flags) + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_draw_image_list_ex(
+    void* list, std::int32_t index, void* device_context, std::int32_t x,
+    std::int32_t y, std::int32_t width, std::int32_t height,
+    std::uint32_t background_color, std::uint32_t foreground_color,
+    std::uint32_t flags) noexcept {
+  context().trace += "imagelistdrawex=" + hex32(raw(list)) + ':' +
+                     std::to_string(index) + ':' + hex32(raw(device_context)) +
+                     ':' + std::to_string(x) + ':' + std::to_string(y) + ':' +
+                     std::to_string(width) + ':' + std::to_string(height) + ':' +
+                     hex32(background_color) + ':' +
+                     hex32(foreground_color) + ':' + std::to_string(flags) + ';';
   return 1;
 }
 
@@ -455,7 +476,8 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() != 24U && fields.size() != 28U) {
+    if (fields.size() != 24U && fields.size() != 28U &&
+        fields.size() != 32U) {
       throw std::runtime_error("malformed bitmap surface vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -491,6 +513,16 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
       vector.destination_y = static_cast<std::int32_t>(number(25));
       vector.destination_width = static_cast<std::int32_t>(number(26));
       vector.destination_height = static_cast<std::int32_t>(number(27));
+    }
+    if (fields.size() == 32U) {
+      vector.destination_x = static_cast<std::int32_t>(number(24));
+      vector.destination_y = static_cast<std::int32_t>(number(25));
+      vector.destination_width = static_cast<std::int32_t>(number(26));
+      vector.destination_height = static_cast<std::int32_t>(number(27));
+      vector.foreground_color = number(28);
+      vector.background_color = number(29);
+      vector.draw_flags = number(30);
+      vector.mask_flag = number(31);
     }
     vectors.push_back(vector);
   }
@@ -620,6 +652,8 @@ inline std::string run(const Vector& vector) {
     store_pointer(surface.data(), 0x0cU, pointer(vector.input_dc));
     store_pointer(surface.data(), 0x14U, pointer(vector.create_result));
     store_pointer(surface.data(), 0x18U, pointer(vector.positive));
+  } else if (vector.operation == 0x40a28bU) {
+    store_pointer(surface.data(), 0x14U, pointer(vector.positive));
   } else if (vector.operation == 0x40a1c2U ||
              vector.operation == 0x40a58aU) {
     store_pointer(surface.data(), 0x14U, pointer(vector.create_result));
@@ -666,6 +700,7 @@ inline std::string run(const Vector& vector) {
       &record_create_image_list,
       &record_add_image_list,
       &record_draw_image_list,
+      &record_draw_image_list_ex,
       &record_destroy_image_list,
       &record_find_resource,
       &record_load_resource,
@@ -765,6 +800,12 @@ inline std::string run(const Vector& vector) {
         surface.data(), pointer(vector.input_dc),
         vector.destination_x, vector.destination_y,
         vector.destination_width, vector.destination_height));
+  } else if (vector.operation == 0x40a28bU) {
+    result = static_cast<std::uint32_t>(render_surface_image_list_ex_40a28b(
+        surface.data(), pointer(vector.input_dc),
+        vector.destination_x, vector.destination_y, vector.foreground_color,
+        vector.background_color, vector.draw_flags,
+        static_cast<std::uint8_t>(vector.mask_flag)));
   } else {
     throw std::runtime_error("unknown bitmap surface operation");
   }

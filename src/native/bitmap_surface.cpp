@@ -111,6 +111,17 @@ std::int32_t __stdcall default_draw_image_list(
   return get_image_list_draw_entry()(list, index, device_context, x, y, flags);
 }
 
+std::int32_t __stdcall default_draw_image_list_ex(
+    void* list, std::int32_t index, void* device_context, std::int32_t x,
+    std::int32_t y, std::int32_t width, std::int32_t height,
+    std::uint32_t background_color, std::uint32_t foreground_color,
+    std::uint32_t flags) noexcept {
+  return ::ImageList_DrawEx(static_cast<HIMAGELIST>(list), index,
+      static_cast<HDC>(device_context), x, y, width, height,
+      static_cast<COLORREF>(background_color),
+      static_cast<COLORREF>(foreground_color), flags);
+}
+
 std::int32_t __stdcall default_destroy_image_list(void* list) noexcept {
   return get_image_list_destroy_entry()(list);
 }
@@ -252,6 +263,7 @@ BitmapSurfaceDependencies dependencies{
     &default_create_image_list,
     &default_add_image_list,
     &default_draw_image_list,
+    &default_draw_image_list_ex,
     &default_destroy_image_list,
     &default_find_resource,
     &default_load_resource,
@@ -326,6 +338,7 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_create_image_list,
       &default_add_image_list,
       &default_draw_image_list,
+      &default_draw_image_list_ex,
       &default_destroy_image_list,
       &default_find_resource,
       &default_load_resource,
@@ -797,6 +810,42 @@ std::int32_t render_surface_image_list_40a1c2(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(mask)));
   (void)dependencies.draw_image_list(
       list, 0, device_context, x, y, draw_flags);
+  (void)dependencies.destroy_image_list(list);
+  return 1;
+}
+
+std::int32_t render_surface_image_list_ex_40a28b(
+    void* surface, void* device_context, std::int32_t destination_x,
+    std::int32_t destination_y, std::uint32_t foreground_color,
+    std::uint32_t background_color, std::uint32_t draw_flags,
+    std::uint8_t mask_flag) noexcept {
+  const auto height = dependencies.surface_height_409c11(surface);
+  const auto width = dependencies.surface_width_409bf2(surface);
+  void* const list = dependencies.create_image_list(
+      static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
+      0xffU, 1, 1);
+  if (list == nullptr) {
+    dependencies.allocation_error_474bd7(nullptr);
+    return 0;
+  }
+
+  if (load_u32(byte_offset(surface, 0x10U)) == 0U) {
+    (void)dependencies.refresh_surface_bitmap_40a51c_method(surface);
+  }
+  if (load_u32(byte_offset(surface, 0x14U)) == 0U) {
+    (void)dependencies.initialize_surface_mask_40a58a(surface, mask_flag);
+  }
+
+  const auto bitmap = load_u32(byte_offset(surface, 0x10U));
+  const auto mask = load_u32(byte_offset(surface, 0x14U));
+  if (bitmap == 0U || mask == 0U) return 0;
+
+  (void)dependencies.add_image_list(list,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(bitmap)),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(mask)));
+  (void)dependencies.draw_image_list_ex(list, 0, device_context,
+      destination_x, destination_y, 0, 0, background_color, foreground_color,
+      draw_flags);
   (void)dependencies.destroy_image_list(list);
   return 1;
 }

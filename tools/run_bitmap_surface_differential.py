@@ -136,6 +136,17 @@ const drawImageList = new NativeCallback((list, index, dc, x, y, flags) => {
       hex32(raw(dc)) + ':' + x + ':' + y + ':' + flags + ';';
   return 1;
 }, 'int', ['pointer', 'int', 'pointer', 'int', 'int', 'uint'], 'stdcall');
+const drawImageListEx = new NativeCallback(
+    (list, index, dc, x, y, width, height, backgroundColor,
+     foregroundColor, flags) => {
+  trace += 'imagelistdrawex=' + hex32(raw(list)) + ':' + index + ':' +
+      hex32(raw(dc)) + ':' + x + ':' + y + ':' + width + ':' + height + ':' +
+      hex32(backgroundColor) + ':' + hex32(foregroundColor) + ':' + flags +
+      ';';
+  return 1;
+}, 'int',
+['pointer', 'int', 'pointer', 'int', 'int', 'int', 'int', 'uint', 'uint',
+ 'uint'], 'stdcall');
 const destroyImageList = new NativeCallback(list => {
   trace += 'imagelistdestroy=' + hex32(raw(list)) + ';';
   return 1;
@@ -217,7 +228,7 @@ const stretchBlt = new NativeCallback(
 
 keepAlive.push(createDisplayDc, deleteDisplayDc, getDeviceCaps, deleteObject,
                createDibBitmap, createBitmap, createImageList, addImageList,
-               drawImageList, destroyImageList, findResource, loadResource,
+               drawImageList, drawImageListEx, destroyImageList, findResource, loadResource,
                lockResource, createHalftonePalette, createPalette,
                selectPalette, realizePalette, setStretchBltMode,
                stretchDibBits, createCompatibleDc, selectObject, stretchBlt);
@@ -231,6 +242,7 @@ replaceIat('CreateBitmap', createBitmap);
 replaceIat('ImageList_Create', createImageList);
 replaceIat('ImageList_Add', addImageList);
 replaceIat('ImageList_Draw', drawImageList);
+replaceIat('ImageList_DrawEx', drawImageListEx);
 replaceIat('ImageList_Destroy', destroyImageList);
 replaceIat('FindResourceA', findResource);
 replaceIat('LoadResource', loadResource);
@@ -285,6 +297,10 @@ const stretchSurfaceBitmap = new NativeFunction(
 const renderSurface = new NativeFunction(
     address(0x40a154), 'int',
     ['pointer', 'pointer', 'int', 'int', 'int', 'int'], 'thiscall');
+const renderImageListEx = new NativeFunction(
+    address(0x40a28b), 'int',
+    ['pointer', 'pointer', 'int', 'int', 'uint', 'uint', 'uint', 'uint'],
+    'thiscall');
 const renderImageList = new NativeFunction(
     address(0x40a1c2), 'int',
     ['pointer', 'pointer', 'int', 'int', 'uint', 'uint'], 'thiscall');
@@ -293,7 +309,7 @@ keepAlive.push(displayDepth, initializeBitmap, refreshBitmap, rebuildBitmap,
                initializeMask, initializeRawSurface, resizeRawSurface,
                surfaceBitsPerPixel, loadBitmapResource, createSurfacePalette,
                selectSurfacePalette, stretchSurfaceDibBits,
-               stretchSurfaceBitmap, renderSurface);
+               stretchSurfaceBitmap, renderSurface, renderImageListEx);
 
 function initializeState(vector) {
   currentVector = vector;
@@ -361,6 +377,8 @@ function initializeState(vector) {
     currentSurface.add(0x0c).writePointer(ptr(vector.input_dc >>> 0));
     currentSurface.add(0x14).writePointer(ptr(vector.create_result >>> 0));
     currentSurface.add(0x18).writePointer(ptr(vector.positive >>> 0));
+  } else if (vector.operation === 0x40a28b) {
+    currentSurface.add(0x14).writePointer(ptr(vector.positive >>> 0));
   } else if (vector.operation === 0x40a1c2 ||
              vector.operation === 0x40a58a) {
     currentSurface.add(0x14).writePointer(ptr(vector.create_result >>> 0));
@@ -674,8 +692,10 @@ const refreshBoundaryForRender = new NativeCallback(surface => {
 const maskBoundary = new NativeCallback((surface, flag) => {
   trace += 'mask=' + hex32(surface.add(0x14).readU32()) + ':' +
       (flag & 0xff) + ';';
-  surface.add(0x14).writePointer(ptr(currentVector.create_result >>> 0));
-  return currentVector.create_result | 0;
+  const result = currentVector.operation === 0x40a28b
+      ? currentVector.selector : currentVector.create_result;
+  surface.add(0x14).writePointer(ptr(result >>> 0));
+  return result | 0;
 }, 'int', ['pointer', 'uint'], 'thiscall');
 Interceptor.replace(address(0x40a51c), refreshBoundaryForRender);
 for (const vector of vectors) {
@@ -693,6 +713,17 @@ for (const vector of vectors) {
       currentSurface, ptr(vector.input_dc >>> 0), vector.depth | 0,
       vector.header_depth | 0, vector.selector >>> 0,
       vector.positive >>> 0) >>> 0;
+  rows[vector.case] = rowText(vector, result);
+}
+
+for (const vector of vectors) {
+  if (vector.operation !== 0x40a28b) continue;
+  initializeState(vector);
+  const result = renderImageListEx(
+      currentSurface, ptr(vector.input_dc >>> 0), vector.destination_x | 0,
+      vector.destination_y | 0, vector.foreground_color >>> 0,
+      vector.background_color >>> 0, vector.draw_flags >>> 0,
+      vector.mask_flag >>> 0) >>> 0;
   rows[vector.case] = rowText(vector, result);
 }
 
@@ -769,7 +800,8 @@ FIELDS = ('operation', 'input_dc', 'header_present', 'bits_present',
           'width', 'planes', 'bits_per_pixel', 'allocation_size',
           'allocation_succeeds', 'retry_previous', 'selector', 'positive',
           'old_scratch', 'source_seed', 'output_seed', 'destination_x',
-          'destination_y', 'destination_width', 'destination_height')
+          'destination_y', 'destination_width', 'destination_height',
+          'foreground_color', 'background_color', 'draw_flags', 'mask_flag')
 
 
 def sha256(path):
@@ -833,7 +865,8 @@ def run_native(vectors, executable, working_directory):
 
   names = ('CreateDCA', 'DeleteDC', 'GetDeviceCaps', 'DeleteObject',
            'CreateDIBitmap', 'CreateBitmap', 'ImageList_Create',
-           'ImageList_Add', 'ImageList_Draw', 'ImageList_Destroy',
+           'ImageList_Add', 'ImageList_Draw', 'ImageList_DrawEx',
+           'ImageList_Destroy',
            'FindResourceA', 'LoadResource', 'LockResource',
            'CreateHalftonePalette', 'CreatePalette', 'SelectPalette',
            'RealizePalette', 'SetStretchBltMode', 'StretchDIBits',
@@ -921,7 +954,7 @@ def main():
             '0x00409B08', '0x0040A51C', '0x00409B6D', '0x0040A363',
             '0x0040A4A2', '0x0040A4F0', '0x00409CAA', '0x00409D6E',
             '0x00409EEC', '0x00409F80', '0x00409FE8', '0x0040A095',
-            '0x0040A154', '0x0040A1C2', '0x0040A58A',
+            '0x0040A154', '0x0040A1C2', '0x0040A28B', '0x0040A58A',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} bitmap surface snapshots match')

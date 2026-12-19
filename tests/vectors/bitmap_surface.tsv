@@ -1,4 +1,4 @@
-case	operation	input_dc	header_present	bits_present	old_bitmap	display_dc	depth	header_depth	create_result	rebuild_result	object_seed	height	width	planes	bits_per_pixel	allocation_size	allocation_succeeds	retry_previous	selector	positive	old_scratch	source_seed	output_seed	destination_x	destination_y	destination_width	destination_height
+case	operation	input_dc	header_present	bits_present	old_bitmap	display_dc	depth	header_depth	create_result	rebuild_result	object_seed	height	width	planes	bits_per_pixel	allocation_size	allocation_succeeds	retry_previous	selector	positive	old_scratch	source_seed	output_seed	destination_x	destination_y	destination_width	destination_height	foreground_color	background_color	draw_flags	mask_flag
 depth_supplied_dc	004096a0	62000000	0	0	0	61000000	00000018	0000	0	0	11	0	0	0	0	0	0	0	0	0	0	0	0
 depth_created_dc	004096a0	0	0	0	0	61000001	00000010	0000	0	0	12	0	0	0	0	0	0	0	0	0	0	0	0
 depth_create_failed	004096a0	0	0	0	0	0	00000000	0000	0	0	13	0	0	0	0	0	0	0	0	0	0	0	0
@@ -115,3 +115,10 @@ render_surface_bitmap_dispatch	0040a154	61040100	1	1	87040110	0	00000008	0008	0	
 render_surface_dib_dispatch	0040a154	61040200	1	1	8704020C	0	00000018	0008	0	0	D3	2	5	1	8	0	0	0	0	0	0	0	0	9	10	11	12
 render_surface_full_depth_mismatch	0040a154	61040300	1	1	8704030C	0	00010008	0008	0	0	D4	2	5	1	8	0	0	0	0	0	0	0	0	13	14	15	16
 render_surface_zero_depth_bitmap	0040a154	61040400	1	1	87040410	0	00000000	0000	0	0	D5	2	5	1	8	0	0	0	0	0	0	0	0	17	18	19	20
+imagelist_ex_success	0040a28b	61050000	1	1	88010010	71050000	0	0000	0	0	C5	2	5	1	8	0	0	0	88010014	88010014	0	0	0	12	34	0	0	00FF0000	000000FF	00000003	01
+imagelist_ex_create_failure	0040a28b	61050100	1	1	88020110	0	0	0000	0	0	C6	2	5	1	8	0	0	0	88020114	88020114	0	0	0	1	2	0	0	00010203	00040506	00000007	02
+imagelist_ex_missing_bitmap	0040a28b	61050200	1	1	0	71050200	0	0000	0	88030210	C7	2	5	1	8	0	0	0	88030214	88030214	0	0	0	3	4	0	0	000A0B0C	000D0E0F	00000011	03
+imagelist_ex_missing_mask	0040a28b	61050300	1	1	88040310	71050300	0	0000	0	0	C8	2	5	1	8	0	0	0	88040314	0	0	0	0	5	6	0	0	00121314	00151617	00000019	04
+imagelist_ex_missing_both	0040a28b	61050400	1	1	0	71050400	0	0000	0	88050410	C9	2	5	1	8	0	0	0	88050414	0	0	0	0	7	8	0	0	001A1B1C	001D1E1F	00000021	05
+imagelist_ex_bitmap_failure	0040a28b	61050500	1	1	0	71050500	0	0000	0	0	CA	2	5	1	8	0	0	0	88060514	0	0	0	0	9	10	0	0	00222324	00252627	00000029	06
+imagelist_ex_mask_failure	0040a28b	61050600	1	1	88070610	71050600	0	0000	0	0	CB	2	5	1	8	0	0	0	0	0	0	0	0	11	12	0	0	002A2B2C	002D2E2F	00000031	07
