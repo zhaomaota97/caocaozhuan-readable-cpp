@@ -163,4 +163,47 @@ void build_double_byte_glyph_47e6b9(
   }
 }
 
+void build_single_byte_glyph_47e79b(
+    std::uint32_t character, void* output) noexcept {
+  std::memset(output, 0, 0x10);
+  if (character == 0x20U) return;
+
+  const auto renderer = renderer_setup_snapshot();
+  auto* device_context = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(renderer.main_device_context_4b78e0));
+  auto* bitmap = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(renderer.main_object_0_4b9e00));
+
+  const char text = static_cast<char>(character & 0xffU);
+  pat_blt_entry(device_context, 0, 0, 0x10, 0x10, 0x42U);
+  set_bk_mode_entry(device_context, 1);
+  set_text_color_entry(device_context, 0xffffffU);
+  text_out_entry(device_context, 0, 0, &text, 1);
+
+  std::array<std::uint8_t, 0x40> bitmap_data{};
+  get_di_bits_entry(
+      device_context, bitmap, 0, 0x10, bitmap_data.data(),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004b7580U)), 0);
+
+  std::uint32_t end = 0;
+  std::uint32_t top = 0;
+  std::uint32_t start = 0;
+  std::memcpy(&end, renderer.text_metrics_4bd0e0.data() + 8, sizeof(end));
+  std::memcpy(&top, renderer.text_metrics_4bd0e0.data() + 0x10,
+              sizeof(top));
+  std::memcpy(&start, renderer.text_metrics_4bd0e0.data(), sizeof(start));
+  end = std::min(end, top);
+  std::int32_t adjusted = std::bit_cast<std::int32_t>(end - start + 0x10U);
+  if (adjusted < 0) adjusted = 0;
+
+  auto* destination = static_cast<std::uint8_t*>(output) +
+                      static_cast<std::size_t>(adjusted / 2);
+  if (adjusted < 0x10) {
+    const auto count = static_cast<std::uint32_t>(0x10 - adjusted);
+    for (std::uint32_t index = 0; index < count; ++index) {
+      destination[index] = bitmap_data[0x3cU - index * 4U];
+    }
+  }
+}
+
 }  // namespace caocao::native

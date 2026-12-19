@@ -674,3 +674,18 @@ python tools\run_glyph_bitmap_differential.py `
   --cxx-probe build-win32\Release\glyph_bitmap_probe.exe `
   --output verification\glyph-bitmap.json
 ```
+
+The same runner isolates the single-byte glyph builder `0x0047E79B` with five
+vectors. It compares the 16 output bytes, space fast path, text argument,
+metric-derived clipping and ordered GDI calls:
+
+```powershell
+python tools\run_glyph_bitmap_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\single_glyph_bitmap_probe.exe `
+  --vectors tests\vectors\single_glyph_bitmap.tsv `
+  --function 0x47e79b --output-size 0x10 `
+  --suite single-glyph-bitmap `
+  --output verification\single-glyph-bitmap.json
+```

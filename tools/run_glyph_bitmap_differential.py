@@ -17,6 +17,7 @@ REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
 FRIDA_SOURCE = r'''
 const vectors = __VECTORS__;
 const iat = __IAT__;
+const outputSize = __OUTPUT_SIZE__;
 const keepAlive = [];
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 let events = '';
@@ -131,7 +132,7 @@ replaceIat('TextOutA', textOutReplacement);
 replaceIat('GetDIBits', getDiBitsReplacement);
 
 const buildGlyph = new NativeFunction(
-    address(0x47e6b9), 'void', ['uint', 'pointer'], 'mscdecl');
+    address(__FUNCTION__), 'void', ['uint', 'pointer'], 'mscdecl');
 keepAlive.push(buildGlyph);
 
 const rows = [];
@@ -142,10 +143,10 @@ for (const vector of vectors) {
   setWord(0x4bd0e0, vector.metricsStart);
   setWord(0x4bd0e8, vector.metricsEnd);
   setWord(0x4bd0f0, vector.metricsTop);
-  const output = Memory.alloc(0x20);
-  output.writeByteArray(new Array(0x20).fill(0));
+  const output = Memory.alloc(outputSize);
+  output.writeByteArray(new Array(outputSize).fill(0));
   buildGlyph(vector.character, output);
-  rows.push('name=' + vector.name + ' output=' + hexBytes(output, 0x20) +
+  rows.push('name=' + vector.name + ' output=' + hexBytes(output, outputSize) +
             ' events=' + events);
 }
 send({done: true, rows: rows});
@@ -192,7 +193,8 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def run_native(vectors, executable, working_directory):
+def run_native(vectors, executable, working_directory, function_address,
+               output_size):
     finished = threading.Event()
     payloads = []
     errors = []
@@ -218,7 +220,9 @@ def run_native(vectors, executable, working_directory):
     iat = {name: find_import_iat(executable, name) for name in import_names}
     source = (FRIDA_SOURCE
               .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
-              .replace('__IAT__', json.dumps(iat, separators=(',', ':'))))
+              .replace('__IAT__', json.dumps(iat, separators=(',', ':')))
+              .replace('__FUNCTION__', f'0x{function_address:x}')
+              .replace('__OUTPUT_SIZE__', str(output_size)))
     device = frida.get_local_device()
     pid = device.spawn([str(executable)], cwd=str(working_directory),
                        stdio='pipe')
@@ -250,6 +254,11 @@ def main():
     parser.add_argument('--cxx-probe', type=Path, required=True)
     parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
     parser.add_argument('--case')
+    parser.add_argument('--function', type=lambda value: int(value, 0),
+                        default=0x47e6b9)
+    parser.add_argument('--output-size', type=lambda value: int(value, 0),
+                        default=0x20)
+    parser.add_argument('--suite', default='glyph-bitmap')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
 
@@ -265,7 +274,9 @@ def main():
     if digest != load_reference_digest():
         raise ValueError('Ekd5.exe digest does not match the reference manifest')
 
-    native_rows = run_native(vectors, executable, working_directory)
+    native_rows = run_native(
+        vectors, executable, working_directory, args.function,
+        args.output_size)
     command = [str(probe), str(args.vectors.resolve())]
     if args.case:
         command.append(args.case)
@@ -287,13 +298,13 @@ def main():
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps({
             'schemaVersion': 1,
-            'suite': 'glyph-bitmap',
+            'suite': args.suite,
             'nativeImage': 'Ekd5.exe',
             'nativeImageSha256': digest,
             'cxxProbeSha256': sha256(probe),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0047E6B9'],
+            'functions': [f'0x{args.function:08X}'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} glyph bitmap snapshots match')
     print('output sha256: ' + output_digest)

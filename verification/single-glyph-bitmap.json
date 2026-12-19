@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "single-glyph-bitmap",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "c1aa46930357fc425c8bee073bdf9f099ef03dd9518d7a8ddc028c5eb8bae01a",
+  "vectorCount": 5,
+  "outputSha256": "7acc4c09958100c5269bd7adedb47048ee22a32c3f45ff5d1c6b1bbf4f15a113",
+  "functions": [
+    "0x0047E79B"
+  ]
+}

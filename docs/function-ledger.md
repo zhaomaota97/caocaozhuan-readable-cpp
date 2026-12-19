@@ -21,6 +21,7 @@
 | `0x0047C156` | Test the converted cursor against the main window and visible popup or secondary window using inclusive native rectangle bounds | `cursor_inside_game_windows_47c156` | `differential-verified` |
 | `0x0047E698` | Normalize a character to its low 16-bit high-byte and low-byte pair and dispatch it to the glyph bitmap builder | `dispatch_double_byte_glyph_47e698` | `differential-verified` |
 | `0x0047E6B9` | Render a two-byte glyph through the native main DC, extract its 16-row mono bitmap and copy the metric-selected words into the caller buffer | `build_double_byte_glyph_47e6b9` | `differential-verified` |
+| `0x0047E79B` | Render a single-byte glyph through the native main DC, extract its 16-row mono bitmap and copy the metric-selected bytes into the caller buffer | `build_single_byte_glyph_47e79b` | `differential-verified` |
 | `0x0047C883` | Merge a non-empty rectangle into the selected surface's dirty extent, or dispatch the direct copy path when update mode is zero | `add_surface_dirty_rectangle_47c883` | `differential-verified` |
 | `0x0047C966` | Clamp and copy a source surface rectangle, including the legacy palette-to-DIB channel swap | `blend_surface_rectangle_47c966` | `differential-verified` |
 | `0x0047CAE3` | Select an in-range surface and load its bitmap-bits pointer into draw base `0x4BA21C` | `select_surface_draw_base_47cae3` | `differential-verified` |

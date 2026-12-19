@@ -39,5 +39,7 @@ void dispatch_double_byte_glyph_47e698(
     std::uint32_t character, void* output) noexcept;
 void build_double_byte_glyph_47e6b9(
     std::uint32_t character, void* output) noexcept;
+void build_single_byte_glyph_47e79b(
+    std::uint32_t character, void* output) noexcept;
 
 }  // namespace caocao::native
