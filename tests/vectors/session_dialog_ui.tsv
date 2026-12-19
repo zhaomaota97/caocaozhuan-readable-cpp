@@ -25,3 +25,10 @@ hover-empty-first	hover	0	0x00000000	0	0	5	0	0	0	10	0	0	0	10	10
 status-text-normal	status-text	0	0x11223344	0x00000004	0x00000003	0	0	0	0	10	10	20	20	30	30
 status-text-wide	status-text	0	0x55667788	0x00000063	0x00000064	0	0	0	0	10	10	20	20	30	30
 status-text-signed	status-text	0	0x99aabbcc	0xffffffff	0x00000005	0	0	0	0	10	10	20	20	30	30
+hover-enter-first	hover-enter	0	0x55667788	0x0000007f	0x00000000	7	9	0	0	10	10	20	20	30	30
+hover-enter-second	hover-enter	0	0x55667788	0x00000001	0x00000000	25	25	0	0	10	10	20	20	30	30
+hover-enter-miss	hover-enter	0	0x55667788	0x0000007f	0x00000000	50	50	0	0	10	10	20	20	30	30
+hover-track-changed	hover-track	0	0x55667788	0x0000007f	0x55667788	7	9	0	0	10	10	20	20	30	30
+hover-track-same	hover-track	0	0x55667788	0x00000000	0x55667788	7	9	0	0	10	10	20	20	30	30
+hover-track-mismatch	hover-track	0	0x55667788	0x00000000	0x11223344	7	9	0	0	10	10	20	20	30	30
+hover-track-mismatch-same	hover-track	0	0x55667788	0x000000ff	0x11223344	7	9	0	0	10	10	20	20	30	30

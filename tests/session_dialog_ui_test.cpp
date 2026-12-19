@@ -12,6 +12,7 @@ namespace {
 std::array<std::uint8_t, 0x20> rectangles{};
 std::string events;
 std::uintptr_t next_item = 0;
+void* captured_window = nullptr;
 
 void* __stdcall get_dialog_item(void* window, std::int32_t item) noexcept {
   events += "g" + std::to_string(reinterpret_cast<std::uintptr_t>(window)) +
@@ -61,6 +62,28 @@ std::uintptr_t __stdcall send_dialog_item_message(
   return 0;
 }
 
+void* __stdcall set_capture(void* window) noexcept {
+  events += "c" + std::to_string(reinterpret_cast<std::uintptr_t>(window)) +
+            ';';
+  return window;
+}
+
+void* __stdcall get_capture() noexcept {
+  events += "q;";
+  return captured_window;
+}
+
+void __cdecl notify_hover_owner(void* owner,
+                                std::uint32_t argument) noexcept {
+  events += "n" + std::to_string(reinterpret_cast<std::uintptr_t>(owner)) +
+            ":" + std::to_string(argument) + ';';
+}
+
+void refresh_hover(void* object) noexcept {
+  events += "r" + std::to_string(reinterpret_cast<std::uintptr_t>(object)) +
+            ';';
+}
+
 #define EXPECT(condition)                                                     \
   do {                                                                        \
     if (!(condition)) {                                                       \
@@ -98,6 +121,11 @@ int main() {
   deps.point_in_rectangle = &point_in_rectangle;
   deps.format_status_text = &format_status_text;
   deps.send_dialog_item_message = &send_dialog_item_message;
+  deps.set_capture = &set_capture;
+  deps.get_capture = &get_capture;
+  deps.notify_hover_owner = &notify_hover_owner;
+  deps.refresh_hover = &refresh_hover;
+  deps.hover_window = reinterpret_cast<void*>(0x55667788U);
   deps.point_rectangles = rectangles.data();
   next_item = 0x11110000U;
 
@@ -158,6 +186,36 @@ int main() {
   events.clear();
   update_session_status_text_45daa5(object.data());
   EXPECT(events == "w:4:3;m1145307136:1388:12:0:status;");
+
+  put_u32(object, 0x104, 0x7fU);
+  point = {{7, 9}};
+  events.clear();
+  EXPECT(enter_session_hover_45dfa6(object.data(), point.data()) == 0U);
+  EXPECT(object[0x104] == 0U);
+  EXPECT(events.starts_with("p0:7:9;c1432778632;n"))
+      ;
+  EXPECT(events.ends_with(";r" +
+                          std::to_string(reinterpret_cast<std::uintptr_t>(
+                              object.data())) +
+                          ';'));
+
+  point = {{50, 50}};
+  events.clear();
+  EXPECT(enter_session_hover_45dfa6(object.data(), point.data()) == 0xffU);
+  EXPECT(events == "p0:50:50;p16:50:50;");
+
+  captured_window = reinterpret_cast<void*>(0x11223344U);
+  put_u32(object, 0x104, 0xffU);
+  point = {{7, 9}};
+  events.clear();
+  EXPECT(track_session_hover_45e002(object.data(), point.data()) == 0xffU);
+  EXPECT(events == "q;");
+
+  put_u32(object, 0x104, 0U);
+  events.clear();
+  EXPECT(track_session_hover_45e002(object.data(), point.data()) == 0xffU);
+  EXPECT(object[0x104] == 0xffU);
+  EXPECT(events.starts_with("q;r"));
 
   reset_session_dialog_ui_dependencies();
   return 0;

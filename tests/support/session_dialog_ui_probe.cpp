@@ -31,6 +31,7 @@ struct Vector {
 std::array<std::uint8_t, 0x20> rectangles{};
 std::string events;
 constexpr std::uintptr_t kDialogItem = 0x11110000U;
+void* captured_window = nullptr;
 
 std::uint32_t parse_u32(const std::string& text) {
   std::size_t used = 0;
@@ -163,6 +164,28 @@ std::uintptr_t __stdcall send_dialog_item_message(
   return 0;
 }
 
+void* __stdcall set_capture(void* window) noexcept {
+  append_event("c" + hex32(static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(window))));
+  return window;
+}
+
+void* __stdcall get_capture() noexcept {
+  append_event("q");
+  return captured_window;
+}
+
+void __cdecl notify_hover_owner(void* owner,
+                                std::uint32_t argument) noexcept {
+  append_event("n" + hex32(static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(owner))) +
+               ":" + hex32(argument));
+}
+
+void refresh_hover(void*) noexcept {
+  append_event("r");
+}
+
 void put_u32(std::array<std::uint8_t, 0x120>& object, std::size_t offset,
              std::uint32_t value) {
   std::memcpy(object.data() + offset, &value, sizeof(value));
@@ -197,6 +220,12 @@ std::string run_vector(const Vector& vector) {
   events.clear();
   put_rectangles(vector);
   auto object = make_object(vector);
+  if (vector.operation.starts_with("hover-")) {
+    put_u32(object, 0x104, vector.field_108);
+  }
+  captured_window = reinterpret_cast<void*>(vector.field_10c);
+  session_dialog_ui_dependencies().hover_window =
+      reinterpret_cast<void*>(vector.window);
   std::array<std::int32_t, 2> point{{vector.point_x, vector.point_y}};
   std::uint32_t result = 0;
   if (vector.operation == "selection") {
@@ -213,12 +242,17 @@ std::string run_vector(const Vector& vector) {
     result = session_hover_region_45df3c(point.data());
   } else if (vector.operation == "status-text") {
     update_session_status_text_45daa5(object.data());
+  } else if (vector.operation == "hover-enter") {
+    result = enter_session_hover_45dfa6(object.data(), point.data());
+  } else if (vector.operation == "hover-track") {
+    result = track_session_hover_45e002(object.data(), point.data());
   } else {
     throw std::runtime_error("unknown operation");
   }
 
   std::ostringstream output;
-  output << vector.case_name << '|' << vector.operation << '|' << hex32(result)
+  output << vector.case_name << '|' << vector.operation << '|'
+         << hex32(result & 0xffU)
          << '|' << hex32(fnv1a(object)) << '|' << events;
   return output.str();
 }
@@ -234,6 +268,10 @@ int main(int argc, char** argv) {
   dependencies.point_in_rectangle = &point_in_rectangle;
   dependencies.format_status_text = &format_status_text;
   dependencies.send_dialog_item_message = &send_dialog_item_message;
+  dependencies.set_capture = &set_capture;
+  dependencies.get_capture = &get_capture;
+  dependencies.notify_hover_owner = &notify_hover_owner;
+  dependencies.refresh_hover = &refresh_hover;
   dependencies.point_rectangles = rectangles.data();
 
   for (const auto& vector : load_vectors(argv[1])) {

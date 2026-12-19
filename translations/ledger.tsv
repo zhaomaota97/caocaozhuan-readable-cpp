@@ -462,6 +462,8 @@ address	state	source	behaviour
 0x0045D299	differential-verified	src/native/session_dialog_ui.cpp	Send command two through the native WM_COMMAND message target with explicit zero loop and notification fields
 0x0045DAA5	differential-verified	src/native/session_dialog_ui.cpp	Format the two native session counts into the fixed commander-label buffer and send it to dialog item 0x56C with message 0x0C
 0x0045DF3C	differential-verified	src/native/session_dialog_ui.cpp	Test the supplied point against the two fixed native hover rectangles in order and return the region index or 0xFF
+0x0045DFA6	differential-verified	src/native/session_dialog_ui.cpp	Capture the native hover window, store a hit region, notify the fixed hover owner and refresh only when the point reaches one of the two regions
+0x0045E002	differential-verified	src/native/session_dialog_ui.cpp	Resolve the hover region only while the native hover window owns capture and refresh the cached region whenever it changes
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count

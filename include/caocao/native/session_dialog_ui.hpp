@@ -19,6 +19,11 @@ using SessionFormatStatusTextEntry = int (__cdecl*)(
 using SessionSendDialogItemMessageEntry = std::uintptr_t (__stdcall*)(
     void* window, std::int32_t item, std::uint32_t message,
     std::uintptr_t wparam, std::uintptr_t lparam) noexcept;
+using SessionSetCaptureEntry = void* (__stdcall*)(void* window) noexcept;
+using SessionGetCaptureEntry = void* (__stdcall*)() noexcept;
+using SessionNotifyHoverOwnerEntry = void (__cdecl*)(
+    void* owner, std::uint32_t argument) noexcept;
+using SessionRefreshHoverEntry = void (*)(void* object) noexcept;
 
 struct SessionDialogUiDependencies {
   SessionGetDialogItemEntry get_dialog_item;
@@ -27,6 +32,11 @@ struct SessionDialogUiDependencies {
   SessionPointInRectangleEntry point_in_rectangle;
   SessionFormatStatusTextEntry format_status_text;
   SessionSendDialogItemMessageEntry send_dialog_item_message;
+  SessionSetCaptureEntry set_capture;
+  SessionGetCaptureEntry get_capture;
+  SessionNotifyHoverOwnerEntry notify_hover_owner;
+  SessionRefreshHoverEntry refresh_hover;
+  void* hover_window;
   const std::uint8_t* point_rectangles;
 };
 
@@ -41,5 +51,9 @@ void send_session_previous_command_45d275(void* object) noexcept;
 void send_session_next_command_45d299(void* object) noexcept;
 std::uint8_t session_hover_region_45df3c(const void* point) noexcept;
 void update_session_status_text_45daa5(void* object) noexcept;
+std::uint8_t enter_session_hover_45dfa6(
+    void* object, const void* point) noexcept;
+std::uint8_t track_session_hover_45e002(
+    void* object, const void* point) noexcept;
 
 }  // namespace caocao::native

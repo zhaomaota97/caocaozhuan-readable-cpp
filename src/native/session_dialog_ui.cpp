@@ -103,4 +103,30 @@ void update_session_status_text_45daa5(void* object) noexcept {
       reinterpret_cast<std::uintptr_t>(text));
 }
 
+std::uint8_t enter_session_hover_45dfa6(
+    void* object, const void* point) noexcept {
+  const auto region = session_hover_region_45df3c(point);
+  if (region >= 2U) return region;
+
+  (void)dependencies.set_capture(dependencies.hover_window);
+  store_u8(object, 0x104, region);
+  dependencies.notify_hover_owner(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004b69b0U)), 0U);
+  dependencies.refresh_hover(object);
+  return region;
+}
+
+std::uint8_t track_session_hover_45e002(
+    void* object, const void* point) noexcept {
+  const std::uint8_t region =
+      dependencies.get_capture() == dependencies.hover_window
+          ? session_hover_region_45df3c(point)
+          : static_cast<std::uint8_t>(0xffU);
+  if (region != static_cast<const std::uint8_t*>(object)[0x104]) {
+    store_u8(object, 0x104, region);
+    dependencies.refresh_hover(object);
+  }
+  return region;
+}
+
 }  // namespace caocao::native

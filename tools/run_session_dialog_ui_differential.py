@@ -21,8 +21,11 @@ const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 const object = Memory.alloc(0x120);
 const point = Memory.alloc(8);
 const rectangleBase = moduleBase.add(__RECTANGLE_RVA__);
+const hoverWindowGlobal = moduleBase.add(__HOVER_WINDOW_GLOBAL__);
 const fakeItem = ptr('0x11110000');
 let events = '';
+let hoverWindow = 0;
+let capturedWindow = 0;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -93,6 +96,24 @@ function sendDialogItemMessage(window, item, message, wparam, lparam) {
   return 0;
 }
 
+function setCapture(window) {
+  append('c' + hex32(pointer32(window)));
+  return window;
+}
+
+function getCapture() {
+  append('q');
+  return ptr(capturedWindow);
+}
+
+function notifyHoverOwner(owner, argument) {
+  append('n' + hex32(pointer32(owner)) + ':' + hex32(argument));
+}
+
+function refreshHover(object) {
+  append('r');
+}
+
 const originalPointInRectangle = new NativeFunction(
     moduleBase.add(__POINT_RECT_IAT__).readPointer(), 'int',
     ['pointer', 'int32', 'int32'], 'stdcall');
@@ -123,10 +144,15 @@ const formatStatusTextReplacement = new NativeCallback(
 const sendDialogItemMessageReplacement = new NativeCallback(
     sendDialogItemMessage, 'int',
     ['pointer', 'int', 'uint', 'uint', 'uint'], 'stdcall');
+const setCaptureReplacement = new NativeCallback(
+    setCapture, 'pointer', ['pointer'], 'stdcall');
+const getCaptureReplacement = new NativeCallback(
+    getCapture, 'pointer', [], 'stdcall');
 keepAlive.push(getDialogItemReplacement, enableWindowReplacement,
                sendMessageReplacement, pointInRectangleReplacement,
                formatStatusTextReplacement,
-               sendDialogItemMessageReplacement);
+               sendDialogItemMessageReplacement, setCaptureReplacement,
+               getCaptureReplacement);
 replaceImport(__GET_ITEM_IAT__, getDialogItemReplacement);
 replaceImport(__ENABLE_WINDOW_IAT__, enableWindowReplacement);
 replaceImport(__SEND_MESSAGE_IAT__, sendMessageReplacement);
@@ -134,6 +160,16 @@ replaceImport(__POINT_RECT_IAT__, pointInRectangleReplacement);
 replaceImport(__FORMAT_STATUS_IAT__, formatStatusTextReplacement);
 replaceImport(__DIALOG_ITEM_MESSAGE_IAT__,
               sendDialogItemMessageReplacement);
+replaceImport(__SET_CAPTURE_IAT__, setCaptureReplacement);
+replaceImport(__GET_CAPTURE_IAT__, getCaptureReplacement);
+
+const refreshHoverReplacement = new NativeCallback(
+    refreshHover, 'void', ['pointer'], 'thiscall');
+const notifyHoverOwnerReplacement = new NativeCallback(
+    notifyHoverOwner, 'void', ['pointer', 'uint'], 'thiscall');
+keepAlive.push(refreshHoverReplacement, notifyHoverOwnerReplacement);
+Interceptor.replace(moduleBase.add(0x5E3F9), refreshHoverReplacement);
+Interceptor.replace(moduleBase.add(0x746AD), notifyHoverOwnerReplacement);
 
 function makeThiscallWrapper(address, argc, calleeCleanup) {
   const trampoline = Memory.alloc(64);
@@ -166,12 +202,20 @@ const sendPrevious = makeThiscallWrapper(0x45D275, 0, 0);
 const sendNext = makeThiscallWrapper(0x45D299, 0, 0);
 const hoverRegion = makeThiscallWrapper(0x45DF3C, 1, 4);
 const updateStatusText = makeThiscallWrapper(0x45DAA5, 0, 0);
+const enterHover = makeThiscallWrapper(0x45DFA6, 1, 4);
+const trackHover = makeThiscallWrapper(0x45E002, 1, 4);
 
 function runVector(vector) {
   object.writeByteArray(Array(0x120).fill(0xA5));
   object.add(0x88).writeU32(vector.window);
   object.add(0x108).writeU32(vector.field_108);
   object.add(0x10C).writeU32(vector.field_10C);
+  if (vector.operation.startsWith('hover-')) {
+    object.add(0x104).writeU32(vector.field_108);
+  }
+  hoverWindow = vector.window;
+  capturedWindow = vector.field_10C;
+  hoverWindowGlobal.writeU32(vector.window);
   rectangleBase.writeS32(vector.rect0_left);
   rectangleBase.add(4).writeS32(vector.rect0_top);
   rectangleBase.add(8).writeS32(vector.rect0_right);
@@ -197,11 +241,15 @@ function runVector(vector) {
     result = hoverRegion(point, pointer32(point));
   } else if (vector.operation === 'status-text') {
     updateStatusText(object);
+  } else if (vector.operation === 'hover-enter') {
+    result = enterHover(object, pointer32(point));
+  } else if (vector.operation === 'hover-track') {
+    result = trackHover(object, pointer32(point));
   } else {
     throw new Error('unknown operation: ' + vector.operation);
   }
 
-  return vector.case + '|' + vector.operation + '|' + hex32(result) +
+  return vector.case + '|' + vector.operation + '|' + hex32(result & 0xff) +
       '|' + hex32(fnv1a(object, 0x120)) + '|' + events;
 }
 
@@ -292,6 +340,7 @@ def run_native(vectors, executable, cwd):
   replacements = {
       '__VECTORS__': json.dumps(vectors, separators=(',', ':')),
       '__RECTANGLE_RVA__': hex(0x00486798 - 0x00400000),
+      '__HOVER_WINDOW_GLOBAL__': hex(0x004B5FE8 - 0x00400000),
       '__GET_ITEM_IAT__': hex(find_import_iat(executable, 'GetDlgItem')),
       '__ENABLE_WINDOW_IAT__': hex(find_import_iat(executable, 'EnableWindow')),
       '__SEND_MESSAGE_IAT__': hex(find_import_iat(executable, 'SendMessageA')),
@@ -299,6 +348,8 @@ def run_native(vectors, executable, cwd):
       '__FORMAT_STATUS_IAT__': hex(find_import_iat(executable, 'wsprintfA')),
       '__DIALOG_ITEM_MESSAGE_IAT__': hex(find_import_iat(
           executable, 'SendDlgItemMessageA')),
+      '__SET_CAPTURE_IAT__': hex(find_import_iat(executable, 'SetCapture')),
+      '__GET_CAPTURE_IAT__': hex(find_import_iat(executable, 'GetCapture')),
   }
   for marker, value in replacements.items():
     source = source.replace(marker, value)
@@ -372,6 +423,7 @@ def main():
         'functions': [
             '0x0045C085', '0x0045C528', '0x0045D275',
             '0x0045D299', '0x0045DAA5', '0x0045DF3C',
+            '0x0045DFA6', '0x0045E002',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} session dialog UI snapshots match')
