@@ -9,6 +9,7 @@
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
 | `0x00484ED0` | Tail-dispatch `RtlUnwind` with all four stdcall arguments | `rtl_unwind_484ed0` | `differential-verified` |
 | `0x00482430` | Match the native MSVC C++ exception code, parameter count, magic and zero type-information slot | `is_cpp_exception_record_482430` | `differential-verified` |
+| `0x00480F9A` | Compare the current exception registration with its nested registration and report whether the `0x480F10` chain saved state matches | `abnormal_termination_480f9a` | `differential-verified` |
 | `0x0040EB54` | Wrap the text-layout X coordinate into the inclusive horizontal range | `move_text_x` | `differential-verified` |
 | `0x0040EB97` | Clamp the unsigned text-layout Y coordinate to the bottom bound | `move_text_y` | `differential-verified` |
 | `0x0040EBD7` | Move the text-layout cursor to X then Y | `move_text_to` | `differential-verified` |

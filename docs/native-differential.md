@@ -153,3 +153,17 @@ python tools/run_exception_record_differential.py `
   --cxx-probe build-win32\Release\exception_record_probe.exe `
   --output verification\native-exception-record.json
 ```
+
+The abnormal-termination suite installs synthetic x86 exception-registration
+records into `FS:[0]` and invokes the native function at `0x00480F9A` through a
+guarded trampoline that restores the original registration afterwards. It covers
+matching and zero saved state, wrong handler, wrong nested registration and both
+`0xFFFFFFFF` boundary cases. Run it with:
+
+```powershell
+python tools/run_abnormal_termination_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\abnormal_termination_probe.exe `
+  --output verification\native-abnormal-termination.json
+```

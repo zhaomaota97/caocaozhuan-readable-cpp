@@ -21,4 +21,6 @@ void raise_cpp_exception_481030(
 std::uint32_t is_cpp_exception_record_482430(
     void* const* exception_pointer) noexcept;
 
+std::uint32_t abnormal_termination_480f9a() noexcept;
+
 }  // namespace caocao::native

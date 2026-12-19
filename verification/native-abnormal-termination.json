@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "abnormal-termination",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "183f0c44d3c6859e22b711bf9d4597c29533541cd0c456e3275de9f8d9a5b2fe",
+  "vectorCount": 6,
+  "outputSha256": "bed1bb8fc491e833c318fc8054180ba694a52e4601db0fadbfb41718fccc78a0",
+  "functions": [
+    "0x00480F9A"
+  ]
+}

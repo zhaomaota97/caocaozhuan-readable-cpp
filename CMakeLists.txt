@@ -185,6 +185,10 @@ if(BUILD_TESTING)
     add_executable(exception_record_probe
       tests/support/exception_record_probe.cpp)
     target_link_libraries(exception_record_probe PRIVATE caocao_core)
+
+    add_executable(abnormal_termination_probe
+      tests/support/abnormal_termination_probe.cpp)
+    target_link_libraries(abnormal_termination_probe PRIVATE caocao_core)
   endif()
 
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)
@@ -210,6 +214,13 @@ if(BUILD_TESTING)
   add_executable(exception_record_test tests/exception_record_test.cpp)
   target_link_libraries(exception_record_test PRIVATE caocao_core)
   add_test(NAME exception_record COMMAND exception_record_test)
+
+  if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+    add_executable(abnormal_termination_test
+      tests/abnormal_termination_test.cpp)
+    target_link_libraries(abnormal_termination_test PRIVATE caocao_core)
+    add_test(NAME abnormal_termination COMMAND abnormal_termination_test)
+  endif()
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # These cases exercise native 32-bit object-pointer layouts directly.

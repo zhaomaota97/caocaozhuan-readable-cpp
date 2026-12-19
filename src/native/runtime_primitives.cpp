@@ -1,6 +1,7 @@
 #include <caocao/native/runtime_primitives.hpp>
 
 #include <cstddef>
+#include <intrin.h>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -63,6 +64,22 @@ std::uint32_t is_cpp_exception_record_482430(
   if (record[4] != 3U) return 0;
   if (record[5] != 0x19930520U) return 0;
   return record[7] == 0U ? 1U : 0U;
+}
+
+std::uint32_t abnormal_termination_480f9a() noexcept {
+#if defined(_M_IX86)
+  const auto* registration =
+      reinterpret_cast<const std::uint32_t*>(__readfsdword(0));
+  if (registration[1] != 0x00480f10U) return 0;
+  const auto* nested = reinterpret_cast<const std::uint32_t*>(registration[3]);
+  return registration[2] == nested[3] ? 1U : 0U;
+#else
+  const auto* registration = static_cast<const std::uint32_t*>(
+      NtCurrentTeb()->ExceptionList);
+  if (registration[1] != 0x00480f10U) return 0;
+  const auto* nested = reinterpret_cast<const std::uint32_t*>(registration[3]);
+  return registration[2] == nested[3] ? 1U : 0U;
+#endif
 }
 
 }  // namespace caocao::native
