@@ -876,6 +876,7 @@ address	state	source	behaviour
 0x0040721B	differential-verified	src/native/action_records.cpp	Add the class-five score to record field 0x1C with the native signed saturating limit 500
 0x0040724A	differential-verified	src/native/action_records.cpp	Add the class-six score to record byte 0x20 with the native signed saturating limit 250
 0x00439522	differential-verified	src/native/action_selection.cpp	Return zero when the action-table branch flag is clear, class two for enabled actions 0x27 through 0x39, and class one for every other enabled action
+0x004395AE	differential-verified	src/native/action_candidate_selection.cpp	Score an acting unit and candidate through the full native action dispatch table, candidate expansion, density bands, ordered dependency calls, marker gates and bonus modes
 0x0043A1F4	differential-verified	src/native/action_selection.cpp	Compare a unit resource value with one fifth or two fifths of the action-record projected value, including the 0xAE index split, 32-bit overflow and two class vetoes
 0x00435AAD	differential-verified	src/native/action_candidates.cpp	Emit a direct unit/0xFF seed or dispatch the native neighbor-expansion modes with the original limits and returned cursor
 0x00435BF2	differential-verified	src/native/action_candidates.cpp	Build and bounds-check a candidate coordinate, reject empty tiles, apply the original enemy, ally or unfiltered relationship gate with exact short-circuit order, and append the occupant byte

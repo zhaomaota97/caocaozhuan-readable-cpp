@@ -995,3 +995,22 @@ python tools\run_action_candidate_bonus_differential.py `
 
 The suite passes with output SHA-256
 `d5a4a7155701e86d48211379df1cf3977c108f0aea468992f9fedbba93dedc94`.
+
+The action-candidate-selection suite isolates `0x004395AE` with 63 native
+snapshots. It replaces the candidate seed, eligibility, priority, unit/action
+statistics, search, class, marker, bonus and random dependencies, then compares
+the selected score and the complete ordered call trace. Coverage includes the
+outer gates, candidate expansion modes, every action dispatch group, both
+density outcomes, ordered dependency side effects and bonus modes zero, one and
+five:
+
+```powershell
+python tools\run_action_candidate_selection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_candidate_selection_probe.exe `
+  --output verification\native-action-candidate-selection.json
+```
+
+The suite passes with output SHA-256
+`481b466a579041df2a38cf7c59e20f66cb38575b48745b7d7ca9d5280c3d1fdf`.
