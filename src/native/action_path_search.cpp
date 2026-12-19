@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_area_fill.hpp>
 #include <caocao/native/action_candidates.hpp>
+#include <caocao/native/action_cost.hpp>
 #include <caocao/native/action_neighbor_relation.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
@@ -15,8 +16,6 @@ constexpr std::uintptr_t kMapContainer = 0x004AEB38U;
 constexpr std::uint32_t kPathBufferOffset = 0x1900U;
 constexpr std::uint8_t kEmpty = 0xFFU;
 
-using RawActionCost = std::uint8_t (__fastcall*)(
-    const void*, void*, std::uint8_t) noexcept;
 std::uint32_t __fastcall default_mask_is_set(
     const void* object, void*, std::uint32_t mask) noexcept {
   return byte_mask_is_set_425af0(object, mask);
@@ -74,9 +73,7 @@ std::uint8_t __cdecl default_action_code(
 
 std::uint8_t __fastcall default_action_cost(
     const void* object, void*, std::uint8_t action) noexcept {
-  return reinterpret_cast<RawActionCost>(
-      static_cast<std::uintptr_t>(0x0043F7CFU))(
-          object, nullptr, action);
+  return action_movement_cost_43f7cf(object, nullptr, action);
 }
 
 void __cdecl default_finalize_area(

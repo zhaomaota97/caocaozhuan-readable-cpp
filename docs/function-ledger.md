@@ -275,6 +275,7 @@
 | `0x00437D59` | Scan the four cardinal neighbors and return one when the first occupied neighbor has a different native group classification, unless the selected action record carries marker `0x21` | `action_has_adjacent_opponent_437d59` | `differential-verified` |
 | `0x00437E2E` | Greedily search the four cardinal neighbors from the second coordinate toward the first, preserving native cost and budget comparisons, destination stop, final-area adjustment and reversed direction output | `action_search_path_437e2e` | `differential-verified` |
 | `0x00438178` | Recursively add block-map weight, reject ineligible units, occupied non-source cells, classes `0x0F`/`0x10` and amounts below nine, and preserve native recursion order | `action_fill_block_area_438178` | `differential-verified` |
+| `0x0043F7CF` | Select a movement-cost byte from the unit class row by low-byte action index, reject classes `0x1B` and above, and apply marker `0x22` replacement | `action_movement_cost_43f7cf` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -1052,3 +1053,10 @@ repeated for values at or above `0x0F`, exactly as in the native code. Cardinal
 neighbors recurse with ten subtracted above ten and one subtracted otherwise.
 Nine native snapshots compare the complete block map and ordered dependency
 trace.
+
+The movement-cost function `0x0043F7CF` adds one differential-verified function.
+It resolves the unit class through `0x0043B470`, rejects classes at or above
+`0x1B`, masks the action to eight bits when selecting from the 0x3C-byte class
+row, and always checks marker `0x22` for valid classes. A present marker changes
+every value except `0xFF` to one. Eight native snapshots cover the class bounds,
+high-bit action masking, unavailable values and marker behavior.

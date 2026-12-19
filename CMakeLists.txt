@@ -5,6 +5,7 @@ project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 add_library(caocao_core
   src/native/action_chance.cpp
   src/native/action_area_fill.cpp
+  src/native/action_cost.cpp
   src/native/action_candidates.cpp
   src/native/action_candidate_bonus.cpp
   src/native/action_candidate_selection.cpp
@@ -650,6 +651,10 @@ if(BUILD_TESTING)
   target_link_libraries(action_area_fill_test PRIVATE caocao_core)
   add_test(NAME action_area_fill
     COMMAND action_area_fill_test)
+
+  add_executable(action_cost_test tests/action_cost_test.cpp)
+  target_link_libraries(action_cost_test PRIVATE caocao_core)
+  add_test(NAME action_cost COMMAND action_cost_test)
 
   add_executable(action_expand_candidates_probe
     tests/support/action_expand_candidates_probe.cpp)

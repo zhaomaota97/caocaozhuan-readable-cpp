@@ -1190,3 +1190,22 @@ python tools\run_action_area_fill_differential.py `
 
 The suite passes with output SHA-256
 `f6504100dad7162b159f29d9408e81fd9cdd1b7735cce55b3bb46a3e60d43a20`.
+
+The action-cost suite isolates `0x0043F7CF` with eight native snapshots. It
+replaces unit-class selection, class-row byte lookup and action-record marker
+query, then compares the low-byte result and every ordered dependency call.
+Coverage includes class zero, class `0x1A`, the `0x1B` rejection boundary,
+an action index above 8 bits, the `0xFF` unavailable cost with and without the
+marker, the marker-one replacement, and a class value whose high bits are
+discarded by native `AL` storage:
+
+```powershell
+python tools\run_action_cost_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_cost_test.exe `
+  --output verification\native-action-cost.json
+```
+
+The suite passes with output SHA-256
+`1d422a5c3d5663dd37bd09495f1dbd838470484761d53fe8764977093f4c52c2`.
