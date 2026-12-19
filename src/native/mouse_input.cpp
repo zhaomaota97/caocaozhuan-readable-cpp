@@ -1,6 +1,7 @@
 #include <caocao/native/mouse_input.hpp>
 
 #include <caocao/native/cursor_lifecycle.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -47,12 +48,21 @@ std::int32_t __stdcall system_get_client_rectangle(
                          static_cast<RECT*>(rectangle));
 }
 
+std::uint8_t* __cdecl system_cursor_tile(
+    void* container, std::uint32_t offset, std::uint32_t first_index,
+    std::uint32_t count) noexcept {
+  return reinterpret_cast<std::uint8_t*>(
+      container_extent_pointer_47fa40(container, offset, first_index, count));
+}
+
 MouseInputDependencies dependencies = {
     &system_show_cursor,
     &system_set_cursor_position,
     &system_set_cursor,
     &system_get_client_rectangle,
     &pump_window_message_47eac4,
+    &system_cursor_tile,
+    &fill_u32_47fd13,
 };
 
 }  // namespace
@@ -64,7 +74,8 @@ MouseInputDependencies& mouse_input_dependencies() noexcept {
 void reset_mouse_input_dependencies() noexcept {
   dependencies = {&system_show_cursor, &system_set_cursor_position,
                   &system_set_cursor, &system_get_client_rectangle,
-                  &pump_window_message_47eac4};
+                  &pump_window_message_47eac4, &system_cursor_tile,
+                  &fill_u32_47fd13};
 }
 
 void __fastcall show_tracker_cursor_426066(void* object) noexcept {
@@ -213,6 +224,50 @@ void* __fastcall cursor_position_inside_window_4264c1(
     return cursor_position_4261dd(object, window);
   }
   return saved_position;
+}
+
+std::uint8_t __fastcall cursor_tile_value_42666a(void* object) noexcept {
+  const auto game_window = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      game_window_handle_4b6a68()));
+  const auto* first_position = cursor_position_4261dd(object, game_window);
+  const auto column = (static_cast<std::uint32_t>(first_position->x) -
+                       read_u32(object, 0x38)) >> 3U;
+
+  const auto* second_position = cursor_position_4261dd(object, game_window);
+  const auto row = (static_cast<std::uint32_t>(second_position->y) -
+                    read_u32(object, 0x3c)) >> 4U;
+  if (row < 2U || column >= 0x50U || row > 0x1bU) return 0xffU;
+
+  const auto offset = row * 0x50U + 0x30d40U + column;
+  const auto* tile = mouse_input_dependencies().cursor_tile(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4c8U)),
+      offset, 0, 4);
+  return *tile;
+}
+
+void __fastcall fill_cursor_overlay_4265ae(
+    void* object, std::uint8_t value) noexcept {
+  (void)object;
+  auto* overlay = mouse_input_dependencies().cursor_tile(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4c8U)),
+      0x30d40U, 0, 4);
+  mouse_input_dependencies().fill_bytes(overlay, 0x960U, value);
+}
+
+void __fastcall fill_cursor_overlay_rectangle_4265e0(
+    void* object, std::uint32_t x, std::uint32_t y, std::uint32_t width,
+    std::uint32_t height, std::uint8_t value) noexcept {
+  (void)object;
+  const auto offset = y * 0x50U + x + 0x30d40U;
+  auto* output = mouse_input_dependencies().cursor_tile(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4c8U)),
+      offset, 0, 4);
+  for (std::uint32_t row = 0; row < height; ++row) {
+    for (std::uint32_t column = 0; column < width; ++column) {
+      *output++ = value;
+    }
+    output += 0x50U - width;
+  }
 }
 
 }  // namespace caocao::native

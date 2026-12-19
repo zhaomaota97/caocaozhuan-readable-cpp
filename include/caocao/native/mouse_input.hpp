@@ -13,6 +13,11 @@ using SetCursorEntry = void*(__stdcall*)(void*) noexcept;
 using GetClientRectangleEntry = std::int32_t(__stdcall*)(
     void* window, void* rectangle) noexcept;
 using PumpWindowMessageEntry = void(__cdecl*)() noexcept;
+using CursorTileEntry = std::uint8_t*(__cdecl*)(
+    void* container, std::uint32_t offset, std::uint32_t first_index,
+    std::uint32_t count) noexcept;
+using FillBytesEntry = void(__cdecl*)(
+    std::uint8_t* output, std::uint32_t count, std::uint32_t value) noexcept;
 
 struct MouseInputDependencies {
   ShowCursorEntry show_cursor;
@@ -20,6 +25,8 @@ struct MouseInputDependencies {
   SetCursorEntry set_cursor;
   GetClientRectangleEntry get_client_rectangle;
   PumpWindowMessageEntry pump_window_message;
+  CursorTileEntry cursor_tile;
+  FillBytesEntry fill_bytes;
 };
 
 MouseInputDependencies& mouse_input_dependencies() noexcept;
@@ -38,5 +45,11 @@ std::uint32_t __fastcall cursor_window_state_4263c5(
     void* object, void* window) noexcept;
 void* __fastcall cursor_position_inside_window_4264c1(
     void* object, void* window) noexcept;
+std::uint8_t __fastcall cursor_tile_value_42666a(void* object) noexcept;
+void __fastcall fill_cursor_overlay_4265ae(
+    void* object, std::uint8_t value) noexcept;
+void __fastcall fill_cursor_overlay_rectangle_4265e0(
+    void* object, std::uint32_t x, std::uint32_t y, std::uint32_t width,
+    std::uint32_t height, std::uint8_t value) noexcept;
 
 }  // namespace caocao::native

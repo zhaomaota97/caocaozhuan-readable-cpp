@@ -142,6 +142,42 @@ const pumpWindowMessage = new NativeCallback(() => {
 keepAlive.push(pumpWindowMessage);
 Interceptor.replace(address(0x47eac4), pumpWindowMessage);
 
+const tileBuffers = [];
+let lastTileBuffer = null;
+Interceptor.attach(address(0x47fa40), {
+  onEnter(args) {
+    const container = this.context.ecx;
+    const offset = args[0].toUInt32();
+    const firstIndex = args[1].toUInt32();
+    const count = args[2].toUInt32();
+    appendEvent('tile:' + hex32(container.toUInt32()) + ':' + hex32(offset) +
+                ':' + hex32(firstIndex) + ':' + hex32(count));
+    this.tile = Memory.alloc(0x960);
+    for (let index = 0; index < 0x960; index += 1) {
+      this.tile.add(index).writeU8(
+          (index * 13 + 5 + currentVector.variant * 17) & 0xff);
+    }
+    this.tile.writeU8(((offset ^ 0xa5) + currentVector.variant) & 0xff);
+    tileBuffers.push(this.tile);
+    lastTileBuffer = this.tile;
+  },
+  onLeave(retval) {
+    retval.replace(this.tile);
+  }
+});
+
+Interceptor.attach(address(0x47fd13), {
+  onEnter(args) {
+    this.output = args[0];
+    this.count = args[1].toUInt32();
+    this.value = args[2].toUInt32();
+  },
+  onLeave() {
+    appendEvent('fill:' + hex32(this.count) + ':' + hex32(this.value) +
+                ':' + hex32(fnv1a(this.output, this.count)));
+  }
+});
+
 const functions = {};
 for (const vector of vectors) {
   if (functions[vector.function] !== undefined) continue;
@@ -164,6 +200,16 @@ for (const vector of vectors) {
   } else if (vector.function === 0x004263c5) {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'uint', ['pointer', 'pointer'], 'thiscall');
+  } else if (vector.function === 0x0042666a) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'uchar', ['pointer'], 'thiscall');
+  } else if (vector.function === 0x004265ae) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void', ['pointer', 'uchar'], 'thiscall');
+  } else if (vector.function === 0x004265e0) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void',
+        ['pointer', 'uint', 'uint', 'uint', 'uint', 'uchar'], 'thiscall');
   } else {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void',
@@ -222,6 +268,22 @@ function run(vector) {
     if (vector.variant === 4) object.add(0x28).writeU32(3);
     if (vector.variant === 5) object.add(0x30).writeU32(4);
     if (vector.variant >= 7) object.add(0x28).writeU32(1);
+  } else if (vector.function === 0x0042666a) {
+    const baseX = 0x1220 + vector.variant * 8;
+    const baseY = 0x22f0 + vector.variant * 10;
+    let row = 2;
+    let column = 0;
+    if (vector.variant === 1) { column = 79; row = 27; }
+    if (vector.variant === 2) { column = 10; row = 1; }
+    if (vector.variant === 3) { column = 10; row = 28; }
+    if (vector.variant === 4) { column = 80; row = 2; }
+    if (vector.variant === 6) { column = -1; row = 0; }
+    object.add(0x38).writeU32((baseX - column * 8) >>> 0);
+    object.add(0x3c).writeU32((baseY - row * 16) >>> 0);
+    address(0x4b6a68).writeU32(0x60001000);
+  } else if (vector.function === 0x004265ae ||
+             vector.function === 0x004265e0) {
+    lastTileBuffer = null;
   }
 
   let result = 0;
@@ -248,6 +310,26 @@ function run(vector) {
       const position = functions[vector.function](object, window);
       result = position.sub(object).toUInt32();
     }
+  } else if (vector.function === 0x0042666a) {
+    result = functions[vector.function](object) >>> 0;
+  } else if (vector.function === 0x004265ae) {
+    functions[vector.function](
+        object, vector.variant === 0 ? 0 : 0xa5);
+  } else if (vector.function === 0x004265e0) {
+    let x = 0;
+    let y = 0;
+    let width = 1;
+    let height = 1;
+    if (vector.variant === 1) { x = 10; y = 3; width = 17; height = 5; }
+    if (vector.variant === 2) width = 0;
+    if (vector.variant === 3) height = 0;
+    functions[vector.function](
+        object, x, y, width, height, (0x80 + vector.variant * 9) & 0xff);
+  }
+
+  if (vector.function === 0x004265ae ||
+      vector.function === 0x004265e0) {
+    appendEvent('buffer:' + hex32(fnv1a(lastTileBuffer, 0x960)));
   }
 
   return 'case=' + vector.name +
@@ -378,7 +460,8 @@ def main():
         'outputSha256': output_digest,
         'functions': ['0x00426066', '0x0042608C', '0x004260B2',
                       '0x00426241', '0x004262E3', '0x004263C5',
-                      '0x004264C1'],
+                      '0x004264C1', '0x004265AE', '0x004265E0',
+                      '0x0042666A'],
     }, indent=2) + chr(10), encoding='utf-8')
   print(f'PASS: {len(vectors)} mouse input traces match')
   print('output sha256: ' + output_digest)

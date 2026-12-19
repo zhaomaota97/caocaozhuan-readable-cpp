@@ -36,3 +36,16 @@ position-inside-none	0x004264C1	6
 position-window-mismatch	0x004264C1	7
 position-tracker-mismatch	0x004264C1	8
 position-outside-client	0x004264C1	9
+cursor-tile-origin	0x0042666A	0
+cursor-tile-last-valid	0x0042666A	1
+cursor-tile-row-before	0x0042666A	2
+cursor-tile-row-after	0x0042666A	3
+cursor-tile-column-after	0x0042666A	4
+cursor-tile-value	0x0042666A	5
+cursor-tile-negative-column	0x0042666A	6
+fill-overlay-zero	0x004265AE	0
+fill-overlay-pattern	0x004265AE	1
+fill-rectangle-one	0x004265E0	0
+fill-rectangle-region	0x004265E0	1
+fill-rectangle-zero-width	0x004265E0	2
+fill-rectangle-zero-height	0x004265E0	3

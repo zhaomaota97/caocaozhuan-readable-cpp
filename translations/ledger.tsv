@@ -1018,6 +1018,9 @@ address	state	source	behaviour
 0x004262E3	differential-verified	src/native/mouse_input.cpp	Apply the indexed cursor-table handle only when the tracker window equals the current active window
 0x004263C5	differential-verified	src/native/mouse_input.cpp	Pump one native message, validate the active and tracker windows, reject out-of-client cursors and return the first matching interaction-state code
 0x004264C1	differential-verified	src/native/mouse_input.cpp	Pump messages and return the live client cursor point only for active-window interaction states, otherwise return the saved inactive-window point
+0x004265AE	differential-verified	src/native/mouse_input.cpp	Resolve the fixed map overlay and fill its complete 0x960-byte region with the requested byte
+0x004265E0	differential-verified	src/native/mouse_input.cpp	Resolve a row-strided map overlay slice and fill an unsigned-width and unsigned-height rectangle with the requested byte
+0x0042666A	differential-verified	src/native/mouse_input.cpp	Convert the live client cursor to an unsigned map column and row, reject out-of-range rows and columns, then read the tile byte
 0x00426780	differential-verified	src/native/selector_lifecycle.cpp	Initialize the selector entry storage and register the fixed reverse-destruction callback 0x004267BE
 0x0042678F	differential-verified	src/native/selector_lifecycle.cpp	Invoke the native forward range constructor with literal arguments 0xE and 0x8 and the fixed first-word clearing constructor
 0x004267AC	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x004267BE through 0x00481100 and preserve its return value

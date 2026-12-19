@@ -24,6 +24,7 @@ struct Vector {
 
 std::string events;
 std::array<void*, 24> cursor_table{};
+std::array<std::uint8_t, 0x960> cursor_tile_bytes{};
 
 std::uint32_t parse_hex(const std::string& value) {
   return static_cast<std::uint32_t>(std::stoul(value, nullptr, 0));
@@ -135,6 +136,30 @@ void __cdecl probe_pump_window_message() noexcept {
   append_event("pump");
 }
 
+std::uint8_t* __cdecl probe_cursor_tile(
+    void* container, std::uint32_t offset, std::uint32_t first_index,
+    std::uint32_t count) noexcept {
+  append_event("tile:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(container))) + ":" +
+      hex32(offset) + ":" + hex32(first_index) + ":" + hex32(count));
+  for (std::size_t index = 0; index < cursor_tile_bytes.size(); ++index) {
+    cursor_tile_bytes[index] = static_cast<std::uint8_t>(
+        index * 13U + 5U + current_vector.variant * 17U);
+  }
+  cursor_tile_bytes[0] = static_cast<std::uint8_t>(
+      (offset ^ 0xa5U) + current_vector.variant);
+  return cursor_tile_bytes.data();
+}
+
+void __cdecl probe_fill_bytes(
+    std::uint8_t* output, std::uint32_t count, std::uint32_t value) noexcept {
+  for (std::uint32_t index = 0; index < count; ++index) {
+    output[index] = static_cast<std::uint8_t>(value);
+  }
+  append_event("fill:" + hex32(count) + ":" + hex32(value) + ":" +
+               hex32(fnv1a(output, count)));
+}
+
 void* __stdcall probe_set_cursor(void* cursor) noexcept {
   append_event("setcursor:" + hex32(static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(cursor))));
@@ -173,6 +198,8 @@ std::string run_vector(const Vector& vector) {
       &probe_set_cursor,
       &probe_get_client_rectangle,
       &probe_pump_window_message,
+      &probe_cursor_tile,
+      &probe_fill_bytes,
   };
   set_get_cursor_position_entry(&probe_get_cursor_position_for_current);
   set_screen_to_client_entry(&probe_screen_to_client);
@@ -213,6 +240,19 @@ std::string run_vector(const Vector& vector) {
       case 6: break;
       default: write_u32(object.data(), 0x28, 1); break;
     }
+  } else if (vector.function == 0x0042666AU) {
+    const auto base_x = 0x1220U + vector.variant * 8U;
+    const auto base_y = 0x22f0U + vector.variant * 10U;
+    std::uint32_t row = 2;
+    std::uint32_t column = 0;
+    if (vector.variant == 1) column = 79, row = 27;
+    if (vector.variant == 2) column = 10, row = 1;
+    if (vector.variant == 3) column = 10, row = 28;
+    if (vector.variant == 4) column = 80, row = 2;
+    if (vector.variant == 6) column = 0xffffffffU, row = 0;
+    write_u32(object.data(), 0x38, base_x - column * 8U);
+    write_u32(object.data(), 0x3c, base_y - row * 16U);
+    set_game_window_handle_4b6a68(0x60001000U);
   }
 
   std::uint32_t result = 0;
@@ -247,6 +287,28 @@ std::string run_vector(const Vector& vector) {
       result = static_cast<std::uint32_t>(
           static_cast<std::uint8_t*>(position) - object.data());
     }
+  } else if (vector.function == 0x0042666AU) {
+    result = cursor_tile_value_42666a(object.data());
+  } else if (vector.function == 0x004265AEU) {
+    fill_cursor_overlay_4265ae(
+        object.data(), vector.variant == 0 ? 0 : 0xa5);
+  } else if (vector.function == 0x004265E0U) {
+    std::uint32_t x = 0;
+    std::uint32_t y = 0;
+    std::uint32_t width = 1;
+    std::uint32_t height = 1;
+    if (vector.variant == 1) x = 10, y = 3, width = 17, height = 5;
+    if (vector.variant == 2) width = 0;
+    if (vector.variant == 3) height = 0;
+    fill_cursor_overlay_rectangle_4265e0(
+        object.data(), x, y, width, height,
+        static_cast<std::uint8_t>(0x80U + vector.variant * 9U));
+  }
+
+  if (vector.function == 0x004265AEU ||
+      vector.function == 0x004265E0U) {
+    append_event("buffer:" + hex32(fnv1a(
+        cursor_tile_bytes.data(), cursor_tile_bytes.size())));
   }
 
   return std::string("case=") + vector.name +
