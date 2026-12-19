@@ -305,6 +305,10 @@ std::uint16_t map_grid_flag_word(std::size_t word_index) noexcept {
              : 0U;
 }
 
+void fill_map_grid_flags_49f1c0(std::uint16_t value) noexcept {
+  map_grid_flags_49f1c0.fill(value);
+}
+
 std::uint16_t map_tile_draw_origin_x_49cef0() noexcept {
   return map_tile_draw_origin_49cef0;
 }

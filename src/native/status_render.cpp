@@ -4,6 +4,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/grid_tables.hpp>
+#include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <bit>
@@ -44,6 +45,20 @@ const StatusMapRenderDependencies kDefaultMapDependencies = {
 
 StatusMapRenderDependencies map_dependencies = kDefaultMapDependencies;
 
+const StatusMapResetDependencies kDefaultResetDependencies = {
+    &reduce_status_word_table_427f8e,
+    &draw_status_map_layer_427ff2,
+};
+
+const StatusMapFrameDependencies kDefaultFrameDependencies = {
+    &retain_render_frame_41e5db,
+    &redraw_status_map_flags_428160,
+    &release_render_frame_41e5f6,
+};
+
+StatusMapResetDependencies reset_dependencies = kDefaultResetDependencies;
+StatusMapFrameDependencies frame_dependencies = kDefaultFrameDependencies;
+
 }  // namespace
 
 StatusRenderDependencies& status_render_dependencies() noexcept {
@@ -60,6 +75,22 @@ StatusMapRenderDependencies& status_map_render_dependencies() noexcept {
 
 void reset_status_map_render_dependencies() noexcept {
   map_dependencies = kDefaultMapDependencies;
+}
+
+StatusMapResetDependencies& status_map_reset_dependencies() noexcept {
+  return reset_dependencies;
+}
+
+void reset_status_map_reset_dependencies() noexcept {
+  reset_dependencies = kDefaultResetDependencies;
+}
+
+StatusMapFrameDependencies& status_map_frame_dependencies() noexcept {
+  return frame_dependencies;
+}
+
+void reset_status_map_frame_dependencies() noexcept {
+  frame_dependencies = kDefaultFrameDependencies;
 }
 
 void draw_status_object_42a2c4(
@@ -148,6 +179,18 @@ void draw_status_map_layer_427ff2() noexcept {
 
   draw_status_objects_427a94();
   map_dependencies.configure_clip_47d281(0, 0x28, 0x280, 0x1b8);
+}
+
+void redraw_status_map_flags_428160() noexcept {
+  reset_dependencies.reduce_status_word_table_427f8e();
+  fill_map_grid_flags_49f1c0(9U);
+  reset_dependencies.draw_status_map_layer_427ff2();
+}
+
+void render_status_map_frame_4281b3() noexcept {
+  frame_dependencies.retain_render_frame_41e5db();
+  frame_dependencies.redraw_status_map_flags_428160();
+  frame_dependencies.release_render_frame_41e5f6();
 }
 
 }  // namespace caocao::native

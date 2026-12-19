@@ -51,10 +51,25 @@ struct StatusMapRenderDependencies {
   StatusTileSourceEntry tile_source_4aab80;
 };
 
+struct StatusMapResetDependencies {
+  StatusVoidEntry reduce_status_word_table_427f8e;
+  StatusVoidEntry draw_status_map_layer_427ff2;
+};
+
+struct StatusMapFrameDependencies {
+  StatusVoidEntry retain_render_frame_41e5db;
+  StatusVoidEntry redraw_status_map_flags_428160;
+  StatusVoidEntry release_render_frame_41e5f6;
+};
+
 StatusRenderDependencies& status_render_dependencies() noexcept;
 void reset_status_render_dependencies() noexcept;
 StatusMapRenderDependencies& status_map_render_dependencies() noexcept;
 void reset_status_map_render_dependencies() noexcept;
+StatusMapResetDependencies& status_map_reset_dependencies() noexcept;
+void reset_status_map_reset_dependencies() noexcept;
+StatusMapFrameDependencies& status_map_frame_dependencies() noexcept;
+void reset_status_map_frame_dependencies() noexcept;
 
 // Native function 0x0042A2C4. Mirror the object's source coordinate pair,
 // update its rendered footprint, select the nested bitmap record, draw a
@@ -71,5 +86,13 @@ void draw_status_objects_427a94() noexcept;
 // the 50x80 map-tile flag layer at eight-pixel spacing, render the selected
 // status objects over it, and restore the 0,0x28,0x280,0x1B8 clip rectangle.
 void draw_status_map_layer_427ff2() noexcept;
+
+// Native function 0x00428160. Reduce the status word table, overwrite all
+// 4000 map flags with 9, then redraw the status map layer.
+void redraw_status_map_flags_428160() noexcept;
+
+// Native function 0x004281B3. Retain the render frame, redraw the map flags,
+// then release the render frame.
+void render_status_map_frame_4281b3() noexcept;
 
 }  // namespace caocao::native

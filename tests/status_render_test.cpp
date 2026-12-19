@@ -143,6 +143,26 @@ std::uint32_t __cdecl map_tile_source(std::uint32_t offset) noexcept {
   return 0x001000U;
 }
 
+void __cdecl reduce_status_words() noexcept {
+  trace.calls += "reduce;";
+}
+
+void __cdecl draw_map_layer() noexcept {
+  trace.calls += "draw-map;";
+}
+
+void __cdecl retain_frame() noexcept {
+  trace.calls += "retain;";
+}
+
+void __cdecl reset_map_flags() noexcept {
+  trace.calls += "reset-map;";
+}
+
+void __cdecl release_frame() noexcept {
+  trace.calls += "release;";
+}
+
 void reset_trace() {
   trace.calls.clear();
   trace.nested_address = 0x004aeb38U;
@@ -190,6 +210,8 @@ int main() {
   using namespace caocao::native;
   reset_status_render_dependencies();
   reset_status_map_render_dependencies();
+  reset_status_map_reset_dependencies();
+  reset_status_map_frame_dependencies();
   install_trace_dependencies();
   install_map_trace_dependencies();
 
@@ -267,7 +289,29 @@ int main() {
       "select=00000000;configure=00000004,00000000,00000000;"
       "configure=00000000,00000000,00000000;"
       "clip-config=00000000,00000028,00000280,000001b8,;");
+
+  reset_trace();
+  status_map_reset_dependencies() = {
+      &reduce_status_words,
+      &draw_map_layer,
+  };
+  redraw_status_map_flags_428160();
+  check_trace("reduce;draw-map;");
+  const auto flags = map_grid_flags_snapshot();
+  check(std::all_of(flags.begin(), flags.end(),
+                    [](std::uint16_t value) { return value == 9U; }));
+
+  reset_trace();
+  status_map_frame_dependencies() = {
+      &retain_frame,
+      &reset_map_flags,
+      &release_frame,
+  };
+  render_status_map_frame_4281b3();
+  check_trace("retain;reset-map;release;");
   reset_status_render_dependencies();
   reset_status_map_render_dependencies();
+  reset_status_map_reset_dependencies();
+  reset_status_map_frame_dependencies();
   return 0;
 }

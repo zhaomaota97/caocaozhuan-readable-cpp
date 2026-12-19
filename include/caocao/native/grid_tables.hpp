@@ -70,6 +70,7 @@ MapGridSnapshot map_grid_flags_snapshot() noexcept;
 std::uint16_t map_grid_word_from_current_pointer(
     std::size_t word_offset) noexcept;
 std::uint16_t map_grid_flag_word(std::size_t word_index) noexcept;
+void fill_map_grid_flags_49f1c0(std::uint16_t value) noexcept;
 
 // Draw-state words used by the native status-layer renderer: the initial x
 // pixel at 0x0049CEF0 and the extra word advance at 0x0049CEB0 between rows.

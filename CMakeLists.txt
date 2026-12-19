@@ -989,6 +989,10 @@ if(BUILD_TESTING)
   add_executable(status_render_probe tests/support/status_render_probe.cpp)
   target_link_libraries(status_render_probe PRIVATE caocao_core)
 
+  add_executable(status_map_frames_probe
+    tests/support/status_map_frames_probe.cpp)
+  target_link_libraries(status_map_frames_probe PRIVATE caocao_core)
+
   add_executable(game_time_test tests/game_time_test.cpp)
   target_link_libraries(game_time_test PRIVATE caocao_core)
   add_test(NAME game_time COMMAND game_time_test)
