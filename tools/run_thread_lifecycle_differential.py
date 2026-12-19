@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+import argparse
+import csv
+import hashlib
+import json
+import struct
+import subprocess
+import threading
+from pathlib import Path
+
+import frida
+import pefile
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "thread_lifecycle.tsv"
+REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
+
+FRIDA_SOURCE = r'''
+const vectors = __VECTORS__;
+const iat = __IAT__;
+const keepAlive = [];
+const moduleBase = Process.getModuleByName("Ekd5.exe").base;
+let currentVector = null;
+let currentObject = null;
+let pumpIndex = 0;
+let events = [];
+
+function hex8(value) {
+  return (value >>> 0).toString(16).padStart(8, "0");
+}
+
+function asU32(value) {
+  return typeof value === "number" ? value >>> 0 : value.toUInt32();
+}
+
+function recordEvent(operation, argument0, argument1, result) {
+  events.push({
+    operation: operation >>> 0,
+    argument0: argument0 >>> 0,
+    argument1: argument1 >>> 0,
+    result: result >>> 0
+  });
+}
+
+function muteNativeAudioImports() {
+  const noAudio = new NativeCallback(() => 0, "int", [], "mscdecl");
+  const noSound = new NativeCallback(
+      () => 0, "int", ["pointer", "uint"], "stdcall");
+  const noMci = new NativeCallback(
+      () => 0, "int", ["uint", "uint", "uint", "uint"], "stdcall");
+  keepAlive.push(noAudio, noSound, noMci);
+
+  const ntHeaders = moduleBase.add(moduleBase.add(0x3c).readU32()).add(4);
+  const importRva = ntHeaders.add(20).add(0x60 + 8).readU32();
+  if (importRva === 0) throw new Error("Ekd5.exe has no import directory");
+  for (let descriptor = moduleBase.add(importRva); ; descriptor = descriptor.add(20)) {
+    const nameRva = descriptor.add(12).readU32();
+    if (nameRva === 0) break;
+    const dllName = moduleBase.add(nameRva).readUtf8String().toLowerCase();
+    if (dllName !== "winmm.dll" && dllName !== "koeicda.dll") continue;
+    const lookupRva = descriptor.readU32();
+    const firstThunkRva = descriptor.add(16).readU32();
+    const lookup = moduleBase.add(lookupRva !== 0 ? lookupRva : firstThunkRva);
+    const table = moduleBase.add(firstThunkRva);
+    for (let index = 0; ; index += 1) {
+      const thunk = lookup.add(index * 4).readU32();
+      if (thunk === 0) break;
+      let replacement = noAudio;
+      if (dllName === "winmm.dll") {
+        const importedName = moduleBase.add((thunk & 0x7FFFFFFF) + 2)
+            .readUtf8String();
+        replacement = importedName === "sndPlaySoundA" ? noSound : noMci;
+      }
+      table.add(index * 4).writePointer(replacement);
+    }
+  }
+}
+
+muteNativeAudioImports();
+
+const createThreadReplacement = new NativeCallback(
+    (_attributes, _stackSize, start, _parameter, flags, threadId) => {
+      threadId.writeU32(currentVector.threadId >>> 0);
+      recordEvent(1, flags, asU32(start), currentVector.handle);
+      return ptr(currentVector.handle >>> 0);
+    }, "pointer",
+    ["pointer", "uint", "pointer", "pointer", "uint", "pointer"], "stdcall");
+const priorityReplacement = new NativeCallback((handle, priority) => {
+  recordEvent(2, asU32(handle), priority, currentVector.priorityResult);
+  return currentVector.priorityResult;
+}, "int", ["pointer", "int"], "stdcall");
+const getExitCodeReplacement = new NativeCallback((handle, output) => {
+  output.writeU32(currentVector.exitCode >>> 0);
+  recordEvent(3, asU32(handle), currentVector.exitCode, 1);
+  return 1;
+}, "int", ["pointer", "pointer"], "stdcall");
+const suspendReplacement = new NativeCallback((handle) => {
+  recordEvent(4, asU32(handle), 0, currentVector.suspendResult);
+  return currentVector.suspendResult;
+}, "uint", ["pointer"], "stdcall");
+const resumeReplacement = new NativeCallback((handle) => {
+  recordEvent(5, asU32(handle), 0, currentVector.resumeResult);
+  return currentVector.resumeResult;
+}, "uint", ["pointer"], "stdcall");
+const terminateReplacement = new NativeCallback((handle, exitCode) => {
+  recordEvent(6, asU32(handle), exitCode, currentVector.terminateResult);
+  return currentVector.terminateResult;
+}, "int", ["pointer", "uint"], "stdcall");
+const exitThreadReplacement = new NativeCallback((exitCode) => {
+  recordEvent(8, exitCode, 0, 0);
+}, "void", ["uint"], "stdcall");
+keepAlive.push(createThreadReplacement, priorityReplacement,
+               getExitCodeReplacement, suspendReplacement,
+               resumeReplacement, terminateReplacement,
+               exitThreadReplacement);
+
+function replaceIat(name, replacement) {
+  const address = moduleBase.add(iat[name]);
+  Memory.protect(address, Process.pointerSize, "rw-");
+  address.writePointer(replacement);
+}
+
+function pumpOnce() {
+  const field = currentObject.add(currentVector.pumpField);
+  const value = field.readU32();
+  recordEvent(7, pumpIndex, value, 0);
+  pumpIndex += 1;
+  if (currentVector.pumpMode === 1) {
+    currentObject.writeU32(0);
+  } else if (currentVector.pumpMode === 2) {
+    currentObject.add(0x10).writeU32(0);
+  } else if (currentVector.pumpMode === 3) {
+    currentObject.add(0x14).writeU32(1);
+  }
+}
+
+const peekMessageReplacement = new NativeCallback(
+    (_message, _window, _minimum, _maximum, _remove) => {
+      pumpOnce();
+      return 0;
+    }, "int", ["pointer", "pointer", "uint", "uint", "uint"], "stdcall");
+keepAlive.push(peekMessageReplacement);
+
+let hooksInstalled = false;
+
+function installTestHooks() {
+  if (hooksInstalled) return;
+  hooksInstalled = true;
+  replaceIat("CreateThread", createThreadReplacement);
+  replaceIat("SetThreadPriority", priorityReplacement);
+  replaceIat("GetExitCodeThread", getExitCodeReplacement);
+  replaceIat("SuspendThread", suspendReplacement);
+  replaceIat("ResumeThread", resumeReplacement);
+  replaceIat("TerminateThread", terminateReplacement);
+  replaceIat("ExitThread", exitThreadReplacement);
+  replaceIat("PeekMessageA", peekMessageReplacement);
+}
+
+function makeThiscallWrapper(address, stackArguments) {
+  let code;
+  let callOffset;
+  if (stackArguments === 0) {
+    code = [0x55, 0x89, 0xe5, 0x8b, 0x4d, 0x08, 0xe8, 0, 0, 0, 0,
+            0xc9, 0xc2, 0x04, 0x00];
+    callOffset = 6;
+  } else if (stackArguments === 1) {
+    code = [0x55, 0x89, 0xe5, 0xff, 0x75, 0x0c, 0x8b, 0x4d, 0x08,
+            0xe8, 0, 0, 0, 0, 0xc9, 0xc2, 0x08, 0x00];
+    callOffset = 9;
+  } else if (stackArguments === 2) {
+    code = [0x55, 0x89, 0xe5, 0xff, 0x75, 0x10, 0xff, 0x75, 0x0c,
+            0x8b, 0x4d, 0x08, 0xe8, 0, 0, 0, 0, 0xc9, 0xc2, 0x0c, 0x00];
+    callOffset = 12;
+  } else {
+    throw new Error("unsupported thiscall stack argument count");
+  }
+  const trampoline = Memory.alloc(64);
+  keepAlive.push(trampoline);
+  Memory.patchCode(trampoline, code.length, cursor => {
+    cursor.writeByteArray(code);
+  });
+  const nextInstruction = trampoline.add(callOffset + 5);
+  const target = moduleBase.add(address - 0x400000);
+  trampoline.add(callOffset + 1).writeS32(target.sub(nextInstruction).toInt32());
+  const argumentTypes = ["pointer"];
+  for (let index = 0; index < stackArguments; index += 1) {
+    argumentTypes.push("uint32");
+  }
+  return new NativeFunction(trampoline, "uint32", argumentTypes, "stdcall");
+}
+
+const calls = {
+  0x47c2aa: { fn: makeThiscallWrapper(0x47c2aa, 2), voidResult: true },
+  0x47c2ff: { fn: makeThiscallWrapper(0x47c2ff, 1), voidResult: true },
+  0x47c32a: { fn: makeThiscallWrapper(0x47c32a, 0), voidResult: false },
+  0x47c368: { fn: makeThiscallWrapper(0x47c368, 0), voidResult: true },
+  0x47c39a: { fn: makeThiscallWrapper(0x47c39a, 0), voidResult: true },
+  0x47c3cc: { fn: makeThiscallWrapper(0x47c3cc, 0), voidResult: true },
+  0x47c434: { fn: makeThiscallWrapper(0x47c434, 0), voidResult: true },
+  0x47c468: { fn: makeThiscallWrapper(0x47c468, 0), voidResult: true },
+  0x47c4a5: { fn: makeThiscallWrapper(0x47c4a5, 1), voidResult: true },
+  0x47c4da: { fn: makeThiscallWrapper(0x47c4da, 0), voidResult: false },
+  0x47c521: { fn: makeThiscallWrapper(0x47c521, 0), voidResult: false },
+};
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (let index = 0; index < bytes.length; index += 1) {
+    crc ^= bytes[index];
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = ((crc >>> 1) ^ (0xedb88320 & (0 - (crc & 1)))) >>> 0;
+    }
+  }
+  return (~crc) >>> 0;
+}
+
+function formatEvents() {
+  if (events.length === 0) return "none";
+  return events.map(event => hex8(event.operation) + ":" +
+                           hex8(event.argument0) + ":" +
+                           hex8(event.argument1) + ":" +
+                           hex8(event.result)).join(",");
+}
+
+function invoke(vector, object) {
+  const call = calls[vector.address];
+  if (!call) throw new Error("unsupported function address");
+  let result;
+  if (vector.address === 0x47c2aa) {
+    result = call.fn(object, vector.argument0, vector.argument1);
+  } else if (vector.address === 0x47c2ff ||
+             vector.address === 0x47c4a5) {
+    result = call.fn(object, vector.argument0);
+  } else {
+    result = call.fn(object);
+  }
+  if (vector.address === 0x47c4da) {
+    return (result >>> 0) === object.toUInt32() ? 0 : 1;
+  }
+  return call.voidResult ? 0 : (result >>> 0);
+}
+
+function snapshot(vector) {
+  currentVector = vector;
+  currentObject = Memory.alloc(0x40);
+  currentObject.writeByteArray(vector.initial);
+  events = [];
+  pumpIndex = 0;
+  const result = invoke(vector, currentObject);
+  const objectBytes = new Uint8Array(currentObject.readByteArray(0x40));
+  return "name=" + vector.name + " result=" + hex8(result) +
+         " object=" + hex8(crc32(objectBytes)) +
+         " events=" + formatEvents();
+}
+
+Interceptor.attach(moduleBase.add(0x483bc0 - 0x400000), {
+  onEnter() {
+    try {
+      installTestHooks();
+      send({ rows: vectors.map(snapshot), done: true });
+    } catch (error) {
+      send({ error: String(error && error.stack || error) });
+    }
+    this.context.eip = this.returnAddress;
+    this.context.esp = this.context.esp.add(4);
+  }
+});
+'''
+
+
+def parse_hex(text):
+    raw = text[2:] if text.lower().startswith("0x") else text
+    return int(raw, 16)
+
+
+def parse_initial(text):
+    result = bytearray(0x40)
+    if text:
+        for item in text.split(","):
+            offset_text, value_text = item.replace("=", ":").split(":", 1)
+            offset = parse_hex(offset_text)
+            value = parse_hex(value_text)
+            if offset % 4 or offset > 0x3C:
+                raise ValueError("invalid initial-object offset: " + item)
+            struct.pack_into("<I", result, offset, value)
+    return list(result)
+
+
+def load_vectors(path):
+    rows = []
+    with path.open(newline="", encoding="utf-8") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            rows.append({
+                "name": row["case"],
+                "address": parse_hex(row["address"]),
+                "argc": parse_hex(row["argc"]),
+                "argument0": parse_hex(row["argument0"]),
+                "argument1": parse_hex(row["argument1"]),
+                "handle": parse_hex(row["handle"]),
+                "threadId": parse_hex(row["thread_id"]),
+                "exitCode": parse_hex(row["exit_code"]),
+                "priorityResult": parse_hex(row["priority_result"]),
+                "suspendResult": parse_hex(row["suspend_result"]),
+                "resumeResult": parse_hex(row["resume_result"]),
+                "terminateResult": parse_hex(row["terminate_result"]),
+                "pumpField": parse_hex(row["pump_field"]),
+                "pumpMode": parse_hex(row["pump_mode"]),
+                "initial": parse_initial(row["initial"]),
+            })
+    if not rows:
+        raise ValueError("differential vector file is empty")
+    return rows
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_reference_digest():
+    data = json.loads(REFERENCE_MODULES.read_text(encoding="utf-8"))
+    for module in data["modules"]:
+        if module["file"] == "Ekd5.exe":
+            return module["sha256"]
+    raise RuntimeError("Ekd5.exe is absent from the reference manifest")
+
+
+def find_import_iat(executable, imported_name):
+    image = pefile.PE(str(executable), fast_load=True)
+    image.parse_data_directories(
+        directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]]
+    )
+    for module in image.DIRECTORY_ENTRY_IMPORT:
+        for imported in module.imports:
+            if imported.name == imported_name.encode("ascii"):
+                return imported.address - image.OPTIONAL_HEADER.ImageBase
+    raise RuntimeError(imported_name + " import is absent")
+
+
+def run_native(vectors, executable, working_directory):
+    finished = threading.Event()
+    payloads = []
+    errors = []
+
+    def on_message(message, _data):
+        if message.get("type") == "error":
+            errors.append(message.get("description", "native worker failed"))
+            finished.set()
+            return
+        if message.get("type") != "send":
+            return
+        payload = message.get("payload", {})
+        if "error" in payload:
+            errors.append(payload["error"])
+            finished.set()
+        elif payload.get("done"):
+            payloads.append(payload)
+            finished.set()
+
+    import_names = (
+        "CreateThread", "SetThreadPriority", "GetExitCodeThread",
+        "SuspendThread", "ResumeThread", "TerminateThread", "ExitThread",
+        "PeekMessageA",
+    )
+    iat = {name: find_import_iat(executable, name) for name in import_names}
+    source = (FRIDA_SOURCE
+              .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
+              .replace("__IAT__", json.dumps(iat, separators=(",", ":"))))
+    device = frida.get_local_device()
+    pid = device.spawn([str(executable)], cwd=str(working_directory),
+                       stdio="pipe")
+    session = None
+    try:
+        session = device.attach(pid)
+        script = session.create_script(source)
+        script.on("message", on_message)
+        script.load()
+        device.resume(pid)
+        if not finished.wait(60):
+            raise RuntimeError("thread-lifecycle worker produced no snapshot")
+        if errors:
+            raise RuntimeError(errors[0])
+        return payloads[0]["rows"]
+    finally:
+        try:
+            device.kill(pid)
+        except frida.ProcessNotFoundError:
+            pass
+        if session is not None:
+            session.detach()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--exe", type=Path, required=True)
+    parser.add_argument("--working-directory", type=Path)
+    parser.add_argument("--cxx-probe", type=Path, required=True)
+    parser.add_argument("--vectors", type=Path, default=DEFAULT_VECTORS)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+
+    executable = args.exe.resolve()
+    working_directory = (args.working_directory or executable.parent).resolve()
+    probe = args.cxx_probe.resolve()
+    vector_path = args.vectors.resolve()
+    vectors = load_vectors(vector_path)
+    digest = sha256(executable)
+    if digest != load_reference_digest():
+        raise ValueError("Ekd5.exe digest does not match the reference manifest")
+
+    completed = subprocess.run(
+        [str(probe), str(vector_path)], check=True, capture_output=True,
+        text=True, encoding="utf-8")
+    cxx_rows = completed.stdout.splitlines()
+    native_rows = run_native(vectors, executable, working_directory)
+    if cxx_rows != native_rows:
+        for index, (cxx, native) in enumerate(zip(cxx_rows, native_rows)):
+            if cxx != native:
+                print(f"mismatch at row {index}: C++={cxx!r} native={native!r}")
+                break
+        if len(cxx_rows) != len(native_rows):
+            print(f"row count mismatch: C++={len(cxx_rows)} native={len(native_rows)}")
+        return 1
+
+    output_digest = hashlib.sha256(
+        ("\n".join(cxx_rows) + "\n").encode("utf-8")).hexdigest()
+    report = {
+        "schemaVersion": 1,
+        "suite": "thread-lifecycle",
+        "nativeImage": "Ekd5.exe",
+        "nativeImageSha256": digest,
+        "cxxProbeSha256": sha256(probe),
+        "vectorCount": len(vectors),
+        "objectBytes": 0x40,
+        "outputSha256": output_digest,
+        "functions": [
+            "0x0047C2AA", "0x0047C2FF", "0x0047C32A", "0x0047C368",
+            "0x0047C39A", "0x0047C3CC", "0x0047C434", "0x0047C468",
+            "0x0047C4A5", "0x0047C4DA", "0x0047C521",
+        ],
+    }
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, indent=2) + "\n",
+                               encoding="utf-8")
+    print(f"PASS: {len(vectors)} thread-lifecycle snapshots match")
+    print("output sha256: " + output_digest)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

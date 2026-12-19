@@ -79,6 +79,17 @@
 | `0x0047FE3C` | Emit zero padding followed by a string and return the total width | `write_padded_string_47fe3c` | `differential-verified` |
 | `0x0047FE77` | Emit an optional sign prefix and formatted leading digit | `write_sign_prefix_47fe77` | `differential-verified` |
 | `0x0047FEE2` | Format an integer field with native width, precision, sign and alignment rules | `format_number_47fee2` | `differential-verified` |
+| `0x0047C2AA` | Create a suspended native thread and store its handle, ID, priority and running state | `create_thread_object_47c2aa` | `differential-verified` |
+| `0x0047C2FF` | Apply the stored thread priority through the native fatal-shutdown failure path | `set_thread_priority_47c2ff` | `differential-verified` |
+| `0x0047C32A` | Test the native `0x103` worker exit code or report stopped when the handle is absent | `thread_is_running_47c32a` | `differential-verified` |
+| `0x0047C368` | Suspend a running worker and clear its stored running state | `suspend_thread_object_47c368` | `differential-verified` |
+| `0x0047C39A` | Resume a suspended worker and set its stored running state | `resume_thread_object_47c39a` | `differential-verified` |
+| `0x0047C3CC` | Exit the worker on the stop flag or pump until the wait value clears | `finish_or_wait_thread_47c3cc` | `differential-verified` |
+| `0x0047C434` | Terminate and clear a stored worker handle and running state | `terminate_thread_object_47c434` | `differential-verified` |
+| `0x0047C468` | Request stop and terminate or pump until the worker clears its handle | `wait_and_terminate_thread_47c468` | `differential-verified` |
+| `0x0047C4A5` | Store the wait value and pump until the completion flag is set | `set_thread_wait_value_47c4a5` | `differential-verified` |
+| `0x0047C4DA` | Initialize the vector base and tail fields while preserving the thread ID | `initialize_thread_vector_47c4da` | `differential-verified` |
+| `0x0047C521` | Forward the worker-running query through the native wrapper | `thread_is_running_wrapper_47c521` | `differential-verified` |
 | `0x00480061` | Format and truncate a string field with native width and alignment rules | `write_string_field_480061` | `differential-verified` |
 | `0x00480138` | Dispatch native `%` message formatting to numeric and string field helpers | `format_message_480138` | `differential-verified` |
 | `0x004819E0` | Move overlapping bytes and return the destination | `move_bytes_4819e0` | `differential-verified` |
@@ -172,6 +183,15 @@ header remap, count-masked state-band progression and saturation, band-selected
 state deltas, all 200 action triplets, both key-binding sentinel checks and the
 full action-record initialization. The authoritative address-level inventory
 remains `translations/ledger.tsv`.
+
+Eleven thread-lifecycle functions in `src/native/thread_lifecycle.cpp` pass 30
+native/C++ vectors in `verification/native-thread-lifecycle.json`. The suite
+checks suspended creation flags, thread ID and handle writes, priority,
+`0x103` exit-code classification, suspend/resume gates, stop-flag exit,
+terminate-versus-pump decisions, wait completion and the vector-field
+initializer. Every row compares the complete `0x40`-byte object, return value
+and ordered Win32 API event sequence, including deterministic message-pump
+callbacks through `PeekMessageA`.
 
 Ninety small native entry points in `src/native/trivial_calls.cpp` have
 passed the `verification/native-trivial-calls.json` oracle suite. It exercises

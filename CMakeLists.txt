@@ -21,6 +21,7 @@ add_library(caocao_core
   src/native/scalar_fields.cpp
   src/native/startup_heap.cpp
   src/native/text_scanning.cpp
+  src/native/thread_lifecycle.cpp
   src/native/trivial_calls.cpp
   src/native/text_layout_cursor.cpp
   src/native/win32_image_wrappers.cpp
@@ -148,6 +149,14 @@ if(BUILD_TESTING)
 
   add_executable(game_record_probe tests/support/game_record_probe.cpp)
   target_link_libraries(game_record_probe PRIVATE caocao_core)
+
+  add_executable(thread_lifecycle_test tests/thread_lifecycle_test.cpp)
+  target_link_libraries(thread_lifecycle_test PRIVATE caocao_core)
+  add_test(NAME thread_lifecycle COMMAND thread_lifecycle_test)
+
+  add_executable(thread_lifecycle_probe
+    tests/support/thread_lifecycle_probe.cpp)
+  target_link_libraries(thread_lifecycle_probe PRIVATE caocao_core)
 
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)

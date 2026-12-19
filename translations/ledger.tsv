@@ -757,3 +757,14 @@ address	state	source	behaviour
 0x0040C674	differential-verified	src/native/game_record.cpp	Apply the native count-masked, state-band-dependent saturating byte progression to the object fields at 0x15 and 0x17
 0x0040C812	differential-verified	src/native/game_record.cpp	Select the state byte from either offset 0x14 or 0x11 according to the native state band and subtract 0x12
 0x0040CB81	differential-verified	src/native/game_record.cpp	Initialize the native action record, 200 action triplets, 17 key bindings and two 20-byte sentinel blocks
+0x0047C2AA	differential-verified	src/native/thread_lifecycle.cpp	Create a suspended native thread at the requested priority and store its handle, thread ID and running state
+0x0047C2FF	differential-verified	src/native/thread_lifecycle.cpp	Set the stored thread handle priority and follow the native fatal-shutdown failure path
+0x0047C32A	differential-verified	src/native/thread_lifecycle.cpp	Report the native worker as running only while its exit code remains 0x103, or as stopped when the handle is absent
+0x0047C368	differential-verified	src/native/thread_lifecycle.cpp	Suspend a running thread when a handle exists and clear the stored running state
+0x0047C39A	differential-verified	src/native/thread_lifecycle.cpp	Resume a suspended thread when a handle exists and set the stored running state
+0x0047C3CC	differential-verified	src/native/thread_lifecycle.cpp	Exit the current worker on the stop flag or pump messages until the native wait value is cleared
+0x0047C434	differential-verified	src/native/thread_lifecycle.cpp	Terminate and clear a stored thread handle and running state when present
+0x0047C468	differential-verified	src/native/thread_lifecycle.cpp	Set the stop flag, terminate an already suspended worker or pump until the running worker clears its handle
+0x0047C4A5	differential-verified	src/native/thread_lifecycle.cpp	Store the native wait value and pump messages until its completion flag is set
+0x0047C4DA	differential-verified	src/native/thread_lifecycle.cpp	Initialize the native vector base fields while preserving the stored thread ID
+0x0047C521	differential-verified	src/native/thread_lifecycle.cpp	Forward the thread-running query through the native wrapper

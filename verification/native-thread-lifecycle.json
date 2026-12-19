@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "suite": "thread-lifecycle",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8940c04eac1fe26b38bfacd33f9687d0c621804ffcfd2473d3dca0f133918a23",
+  "vectorCount": 30,
+  "objectBytes": 64,
+  "outputSha256": "e085d616db5750c91be957c2f0dc75a08b9dc591d46b11fb2ba836a2afdb3ea4",
+  "functions": [
+    "0x0047C2AA",
+    "0x0047C2FF",
+    "0x0047C32A",
+    "0x0047C368",
+    "0x0047C39A",
+    "0x0047C3CC",
+    "0x0047C434",
+    "0x0047C468",
+    "0x0047C4A5",
+    "0x0047C4DA",
+    "0x0047C521"
+  ]
+}

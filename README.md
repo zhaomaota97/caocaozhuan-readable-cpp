@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Seven hundred fifty-eight of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,277
+Seven hundred sixty-nine of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,266
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -75,6 +75,12 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,115 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The thread-lifecycle group adds 30 native/C++ snapshots for suspended-thread
+creation, priority, exit-code polling, suspend/resume, termination, stop-flag
+shutdown, message pumping and vector-field initialization. Each row compares
+the complete `0x40`-byte thread object, return value and ordered Win32 API
+event sequence.
 
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.

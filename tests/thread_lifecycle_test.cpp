@@ -1,0 +1,233 @@
+#include <caocao/native/thread_lifecycle.hpp>
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <iostream>
+#include <vector>
+
+namespace {
+
+void check_impl(bool value, int line) {
+  if (!value) std::exit(line);
+}
+
+#define check(value) check_impl((value), __LINE__)
+
+template <typename T>
+T load(const std::array<std::uint8_t, 0x40>& object, std::size_t offset) {
+  T value{};
+  std::memcpy(&value, object.data() + offset, sizeof(value));
+  return value;
+}
+
+template <typename T>
+void store(std::array<std::uint8_t, 0x40>& object, std::size_t offset,
+           T value) {
+  std::memcpy(object.data() + offset, &value, sizeof(value));
+}
+
+struct Event {
+  std::uint32_t type{};
+  std::uint32_t first{};
+  std::uint32_t second{};
+
+  friend bool operator==(const Event&, const Event&) = default;
+};
+
+class FakeHost final : public caocao::native::ThreadLifecycleHost {
+ public:
+  void* create_thread(caocao::native::ThreadStartRoutine start,
+                      std::uint32_t flags,
+                      std::uint32_t* thread_id) override {
+    events.push_back({1, static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(start)),
+                      flags});
+    *thread_id = configured_thread_id;
+    return configured_handle;
+  }
+
+  bool set_thread_priority(void* handle, std::int32_t priority) override {
+    events.push_back({2, pointer_value(handle),
+                      static_cast<std::uint32_t>(priority)});
+    return priority_result;
+  }
+
+  bool get_exit_code_thread(void* handle,
+                            std::uint32_t* exit_code) override {
+    events.push_back({3, pointer_value(handle), 0});
+    *exit_code = configured_exit_code;
+    return true;
+  }
+
+  std::uint32_t suspend_thread(void* handle) override {
+    events.push_back({4, pointer_value(handle), 0});
+    return 0;
+  }
+
+  std::uint32_t resume_thread(void* handle) override {
+    events.push_back({5, pointer_value(handle), 0});
+    return 0;
+  }
+
+  bool terminate_thread(void* handle, std::uint32_t exit_code) override {
+    events.push_back({6, pointer_value(handle), exit_code});
+    return true;
+  }
+
+  [[noreturn]] void exit_current_thread(std::uint32_t) override {
+    std::abort();
+  }
+
+  void pump_messages() override {
+    events.push_back({8, 0, 0});
+    ++pump_count;
+    if (pump_object == nullptr) return;
+    if (pump_field_offset == 0x10) {
+      auto value = load<std::uint32_t>(*pump_object, 0x10);
+      if (value != 0) store<std::uint32_t>(*pump_object, 0x10, value - 1);
+    } else if (pump_field_offset == 0x14) {
+      if (pump_count >= pump_limit) {
+        store<std::uint32_t>(*pump_object, 0x14, 1);
+      }
+    } else if (pump_field_offset == 0x00) {
+      store<std::uint32_t>(*pump_object, 0x00, 0);
+    }
+  }
+
+  [[noreturn]] void fatal_shutdown(std::int32_t) override {
+    std::abort();
+  }
+
+  static std::uint32_t pointer_value(void* pointer) {
+    return static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(pointer));
+  }
+
+  void* configured_handle{reinterpret_cast<void*>(0x12345678)};
+  std::uint32_t configured_thread_id{0x55667788};
+  std::uint32_t configured_exit_code{0x103};
+  bool priority_result{true};
+  std::array<std::uint8_t, 0x40>* pump_object{};
+  std::size_t pump_field_offset{};
+  std::uint32_t pump_limit{};
+  std::uint32_t pump_count{};
+  std::vector<Event> events;
+};
+
+}  // namespace
+
+int main() {
+  using namespace caocao::native;
+  std::array<std::uint8_t, 0x40> object{};
+  FakeHost host;
+
+  object.fill(0xCC);
+  create_thread_object_47c2aa(host, object.data(), nullptr, 7);
+  check(load<std::uint32_t>(object, 0x00) == 0x12345678U);
+  check(load<std::uint32_t>(object, 0x04) == host.configured_thread_id);
+  check(load<std::uint32_t>(object, 0x08) == 0);
+  check(host.events == std::vector<Event>({{1, 0, 4}, {2, 0x12345678, 7}}));
+
+  host.events.clear();
+  store<std::uint32_t>(object, 0x00, 0);
+  check(thread_is_running_47c32a(host, object.data()) == 1);
+  check(host.events.empty());
+  store<std::uint32_t>(object, 0x00, 0x12345678U);
+  check(thread_is_running_47c32a(host, object.data()) == 0);
+  host.configured_exit_code = 7;
+  check(thread_is_running_47c32a(host, object.data()) == 1);
+  check(thread_is_running_wrapper_47c521(host, object.data()) == 1);
+
+  host.events.clear();
+  store<std::uint32_t>(object, 0x08, 1);
+  suspend_thread_object_47c368(host, object.data());
+  check(load<std::uint32_t>(object, 0x08) == 0);
+  check(host.events == std::vector<Event>({{4, 0x12345678, 0}}));
+  suspend_thread_object_47c368(host, object.data());
+  check(host.events.size() == 1);
+  host.events.clear();
+  resume_thread_object_47c39a(host, object.data());
+  check(load<std::uint32_t>(object, 0x08) == 1);
+  check(host.events == std::vector<Event>({{5, 0x12345678, 0}}));
+  resume_thread_object_47c39a(host, object.data());
+  check(host.events.size() == 1);
+
+  host.events.clear();
+  store<std::uint32_t>(object, 0x00, 0);
+  suspend_thread_object_47c368(host, object.data());
+  resume_thread_object_47c39a(host, object.data());
+  check(host.events.empty());
+
+  host.events.clear();
+  store<std::uint32_t>(object, 0x00, 0x12345678U);
+  store<std::uint32_t>(object, 0x08, 1);
+  store<std::uint32_t>(object, 0x0C, 0);
+  store<std::uint32_t>(object, 0x10, 3);
+  store<std::uint32_t>(object, 0x14, 0);
+  host.pump_object = &object;
+  host.pump_field_offset = 0x10;
+  host.pump_count = 0;
+  finish_or_wait_thread_47c3cc(host, object.data());
+  check(host.pump_count == 3);
+  check(load<std::uint32_t>(object, 0x10) == 0);
+  check(load<std::uint32_t>(object, 0x14) == 0);
+
+  host.events.clear();
+  host.pump_object = nullptr;
+  terminate_thread_object_47c434(host, object.data());
+  check(load<std::uint32_t>(object, 0x00) == 0);
+  check(load<std::uint32_t>(object, 0x08) == 0);
+  check(host.events == std::vector<Event>({{6, 0x12345678, 0}}));
+  host.events.clear();
+  terminate_thread_object_47c434(host, object.data());
+  check(host.events.empty());
+
+  host.events.clear();
+  store<std::uint32_t>(object, 0x00, 0x12345678U);
+  store<std::uint32_t>(object, 0x08, 0);
+  wait_and_terminate_thread_47c468(host, object.data());
+  check(load<std::uint32_t>(object, 0x0C) == 1);
+  check(load<std::uint32_t>(object, 0x00) == 0);
+  check(host.events == std::vector<Event>({{6, 0x12345678, 0}}));
+
+  host.events.clear();
+  store<std::uint32_t>(object, 0x00, 0x12345678U);
+  store<std::uint32_t>(object, 0x08, 1);
+  host.pump_object = &object;
+  host.pump_field_offset = 0x00;
+  host.pump_count = 0;
+  wait_and_terminate_thread_47c468(host, object.data());
+  check(host.pump_count == 1);
+  check(host.events.size() == 1);
+
+  host.events.clear();
+  host.pump_object = &object;
+  host.pump_field_offset = 0x14;
+  host.pump_limit = 2;
+  host.pump_count = 0;
+  store<std::uint32_t>(object, 0x00, 0x12345678U);
+  store<std::uint32_t>(object, 0x08, 1);
+  store<std::uint32_t>(object, 0x14, 0);
+  set_thread_wait_value_47c4a5(host, object.data(), 9);
+  check(load<std::int32_t>(object, 0x10) == 9);
+  check(host.pump_count == 2);
+  check(load<std::uint32_t>(object, 0x14) == 1);
+
+  object.fill(0xCC);
+  check(initialize_thread_vector_47c4da(object.data()) == object.data());
+  for (const std::size_t offset : {0x00U, 0x08U, 0x0CU, 0x10U, 0x14U,
+                                   0x18U, 0x1CU, 0x20U}) {
+    check(load<std::uint32_t>(object, offset) == 0);
+  }
+  check(load<std::uint32_t>(object, 0x04) == 0xCCCCCCCCU);
+  return 0;
+}
+
+
+
+
+
+
