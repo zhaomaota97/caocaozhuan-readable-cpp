@@ -290,6 +290,16 @@ if(BUILD_TESTING)
   add_executable(surface_outline_probe tests/support/surface_outline_probe.cpp)
   target_link_libraries(surface_outline_probe PRIVATE caocao_core)
 
+  add_executable(surface_rectangle_test tests/surface_rectangle_test.cpp)
+  target_link_libraries(surface_rectangle_test PRIVATE caocao_core)
+  target_compile_definitions(surface_rectangle_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME surface_rectangle COMMAND surface_rectangle_test)
+
+  add_executable(surface_rectangle_probe
+    tests/support/surface_rectangle_probe.cpp)
+  target_link_libraries(surface_rectangle_probe PRIVATE caocao_core)
+
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 

@@ -406,6 +406,20 @@ python tools/run_surface_clipped_line_differential.py `
   --output verification\native-surface-clipped-line.json
 ```
 
+The surface-rectangle suite covers solid fill `0x0047DC50` and dispatcher
+`0x0047DBC3`. Twenty-two vectors compare the complete framebuffer and dirty
+rectangle across clipping, all drawing states, state-four fallthrough, primary
+and tail colors, orientation, surface offsets, reversed coordinates, all three
+dispatch modes and an invalid mode:
+
+```powershell
+python tools/run_surface_rectangle_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_rectangle_probe.exe `
+  --output verification\native-surface-rectangle.json
+```
+
 The surface-pattern-fill suite covers `0x0047DD8F`. Nineteen vectors compare
 the complete framebuffer and dirty rectangle across repeated eight-byte pattern
 rows, every drawing state, both orientations, mode-7 XOR and clipping:

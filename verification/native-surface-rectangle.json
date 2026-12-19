@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "surface-rectangle",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "cb19d95344c3b868d9c2d57c57db14a098b684dcc4d079bf8875f21c7590a769",
+  "vectorCount": 22,
+  "outputSha256": "ab4a949fb00ed8dcf699cf0459882c2582dc20cbf5e98596c8e51e6994c645c0",
+  "functions": [
+    "0x0047DC50",
+    "0x0047DBC3"
+  ]
+}

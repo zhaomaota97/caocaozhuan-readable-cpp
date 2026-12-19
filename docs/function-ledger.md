@@ -139,6 +139,8 @@
 | `0x0047DB25` | Plot an explicit pattern pixel through native clipping, surface state and color mode without updating dirty state | `plot_surface_pattern_pixel_47db25` | `differential-verified` |
 | `0x0047DA09` | Draw a patterned Bresenham line with native endpoint normalization, x86 signed error arithmetic and deliberate input mutation | `draw_surface_line_47da09` | `differential-verified` |
 | `0x0047D4BE` | Draw a clipped pattern line through surface offsets, span fast paths, diagonal intersection and dirty-rectangle accumulation | `draw_surface_clipped_line_47d4be` | `differential-verified` |
+| `0x0047DBC3` | Apply surface offsets, normalize rectangle coordinates and dispatch solid, outline and pattern rectangle operations | `draw_surface_rectangle_47dbc3` | `differential-verified` |
+| `0x0047DC50` | Fill a clipped solid rectangle through all native state branches, including state-four fallthrough, row stride and dirty accumulation | `fill_surface_solid_rectangle_47dc50` | `differential-verified` |
 | `0x0047DD8F` | Fill a clipped rectangle from native eight-byte pattern rows through every drawing state and accumulate its dirty rectangle | `fill_surface_pattern_rectangle_47dd8f` | `differential-verified` |
 | `0x0047DF7B` | Draw clipped rectangle edges through the native span paths with the original per-edge selection and early-return rules | `draw_surface_rectangle_outline_47df7b` | `differential-verified` |
 | `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
@@ -642,6 +644,13 @@ and vertical span fast paths, diagonal intersection, clipping, disjoint lines,
 reversed endpoints and dirty-rectangle accumulation. Each snapshot compares the
 complete 16-byte pattern mask, all four dirty-rectangle fields, the selected
 framebuffer CRC and the unchanged update mode.
+
+The solid-rectangle suite covers `0x0047DC50` and dispatcher `0x0047DBC3` with
+twenty-two native vectors. It verifies clipping, all drawing states, the
+non-obvious state-four fallthrough, primary and tail colors, x86 coordinate
+wraparound, vertical orientation, selected-surface offsets, reversed rectangle
+normalization, all three dispatch modes and the no-op invalid mode. Every
+snapshot compares the complete framebuffer CRC and dirty rectangle.
 
 The patterned-fill helper `0x0047DD8F` passes nineteen native vectors. It
 verifies one-to-four-row pattern periods, all drawing states, zero-mask

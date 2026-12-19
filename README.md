@@ -142,6 +142,11 @@ surface offsets, all drawing states, bitmask expansion, horizontal and vertical
 span fast paths, diagonal intersection, clipping, disjoint lines, reversed
 endpoints and dirty-rectangle accumulation.
 
+The solid-rectangle group adds twenty-two snapshots for `0x0047DC50` and
+`0x0047DBC3`. It covers clipping, every drawing state including the original
+state-four fallthrough, primary and tail colors, orientation, surface offsets,
+reversed coordinate normalization, all three dispatch modes and invalid input.
+
 The patterned-fill group adds nineteen snapshots for `0x0047DD8F`. It covers
 one-to-four-row pattern periods, all drawing states, zero-mask replacement,
 mode-7 XOR, both orientations, clipping and the complete dirty rectangle.
