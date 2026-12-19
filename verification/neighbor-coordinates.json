@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "neighbor-coordinates",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8096d3d43b589ef68f0813161ba7709282f4246977084b2ff72bf7d61b680b3d",
+  "vectorCount": 10,
+  "outputSha256": "d007b3df5d71f67e6e79f7e90eb53a802028c0e2d47e34f7c7624684d28e741e",
+  "functions": [
+    "0x004359F5"
+  ]
+}

@@ -850,3 +850,24 @@ python tools\run_candidate_expansion_differential.py `
   --cxx-probe build-win32\Release\candidate_expansion_probe.exe `
   --output verification\candidate-expansion.json
 ```
+
+The neighbor-coordinate suite isolates `0x004359F5` with ten snapshots. It
+checks pointer identity across repeated calls, 32-bit argument masking, byte
+wrapping, zero and saturated map dimensions, all cardinal and diagonal vectors,
+and the original table's unbounded low-byte indexing. The reconstruction keeps
+the recovered 256-entry low-byte slice from the native `.data` image because
+the shipped function masks the direction but does not range-check it. The one-
+shot startup path is implemented through the recovered heap-vector registration
+dependency; the suspended-process probe marks initialization complete so it can
+test the coordinate transformation before CRT startup:
+
+```powershell
+python tools\run_neighbor_coordinates_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\neighbor_coordinates_probe.exe `
+  --output verification\neighbor-coordinates.json
+```
+
+The suite passes with output SHA-256
+`d007b3df5d71f67e6e79f7e90eb53a802028c0e2d47e34f7c7624684d28e741e`.

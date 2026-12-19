@@ -580,6 +580,17 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME candidate_expansion COMMAND candidate_expansion_test)
 
+  add_executable(neighbor_coordinates_probe
+    tests/support/neighbor_coordinates_probe.cpp)
+  target_link_libraries(neighbor_coordinates_probe PRIVATE caocao_core)
+
+  add_executable(neighbor_coordinates_test
+    tests/neighbor_coordinates_test.cpp)
+  target_link_libraries(neighbor_coordinates_test PRIVATE caocao_core)
+  target_compile_definitions(neighbor_coordinates_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME neighbor_coordinates COMMAND neighbor_coordinates_test)
+
   add_executable(action_range_probe tests/support/action_range_probe.cpp)
   target_link_libraries(action_range_probe PRIVATE caocao_core)
 

@@ -1,0 +1,11 @@
+case	start_x	start_y	direction1	direction2	direction3	direction4	width	height
+cardinal	00	00	00	01	02	03	14	14
+diagonal	0a	0a	04	05	06	07	14	14
+masked	0a	0a	100	1ff	07	ff	14	14
+left_edge	00	00	00	02	01	03	14	14
+right_edge	13	13	01	03	00	02	14	14
+unit_map	00	00	00	01	02	03	01	01
+saturated	ff	ff	01	03	00	02	ff	ff
+bottom_edge	07	07	02	00	01	03	08	08
+zero_map	00	00	00	01	02	03	00	00
+sequence	05	06	00	01	02	03	10	10

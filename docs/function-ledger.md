@@ -249,6 +249,7 @@
 | `0x00484200` | Search descriptors, commit pages and allocate a small block | `allocate_small_block_484200` | `differential-verified` |
 | `0x00484440` | Allocate units within one page using the native page map | `allocate_page_block_484440` | `differential-verified` |
 | `0x004845C0` | Grow or shrink one page run and adjust its descriptor | `reallocate_page_block_4845c0` | `differential-verified` |
+| `0x004359F5` | Step from a copied coordinate through the recovered native direction bytes and preserve the shared scratch result | `action_neighbor_coordinates_4359f5` | `differential-verified` |
 
 The text-layout group has also passed 51 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window placement
