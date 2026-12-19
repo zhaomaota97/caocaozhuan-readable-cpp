@@ -726,3 +726,4 @@ address	state	source	behaviour
 0x00484ED0	differential-verified	src/native/import_thunks.cpp	Tail-dispatch RtlUnwind with all four stdcall arguments
 0x00482430	differential-verified	src/native/runtime_primitives.cpp	Match the native MSVC C++ exception code, parameter count, magic and zero type-information slot
 0x00480F9A	differential-verified	src/native/runtime_primitives.cpp	Determine whether the current exception registration continues the 0x480F10 chain with matching saved state
+0x0047EB97	differential-verified	src/native/game_time.cpp	Call GetTickCount and return the unsigned quotient after division by 50

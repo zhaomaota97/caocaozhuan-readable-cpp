@@ -10,6 +10,7 @@ add_library(caocao_core
   src/native/game_lookup_tables.cpp
   src/native/game_record.cpp
   src/native/game_status.cpp
+  src/native/game_time.cpp
   src/native/image_memory.cpp
   src/native/import_thunks.cpp
   src/native/input_queue.cpp
@@ -189,6 +190,10 @@ if(BUILD_TESTING)
     add_executable(abnormal_termination_probe
       tests/support/abnormal_termination_probe.cpp)
     target_link_libraries(abnormal_termination_probe PRIVATE caocao_core)
+
+    add_executable(tick_count_probe
+      tests/support/tick_count_probe.cpp)
+    target_link_libraries(tick_count_probe PRIVATE caocao_core)
   endif()
 
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)
@@ -198,6 +203,10 @@ if(BUILD_TESTING)
   add_executable(game_status_test tests/game_status_test.cpp)
   target_link_libraries(game_status_test PRIVATE caocao_core)
   add_test(NAME game_status COMMAND game_status_test)
+
+  add_executable(game_time_test tests/game_time_test.cpp)
+  target_link_libraries(game_time_test PRIVATE caocao_core)
+  add_test(NAME game_time COMMAND game_time_test)
 
   add_executable(native_object_test tests/native_object_test.cpp)
   target_link_libraries(native_object_test PRIVATE caocao_core)

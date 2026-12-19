@@ -167,3 +167,15 @@ python tools/run_abnormal_termination_differential.py `
   --cxx-probe build-win32\Release\abnormal_termination_probe.exe `
   --output verification\native-abnormal-termination.json
 ```
+
+The tick-count suite replaces both copies' `GetTickCount` entries with a
+deterministic clock. It verifies function `0x0047EB97` returns the quotient,
+not the remainder, across divisor boundaries and unsigned 32-bit extremes:
+
+```powershell
+python tools/run_tick_count_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\tick_count_probe.exe `
+  --output verification\native-tick-count.json
+```
