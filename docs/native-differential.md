@@ -1617,3 +1617,24 @@ python tools\run_timing_wait_differential.py `
 
 This suite passes with output SHA-256
 `9dd5b503e57392fce3a65ac00d6109f5bbfd010d4a64bf65fc0b2e44eaac4a4f`.
+
+The palette-transition suite verifies `0x0041E222`, `0x0041E231`,
+`0x0041E405` and `0x0041E5C2` with nine native snapshots. Device color depth,
+the message pump, surface mode, palette animation, deadline assignment, wait,
+and the two still-encapsulated fixed-window boundaries are deterministic
+recording callbacks. Cases cover direct and wrapped black output, both color
+depths, all eleven descending fade steps, all ten ascending restore steps, the
+final three-tick restore, negative nonzero fade arguments and release-before-
+fade ordering. Every row compares the complete ordered event trace, source
+palette CRC at each animation, and the unchanged loaded palette. Run it with:
+
+```powershell
+python tools\run_palette_transition_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\palette_transition_probe.exe `
+  --output verification\palette-transition.json
+```
+
+This suite passes with output SHA-256
+`3dae93fb16d46cf398857957607141a809c711b81e739cc93cf13a62a66a0b3e`.

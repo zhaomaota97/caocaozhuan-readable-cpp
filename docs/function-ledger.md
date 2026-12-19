@@ -23,6 +23,10 @@
 | `0x0041E050` | Load one of the three fixed palette resources, configure surface mode `7`, decode the low 16-bit resource index, narrow palette bytes to high nibbles, rebuild the reverse table and preserve both cleanup calls | `load_palette_resource_41e050` | `differential-verified` |
 | `0x0041E1F3` | Configure surface mode `7` and animate palette entries `10..245` from byte offset `0x1E` of the loaded palette block | `animate_loaded_palette_41e1f3` | `differential-verified` |
 | `0x0041E1E9` | Forward the loaded-palette animation refresh entry | `refresh_loaded_palette_41e1e9` | `differential-verified` |
+| `0x0041E222` | Animate palette entries `10..245` to black through the zero-mode palette transition | `fade_palette_to_black_41e222` | `differential-verified` |
+| `0x0041E231` | Use a zero mode for immediate black or any nonzero mode for eleven direct integer-scaled fade levels, pumping each message and waiting one tick per level only at 8-bit color depth | `fade_loaded_palette_41e231` | `differential-verified` |
+| `0x0041E405` | Configure surface mode `7`, fade through levels `0..9`, restore entries `10..245` from the loaded palette, wait three ticks and flush fixed window objects | `restore_loaded_palette_41e405` | `differential-verified` |
+| `0x0041E5C2` | Release fixed window objects before invoking the nonzero palette fade | `release_and_fade_loaded_palette_41e5c2` | `differential-verified` |
 | `0x0041E5DB` | Increment the byte render-frame lock counter and issue the renderer update with adjustment zero | `retain_render_frame_41e5db` | `differential-verified` |
 | `0x0041E5F6` | Issue the renderer update with adjustment one only when the frame-lock counter is nonzero, then decrement it | `release_render_frame_41e5f6` | `differential-verified` |
 | `0x00403340` | Forward a timed deadline object and amount through the thiscall deadline-setter wrapper | `set_timing_deadline_403340` | `differential-verified` |

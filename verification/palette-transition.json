@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "palette-transition",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "e8bae2cd6ab8a1f3b98cce2c713d9802184ca42c07eb760df75391de8f8e8dd8",
+  "vectorCount": 9,
+  "outputSha256": "3dae93fb16d46cf398857957607141a809c711b81e739cc93cf13a62a66a0b3e",
+  "functions": [
+    "0x0041E222",
+    "0x0041E231",
+    "0x0041E405",
+    "0x0041E5C2"
+  ]
+}

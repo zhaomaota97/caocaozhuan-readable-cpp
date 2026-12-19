@@ -53,6 +53,7 @@ add_library(caocao_core
   src/native/native_object.cpp
   src/native/palette_blend.cpp
   src/native/palette_loading.cpp
+  src/native/palette_transition.cpp
   src/native/pixel_operations.cpp
   src/native/record_validation.cpp
   src/native/render_frame_counter.cpp
@@ -1036,6 +1037,16 @@ if(BUILD_TESTING)
   add_executable(palette_loading_probe
     tests/support/palette_loading_probe.cpp)
   target_link_libraries(palette_loading_probe PRIVATE caocao_core)
+
+  add_executable(palette_transition_test tests/palette_transition_test.cpp)
+  target_link_libraries(palette_transition_test PRIVATE caocao_core)
+  target_compile_definitions(palette_transition_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME palette_transition COMMAND palette_transition_test)
+
+  add_executable(palette_transition_probe
+    tests/support/palette_transition_probe.cpp)
+  target_link_libraries(palette_transition_probe PRIVATE caocao_core)
 
   add_executable(render_frame_counter_test tests/render_frame_counter_test.cpp)
   target_link_libraries(render_frame_counter_test PRIVATE caocao_core)
