@@ -1105,3 +1105,10 @@ The set includes the image-context cleanup callbacks plus the static cleanup
 registrations for the reachable game subsystems. Seventy-eight native snapshots cover
 every wrapper with both a patterned success result and zero, and compare the
 callback address, propagated return and complete call trace.
+
+Thirteen fixed lifecycle sequence entries are differential-verified. Each entry
+performs exactly two native calls in source order: a subsystem initializer
+followed by the registration of that subsystem's exit cleanup. The suite covers
+palette, string, surface, window and global-state groups and compares both call
+addresses in exact order. These are the public lifecycle entry points around
+the individually verified initialization and registration functions.

@@ -971,3 +971,16 @@ address	state	source	behaviour
 0x00475946	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00475958 through 0x00481100 and preserve its return value
 0x00476E76	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00476E88 through 0x00481100 and preserve its return value
 0x004785F4	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00478606 through 0x00481100 and preserve its return value
+0x0040B583	differential-verified	src/native/static_lifecycle_sequences.cpp	Clear the fixed palette state at 0x00492E08 and then register its 0x0040B5A1 cleanup callback in the native order
+0x00419570	differential-verified	src/native/static_lifecycle_sequences.cpp	Initialize the fixed zero state at 0x00496F38 and then register its 0x0041958E cleanup callback in the native order
+0x0041EF40	differential-verified	src/native/static_lifecycle_sequences.cpp	Initialize the fixed string state at 0x00497A78 and then register its 0x0041EF5E cleanup callback in the native order
+0x0041EF7F	differential-verified	src/native/static_lifecycle_sequences.cpp	Initialize the fixed surface at 0x00497AA0 and then register its 0x0041EF9D cleanup callback in the native order
+0x00425B70	differential-verified	src/native/static_lifecycle_sequences.cpp	Initialize the fixed surface at 0x00497FB0 and then register its 0x00425B8E cleanup callback in the native order
+0x0042B070	differential-verified	src/native/static_lifecycle_sequences.cpp	Run the fixed initialization step at 0x0042B07F and then register its 0x0042B08E cleanup callback in the native order
+0x0042B2B9	differential-verified	src/native/static_lifecycle_sequences.cpp	Run the fixed initialization step at 0x0042B2C8 and then register its 0x0042B2D7 cleanup callback in the native order
+0x0042B3F2	differential-verified	src/native/static_lifecycle_sequences.cpp	Clear the first word of fixed object 0x004AC538 and then register its 0x0042B410 cleanup callback in the native order
+0x0042B431	differential-verified	src/native/static_lifecycle_sequences.cpp	Clear the first word of fixed object 0x004AC640 and then register its 0x0042B44F cleanup callback in the native order
+0x0042B470	differential-verified	src/native/static_lifecycle_sequences.cpp	Clear fixed global 0x004AE4BC and then register its 0x0042B48E cleanup callback in the native order
+0x0045F88F	differential-verified	src/native/static_lifecycle_sequences.cpp	Initialize the fixed three-field state at 0x004B6028 and then register its 0x0045F8AD cleanup callback in the native order
+0x00474350	differential-verified	src/native/static_lifecycle_sequences.cpp	Initialize the fixed window state at 0x004B69B8 and then register its 0x0047436E cleanup callback in the native order
+0x0047438F	differential-verified	src/native/static_lifecycle_sequences.cpp	Initialize fixed global pair 0x004B69B0 and then register its 0x004743AD cleanup callback in the native order

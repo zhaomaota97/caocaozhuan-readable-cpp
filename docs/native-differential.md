@@ -1207,6 +1207,22 @@ python tools\run_fixed_exit_registrations_differential.py `
 This suite passes with output SHA-256
 `8b972607ed279829bbb4d6072c7122f42e1c261df701db41e953cefeb8bb62d9`.
 
+The static-lifecycle-sequence suite isolates thirteen native entry points with
+thirteen snapshots. It replaces both layers of each entry with address-recording
+stubs and compares the exact ordered pair of initialization and cleanup
+registration calls:
+
+```powershell
+python tools\run_static_lifecycle_sequences_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\static_lifecycle_sequences_test.exe `
+  --output verification\native-static-lifecycle-sequences.json
+```
+
+This suite passes with output SHA-256
+`73ac70cdc6afca14aecb1bdb6131293b0d1282d1011d56dced784b980e6a396e`.
+
 The action-area-fill suite isolates `0x00438178` with nine native snapshots. It
 replaces the tile code and occupant lookups, block buffer, map width, unit
 record and chance access, unit-coordinate accessor, coordinate comparison,

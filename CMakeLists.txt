@@ -17,6 +17,7 @@ add_library(caocao_core
   src/native/image_context_wrappers.cpp
   src/native/action_candidate_lookup.cpp
   src/native/fixed_exit_registrations.cpp
+  src/native/static_lifecycle_sequences.cpp
   src/native/action_neighbor_relation.cpp
   src/native/action_path_search.cpp
   src/native/action_tile_walk.cpp
@@ -690,6 +691,12 @@ if(BUILD_TESTING)
   target_link_libraries(fixed_exit_registrations_test PRIVATE caocao_core)
   add_test(NAME fixed_exit_registrations
     COMMAND fixed_exit_registrations_test)
+
+  add_executable(static_lifecycle_sequences_test
+    tests/static_lifecycle_sequences_test.cpp)
+  target_link_libraries(static_lifecycle_sequences_test PRIVATE caocao_core)
+  add_test(NAME static_lifecycle_sequences
+    COMMAND static_lifecycle_sequences_test)
 
   add_executable(action_expand_candidates_probe
     tests/support/action_expand_candidates_probe.cpp)
