@@ -90,6 +90,12 @@
 | `0x0047C4A5` | Store the wait value and pump until the completion flag is set | `set_thread_wait_value_47c4a5` | `differential-verified` |
 | `0x0047C4DA` | Initialize the vector base and tail fields while preserving the thread ID | `initialize_thread_vector_47c4da` | `differential-verified` |
 | `0x0047C521` | Forward the worker-running query through the native wrapper | `thread_is_running_wrapper_47c521` | `differential-verified` |
+| `0x0047C5B4` | Wait for an existing worker, store the data fields and start the fixed file worker | `start_thread_after_exit_47c5b4` | `differential-verified` |
+| `0x0047C608` | Initialize the global thread vector and register its cleanup task | `initialize_thread_manager_47c608` | `differential-verified` |
+| `0x0047C617` | Initialize the hard-coded global thread vector | `initialize_thread_global_47c617` | `differential-verified` |
+| `0x0047C626` | Register the fixed cleanup callback through the vector append helper | `append_thread_cleanup_47c626` | `differential-verified` |
+| `0x0047C647` | Convert the native data-file worker result to zero or minus one | `thread_file_entry_47c647` | `differential-verified` |
+| `0x0047C66B` | Load the fixed `0x384000`-byte global thread data block with unconditional handle cleanup | `load_thread_file_47c66b` | `differential-verified` |
 | `0x0047C534` | Read the first thread-vector field at object offset 0x18 | `field_u32_47c534` | `differential-verified` |
 | `0x0047C545` | Read the second thread-vector field at object offset 0x1C | `field_u32_47c545` | `differential-verified` |
 | `0x0047C556` | Read the third thread-vector field at object offset 0x20 | `field_u32_47c556` | `differential-verified` |
@@ -191,14 +197,15 @@ state deltas, all 200 action triplets, both key-binding sentinel checks and the
 full action-record initialization. The authoritative address-level inventory
 remains `translations/ledger.tsv`.
 
-The thread-lifecycle suite covers 18 contiguous entries: 11 implementations in
+The thread-lifecycle suite covers 24 contiguous entries: 17 implementations in
 `src/native/thread_lifecycle.cpp`, six existing scalar field helpers and the
-existing no-op member. All 40 native/C++ vectors in
+existing no-op member. All 52 native/C++ vectors in
 `verification/native-thread-lifecycle.json` pass. The suite
 checks suspended creation flags, thread ID and handle writes, priority,
 `0x103` exit-code classification, suspend/resume gates, stop-flag exit,
 terminate-versus-pump decisions, wait completion, the vector-field
-initializer, all three field getters and setters and the no-op member entry.
+initializer, all three field getters and setters, the no-op member entry,
+worker restart, cleanup registration and resource-file loading.
 Every row compares the complete `0x40`-byte object, return value
 and ordered Win32 API event sequence, including deterministic message-pump
 callbacks through `PeekMessageA`.

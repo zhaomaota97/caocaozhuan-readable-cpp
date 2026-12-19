@@ -20,6 +20,7 @@ const vectors = __VECTORS__;
 const iat = __IAT__;
 const keepAlive = [];
 const moduleBase = Process.getModuleByName("Ekd5.exe").base;
+const globalThreadObject = moduleBase.add(0x4b7558 - 0x400000);
 let currentVector = null;
 let currentObject = null;
 let pumpIndex = 0;
@@ -114,6 +115,46 @@ keepAlive.push(createThreadReplacement, priorityReplacement,
                resumeReplacement, terminateReplacement,
                exitThreadReplacement);
 
+const appendCleanupReplacement = new NativeCallback((callback) => {
+  recordEvent(9, asU32(callback), 0, 0);
+  return 0;
+}, "int", ["uint"], "mscdecl");
+const stringCopyReplacement = new NativeCallback((destination, _source) => {
+  destination.writeUtf8String("thread-fixture.dat");
+  return destination;
+}, "pointer", ["pointer", "pointer"], "mscdecl");
+const createFileReplacement = new NativeCallback(
+    (_name, _access, _share, _security, _disposition, _flags, _template) => {
+      recordEvent(10, currentVector.argument0, 0, currentVector.handle);
+      return ptr(currentVector.handle >>> 0);
+    }, "pointer",
+    ["pointer", "uint", "uint", "pointer", "uint", "uint", "pointer"],
+    "stdcall");
+const readFileReplacement = new NativeCallback(
+    (handle, _buffer, bytes, transferred, _overlapped) => {
+      transferred.writeU32(currentVector.fileReadResult >>> 0);
+      recordEvent(11, asU32(handle), asU32(_buffer), currentVector.fileReadResult);
+      return 1;
+    }, "int", ["pointer", "pointer", "uint", "pointer", "pointer"],
+    "stdcall");
+const closeHandleReplacement = new NativeCallback((handle) => {
+  recordEvent(12, asU32(handle), 0, currentVector.fileCloseResult);
+  return currentVector.fileCloseResult;
+}, "int", ["pointer"], "stdcall");
+const cleanupWrapperReplacement = new NativeCallback(() => {
+  recordEvent(9, 0x47c638, 0, 0);
+}, "void", [], "mscdecl");
+const openDataReplacement = new NativeCallback((self, _source, _mode) => {
+  self.writeU32(currentVector.fileOpenResult !== 0
+                    ? (currentVector.handle >>> 0) : 0);
+  recordEvent(10, currentVector.argument0, 0, currentVector.handle);
+  return currentVector.fileOpenResult;
+}, "int", ["pointer", "uint", "uint"], "thiscall");
+keepAlive.push(appendCleanupReplacement, stringCopyReplacement,
+               createFileReplacement, readFileReplacement,
+               closeHandleReplacement, cleanupWrapperReplacement,
+               openDataReplacement);
+
 function replaceIat(name, replacement) {
   const address = moduleBase.add(iat[name]);
   Memory.protect(address, Process.pointerSize, "rw-");
@@ -131,6 +172,8 @@ function pumpOnce() {
     currentObject.add(0x10).writeU32(0);
   } else if (currentVector.pumpMode === 3) {
     currentObject.add(0x14).writeU32(1);
+  } else if (currentVector.pumpMode === 4) {
+    currentObject.writeU32(0);
   }
 }
 
@@ -154,6 +197,24 @@ function installTestHooks() {
   replaceIat("TerminateThread", terminateReplacement);
   replaceIat("ExitThread", exitThreadReplacement);
   replaceIat("PeekMessageA", peekMessageReplacement);
+  const patchIatAddress = (rva, replacement) => {
+    const address = moduleBase.add(rva);
+    Memory.protect(address, Process.pointerSize, "rw-");
+    address.writePointer(replacement);
+  };
+  patchIatAddress(iat.CreateFileA, createFileReplacement);
+  patchIatAddress(iat.ReadFile, readFileReplacement);
+  patchIatAddress(iat.CloseHandle, closeHandleReplacement);
+  const replaceCode = (address, replacement) => {
+    const target = moduleBase.add(address - 0x400000);
+    const destination = ptr(replacement);
+    Memory.patchCode(target, 5, cursor => {
+      cursor.writeU8(0xe9);
+      cursor.add(1).writeS32(destination.sub(target.add(5)).toInt32());
+    });
+  };
+  replaceCode(0x47c626, cleanupWrapperReplacement);
+  replaceCode(0x418f5c, openDataReplacement);
 }
 
 function makeThiscallWrapper(address, stackArguments) {
@@ -208,6 +269,19 @@ const calls = {
   0x47c57d: { fn: makeThiscallWrapper(0x47c57d, 1), voidResult: true },
   0x47c593: { fn: makeThiscallWrapper(0x47c593, 1), voidResult: true },
   0x47c5a9: { fn: makeThiscallWrapper(0x47c5a9, 0), voidResult: true },
+  0x47c5b4: { fn: makeThiscallWrapper(0x47c5b4, 2), voidResult: false },
+  0x47c608: { fn: new NativeFunction(moduleBase.add(0x47c608 - 0x400000),
+                                    "void", [], "mscdecl"), voidResult: true },
+  0x47c617: { fn: new NativeFunction(moduleBase.add(0x47c617 - 0x400000),
+                                    "void", [], "mscdecl"), voidResult: true },
+  0x47c626: { fn: new NativeFunction(moduleBase.add(0x47c626 - 0x400000),
+                                    "void", [], "mscdecl"), voidResult: true },
+  0x47c647: { fn: new NativeFunction(moduleBase.add(0x47c647 - 0x400000),
+                                    "uint32", ["uint32"], "stdcall"),
+              voidResult: false },
+  0x47c66b: { fn: new NativeFunction(moduleBase.add(0x47c66b - 0x400000),
+                                    "uint32", [], "mscdecl"),
+              voidResult: false },
 };
 
 function crc32(bytes) {
@@ -235,6 +309,15 @@ function invoke(vector, object) {
   let result;
   if (vector.address === 0x47c2aa) {
     result = call.fn(object, vector.argument0, vector.argument1);
+  } else if (vector.address === 0x47c5b4) {
+    result = call.fn(object, vector.argument0, vector.argument1);
+  } else if (vector.address === 0x47c647) {
+    result = call.fn(0);
+  } else if (vector.address === 0x47c608 ||
+             vector.address === 0x47c617 ||
+             vector.address === 0x47c626 ||
+             vector.address === 0x47c66b) {
+    result = call.fn();
   } else if (vector.address === 0x47c2ff ||
              vector.address === 0x47c4a5 ||
              vector.address === 0x47c567 ||
@@ -252,7 +335,12 @@ function invoke(vector, object) {
 
 function snapshot(vector) {
   currentVector = vector;
-  currentObject = Memory.alloc(0x40);
+  const usesGlobalObject = vector.address === 0x47c608 ||
+                           vector.address === 0x47c617 ||
+                           vector.address === 0x47c626 ||
+                           vector.address === 0x47c647 ||
+                           vector.address === 0x47c66b;
+  currentObject = usesGlobalObject ? globalThreadObject : Memory.alloc(0x40);
   currentObject.writeByteArray(vector.initial);
   events = [];
   pumpIndex = 0;
@@ -269,7 +357,8 @@ Interceptor.attach(moduleBase.add(0x483bc0 - 0x400000), {
       installTestHooks();
       send({ rows: vectors.map(snapshot), done: true });
     } catch (error) {
-      send({ error: String(error && error.stack || error) });
+      send({ error: String(error && error.stack || error) +
+                     " during " + (currentVector && currentVector.name) });
     }
     this.context.eip = this.returnAddress;
     this.context.esp = this.context.esp.add(4);
@@ -316,6 +405,14 @@ def load_vectors(path):
                 "pumpField": parse_hex(row["pump_field"]),
                 "pumpMode": parse_hex(row["pump_mode"]),
                 "initial": parse_initial(row["initial"]),
+            })
+            rows[-1].update({
+                "fileReadResult": parse_hex(
+                    row.get("file_read_result") or "0x384000"),
+                "fileCloseResult": parse_hex(
+                    row.get("file_close_result") or "0x1"),
+                "fileOpenResult": parse_hex(
+                    row.get("file_open_result") or "0x1"),
             })
     if not rows:
         raise ValueError("differential vector file is empty")
@@ -371,6 +468,7 @@ def run_native(vectors, executable, working_directory):
         "SuspendThread", "ResumeThread", "TerminateThread", "ExitThread",
         "PeekMessageA",
     )
+    import_names += ("CreateFileA", "ReadFile", "CloseHandle")
     iat = {name: find_import_iat(executable, name) for name in import_names}
     source = (FRIDA_SOURCE
               .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
@@ -448,6 +546,8 @@ def main():
             "0x0047C4A5", "0x0047C4DA", "0x0047C521",
             "0x0047C534", "0x0047C545", "0x0047C556", "0x0047C567",
             "0x0047C57D", "0x0047C593", "0x0047C5A9",
+            "0x0047C5B4", "0x0047C608", "0x0047C617", "0x0047C626",
+            "0x0047C647", "0x0047C66B",
         ],
     }
     if args.output:

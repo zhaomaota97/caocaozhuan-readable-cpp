@@ -3,10 +3,10 @@
   "suite": "thread-lifecycle",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "a8340e63135d3edefe62be0d4fc6090ab02a8428f1656f0a74474a249dd0d657",
-  "vectorCount": 40,
+  "cxxProbeSha256": "412c2f22d537947767f20ab9174520f8be927d6ea6d7cc2ce8a469852a25c13e",
+  "vectorCount": 52,
   "objectBytes": 64,
-  "outputSha256": "0ea657857d9eb852437d93b62af5fe1bccc63eda1ddb16ea34a3d28f71810c15",
+  "outputSha256": "f77e07d023458ee9f2e997c3a0379a2ba44c29c4234ec120499a9e9962c352c2",
   "functions": [
     "0x0047C2AA",
     "0x0047C2FF",
@@ -25,6 +25,12 @@
     "0x0047C567",
     "0x0047C57D",
     "0x0047C593",
-    "0x0047C5A9"
+    "0x0047C5A9",
+    "0x0047C5B4",
+    "0x0047C608",
+    "0x0047C617",
+    "0x0047C626",
+    "0x0047C647",
+    "0x0047C66B"
   ]
 }

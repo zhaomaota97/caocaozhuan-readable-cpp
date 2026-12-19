@@ -1,6 +1,7 @@
 #include <caocao/native/thread_lifecycle.hpp>
 
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <cstring>
 
@@ -9,6 +10,8 @@ namespace {
 
 constexpr std::uint32_t kStillActive = 0x103U;
 constexpr std::uint32_t kCreateSuspended = 4U;
+constexpr std::uint32_t kThreadFileBytes = 0x384000U;
+constexpr std::uint32_t kThreadFileEntry = 0x47C647U;
 
 template <typename T>
 T load(const void* object, std::size_t offset) noexcept {
@@ -33,6 +36,13 @@ void store_handle(void* object, void* handle) noexcept {
   store<std::uint32_t>(
       object, 0x00,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(handle)));
+}
+
+bool close_thread_file(ThreadStartDataHost& host, void*& handle) noexcept {
+  if (handle == nullptr) return true;
+  if (!host.close_thread_data(handle)) return false;
+  handle = nullptr;
+  return true;
 }
 
 }  // namespace
@@ -146,6 +156,64 @@ void* initialize_thread_vector_47c4da(void* object) noexcept {
 std::uint32_t thread_is_running_wrapper_47c521(
     ThreadLifecycleHost& host, const void* object) noexcept {
   return thread_is_running_47c32a(host, object);
+}
+
+std::uint32_t start_thread_after_exit_47c5b4(ThreadLifecycleHost& host,
+                                             void* object,
+                                             std::uint32_t argument0,
+                                             std::uint32_t argument1) noexcept {
+  while (thread_is_running_47c32a(host, object) == 0) {
+    host.pump_messages();
+  }
+  store_u32_47c567(object, argument0);
+  store_u32_47c593(object, argument1);
+  create_thread_object_47c2aa(
+      host, object,
+      reinterpret_cast<ThreadStartRoutine>(
+          static_cast<std::uintptr_t>(kThreadFileEntry)),
+      1);
+  resume_thread_object_47c39a(host, object);
+  return 1;
+}
+
+void initialize_thread_manager_47c608(ThreadLifecycleHost& host,
+                                      void* global_object) noexcept {
+  initialize_thread_global_47c617(global_object);
+  append_thread_cleanup_47c626(host);
+}
+
+void initialize_thread_global_47c617(void* global_object) noexcept {
+  (void)initialize_thread_vector_47c4da(global_object);
+}
+
+void append_thread_cleanup_47c626(ThreadLifecycleHost& host) noexcept {
+  host.append_thread_cleanup_task();
+}
+
+std::uint32_t thread_file_entry_47c647(ThreadStartDataHost& host,
+                                       void* global_object) noexcept {
+  return load_thread_file_47c66b(host, global_object) == 0 ? 0xFFFFFFFFU : 0U;
+}
+
+std::uint32_t load_thread_file_47c66b(ThreadStartDataHost& host,
+                                      void* global_object) noexcept {
+  void* file = nullptr;
+  const auto source = load<std::uint32_t>(global_object, 0x18);
+  auto* const destination = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      load<std::uint32_t>(global_object, 0x20)));
+  if (!host.open_thread_data(source, file)) {
+    (void)close_thread_file(host, file);
+    return 0;
+  }
+  if (host.read_thread_data(file, destination, kThreadFileBytes) == 0) {
+    (void)close_thread_file(host, file);
+    (void)close_thread_file(host, file);
+    return 0;
+  }
+  (void)close_thread_file(host, file);
+  empty_thiscall_47c5a9(global_object);
+  (void)close_thread_file(host, file);
+  return 1;
 }
 
 }  // namespace caocao::native

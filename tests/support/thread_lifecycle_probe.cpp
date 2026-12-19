@@ -41,6 +41,9 @@ struct Vector {
   std::uint32_t pump_field{};
   std::uint32_t pump_mode{};
   std::array<std::uint8_t, kObjectBytes> initial{};
+  std::uint32_t file_read_result{0x384000U};
+  std::uint32_t file_close_result{1};
+  std::uint32_t file_open_result{1};
 };
 
 std::vector<std::string> split_tabs(const std::string& line) {
@@ -124,7 +127,7 @@ std::vector<Vector> load_vectors(const char* path) {
   while (std::getline(stream, line)) {
     if (line.empty()) continue;
     const auto fields = split_tabs(line);
-    if (fields.size() != 15) std::abort();
+    if (fields.size() < 15) std::abort();
     Vector vector;
     vector.name = fields[0];
     vector.address = parse_number(fields[1]);
@@ -141,7 +144,16 @@ std::vector<Vector> load_vectors(const char* path) {
     vector.pump_field = parse_number(fields[12]);
     vector.pump_mode = parse_number(fields[13]);
     vector.initial = parse_initial(fields[14]);
-    if (vector.argc > 2 || vector.pump_mode > 3) std::abort();
+    if (fields.size() >= 16 && !fields[15].empty()) {
+      vector.file_read_result = parse_number(fields[15]);
+    }
+    if (fields.size() >= 17 && !fields[16].empty()) {
+      vector.file_close_result = parse_number(fields[16]);
+    }
+    if (fields.size() >= 18 && !fields[17].empty()) {
+      vector.file_open_result = parse_number(fields[17]);
+    }
+    if (vector.argc > 2 || vector.pump_mode > 4) std::abort();
     vectors.push_back(vector);
   }
   return vectors;
@@ -216,7 +228,14 @@ class RecordingHost final : public caocao::native::ThreadLifecycleHost {
     } else if (vector_.pump_mode == 3) {
       const std::uint32_t completed = 1;
       std::memcpy(object + 0x14, &completed, sizeof(completed));
+    } else if (vector_.pump_mode == 4) {
+      const std::uint32_t zero = 0;
+      std::memcpy(object, &zero, sizeof(zero));
     }
+  }
+
+  void append_thread_cleanup_task() override {
+    events.push_back({9, 0x47C638U, 0, 0});
   }
 
   [[noreturn]] void fatal_shutdown(std::int32_t) override {
@@ -227,6 +246,37 @@ class RecordingHost final : public caocao::native::ThreadLifecycleHost {
   void* pump_object{};
   std::uint32_t pump_count{};
   std::vector<Event> events;
+};
+
+class RecordingFileHost final : public caocao::native::ThreadStartDataHost {
+ public:
+  RecordingFileHost(const Vector& vector, std::vector<Event>& events)
+      : vector_(vector), events_(events) {}
+
+  bool open_thread_data(std::uint32_t source, void*& file) override {
+    events_.push_back({10, source, 0, vector_.handle});
+    file = vector_.file_open_result != 0
+               ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                     vector_.handle))
+               : nullptr;
+    return vector_.file_open_result != 0;
+  }
+
+  std::uint32_t read_thread_data(void* file, void* destination,
+                                 std::uint32_t bytes) override {
+    events_.push_back({11, pointer_value(file), pointer_value(destination),
+                       vector_.file_read_result});
+    return vector_.file_read_result;
+  }
+
+  bool close_thread_data(void* file) override {
+    events_.push_back({12, pointer_value(file), 0,
+                       vector_.file_close_result});
+    return vector_.file_close_result != 0;
+  }
+
+  const Vector& vector_;
+  std::vector<Event>& events_;
 };
 
 std::uint32_t crc32(const std::uint8_t* bytes, std::size_t size) {
@@ -306,6 +356,26 @@ std::uint32_t invoke(const Vector& vector,
     case 0x47C5A9:
       empty_thiscall_47c5a9(target);
       return 0;
+    case 0x47C5B4:
+      return start_thread_after_exit_47c5b4(
+          host, target, vector.argument0, vector.argument1);
+    case 0x47C608:
+      initialize_thread_manager_47c608(host, target);
+      return 0;
+    case 0x47C617:
+      initialize_thread_global_47c617(target);
+      return 0;
+    case 0x47C626:
+      append_thread_cleanup_47c626(host);
+      return 0;
+    case 0x47C647: {
+      RecordingFileHost file_host(vector, host.events);
+      return thread_file_entry_47c647(file_host, target);
+    }
+    case 0x47C66B: {
+      RecordingFileHost file_host(vector, host.events);
+      return load_thread_file_47c66b(file_host, target);
+    }
     default:
       return 0xFFFFFFFFU;
   }

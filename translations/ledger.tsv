@@ -768,3 +768,9 @@ address	state	source	behaviour
 0x0047C4A5	differential-verified	src/native/thread_lifecycle.cpp	Store the native wait value and pump messages until its completion flag is set
 0x0047C4DA	differential-verified	src/native/thread_lifecycle.cpp	Initialize the native vector base fields while preserving the stored thread ID
 0x0047C521	differential-verified	src/native/thread_lifecycle.cpp	Forward the thread-running query through the native wrapper
+0x0047C5B4	differential-verified	src/native/thread_lifecycle.cpp	Wait for the prior worker to exit, store the file-load fields, create the fixed entry thread at priority one and resume it
+0x0047C608	differential-verified	src/native/thread_lifecycle.cpp	Initialize the global thread vector and append the fixed cleanup callback
+0x0047C617	differential-verified	src/native/thread_lifecycle.cpp	Initialize the hard-coded global thread vector
+0x0047C626	differential-verified	src/native/thread_lifecycle.cpp	Append the fixed cleanup callback through the native vector helper
+0x0047C647	differential-verified	src/native/thread_lifecycle.cpp	Map the native file-load worker result to zero on success and minus one on failure
+0x0047C66B	differential-verified	src/native/thread_lifecycle.cpp	Open the global thread data source, read 0x384000 bytes into the destination and close the file handle on every exit path

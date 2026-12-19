@@ -99,6 +99,10 @@ class FakeHost final : public caocao::native::ThreadLifecycleHost {
     }
   }
 
+  void append_thread_cleanup_task() override {
+    events.push_back({9, 0x47C638U, 0});
+  }
+
   [[noreturn]] void fatal_shutdown(std::int32_t) override {
     std::abort();
   }
@@ -116,6 +120,36 @@ class FakeHost final : public caocao::native::ThreadLifecycleHost {
   std::size_t pump_field_offset{};
   std::uint32_t pump_limit{};
   std::uint32_t pump_count{};
+  std::vector<Event> events;
+};
+
+class FakeFileHost final : public caocao::native::ThreadStartDataHost {
+ public:
+  bool open_thread_data(std::uint32_t source, void*& file) override {
+    events.push_back({10, source, 0});
+    file = open_result ? reinterpret_cast<void*>(
+                             static_cast<std::uintptr_t>(configured_handle))
+                       : nullptr;
+    return open_result;
+  }
+
+  std::uint32_t read_thread_data(void* file, void* destination,
+                                 std::uint32_t bytes) override {
+    events.push_back({11, FakeHost::pointer_value(file),
+                      static_cast<std::uint32_t>(
+                          reinterpret_cast<std::uintptr_t>(destination))});
+    return read_result;
+  }
+
+  bool close_thread_data(void* file) override {
+    events.push_back({12, FakeHost::pointer_value(file), 0});
+    return close_result;
+  }
+
+  std::uint32_t configured_handle{0x24681357U};
+  bool open_result{true};
+  std::uint32_t read_result{0x384000U};
+  bool close_result{true};
   std::vector<Event> events;
 };
 
@@ -238,6 +272,47 @@ int main() {
   check(load<std::uint32_t>(object, 0x18) == 0xDEADBEEFU);
   check(load<std::uint32_t>(object, 0x1C) == 0xCAFEBABEU);
   check(load<std::uint32_t>(object, 0x20) == 0x01234567U);
+
+  host.events.clear();
+  object.fill(0);
+  check(start_thread_after_exit_47c5b4(
+            host, object.data(), 0x11223344U, 0x55667788U) == 1);
+  check(load<std::uint32_t>(object, 0x18) == 0x11223344U);
+  check(load<std::uint32_t>(object, 0x20) == 0x55667788U);
+  check(load<std::uint32_t>(object, 0x08) == 1);
+  check(host.events == std::vector<Event>({
+      {1, 0x47C647U, 4}, {2, 0x12345678U, 1}, {5, 0x12345678U, 0}}));
+
+  object.fill(0xCC);
+  host.events.clear();
+  initialize_thread_manager_47c608(host, object.data());
+  for (const std::size_t offset : {0x00U, 0x08U, 0x0CU, 0x10U, 0x14U,
+                                   0x18U, 0x1CU, 0x20U}) {
+    check(load<std::uint32_t>(object, offset) == 0);
+  }
+  check(load<std::uint32_t>(object, 0x04) == 0xCCCCCCCCU);
+  check(host.events == std::vector<Event>({{9, 0x47C638U, 0}}));
+
+  FakeFileHost file_host;
+  object.fill(0);
+  store<std::uint32_t>(object, 0x18, 0xA1B2C3D4U);
+  store<std::uint32_t>(object, 0x20, 0x10203040U);
+  check(thread_file_entry_47c647(file_host, object.data()) == 0);
+  check(file_host.events == std::vector<Event>({
+      {10, 0xA1B2C3D4U, 0}, {11, 0x24681357U, 0x10203040U},
+      {12, 0x24681357U, 0}}));
+
+  file_host.events.clear();
+  file_host.read_result = 0;
+  check(thread_file_entry_47c647(file_host, object.data()) == 0xFFFFFFFFU);
+  check(file_host.events == std::vector<Event>({
+      {10, 0xA1B2C3D4U, 0}, {11, 0x24681357U, 0x10203040U},
+      {12, 0x24681357U, 0}}));
+
+  file_host.events.clear();
+  file_host.open_result = false;
+  check(load_thread_file_47c66b(file_host, object.data()) == 0);
+  check(file_host.events == std::vector<Event>({{10, 0xA1B2C3D4U, 0}}));
   return 0;
 }
 

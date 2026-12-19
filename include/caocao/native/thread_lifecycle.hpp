@@ -25,7 +25,18 @@ class ThreadLifecycleHost {
   virtual bool terminate_thread(void* handle, std::uint32_t exit_code) = 0;
   virtual void exit_current_thread(std::uint32_t exit_code) = 0;
   virtual void pump_messages() = 0;
+  virtual void append_thread_cleanup_task() = 0;
   [[noreturn]] virtual void fatal_shutdown(std::int32_t force) = 0;
+};
+
+class ThreadStartDataHost {
+ public:
+  virtual ~ThreadStartDataHost() = default;
+
+  virtual bool open_thread_data(std::uint32_t source, void*& file) = 0;
+  virtual std::uint32_t read_thread_data(void* file, void* destination,
+                                         std::uint32_t bytes) = 0;
+  virtual bool close_thread_data(void* file) = 0;
 };
 
 void create_thread_object_47c2aa(ThreadLifecycleHost& host, void* object,
@@ -50,5 +61,17 @@ void set_thread_wait_value_47c4a5(ThreadLifecycleHost& host, void* object,
 void* initialize_thread_vector_47c4da(void* object) noexcept;
 std::uint32_t thread_is_running_wrapper_47c521(ThreadLifecycleHost& host,
                                                const void* object) noexcept;
+std::uint32_t start_thread_after_exit_47c5b4(ThreadLifecycleHost& host,
+                                             void* object,
+                                             std::uint32_t argument0,
+                                             std::uint32_t argument1) noexcept;
+void initialize_thread_manager_47c608(ThreadLifecycleHost& host,
+                                      void* global_object) noexcept;
+void initialize_thread_global_47c617(void* global_object) noexcept;
+void append_thread_cleanup_47c626(ThreadLifecycleHost& host) noexcept;
+std::uint32_t thread_file_entry_47c647(ThreadStartDataHost& host,
+                                       void* global_object) noexcept;
+std::uint32_t load_thread_file_47c66b(ThreadStartDataHost& host,
+                                      void* global_object) noexcept;
 
 }  // namespace caocao::native
