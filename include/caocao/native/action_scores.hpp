@@ -24,6 +24,11 @@ using ActionScoreRecordValueEntry = std::uint8_t(__fastcall*)(
 using ActionScoreActionClassEntry = std::uint8_t(__fastcall*)(
     const void* unit_record, void* unused_edx) noexcept;
 using ActionScoreGlobalWordEntry = std::uint16_t(__cdecl*)() noexcept;
+using ActionScoreRandomEntry = std::uint8_t(__cdecl*)(
+    std::uint32_t threshold) noexcept;
+using ActionScoreFunctionEntry = std::uint32_t(__fastcall*)(
+    const void* acting_record, void* unused_edx, std::int32_t swapped,
+    const void* enemy_record, std::uint8_t action) noexcept;
 
 struct ActionScoreDependencies {
   ActionScoreUnitByteEntry unit_is_friendly;
@@ -38,6 +43,10 @@ struct ActionScoreDependencies {
   ActionScoreActionClassEntry action_class;
   ActionScoreUnitByteEntry special_unit_flag;
   ActionScoreGlobalWordEntry global_word;
+  ActionScoreUnitStatEntry unit_stat_3;
+  ActionScoreUnitStatEntry source_class_gate;
+  ActionScoreFunctionEntry score_action;
+  ActionScoreRandomEntry random_less_than;
 };
 
 ActionScoreDependencies& action_score_dependencies() noexcept;
@@ -48,5 +57,21 @@ void reset_action_score_dependencies() noexcept;
 std::uint32_t __fastcall action_score_43b73f(
     const void* acting_record, void* unused_edx, std::int32_t swapped,
     const void* enemy_record, std::uint8_t action) noexcept;
+
+// Native function 0x0044005D. Return true for action classes 2, 4 and 5.
+std::uint32_t __fastcall source_class_gate_44005d(
+    const void* unit_record, void* unused_edx) noexcept;
+
+// Native function 0x0043B50D. Compute the native relationship success
+// probability from the two action records and the swap selector.
+std::uint32_t __fastcall relation_probability_43b50d(
+    const void* acting_record, void* unused_edx, std::int32_t swapped,
+    const void* enemy_record, std::uint8_t action) noexcept;
+
+// Native function 0x0043B4B0. Select the relationship or general score and
+// pass it to the native strict random-threshold check.
+std::uint32_t __fastcall action_probability_43b4b0(
+    const void* acting_record, void* unused_edx, const void* enemy_record,
+    std::uint8_t mode, std::uint8_t action) noexcept;
 
 }  // namespace caocao::native

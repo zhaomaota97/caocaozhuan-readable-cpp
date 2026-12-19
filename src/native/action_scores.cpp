@@ -5,6 +5,7 @@
 #include <caocao/native/action_validation.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/record_validation.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -94,6 +95,16 @@ std::uint16_t __cdecl default_global_word() noexcept {
           address_pointer(kGlobalWordObject)));
 }
 
+std::uint32_t __fastcall default_unit_stat_3(
+    const void* unit_record, void*) noexcept {
+  return unit_stat_43f631(unit_record, nullptr);
+}
+
+std::uint8_t __cdecl default_random_less_than(
+    std::uint32_t threshold) noexcept {
+  return random_less_than_47fb32(threshold);
+}
+
 constexpr ActionScoreDependencies kDefaultDependencies = {
     &default_unit_is_friendly,
     &default_unit_action_index,
@@ -107,6 +118,10 @@ constexpr ActionScoreDependencies kDefaultDependencies = {
     &default_action_class,
     &default_special_unit_flag,
     &default_global_word,
+    &default_unit_stat_3,
+    &source_class_gate_44005d,
+    &action_score_43b73f,
+    &default_random_less_than,
 };
 
 ActionScoreDependencies dependencies = kDefaultDependencies;
@@ -144,6 +159,79 @@ ActionScoreDependencies& action_score_dependencies() noexcept {
 
 void reset_action_score_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+std::uint32_t __fastcall source_class_gate_44005d(
+    const void* unit_record, void*) noexcept {
+  const auto action_class = static_cast<std::uint8_t>(
+      action_score_dependencies().action_class(unit_record, nullptr));
+  return action_class == 2U || (action_class > 3U && action_class < 6U)
+      ? 1U : 0U;
+}
+
+std::uint32_t __fastcall relation_probability_43b50d(
+    const void* acting_record, void*, std::int32_t swapped,
+    const void* enemy_record, std::uint8_t action) noexcept {
+  auto& hooks = action_score_dependencies();
+  const auto acting_index = static_cast<std::uint8_t>(
+      static_cast<const std::uint8_t*>(acting_record)[4]);
+  std::uint8_t source_index = 0;
+  std::uint8_t target_index = 0;
+  if (swapped != 0) {
+    source_index = hooks.unit_is_friendly(enemy_record, nullptr);
+    target_index = acting_index;
+  } else {
+    source_index = acting_index;
+    target_index = hooks.unit_is_friendly(enemy_record, nullptr);
+  }
+
+  const void* const source = unit_record(source_index);
+  const void* const target = unit_record(target_index);
+  const auto source_action = hooks.unit_action_index(source, nullptr);
+  const auto target_action = hooks.unit_action_index(target, nullptr);
+  const void* const source_record = action_record(source_action);
+  const void* const target_record = action_record(target_action);
+
+  if (hooks.source_class_gate(source, nullptr) != 0U &&
+      hooks.record_has_marker(target_record, nullptr, 0x38U) != 0U) {
+    return 0U;
+  }
+  if (hooks.unit_mask(target, nullptr, 8U) != 0U) return 100U;
+
+  const auto source_strength = hooks.unit_stat_3(source, nullptr);
+  const auto target_strength = hooks.unit_stat_3(target, nullptr);
+  std::uint32_t score = strength_ratio(source_strength, target_strength);
+
+  if (hooks.record_has_marker(source_record, nullptr, 0x27U) != 0U) {
+    score = signed_saturating_sum_47fa89(
+        score, hooks.record_marker_value(
+                   source_record, nullptr, 0x27U), 100U);
+  }
+  if (hooks.record_has_marker(target_record, nullptr, 0x35U) != 0U) {
+    score = unsigned_saturating_subtract_47fa9e(
+        score, hooks.record_marker_value(
+                   target_record, nullptr, 0x35U));
+  }
+  if (hooks.record_has_marker(target_record, nullptr, 0x37U) != 0U) {
+    score = unsigned_saturating_subtract_47fa9e(
+        score, hooks.record_marker_value(
+                   target_record, nullptr, 0x37U));
+  }
+
+  (void)action;
+  return score;
+}
+
+std::uint32_t __fastcall action_probability_43b4b0(
+    const void* acting_record, void*, const void* enemy_record,
+    std::uint8_t mode, std::uint8_t action) noexcept {
+  auto& hooks = action_score_dependencies();
+  const auto probability = static_cast<std::uint8_t>(mode) == 1U
+      ? relation_probability_43b50d(
+            acting_record, nullptr, 0, enemy_record, action)
+      : hooks.score_action(
+            acting_record, nullptr, 0, enemy_record, action);
+  return hooks.random_less_than(probability);
 }
 
 std::uint32_t __fastcall action_score_43b73f(

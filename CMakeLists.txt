@@ -657,6 +657,16 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_scores COMMAND action_scores_test)
 
+  add_executable(action_probability_probe
+    tests/support/action_probability_probe.cpp)
+  target_link_libraries(action_probability_probe PRIVATE caocao_core)
+
+  add_executable(action_probability_test tests/action_probability_test.cpp)
+  target_link_libraries(action_probability_test PRIVATE caocao_core)
+  target_compile_definitions(action_probability_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_probability COMMAND action_probability_test)
+
   add_executable(action_priority_probe
     tests/support/action_priority_probe.cpp)
   target_link_libraries(action_priority_probe PRIVATE caocao_core)
