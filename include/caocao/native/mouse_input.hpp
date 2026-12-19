@@ -16,6 +16,8 @@ using PumpWindowMessageEntry = void(__cdecl*)() noexcept;
 using ProcessRendererInputEntry = void(__cdecl*)(std::int32_t) noexcept;
 using CursorWindowStateEntry = std::uint32_t(__fastcall*)(void*, void*) noexcept;
 using WaitForTimingEntry = void(__cdecl*)() noexcept;
+using WaitForTimingReadyEntry = bool(__cdecl*)() noexcept;
+using RunCursorHoldEntry = void(__cdecl*)(std::int32_t) noexcept;
 using CursorTileEntry = std::uint8_t*(__cdecl*)(
     void* container, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept;
@@ -34,6 +36,8 @@ struct MouseInputDependencies {
   ProcessRendererInputEntry process_renderer_input;
   CursorWindowStateEntry cursor_window_state;
   WaitForTimingEntry wait_for_timing;
+  WaitForTimingReadyEntry wait_for_timing_ready;
+  RunCursorHoldEntry run_cursor_hold;
   CursorTileEntry cursor_tile;
   FillBytesEntry fill_bytes;
   CursorOverlayBackupEntry cursor_overlay_backup;
@@ -75,5 +79,13 @@ void __cdecl wait_for_cursor_interaction_end_42c600() noexcept;
 void __cdecl run_cursor_hold_iterations_42c646(
     std::int32_t iterations) noexcept;
 void __cdecl begin_hover_toggle_wait_42c733() noexcept;
+void __cdecl wait_for_delay_or_cursor_state_42c4fa() noexcept;
+void __cdecl wait_for_optional_delay_42c522(
+    std::int32_t amount) noexcept;
+void __cdecl run_cursor_hold_scaled_by_thirty_42c540(
+    std::int32_t amount) noexcept;
+std::int32_t __cdecl poll_cursor_with_one_tick_retries_42c5c6(
+    std::int32_t retries) noexcept;
+std::int32_t __cdecl wait_for_cursor_press_42c615() noexcept;
 
 }  // namespace caocao::native

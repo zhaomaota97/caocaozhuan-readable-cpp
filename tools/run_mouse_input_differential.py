@@ -193,6 +193,7 @@ keepAlive.push(timingTick);
 Interceptor.replace(address(0x47eb97), timingTick);
 
 let cursorWindowStateCalls = 0;
+let timingReadyCalls = 0;
 const originalCursorWindowState = new NativeFunction(
     address(0x4263c5), 'uint', ['pointer', 'pointer'], 'thiscall');
 const cursorWindowState = new NativeCallback((object, window) => {
@@ -200,7 +201,10 @@ const cursorWindowState = new NativeCallback((object, window) => {
   if (functionAddress !== 0x0042c56b &&
       functionAddress !== 0x0042c600 &&
       functionAddress !== 0x0042c646 &&
-      functionAddress !== 0x0042c733) {
+      functionAddress !== 0x0042c733 &&
+      functionAddress !== 0x0042c4fa &&
+      functionAddress !== 0x0042c5c6 &&
+      functionAddress !== 0x0042c615) {
     return originalCursorWindowState(object, window);
   }
   let sequences = {
@@ -226,6 +230,27 @@ const cursorWindowState = new NativeCallback((object, window) => {
   if (functionAddress === 0x0042c733) {
     sequences = {0: [0, 0, 1, 0]};
   }
+  if (functionAddress === 0x0042c4fa) {
+    sequences = {
+      0: [0, 0, 0, 0],
+      1: [1, 0, 0, 0],
+      2: [0, 0, 0, 0],
+    };
+  }
+  if (functionAddress === 0x0042c5c6) {
+    sequences = {
+      0: [0, 0, 0, 0],
+      1: [1, 0, 0, 0],
+      2: [0, 0, 0, 0],
+      3: [1, 0, 0, 0],
+    };
+  }
+  if (functionAddress === 0x0042c615) {
+    sequences = {
+      0: [0, 1, 0, 0],
+      1: [0, 0, 2, 0],
+    };
+  }
   const sequence = sequences[currentVector.variant] || sequences[0];
   const index = Math.min(cursorWindowStateCalls, 3);
   ++cursorWindowStateCalls;
@@ -238,7 +263,9 @@ Interceptor.replace(address(0x4263c5), cursorWindowState);
 const originalWaitForTiming = new NativeFunction(
     address(0x42c4e0), 'void', [], 'mscdecl');
 const waitForTiming = new NativeCallback(() => {
-  if (currentVector.function === 0x0042c646) {
+  if (currentVector.function === 0x0042c646 ||
+      currentVector.function === 0x0042c522 ||
+      currentVector.function === 0x0042c5c6) {
     appendEvent('wait');
     return;
   }
@@ -246,6 +273,33 @@ const waitForTiming = new NativeCallback(() => {
 }, 'void', [], 'mscdecl');
 keepAlive.push(originalWaitForTiming, waitForTiming);
 Interceptor.replace(address(0x42c4e0), waitForTiming);
+
+const originalWaitForTimingReady = new NativeFunction(
+    address(0x42f7f0), 'uchar', ['pointer'], 'thiscall');
+const waitForTimingReady = new NativeCallback(deadline => {
+  if (currentVector.function !== 0x0042c4fa) {
+    return originalWaitForTimingReady(deadline);
+  }
+  const ready = currentVector.variant === 0 ||
+      (currentVector.variant === 2 && timingReadyCalls !== 0);
+  ++timingReadyCalls;
+  appendEvent('ready:' + (ready ? '1' : '0'));
+  return ready ? 1 : 0;
+}, 'uchar', ['pointer'], 'thiscall');
+keepAlive.push(originalWaitForTimingReady, waitForTimingReady);
+Interceptor.replace(address(0x42f7f0), waitForTimingReady);
+
+const originalRunCursorHold = new NativeFunction(
+    address(0x42c646), 'void', ['int'], 'mscdecl');
+const runCursorHold = new NativeCallback(iterations => {
+  if (currentVector.function === 0x0042c540) {
+    appendEvent('hold:' + hex32(iterations));
+    return;
+  }
+  originalRunCursorHold(iterations);
+}, 'void', ['int'], 'mscdecl');
+keepAlive.push(originalRunCursorHold, runCursorHold);
+Interceptor.replace(address(0x42c646), runCursorHold);
 
 const tileBuffers = [];
 let lastTileBuffer = null;
@@ -343,6 +397,16 @@ for (const vector of vectors) {
   } else if (vector.function === 0x0042c4cb) {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void', ['int'], 'mscdecl');
+  } else if (vector.function === 0x0042c522 ||
+             vector.function === 0x0042c540) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void', ['int'], 'mscdecl');
+  } else if (vector.function === 0x0042c615) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'int', [], 'mscdecl');
+  } else if (vector.function === 0x0042c5c6) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'int', ['int'], 'mscdecl');
   } else if (vector.function === 0x0042c646) {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void', ['int'], 'mscdecl');
@@ -351,6 +415,7 @@ for (const vector of vectors) {
         address(vector.function), 'uint', [], 'mscdecl');
   } else if (vector.function === 0x0042c557 ||
              vector.function === 0x0042c600 ||
+             vector.function === 0x0042c4fa ||
              vector.function === 0x0042c733 ||
              vector.function === 0x0042c89c) {
     functions[vector.function] = new NativeFunction(
@@ -384,6 +449,7 @@ function run(vector) {
   events = '';
   cursorWindowStateCalls = 0;
   timingTickCalls = 0;
+  timingReadyCalls = 0;
   const object = Memory.alloc(0x40);
   const point = Memory.alloc(8);
   seedObject(object, vector.variant);
@@ -465,7 +531,12 @@ function run(vector) {
              vector.function === 0x0042c56b ||
              vector.function === 0x0042c600 ||
              vector.function === 0x0042c646 ||
-             vector.function === 0x0042c733) {
+             vector.function === 0x0042c733 ||
+             vector.function === 0x0042c4fa ||
+             vector.function === 0x0042c522 ||
+             vector.function === 0x0042c540 ||
+             vector.function === 0x0042c5c6 ||
+             vector.function === 0x0042c615) {
     address(0x4b1b18).writeU32(0xabcdef01);
     const active = (0x60001000 + vector.variant * 4) >>> 0;
     address(0x4b6a68).writeU32(active);
@@ -557,6 +628,19 @@ function run(vector) {
     functions[vector.function](iterations[vector.variant]);
   } else if (vector.function === 0x0042c733) {
     functions[vector.function]();
+  } else if (vector.function === 0x0042c4fa) {
+    functions[vector.function]();
+  } else if (vector.function === 0x0042c522) {
+    const amounts = [0, 1, -1, 17];
+    functions[vector.function](amounts[vector.variant]);
+  } else if (vector.function === 0x0042c540) {
+    const amounts = [0, 1, 2, -1];
+    functions[vector.function](amounts[vector.variant]);
+  } else if (vector.function === 0x0042c5c6) {
+    const retries = [0, 1, 1, 2];
+    result = functions[vector.function](retries[vector.variant]) >>> 0;
+  } else if (vector.function === 0x0042c615) {
+    result = functions[vector.function]() >>> 0;
   }
 
   if (vector.function === 0x004265ae ||
@@ -571,7 +655,9 @@ function run(vector) {
   } else if (vector.function === 0x0042c4cb) {
     appendEvent('deadline:' + hex32(address(0x4b1b18).readU32()));
   } else if (vector.function === 0x0042c646 ||
-             vector.function === 0x0042c733) {
+             vector.function === 0x0042c733 ||
+             vector.function === 0x0042c522 ||
+             vector.function === 0x0042c5c6) {
     appendEvent('tracker:' + hex32(fnv1a(address(0x497fb0), 0x28)) +
                 ':deadline:' + hex32(address(0x4b1b18).readU32()));
   }
@@ -706,9 +792,11 @@ def main():
                       '0x00426241', '0x004262E3', '0x004263C5',
                       '0x004264C1', '0x004265AE', '0x004265E0',
                       '0x0042666A', '0x004266ED', '0x00426728',
-                      '0x0042B81B', '0x0042C4CB', '0x0042C557',
-                      '0x0042C56B', '0x0042C600', '0x0042C646',
-                      '0x0042C733', '0x0042C89C'],
+                      '0x0042B81B', '0x0042C4CB', '0x0042C4FA',
+                      '0x0042C522', '0x0042C540', '0x0042C557',
+                      '0x0042C56B', '0x0042C5C6', '0x0042C600',
+                      '0x0042C615', '0x0042C646', '0x0042C733',
+                      '0x0042C89C'],
     }, indent=2) + chr(10), encoding='utf-8')
   print(f'PASS: {len(vectors)} mouse input traces match')
   print('output sha256: ' + output_digest)

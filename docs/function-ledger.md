@@ -331,9 +331,14 @@
 | `0x00426728` | Copy the complete fixed backup buffer back into the map overlay | `restore_cursor_overlay_426728` | `differential-verified` |
 | `0x0042B81B` | Read the global client cursor cache, prioritize auxiliary-window cursor `0x0C`, then select the reserved-top or caller cursor with the mode-dependent native thresholds | `update_game_window_cursor_42b81b` | `differential-verified` |
 | `0x0042C4CB` | Set the global timing deadline to the native tick plus the doubled 32-bit argument | `start_global_timing_delay_42c4cb` | `differential-verified` |
+| `0x0042C4FA` | Return at the timing deadline or on an active cursor interaction, pumping only while both are idle | `wait_for_delay_or_cursor_state_42c4fa` | `differential-verified` |
+| `0x0042C522` | Set and wait for a doubled global timing delay only when the argument is nonzero | `wait_for_optional_delay_42c522` | `differential-verified` |
+| `0x0042C540` | Multiply the argument by `0x1E` and forward the wrapped integer to the cursor hold loop | `run_cursor_hold_scaled_by_thirty_42c540` | `differential-verified` |
 | `0x0042C557` | Drain renderer messages for operation 2 and pump one window message | `drain_renderer_messages_before_delay_42c557` | `differential-verified` |
 | `0x0042C56B` | Map native cursor interaction states to left `1`, right `2` or inactive `0` after a message pump | `cursor_interaction_code_42c56b` | `differential-verified` |
+| `0x0042C5C6` | Poll for a mapped cursor interaction with bounded one-unit timing retries | `poll_cursor_with_one_tick_retries_42c5c6` | `differential-verified` |
 | `0x0042C600` | Pump while the mapped cursor interaction code remains nonzero | `wait_for_cursor_interaction_end_42c600` | `differential-verified` |
+| `0x0042C615` | Drain to idle, wait for the next mapped click code and drain again before returning it | `wait_for_cursor_press_42c615` | `differential-verified` |
 | `0x0042C646` | Run delay-bounded cursor hold iterations, interrupting immediately when a button interaction appears | `run_cursor_hold_iterations_42c646` | `differential-verified` |
 | `0x0042C733` | Send a native left-button release and alternate hover cursors `10/11` after the timing gate while reserving cursor `0x0C` for the upper region | `begin_hover_toggle_wait_42c733` | `differential-verified` |
 | `0x0042C89C` | Drain renderer input for operation 1 and pump one window message | `drain_renderer_messages_after_delay_42c89c` | `differential-verified` |

@@ -63,6 +63,11 @@ std::uint8_t* __cdecl system_cursor_overlay_backup() noexcept {
       static_cast<std::uintptr_t>(0x004ac748U));
 }
 
+bool __cdecl system_wait_for_timing_ready() noexcept {
+  auto deadline = timing_deadline_4b1b18();
+  return wait_timing_ready_42f7f0(&deadline, nullptr);
+}
+
 MouseInputDependencies dependencies = {
     &system_show_cursor,
     &system_set_cursor_position,
@@ -72,6 +77,8 @@ MouseInputDependencies dependencies = {
     &process_renderer_input_47eaf5,
     &cursor_window_state_4263c5,
     &wait_for_timing_42c4e0,
+    &system_wait_for_timing_ready,
+    &run_cursor_hold_iterations_42c646,
     &system_cursor_tile,
     &fill_u32_47fd13,
     &system_cursor_overlay_backup,
@@ -90,7 +97,8 @@ void reset_mouse_input_dependencies() noexcept {
                   &pump_window_message_47eac4,
                   &process_renderer_input_47eaf5,
                   &cursor_window_state_4263c5, &wait_for_timing_42c4e0,
-                  &system_cursor_tile,
+                  &system_wait_for_timing_ready,
+                  &run_cursor_hold_iterations_42c646, &system_cursor_tile,
                   &fill_u32_47fd13, &system_cursor_overlay_backup,
                   &copy_bytes_47fcfd};
 }
@@ -467,6 +475,57 @@ void __cdecl begin_hover_toggle_wait_42c733() noexcept {
 
   wait_for_cursor_interaction_end_42c600();
   update_game_window_cursor_42b81b(0);
+}
+
+void __cdecl wait_for_delay_or_cursor_state_42c4fa() noexcept {
+  for (;;) {
+    if (mouse_input_dependencies().wait_for_timing_ready()) return;
+    auto tracker = cursor_tracker_snapshot();
+    const auto state = mouse_input_dependencies().cursor_window_state(
+        tracker.bytes_497fb0.data(),
+        reinterpret_cast<void*>(game_window_handle_4b6a68()));
+    set_cursor_tracker_state(tracker);
+    if (state != 0U) return;
+    mouse_input_dependencies().pump_window_message();
+  }
+}
+
+void __cdecl wait_for_optional_delay_42c522(
+    std::int32_t amount) noexcept {
+  if (amount == 0) return;
+  start_global_timing_delay_42c4cb(amount);
+  mouse_input_dependencies().wait_for_timing();
+}
+
+void __cdecl run_cursor_hold_scaled_by_thirty_42c540(
+    std::int32_t amount) noexcept {
+  const auto scaled = static_cast<std::uint32_t>(amount) * 0x1eU;
+  mouse_input_dependencies().run_cursor_hold(
+      static_cast<std::int32_t>(scaled));
+}
+
+std::int32_t __cdecl poll_cursor_with_one_tick_retries_42c5c6(
+    std::int32_t retries) noexcept {
+  while (retries != 0) {
+    const auto state = static_cast<std::int32_t>(
+        cursor_interaction_code_42c56b());
+    if (state != 0) return state;
+    wait_for_optional_delay_42c522(1);
+    --retries;
+  }
+  return 0;
+}
+
+std::int32_t __cdecl wait_for_cursor_press_42c615() noexcept {
+  wait_for_cursor_interaction_end_42c600();
+  std::uint32_t state = 0;
+  for (;;) {
+    state = cursor_interaction_code_42c56b();
+    if (state != 0U) break;
+    mouse_input_dependencies().pump_window_message();
+  }
+  wait_for_cursor_interaction_end_42c600();
+  return static_cast<std::int32_t>(state);
 }
 
 }  // namespace caocao::native

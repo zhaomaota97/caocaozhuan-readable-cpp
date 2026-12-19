@@ -108,7 +108,7 @@ entry initializer passes literal range arguments `0xE` and `0x8`; the recovered
 C++ preserves that exact call and does not reinterpret them as fourteen
 eight-byte objects, which would produce a different final memory layout.
 
-The mouse-input suite adds twenty differential-verified functions with 100 native
+The mouse-input suite adds twenty-five differential-verified functions with 117 native
 traces. It covers cursor visibility state, both left and right button
 transition words, captured and packed coordinates, client-to-screen positioning,
 active-window matching, indexed cursor-table selection, client-boundary checks

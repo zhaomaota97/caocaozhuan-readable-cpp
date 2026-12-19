@@ -22578,8 +22578,8 @@
         "bytes": 40,
         "calleeCount": 3,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/mouse_input.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0042c4fa"
       },
       {
@@ -22587,8 +22587,8 @@
         "bytes": 30,
         "calleeCount": 2,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/mouse_input.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0042c522"
       },
       {
@@ -22596,8 +22596,8 @@
         "bytes": 23,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/mouse_input.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0042c540"
       },
       {
@@ -22623,8 +22623,8 @@
         "bytes": 58,
         "calleeCount": 2,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/mouse_input.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0042c5c6"
       },
       {
@@ -22641,8 +22641,8 @@
         "bytes": 49,
         "calleeCount": 3,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/mouse_input.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0042c615"
       },
       {
