@@ -179,3 +179,16 @@ python tools/run_tick_count_differential.py `
   --cxx-probe build-win32\Release\tick_count_probe.exe `
   --output verification\native-tick-count.json
 ```
+
+The Win32 image-wrapper suite replaces `SetDIBColorTable` and
+`CreateDIBSection` in both implementations with recording callbacks. It checks
+the argument forwarding, the three fixed zero arguments in the three-argument
+`CreateDIBSection` wrapper, stdcall cleanup and preserved return values:
+
+```powershell
+python tools/run_win32_image_wrappers_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\win32_image_wrappers_probe.exe `
+  --output verification\native-win32-image-wrappers.json
+```

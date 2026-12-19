@@ -23,6 +23,7 @@ add_library(caocao_core
   src/native/text_scanning.cpp
   src/native/trivial_calls.cpp
   src/native/text_layout_cursor.cpp
+  src/native/win32_image_wrappers.cpp
   src/native/wrapper_helpers.cpp
   src/native/window_placement.cpp
 )
@@ -194,6 +195,10 @@ if(BUILD_TESTING)
     add_executable(tick_count_probe
       tests/support/tick_count_probe.cpp)
     target_link_libraries(tick_count_probe PRIVATE caocao_core)
+
+    add_executable(win32_image_wrappers_probe
+      tests/support/win32_image_wrappers_probe.cpp)
+    target_link_libraries(win32_image_wrappers_probe PRIVATE caocao_core)
   endif()
 
   add_executable(game_lookup_tables_test tests/game_lookup_tables_test.cpp)
@@ -207,6 +212,10 @@ if(BUILD_TESTING)
   add_executable(game_time_test tests/game_time_test.cpp)
   target_link_libraries(game_time_test PRIVATE caocao_core)
   add_test(NAME game_time COMMAND game_time_test)
+
+  add_executable(win32_image_wrappers_test tests/win32_image_wrappers_test.cpp)
+  target_link_libraries(win32_image_wrappers_test PRIVATE caocao_core)
+  add_test(NAME win32_image_wrappers COMMAND win32_image_wrappers_test)
 
   add_executable(native_object_test tests/native_object_test.cpp)
   target_link_libraries(native_object_test PRIVATE caocao_core)

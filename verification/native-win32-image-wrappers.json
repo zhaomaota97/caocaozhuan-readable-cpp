@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "win32-image-wrappers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "21c60999411c6585fcd0d8955744551f2a350fda13c5ff6ce290e63839677aa9",
+  "vectorCount": 6,
+  "outputSha256": "b02bd30258da0b77de64db04d84e0703921a3245be09799e382dbcad3ae9d397",
+  "functions": [
+    "0x0047F402",
+    "0x0047F3CC"
+  ]
+}
