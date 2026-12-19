@@ -592,3 +592,18 @@ shape to its assembly-proven two-argument contract: the caller supplies a
 24-byte `BITMAP` buffer and the routine returns `bmBits` from that buffer. The
 38-vector image-wrapper differential was rerun successfully with the corrected
 ABI.
+
+The renderer-registration suite isolates `0x0047CA88` with six vectors. It
+replaces `0x0047EE0D` and `0x0047EC82` with ordered callbacks, calls the real
+native registration routine, and compares the returned previous index, advanced
+surface count, selected index, all sixteen width and window array entries, and
+both child calls. Cases cover first, middle and sixteenth slots, zero and
+negative dimensions, and the exact native window-flag conversion:
+
+```powershell
+python tools\run_renderer_registration_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\renderer_registration_probe.exe `
+  --output verification\renderer-registration.json
+```

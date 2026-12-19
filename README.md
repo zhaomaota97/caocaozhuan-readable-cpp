@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Eight hundred fifteen of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,220
+Eight hundred sixteen of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,219
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -114,6 +114,13 @@ early return, zero and negative counts, first and middle surface failures, and
 all sixteen successful slots. This pass also corrected the modeled text-metric
 extent from `0x60` to the actual 32-bit `TEXTMETRICA` size of `0x38`, including
 its shared tail in the native draw-palette storage.
+
+The renderer-registration suite adds six snapshots for `0x0047CA88`. It calls
+the native registration routine with the selected-surface resize and game-window
+resize children replaced by ordered callbacks. Every row compares the returned
+old index, advanced surface count, selected slot, all sixteen width and window
+array entries, both child-call arguments and their exact order. The flag matrix
+verifies the native `0 -> 0x8000` and non-zero `-> 1` mapping.
 
 The thread-lifecycle group adds 52 native/C++ snapshots for suspended-thread
 creation, priority, exit-code polling, suspend/resume, termination, stop-flag

@@ -120,6 +120,9 @@ CreateRendererSurfaceEntry create_renderer_surface_entry =
     &create_renderer_surface_47ee63;
 InitializeSurfacePaletteEntry initialize_surface_palette_entry =
     &initialize_surface_palette_47cd4f;
+ResizeSelectedSurfaceEntry resize_selected_surface_entry =
+    &resize_selected_surface_47ee0d;
+ResizeGameWindowEntry resize_game_window_entry = &resize_game_window_47ec82;
 
 // The renderer keeps parallel arrays in one zero-initialized native BSS range.
 // Preserve that shared address space so indexing one array cannot accidentally
@@ -565,6 +568,23 @@ InitializeSurfacePaletteEntry get_initialize_surface_palette_entry() noexcept {
   return initialize_surface_palette_entry;
 }
 
+void set_resize_selected_surface_entry(
+    ResizeSelectedSurfaceEntry entry) noexcept {
+  resize_selected_surface_entry = entry;
+}
+
+ResizeSelectedSurfaceEntry get_resize_selected_surface_entry() noexcept {
+  return resize_selected_surface_entry;
+}
+
+void set_resize_game_window_entry(ResizeGameWindowEntry entry) noexcept {
+  resize_game_window_entry = entry;
+}
+
+ResizeGameWindowEntry get_resize_game_window_entry() noexcept {
+  return resize_game_window_entry;
+}
+
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept {
   global_4bc014 = value;
   return value;
@@ -900,6 +920,22 @@ void read_selected_surface_dimensions_47d1a5(
   const std::uint32_t height_index = global_4bd044;
   *height = read_renderer_u32(
       advance_address(0x004b9ae0U, height_index));
+}
+
+std::uint32_t register_renderer_surface_47ca88(
+    void* window, std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept {
+  const std::uint32_t index = global_4bc028;
+  global_4bd044 = index;
+  write_renderer_u32(advance_address(0x004b9220U, index), 0xffffffffU);
+  write_surface_window(
+      advance_address(0x004bbe80U, index),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)));
+  resize_selected_surface_entry(width, height);
+  resize_game_window_entry(width, height, flags != 0U ? 1U : 0x8000U);
+  const std::uint32_t result = global_4bc028;
+  ++global_4bc028;
+  return result;
 }
 
 std::uint32_t rebuild_renderer_surfaces_47cb16() noexcept {

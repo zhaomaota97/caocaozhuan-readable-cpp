@@ -189,6 +189,10 @@ using RebuildRendererSurfacesEntry = std::uint32_t(__cdecl*)() noexcept;
 using CreateRendererSurfaceEntry = void*(__cdecl*)(
     std::uint32_t index, std::int32_t width, std::int32_t height) noexcept;
 using InitializeSurfacePaletteEntry = void(__cdecl*)() noexcept;
+using ResizeSelectedSurfaceEntry = std::uint32_t(__cdecl*)(
+    std::int32_t width, std::int32_t height) noexcept;
+using ResizeGameWindowEntry = void(__cdecl*)(
+    std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept;
 
 struct WindowGeometrySnapshot {
   std::uint32_t requested_width_4b75b8;
@@ -217,6 +221,11 @@ CreateRendererSurfaceEntry get_create_renderer_surface_entry() noexcept;
 void set_initialize_surface_palette_entry(
     InitializeSurfacePaletteEntry entry) noexcept;
 InitializeSurfacePaletteEntry get_initialize_surface_palette_entry() noexcept;
+void set_resize_selected_surface_entry(
+    ResizeSelectedSurfaceEntry entry) noexcept;
+ResizeSelectedSurfaceEntry get_resize_selected_surface_entry() noexcept;
+void set_resize_game_window_entry(ResizeGameWindowEntry entry) noexcept;
+ResizeGameWindowEntry get_resize_game_window_entry() noexcept;
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 std::uint32_t clear_global_4bcb88() noexcept;
@@ -268,6 +277,9 @@ void* create_renderer_surface_47ee63(
 std::uint32_t resize_selected_surface_47ee0d(
     std::int32_t width, std::int32_t height) noexcept;
 std::uint32_t rebuild_renderer_surfaces_47cb16() noexcept;
+std::uint32_t register_renderer_surface_47ca88(
+    void* window, std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept;
 void set_selected_surface_mode_47d1ca(std::uint32_t value) noexcept;
 void configure_selected_primary_surface_47d1f1(
     std::uint32_t state, std::uint32_t color, std::uint32_t tail_color) noexcept;

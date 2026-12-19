@@ -176,6 +176,17 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME renderer_setup COMMAND renderer_setup_test)
 
+  add_executable(renderer_registration_probe
+    tests/support/renderer_registration_probe.cpp)
+  target_link_libraries(renderer_registration_probe PRIVATE caocao_core)
+
+  add_executable(renderer_registration_test
+    tests/renderer_registration_test.cpp)
+  target_link_libraries(renderer_registration_test PRIVATE caocao_core)
+  target_compile_definitions(renderer_registration_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME renderer_registration COMMAND renderer_registration_test)
+
   add_executable(text_layout_cursor_test tests/text_layout_cursor_test.cpp)
   target_link_libraries(text_layout_cursor_test PRIVATE caocao_core)
   add_test(NAME text_layout_cursor COMMAND text_layout_cursor_test)
