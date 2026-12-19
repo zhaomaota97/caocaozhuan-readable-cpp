@@ -13,6 +13,7 @@ std::array<std::uint8_t, 0x20> rectangles{};
 std::string events;
 std::uintptr_t next_item = 0;
 void* captured_window = nullptr;
+const std::uint8_t* captured_local_bitmap = nullptr;
 
 void* __stdcall get_dialog_item(void* window, std::int32_t item) noexcept {
   events += "g" + std::to_string(reinterpret_cast<std::uintptr_t>(window)) +
@@ -115,29 +116,33 @@ void __cdecl configure_surface(std::uint32_t state, std::uint32_t color,
 void __cdecl draw_bitmap(std::int32_t x, std::int32_t y, std::uint32_t width,
                          std::int32_t height,
                          const std::uint8_t* bitmap) noexcept {
+  const std::string address =
+      bitmap == captured_local_bitmap
+          ? "L"
+          : std::to_string(reinterpret_cast<std::uintptr_t>(bitmap));
   events += "d" + std::to_string(x) + ":" + std::to_string(y) + ":" +
             std::to_string(width) + ":" + std::to_string(height) + ":" +
-            std::to_string(reinterpret_cast<std::uintptr_t>(bitmap)) + ';';
+            address + ';';
 }
 
 void __cdecl capture_bitmap(std::int32_t x, std::int32_t y,
                             std::uint32_t width, std::int32_t height,
-                            std::uint8_t*) noexcept {
+                            std::uint8_t* bitmap) noexcept {
+  captured_local_bitmap = bitmap;
   events += "K" + std::to_string(x) + ":" + std::to_string(y) + ":" +
             std::to_string(width) + ":" + std::to_string(height) + ';';
 }
 
-void __cdecl shade_bitmap(
-    std::int32_t x, std::int32_t y, std::uint32_t width,
-    std::int32_t height, const std::uint8_t* bitmap,
-    const std::uint8_t* source, const std::uint8_t* mask,
-    std::uint32_t mode, std::uint8_t value_0b, std::int32_t value_00,
+void __cdecl shade_palette(
+    std::uint32_t width, std::int32_t height, const std::uint8_t* bitmap,
+    const std::uint8_t* source, std::uint8_t* mask,
+    std::uint8_t value_0b, std::int32_t value_00,
     const std::uint8_t* optional, std::uint8_t value_06) noexcept {
-  events += "V" + std::to_string(x) + ":" + std::to_string(y) + ":" +
-            std::to_string(width) + ":" + std::to_string(height) + ":" +
+  captured_local_bitmap = mask;
+  events += "P" + std::to_string(width) + ":" + std::to_string(height) + ":" +
             std::to_string(reinterpret_cast<std::uintptr_t>(bitmap)) + ":" +
-            std::to_string(mode) + ":" + std::to_string(value_0b) + ":" +
-            std::to_string(value_00) + ":" + std::to_string(value_06) + ":" +
+            std::to_string(value_0b) + ":" + std::to_string(value_00) + ":" +
+            std::to_string(value_06) + ":" +
             (source == mask ? "1" : "0") + ":" +
             (optional == nullptr ? "1" : "0") + ';';
 }
@@ -218,7 +223,7 @@ int main() {
   deps.configure_surface = &configure_surface;
   deps.draw_bitmap = &draw_bitmap;
   deps.capture_bitmap = &capture_bitmap;
-  deps.shade_bitmap = &shade_bitmap;
+  deps.shade_palette = &shade_palette;
   deps.move_text = &move_text;
   deps.set_text_surface_state = &set_text_surface_state;
   deps.set_text_shadow_enabled = &set_text_shadow_enabled;
@@ -233,6 +238,7 @@ int main() {
   next_item = 0x11110000U;
 
   std::array<std::uint8_t, 0x120> object{};
+  captured_local_bitmap = nullptr;
   object.fill(0xa5U);
   put_pointer(object, 0x88, reinterpret_cast<void*>(0x22220000U));
   put_u32(object, 0x108, 4U);
@@ -402,7 +408,8 @@ int main() {
   render_session_item_45ce6d(render_object.data(), 7U);
   EXPECT(events.starts_with(
       "t7;b;h0:31:0;d8:8:56:64:536870912;h4:31:0;"
-      "K8:8:48:48;V8:8:48:48:805322496:4:11:0:6:1:1;"
+      "K8:8:48:48;P48:48:805322496:11:0:6:1:1;h0:0:0;"
+      "d8:8:48:48:L;"
       "X1:40;S4;E1;I31;"));
 
   session_record.fill(0U);

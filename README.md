@@ -95,17 +95,18 @@ map a selected unit or drawable entry into the native seven-column grid. It
 covers found and missing entries for both column and row coordinate helpers,
 including the native unsigned wrapping of the `0xFF` miss result.
 
-The session-dialog-UI suite adds fourteen differential-verified functions for
+The session-dialog-UI suite adds fifteen differential-verified functions for
 selection enablement, dialog attachment, previous/next commands, the
 commander-count status line, selection activation and the two-stage hover state
 machine, complete item-render and unit-refresh orchestration, plus both
-grid-mapped unit bitmap drawing paths and the complete session-entry renderer.
+grid-mapped unit bitmap drawing paths, the shaded-bitmap state transition and
+the complete session-entry renderer.
 Its 49 native
 snapshots compare dialog-item and enable calls, all `WM_COMMAND` arguments, the
 formatted label buffer, threshold boundaries, capture ownership, changed-region
 refresh order, masked unit activation, active-window restoration, complete
-draw and surface order, bitmap addresses and coordinates, shaded-overlay
-parameters, level and name placement, selection palettes, complete object
+draw and surface order, bitmap addresses and coordinates, palette-blend inputs,
+the reset `0/0/0` surface configuration, level and name placement, selection palettes, complete object
 buffers and ordered hit tests against
 native `PtInRect` behaviour.
 

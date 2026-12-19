@@ -470,6 +470,7 @@ address	state	source	behaviour
 0x0045CCA0	differential-verified	src/native/session_dialog_ui.cpp	Select native surface 8, begin drawing, configure state zero with color 0x1F and draw the indexed 0x30-square unit bitmap at the native grid coordinate before restoring surface zero
 0x0045CD34	differential-verified	src/native/session_dialog_ui.cpp	Draw the indexed 0x30-square unit bitmap, configure state 4 and draw its indexed 0x30-square overlay at the same grid coordinate, then configure state zero and restore surface zero
 0x0045CE6D	differential-verified	src/native/session_dialog_ui.cpp	Render one session-grid entry from its unit record, including the 0x38x0x40 drawable background, 0x30-square unit or shaded capture, level text and centered non-digit unit name with the native selection palette
+0x0043030E	differential-verified	src/native/session_dialog_ui.cpp	Apply the palette blend from 0x0042FD5A, configure primary surface state and colors to zero, then draw the blended local bitmap at the native rectangle
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count

@@ -272,7 +272,7 @@ void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
     dependencies.capture_bitmap(
         static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
         0x30, captured.data());
-    dependencies.shade_bitmap(
+    render_shaded_bitmap_43030e(
         static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
         0x30, bitmap, captured.data(), captured.data(), 4U, 0x0bU, 0,
         nullptr, 6U);
@@ -311,6 +311,20 @@ void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
   dependencies.end_render();
   dependencies.configure_surface(0U, 0x1fU, 0U);
   dependencies.select_surface(0U);
+}
+
+void render_shaded_bitmap_43030e(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap,
+    std::uint8_t* source, std::uint8_t* mask, std::uint32_t ignored_mode,
+    std::uint8_t value_0b, std::int32_t value_00, std::uint8_t* optional,
+    std::uint8_t value_06) noexcept {
+  (void)ignored_mode;
+  dependencies.shade_palette(
+      width, height, bitmap, source, mask, value_0b, value_00, optional,
+      value_06);
+  dependencies.configure_surface(0U, 0U, 0U);
+  dependencies.draw_bitmap(x, y, width, height, mask);
 }
 
 }  // namespace caocao::native

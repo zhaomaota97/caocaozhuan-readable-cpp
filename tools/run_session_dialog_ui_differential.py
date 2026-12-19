@@ -29,6 +29,7 @@ const fakeItem = ptr('0x11110000');
 let events = '';
 let hoverWindow = 0;
 let capturedWindow = 0;
+let capturedLocalBitmap = 0;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -145,17 +146,20 @@ function configureSurface(state, color, tailColor) {
 
 function drawBitmap(x, y, width, height, bitmap) {
   append('d' + x + ':' + y + ':' + hex32(width) + ':' + height +
-         ':' + hex32(pointer32(bitmap)));
+         ':' + (pointer32(bitmap) === capturedLocalBitmap
+                    ? 'L' : hex32(pointer32(bitmap))));
 }
 
 function captureBitmap(x, y, width, height, bitmap) {
+  capturedLocalBitmap = pointer32(bitmap);
   append('K' + x + ':' + y + ':' + hex32(width) + ':' + height);
 }
 
-function shadeBitmap(x, y, width, height, bitmap, source, mask, mode,
-                     value0b, value00, optional, value06) {
-  append('V' + x + ':' + y + ':' + hex32(width) + ':' + height + ':' +
-         hex32(pointer32(bitmap)) + ':' + hex32(mode) + ':' +
+function shadePalette(width, height, bitmap, source, mask,
+                      value0b, value00, optional, value06) {
+  capturedLocalBitmap = pointer32(mask);
+  append('P' + hex32(width) + ':' + height + ':' +
+         hex32(pointer32(bitmap)) + ':' +
          hex32(value0b) + ':' + hex32(value00) + ':' + hex32(value06) +
          ':' + (pointer32(source) === pointer32(mask) ? '1' : '0') + ':' +
          (pointer32(optional) === 0 ? '1' : '0'));
@@ -256,10 +260,10 @@ const drawBitmapReplacement = new NativeCallback(
 const captureBitmapReplacement = new NativeCallback(
     captureBitmap, 'void',
     ['int32', 'int32', 'uint', 'int32', 'pointer'], 'mscdecl');
-const shadeBitmapReplacement = new NativeCallback(
-    shadeBitmap, 'void',
-    ['int32', 'int32', 'uint', 'int32', 'pointer', 'pointer', 'pointer',
-     'uint', 'uint', 'int32', 'pointer', 'uint'], 'mscdecl');
+const shadePaletteReplacement = new NativeCallback(
+    shadePalette, 'void',
+    ['uint', 'int32', 'pointer', 'pointer', 'pointer', 'uint', 'int32',
+     'pointer', 'uint'], 'mscdecl');
 const moveTextReplacement = new NativeCallback(
     moveText, 'void', ['uint', 'uint'], 'mscdecl');
 const setTextSurfaceStateReplacement = new NativeCallback(
@@ -280,7 +284,7 @@ keepAlive.push(refreshHoverReplacement, notifyHoverOwnerReplacement,
                renderSessionItemReplacement,
                refreshSessionUnitReplacement, configureSurfaceReplacement,
                drawBitmapReplacement, captureBitmapReplacement,
-               shadeBitmapReplacement, moveTextReplacement,
+               shadePaletteReplacement, moveTextReplacement,
                setTextSurfaceStateReplacement, setTextShadowEnabledReplacement,
                setTextShadowIndexReplacement, setTextColorReplacement,
                setTextTailColorReplacement, drawFormattedTextReplacement);
@@ -297,7 +301,7 @@ Interceptor.replace(refreshSessionUnitTarget, refreshSessionUnitReplacement);
 Interceptor.replace(moduleBase.add(0x7D1F1), configureSurfaceReplacement);
 Interceptor.replace(moduleBase.add(0x7E09B), drawBitmapReplacement);
 Interceptor.replace(moduleBase.add(0x7E251), captureBitmapReplacement);
-Interceptor.replace(moduleBase.add(0x3030E), shadeBitmapReplacement);
+Interceptor.replace(moduleBase.add(0x2FD5A), shadePaletteReplacement);
 Interceptor.replace(moduleBase.add(0xEBD7), moveTextReplacement);
 Interceptor.replace(moduleBase.add(0xED36), setTextSurfaceStateReplacement);
 Interceptor.replace(moduleBase.add(0xED0A), setTextShadowEnabledReplacement);
@@ -409,6 +413,7 @@ function runVector(vector) {
   point.writeS32(vector.point_x);
   point.add(4).writeS32(vector.point_y);
   events = '';
+  capturedLocalBitmap = 0;
 
   let result = 0;
   if (vector.operation === 'selection') {
@@ -636,7 +641,7 @@ def main():
             '0x0045D299', '0x0045DAA5', '0x0045DF3C',
             '0x0045DFA6', '0x0045E002', '0x0045D7AF',
             '0x0045D217', '0x0045CE20', '0x0045CCA0',
-            '0x0045CD34', '0x0045CE6D',
+            '0x0045CD34', '0x0045CE6D', '0x0043030E',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} session dialog UI snapshots match')

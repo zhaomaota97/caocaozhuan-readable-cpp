@@ -32,6 +32,7 @@ std::array<std::uint8_t, 0x20> rectangles{};
 std::string events;
 constexpr std::uintptr_t kDialogItem = 0x11110000U;
 void* captured_window = nullptr;
+const std::uint8_t* captured_local_bitmap = nullptr;
 
 std::uint32_t parse_u32(const std::string& text) {
   std::size_t used = 0;
@@ -217,31 +218,34 @@ void __cdecl configure_surface(std::uint32_t state, std::uint32_t color,
 void __cdecl draw_bitmap(std::int32_t x, std::int32_t y, std::uint32_t width,
                          std::int32_t height,
                          const std::uint8_t* bitmap) noexcept {
+  const std::string address =
+      bitmap == captured_local_bitmap
+          ? "L"
+          : hex32(static_cast<std::uint32_t>(
+                reinterpret_cast<std::uintptr_t>(bitmap)));
   append_event("d" + std::to_string(x) + ":" + std::to_string(y) + ":" +
-               hex32(width) + ":" + std::to_string(height) + ":" +
-               hex32(static_cast<std::uint32_t>(
-                   reinterpret_cast<std::uintptr_t>(bitmap))));
+               hex32(width) + ":" + std::to_string(height) + ":" + address);
 }
 
 void __cdecl capture_bitmap(std::int32_t x, std::int32_t y,
                             std::uint32_t width, std::int32_t height,
-                            std::uint8_t*) noexcept {
+                            std::uint8_t* bitmap) noexcept {
+  captured_local_bitmap = bitmap;
   append_event("K" + std::to_string(x) + ":" + std::to_string(y) + ":" +
                hex32(width) + ":" + std::to_string(height));
 }
 
-void __cdecl shade_bitmap(
-    std::int32_t x, std::int32_t y, std::uint32_t width,
-    std::int32_t height, const std::uint8_t* bitmap,
-    const std::uint8_t* source, const std::uint8_t* mask,
-    std::uint32_t mode, std::uint8_t value_0b, std::int32_t value_00,
+void __cdecl shade_palette(
+    std::uint32_t width, std::int32_t height, const std::uint8_t* bitmap,
+    const std::uint8_t* source, std::uint8_t* mask,
+    std::uint8_t value_0b, std::int32_t value_00,
     const std::uint8_t* optional, std::uint8_t value_06) noexcept {
+  captured_local_bitmap = mask;
   append_event(
-      "V" + std::to_string(x) + ":" + std::to_string(y) + ":" +
-      hex32(width) + ":" + std::to_string(height) + ":" +
+      "P" + hex32(width) + ":" + std::to_string(height) + ":" +
       hex32(static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(bitmap))) + ":" +
-      hex32(mode) + ":" + hex32(value_0b) + ":" + hex32(value_00) + ":" +
+      hex32(value_0b) + ":" + hex32(value_00) + ":" +
       hex32(value_06) + ":" + (source == mask ? "1" : "0") + ":" +
       (optional == nullptr ? "1" : "0"));
 }
@@ -321,6 +325,7 @@ void put_rectangles(const Vector& vector) {
 std::string run_vector(const Vector& vector) {
   using namespace caocao::native;
   events.clear();
+  captured_local_bitmap = nullptr;
   put_rectangles(vector);
   auto object = make_object(vector);
   std::array<std::uint8_t, 8> unit_record{};
@@ -445,7 +450,7 @@ int main(int argc, char** argv) {
   dependencies.configure_surface = &configure_surface;
   dependencies.draw_bitmap = &draw_bitmap;
   dependencies.capture_bitmap = &capture_bitmap;
-  dependencies.shade_bitmap = &shade_bitmap;
+  dependencies.shade_palette = &shade_palette;
   dependencies.move_text = &move_text;
   dependencies.set_text_surface_state = &set_text_surface_state;
   dependencies.set_text_shadow_enabled = &set_text_shadow_enabled;
