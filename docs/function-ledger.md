@@ -24,6 +24,8 @@
 | `0x00479F5F` | Store the parent at offset `0x50` and open dialog resource `0xBA` with procedure `0x47AE9C`, passing `this` as LPARAM | `open_dialog_479f5f` | `differential-verified` |
 | `0x0046B799` | Store the parent at offset `0x04` and open dialog resource `0x149` with procedure `0x46CEA9`, passing `this` as LPARAM | `open_dialog_46b799` | `differential-verified` |
 | `0x0046C030` | Store the parent at offset `0x04` and open dialog resource `0x148` with procedure `0x46CF36`, passing `this` as LPARAM | `open_dialog_46c030` | `differential-verified` |
+| `0x0046D098` | Open the low 16 bits of the dynamic resource through `DialogBoxParamA` with the global application instance, supplied parent, procedure `0x46D0F8` and `this` as LPARAM, preserving the complete return value | `open_dynamic_dialog_46d098` | `differential-verified` |
+| `0x0046D0C8` | Create the low 16 bits of the dynamic resource through `CreateDialogParamA` with the global application instance, supplied parent, procedure `0x46D0F8` and `this` as LPARAM, preserving the complete return value | `create_dynamic_dialog_46d0c8` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
 | `0x0044005D` | Return one exactly for action classes 2, 4 and 5 and zero for every other low-byte class | `source_class_gate_44005d` | `differential-verified` |
 | `0x0043B50D` | Resolve the swapped source and target units, apply the source-class and target-marker gate, target mask, strength bands and source/target modifiers without reading the unused action argument | `relation_probability_43b50d` | `differential-verified` |

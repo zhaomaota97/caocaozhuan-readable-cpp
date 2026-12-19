@@ -3,14 +3,16 @@
   "suite": "dialog-entry",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "f798ae6ee22a5c412d978322d7cd0ee43bec04bc998800a68f837c4061056a5b",
-  "vectorCount": 15,
-  "outputSha256": "2c594204a86ade6061cf3335891220d25f370d5fa457df4e90490b3474604589",
+  "cxxProbeSha256": "e66109ae99fba1f2ff542926e55bf933f53a6de62fedc400390da6c34988ab53",
+  "vectorCount": 21,
+  "outputSha256": "f876814ca7ab177cbf374232bc23d6761e6f53d3052ea550b8742eee4154dad3",
   "functions": [
     "0x004680B2",
     "0x0046A9CD",
     "0x00479F5F",
     "0x0046B799",
-    "0x0046C030"
+    "0x0046C030",
+    "0x0046D098",
+    "0x0046D0C8"
   ]
 }

@@ -18,6 +18,7 @@ struct Vector {
   std::uintptr_t instance;
   std::uintptr_t parent;
   std::uintptr_t return_value;
+  std::uintptr_t resource;
 };
 
 struct DialogCall {
@@ -70,7 +71,7 @@ std::vector<Vector> load_vectors(const char* path) {
   }
   while (std::getline(stream, line)) {
     if (line.empty()) continue;
-    std::array<std::string, 5> fields;
+    std::array<std::string, 6> fields;
     std::size_t start = 0;
     for (std::size_t index = 0; index < fields.size(); ++index) {
       const auto separator = line.find('\t', start);
@@ -86,7 +87,8 @@ std::vector<Vector> load_vectors(const char* path) {
     }
     vectors.push_back({
         fields[0], static_cast<std::uint32_t>(parse_hex(fields[1])),
-        parse_hex(fields[2]), parse_hex(fields[3]), parse_hex(fields[4])});
+        parse_hex(fields[2]), parse_hex(fields[3]), parse_hex(fields[4]),
+        parse_hex(fields[5])});
   }
   return vectors;
 }
@@ -98,7 +100,12 @@ void print_hex(std::uint32_t value) {
 
 void run_vector(const Vector& vector) {
   const auto previous = caocao::native::dialog_box_param_a_entry();
+  const auto previous_create = caocao::native::create_dialog_param_a_entry();
+  const auto previous_instance = caocao::native::dialog_instance();
   caocao::native::set_dialog_box_param_a_entry(&record_dialog_call);
+  caocao::native::set_create_dialog_param_a_entry(&record_dialog_call);
+  caocao::native::set_dialog_instance(
+      reinterpret_cast<void*>(vector.instance));
 
   std::array<std::uint8_t, 0x100> object{};
   DialogCall call;
@@ -125,11 +132,21 @@ void run_vector(const Vector& vector) {
   } else if (vector.function == 0x0046c030U) {
     result = caocao::native::open_dialog_46c030(
         object.data(), nullptr, instance, parent);
+  } else if (vector.function == 0x0046d098U) {
+    result = caocao::native::open_dynamic_dialog_46d098(
+        object.data(), nullptr, static_cast<std::uint32_t>(vector.resource),
+        parent);
+  } else if (vector.function == 0x0046d0c8U) {
+    result = caocao::native::create_dynamic_dialog_46d0c8(
+        object.data(), nullptr, static_cast<std::uint32_t>(vector.resource),
+        parent);
   } else {
     throw std::runtime_error("unknown vector function: " + vector.name);
   }
   active_call = nullptr;
   caocao::native::set_dialog_box_param_a_entry(previous);
+  caocao::native::set_create_dialog_param_a_entry(previous_create);
+  caocao::native::set_dialog_instance(previous_instance);
 
   const auto field_offset = vector.function == 0x004680b2U ? 0x54U :
       vector.function == 0x00479f5fU ? 0x50U : 0x04U;
@@ -144,6 +161,11 @@ void run_vector(const Vector& vector) {
     case 0x00479f5fU: expected_template = 0x0baU; expected_procedure = 0x0047ae9cU; break;
     case 0x0046b799U: expected_template = 0x149U; expected_procedure = 0x0046cea9U; break;
     case 0x0046c030U: expected_template = 0x148U; expected_procedure = 0x0046cf36U; break;
+    case 0x0046d098U:
+    case 0x0046d0c8U:
+      expected_template = static_cast<std::uint32_t>(vector.resource) & 0xffffU;
+      expected_procedure = 0x0046d0f8U;
+      break;
     default: break;
   }
 

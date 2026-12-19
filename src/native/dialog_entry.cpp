@@ -20,7 +20,18 @@ std::intptr_t __stdcall system_dialog_box_param_a(
       static_cast<LPARAM>(parameter));
 }
 
+std::intptr_t __stdcall system_create_dialog_param_a(
+    void* instance, const char* template_name, void* parent,
+    void* dialog_procedure, std::intptr_t parameter) noexcept {
+  return reinterpret_cast<std::intptr_t>(::CreateDialogParamA(
+      static_cast<HINSTANCE>(instance), template_name,
+      static_cast<HWND>(parent), static_cast<DLGPROC>(dialog_procedure),
+      static_cast<LPARAM>(parameter)));
+}
+
 DialogBoxParamAEntry current_entry = &system_dialog_box_param_a;
+CreateDialogParamAEntry current_create_entry = &system_create_dialog_param_a;
+void* current_dialog_instance = nullptr;
 
 void store_pointer_field(void* object, std::size_t offset, void* value) noexcept {
   auto storage = static_cast<std::uint8_t*>(object) + offset;
@@ -47,6 +58,19 @@ std::intptr_t invoke_dialog_entry(
       reinterpret_cast<std::intptr_t>(object));
 }
 
+std::intptr_t invoke_dynamic_dialog_entry(
+    DialogBoxParamAEntry entry, void* object, std::uint32_t resource,
+    void* parent, std::uint32_t dialog_procedure) noexcept {
+  if (entry == nullptr) return 0;
+  return entry(
+      current_dialog_instance,
+      reinterpret_cast<const char*>(static_cast<std::uintptr_t>(
+          resource & 0xffffU)),
+      parent,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(dialog_procedure)),
+      reinterpret_cast<std::intptr_t>(object));
+}
+
 }  // namespace
 
 void set_dialog_box_param_a_entry(DialogBoxParamAEntry entry) noexcept {
@@ -55,6 +79,41 @@ void set_dialog_box_param_a_entry(DialogBoxParamAEntry entry) noexcept {
 
 DialogBoxParamAEntry dialog_box_param_a_entry() noexcept {
   return current_entry;
+}
+
+void set_create_dialog_param_a_entry(
+    CreateDialogParamAEntry entry) noexcept {
+  current_create_entry = entry;
+}
+
+CreateDialogParamAEntry create_dialog_param_a_entry() noexcept {
+  return current_create_entry;
+}
+
+void set_dialog_instance(void* instance) noexcept {
+  current_dialog_instance = instance;
+}
+
+void* dialog_instance() noexcept {
+  return current_dialog_instance;
+}
+
+std::intptr_t __fastcall open_dynamic_dialog_46d098(
+    void* object, void*, std::uint32_t resource, void* parent) noexcept {
+  return invoke_dynamic_dialog_entry(
+      current_entry, object, resource, parent, 0x0046d0f8U);
+}
+
+std::intptr_t __fastcall create_dynamic_dialog_46d0c8(
+    void* object, void*, std::uint32_t resource, void* parent) noexcept {
+  if (current_create_entry == nullptr) return 0;
+  return current_create_entry(
+      current_dialog_instance,
+      reinterpret_cast<const char*>(static_cast<std::uintptr_t>(
+          resource & 0xffffU)),
+      parent,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x0046d0f8U)),
+      reinterpret_cast<std::intptr_t>(object));
 }
 
 std::intptr_t __fastcall open_configuration_dialog_4680b2(

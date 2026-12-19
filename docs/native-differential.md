@@ -126,13 +126,15 @@ python tools/run_vtable_dispatch_differential.py `
   --output verification\native-vtable-dispatch.json
 ```
 
-The dialog-entry suite replaces the native `DialogBoxParamA` IAT slot and the
-C++ boundary entry with recording callbacks. It covers all five entry points at
-`0x4680B2`, `0x46A9CD`, `0x479F5F`, `0x46B799` and `0x46C030` with fifteen
-snapshots. It verifies parent-field offsets `0x54`, `0x50` and `0x04`, null and
-nonzero parents, instance handles, integer resource templates, dialog
-procedures, `this` as the LPARAM, the callee-cleanup calling convention and the
-complete `DialogBoxParamA` return value. Run it with:
+The dialog-entry suite replaces the native `DialogBoxParamA` and
+`CreateDialogParamA` IAT slots and their C++ boundary entries with recording
+callbacks. It covers seven entry points at `0x4680B2`, `0x46A9CD`, `0x479F5F`,
+`0x46B799`, `0x46C030`, `0x46D098` and `0x46D0C8` with twenty-one snapshots.
+It verifies parent-field offsets `0x54`, `0x50` and `0x04`, null and nonzero
+parents, passed and global instance handles, integer resource templates,
+high-bit truncation for dynamic templates, dialog procedures, `this` as the
+LPARAM, the callee-cleanup calling convention and the complete return values of
+both Win32 entry points. Run it with:
 
 ```powershell
 python tools/run_dialog_entry_differential.py `
@@ -143,7 +145,7 @@ python tools/run_dialog_entry_differential.py `
 ```
 
 The suite passes with output SHA-256
-`2c594204a86ade6061cf3335891220d25f370d5fa457df4e90490b3474604589`.
+`f876814ca7ab177cbf374232bc23d6761e6f53d3052ea550b8742eee4154dad3`.
 
 The import-thunk suite replaces both the original executable's
 `DdeClientTransaction` and `RtlUnwind` IAT entries with recording stdcall

@@ -18,6 +18,7 @@ FRIDA_SOURCE = r'''
 const vectors = __VECTORS__;
 const keepAlive = [];
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
+const dialogInstanceAddress = moduleBase.add(0xB6A60);
 const captured = {
   calls: 0,
   instance: 0,
@@ -84,9 +85,12 @@ const dialogReplacement = new NativeCallback(
     recordDialogBox, 'int',
     ['pointer', 'pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
 keepAlive.push(dialogReplacement);
-const dialogIat = moduleBase.add(__IAT_RVA__);
+const dialogIat = moduleBase.add(__DIALOG_IAT_RVA__);
 Memory.protect(dialogIat, Process.pointerSize, 'rw-');
 dialogIat.writePointer(dialogReplacement);
+const createIat = moduleBase.add(__CREATE_IAT_RVA__);
+Memory.protect(createIat, Process.pointerSize, 'rw-');
+createIat.writePointer(dialogReplacement);
 
 function makeWrapper(address, argc, calleeCleanup) {
   const trampoline = Memory.alloc(32);
@@ -121,6 +125,8 @@ const alternative = makeWrapper(0x46A9CD, 2, 8);
 const dialog479f5f = makeWrapper(0x479F5F, 2, 8);
 const dialog46b799 = makeWrapper(0x46B799, 2, 8);
 const dialog46c030 = makeWrapper(0x46C030, 2, 8);
+const dynamicDialog = makeWrapper(0x46D098, 2, 8);
+const dynamicCreate = makeWrapper(0x46D0C8, 2, 8);
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -136,6 +142,10 @@ function snapshot(vector) {
   captured.parameter = 0;
   const object = Memory.alloc(0x100);
   object.writeByteArray(Array(0x100).fill(0));
+  const previousDialogInstance = dialogInstanceAddress.readPointer();
+  if (vector.function === 0x0046D098 || vector.function === 0x0046D0C8) {
+    dialogInstanceAddress.writePointer(ptr(vector.instance));
+  }
   let result = 0;
   if (vector.function === 0x004680B2) {
     result = configuration(object, vector.instance, vector.parent,
@@ -152,6 +162,12 @@ function snapshot(vector) {
   } else if (vector.function === 0x0046C030) {
     result = dialog46c030(object, vector.instance, vector.parent,
                           0, 0, 0, 0, 0);
+  } else if (vector.function === 0x0046D098) {
+    result = dynamicDialog(object, vector.resource, vector.parent,
+                           0, 0, 0, 0, 0);
+  } else if (vector.function === 0x0046D0C8) {
+    result = dynamicCreate(object, vector.resource, vector.parent,
+                           0, 0, 0, 0, 0);
   } else {
     throw new Error('unknown vector function: ' + vector.name);
   }
@@ -164,9 +180,12 @@ function snapshot(vector) {
     0x00479F5F: [0x0BA, 0x0047AE9C],
     0x0046B799: [0x149, 0x0046CEA9],
     0x0046C030: [0x148, 0x0046CF36],
+    0x0046D098: [vector.resource & 0xFFFF, 0x0046D0F8],
+    0x0046D0C8: [vector.resource & 0xFFFF, 0x0046D0F8],
   }[vector.function];
   const expectedTemplate = expected[0];
   const expectedProcedure = expected[1];
+  dialogInstanceAddress.writePointer(previousDialogInstance);
   keepAlive.push(object);
   return `name=${vector.name} result=${hex8(result)} ` +
          `expected=${hex8(vector.return_value)} field=${hex8(field)} ` +
@@ -203,6 +222,7 @@ def load_vectors(path):
                 'instance': int(row['instance'], 16),
                 'parent': int(row['parent'], 16),
                 'return_value': int(row['return_value'], 16),
+                'resource': int(row['resource'], 16),
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -217,15 +237,15 @@ def load_reference_digest():
     raise RuntimeError('Ekd5.exe is absent from the reference manifest')
 
 
-def find_dialog_iat(executable):
+def find_import_iat(executable, import_name):
     image = pefile.PE(str(executable), fast_load=True)
     image.parse_data_directories(
         directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
     for module in image.DIRECTORY_ENTRY_IMPORT:
         for imported in module.imports:
-            if imported.name == b'DialogBoxParamA':
+            if imported.name == import_name.encode('ascii'):
                 return imported.address - image.OPTIONAL_HEADER.ImageBase
-    raise RuntimeError('DialogBoxParamA import is absent')
+    raise RuntimeError(f'{import_name} import is absent')
 
 
 def run_native(vectors, executable, cwd):
@@ -250,7 +270,10 @@ def run_native(vectors, executable, cwd):
 
     source = (FRIDA_SOURCE
               .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
-              .replace('__IAT_RVA__', hex(find_dialog_iat(executable))))
+              .replace('__DIALOG_IAT_RVA__',
+                       hex(find_import_iat(executable, 'DialogBoxParamA')))
+              .replace('__CREATE_IAT_RVA__',
+                       hex(find_import_iat(executable, 'CreateDialogParamA'))))
     device = frida.get_local_device()
     pid = device.spawn([str(executable)], cwd=str(cwd), stdio='pipe')
     session = None
@@ -318,7 +341,8 @@ def main():
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
             'functions': ['0x004680B2', '0x0046A9CD', '0x00479F5F',
-                          '0x0046B799', '0x0046C030'],
+                          '0x0046B799', '0x0046C030', '0x0046D098',
+                          '0x0046D0C8'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} dialog entry snapshots match')
     print('output sha256: ' + output_digest)
