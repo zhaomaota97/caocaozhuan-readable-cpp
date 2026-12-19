@@ -801,6 +801,59 @@ std::uint32_t selected_surface_pixel_address_47d308(
   return width * y + offset + read_renderer_u32(0x004ba21cU);
 }
 
+void plot_surface_pixel_47d3eb(std::int32_t x, std::int32_t y) noexcept {
+  const std::uint32_t index = global_4bd044;
+  const auto offset_x = read_renderer_u32(
+      advance_address(0x004b8598U, index * 2U));
+  const auto offset_y = read_renderer_u32(
+      advance_address(0x004b859cU, index * 2U));
+  const auto pixel_x = std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(x) + offset_x);
+  const auto pixel_y = std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(y) + offset_y);
+
+  const auto clip_left = std::bit_cast<std::int32_t>(read_clip_u32(
+      advance_address(0x004bd120U, index * 4U)));
+  const auto clip_top = std::bit_cast<std::int32_t>(read_clip_u32(
+      advance_address(0x004bd124U, index * 4U)));
+  const auto clip_right = std::bit_cast<std::int32_t>(read_clip_u32(
+      advance_address(0x004bd128U, index * 4U)));
+  const auto clip_bottom = std::bit_cast<std::int32_t>(read_clip_u32(
+      advance_address(0x004bd12cU, index * 4U)));
+  if (pixel_x < clip_left || pixel_x > clip_right ||
+      pixel_y < clip_top || pixel_y > clip_bottom) {
+    return;
+  }
+
+  auto* pixel = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+      selected_surface_pixel_address_47d308(
+          std::bit_cast<std::uint32_t>(pixel_x),
+          std::bit_cast<std::uint32_t>(pixel_y))));
+  const auto state = read_renderer_u32(
+      advance_address(0x004ba3e0U, index));
+  const auto mode = read_renderer_u32(
+      advance_address(0x004b88b8U, index));
+  const auto primary = read_renderer_u8(
+      advance_address(0x004b9c70U, index));
+  const auto tail = read_renderer_u8(
+      advance_address(0x004b93b8U, index));
+
+  if (state == 0U || state == 4U) {
+    *pixel = primary;
+  } else if (state == 1U) {
+    *pixel ^= primary;
+    if (mode != 7U) *pixel = static_cast<std::uint8_t>((*pixel & 0x0fU) | 0x10U);
+  } else if (state == 2U) {
+    *pixel &= primary;
+  } else if (state == 3U) {
+    *pixel |= primary;
+  } else if (state == 5U) {
+    *pixel = tail;
+  }
+
+  add_surface_dirty_rectangle_47c883(pixel_x, pixel_y, 1, 1);
+}
+
 void blend_surface_rectangle_47c966(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept {

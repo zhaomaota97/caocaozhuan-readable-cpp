@@ -131,6 +131,7 @@
 | `0x0047D239` | Configure the selected secondary surface state and mode-dependent colors | `configure_selected_secondary_surface_47d239` | `differential-verified` |
 | `0x0047D281` | Calculate the selected surface clip rectangle with signed bounds and 32-bit wraparound | `calculate_selected_surface_clip_47d281` | `differential-verified` |
 | `0x0047D308` | Calculate the selected surface pixel offset with optional vertical orientation | `selected_surface_pixel_address_47d308` | `differential-verified` |
+| `0x0047D3EB` | Plot one clipped pixel through the selected surface's state, color and dirty-rectangle paths | `plot_surface_pixel_47d3eb` | `differential-verified` |
 | `0x0047D38D` | Expand packed nibbles or copy mode-7 palette bytes into the native draw buffer | `expand_draw_palette_47d38d` | `differential-verified` |
 | `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
 | `0x0040E480` | Initialize the fixed text-layout object through `0x0040E48A` | `initialize_fixed_text_layout_40e480` | `differential-verified` |

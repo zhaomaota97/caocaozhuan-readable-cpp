@@ -454,6 +454,7 @@ address	state	source	behaviour
 0x0047D239	differential-verified	src/native/game_globals.cpp	Configure the selected secondary surface state and mode-dependent colors
 0x0047D281	differential-verified	src/native/game_globals.cpp	Calculate the selected surface clip rectangle with signed bounds and 32-bit wraparound
 0x0047D308	differential-verified	src/native/game_globals.cpp	Calculate the selected surface pixel offset with optional vertical orientation
+0x0047D3EB	differential-verified	src/native/game_globals.cpp	Plot one clipped pixel through the selected surface's native state, color and dirty-rectangle paths
 0x0047D38D	differential-verified	src/native/game_globals.cpp	Expand packed nibbles or copy mode-7 palette bytes into the native draw buffer
 0x00483790	differential-verified	src/native/game_globals.cpp	Clear the 257-byte text conversion block and six code-page state fields
 0x0040B73E	differential-verified	src/native/scalar_fields.cpp	Store two arguments in the first two 32-bit fields and return the object

@@ -197,6 +197,16 @@ if(BUILD_TESTING)
     tests/support/surface_cleanup_probe.cpp)
   target_link_libraries(surface_cleanup_probe PRIVATE caocao_core)
 
+  add_executable(surface_pixel_test tests/surface_pixel_test.cpp)
+  target_link_libraries(surface_pixel_test PRIVATE caocao_core)
+  target_compile_definitions(surface_pixel_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME surface_pixel COMMAND surface_pixel_test)
+
+  add_executable(surface_pixel_probe
+    tests/support/surface_pixel_probe.cpp)
+  target_link_libraries(surface_pixel_probe PRIVATE caocao_core)
+
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 

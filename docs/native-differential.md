@@ -312,3 +312,17 @@ python tools/run_surface_cleanup_differential.py `
   --cxx-probe build-win32\Release\surface_cleanup_probe.exe `
   --output verification\native-surface-cleanup.json
 ```
+
+The surface-pixel suite covers `0x0047D3EB`. Fourteen vectors compare the
+selected surface index, merged dirty rectangle and a CRC of the complete
+16 KiB framebuffer after invoking the original pixel-plot routine. Cases cover
+replace, XOR, mode-7 XOR, AND, OR, tail replacement, an unknown state, all four
+clip directions, source offsets and both vertical-orientation branches:
+
+```powershell
+python tools/run_surface_pixel_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_pixel_probe.exe `
+  --output verification\native-surface-pixel.json
+```
