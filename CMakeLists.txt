@@ -64,6 +64,7 @@ add_library(caocao_core
   src/native/session_dialog_layout.cpp
   src/native/session_dialog_ui.cpp
   src/native/session_initialization.cpp
+  src/native/status_records.cpp
   src/native/status_render.cpp
   src/native/startup_heap.cpp
   src/native/text_scanning.cpp
@@ -992,6 +993,13 @@ if(BUILD_TESTING)
   add_executable(status_map_frames_probe
     tests/support/status_map_frames_probe.cpp)
   target_link_libraries(status_map_frames_probe PRIVATE caocao_core)
+
+  add_executable(status_records_test tests/status_records_test.cpp)
+  target_link_libraries(status_records_test PRIVATE caocao_core)
+  add_test(NAME status_records COMMAND status_records_test)
+
+  add_executable(status_records_probe tests/support/status_records_probe.cpp)
+  target_link_libraries(status_records_probe PRIVATE caocao_core)
 
   add_executable(game_time_test tests/game_time_test.cpp)
   target_link_libraries(game_time_test PRIVATE caocao_core)

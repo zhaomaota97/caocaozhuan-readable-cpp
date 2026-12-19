@@ -1756,3 +1756,23 @@ python tools\run_bitmap_surface_differential.py `
 
 This suite passes with output SHA-256
 `c78cd815a43e5d86b1c1e49749d42d97d0a79563451c93e9458b76ffce207abe`.
+
+The status-record suite covers `0x0042896A`, `0x004289F8`, `0x00428A69`,
+`0x00428B22`, `0x00428B87` and its template helper `0x0042A4B0`. Twenty
+vectors compare the returned scalar or pointer class, all 8,192 native record
+bytes, both 32-bit coordinate globals, the selected status word and the ordered
+status-map redraw count. The cases distinguish active from inactive identifier
+matches, record slots zero and 127, signed `0xFFFF`, missing records, both
+sentinel return widths, all record-state bands, both optional field writes and
+the exact nine-byte table address plus byte-1 copy. Run it with:
+
+```powershell
+python tools/run_status_records_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\status_records_probe.exe `
+  --output verification\status-records.json
+```
+
+This suite passes with output SHA-256
+`a6587018a70f6fd682844c3b66f6b69027a5d6a7c0b58236e78fde0bcbf65b6b`.

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 
 namespace caocao::native {
@@ -71,6 +73,11 @@ void expand_bits_47e621(
     std::uint32_t foreground, std::uint32_t background) noexcept;
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept;
+std::uint8_t byte_table_byte_426871(
+    std::uint32_t encoded_index, std::size_t offset) noexcept;
+void set_differential_byte_table_byte(
+    std::uint32_t encoded_index, std::size_t offset,
+    std::uint8_t value) noexcept;
 std::uint32_t record_index_42689a(std::uint32_t record_address) noexcept;
 std::uint32_t high_nibble_4268aa(std::uint32_t encoded_value) noexcept;
 std::uint32_t low_twelve_bits_4268bc(std::uint32_t encoded_value) noexcept;

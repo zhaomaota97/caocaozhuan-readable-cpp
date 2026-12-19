@@ -321,6 +321,12 @@
 | `0x004281B3` | Retain the render frame, redraw the all-9 status map flags and release the render frame | `render_status_map_frame_4281b3` | `differential-verified` |
 | `0x00428B05` | Render the status map frame and return zero | `render_status_map_428b05` | `differential-verified` |
 | `0x00428B11` | Render the status map frame, restore the loaded palette and return zero | `render_status_map_and_restore_palette_428b11` | `differential-verified` |
+| `0x0042896A` | Scan 128 records for the first active identifier match and return its index or `0xFFFF` | `lookup_status_record_42896a` | `differential-verified` |
+| `0x004289F8` | Copy resolved record coordinates to the two 32-bit globals and return their native layout pointer | `status_record_coordinates_4289f8` | `differential-verified` |
+| `0x00428A69` | Map resolved record states 0/1 to 1, 2/3 to 3 and all other paths to `0xFF` | `classify_status_record_428a69` | `differential-verified` |
+| `0x00428B22` | Clear a resolved record's active word and clear the selected word for identifier `0x1000` | `clear_status_record_428b22` | `differential-verified` |
+| `0x00428B87` | Clear and configure a resolved record, apply its template, redraw the status map and return success | `configure_status_record_428b87` | `differential-verified` |
+| `0x0042A4B0` | Store the encoded nine-byte template address and zero-extended byte 1 in a status record | `assign_status_record_template_42a4b0` | `differential-verified` |
 | `0x00462650` | Search a native linked list by key and copy the matched value | `lookup_linked_list_value_462650` | `differential-verified` |
 | `0x00462765` | Install the base vtable and maintain the live-object count | `initialize_native_object_462765` | `differential-verified` |
 | `0x0040E290` | Construct a native base object and install the text-object vtable | `initialize_text_object_40e290` | `differential-verified` |

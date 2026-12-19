@@ -25,6 +25,7 @@ std::array<std::uint8_t, kSlotCount> age_bytes_498060{};
 std::array<std::uint8_t, kObjectCount * kObjectStride> objects_49cf68{};
 std::array<std::uint16_t, kObjectCount> selected_object_offsets_49efc0{};
 std::uint16_t selected_word_49cee4 = 0xffffU;
+std::array<std::uint32_t, 2> coordinates_49ced8{};
 StatusWordTable status_words_49f1c0{};
 
 bool overlaps(std::uint32_t base, std::size_t size, std::uint32_t address,
@@ -142,6 +143,26 @@ void* selected_status_object(std::uint16_t index) noexcept {
   return objects_49cf68.data() + offset;
 }
 
+void* status_record_object_426aa8(std::uint16_t index) noexcept {
+  if (index >= kObjectCount) return nullptr;
+  return objects_49cf68.data() +
+      static_cast<std::size_t>(index) * kObjectStride;
+}
+
+void set_status_record_coordinates_49ced8(
+    std::uint16_t x, std::uint16_t y) noexcept {
+  coordinates_49ced8 = {x, y};
+}
+
+std::uint32_t* status_record_coordinates_49ced8() noexcept {
+  return coordinates_49ced8.data();
+}
+
+void set_selected_status_record_word_49cee4(
+    std::uint16_t value) noexcept {
+  selected_word_49cee4 = value;
+}
+
 void reduce_status_word_table_427f8e() noexcept {
   for (auto& value : status_words_49f1c0) {
     value = static_cast<std::uint16_t>((value & 2U) >> 1U);
@@ -157,7 +178,9 @@ void set_game_status_state_byte(
 
 GameStatusSnapshot game_status_snapshot() noexcept {
   return {state_bytes_49efb0, age_bytes_498060, objects_49cf68,
-          selected_object_offsets_49efc0, selected_word_49cee4};
+          selected_object_offsets_49efc0, selected_word_49cee4,
+          static_cast<std::uint16_t>(coordinates_49ced8[0]),
+          static_cast<std::uint16_t>(coordinates_49ced8[1])};
 }
 
 const StatusWordTable& status_word_table_snapshot() noexcept {
@@ -206,6 +229,19 @@ void set_differential_game_status_value(std::uint32_t address,
   }
 }
 
+void set_differential_game_status_word(std::uint32_t address,
+                                       std::uint16_t value) noexcept {
+  if (overlaps(kObjectBase, objects_49cf68.size(), address,
+               sizeof(value))) {
+    const auto offset = static_cast<std::size_t>(address - kObjectBase);
+    std::memcpy(objects_49cf68.data() + offset, &value, sizeof(value));
+    return;
+  }
+  if (address == kSelectedWordAddress) {
+    selected_word_49cee4 = value;
+  }
+}
+
 void set_differential_selected_status_object_offset(
     std::uint16_t index, std::uint16_t offset) noexcept {
   if (index < selected_object_offsets_49efc0.size()) {
@@ -220,6 +256,7 @@ void seed_differential_game_status_state(std::uint32_t function_address,
   objects_49cf68.fill(0U);
   selected_object_offsets_49efc0.fill(0U);
   selected_word_49cee4 = 0xffffU;
+  coordinates_49ced8.fill(0U);
 
   if (function_address == 0x00427e77U) {
     for (std::size_t index = 0; index < kObjectCount; ++index) {

@@ -1,11 +1,18 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
+#include <array>
 #include <cstring>
 
 namespace caocao::native {
 
 namespace {
+
+constexpr std::size_t kEncodedByteRecordSize = 9U;
+constexpr std::size_t kEncodedByteRecordCount = 0x10000U;
+std::array<std::uint8_t,
+           kEncodedByteRecordCount * kEncodedByteRecordSize>
+    byte_table_48b920{};
 
 std::uint8_t load_u8(const void* object, std::size_t offset) noexcept {
   return static_cast<const std::uint8_t*>(object)[offset];
@@ -481,6 +488,25 @@ void expand_bits_47e621(
 
 std::uint32_t byte_table_426871(std::uint32_t encoded_index) noexcept {
   return (encoded_index & 0xffffU) * 9U + 0x0048B920U;
+}
+
+std::uint8_t byte_table_byte_426871(
+    std::uint32_t encoded_index, std::size_t offset) noexcept {
+  if (offset >= kEncodedByteRecordSize) return 0U;
+  return byte_table_48b920[
+      static_cast<std::size_t>(encoded_index & 0xffffU) *
+          kEncodedByteRecordSize +
+      offset];
+}
+
+void set_differential_byte_table_byte(
+    std::uint32_t encoded_index, std::size_t offset,
+    std::uint8_t value) noexcept {
+  if (offset >= kEncodedByteRecordSize) return;
+  byte_table_48b920[
+      static_cast<std::size_t>(encoded_index & 0xffffU) *
+          kEncodedByteRecordSize +
+      offset] = value;
 }
 
 std::uint32_t record_index_42689a(std::uint32_t record_address) noexcept {
