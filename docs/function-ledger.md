@@ -1097,3 +1097,11 @@ class-table rejection, a neighboring candidate, chain expansion, full-map
 fallback, row-major distance ties, no candidate and the invalid `0xFFFF`
 target. Each snapshot compares the returned output pointer, selected coordinate
 and the complete ordered dependency trace.
+
+Thirty-nine fixed cleanup registrations are differential-verified as one suite. Each
+function passes one exact callback address to the existing
+`0x00481100` exit-registration entry and returns its signed result unchanged.
+The set includes the image-context cleanup callbacks plus the static cleanup
+registrations for the reachable game subsystems. Seventy-eight native snapshots cover
+every wrapper with both a patterned success result and zero, and compare the
+callback address, propagated return and complete call trace.

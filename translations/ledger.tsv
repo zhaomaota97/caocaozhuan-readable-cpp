@@ -932,3 +932,42 @@ address	state	source	behaviour
 0x0040B6E3	differential-verified	src/native/image_context_wrappers.cpp	Destroy the image-list holder at 0x492E14 and preserve the callee return value
 0x0040B72F	differential-verified	src/native/image_context_wrappers.cpp	Destroy the image-list holder at 0x492E1C and preserve the callee return value
 0x0043F040	differential-verified	src/native/action_candidate_lookup.cpp	Search the target, four expanding cardinal chains and then the full native map for the nearest empty action-compatible tile, preserving the first row-major candidate on distance ties
+0x00403188	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0040319A through 0x00481100 and preserve its return value
+0x004031C7	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x004031D9 through 0x00481100 and preserve its return value
+0x0040B5A1	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0040B5B3 through 0x00481100 and preserve its return value
+0x0040B5ED	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0040B5FF through 0x00481100 and preserve its return value
+0x0040B639	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0040B64B through 0x00481100 and preserve its return value
+0x0040B685	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0040B697 through 0x00481100 and preserve its return value
+0x0040B6D1	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0040B6E3 through 0x00481100 and preserve its return value
+0x0040B71D	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0040B72F through 0x00481100 and preserve its return value
+0x004109CE	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x004109E0 through 0x00481100 and preserve its return value
+0x0041958E	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x004195A0 through 0x00481100 and preserve its return value
+0x0041EF5E	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0041EF70 through 0x00481100 and preserve its return value
+0x0041EF9D	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0041EFAF through 0x00481100 and preserve its return value
+0x00425B8E	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00425BA0 through 0x00481100 and preserve its return value
+0x004267AC	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x004267BE through 0x00481100 and preserve its return value
+0x004267F4	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00426806 through 0x00481100 and preserve its return value
+0x00426844	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00426856 through 0x00481100 and preserve its return value
+0x0042B08E	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B0A0 through 0x00481100 and preserve its return value
+0x0042B0DE	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B0F0 through 0x00481100 and preserve its return value
+0x0042B137	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B149 through 0x00481100 and preserve its return value
+0x0042B18D	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B19F through 0x00481100 and preserve its return value
+0x0042B1E3	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B1F5 through 0x00481100 and preserve its return value
+0x0042B239	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B24B through 0x00481100 and preserve its return value
+0x0042B28F	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B2A1 through 0x00481100 and preserve its return value
+0x0042B2D7	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B2E9 through 0x00481100 and preserve its return value
+0x0042B410	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B422 through 0x00481100 and preserve its return value
+0x0042B44F	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B461 through 0x00481100 and preserve its return value
+0x0042B48E	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0042B4A0 through 0x00481100 and preserve its return value
+0x0043E4AC	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0043E4BE through 0x00481100 and preserve its return value
+0x00449AAE	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00449AC0 through 0x00481100 and preserve its return value
+0x0044F9FE	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0044FA10 through 0x00481100 and preserve its return value
+0x0045E679	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0045E68B through 0x00481100 and preserve its return value
+0x0045F86E	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0045F880 through 0x00481100 and preserve its return value
+0x0045F8AD	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0045F8BF through 0x00481100 and preserve its return value
+0x0047436E	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00474380 through 0x00481100 and preserve its return value
+0x004743AD	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x004743BF through 0x00481100 and preserve its return value
+0x00475907	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00475919 through 0x00481100 and preserve its return value
+0x00475946	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00475958 through 0x00481100 and preserve its return value
+0x00476E76	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00476E88 through 0x00481100 and preserve its return value
+0x004785F4	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00478606 through 0x00481100 and preserve its return value

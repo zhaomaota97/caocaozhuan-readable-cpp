@@ -1190,6 +1190,23 @@ python tools\run_action_candidate_lookup_differential.py `
 This suite passes with output SHA-256
 `4cb9a9e6efb48c9bbfca69dd9614a6960d3eb11ed63313d67684e2b7b0747106`.
 
+The fixed-exit-registration suite isolates thirty-nine native wrappers with seventy-eight
+snapshots. Every wrapper forwards one fixed callback address to
+`0x00481100` and preserves its result. The suite replaces the registration
+entry, exercises both a patterned nonzero result and zero, and compares the
+callback address, returned value and exact call trace:
+
+```powershell
+python tools\run_fixed_exit_registrations_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\fixed_exit_registrations_test.exe `
+  --output verification\native-fixed-exit-registrations.json
+```
+
+This suite passes with output SHA-256
+`8b972607ed279829bbb4d6072c7122f42e1c261df701db41e953cefeb8bb62d9`.
+
 The action-area-fill suite isolates `0x00438178` with nine native snapshots. It
 replaces the tile code and occupant lookups, block buffer, map width, unit
 record and chance access, unit-coordinate accessor, coordinate comparison,
