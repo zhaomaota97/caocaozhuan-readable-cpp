@@ -801,6 +801,7 @@ address	state	source	behaviour
 0x0047C626	differential-verified	src/native/thread_lifecycle.cpp	Append the fixed cleanup callback through the native vector helper
 0x0047C647	differential-verified	src/native/thread_lifecycle.cpp	Map the native file-load worker result to zero on success and minus one on failure
 0x0047C66B	differential-verified	src/native/thread_lifecycle.cpp	Open the global thread data source, read 0x384000 bytes into the destination and close the file handle on every exit path
+0x0047C0E9	differential-verified	src/native/window_state.cpp	Hide the auxiliary window and show the secondary window while sending the native close command to the popup window when each is visible
 0x0047CA88	differential-verified	src/native/game_globals.cpp	Register a native surface slot, resize the selected surface and its window, then advance the surface count
 0x0047CB16	differential-verified	src/native/game_globals.cpp	Rebuild every native surface, install retained bitmaps and palettes, then create the main compatible DC, one-bit DIB, font and text metrics
 0x0047CF49	differential-verified	src/native/game_globals.cpp	Initialize the complete surface arrays, clear input and draw state, refresh every surface and show the first native window

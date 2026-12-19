@@ -16,6 +16,7 @@
 | `0x004680B2` | Open configuration dialog resource `0x145` with procedure `0x46D00B`, storing the parent and passing `this` as LPARAM | `open_configuration_dialog_4680b2` | `differential-verified` |
 | `0x0046A9CD` | Open dialog resource `0x147` with procedure `0x46CE1C`, storing the parent and passing `this` as LPARAM | `open_alternative_dialog_46a9cd` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
+| `0x0047C0E9` | Hide the auxiliary window and show the secondary window while sending the native close command to the popup window when each is visible | `hide_auxiliary_windows_47c0e9` | `differential-verified` |
 | `0x0047C883` | Merge a non-empty rectangle into the selected surface's dirty extent, or dispatch the direct copy path when update mode is zero | `add_surface_dirty_rectangle_47c883` | `differential-verified` |
 | `0x0047C966` | Clamp and copy a source surface rectangle, including the legacy palette-to-DIB channel swap | `blend_surface_rectangle_47c966` | `differential-verified` |
 | `0x0047CAE3` | Select an in-range surface and load its bitmap-bits pointer into draw base `0x4BA21C` | `select_surface_draw_base_47cae3` | `differential-verified` |
@@ -787,6 +788,12 @@ surface count, selected index, complete sixteen-entry width and window arrays,
 and the ordered selected-surface and game-window resize calls. Boundary cases
 cover first, middle and sixteenth slots, negative dimensions and the exact
 `0 -> 0x8000`, non-zero `-> 1` window-flag conversion.
+
+The window-state suite passes six native differential vectors for
+`0x0047C0E9`. It replaces `IsWindowVisible`, `ShowWindow` and `SendMessageA`
+with ordered callbacks and verifies every visibility gate, all hidden and
+visible combinations, both hide calls and the popup command `WM_COMMAND
+0x0111`, identifier `0x9CBD`, parameter zero.
 
 The same differential pass exposed a recovered-signature error in
 `0x0047F3E6`: the shipped body ends in `ret 8`, and `0x0047CAE3` supplies a

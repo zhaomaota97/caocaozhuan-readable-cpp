@@ -1,0 +1,129 @@
+#pragma once
+
+#include <caocao/native/window_state.hpp>
+
+#include <bit>
+#include <cstdint>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace window_state_test_support {
+
+using namespace caocao::native;
+
+struct Vector {
+  std::string name;
+  std::uint32_t auxiliary_4b5fdc = 0;
+  std::uint32_t popup_4b5fd8 = 0;
+  std::uint32_t secondary_4b7508 = 0;
+  std::int32_t auxiliary_visible = 0;
+  std::int32_t popup_visible = 0;
+  std::int32_t secondary_visible = 0;
+};
+
+inline std::vector<Vector> load_vectors(const std::string& path) {
+  std::ifstream input(path);
+  if (!input) throw std::runtime_error("cannot open vectors: " + path);
+  std::string line;
+  std::getline(input, line);
+  std::vector<Vector> vectors;
+  while (std::getline(input, line)) {
+    if (line.empty()) continue;
+    std::istringstream row(line);
+    Vector vector;
+    std::uint32_t auxiliary_visible = 0;
+    std::uint32_t popup_visible = 0;
+    std::uint32_t secondary_visible = 0;
+    row >> vector.name >> std::hex >> vector.auxiliary_4b5fdc >>
+        vector.popup_4b5fd8 >> vector.secondary_4b7508 >>
+        auxiliary_visible >> popup_visible >> secondary_visible;
+    if (!row) throw std::runtime_error("malformed vector: " + line);
+    vector.auxiliary_visible = std::bit_cast<std::int32_t>(auxiliary_visible);
+    vector.popup_visible = std::bit_cast<std::int32_t>(popup_visible);
+    vector.secondary_visible = std::bit_cast<std::int32_t>(secondary_visible);
+    vectors.push_back(std::move(vector));
+  }
+  if (vectors.empty()) throw std::runtime_error("vector file is empty");
+  return vectors;
+}
+
+inline std::string hex8(std::uint32_t value) {
+  std::ostringstream output;
+  output << std::hex << std::nouppercase << std::setfill('0')
+         << std::setw(8) << value;
+  return output.str();
+}
+
+namespace detail {
+
+const Vector* active_vector = nullptr;
+std::string events;
+
+inline std::uint32_t pointer_word(const void* pointer) {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pointer));
+}
+
+inline std::int32_t __stdcall is_visible(void* window) noexcept {
+  const auto value = pointer_word(window);
+  std::int32_t result = 0;
+  if (value == active_vector->auxiliary_4b5fdc) {
+    result = active_vector->auxiliary_visible;
+  } else if (value == active_vector->popup_4b5fd8) {
+    result = active_vector->popup_visible;
+  } else if (value == active_vector->secondary_4b7508) {
+    result = active_vector->secondary_visible;
+  }
+  events += "visible:" + hex8(value) + ':' +
+            hex8(static_cast<std::uint32_t>(result)) + '/';
+  return result;
+}
+
+inline std::int32_t __stdcall show(void* window,
+                                   std::int32_t command) noexcept {
+  events += "show:" + hex8(pointer_word(window)) + ':' +
+            hex8(static_cast<std::uint32_t>(command)) + '/';
+  return 1;
+}
+
+inline std::intptr_t __stdcall send(void* window, std::uint32_t message,
+                                    std::uintptr_t w_param,
+                                    std::intptr_t l_param) noexcept {
+  events += "send:" + hex8(pointer_word(window)) + ':' + hex8(message) + ':' +
+            hex8(static_cast<std::uint32_t>(w_param)) + ':' +
+            hex8(static_cast<std::uint32_t>(l_param)) + '/';
+  return 0;
+}
+
+inline void install_callbacks() noexcept {
+  set_is_window_visible_entry(&is_visible);
+  set_show_window_entry(&show);
+  set_send_message_entry(&send);
+}
+
+}  // namespace detail
+
+inline std::string run(const Vector& vector) {
+  detail::active_vector = &vector;
+  detail::events.clear();
+  detail::install_callbacks();
+  set_auxiliary_window_handle_4b5fdc(vector.auxiliary_4b5fdc);
+  set_popup_window_handle_4b5fd8(vector.popup_4b5fd8);
+  set_secondary_window_handle_4b7508(vector.secondary_4b7508);
+  hide_auxiliary_windows_47c0e9();
+  const auto state = auxiliary_window_snapshot();
+  std::ostringstream output;
+  output << "name=" << vector.name << " aux1="
+         << hex8(static_cast<std::uint32_t>(state.auxiliary_window_4b5fdc))
+         << " popup="
+         << hex8(static_cast<std::uint32_t>(state.popup_window_4b5fd8))
+         << " secondary="
+         << hex8(static_cast<std::uint32_t>(state.secondary_window_4b7508))
+         << " events=" << detail::events;
+  return output.str();
+}
+
+}  // namespace window_state_test_support

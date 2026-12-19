@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Eight hundred sixteen of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,219
+Eight hundred seventeen of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,218
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -121,6 +121,11 @@ resize children replaced by ordered callbacks. Every row compares the returned
 old index, advanced surface count, selected slot, all sixteen width and window
 array entries, both child-call arguments and their exact order. The flag matrix
 verifies the native `0 -> 0x8000` and non-zero `-> 1` mapping.
+
+The window-state suite adds six snapshots for `0x0047C0E9`. It replaces
+`IsWindowVisible`, `ShowWindow` and `SendMessageA` with ordered callbacks and
+checks the three-window visibility gate, hide operations and the exact native
+popup-close message and command identifier.
 
 The thread-lifecycle group adds 52 native/C++ snapshots for suspended-thread
 creation, priority, exit-code polling, suspend/resume, termination, stop-flag

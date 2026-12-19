@@ -607,3 +607,16 @@ python tools\run_renderer_registration_differential.py `
   --cxx-probe build-win32\Release\renderer_registration_probe.exe `
   --output verification\renderer-registration.json
 ```
+
+The window-state suite isolates `0x0047C0E9` with six vectors. It replaces
+`IsWindowVisible`, `ShowWindow` and `SendMessageA` with ordered callbacks and
+compares all three handle globals and every event, including the native popup
+command and its non-zero visible result being treated as true:
+
+```powershell
+python tools\run_window_state_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\window_state_probe.exe `
+  --output verification\window-state.json
+```
