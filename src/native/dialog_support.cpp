@@ -9,7 +9,17 @@
 namespace caocao::native {
 namespace {
 
-std::uint8_t __cdecl unresolved_action_byte() noexcept { return 0U; }
+constexpr std::uintptr_t kDialogActionRecord = 0x004B0770U;
+
+std::uint8_t __cdecl action_record_byte_11() noexcept {
+  return record_byte_11(reinterpret_cast<const std::uint8_t*>(
+      kDialogActionRecord));
+}
+
+std::uint8_t __cdecl action_record_byte_06() noexcept {
+  return record_byte_06(reinterpret_cast<const std::uint8_t*>(
+      kDialogActionRecord));
+}
 
 void __fastcall unresolved_prepare_window(
     void*, void*, std::uint32_t, std::uint32_t,
@@ -25,8 +35,8 @@ DialogSupportDependencies dependencies = {
     &reverse_copy_u16_41edf7,
     &unresolved_prepare_window,
     &unresolved_draw_window,
-    &unresolved_action_byte,
-    &unresolved_action_byte,
+    &action_record_byte_11,
+    &action_record_byte_06,
 };
 
 std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
@@ -56,8 +66,8 @@ void reset_dialog_support_dependencies() noexcept {
       &reverse_copy_u16_41edf7,
       &unresolved_prepare_window,
       &unresolved_draw_window,
-      &unresolved_action_byte,
-      &unresolved_action_byte,
+      &action_record_byte_11,
+      &action_record_byte_06,
   };
 }
 
