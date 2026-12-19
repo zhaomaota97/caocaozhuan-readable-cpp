@@ -850,3 +850,5 @@ address	state	source	behaviour
 0x0041F2DA	differential-verified	src/native/mci_audio.cpp	Query the MCI video rectangle, center it in the client area, convert the origin to screen coordinates and place the overlay sixteen pixels below it
 0x0041F80D	differential-verified	src/native/mci_audio.cpp	Close the fixed AVI player, rebuild the surface palette and preserve the close result
 0x0041F84F	differential-verified	src/native/mci_audio.cpp	Center the fixed AVI player's overlay window for the supplied client window
+0x0041F862	differential-verified	src/native/mci_audio.cpp	Play through the fixed AVI object and game window while forwarding the index, loop, wait and keep-open policy plus one callback budget
+0x0041F88F	differential-verified	src/native/mci_audio.cpp	Play through the fixed AVI object and game window with one fixed callback activation and the supplied cleanup policy

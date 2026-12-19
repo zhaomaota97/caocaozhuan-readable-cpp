@@ -75,10 +75,11 @@ function muteNativeAudioImports() {
 
 const mciReplacement = new NativeCallback((device, message, flags, parameters) => {
   events += 'mci:' + hex8(device) + ':' + hex8(message) + ':' + hex8(flags);
-  if ((current.operation === 14 || current.operation === 15) &&
+  if ((current.operation === 14 ||
+       (current.operation >= 15 && current.operation <= 17)) &&
       message === 0x803 && !parameters.isNull()) {
     const attempt = parameters.add(0x1c).readU32();
-    const target = current.operation === 15
+    const target = current.operation >= 15
         ? current.open_success_attempt : current.clear_after_play;
     const opened = target === attempt + 1;
     if (opened) parameters.add(4).writeU32(current.device);
@@ -192,7 +193,7 @@ let currentPlayer = null;
 let tracking = false;
 let trackingThread = 0;
 function isTracking() {
-  return tracking && current.operation === 15 &&
+  return tracking && current.operation >= 15 && current.operation <= 17 &&
       Process.getCurrentThreadId() === trackingThread;
 }
 const menuLockReplacement = new NativeCallback((state) => {
@@ -294,10 +295,16 @@ const initializeAviPlayer = new NativeFunction(
 const playAvi = new NativeFunction(
     address(0x41f4bd), 'uint', ['pointer', 'pointer', 'uint', 'int', 'int',
                                'int', 'uint', 'uint'], 'thiscall');
+const playAviDefaultCallback = new NativeFunction(
+    address(0x41f862), 'void', ['uint', 'int', 'int', 'int', 'uint'],
+    'mscdecl');
+const playAviFixedCallback = new NativeFunction(
+    address(0x41f88f), 'void', ['uint', 'int', 'int', 'int'], 'mscdecl');
 keepAlive.push(queryState, pause, play, pauseWrapper, resumeWrapper,
                initializeAvi, initializeAviWrapper, initializeAviAltWrapper,
                queryPaused, seekAndPlay, closeAvi, centerAvi, closeFixedAvi,
-               centerFixedAvi, initializeAviPlayer, playAvi);
+               centerFixedAvi, initializeAviPlayer, playAvi,
+               playAviDefaultCallback, playAviFixedCallback);
 
 const rows = [];
 const player = Memory.alloc(0x20);
@@ -361,6 +368,15 @@ for (const vector of vectors) {
                      vector.play_loop, vector.play_continue,
                      vector.play_keep_open, vector.unused_argument,
                      vector.input_callback_count);
+  } else if (vector.operation === 16) {
+    currentPlayer = address(0x497a78);
+    playAviDefaultCallback(vector.notify_result, vector.play_loop,
+                           vector.play_continue, vector.play_keep_open,
+                           vector.input_callback_count);
+  } else if (vector.operation === 17) {
+    currentPlayer = address(0x497a78);
+    playAviFixedCallback(vector.notify_result, vector.play_loop,
+                         vector.play_continue, vector.play_keep_open);
   }
   else throw new Error('unsupported MCI operation');
   tracking = false;
@@ -374,7 +390,8 @@ for (const vector of vectors) {
             hex8(paletteRestoreCalls) + ':' + hex8(retryPromptCalls) + ':' +
             hex8(pumpCalls) + ':' + hex8(inputCallbackCalls) + ':' +
             hex8(motionQueryCalls);
-  const observed = vector.operation === 11 || vector.operation === 13
+  const observed = vector.operation === 11 || vector.operation === 13 ||
+          vector.operation === 16 || vector.operation === 17
       ? address(0x497a78) : player;
   rows.push('name=' + vector.name + ' result=' + hex8(result) +
             ' device=' + hex8(vector.device) +
@@ -530,6 +547,7 @@ def main():
                           '0x0041F4BD', '0x0041F6B3',
                           '0x0041F707', '0x0041F76B', '0x0041F7A1',
                           '0x0041F7FE', '0x0041F80D', '0x0041F84F',
+                          '0x0041F862', '0x0041F88F',
                           '0x0041F8BA', '0x0041F8C9'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} MCI-audio snapshots match')

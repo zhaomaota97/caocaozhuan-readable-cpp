@@ -112,7 +112,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
       vector.hook = parse_hex(hook);
       vector.overlay = parse_hex(overlay);
     }
-    if (vector.operation == 15U) {
+    if (vector.operation >= 15U && vector.operation <= 17U) {
       row >> std::hex >> vector.open_success_attempt >> vector.play_loop >>
           vector.play_continue >> vector.play_keep_open >>
           vector.retry_result >> vector.unused_argument >>
@@ -290,11 +290,11 @@ inline std::uint32_t __stdcall send_command(
             hex8(static_cast<std::uint32_t>(flags));
   if (parameters != nullptr) {
     auto* words = static_cast<std::uint32_t*>(parameters);
-    if ((current->operation == 14U || current->operation == 15U) &&
-        message == 0x0803U) {
+    if ((current->operation == 14U || current->operation >= 15U) &&
+        current->operation <= 17U && message == 0x0803U) {
       const auto attempt = *reinterpret_cast<const std::uint32_t*>(
           static_cast<const char*>(parameters) + 0x1c);
-      const auto target = current->operation == 15U
+      const auto target = current->operation >= 15U
           ? current->open_success_attempt : current->clear_after_play;
       const bool opened = target == attempt + 1U;
       if (opened) words[1] = current->device;
@@ -471,6 +471,25 @@ inline std::string run(const Vector& vector) {
               static_cast<std::uintptr_t>(vector.window)),
           detail::test_avi_path);
       break;
+    case 16:
+      detail::current_player = reinterpret_cast<std::uint32_t*>(
+          fixed_string_state_497a78().data());
+      play_avi_default_callback_41f862(
+          static_cast<std::uint16_t>(vector.notify_result),
+          static_cast<std::int32_t>(vector.play_loop),
+          static_cast<std::int32_t>(vector.play_continue),
+          static_cast<std::int32_t>(vector.play_keep_open),
+          vector.input_callback_count);
+      break;
+    case 17:
+      detail::current_player = reinterpret_cast<std::uint32_t*>(
+          fixed_string_state_497a78().data());
+      play_avi_fixed_callback_41f88f(
+          static_cast<std::uint16_t>(vector.notify_result),
+          static_cast<std::int32_t>(vector.play_loop),
+          static_cast<std::int32_t>(vector.play_continue),
+          static_cast<std::int32_t>(vector.play_keep_open));
+      break;
     case 15:
       result = play_avi_41f4bd(
           &player, reinterpret_cast<void*>(
@@ -522,7 +541,8 @@ inline std::string run(const Vector& vector) {
   detail::events += hex8(detail::motion_query_calls);
 
   std::ostringstream output;
-  const auto* observed = vector.operation == 11U || vector.operation == 13U
+  const auto* observed = vector.operation == 11U || vector.operation == 13U ||
+          vector.operation == 16U || vector.operation == 17U
       ? fixed_string_state_497a78().data() : reinterpret_cast<const std::uint8_t*>(
           player.data());
   const auto* object = reinterpret_cast<const std::uint32_t*>(observed);

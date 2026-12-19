@@ -351,6 +351,24 @@ std::uint32_t play_avi_41f4bd(
   }
 }
 
+void play_avi_default_callback_41f862(
+    std::uint16_t index, std::int32_t loop, std::int32_t wait_for_change,
+    std::int32_t keep_open, std::uint32_t callback_count) noexcept {
+  (void)play_avi_41f4bd(
+      fixed_string_state_497a78().data(),
+      reinterpret_cast<void*>(game_window_handle_4b6a68()), index, loop,
+      wait_for_change, keep_open, 0U, callback_count);
+}
+
+void play_avi_fixed_callback_41f88f(
+    std::uint16_t index, std::int32_t loop, std::int32_t wait_for_change,
+    std::int32_t keep_open) noexcept {
+  (void)play_avi_41f4bd(
+      fixed_string_state_497a78().data(),
+      reinterpret_cast<void*>(game_window_handle_4b6a68()), index, loop,
+      wait_for_change, keep_open, 1U, 0U);
+}
+
 std::uint32_t initialize_avi_device_41f7fe() noexcept {
   return initialize_avi_device_41f072();
 }

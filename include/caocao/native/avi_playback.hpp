@@ -37,5 +37,11 @@ std::uint32_t play_avi_41f4bd(
     void* player, void* window, std::uint16_t index, std::int32_t loop,
     std::int32_t wait_for_change, std::int32_t keep_open,
     std::uint32_t unused, std::uint32_t callback_count) noexcept;
+void play_avi_default_callback_41f862(
+    std::uint16_t index, std::int32_t loop, std::int32_t wait_for_change,
+    std::int32_t keep_open, std::uint32_t callback_count) noexcept;
+void play_avi_fixed_callback_41f88f(
+    std::uint16_t index, std::int32_t loop, std::int32_t wait_for_change,
+    std::int32_t keep_open) noexcept;
 
 }  // namespace caocao::native
