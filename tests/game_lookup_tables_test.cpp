@@ -44,6 +44,8 @@ int main() {
   expect_equal(find_state_slot_426efe(0x11), 3);
   expect_equal(find_state_slot_426efe(0x10011U), 3);
   expect_equal(find_state_slot_426efe(0x12), 15);
+  query_state_slot_sentinel_42702e();
+  expect_equal(find_state_slot_426efe(0x11), 3);
 
   expect_equal(find_dword_table_index_479694(0), 0);
   expect_equal(find_dword_table_index_479694(0x11223344U), 0xffffU);
@@ -66,6 +68,8 @@ int main() {
   expect_equal(font_attribute_test_482f90(12, 0, 0), 0);
   set_differential_global_value(0x004bcdf0U + 6U, 0x00000200U);
   expect_equal(font_attribute_test_482f90(14, 0, 2), 1);
+  test_low_font_attribute_482f70(7);
+  test_low_font_attribute_482f70(0x12345607U);
 
   expect_equal(initialization_block_pointer_offset_40af14(0), 0x00086430U);
   expect_equal(initialization_block_pointer_offset_40af14(1), 0x00086438U);

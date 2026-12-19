@@ -5,6 +5,18 @@
 
 namespace caocao::native {
 
+struct WrapperGlobalSnapshot {
+  std::array<std::uint8_t, 0x04> state_4ac538;
+  std::array<std::uint8_t, 0x04> state_4ac640;
+  std::array<std::uint8_t, 0x24> window_state_4b69b8;
+  std::array<std::uint8_t, 0x0c> field_state_4b6028;
+  std::array<std::uint8_t, 0x11> zero_state_496f38;
+  std::array<std::uint8_t, 0x18> string_state_497a78;
+  std::array<std::uint8_t, 0x40> surface_state_497aa0;
+  std::array<std::uint8_t, 0x40> surface_state_497fb0;
+  std::array<std::uint8_t, 0x02> state_4b3d08;
+};
+
 void* clear_six_stride_and_return_4731ec(void* object) noexcept;
 void clear_fixed_six_stride_473160() noexcept;
 void* clear_fixed_six_stride_47316a() noexcept;
@@ -24,5 +36,25 @@ void* set_word_ffff_and_clear_byte_42b4b0(void* object) noexcept;
 void query_word_bit_44f860(const void* object, std::uint32_t value) noexcept;
 void query_word_bit_44f7d0(const void* object, std::uint32_t value) noexcept;
 std::uint32_t small_record_entry_40beb8(std::uint32_t index) noexcept;
+void clear_fixed_u32_4ac538_42b401() noexcept;
+void clear_fixed_u32_4ac640_42b440() noexcept;
+void initialize_fixed_window_47435f() noexcept;
+void initialize_fixed_fields_45f89e() noexcept;
+void exchange_u32_4036a0(void* object, std::uint32_t value) noexcept;
+void dispatch_vtable_38_472b60(void* object, std::uint32_t argument) noexcept;
+std::uint32_t optional_callback_480580() noexcept;
+using Callback480580 = void (*)() noexcept;
+void set_callback_480580(Callback480580 callback) noexcept;
+void seed_differential_wrapper_global_state(
+    std::uint32_t function_address) noexcept;
+WrapperGlobalSnapshot wrapper_global_state_snapshot() noexcept;
+void initialize_fixed_zero_state_41957f() noexcept;
+void initialize_fixed_string_state_41ef4f() noexcept;
+void initialize_fixed_surface_497aa0_41ef8e() noexcept;
+void initialize_fixed_surface_497fb0_425b7f() noexcept;
+void* identity_object_418aa0(void* object) noexcept;
+void match_fixed_string_state_41f838(std::uint32_t first,
+                                     std::uint32_t second) noexcept;
+void conditionally_store_seven_449cd2() noexcept;
 
 }  // namespace caocao::native

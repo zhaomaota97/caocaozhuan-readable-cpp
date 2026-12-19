@@ -1,34 +1,70 @@
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <iostream>
+#include <source_location>
 
 namespace {
 
-std::uint32_t load_u32(const std::array<std::uint8_t, 0x4000>& object,
+template <std::size_t Size>
+std::uint32_t load_u32(const std::array<std::uint8_t, Size>& object,
                        std::size_t offset) {
   std::uint32_t value = 0;
   std::memcpy(&value, object.data() + offset, sizeof(value));
   return value;
 }
 
-void expect_equal(std::uint32_t actual, std::uint32_t expected) {
-  if (actual != expected) std::abort();
+void expect_equal(std::uint32_t actual, std::uint32_t expected,
+                  const std::source_location& location =
+                      std::source_location::current()) {
+  if (actual != expected) {
+    std::cerr << location.line() << std::endl << expected << std::endl
+              << actual << std::endl;
+    std::abort();
+  }
 }
 
 void expect_byte(const std::array<std::uint8_t, 0x4000>& object,
-                 std::size_t offset, std::uint8_t expected) {
-  if (object[offset] != expected) std::abort();
+                 std::size_t offset, std::uint8_t expected,
+                 const std::source_location& location =
+                     std::source_location::current()) {
+  if (object[offset] != expected) {
+    std::cerr << location.line() << std::endl << offset << std::endl
+              << static_cast<unsigned>(expected) << std::endl
+              << static_cast<unsigned>(object[offset]) << std::endl;
+    std::abort();
+  }
 }
+
+std::uint32_t callback_count_480580 = 0;
+
+void callback_480580() noexcept { ++callback_count_480580; }
+
+#if defined(_M_IX86)
+__declspec(naked) void store_argument_38() {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [ecx + 0x38], eax
+    ret 4
+  }
+}
+#else
+void store_argument_38(void* object, std::uint32_t argument) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x38, &argument,
+              sizeof(argument));
+}
+#endif
 
 }  // namespace
 
 int main() {
   using namespace caocao::native;
 
-  std::array<std::uint8_t, 0x4000> object{};
+  alignas(4) std::array<std::uint8_t, 0x4000> object{};
 
   object.fill(0xcc);
   if (clear_six_stride_and_return_4731ec(object.data()) != object.data()) {
@@ -115,5 +151,123 @@ int main() {
   expect_equal(small_record_entry_40beb8(0x67), 0x004a1140U + 0x67U * 0x19U);
   expect_equal(small_record_entry_40beb8(0x68), 0);
   expect_equal(small_record_entry_40beb8(0x167), 0);
+
+  seed_differential_wrapper_global_state(0x0042b401U);
+  clear_fixed_u32_4ac538_42b401();
+  auto globals = wrapper_global_state_snapshot();
+  for (const std::uint8_t byte : globals.state_4ac538) expect_equal(byte, 0);
+
+  seed_differential_wrapper_global_state(0x0042b440U);
+  clear_fixed_u32_4ac640_42b440();
+  globals = wrapper_global_state_snapshot();
+  for (const std::uint8_t byte : globals.state_4ac640) expect_equal(byte, 0);
+
+  seed_differential_wrapper_global_state(0x0047435fU);
+  initialize_fixed_window_47435f();
+  globals = wrapper_global_state_snapshot();
+  expect_equal(load_u32(globals.window_state_4b69b8, 0x00), 1);
+  expect_equal(load_u32(globals.window_state_4b69b8, 0x04), 0xffffffffU);
+  expect_equal(globals.window_state_4b69b8[0x08], 0x44);
+  expect_equal(globals.window_state_4b69b8[0x09],
+               static_cast<std::uint8_t>(9U * 13U + 0x41U));
+  expect_equal(load_u32(globals.window_state_4b69b8, 0x0c), 0);
+  expect_equal(load_u32(globals.window_state_4b69b8, 0x10), 0);
+  expect_equal(load_u32(globals.window_state_4b69b8, 0x20), 0xffffU);
+  expect_equal(globals.window_state_4b69b8[0x22], 0);
+  expect_equal(globals.window_state_4b69b8[0x23], 0);
+
+  seed_differential_wrapper_global_state(0x0045f89eU);
+  initialize_fixed_fields_45f89e();
+  globals = wrapper_global_state_snapshot();
+  expect_equal(load_u32(globals.field_state_4b6028, 0x00), 0);
+  expect_equal(load_u32(globals.field_state_4b6028, 0x04), 0);
+  expect_equal(load_u32(globals.field_state_4b6028, 0x08), 1);
+
+  object.fill(0);
+  const std::uint32_t initial_value = 0xaabbccddU;
+  std::memcpy(object.data(), &initial_value, sizeof(initial_value));
+  exchange_u32_4036a0(object.data(), 0x11223344U);
+  expect_equal(load_u32(object, 0), 0x11223344U);
+
+  alignas(4) std::array<std::uint8_t, 0x40> vtable{};
+  const auto method = reinterpret_cast<std::uintptr_t>(&store_argument_38);
+  std::memcpy(vtable.data() + 0x38, &method, sizeof(method));
+  const auto vtable_address = reinterpret_cast<std::uintptr_t>(vtable.data());
+  std::memcpy(object.data(), &vtable_address, sizeof(vtable_address));
+  dispatch_vtable_38_472b60(object.data(), 0x89abcdefU);
+  expect_equal(load_u32(object, 0x38), 0x89abcdefU);
+
+  callback_count_480580 = 0;
+  set_callback_480580(nullptr);
+  expect_equal(optional_callback_480580(), 1);
+  expect_equal(callback_count_480580, 0);
+  set_callback_480580(&callback_480580);
+  expect_equal(optional_callback_480580(), 1);
+  expect_equal(callback_count_480580, 1);
+  set_callback_480580(nullptr);
+
+  seed_differential_wrapper_global_state(0x0041957fU);
+  initialize_fixed_zero_state_41957f();
+  globals = wrapper_global_state_snapshot();
+  for (const std::uint8_t byte : globals.zero_state_496f38) {
+    expect_equal(byte, 0);
+  }
+
+  seed_differential_wrapper_global_state(0x0041ef4fU);
+  initialize_fixed_string_state_41ef4f();
+  globals = wrapper_global_state_snapshot();
+  expect_equal(globals.string_state_497a78[0x0f],
+               static_cast<std::uint8_t>(0x0fU * 13U + 0x41U));
+  for (std::size_t offset = 0x10; offset < 0x18; ++offset) {
+    expect_equal(globals.string_state_497a78[offset], 0);
+  }
+
+  seed_differential_wrapper_global_state(0x0041f838U);
+  set_differential_global_value(0x00497ae0U, 0x1234U);
+  match_fixed_string_state_41f838(1, 0x1234U);
+  globals = wrapper_global_state_snapshot();
+  expect_equal(load_u32(globals.string_state_497a78, 0x14), 0);
+  seed_differential_wrapper_global_state(0x0041f838U);
+  const auto unmatched_globals = wrapper_global_state_snapshot();
+  match_fixed_string_state_41f838(2, 0x1234U);
+  globals = wrapper_global_state_snapshot();
+  expect_equal(load_u32(globals.string_state_497a78, 0x14),
+               load_u32(unmatched_globals.string_state_497a78, 0x14));
+
+  seed_differential_wrapper_global_state(0x0041ef8eU);
+  initialize_fixed_surface_497aa0_41ef8e();
+  globals = wrapper_global_state_snapshot();
+  expect_equal(load_u32(globals.surface_state_497aa0, 0x10), 0x140U);
+  expect_equal(load_u32(globals.surface_state_497aa0, 0x14), 0xf0U);
+  expect_equal(load_u32(globals.surface_state_497aa0, 0x18), 0x140U);
+  expect_equal(load_u32(globals.surface_state_497aa0, 0x1c), 0xf0U);
+  expect_equal(load_u32(globals.surface_state_497aa0, 0x20), 0);
+  expect_equal(load_u32(globals.surface_state_497aa0, 0x3c), 0);
+  expect_equal(globals.surface_state_497aa0[0x07],
+               static_cast<std::uint8_t>(7U * 13U + 0x41U));
+
+  seed_differential_wrapper_global_state(0x00425b7fU);
+  initialize_fixed_surface_497fb0_425b7f();
+  globals = wrapper_global_state_snapshot();
+  expect_equal(load_u32(globals.surface_state_497fb0, 0x18), 0x140U);
+  expect_equal(load_u32(globals.surface_state_497fb0, 0x1c), 0xf0U);
+
+  object.fill(0xcc);
+  if (identity_object_418aa0(object.data()) != object.data()) std::abort();
+  expect_byte(object, 0, 0xcc);
+  expect_byte(object, 4, 0xcc);
+
+  seed_differential_wrapper_global_state(0x00449cd2U);
+  set_differential_global_value(0x004ac63cU, 3U);
+  conditionally_store_seven_449cd2();
+  globals = wrapper_global_state_snapshot();
+  expect_equal(globals.state_4b3d08[0],
+               static_cast<std::uint8_t>(0x41U));
+  expect_equal(globals.state_4b3d08[1], 7U);
+  seed_differential_wrapper_global_state(0x00449cd2U);
+  set_differential_global_value(0x004ac63cU, 2U);
+  conditionally_store_seven_449cd2();
+  globals = wrapper_global_state_snapshot();
+  expect_equal(globals.state_4b3d08[1], 0x4eU);
   return 0;
 }

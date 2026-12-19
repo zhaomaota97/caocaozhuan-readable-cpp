@@ -2084,3 +2084,22 @@ nested-band-below-two-40c74c-2	0x0040C74C									1	0x00000011	0xAABBCC12
 nested-early-flag-40c76e-ok	0x0040C76E									1	0x00000011	0xAABBCC11																																									
 nested-early-flag-40c76e-clear	0x0040C76E									1	0x00000011	0xAABBCC10																																									
 nested-early-flag-40c76e-late	0x0040C76E									1	0x00000011	0xAABBCC12																																									
+clear-fixed-u32-4ac538-42b401	0x0042B401	0	0	0
+clear-fixed-u32-4ac640-42b440	0x0042B440	0	0	0
+initialize-fixed-window-47435f	0x0047435F	0	0	0
+initialize-fixed-fields-45f89e	0x0045F89E	0	0	0
+font-attribute-482f70	0x00482F70	0x12345607	0	0
+state-sentinel-42702e	0x0042702E	0	0	0
+atomic-exchange-4036a0	0x004036A0	0x11223344	0	0	0	0	0	0	0	1	0	0xA1B2C3D4
+vtable-dispatch-472b60	0x00472B60	0x89ABCDEF	0	0
+optional-callback-480580	0x00480580	0	0	0
+reset-status-413652	0x00413652	0	0	0
+clear-fixed-zero-41957f	0x0041957F	0	0	0
+initialize-fixed-string-41ef4f	0x0041EF4F	0	0	0
+initialize-surface-497aa0-41ef8e	0x0041EF8E	0	0	0
+initialize-surface-497fb0-425b7f	0x00425B7F	0	0	0
+identity-object-418aa0	0x00418AA0	0	0	0
+match-fixed-string-41f838	0x0041F838	0x1	0x1234	0	0	0	0	0	0	0	0	0	0x00497AE0	0x1234
+no-match-fixed-string-41f838	0x0041F838	0x2	0x1234	0	0	0	0	0	0	0	0	0	0x00497AE0	0x1234
+store-seven-449cd2	0x00449CD2	0	0	0	0	0	0	0	0	0	0	0	0x004AC63C	0x3
+preserve-449cd2	0x00449CD2	0	0	0	0	0	0	0	0	0	0	0	0x004AC63C	0x2

@@ -32,6 +32,16 @@ int main() {
     check(state.objects_49cf68[offset + 0x2e], 0U);
   }
 
+  seed_differential_game_status_state(0x00426bd5U, 0U);
+  check(reset_game_status_return_one_413652(), 1U);
+  state = game_status_snapshot();
+  for (std::size_t index = 0; index < 0x80; ++index) {
+    const auto offset = index * 0x40;
+    check(state.objects_49cf68[offset + 0x10], 0U);
+    check(state.objects_49cf68[offset + 0x28], 0U);
+    check(state.objects_49cf68[offset + 0x2e], 0U);
+  }
+
   seed_differential_game_status_state(0x00426c32U, 0U);
   reset_game_status_426c32();
   state = game_status_snapshot();

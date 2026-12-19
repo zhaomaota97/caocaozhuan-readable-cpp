@@ -49,6 +49,7 @@ CALL_SPECS = {
     0x0041C3B0: (False, 0, 0, U8),
     0x004758A0: (True, 3, 12, U32),
     0x004805C9: (False, 0, 0, U32),
+    0x00480580: (False, 0, 0, U32),
     0x00480612: (False, 0, 0, U32),
     0x0048061D: (False, 0, 0, U32),
     0x0047F96C: (False, 2, 8, U32),
@@ -208,7 +209,9 @@ CALL_SPECS = {
     0x004731EC: (True, 0, 0, PTR_OFFSET),
     0x0044F940: (True, 0, 0, PTR_OFFSET),
     0x004032B0: (True, 0, 0, PTR_OFFSET),
+    0x004036A0: (True, 1, 4, V),
     0x00418AC0: (True, 0, 0, PTR_OFFSET),
+    0x00418AA0: (True, 0, 0, PTR_OFFSET),
     0x00425A90: (True, 0, 0, PTR_OFFSET),
     0x00406580: (True, 0, 0, PTR_OFFSET),
     0x0042B4B0: (True, 0, 0, PTR_OFFSET),
@@ -237,6 +240,17 @@ CALL_SPECS = {
     0x00435169: (False, 0, 0, V),
     0x00449ACF: (False, 0, 0, V),
     0x0047439E: (False, 0, 0, V),
+    0x0047435F: (False, 0, 0, V),
+    0x0045F89E: (False, 0, 0, V),
+    0x0042B401: (False, 0, 0, V),
+    0x0042B440: (False, 0, 0, V),
+    0x00413652: (False, 0, 0, U32),
+    0x0041957F: (False, 0, 0, V),
+    0x0041EF4F: (False, 0, 0, V),
+    0x0041EF8E: (False, 0, 0, V),
+    0x00425B7F: (False, 0, 0, V),
+    0x0041F838: (False, 2, 0, V),
+    0x00449CD2: (False, 0, 0, V),
     0x0041C4D0: (False, 0, 0, V),
     0x0041C4DA: (False, 0, 0, V),
     0x0041DD50: (True, 0, 0, PTR_OFFSET),
@@ -612,6 +626,7 @@ CALL_SPECS = {
     0x0043E410: (True, 0, 0, PTR_OFFSET),
     0x00472940: (True, 0, 0, PTR_OFFSET),
     0x00472B40: (True, 0, 0, PTR_OFFSET),
+    0x00472B60: (True, 1, 4, V),
     0x00472ED0: (True, 0, 0, PTR_OFFSET),
     0x00473030: (True, 0, 0, PTR_OFFSET),
     0x00473060: (True, 0, 0, PTR_OFFSET),
@@ -621,8 +636,10 @@ CALL_SPECS = {
     0x00462650: (True, 2, 8, U32),
     0x004269A5: (False, 2, 0, U16),
     0x00426EFE: (False, 1, 0, U16),
+    0x0042702E: (False, 0, 0, V),
     0x00479694: (False, 1, 0, U16),
     0x00482F90: (False, 3, 0, U32),
+    0x00482F70: (False, 1, 0, V),
     0x0040AF14: (False, 1, 0, PTR_MODULE_OFFSET),
 }
 
@@ -805,7 +822,7 @@ let paletteGroupInitialized = false;
 
 function seedGameStatus(vector) {
   if (vector.address !== 0x426F52 && vector.address !== 0x426BD5 &&
-      vector.address !== 0x426C32) return;
+      vector.address !== 0x426C32 && vector.address !== 0x413652) return;
   const state = moduleBase.add(0x49EFB0 - 0x400000);
   const ages = moduleBase.add(0x498060 - 0x400000);
   const objects = moduleBase.add(0x49CF68 - 0x400000);
@@ -845,10 +862,32 @@ function seedGameStatus(vector) {
   moduleBase.add(0x49CEE4 - 0x400000).writeU16(0x1234);
 }
 
+function seedWrapperGlobalState(address) {
+  const ranges = {
+    0x42B401: [0x4AC538, 4],
+    0x42B440: [0x4AC640, 4],
+    0x47435F: [0x4B69B8, 0x24],
+    0x45F89E: [0x4B6028, 0x0C],
+    0x41957F: [0x496F38, 0x11],
+    0x41EF4F: [0x497A78, 0x18],
+    0x41F838: [0x497A78, 0x18],
+    0x41EF8E: [0x497AA0, 0x40],
+    0x425B7F: [0x497FB0, 0x40],
+    0x449CD2: [0x4B3D08, 0x02],
+  };
+  const range = ranges[address];
+  if (!range) return;
+  for (let index = 0; index < range[1]; index++) {
+    moduleBase.add(range[0] - 0x400000 + index)
+        .writeU8((index * 13 + 0x41) & 0xFF);
+  }
+}
+
 function snapshot(vector) {
   const spec = specs[vector.address];
   if (!spec) throw new Error('missing native wrapper');
   seedGameStatus(vector);
+  seedWrapperGlobalState(vector.address);
   if (!paletteGroupInitialized && vector.case.startsWith('palette-')) {
     for (let address = 0x4BD060; address < 0x4BD120; address += 4) {
       moduleBase.add(address - 0x400000).writeU32(0);
@@ -865,6 +904,26 @@ function snapshot(vector) {
   }
   if (vector.object_edit2_enabled !== 0) {
     object.add(vector.object_edit2_offset).writeU32(vector.object_edit2_value);
+  }
+  if (vector.address === 0x472B60) {
+    const vtable = Memory.alloc(0x40);
+    const stub = Memory.alloc(Process.pageSize);
+    stub.writeByteArray([0x8B, 0x44, 0x24, 0x04, 0x89, 0x41, 0x38,
+                         0xC2, 0x04, 0x00]);
+    Memory.protect(stub, Process.pageSize, 'rwx');
+    vtable.add(0x38).writePointer(stub);
+    object.writePointer(vtable);
+  }
+  if (vector.address === 0x480580) {
+    const counter = Memory.alloc(4);
+    counter.writeU32(0);
+    const callback = Memory.alloc(Process.pageSize);
+    callback.writeByteArray([0xFF, 0x05]);
+    callback.add(2).writeU32(counter.toUInt32());
+    callback.add(6).writeU8(0xC3);
+    Memory.protect(callback, Process.pageSize, 'rwx');
+    moduleBase.add(0x4BCBF0 - 0x400000).writePointer(callback);
+    vector.callbackCounter = counter;
   }
   if (vector.address === 0x462650) {
     if (vector.argument2 === 1) {
@@ -973,6 +1032,9 @@ function snapshot(vector) {
     object.writeU64(0);
     object.add(4).writeU32(0);
   }
+  if (vector.address === 0x472B60) {
+    object.writeU32(0);
+  }
   let indirectArgument0OffsetAfterCall = 0xFFFFFFFF;
   if (hasIndirectArgument0) {
     const pointerAfter = argumentBuffers[0].readU32();
@@ -1061,6 +1123,23 @@ function snapshot(vector) {
   for (let index = 0; index < 0x4A; index++) {
     memory += moduleBase.add(0x492F38 - 0x400000 + index).readU8()
         .toString(16).padStart(2, '0');
+  }
+  if ([0x42B401, 0x42B440, 0x47435F, 0x45F89E, 0x41957F, 0x41EF4F,
+       0x41F838, 0x41EF8E, 0x425B7F, 0x449CD2].includes(vector.address)) {
+    for (const [base, size] of [[0x4AC538, 4], [0x4AC640, 4],
+                                [0x4B69B8, 0x24], [0x4B6028, 0x0C],
+                                [0x496F38, 0x11], [0x497A78, 0x18],
+                                [0x497AA0, 0x40], [0x497FB0, 0x40],
+                                [0x4B3D08, 0x02]]) {
+      for (let index = 0; index < size; index++) {
+        memory += moduleBase.add(base - 0x400000 + index).readU8()
+            .toString(16).padStart(2, '0');
+      }
+    }
+  }
+  if (vector.address === 0x480580) {
+    memory += hex8(vector.callbackCounter.readU32());
+    moduleBase.add(0x4BCBF0 - 0x400000).writeU32(0);
   }
   for (const address of [0x4BC01C, 0x4BC020, 0x4BC024]) {
     memory += hex8(moduleBase.add(address - 0x400000).readU32());
@@ -1152,7 +1231,7 @@ function snapshot(vector) {
     }
   }
   if (vector.address === 0x426F52 || vector.address === 0x426BD5 ||
-      vector.address === 0x426C32) {
+      vector.address === 0x426C32 || vector.address === 0x413652) {
     for (let index = 0; index < 15; index++) {
       memory += moduleBase.add(0x49EFB0 - 0x400000 + index).readU8()
           .toString(16).padStart(2, '0');

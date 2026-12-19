@@ -56,6 +56,11 @@ void reset_game_status_426c32() noexcept {
   selected_word_49cee4 = 0xffffU;
 }
 
+std::uint32_t reset_game_status_return_one_413652() noexcept {
+  reset_game_status_objects_426bd5();
+  return 1U;
+}
+
 GameStatusSnapshot game_status_snapshot() noexcept {
   return {state_bytes_49efb0, age_bytes_498060, objects_49cf68,
           selected_word_49cee4};

@@ -653,3 +653,20 @@ address	state	source	behaviour
 0x004036EA	differential-verified	src/native/wrapper_helpers.cpp	Query identity at fixed object 0x4927F0 plus offset 0x425
 0x0041FEB0	differential-verified	src/native/wrapper_helpers.cpp	Call the fixed 0x497AF8 identity wrapper
 0x0041FEBA	differential-verified	src/native/wrapper_helpers.cpp	Query identity at fixed object 0x497AF8 plus offset 0x2CB
+0x004036A0	differential-verified	src/native/wrapper_helpers.cpp	Atomically exchange the 32-bit word at the this pointer and discard the old value
+0x0042702E	differential-verified	src/native/game_lookup_tables.cpp	Query the state table for the 0xFF sentinel and discard the returned slot
+0x0042B401	differential-verified	src/native/wrapper_helpers.cpp	Clear the first 32-bit word of the fixed object at 0x4AC538
+0x0042B440	differential-verified	src/native/wrapper_helpers.cpp	Clear the first 32-bit word of the fixed object at 0x4AC640
+0x0047435F	differential-verified	src/native/wrapper_helpers.cpp	Initialize the fixed window state at 0x4B69B8
+0x0045F89E	differential-verified	src/native/wrapper_helpers.cpp	Initialize the fixed three-field state at 0x4B6028
+0x00472B60	differential-verified	src/native/wrapper_helpers.cpp	Forward the argument through the virtual method at vtable offset 0x38
+0x00480580	differential-verified	src/native/wrapper_helpers.cpp	Call the optional global callback at 0x4BCBF0 and return one
+0x00482F70	differential-verified	src/native/game_lookup_tables.cpp	Test the low indexed font attribute byte with mask zero and required bits 0x04
+0x00413652	differential-verified	src/native/game_status.cpp	Reset the status object and return one
+0x0041957F	differential-verified	src/native/wrapper_helpers.cpp	Initialize the fixed zero state at 0x496F38
+0x0041EF4F	differential-verified	src/native/wrapper_helpers.cpp	Clear the fixed string state at 0x497A78
+0x0041EF8E	differential-verified	src/native/wrapper_helpers.cpp	Initialize the fixed surface at 0x497AA0
+0x00425B7F	differential-verified	src/native/wrapper_helpers.cpp	Initialize the fixed surface at 0x497FB0
+0x00418AA0	differential-verified	src/native/wrapper_helpers.cpp	Identity wrapper for object offset four
+0x0041F838	differential-verified	src/native/wrapper_helpers.cpp	Match one and the global word against the fixed string at 0x497A78
+0x00449CD2	differential-verified	src/native/wrapper_helpers.cpp	Write seven into 0x4B3D08 when the global byte at 0x4AC63C equals three

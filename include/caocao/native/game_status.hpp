@@ -15,6 +15,7 @@ struct GameStatusSnapshot {
 void age_game_status_slots_426f52(std::uint32_t target_slot) noexcept;
 void reset_game_status_objects_426bd5() noexcept;
 void reset_game_status_426c32() noexcept;
+std::uint32_t reset_game_status_return_one_413652() noexcept;
 
 GameStatusSnapshot game_status_snapshot() noexcept;
 void set_differential_game_status_value(std::uint32_t address,
