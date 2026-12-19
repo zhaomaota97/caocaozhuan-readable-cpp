@@ -1,5 +1,6 @@
 ﻿#include <caocao/native/trivial_calls.hpp>
 
+#include <algorithm>
 #include <array>
 #include <caocao/native/character_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -204,9 +205,11 @@ std::vector<Vector> load_vectors(const char* path) {
 
 std::uint32_t callback_count_480580 = 0;
 std::uint32_t callback_count_403380 = 0;
+std::uint32_t callback_count_481720 = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
+void callback_481720() noexcept { ++callback_count_481720; }
 
 #if defined(_M_IX86)
 __declspec(naked) void store_argument_38() {
@@ -1587,6 +1590,24 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           vector.argument0, vector.argument1,
           static_cast<std::int32_t>(vector.argument2), &callback_403380);
       return {address, kVoid, 0};
+    case 0x00481720: {
+      static constexpr std::array<StartupCallback481720, 4> callbacks = {
+          &callback_481720, &callback_481720,
+          &callback_481720, &callback_481720};
+      std::memcpy(argument_buffers[0], callbacks.data(), sizeof(callbacks));
+      const std::array<std::size_t, 3> range_ends = {16, 8, 0};
+      const auto range_end = vector.argument2 < range_ends.size()
+                                 ? range_ends[vector.argument2]
+                                 : 0;
+      callback_count_481720 = 0;
+      invoke_startup_callback_range_481720(
+          reinterpret_cast<const StartupCallback481720*>(
+              argument_buffers[0]),
+          reinterpret_cast<const StartupCallback481720*>(
+              static_cast<std::uint8_t*>(argument_buffers[0]) + range_end));
+      std::memset(argument_buffers[0], 0, 16);
+      return {address, kVoid, 0};
+    }
     case 0x0040E2C0:
       dispatch_vtable_04_args3_40e2c0(
           self, vector.argument0, vector.argument1, vector.argument2);
@@ -1901,6 +1922,9 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x00403380U) {
       std::cout << std::setw(8) << callback_count_403380;
+    }
+    if (vector.address == 0x00481720U) {
+      std::cout << std::setw(8) << callback_count_481720;
     }
     const auto queue = caocao::native::input_queue_state_snapshot();
     std::cout << std::setw(8) << queue.count;

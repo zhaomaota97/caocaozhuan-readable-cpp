@@ -2114,3 +2114,6 @@ query-selector-four-41def0	0x0041DEF0	1	0	0
 query-selector-three-41df30	0x0041DF30	0	0	0
 format-signed-4758d0	0x004758D0	0xFFFFFFFF	0	0xA	0	0	0	0x10
 initialize-selector-word-42aa80	0x0042AA80	0	0	0
+startup-callback-full-range-481720	0x00481720	0	0	0	0	0	0x10
+startup-callback-partial-range-481720	0x00481720	0	0	1	0	0	0x10
+startup-callback-empty-range-481720	0x00481720	0	0	2	0	0	0x10

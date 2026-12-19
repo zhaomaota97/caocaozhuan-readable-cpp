@@ -44,6 +44,7 @@
 | `0x00480061` | Format and truncate a string field with native width and alignment rules | `write_string_field_480061` | `differential-verified` |
 | `0x00480138` | Dispatch native `%` message formatting to numeric and string field helpers | `format_message_480138` | `differential-verified` |
 | `0x004819E0` | Move overlapping bytes and return the destination | `move_bytes_4819e0` | `differential-verified` |
+| `0x00481720` | Invoke each non-null function pointer in the unsigned half-open callback range | `invoke_startup_callback_range_481720` | `differential-verified` |
 | `0x004807F0` | Move overlapping bytes and return the destination | `move_bytes_4807f0` | `differential-verified` |
 | `0x0040B900` | Write the low argument byte to global byte `0x4AC63C` | `write_global_byte_4ac63c_40b900` | `differential-verified` |
 | `0x0040B922` | Test whether global byte `0x4AC63C` equals three | `global_byte_4ac63c_equals_3_40b922` | `differential-verified` |

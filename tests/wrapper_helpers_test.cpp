@@ -42,9 +42,11 @@ void expect_byte(const std::array<std::uint8_t, 0x4000>& object,
 
 std::uint32_t callback_count_480580 = 0;
 std::uint32_t callback_count_403380 = 0;
+std::uint32_t callback_count_481720 = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
+void callback_481720() noexcept { ++callback_count_481720; }
 
 #if defined(_M_IX86)
 __declspec(naked) void store_argument_38() {
@@ -259,6 +261,21 @@ int main() {
   repeat_callback_403380(0x11223344U, 0x55667788U, 3,
                          &callback_403380);
   expect_equal(callback_count_403380, 3);
+
+  const std::array<StartupCallback481720, 4> startup_callbacks = {
+      &callback_481720, nullptr, &callback_481720, &callback_481720};
+  callback_count_481720 = 0;
+  invoke_startup_callback_range_481720(
+      startup_callbacks.data(), startup_callbacks.data());
+  expect_equal(callback_count_481720, 0);
+  callback_count_481720 = 0;
+  invoke_startup_callback_range_481720(
+      startup_callbacks.data(), startup_callbacks.data() + 2);
+  expect_equal(callback_count_481720, 1);
+  callback_count_481720 = 0;
+  invoke_startup_callback_range_481720(
+      startup_callbacks.data(), startup_callbacks.data() + 4);
+  expect_equal(callback_count_481720, 3);
 
   seed_differential_wrapper_global_state(0x0041957fU);
   initialize_fixed_zero_state_41957f();

@@ -635,6 +635,7 @@ CALL_SPECS = {
     0x00472B40: (True, 0, 0, PTR_OFFSET),
     0x00472B60: (True, 1, 4, V),
     0x00403380: (False, 4, 0, V),
+    0x00481720: (False, 2, 0, V),
     0x0040E2C0: (True, 3, 12, V),
     0x0046DBFC: (True, 0, 0, V),
     0x00472ED0: (True, 0, 0, PTR_OFFSET),
@@ -1068,6 +1069,24 @@ function snapshot(vector) {
     callArguments[1] = argumentBuffers[0].add(
         vector.argument1_indirect_argument0_offset - 1).toUInt32();
   }
+  if (vector.address === 0x481720) {
+    const counter = Memory.alloc(4);
+    counter.writeU32(0);
+    const callback = Memory.alloc(Process.pageSize);
+    callback.writeByteArray([0xFF, 0x05]);
+    callback.add(2).writeU32(counter.toUInt32());
+    callback.add(6).writeU8(0xC3);
+    Memory.protect(callback, Process.pageSize, 'rwx');
+    argumentBuffers[0].writePointer(callback);
+    argumentBuffers[0].add(4).writePointer(callback);
+    argumentBuffers[0].add(8).writePointer(callback);
+    argumentBuffers[0].add(12).writePointer(callback);
+    callArguments[0] = argumentBuffers[0].toUInt32();
+    const rangeEnds = [16, 8, 0];
+    callArguments[1] = argumentBuffers[0]
+        .add(rangeEnds[vector.argument2] ?? 0).toUInt32();
+    vector.startupCounter481720 = counter;
+  }
   const returned = spec[4](object, callArguments[0], callArguments[1],
                            callArguments[2], callArguments[3],
                            callArguments[4], callArguments[5],
@@ -1079,6 +1098,11 @@ function snapshot(vector) {
   if (vector.address === 0x472B60 || vector.address === 0x40E2C0 ||
       vector.address === 0x46DBFC) {
     object.writeU32(0);
+  }
+  if (vector.address === 0x481720) {
+    for (let index = 0; index < 16; index++) {
+      argumentBuffers[0].add(index).writeU8(0);
+    }
   }
   let indirectArgument0OffsetAfterCall = 0xFFFFFFFF;
   if (hasIndirectArgument0) {
@@ -1188,6 +1212,9 @@ function snapshot(vector) {
   }
   if (vector.address === 0x403380) {
     memory += hex8(vector.callbackCounter403380.readU32());
+  }
+  if (vector.address === 0x481720) {
+    memory += hex8(vector.startupCounter481720.readU32());
   }
   for (const address of [0x4BC01C, 0x4BC020, 0x4BC024]) {
     memory += hex8(moduleBase.add(address - 0x400000).readU32());

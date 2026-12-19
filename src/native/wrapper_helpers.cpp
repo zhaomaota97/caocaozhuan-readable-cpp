@@ -210,6 +210,20 @@ void repeat_callback_403380(std::uint32_t, std::uint32_t,
   while (--count >= 0) callback();
 }
 
+void invoke_startup_callback_range_481720(
+    const StartupCallback481720* begin,
+    const StartupCallback481720* end) noexcept {
+  auto cursor = reinterpret_cast<std::uintptr_t>(begin);
+  const auto limit = reinterpret_cast<std::uintptr_t>(end);
+  while (cursor < limit) {
+    StartupCallback481720 callback = nullptr;
+    std::memcpy(&callback, reinterpret_cast<const void*>(cursor),
+                sizeof(callback));
+    if (callback != nullptr) callback();
+    cursor += sizeof(StartupCallback481720);
+  }
+}
+
 void dispatch_vtable_04_args3_40e2c0(
     void* object, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
