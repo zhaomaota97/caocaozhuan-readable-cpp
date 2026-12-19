@@ -42,6 +42,10 @@ void set_timing_deadline_4b1b18(std::uint32_t value) noexcept {
   deadline_4b1b18 = value;
 }
 
+void* timing_deadline_object_4b1b18() noexcept {
+  return &deadline_4b1b18;
+}
+
 std::uint32_t timing_epoch_4b1b1c() noexcept {
   return epoch_4b1b1c;
 }

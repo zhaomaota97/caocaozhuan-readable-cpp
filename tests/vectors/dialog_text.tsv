@@ -1,0 +1,14 @@
+case	operation	mode	x	y	interactive	text	interactions
+action-default	42C858	00	1234	0000	0		
+action-mode-two	42C858	02	ABCD	0000	0		
+action-mode-three	42C858	03	FFFF	0000	0		
+ascii-line	42C8B0	00	0003	0004	0	41420A	
+double-line	42C8B0	00	0007	0009	0	A142A1A200	
+interactive-full	42C8B0	00	0001	0002	1	A142A1A200	0,0
+interactive-skip	42C8B0	00	0001	0002	1	A142A1A200	0,1
+punctuation-exception	42C8B0	00	0005	0006	1	A143A3A900	0,0
+punctuation-delay	42C8B0	00	0005	0006	1	A143A14100	0,0
+tilde-delay	42C8B0	00	0005	0006	1	A17E414200	0,0,0
+final-code-no-delay	42C8B0	00	0005	0006	1	A14200	
+single-ff	42C8B0	00	0000	0000	0	FF00	
+double-fe	42C8B0	00	0000	0000	0	FE410A	

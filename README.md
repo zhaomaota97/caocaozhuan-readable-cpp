@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand two hundred eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,827
+One thousand two hundred ten of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,825
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -235,6 +235,11 @@ The seven-function timing chain `0x00403340`, `0x0042C4AC`, `0x0042C4BB`,
 `0x0042C45F`, `0x0042C479`, `0x0042F7F0` and `0x0042C4E0` now matches
 twelve deterministic tick and pump traces, including the global elapsed-time
 epoch, DWORD wraparound, the native signed comparison and second tick sample.
+The dialog-text pair `0x0042C858` and `0x0042C8B0` adds thirteen native
+snapshots covering the corrected `0x004B0772` action word, mode-two dispatch,
+single- and double-byte advancement, interactive interruption, the native
+punctuation exceptions, one- and six-tick waits, and complete draw-coordinate
+traces.
 Its 49 native
 snapshots compare dialog-item and enable calls, all `WM_COMMAND` arguments, the
 formatted label buffer, threshold boundaries, capture ownership, changed-region

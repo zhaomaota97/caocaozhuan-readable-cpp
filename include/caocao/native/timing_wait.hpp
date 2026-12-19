@@ -9,6 +9,7 @@ using TimingPumpEntry = void (__cdecl*)() noexcept;
 
 std::uint32_t timing_deadline_4b1b18() noexcept;
 void set_timing_deadline_4b1b18(std::uint32_t value) noexcept;
+void* timing_deadline_object_4b1b18() noexcept;
 std::uint32_t timing_epoch_4b1b1c() noexcept;
 void set_timing_epoch_4b1b1c(std::uint32_t value) noexcept;
 TimingTickEntry get_timing_tick_entry() noexcept;

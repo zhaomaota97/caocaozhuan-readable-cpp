@@ -40,6 +40,7 @@ add_library(caocao_core
   src/native/dialog_entry.cpp
   src/native/dialog_flow.cpp
   src/native/dialog_session.cpp
+  src/native/dialog_text.cpp
   src/native/game_globals.cpp
   src/native/grid_tables.cpp
   src/native/game_lookup_tables.cpp
@@ -1162,6 +1163,15 @@ if(BUILD_TESTING)
 
   add_executable(timing_wait_probe tests/support/timing_wait_probe.cpp)
   target_link_libraries(timing_wait_probe PRIVATE caocao_core)
+
+  add_executable(dialog_text_test tests/dialog_text_test.cpp)
+  target_link_libraries(dialog_text_test PRIVATE caocao_core)
+  target_compile_definitions(dialog_text_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME dialog_text COMMAND dialog_text_test)
+
+  add_executable(dialog_text_probe tests/support/dialog_text_probe.cpp)
+  target_link_libraries(dialog_text_probe PRIVATE caocao_core)
 
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)

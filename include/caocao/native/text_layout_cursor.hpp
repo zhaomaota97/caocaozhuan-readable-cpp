@@ -49,6 +49,9 @@ void initialize_fixed_text_layout_40e48a() noexcept;
 std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept;
 void set_differential_fixed_text_layout_value(
     std::uint32_t address, std::uint32_t value) noexcept;
+// Mutable view of the fields after the four-byte vtable slot in the fixed
+// native text-layout object at 0x00492F38.
+TextLayoutCursor& fixed_text_layout_cursor_492f38() noexcept;
 
 // Native functions 0x0040EC84, 0x0040ECBC and 0x0040ED36. Each stores one
 // byte and then reconfigures the selected secondary surface with all three.

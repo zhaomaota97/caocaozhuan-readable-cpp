@@ -16,6 +16,7 @@ void store_u32_le(std::uint8_t* bytes, std::size_t offset,
   }
 }
 
+alignas(TextLayoutCursor)
 std::array<std::uint8_t, 0x4A> fixed_text_layout_state_492f38{};
 
 // Precondition retained from the native object: right >= left, so the
@@ -61,6 +62,11 @@ void initialize_fixed_text_layout_40e480() noexcept {
 
 std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept {
   return fixed_text_layout_state_492f38;
+}
+
+TextLayoutCursor& fixed_text_layout_cursor_492f38() noexcept {
+  return *reinterpret_cast<TextLayoutCursor*>(
+      fixed_text_layout_state_492f38.data() + sizeof(std::uint32_t));
 }
 
 void set_differential_fixed_text_layout_value(
