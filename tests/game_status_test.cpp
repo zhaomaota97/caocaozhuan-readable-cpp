@@ -1,5 +1,7 @@
 #include <caocao/native/game_status.hpp>
 
+#include <caocao/native/game_globals.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -48,6 +50,24 @@ int main() {
   for (const auto value : state.state_bytes_49efb0) check(value, 0xffU);
   for (const auto value : state.age_bytes_498060) check(value, 0U);
   check(state.selected_word_49cee4, 0xffffU);
+
+  seed_differential_game_status_state(0x00427040U, 0U);
+  check(select_highest_status_slot_427040(), 14U);
+  seed_differential_game_status_state(0x00427040U, 1U);
+  check(select_highest_status_slot_427040(), 0U);
+  seed_differential_game_status_state(0x00427040U, 2U);
+  check(select_highest_status_slot_427040(), 3U);
+  seed_differential_game_status_state(0x00427040U, 3U);
+  check(select_highest_status_slot_427040(), 13U);
+  seed_differential_game_status_state(0x00427040U, 4U);
+  check(select_highest_status_slot_427040(), 5U);
+
+  set_differential_global_value(0x00498070U, 0x00000003U);
+  check(allocate_first_clear_bit_4284c5(), 2U);
+  check(global_state_snapshot().value_498070, 0x00000007U);
+  set_differential_global_value(0x00498070U, 0xffffffffU);
+  check(allocate_first_clear_bit_4284c5(), 0xffffU);
+  check(global_state_snapshot().value_498070, 0xffffffffU);
 
   seed_differential_status_word_table();
   reduce_status_word_table_427f8e();

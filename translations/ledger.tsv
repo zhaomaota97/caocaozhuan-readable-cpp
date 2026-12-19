@@ -1097,3 +1097,6 @@ address	state	source	behaviour
 0x00462BDE	differential-verified	src/native/window_transition.cpp	Capture the client rectangle, allocate width times height with heap retry suspended, initialize and attach the bitmap, hide the visibility window, restore surface selection and free the capture buffer
 0x00462CF4	differential-verified	src/native/window_transition.cpp	Test visibility message 0x173, show and clear the window on success, resize by the absolute surface height and width plus two with flags 0x26, then destroy the surface unconditionally
 0x0043327A	differential-verified	src/native/scalar_fields.cpp	Clear native global 0x004ABF9C and initialize eight 0x0C-byte records plus the three tail fields at offsets 0x60, 0x64 and 0x68
+0x0040F941	differential-verified	src/native/pixel_operations.cpp	Expand each of the native 16-byte bitmap scanlines in place, propagating horizontal bits and the high bit of the following byte into even byte positions
+0x004284C5	differential-verified	src/native/game_globals.cpp	Find the lowest clear bit in native global 0x00498070, set it and return its index, or return 0xFFFF when all 32 bits are occupied
+0x00427040	differential-verified	src/native/game_status.cpp	Scan the 15 native status slots and return the first slot with a non-0xFF state and the greatest age byte

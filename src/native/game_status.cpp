@@ -63,6 +63,19 @@ std::uint32_t reset_game_status_return_one_413652() noexcept {
   return 1U;
 }
 
+std::uint16_t select_highest_status_slot_427040() noexcept {
+  std::uint16_t selected = 0;
+  std::uint8_t highest_age = 0;
+  for (std::uint16_t index = 0; index < kSlotCount; ++index) {
+    if (state_bytes_49efb0[index] != 0xffU &&
+        age_bytes_498060[index] > highest_age) {
+      highest_age = age_bytes_498060[index];
+      selected = index;
+    }
+  }
+  return selected;
+}
+
 void reduce_status_word_table_427f8e() noexcept {
   for (auto& value : status_words_49f1c0) {
     value = static_cast<std::uint16_t>((value & 2U) >> 1U);
@@ -140,6 +153,28 @@ void seed_differential_game_status_state(std::uint32_t function_address,
     } else if (variant >= 2U) {
       state_bytes_49efb0.fill(0U);
       age_bytes_498060.fill(0xffU);
+    }
+    return;
+  }
+
+  if (function_address == 0x00427040U) {
+    for (std::size_t index = 0; index < kSlotCount; ++index) {
+      state_bytes_49efb0[index] = static_cast<std::uint8_t>(index + 1U);
+      age_bytes_498060[index] = static_cast<std::uint8_t>(index * 9U + 1U);
+    }
+    if (variant == 1U) {
+      age_bytes_498060.fill(50U);
+    } else if (variant == 2U) {
+      age_bytes_498060[3] = 200U;
+      age_bytes_498060[11] = 200U;
+    } else if (variant == 3U) {
+      state_bytes_49efb0[14] = 0xffU;
+      age_bytes_498060[14] = 0xffU;
+    } else if (variant == 4U) {
+      state_bytes_49efb0.fill(0xffU);
+      age_bytes_498060.fill(200U);
+      state_bytes_49efb0[5] = 0U;
+      age_bytes_498060[5] = 7U;
     }
     return;
   }

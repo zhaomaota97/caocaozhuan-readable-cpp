@@ -54,6 +54,7 @@ CALL_SPECS = {
     0x0048061D: (False, 0, 0, U32),
     0x0047F96C: (False, 2, 8, U32),
     0x00426871: (False, 1, 0, U32),
+    0x0040F941: (False, 2, 0, V),
     0x0042689A: (False, 1, 0, U32),
     0x004268AA: (False, 1, 0, U32),
     0x004268BC: (False, 1, 0, U32),
@@ -296,6 +297,8 @@ CALL_SPECS = {
     0x0042B3E3: (False, 0, 0, V),
     0x0042B3D9: (False, 0, 0, V),
     0x004284BC: (False, 0, 0, U16),
+    0x004284C5: (False, 0, 0, U16),
+    0x00427040: (False, 0, 0, U16),
     0x0040B8B0: (True, 0, 0, U8),
     0x0040E230: (True, 0, 0, U32),
     0x0040E2B0: (True, 0, 0, U32),
@@ -853,7 +856,8 @@ let paletteGroupInitialized = false;
 
 function seedGameStatus(vector) {
   if (vector.address !== 0x426F52 && vector.address !== 0x426BD5 &&
-      vector.address !== 0x426C32 && vector.address !== 0x413652) return;
+      vector.address !== 0x426C32 && vector.address !== 0x413652 &&
+      vector.address !== 0x427040) return;
   const state = moduleBase.add(0x49EFB0 - 0x400000);
   const ages = moduleBase.add(0x498060 - 0x400000);
   const objects = moduleBase.add(0x49CF68 - 0x400000);
@@ -879,6 +883,30 @@ function seedGameStatus(vector) {
         state.add(index).writeU8(0);
         ages.add(index).writeU8(0xFF);
       }
+    }
+    return;
+  }
+
+  if (vector.address === 0x427040) {
+    for (let index = 0; index < 15; index++) {
+      state.add(index).writeU8(index + 1);
+      ages.add(index).writeU8(index * 9 + 1);
+    }
+    if (vector.argument0 === 1) {
+      for (let index = 0; index < 15; index++) ages.add(index).writeU8(50);
+    } else if (vector.argument0 === 2) {
+      ages.add(3).writeU8(200);
+      ages.add(11).writeU8(200);
+    } else if (vector.argument0 === 3) {
+      state.add(14).writeU8(0xFF);
+      ages.add(14).writeU8(0xFF);
+    } else if (vector.argument0 === 4) {
+      for (let index = 0; index < 15; index++) {
+        state.add(index).writeU8(0xFF);
+        ages.add(index).writeU8(200);
+      }
+      state.add(5).writeU8(0);
+      ages.add(5).writeU8(7);
     }
     return;
   }
@@ -1438,7 +1466,8 @@ function snapshot(vector, invokeFunction = true) {
     }
   }
   if (vector.address === 0x426F52 || vector.address === 0x426BD5 ||
-      vector.address === 0x426C32 || vector.address === 0x413652) {
+      vector.address === 0x426C32 || vector.address === 0x413652 ||
+      vector.address === 0x427040) {
     for (let index = 0; index < 15; index++) {
       memory += moduleBase.add(0x49EFB0 - 0x400000 + index).readU8()
           .toString(16).padStart(2, '0');

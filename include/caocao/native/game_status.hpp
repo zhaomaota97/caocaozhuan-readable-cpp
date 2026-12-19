@@ -18,6 +18,7 @@ void age_game_status_slots_426f52(std::uint32_t target_slot) noexcept;
 void reset_game_status_objects_426bd5() noexcept;
 void reset_game_status_426c32() noexcept;
 std::uint32_t reset_game_status_return_one_413652() noexcept;
+std::uint16_t select_highest_status_slot_427040() noexcept;
 void reduce_status_word_table_427f8e() noexcept;
 
 GameStatusSnapshot game_status_snapshot() noexcept;

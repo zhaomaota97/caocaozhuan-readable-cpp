@@ -347,6 +347,7 @@ void center_fixed_avi_overlay_41f84f(void* window) noexcept;
 std::uint32_t initialize_avi_player_41f13b(
     void* player, void* window, const char* path) noexcept;
 void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept;
+std::uint16_t allocate_first_clear_bit_4284c5() noexcept;
 void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept;
 std::uint8_t read_global_byte_4ac63c() noexcept;
 bool global_byte_4ac63c_equals_3_40b922() noexcept;

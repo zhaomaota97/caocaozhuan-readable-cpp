@@ -874,6 +874,18 @@ void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept {
   }
 }
 
+std::uint16_t allocate_first_clear_bit_4284c5() noexcept {
+  std::uint32_t bit = 1U;
+  std::uint32_t index = 0;
+  while (index < 32U && (global_498070 & bit) != 0U) {
+    ++index;
+    bit <<= 1U;
+  }
+  if (index == 32U) return 0xffffU;
+  global_498070 |= bit;
+  return static_cast<std::uint16_t>(index);
+}
+
 void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept {
   global_4ac63c = value;
 }

@@ -2173,3 +2173,21 @@ codepage-default-4839b0	0x004839B0	0	0	0
 heap-retry-callback-success-481000	0x00481000	0x0000007B	0	1
 heap-retry-callback-zero-481000	0x00481000	0x0000007B	0	2
 heap-retry-no-callback-481000	0x00481000	0x0000007B	0	3
+expand-scanlines-zero-40f941	0x0040F941	0	0	0	0	0	0x50	0	0	0	0	0	0	0
+expand-scanlines-one-40f941	0x0040F941	0	1	0	0	0	0x50	0	0	0	0	0	0	0
+expand-scanlines-two-40f941	0x0040F941	0	2	0	0	0	0x50	0	0	0	0	0	0	0
+expand-scanlines-three-40f941	0x0040F941	0	3	0	0	0	0x50	0	0	0	0	0	0	0
+expand-scanlines-four-40f941	0x0040F941	0	4	0	0	0	0x50	0	0	0	0	0	0	0
+allocate-bit-zero-4284c5	0x004284C5	0	0	0	0	0	0	0	0	0	0	0	0x00498070	0x00000000
+allocate-bit-one-4284c5	0x004284C5	0	0	0	0	0	0	0	0	0	0	0	0x00498070	0x00000001
+allocate-bit-two-4284c5	0x004284C5	0	0	0	0	0	0	0	0	0	0	0	0x00498070	0x00000003
+allocate-bit-seven-4284c5	0x004284C5	0	0	0	0	0	0	0	0	0	0	0	0x00498070	0x0000007F
+allocate-bit-low-clear-4284c5	0x004284C5	0	0	0	0	0	0	0	0	0	0	0	0x00498070	0xFFFFFFFE
+allocate-bit-high-clear-4284c5	0x004284C5	0	0	0	0	0	0	0	0	0	0	0	0x00498070	0x7FFFFFFF
+allocate-bit-last-clear-4284c5	0x004284C5	0	0	0	0	0	0	0	0	0	0	0	0x00498070	0x80000000
+allocate-bit-full-4284c5	0x004284C5	0	0	0	0	0	0	0	0	0	0	0	0x00498070	0xFFFFFFFF
+select-status-highest-last-427040	0x00427040	0	0	0	0	0	0	0	0	0	0	0	0	0
+select-status-tie-first-427040	0x00427040	1	0	0	0	0	0	0	0	0	0	0	0	0
+select-status-tie-middle-427040	0x00427040	2	0	0	0	0	0	0	0	0	0	0	0	0
+select-status-skip-invalid-427040	0x00427040	3	0	0	0	0	0	0	0	0	0	0	0	0
+select-status-only-valid-427040	0x00427040	4	0	0	0	0	0	0	0	0	0	0	0	0

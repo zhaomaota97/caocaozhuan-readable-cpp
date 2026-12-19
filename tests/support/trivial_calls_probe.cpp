@@ -433,6 +433,13 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00426AA8: return {address, kU32, record_address_426aa8(vector.argument0)};
     case 0x00406906: return {address, kU32, classify_byte_406906(vector.argument0)};
     case 0x004284BC: return {address, kU16, constant_u16_4284bc()};
+    case 0x004284C5: return {address, kU16, allocate_first_clear_bit_4284c5()};
+    case 0x00427040: return {address, kU16, select_highest_status_slot_427040()};
+    case 0x0040F941:
+      expand_bitmap_scanlines_40f941(
+          static_cast<std::uint8_t*>(argument_buffers[0]),
+          static_cast<std::int32_t>(vector.argument1));
+      return {address, kVoid, 0};
     case 0x0040B8B0: return {address, kU8, first_byte_40b8b0(
         static_cast<const std::uint8_t*>(self))};
     case 0x0040E230: return {address, kU32, constant_pointer_40e230(self)};
@@ -1844,9 +1851,14 @@ int main(int argc, char** argv) {
           (vector.argument1_indirect_argument0_offset - 1);
     }
     if (vector.address == 0x00426F52U || vector.address == 0x00426BD5U ||
-        vector.address == 0x00426C32U || vector.address == 0x00413652U) {
+        vector.address == 0x00426C32U || vector.address == 0x00413652U ||
+        vector.address == 0x00427040U) {
       caocao::native::seed_differential_game_status_state(
-          vector.address, vector.address == 0x00426F52U ? vector.argument1 : 0);
+          vector.address,
+          vector.address == 0x00426F52U ? vector.argument1
+                                        : (vector.address == 0x00427040U
+                                               ? vector.argument0
+                                               : 0));
     }
     DifferentialListNode list_first{};
     DifferentialListNode list_second{};
@@ -2147,7 +2159,8 @@ int main(int argc, char** argv) {
       }
     }
     if (vector.address == 0x00426F52U || vector.address == 0x00426BD5U ||
-        vector.address == 0x00426C32U || vector.address == 0x00413652U) {
+        vector.address == 0x00426C32U || vector.address == 0x00413652U ||
+        vector.address == 0x00427040U) {
       const auto status = caocao::native::game_status_snapshot();
       for (const std::uint8_t value : status.state_bytes_49efb0) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);

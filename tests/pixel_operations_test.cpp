@@ -120,6 +120,17 @@ int main() {
   expect_equal(palette_bytes[16], 0x81);
   set_differential_global_value(0x004bcc3cU, 0U);
 
+  std::array<std::uint8_t, 40> expanded{};
+  expanded[0] = 0x01;
+  expanded[1] = 0x80;
+  expanded[2] = 0x40;
+  expanded[3] = 0x80;
+  expand_bitmap_scanlines_40f941(expanded.data(), 2);
+  expect_equal(expanded[0], 0x03);
+  expect_equal(expanded[1], 0x80);
+  expect_equal(expanded[2], 0xc1);
+  expect_equal(expanded[3], 0x80);
+
   set_differential_global_value(0x004bd044U, 0U);
   set_differential_global_value(0x004ba3e0U, 4U);
   set_differential_global_value(0x004b9c70U, 0x11223344U);

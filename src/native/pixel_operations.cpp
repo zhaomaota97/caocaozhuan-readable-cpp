@@ -187,4 +187,18 @@ void stretch_palette_bytes_480788(
   }
 }
 
+void expand_bitmap_scanlines_40f941(
+    std::uint8_t* bytes, std::int32_t scanline_count) noexcept {
+  if (scanline_count == 1) return;
+  const std::int32_t byte_count = scanline_count * 16;
+  for (std::int32_t index = 0; index < byte_count; ++index) {
+    bytes[index] = static_cast<std::uint8_t>(
+        bytes[index] | static_cast<std::uint8_t>(bytes[index] << 1U));
+    if (scanline_count != 1 && (index & 1) == 0 &&
+        (bytes[index + 1] & 0x80U) != 0) {
+      bytes[index] = static_cast<std::uint8_t>(bytes[index] | 1U);
+    }
+  }
+}
+
 }  // namespace caocao::native
