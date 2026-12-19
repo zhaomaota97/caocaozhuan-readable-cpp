@@ -7,6 +7,10 @@
 | `0x0040C7A9` | Scale the entry condition byte by 300 and apply the native state-band and modifier rules while preserving the `0xFFFF` sentinel | `unit_condition_value_40c7a9` | `differential-verified` |
 | `0x0040D51B` | Clear the selected action triplet and derive the native action icon from the referenced entry state and type | `unit_action_icon_40d51b` | `differential-verified` |
 | `0x0040DA45` | Increment the mapped key binding or add the referenced condition value with the native `999999` clamp | `adjust_record_key_or_condition_40da45` | `differential-verified` |
+| `0x0040C537` | Parse the fixed record header, clear byte `0x10`, reorder the remaining fields and return the first byte beyond the `0x19`-byte source header | `parse_record_header_40c537` | `differential-verified` |
+| `0x0040C674` | Apply the native count-masked, state-band-dependent saturating byte progression to fields `0x15` and `0x17` | `scaled_state_value_40c674` | `differential-verified` |
+| `0x0040C812` | Select a state byte according to the native band and subtract `0x12` | `state_value_minus_18_40c812` | `differential-verified` |
+| `0x0040CB81` | Initialize the action record, 200 action triplets, 17 key bindings and two 20-byte sentinel blocks | `initialize_action_record_40cb81` | `differential-verified` |
 | `0x00463E95` | Decrement the signed object counter, clamp it to zero and dispatch vtable offset `0x40` at non-positive values | `decrement_and_dispatch_463e95` | `differential-verified` |
 | `0x00464D2B` | Store the value or `-1` according to the selector and dispatch the original value through vtable offset `0x3C` | `store_and_dispatch_464d2b` | `differential-verified` |
 | `0x004680B2` | Open configuration dialog resource `0x145` with procedure `0x46D00B`, storing the parent and passing `this` as LPARAM | `open_configuration_dialog_4680b2` | `differential-verified` |
@@ -157,14 +161,17 @@ failure results, 32-bit rectangle/coordinate wraparound, target re-reading,
 parent enabling, embedded-object attachment, cursor loading, and the final
 `SetWindowPos` coordinates and flags.
 
-Forty-one record and configuration functions in `src/native/game_record.cpp`
-have passed 48 native differential vectors recorded in
+Fifty-six record and configuration functions in `src/native/game_record.cpp`
+have passed 78 native differential vectors recorded in
 `verification/native-game-record.json`. That suite covers signed and truncated
 indices, triple-stride arrays, 32-bit multiplication wraparound, bit masks,
 byte truncation, pointer-return offsets, both variants of the `0x408BE3` unit
 record decoder, depth/byte clamps, sentinel-derived paired flags, and the
-complete `0x3D10` byte record buffer. The authoritative address-level inventory remains
-`translations/ledger.tsv`.
+complete `0x3D10` byte record buffer. The latest vectors also cover the fixed
+header remap, count-masked state-band progression and saturation, band-selected
+state deltas, all 200 action triplets, both key-binding sentinel checks and the
+full action-record initialization. The authoritative address-level inventory
+remains `translations/ledger.tsv`.
 
 Ninety small native entry points in `src/native/trivial_calls.cpp` have
 passed the `verification/native-trivial-calls.json` oracle suite. It exercises

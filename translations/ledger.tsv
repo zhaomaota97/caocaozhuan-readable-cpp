@@ -753,3 +753,7 @@ address	state	source	behaviour
 0x0040B7BC	differential-verified	src/native/win32_image_wrappers.cpp	Query an image list's icon size and return its height, or zero when the query fails
 0x0040B7EB	differential-verified	src/native/win32_image_wrappers.cpp	Query both image-list icon dimensions into the two caller pointers
 0x0040B8E0	differential-verified	src/native/win32_image_wrappers.cpp	Forward the holder to the GDI-object deletion helper
+0x0040C537	differential-verified	src/native/game_record.cpp	Parse the fixed native record header, clear byte 0x10, reorder the remaining fields and return the first byte beyond the 0x19-byte source header
+0x0040C674	differential-verified	src/native/game_record.cpp	Apply the native count-masked, state-band-dependent saturating byte progression to the object fields at 0x15 and 0x17
+0x0040C812	differential-verified	src/native/game_record.cpp	Select the state byte from either offset 0x14 or 0x11 according to the native state band and subtract 0x12
+0x0040CB81	differential-verified	src/native/game_record.cpp	Initialize the native action record, 200 action triplets, 17 key bindings and two 20-byte sentinel blocks

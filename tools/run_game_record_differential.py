@@ -101,6 +101,8 @@ function makeUnitParserWrapper(address) {
 const specs = {
   0x408BE3: [2, 4],
   0x40CC65: [1, 4], 0x40CF6A: [1, 4],
+  0x40C537: [1, 4], 0x40C674: [1, 1],
+  0x40C812: [0, 3], 0x40CB81: [0, 3],
   0x40C7A9: [1, 3], 0x40D51B: [1, 1], 0x40DA45: [1, 1],
   0x4065A0: [1, 4], 0x4065D0: [0, 1], 0x4065F0: [1, 1],
   0x406610: [0, 1], 0x406630: [0, 2], 0x406650: [0, 1],
@@ -130,8 +132,11 @@ const ignoredReturns = new Set([
   0x406670, 0x406690, 0x4066C0, 0x406730, 0x409620,
   0x409650, 0x418C50, 0x418C70, 0x418CB0, 0x418D00,
   0x418D20, 0x418D40, 0x418D60, 0x418DA0, 0x418DF0,
+  0x40CB81,
 ]);
-const pointerArguments = new Set([0x4065A0, 0x40CC65, 0x40CF6A]);
+const pointerArguments = new Set([
+  0x4065A0, 0x40CC65, 0x40CF6A, 0x40C537,
+]);
 const globalEntryFunctions = new Set([0x40D51B, 0x40DA45]);
 const globalEntryTable = moduleBase.add(0x4A1140 - 0x400000);
 

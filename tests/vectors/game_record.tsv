@@ -65,3 +65,15 @@ clear-config-bits-1e	0x418DA0	1	0xf	0	1e=ff
 nested-record-3	0x418DD0	1	3	0	2104=04
 nested-record-wrap	0x418DD0	1	0x4000000	0	2044=44
 set-config-byte-3d0e	0x418DF0	1	0x13a	0	3d0e=00
+parse-record-header	0x40C537	1	0x100	0	10=aa,11=ee,12=ef,13=f0,14=f1,18=f5,19=dd,100=01,101=06,102=0b,103=10,104=15,105=1a,106=1f,107=24,108=29,109=2e,10a=33,10b=38,10c=3d,10d=42,10e=47,10f=4c,110=51,111=56,112=5b,113=60,114=65,115=6a,116=6f,117=74,118=79
+scale-band-zero-zero	0x40C674	1	0	0	11=00,15=0a,17=05
+scale-band-zero-one	0x40C674	1	1	0	11=00,15=0a,17=05
+scale-band-zero-two	0x40C674	1	2	0	11=00,15=0a,17=05
+scale-band-zero-wrap	0x40C674	1	0x103	0	11=00,15=0a,17=05
+scale-band-zero-saturate	0x40C674	1	3	0	11=00,15=fa,17=0a
+scale-band-one-two	0x40C674	1	2	0	11=0e,15=14,17=05
+scale-band-two-no-op	0x40C674	1	3	0	11=12,15=14,17=05
+state-minus-band-zero-negative	0x40C812	0	0	0	11=0d,14=03
+state-minus-band-one	0x40C812	0	0	0	11=0e,14=21
+state-minus-band-two	0x40C812	0	0	0	11=12,14=00
+initialize-action-record	0x40CB81	0	0	0	0=aa,1=bb,2=cc,3=dd,4=11,5=22,6=33,7=44,8=55,9=66,a=77,b=88,c=99,d=ee,e=ff,f=aa,10=bb,11=cc,12=dd,13=aa,26a=aa,26b=aa,27b=aa,27c=aa,27d=77,27e=88,27f=99,280=aa,293=aa,294=aa,2a7=aa,2a8=ab

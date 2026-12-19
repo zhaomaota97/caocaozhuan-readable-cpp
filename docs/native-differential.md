@@ -27,7 +27,7 @@ This prevents a different game build from being accepted as the oracle.
 The record-accessor suite uses the same native oracle mechanism but captures a
 complete `0x3D10` byte record. It compares each returned scalar (at its declared
 width), pointer-return offsets relative to the record, and a CRC-32 of the
-entire post-call buffer. The 66-vector suite also invokes `0x00408BE3` through a
+entire post-call buffer. The 78-vector suite also invokes `0x00408BE3` through a
 three-argument thiscall trampoline and covers both encoded-record variants,
 unwritten sentinels, oversized depth/hit-point fields, zero normalization and
 the `0xFF`-dependent paired flags. It additionally checks the paired 654-byte
@@ -36,7 +36,11 @@ field order, low-word truncation, untouched object gaps and exact end pointers.
 The unit-condition helper at `0x0040C7A9` is checked across the native state
 bands and `0xFFFF` sentinel. The action helpers at `0x0040D51B` and
 `0x0040DA45` verify the native entry table at `0x4A1140`, action-icon
-selection, key-binding increment, condition addition and the `999999` clamp:
+selection, key-binding increment, condition addition and the `999999` clamp.
+The latest vectors cover the `0x0040C537` header remap and end pointer, the
+count-masked lower-band saturating progression at `0x0040C674`, the signed
+band-selected delta at `0x0040C812`, and complete fixed-field, 200-triplet,
+17-binding and sentinel-block initialization at `0x0040CB81`:
 
 ```powershell
 python tools/run_game_record_differential.py `

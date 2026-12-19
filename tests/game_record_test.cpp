@@ -445,5 +445,98 @@ int main() {
         record.data() + 0x2104);
   check(caocao::native::configuration_nested_record(record.data(), 0x04000000U) ==
         record.data() + 0x2044);
+
+  record.fill(0xCC);
+  std::array<std::uint8_t, 0x30> header_source{};
+  for (std::size_t index = 0; index < header_source.size(); ++index) {
+    header_source[index] = static_cast<std::uint8_t>(index * 5U + 1U);
+  }
+  auto* const parsed_end = caocao::native::parse_record_header_40c537(
+      record.data(), nullptr, header_source.data());
+  check(parsed_end == header_source.data() + 0x19);
+  for (std::size_t index = 0; index < 0x10; ++index) {
+    check(record[index] == header_source[index]);
+  }
+  check(record[0x10] == 0);
+  check(record[0x11] == header_source[0x11]);
+  check(record[0x14] == header_source[0x12]);
+  check(record[0x12] == header_source[0x13]);
+  check(record[0x13] == header_source[0x14]);
+  for (std::size_t index = 0x15; index <= 0x18; ++index) {
+    check(record[index] == header_source[index]);
+  }
+  check(record[0x19] == 0xCC);
+
+  record.fill(0);
+  record[0x11] = 0;
+  record[0x15] = 10;
+  record[0x17] = 5;
+  check(caocao::native::scaled_state_value_40c674(
+            record.data(), nullptr, 0) == 10);
+  check(caocao::native::scaled_state_value_40c674(
+            record.data(), nullptr, 1) == 10);
+  check(caocao::native::scaled_state_value_40c674(
+            record.data(), nullptr, 2) == 15);
+  check(caocao::native::scaled_state_value_40c674(
+            record.data(), nullptr, 0x103) == 20);
+  record[0x15] = 250;
+  record[0x17] = 10;
+  check(caocao::native::scaled_state_value_40c674(
+            record.data(), nullptr, 3) == 0xFF);
+  record[0x11] = 0x0E;
+  record[0x15] = 20;
+  record[0x17] = 5;
+  check(caocao::native::scaled_state_value_40c674(
+            record.data(), nullptr, 2) == 25);
+  record[0x11] = 0x12;
+  record[0x15] = 20;
+  check(caocao::native::scaled_state_value_40c674(
+            record.data(), nullptr, 3) == 20);
+
+  record[0x11] = 0x0D;
+  record[0x14] = 3;
+  check(caocao::native::state_value_minus_18_40c812(
+            record.data(), nullptr) == -15);
+  record[0x11] = 0x0E;
+  record[0x14] = 0x21;
+  check(caocao::native::state_value_minus_18_40c812(
+            record.data(), nullptr) == 15);
+  record[0x11] = 0x12;
+  record[0x14] = 0;
+  check(caocao::native::state_value_minus_18_40c812(
+            record.data(), nullptr) == 0);
+
+  record.fill(0xCC);
+  caocao::native::initialize_action_record_40cb81(record.data());
+  check(record[0x00] == 0x00);
+  check(record[0x01] == 0xF8);
+  check(record[0x02] == 0x01);
+  check(record[0x03] == 0x00);
+  check(record[0x04] == 0xFF);
+  check(record[0x05] == 0);
+  check(record[0x06] == 0);
+  check(record[0x07] == 0);
+  check(record[0x08] == 1);
+  check(record[0x09] == 0xCC);
+  check(record[0x0A] == 0xCC);
+  check(record[0x0B] == 0xCC);
+  for (std::size_t index = 0x0C; index <= 0x0F; ++index) {
+    check(record[index] == 0);
+  }
+  check(record[0x10] == 1);
+  check(record[0x11] == 0xCC);
+  check(record[0x12] == 0);
+  for (std::size_t index = 0x13; index <= 0x26A; ++index) {
+    check(record[index] == 0xFF);
+  }
+  for (std::size_t index = 0x26B; index <= 0x27B; ++index) {
+    check(record[index] == 0);
+  }
+  check(record[0x27C] == 1);
+  check(record[0x27D] == 0xCC);
+  for (std::size_t index = 0x280; index <= 0x2A7; ++index) {
+    check(record[index] == 0xFF);
+  }
+  check(record[0x2A8] == 0xCC);
   return 0;
 }

@@ -1,8 +1,10 @@
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
@@ -220,6 +222,72 @@ std::uint8_t* encode_serialized_unit_record_40cf6a(
     destination[index] = record[0x26B + index];
   }
   return destination + 17;
+}
+
+std::uint8_t* __fastcall parse_record_header_40c537(
+    void* record_pointer, void*, const std::uint8_t* source) noexcept {
+  auto* record = static_cast<std::uint8_t*>(record_pointer);
+  for (std::size_t index = 0; index < 16; ++index) {
+    record[index] = source[index];
+  }
+  record[0x10] = 0;
+  record[0x11] = source[0x11];
+  record[0x14] = source[0x12];
+  record[0x12] = source[0x13];
+  record[0x13] = source[0x14];
+  record[0x15] = source[0x15];
+  record[0x16] = source[0x16];
+  record[0x17] = source[0x17];
+  record[0x18] = source[0x18];
+  return const_cast<std::uint8_t*>(source + 0x19);
+}
+
+std::uint8_t __fastcall scaled_state_value_40c674(
+    void* record, void*, std::uint32_t count) noexcept {
+  std::uint8_t value = field_u8_41dd70(record);
+  const std::uint8_t increment = field_u8_41ddf0(record);
+  if (!nested_state_band_is_below_two_40c74c(record)) return value;
+
+  const auto limit = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(count & 0xFFU) - 1U);
+  for (std::int32_t index = 0; index < limit; ++index) {
+    value = static_cast<std::uint8_t>(
+        saturating_byte_sum_47fab5(value, increment, 0xFFU));
+  }
+  return value;
+}
+
+std::int32_t __fastcall state_value_minus_18_40c812(
+    void* record, void*) noexcept {
+  const auto* bytes = static_cast<const std::uint8_t*>(record);
+  const std::uint8_t value = nested_state_band_is_below_two_40c74c(record)
+                                 ? bytes[0x14]
+                                 : bytes[0x11];
+  return static_cast<std::int32_t>(value) - 0x12;
+}
+
+void __fastcall initialize_action_record_40cb81(
+    void* record_pointer) noexcept {
+  auto* record = static_cast<std::uint8_t*>(record_pointer);
+  write_u32(record, 0x0C, 0U);
+  record[0x08] = 1;
+  record[0x10] = 1;
+  write_u16(record, 0x00, 0xF800U);
+  write_u16(record, 0x02, 1U);
+  record[0x04] = 0xFF;
+  record[0x06] = 0;
+  record[0x05] = 0;
+  record[0x07] = 0;
+  record[0x12] = 0;
+  for (std::uint32_t index = 0; index < 200; ++index) {
+    fill_indexed_triplet_ff_40d4f3(record, index);
+  }
+  for (std::size_t index = 0; index < 17; ++index) {
+    record[0x26B + index] = 0;
+  }
+  record[0x27C] = 1;
+  std::memset(record + 0x280, 0xFF, 0x14);
+  std::memset(record + 0x294, 0xFF, 0x14);
 }
 
 std::uint32_t unit_condition_value_40c7a9(

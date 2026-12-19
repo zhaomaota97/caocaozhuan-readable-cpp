@@ -23,6 +23,13 @@ std::uint8_t* decode_serialized_unit_record_40cc65(
     std::uint8_t* record, const std::uint8_t* source) noexcept;
 std::uint8_t* encode_serialized_unit_record_40cf6a(
     const std::uint8_t* record, std::uint8_t* destination) noexcept;
+std::uint8_t* __fastcall parse_record_header_40c537(
+    void* record, void* unused_edx, const std::uint8_t* source) noexcept;
+std::uint8_t __fastcall scaled_state_value_40c674(
+    void* record, void* unused_edx, std::uint32_t count) noexcept;
+std::int32_t __fastcall state_value_minus_18_40c812(
+    void* record, void* unused_edx) noexcept;
+void __fastcall initialize_action_record_40cb81(void* record) noexcept;
 std::uint32_t unit_condition_value_40c7a9(
     const std::uint8_t* entry, std::uint32_t modifier) noexcept;
 std::uint8_t unit_action_icon_40d51b(
