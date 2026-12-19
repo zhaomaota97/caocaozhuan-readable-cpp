@@ -51,6 +51,8 @@ struct GlobalStateSnapshot {
   std::array<std::uint8_t, 0x4A> fixed_text_layout_state_492f38;
 };
 
+using TriangleTable = std::array<std::int16_t, 10000>;
+
 struct RendererGlobalSnapshot {
   std::uint32_t current_surface_index;
   std::uint32_t surface_width_4b9220;
@@ -476,6 +478,8 @@ std::uint8_t text_conversion_byte_4bcde8(std::size_t index) noexcept;
 std::uint8_t text_case_mapping_byte_4bcef0(std::size_t index) noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
+void initialize_triangle_table_427b5c() noexcept;
+const TriangleTable& triangle_table_snapshot() noexcept;
 GlobalStateSnapshot global_state_snapshot() noexcept;
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept;
 

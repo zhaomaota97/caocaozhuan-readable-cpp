@@ -24,6 +24,7 @@ OBJECT_SIZE = 0x4000
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
 CALL_SPECS = {
+    0x00427B5C: (False, 0, 0, V),
     0x004179A5: (True, 2, 8, PTR_ARGUMENT0),
     0x0042855F: (False, 4, 0, U16),
     0x00453B6D: (True, 2, 8, U32),
@@ -1344,6 +1345,12 @@ function snapshot(vector, invokeFunction = true) {
   for (let index = 0; index < 0x4A; index++) {
     memory += moduleBase.add(0x492F38 - 0x400000 + index).readU8()
         .toString(16).padStart(2, '0');
+  }
+  if (vector.address === 0x427B5C) {
+    for (let index = 0; index < 10000; index++) {
+      memory += moduleBase.add(0x498080 - 0x400000 + index * 2).readU16()
+          .toString(16).padStart(4, '0');
+    }
   }
   if ([0x42B401, 0x42B440, 0x47435F, 0x45F89E, 0x41957F, 0x41EF4F,
        0x41F838, 0x41EF8E, 0x425B7F, 0x449CD2].includes(vector.address)) {

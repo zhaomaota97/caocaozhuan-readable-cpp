@@ -279,6 +279,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
   void* self = object.data();
   using namespace caocao::native;
   switch (address) {
+    case 0x00427B5C:
+      initialize_triangle_table_427b5c();
+      return {address, kVoid, 0};
     case 0x00451C2A:
       initialize_primary_checkerboard_451c2a(self, vector.argument0);
       return {address, kVoid, 0};
@@ -2032,6 +2035,13 @@ int main(int argc, char** argv) {
     for (const std::uint8_t value :
          globals.fixed_text_layout_state_492f38) {
       std::cout << std::setw(2) << static_cast<unsigned>(value);
+    }
+    if (vector.address == 0x00427B5CU) {
+      for (const std::int16_t value :
+           caocao::native::triangle_table_snapshot()) {
+        std::cout << std::setw(4)
+                  << static_cast<std::uint16_t>(value);
+      }
     }
     if (vector.address == 0x0042B401U ||
         vector.address == 0x0042B440U ||

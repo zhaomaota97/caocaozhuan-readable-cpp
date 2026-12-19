@@ -1106,3 +1106,4 @@ address	state	source	behaviour
 0x00451CEA	differential-verified	src/native/scalar_fields.cpp	Store the low argument byte at object offset 0x6D and fill the 48 by 48 byte table at offset 0x96F with that byte, substituting 0x1F only for the fill when the byte is zero
 0x00453B6D	differential-verified	src/native/scalar_fields.cpp	When object field 0x50 is nonzero, truncate signed x and y divisions by 48 to bytes and test them against the unsigned byte rectangle at offsets 0x44 through 0x47 with exclusive right and bottom edges
 0x004072FC	differential-verified	src/native/scalar_fields.cpp	Select byte 0x21 through 0x25 by an index at most four and classify it as 1 below 0x19, 2 below 0x23, 3 below 0x2D and 4 otherwise, returning zero for larger indices
+0x00427B5C	differential-verified	src/native/game_globals.cpp	Generate the native 100 by 100 word triangle table at global 0x00498080 with independent 16-bit wrapping for each row start, increment and running value

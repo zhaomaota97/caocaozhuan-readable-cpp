@@ -97,6 +97,7 @@ std::uint8_t global_4aeb60 = 0x5aU;
 std::uint8_t global_4af488 = 0x5aU;
 std::uint8_t global_4a1120 = 0x5aU;
 std::uint32_t global_498070 = 0;
+namespace { TriangleTable global_triangle_table_498080{}; }
 std::uint8_t global_4b422c = 0;
 std::uint8_t global_4b422d = 0;
 std::uint8_t global_4ac63c = 0;
@@ -884,6 +885,28 @@ std::uint16_t allocate_first_clear_bit_4284c5() noexcept {
   if (index == 32U) return 0xffffU;
   global_498070 |= bit;
   return static_cast<std::uint16_t>(index);
+}
+
+void initialize_triangle_table_427b5c() noexcept {
+  std::uint16_t row_start = 0;
+  std::uint16_t step = 2;
+  std::uint16_t delta = 0;
+  for (std::uint32_t row = 0; row < 100U; ++row) {
+    auto current = row_start;
+    for (std::uint32_t column = 0; column < 100U; ++column) {
+      global_triangle_table_498080[row * 100U + column] =
+          std::bit_cast<std::int16_t>(current);
+      ++delta;
+      current = static_cast<std::uint16_t>(current + delta);
+    }
+    row_start = static_cast<std::uint16_t>(row_start + step);
+    delta = static_cast<std::uint16_t>(step - 1U);
+    ++step;
+  }
+}
+
+const TriangleTable& triangle_table_snapshot() noexcept {
+  return global_triangle_table_498080;
 }
 
 void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept {

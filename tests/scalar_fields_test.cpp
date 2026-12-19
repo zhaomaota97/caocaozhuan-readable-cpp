@@ -31,6 +31,16 @@ int main() {
   std::array<std::uint8_t, 0x2200> object{};
   object.fill(0xcc);
 
+  initialize_triangle_table_427b5c();
+  const auto& triangle = triangle_table_snapshot();
+  expect_equal(static_cast<std::uint16_t>(triangle[0]), 0);
+  expect_equal(static_cast<std::uint16_t>(triangle[1]), 1);
+  expect_equal(static_cast<std::uint16_t>(triangle[2]), 3);
+  expect_equal(static_cast<std::uint16_t>(triangle[99]), 4950);
+  expect_equal(static_cast<std::uint16_t>(triangle[100]), 2);
+  expect_equal(static_cast<std::uint16_t>(triangle[101]), 4);
+  expect_equal(static_cast<std::uint16_t>(triangle[102]), 7);
+
   expect_equal(classify_direction_42855f(0, 0, 10, 2), 1U);
   expect_equal(classify_direction_42855f(0, 0, 2, 10), 2U);
   expect_equal(classify_direction_42855f(0, 10, 2, 0), 0U);

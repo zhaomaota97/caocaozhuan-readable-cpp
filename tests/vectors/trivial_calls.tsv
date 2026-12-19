@@ -2228,3 +2228,4 @@ tier-boundary-2d-4072fc	0x004072FC	4	0	0	0	0	0	0	0	1	0x21	0x22191800	0	0	1	0x25	
 tier-high-ff-4072fc	0x004072FC	2	0	0	0	0	0	0	0	1	0x21	0x2219FF00	0	0	1	0x25	0
 tier-invalid-five-4072fc	0x004072FC	5	0	0	0	0	0	0	0	1	0x21	0x22191800	0	0	1	0x25	0
 tier-invalid-all-ones-4072fc	0x004072FC	0xFFFFFFFF	0	0	0	0	0	0	0	1	0x21	0x22191800	0	0	1	0x25	0
+generate-triangle-table-427b5c	0x00427B5C	0	0	0
