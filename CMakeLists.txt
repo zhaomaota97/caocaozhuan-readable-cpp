@@ -74,6 +74,7 @@ add_library(caocao_core
   src/native/window_placement.cpp
   src/native/window_layout.cpp
   src/native/window_state.cpp
+  src/native/window_transition.cpp
 )
 
 target_include_directories(caocao_core PUBLIC include)
@@ -1047,6 +1048,16 @@ if(BUILD_TESTING)
   add_executable(palette_transition_probe
     tests/support/palette_transition_probe.cpp)
   target_link_libraries(palette_transition_probe PRIVATE caocao_core)
+
+  add_executable(window_transition_test tests/window_transition_test.cpp)
+  target_link_libraries(window_transition_test PRIVATE caocao_core)
+  target_compile_definitions(window_transition_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_transition COMMAND window_transition_test)
+
+  add_executable(window_transition_probe
+    tests/support/window_transition_probe.cpp)
+  target_link_libraries(window_transition_probe PRIVATE caocao_core)
 
   add_executable(render_frame_counter_test tests/render_frame_counter_test.cpp)
   target_link_libraries(render_frame_counter_test PRIVATE caocao_core)

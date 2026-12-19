@@ -4,6 +4,7 @@
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/palette_blend.hpp>
 #include <caocao/native/timing_wait.hpp>
+#include <caocao/native/window_transition.hpp>
 #include <caocao/native/window_state.hpp>
 
 #ifndef NOMINMAX
@@ -53,9 +54,11 @@ void __cdecl default_wait_for_deadline() noexcept {
 }
 
 void __cdecl default_release_fixed_window_objects_475efa() noexcept {
+  release_transition_object_475efa(transition_window_object_4b6a98());
 }
 
 void __cdecl default_flush_fixed_window_objects_475f45() noexcept {
+  flush_transition_object_475f45(transition_window_object_4b6a98());
 }
 
 PaletteTransitionDependencies dependencies{

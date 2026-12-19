@@ -1059,3 +1059,5 @@ address	state	source	behaviour
 0x0041E231	differential-verified	src/native/palette_transition.cpp	Animate black immediately for zero, or fade entries 10 through 245 from levels 10 down to 0 with message pumping and 8-bit one-tick waits
 0x0041E405	differential-verified	src/native/palette_transition.cpp	Select surface mode 7, fade from levels 0 through 9, restore the complete loaded palette, wait three ticks and flush the fixed window objects
 0x0041E5C2	differential-verified	src/native/palette_transition.cpp	Release the fixed native window objects and then call the shared palette transition with a nonzero fade mode
+0x00475EFA	differential-verified	src/native/window_transition.cpp	Invoke three string-object release methods at offsets 0x18, 0x4C and 0x80 followed by two secondary-object release methods at offsets 0xB4 and 0xE0
+0x00475F45	differential-verified	src/native/window_transition.cpp	Lock the object window when valid, invoke three string deactivations, test and unlock the same window independently, then invoke two secondary deactivations

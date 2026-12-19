@@ -1,0 +1,5 @@
+case	operation	window_valid	window_handle	object_seed
+release-five-methods	475EFA	01	00000000	21
+flush-valid-window	475F45	01	12345678	32
+flush-invalid-window	475F45	00	12345678	43
+flush-valid-null-handle	475F45	01	00000000	54
