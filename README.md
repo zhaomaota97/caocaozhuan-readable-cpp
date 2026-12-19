@@ -252,10 +252,11 @@ The dialog-support suite adds four differential-verified functions with twenty-t
 native snapshots. It covers inclusive rectangle conversion and surface selection,
 independent 16-bit-width row reversal, the ordered dialog-window prepare/draw
 calls, and every native unit-name width branch selected by identifier and flags.
-The dialog-window suite adds `0x00473202` and `0x0047349C` with six native
-snapshots. It verifies the capped layer descriptor, native inset and area
-arithmetic, primary-surface resolution, render-frame lifetime, the `0x30`-pixel
-tile grid, all three style masks, both mode branches, and the final border order.
+The dialog-window suite adds `0x00473202`, `0x0047349C` and the integrated
+`0x004735BB` path with nine native snapshots. It verifies the capped layer
+descriptor, native inset and area arithmetic, primary-surface resolution,
+render-frame lifetime, the `0x30`-pixel tile grid, all three style masks, both
+mode branches, and the final border order through the wrapper's real child calls.
 
 The action-priority suite adds `0x0043BFAA` with 32 snapshots covering the
 direct-action gate, relation rejection, validation, early action-point returns,

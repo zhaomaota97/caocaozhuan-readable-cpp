@@ -1,5 +1,6 @@
 #include <caocao/native/dialog_support.hpp>
 
+#include <caocao/native/dialog_window.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -21,20 +22,12 @@ std::uint8_t __cdecl action_record_byte_06() noexcept {
       kDialogActionRecord));
 }
 
-void __fastcall unresolved_prepare_window(
-    void*, void*, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t) noexcept {}
-
-void __fastcall unresolved_draw_window(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t) noexcept {}
-
 DialogSupportDependencies dependencies = {
     &configure_selected_primary_surface_47d1f1,
     &draw_surface_rectangle_47dbc3,
     &reverse_copy_u16_41edf7,
-    &unresolved_prepare_window,
-    &unresolved_draw_window,
+    &prepare_dialog_window_47349c,
+    &draw_dialog_window_background_473202,
     &action_record_byte_11,
     &action_record_byte_06,
 };
@@ -64,8 +57,8 @@ void reset_dialog_support_dependencies() noexcept {
       &configure_selected_primary_surface_47d1f1,
       &draw_surface_rectangle_47dbc3,
       &reverse_copy_u16_41edf7,
-      &unresolved_prepare_window,
-      &unresolved_draw_window,
+      &prepare_dialog_window_47349c,
+      &draw_dialog_window_background_473202,
       &action_record_byte_11,
       &action_record_byte_06,
   };

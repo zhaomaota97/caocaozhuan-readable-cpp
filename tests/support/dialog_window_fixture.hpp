@@ -1,6 +1,7 @@
 #pragma once
 
 #include <caocao/native/dialog_window.hpp>
+#include <caocao/native/dialog_support.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <array>
@@ -226,6 +227,11 @@ inline std::string run(const Vector& vector) {
     draw_dialog_window_background_473202(
         nullptr, nullptr, vector.x, vector.y, vector.width, vector.height,
         vector.style, vector.action06);
+  } else if (vector.operation == 0x4735BBU) {
+    reset_dialog_support_dependencies();
+    draw_dialog_window_4735bb(
+        current.object.data(), nullptr, vector.x, vector.y, vector.width,
+        vector.height, vector.style);
   } else {
     throw std::runtime_error("unknown dialog window operation");
   }

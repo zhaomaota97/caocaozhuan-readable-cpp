@@ -145,7 +145,11 @@ const drawBackground = new NativeFunction(
     address(0x473202), 'void',
     ['pointer', 'uint', 'uint', 'uint', 'uint', 'uint', 'uint'],
     'thiscall');
-keepAlive.push(prepareWindow, drawBackground);
+const drawWindow = new NativeFunction(
+    address(0x4735bb), 'void',
+    ['pointer', 'uint', 'uint', 'uint', 'uint', 'uint'],
+    'thiscall');
+keepAlive.push(prepareWindow, drawBackground, drawWindow);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -157,6 +161,9 @@ function snapshot(vector) {
   } else if (vector.operation === 0x473202) {
     drawBackground(ptr(0), vector.x, vector.y, vector.width, vector.height,
         vector.style, vector.action06);
+  } else if (vector.operation === 0x4735bb) {
+    drawWindow(object, vector.x, vector.y, vector.width, vector.height,
+        vector.style);
   } else {
     throw new Error('unknown dialog window operation');
   }
@@ -290,7 +297,7 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x00473202', '0x0047349C'],
+            'functions': ['0x00473202', '0x0047349C', '0x004735BB'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} dialog window snapshots match')
     print('output sha256: ' + output_digest)
