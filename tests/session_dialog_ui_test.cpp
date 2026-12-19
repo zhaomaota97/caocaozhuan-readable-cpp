@@ -44,6 +44,23 @@ int __stdcall point_in_rectangle(
          (offset == 0U || offset == 0x10U);
 }
 
+int __cdecl format_status_text(char* buffer, const char*, std::uint32_t first,
+                               std::uint32_t second) noexcept {
+  events += "w:" + std::to_string(first) + ":" + std::to_string(second) + ';';
+  std::strcpy(buffer, "status");
+  return 6;
+}
+
+std::uintptr_t __stdcall send_dialog_item_message(
+    void* window, std::int32_t item, std::uint32_t message,
+    std::uintptr_t wparam, std::uintptr_t lparam) noexcept {
+  events += "m" + std::to_string(reinterpret_cast<std::uintptr_t>(window)) +
+            ":" + std::to_string(item) + ":" + std::to_string(message) + ":" +
+            std::to_string(wparam) + ":" +
+            std::string(reinterpret_cast<const char*>(lparam)) + ';';
+  return 0;
+}
+
 #define EXPECT(condition)                                                     \
   do {                                                                        \
     if (!(condition)) {                                                       \
@@ -79,6 +96,8 @@ int main() {
   deps.enable_window = &enable_window;
   deps.send_message = &send_message;
   deps.point_in_rectangle = &point_in_rectangle;
+  deps.format_status_text = &format_status_text;
+  deps.send_dialog_item_message = &send_dialog_item_message;
   deps.point_rectangles = rectangles.data();
   next_item = 0x11110000U;
 
@@ -132,6 +151,13 @@ int main() {
   events.clear();
   EXPECT(session_hover_region_45df3c(point.data()) == 0xffU);
   EXPECT(events == "p0:8:9;p16:8:9;");
+
+  put_u32(object, 0x88, 0x44440000U);
+  put_u32(object, 0x108, 4U);
+  put_u32(object, 0x10c, 3U);
+  events.clear();
+  update_session_status_text_45daa5(object.data());
+  EXPECT(events == "w:4:3;m1145307136:1388:12:0:status;");
 
   reset_session_dialog_ui_dependencies();
   return 0;

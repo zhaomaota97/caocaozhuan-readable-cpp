@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdio>
 #include <cstdint>
 #include <cstring>
 #include <fstream>
@@ -132,6 +133,36 @@ int __stdcall point_in_rectangle(const void* rectangle, std::int32_t x,
   return x >= left && x < right && y >= top && y < bottom;
 }
 
+int __cdecl format_status_text(char* buffer, const char* format,
+                               std::uint32_t first,
+                               std::uint32_t second) noexcept {
+  append_event("w" + hex32(first) + ":" + hex32(second));
+  return std::snprintf(buffer, 0x18, format, static_cast<int>(first),
+                       static_cast<int>(second));
+}
+
+std::string bytes_hex(const char* text) {
+  std::ostringstream stream;
+  stream << std::hex << std::setfill('0');
+  for (const auto* cursor = reinterpret_cast<const unsigned char*>(text);
+       *cursor != 0; ++cursor) {
+    stream << std::setw(2) << static_cast<unsigned>(*cursor);
+  }
+  return stream.str();
+}
+
+std::uintptr_t __stdcall send_dialog_item_message(
+    void* window, std::int32_t item, std::uint32_t message,
+    std::uintptr_t wparam, std::uintptr_t lparam) noexcept {
+  append_event("m" + hex32(static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(window))) +
+               ":" + hex32(static_cast<std::uint32_t>(item)) + ":" +
+               hex32(message) + ":" +
+               hex32(static_cast<std::uint32_t>(wparam)) + ":" +
+               bytes_hex(reinterpret_cast<const char*>(lparam)));
+  return 0;
+}
+
 void put_u32(std::array<std::uint8_t, 0x120>& object, std::size_t offset,
              std::uint32_t value) {
   std::memcpy(object.data() + offset, &value, sizeof(value));
@@ -180,6 +211,8 @@ std::string run_vector(const Vector& vector) {
     send_session_next_command_45d299(object.data());
   } else if (vector.operation == "hover") {
     result = session_hover_region_45df3c(point.data());
+  } else if (vector.operation == "status-text") {
+    update_session_status_text_45daa5(object.data());
   } else {
     throw std::runtime_error("unknown operation");
   }
@@ -199,6 +232,8 @@ int main(int argc, char** argv) {
   dependencies.enable_window = &enable_window;
   dependencies.send_message = &send_message;
   dependencies.point_in_rectangle = &point_in_rectangle;
+  dependencies.format_status_text = &format_status_text;
+  dependencies.send_dialog_item_message = &send_dialog_item_message;
   dependencies.point_rectangles = rectangles.data();
 
   for (const auto& vector : load_vectors(argv[1])) {

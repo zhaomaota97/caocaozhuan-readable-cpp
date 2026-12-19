@@ -32,6 +32,17 @@ function pointer32(value) {
   return typeof value === 'number' ? value >>> 0 : value.toUInt32();
 }
 
+function bytesHex(pointer) {
+  const address = ptr(pointer);
+  let result = '';
+  for (let index = 0; index < 0x18; index += 1) {
+    const value = address.add(index).readU8();
+    if (value === 0) break;
+    result += value.toString(16).padStart(2, '0');
+  }
+  return result;
+}
+
 function append(event) {
   if (events.length !== 0) events += ',';
   events += event;
@@ -61,6 +72,27 @@ function sendMessage(window, message, wparam, lparam) {
   return 0;
 }
 
+function formatStatusText(buffer, format, first, second) {
+  append('w' + hex32(first) + ':' + hex32(second));
+  const prefix = [
+    0xB3, 0xF6, 0xD5, 0xF3, 0xCE, 0xE4, 0xBD, 0xAB,
+    0x20, 0x20, 0x2D, 0x20,
+  ];
+  const values = (first | 0).toString().padStart(2, ' ') + '/' +
+      (second | 0).toString().padStart(2, ' ');
+  const text = values.split('').map(character => character.charCodeAt(0));
+  const bytes = prefix.concat(text);
+  buffer.writeByteArray(bytes);
+  buffer.add(bytes.length).writeU8(0);
+  return bytes.length;
+}
+
+function sendDialogItemMessage(window, item, message, wparam, lparam) {
+  append('m' + hex32(pointer32(window)) + ':' + hex32(item) + ':' +
+         hex32(message) + ':' + hex32(wparam) + ':' + bytesHex(lparam));
+  return 0;
+}
+
 const originalPointInRectangle = new NativeFunction(
     moduleBase.add(__POINT_RECT_IAT__).readPointer(), 'int',
     ['pointer', 'int32', 'int32'], 'stdcall');
@@ -86,12 +118,22 @@ const sendMessageReplacement = new NativeCallback(
     sendMessage, 'int', ['pointer', 'uint', 'uint', 'uint'], 'stdcall');
 const pointInRectangleReplacement = new NativeCallback(
     pointInRectangle, 'int', ['pointer', 'int32', 'int32'], 'stdcall');
+const formatStatusTextReplacement = new NativeCallback(
+    formatStatusText, 'int', ['pointer', 'pointer', 'uint32', 'uint32']);
+const sendDialogItemMessageReplacement = new NativeCallback(
+    sendDialogItemMessage, 'int',
+    ['pointer', 'int', 'uint', 'uint', 'uint'], 'stdcall');
 keepAlive.push(getDialogItemReplacement, enableWindowReplacement,
-               sendMessageReplacement, pointInRectangleReplacement);
+               sendMessageReplacement, pointInRectangleReplacement,
+               formatStatusTextReplacement,
+               sendDialogItemMessageReplacement);
 replaceImport(__GET_ITEM_IAT__, getDialogItemReplacement);
 replaceImport(__ENABLE_WINDOW_IAT__, enableWindowReplacement);
 replaceImport(__SEND_MESSAGE_IAT__, sendMessageReplacement);
 replaceImport(__POINT_RECT_IAT__, pointInRectangleReplacement);
+replaceImport(__FORMAT_STATUS_IAT__, formatStatusTextReplacement);
+replaceImport(__DIALOG_ITEM_MESSAGE_IAT__,
+              sendDialogItemMessageReplacement);
 
 function makeThiscallWrapper(address, argc, calleeCleanup) {
   const trampoline = Memory.alloc(64);
@@ -123,6 +165,7 @@ const attachWindow = makeThiscallWrapper(0x45C528, 1, 4);
 const sendPrevious = makeThiscallWrapper(0x45D275, 0, 0);
 const sendNext = makeThiscallWrapper(0x45D299, 0, 0);
 const hoverRegion = makeThiscallWrapper(0x45DF3C, 1, 4);
+const updateStatusText = makeThiscallWrapper(0x45DAA5, 0, 0);
 
 function runVector(vector) {
   object.writeByteArray(Array(0x120).fill(0xA5));
@@ -152,6 +195,8 @@ function runVector(vector) {
     sendNext(object);
   } else if (vector.operation === 'hover') {
     result = hoverRegion(point, pointer32(point));
+  } else if (vector.operation === 'status-text') {
+    updateStatusText(object);
   } else {
     throw new Error('unknown operation: ' + vector.operation);
   }
@@ -251,6 +296,9 @@ def run_native(vectors, executable, cwd):
       '__ENABLE_WINDOW_IAT__': hex(find_import_iat(executable, 'EnableWindow')),
       '__SEND_MESSAGE_IAT__': hex(find_import_iat(executable, 'SendMessageA')),
       '__POINT_RECT_IAT__': hex(find_import_iat(executable, 'PtInRect')),
+      '__FORMAT_STATUS_IAT__': hex(find_import_iat(executable, 'wsprintfA')),
+      '__DIALOG_ITEM_MESSAGE_IAT__': hex(find_import_iat(
+          executable, 'SendDlgItemMessageA')),
   }
   for marker, value in replacements.items():
     source = source.replace(marker, value)
@@ -323,7 +371,7 @@ def main():
         'outputSha256': output_digest,
         'functions': [
             '0x0045C085', '0x0045C528', '0x0045D275',
-            '0x0045D299', '0x0045DF3C',
+            '0x0045D299', '0x0045DAA5', '0x0045DF3C',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} session dialog UI snapshots match')

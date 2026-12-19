@@ -37,6 +37,9 @@ void* dialog_window(const void* object) noexcept {
 
 SessionDialogUiDependencies dependencies{};
 
+constexpr char kSessionStatusFormat[] =
+    "\xB3\xF6\xD5\xF3\xCE\xE4\xBD\xAB  - %2d/%2d";
+
 }  // namespace
 
 SessionDialogUiDependencies& session_dialog_ui_dependencies() noexcept {
@@ -88,6 +91,16 @@ std::uint8_t session_hover_region_45df3c(const void* point) noexcept {
     ++region;
   }
   return region < 2U ? region : 0xffU;
+}
+
+void update_session_status_text_45daa5(void* object) noexcept {
+  char text[0x18]{};
+  (void)dependencies.format_status_text(
+      text, kSessionStatusFormat, load_u32(object, 0x108),
+      load_u32(object, 0x10c));
+  (void)dependencies.send_dialog_item_message(
+      dialog_window(object), 0x56c, 0x0cU, 0U,
+      reinterpret_cast<std::uintptr_t>(text));
 }
 
 }  // namespace caocao::native

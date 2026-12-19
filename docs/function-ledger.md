@@ -6,6 +6,7 @@
 | `0x0045C528` | Attach a non-null dialog window and enable item one only when both the progress field is nonzero and its native two-thirds threshold is met | `attach_session_dialog_window_45c528` | `differential-verified` |
 | `0x0045D275` | Send command one through the native `WM_COMMAND` message target with explicit zero loop and notification fields | `send_session_previous_command_45d275` | `differential-verified` |
 | `0x0045D299` | Send command two through the native `WM_COMMAND` message target with explicit zero loop and notification fields | `send_session_next_command_45d299` | `differential-verified` |
+| `0x0045DAA5` | Format the two native session counts into the fixed commander-label buffer and send it to dialog item `0x56C` with message `0x0C` | `update_session_status_text_45daa5` | `differential-verified` |
 | `0x0045DF3C` | Test the supplied point against the two fixed native hover rectangles in order and return the region index or `0xFF` | `session_hover_region_45df3c` | `differential-verified` |
 | `0x0040CC65` | Decode the native 654-byte serialized unit record into the fixed object layout and return the first byte beyond the input | `decode_serialized_unit_record_40cc65` | `differential-verified` |
 | `0x0040CF6A` | Encode the fixed object layout into the native 654-byte serialized unit record and return the first byte beyond the output | `encode_serialized_unit_record_40cf6a` | `differential-verified` |

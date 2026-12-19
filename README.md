@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand thirty-three of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,002
+One thousand thirty-four of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,001
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -95,11 +95,12 @@ map a selected unit or drawable entry into the native seven-column grid. It
 covers found and missing entries for both column and row coordinate helpers,
 including the native unsigned wrapping of the `0xFF` miss result.
 
-The session-dialog-UI suite adds five differential-verified functions for
+The session-dialog-UI suite adds six differential-verified functions for
 selection enablement, dialog attachment, previous/next commands and hover
-region selection. Its 23 native snapshots compare dialog-item and enable calls,
-all `WM_COMMAND` arguments, threshold boundaries, full object buffers and
-ordered hit tests against native `PtInRect` behaviour.
+region selection, plus the commander-count status line. Its 26 native snapshots
+compare dialog-item and enable calls, all `WM_COMMAND` arguments, the formatted
+label buffer, threshold boundaries, full object buffers and ordered hit tests
+against native `PtInRect` behaviour.
 
 The action-priority suite adds `0x0043BFAA` with 32 snapshots covering the
 direct-action gate, relation rejection, validation, early action-point returns,
