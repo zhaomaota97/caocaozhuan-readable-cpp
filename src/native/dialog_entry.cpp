@@ -122,6 +122,21 @@ std::intptr_t __fastcall open_dynamic_dialog_46d098(
       current_entry, object, resource, parent, 0x0046d0f8U);
 }
 
+std::intptr_t __fastcall open_dialog_46eafc(
+    void* object, void*, void* parent) noexcept {
+  return open_dynamic_dialog_46d098(object, nullptr, 0x011aU, parent);
+}
+
+std::intptr_t __fastcall open_dialog_46eba9(
+    void* object, void*, void* parent) noexcept {
+  return open_dynamic_dialog_46d098(object, nullptr, 0x00f2U, parent);
+}
+
+std::intptr_t __fastcall open_dialog_46ee76(void* object, void*) noexcept {
+  return open_dynamic_dialog_46d098(
+      object, nullptr, 0x014fU, current_dialog_parent);
+}
+
 std::intptr_t __fastcall create_dynamic_dialog_46d0c8(
     void* object, void*, std::uint32_t resource, void* parent) noexcept {
   if (current_create_entry == nullptr) return 0;

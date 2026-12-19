@@ -22,6 +22,11 @@ void* dialog_parent() noexcept;
 std::intptr_t __cdecl open_kankyou_dialog_41bf43() noexcept;
 std::intptr_t __fastcall open_dynamic_dialog_46d098(
     void* object, void*, std::uint32_t resource, void* parent) noexcept;
+std::intptr_t __fastcall open_dialog_46eafc(
+    void* object, void*, void* parent) noexcept;
+std::intptr_t __fastcall open_dialog_46eba9(
+    void* object, void*, void* parent) noexcept;
+std::intptr_t __fastcall open_dialog_46ee76(void* object, void*) noexcept;
 std::intptr_t __fastcall create_dynamic_dialog_46d0c8(
     void* object, void*, std::uint32_t resource, void* parent) noexcept;
 std::intptr_t __fastcall open_configuration_dialog_4680b2(

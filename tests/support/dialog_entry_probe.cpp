@@ -138,6 +138,14 @@ void run_vector(const Vector& vector) {
     result = caocao::native::open_dynamic_dialog_46d098(
         object.data(), nullptr, static_cast<std::uint32_t>(vector.resource),
         parent);
+  } else if (vector.function == 0x0046eafcU) {
+    result = caocao::native::open_dialog_46eafc(
+        object.data(), nullptr, parent);
+  } else if (vector.function == 0x0046eba9U) {
+    result = caocao::native::open_dialog_46eba9(
+        object.data(), nullptr, parent);
+  } else if (vector.function == 0x0046ee76U) {
+    result = caocao::native::open_dialog_46ee76(object.data(), nullptr);
   } else if (vector.function == 0x0046d0c8U) {
     result = caocao::native::create_dynamic_dialog_46d0c8(
         object.data(), nullptr, static_cast<std::uint32_t>(vector.resource),
@@ -169,6 +177,18 @@ void run_vector(const Vector& vector) {
     case 0x0046d098U:
     case 0x0046d0c8U:
       expected_template = static_cast<std::uint32_t>(vector.resource) & 0xffffU;
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x0046eafcU:
+      expected_template = 0x011aU;
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x0046eba9U:
+      expected_template = 0x00f2U;
+      expected_procedure = 0x0046d0f8U;
+      break;
+    case 0x0046ee76U:
+      expected_template = 0x014fU;
       expected_procedure = 0x0046d0f8U;
       break;
     case 0x0041bf43U:

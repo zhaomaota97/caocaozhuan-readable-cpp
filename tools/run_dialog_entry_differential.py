@@ -127,6 +127,9 @@ const dialog479f5f = makeWrapper(0x479F5F, 2, 8);
 const dialog46b799 = makeWrapper(0x46B799, 2, 8);
 const dialog46c030 = makeWrapper(0x46C030, 2, 8);
 const dynamicDialog = makeWrapper(0x46D098, 2, 8);
+const dialog46eafc = makeWrapper(0x46EAFC, 1, 4);
+const dialog46eba9 = makeWrapper(0x46EBA9, 1, 4);
+const dialog46ee76 = makeWrapper(0x46EE76, 0, 0);
 const dynamicCreate = makeWrapper(0x46D0C8, 2, 8);
 const kankyouDialog = makeWrapper(0x41BF43, 0, 0);
 
@@ -147,10 +150,11 @@ function snapshot(vector) {
   const previousDialogInstance = dialogInstanceAddress.readPointer();
   const previousDialogParent = dialogParentAddress.readPointer();
   if (vector.function === 0x0046D098 || vector.function === 0x0046D0C8 ||
-      vector.function === 0x0041BF43) {
+      vector.function === 0x0046EAFC || vector.function === 0x0046EBA9 ||
+      vector.function === 0x0046EE76 || vector.function === 0x0041BF43) {
     dialogInstanceAddress.writePointer(ptr(vector.instance));
   }
-  if (vector.function === 0x0041BF43) {
+  if (vector.function === 0x0046EE76 || vector.function === 0x0041BF43) {
     dialogParentAddress.writePointer(ptr(vector.parent));
   }
   let result = 0;
@@ -172,6 +176,12 @@ function snapshot(vector) {
   } else if (vector.function === 0x0046D098) {
     result = dynamicDialog(object, vector.resource, vector.parent,
                            0, 0, 0, 0, 0);
+  } else if (vector.function === 0x0046EAFC) {
+    result = dialog46eafc(object, vector.parent, 0, 0, 0, 0, 0, 0);
+  } else if (vector.function === 0x0046EBA9) {
+    result = dialog46eba9(object, vector.parent, 0, 0, 0, 0, 0, 0);
+  } else if (vector.function === 0x0046EE76) {
+    result = dialog46ee76(object, 0, 0, 0, 0, 0, 0, 0);
   } else if (vector.function === 0x0046D0C8) {
     result = dynamicCreate(object, vector.resource, vector.parent,
                            0, 0, 0, 0, 0);
@@ -191,6 +201,9 @@ function snapshot(vector) {
     0x0046C030: [0x148, 0x0046CF36],
     0x0046D098: [vector.resource & 0xFFFF, 0x0046D0F8],
     0x0046D0C8: [vector.resource & 0xFFFF, 0x0046D0F8],
+    0x0046EAFC: [0x011A, 0x0046D0F8],
+    0x0046EBA9: [0x00F2, 0x0046D0F8],
+    0x0046EE76: [0x014F, 0x0046D0F8],
     0x0041BF43: [0x0048B600, 0x0041BADD],
   }[vector.function];
   const expectedTemplate = expected[0];

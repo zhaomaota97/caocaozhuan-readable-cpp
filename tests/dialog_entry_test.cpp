@@ -180,6 +180,49 @@ int main() {
   expect_equal(captured.procedure, 0x0041baddU);
   expect_equal(reinterpret_cast<std::uintptr_t>(captured.parameter), 0U);
 
+  captured = {};
+  captured.return_value = 0x89abcdef;
+  const auto dialog_46eafc_result = open_dialog_46eafc(
+      object.data(), nullptr, parent);
+  expect_equal(static_cast<std::uintptr_t>(dialog_46eafc_result),
+               0x89abcdefU);
+  expect_equal(captured.count, 1U);
+  expect_equal(reinterpret_cast<std::uintptr_t>(captured.instance),
+               reinterpret_cast<std::uintptr_t>(dialog_instance_value));
+  expect_equal(reinterpret_cast<std::uintptr_t>(captured.parent),
+               reinterpret_cast<std::uintptr_t>(parent));
+  expect_equal(captured.template_name, 0x011aU);
+  expect_equal(captured.procedure, 0x0046d0f8U);
+  expect_equal(reinterpret_cast<std::uintptr_t>(captured.parameter),
+               reinterpret_cast<std::uintptr_t>(object.data()));
+
+  captured = {};
+  captured.return_value = -5;
+  const auto dialog_46eba9_result = open_dialog_46eba9(
+      object.data(), nullptr, nullptr);
+  expect_equal(static_cast<std::uintptr_t>(dialog_46eba9_result),
+               static_cast<std::uintptr_t>(-5));
+  expect_equal(captured.count, 1U);
+  expect_equal(reinterpret_cast<std::uintptr_t>(captured.instance),
+               reinterpret_cast<std::uintptr_t>(dialog_instance_value));
+  expect_equal(reinterpret_cast<std::uintptr_t>(captured.parent), 0U);
+  expect_equal(captured.template_name, 0x00f2U);
+  expect_equal(captured.procedure, 0x0046d0f8U);
+
+  captured = {};
+  captured.return_value = 0x76543210;
+  const auto dialog_46ee76_result = open_dialog_46ee76(
+      object.data(), nullptr);
+  expect_equal(static_cast<std::uintptr_t>(dialog_46ee76_result),
+               0x76543210U);
+  expect_equal(captured.count, 1U);
+  expect_equal(reinterpret_cast<std::uintptr_t>(captured.instance),
+               reinterpret_cast<std::uintptr_t>(dialog_instance_value));
+  expect_equal(reinterpret_cast<std::uintptr_t>(captured.parent),
+               reinterpret_cast<std::uintptr_t>(globals_parent));
+  expect_equal(captured.template_name, 0x014fU);
+  expect_equal(captured.procedure, 0x0046d0f8U);
+
   set_dialog_box_param_a_entry(previous);
   set_create_dialog_param_a_entry(previous_create);
   set_dialog_instance(previous_instance);
