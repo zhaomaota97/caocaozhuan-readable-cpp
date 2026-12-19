@@ -1,7 +1,11 @@
 #include <caocao/native/window_transition.hpp>
 
 #include <caocao/native/bitmap_surface.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_heap.hpp>
 
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -53,6 +57,79 @@ std::int32_t __stdcall default_update_window(void* window) noexcept {
   return ::UpdateWindow(static_cast<HWND>(window));
 }
 
+std::int32_t __stdcall default_get_client_rect(
+    void* window, void* rectangle) noexcept {
+  return ::GetClientRect(static_cast<HWND>(window),
+                         static_cast<RECT*>(rectangle));
+}
+
+std::int32_t __stdcall default_send_message(
+    void* window, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  return static_cast<std::int32_t>(::SendMessageA(
+      static_cast<HWND>(window), message, wparam, lparam));
+}
+
+std::int32_t __stdcall default_show_window(
+    void* window, std::int32_t command) noexcept {
+  return ::ShowWindow(static_cast<HWND>(window), command);
+}
+
+std::int32_t __stdcall default_set_window_pos(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept {
+  return ::SetWindowPos(static_cast<HWND>(window),
+                        static_cast<HWND>(insert_after), x, y, width, height,
+                        flags);
+}
+
+std::uint32_t __cdecl default_swap_heap_retry_480ff0(
+    std::uint32_t value) noexcept {
+  return swap_startup_heap_retry_flag_480ff0(value);
+}
+
+void* __cdecl default_allocate_heap_block_480fe0(
+    std::uint32_t size) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      allocate_heap_block_480fe0(size)));
+}
+
+void __cdecl default_free_heap_block_481020(void* block) noexcept {
+  free_heap_block_481020(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(block)));
+}
+
+void __cdecl default_select_surface_47cae3(
+    std::int32_t surface_index) noexcept {
+  select_surface_draw_base_47cae3(surface_index);
+}
+
+void __cdecl default_capture_surface_47e251(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, std::uint8_t* bitmap) noexcept {
+  capture_surface_bitmap_47e251(x, y, width, height, bitmap);
+}
+
+std::int32_t __cdecl default_initialize_surface_payload_40979d(
+    void*, const void*, std::uint32_t, std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __cdecl default_surface_height_409c11(
+    const void* surface) noexcept {
+  return nested_signed_absolute_409c11(surface);
+}
+
+std::uint32_t __cdecl default_surface_width_409bf2(
+    const void* surface) noexcept {
+  return nested_word_value_409bf2(surface);
+}
+
+void __cdecl default_destroy_surface_409caa(void* surface) noexcept {
+  destroy_surface_409caa(surface);
+}
+
 void __cdecl default_release_string_object_462d7c(void*) noexcept {
 }
 
@@ -63,12 +140,6 @@ void __cdecl default_release_secondary_object_46308d(void*) noexcept {
 }
 
 void __cdecl default_deactivate_secondary_object_463111(void*) noexcept {
-}
-
-void __cdecl default_begin_visible_462bde(void*) noexcept {
-}
-
-void __cdecl default_end_visible_462cf4(void*) noexcept {
 }
 
 void* __cdecl default_initialize_surface_409b08(
@@ -92,10 +163,23 @@ WindowTransitionDependencies dependencies{
     &default_release_device_context,
     &default_invalidate_rect,
     &default_update_window,
-    &default_begin_visible_462bde,
-    &default_end_visible_462cf4,
+    &begin_visible_window_462bde,
+    &end_visible_window_462cf4,
     &default_initialize_surface_409b08,
     &default_refresh_surface_40a51c,
+    &default_get_client_rect,
+    &default_send_message,
+    &default_show_window,
+    &default_set_window_pos,
+    &default_swap_heap_retry_480ff0,
+    &default_allocate_heap_block_480fe0,
+    &default_free_heap_block_481020,
+    &default_select_surface_47cae3,
+    &default_capture_surface_47e251,
+    &default_initialize_surface_payload_40979d,
+    &default_surface_height_409c11,
+    &default_surface_width_409bf2,
+    &default_destroy_surface_409caa,
 };
 
 alignas(8) std::uint8_t transition_window_storage_4b6a98[0x10c]{};
@@ -150,11 +234,78 @@ void reset_window_transition_dependencies() noexcept {
       &default_release_device_context,
       &default_invalidate_rect,
       &default_update_window,
-      &default_begin_visible_462bde,
-      &default_end_visible_462cf4,
+      &begin_visible_window_462bde,
+      &end_visible_window_462cf4,
       &default_initialize_surface_409b08,
       &default_refresh_surface_40a51c,
+      &default_get_client_rect,
+      &default_send_message,
+      &default_show_window,
+      &default_set_window_pos,
+      &default_swap_heap_retry_480ff0,
+      &default_allocate_heap_block_480fe0,
+      &default_free_heap_block_481020,
+      &default_select_surface_47cae3,
+      &default_capture_surface_47e251,
+      &default_initialize_surface_payload_40979d,
+      &default_surface_height_409c11,
+      &default_surface_width_409bf2,
+      &default_destroy_surface_409caa,
   };
+}
+
+void begin_visible_window_462bde(void* object) noexcept {
+  RECT rectangle{};
+  (void)dependencies.get_client_rect(object_window(object), &rectangle);
+
+  const auto width = static_cast<std::uint32_t>(rectangle.right) -
+                     static_cast<std::uint32_t>(rectangle.left);
+  const auto height = static_cast<std::uint32_t>(rectangle.bottom) -
+                      static_cast<std::uint32_t>(rectangle.top);
+  const auto byte_count = width * height;
+
+  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+  void* const bits = dependencies.allocate_heap_block_480fe0(byte_count);
+  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+  if (bits == nullptr) return;
+
+  void* const window = object_window(object);
+  void* const surface = subobject(object, 0x18U);
+  dependencies.select_surface_47cae3(
+      std::bit_cast<std::int32_t>(load_u32(subobject(object, 0x10U))));
+  dependencies.capture_surface_47e251(
+      0, 0, width, std::bit_cast<std::int32_t>(height),
+      static_cast<std::uint8_t*>(bits));
+  (void)dependencies.initialize_surface_payload_40979d(
+      surface, bits, width, height);
+
+  void* const device_context = dependencies.get_device_context(window);
+  const auto bitmap = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(
+          dependencies.initialize_surface_409b08(surface, device_context)));
+  (void)dependencies.send_message(window, 0x172U, 0U, bitmap);
+  (void)dependencies.release_device_context(window, device_context);
+  (void)dependencies.show_window(
+      load_pointer(subobject(object, 0x0cU)), 0);
+  dependencies.select_surface_47cae3(0);
+  dependencies.free_heap_block_481020(bits);
+}
+
+void end_visible_window_462cf4(void* object) noexcept {
+  void* const window = object_window(object);
+  if (dependencies.send_message(window, 0x173U, 0U, 0U) != 0) {
+    (void)dependencies.show_window(
+        load_pointer(subobject(object, 0x0cU)), 5);
+    (void)dependencies.send_message(window, 0x172U, 0U, 0U);
+
+    void* const surface = subobject(object, 0x18U);
+    const auto height = dependencies.surface_height_409c11(surface) + 2U;
+    const auto width = dependencies.surface_width_409bf2(surface) + 2U;
+    (void)dependencies.set_window_pos(
+        window, nullptr, 0, 0, std::bit_cast<std::int32_t>(width),
+        std::bit_cast<std::int32_t>(height), 0x26U);
+  }
+  dependencies.destroy_surface_409caa(subobject(object, 0x18U));
 }
 
 void retain_window_activation_462d7c(void* object) noexcept {

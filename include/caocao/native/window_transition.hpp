@@ -16,6 +16,33 @@ using WindowTransitionInvalidateRectEntry = std::int32_t (__stdcall*)(
     void* window, const void* rectangle, std::int32_t erase) noexcept;
 using WindowTransitionUpdateWindowEntry = std::int32_t (__stdcall*)(
     void* window) noexcept;
+using WindowTransitionGetClientRectEntry = std::int32_t (__stdcall*)(
+    void* window, void* rectangle) noexcept;
+using WindowTransitionSendMessageEntry = std::int32_t (__stdcall*)(
+    void* window, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept;
+using WindowTransitionShowWindowEntry = std::int32_t (__stdcall*)(
+    void* window, std::int32_t command) noexcept;
+using WindowTransitionSetWindowPosEntry = std::int32_t (__stdcall*)(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept;
+using WindowTransitionSwapHeapRetryEntry = std::uint32_t (__cdecl*)(
+    std::uint32_t value) noexcept;
+using WindowTransitionAllocateEntry = void* (__cdecl*)(
+    std::uint32_t size) noexcept;
+using WindowTransitionFreeEntry = void (__cdecl*)(void* block) noexcept;
+using WindowTransitionSelectSurfaceEntry = void (__cdecl*)(
+    std::int32_t surface_index) noexcept;
+using WindowTransitionCaptureSurfaceEntry = void (__cdecl*)(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, std::uint8_t* bitmap) noexcept;
+using WindowTransitionInitializeSurfacePayloadEntry = std::int32_t (__cdecl*)(
+    void* surface, const void* bits, std::uint32_t width,
+    std::uint32_t height) noexcept;
+using WindowTransitionSurfaceU32Entry = std::uint32_t (__cdecl*)(
+    const void* surface) noexcept;
+using WindowTransitionSurfaceDestroyEntry = void (__cdecl*)(
+    void* surface) noexcept;
 using WindowTransitionMethodEntry = void (__cdecl*)(void* object) noexcept;
 using WindowTransitionSurfaceInitializeEntry = void* (__cdecl*)(
     void* object, void* device_context) noexcept;
@@ -38,6 +65,19 @@ struct WindowTransitionDependencies {
   WindowTransitionMethodEntry end_visible_462cf4;
   WindowTransitionSurfaceInitializeEntry initialize_surface_409b08;
   WindowTransitionSurfaceRefreshEntry refresh_surface_40a51c;
+  WindowTransitionGetClientRectEntry get_client_rect;
+  WindowTransitionSendMessageEntry send_message;
+  WindowTransitionShowWindowEntry show_window;
+  WindowTransitionSetWindowPosEntry set_window_pos;
+  WindowTransitionSwapHeapRetryEntry swap_heap_retry_480ff0;
+  WindowTransitionAllocateEntry allocate_heap_block_480fe0;
+  WindowTransitionFreeEntry free_heap_block_481020;
+  WindowTransitionSelectSurfaceEntry select_surface_47cae3;
+  WindowTransitionCaptureSurfaceEntry capture_surface_47e251;
+  WindowTransitionInitializeSurfacePayloadEntry initialize_surface_payload_40979d;
+  WindowTransitionSurfaceU32Entry surface_height_409c11;
+  WindowTransitionSurfaceU32Entry surface_width_409bf2;
+  WindowTransitionSurfaceDestroyEntry destroy_surface_409caa;
 };
 
 WindowTransitionDependencies& window_transition_dependencies() noexcept;
@@ -45,6 +85,18 @@ void reset_window_transition_dependencies() noexcept;
 
 // Readable backing storage for the native fixed window object at 0x004B6A98.
 void* transition_window_object_4b6a98() noexcept;
+
+// Native function 0x00462BDE. Query the client rectangle, allocate exactly
+// width * height bytes with the retry flag suspended, capture that client area
+// into the object's bitmap surface, attach the created bitmap to the window and
+// hide the companion visibility window before restoring renderer state.
+void begin_visible_window_462bde(void* object) noexcept;
+
+// Native function 0x00462CF4. Ask the window whether it may become visible. On
+// a nonzero result show the companion window, clear the attached bitmap and
+// resize the window to the surface dimensions plus the native two-pixel border.
+// The surface teardown is unconditional.
+void end_visible_window_462cf4(void* object) noexcept;
 
 // Native function 0x00462D7C. Initialize the window once when it and its
 // visibility window are valid and the native activation counter is zero, then

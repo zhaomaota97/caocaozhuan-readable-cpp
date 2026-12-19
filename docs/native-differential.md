@@ -1640,11 +1640,16 @@ python tools\run_palette_transition_differential.py `
 This suite passes with output SHA-256
 `3dae93fb16d46cf398857957607141a809c711b81e739cc93cf13a62a66a0b3e`.
 
-The window-transition suite verifies `0x00462D7C`, `0x00462DC9`, `0x0046308D`,
-`0x00463111`, `0x00475EFA` and `0x00475F45` with nineteen native snapshots.
-Windows, device contexts, rectangle updates and the four bitmap/painting
-boundaries are deterministic callbacks while all six reconstructed control
-functions execute normally. Cases cover invisible and visible first activation,
+The window-transition suite verifies `0x00462BDE`, `0x00462CF4`, `0x00462D7C`,
+`0x00462DC9`, `0x0046308D`, `0x00463111`, `0x00475EFA` and `0x00475F45`
+with 27 native snapshots. Windows, device contexts, rectangle updates, heap
+allocation, surface capture/configuration and the four bitmap/painting
+boundaries are deterministic callbacks while all eight reconstructed control
+functions execute normally. Cases cover client capture and allocation failure,
+zero dimensions, missing bitmap handles, visibility-message acceptance and
+denial, plus the complete resize and teardown order; activation and release
+cases now also exercise the real begin/end functions instead of recording
+placeholders. Existing coverage retains invisible and visible first activation,
 locked and wrapping activation counts, exact-zero deactivation, negative count
 clamping, first surface initialization with the complete GDI call order,
 locked and invalid acquisitions, exact-zero surface rebuilding and all
@@ -1660,7 +1665,7 @@ python tools\run_window_transition_differential.py `
 ```
 
 This suite passes with output SHA-256
-`cb61882bb50b3e3d98ab6abc6777ff28a3f86abeafbaa6d782879816c4c43b18`.
+`9cfe1849f2561d3aac7bec660de9db051dbf4e4b93cbf1462eefa369765ce093`.
 
 The bitmap-surface suite verifies `0x004096A0`, `0x00409B08`, `0x0040A51C`,
 `0x00409B6D`, `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`,

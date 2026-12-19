@@ -25,6 +25,18 @@ struct Vector {
   std::uint32_t activation_count = 0;
   std::uint32_t surface_count = 0;
   std::uint8_t object_seed = 0;
+  std::int32_t client_left = 0;
+  std::int32_t client_top = 0;
+  std::int32_t client_right = 0;
+  std::int32_t client_bottom = 0;
+  std::uint32_t heap_retry_previous = 0;
+  std::uint32_t allocation_result = 0;
+  std::uint32_t payload_result = 1;
+  std::uint32_t bitmap_result = 0;
+  std::uint32_t message_173_result = 1;
+  std::uint32_t surface_height = 0;
+  std::uint32_t surface_width = 0;
+  std::uint32_t renderer_index = 0;
 };
 
 struct Context {
@@ -123,6 +135,126 @@ inline std::int32_t __stdcall record_update_window(void* window) noexcept {
   return 1;
 }
 
+inline std::int32_t __stdcall record_get_client_rect(
+    void* window, void* rectangle) noexcept {
+  auto* const values = static_cast<std::int32_t*>(rectangle);
+  values[0] = context().vector->client_left;
+  values[1] = context().vector->client_top;
+  values[2] = context().vector->client_right;
+  values[3] = context().vector->client_bottom;
+  context().trace += "client=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex32(static_cast<std::uint32_t>(values[0])) + ':' +
+      hex32(static_cast<std::uint32_t>(values[1])) + ':' +
+      hex32(static_cast<std::uint32_t>(values[2])) + ':' +
+      hex32(static_cast<std::uint32_t>(values[3])) + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_send_message(
+    void* window, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  context().trace += "send=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex32(message) + ':' + hex32(wparam) + ':' + hex32(lparam) + ';';
+  return message == 0x173U
+             ? static_cast<std::int32_t>(context().vector->message_173_result)
+             : 0x11111111;
+}
+
+inline std::int32_t __stdcall record_show_window(
+    void* window, std::int32_t command) noexcept {
+  context().trace += "show=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex32(static_cast<std::uint32_t>(command)) + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_set_window_pos(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept {
+  context().trace += "setpos=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(insert_after))) + ':' +
+      hex32(static_cast<std::uint32_t>(x)) + ':' +
+      hex32(static_cast<std::uint32_t>(y)) + ':' +
+      hex32(static_cast<std::uint32_t>(width)) + ':' +
+      hex32(static_cast<std::uint32_t>(height)) + ':' +
+      hex32(flags) + ';';
+  return 1;
+}
+
+inline std::uint32_t __cdecl record_swap_heap_retry(
+    std::uint32_t value) noexcept {
+  const auto previous = value == 0U
+                            ? context().vector->heap_retry_previous
+                            : 0U;
+  context().trace += "retry=" + hex32(value) + ':' + hex32(previous) + ';';
+  return previous;
+}
+
+inline void* __cdecl record_allocate_heap(std::uint32_t size) noexcept {
+  context().trace += "allocate=" + hex32(size) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      context().vector->allocation_result));
+}
+
+inline void __cdecl record_free_heap(void* block) noexcept {
+  context().trace += "free=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(block))) + ';';
+}
+
+inline void __cdecl record_select_surface(std::int32_t surface_index) noexcept {
+  context().trace += "select=" +
+      hex32(static_cast<std::uint32_t>(surface_index)) + ';';
+}
+
+inline void __cdecl record_capture_surface(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, std::uint8_t* bitmap) noexcept {
+  context().trace += "capture=" +
+      hex32(static_cast<std::uint32_t>(x)) + ':' +
+      hex32(static_cast<std::uint32_t>(y)) + ':' + hex32(width) + ':' +
+      hex32(static_cast<std::uint32_t>(height)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(bitmap))) + ';';
+}
+
+inline std::int32_t __cdecl record_initialize_surface_payload(
+    void* surface, const void* bits, std::uint32_t width,
+    std::uint32_t height) noexcept {
+  context().trace += "payload=" + hex32(method_offset(surface)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(bits))) + ':' +
+      hex32(width) + ':' + hex32(height) + ';';
+  return static_cast<std::int32_t>(context().vector->payload_result);
+}
+
+inline std::uint32_t __cdecl record_surface_height(
+    const void* surface) noexcept {
+  context().trace += "height=" + hex32(method_offset(
+      const_cast<void*>(surface))) + ';';
+  return context().vector->surface_height;
+}
+
+inline std::uint32_t __cdecl record_surface_width(
+    const void* surface) noexcept {
+  context().trace += "width=" + hex32(method_offset(
+      const_cast<void*>(surface))) + ';';
+  return context().vector->surface_width;
+}
+
+inline void __cdecl record_destroy_surface(void* surface) noexcept {
+  context().trace += "destroy=" + hex32(method_offset(surface)) + ';';
+}
+
 inline void __cdecl record_begin_visible(void*) noexcept {
   context().trace += "begin462bde;";
 }
@@ -136,8 +268,8 @@ inline void* __cdecl record_initialize_surface(
   context().trace += "init409b08=" + hex32(method_offset(surface_object)) +
       ':' + hex32(static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(device_context))) + ';';
-  return reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(0x42424242U));
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      context().vector->bitmap_result));
 }
 
 inline void* __cdecl record_refresh_surface(void* surface_object) noexcept {
@@ -162,7 +294,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() != 9U) {
+    if (fields.size() < 9U || fields.size() > 21U) {
       throw std::runtime_error("malformed window transition vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -178,6 +310,31 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.activation_count = number(6);
     vector.surface_count = number(7);
     vector.object_seed = static_cast<std::uint8_t>(number(8));
+    const auto optional_signed = [&fields](std::size_t index) {
+      return fields.size() <= index
+                 ? 0
+                 : static_cast<std::int32_t>(std::stoul(
+                       fields[index], nullptr, 16));
+    };
+    const auto optional_unsigned = [&fields](std::size_t index,
+                                             std::uint32_t fallback) {
+      return fields.size() <= index
+                 ? fallback
+                 : static_cast<std::uint32_t>(std::stoul(
+                       fields[index], nullptr, 16));
+    };
+    vector.client_left = optional_signed(9);
+    vector.client_top = optional_signed(10);
+    vector.client_right = optional_signed(11);
+    vector.client_bottom = optional_signed(12);
+    vector.heap_retry_previous = optional_unsigned(13, 0U);
+    vector.allocation_result = optional_unsigned(14, 0U);
+    vector.payload_result = optional_unsigned(15, 1U);
+    vector.bitmap_result = optional_unsigned(16, 0U);
+    vector.message_173_result = optional_unsigned(17, 1U);
+    vector.surface_height = optional_unsigned(18, 0U);
+    vector.surface_width = optional_unsigned(19, 0U);
+    vector.renderer_index = optional_unsigned(20, 0U);
     vectors.push_back(vector);
   }
   return vectors;
@@ -193,6 +350,8 @@ inline std::string run(const Vector& vector) {
   const auto visible_window = static_cast<std::uintptr_t>(
       vector.visible_handle);
   std::memcpy(object.data() + 8U, &window, sizeof(window));
+  std::memcpy(object.data() + 0x10U, &vector.renderer_index,
+              sizeof(vector.renderer_index));
   std::memcpy(object.data() + 0x14U, &vector.activation_count,
               sizeof(vector.activation_count));
   if (vector.operation == 0x46308dU || vector.operation == 0x463111U) {
@@ -236,10 +395,23 @@ inline std::string run(const Vector& vector) {
       &record_release_device_context,
       &record_invalidate_rect,
       &record_update_window,
-      &record_begin_visible,
-      &record_end_visible,
+      &begin_visible_window_462bde,
+      &end_visible_window_462cf4,
       &record_initialize_surface,
       &record_refresh_surface,
+      &record_get_client_rect,
+      &record_send_message,
+      &record_show_window,
+      &record_set_window_pos,
+      &record_swap_heap_retry,
+      &record_allocate_heap,
+      &record_free_heap,
+      &record_select_surface,
+      &record_capture_surface,
+      &record_initialize_surface_payload,
+      &record_surface_height,
+      &record_surface_width,
+      &record_destroy_surface,
   };
 
   if (vector.operation == 0x475efaU) {
@@ -254,6 +426,10 @@ inline std::string run(const Vector& vector) {
     retain_window_surface_46308d(object.data());
   } else if (vector.operation == 0x463111U) {
     release_window_surface_463111(object.data());
+  } else if (vector.operation == 0x462bdeU) {
+    begin_visible_window_462bde(object.data());
+  } else if (vector.operation == 0x462cf4U) {
+    end_visible_window_462cf4(object.data());
   } else {
     throw std::runtime_error("unknown window transition operation");
   }

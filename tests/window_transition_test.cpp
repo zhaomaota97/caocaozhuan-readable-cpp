@@ -5,7 +5,7 @@
 int main() {
   const auto vectors = window_transition_test_support::load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/window_transition.tsv");
-  if (vectors.size() != 19U) return 10;
+  if (vectors.size() != 27U) return 10;
   for (const auto& vector : vectors) {
     const auto output = window_transition_test_support::run(vector);
     if (output.find("name=" + vector.name) == std::string::npos ||
