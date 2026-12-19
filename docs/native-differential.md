@@ -420,6 +420,19 @@ python tools/run_surface_rectangle_differential.py `
   --output verification\native-surface-rectangle.json
 ```
 
+The surface-bitmap suite covers draw entry `0x0047E09B` and capture entry
+`0x0047E251`. Twenty-two vectors compare framebuffer and bitmap CRCs, bitmap
+samples and dirty rectangles across 4bpp expansion, mode-7 direct data, all six
+draw states, orientation, offsets and independent draw/capture clipping:
+
+```powershell
+python tools/run_surface_bitmap_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_bitmap_probe.exe `
+  --output verification\native-surface-bitmap.json
+```
+
 The surface-pattern-fill suite covers `0x0047DD8F`. Nineteen vectors compare
 the complete framebuffer and dirty rectangle across repeated eight-byte pattern
 rows, every drawing state, both orientations, mode-7 XOR and clipping:

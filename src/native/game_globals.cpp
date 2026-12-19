@@ -7,6 +7,7 @@
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/native_object.hpp>
+#include <caocao/native/pixel_operations.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/win32_image_wrappers.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -1279,6 +1280,180 @@ void draw_surface_rectangle_47dbc3(
     draw_surface_rectangle_outline_47df7b(rectangle);
   } else if (mode == 2) {
     fill_surface_pattern_rectangle_47dd8f(rectangle);
+  }
+}
+
+void draw_surface_bitmap_47e09b(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap) noexcept {
+  const auto add = [](std::int32_t first, std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) +
+        static_cast<std::uint32_t>(second));
+  };
+  const auto subtract = [](std::int32_t first,
+                           std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) -
+        static_cast<std::uint32_t>(second));
+  };
+
+  const std::uint32_t index = global_4bd044;
+  const std::uint32_t surface_offset = index * 8U;
+  const auto surface_x = std::bit_cast<std::int32_t>(
+      read_renderer_u32(0x004b8598U + surface_offset));
+  const auto surface_y = std::bit_cast<std::int32_t>(
+      read_renderer_u32(0x004b859cU + surface_offset));
+  const auto left = add(x, surface_x);
+  const auto top = add(y, surface_y);
+  const auto right = add(add(left, std::bit_cast<std::int32_t>(width)), -1);
+  const auto bottom = add(add(top, height), -1);
+  const std::array<std::int32_t, 4> bounds = {left, top, right, bottom};
+
+  const std::uint32_t clip_offset = index * 16U;
+  const std::array<std::int32_t, 4> clip = {
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd120U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd124U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd128U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_clip_u32(0x004bd12cU + clip_offset))};
+  std::array<std::int32_t, 4> clipped{};
+  if (!intersect_surface_rectangle_47d689(clipped, bounds, clip)) return;
+
+  const auto mode = read_renderer_u32(advance_address(0x004b88b8U, index));
+  HGLOBAL allocation = nullptr;
+  const std::uint8_t* source = bitmap;
+  if (mode != 7U) {
+    const auto byte_count = static_cast<std::uint32_t>(height) * width;
+    allocation = ::GlobalAlloc(0U, byte_count);
+    auto* expanded = static_cast<std::uint8_t*>(::GlobalLock(allocation));
+    unpack_nibbles_47f905(width, static_cast<std::uint32_t>(height), bitmap,
+                          expanded);
+    source = expanded;
+  }
+
+  auto* destination = reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(selected_surface_pixel_address_47d308(
+          std::bit_cast<std::uint32_t>(clipped[0]),
+          std::bit_cast<std::uint32_t>(clipped[1]))));
+  const auto source_offset = add(
+      static_cast<std::int32_t>(
+          static_cast<std::uint32_t>(subtract(clipped[1], top)) * width),
+      subtract(clipped[0], left));
+  source += source_offset;
+
+  const auto clipped_width = add(subtract(clipped[2], clipped[0]), 1);
+  const auto clipped_height = add(subtract(clipped[3], clipped[1]), 1);
+  const auto stride = std::bit_cast<std::int32_t>(
+      read_renderer_u32(advance_address(0x004ba570U, index)));
+  const auto state = read_renderer_u32(
+      advance_address(0x004ba3e0U, index));
+  if (state == 0U || state == 5U) {
+    copy_rows_47f649(
+        static_cast<std::uint32_t>(clipped_width), clipped_height, stride,
+        static_cast<std::int32_t>(width), source, destination);
+  } else if (state == 1U) {
+    xor_pixels_47f6f7(
+        clipped_width, clipped_height, stride,
+        static_cast<std::int32_t>(width), source, destination,
+        std::bit_cast<std::int32_t>(mode));
+  } else if (state == 2U) {
+    and_pixels_47f677(
+        clipped_width, clipped_height, stride,
+        static_cast<std::int32_t>(width), source, destination);
+  } else if (state == 3U) {
+    or_pixels_47f6b7(
+        clipped_width, clipped_height, stride,
+        static_cast<std::int32_t>(width), source, destination);
+  } else if (state == 4U) {
+    copy_nonzero_pixels_47f740(
+        clipped_width, clipped_height, stride,
+        static_cast<std::int32_t>(width), source, destination,
+        std::bit_cast<std::int32_t>(mode));
+  }
+
+  if (mode != 7U) {
+    ::GlobalUnlock(allocation);
+    ::GlobalFree(allocation);
+  }
+  add_surface_dirty_rectangle_47c883(
+      clipped[0], clipped[1], clipped_width, clipped_height);
+}
+
+void capture_surface_bitmap_47e251(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, std::uint8_t* bitmap) noexcept {
+  const auto add = [](std::int32_t first, std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) +
+        static_cast<std::uint32_t>(second));
+  };
+  const auto subtract = [](std::int32_t first,
+                           std::int32_t second) noexcept {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(first) -
+        static_cast<std::uint32_t>(second));
+  };
+
+  const std::uint32_t index = global_4bd044;
+  const std::uint32_t surface_offset = index * 8U;
+  const auto surface_x = std::bit_cast<std::int32_t>(
+      read_renderer_u32(0x004b8598U + surface_offset));
+  const auto surface_y = std::bit_cast<std::int32_t>(
+      read_renderer_u32(0x004b859cU + surface_offset));
+  const auto left = add(x, surface_x);
+  const auto top = add(y, surface_y);
+  const auto right = add(add(left, std::bit_cast<std::int32_t>(width)), -1);
+  const auto bottom = add(add(top, height), -1);
+  const std::array<std::int32_t, 4> bounds = {left, top, right, bottom};
+
+  const std::uint32_t clip_offset = index * 16U;
+  const std::array<std::int32_t, 4> clip = {
+      std::bit_cast<std::int32_t>(read_renderer_u32(
+          0x004b8be0U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_renderer_u32(
+          0x004b8be4U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_renderer_u32(
+          0x004b8be8U + clip_offset)),
+      std::bit_cast<std::int32_t>(read_renderer_u32(
+          0x004b8becU + clip_offset))};
+  std::array<std::int32_t, 4> clipped{};
+  if (!intersect_surface_rectangle_47d689(clipped, bounds, clip)) return;
+
+  const auto* source = reinterpret_cast<const std::uint8_t*>(
+      static_cast<std::uintptr_t>(selected_surface_pixel_address_47d308(
+          std::bit_cast<std::uint32_t>(clipped[0]),
+          std::bit_cast<std::uint32_t>(clipped[1]))));
+  const auto clipped_width = add(subtract(clipped[2], clipped[0]), 1);
+  const auto clipped_height = add(subtract(clipped[3], clipped[1]), 1);
+  const auto stride = std::bit_cast<std::int32_t>(
+      read_renderer_u32(advance_address(0x004ba570U, index)));
+  const auto mode = std::bit_cast<std::int32_t>(
+      read_renderer_u32(advance_address(0x004b88b8U, index)));
+
+  if (mode < 4) {
+    const auto byte_count = static_cast<std::uint32_t>(height) * width + 1U;
+    HGLOBAL allocation = ::GlobalAlloc(0U, byte_count);
+    auto* temporary = static_cast<std::uint8_t*>(::GlobalLock(allocation));
+    auto* destination = temporary +
+        (add(static_cast<std::int32_t>(
+                 static_cast<std::uint32_t>(subtract(clipped[1], top)) *
+                 width),
+             subtract(clipped[0], left)));
+    copy_rows_swapped_stride_47f794(
+        static_cast<std::uint32_t>(clipped_width), clipped_height, stride,
+        static_cast<std::int32_t>(width), source, destination);
+    pack_nibbles_47f8ac(width, height, temporary, bitmap);
+    ::GlobalUnlock(allocation);
+    ::GlobalFree(allocation);
+  } else {
+    auto* destination = bitmap +
+        add(static_cast<std::int32_t>(
+                static_cast<std::uint32_t>(subtract(clipped[1], top)) *
+                width),
+            subtract(clipped[0], left));
+    copy_rows_swapped_stride_47f794(
+        static_cast<std::uint32_t>(clipped_width), clipped_height, stride,
+        static_cast<std::int32_t>(width), source, destination);
   }
 }
 

@@ -147,6 +147,11 @@ The solid-rectangle group adds twenty-two snapshots for `0x0047DC50` and
 state-four fallthrough, primary and tail colors, orientation, surface offsets,
 reversed coordinate normalization, all three dispatch modes and invalid input.
 
+The bitmap group adds twenty-two snapshots for `0x0047E09B` and `0x0047E251`.
+It covers 4bpp expansion, mode-7 direct pixels, all six draw states, independent
+draw/capture clipping, orientation, surface offsets, packed and direct capture,
+bitmap samples and dirty-rectangle accumulation.
+
 The patterned-fill group adds nineteen snapshots for `0x0047DD8F`. It covers
 one-to-four-row pattern periods, all drawing states, zero-mask replacement,
 mode-7 XOR, both orientations, clipping and the complete dirty rectangle.

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "surface-bitmap",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8d3f4dd8e54af10329a2ee66893fd1f70808321089013cf4eb1384e55817da76",
+  "vectorCount": 22,
+  "outputSha256": "aa866b9970ed3b10251de466d74d86a2edd670cb8a2ae9a8bc6964d48ae6a455",
+  "functions": [
+    "0x0047E09B",
+    "0x0047E251"
+  ]
+}

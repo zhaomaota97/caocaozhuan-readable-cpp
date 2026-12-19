@@ -713,6 +713,8 @@ address	state	source	behaviour
 0x0047DC50	differential-verified	src/native/game_globals.cpp	Fill a clipped solid rectangle through every native state, including the state-four fallthrough, multi-row stride and dirty-rectangle accumulation
 0x0047DD8F	differential-verified	src/native/game_globals.cpp	Fill a clipped rectangle from the native eight-byte pattern rows with all drawing states and dirty-rectangle accumulation
 0x0047DF7B	differential-verified	src/native/game_globals.cpp	Draw clipped rectangle edges through the native horizontal and vertical span paths while preserving the original edge-selection rules
+0x0047E09B	differential-verified	src/native/game_globals.cpp	Draw a clipped 4bpp or mode-7 bitmap through all six native surface states and accumulate its dirty rectangle
+0x0047E251	differential-verified	src/native/game_globals.cpp	Capture a clipped surface rectangle through mode-specific packed or direct destinations
 0x00483BC0	differential-verified	src/native/startup_heap.cpp	Create the private heap and tear it down when private-heap initialization fails
 0x00483EA0	differential-verified	src/native/startup_heap.cpp	Initialize or append a four-MiB private heap region and its descriptor and page tables
 0x00481000	differential-verified	src/native/game_globals.cpp	Dispatch the optional heap allocation retry callback and normalize its result to one or zero

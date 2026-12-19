@@ -143,6 +143,8 @@
 | `0x0047DC50` | Fill a clipped solid rectangle through all native state branches, including state-four fallthrough, row stride and dirty accumulation | `fill_surface_solid_rectangle_47dc50` | `differential-verified` |
 | `0x0047DD8F` | Fill a clipped rectangle from native eight-byte pattern rows through every drawing state and accumulate its dirty rectangle | `fill_surface_pattern_rectangle_47dd8f` | `differential-verified` |
 | `0x0047DF7B` | Draw clipped rectangle edges through the native span paths with the original per-edge selection and early-return rules | `draw_surface_rectangle_outline_47df7b` | `differential-verified` |
+| `0x0047E09B` | Expand or directly read a clipped bitmap, combine it through all native surface states and accumulate the dirty rectangle | `draw_surface_bitmap_47e09b` | `differential-verified` |
+| `0x0047E251` | Capture a clipped surface rectangle through the original packed-mode temporary buffer or direct mode path | `capture_surface_bitmap_47e251` | `differential-verified` |
 | `0x0040EAB7` | Initialize the native text-layout fields and clear its ten-byte tail | `initialize_text_layout_40eab7` | `differential-verified` |
 | `0x0040E480` | Initialize the fixed text-layout object through `0x0040E48A` | `initialize_fixed_text_layout_40e480` | `differential-verified` |
 | `0x0040E48A` | Initialize the fixed text-layout object at `0x492F38` | `initialize_fixed_text_layout_40e48a` | `differential-verified` |
@@ -663,6 +665,13 @@ verifies every clipped-edge combination, all drawing states, single-point,
 one-row and one-column rectangles, non-zero surface selection and the native
 edge-selection quirk where a rectangle encompassing the full clip region draws
 no edge. Snapshots compare the complete framebuffer and dirty rectangle.
+
+The bitmap suite covers `0x0047E09B` and `0x0047E251` with twenty-two native
+vectors. It verifies 4bpp expansion, mode-7 direct pixels, all six draw states,
+surface offsets and orientation, independent draw and capture clip tables,
+packed and direct capture destinations, clipping and non-intersection. Every
+snapshot compares framebuffer CRC, bitmap CRC, sampled bitmap bytes and all
+dirty-rectangle fields.
 
 The code-page resolver `0x004836E0` adds five targeted native differential
 vectors. They verify that every call first clears the request flag, positive and
