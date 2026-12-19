@@ -251,6 +251,19 @@ std::uint8_t nested_state_band_40c6ea(const void* object) noexcept {
   return 3;
 }
 
+bool nested_state_band_is_not_three_40c72a(const void* object) noexcept {
+  return nested_state_band_40c6ea(object) != 3U;
+}
+
+bool nested_state_band_is_below_two_40c74c(const void* object) noexcept {
+  return nested_state_band_40c6ea(object) < 2U;
+}
+
+bool nested_early_state_flag_40c76e(const void* object) noexcept {
+  return nested_state_band_is_below_two_40c74c(object) &&
+         (static_cast<const std::uint8_t*>(object)[0x11] & 1U) == 1U;
+}
+
 void* initialize_zero_state_41a130(void* object) noexcept {
   for (std::uint32_t index = 0; index < 4U; ++index) {
     store_u32(object, index * 4U, 0);
@@ -1124,6 +1137,11 @@ void store_indexed_triplet_40d4a7(
   store_u8(object, offset + 0x13U, first);
   store_u8(object, offset + 0x14U, second);
   store_u8(object, offset + 0x15U, third);
+}
+
+void fill_indexed_triplet_ff_40d4f3(
+    void* object, std::uint32_t index) noexcept {
+  store_indexed_triplet_40d4a7(object, index, 0xFFU, 0xFFU, 0xFFU);
 }
 
 std::uint8_t find_indexed_byte_45d2bd(

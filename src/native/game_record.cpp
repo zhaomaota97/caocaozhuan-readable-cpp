@@ -1,4 +1,5 @@
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -70,6 +71,35 @@ std::uint8_t* decode_binary_record_body_40ddaf(
     record[0x11 + index] = source[0x11 + index];
   }
   return const_cast<std::uint8_t*>(source + 0x46);
+}
+
+void decrement_record_key_binding_40d955(
+    std::uint8_t* record, std::uint32_t value) noexcept {
+  const auto index = keyboard_byte_40d9c4(value);
+  if (index != 0xFFU) {
+    auto& binding = record[0x26B + index];
+    if (binding != 0) --binding;
+  }
+}
+
+void set_record_key_binding_40dafb(
+    std::uint8_t* record, std::uint32_t value,
+    std::uint32_t binding) noexcept {
+  const auto index = keyboard_byte_40d9c4(value);
+  if (index != 0xFFU) {
+    record[0x26B + index] = static_cast<std::uint8_t>(binding);
+  }
+}
+
+std::uint8_t record_key_binding_40db3e(
+    const std::uint8_t* record, std::uint32_t value) noexcept {
+  const auto index = keyboard_byte_40d9c4(value);
+  return index == 0xFFU ? 0xFFU : record[0x26B + index];
+}
+
+bool record_key_binding_is_below_63_40dad3(
+    const std::uint8_t* record, std::uint32_t value) noexcept {
+  return record_key_binding_40db3e(record, value) < 99U;
 }
 
 std::uint8_t record_byte_2c(const std::uint8_t* record) noexcept {

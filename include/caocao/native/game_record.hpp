@@ -16,6 +16,14 @@ std::uint8_t* decode_binary_record_header_40dcce(
     std::uint8_t* record, const std::uint8_t* source) noexcept;
 std::uint8_t* decode_binary_record_body_40ddaf(
     std::uint8_t* record, const std::uint8_t* source) noexcept;
+void decrement_record_key_binding_40d955(
+    std::uint8_t* record, std::uint32_t value) noexcept;
+void set_record_key_binding_40dafb(
+    std::uint8_t* record, std::uint32_t value, std::uint32_t binding) noexcept;
+std::uint8_t record_key_binding_40db3e(
+    const std::uint8_t* record, std::uint32_t value) noexcept;
+bool record_key_binding_is_below_63_40dad3(
+    const std::uint8_t* record, std::uint32_t value) noexcept;
 std::uint8_t record_byte_2c(const std::uint8_t* record) noexcept;      // 4065D0
 std::uint8_t record_byte_2b(const std::uint8_t* record) noexcept;      // 406610
 std::uint16_t record_word_3d06(const std::uint8_t* record) noexcept;   // 406630

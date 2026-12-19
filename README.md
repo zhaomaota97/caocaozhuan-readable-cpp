@@ -66,22 +66,15 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Six hundred twenty-two native functions have passed differential snapshots against
-the shipped executable. By reconstructed module they comprise nineteen
-text-layout functions, forty record/configuration accessors, eighty-five small entry points,
-one hundred seventy exact scalar helpers, two hundred twenty-three
-scalar-field/buffer helpers, sixteen wrapper/return helpers, twenty-three
-global-state functions, seven
-pixel-operation helpers, seven text-scanning helpers, three input-queue helpers,
-six character-output helpers, three caller-buffer memory helpers, four
-image-memory helpers, five lookup/state-table helpers, three game-status helpers,
-seven native object/list helpers and one verified window-placement behaviour.
-The record suite compares return values, returned object offsets and
+Six hundred fifty-three of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is one
+compile-oriented draft and 2,381 untranslated functions; no function is marked
+blocked. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 2,033 vectors. The floating-window placement used by native function
-`0x46F9BA` has deterministic boundary tests but still requires native
-differential verification.
+post-call object buffer across 2,078 vectors. The floating-window placement used
+by native function `0x46F9BA` has deterministic boundary tests but still
+requires native differential verification.
 
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.

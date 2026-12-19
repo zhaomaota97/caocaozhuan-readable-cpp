@@ -83,6 +83,10 @@ CALL_SPECS = {
     0x0040B0B8: (True, 0, 0, U32),
     0x0040B0E8: (True, 0, 0, U32),
     0x0040D9C4: (False, 1, 4, U8),
+    0x0040D955: (True, 1, 4, V),
+    0x0040DAD3: (True, 1, 4, U32),
+    0x0040DAFB: (True, 2, 8, V),
+    0x0040DB3E: (True, 1, 4, U8),
     0x0041A028: (True, 1, 4, U32),
     0x0041A058: (True, 1, 4, V),
     0x0041A07F: (True, 1, 4, V),
@@ -125,6 +129,9 @@ CALL_SPECS = {
     0x00426A71: (False, 3, 0, V),
     0x0040C63A: (True, 0, 0, U8),
     0x0040C6EA: (True, 0, 0, U8),
+    0x0040C72A: (True, 0, 0, U32),
+    0x0040C74C: (True, 0, 0, U32),
+    0x0040C76E: (True, 0, 0, U32),
     0x0041A130: (True, 0, 0, PTR_OFFSET),
     0x0041C460: (True, 1, 4, U32),
     0x004269F6: (False, 2, 0, U16),
@@ -172,6 +179,7 @@ CALL_SPECS = {
     0x004077D0: (True, 0, 0, U32),
     0x00407D78: (True, 4, 16, V),
     0x0040D4A7: (True, 4, 16, V),
+    0x0040D4F3: (True, 1, 4, V),
     0x0045D2BD: (True, 1, 4, U8),
     0x0045D305: (True, 1, 4, U8),
     0x00474A70: (True, 0, 0, PTR_OFFSET),
@@ -600,6 +608,15 @@ CALL_SPECS = {
     0x0040E210: (True, 0, 0, PTR_OFFSET),
     0x0040E410: (True, 0, 0, PTR_OFFSET),
     0x0040E3E0: (True, 0, 0, PTR_OFFSET),
+    0x0040DF70: (True, 0, 0, PTR_OFFSET),
+    0x0043E410: (True, 0, 0, PTR_OFFSET),
+    0x00472940: (True, 0, 0, PTR_OFFSET),
+    0x00472B40: (True, 0, 0, PTR_OFFSET),
+    0x00472ED0: (True, 0, 0, PTR_OFFSET),
+    0x00473030: (True, 0, 0, PTR_OFFSET),
+    0x00473060: (True, 0, 0, PTR_OFFSET),
+    0x00475600: (True, 0, 0, PTR_OFFSET),
+    0x00475810: (True, 0, 0, PTR_OFFSET),
     0x0040E0B0: (True, 0, 0, PTR_OFFSET),
     0x00462650: (True, 2, 8, U32),
     0x004269A5: (False, 2, 0, U16),
@@ -1155,6 +1172,11 @@ function snapshot(vector) {
       vector.address === 0x472820 || vector.address === 0x463BAD ||
       vector.address === 0x40E250 || vector.address === 0x40E210 ||
       vector.address === 0x40E410 || vector.address === 0x40E3E0 ||
+      vector.address === 0x40DF70 ||
+      vector.address === 0x43E410 || vector.address === 0x472940 ||
+      vector.address === 0x472B40 || vector.address === 0x472ED0 ||
+      vector.address === 0x473030 || vector.address === 0x473060 ||
+      vector.address === 0x475600 || vector.address === 0x475810 ||
       vector.address === 0x40E0B0) {
     memory += hex8(moduleBase.add(0x4B68C8 - 0x400000).readU32());
   }

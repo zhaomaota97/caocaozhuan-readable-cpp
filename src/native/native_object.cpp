@@ -17,7 +17,16 @@ constexpr std::uint32_t kTextLayoutVtable = 0x00486528U;
 constexpr std::uint32_t kTextBaseVtable = 0x004864d0U;
 constexpr std::uint32_t kTextSubobjectVtable = 0x004865e0U;
 constexpr std::uint32_t kTextCompositeVtable = 0x004865b8U;
+constexpr std::uint32_t kTextWindowBaseVtable = 0x00486480U;
 constexpr std::uint32_t kTextWindowVtable = 0x004864a8U;
+constexpr std::uint32_t kTextLayout472940Vtable = 0x00486f90U;
+constexpr std::uint32_t kLayout472b40Vtable = 0x00487090U;
+constexpr std::uint32_t kTextComposite472ed0Vtable = 0x00487250U;
+constexpr std::uint32_t kTextLayout473060Vtable = 0x00487348U;
+constexpr std::uint32_t kVtable475600 = 0x00487410U;
+constexpr std::uint32_t kLayout475810Vtable = 0x00487580U;
+constexpr std::uint32_t kTextLayout43e410Vtable = 0x00486738U;
+constexpr std::uint32_t kTextLayout473030Vtable = 0x004872e8U;
 
 std::uint32_t object_count_4b68c8 = 0;
 
@@ -133,11 +142,67 @@ void* initialize_text_composite_40e3e0(void* object) noexcept {
   return object;
 }
 
+void* initialize_text_window_base_40df70(void* object) noexcept {
+  initialize_text_composite_40e3e0(object);
+  store_u32(object, 0x00, kTextWindowBaseVtable);
+  return object;
+}
+
 void* initialize_text_window_object_40e0b0(void* object) noexcept {
   initialize_vtable_40e3a0(object);
   initialize_text_base_object_40e210(static_cast<std::uint8_t*>(object) + 0x14);
   initialize_text_object_40e290(static_cast<std::uint8_t*>(object) + 0x6a8);
   store_u32(object, 0x00, kTextWindowVtable);
+  return object;
+}
+
+void* initialize_text_layout_object_472940(void* object) noexcept {
+  initialize_text_layout_object_40e250(object);
+  store_u32(object, 0x00, kTextLayout472940Vtable);
+  return object;
+}
+
+void* initialize_layout_object_472b40(void* object) noexcept {
+  initialize_native_layout_object_463bad(object);
+  store_u32(object, 0x00, kLayout472b40Vtable);
+  return object;
+}
+
+void* initialize_text_composite_472ed0(void* object) noexcept {
+  initialize_text_composite_40e3e0(object);
+  store_u32(object, 0x00, kTextComposite472ed0Vtable);
+  return object;
+}
+
+void* initialize_text_layout_object_473060(void* object) noexcept {
+  initialize_text_layout_object_40e250(object);
+  store_u32(object, 0x00, kTextLayout473060Vtable);
+  return object;
+}
+
+void* initialize_vtable_object_475600(void* object) noexcept {
+  initialize_vtable_40e3a0(object);
+  store_u32(object, 0x00, kVtable475600);
+  return object;
+}
+
+void* initialize_layout_object_475810(void* object) noexcept {
+  initialize_native_layout_object_463bad(object);
+  store_u32(object, 0x00, kLayout475810Vtable);
+  return object;
+}
+
+void* initialize_text_layout_object_43e410(void* object) noexcept {
+  initialize_text_layout_object_40e250(object);
+  store_u32(object, 0x00, kTextLayout43e410Vtable);
+  store_u32(object, 0x50, 0);
+  return object;
+}
+
+void* initialize_text_layout_object_473030(void* object) noexcept {
+  initialize_text_layout_object_40e250(object);
+  store_u32(object, 0x00, kTextLayout473030Vtable);
+  store_u32(object, 0x50, 0);
   return object;
 }
 

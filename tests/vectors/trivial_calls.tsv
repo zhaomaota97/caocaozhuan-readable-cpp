@@ -2057,3 +2057,30 @@ enable-global-bits-40dba3	0x0040DBA3	0xA1B20500	0	0	0	0	0	0	0	1	0	0x00001234	0x0
 disable-global-bits-40dbc6	0x0040DBC6	0x11220300	0	0	0	0	0	0	0	1	0	0x00001734	0x004B0770	0x00000800
 decode-binary-header-40dcce	0040DCCE	0	0	0	0	0	00000050	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 decode-binary-body-40ddaf	0040DDAF	0	0	0	0	0	00000050	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
+decrement-key-binding-40d955	0x0040D955	0x00000057								1	0x0000026B	0x00000002																																									
+decrement-key-binding-zero-40d955	0x0040D955	0x00000057								1	0x0000026B	0x00000000																																									
+decrement-key-binding-invalid-40d955	0x0040D955	0x00000056								1	0x0000026B	0x00000002																																									
+set-key-binding-40dafb	0x0040DAFB	0x00000057	0x000000CD																																																		
+set-key-binding-invalid-40dafb	0x0040DAFB	0x00000056	0x00000044																																																		
+get-key-binding-40db3e	0x0040DB3E	0x00000057								1	0x0000026B	0x000000CD																																									
+get-key-binding-invalid-40db3e	0x0040DB3E	0x00000056																																																			
+fill-indexed-triplet-ff-40d4f3	0x0040D4F3	0x00000102																																																			
+text-window-base-40df70	0x0040DF70												0x004B68C8	0x00000028																																							
+key-binding-below-63-40dad3	0x0040DAD3	0x00000057								1	0x0000026B	0x00000062																																									
+key-binding-at-63-40dad3	0x0040DAD3	0x00000057								1	0x0000026B	0x00000063																																									
+key-binding-invalid-below-63-40dad3	0x0040DAD3	0x00000056																																																			
+text-layout-472940	0x00472940												0x004B68C8	0x64																																							
+layout-472b40	0x00472B40												0x004B68C8	0x0A																																							
+text-composite-472ed0	0x00472ED0												0x004B68C8	0x14																																							
+text-layout-473060	0x00473060												0x004B68C8	0x1E																																							
+vtable-475600	0x00475600												0x004B68C8	0x28																																							
+layout-475810	0x00475810												0x004B68C8	0x32																																							
+text-layout-43e410	0x0043E410												0x004B68C8	0x3C																																							
+text-layout-473030	0x00473030												0x004B68C8	0x46																																							
+nested-band-not-three-40c72a-0	0x0040C72A									1	0x00000011	0xAABBCC00																																									
+nested-band-not-three-40c72a-3	0x0040C72A									1	0x00000011	0xAABBCC3F																																									
+nested-band-below-two-40c74c-1	0x0040C74C									1	0x00000011	0xAABBCC11																																									
+nested-band-below-two-40c74c-2	0x0040C74C									1	0x00000011	0xAABBCC12																																									
+nested-early-flag-40c76e-ok	0x0040C76E									1	0x00000011	0xAABBCC11																																									
+nested-early-flag-40c76e-clear	0x0040C76E									1	0x00000011	0xAABBCC10																																									
+nested-early-flag-40c76e-late	0x0040C76E									1	0x00000011	0xAABBCC12																																									

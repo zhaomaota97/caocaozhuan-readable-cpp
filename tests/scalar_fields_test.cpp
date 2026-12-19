@@ -468,6 +468,10 @@ int main() {
   expect_byte(object, 0x19, 0x44);
   expect_byte(object, 0x1a, 0x55);
   expect_byte(object, 0x1b, 0x66);
+  fill_indexed_triplet_ff_40d4f3(object.data(), 0x103U);
+  expect_byte(object, 0x1c, 0xff);
+  expect_byte(object, 0x1d, 0xff);
+  expect_byte(object, 0x1e, 0xff);
 
   object.fill(0xcc);
   put_u32(object, 0x04, 4);
@@ -730,5 +734,26 @@ int main() {
   expect_equal(grid_byte_45c57a(object.data(), 8, 8 + 4 * 0x48), 0xff);
   put_u32(object, 0x04, 8);
   expect_equal(grid_byte_45c57a(object.data(), 8 + 0x38, 8 + 0x48), 0xff);
+
+  object[0x11] = 0x11;
+  if (!nested_state_band_is_not_three_40c72a(object.data()) ||
+      !nested_state_band_is_below_two_40c74c(object.data()) ||
+      !nested_early_state_flag_40c76e(object.data())) {
+    std::abort();
+  }
+  object[0x11] = 0x12;
+  if (!nested_state_band_is_not_three_40c72a(object.data()) ||
+      nested_state_band_is_below_two_40c74c(object.data()) ||
+      nested_early_state_flag_40c76e(object.data())) {
+    std::abort();
+  }
+  object[0x11] = 0x3f;
+  if (nested_state_band_is_not_three_40c72a(object.data()) ||
+      nested_state_band_is_below_two_40c74c(object.data()) ||
+      nested_early_state_flag_40c76e(object.data())) {
+    std::abort();
+  }
+  object[0x11] = 0x10;
+  if (nested_early_state_flag_40c76e(object.data())) std::abort();
   return 0;
 }

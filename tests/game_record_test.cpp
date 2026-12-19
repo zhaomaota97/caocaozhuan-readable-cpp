@@ -118,6 +118,33 @@ int main() {
   check(record[0x36] == 0xCD);
   check(caocao::native::record_triple_30(record.data(), 2) == 0xCD);
 
+  record[0x26B] = 2;
+  caocao::native::decrement_record_key_binding_40d955(record.data(), 0x57);
+  check(record[0x26B] == 1);
+  caocao::native::decrement_record_key_binding_40d955(record.data(), 0x56);
+  check(record[0x26B] == 1);
+  record[0x26B] = 0;
+  caocao::native::decrement_record_key_binding_40d955(record.data(), 0x57);
+  check(record[0x26B] == 0);
+  caocao::native::set_record_key_binding_40dafb(
+      record.data(), 0x57, 0x1CD);
+  check(record[0x26B] == 0xCD);
+  caocao::native::set_record_key_binding_40dafb(
+      record.data(), 0x56, 0x44);
+  check(record[0x26B] == 0xCD);
+  check(caocao::native::record_key_binding_40db3e(record.data(), 0x57) ==
+        0xCD);
+  check(caocao::native::record_key_binding_40db3e(record.data(), 0x56) ==
+        0xFF);
+  check(!caocao::native::record_key_binding_is_below_63_40dad3(
+      record.data(), 0x57));
+  record[0x26B] = 98;
+  check(caocao::native::record_key_binding_is_below_63_40dad3(
+      record.data(), 0x57));
+  record[0x26B] = 99;
+  check(!caocao::native::record_key_binding_is_below_63_40dad3(
+      record.data(), 0x57));
+
   record[0x02] = 1;
   record[0x06] = 2;
   record[0x0C] = 3;

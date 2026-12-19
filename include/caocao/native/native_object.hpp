@@ -16,7 +16,16 @@ void* initialize_text_layout_object_40e250(void* object) noexcept;
 void* initialize_text_base_object_40e210(void* object) noexcept;
 void* initialize_text_subobject_40e410(void* object) noexcept;
 void* initialize_text_composite_40e3e0(void* object) noexcept;
+void* initialize_text_window_base_40df70(void* object) noexcept;
 void* initialize_text_window_object_40e0b0(void* object) noexcept;
+void* initialize_text_layout_object_472940(void* object) noexcept;
+void* initialize_layout_object_472b40(void* object) noexcept;
+void* initialize_text_composite_472ed0(void* object) noexcept;
+void* initialize_text_layout_object_473060(void* object) noexcept;
+void* initialize_vtable_object_475600(void* object) noexcept;
+void* initialize_layout_object_475810(void* object) noexcept;
+void* initialize_text_layout_object_43e410(void* object) noexcept;
+void* initialize_text_layout_object_473030(void* object) noexcept;
 
 void set_differential_native_object_value(std::uint32_t address,
                                           std::uint32_t value) noexcept;

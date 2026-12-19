@@ -1,6 +1,7 @@
 #include <caocao/native/native_object.hpp>
 
 #include <array>
+#include <cstdio>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -12,7 +13,11 @@ struct Node {
   std::uint32_t value;
 };
 void check(std::uint32_t actual, std::uint32_t expected) {
-  if (actual != expected) std::abort();
+  if (actual != expected) {
+    std::fprintf(stderr, "native-object mismatch: actual=%08x expected=%08x\n",
+                 actual, expected);
+    std::abort();
+  }
 }
 }  // namespace
 
@@ -125,6 +130,15 @@ int main() {
   check(object[0x24], 0x5aU);
 
   object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 40U);
+  initialize_text_window_base_40df70(object.data());
+  check(global_object_count_4b68c8(), 41U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00486480U);
+  std::memcpy(&word, object.data() + 0x0c, sizeof(word));
+  check(word, 0x004865e0U);
+
+  object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 30U);
   initialize_text_window_object_40e0b0(object.data());
   check(global_object_count_4b68c8(), 33U);
@@ -142,5 +156,71 @@ int main() {
   std::memcpy(&word, object.data() + 0x6ac, sizeof(word));
   check(word, 0U);
   check(object[0x6b0], 0U);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 100U);
+  initialize_text_layout_object_472940(object.data());
+  check(global_object_count_4b68c8(), 102U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00486f90U);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 10U);
+  initialize_layout_object_472b40(object.data());
+  check(global_object_count_4b68c8(), 12U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00487090U);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 20U);
+  initialize_text_composite_472ed0(object.data());
+  check(global_object_count_4b68c8(), 21U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00487250U);
+  std::memcpy(&word, object.data() + 0x0c, sizeof(word));
+  check(word, 0x004865e0U);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 30U);
+  initialize_text_layout_object_473060(object.data());
+  check(global_object_count_4b68c8(), 32U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00487348U);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 40U);
+  initialize_vtable_object_475600(object.data());
+  check(global_object_count_4b68c8(), 40U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00487410U);
+  std::memcpy(&word, object.data() + 4, sizeof(word));
+  check(word, 0U);
+  std::memcpy(&word, object.data() + 8, sizeof(word));
+  check(word, 1U);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 50U);
+  initialize_layout_object_475810(object.data());
+  check(global_object_count_4b68c8(), 52U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00487580U);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 60U);
+  initialize_text_layout_object_43e410(object.data());
+  check(global_object_count_4b68c8(), 62U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x00486738U);
+  std::memcpy(&word, object.data() + 0x50, sizeof(word));
+  check(word, 0U);
+
+  object.fill(0x5aU);
+  set_differential_native_object_value(0x004b68c8U, 70U);
+  initialize_text_layout_object_473030(object.data());
+  check(global_object_count_4b68c8(), 72U);
+  std::memcpy(&word, object.data(), sizeof(word));
+  check(word, 0x004872e8U);
+  std::memcpy(&word, object.data() + 0x50, sizeof(word));
+  check(word, 0U);
   return 0;
 }

@@ -33,6 +33,9 @@ std::uint8_t* copy_two_blocks_40948a(void* object,
 const std::uint8_t* scan_zero_and_advance_40fd4a(void* object) noexcept;
 std::uint8_t nested_state_class_40c63a(const void* object) noexcept;
 std::uint8_t nested_state_band_40c6ea(const void* object) noexcept;
+bool nested_state_band_is_not_three_40c72a(const void* object) noexcept;
+bool nested_state_band_is_below_two_40c74c(const void* object) noexcept;
+bool nested_early_state_flag_40c76e(const void* object) noexcept;
 void* initialize_zero_state_41a130(void* object) noexcept;
 std::uint32_t indexed_positive_or_tail_41c460(
     const void* object, std::uint32_t index) noexcept;
@@ -282,6 +285,8 @@ void store_indexed_triplet_407d78(
 void store_indexed_triplet_40d4a7(
     void* object, std::uint32_t index, std::uint32_t first,
     std::uint32_t second, std::uint32_t third) noexcept;
+void fill_indexed_triplet_ff_40d4f3(
+    void* object, std::uint32_t index) noexcept;
 std::uint8_t find_indexed_byte_45d2bd(
     const void* object, std::uint32_t value) noexcept;
 std::uint8_t find_indexed_byte_45d305(
