@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory = $true, ValueFromRemainingArguments = $true)]
     [int[]] $ProcessId,
     [int] $WaitSeconds = 0,
-    [switch] $AllowNoSession
+    [switch] $AllowNoSession,
+    [switch] $Continuous
 )
 
 $ErrorActionPreference = 'Stop'
@@ -136,13 +137,26 @@ public static class ProcessAudioMuter {
 '@
 
 $deadline = (Get-Date).AddSeconds($WaitSeconds)
+$reported = $false
 do {
-    $muted = [ProcessAudioMuter]::Mute($ProcessId)
-    if ($muted -gt 0) { break }
-    if ((Get-Date) -ge $deadline) { break }
+    $activeIds = @($ProcessId | Where-Object {
+        Get-Process -Id $_ -ErrorAction SilentlyContinue
+    })
+    if ($Continuous -and $activeIds.Count -eq 0) {
+        exit 0
+    }
+    $muted = [ProcessAudioMuter]::Mute($activeIds)
+    if ($muted -gt 0) {
+        if (-not $reported) {
+            Write-Output "Muted $muted audio session(s)."
+            $reported = $true
+        }
+        if (-not $Continuous) { break }
+    }
+    if (-not $Continuous -and (Get-Date) -ge $deadline) { break }
     Start-Sleep -Milliseconds 250
 } while ($true)
-if ($muted -eq 0) {
+if (-not $Continuous -and -not $reported) {
     if ($AllowNoSession) {
         Write-Output 'No active audio session; native audio is disabled.'
         exit 0
@@ -150,4 +164,3 @@ if ($muted -eq 0) {
     Write-Error "No active audio session was muted."
     exit 1
 }
-Write-Output "Muted $muted audio session(s)."
