@@ -88,6 +88,7 @@ address	state	source	behaviour
 0x0040A4F0	differential-verified	src/native/bitmap_surface.cpp	Release the scratch allocation stored at object offset eight through the native heap free boundary and unconditionally clear that field
 0x00409CAA	differential-verified	src/native/bitmap_surface.cpp	Free the two owner fields only when offset 0x18 is nonzero, clear those markers, release scratch, then delete and clear the three native GDI handles
 0x0040A1C2	differential-verified	src/native/bitmap_surface.cpp	Create a one-image native list at the queried width and height, repair absent bitmap or mask handles through the native methods, then add, draw and destroy the list only when both handles exist
+0x0040A58A	differential-verified	src/native/bitmap_surface.cpp	Validate eight-bit metadata, calculate packed and source strides, allocate mask storage with retry suspended, pack low-to-high source matches into a one-bit row bitmap, store and return it, then release surface scratch
 0x00418C20	differential-verified	src/native/game_record.cpp	Return the constant zero observed by the native accessor
 0x00418C30	differential-verified	src/native/game_record.cpp	Return configuration byte at offset 0x12
 0x00418C50	differential-verified	src/native/game_record.cpp	Store the low byte of the argument at configuration offset 0x02

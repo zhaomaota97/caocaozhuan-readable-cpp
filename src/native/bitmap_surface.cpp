@@ -87,8 +87,8 @@ void* __cdecl default_refresh_surface_bitmap_40a51c(
 }
 
 std::int32_t __cdecl default_initialize_surface_mask_40a58a(
-    void*, std::uint32_t) noexcept {
-  return 0;
+    void* surface, std::uint32_t mask_value) noexcept {
+  return initialize_surface_mask_40a58a(surface, mask_value);
 }
 
 void* __stdcall default_create_image_list(
@@ -386,6 +386,72 @@ std::int32_t render_surface_image_list_40a1c2(
       list, 0, device_context, x, y, draw_flags);
   (void)dependencies.destroy_image_list(list);
   return 1;
+}
+
+std::int32_t initialize_surface_mask_40a58a(
+    void* surface, std::uint32_t mask_value) noexcept {
+  void* const bitmap_info = load_pointer(
+      byte_offset(surface, kBitmapInfoOffset));
+  const void* const source = load_pointer(byte_offset(surface, kBitsOffset));
+  if (bitmap_info == nullptr || source == nullptr) return 0;
+  if (load_u16(static_cast<const std::uint8_t*>(bitmap_info) + 0x0eU) != 8U) {
+    return 0;
+  }
+
+  const auto width = dependencies.surface_width_409bf2(surface);
+  const auto height = dependencies.surface_height_409c11(surface);
+  if (height == 0U) return 0;
+
+  const auto width_signed = std::bit_cast<std::int32_t>(width);
+  const auto adjusted_width = std::bit_cast<std::int32_t>(
+      std::bit_cast<std::uint32_t>(width_signed) + 0x0fU);
+  const auto output_stride = std::bit_cast<std::int32_t>(
+      std::bit_cast<std::uint32_t>(adjusted_width / 16) << 1U);
+  const auto source_stride = dependencies.surface_allocation_size_409c47(
+      surface) / height;
+
+  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+  const auto output_size = std::bit_cast<std::uint32_t>(output_stride) * height;
+  const auto allocation = dependencies.allocate_heap_block_480fe0(output_size);
+  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+  if (allocation == 0U) {
+    dependencies.allocation_error_474bd7(nullptr);
+    return 0;
+  }
+
+  const void* const prepared = dependencies.prepare_surface_bits_40a4a2(
+      surface, 1U);
+  if (prepared != nullptr) {
+    auto* const mask_bits = reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(allocation));
+    const auto* const source_bytes = static_cast<const std::uint8_t*>(
+        prepared);
+    std::memset(mask_bits, 0, output_size);
+
+    const auto compare_value = static_cast<std::uint8_t>(mask_value);
+    const auto height_signed = std::bit_cast<std::int32_t>(height);
+    for (std::int32_t y = 0; y < height_signed; ++y) {
+      for (std::int32_t x = 0; x < width_signed; ++x) {
+        const auto source_index = static_cast<std::uint32_t>(x) +
+            static_cast<std::uint32_t>(y) * source_stride;
+        if (source_bytes[source_index] != compare_value) continue;
+        const auto output_index = static_cast<std::uint32_t>(y) *
+                                      std::bit_cast<std::uint32_t>(output_stride) +
+                                  static_cast<std::uint32_t>(x / 8);
+        mask_bits[output_index] |=
+            static_cast<std::uint8_t>(1U << (7 - (x & 7)));
+      }
+    }
+
+    void* const bitmap = dependencies.create_bitmap(
+        width_signed, height_signed, 1U, 1U, mask_bits);
+    store_u32(byte_offset(surface, 0x14U),
+        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(bitmap)));
+    dependencies.free_heap_block_481020(allocation);
+  }
+
+  dependencies.release_surface_scratch_40a4f0(surface);
+  return static_cast<std::int32_t>(load_u32(byte_offset(surface, 0x14U)));
 }
 
 void* prepare_surface_bits_40a4a2(

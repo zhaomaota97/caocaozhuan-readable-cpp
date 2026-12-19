@@ -113,6 +113,12 @@ std::int32_t render_surface_image_list_40a1c2(void* surface,
     void* device_context, std::int32_t x, std::int32_t y,
     std::uint32_t mask_flag, std::uint32_t draw_flags) noexcept;
 
+// Native function 0x0040A58A. Build an eight-bit transparency mask by packing
+// source-pixel matches from low to high bits and from the first to the last
+// source row, then create and store the one-bit bitmap.
+std::int32_t initialize_surface_mask_40a58a(
+    void* surface, std::uint32_t mask_value) noexcept;
+
 // Native function 0x0040A51C. Rebuild the native bitmap in a temporary DISPLAY
 // DC and choose the creation path from the current color depth, then return the
 // handle stored at object offset 0x10.

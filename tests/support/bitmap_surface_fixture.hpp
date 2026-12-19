@@ -3,6 +3,7 @@
 #include <caocao/native/bitmap_surface.hpp>
 
 #include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -70,6 +71,9 @@ inline std::uint32_t raw(const void* pointer) noexcept {
 inline void* pointer(std::uint32_t value) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
 }
+
+inline std::uint32_t raw_crc32(
+    const std::uint8_t* data, std::size_t size);
 
 inline std::uint8_t* bytes(void* object, std::size_t offset = 0) noexcept {
   return static_cast<std::uint8_t*>(object) + offset;
@@ -144,13 +148,30 @@ inline void* __stdcall record_create_bitmap(
   context().trace += "createbitmap=" + std::to_string(width) + ':' +
                      std::to_string(height) + ':' + std::to_string(planes) +
                      ':' + std::to_string(bits_per_pixel) + ':' +
-                     std::to_string(bits != nullptr ? 1 : 0) + ';';
+                     std::to_string(bits != nullptr ? 1 : 0);
+  if (context().vector->operation == 0x40a58aU) {
+    const auto width_signed = std::bit_cast<std::int32_t>(
+        context().vector->width);
+    const auto adjusted = std::bit_cast<std::int32_t>(
+        std::bit_cast<std::uint32_t>(width_signed) + 0x0fU);
+    const auto stride = std::bit_cast<std::int32_t>(
+        std::bit_cast<std::uint32_t>(adjusted / 16) << 1U);
+    const auto size = std::bit_cast<std::uint32_t>(stride) *
+                      context().vector->height;
+    context().trace += ':' + hex32(raw_crc32(
+        static_cast<const std::uint8_t*>(context().output), size));
+  }
+  context().trace += ';';
   return pointer(context().vector->create_result);
 }
 
 inline void* __cdecl record_prepare_surface_bits(
     void*, std::uint32_t selector) noexcept {
   context().trace += "prepare=" + std::to_string(selector) + ';';
+  if (context().vector->operation == 0x40a58aU &&
+      context().vector->rebuild_result != 0U) {
+    return context().source;
+  }
   return pointer(context().vector->rebuild_result);
 }
 
@@ -212,6 +233,11 @@ inline void __cdecl record_free_heap(std::uint32_t block) noexcept {
       context().trace += "free=header;";
       return;
     }
+  }
+  if (context().vector->operation == 0x40a58aU &&
+      context().output != nullptr && block == raw(context().output)) {
+    context().trace += "free=output;";
+    return;
   }
   context().trace += "free=" + hex32(block) + ';';
 }
@@ -404,7 +430,8 @@ inline std::string run(const Vector& vector) {
     store_pointer(surface.data(), 0x0cU, pointer(vector.input_dc));
     store_pointer(surface.data(), 0x14U, pointer(vector.create_result));
     store_pointer(surface.data(), 0x18U, pointer(vector.positive));
-  } else if (vector.operation == 0x40a1c2U) {
+  } else if (vector.operation == 0x40a1c2U ||
+             vector.operation == 0x40a58aU) {
     store_pointer(surface.data(), 0x14U, pointer(vector.create_result));
   }
 
@@ -463,6 +490,9 @@ inline std::string run(const Vector& vector) {
         static_cast<std::int32_t>(vector.depth),
         static_cast<std::int32_t>(vector.header_depth),
         vector.selector, vector.positive));
+  } else if (vector.operation == 0x40a58aU) {
+    result = static_cast<std::uint32_t>(initialize_surface_mask_40a58a(
+        surface.data(), vector.selector));
   } else if (vector.operation == 0x40a363U) {
     result = materialize_surface_bits_40a363(surface.data()) != nullptr
                  ? 1U
