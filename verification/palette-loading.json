@@ -3,10 +3,12 @@
   "suite": "palette-loading",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "82c194edd6db8accccc06a8e6731e9f9a61adaa1d7ec76a80177d56ffd382a26",
-  "vectorCount": 10,
-  "outputSha256": "49273a7ace53e5ea77a5dbb53235b9a99cbf8fbf615970453d7d84838f716698",
+  "cxxProbeSha256": "9e88c90e5b82fc41b3a3cd0944361bb68dffbcd80fead1ccaa55247947c80f68",
+  "vectorCount": 12,
+  "outputSha256": "9c5109ef003d6a1eb494e984b9fd39709c1ee17d116dd9d2d88beb88c6859086",
   "functions": [
-    "0x0041E050"
+    "0x0041E050",
+    "0x0041E1F3",
+    "0x0041E1E9"
   ]
 }

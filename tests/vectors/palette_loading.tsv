@@ -1,11 +1,13 @@
-case	index	resource_mode	open_success	close_success	palette_seed
-primary-success	00001234	00	01	01	20
-secondary-success	0000ABCD	01	01	01	31
-logo-success	FFFFFFFF	02	01	01	42
-invalid-mode	00000000	03	01	01	53
-open-failure-primary	00000001	00	00	01	64
-open-failure-close-failure	00000002	01	00	00	75
-success-close-failure	0000BEEF	02	01	00	86
-success-zero-index	00000000	00	01	01	97
-success-high-index-mask	FFFFBEEF	01	01	01	A8
-success-max-index	0000FFFF	02	01	01	B9
+case	operation	index	resource_mode	open_success	close_success	palette_seed
+primary-success	41E050	00001234	00	01	01	20
+secondary-success	41E050	0000ABCD	01	01	01	31
+logo-success	41E050	FFFFFFFF	02	01	01	42
+invalid-mode	41E050	00000000	03	01	01	53
+open-failure-primary	41E050	00000001	00	00	01	64
+open-failure-close-failure	41E050	00000002	01	00	00	75
+success-close-failure	41E050	0000BEEF	02	01	00	86
+success-zero-index	41E050	00000000	00	01	01	97
+success-high-index-mask	41E050	FFFFBEEF	01	01	01	A8
+success-max-index	41E050	0000FFFF	02	01	01	B9
+animate-loaded-palette	41E1F3	00000000	00	00	00	C4
+refresh-loaded-palette	41E1E9	00000000	00	00	00	D5

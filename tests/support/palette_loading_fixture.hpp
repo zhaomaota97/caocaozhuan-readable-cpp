@@ -16,6 +16,7 @@ namespace palette_loading_test_support {
 
 struct Vector {
   std::string name;
+  std::uint32_t operation = 0;
   std::uint32_t index = 0;
   std::uint8_t resource_mode = 0;
   std::uint8_t open_success = 0;
@@ -130,6 +131,16 @@ struct Callbacks {
         palette - current.palette)) + ';';
     caocao::native::rebuild_reverse_palette_42fcc6(palette);
   }
+
+  static void __cdecl animate_palette(
+      std::int32_t first, std::uint32_t count,
+      const std::uint8_t* source) noexcept {
+    auto& current = context();
+    const auto offset = source - current.palette;
+    current.trace += "animate=" + hex32(static_cast<std::uint32_t>(first)) +
+        ':' + hex32(count) + ':' + hex32(
+            static_cast<std::uint32_t>(offset)) + ';';
+  }
 };
 
 inline std::vector<Vector> load_vectors(const std::string& path) {
@@ -147,7 +158,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() != 6U) {
+    if (fields.size() != 7U) {
       throw std::runtime_error("malformed palette loading vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -155,11 +166,12 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     };
     Vector vector;
     vector.name = fields[0];
-    vector.index = number(1);
-    vector.resource_mode = static_cast<std::uint8_t>(number(2));
-    vector.open_success = static_cast<std::uint8_t>(number(3));
-    vector.close_success = static_cast<std::uint8_t>(number(4));
-    vector.palette_seed = static_cast<std::uint8_t>(number(5));
+    vector.operation = number(1);
+    vector.index = number(2);
+    vector.resource_mode = static_cast<std::uint8_t>(number(3));
+    vector.open_success = static_cast<std::uint8_t>(number(4));
+    vector.close_success = static_cast<std::uint8_t>(number(5));
+    vector.palette_seed = static_cast<std::uint8_t>(number(6));
     vectors.push_back(vector);
   }
   return vectors;
@@ -186,9 +198,18 @@ inline std::string run(const Vector& vector) {
       &Callbacks::decode_resource,
       &Callbacks::close_resource,
       &Callbacks::rebuild_reverse,
+      &Callbacks::animate_palette,
   };
 
-  load_palette_resource_41e050(vector.index, vector.resource_mode);
+  if (vector.operation == 0x41e050U) {
+    load_palette_resource_41e050(vector.index, vector.resource_mode);
+  } else if (vector.operation == 0x41e1f3U) {
+    animate_loaded_palette_41e1f3();
+  } else if (vector.operation == 0x41e1e9U) {
+    refresh_loaded_palette_41e1e9();
+  } else {
+    throw std::runtime_error("unknown palette loading operation");
+  }
   return "name=" + vector.name + " trace=" + current.trace +
          " palette=" + hex32(crc32(
              state.palette_497770.data(), state.palette_497770.size())) +

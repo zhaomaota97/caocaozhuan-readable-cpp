@@ -124,14 +124,20 @@ const closeResource = new NativeCallback(handle => {
   return 1;
 }, 'uint', ['pointer'], 'thiscall');
 
+const animatePalette = new NativeCallback((first, count, source) => {
+  append('animate=' + hex32(first) + ':' + hex32(count) + ':' +
+      hex32(source.sub(paletteAddress).toUInt32()) + ';');
+}, 'void', ['int', 'uint', 'pointer'], 'mscdecl');
+
 keepAlive.push(resetResource, setSurfaceMode, openResource, decodeResource,
-               closeResource);
+               closeResource, animatePalette);
 
 Interceptor.replace(address(0x4032b0), resetResource);
 Interceptor.replace(address(0x47d1ca), setSurfaceMode);
 Interceptor.replace(address(0x41fb35), openResource);
 Interceptor.replace(address(0x41fc89), decodeResource);
 Interceptor.replace(address(0x4192c5), closeResource);
+Interceptor.replace(address(0x47e867), animatePalette);
 Interceptor.attach(address(0x42fcc6), {
   onEnter(args) {
     append('rebuild=' + hex32(args[0].sub(paletteAddress).toUInt32()) + ';');
@@ -140,7 +146,11 @@ Interceptor.attach(address(0x42fcc6), {
 
 const loadPalette = new NativeFunction(
     address(0x41e050), 'void', ['uint', 'uchar'], 'mscdecl');
-keepAlive.push(loadPalette);
+const animateLoadedPalette = new NativeFunction(
+    address(0x41e1f3), 'void', [], 'mscdecl');
+const refreshLoadedPalette = new NativeFunction(
+    address(0x41e1e9), 'void', [], 'mscdecl');
+keepAlive.push(loadPalette, animateLoadedPalette, refreshLoadedPalette);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -148,7 +158,15 @@ function snapshot(vector) {
   resourceBase = null;
   fillBytes(paletteAddress, 0x300, vector.palette_seed, 7, 3);
   fillBytes(lookupAddress, 0x1000, vector.palette_seed, 37, 11);
-  loadPalette(vector.index >>> 0, vector.resource_mode & 0xff);
+  if (vector.operation === 0x41e050) {
+    loadPalette(vector.index >>> 0, vector.resource_mode & 0xff);
+  } else if (vector.operation === 0x41e1f3) {
+    animateLoadedPalette();
+  } else if (vector.operation === 0x41e1e9) {
+    refreshLoadedPalette();
+  } else {
+    throw new Error('unknown palette loading operation');
+  }
   return 'name=' + vector.case + ' trace=' + trace +
       ' palette=' + hex32(crc32(paletteAddress, 0x300)) +
       ' lookup=' + hex32(crc32(lookupAddress, 0x1000));
@@ -157,7 +175,7 @@ function snapshot(vector) {
 send({rows: vectors.map(snapshot), done: true});
 '''
 
-FIELDS = ('index', 'resource_mode', 'open_success', 'close_success',
+FIELDS = ('operation', 'index', 'resource_mode', 'open_success', 'close_success',
           'palette_seed')
 
 
@@ -276,7 +294,7 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0041E050'],
+            'functions': ['0x0041E050', '0x0041E1F3', '0x0041E1E9'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} palette loading snapshots match')
     print('output sha256: ' + output_digest)

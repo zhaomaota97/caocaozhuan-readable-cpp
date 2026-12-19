@@ -21,6 +21,8 @@
 | `0x0042FB10` | Find the closest palette entry in the inclusive `10..245` search band using absolute channel differences, dominant-channel matching, maximum-first scoring and native tie retention | `nearest_palette_index_42fb10` | `differential-verified` |
 | `0x0042FCC6` | Rebuild all `0x1000` reverse-palette entries in the native red/green/blue nibble order | `rebuild_reverse_palette_42fcc6` | `differential-verified` |
 | `0x0041E050` | Load one of the three fixed palette resources, configure surface mode `7`, decode the low 16-bit resource index, narrow palette bytes to high nibbles, rebuild the reverse table and preserve both cleanup calls | `load_palette_resource_41e050` | `differential-verified` |
+| `0x0041E1F3` | Configure surface mode `7` and animate palette entries `10..245` from byte offset `0x1E` of the loaded palette block | `animate_loaded_palette_41e1f3` | `differential-verified` |
+| `0x0041E1E9` | Forward the loaded-palette animation refresh entry | `refresh_loaded_palette_41e1e9` | `differential-verified` |
 | `0x0040CC65` | Decode the native 654-byte serialized unit record into the fixed object layout and return the first byte beyond the input | `decode_serialized_unit_record_40cc65` | `differential-verified` |
 | `0x0040CF6A` | Encode the fixed object layout into the native 654-byte serialized unit record and return the first byte beyond the output | `encode_serialized_unit_record_40cf6a` | `differential-verified` |
 | `0x0040C7A9` | Scale the entry condition byte by 300 and apply the native state-band and modifier rules while preserving the `0xFFFF` sentinel | `unit_condition_value_40c7a9` | `differential-verified` |

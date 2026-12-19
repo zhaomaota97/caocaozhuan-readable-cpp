@@ -44,6 +44,12 @@ void __cdecl default_rebuild_reverse(
   rebuild_reverse_palette_42fcc6(palette);
 }
 
+void __cdecl default_animate_palette(
+    std::int32_t first, std::uint32_t count,
+    const std::uint8_t* source) noexcept {
+  update_animated_palette_47e867(first, count, source);
+}
+
 PaletteLoadDependencies dependencies{
     &default_reset_resource,
     &default_set_surface_mode,
@@ -51,6 +57,7 @@ PaletteLoadDependencies dependencies{
     &default_decode_resource,
     &default_close_resource,
     &default_rebuild_reverse,
+    &default_animate_palette,
 };
 
 }  // namespace
@@ -67,6 +74,7 @@ void reset_palette_load_dependencies() noexcept {
       &default_decode_resource,
       &default_close_resource,
       &default_rebuild_reverse,
+      &default_animate_palette,
   };
 }
 
@@ -101,6 +109,16 @@ void load_palette_resource_41e050(
   for (auto& component : state.palette_497770) component >>= 4U;
   dependencies.rebuild_reverse(state.palette_497770.data());
   (void)dependencies.close_resource(handle);
+}
+
+void animate_loaded_palette_41e1f3() noexcept {
+  dependencies.set_surface_mode(7U);
+  dependencies.animate_palette(
+      10, 0xecU, palette_blend_state().palette_497770.data() + 0x1eU);
+}
+
+void refresh_loaded_palette_41e1e9() noexcept {
+  animate_loaded_palette_41e1f3();
 }
 
 }  // namespace caocao::native
