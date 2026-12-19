@@ -462,6 +462,103 @@ void checkerboard_fill_bitmap_430948(std::uint8_t* pixels,
   }
 }
 
+std::uint8_t average_palette_indexes_430a76(
+    std::uint8_t left, std::uint8_t right) noexcept {
+  const auto& state = palette_blend_state();
+  std::array<std::uint8_t, 3> channels{};
+  for (std::size_t channel = 0; channel < channels.size(); ++channel) {
+    const auto value =
+        (static_cast<std::uint32_t>(
+             state.palette_497770[static_cast<std::size_t>(left) * 3U +
+                                  channel]) +
+         state.palette_497770[static_cast<std::size_t>(right) * 3U +
+                             channel]) /
+        2U;
+    channels[channel] = static_cast<std::uint8_t>(
+        value > 0x0fU ? 0x0fU : value);
+  }
+  const std::uint32_t lookup_index =
+      static_cast<std::uint32_t>(channels[0]) * 0x100U +
+      static_cast<std::uint32_t>(channels[1]) * 0x10U + channels[2];
+  return state.lookup_4b1b28[lookup_index];
+}
+
+void magnify_blend_palette_bitmap_430a76(const std::uint8_t* pixels,
+    std::uint8_t* output, std::uint32_t width,
+    std::uint32_t height) noexcept {
+  const std::uint32_t output_stride = width * 4U;
+  for (std::uint32_t y = 0; y < height; ++y) {
+    for (std::uint32_t x = 0; x < width; ++x) {
+      const std::uint32_t source_index = y * width + x;
+      const std::uint32_t top_left = y * output_stride + x * 2U;
+      const std::uint32_t top_right = top_left + 1U;
+      const std::uint32_t bottom_left =
+          y * output_stride + width * 2U + x * 2U;
+      const std::uint32_t bottom_right = bottom_left + 1U;
+
+      output[bottom_right] = pixels[source_index];
+      output[bottom_left] = output[bottom_right];
+      output[top_right] = output[bottom_left];
+      output[top_left] = output[top_right];
+
+      if (x + 1U < width && pixels[source_index] != 0U &&
+          pixels[source_index + 1U] != 0U) {
+        output[bottom_right] = average_palette_indexes_430a76(
+            pixels[source_index], pixels[source_index + 1U]);
+        output[top_right] = output[bottom_right];
+      }
+      if (y + 1U < height && pixels[source_index] != 0U &&
+          pixels[source_index + width] != 0U) {
+        output[bottom_left] = average_palette_indexes_430a76(
+            pixels[source_index], pixels[source_index + width]);
+      }
+      if (output[top_left] != output[top_right] ||
+          output[top_left] != output[bottom_left]) {
+        output[bottom_right] = average_palette_indexes_430a76(
+            output[top_right], output[bottom_left]);
+        if (y + 1U < height && x + 1U < width &&
+            pixels[source_index + width + 1U] != 0U) {
+          output[bottom_right] = average_palette_indexes_430a76(
+              pixels[source_index + width + 1U], output[bottom_right]);
+        }
+      }
+    }
+  }
+
+  for (std::uint32_t y = 0; y < height; ++y) {
+    for (std::uint32_t x = 0; x < width; ++x) {
+      const std::uint32_t source_index = y * width + x;
+      if (pixels[source_index] != 0U) continue;
+      const std::uint32_t top_left = y * output_stride + x * 2U;
+      const std::uint32_t top_right = top_left + 1U;
+      const std::uint32_t bottom_left =
+          y * output_stride + width * 2U + x * 2U;
+      const std::uint32_t bottom_right = bottom_left + 1U;
+
+      if (x != 0U && pixels[source_index - 1U] != 0U) {
+        if (y != 0U && pixels[source_index - width] != 0U) {
+          output[top_left] = average_palette_indexes_430a76(
+              pixels[source_index - width], pixels[source_index - 1U]);
+        }
+        if (y + 1U < height && pixels[source_index + width] != 0U) {
+          output[bottom_left] = average_palette_indexes_430a76(
+              pixels[source_index + width], pixels[source_index - 1U]);
+        }
+      }
+      if (x + 1U < width && pixels[source_index + 1U] != 0U) {
+        if (y != 0U && pixels[source_index - width] != 0U) {
+          output[top_right] = average_palette_indexes_430a76(
+              pixels[source_index - width], pixels[source_index + 1U]);
+        }
+        if (y + 1U < height && pixels[source_index + width] != 0U) {
+          output[bottom_right] = average_palette_indexes_430a76(
+              pixels[source_index + width], pixels[source_index + 1U]);
+        }
+      }
+    }
+  }
+}
+
 void add_tint_palette_bitmap_4303c0(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height, std::uint8_t tint) noexcept {
   auto& state = palette_blend_state();

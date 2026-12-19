@@ -243,6 +243,13 @@ void checkerboard_fill_bitmap_430948(std::uint8_t* pixels,
     std::uint32_t width, std::uint32_t height, std::int32_t clear,
     std::uint8_t fill) noexcept;
 
+// Native function 0x00430A76. Magnify every source palette index into a 2x2
+// block, fuse neighbouring edges, then fill the exposed corners of transparent
+// source cells from their occupied diagonal neighbours.
+void magnify_blend_palette_bitmap_430a76(const std::uint8_t* pixels,
+    std::uint8_t* output, std::uint32_t width,
+    std::uint32_t height) noexcept;
+
 // Native function 0x004303C0. Add a common tint to every RGB palette channel,
 // saturating each component at the native four-bit limit.
 void add_tint_palette_bitmap_4303c0(std::uint8_t* pixels,

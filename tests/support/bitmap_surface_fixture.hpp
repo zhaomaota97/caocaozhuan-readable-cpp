@@ -50,6 +50,7 @@ struct Vector {
   std::uint32_t background_color = 0;
   std::uint32_t draw_flags = 0;
   std::uint32_t mask_flag = 0;
+  std::uint32_t source_pattern = 0;
 };
 
 struct Context {
@@ -502,7 +503,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
     if (fields.size() != 24U && fields.size() != 28U &&
-        fields.size() != 32U) {
+        fields.size() != 32U && fields.size() != 33U) {
       throw std::runtime_error("malformed bitmap surface vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -549,6 +550,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
       vector.draw_flags = number(30);
       vector.mask_flag = number(31);
     }
+    if (fields.size() == 33U) vector.source_pattern = number(32);
     vectors.push_back(vector);
   }
   return vectors;
@@ -604,7 +606,8 @@ inline std::string run(const Vector& vector) {
   const bool palette_shading = vector.operation == 0x4306aaU ||
                                vector.operation == 0x43087aU ||
                                vector.operation == 0x4303c0U ||
-                               vector.operation == 0x43053eU;
+                               vector.operation == 0x43053eU ||
+                               vector.operation == 0x430a76U;
   const bool surface_shading = vector.operation == 0x40aa39U;
   std::vector<std::uint8_t> header(
       vector.operation == 0x409d6eU || vector.operation == 0x409f80U ||
@@ -623,7 +626,7 @@ inline std::string run(const Vector& vector) {
               vector.operation == 0x409fe8U ||
               vector.operation == 0x40a154U || surface_shading
           ? 0x428U
-          : 0x40U);
+          : (vector.operation == 0x430a76U ? 0x4000U : 0x40U));
   std::vector<std::uint8_t> scratch(raw_surface ? 0x800U : 1U);
   for (std::size_t index = 0; index < header.size(); ++index) {
     header[index] = static_cast<std::uint8_t>(
@@ -662,6 +665,44 @@ inline std::string run(const Vector& vector) {
     source[index] = static_cast<std::uint8_t>(
         vector.source_seed + index * 17U + 9U);
   }
+  if (vector.operation == 0x430a76U) {
+    for (std::uint32_t y = 0; y < vector.height; ++y) {
+      for (std::uint32_t x = 0; x < vector.width; ++x) {
+        const std::size_t index =
+            static_cast<std::size_t>(y) * vector.width + x;
+        std::uint8_t value = source[index];
+        if (vector.source_pattern == 1U) {
+          value = 0;
+        } else if (vector.source_pattern == 2U) {
+          value = (x + y) % 3U == 0U
+                      ? 0U
+                      : static_cast<std::uint8_t>(
+                            1U + ((x * 5U + y * 7U + vector.source_seed) &
+                                  0x7fU));
+        } else if (vector.source_pattern == 3U) {
+          value = x == 0U || y == 0U || x + 1U == vector.width ||
+                          y + 1U == vector.height
+                      ? static_cast<std::uint8_t>(
+                            1U + ((x * 11U + y * 17U + vector.source_seed) &
+                                  0x7fU))
+                      : 0U;
+        } else if (vector.source_pattern == 4U) {
+          value = (x * 3U + y * 5U + vector.source_seed) % 7U < 3U
+                      ? static_cast<std::uint8_t>(
+                            1U + ((x * 13U + y * 19U + vector.source_seed) &
+                                  0x7fU))
+                      : 0U;
+        } else if (vector.source_pattern == 5U) {
+          value = (x + y * 2U) % 5U == 0U
+                      ? static_cast<std::uint8_t>(
+                            1U + ((x * 23U + y * 29U + vector.source_seed) &
+                                  0x7fU))
+                      : 0U;
+        }
+        source[index] = value;
+      }
+    }
+  }
   for (std::size_t index = 0; index < output.size(); ++index) {
     output[index] = static_cast<std::uint8_t>(
         vector.output_seed + index * 19U + 5U);
@@ -688,7 +729,8 @@ inline std::string run(const Vector& vector) {
           index * 29U + 13U);
     }
     if ((vector.operation == 0x43087aU || vector.operation == 0x4303c0U ||
-         vector.operation == 0x43053eU) && vector.selector == 3U) {
+         vector.operation == 0x43053eU || vector.operation == 0x430a76U) &&
+        vector.selector == 3U) {
       for (std::size_t index = 0; index < palette.size(); ++index) {
         palette[index] = static_cast<std::uint8_t>(index * 5U + 3U) & 0x0fU;
       }
@@ -827,6 +869,9 @@ inline std::string run(const Vector& vector) {
         source.data(), vector.width, vector.height,
         static_cast<std::int32_t>(vector.draw_flags),
         static_cast<std::uint8_t>(vector.mask_flag));
+  } else if (vector.operation == 0x430a76U) {
+    magnify_blend_palette_bitmap_430a76(
+        source.data(), output.data(), vector.width, vector.height);
   } else if (vector.operation == 0x4303c0U) {
     add_tint_palette_bitmap_4303c0(
         source.data(), static_cast<std::int32_t>(vector.width),
@@ -922,18 +967,23 @@ inline std::string run(const Vector& vector) {
   reset_bitmap_surface_dependencies();
 
   const auto compared_output_size =
-      vector.operation == 0x40979dU || vector.operation == 0x409d6eU ||
-              vector.operation == 0x409f80U || vector.operation == 0x409fe8U ||
-              vector.operation == 0x40a154U
+      vector.operation == 0x430a76U
           ? output.size()
-          : std::size_t{0x40U};
+          : (vector.operation == 0x40979dU ||
+                     vector.operation == 0x409d6eU ||
+                     vector.operation == 0x409f80U ||
+                     vector.operation == 0x409fe8U ||
+                     vector.operation == 0x40a154U
+                 ? output.size()
+                 : std::size_t{0x40U});
   auto text = "name=" + vector.name + " trace=" + current.trace +
               " result=" + hex32(result) + " object=" +
               hex32(crc32(surface.data(), surface.size())) + " output=" +
               hex32(raw_crc32(output.data(), compared_output_size));
   if (vector.operation == 0x4306aaU || vector.operation == 0x43087aU ||
       vector.operation == 0x430948U || vector.operation == 0x4303c0U ||
-      vector.operation == 0x43053eU || vector.operation == 0x40aa39U) {
+      vector.operation == 0x43053eU || vector.operation == 0x430a76U ||
+      vector.operation == 0x40aa39U) {
     text += " source=" + hex32(raw_crc32(source.data(), source.size()));
   }
   if (raw_surface) {

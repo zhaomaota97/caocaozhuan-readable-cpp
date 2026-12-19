@@ -315,6 +315,9 @@ const grayscalePaletteBitmap = new NativeFunction(
 const checkerboardFillBitmap = new NativeFunction(
     address(0x430948), 'void', ['pointer', 'uint', 'uint', 'int', 'uint'],
     'mscdecl');
+const magnifyBlendPaletteBitmap = new NativeFunction(
+    address(0x430a76), 'void', ['pointer', 'pointer', 'uint', 'uint'],
+    'mscdecl');
 const addTintPaletteBitmap = new NativeFunction(
     address(0x4303c0), 'void', ['pointer', 'int', 'int', 'uint'],
     'mscdecl');
@@ -333,6 +336,7 @@ keepAlive.push(displayDepth, initializeBitmap, refreshBitmap, rebuildBitmap,
                stretchSurfaceBitmap, renderSurface, renderImageListEx,
                resourceTripletsDiffer, shadePaletteBitmap,
                grayscalePaletteBitmap, checkerboardFillBitmap,
+               magnifyBlendPaletteBitmap,
                addTintPaletteBitmap, adjustPaletteBitmap,
                shadeSurfaceColor, rebuildReversePalette);
 
@@ -345,14 +349,15 @@ function initializeState(vector) {
   const rawSurface = rawInitialization || vector.operation === 0x40995f;
   const paletteShading = vector.operation === 0x4306aa ||
       vector.operation === 0x43087a || vector.operation === 0x4303c0 ||
-      vector.operation === 0x43053e;
+      vector.operation === 0x43053e || vector.operation === 0x430a76;
   const surfaceShading = vector.operation === 0x40aa39;
   const paletteOperation = vector.operation === 0x409d6e ||
       vector.operation === 0x409f80 || vector.operation === 0x409fe8 ||
       vector.operation === 0x40a154 || surfaceShading;
   const sourceSize = paletteShading || surfaceShading
       ? 0x900 : (rawSurface ? 0x200 : 0x40);
-  const outputSize = rawInitialization || paletteOperation ? 0x428 : 0x40;
+  const outputSize = vector.operation === 0x430a76
+      ? 0x4000 : (rawInitialization || paletteOperation ? 0x428 : 0x40);
   const scratchSize = rawSurface ? 0x800 : 1;
   currentSource = Memory.alloc(sourceSize);
   currentOutput = Memory.alloc(outputSize);
@@ -366,7 +371,8 @@ function initializeState(vector) {
            index * 29 + 13) & 0xff);
     }
     if ((vector.operation === 0x43087a || vector.operation === 0x4303c0 ||
-         vector.operation === 0x43053e) && vector.selector === 3) {
+         vector.operation === 0x43053e || vector.operation === 0x430a76) &&
+        vector.selector === 3) {
       for (let index = 0; index < 0x300; index += 1) {
         palette.add(index).writeU8((index * 5 + 3) & 0x0f);
       }
@@ -376,6 +382,32 @@ function initializeState(vector) {
   for (let index = 0; index < sourceSize; index += 1) {
     currentSource.add(index).writeU8(
         (vector.source_seed + index * 17 + 9) & 0xff);
+  }
+  if (vector.operation === 0x430a76) {
+    for (let y = 0; y < (vector.height | 0); y += 1) {
+      for (let x = 0; x < (vector.width | 0); x += 1) {
+        const index = y * (vector.width | 0) + x;
+        let value = currentSource.add(index).readU8();
+        if (vector.source_pattern === 1) {
+          value = 0;
+        } else if (vector.source_pattern === 2) {
+          value = (x + y) % 3 === 0 ? 0 :
+              1 + ((x * 5 + y * 7 + vector.source_seed) & 0x7f);
+        } else if (vector.source_pattern === 3) {
+          value = x === 0 || y === 0 ||
+                  x + 1 === (vector.width | 0) ||
+                  y + 1 === (vector.height | 0)
+              ? 1 + ((x * 11 + y * 17 + vector.source_seed) & 0x7f) : 0;
+        } else if (vector.source_pattern === 4) {
+          value = (x * 3 + y * 5 + vector.source_seed) % 7 < 3
+              ? 1 + ((x * 13 + y * 19 + vector.source_seed) & 0x7f) : 0;
+        } else if (vector.source_pattern === 5) {
+          value = (x + y * 2) % 5 === 0
+              ? 1 + ((x * 23 + y * 29 + vector.source_seed) & 0x7f) : 0;
+        }
+        currentSource.add(index).writeU8(value & 0xff);
+      }
+    }
   }
   for (let index = 0; index < outputSize; index += 1) {
     currentOutput.add(index).writeU8(
@@ -498,7 +530,8 @@ function surfaceCrc() {
 
 function outputCrc() {
   let crc = 0xffffffff;
-  const size = currentVector.operation === 0x40979d ||
+  const size = currentVector.operation === 0x430a76 ? 0x4000 :
+               currentVector.operation === 0x40979d ||
                currentVector.operation === 0x409d6e ||
                currentVector.operation === 0x409f80 ||
                currentVector.operation === 0x409fe8 ||
@@ -548,7 +581,8 @@ function rowText(vector, result) {
   }
   if (vector.operation === 0x4306aa || vector.operation === 0x43087a ||
       vector.operation === 0x430948 || vector.operation === 0x4303c0 ||
-      vector.operation === 0x43053e || vector.operation === 0x40aa39) {
+      vector.operation === 0x43053e || vector.operation === 0x430a76 ||
+      vector.operation === 0x40aa39) {
     const sourceSize = vector.operation === 0x430948 ? 0x40 : 0x900;
     text += ' source=' + hex32(crc32Pointer(currentSource, sourceSize));
   }
@@ -924,6 +958,15 @@ for (const vector of vectors) {
 }
 
 for (const vector of vectors) {
+  if (vector.operation !== 0x430a76) continue;
+  initializeState(vector);
+  magnifyBlendPaletteBitmap(
+      currentSource, currentOutput, vector.width >>> 0,
+      vector.height >>> 0);
+  rows[vector.case] = rowText(vector, 0);
+}
+
+for (const vector of vectors) {
   if (vector.operation !== 0x4303c0) continue;
   initializeState(vector);
   addTintPaletteBitmap(
@@ -969,7 +1012,8 @@ FIELDS = ('operation', 'input_dc', 'header_present', 'bits_present',
           'allocation_succeeds', 'retry_previous', 'selector', 'positive',
           'old_scratch', 'source_seed', 'output_seed', 'destination_x',
           'destination_y', 'destination_width', 'destination_height',
-          'foreground_color', 'background_color', 'draw_flags', 'mask_flag')
+          'foreground_color', 'background_color', 'draw_flags', 'mask_flag',
+          'source_pattern')
 
 
 def sha256(path):
@@ -1124,7 +1168,7 @@ def main():
             '0x00409EEC', '0x00409F80', '0x00409FE8', '0x0040A095',
             '0x0040A154', '0x0040A1C2', '0x0040A28B', '0x0040A58A',
             '0x0040A79D', '0x0040AA39', '0x004306AA', '0x0043087A',
-            '0x00430948', '0x004303C0', '0x0043053E',
+            '0x00430948', '0x00430A76', '0x004303C0', '0x0043053E',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} bitmap surface snapshots match')

@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eighty-nine of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 1,946
+One thousand ninety-seven of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 1,938
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -83,8 +83,8 @@ their native quality bands and 400 limit. The action-priority suite adds
 short-circuits, strength bands, record markers, every action multiplier and the
 class-0C action-14 bonus.
 
-The bitmap-surface suite extends the original reconstruction to twenty-eight
-differential-verified functions with 140 native snapshots. It covers raw
+The bitmap-surface suite extends the original reconstruction to twenty-nine
+differential-verified functions with 152 native snapshots. It covers raw
 eight-bit DIB metadata and palette construction, geometry updates, padded
 source-row copying, native DIB creation and refresh, full-width depth comparison, bitmap rebuild
 ordering, scratch allocation and release, heap retry state, reverse-row
@@ -102,7 +102,8 @@ fixed-palette bitmap recolouring through the four-bit reverse lookup, including
 transparent-index handling and native `MulDiv` rounding, plus high-depth palette
 scaling, exact indexed-colour decoding, zero-base fallback, low-depth dispatch,
 byte-wrapped grayscale conversion, parity-based checkerboard filling, common
-tint addition and asymmetric per-channel exposure adjustment.
+tint addition, asymmetric per-channel exposure adjustment, and indexed bitmap
+magnification with edge fusion and transparent-cell corner filling.
 The resource-loading path also verifies the low-16-bit resource identifier,
 type-2 lookup, load and lock ordering, null lookup/load/lock branches, all four
 supported bitmap formats, header-word fallback, and the exact
