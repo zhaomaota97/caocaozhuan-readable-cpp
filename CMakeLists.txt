@@ -15,6 +15,7 @@ add_library(caocao_core
   src/native/image_memory.cpp
   src/native/import_thunks.cpp
   src/native/input_queue.cpp
+  src/native/lzss.cpp
   src/native/mci_audio.cpp
   src/native/memory_copy.cpp
   src/native/native_object.cpp
@@ -481,6 +482,15 @@ if(BUILD_TESTING)
 
   add_executable(mci_audio_probe tests/support/mci_audio_probe.cpp)
   target_link_libraries(mci_audio_probe PRIVATE caocao_core)
+
+  add_executable(lzss_test tests/lzss_test.cpp)
+  target_link_libraries(lzss_test PRIVATE caocao_core)
+  target_compile_definitions(lzss_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME lzss COMMAND lzss_test)
+
+  add_executable(lzss_probe tests/support/lzss_probe.cpp)
+  target_link_libraries(lzss_probe PRIVATE caocao_core)
 
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)

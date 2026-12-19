@@ -852,3 +852,10 @@ address	state	source	behaviour
 0x0041F84F	differential-verified	src/native/mci_audio.cpp	Center the fixed AVI player's overlay window for the supplied client window
 0x0041F862	differential-verified	src/native/mci_audio.cpp	Play through the fixed AVI object and game window while forwarding the index, loop, wait and keep-open policy plus one callback budget
 0x0041F88F	differential-verified	src/native/mci_audio.cpp	Play through the fixed AVI object and game window with one fixed callback activation and the supplied cleanup policy
+0x0041F9B0	differential-verified	src/native/lzss.cpp	Fill the shared 1024-byte input buffer on demand, consume one byte, and return 0xffffffff when the native reader reports no input
+0x0041FA24	differential-verified	src/native/lzss.cpp	Read the requested count from the MSB-first bit cache, refilling from the shared byte reader at byte boundaries and returning -1 on input exhaustion
+0x0041FABA	differential-verified	src/native/lzss.cpp	Decode the native variable-length code by accumulating prefix bits through the first zero and adding the following suffix field
+0x0041FB35	differential-verified	src/native/lzss.cpp	Open the primary resource mode, load the 256-byte dictionary at offset 16, and emit the native File%sOpenErr diagnostic on failure
+0x0041FB86	differential-verified	src/native/lzss.cpp	Open the secondary resource mode, load the 256-byte dictionary at offset 16, and emit the native File%sOpenErr diagnostic on failure
+0x0041FBD7	differential-verified	src/native/lzss.cpp	Decode literals and overlapping back-references from the 256-byte dictionary until the requested output byte count reaches zero
+0x0041FC89	differential-verified	src/native/lzss.cpp	Read the indexed 12-byte resource header, choose stored or LZSS payload decoding, return the uncompressed size, and skip payload access for a null output
