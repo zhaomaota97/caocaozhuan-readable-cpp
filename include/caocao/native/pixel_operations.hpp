@@ -35,5 +35,7 @@ void expand_bits_single_47f83b(
 void pack_nibbles_47f8ac(
     std::uint32_t width, std::int32_t height,
     const std::uint8_t* source, std::uint8_t* destination) noexcept;
+void stretch_palette_bytes_480788(
+    std::uint8_t* bytes, std::int32_t packed_mode) noexcept;
 
 }  // namespace caocao::native

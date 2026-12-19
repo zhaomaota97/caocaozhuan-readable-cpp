@@ -1,5 +1,7 @@
 #include <caocao/native/pixel_operations.hpp>
 
+#include <caocao/native/game_globals.hpp>
+
 namespace caocao::native {
 
 namespace {
@@ -159,6 +161,29 @@ void pack_nibbles_47f8ac(
           (static_cast<std::uint32_t>(source[0]) & 0x0fU) << 4U);
       ++source;
     }
+  }
+}
+
+void stretch_palette_bytes_480788(
+    std::uint8_t* bytes, std::int32_t packed_mode) noexcept {
+  if (global_palette_stretch_enabled_4bcc3c() != 1U) return;
+  if (packed_mode == 0) {
+    for (int pair = 0; pair < 16; ++pair) {
+      const auto high = bytes[0];
+      const auto low = bytes[1];
+      const auto doubled = static_cast<std::uint16_t>(
+          (static_cast<std::uint32_t>(high) << 9U) |
+          (static_cast<std::uint32_t>(low) << 1U));
+      bytes[0] = static_cast<std::uint8_t>(high | (doubled >> 8U));
+      bytes[1] = static_cast<std::uint8_t>(low | doubled);
+      bytes += 2;
+    }
+    return;
+  }
+  for (int index = 0; index < 16; ++index) {
+    const auto value = bytes[index];
+    bytes[index] = static_cast<std::uint8_t>(
+        value | static_cast<std::uint8_t>(value << 1U));
   }
 }
 

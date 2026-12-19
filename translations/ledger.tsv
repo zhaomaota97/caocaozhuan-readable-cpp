@@ -689,3 +689,5 @@ address	state	source	behaviour
 0x00481280	differential-verified	src/native/runtime_primitives.cpp	Compare two byte blocks and return exactly -1, 0 or 1 from the first difference
 0x00484B60	differential-verified	src/native/runtime_primitives.cpp	Copy a bounded source string and pad the remainder of the count with zero bytes
 0x00480B30	differential-verified	src/native/runtime_primitives.cpp	Fill a byte block with the low eight argument bits and return the destination
+0x00480788	differential-verified	src/native/pixel_operations.cpp	Stretch palette bytes in paired-word or single-byte mode when global 0x4BCC3C is one
+0x0047D723	differential-verified	src/native/game_globals.cpp	Expand sixteen palette bits using the selected surface mode and primary or tail colors

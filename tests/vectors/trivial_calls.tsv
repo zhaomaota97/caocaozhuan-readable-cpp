@@ -2140,3 +2140,15 @@ strncpy-empty-source-484b60	0x00484B60	0	0	0x4			0x10	0x10	0																				
 memset-zero-size-480b30	0x00480B30	0	0x5A	0			0x10	0	0																																												
 memset-full-480b30	0x00480B30	0	0xC3	0x10			0x10	0	0																																												
 memset-low-byte-480b30	0x00480B30	0	0x15A	0x5			0x10	0	0																																												
+palette-stretch-disabled-pair-480788	0x00480788	0	0	0			0x20						0x004BCC3C	2																																							
+palette-stretch-enabled-pair-pattern-480788	0x00480788	0	0	0			0x20						0x004BCC3C	1																																							
+palette-stretch-enabled-pair-zero-480788	0x00480788	0	0	0			0x20						0x004BCC3C	1																																							0:0:00000000|0:4:00000000|0:8:00000000|0:12:00000000|0:16:00000000|0:20:00000000|0:24:00000000|0:28:00000000
+palette-stretch-enabled-pair-max-480788	0x00480788	0	0	0			0x20						0x004BCC3C	1																																							0:0:FFFFFFFF|0:4:FFFFFFFF|0:8:FFFFFFFF|0:12:FFFFFFFF|0:16:FFFFFFFF|0:20:FFFFFFFF|0:24:FFFFFFFF|0:28:FFFFFFFF
+palette-stretch-enabled-single-pattern-480788	0x00480788	0	1	0			0x20						0x004BCC3C	1																																							
+palette-stretch-enabled-single-high-mode-480788	0x00480788	0	0x12345678	0			0x20						0x004BCC3C	1																																							
+palette-bitmask-mode0-47d723	0x0047D723	0x8001	0	0
+palette-bitmask-mode4-47d723	0x0047D723	0x00F0	4	0
+palette-bitmask-mode5-47d723	0x0047D723	0x0F0F	5	1
+palette-bitmask-mode6-47d723	0x0047D723	0xFFFF	6	2
+palette-bitmask-zero-47d723	0x0047D723	0	0	0
+palette-bitmask-alternating-47d723	0x0047D723	0xAAAA	0	0

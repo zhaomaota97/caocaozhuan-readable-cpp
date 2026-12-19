@@ -270,6 +270,23 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
   void* self = object.data();
   using namespace caocao::native;
   switch (address) {
+    case 0x0047D723: {
+      const auto index = vector.argument2;
+      const auto mode = vector.argument1;
+      set_differential_global_value(0x004bd044U, index);
+      set_differential_global_value(0x004ba3e0U + index * 4U, mode);
+      set_differential_global_value(0x004b9c70U + index * 4U,
+          mode == 4U ? 0x11U : (mode == 5U ? 0x22U : 0x33U));
+      set_differential_global_value(0x004b93b8U + index * 4U,
+          mode == 4U ? 0x44U : (mode == 5U ? 0x55U : 0x66U));
+      expand_palette_bitmask_47d723(vector.argument0);
+      return {address, kVoid, 0};
+    }
+    case 0x00480788:
+      stretch_palette_bytes_480788(
+          static_cast<std::uint8_t*>(argument_buffers[0]),
+          static_cast<std::int32_t>(vector.argument1));
+      return {address, kVoid, 0};
     case 0x004813C0: return {address, kU32,
         native_strlen_4813c0(static_cast<const char*>(argument_buffers[0]))};
     case 0x00481280: return {address, kU32,
@@ -1925,6 +1942,7 @@ int main(int argc, char** argv) {
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422c);
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4b422d);
     std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4ac63c);
+    std::cout << std::setw(2) << static_cast<unsigned>(globals.value_4bcc3c);
     for (const std::uint8_t value :
          globals.fixed_six_stride_state_4b6930) {
       std::cout << std::setw(2) << static_cast<unsigned>(value);
@@ -2030,6 +2048,11 @@ int main(int argc, char** argv) {
         std::cout << std::setw(2) << static_cast<unsigned>(byte);
       }
       std::cout << std::setw(8) << renderer.draw_palette_count_4bd760;
+    }
+    if (vector.address == 0x0047D723U) {
+      for (const std::uint8_t byte : renderer.palette_bitmask_4b78e8) {
+        std::cout << std::setw(2) << static_cast<unsigned>(byte);
+      }
     }
     if (vector.address == 0x00483790U) {
       for (const std::uint8_t byte :

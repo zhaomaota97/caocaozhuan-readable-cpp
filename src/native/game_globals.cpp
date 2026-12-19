@@ -47,6 +47,7 @@ std::uint32_t global_498070 = 0;
 std::uint8_t global_4b422c = 0;
 std::uint8_t global_4b422d = 0;
 std::uint8_t global_4ac63c = 0;
+std::uint8_t global_4bcc3c = 0;
 std::uint32_t global_4bd044 = 0;
 
 // The renderer keeps parallel arrays in one zero-initialized native BSS range.
@@ -88,6 +89,21 @@ std::uint32_t read_renderer_u32(std::uint32_t address) noexcept {
   std::uint32_t value = 0;
   std::memcpy(&value, renderer_bss.data() + offset, sizeof(value));
   return value;
+}
+
+std::uint8_t read_renderer_u8(std::uint32_t address) noexcept {
+  if (!renderer_bss_contains(address, sizeof(std::uint8_t))) return 0;
+  return renderer_bss[static_cast<std::size_t>(address - kRendererBssBase)];
+}
+
+std::array<std::uint8_t, 0x10>
+palette_bitmask_snapshot_4b78e8() noexcept {
+  std::array<std::uint8_t, 0x10> snapshot{};
+  const auto offset = static_cast<std::size_t>(
+      0x004b78e8U - kRendererBssBase);
+  std::memcpy(snapshot.data(), renderer_bss.data() + offset,
+              snapshot.size());
+  return snapshot;
 }
 
 void write_renderer_u32(std::uint32_t address,
@@ -255,6 +271,10 @@ std::uint8_t read_global_byte_4ac63c() noexcept {
   return global_4ac63c;
 }
 
+std::uint8_t global_palette_stretch_enabled_4bcc3c() noexcept {
+  return global_4bcc3c;
+}
+
 bool global_byte_4ac63c_equals_3_40b922() noexcept {
   return global_4ac63c == 3;
 }
@@ -396,6 +416,28 @@ void expand_draw_palette_47d38d(
   }
 }
 
+void expand_palette_bitmask_47d723(std::uint32_t bits) noexcept {
+  const std::uint32_t index = global_4bd044;
+  const std::uint32_t mode =
+      read_renderer_u32(advance_address(0x004ba3e0U, index));
+  const std::uint32_t primary =
+      read_renderer_u32(advance_address(0x004b9c70U, index));
+  const std::uint32_t tail =
+      read_renderer_u32(advance_address(0x004b93b8U, index));
+  const std::uint32_t set_value = mode == 5U ? tail : primary;
+  const std::uint32_t clear_value = mode == 5U
+      ? primary
+      : (mode == 4U ? 0U : tail);
+  for (std::uint32_t bit = 0; bit < 16U; ++bit) {
+    const auto address = 0x004b78e8U + bit;
+    const auto offset =
+        static_cast<std::size_t>(address - kRendererBssBase);
+    renderer_bss[offset] = static_cast<std::uint8_t>(
+        (bits & 0x8000U) != 0U ? set_value : clear_value);
+    bits <<= 1U;
+  }
+}
+
 void reset_differential_draw_palette_state() noexcept {
   draw_palette_block.fill(0);
   global_4bd760 = 0;
@@ -477,6 +519,7 @@ void set_differential_global_value(std::uint32_t address,
       break;
     case 0x004b422dU: global_4b422d = static_cast<std::uint8_t>(value); break;
     case 0x004ac63cU: global_4ac63c = static_cast<std::uint8_t>(value); break;
+    case 0x004bcc3cU: global_4bcc3c = static_cast<std::uint8_t>(value); break;
     case 0x004bd044U: global_4bd044 = value; break;
     case 0x004bcff0U: global_4bcff0 = value; break;
     case 0x004bd884U: global_4bd884 = value; break;
@@ -501,7 +544,7 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_4ae4b8, global_4aab90, global_4aeb48, global_4aab78,
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
           global_4af488, global_4a1120, global_498070, global_4b422c,
-          global_4b422d, global_4ac63c,
+          global_4b422d, global_4ac63c, global_4bcc3c,
           fixed_six_stride_state_snapshot(),
           fixed_text_layout_state_snapshot()};
 }
@@ -533,7 +576,8 @@ RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
           global_4bcff4,
           global_4bcff8,
           global_4bcffc,
-          global_4bd000};
+          global_4bd000,
+          palette_bitmask_snapshot_4b78e8()};
 }
 
 }  // namespace caocao::native

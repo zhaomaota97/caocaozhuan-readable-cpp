@@ -465,3 +465,15 @@ strings, early terminators, the exact `-1/0/1` byte comparison result, zero and
 non-zero copy counts, null padding, low-byte truncation of the fill value, and
 return of the original destination pointer. Both the 32-bit and 64-bit unit
 suites pass in addition to the native/C++ snapshots.
+
+The palette transform `0x00480788` adds six native differential vectors. The
+disabled case leaves all 32 bytes untouched; the enabled paired mode expands
+sixteen big-endian words and ORs the doubled result back into both bytes; the
+single-byte mode applies `value | (value << 1)` to the first sixteen bytes.
+Cases cover zero, patterned and all-ones inputs, a non-zero mode word, and the
+shared `0x4BCC3C` switch byte.
+
+The palette-bit expansion `0x0047D723` adds six differential vectors across
+surface modes 0, 4, 5 and 6, including a non-zero selected-surface index. The
+native and C++ snapshots compare all sixteen generated palette indices for the
+`0x8001`, `0x00F0`, `0x0F0F`, `0xFFFF`, zero and alternating bit patterns.
