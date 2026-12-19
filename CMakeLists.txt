@@ -158,6 +158,14 @@ if(BUILD_TESTING)
     tests/support/thread_lifecycle_probe.cpp)
   target_link_libraries(thread_lifecycle_probe PRIVATE caocao_core)
 
+  add_executable(renderer_surface_test tests/renderer_surface_test.cpp)
+  target_link_libraries(renderer_surface_test PRIVATE caocao_core)
+  add_test(NAME renderer_surface COMMAND renderer_surface_test)
+
+  add_executable(renderer_surface_probe
+    tests/support/renderer_surface_probe.cpp)
+  target_link_libraries(renderer_surface_probe PRIVATE caocao_core)
+
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 

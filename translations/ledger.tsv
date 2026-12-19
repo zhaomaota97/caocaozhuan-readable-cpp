@@ -723,6 +723,9 @@ address	state	source	behaviour
 0x004680B2	differential-verified	src/native/dialog_entry.cpp	Store the parent window and open configuration dialog resource 0x145 with procedure 0x46D00B and this as LPARAM
 0x0046A9CD	differential-verified	src/native/dialog_entry.cpp	Store the parent window and open dialog resource 0x147 with procedure 0x46CE1C and this as LPARAM
 0x0047C74E	differential-verified	src/native/import_thunks.cpp	Tail-dispatch DdeClientTransaction with all eight stdcall arguments and its return value preserved
+0x0047C883	differential-verified	src/native/game_globals.cpp	Merge a non-empty rectangle into the current surface dirty extent or dispatch the surface copy path
+0x0047C966	differential-verified	src/native/game_globals.cpp	Clamp and copy a source surface rectangle, rebuilding a swapped-RGB DIB palette for legacy display mode
+0x0047CAE3	differential-verified	src/native/game_globals.cpp	Select an in-range surface index and load its bitmap-bits pointer into the global draw base
 0x00484ED0	differential-verified	src/native/import_thunks.cpp	Tail-dispatch RtlUnwind with all four stdcall arguments
 0x00482430	differential-verified	src/native/runtime_primitives.cpp	Match the native MSVC C++ exception code, parameter count, magic and zero type-information slot
 0x00480F9A	differential-verified	src/native/runtime_primitives.cpp	Determine whether the current exception registration continues the 0x480F10 chain with matching saved state

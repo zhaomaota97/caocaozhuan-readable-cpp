@@ -77,6 +77,21 @@ struct RendererGlobalSnapshot {
   std::array<std::uint8_t, 0x10> palette_bitmask_4b78e8;
 };
 
+struct SurfaceUpdateSnapshot {
+  std::uint32_t current_surface_index;
+  std::uint32_t update_mode_4bc018;
+  std::uint32_t copy_disabled_4bc02c;
+  std::uint32_t legacy_palette_mode_4b7db0;
+  std::uint32_t source_surface_4b9948;
+  std::uint32_t window_4bbe80;
+  std::uint32_t palette_4b8bdc;
+  std::int32_t rectangle_x_4b7dc8;
+  std::int32_t rectangle_y_4b7f58;
+  std::int32_t rectangle_width_4b7a90;
+  std::int32_t rectangle_height_4b7c20;
+  std::uint32_t draw_base_4ba21c;
+};
+
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 std::uint32_t clear_global_4bcb88() noexcept;
 std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept;
@@ -132,6 +147,14 @@ void calculate_selected_surface_clip_47d281(
     std::int32_t height) noexcept;
 std::uint32_t selected_surface_pixel_address_47d308(
     std::uint32_t offset, std::uint32_t y) noexcept;
+void blend_surface_rectangle_47c966(
+    std::int32_t surface_index, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height) noexcept;
+void add_surface_dirty_rectangle_47c883(
+    std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height) noexcept;
+void select_surface_draw_base_47cae3(std::int32_t surface_index) noexcept;
+SurfaceUpdateSnapshot surface_update_snapshot() noexcept;
 void expand_draw_palette_47d38d(
     std::uint32_t ignored, std::int32_t count,
     const std::uint8_t* source) noexcept;

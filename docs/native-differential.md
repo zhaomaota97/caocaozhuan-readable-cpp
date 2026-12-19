@@ -240,3 +240,20 @@ python tools/run_thread_lifecycle_differential.py `
 The runner installs these callbacks only after the original startup entry is
 reached, skips that entry once sampling is complete, and kills the process
 afterward. All WINMM and KOEI CD-audio imports remain muted during the run.
+
+The renderer-surface suite covers `0x0047C883`, `0x0047C966` and
+`0x0047CAE3`. It replaces the palette, device-context, palette-selection and
+blit imports with ordered recording callbacks. Thirteen vectors compare the
+selected surface index, update/disable/legacy modes, merged dirty rectangle,
+draw-base pointer and the complete ordered API event sequence. Cases include
+zero-sized and contained rectangles, right/bottom growth, left/top expansion,
+width/height clipping, both palette modes, disabled and missing-source paths,
+nonzero `RealizePalette`, valid surface selection and the out-of-range gate:
+
+```powershell
+python tools/run_renderer_surface_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\renderer_surface_probe.exe `
+  --output verification\native-renderer-surface.json
+```

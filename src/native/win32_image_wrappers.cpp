@@ -45,6 +45,32 @@ std::int32_t __stdcall system_bitblt(
                   operation);
 }
 
+std::uint32_t __stdcall system_get_palette_entries(
+    void* palette, std::uint32_t first, std::uint32_t count,
+    void* entries) noexcept {
+  return ::GetPaletteEntries(static_cast<HPALETTE>(palette), first, count,
+                             static_cast<PALETTEENTRY*>(entries));
+}
+
+void* __stdcall system_get_device_context(void* window) noexcept {
+  return ::GetDC(static_cast<HWND>(window));
+}
+
+std::int32_t __stdcall system_release_device_context(
+    void* window, void* device_context) noexcept {
+  return ::ReleaseDC(static_cast<HWND>(window), static_cast<HDC>(device_context));
+}
+
+void* __stdcall system_select_palette(
+    void* device_context, void* palette, std::int32_t background) noexcept {
+  return ::SelectPalette(static_cast<HDC>(device_context),
+                         static_cast<HPALETTE>(palette), background);
+}
+
+std::uint32_t __stdcall system_realize_palette(void* device_context) noexcept {
+  return ::RealizePalette(static_cast<HDC>(device_context));
+}
+
 std::int32_t __stdcall system_image_list_destroy(void* image_list) noexcept {
   return ::ImageList_Destroy(static_cast<HIMAGELIST>(image_list));
 }
@@ -118,6 +144,13 @@ CreateDibSectionEntry create_dib_section_entry =
     &system_create_dib_section;
 GetObjectEntry get_object_entry = &system_get_object;
 BitBltEntry bitblt_entry = &system_bitblt;
+GetPaletteEntriesEntry get_palette_entries_entry =
+    &system_get_palette_entries;
+GetDeviceContextEntry get_device_context_entry = &system_get_device_context;
+ReleaseDeviceContextEntry release_device_context_entry =
+    &system_release_device_context;
+SelectPaletteEntry select_palette_entry = &system_select_palette;
+RealizePaletteEntry realize_palette_entry = &system_realize_palette;
 ImageListDestroyEntry image_list_destroy_entry = &system_image_list_destroy;
 ImageListGetIconEntry image_list_get_icon_entry = &system_image_list_get_icon;
 ImageListDrawEntry image_list_draw_entry = &system_image_list_draw;
@@ -164,6 +197,46 @@ void set_bitblt_entry(BitBltEntry entry) noexcept {
 
 BitBltEntry get_bitblt_entry() noexcept {
   return bitblt_entry;
+}
+
+void set_get_palette_entries_entry(GetPaletteEntriesEntry entry) noexcept {
+  get_palette_entries_entry = entry;
+}
+
+GetPaletteEntriesEntry get_get_palette_entries_entry() noexcept {
+  return get_palette_entries_entry;
+}
+
+void set_get_device_context_entry(GetDeviceContextEntry entry) noexcept {
+  get_device_context_entry = entry;
+}
+
+GetDeviceContextEntry get_get_device_context_entry() noexcept {
+  return get_device_context_entry;
+}
+
+void set_release_device_context_entry(ReleaseDeviceContextEntry entry) noexcept {
+  release_device_context_entry = entry;
+}
+
+ReleaseDeviceContextEntry get_release_device_context_entry() noexcept {
+  return release_device_context_entry;
+}
+
+void set_select_palette_entry(SelectPaletteEntry entry) noexcept {
+  select_palette_entry = entry;
+}
+
+SelectPaletteEntry get_select_palette_entry() noexcept {
+  return select_palette_entry;
+}
+
+void set_realize_palette_entry(RealizePaletteEntry entry) noexcept {
+  realize_palette_entry = entry;
+}
+
+RealizePaletteEntry get_realize_palette_entry() noexcept {
+  return realize_palette_entry;
 }
 
 void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept {
@@ -292,6 +365,30 @@ std::int32_t __stdcall bitblt_copy_47f41b(
     std::int32_t source_x, std::int32_t source_y) noexcept {
   return bitblt_entry(destination, destination_x, destination_y, width, height,
                       source, source_x, source_y, 0x00CC0020U);
+}
+
+std::uint32_t get_palette_entries(
+    void* palette, std::uint32_t first, std::uint32_t count,
+    void* entries) noexcept {
+  return get_palette_entries_entry(palette, first, count, entries);
+}
+
+void* get_device_context(void* window) noexcept {
+  return get_device_context_entry(window);
+}
+
+std::int32_t release_device_context(
+    void* window, void* device_context) noexcept {
+  return release_device_context_entry(window, device_context);
+}
+
+void* select_palette(
+    void* device_context, void* palette, std::int32_t background) noexcept {
+  return select_palette_entry(device_context, palette, background);
+}
+
+std::uint32_t realize_palette(void* device_context) noexcept {
+  return realize_palette_entry(device_context);
 }
 
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept {

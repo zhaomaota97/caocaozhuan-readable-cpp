@@ -16,6 +16,14 @@ using BitBltEntry = std::int32_t(__stdcall*)(
     void* destination, std::int32_t destination_x, std::int32_t destination_y,
     std::int32_t width, std::int32_t height, void* source,
     std::int32_t source_x, std::int32_t source_y, std::uint32_t operation);
+using GetPaletteEntriesEntry = std::uint32_t(__stdcall*)(
+    void* palette, std::uint32_t first, std::uint32_t count, void* entries);
+using GetDeviceContextEntry = void*(__stdcall*)(void* window);
+using ReleaseDeviceContextEntry = std::int32_t(__stdcall*)(
+    void* window, void* device_context);
+using SelectPaletteEntry = void*(__stdcall*)(
+    void* device_context, void* palette, std::int32_t background);
+using RealizePaletteEntry = std::uint32_t(__stdcall*)(void* device_context);
 using ImageListDestroyEntry = std::int32_t(__stdcall*)(void* image_list);
 using ImageListGetIconEntry = void*(__stdcall*)(
     void* image_list, std::int32_t index, std::uint32_t flags);
@@ -38,6 +46,16 @@ void set_get_object_entry(GetObjectEntry entry) noexcept;
 GetObjectEntry get_get_object_entry() noexcept;
 void set_bitblt_entry(BitBltEntry entry) noexcept;
 BitBltEntry get_bitblt_entry() noexcept;
+void set_get_palette_entries_entry(GetPaletteEntriesEntry entry) noexcept;
+GetPaletteEntriesEntry get_get_palette_entries_entry() noexcept;
+void set_get_device_context_entry(GetDeviceContextEntry entry) noexcept;
+GetDeviceContextEntry get_get_device_context_entry() noexcept;
+void set_release_device_context_entry(ReleaseDeviceContextEntry entry) noexcept;
+ReleaseDeviceContextEntry get_release_device_context_entry() noexcept;
+void set_select_palette_entry(SelectPaletteEntry entry) noexcept;
+SelectPaletteEntry get_select_palette_entry() noexcept;
+void set_realize_palette_entry(RealizePaletteEntry entry) noexcept;
+RealizePaletteEntry get_realize_palette_entry() noexcept;
 void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept;
 ImageListDestroyEntry get_image_list_destroy_entry() noexcept;
 void set_image_list_get_icon_entry(ImageListGetIconEntry entry) noexcept;
@@ -73,6 +91,15 @@ std::int32_t __stdcall bitblt_copy_47f41b(
     void* destination, std::int32_t destination_x, std::int32_t destination_y,
     std::int32_t width, std::int32_t height, void* source,
     std::int32_t source_x, std::int32_t source_y) noexcept;
+std::uint32_t get_palette_entries(
+    void* palette, std::uint32_t first, std::uint32_t count,
+    void* entries) noexcept;
+void* get_device_context(void* window) noexcept;
+std::int32_t release_device_context(void* window,
+                                    void* device_context) noexcept;
+void* select_palette(void* device_context, void* palette,
+                     std::int32_t background) noexcept;
+std::uint32_t realize_palette(void* device_context) noexcept;
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept;
 // The native routines are thiscall members. A free-function __fastcall
 // preserves ECX as the object pointer; EDX has no native meaning and is

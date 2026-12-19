@@ -16,6 +16,9 @@
 | `0x004680B2` | Open configuration dialog resource `0x145` with procedure `0x46D00B`, storing the parent and passing `this` as LPARAM | `open_configuration_dialog_4680b2` | `differential-verified` |
 | `0x0046A9CD` | Open dialog resource `0x147` with procedure `0x46CE1C`, storing the parent and passing `this` as LPARAM | `open_alternative_dialog_46a9cd` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
+| `0x0047C883` | Merge a non-empty rectangle into the selected surface's dirty extent, or dispatch the direct copy path when update mode is zero | `add_surface_dirty_rectangle_47c883` | `differential-verified` |
+| `0x0047C966` | Clamp and copy a source surface rectangle, including the legacy palette-to-DIB channel swap | `blend_surface_rectangle_47c966` | `differential-verified` |
+| `0x0047CAE3` | Select an in-range surface and load its bitmap-bits pointer into draw base `0x4BA21C` | `select_surface_draw_base_47cae3` | `differential-verified` |
 | `0x00484ED0` | Tail-dispatch `RtlUnwind` with all four stdcall arguments | `rtl_unwind_484ed0` | `differential-verified` |
 | `0x00482430` | Match the native MSVC C++ exception code, parameter count, magic and zero type-information slot | `is_cpp_exception_record_482430` | `differential-verified` |
 | `0x00480F9A` | Compare the current exception registration with its nested registration and report whether the `0x480F10` chain saved state matches | `abnormal_termination_480f9a` | `differential-verified` |

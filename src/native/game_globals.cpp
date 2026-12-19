@@ -7,6 +7,7 @@
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
+#include <caocao/native/win32_image_wrappers.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <algorithm>
@@ -58,6 +59,9 @@ std::uint32_t global_4bccc0 = 0;
 std::uint32_t global_4bccd0 = 0;
 std::uint32_t global_4bd004 = 0;
 std::uint32_t global_4bd044 = 0;
+std::uint32_t global_4bc018 = 0;
+std::uint32_t global_4bc028 = 0;
+std::uint32_t global_4bc02c = 0;
 
 // The renderer keeps parallel arrays in one zero-initialized native BSS range.
 // Preserve that shared address space so indexing one array cannot accidentally
@@ -65,6 +69,10 @@ std::uint32_t global_4bd044 = 0;
 constexpr std::uint32_t kRendererBssBase = 0x004b75c0U;
 constexpr std::size_t kRendererBssSize = 0x3000U;
 std::array<std::uint8_t, kRendererBssSize> renderer_bss{};
+
+constexpr std::uint32_t kSurfaceWindowBase = 0x004bbe80U;
+constexpr std::size_t kSurfaceWindowSize = 0x100U;
+std::array<std::uint8_t, kSurfaceWindowSize> surface_windows{};
 
 constexpr std::uint32_t kClipBssBase = 0x004bd120U;
 constexpr std::size_t kClipBssSize = 0x640U;
@@ -143,6 +151,27 @@ std::uint32_t read_renderer_u32(std::uint32_t address) noexcept {
 std::uint8_t read_renderer_u8(std::uint32_t address) noexcept {
   if (!renderer_bss_contains(address, sizeof(std::uint8_t))) return 0;
   return renderer_bss[static_cast<std::size_t>(address - kRendererBssBase)];
+}
+
+bool surface_window_contains(std::uint32_t address,
+                             std::size_t width) noexcept {
+  const std::uint32_t delta = address - kSurfaceWindowBase;
+  return delta <= kSurfaceWindowSize - width;
+}
+
+std::uint32_t read_surface_window(std::uint32_t address) noexcept {
+  if (!surface_window_contains(address, sizeof(std::uint32_t))) return 0;
+  std::uint32_t value = 0;
+  const auto offset = static_cast<std::size_t>(address - kSurfaceWindowBase);
+  std::memcpy(&value, surface_windows.data() + offset, sizeof(value));
+  return value;
+}
+
+void write_surface_window(std::uint32_t address,
+                          std::uint32_t value) noexcept {
+  if (!surface_window_contains(address, sizeof(value))) return;
+  const auto offset = static_cast<std::size_t>(address - kSurfaceWindowBase);
+  std::memcpy(surface_windows.data() + offset, &value, sizeof(value));
 }
 
 std::array<std::uint8_t, 0x10>
@@ -760,6 +789,175 @@ std::uint32_t selected_surface_pixel_address_47d308(
   return width * y + offset + read_renderer_u32(0x004ba21cU);
 }
 
+void blend_surface_rectangle_47c966(
+    std::int32_t surface_index, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height) noexcept {
+  if (global_4bc02c != 0 || width == 0 || height == 0) return;
+
+  const std::uint32_t index = static_cast<std::uint32_t>(surface_index);
+  const std::uint32_t source_address =
+      0x004b9948U + index * sizeof(std::uint32_t);
+  const std::uint32_t source_value = read_renderer_u32(source_address);
+  if (source_value == 0) return;
+
+  const std::uint32_t palette = read_renderer_u32(0x004b8bdcU);
+  const void* source = reinterpret_cast<const void*>(
+      static_cast<std::uintptr_t>(source_value));
+  if (read_renderer_u32(0x004b7db0U) == 0) {
+    // The native code reads PALETTEENTRY values (R,G,B,flags), then writes a
+    // DIB RGBQUAD table with red and blue swapped and flags replaced by zero.
+    std::array<std::uint8_t, 0x400> palette_entries{};
+    std::array<std::uint8_t, 0x400> dib_colors{};
+    get_palette_entries(reinterpret_cast<void*>(
+                            static_cast<std::uintptr_t>(palette)),
+                        0, 256, palette_entries.data());
+    for (std::size_t offset = 0; offset < palette_entries.size();
+         offset += 4) {
+      dib_colors[offset] = palette_entries[offset + 2];
+      dib_colors[offset + 1] = palette_entries[offset + 1];
+      dib_colors[offset + 2] = palette_entries[offset];
+      dib_colors[offset + 3] = 0;
+    }
+    set_dib_color_table_47f402(const_cast<void*>(source), 0, 256,
+                               dib_colors.data());
+  }
+
+  const std::uint32_t width_address =
+      0x004b9220U + index * sizeof(std::uint32_t);
+  const std::uint32_t height_address =
+      0x004b9ae0U + index * sizeof(std::uint32_t);
+  const std::int32_t surface_width = std::bit_cast<std::int32_t>(
+      read_renderer_u32(width_address));
+  const std::int32_t surface_height = std::bit_cast<std::int32_t>(
+      read_renderer_u32(height_address));
+  if (surface_width < width) width = surface_width;
+  if (surface_height < height) height = surface_height;
+
+  const std::uint32_t window_value = read_surface_window(
+      0x004bbe80U + index * sizeof(std::uint32_t));
+  void* window = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(window_value));
+  void* device_context = get_device_context(window);
+  select_palette(device_context, reinterpret_cast<void*>(
+                                    static_cast<std::uintptr_t>(palette)),
+                 0);
+  realize_palette(device_context);
+  bitblt_copy_47f41b(device_context, x, y, width, height,
+                     const_cast<void*>(source), x, y);
+  release_device_context(window, device_context);
+}
+
+namespace {
+
+std::int32_t add_wrapped(std::int32_t left, std::int32_t right) noexcept {
+  return std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(left) + static_cast<std::uint32_t>(right));
+}
+
+std::int32_t subtract_wrapped(std::int32_t left,
+                              std::int32_t right) noexcept {
+  return std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(left) - static_cast<std::uint32_t>(right));
+}
+
+}  // namespace
+
+void add_surface_dirty_rectangle_47c883(
+    std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height) noexcept {
+  if (width == 0 || height == 0) return;
+  if (global_4bc018 == 0) {
+    blend_surface_rectangle_47c966(
+        static_cast<std::int32_t>(global_4bd044), x, y, width, height);
+    return;
+  }
+
+  const std::uint32_t offset = global_4bd044 * sizeof(std::uint32_t);
+  const std::uint32_t width_address = 0x004b7a90U + offset;
+  const std::uint32_t x_address = 0x004b7dc8U + offset;
+  std::int32_t current_width =
+      std::bit_cast<std::int32_t>(read_renderer_u32(width_address));
+  std::int32_t current_x =
+      std::bit_cast<std::int32_t>(read_renderer_u32(x_address));
+  if (current_width == 0) {
+    write_renderer_u32(width_address, std::bit_cast<std::uint32_t>(width));
+    write_renderer_u32(x_address, std::bit_cast<std::uint32_t>(x));
+  } else {
+    const std::int32_t current_right = add_wrapped(current_x, current_width);
+    const std::int32_t incoming_right = add_wrapped(x, width);
+    if (incoming_right > current_right) {
+      current_width = subtract_wrapped(incoming_right, current_x);
+      write_renderer_u32(width_address,
+                         std::bit_cast<std::uint32_t>(current_width));
+    }
+    if (x < current_x) {
+      current_width = add_wrapped(current_width,
+                                  subtract_wrapped(current_x, x));
+      write_renderer_u32(x_address, std::bit_cast<std::uint32_t>(x));
+      write_renderer_u32(width_address,
+                         std::bit_cast<std::uint32_t>(current_width));
+    }
+  }
+
+  const std::uint32_t height_address = 0x004b7c20U + offset;
+  const std::uint32_t y_address = 0x004b7f58U + offset;
+  std::int32_t current_height =
+      std::bit_cast<std::int32_t>(read_renderer_u32(height_address));
+  std::int32_t current_y =
+      std::bit_cast<std::int32_t>(read_renderer_u32(y_address));
+  if (current_height == 0) {
+    write_renderer_u32(height_address,
+                       std::bit_cast<std::uint32_t>(height));
+    write_renderer_u32(y_address, std::bit_cast<std::uint32_t>(y));
+  } else {
+    const std::int32_t current_bottom = add_wrapped(current_y, current_height);
+    const std::int32_t incoming_bottom = add_wrapped(y, height);
+    if (incoming_bottom > current_bottom) {
+      current_height = subtract_wrapped(incoming_bottom, current_y);
+      write_renderer_u32(height_address,
+                         std::bit_cast<std::uint32_t>(current_height));
+    }
+    if (y < current_y) {
+      current_height = add_wrapped(current_height,
+                                   subtract_wrapped(current_y, y));
+      write_renderer_u32(y_address, std::bit_cast<std::uint32_t>(y));
+      write_renderer_u32(height_address,
+                         std::bit_cast<std::uint32_t>(current_height));
+    }
+  }
+}
+
+void select_surface_draw_base_47cae3(std::int32_t surface_index) noexcept {
+  if (surface_index >= std::bit_cast<std::int32_t>(global_4bc028)) return;
+  global_4bd044 = static_cast<std::uint32_t>(surface_index);
+  const std::uint32_t object_value = read_renderer_u32(
+      0x004b7750U + static_cast<std::uint32_t>(surface_index) *
+                        sizeof(std::uint32_t));
+  const auto bits = get_object_bits_47f3e6(reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(object_value)));
+  write_renderer_u32(
+      0x004ba21cU,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(bits)));
+}
+
+SurfaceUpdateSnapshot surface_update_snapshot() noexcept {
+  const std::uint32_t index = global_4bd044;
+  const std::uint32_t offset = index * sizeof(std::uint32_t);
+  return {
+      index,
+      global_4bc018,
+      global_4bc02c,
+      read_renderer_u32(0x004b7db0U),
+      read_renderer_u32(0x004b9948U + offset),
+      read_surface_window(0x004bbe80U + offset),
+      read_renderer_u32(0x004b8bdcU),
+      std::bit_cast<std::int32_t>(read_renderer_u32(0x004b7dc8U + offset)),
+      std::bit_cast<std::int32_t>(read_renderer_u32(0x004b7f58U + offset)),
+      std::bit_cast<std::int32_t>(read_renderer_u32(0x004b7a90U + offset)),
+      std::bit_cast<std::int32_t>(read_renderer_u32(0x004b7c20U + offset)),
+      read_renderer_u32(0x004ba21cU)};
+}
+
 void expand_draw_palette_47d38d(
     std::uint32_t ignored, std::int32_t count,
     const std::uint8_t* source) noexcept {
@@ -866,6 +1064,10 @@ void set_differential_global_value(std::uint32_t address,
     write_renderer_u32(address, value);
     return;
   }
+  if (surface_window_contains(address, sizeof(value))) {
+    write_surface_window(address, value);
+    return;
+  }
   if (clip_bss_contains(address, sizeof(value))) {
     write_clip_u32(address, value);
     return;
@@ -906,6 +1108,9 @@ void set_differential_global_value(std::uint32_t address,
     case 0x004bccd0U: global_4bccd0 = value; break;
     case 0x004bd004U: global_4bd004 = value; break;
     case 0x004bd044U: global_4bd044 = value; break;
+    case 0x004bc018U: global_4bc018 = value; break;
+    case 0x004bc028U: global_4bc028 = value; break;
+    case 0x004bc02cU: global_4bc02c = value; break;
     case 0x004bcff0U: global_4bcff0 = value; break;
     case 0x004bd884U: global_4bd884 = value; break;
     case 0x004bcff4U: global_4bcff4 = value; break;
