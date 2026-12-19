@@ -28,6 +28,7 @@ add_library(caocao_core
   src/native/win32_image_wrappers.cpp
   src/native/wrapper_helpers.cpp
   src/native/window_placement.cpp
+  src/native/window_layout.cpp
   src/native/window_state.cpp
 )
 
@@ -461,6 +462,15 @@ if(BUILD_TESTING)
 
   add_executable(window_proc_probe tests/support/window_proc_probe.cpp)
   target_link_libraries(window_proc_probe PRIVATE caocao_core)
+
+  add_executable(window_layout_test tests/window_layout_test.cpp)
+  target_link_libraries(window_layout_test PRIVATE caocao_core)
+  target_compile_definitions(window_layout_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_layout COMMAND window_layout_test)
+
+  add_executable(window_layout_probe tests/support/window_layout_probe.cpp)
+  target_link_libraries(window_layout_probe PRIVATE caocao_core)
 
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)

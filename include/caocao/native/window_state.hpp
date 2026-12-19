@@ -7,8 +7,18 @@ namespace caocao::native {
 
 using IsWindowVisibleEntry = std::int32_t(__stdcall*)(void*) noexcept;
 using ShowWindowEntry = std::int32_t(__stdcall*)(void*, std::int32_t) noexcept;
+using IsIconicEntry = std::int32_t(__stdcall*)(void*) noexcept;
+using IsZoomedEntry = std::int32_t(__stdcall*)(void*) noexcept;
 using SendMessageEntry = std::intptr_t(__stdcall*)(
     void*, std::uint32_t, std::uintptr_t, std::intptr_t) noexcept;
+using GetWindowLongEntry = std::int32_t(__stdcall*)(void*, std::int32_t) noexcept;
+using SetWindowLongEntry = std::int32_t(__stdcall*)(
+    void*, std::int32_t, std::int32_t) noexcept;
+using AdjustWindowRectEntry = std::int32_t(__stdcall*)(
+    void*, std::uint32_t, std::int32_t) noexcept;
+using SetWindowTextEntry = std::int32_t(__stdcall*)(
+    void*, const char*) noexcept;
+using RepaintWindowEntry = std::int32_t(__stdcall*)(void*) noexcept;
 using GetActiveWindowEntry = void*(__stdcall*)() noexcept;
 using GetCursorPositionEntry = std::int32_t(__stdcall*)(
     void* point) noexcept;
@@ -48,8 +58,22 @@ void set_is_window_visible_entry(IsWindowVisibleEntry entry) noexcept;
 IsWindowVisibleEntry get_is_window_visible_entry() noexcept;
 void set_show_window_entry(ShowWindowEntry entry) noexcept;
 ShowWindowEntry get_show_window_entry() noexcept;
+void set_is_iconic_entry(IsIconicEntry entry) noexcept;
+IsIconicEntry get_is_iconic_entry() noexcept;
+void set_is_zoomed_entry(IsZoomedEntry entry) noexcept;
+IsZoomedEntry get_is_zoomed_entry() noexcept;
 void set_send_message_entry(SendMessageEntry entry) noexcept;
 SendMessageEntry get_send_message_entry() noexcept;
+void set_get_window_long_entry(GetWindowLongEntry entry) noexcept;
+GetWindowLongEntry get_get_window_long_entry() noexcept;
+void set_set_window_long_entry(SetWindowLongEntry entry) noexcept;
+SetWindowLongEntry get_set_window_long_entry() noexcept;
+void set_adjust_window_rect_entry(AdjustWindowRectEntry entry) noexcept;
+AdjustWindowRectEntry get_adjust_window_rect_entry() noexcept;
+void set_set_window_text_entry(SetWindowTextEntry entry) noexcept;
+SetWindowTextEntry get_set_window_text_entry() noexcept;
+void set_repaint_window_entry(RepaintWindowEntry entry) noexcept;
+RepaintWindowEntry get_repaint_window_entry() noexcept;
 void set_get_active_window_entry(GetActiveWindowEntry entry) noexcept;
 GetActiveWindowEntry get_get_active_window_entry() noexcept;
 void set_get_cursor_position_entry(GetCursorPositionEntry entry) noexcept;
@@ -67,6 +91,7 @@ void set_auxiliary_window_handle_4b5fdc(std::uintptr_t handle) noexcept;
 void set_popup_window_handle_4b5fd8(std::uintptr_t handle) noexcept;
 void set_secondary_window_handle_4b7508(std::uintptr_t handle) noexcept;
 void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept;
+std::uintptr_t game_window_handle_4b6a68() noexcept;
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept;
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept;
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept;

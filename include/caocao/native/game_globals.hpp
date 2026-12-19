@@ -185,7 +185,7 @@ using SetWindowPositionEntry = std::int32_t(__stdcall*)(
     void* window, void* insert_after, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height, std::uint32_t flags);
 using GetWindowRectangleEntry = std::int32_t(__stdcall*)(
-    void* window, void* rectangle);
+    void* window, void* rectangle) noexcept;
 using MoveWindowEntry = std::int32_t(__stdcall*)(
     void* window, std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height, std::int32_t repaint);
@@ -197,11 +197,21 @@ using ResizeSelectedSurfaceEntry = std::uint32_t(__cdecl*)(
     std::int32_t width, std::int32_t height) noexcept;
 using ResizeGameWindowEntry = void(__cdecl*)(
     std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept;
+using SelectSurfaceDrawBaseEntry = void(__cdecl*)(
+    std::int32_t surface_index) noexcept;
 
 struct WindowGeometrySnapshot {
   std::uint32_t requested_width_4b75b8;
   std::uint32_t requested_height_4ba220;
   std::uint32_t resize_flags_4b9e08;
+};
+
+struct WindowLayoutSnapshot {
+  std::array<std::uint8_t, 0x3C> rectangle_4b4250;
+  std::uint32_t width_48e858;
+  std::uint32_t height_48e85c;
+  std::uint32_t game_window_4b6a68;
+  std::uint32_t size_window_4b6a8c;
 };
 
 void set_system_parameters_info_entry(SystemParametersInfoEntry entry) noexcept;
@@ -212,8 +222,9 @@ void set_set_window_position_entry(SetWindowPositionEntry entry) noexcept;
 SetWindowPositionEntry get_set_window_position_entry() noexcept;
 void set_get_client_rectangle_entry(GetWindowRectangleEntry entry) noexcept;
 GetWindowRectangleEntry get_get_client_rectangle_entry() noexcept;
-void set_get_window_rectangle_entry(GetWindowRectangleEntry entry) noexcept;
-GetWindowRectangleEntry get_get_window_rectangle_entry() noexcept;
+void set_window_geometry_rectangle_entry(
+    GetWindowRectangleEntry entry) noexcept;
+GetWindowRectangleEntry get_window_geometry_rectangle_entry() noexcept;
 void set_move_window_entry(MoveWindowEntry entry) noexcept;
 MoveWindowEntry get_move_window_entry() noexcept;
 void set_rebuild_renderer_surfaces_entry(
@@ -230,6 +241,9 @@ void set_resize_selected_surface_entry(
 ResizeSelectedSurfaceEntry get_resize_selected_surface_entry() noexcept;
 void set_resize_game_window_entry(ResizeGameWindowEntry entry) noexcept;
 ResizeGameWindowEntry get_resize_game_window_entry() noexcept;
+void set_select_surface_draw_base_entry(
+    SelectSurfaceDrawBaseEntry entry) noexcept;
+SelectSurfaceDrawBaseEntry get_select_surface_draw_base_entry() noexcept;
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
 void set_window_callback_4bc010(std::uintptr_t callback) noexcept;
@@ -359,6 +373,10 @@ void query_work_area_47ec2b(
 void resize_game_window_47ec82(
     std::int32_t width, std::int32_t height,
     std::uint32_t flags) noexcept;
+void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept;
+WindowLayoutSnapshot window_layout_snapshot() noexcept;
+void constrain_window_layout_47b410(std::int32_t x, std::int32_t y) noexcept;
+void reset_window_layout_47b4f7() noexcept;
 WindowGeometrySnapshot window_geometry_snapshot() noexcept;
 void release_surface_47ef1f(std::uint32_t surface_index) noexcept;
 void destroy_renderer_surfaces_47d107() noexcept;

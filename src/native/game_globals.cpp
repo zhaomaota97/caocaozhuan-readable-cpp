@@ -125,6 +125,8 @@ InitializeSurfacePaletteEntry initialize_surface_palette_entry =
 ResizeSelectedSurfaceEntry resize_selected_surface_entry =
     &resize_selected_surface_47ee0d;
 ResizeGameWindowEntry resize_game_window_entry = &resize_game_window_47ec82;
+SelectSurfaceDrawBaseEntry select_surface_draw_base_entry =
+    &select_surface_draw_base_47cae3;
 
 // The renderer keeps parallel arrays in one zero-initialized native BSS range.
 // Preserve that shared address space so indexing one array cannot accidentally
@@ -526,12 +528,12 @@ GetWindowRectangleEntry get_get_client_rectangle_entry() noexcept {
   return get_client_rectangle_entry;
 }
 
-void set_get_window_rectangle_entry(
+void set_window_geometry_rectangle_entry(
     GetWindowRectangleEntry entry) noexcept {
   get_window_rectangle_entry = entry;
 }
 
-GetWindowRectangleEntry get_get_window_rectangle_entry() noexcept {
+GetWindowRectangleEntry get_window_geometry_rectangle_entry() noexcept {
   return get_window_rectangle_entry;
 }
 
@@ -585,6 +587,15 @@ void set_resize_game_window_entry(ResizeGameWindowEntry entry) noexcept {
 
 ResizeGameWindowEntry get_resize_game_window_entry() noexcept {
   return resize_game_window_entry;
+}
+
+void set_select_surface_draw_base_entry(
+    SelectSurfaceDrawBaseEntry entry) noexcept {
+  select_surface_draw_base_entry = entry;
+}
+
+SelectSurfaceDrawBaseEntry get_select_surface_draw_base_entry() noexcept {
+  return select_surface_draw_base_entry;
 }
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept {

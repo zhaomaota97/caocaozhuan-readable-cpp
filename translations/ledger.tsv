@@ -824,3 +824,5 @@ address	state	source	behaviour
 0x0047E867	differential-verified	src/native/game_globals.cpp	Expand shifted RGB source bytes into logical and native palette entries, update DIB or selected palettes and animate the bounded entry range
 0x0047EF5F	differential-verified	src/native/game_globals.cpp	Dispatch native window messages for sizing, painting, palette realization, activation, closure, keyboard input and mouse-button state
 0x0047F304	differential-verified	src/native/game_globals.cpp	On the first termination request clear the window callback, mark shutdown started, store the exit code, destroy the main window and exit the process
+0x0047B410	differential-verified	src/native/window_layout.cpp	Snap the native surface origin to the 0x30-pixel grid with signed truncating division and write the recovered 15-entry layout object
+0x0047B4F7	differential-verified	src/native/window_layout.cpp	Restore iconic and zoomed windows, clamp the client size, apply the native style mask, adjust and resize the window, then reset the surface clip and title

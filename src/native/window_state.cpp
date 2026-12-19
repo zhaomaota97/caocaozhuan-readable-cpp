@@ -27,12 +27,46 @@ std::int32_t __stdcall system_show_window(
   return ::ShowWindow(static_cast<HWND>(window), command);
 }
 
+std::int32_t __stdcall system_is_iconic(void* window) noexcept {
+  return ::IsIconic(static_cast<HWND>(window));
+}
+
+std::int32_t __stdcall system_is_zoomed(void* window) noexcept {
+  return ::IsZoomed(static_cast<HWND>(window));
+}
+
 std::intptr_t __stdcall system_send_message(
     void* window, std::uint32_t message, std::uintptr_t w_param,
     std::intptr_t l_param) noexcept {
   return static_cast<std::intptr_t>(::SendMessageA(
       static_cast<HWND>(window), message, static_cast<WPARAM>(w_param),
       static_cast<LPARAM>(l_param)));
+}
+
+std::int32_t __stdcall system_get_window_long(
+    void* window, std::int32_t index) noexcept {
+  return static_cast<std::int32_t>(::GetWindowLongA(
+      static_cast<HWND>(window), index));
+}
+
+std::int32_t __stdcall system_set_window_long(
+    void* window, std::int32_t index, std::int32_t value) noexcept {
+  return static_cast<std::int32_t>(::SetWindowLongA(
+      static_cast<HWND>(window), index, value));
+}
+
+std::int32_t __stdcall system_adjust_window_rect(
+    void* rectangle, std::uint32_t style, std::int32_t menu) noexcept {
+  return ::AdjustWindowRect(static_cast<RECT*>(rectangle), style, menu);
+}
+
+std::int32_t __stdcall system_set_window_text(
+    void* window, const char* text) noexcept {
+  return ::SetWindowTextA(static_cast<HWND>(window), text);
+}
+
+std::int32_t __stdcall system_repaint_window(void* window) noexcept {
+  return ::UpdateWindow(static_cast<HWND>(window));
 }
 
 void* __stdcall system_get_active_window() noexcept {
@@ -63,7 +97,14 @@ std::int32_t __stdcall system_get_window_rectangle(
 
 IsWindowVisibleEntry is_window_visible_entry = &system_is_window_visible;
 ShowWindowEntry show_window_entry = &system_show_window;
+IsIconicEntry is_iconic_entry = &system_is_iconic;
+IsZoomedEntry is_zoomed_entry = &system_is_zoomed;
 SendMessageEntry send_message_entry = &system_send_message;
+GetWindowLongEntry get_window_long_entry = &system_get_window_long;
+SetWindowLongEntry set_window_long_entry = &system_set_window_long;
+AdjustWindowRectEntry adjust_window_rect_entry = &system_adjust_window_rect;
+SetWindowTextEntry set_window_text_entry = &system_set_window_text;
+RepaintWindowEntry repaint_window_entry = &system_repaint_window;
 GetActiveWindowEntry get_active_window_entry = &system_get_active_window;
 GetCursorPositionEntry get_cursor_position_entry = &system_get_cursor_position;
 ScreenToClientEntry screen_to_client_entry = &system_screen_to_client;
@@ -90,12 +131,68 @@ ShowWindowEntry get_show_window_entry() noexcept {
   return show_window_entry;
 }
 
+void set_is_iconic_entry(IsIconicEntry entry) noexcept {
+  is_iconic_entry = entry;
+}
+
+IsIconicEntry get_is_iconic_entry() noexcept {
+  return is_iconic_entry;
+}
+
+void set_is_zoomed_entry(IsZoomedEntry entry) noexcept {
+  is_zoomed_entry = entry;
+}
+
+IsZoomedEntry get_is_zoomed_entry() noexcept {
+  return is_zoomed_entry;
+}
+
 void set_send_message_entry(SendMessageEntry entry) noexcept {
   send_message_entry = entry;
 }
 
 SendMessageEntry get_send_message_entry() noexcept {
   return send_message_entry;
+}
+
+void set_get_window_long_entry(GetWindowLongEntry entry) noexcept {
+  get_window_long_entry = entry;
+}
+
+GetWindowLongEntry get_get_window_long_entry() noexcept {
+  return get_window_long_entry;
+}
+
+void set_set_window_long_entry(SetWindowLongEntry entry) noexcept {
+  set_window_long_entry = entry;
+}
+
+SetWindowLongEntry get_set_window_long_entry() noexcept {
+  return set_window_long_entry;
+}
+
+void set_adjust_window_rect_entry(AdjustWindowRectEntry entry) noexcept {
+  adjust_window_rect_entry = entry;
+}
+
+AdjustWindowRectEntry get_adjust_window_rect_entry() noexcept {
+  return adjust_window_rect_entry;
+}
+
+void set_set_window_text_entry(SetWindowTextEntry entry) noexcept {
+  set_window_text_entry = entry;
+}
+
+SetWindowTextEntry get_set_window_text_entry() noexcept {
+  return set_window_text_entry;
+}
+
+void set_repaint_window_entry(RepaintWindowEntry entry) noexcept {
+  repaint_window_entry = entry;
+}
+
+RepaintWindowEntry get_repaint_window_entry() noexcept {
+  return repaint_window_entry;
 }
 
 void set_get_active_window_entry(GetActiveWindowEntry entry) noexcept {
@@ -160,6 +257,10 @@ void set_secondary_window_handle_4b7508(std::uintptr_t handle) noexcept {
 
 void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept {
   game_window_4b6a68 = handle;
+}
+
+std::uintptr_t game_window_handle_4b6a68() noexcept {
+  return game_window_4b6a68;
 }
 
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept {

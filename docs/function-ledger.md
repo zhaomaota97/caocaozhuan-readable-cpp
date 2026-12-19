@@ -98,6 +98,8 @@
 | `0x0047F794` | Copy strided rows using reversed stride arguments | `copy_rows_swapped_stride_47f794` | `differential-verified` |
 | `0x0047EF5F` | Dispatch native window messages for sizing, painting, palette realization, activation, closure, keyboard input and mouse-button state | `window_proc_47ef5f` | `differential-verified` |
 | `0x0047F304` | On the first termination request clear the window callback, mark shutdown started, store the exit code, destroy the main window and exit the process | `terminate_renderer_47f304` | `differential-verified` |
+| `0x0047B410` | Snap the native surface origin to the 0x30-pixel grid with signed truncating division and write the recovered 15-entry layout object | `constrain_window_layout_47b410` | `differential-verified` |
+| `0x0047B4F7` | Restore iconic and zoomed windows, clamp the client size, apply the native style mask, adjust and resize the window, then reset the surface clip and title | `reset_window_layout_47b4f7` | `differential-verified` |
 | `0x0047FB13` | Return zero for a limit below two or apply unsigned PRNG modulo | `random_modulo_47fb13` | `differential-verified` |
 | `0x0047FB32` | Compare the PRNG value modulo 100 with a threshold | `random_less_than_47fb32` | `differential-verified` |
 | `0x0047FBF4` | Format an unsigned value into uppercase radix digits | `format_radix_47fbf4` | `differential-verified` |

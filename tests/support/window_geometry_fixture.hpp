@@ -225,7 +225,7 @@ inline std::string run(const Vector& vector) {
   set_get_system_metrics_entry(&detail::system_metric);
   set_set_window_position_entry(&detail::set_window_position);
   set_get_client_rectangle_entry(&detail::client_rectangle);
-  set_get_window_rectangle_entry(&detail::window_rectangle);
+  set_window_geometry_rectangle_entry(&detail::window_rectangle);
   set_move_window_entry(&detail::move_window);
 
   if (vector.function == 0x0047ec2bU) {

@@ -718,3 +718,20 @@ python tools\run_window_proc_differential.py `
 The activation vector uses `0x4BC010`; the close hand-off uses the separate
 `0x4BC014` slot. Keeping both paths distinct is required for the callback event
 stream to match the shipped executable.
+
+The window-layout suite isolates `0x0047B410` and `0x0047B4F7` with eight
+vectors. It replaces the iconic, zoomed, show, message, window-style,
+rectangle-adjustment, title, repaint, surface-selection and window-resize calls
+and compares the complete fifteen-word layout object plus the ordered native
+event stream. Coverage includes positive, negative and overflowing grid
+coordinates, signed height limits, already-normal windows, both iconic and
+zoomed restoration, client-size clamping, the native style mask, title bytes,
+surface clipping and the outer-window dimensions:
+
+```powershell
+python tools\run_window_layout_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\window_layout_probe.exe `
+  --output verification\window-layout.json
+```
