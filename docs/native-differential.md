@@ -543,3 +543,18 @@ python tools/run_memory_bitmap_helpers_differential.py `
   --cxx-probe build-win32\Release\memory_bitmap_helpers_probe.exe `
   --output verification\native-memory-bitmap-helpers.json
 ```
+
+The surface-creation suite covers `0x0047EE63` with eight vectors. It replaces
+the eight GDI APIs used by the path and compares the resulting `BITMAPINFO`
+header, returned DC, all sixteen surface object and retained-object slots,
+vertical-orientation and height-delta arrays, and every ordered graphics call.
+Cases cover normal creation, zero and negative computed heights, negative
+widths, compatible-DC failure, DIB-section failure and a null retained object:
+
+```powershell
+python tools/run_surface_creation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\surface_creation_probe.exe `
+  --output verification\native-surface-creation.json
+```

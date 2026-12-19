@@ -811,3 +811,4 @@ address	state	source	behaviour
 0x0047F36E	differential-verified	src/native/win32_image_wrappers.cpp	Query the screen bit depth and initialize the native BITMAPINFO header, dimensions, color masks and termination bytes
 0x0047F975	differential-verified	src/native/win32_image_wrappers.cpp	Allocate and lock a global-memory holder after writing the requested size and gate on the native allocation-mode bits
 0x0047F9B6	differential-verified	src/native/win32_image_wrappers.cpp	Unlock and free an allocated global-memory holder, dispatch the documented state-two path and clear its state byte
+0x0047EE63	differential-verified	src/native/game_globals.cpp	Create a native renderer surface, record its vertical geometry and retain the compatible DC, bitmap and prior selected object

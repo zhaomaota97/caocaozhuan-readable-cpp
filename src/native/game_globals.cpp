@@ -814,6 +814,51 @@ void read_selected_surface_dimensions_47d1a5(
       advance_address(0x004b9ae0U, height_index));
 }
 
+void* create_renderer_surface_47ee63(
+    std::uint32_t index, std::int32_t width, std::int32_t height) noexcept {
+  alignas(std::uint32_t) std::array<std::uint8_t, 0x430> bitmap_info;
+  if (initialize_bitmap_info_47f36e(bitmap_info.data()) == 0U) {
+    return nullptr;
+  }
+
+  auto* header = reinterpret_cast<std::uint32_t*>(bitmap_info.data());
+  const auto orientation = std::bit_cast<std::int32_t>(header[2]);
+  const auto offset = advance_address(0x004b8a48U, index);
+  if (orientation < 0) {
+    write_renderer_u32(offset, 0xffffffffU);
+    write_renderer_u32(advance_address(0x004ba570U, index),
+                       static_cast<std::uint32_t>(width));
+  } else {
+    write_renderer_u32(offset, 1U);
+    write_renderer_u32(advance_address(0x004ba570U, index),
+                       0U - static_cast<std::uint32_t>(width));
+  }
+
+  header[1] = static_cast<std::uint32_t>(width);
+  header[2] = (static_cast<std::uint32_t>(height) + 0x10U) *
+              static_cast<std::uint32_t>(orientation);
+
+  void* const device_context = create_compatible_device_context_47f33e();
+  if (device_context == nullptr) return nullptr;
+
+  void* bits = nullptr;
+  void* const bitmap = create_dib_section_47f3cc(
+      device_context, bitmap_info.data(), &bits);
+  if (bitmap == nullptr) {
+    delete_device_context(device_context);
+    return nullptr;
+  }
+
+  void* const retained = select_object(device_context, bitmap);
+  write_renderer_u32(advance_address(0x004b78f8U, index),
+                     static_cast<std::uint32_t>(
+                         reinterpret_cast<std::uintptr_t>(retained)));
+  write_renderer_u32(advance_address(0x004b7750U, index),
+                     static_cast<std::uint32_t>(
+                         reinterpret_cast<std::uintptr_t>(bitmap)));
+  return device_context;
+}
+
 void set_selected_surface_mode_47d1ca(std::uint32_t value) noexcept {
   const std::uint32_t index = global_4bd044;
   write_renderer_u32(advance_address(0x004b88b8U, index), value);
@@ -2562,6 +2607,10 @@ SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
         read_renderer_u32(advance_address(0x004ba228U, word));
     snapshot.retained_objects_4b78f8[index] =
         read_renderer_u32(advance_address(0x004b78f8U, word));
+    snapshot.vertical_orientations_4b8a48[index] =
+        read_renderer_u32(advance_address(0x004b8a48U, word));
+    snapshot.height_deltas_4ba570[index] =
+        read_renderer_u32(advance_address(0x004ba570U, word));
   }
   snapshot.main_device_context_4b78e0 = read_renderer_u32(0x004b78e0U);
   snapshot.main_map_mode_4ba3bc = read_renderer_u32(0x004ba3bcU);

@@ -139,6 +139,8 @@ struct SurfaceInitializationSnapshot {
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> rect_height_4b8bec;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> values_4ba228;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> retained_objects_4b78f8;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> vertical_orientations_4b8a48;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> height_deltas_4ba570;
   std::uint32_t main_device_context_4b78e0;
   std::uint32_t main_map_mode_4ba3bc;
   std::uint32_t main_selected_0_4ba218;
@@ -229,6 +231,8 @@ std::uint32_t coordinate_within_global_limits_435cd1(
     const std::uint8_t* coordinate) noexcept;
 void read_selected_surface_dimensions_47d1a5(
     std::uint32_t* width, std::uint32_t* height) noexcept;
+void* create_renderer_surface_47ee63(
+    std::uint32_t index, std::int32_t width, std::int32_t height) noexcept;
 void set_selected_surface_mode_47d1ca(std::uint32_t value) noexcept;
 void configure_selected_primary_surface_47d1f1(
     std::uint32_t state, std::uint32_t color, std::uint32_t tail_color) noexcept;

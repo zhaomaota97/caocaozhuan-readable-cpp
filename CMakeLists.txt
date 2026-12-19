@@ -156,6 +156,16 @@ if(BUILD_TESTING)
     tests/support/memory_bitmap_helpers_probe.cpp)
   target_link_libraries(memory_bitmap_helpers_probe PRIVATE caocao_core)
 
+  add_executable(surface_creation_probe
+    tests/support/surface_creation_probe.cpp)
+  target_link_libraries(surface_creation_probe PRIVATE caocao_core)
+
+  add_executable(surface_creation_test tests/surface_creation_test.cpp)
+  target_link_libraries(surface_creation_test PRIVATE caocao_core)
+  target_compile_definitions(surface_creation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME surface_creation COMMAND surface_creation_test)
+
   add_executable(text_layout_cursor_test tests/text_layout_cursor_test.cpp)
   target_link_libraries(text_layout_cursor_test PRIVATE caocao_core)
   add_test(NAME text_layout_cursor COMMAND text_layout_cursor_test)
