@@ -27,6 +27,7 @@
 | `0x0046D098` | Open the low 16 bits of the dynamic resource through `DialogBoxParamA` with the global application instance, supplied parent, procedure `0x46D0F8` and `this` as LPARAM, preserving the complete return value | `open_dynamic_dialog_46d098` | `differential-verified` |
 | `0x0046D0C8` | Create the low 16 bits of the dynamic resource through `CreateDialogParamA` with the global application instance, supplied parent, procedure `0x46D0F8` and `this` as LPARAM, preserving the complete return value | `create_dynamic_dialog_46d0c8` | `differential-verified` |
 | `0x0041BF43` | Open the fixed `KANKYOU` template at `0x48B600` through `DialogBoxParamA` with the global instance and parent, procedure `0x41BADD`, null LPARAM and the complete return value | `open_kankyou_dialog_41bf43` | `differential-verified` |
+| `0x0041BF67` | Run the start-dialog loop and dispatch selections zero through three, retry on the default path while the status remains `0xFF`, then perform the selection-error cleanup or successful reset and end-marker path | `run_start_dialog_flow_41bf67` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
 | `0x0044005D` | Return one exactly for action classes 2, 4 and 5 and zero for every other low-byte class | `source_class_gate_44005d` | `differential-verified` |
 | `0x0043B50D` | Resolve the swapped source and target units, apply the source-class and target-marker gate, target mask, strength bands and source/target modifiers without reading the unused action argument | `relation_probability_43b50d` | `differential-verified` |
@@ -1136,3 +1137,11 @@ that loop, while `0x00425BA0` and `0x0041EFAF` supply fixed holders
 `0x00497FB0` and `0x00497AA0`. The native differential proved that the effective
 return is always 24, not the last `DestroyCursor` result, even when the
 intercepted Win32 return values differ.
+
+The start-dialog flow `0x0041BF67` is differential-verified with seven native
+snapshots. It preserves the fixed container extent, byte clear, module and
+action-record initialization, window initialization and exact dialog arguments
+before exercising all mapped menu selections. The default branch repeats the
+dialog, while selection three exits immediately. The suite also covers failed
+and successful selection checks, status propagation, the auxiliary-window
+cleanup path, status reset and the final end-marker update.

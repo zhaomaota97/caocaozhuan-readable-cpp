@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "dialog-flow",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "03b19dc5cfa069a17dcad4e32780a62d3b0fd0f4928ddb177d631ccc57af1f9d",
+  "vectorCount": 7,
+  "outputSha256": "01f6f0cdfe667ff03f7858b1eb192c1890e35a48e5dcec1d815b23ca5bf91103",
+  "functions": [
+    "0x0041BF67"
+  ]
+}

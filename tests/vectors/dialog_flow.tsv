@@ -1,0 +1,8 @@
+case	selections	action_status	check_result	dialog_return
+immediate-exit	3	0x000000ff	0x00000001	0x00000000
+option-zero-success	0	0x00000000	0x00000001	0x11111111
+option-zero-failure	0	0x00000000	0x00000000	0x22222222
+option-one-success	1	0x00000007	0x00000001	0x33333333
+option-two-failure	2	0x00000009	0x00000000	0x44444444
+unmapped-then-zero	7,0	0x00000000	0x00000001	0x55555555
+selected-high	0xFFFFFFFF,0	0x00000000	0x00000001	0xFFFFFFFF

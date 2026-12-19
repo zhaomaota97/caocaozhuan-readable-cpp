@@ -1370,3 +1370,25 @@ python tools\run_cursor_lifecycle_differential.py `
 
 The suite passes with output SHA-256
 `bf726bd10d1dbff64f03da1ca5e291b3651a37fec23fc7ddc6007a6868a11b3a`.
+
+The start-dialog-flow suite isolates `0x0041BF67` with seven native snapshots.
+It boots the shipped image through `0x00483BC0`, replaces `DialogBoxParamA`, and
+patches each dependency call site in place so the original function's control
+flow, stack cleanup and global-state reads remain live. WINMM and KOEICDA
+imports are muted for the duration. Cases cover the immediate `0xFFFF` exit,
+successful and failed selection checks after option zero, options one and two,
+an unmapped option followed by option zero, and a high-bit option followed by
+option zero. Every row compares the effective return, exact ordered call trace,
+dialog count, status byte, selected option, end marker, container result, clear
+buffer and dialog argument validity:
+
+```powershell
+python tools\run_dialog_flow_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\dialog_flow_probe.exe `
+  --output verification\native-dialog-flow.json
+```
+
+The suite passes with output SHA-256
+`01f6f0cdfe667ff03f7858b1eb192c1890e35a48e5dcec1d815b23ca5bf91103`.
