@@ -19,6 +19,7 @@ add_library(caocao_core
   src/native/fixed_exit_registrations.cpp
   src/native/static_lifecycle_sequences.cpp
   src/native/native_forwarders.cpp
+  src/native/cursor_lifecycle.cpp
   src/native/action_neighbor_relation.cpp
   src/native/action_path_search.cpp
   src/native/action_tile_walk.cpp
@@ -704,6 +705,12 @@ if(BUILD_TESTING)
   target_link_libraries(native_forwarders_test PRIVATE caocao_core)
   add_test(NAME native_forwarders
     COMMAND native_forwarders_test)
+
+  add_executable(cursor_lifecycle_test
+    tests/cursor_lifecycle_test.cpp)
+  target_link_libraries(cursor_lifecycle_test PRIVATE caocao_core)
+  add_test(NAME cursor_lifecycle
+    COMMAND cursor_lifecycle_test)
 
   add_executable(action_expand_candidates_probe
     tests/support/action_expand_candidates_probe.cpp)

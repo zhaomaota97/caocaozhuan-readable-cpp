@@ -990,3 +990,7 @@ address	state	source	behaviour
 0x00473010	differential-verified	src/native/native_forwarders.cpp	Initialize the game object through 0x00473030 then install vtable 0x00487288
 0x004730B0	differential-verified	src/native/native_forwarders.cpp	Initialize the game object through 0x00473030 then install vtable 0x004873A0
 0x0047462C	differential-verified	src/native/native_forwarders.cpp	Forward the holder through ECX to the CD audio state query and preserve its effective return value
+0x0041EFAF	differential-verified	src/native/cursor_lifecycle.cpp	Destroy the primary surface cursor table through fixed holder 0x00497AA0 and preserve the effective loop-completion result
+0x00425BA0	differential-verified	src/native/cursor_lifecycle.cpp	Destroy the secondary surface cursor table through fixed holder 0x00497FB0 and preserve the effective loop-completion result
+0x00425BAF	differential-verified	src/native/cursor_lifecycle.cpp	Forward the current holder to the 24-entry cursor destruction loop and preserve its effective result
+0x00425FA8	differential-verified	src/native/cursor_lifecycle.cpp	Destroy exactly the 24 cursor handles at fixed table 0x00497FF0 in order and leave EAX at the completion counter 24

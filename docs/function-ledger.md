@@ -1122,3 +1122,11 @@ action records before copying their non-digit bytes, including the unsigned
 `0x00473030` and then install their distinct vtables. The suite compares
 effective returns, exact dependency order, record-address arithmetic,
 constructor self arguments and preserved object tails.
+
+Four cursor-lifecycle functions are differential-verified with six native
+snapshots. `0x00425FA8` destroys exactly 24 handles from the fixed table at
+`0x00497FF0` in ascending order. `0x00425BAF` forwards the current holder to
+that loop, while `0x00425BA0` and `0x0041EFAF` supply fixed holders
+`0x00497FB0` and `0x00497AA0`. The native differential proved that the effective
+return is always 24, not the last `DestroyCursor` result, even when the
+intercepted Win32 return values differ.

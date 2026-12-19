@@ -1341,3 +1341,23 @@ python tools\run_native_forwarders_differential.py `
 
 The suite passes with output SHA-256
 `8113c35783a6f8481bb0cb66789a1206d78200295afa6e762a9fa381a4889496`.
+
+The cursor-lifecycle suite isolates `0x00425FA8`, `0x00425BAF`,
+`0x00425BA0` and `0x0041EFAF` with six native snapshots. It captures the
+`DestroyCursor` import and the ECX holder observed by `0x00425FA8`, then
+compares the complete 24-handle destruction order, the fixed or forwarded
+holder, and the effective return value. Cases cover patterned and zero handles,
+different Win32 return values, both fixed surface holders and high-bit handle
+arithmetic. The differential also confirms that the loop leaves EAX equal to
+`0x18` rather than propagating the final `DestroyCursor` result:
+
+```powershell
+python tools\run_cursor_lifecycle_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\cursor_lifecycle_test.exe `
+  --output verification\native-cursor-lifecycle.json
+```
+
+The suite passes with output SHA-256
+`bf726bd10d1dbff64f03da1ca5e291b3651a37fec23fc7ddc6007a6868a11b3a`.
