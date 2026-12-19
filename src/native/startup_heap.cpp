@@ -630,6 +630,14 @@ std::uint32_t allocate_heap_block_482890(std::uint32_t size) noexcept {
   return allocate_heap_block_4828b0(size, retry_flag);
 }
 
+std::uint32_t allocate_heap_block_480fe0(std::uint32_t size) noexcept {
+  return allocate_heap_block_4828b0(size, 1);
+}
+
+void free_heap_block_481020(std::uint32_t block) noexcept {
+  free_heap_block_482940(block);
+}
+
 std::uint32_t locate_block_header_484140(
     std::uint32_t block, std::uint32_t* metadata_out,
     std::uint32_t* page_out) noexcept {

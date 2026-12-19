@@ -443,6 +443,8 @@ address	state	source	behaviour
 0x0047F961	differential-verified	src/native/game_globals.cpp	Clear global 0x4BCB88 and return zero
 0x0047FB05	differential-verified	src/native/game_globals.cpp	Store the argument in global 0x48ECD4 and return it
 0x00480FF0	differential-verified	src/native/game_globals.cpp	Exchange global 0x4BCC48 and return its previous value
+0x00480FE0	differential-verified	src/native/startup_heap.cpp	Allocate through the private heap with retry enabled
+0x00481020	differential-verified	src/native/startup_heap.cpp	Free a private heap block through the native one-argument wrapper
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count
 0x0047D1F1	differential-verified	src/native/game_globals.cpp	Configure the selected primary surface state and mode-dependent colors

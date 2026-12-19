@@ -255,6 +255,15 @@ int main() {
             << block_hash(external_resized, 481) << '\n';
   free_heap_block_482940(external_resized);
 
+  const auto wrapper_block = allocate_heap_block_480fe0(33);
+  fill_block(wrapper_block, 33);
+  std::cout << "wrapper-block-nonzero="
+            << (wrapper_block != 0) << '\n';
+  std::cout << "wrapper-size=" << heap_block_size_482bc0(wrapper_block)
+            << '\n';
+  std::cout << "wrapper-hash=" << block_hash(wrapper_block, 33) << '\n';
+  free_heap_block_481020(wrapper_block);
+
   const auto previous_callback = exchange_global_4bcc48(
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           &retry_callback)));

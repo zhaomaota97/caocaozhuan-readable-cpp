@@ -125,6 +125,10 @@ function allocationProbe() {
       address(0x482bc0), 'uint32', ['uint32'], 'mscdecl');
   const freeBlock = new NativeFunction(
       address(0x482940), 'void', ['uint32'], 'mscdecl');
+  const allocateRetryWrapper = new NativeFunction(
+      address(0x480fe0), 'uint32', ['uint32'], 'mscdecl');
+  const freeWrapper = new NativeFunction(
+      address(0x481020), 'void', ['uint32'], 'mscdecl');
   const descriptor = address(staticMetadata);
   const region = descriptor.add(0x10).readU32();
   const blocks = [];
@@ -218,6 +222,13 @@ function allocationProbe() {
   result.reallocExternalSize = blockSize(externalResized);
   result.reallocExternalHash = fnv(address(externalResized), 481);
   freeBlock(externalResized);
+
+  const wrapperBlock = allocateRetryWrapper(33);
+  fillBlock(wrapperBlock, 33);
+  result.wrapperBlockNonzero = wrapperBlock === 0 ? 0 : 1;
+  result.wrapperSize = blockSize(wrapperBlock);
+  result.wrapperHash = fnv(address(wrapperBlock), 33);
+  freeWrapper(wrapperBlock);
 
   const previousCallback = u32(0x4bcc48);
   const previousFlag = u32(0x4bd00c);
@@ -322,6 +333,9 @@ def render_native(payload):
     lines.append(f'realloc-moved-hash={allocation["reallocMovedHash"]}')
     lines.append(f'realloc-external-size={allocation["reallocExternalSize"]}')
     lines.append(f'realloc-external-hash={allocation["reallocExternalHash"]}')
+    lines.append(f'wrapper-block-nonzero={allocation["wrapperBlockNonzero"]}')
+    lines.append(f'wrapper-size={allocation["wrapperSize"]}')
+    lines.append(f'wrapper-hash={allocation["wrapperHash"]}')
     lines.append(f'retry-result={allocation["retryResult"]}')
     lines.append(f'retry-calls={allocation["retryCalls"]}')
     return lines
@@ -415,6 +429,7 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'outputSha256': output_digest,
             'functions': [
+                '0x00480FE0', '0x00481020',
                 '0x00482890', '0x004828B0', '0x00482900',
                 '0x00482940', '0x00482A20', '0x00482BC0',
                 '0x00484010', '0x00484070', '0x00484140',

@@ -25,6 +25,7 @@ std::uint32_t initialize_private_heap_483ea0() noexcept;
 std::uint32_t allocate_heap_block_482890(std::uint32_t size) noexcept;
 std::uint32_t allocate_heap_block_4828b0(
     std::uint32_t size, std::uint32_t retry) noexcept;
+std::uint32_t allocate_heap_block_480fe0(std::uint32_t size) noexcept;
 std::uint32_t allocate_heap_block_482900(std::uint32_t size) noexcept;
 std::uint32_t reallocate_heap_block_482a20(
     std::uint32_t block, std::uint32_t size) noexcept;
@@ -40,6 +41,7 @@ void release_page_block_4841a0(
     std::uint32_t metadata, std::uint32_t page,
     std::uint32_t block_header) noexcept;
 void free_heap_block_482940(std::uint32_t block) noexcept;
+void free_heap_block_481020(std::uint32_t block) noexcept;
 void release_heap_region_484010(std::uint32_t metadata) noexcept;
 void reclaim_committed_pages_484070(std::uint32_t limit) noexcept;
 std::uint32_t reallocate_page_block_4845c0(
