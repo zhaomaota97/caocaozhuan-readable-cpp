@@ -147,6 +147,30 @@ int main() {
   expect_byte(object, 0x08, 0x5a);
 
   object.fill(0xcc);
+  set_differential_global_value(0x004abf9cU, 0xa5a5a5a5U);
+  if (initialize_eight_records_43327a(object.data()) != object.data()) {
+    std::abort();
+  }
+  for (std::uint32_t index = 0; index < 8; ++index) {
+    const std::size_t offset = index * 0x0cU;
+    expect_byte(object, offset, 0xff);
+    expect_byte(object, offset + 1, 0xff);
+    expect_byte(object, offset + 2, 0x00);
+    expect_byte(object, offset + 3, 0x00);
+    for (std::size_t tail = 4; tail < 0x0c; ++tail) {
+      expect_byte(object, offset + tail, 0x00);
+    }
+  }
+  std::memcpy(&value, object.data() + 0x60, sizeof(value));
+  expect_equal(value, 8U);
+  std::memcpy(&value, object.data() + 0x64, sizeof(value));
+  expect_equal(value, 0x170U);
+  std::memcpy(&value, object.data() + 0x68, sizeof(value));
+  expect_equal(value, 1U);
+  expect_byte(object, 0x6c, 0xcc);
+  expect_equal(global_state_snapshot().value_4abf9c, 0U);
+
+  object.fill(0xcc);
   if (initialize_u32_pair_40b73e(object.data(), 0x11223344U,
                                  0xa1b2c3d4U) != object.data()) {
     std::abort();

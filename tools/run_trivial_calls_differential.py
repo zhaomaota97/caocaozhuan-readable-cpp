@@ -72,6 +72,7 @@ CALL_SPECS = {
     0x00449AC0: (False, 0, 0, V),
     0x0044FA10: (False, 0, 0, V),
     0x0043334A: (False, 0, 0, V),
+    0x0043327A: (True, 0, 0, PTR_OFFSET),
     0x00449AD9: (False, 0, 0, V),
     0x0043515A: (False, 0, 0, V),
     0x00435173: (False, 0, 0, V),
@@ -1270,7 +1271,7 @@ function snapshot(vector, invokeFunction = true) {
   for (const address of [0x4BC014, 0x4BCB88, 0x48ECD4, 0x4BCC48]) {
     memory += hex8(moduleBase.add(address - 0x400000).readU32());
   }
-  for (const address of [0x4ABF98, 0x4AF4BC]) {
+  for (const address of [0x4ABF98, 0x4ABF9C, 0x4AF4BC]) {
     memory += hex8(moduleBase.add(address - 0x400000).readU32());
   }
   memory += moduleBase.add(0x498074 - 0x400000).readU16()
@@ -1477,6 +1478,7 @@ for (const address of [0x4BC014, 0x4BCB88, 0x48ECD4, 0x4BCC48]) {
 moduleBase.add(0x4BCCD0 - 0x400000).writeU32(0);
 moduleBase.add(0x4BD004 - 0x400000).writeU32(0);
 moduleBase.add(0x4ABF98 - 0x400000).writeU32(0x4ABF98);
+moduleBase.add(0x4ABF9C - 0x400000).writeU32(0);
 moduleBase.add(0x4AF4BC - 0x400000).writeU32(0x4AF4BC);
 moduleBase.add(0x498074 - 0x400000).writeU16(0x8074);
 moduleBase.add(0x4AE4C0 - 0x400000).writeU32(1);

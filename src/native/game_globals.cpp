@@ -74,6 +74,7 @@ std::uintptr_t avi_overlay_window_497a9c_value = 0;
 std::uint32_t global_48ecd4 = 0;
 std::uint32_t global_4bcc48 = 0;
 std::uint32_t global_4abf98 = 0x4abf98U;
+std::uint32_t global_4abf9c = 0;
 std::uint32_t global_4af4bc = 0x4af4bcU;
 std::uint16_t global_498074 = 0x8074U;
 std::uint32_t global_4ae4c0 = 1U;
@@ -801,6 +802,8 @@ void clear_initialization_globals_4297a8() noexcept {
   global_4af4bc = 0;
   global_498074 = 0;
 }
+
+void clear_global_4abf9c_43327a() noexcept { global_4abf9c = 0; }
 
 void clear_global_492e20() noexcept {
   global_492e20 = 0;
@@ -3504,6 +3507,7 @@ void set_differential_global_value(std::uint32_t address,
   }
   switch (address) {
     case 0x0048ecd4U: global_48ecd4 = value; break;
+    case 0x004abf9cU: global_4abf9c = value; break;
     case 0x004ae4c0U: global_4ae4c0 = value; break;
     case 0x00497ae0U: global_497ae0 = static_cast<std::uint16_t>(value); break;
     case 0x00498070U: global_498070 = value; break;
@@ -3543,7 +3547,7 @@ void set_differential_global_value(std::uint32_t address,
 
 GlobalStateSnapshot global_state_snapshot() noexcept {
   return {static_cast<std::uint32_t>(global_4bc014), global_4bcb88, global_48ecd4, global_4bcc48,
-          global_4abf98, global_4af4bc, global_498074, global_4ae4c0,
+          global_4abf98, global_4abf9c, global_4af4bc, global_498074, global_4ae4c0,
           global_497ae0, global_492e20, global_492e08, global_4ae4bc,
           global_4b69b0, global_4b69b4, global_4b0770, global_4b0772,
           global_4ae4b8, global_4aab90, global_4aeb48, global_4aab78,

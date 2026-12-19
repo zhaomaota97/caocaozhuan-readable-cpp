@@ -698,6 +698,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00472DC0: return {address, kU32, nonnegative_472dc0(vector.argument0)};
     case 0x00472FD0: store_u32_472fd0(self, vector.argument0); return {address, kVoid, 0};
     case 0x004730F0: store_u32_4730f0(self, vector.argument0); return {address, kVoid, 0};
+    case 0x0043327A: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_eight_records_43327a(self)), self)};
     case 0x00474AC0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_u32_pair_474ac0(self)), self)};
     case 0x0047C567: store_u32_47c567(self, vector.argument0); return {address, kVoid, 0};
@@ -1954,7 +1956,8 @@ int main(int argc, char** argv) {
     for (const std::uint32_t value : {
              globals.value_4bc014, globals.value_4bcb88,
              globals.value_48ecd4, globals.value_4bcc48,
-             globals.value_4abf98, globals.value_4af4bc}) {
+             globals.value_4abf98, globals.value_4abf9c,
+             globals.value_4af4bc}) {
       std::cout << std::setw(8) << value;
     }
     std::cout << std::setw(4) << static_cast<unsigned>(

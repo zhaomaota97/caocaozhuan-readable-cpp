@@ -129,6 +129,7 @@ void store_u32_472a30(void* object, std::uint32_t value) noexcept;
 std::uint32_t nonnegative_472dc0(std::uint32_t value) noexcept;
 void store_u32_472fd0(void* object, std::uint32_t value) noexcept;
 void store_u32_4730f0(void* object, std::uint32_t value) noexcept;
+void* initialize_eight_records_43327a(void* object) noexcept;
 void* initialize_u32_pair_474ac0(void* object) noexcept;
 void store_u32_47c567(void* object, std::uint32_t value) noexcept;
 void store_u32_47c57d(void* object, std::uint32_t value) noexcept;

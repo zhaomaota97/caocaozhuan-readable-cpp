@@ -14,6 +14,7 @@ struct GlobalStateSnapshot {
   std::uint32_t value_48ecd4;
   std::uint32_t value_4bcc48;
   std::uint32_t value_4abf98;
+  std::uint32_t value_4abf9c;
   std::uint32_t value_4af4bc;
   std::uint16_t value_498074;
   std::uint32_t value_4ae4c0;
@@ -304,6 +305,7 @@ std::uint32_t next_random_47fae7() noexcept;
 std::uint32_t random_modulo_47fb13(std::uint32_t limit) noexcept;
 std::uint8_t random_less_than_47fb32(std::uint32_t threshold) noexcept;
 void clear_initialization_globals_4297a8() noexcept;
+void clear_global_4abf9c_43327a() noexcept;
 void clear_global_492e20() noexcept;
 void clear_global_492e08() noexcept;
 void clear_global_4ae4bc() noexcept;

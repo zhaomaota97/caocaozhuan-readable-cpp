@@ -602,6 +602,19 @@ void store_u32_472fd0(void* object, std::uint32_t value) noexcept {
 void store_u32_4730f0(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x08, value);
 }
+void* initialize_eight_records_43327a(void* object) noexcept {
+  clear_global_4abf9c_43327a();
+  for (std::size_t index = 0; index < 8; ++index) {
+    const std::size_t offset = index * 0x0cU;
+    store_u32(object, offset, 0x0000ffffU);
+    store_u32(object, offset + 0x04U, 0);
+    store_u32(object, offset + 0x08U, 0);
+  }
+  store_u32(object, 0x60U, 8);
+  store_u32(object, 0x64U, 0x170U);
+  store_u32(object, 0x68U, 1);
+  return object;
+}
 void* initialize_u32_pair_474ac0(void* object) noexcept {
   store_u32(object, 0x00, 0xffffffffU);
   store_u32(object, 0x04, 0);
