@@ -265,6 +265,8 @@
 | `0x0043E4D6` | Scan all 0x73 unit records for the first matching 32-bit field, return the index and matched high EAX bits, or return 0xFF when absent | `unit_index_by_field_43e4d6` | `differential-verified` |
 | `0x004391DC` | Walk the primary action list, expand or range-score every candidate with the native preferred-candidate bonus, and retain the best low-byte score together with its candidate and action globals | `action_candidate_aggregate_4391dc` | `differential-verified` |
 | `0x0043A4BF` | Award eight for map action codes `0x12` through `0x16`; otherwise read the chance statistic twice only when its first byte exceeds ten and return the second byte minus ten | `action_tile_bonus_43a4bf` | `differential-verified` |
+| `0x0041DF70` | Select the `0x48`-byte action record from the unit record's first dword and return the action record byte at offset `0x2B` | `action_record_class_41df70` | `differential-verified` |
+| `0x0043F8BE` | Return native action-record marker `0x2A` when present; otherwise use the action-record class byte to select one byte from the `0x1B`-byte class table | `action_record_variant_43f8be` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -279,6 +281,13 @@ function. It preserves the unsigned inclusive map-code range, the strict
 greater-than-ten chance gate, the unusual second chance-stat read and the
 subtraction of ten. Eight native snapshots compare both read counts and the
 exact signed 32-bit result.
+
+The action-record-variant group adds two differential-verified functions.
+`0x0041DF70` preserves the first-dword action-record selection and offset
+`0x2B` byte. `0x0043F8BE` preserves marker `0x2A` precedence, the fallback
+class-table index and the real low-byte return that the decompiler labelled as
+`void`. Seven native snapshots cover both selectors, the marker-zero and
+marker-value paths, absent markers, class zero and class `0xFF`.
 
 The text-layout group has also passed 51 native differential vectors recorded
 in `verification/native-text-layout-cursor.json`. The floating-window placement

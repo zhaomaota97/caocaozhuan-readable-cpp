@@ -1,0 +1,8 @@
+case	function	expected	record_index	record_byte	marker_present	marker_value	class_table_value
+class_41df70_zero	41df70	7f	00	7f	00	00	00
+class_41df70_max	41df70	ff	73	ff	00	00	00
+variant_marker_zero	43f8be	00	01	00	01	00	00
+variant_marker_value	43f8be	33	02	00	01	33	00
+variant_class_zero	43f8be	00	03	00	00	00	00
+variant_class_five	43f8be	a5	04	05	00	00	a5
+variant_class_max	43f8be	ff	05	ff	00	00	ff

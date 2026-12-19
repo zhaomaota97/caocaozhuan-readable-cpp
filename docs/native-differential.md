@@ -1070,3 +1070,23 @@ python tools\run_action_tile_bonus_differential.py `
 
 The suite passes with output SHA-256
 `42b4f1adb933a0323353296edea2abf06824805ab851ca25f00c292eb014829a`.
+
+The action-record-variant suite isolates `0x0041DF70` and `0x0043F8BE` with
+seven native snapshots. It replaces the action-record byte accessor, marker
+presence and value queries, and class-table byte accessor, then compares the
+returned byte and complete ordered trace. Coverage includes record indices zero
+and `0x73`, marker zero and nonzero values, marker precedence, absent-marker
+fallback and class selectors zero, five and `0xFF`. The native trace confirms
+that `0x0043F8BE` returns its selected byte in `AL` despite the decompiler's
+`void` type:
+
+```powershell
+python tools\run_action_record_variant_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_record_variant_probe.exe `
+  --output verification\native-action-record-variant.json
+```
+
+The suite passes with output SHA-256
+`ea84e178646ac7e50296edd7fdf2f3323bac249b31514923a476a01b8ebabe09`.
