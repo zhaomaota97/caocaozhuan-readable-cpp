@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Seven hundred eighty-one of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,254
+Seven hundred eighty-two of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,253
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -87,9 +87,10 @@ The renderer-surface group adds 13 snapshots for dirty-rectangle union,
 surface clipping, legacy palette conversion, direct surface copying and
 draw-base selection across `0x0047C883`, `0x0047C966` and `0x0047CAE3`.
 
-The palette-rebuild group adds 9 snapshots for system-reserved palette creation,
-the black reserved-entry realization path and complete surface palette updates
-across `0x0047F445`, `0x0047F56C` and `0x0047C754`. Each row compares the full
+The palette-rebuild group adds 11 snapshots for system-reserved palette creation,
+the black reserved-entry realization path, complete surface palette updates and
+the native color-cube initializer across `0x0047F445`, `0x0047F56C`,
+`0x0047C754` and `0x0047CD4F`. Each row compares the full
 `0x400`-byte palette and native-entry blocks, return handles, range globals and
 the ordered GDI event sequence.
 

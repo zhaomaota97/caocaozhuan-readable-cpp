@@ -224,8 +224,10 @@ const rebuildBlackReservedPalette = new NativeFunction(
     address(0x47f56c), 'void', [], 'mscdecl');
 const rebuildSurfacePalette = new NativeFunction(
     address(0x47c754), 'void', ['int32', 'int32'], 'mscdecl');
+const initializeSurfacePalette = new NativeFunction(
+    address(0x47cd4f), 'void', [], 'mscdecl');
 keepAlive.push(allocateSystemPalette, rebuildBlackReservedPalette,
-               rebuildSurfacePalette);
+               rebuildSurfacePalette, initializeSurfacePalette);
 
 function snapshot(vector) {
   active = vector;
@@ -249,6 +251,8 @@ function snapshot(vector) {
     rebuildBlackReservedPalette();
   } else if (active.function === 0x47c754) {
     rebuildSurfacePalette(active.first | 0, active.count | 0);
+  } else if (active.function === 0x47cd4f) {
+    initializeSurfacePalette();
   } else {
     throw new Error('unknown vector function: ' + active.name);
   }
@@ -413,7 +417,8 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0047F445', '0x0047F56C', '0x0047C754'],
+            'functions': ['0x0047F445', '0x0047F56C', '0x0047C754',
+                          '0x0047CD4F'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} palette rebuild snapshots match')
     print('output sha256: ' + output_digest)

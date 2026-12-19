@@ -727,6 +727,7 @@ address	state	source	behaviour
 0x0047C966	differential-verified	src/native/game_globals.cpp	Clamp and copy a source surface rectangle, rebuilding a swapped-RGB DIB palette for legacy display mode
 0x0047CAE3	differential-verified	src/native/game_globals.cpp	Select an in-range surface index and load its bitmap-bits pointer into the global draw base
 0x0047C754	differential-verified	src/native/game_globals.cpp	Rebuild the active palette, synchronize legacy DIB color tables and invalidate the selected window only when RealizePalette reports changes
+0x0047CD4F	differential-verified	src/native/game_globals.cpp	Initialize the native 256-entry color cube, rebuild its reserved-entry palette and normalize the realized palette into the packed RGB block
 0x0047F445	differential-verified	src/native/game_globals.cpp	Build a system-reserved logical palette from the selected palette range and preserve the CreatePalette return handle
 0x0047F56C	differential-verified	src/native/game_globals.cpp	Select and realize an all-black reserved-entry palette, restore the previous palette and delete the restored object
 0x00484ED0	differential-verified	src/native/import_thunks.cpp	Tail-dispatch RtlUnwind with all four stdcall arguments

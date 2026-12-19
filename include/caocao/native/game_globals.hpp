@@ -170,6 +170,7 @@ void* allocate_system_palette_47f445(
 void rebuild_black_reserved_palette_47f56c() noexcept;
 void rebuild_surface_palette_47c754(
     std::int32_t first, std::int32_t count) noexcept;
+void initialize_surface_palette_47cd4f() noexcept;
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept;
 PaletteSnapshot palette_snapshot() noexcept;
 void expand_draw_palette_47d38d(

@@ -76,6 +76,18 @@ int main() {
         event_count("u:") != 0 || !contains(modern_row, "range=00000020,00000010")) {
       return 19;
     }
+
+    const auto initialize = std::find_if(vectors.begin(), vectors.end(), [](const auto& vector) {
+      return vector.name == "initialize-palette-pattern-a";
+    });
+    if (initialize == vectors.end()) return 21;
+    const auto initialize_row = run(*initialize);
+    if (event_count("c:") != 2 || event_count("p:") != 1 ||
+        event_count("y:") != 1 || event_count("d:") != 0 ||
+        !contains(initialize_row, "palette=00770000") ||
+        !contains(initialize_row, "range=00000000,00000100")) {
+      return 22;
+    }
   } catch (const std::exception&) {
     return 20;
   }

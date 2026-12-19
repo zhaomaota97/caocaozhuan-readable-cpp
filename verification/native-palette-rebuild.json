@@ -3,12 +3,13 @@
   "suite": "palette-rebuild",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "48716cffbd570aa59b6f57efe0493b5f6facb69ca48a3ae7eb2f6f99621adf02",
-  "vectorCount": 9,
-  "outputSha256": "81e71dad018ee69b9df032de0fd5579482a186a5908340f55ecb802f30a9a150",
+  "cxxProbeSha256": "a4d0a4df75e83fc52fc23e4d698d35ccd08ed6df2ddd204923cfd62dc794fbe7",
+  "vectorCount": 11,
+  "outputSha256": "bf2958468cc65376c1404a72764d1301265d3a59f707177c78bf09239c276ada",
   "functions": [
     "0x0047F445",
     "0x0047F56C",
-    "0x0047C754"
+    "0x0047C754",
+    "0x0047CD4F"
   ]
 }

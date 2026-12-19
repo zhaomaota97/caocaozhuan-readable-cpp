@@ -991,6 +991,70 @@ void rebuild_surface_palette_47c754(
   write_renderer_u32(0x004b9ad8U, std::bit_cast<std::uint32_t>(count));
 }
 
+void initialize_surface_palette_47cd4f() noexcept {
+  std::uint8_t base_red = 0;
+  for (std::uint32_t block = 0; block < 32U; ++block) {
+    const std::uint8_t level =
+        static_cast<std::uint8_t>(base_red + 7U);
+    const std::uint32_t entry = block * 8U;
+    const auto write_entry = [entry](std::uint32_t index,
+                                     std::uint8_t red, std::uint8_t green,
+                                     std::uint8_t blue) noexcept {
+      const auto address = 0x004b9548U + (entry + index) * 4U;
+      write_renderer_u8(address, red);
+      write_renderer_u8(address + 1U, green);
+      write_renderer_u8(address + 2U, blue);
+    };
+
+    write_entry(0, base_red, base_red, base_red);
+    write_renderer_u8(0x004b9548U + entry * 4U + 3U, level);
+    write_entry(1, level, 0, 0);
+    write_entry(2, 0, 0, level);
+    write_entry(3, level, 0, level);
+    write_entry(4, 0, level, 0);
+    write_entry(5, level, level, 0);
+    write_entry(6, 0, level, level);
+    write_entry(7, level, level, level);
+    base_red = static_cast<std::uint8_t>(base_red + 8U);
+  }
+
+  static constexpr std::array<std::uint8_t, 48> kFixedCube{{
+      0x00, 0x00, 0x00, 0xa0, 0x00, 0x00, 0x00, 0x00, 0xa0,
+      0xa0, 0x00, 0xa0, 0x00, 0xa0, 0x00, 0xa0, 0xa0, 0x00,
+      0x00, 0xa0, 0xa0, 0xa0, 0xa0, 0xa0, 0x80, 0x80, 0x80,
+      0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0x00, 0xff,
+      0x00, 0xff, 0x00, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff,
+      0xff, 0xff, 0xff,
+  }};
+  for (std::uint32_t index = 0; index < 16U; ++index) {
+    const auto address = 0x004b9588U + index * 4U;
+    write_renderer_u8(address, kFixedCube[index * 3U]);
+    write_renderer_u8(address + 1U, kFixedCube[index * 3U + 1U]);
+    write_renderer_u8(address + 2U, kFixedCube[index * 3U + 2U]);
+  }
+
+  rebuild_black_reserved_palette_47f56c();
+  auto* palette_entries = renderer_bss_pointer(0x004b9548U, 0x400);
+  void* palette = allocate_system_palette_47f445(
+      0, 0x100, palette_entries);
+  write_renderer_u32(
+      0x004b8bdcU,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(palette)));
+  auto* native_entries = renderer_bss_pointer(0x004b9e10U, 0x400);
+  get_palette_entries(palette, 0, 0x100, native_entries);
+  for (std::uint32_t offset = 0; offset < 0x400; offset += 4) {
+    write_renderer_u8(0x004b9548U + offset,
+                      read_renderer_u8(0x004b9e12U + offset));
+    write_renderer_u8(0x004b954aU + offset,
+                      read_renderer_u8(0x004b9e10U + offset));
+    write_renderer_u8(0x004b9549U + offset,
+                      read_renderer_u8(0x004b9e11U + offset));
+    write_renderer_u8(0x004b954bU + offset, 0);
+  }
+  write_renderer_u32(0x004b9ad8U, 0x100U);
+  write_renderer_u32(0x004b8bd8U, 0U);
+}
+
 namespace {
 
 std::int32_t add_wrapped(std::int32_t left, std::int32_t right) noexcept {

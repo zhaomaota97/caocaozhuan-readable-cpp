@@ -20,6 +20,7 @@
 | `0x0047C966` | Clamp and copy a source surface rectangle, including the legacy palette-to-DIB channel swap | `blend_surface_rectangle_47c966` | `differential-verified` |
 | `0x0047CAE3` | Select an in-range surface and load its bitmap-bits pointer into draw base `0x4BA21C` | `select_surface_draw_base_47cae3` | `differential-verified` |
 | `0x0047C754` | Rebuild the active palette, synchronize legacy DIB color tables and invalidate the selected window only when `RealizePalette` reports changes | `rebuild_surface_palette_47c754` | `differential-verified` |
+| `0x0047CD4F` | Initialize the native 256-entry color cube, rebuild its reserved-entry palette and normalize the realized palette into the packed RGB block | `initialize_surface_palette_47cd4f` | `differential-verified` |
 | `0x0047F445` | Build a system-reserved logical palette from the selected palette range and preserve the `CreatePalette` return handle | `allocate_system_palette_47f445` | `differential-verified` |
 | `0x0047F56C` | Select and realize an all-black reserved-entry palette, restore the previous palette and delete the restored object | `rebuild_black_reserved_palette_47f56c` | `differential-verified` |
 | `0x00484ED0` | Tail-dispatch `RtlUnwind` with all four stdcall arguments | `rtl_unwind_484ed0` | `differential-verified` |
@@ -648,10 +649,11 @@ to `HeapAlloc`; only managed blocks use that fallback. The full 32-page release
 also removes the second dynamic descriptor and resets the current descriptor to
 the native previous-list neighbour before the normal state hashes are compared.
 
-The palette rebuild chain `0x0047F445`, `0x0047F56C` and `0x0047C754` passes
-nine native differential vectors. The snapshots compare the complete
+The palette rebuild chain `0x0047F445`, `0x0047F56C`, `0x0047C754` and
+`0x0047CD4F` passes eleven native differential vectors. The snapshots compare the complete
 `0x400`-byte palette and native-entry blocks, palette range globals, returned
 palette handles and every ordered GDI call. Coverage includes the system-color
 reservation window at low, middle and high ranges, odd `GetDeviceCaps` results,
 the all-black reserved-entry realization path, a zero initial palette, one and
-two legacy DIB surfaces, and both zero and non-zero `RealizePalette` results.
+two legacy DIB surfaces, both zero and non-zero `RealizePalette` results, and
+two independently seeded color-cube initialization states.

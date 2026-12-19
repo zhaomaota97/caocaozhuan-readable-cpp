@@ -258,17 +258,18 @@ python tools/run_renderer_surface_differential.py `
   --output verification\native-renderer-surface.json
 ```
 
-The palette-rebuild suite covers `0x0047F445`, `0x0047F56C` and
-`0x0047C754`. It replaces `GetDC`, `GetDeviceCaps`,
+The palette-rebuild suite covers `0x0047F445`, `0x0047F56C`, `0x0047C754`
+and `0x0047CD4F`. It replaces `GetDC`, `GetDeviceCaps`,
 `GetSystemPaletteEntries`, `CreatePalette`, `SelectPalette`,
 `RealizePalette`, `GetPaletteEntries`, `SetDIBColorTable`, `DeleteObject`,
 `InvalidateRect`, `UpdateWindow` and `ReleaseDC` with ordered recording
-callbacks. Nine vectors compare the complete `0x404`-byte logical palette
+callbacks. Eleven vectors compare the complete `0x404`-byte logical palette
 payload, the full `0x400`-byte palette and native-entry blocks, range globals,
 returned handles and every platform call. Cases cover the system-color reserve
 at low, middle and high ranges, an odd device-capacity value, the all-black
 reserved-entry path, a zero initial palette, legacy updates across one or two
-DIB surfaces, and both zero and non-zero `RealizePalette` outcomes:
+DIB surfaces, both zero and non-zero `RealizePalette` outcomes, and two seeded
+color-cube initialization states:
 
 ```powershell
 python tools/run_palette_rebuild_differential.py `

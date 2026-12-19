@@ -323,6 +323,8 @@ inline std::string run(const Vector& vector) {
     rebuild_surface_palette_47c754(
         static_cast<std::int32_t>(active.first),
         static_cast<std::int32_t>(active.count));
+  } else if (active.function == 0x0047cd4fU) {
+    initialize_surface_palette_47cd4f();
   } else {
     throw std::runtime_error("unknown palette rebuild function");
   }
