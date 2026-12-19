@@ -38,6 +38,7 @@ add_library(caocao_core
   src/native/character_glyph.cpp
   src/native/dialog_entry.cpp
   src/native/dialog_flow.cpp
+  src/native/dialog_session.cpp
   src/native/game_globals.cpp
   src/native/game_lookup_tables.cpp
   src/native/game_record.cpp
@@ -914,6 +915,11 @@ if(BUILD_TESTING)
     target_include_directories(dialog_flow_probe PRIVATE tests)
     target_link_libraries(dialog_flow_probe PRIVATE caocao_core)
 
+    add_executable(dialog_session_probe
+      tests/support/dialog_session_probe.cpp)
+    target_include_directories(dialog_session_probe PRIVATE tests)
+    target_link_libraries(dialog_session_probe PRIVATE caocao_core)
+
     add_executable(import_thunks_probe
       tests/support/import_thunks_probe.cpp)
     target_link_libraries(import_thunks_probe PRIVATE caocao_core)
@@ -963,6 +969,11 @@ if(BUILD_TESTING)
   target_include_directories(dialog_flow_test PRIVATE tests)
   target_link_libraries(dialog_flow_test PRIVATE caocao_core)
   add_test(NAME dialog_flow COMMAND dialog_flow_test)
+
+  add_executable(dialog_session_test tests/dialog_session_test.cpp)
+  target_include_directories(dialog_session_test PRIVATE tests)
+  target_link_libraries(dialog_session_test PRIVATE caocao_core)
+  add_test(NAME dialog_session COMMAND dialog_session_test)
 
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)

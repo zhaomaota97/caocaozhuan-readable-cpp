@@ -28,6 +28,7 @@
 | `0x0046D0C8` | Create the low 16 bits of the dynamic resource through `CreateDialogParamA` with the global application instance, supplied parent, procedure `0x46D0F8` and `this` as LPARAM, preserving the complete return value | `create_dynamic_dialog_46d0c8` | `differential-verified` |
 | `0x0041BF43` | Open the fixed `KANKYOU` template at `0x48B600` through `DialogBoxParamA` with the global instance and parent, procedure `0x41BADD`, null LPARAM and the complete return value | `open_kankyou_dialog_41bf43` | `differential-verified` |
 | `0x0041BF67` | Run the start-dialog loop and dispatch selections zero through three, retry on the default path while the status remains `0xFF`, then perform the selection-error cleanup or successful reset and end-marker path | `run_start_dialog_flow_41bf67` | `differential-verified` |
+| `0x0045E6B3` | Allocate and initialize the `0x214`-byte session, show the native allocation error or open dialog `0xEC`, resolve 15 command bytes into the 31-word return table and destroy the session with flag 1 | `run_game_session_dialog_45e6b3` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
 | `0x0044005D` | Return one exactly for action classes 2, 4 and 5 and zero for every other low-byte class | `source_class_gate_44005d` | `differential-verified` |
 | `0x0043B50D` | Resolve the swapped source and target units, apply the source-class and target-marker gate, target mask, strength bands and source/target modifiers without reading the unused action argument | `relation_probability_43b50d` | `differential-verified` |
@@ -1145,3 +1146,11 @@ before exercising all mapped menu selections. The default branch repeats the
 dialog, while selection three exits immediately. The suite also covers failed
 and successful selection checks, status propagation, the auxiliary-window
 cleanup path, status reset and the final end-marker update.
+
+The game-session dialog `0x0045E6B3` is differential-verified with five native
+snapshots. It preserves the guarded `0x214`-byte allocation, construction,
+global-object publication, allocation-error message, 31-word table clear,
+three-argument session initialization, dialog `0xEC`, 15 command lookups,
+`0xFF` skips, secondary-state clear and flag-one destruction. The harness models
+the native aliasing between the return table and the word at `0x004B5E44` rather
+than treating them as disjoint storage.

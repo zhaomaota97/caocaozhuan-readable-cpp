@@ -1,0 +1,6 @@
+case	allocation_succeeds	active_count	limit	selected
+success-default	1	0x00000001	0x00000007	00,01,02,03,04,05,06,07,08,09,0A,0B,0C,0D,0E
+success-all-invalid	1	0xFFFFFFFF	0xFFFFFFFF	FF,FF,FF,FF,FF,FF,FF,FF,FF,FF,FF,FF,FF,FF,FF
+success-mixed	1	0x0000000F	0x00000002	00,FF,02,FF,04,FF,06,FF,08,FF,0A,FF,0C,FF,0E
+allocation-failure	0	0x12345678	0x00000003	01,02,03,04,05,06,07,08,09,0A,0B,0C,0D,0E,0F
+success-zero-head	1	0x00000000	0x80000000	FF,00,01,02,03,04,05,06,07,08,09,0A,0B,0C,0D

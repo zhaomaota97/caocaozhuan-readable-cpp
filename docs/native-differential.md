@@ -1392,3 +1392,25 @@ python tools\run_dialog_flow_differential.py `
 
 The suite passes with output SHA-256
 `01f6f0cdfe667ff03f7858b1eb192c1890e35a48e5dcec1d815b23ca5bf91103`.
+
+The game-session-dialog suite isolates `0x0045E6B3` with five native snapshots.
+It boots the shipped image through `0x00483BC0`, replaces `MessageBoxA` and
+`DialogBoxParamA`, and patches every dependency call site in place so the
+original function retains its exception frame, stack cleanup, global stores and
+loop control. WINMM and KOEICDA imports are muted. Cases cover successful
+allocation with all 15 selectors, `0xFF` for every selector, alternating valid
+and invalid selectors, allocation failure, zero active units and signed-limit
+high bits. Every row compares the return table, all 31 words, the overlapping
+secondary word, object-slot result, exact ordered call trace, dialog and
+message arguments, initialization arguments and destruction flag:
+
+```powershell
+python tools\run_dialog_session_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\dialog_session_probe.exe `
+  --output verification\native-dialog-session.json
+```
+
+The suite passes with output SHA-256
+`41dbc93c3c639e4b6911fb078d5f61b826648830edbe90104d32a6e5547bc577`.
