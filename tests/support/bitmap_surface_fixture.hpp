@@ -203,6 +203,16 @@ inline std::uint32_t __cdecl record_allocate_heap(
 }
 
 inline void __cdecl record_free_heap(std::uint32_t block) noexcept {
+  if (context().vector->operation == 0x409caaU) {
+    if (context().bits != nullptr && block == raw(context().bits)) {
+      context().trace += "free=bits;";
+      return;
+    }
+    if (context().header != nullptr && block == raw(context().header)) {
+      context().trace += "free=header;";
+      return;
+    }
+  }
   context().trace += "free=" + hex32(block) + ';';
 }
 
@@ -269,6 +279,7 @@ inline std::uint32_t crc32(const std::uint8_t* data, std::size_t size) {
       (context().vector->operation == 0x409b6dU ||
        context().vector->operation == 0x40a4a2U ||
        context().vector->operation == 0x40a4f0U ||
+       context().vector->operation == 0x409caaU ||
        context().vector->operation == 0x40a363U);
   const bool scratch_present = normalize_scratch &&
                                load_pointer(data, 8) != nullptr;
@@ -346,6 +357,11 @@ inline std::string run(const Vector& vector) {
   store_pointer(surface.data(), 4, current.bits);
   store_pointer(surface.data(), 8, pointer(vector.old_scratch));
   store_pointer(surface.data(), 0x10U, pointer(vector.old_bitmap));
+  if (vector.operation == 0x409caaU) {
+    store_pointer(surface.data(), 0x0cU, pointer(vector.input_dc));
+    store_pointer(surface.data(), 0x14U, pointer(vector.create_result));
+    store_pointer(surface.data(), 0x18U, pointer(vector.positive));
+  }
 
   reset_bitmap_surface_dependencies();
   bitmap_surface_dependencies() = {
@@ -388,6 +404,8 @@ inline std::string run(const Vector& vector) {
     if (current.bits != nullptr && result == raw(current.bits)) result = 1U;
   } else if (vector.operation == 0x40a4f0U) {
     release_surface_scratch_40a4f0(surface.data());
+  } else if (vector.operation == 0x409caaU) {
+    destroy_surface_409caa(surface.data());
   } else if (vector.operation == 0x40a363U) {
     result = materialize_surface_bits_40a363(surface.data()) != nullptr
                  ? 1U

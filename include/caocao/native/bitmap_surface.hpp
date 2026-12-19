@@ -82,6 +82,11 @@ void release_surface_scratch_40a4f0(void* surface) noexcept;
 // reverse order to the native output stride.
 void* materialize_surface_bits_40a363(void* surface) noexcept;
 
+// Native function 0x00409CAA. Release both owner fields only when the native
+// initialization marker is nonzero, clear every owned field, release scratch,
+// then delete the three GDI handles in object order.
+void destroy_surface_409caa(void* surface) noexcept;
+
 // Native function 0x0040A51C. Rebuild the native bitmap in a temporary DISPLAY
 // DC and choose the creation path from the current color depth, then return the
 // handle stored at object offset 0x10.

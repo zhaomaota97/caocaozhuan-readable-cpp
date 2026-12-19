@@ -177,6 +177,11 @@ function initializeState(vector) {
   currentSurface.add(4).writePointer(currentBits || ptr(0));
   currentSurface.add(8).writePointer(ptr(vector.old_scratch >>> 0));
   currentSurface.add(0x10).writePointer(ptr(vector.old_bitmap >>> 0));
+  if (vector.operation === 0x409caa) {
+    currentSurface.add(0x0c).writePointer(ptr(vector.input_dc >>> 0));
+    currentSurface.add(0x14).writePointer(ptr(vector.create_result >>> 0));
+    currentSurface.add(0x18).writePointer(ptr(vector.positive >>> 0));
+  }
 }
 
 function surfaceCrc() {
@@ -185,6 +190,7 @@ function surfaceCrc() {
       currentVector.operation === 0x409b6d ||
       currentVector.operation === 0x40a4a2 ||
       currentVector.operation === 0x40a4f0 ||
+      currentVector.operation === 0x409caa ||
       currentVector.operation === 0x40a363;
   for (let index = 0; index < 0x20; index += 1) {
     let byte = currentSurface.add(index).readU8();
@@ -243,10 +249,23 @@ for (const vector of vectors) {
 }
 
 const freeBoundary = new NativeCallback(block => {
+  if (currentVector.operation === 0x409caa) {
+    if (currentBits !== null && (block >>> 0) === raw(currentBits)) {
+      trace += 'free=bits;';
+      return;
+    }
+    if (currentHeader !== null && (block >>> 0) === raw(currentHeader)) {
+      trace += 'free=header;';
+      return;
+    }
+  }
   trace += 'free=' + hex32(block) + ';';
 }, 'void', ['uint']);
 Interceptor.replace(address(0x481020), freeBoundary);
 keepAlive.push(freeBoundary);
+const destroySurface = new NativeFunction(
+    address(0x409caa), 'void', ['pointer'], 'thiscall');
+keepAlive.push(destroySurface);
 for (const vector of vectors) {
   if (vector.operation !== 0x40a4f0) continue;
   initializeState(vector);
@@ -285,6 +304,13 @@ Interceptor.replace(address(0x409c47), allocationSizeBoundary);
 Interceptor.replace(address(0x480ff0), swapBoundary);
 Interceptor.replace(address(0x480fe0), allocateBoundary);
 Interceptor.replace(address(0x474bd7), errorBoundary);
+
+for (const vector of vectors) {
+  if (vector.operation !== 0x409caa) continue;
+  initializeState(vector);
+  destroySurface(currentSurface);
+  rows[vector.case] = rowText(vector, 0);
+}
 
 for (const vector of vectors) {
   if (vector.operation !== 0x40a363) continue;
@@ -498,7 +524,7 @@ def main():
         'outputSha256': output_digest,
         'functions': [
             '0x004096A0', '0x00409B08', '0x0040A51C', '0x00409B6D',
-            '0x0040A363', '0x0040A4A2', '0x0040A4F0',
+            '0x0040A363', '0x0040A4A2', '0x0040A4F0', '0x00409CAA',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} bitmap surface snapshots match')

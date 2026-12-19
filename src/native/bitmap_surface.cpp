@@ -286,6 +286,28 @@ void* materialize_surface_bits_40a363(void* surface) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(allocation));
 }
 
+void destroy_surface_409caa(void* surface) noexcept {
+  if (load_u32(byte_offset(surface, 0x18U)) != 0U) {
+    dependencies.free_heap_block_481020(
+        load_u32(byte_offset(surface, 0x04U)));
+    dependencies.free_heap_block_481020(
+        load_u32(byte_offset(surface, 0x00U)));
+  }
+  store_u32(byte_offset(surface, 0x18U), 0U);
+  store_u32(byte_offset(surface, 0x04U), 0U);
+  dependencies.release_surface_scratch_40a4f0(surface);
+  store_u32(byte_offset(surface, 0x00U), 0U);
+
+  for (const std::size_t offset : {0x0cU, 0x10U, 0x14U}) {
+    const auto handle = load_u32(byte_offset(surface, offset));
+    if (handle != 0U) {
+      (void)dependencies.delete_object(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(handle)));
+      store_u32(byte_offset(surface, offset), 0U);
+    }
+  }
+}
+
 void* prepare_surface_bits_40a4a2(
     void* surface, std::uint32_t selector) noexcept {
   void* const bits = load_pointer(byte_offset(surface, kBitsOffset));
