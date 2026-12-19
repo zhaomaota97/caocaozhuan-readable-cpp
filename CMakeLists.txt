@@ -63,6 +63,7 @@ add_library(caocao_core
   src/native/render_frame_counter.cpp
   src/native/runtime_primitives.cpp
   src/native/scalar_fields.cpp
+  src/native/selector_lifecycle.cpp
   src/native/session_dialog_layout.cpp
   src/native/session_dialog_ui.cpp
   src/native/session_initialization.cpp
@@ -1006,6 +1007,10 @@ if(BUILD_TESTING)
   add_executable(status_record_lifecycle_probe
     tests/support/status_record_lifecycle_probe.cpp)
   target_link_libraries(status_record_lifecycle_probe PRIVATE caocao_core)
+
+  add_executable(selector_lifecycle_probe
+    tests/support/selector_lifecycle_probe.cpp)
+  target_link_libraries(selector_lifecycle_probe PRIVATE caocao_core)
 
   add_executable(status_record_creation_probe
     tests/support/status_record_creation_probe.cpp)

@@ -1011,7 +1011,12 @@ address	state	source	behaviour
 0x0041EF5E	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0041EF70 through 0x00481100 and preserve its return value
 0x0041EF9D	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x0041EFAF through 0x00481100 and preserve its return value
 0x00425B8E	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00425BA0 through 0x00481100 and preserve its return value
+0x00426780	differential-verified	src/native/selector_lifecycle.cpp	Initialize the selector entry storage and register the fixed reverse-destruction callback 0x004267BE
+0x0042678F	differential-verified	src/native/selector_lifecycle.cpp	Invoke the native forward range constructor with literal arguments 0xE and 0x8 and the fixed first-word clearing constructor
 0x004267AC	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x004267BE through 0x00481100 and preserve its return value
+0x004267BE	differential-verified	src/native/selector_lifecycle.cpp	Invoke the native reverse range destructor with literal arguments 0xE and 0x8 and the fixed no-op destructor
+0x004267D6	differential-verified	src/native/selector_lifecycle.cpp	Initialize the default selector object and register the fixed cleanup callback 0x00426806
+0x004267E5	differential-verified	src/native/selector_lifecycle.cpp	Initialize the fixed default selector object to word 0x3000 and clear byte 4
 0x004267F4	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00426806 through 0x00481100 and preserve its return value
 0x00426844	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00426856 through 0x00481100 and preserve its return value
 0x0042AAF0	differential-verified	src/native/game_status.cpp	Initialize the writable fields of one 0x40-byte status record while preserving unwritten bytes

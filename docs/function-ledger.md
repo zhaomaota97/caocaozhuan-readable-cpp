@@ -317,6 +317,11 @@
 | `0x00426C32` | Reset both status tables, the fixed objects and the selected-word sentinel | `reset_game_status_426c32` | `differential-verified` |
 | `0x004268CC` | Return the fixed default source outside type `0x1000`, otherwise resolve the low twelve bits in the native record table | `status_source_object_4268cc` | `differential-verified` |
 | `0x00426923` | Copy up to fifteen non-digit characters from a typed source record, or discard the default source offset | `release_status_source_426923` | `differential-verified` |
+| `0x00426780` | Initialize selector entry storage and register the fixed reverse-destruction callback | `initialize_selector_entries_and_register_exit_426780` | `differential-verified` |
+| `0x0042678F` | Invoke the native forward range constructor with the fixed literal arguments `0xE` and `0x8` and first-word clearing constructor | `initialize_selector_entries_42678f` | `differential-verified` |
+| `0x004267BE` | Invoke the native reverse range destructor with the fixed literal arguments `0xE` and `0x8` and no-op destructor | `destroy_selector_entries_4267be` | `differential-verified` |
+| `0x004267D6` | Initialize the default selector object and register the fixed cleanup callback | `initialize_default_selector_and_register_exit_4267d6` | `differential-verified` |
+| `0x004267E5` | Initialize the default selector word to `0x3000` and clear byte offset `4` | `initialize_default_selector_4267e5` | `differential-verified` |
 | `0x0042AAF0` | Initialize writable fields in one `0x40`-byte status record while preserving every unwritten byte | `status_record_constructor_42aaf0` | `differential-verified` |
 | `0x00426815` | Initialize all status records and register the fixed reverse-destruction exit callback | `initialize_status_record_objects_and_register_exit_426815` | `differential-verified` |
 | `0x00426824` | Construct the `0x81` status records, including the sentinel, with stride `0x40` | `initialize_status_record_objects_426824` | `differential-verified` |

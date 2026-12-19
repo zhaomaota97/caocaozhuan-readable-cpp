@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand one hundred seventy-six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,859
+One thousand one hundred eighty-one of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,854
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -100,6 +100,13 @@ including the previously omitted index-`0x80` sentinel object, plus the
 preservation in the `0x40`-byte constructor, forward and reverse strided calls,
 exception-cleanup order, the fixed `0x00426856` registration and all `0x81`
 objects in each initialization path.
+
+The selector-lifecycle suite adds five differential-verified functions with
+12 native traces. It records both the `0x70`-byte selector-entry storage and
+the `0x40`-byte default object, including registration addresses. The native
+entry initializer passes literal range arguments `0xE` and `0x8`; the recovered
+C++ preserves that exact call and does not reinterpret them as fourteen
+eight-byte objects, which would produce a different final memory layout.
 
 The bitmap-surface suite extends the original reconstruction to twenty-nine
 differential-verified functions with 152 native snapshots. It covers raw

@@ -1,0 +1,13 @@
+name	function	variant	count	stride
+initialize-entries-0	0x0042678F	0	0	0
+initialize-entries-1	0x0042678F	1	0	0
+destroy-entries-0	0x004267BE	0	0	0
+destroy-entries-1	0x004267BE	1	0	0
+initialize-default-0	0x004267E5	0	0	0
+initialize-default-1	0x004267E5	1	0	0
+destroy-default-0	0x00426806	0	0	0
+destroy-default-1	0x00426806	1	0	0
+initialize-entries-wrapper-0	0x00426780	0	0	0
+initialize-entries-wrapper-1	0x00426780	1	0	0
+initialize-default-wrapper-0	0x004267D6	0	0	0
+initialize-default-wrapper-1	0x004267D6	1	0	0
