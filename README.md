@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand forty-six of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 1,989
+One thousand forty-seven of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 1,988
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -107,6 +107,10 @@ Its reverse-palette chain `0x0042FB10` and `0x0042FCC6` is verified with fourtee
 native snapshots across all `0x1000` generated lookup entries; assembly and
 native output established absolute channel differences and last-entry tie
 retention.
+The palette resource loader `0x0041E050` is now also verified: all three fixed
+resource modes, invalid-mode and open-failure cleanup paths, surface mode `7`,
+the low-16-bit index mask, high-nibble narrowing and the two-stage cleanup path
+match ten native snapshots.
 Its 49 native
 snapshots compare dialog-item and enable calls, all `WM_COMMAND` arguments, the
 formatted label buffer, threshold boundaries, capture ownership, changed-region

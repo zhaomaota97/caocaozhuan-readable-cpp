@@ -52,6 +52,7 @@ add_library(caocao_core
   src/native/memory_copy.cpp
   src/native/native_object.cpp
   src/native/palette_blend.cpp
+  src/native/palette_loading.cpp
   src/native/pixel_operations.cpp
   src/native/record_validation.cpp
   src/native/runtime_primitives.cpp
@@ -1023,6 +1024,16 @@ if(BUILD_TESTING)
   add_executable(palette_reverse_probe
     tests/support/palette_reverse_probe.cpp)
   target_link_libraries(palette_reverse_probe PRIVATE caocao_core)
+
+  add_executable(palette_loading_test tests/palette_loading_test.cpp)
+  target_link_libraries(palette_loading_test PRIVATE caocao_core)
+  target_compile_definitions(palette_loading_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME palette_loading COMMAND palette_loading_test)
+
+  add_executable(palette_loading_probe
+    tests/support/palette_loading_probe.cpp)
+  target_link_libraries(palette_loading_probe PRIVATE caocao_core)
 
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)

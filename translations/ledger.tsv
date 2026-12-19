@@ -474,6 +474,7 @@ address	state	source	behaviour
 0x0042FD5A	differential-verified	src/native/palette_blend.cpp	Blend indexed mask and source bitmaps through the fixed native palette, including brightness modes, optional mask palette, 32-bit wrapping weights and narrow-before-clamp reverse lookup
 0x0042FB10	differential-verified	src/native/palette_blend.cpp	Find the closest palette entry in the inclusive 10..245 band using absolute per-channel differences, dominant-channel matching, maximum-first comparison and last-entry tie retention
 0x0042FCC6	differential-verified	src/native/palette_blend.cpp	Rebuild the complete 16x16x16 reverse palette table in native red/green/blue nibble order using the nearest-palette selector
+0x0041E050	differential-verified	src/native/palette_loading.cpp	Select the fixed primary, secondary or logo palette resource, configure surface mode 7, decode the low-16-bit resource index, narrow every palette byte to its high nibble, rebuild the reverse table and preserve both resource cleanup calls
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count

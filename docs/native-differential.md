@@ -1554,3 +1554,25 @@ python tools\run_palette_reverse_differential.py `
 
 This suite passes with output SHA-256
 `e6c29fce5a50a371937e19fa4b30089b1b60aafad586f3cadbd8c1c41b0648e2`.
+
+The palette-loading suite verifies `0x0041E050` with ten native snapshots. It
+replaces the resource reset, open, decode and close dependencies with recording
+callbacks while leaving the real reverse-table rebuild live. Cases cover the
+`PMPALET.E5`, `SPALET.E5` and `LOGO_P.E5` paths, invalid mode, open failure,
+close failure, the low-16-bit resource-index mask and success at the maximum
+index. Snapshots compare every call and argument, palette and lookup hashes, and
+the zero versus retained resource handle. The native trace corrected an
+important cleanup detail: after decoding, the handle is closed before palette
+narrowing and the stack destructor closes it again after the reverse-table
+rebuild. Run it with:
+
+```powershell
+python tools\run_palette_loading_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\palette_loading_probe.exe `
+  --output verification\palette-loading.json
+```
+
+This suite passes with output SHA-256
+`49273a7ace53e5ea77a5dbb53235b9a99cbf8fbf615970453d7d84838f716698`.
