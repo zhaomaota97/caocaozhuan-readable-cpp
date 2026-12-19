@@ -1547,4 +1547,18 @@ std::uint16_t classify_direction_42855f(
   return leftward < upward ? 0U : 3U;
 }
 
+std::uint32_t point_in_tile_rectangle_453b6d(
+    const void* object, std::int32_t x, std::int32_t y) noexcept {
+  if (load_u32(object, 0x50) == 0) return 0;
+  const auto column = static_cast<std::uint8_t>(x / 0x30);
+  const auto row = static_cast<std::uint8_t>(y / 0x30);
+  const auto left = static_cast<std::uint32_t>(load_u8(object, 0x44));
+  const auto top = static_cast<std::uint32_t>(load_u8(object, 0x45));
+  const auto width = static_cast<std::uint32_t>(load_u8(object, 0x46));
+  const auto height = static_cast<std::uint32_t>(load_u8(object, 0x47));
+  if (column < left || column >= left + width) return 0;
+  if (row < top || row >= top + height) return 0;
+  return 1;
+}
+
 }  // namespace caocao::native

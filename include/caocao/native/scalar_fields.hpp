@@ -360,5 +360,7 @@ void initialize_secondary_checkerboard_451cea(
 std::uint16_t classify_direction_42855f(
     std::int16_t x1, std::int16_t y1,
     std::int16_t x2, std::int16_t y2) noexcept;
+std::uint32_t point_in_tile_rectangle_453b6d(
+    const void* object, std::int32_t x, std::int32_t y) noexcept;
 
 }  // namespace caocao::native

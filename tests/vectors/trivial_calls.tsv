@@ -2211,3 +2211,10 @@ primary-checkerboard-zero-451c2a	0x00451C2A	0	0	0
 secondary-checkerboard-5a-451cea	0x00451CEA	0x5A	0	0
 secondary-checkerboard-low-byte-451cea	0x00451CEA	0x123456FC	0	0
 secondary-checkerboard-zero-451cea	0x00451CEA	0	0	0
+tile-rectangle-inside-min-453b6d	0x00453B6D	0x60	0x90	0	0	0	0	0	0	1	0x50	1	0	0	1	0x44	0x05040302
+tile-rectangle-inside-max-453b6d	0x00453B6D	0x11F	0xEF	0	0	0	0	0	0	1	0x50	1	0	0	1	0x44	0x05040302
+tile-rectangle-right-exclusive-453b6d	0x00453B6D	0x120	0x90	0	0	0	0	0	0	1	0x50	1	0	0	1	0x44	0x05040302
+tile-rectangle-bottom-exclusive-453b6d	0x00453B6D	0x60	0x180	0	0	0	0	0	0	1	0x50	1	0	0	1	0x44	0x05040302
+tile-rectangle-left-exclusive-453b6d	0x00453B6D	0x5F	0x90	0	0	0	0	0	0	1	0x50	1	0	0	1	0x44	0x05040302
+tile-rectangle-negative-truncation-453b6d	0x00453B6D	0xFFFFFFCF	0	0	0	0	0	0	0	1	0x50	1	0	0	1	0x44	0x010100FF
+tile-rectangle-disabled-453b6d	0x00453B6D	0x60	0x90	0	0	0	0	0	0	1	0x50	0	0	0	1	0x44	0x05040302

@@ -297,6 +297,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             static_cast<std::int16_t>(vector.argument1),
             static_cast<std::int16_t>(vector.argument2),
             static_cast<std::int16_t>(vector.argument3))};
+    case 0x00453B6D: return {address, kU32,
+        point_in_tile_rectangle_453b6d(
+            self, static_cast<std::int32_t>(vector.argument0),
+            static_cast<std::int32_t>(vector.argument1))};
     case 0x004834D0: return {address, kU32,
         initialize_code_page_4834d0(
             static_cast<std::int32_t>(vector.argument0))};

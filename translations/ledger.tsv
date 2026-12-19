@@ -1104,3 +1104,4 @@ address	state	source	behaviour
 0x0042855F	differential-verified	src/native/scalar_fields.cpp	Classify an endpoint direction into 0..3 by signed coordinate comparisons and unsigned comparisons of the four 16-bit coordinate differences
 0x00451C2A	differential-verified	src/native/scalar_fields.cpp	Store the low argument byte at object offset 0x6C and fill the 48 by 48 byte table at offset 0x6F with that byte on even row-plus-column cells and zero on odd cells
 0x00451CEA	differential-verified	src/native/scalar_fields.cpp	Store the low argument byte at object offset 0x6D and fill the 48 by 48 byte table at offset 0x96F with that byte, substituting 0x1F only for the fill when the byte is zero
+0x00453B6D	differential-verified	src/native/scalar_fields.cpp	When object field 0x50 is nonzero, truncate signed x and y divisions by 48 to bytes and test them against the unsigned byte rectangle at offsets 0x44 through 0x47 with exclusive right and bottom edges

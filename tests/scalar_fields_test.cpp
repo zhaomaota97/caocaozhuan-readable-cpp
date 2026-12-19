@@ -46,6 +46,25 @@ int main() {
                    std::int16_t{32767}, 0, std::int16_t{-32768}, 1), 3U);
 
   object.fill(0xcc);
+  put_u32(object, 0x50, 1);
+  object[0x44] = 2;
+  object[0x45] = 3;
+  object[0x46] = 4;
+  object[0x47] = 5;
+  expect_equal(point_in_tile_rectangle_453b6d(object.data(), 96, 144), 1);
+  expect_equal(point_in_tile_rectangle_453b6d(object.data(), 287, 239), 1);
+  expect_equal(point_in_tile_rectangle_453b6d(object.data(), 288, 144), 0);
+  expect_equal(point_in_tile_rectangle_453b6d(object.data(), 96, 384), 0);
+  expect_equal(point_in_tile_rectangle_453b6d(object.data(), 95, 144), 0);
+  object[0x44] = 0xff;
+  object[0x45] = 0;
+  object[0x46] = 1;
+  object[0x47] = 1;
+  expect_equal(point_in_tile_rectangle_453b6d(object.data(), -49, 0), 1);
+  put_u32(object, 0x50, 0);
+  expect_equal(point_in_tile_rectangle_453b6d(object.data(), 96, 144), 0);
+
+  object.fill(0xcc);
   put_u32(object, 0x64, 0xa1b2c3d4U);
   expect_equal(field_u32_451c19(object.data()), 0xa1b2c3d4U);
   initialize_primary_checkerboard_451c2a(object.data(), 0x123456a5U);
