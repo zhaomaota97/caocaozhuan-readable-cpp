@@ -56,6 +56,18 @@ std::uint32_t __fastcall default_allocate_holder(
       holder, unused_edx, size, flags);
 }
 
+void __fastcall default_release_holder(void* holder) noexcept {
+  release_memory_holder_47f9b6(holder);
+}
+
+void __fastcall default_clear_images(void* object) noexcept {
+  clear_command_images_45c01b(object);
+}
+
+void __cdecl default_free_block(std::uint32_t block) noexcept {
+  free_heap_block_481020(block);
+}
+
 void __cdecl pending_allocation_error_42b540(
     const char* message) noexcept {
   static_cast<void>(message);
@@ -63,10 +75,6 @@ void __cdecl pending_allocation_error_42b540(
 
 void __fastcall default_initialize(void*, void*, void*, std::uint32_t,
                                    std::int32_t) noexcept {}
-
-void* __fastcall default_destroy(void* object, void*, std::uint32_t) noexcept {
-  return object;
-}
 
 int __stdcall default_message_box(void* parent, const char* text,
                                   const char* caption,
@@ -91,7 +99,7 @@ DialogSessionDependencies current_dependencies = {
     &default_initialize,
     &default_read_indexed_byte,
     &default_resolve_indexed_value,
-    &default_destroy,
+    &destroy_game_session_45f680,
     &default_message_box,
     reinterpret_cast<void**>(kObjectSlot4b5e84),
     reinterpret_cast<std::uint32_t*>(kValues4b5e08),
@@ -103,6 +111,15 @@ DialogSessionConstructorDependencies current_constructor_dependencies = {
     &default_initialize_render_block,
     &default_allocate_holder,
     &pending_allocation_error_42b540,
+};
+
+DialogSessionClearDependencies current_clear_dependencies = {
+    &default_release_holder,
+};
+
+DialogSessionDestroyDependencies current_destroy_dependencies = {
+    &default_clear_images,
+    &default_free_block,
 };
 
 }  // namespace
@@ -156,6 +173,27 @@ void* __fastcall construct_game_session_45be6d(void* object) noexcept {
   return object;
 }
 
+void __fastcall clear_command_images_45c01b(void* object) noexcept {
+  auto& dependencies = current_clear_dependencies;
+  auto* const base = static_cast<std::uint8_t*>(object);
+  constexpr std::array<std::size_t, 4> offsets = {
+      0x38U, 0x4cU, 0x60U, 0x74U};
+  for (const auto offset : offsets) {
+    dependencies.release_holder(base + offset);
+  }
+}
+
+void* __fastcall destroy_game_session_45f680(
+    void* object, void*, std::uint32_t flags) noexcept {
+  auto& dependencies = current_destroy_dependencies;
+  dependencies.clear_images(object);
+  if ((flags & 1U) != 0U) {
+    dependencies.free_block(static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(object)));
+  }
+  return object;
+}
+
 DialogSessionDependencies& dialog_session_dependencies() noexcept {
   return current_dependencies;
 }
@@ -168,7 +206,7 @@ void reset_dialog_session_dependencies() noexcept {
       &default_initialize,
       &default_read_indexed_byte,
       &default_resolve_indexed_value,
-      &default_destroy,
+      &destroy_game_session_45f680,
       &default_message_box,
       reinterpret_cast<void**>(kObjectSlot4b5e84),
       reinterpret_cast<std::uint32_t*>(kValues4b5e08),
@@ -187,6 +225,27 @@ void reset_dialog_session_constructor_dependencies() noexcept {
       &default_initialize_render_block,
       &default_allocate_holder,
       &pending_allocation_error_42b540,
+  };
+}
+
+DialogSessionClearDependencies& dialog_session_clear_dependencies() noexcept {
+  return current_clear_dependencies;
+}
+
+void reset_dialog_session_clear_dependencies() noexcept {
+  current_clear_dependencies = {
+      &default_release_holder,
+  };
+}
+
+DialogSessionDestroyDependencies& dialog_session_destroy_dependencies() noexcept {
+  return current_destroy_dependencies;
+}
+
+void reset_dialog_session_destroy_dependencies() noexcept {
+  current_destroy_dependencies = {
+      &default_clear_images,
+      &default_free_block,
   };
 }
 

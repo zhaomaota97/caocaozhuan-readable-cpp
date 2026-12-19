@@ -23,6 +23,7 @@ const renderSites = [0x5BEB1, 0x5BEC7, 0x5BEDD, 0x5BEF3,
                      0x5BF09, 0x5BF1F, 0x5BF35, 0x5BF4B];
 const allocateSites = [0x5BF95, 0x5BFB8, 0x5BFDB, 0x5BFFE];
 const errorSites = [0x5BFA3, 0x5BFC6, 0x5BFE9, 0x5C00C];
+const releaseSites = [0x5C028, 0x5C033, 0x5C03E, 0x5C049];
 let currentVector = null;
 let running = false;
 let order = '';
@@ -36,6 +37,7 @@ let allocationSizes = [0, 0, 0, 0];
 let allocationFlags = [0, 0, 0, 0];
 let errorTexts = [0, 0, 0, 0];
 let errorCounts = [0, 0, 0, 0];
+let lifecycleOrder = '';
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function hex8(value) { return (value >>> 0).toString(16).padStart(8, '0'); }
@@ -155,13 +157,34 @@ for (let index = 0; index < errorSites.length; index += 1) {
   keepAlive.push(callback);
   installCall(errorSites[index], callback);
 }
+for (let index = 0; index < releaseSites.length; index += 1) {
+  const callback = new NativeCallback(holder => {
+    lifecycleOrder += 'h' + hex8(objectOffset(holder)) + ';';
+  }, 'void', ['pointer'], 'thiscall');
+  keepAlive.push(callback);
+  installCall(releaseSites[index], callback);
+}
+const destroyClearCallback = new NativeCallback(object => {
+  lifecycleOrder += 'c' + (objectOffset(object) === 0 ? '1' : '0') + ';';
+}, 'void', ['pointer'], 'thiscall');
+const destroyFreeCallback = new NativeCallback(block => {
+  lifecycleOrder += 'f' + (pointerValue(block) === fakeObject.toUInt32()
+                               ? '1' : '0') + ';';
+}, 'void', ['pointer'], 'mscdecl');
+keepAlive.push(destroyClearCallback, destroyFreeCallback);
+installCall(0x5F68A, destroyClearCallback);
+installCall(0x5F69D, destroyFreeCallback);
 
 const construct = new NativeFunction(
     address(0x45BE6D), 'pointer', ['pointer'], 'thiscall');
 const initializeRender = new NativeFunction(
     address(0x4613F3), 'pointer',
     ['pointer', 'uint', 'uint', 'uint', 'uint'], 'thiscall');
-keepAlive.push(construct, initializeRender);
+const clearImages = new NativeFunction(
+    address(0x45C01B), 'void', ['pointer'], 'thiscall');
+const destroySession = new NativeFunction(
+    address(0x45F680), 'pointer', ['pointer', 'uint'], 'thiscall');
+keepAlive.push(construct, initializeRender, clearImages, destroySession);
 
 function renderSnapshot() {
   fill(renderBlock, 0x40);
@@ -170,6 +193,21 @@ function renderSnapshot() {
   return 'name=render-block result=' +
       (pointerValue(result) === renderBlock.toUInt32() ? '1' : '0') +
       ' hash=' + hex8(fnv1a(renderBlock, 0x40));
+}
+
+function lifecycleSnapshot(name, flags) {
+  fill(fakeObject, 0x300);
+  lifecycleOrder = '';
+  let result = true;
+  if (flags === null) {
+    clearImages(fakeObject);
+  } else {
+    result = pointerValue(destroySession(fakeObject, flags >>> 0)) ===
+             fakeObject.toUInt32();
+  }
+  return 'name=' + name + ' result=' + (result ? '1' : '0') +
+      ' order=' + lifecycleOrder +
+      ' hash=' + hex8(fnv1a(fakeObject, 0x300));
 }
 
 function snapshot(vector) {
@@ -204,7 +242,12 @@ function snapshot(vector) {
 Interceptor.attach(address(0x483BC0), {
   onLeave() {
     try {
-      send({rows: [renderSnapshot()].concat(vectors.map(snapshot)), done: true});
+      send({rows: [
+        renderSnapshot(),
+        lifecycleSnapshot('clear-images', null),
+        lifecycleSnapshot('destroy-keep', 0),
+        lifecycleSnapshot('destroy-free', 1),
+      ].concat(vectors.map(snapshot)), done: true});
     } catch (error) {
       send({error: String(error && error.stack || error)});
     }
@@ -338,7 +381,9 @@ def main():
         'cxxProbeSha256': sha256(probe),
         'vectorCount': len(cxx_rows),
         'outputSha256': output_digest,
-        'functions': ['0x0045BE6D', '0x004613F3'],
+        'functions': [
+            '0x0045BE6D', '0x004613F3', '0x0045C01B', '0x0045F680',
+        ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} dialog constructor snapshots match')
   print('output sha256: ' + output_digest)

@@ -29,6 +29,19 @@ int main(int argc, char** argv) {
             << " hash="
             << caocao::test_support::dialog_constructor_hex8(hash_block(block))
             << '\n';
+  caocao::test_support::DialogSessionLifecycleHarness lifecycle;
+  std::cout
+      << caocao::test_support::format_dialog_session_lifecycle_result(
+             "clear-images", lifecycle.run_clear())
+      << '\n';
+  std::cout
+      << caocao::test_support::format_dialog_session_lifecycle_result(
+             "destroy-keep", lifecycle.run_destroy(0U))
+      << '\n';
+  std::cout
+      << caocao::test_support::format_dialog_session_lifecycle_result(
+             "destroy-free", lifecycle.run_destroy(1U))
+      << '\n';
   for (const auto& vector :
        caocao::test_support::load_dialog_session_constructor_vectors(
            argv[1])) {

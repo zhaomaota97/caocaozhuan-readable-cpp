@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand five of 3,035 native functions have passed differential
-snapshots against the shipped executable. The remaining inventory is 2,030
+One thousand seven of 3,035 native functions have passed differential
+snapshots against the shipped executable. The remaining inventory is 2,028
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -386,11 +386,12 @@ resource `0xEC`, the 15 command selectors, `0xFF` skips, the 31-word return
 table, the overlapping secondary word at `0x004B5E44`, and destruction with
 flag 1.
 
-The game-session-constructor suite adds `0x0045BE6D` and `0x004613F3` with seven
-native snapshots. It compares the complete constructor object with guard bytes,
+The game-session-constructor suite adds `0x0045BE6D`, `0x004613F3`,
+`0x0045C01B` and `0x0045F680` with ten native
+snapshots. It compares the complete constructor object with guard bytes,
 four holder offsets and buffer sizes, initialization and allocation order,
 every individual and combined allocation failure, the exact failure-message
-addresses, and the complete render-block output including untouched guard bytes.
+addresses, render-block guard bytes and lifecycle release/free ordering.
 
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.

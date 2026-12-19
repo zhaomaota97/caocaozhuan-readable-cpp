@@ -31,6 +31,8 @@
 | `0x0045E6B3` | Allocate and initialize the `0x214`-byte session, show the native allocation error or open dialog `0xEC`, resolve 15 command bytes into the 31-word return table and destroy the session with flag 1 | `run_game_session_dialog_45e6b3` | `differential-verified` |
 | `0x0045BE6D` | Initialize the four buffer holders and eight render blocks, write the six session sentinel fields and allocate the four global-memory buffers in native order while reporting every failed allocation | `construct_game_session_45be6d` | `differential-verified` |
 | `0x004613F3` | Initialize a render block's first three words and write its count, stride, foreground color, zero field and background color through offset `0x1F` | `initialize_render_block_4613f3` | `differential-verified` |
+| `0x0045C01B` | Release the four global-memory image holders at offsets `0x38`, `0x4C`, `0x60` and `0x74` in native order | `clear_command_images_45c01b` | `differential-verified` |
+| `0x0045F680` | Clear the four command-image holders and free the session object only when flag bit zero is set, returning the original object | `destroy_game_session_45f680` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
 | `0x0044005D` | Return one exactly for action classes 2, 4 and 5 and zero for every other low-byte class | `source_class_gate_44005d` | `differential-verified` |
 | `0x0043B50D` | Resolve the swapped source and target units, apply the source-class and target-marker gate, target mask, strength bands and source/target modifiers without reading the unused action argument | `relation_probability_43b50d` | `differential-verified` |
@@ -1164,3 +1166,7 @@ fixes every dependency to an ordered callback and compares the complete
 flags, all four failure-message addresses, and every success/failure call
 sequence. A direct render-block row compares the complete `0x40`-byte buffer,
 including unchanged guard bytes, against the native initializer.
+
+The same isolated dependency suite also verifies the session lifecycle pair
+`0x0045C01B` and `0x0045F680`. It compares all four holder offsets and their
+release order plus both destruction flag paths.

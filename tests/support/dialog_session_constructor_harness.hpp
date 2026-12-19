@@ -33,6 +33,13 @@ struct DialogSessionConstructorResult {
   std::array<std::uint8_t, 0x300> object{};
 };
 
+struct DialogSessionLifecycleResult {
+  bool result_matches = false;
+  std::string order;
+  std::uint32_t hash = 0;
+  std::array<std::uint8_t, 0x300> object{};
+};
+
 inline std::uint32_t dialog_constructor_hash(
     const std::array<std::uint8_t, 0x300>& bytes) noexcept {
   std::uint32_t hash = 2166136261U;
@@ -104,6 +111,16 @@ inline std::string format_dialog_session_constructor_result(
     stream << dialog_constructor_hex8(result.error_texts[index]) << ':'
            << result.error_count[index];
   }
+  return stream.str();
+}
+
+inline std::string format_dialog_session_lifecycle_result(
+    const std::string& name, const DialogSessionLifecycleResult& result) {
+  std::ostringstream stream;
+  stream << "name=" << name;
+  stream << " result=" << (result.result_matches ? '1' : '0');
+  stream << " order=" << result.order;
+  stream << " hash=" << dialog_constructor_hex8(result.hash);
   return stream.str();
 }
 
@@ -225,6 +242,88 @@ class DialogSessionConstructorHarness {
   std::array<std::uint8_t, 4> allocation_flags_{};
   std::array<std::uint32_t, 4> error_texts_{};
   std::array<std::uint32_t, 4> error_count_{};
+  std::string order_;
+};
+
+class DialogSessionLifecycleHarness {
+ public:
+  DialogSessionLifecycleHarness() {
+    object_.fill(0xa5U);
+    active_ = this;
+  }
+
+  ~DialogSessionLifecycleHarness() {
+    caocao::native::reset_dialog_session_clear_dependencies();
+    caocao::native::reset_dialog_session_destroy_dependencies();
+    active_ = nullptr;
+  }
+
+  DialogSessionLifecycleResult run_clear() {
+    order_.clear();
+    caocao::native::dialog_session_clear_dependencies() = {
+        &release_holder,
+    };
+    caocao::native::clear_command_images_45c01b(object_.data());
+    return output(true);
+  }
+
+  DialogSessionLifecycleResult run_destroy(std::uint32_t flags) {
+    order_.clear();
+    caocao::native::dialog_session_destroy_dependencies() = {
+        &clear_images,
+        &free_block,
+    };
+    void* const result =
+        caocao::native::destroy_game_session_45f680(
+            object_.data(), nullptr, flags);
+    return output(result == object_.data());
+  }
+
+ private:
+  std::uint32_t object_offset(const void* pointer) const noexcept {
+    const auto* byte = static_cast<const std::uint8_t*>(pointer);
+    if (byte < object_.data() ||
+        byte >= object_.data() + static_cast<std::ptrdiff_t>(object_.size())) {
+      return 0xffffffffU;
+    }
+    return static_cast<std::uint32_t>(byte - object_.data());
+  }
+
+  static void __fastcall release_holder(void* holder) noexcept {
+    auto& self = *active_;
+    self.order_ += 'h';
+    self.order_ += dialog_constructor_hex8(self.object_offset(holder));
+    self.order_ += ';';
+  }
+
+  static void __fastcall clear_images(void* object) noexcept {
+    auto& self = *active_;
+    self.order_ += 'c';
+    self.order_ += self.object_offset(object) == 0U ? '1' : '0';
+    self.order_ += ';';
+  }
+
+  static void __cdecl free_block(std::uint32_t block) noexcept {
+    auto& self = *active_;
+    self.order_ += 'f';
+    self.order_ += block == static_cast<std::uint32_t>(
+                                  reinterpret_cast<std::uintptr_t>(
+                                      self.object_.data()))
+                       ? '1' : '0';
+    self.order_ += ';';
+  }
+
+  DialogSessionLifecycleResult output(bool result_matches) const {
+    DialogSessionLifecycleResult result;
+    result.result_matches = result_matches;
+    result.order = order_;
+    result.hash = dialog_constructor_hash(object_);
+    result.object = object_;
+    return result;
+  }
+
+  inline static DialogSessionLifecycleHarness* active_ = nullptr;
+  std::array<std::uint8_t, 0x300> object_{};
   std::string order_;
 };
 

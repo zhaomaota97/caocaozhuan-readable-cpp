@@ -3,13 +3,20 @@
 #include <array>
 #include <cstdlib>
 #include <cstring>
+#include <iostream>
 #include <string>
 
 namespace {
 
-void require(bool condition) {
-  if (!condition) std::abort();
+void require_impl(bool condition, const char* expression, int line) {
+  if (!condition) {
+    std::cerr << "requirement failed at line " << line << ": "
+              << expression << '\n';
+    std::abort();
+  }
 }
+
+#define require(...) require_impl((__VA_ARGS__), #__VA_ARGS__, __LINE__)
 
 std::string expected_order(std::uint32_t failure_mask) {
   std::string order;
@@ -115,10 +122,31 @@ void test_render_block() {
   }
 }
 
+void test_lifecycle() {
+  caocao::test_support::DialogSessionLifecycleHarness harness;
+  const auto clear = harness.run_clear();
+  require(clear.result_matches);
+  require(clear.order ==
+          "h00000038;h0000004c;h00000060;h00000074;");
+  for (const auto byte : clear.object) require(byte == 0xa5U);
+
+  const auto keep = harness.run_destroy(0U);
+  require(keep.result_matches);
+  require(keep.order == "c1;");
+  for (const auto byte : keep.object) require(byte == 0xa5U);
+
+  const auto destroy = harness.run_destroy(1U);
+  require(destroy.result_matches);
+  require(destroy.order == "c1;f1;");
+  for (const auto byte : destroy.object) require(byte == 0xa5U);
+
+}
+
 }  // namespace
 
 int main() {
   test_constructor();
   test_render_block();
+  test_lifecycle();
   return 0;
 }
