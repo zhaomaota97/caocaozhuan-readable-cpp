@@ -327,6 +327,8 @@
 | `0x004265AE` | Resolve the fixed map overlay and fill its complete `0x960`-byte region with the requested byte | `fill_cursor_overlay_4265ae` | `differential-verified` |
 | `0x004265E0` | Resolve a row-strided map overlay slice and fill an unsigned-width and unsigned-height rectangle with the requested byte | `fill_cursor_overlay_rectangle_4265e0` | `differential-verified` |
 | `0x0042666A` | Convert the live client cursor to an unsigned map column and row, reject rows outside two through `0x1B` and columns from `0x50`, then read the tile byte | `cursor_tile_value_42666a` | `differential-verified` |
+| `0x004266ED` | Copy the complete map overlay to the fixed backup buffer, then clear the overlay through the native fill path | `save_and_clear_cursor_overlay_4266ed` | `differential-verified` |
+| `0x00426728` | Copy the complete fixed backup buffer back into the map overlay | `restore_cursor_overlay_426728` | `differential-verified` |
 | `0x00426780` | Initialize selector entry storage and register the fixed reverse-destruction callback | `initialize_selector_entries_and_register_exit_426780` | `differential-verified` |
 | `0x0042678F` | Invoke the native forward range constructor with the fixed literal arguments `0xE` and `0x8` and first-word clearing constructor | `initialize_selector_entries_42678f` | `differential-verified` |
 | `0x004267BE` | Invoke the native reverse range destructor with the fixed literal arguments `0xE` and `0x8` and no-op destructor | `destroy_selector_entries_4267be` | `differential-verified` |
@@ -1281,7 +1283,7 @@ that loop, while `0x00425BA0` and `0x0041EFAF` supply fixed holders
 return is always 24, not the last `DestroyCursor` result, even when the
 intercepted Win32 return values differ.
 
-Ten mouse-input functions are differential-verified with fifty native
+Twelve mouse-input functions are differential-verified with fifty-four native
 traces. `0x00426066` and `0x0042608C` guard system cursor visibility with the
 tracker visibility word at offset `8`. `0x004260B2` records the identifier,
 queried cursor point and packed message coordinates before applying the exact
@@ -1296,6 +1298,9 @@ loop semantics. `0x0042666A` converts the live cursor through two separate
 client-point refreshes, keeps the native unsigned column and row bounds and
 reads the selected overlay byte. The suite compares complete tracker and overlay
 buffers, returned offsets and every intercepted call in order.
+`0x004266ED` and `0x00426728` also verify the fixed `0x960`-byte overlay backup
+save, clear and restore sequence, including source/destination direction and
+the final hashes of both buffers.
 
 The start-dialog flow `0x0041BF67` is differential-verified with seven native
 snapshots. It preserves the fixed container extent, byte clear, module and

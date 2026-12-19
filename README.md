@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand one hundred ninety-one of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,844
+One thousand one hundred ninety-three of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,842
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -108,14 +108,15 @@ entry initializer passes literal range arguments `0xE` and `0x8`; the recovered
 C++ preserves that exact call and does not reinterpret them as fourteen
 eight-byte objects, which would produce a different final memory layout.
 
-The mouse-input suite adds ten differential-verified functions with 50 native
+The mouse-input suite adds twelve differential-verified functions with 54 native
 traces. It covers cursor visibility state, both left and right button
 transition words, captured and packed coordinates, client-to-screen positioning,
 active-window matching, indexed cursor-table selection, client-boundary checks
 the native interaction-state priority order, cursor-to-map-cell translation and
-the complete 80-by-30 overlay buffer. Each trace compares the complete
-`0x40`-byte tracker object, returned position offset, buffer hashes and ordered
-intercepted message-pump, Win32, container-access and fill calls.
+the complete 80-by-30 overlay buffer, including its fixed backup save and restore
+path. Each trace compares the complete `0x40`-byte tracker object, returned
+position offset, tracker, overlay and backup hashes and ordered intercepted
+message-pump, Win32, container, copy and fill calls.
 
 The bitmap-surface suite extends the original reconstruction to twenty-nine
 differential-verified functions with 152 native snapshots. It covers raw

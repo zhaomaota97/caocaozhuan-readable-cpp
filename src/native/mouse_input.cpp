@@ -3,6 +3,7 @@
 #include <caocao/native/cursor_lifecycle.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/input_queue.hpp>
+#include <caocao/native/memory_copy.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #ifndef NOMINMAX
@@ -55,6 +56,11 @@ std::uint8_t* __cdecl system_cursor_tile(
       container_extent_pointer_47fa40(container, offset, first_index, count));
 }
 
+std::uint8_t* __cdecl system_cursor_overlay_backup() noexcept {
+  return reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(0x004ac748U));
+}
+
 MouseInputDependencies dependencies = {
     &system_show_cursor,
     &system_set_cursor_position,
@@ -63,6 +69,8 @@ MouseInputDependencies dependencies = {
     &pump_window_message_47eac4,
     &system_cursor_tile,
     &fill_u32_47fd13,
+    &system_cursor_overlay_backup,
+    &copy_bytes_47fcfd,
 };
 
 }  // namespace
@@ -75,7 +83,8 @@ void reset_mouse_input_dependencies() noexcept {
   dependencies = {&system_show_cursor, &system_set_cursor_position,
                   &system_set_cursor, &system_get_client_rectangle,
                   &pump_window_message_47eac4, &system_cursor_tile,
-                  &fill_u32_47fd13};
+                  &fill_u32_47fd13, &system_cursor_overlay_backup,
+                  &copy_bytes_47fcfd};
 }
 
 void __fastcall show_tracker_cursor_426066(void* object) noexcept {
@@ -268,6 +277,24 @@ void __fastcall fill_cursor_overlay_rectangle_4265e0(
     }
     output += 0x50U - width;
   }
+}
+
+void __fastcall save_and_clear_cursor_overlay_4266ed(void* object) noexcept {
+  auto* overlay = mouse_input_dependencies().cursor_tile(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4c8U)),
+      0x30d40U, 0, 4);
+  auto* backup = mouse_input_dependencies().cursor_overlay_backup();
+  mouse_input_dependencies().copy_bytes(overlay, backup, 0x960U);
+  fill_cursor_overlay_4265ae(object, 0);
+}
+
+void __fastcall restore_cursor_overlay_426728(void* object) noexcept {
+  (void)object;
+  auto* overlay = mouse_input_dependencies().cursor_tile(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4c8U)),
+      0x30d40U, 0, 4);
+  auto* backup = mouse_input_dependencies().cursor_overlay_backup();
+  mouse_input_dependencies().copy_bytes(backup, overlay, 0x960U);
 }
 
 }  // namespace caocao::native

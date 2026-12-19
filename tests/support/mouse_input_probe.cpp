@@ -25,6 +25,7 @@ struct Vector {
 std::string events;
 std::array<void*, 24> cursor_table{};
 std::array<std::uint8_t, 0x960> cursor_tile_bytes{};
+std::array<std::uint8_t, 0x960> cursor_overlay_backup_bytes{};
 
 std::uint32_t parse_hex(const std::string& value) {
   return static_cast<std::uint32_t>(std::stoul(value, nullptr, 0));
@@ -160,6 +161,26 @@ void __cdecl probe_fill_bytes(
                hex32(fnv1a(output, count)));
 }
 
+std::uint8_t* __cdecl probe_cursor_overlay_backup() noexcept {
+  return cursor_overlay_backup_bytes.data();
+}
+
+void __cdecl probe_copy_bytes(
+    const void* source, void* destination, std::uint32_t count) noexcept {
+  auto* source_bytes = static_cast<const std::uint8_t*>(source);
+  auto* destination_bytes = static_cast<std::uint8_t*>(destination);
+  const auto source_name = source_bytes == cursor_tile_bytes.data()
+      ? "overlay" : source_bytes == cursor_overlay_backup_bytes.data()
+      ? "backup" : "other";
+  const auto destination_name = destination_bytes == cursor_tile_bytes.data()
+      ? "overlay" : destination_bytes == cursor_overlay_backup_bytes.data()
+      ? "backup" : "other";
+  std::memmove(destination, source, count);
+  append_event("copy:" + std::string(source_name) + ":" +
+               destination_name + ":" + hex32(count) + ":" +
+               hex32(fnv1a(destination_bytes, count)));
+}
+
 void* __stdcall probe_set_cursor(void* cursor) noexcept {
   append_event("setcursor:" + hex32(static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(cursor))));
@@ -200,6 +221,8 @@ std::string run_vector(const Vector& vector) {
       &probe_pump_window_message,
       &probe_cursor_tile,
       &probe_fill_bytes,
+      &probe_cursor_overlay_backup,
+      &probe_copy_bytes,
   };
   set_get_cursor_position_entry(&probe_get_cursor_position_for_current);
   set_screen_to_client_entry(&probe_screen_to_client);
@@ -210,6 +233,11 @@ std::string run_vector(const Vector& vector) {
   for (std::size_t index = 0; index < object.size(); ++index) {
     object[index] = static_cast<std::uint8_t>(
         index * 19U + 5U + vector.variant * 31U);
+  }
+  for (std::size_t index = 0; index < cursor_overlay_backup_bytes.size();
+       ++index) {
+    cursor_overlay_backup_bytes[index] = static_cast<std::uint8_t>(
+        index * 23U + 0x31U + vector.variant * 29U);
   }
 
   if (vector.function == 0x00426066U || vector.function == 0x0042608CU) {
@@ -303,12 +331,23 @@ std::string run_vector(const Vector& vector) {
     fill_cursor_overlay_rectangle_4265e0(
         object.data(), x, y, width, height,
         static_cast<std::uint8_t>(0x80U + vector.variant * 9U));
+  } else if (vector.function == 0x004266EDU) {
+    save_and_clear_cursor_overlay_4266ed(object.data());
+  } else if (vector.function == 0x00426728U) {
+    restore_cursor_overlay_426728(object.data());
   }
 
   if (vector.function == 0x004265AEU ||
       vector.function == 0x004265E0U) {
     append_event("buffer:" + hex32(fnv1a(
         cursor_tile_bytes.data(), cursor_tile_bytes.size())));
+  } else if (vector.function == 0x004266EDU ||
+             vector.function == 0x00426728U) {
+    append_event("overlay:" + hex32(fnv1a(
+        cursor_tile_bytes.data(), cursor_tile_bytes.size())) +
+        ":backup:" + hex32(fnv1a(
+            cursor_overlay_backup_bytes.data(),
+            cursor_overlay_backup_bytes.size())));
   }
 
   return std::string("case=") + vector.name +

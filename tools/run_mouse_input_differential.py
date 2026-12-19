@@ -19,6 +19,7 @@ const keepAlive = [];
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 let currentVector = null;
 let events = '';
+let backupBuffer = null;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function hex32(value) {
@@ -173,8 +174,26 @@ Interceptor.attach(address(0x47fd13), {
     this.value = args[2].toUInt32();
   },
   onLeave() {
-    appendEvent('fill:' + hex32(this.count) + ':' + hex32(this.value) +
+    const filledValue = this.count === 0 ? 0 : this.output.readU8();
+    appendEvent('fill:' + hex32(this.count) + ':' + hex32(filledValue) +
                 ':' + hex32(fnv1a(this.output, this.count)));
+  }
+});
+
+Interceptor.attach(address(0x47fcfd), {
+  onEnter(args) {
+    this.source = args[0];
+    this.destination = args[1];
+    this.count = args[2].toUInt32();
+  },
+  onLeave() {
+    const sourceName = this.source.equals(lastTileBuffer) ? 'overlay' :
+        this.source.equals(backupBuffer) ? 'backup' : 'other';
+    const destinationName = this.destination.equals(lastTileBuffer) ? 'overlay' :
+        this.destination.equals(backupBuffer) ? 'backup' : 'other';
+    appendEvent('copy:' + sourceName + ':' + destinationName + ':' +
+                hex32(this.count) + ':' +
+                hex32(fnv1a(this.destination, this.count)));
   }
 });
 
@@ -210,6 +229,10 @@ for (const vector of vectors) {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void',
         ['pointer', 'uint', 'uint', 'uint', 'uint', 'uchar'], 'thiscall');
+  } else if (vector.function === 0x004266ed ||
+             vector.function === 0x00426728) {
+    functions[vector.function] = new NativeFunction(
+        address(vector.function), 'void', ['pointer'], 'thiscall');
   } else {
     functions[vector.function] = new NativeFunction(
         address(vector.function), 'void',
@@ -240,6 +263,11 @@ function run(vector) {
   const object = Memory.alloc(0x40);
   const point = Memory.alloc(8);
   seedObject(object, vector.variant);
+  backupBuffer = address(0x4ac748);
+  for (let index = 0; index < 0x960; index += 1) {
+    backupBuffer.add(index).writeU8(
+        (index * 23 + 0x31 + vector.variant * 29) & 0xff);
+  }
   for (let index = 0; index < 24; index += 1) {
     cursorTable.add(index * 4).writeU32(
         (0x70000000 + index * 0x100 + vector.variant) >>> 0);
@@ -284,6 +312,9 @@ function run(vector) {
   } else if (vector.function === 0x004265ae ||
              vector.function === 0x004265e0) {
     lastTileBuffer = null;
+  } else if (vector.function === 0x004266ed ||
+             vector.function === 0x00426728) {
+    lastTileBuffer = null;
   }
 
   let result = 0;
@@ -325,11 +356,18 @@ function run(vector) {
     if (vector.variant === 3) height = 0;
     functions[vector.function](
         object, x, y, width, height, (0x80 + vector.variant * 9) & 0xff);
+  } else if (vector.function === 0x004266ed ||
+             vector.function === 0x00426728) {
+    functions[vector.function](object);
   }
 
   if (vector.function === 0x004265ae ||
       vector.function === 0x004265e0) {
     appendEvent('buffer:' + hex32(fnv1a(lastTileBuffer, 0x960)));
+  } else if (vector.function === 0x004266ed ||
+             vector.function === 0x00426728) {
+    appendEvent('overlay:' + hex32(fnv1a(lastTileBuffer, 0x960)) +
+                ':backup:' + hex32(fnv1a(backupBuffer, 0x960)));
   }
 
   return 'case=' + vector.name +
@@ -461,7 +499,7 @@ def main():
         'functions': ['0x00426066', '0x0042608C', '0x004260B2',
                       '0x00426241', '0x004262E3', '0x004263C5',
                       '0x004264C1', '0x004265AE', '0x004265E0',
-                      '0x0042666A'],
+                      '0x0042666A', '0x004266ED', '0x00426728'],
     }, indent=2) + chr(10), encoding='utf-8')
   print(f'PASS: {len(vectors)} mouse input traces match')
   print('output sha256: ' + output_digest)

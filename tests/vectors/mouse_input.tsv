@@ -49,3 +49,7 @@ fill-rectangle-one	0x004265E0	0
 fill-rectangle-region	0x004265E0	1
 fill-rectangle-zero-width	0x004265E0	2
 fill-rectangle-zero-height	0x004265E0	3
+overlay-save-clear-a	0x004266ED	0
+overlay-save-clear-b	0x004266ED	1
+overlay-restore-a	0x00426728	0
+overlay-restore-b	0x00426728	1

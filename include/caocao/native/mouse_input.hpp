@@ -18,6 +18,9 @@ using CursorTileEntry = std::uint8_t*(__cdecl*)(
     std::uint32_t count) noexcept;
 using FillBytesEntry = void(__cdecl*)(
     std::uint8_t* output, std::uint32_t count, std::uint32_t value) noexcept;
+using CursorOverlayBackupEntry = std::uint8_t*(__cdecl*)() noexcept;
+using CopyBytesEntry = void(__cdecl*)(
+    const void* source, void* destination, std::uint32_t count) noexcept;
 
 struct MouseInputDependencies {
   ShowCursorEntry show_cursor;
@@ -27,6 +30,8 @@ struct MouseInputDependencies {
   PumpWindowMessageEntry pump_window_message;
   CursorTileEntry cursor_tile;
   FillBytesEntry fill_bytes;
+  CursorOverlayBackupEntry cursor_overlay_backup;
+  CopyBytesEntry copy_bytes;
 };
 
 MouseInputDependencies& mouse_input_dependencies() noexcept;
@@ -51,5 +56,7 @@ void __fastcall fill_cursor_overlay_4265ae(
 void __fastcall fill_cursor_overlay_rectangle_4265e0(
     void* object, std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height, std::uint8_t value) noexcept;
+void __fastcall save_and_clear_cursor_overlay_4266ed(void* object) noexcept;
+void __fastcall restore_cursor_overlay_426728(void* object) noexcept;
 
 }  // namespace caocao::native
