@@ -890,3 +890,9 @@ returned action byte plus the ordered `0x47FA40` container access. Coverage
 includes first and last cells, non-square maps, zero dimensions, the `0xFF`
 out-of-range sentinel, high-bit input truncation, both `0x00` and `0xFF` map
 bytes, and exact width/height boundaries for 16x16 maps.
+
+The action-eligibility suite passes 20 native differential vectors for
+`0x4390EF`. It verifies the two validation short-circuit paths, action-state
+table indexing, unit-record indexing, the opposite-allegiance requirement for
+state zero, the matching-allegiance requirement for state one, and the
+validate-only behavior of every other state value.

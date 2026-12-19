@@ -775,3 +775,16 @@ python tools\run_tile_lookup_differential.py `
   --cxx-probe build-win32\Release\tile_lookup_probe.exe `
   --output verification\tile-lookup.json
 ```
+
+The action-eligibility suite isolates `0x004390EF` with twenty vectors. It
+replaces both validation stages, the `0x00425AB0` action-state accessor and
+the `0x00406710` allegiance predicate, then compares the final eligibility
+result and the complete ordered call trace:
+
+```powershell
+python tools\run_action_eligibility_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_eligibility_probe.exe `
+  --output verification\action-eligibility.json
+```
