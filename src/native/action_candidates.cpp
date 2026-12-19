@@ -3,6 +3,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/startup_heap.hpp>
+#include <caocao/native/tile_lookup.hpp>
 
 namespace caocao::native {
 namespace {
@@ -310,8 +311,7 @@ const std::uint8_t* __cdecl default_neighbor_coordinates(
 
 std::uint8_t __cdecl default_tile_occupant(
     const std::uint8_t* position) noexcept {
-  return reinterpret_cast<ActionCandidateTileOccupantEntry>(
-      static_cast<std::uintptr_t>(0x00435884U))(position);
+  return action_occupant_at_tile_435884(position);
 }
 
 bool __cdecl default_record_is_first_group(const void* record) noexcept {

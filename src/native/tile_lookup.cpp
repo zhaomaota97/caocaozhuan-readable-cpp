@@ -9,6 +9,7 @@ constexpr std::uintptr_t kMapWidth = 0x004B422CU;
 constexpr std::uintptr_t kMapHeight = 0x004B422DU;
 constexpr std::uintptr_t kMapContainer = 0x004AEB38U;
 constexpr std::uint32_t kMapHeaderSize = 0x640U;
+constexpr std::uint32_t kOccupantTableOffset = 0xC80U;
 
 std::uint8_t default_width() noexcept {
   return *reinterpret_cast<const std::uint8_t*>(kMapWidth);
@@ -23,10 +24,16 @@ std::uintptr_t default_map_base() noexcept {
       reinterpret_cast<void*>(kMapContainer), 0, 0, 4));
 }
 
+std::uintptr_t default_occupant_map_base() noexcept {
+  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+      reinterpret_cast<void*>(kMapContainer), kOccupantTableOffset, 0, 4));
+}
+
 constexpr TileLookupDependencies kDefaultDependencies = {
     &default_width,
     &default_height,
     &default_map_base,
+    &default_occupant_map_base,
 };
 
 TileLookupDependencies dependencies = kDefaultDependencies;
@@ -55,6 +62,23 @@ std::uint8_t __cdecl action_code_at_tile_435991(
       static_cast<std::uint32_t>(y) * static_cast<std::uint32_t>(width);
   const auto address = hooks.map_base() + kMapHeaderSize + linear_index;
   return *reinterpret_cast<const std::uint8_t*>(address);
+}
+
+std::uint8_t __cdecl action_occupant_at_tile_435884(
+    const std::uint8_t* coordinates) noexcept {
+  auto& hooks = tile_lookup_dependencies();
+  const auto width = hooks.width();
+  const auto x = coordinates[0];
+  const auto height = hooks.height();
+  const auto y = coordinates[1];
+  if (x >= width || y >= height) return 0xFFU;
+
+  const auto linear_index =
+      static_cast<std::uint32_t>(x) +
+      static_cast<std::uint32_t>(y) * static_cast<std::uint32_t>(width);
+  const auto address = hooks.occupant_map_base() + linear_index;
+  const auto value = *reinterpret_cast<const std::uint8_t*>(address);
+  return value > 0x72U ? 0xFFU : value;
 }
 
 }  // namespace caocao::native

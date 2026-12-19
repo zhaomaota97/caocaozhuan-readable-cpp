@@ -14,7 +14,8 @@ namespace tile_lookup_test_support {
 namespace detail {
 
 constexpr std::uint32_t kMapHeaderSize = 0x640U;
-constexpr std::uint32_t kMapBufferSize = kMapHeaderSize + 0x10000U;
+constexpr std::uint32_t kOccupantTableOffset = 0xC80U;
+constexpr std::uint32_t kMapBufferSize = kOccupantTableOffset + 0x10000U;
 
 struct Vector {
   std::string name;
@@ -24,6 +25,8 @@ struct Vector {
   std::uint32_t height = 0;
   std::uint32_t map_value = 0;
   std::uint32_t expected = 0;
+  std::uint32_t occupant_map_value = 0;
+  std::uint32_t occupant_expected = 0;
 };
 
 struct State {
@@ -66,13 +69,14 @@ inline std::vector<Vector> load_vectors(const char* path) {
   while (std::getline(stream, line)) {
     if (line.empty()) continue;
     const auto fields = split(line, '\t');
-    if (fields.size() != 7) {
+    if (fields.size() != 9) {
       throw std::runtime_error("malformed tile-lookup vector row: " + line);
     }
     vectors.push_back({
         fields[0], parse_number(fields[1]), parse_number(fields[2]),
         parse_number(fields[3]), parse_number(fields[4]),
-        parse_number(fields[5]), parse_number(fields[6])});
+        parse_number(fields[5]), parse_number(fields[6]),
+        parse_number(fields[7]), parse_number(fields[8])});
   }
   return vectors;
 }
@@ -99,8 +103,14 @@ inline std::uint8_t hook_height() noexcept {
 }
 
 inline std::uintptr_t hook_map_base() noexcept {
-  event("mapbase");
+  event("mapbase0");
   return reinterpret_cast<std::uintptr_t>(active->map.data());
+}
+
+inline std::uintptr_t hook_occupant_map_base() noexcept {
+  event("mapbase-c80");
+  return reinterpret_cast<std::uintptr_t>(
+      active->map.data() + kOccupantTableOffset);
 }
 
 inline void install_dependencies() {
@@ -109,6 +119,7 @@ inline void install_dependencies() {
   hooks.width = &hook_width;
   hooks.height = &hook_height;
   hooks.map_base = &hook_map_base;
+  hooks.occupant_map_base = &hook_occupant_map_base;
 }
 
 }  // namespace detail
@@ -123,16 +134,21 @@ inline std::string run(const detail::Vector& vector) {
   const auto x = static_cast<std::uint8_t>(vector.x);
   const auto y = static_cast<std::uint8_t>(vector.y);
   if (x < width && y < height) {
-    const auto offset = detail::kMapHeaderSize +
+    const auto linear_index =
         static_cast<std::uint32_t>(x) +
         static_cast<std::uint32_t>(y) * static_cast<std::uint32_t>(width);
-    state.map[offset] = static_cast<std::uint8_t>(vector.map_value);
+    state.map[detail::kMapHeaderSize + linear_index] =
+        static_cast<std::uint8_t>(vector.map_value);
+    state.map[detail::kOccupantTableOffset + linear_index] =
+        static_cast<std::uint8_t>(vector.occupant_map_value);
   }
   detail::install_dependencies();
   const std::uint8_t coordinates[2] = {x, y};
   const auto result = action_code_at_tile_435991(coordinates);
+  const auto occupant = action_occupant_at_tile_435884(coordinates);
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << detail::hex8(result)
+         << " occupant=" << detail::hex8(occupant)
          << " events=" << state.events.str();
   detail::active = nullptr;
   reset_tile_lookup_dependencies();

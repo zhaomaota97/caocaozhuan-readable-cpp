@@ -15,7 +15,10 @@ int main() {
       const auto output = tile_lookup_test_support::run(vector);
       const auto expected = "result=" +
           tile_lookup_test_support::detail::hex8(vector.expected);
-      if (output.find(expected) == std::string::npos) {
+      const auto occupant_expected = " occupant=" +
+          tile_lookup_test_support::detail::hex8(vector.occupant_expected);
+      if (output.find(expected) == std::string::npos ||
+          output.find(occupant_expected) == std::string::npos) {
         std::cerr << "tile-lookup mismatch: " << output << '\n';
         return 1;
       }

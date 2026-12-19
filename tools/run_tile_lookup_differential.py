@@ -30,16 +30,19 @@ function event(text) {
   events += text + '/';
 }
 
-const mapContainer = Memory.alloc(0x10640);
+const mapContainer = Memory.alloc(0x10c80);
 keepAlive.push(Interceptor.attach(address(0x47fa40), {
-  onEnter() {
-    event('mapbase');
+  onEnter(args) {
+    event(args[0].toUInt32() === 0 ? 'mapbase0' : 'mapbase-c80');
   },
 }));
 
 const tileLookup = new NativeFunction(
     address(0x435991), 'int', ['pointer'], 'mscdecl');
 keepAlive.push(tileLookup);
+const occupantLookup = new NativeFunction(
+    address(0x435884), 'int', ['pointer'], 'mscdecl');
+keepAlive.push(occupantLookup);
 const coordinates = Memory.alloc(2);
 
 function snapshot(vector) {
@@ -48,7 +51,7 @@ function snapshot(vector) {
   address(0x4aeb38).add(0x04).writeU32(0x10000);
   address(0x4aeb38).add(0x0c).writePointer(mapContainer);
   address(0x4aeb38).add(0x10).writeU8(4);
-  const mapBytes = new Uint8Array(0x10640);
+  const mapBytes = new Uint8Array(0x10c80);
   mapBytes.fill(0xa5);
   mapContainer.writeByteArray(mapBytes);
   address(0x4b422c).writeU8(vector.width & 0xff);
@@ -58,13 +61,18 @@ function snapshot(vector) {
   const width = vector.width & 0xff;
   const height = vector.height & 0xff;
   if (x < width && y < height) {
-    const offset = 0x640 + x + y * width;
-    mapContainer.add(offset).writeU8(vector.mapValue & 0xff);
+    const linearIndex = x + y * width;
+    mapContainer.add(0x640 + linearIndex).writeU8(
+        vector.mapValue & 0xff);
+    mapContainer.add(0xc80 + linearIndex).writeU8(
+        vector.occupantMapValue & 0xff);
   }
   coordinates.add(0).writeU8(x);
   coordinates.add(1).writeU8(y);
   const result = tileLookup(coordinates) & 0xff;
+  const occupant = occupantLookup(coordinates) & 0xff;
   return 'name=' + vector.name + ' result=' + hex8(result) +
+      ' occupant=' + hex8(occupant) +
       ' events=' + events;
 }
 
@@ -97,6 +105,8 @@ def load_vectors(path):
           'height': parse_number(row['height']),
           'mapValue': parse_number(row['map_value']),
           'expected': parse_number(row['expected']),
+          'occupantMapValue': parse_number(row['occupant_map_value']),
+          'occupantExpected': parse_number(row['occupant_expected']),
       })
   if not rows:
     raise ValueError('tile-lookup vector file is empty')
@@ -211,7 +221,7 @@ def main():
       'cxxProbeSha256': sha256(probe),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
-      'functions': ['0x00435991'],
+    'functions': ['0x00435991', '0x00435884'],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -763,10 +763,12 @@ python tools\run_window_layout_differential.py `
   --output verification\window-layout.json
 ```
 
-The tile-lookup suite isolates `0x00435991` with eighteen vectors. It builds
-the native `0x004AEB38` map container with a `0x640`-byte header and compares
-the returned map byte, the unsigned-dimension rejection sentinel and the
-ordered `0x0047FA40` container access:
+The tile-lookup suite isolates `0x00435991` and `0x00435884` with twenty-one
+vectors. It builds the native `0x004AEB38` map container and proves that the
+action table begins after the `0x640` header while the occupant table uses the
+separate `0x0C80` container offset. It compares both returned bytes, the
+unsigned-dimension rejection sentinel, the `0x72`/`0x73` occupant threshold and
+the ordered `0x0047FA40` container accesses:
 
 ```powershell
 python tools\run_tile_lookup_differential.py `

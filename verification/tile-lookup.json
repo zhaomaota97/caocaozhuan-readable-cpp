@@ -3,10 +3,11 @@
   "suite": "tile-lookup",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "0b9ae5b3859a7f7007561a9f6104399c72032c9bb65e642e0efab651f408cc65",
-  "vectorCount": 18,
-  "outputSha256": "118bd57710f0a421bcd75385f7aae810ab5d79a45ab5a18bdbd231bc5ff954a2",
+  "cxxProbeSha256": "24c689118391d23c20d1a71d34b7e922be376b8158ea7d42e552ac46a3566d94",
+  "vectorCount": 21,
+  "outputSha256": "be46243e2d62a37839469702677d35c291dcce58e579b66487b10e1355ae5812",
   "functions": [
-    "0x00435991"
+    "0x00435991",
+    "0x00435884"
   ]
 }
