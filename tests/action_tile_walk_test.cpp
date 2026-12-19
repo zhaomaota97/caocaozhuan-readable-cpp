@@ -233,6 +233,35 @@ bool test_diagonal_neighbors() {
   return expect(state.events.str() == expected, "diagonal order");
 }
 
+bool test_entire_map() {
+  State state;
+  state.width = 3;
+  state.height = 2;
+  install(state);
+  action_write_entire_map_437ce9(7, 0x101U, 0x100U);
+  const std::string expected =
+      "range-call:0:0:7:1:0/"
+      "range-call:1:0:7:1:0/"
+      "range-call:2:0:7:1:0/"
+      "range-call:0:1:7:1:0/"
+      "range-call:1:1:7:1:0/"
+      "range-call:2:1:7:1:0/";
+  if (!expect(state.events.str() == expected, "entire map order"))
+    return false;
+
+  state.events.str("");
+  state.width = 0;
+  action_write_entire_map_437ce9(7, 0, 0);
+  if (!expect(state.events.str().empty(), "zero width"))
+    return false;
+
+  state.events.str("");
+  state.width = 2;
+  state.height = 0;
+  action_write_entire_map_437ce9(7, 0, 0);
+  return expect(state.events.str().empty(), "zero height");
+}
+
 void print_probe_row(const char* name, std::uint8_t result,
                      const State& state) {
   std::cout << "name=" << name << " result="
@@ -319,6 +348,20 @@ int run_probe() {
   install(state);
   action_write_diagonal_neighbors_437c7a(origin, 0, 0, 6);
   print_probe_row("diagonal", 0, state);
+
+  state = State{};
+  state.width = 3;
+  state.height = 2;
+  install(state);
+  action_write_entire_map_437ce9(7, 0x101U, 0x100U);
+  print_probe_row("sweep", 0, state);
+
+  state = State{};
+  state.width = 0;
+  state.height = 0;
+  install(state);
+  action_write_entire_map_437ce9(7, 0x101U, 0x100U);
+  print_probe_row("sweep_empty", 0, state);
   return 0;
 }
 
@@ -329,7 +372,8 @@ int main(int argc, char** argv) {
     return run_probe();
   }
   const bool passed =
-      test_range_tile() && test_direct_neighbors() && test_diagonal_neighbors();
+      test_range_tile() && test_direct_neighbors() &&
+      test_diagonal_neighbors() && test_entire_map();
   reset_action_tile_walk_dependencies();
   active = nullptr;
   return passed ? 0 : 1;

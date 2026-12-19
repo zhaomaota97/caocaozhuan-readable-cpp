@@ -114,8 +114,10 @@ function flushBlocked() {
 }
 
 const occupantEntry = new NativeCallback(position => {
-  flushRange();
-  event('occupant:' + position.readU8() + ':' + position.add(1).readU8());
+  if (current !== null && current.function === 'range') {
+    flushRange();
+    event('occupant:' + position.readU8() + ':' + position.add(1).readU8());
+  }
   return current.occupant;
 }, 'uint', ['pointer'], 'mscdecl');
 
@@ -141,14 +143,6 @@ const neighborEntry = new NativeCallback((position, direction) => {
   return output;
 }, 'pointer', ['pointer', 'uint'], 'mscdecl');
 
-const rangeWrapperEntry = new NativeCallback(
-    (x, y, marker, flags, blocked) => {
-      x &= 0xff; y &= 0xff; marker &= 0xff; flags &= 0xff; blocked &= 0xff;
-      event('range-call:' + x + ':' + y + ':' + marker + ':' + flags + ':' + blocked);
-      return 0;
-    }, 'uint',
-    ['uint', 'uint', 'uint', 'uint', 'uint'], 'mscdecl');
-
 const replacements = [
   [0x47fa40, makeReplacement(containerEntry, 3, true, true)],
   [0x406710, makeReplacement(groupEntry, 0, true, true)],
@@ -161,15 +155,27 @@ for (const [rva, replacement] of replacements) {
   Interceptor.replace(address(rva), replacement);
 }
 
-const rangeStub = makeReplacement(rangeWrapperEntry, 5, false, false);
-keepAlive.push(rangeStub);
+Interceptor.attach(address(0x437a04), {
+  onEnter(args) {
+    if (current === null || current.function === 'range')
+      return;
+    const x = args[0].toUInt32() & 0xff;
+    const y = args[1].toUInt32() & 0xff;
+    const marker = args[2].toUInt32() & 0xff;
+    const flags = args[3].toUInt32() & 0xff;
+    const blocked = args[4].toUInt32() & 0xff;
+    event('range-call:' + x + ':' + y + ':' + marker + ':' + flags + ':' + blocked);
+  }
+});
 const rangeFunction = new NativeFunction(
     address(0x437a04), 'uint', ['uint', 'uint', 'uint', 'uint', 'uint'], 'mscdecl');
 const directFunction = new NativeFunction(
     address(0x437bfa), 'uint', ['pointer', 'uint', 'uint', 'uint'], 'mscdecl');
 const diagonalFunction = new NativeFunction(
     address(0x437c7a), 'uint', ['pointer', 'uint', 'uint', 'uint'], 'mscdecl');
-keepAlive.push(rangeFunction, directFunction, diagonalFunction);
+const sweepFunction = new NativeFunction(
+    address(0x437ce9), 'void', ['uint', 'uint', 'uint'], 'mscdecl');
+keepAlive.push(rangeFunction, directFunction, diagonalFunction, sweepFunction);
 
 function snapshot(vector) {
   current = Object.assign({}, vector, {
@@ -192,7 +198,6 @@ function snapshot(vector) {
   candidateCursorAddress.writePointer(current.cursor);
   events = '';
   try {
-    Interceptor.revert(address(0x437a04));
     let result = 0;
     if (current.function === 'range') {
       current.rangePending = (current.flags & 0x80) === 0;
@@ -201,8 +206,9 @@ function snapshot(vector) {
                              current.flags, current.blocked) & 0xff;
       flushRange();
       flushBlocked();
+    } else if (current.function === 'sweep') {
+      sweepFunction(current.marker, current.flags, current.blocked);
     } else {
-      Interceptor.replace(address(0x437a04), rangeStub);
       const origin = Memory.alloc(2);
       origin.writeU8(current.x);
       origin.add(1).writeU8(current.y);
@@ -211,7 +217,6 @@ function snapshot(vector) {
       } else {
         diagonalFunction(origin, current.flags, current.blocked, current.marker);
       }
-      Interceptor.revert(address(0x437a04));
     }
     const appended = current.cursor.readU8() !== 0xff;
     if (appended) event('append:' + current.occupant);
@@ -257,7 +262,9 @@ def vectors():
     {'name': 'blocked', 'function': 'range', 'x': 2, 'y': 1, 'marker': 3, 'flags': 0, 'blocked': 1, 'occupant': 0xff, 'markerGroup': 0, 'occupantGroup': 0, 'occupantValue': 1, 'validNeighbors': 1},
     {'name': 'direct', 'function': 'direct', 'x': 2, 'y': 2, 'marker': 6, 'flags': 0, 'blocked': 0, 'occupant': 0xff, 'markerGroup': 0, 'occupantGroup': 0, 'occupantValue': 1, 'validNeighbors': 1},
     {'name': 'direct_invalid', 'function': 'direct', 'x': 2, 'y': 2, 'marker': 6, 'flags': 0, 'blocked': 0, 'occupant': 0xff, 'markerGroup': 0, 'occupantGroup': 0, 'occupantValue': 1, 'validNeighbors': 0},
-    {'name': 'diagonal', 'function': 'diagonal', 'x': 2, 'y': 2, 'marker': 6, 'flags': 0, 'blocked': 0, 'occupant': 0xff, 'markerGroup': 0, 'occupantGroup': 0, 'occupantValue': 1, 'validNeighbors': 1}
+    {'name': 'diagonal', 'function': 'diagonal', 'x': 2, 'y': 2, 'marker': 6, 'flags': 0, 'blocked': 0, 'occupant': 0xff, 'markerGroup': 0, 'occupantGroup': 0, 'occupantValue': 1, 'validNeighbors': 1},
+    {'name': 'sweep', 'function': 'sweep', 'width': 3, 'height': 2, 'marker': 7, 'flags': 0x101, 'blocked': 0x100, 'occupant': 0xff, 'markerGroup': 0, 'occupantGroup': 0, 'occupantValue': 1, 'validNeighbors': 1},
+    {'name': 'sweep_empty', 'function': 'sweep', 'width': 0, 'height': 0, 'marker': 7, 'flags': 0x101, 'blocked': 0x100, 'occupant': 0xff, 'markerGroup': 0, 'occupantGroup': 0, 'occupantValue': 1, 'validNeighbors': 1}
   ]
 
 def run_native(items, executable, working_directory):
@@ -343,7 +350,7 @@ def main():
     'cxxProbeSha256': sha256(probe),
     'vectorCount': len(items),
     'outputSha256': output_digest,
-    'functions': ['0x00437A04', '0x00437BFA', '0x00437C7A'],
+    'functions': ['0x00437A04', '0x00437BFA', '0x00437C7A', '0x00437CE9'],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

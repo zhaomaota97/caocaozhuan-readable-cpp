@@ -911,3 +911,4 @@ address	state	source	behaviour
 0x00437A04	differential-verified	src/native/action_tile_walk.cpp	Write the caller-selected range marker and visibility or blocked map byte, then apply the original occupant relationship filter and low-byte return semantics
 0x00437BFA	differential-verified	src/native/action_tile_walk.cpp	Expand the four direct neighbor directions through the native coordinate helper and range writer
 0x00437C7A	differential-verified	src/native/action_tile_walk.cpp	Expand the four diagonal neighbor directions through the native offset table and preserve native call order
+0x00437CE9	differential-verified	src/native/action_tile_walk.cpp	Sweep the complete map in native y-major and x-minor order while forwarding the low bytes of marker, flags and blocked to the range writer

@@ -211,4 +211,19 @@ void __cdecl action_write_diagonal_neighbors_437c7a(
   }
 }
 
+void __cdecl action_write_entire_map_437ce9(
+    std::uint8_t marker, std::uint32_t flags,
+    std::uint32_t blocked) noexcept {
+  auto& hooks = action_tile_walk_dependencies();
+  const auto width = hooks.map_width();
+  const auto height = hooks.map_height();
+  const auto flag_byte = static_cast<std::uint8_t>(flags);
+  const auto blocked_byte = static_cast<std::uint8_t>(blocked);
+  for (std::uint8_t y = 0; y < height; ++y) {
+    for (std::uint8_t x = 0; x < width; ++x) {
+      (void)hooks.write_range_tile(x, y, marker, flag_byte, blocked_byte);
+    }
+  }
+}
+
 }  // namespace caocao::native

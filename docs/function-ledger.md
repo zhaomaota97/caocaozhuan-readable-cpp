@@ -270,6 +270,7 @@
 | `0x00437A04` | Write the range marker and the visibility or blocked map byte, apply the native occupant relationship filter, and return the low-byte map coordinate state | `action_write_range_tile_437a04` | `differential-verified` |
 | `0x00437BFA` | Expand the four direct neighbor directions through the native coordinate helper and forward the original range-writer arguments | `action_write_direct_neighbors_437bfa` | `differential-verified` |
 | `0x00437C7A` | Expand the four diagonal neighbor directions through the recovered offset table and preserve native call order | `action_write_diagonal_neighbors_437c7a` | `differential-verified` |
+| `0x00437CE9` | Sweep the complete map in native y-major and x-minor order, forwarding only the low byte of each argument | `action_write_entire_map_437ce9` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -1004,10 +1005,12 @@ the ordered high-selector target matching path. The default dependency path now
 implements `0x0045B2A8` range rebuilding and `0x0045B371` selector matching
 instead of returning placeholders.
 
-The action-tile-walk group adds three differential-verified functions.
+The action-tile-walk group adds four differential-verified functions.
 `0x00437A04` writes either the range and visibility maps or the blocked map,
 applies the native occupant relationship gates, and returns the low-byte
 coordinate state consumed by its callers. `0x00437BFA` and `0x00437C7A` then
-expand the four direct and four diagonal directions in native order. Eleven
-native snapshots verify bounds checks, buffer offsets, callback order, low-byte
-arguments, candidate appends and return values.
+expand the four direct and four diagonal directions in native order.
+`0x00437CE9` scans the complete map with y outside x and forwards the low bytes
+of its three arguments. Thirteen native snapshots verify bounds checks, buffer
+offsets, callback order, low-byte arguments, candidate appends, return values,
+the full-map sweep and zero-size maps.

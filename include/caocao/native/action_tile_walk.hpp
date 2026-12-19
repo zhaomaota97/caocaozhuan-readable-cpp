@@ -58,4 +58,10 @@ void __cdecl action_write_diagonal_neighbors_437c7a(
     const std::uint8_t* position, std::uint8_t flags,
     std::uint8_t blocked, std::uint8_t marker) noexcept;
 
+// Native function 0x00437CE9. Sweep the complete map in native y-major and
+// x-minor order, forwarding only the low byte of each argument.
+void __cdecl action_write_entire_map_437ce9(
+    std::uint8_t marker, std::uint32_t flags,
+    std::uint32_t blocked) noexcept;
+
 }  // namespace caocao::native
