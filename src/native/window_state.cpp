@@ -16,6 +16,7 @@ std::uintptr_t auxiliary_window_4b5fdc = 0;
 std::uintptr_t popup_window_4b5fd8 = 0;
 std::uintptr_t secondary_window_4b7508 = 0;
 std::uintptr_t game_window_4b6a68 = 0;
+std::uintptr_t program_instance_4b6a60 = 0;
 std::array<std::uint8_t, 0x28> cursor_tracker_497fb0{};
 
 std::int32_t __stdcall system_is_window_visible(void* window) noexcept {
@@ -261,6 +262,14 @@ void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept {
 
 std::uintptr_t game_window_handle_4b6a68() noexcept {
   return game_window_4b6a68;
+}
+
+void set_program_instance_handle_4b6a60(std::uintptr_t handle) noexcept {
+  program_instance_4b6a60 = handle;
+}
+
+std::uintptr_t program_instance_handle_4b6a60() noexcept {
+  return program_instance_4b6a60;
 }
 
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept {

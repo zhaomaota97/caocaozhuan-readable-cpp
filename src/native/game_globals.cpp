@@ -41,9 +41,34 @@ std::int32_t __stdcall system_unhook_windows_hook_ex(void* hook) noexcept {
   return ::UnhookWindowsHookEx(static_cast<HHOOK>(hook));
 }
 
+void* __stdcall system_set_active_window(void* window) noexcept {
+  return ::SetActiveWindow(static_cast<HWND>(window));
+}
+
+std::uint32_t __stdcall system_get_window_thread_process_id(
+    void* window, std::uint32_t* process_id) noexcept {
+  return ::GetWindowThreadProcessId(static_cast<HWND>(window),
+                                    reinterpret_cast<LPDWORD>(process_id));
+}
+
+void* __stdcall system_set_windows_hook_ex(
+    std::int32_t hook_type, void* hook_proc, void* module,
+    std::uint32_t thread_id) noexcept {
+  return ::SetWindowsHookExA(hook_type, static_cast<HOOKPROC>(hook_proc),
+                             static_cast<HINSTANCE>(module), thread_id);
+}
+
+std::int32_t __stdcall system_message_box(
+    void* window, const char* text, const char* caption,
+    std::uint32_t type) noexcept {
+  return ::MessageBoxA(static_cast<HWND>(window), text, caption, type);
+}
+
 std::uintptr_t global_4bc010 = 0;
 std::uintptr_t global_4bc014 = 0;
 std::uint32_t global_4bcb88 = 0;
+std::uint32_t avi_completion_flag_497a90_value = 0;
+std::uint32_t avi_continue_flag_497a94_value = 0;
 std::uintptr_t avi_hook_handle_497a98_value = 0;
 std::uintptr_t avi_overlay_window_497a9c_value = 0;
 std::uint32_t global_48ecd4 = 0;
@@ -128,6 +153,11 @@ GetSystemMetricsEntry get_system_metrics_entry = &system_get_system_metrics;
 MciSendCommandEntry mci_send_command_entry = &system_mci_send_command;
 UnhookWindowsHookExEntry unhook_windows_hook_ex_entry =
     &system_unhook_windows_hook_ex;
+SetActiveWindowEntry set_active_window_entry = &system_set_active_window;
+GetWindowThreadProcessIdEntry get_window_thread_process_id_entry =
+    &system_get_window_thread_process_id;
+SetWindowsHookExEntry set_windows_hook_ex_entry = &system_set_windows_hook_ex;
+MessageBoxEntry message_box_entry = &system_message_box;
 SetWindowPositionEntry set_window_position_entry =
     &system_set_window_position;
 GetWindowRectangleEntry get_client_rectangle_entry =
@@ -544,6 +574,63 @@ void set_unhook_windows_hook_ex_entry(
 
 UnhookWindowsHookExEntry get_unhook_windows_hook_ex_entry() noexcept {
   return unhook_windows_hook_ex_entry;
+}
+
+void set_set_active_window_entry(SetActiveWindowEntry entry) noexcept {
+  set_active_window_entry = entry;
+}
+
+SetActiveWindowEntry get_set_active_window_entry() noexcept {
+  return set_active_window_entry;
+}
+
+void set_get_window_thread_process_id_entry(
+    GetWindowThreadProcessIdEntry entry) noexcept {
+  get_window_thread_process_id_entry = entry;
+}
+
+GetWindowThreadProcessIdEntry get_get_window_thread_process_id_entry() noexcept {
+  return get_window_thread_process_id_entry;
+}
+
+void set_set_windows_hook_ex_entry(SetWindowsHookExEntry entry) noexcept {
+  set_windows_hook_ex_entry = entry;
+}
+
+SetWindowsHookExEntry get_set_windows_hook_ex_entry() noexcept {
+  return set_windows_hook_ex_entry;
+}
+
+void set_message_box_entry(MessageBoxEntry entry) noexcept {
+  message_box_entry = entry;
+}
+
+MessageBoxEntry get_message_box_entry() noexcept {
+  return message_box_entry;
+}
+
+void set_avi_mci_device_497ae0(std::uint16_t device) noexcept {
+  global_497ae0 = device;
+}
+
+std::uint16_t avi_mci_device_497ae0() noexcept {
+  return global_497ae0;
+}
+
+void set_avi_completion_flag_497a90(std::uint32_t value) noexcept {
+  avi_completion_flag_497a90_value = value;
+}
+
+std::uint32_t avi_completion_flag_497a90() noexcept {
+  return avi_completion_flag_497a90_value;
+}
+
+void set_avi_continue_flag_497a94(std::uint32_t value) noexcept {
+  avi_continue_flag_497a94_value = value;
+}
+
+std::uint32_t avi_continue_flag_497a94() noexcept {
+  return avi_continue_flag_497a94_value;
 }
 
 void set_avi_hook_handle_497a98(std::uintptr_t hook) noexcept {

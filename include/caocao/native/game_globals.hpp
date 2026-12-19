@@ -205,6 +205,15 @@ using MciSendCommandEntry = std::uint32_t(__stdcall*)(
     std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
     void* parameters) noexcept;
 using UnhookWindowsHookExEntry = std::int32_t(__stdcall*)(void* hook) noexcept;
+using SetActiveWindowEntry = void*(__stdcall*)(void* window) noexcept;
+using GetWindowThreadProcessIdEntry = std::uint32_t(__stdcall*)(
+    void* window, std::uint32_t* process_id) noexcept;
+using SetWindowsHookExEntry = void*(__stdcall*)(
+    std::int32_t hook_type, void* hook_proc, void* module,
+    std::uint32_t thread_id) noexcept;
+using MessageBoxEntry = std::int32_t(__stdcall*)(
+    void* window, const char* text, const char* caption,
+    std::uint32_t type) noexcept;
 
 struct WindowGeometrySnapshot {
   std::uint32_t requested_width_4b75b8;
@@ -262,6 +271,21 @@ void set_mci_send_command_entry(MciSendCommandEntry entry) noexcept;
 MciSendCommandEntry get_mci_send_command_entry() noexcept;
 void set_unhook_windows_hook_ex_entry(UnhookWindowsHookExEntry entry) noexcept;
 UnhookWindowsHookExEntry get_unhook_windows_hook_ex_entry() noexcept;
+void set_set_active_window_entry(SetActiveWindowEntry entry) noexcept;
+SetActiveWindowEntry get_set_active_window_entry() noexcept;
+void set_get_window_thread_process_id_entry(
+    GetWindowThreadProcessIdEntry entry) noexcept;
+GetWindowThreadProcessIdEntry get_get_window_thread_process_id_entry() noexcept;
+void set_set_windows_hook_ex_entry(SetWindowsHookExEntry entry) noexcept;
+SetWindowsHookExEntry get_set_windows_hook_ex_entry() noexcept;
+void set_message_box_entry(MessageBoxEntry entry) noexcept;
+MessageBoxEntry get_message_box_entry() noexcept;
+void set_avi_mci_device_497ae0(std::uint16_t device) noexcept;
+std::uint16_t avi_mci_device_497ae0() noexcept;
+void set_avi_completion_flag_497a90(std::uint32_t value) noexcept;
+std::uint32_t avi_completion_flag_497a90() noexcept;
+void set_avi_continue_flag_497a94(std::uint32_t value) noexcept;
+std::uint32_t avi_continue_flag_497a94() noexcept;
 void set_avi_hook_handle_497a98(std::uintptr_t hook) noexcept;
 std::uintptr_t avi_hook_handle_497a98() noexcept;
 void set_avi_overlay_window_497a9c(std::uintptr_t window) noexcept;
@@ -318,6 +342,8 @@ std::uint32_t close_avi_player_41f0cb(void* player, void* window) noexcept;
 void center_avi_overlay_41f2da(void* player, void* window) noexcept;
 std::uint32_t close_fixed_avi_player_41f80d(void* window) noexcept;
 void center_fixed_avi_overlay_41f84f(void* window) noexcept;
+std::uint32_t initialize_avi_player_41f13b(
+    void* player, void* window, const char* path) noexcept;
 void clear_global_bit_498070_42852f(std::uint32_t bit) noexcept;
 void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept;
 std::uint8_t read_global_byte_4ac63c() noexcept;

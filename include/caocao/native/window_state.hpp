@@ -92,6 +92,8 @@ void set_popup_window_handle_4b5fd8(std::uintptr_t handle) noexcept;
 void set_secondary_window_handle_4b7508(std::uintptr_t handle) noexcept;
 void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept;
 std::uintptr_t game_window_handle_4b6a68() noexcept;
+void set_program_instance_handle_4b6a60(std::uintptr_t handle) noexcept;
+std::uintptr_t program_instance_handle_4b6a60() noexcept;
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept;
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept;
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept;

@@ -117,6 +117,12 @@ namespace detail {
 
 inline std::string events;
 inline const Vector* current = nullptr;
+inline std::uint32_t message_box_calls = 0;
+inline std::uint32_t active_window_calls = 0;
+inline std::uint32_t thread_id_calls = 0;
+inline std::uint32_t hook_install_calls = 0;
+inline constexpr char test_avi_path[] = {
+    'T', 'E', 'S', 'T', '.', 'A', 'V', 'I', 0};
 
 inline std::int32_t __stdcall record_unhook(void* hook) noexcept {
   events += "unhook:" + hex8(static_cast<std::uint32_t>(
@@ -180,6 +186,29 @@ inline std::int32_t __stdcall record_update(void* window) noexcept {
   return 1;
 }
 
+inline std::int32_t __stdcall record_message_box(
+    void*, const char*, const char*, std::uint32_t) noexcept {
+  ++message_box_calls;
+  return 1;
+}
+
+inline void* __stdcall record_set_active_window(void*) noexcept {
+  ++active_window_calls;
+  return nullptr;
+}
+
+inline std::uint32_t __stdcall record_get_window_thread_process_id(
+    void*, std::uint32_t*) noexcept {
+  ++thread_id_calls;
+  return 0x5678U;
+}
+
+inline void* __stdcall record_set_windows_hook_ex(
+    std::int32_t, void*, void*, std::uint32_t) noexcept {
+  ++hook_install_calls;
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x7777U));
+}
+
 inline std::uint32_t __stdcall send_command(
     std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
     void* parameters) noexcept {
@@ -187,6 +216,15 @@ inline std::uint32_t __stdcall send_command(
             hex8(static_cast<std::uint32_t>(flags));
   if (parameters != nullptr) {
     auto* words = static_cast<std::uint32_t*>(parameters);
+    if (current->operation == 14U && message == 0x0803U) {
+      const auto attempt = *reinterpret_cast<const std::uint32_t*>(
+          static_cast<const char*>(parameters) + 0x1c);
+      const bool opened = current->clear_after_play == attempt + 1U;
+      if (opened) words[1] = current->device;
+      events += 'O';
+      return opened ? 0U :
+          (current->mci_result != 0U ? current->mci_result : 1U);
+    }
     if (message == 0x0806U) {
       events += ':' + hex8(words[0]);
     } else if (message == 0x0803U) {
@@ -229,6 +267,11 @@ struct CallbackState {
   SetWindowPositionEntry set_position = get_set_window_position_entry();
   FixtureInvalidateRectEntry invalidate = get_invalidate_rect_entry();
   FixtureUpdateWindowEntry update = get_update_window_entry();
+  SetActiveWindowEntry set_active = get_set_active_window_entry();
+  GetWindowThreadProcessIdEntry thread_process =
+      get_get_window_thread_process_id_entry();
+  SetWindowsHookExEntry set_hook = get_set_windows_hook_ex_entry();
+  MessageBoxEntry message_box = get_message_box_entry();
 
   CallbackState() noexcept {
     set_mci_send_command_entry(&send_command);
@@ -238,6 +281,11 @@ struct CallbackState {
     set_set_window_position_entry(&record_set_window_position);
     set_invalidate_rect_entry(&record_invalidate);
     set_update_window_entry(&record_update);
+    set_set_active_window_entry(&record_set_active_window);
+    set_get_window_thread_process_id_entry(
+        &record_get_window_thread_process_id);
+    set_set_windows_hook_ex_entry(&record_set_windows_hook_ex);
+    set_message_box_entry(&record_message_box);
   }
   ~CallbackState() noexcept {
     set_mci_send_command_entry(entry);
@@ -247,6 +295,10 @@ struct CallbackState {
     set_set_window_position_entry(set_position);
     set_invalidate_rect_entry(invalidate);
     set_update_window_entry(update);
+    set_set_active_window_entry(set_active);
+    set_get_window_thread_process_id_entry(thread_process);
+    set_set_windows_hook_ex_entry(set_hook);
+    set_message_box_entry(message_box);
   }
 };
 
@@ -255,9 +307,14 @@ struct CallbackState {
 inline std::string run(const Vector& vector) {
   detail::events.clear();
   detail::current = &vector;
+  detail::message_box_calls = 0;
+  detail::active_window_calls = 0;
+  detail::thread_id_calls = 0;
+  detail::hook_install_calls = 0;
   detail::CallbackState callbacks;
   set_differential_global_value(0x00497ae0U, vector.device);
   set_game_window_handle_4b6a68(vector.window);
+  set_program_instance_handle_4b6a60(0x004b6a60U);
   set_avi_hook_handle_497a98(vector.hook);
   set_avi_overlay_window_497a9c(vector.overlay);
   fixed_string_state_497a78().fill(0);
@@ -291,11 +348,33 @@ inline std::string run(const Vector& vector) {
     case 12: center_avi_overlay_41f2da(&player, reinterpret_cast<void*>(
                   static_cast<std::uintptr_t>(vector.window)));
       break;
+    case 14:
+      result = initialize_avi_player_41f13b(
+          &player, reinterpret_cast<void*>(
+              static_cast<std::uintptr_t>(vector.window)),
+          detail::test_avi_path);
+      break;
     case 13: center_fixed_avi_overlay_41f84f(reinterpret_cast<void*>(
                   static_cast<std::uintptr_t>(vector.window)));
       break;
     default: throw std::runtime_error("unsupported MCI operation");
   }
+
+  detail::events += hex8(avi_mci_device_497ae0());
+  detail::events += ':';
+  detail::events += hex8(static_cast<std::uint32_t>(
+      avi_hook_handle_497a98()));
+  detail::events += ':';
+  detail::events += hex8(static_cast<std::uint32_t>(
+      avi_overlay_window_497a9c()));
+  detail::events += ':';
+  detail::events += hex8(detail::message_box_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::active_window_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::thread_id_calls);
+  detail::events += ':';
+  detail::events += hex8(detail::hook_install_calls);
 
   std::ostringstream output;
   const auto* observed = vector.operation == 11U || vector.operation == 13U

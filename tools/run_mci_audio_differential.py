@@ -75,6 +75,13 @@ function muteNativeAudioImports() {
 
 const mciReplacement = new NativeCallback((device, message, flags, parameters) => {
   events += 'mci:' + hex8(device) + ':' + hex8(message) + ':' + hex8(flags);
+  if (current.operation === 14 && message === 0x803 && !parameters.isNull()) {
+    const attempt = parameters.add(0x1c).readU32();
+    const opened = current.clear_after_play === attempt + 1;
+    if (opened) parameters.add(4).writeU32(current.device);
+    events += 'O';
+    return opened ? 0 : (current.mci_result || 1);
+  }
   if (!parameters.isNull()) {
     if (message === 0x806) {
       events += ':' + hex8(parameters.readU32());
@@ -146,9 +153,35 @@ const updateReplacement = new NativeCallback((window) => {
   events += 'update:' + hex8(window.toUInt32()) + '/';
   return 1;
 }, 'int', ['pointer'], 'stdcall');
+let messageBoxCalls = 0;
+let activeWindowCalls = 0;
+let threadIdCalls = 0;
+let hookInstallCalls = 0;
+const messageBoxReplacement = new NativeCallback(
+    (window, text, caption, type) => {
+      messageBoxCalls += 1;
+      return 1;
+    }, 'int', ['pointer', 'pointer', 'pointer', 'uint'], 'stdcall');
+const setActiveWindowReplacement = new NativeCallback((window) => {
+  activeWindowCalls += 1;
+  return ptr(0);
+}, 'pointer', ['pointer'], 'stdcall');
+const getWindowThreadProcessIdReplacement = new NativeCallback(
+    (window, processId) => {
+      threadIdCalls += 1;
+      return 0x5678;
+    }, 'uint', ['pointer', 'pointer'], 'stdcall');
+const setWindowsHookExReplacement = new NativeCallback(
+    (hookType, hookProc, module, threadId) => {
+      hookInstallCalls += 1;
+      return ptr(0x7777);
+    }, 'pointer', ['int', 'pointer', 'pointer', 'uint'], 'stdcall');
 keepAlive.push(unhookReplacement, clientRectangleReplacement,
                clientToScreenReplacement, setWindowPositionReplacement,
-               invalidateReplacement, updateReplacement);
+               invalidateReplacement, updateReplacement,
+               messageBoxReplacement, setActiveWindowReplacement,
+               getWindowThreadProcessIdReplacement,
+               setWindowsHookExReplacement);
 
 muteNativeAudioImports();
 replaceIat('mciSendCommandA', mciReplacement);
@@ -158,6 +191,10 @@ replaceIat('ClientToScreen', clientToScreenReplacement);
 replaceIat('SetWindowPos', setWindowPositionReplacement);
 replaceIat('InvalidateRect', invalidateReplacement);
 replaceIat('UpdateWindow', updateReplacement);
+replaceIat('MessageBoxA', messageBoxReplacement);
+replaceIat('SetActiveWindow', setActiveWindowReplacement);
+replaceIat('GetWindowThreadProcessId', getWindowThreadProcessIdReplacement);
+replaceIat('SetWindowsHookExA', setWindowsHookExReplacement);
 
 const queryState = new NativeFunction(
     address(0x41f707), 'int', ['pointer'], 'thiscall');
@@ -187,18 +224,26 @@ const pauseWrapper = new NativeFunction(
     address(0x41f8ba), 'void', [], 'mscdecl');
 const resumeWrapper = new NativeFunction(
     address(0x41f8c9), 'int', [], 'mscdecl');
+const initializeAviPlayer = new NativeFunction(
+    address(0x41f13b), 'int', ['pointer', 'pointer', 'pointer'], 'thiscall');
 keepAlive.push(queryState, pause, play, pauseWrapper, resumeWrapper,
                initializeAvi, initializeAviWrapper, initializeAviAltWrapper,
                queryPaused, seekAndPlay, closeAvi, centerAvi, closeFixedAvi,
-               centerFixedAvi);
+               centerFixedAvi, initializeAviPlayer);
 
 const rows = [];
 const player = Memory.alloc(0x20);
+const testAviPath = Memory.allocUtf8String('TEST.AVI');
 for (const vector of vectors) {
   current = vector;
   events = '';
+  messageBoxCalls = 0;
+  activeWindowCalls = 0;
+  threadIdCalls = 0;
+  hookInstallCalls = 0;
   address(0x497ae0).writeU16(vector.device & 0xffff);
   setWord(0x4b6a68, vector.window);
+  setWord(0x4b6a60, 0x4b6a60);
   setWord(0x497a98, vector.hook);
   setWord(0x497a9c, vector.overlay);
   player.writeByteArray(new Uint8Array(0x20));
@@ -227,8 +272,15 @@ for (const vector of vectors) {
     centerAvi(player, ptr(vector.window));
   } else if (vector.operation === 13) {
     centerFixedAvi(ptr(vector.window));
+  } else if (vector.operation === 14) {
+    result = initializeAviPlayer(player, ptr(vector.window), testAviPath);
   }
   else throw new Error('unsupported MCI operation');
+  events += hex8(address(0x497ae0).readU16()) + ':' +
+            hex8(address(0x497a98).readU32()) + ':' +
+            hex8(address(0x497a9c).readU32()) + ':' +
+            hex8(messageBoxCalls) + ':' + hex8(activeWindowCalls) + ':' +
+            hex8(threadIdCalls) + ':' + hex8(hookInstallCalls);
   const observed = vector.operation === 11 || vector.operation === 13
       ? address(0x497a78) : player;
   rows.push('name=' + vector.name + ' result=' + hex8(result) +
@@ -306,7 +358,8 @@ def run_native(vectors, executable, working_directory):
 
     import_names = ['mciSendCommandA', 'UnhookWindowsHookEx', 'GetClientRect',
                     'ClientToScreen', 'SetWindowPos', 'InvalidateRect',
-                    'UpdateWindow']
+                    'UpdateWindow', 'MessageBoxA', 'SetActiveWindow',
+                    'GetWindowThreadProcessId', 'SetWindowsHookExA']
     iat = {name: find_import_iat(executable, name) for name in import_names}
     source = (FRIDA_SOURCE
               .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -380,7 +433,8 @@ def main():
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
             'functions': ['0x0041F05F', '0x0041F072', '0x0041F0CB',
-                          '0x0041F2DA', '0x0041F3E4', '0x0041F6B3',
+                          '0x0041F13B', '0x0041F2DA', '0x0041F3E4',
+                          '0x0041F6B3',
                           '0x0041F707', '0x0041F76B', '0x0041F7A1',
                           '0x0041F7FE', '0x0041F80D', '0x0041F84F',
                           '0x0041F8BA', '0x0041F8C9'],

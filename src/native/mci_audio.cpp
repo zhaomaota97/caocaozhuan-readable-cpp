@@ -45,6 +45,20 @@ struct MciOpenParameters {
   const char* alias;
 };
 
+struct MciOpenAviParameters {
+  MciOpenParameters open;
+  std::uint32_t sentinel;
+  void* window;
+  std::uint32_t attempt;
+};
+
+constexpr std::uint8_t kAviOpenFailureText[] = {
+    0xbf, 0xaa, 0xc6, 0xf4, 0xb6, 0xaf, 0xbb, 0xad, 0xce,
+    0xc4, 0xbc, 0xfe, 0xca, 0xa7, 0xb0, 0xdc, 0xa1, 0xa3, 0x00};
+constexpr std::uint8_t kGameCaption[] = {
+    0xa1, 0xb8, 0xc8, 0xfd, 0xb9, 0xfa, 0xd6, 0xbe, 0xa1,
+    0xa4, 0xb2, 0xdc, 0xb2, 0xd9, 0xb4, 0xab, 0xa1, 0xb9, 0x00};
+
 }  // namespace
 
 std::uint32_t mci_playback_state_41f707() noexcept {
@@ -99,6 +113,64 @@ std::uint32_t initialize_avi_device_41f072() noexcept {
   const auto result = get_mci_send_command_entry()(
       0U, kMciOpen, 0x2000U, &parameters);
   return result == 0U ? 1U : 0U;
+}
+
+std::uint32_t initialize_avi_player_41f13b(
+    void* player, void* window, const char* path) noexcept {
+  auto* words = static_cast<std::uint32_t*>(player);
+  if (words[4] != 0U) close_avi_player_41f0cb(player, window);
+
+  MciOpenAviParameters parameters{};
+  parameters.open.element = path;
+  parameters.sentinel = 0x80000000U;
+  parameters.window = window;
+
+  auto send = get_mci_send_command_entry();
+  bool opened = false;
+  for (auto attempt = 0U; attempt < 5U; ++attempt) {
+    parameters.attempt = attempt;
+    if (send(0U, kMciOpen, 0x30200U, &parameters) == 0U) {
+      opened = true;
+      break;
+    }
+  }
+
+  if (!opened) {
+    get_message_box_entry()(
+        window, reinterpret_cast<const char*>(kAviOpenFailureText),
+        reinterpret_cast<const char*>(kGameCaption), 0x30U);
+    words[4] = 0U;
+    return 0U;
+  }
+
+  const auto device = static_cast<std::uint16_t>(parameters.open.device);
+  set_avi_mci_device_497ae0(device);
+  words[4] = 1U;
+
+  std::uint32_t set_parameters[4] = {0U, 0U, 5U, 0U};
+  send(device, 0x0841U, 0x40000U, set_parameters);
+
+  MciStatusParameters status{};
+  status.item = 0x4001U;
+  send(device, kMciStatus, 0x100U, &status);
+  set_avi_overlay_window_497a9c(status.return_value);
+
+  center_avi_overlay_41f2da(player, window);
+  get_invalidate_rect_entry()(window, nullptr, 0);
+  get_update_window_entry()(window);
+  get_set_active_window_entry()(
+      reinterpret_cast<void*>(game_window_handle_4b6a68()));
+
+  const auto overlay = reinterpret_cast<void*>(
+      avi_overlay_window_497a9c());
+  const auto thread = get_get_window_thread_process_id_entry()(
+      overlay, nullptr);
+  const auto hook = get_set_windows_hook_ex_entry()(
+      3, reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x0041efbeU)),
+      reinterpret_cast<void*>(program_instance_handle_4b6a60()), thread);
+  set_avi_hook_handle_497a98(
+      reinterpret_cast<std::uintptr_t>(hook));
+  return 1U;
 }
 
 std::uint32_t initialize_avi_device_41f7fe() noexcept {
