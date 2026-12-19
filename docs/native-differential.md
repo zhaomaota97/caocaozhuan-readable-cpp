@@ -661,3 +661,16 @@ python tools\run_character_glyph_differential.py `
   --cxx-probe build-win32\Release\character_glyph_probe.exe `
   --output verification\character-glyph.json
 ```
+
+The glyph-bitmap suite isolates `0x0047E6B9` with six vectors. It replaces
+`PatBlt`, `SetBkMode`, `SetTextColor`, `TextOutA` and `GetDIBits`, seeds the
+renderer DC/bitmap and overlapping text-metric globals, and compares all 32
+output bytes plus every ordered call:
+
+```powershell
+python tools\run_glyph_bitmap_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\glyph_bitmap_probe.exe `
+  --output verification\glyph-bitmap.json
+```

@@ -20,6 +20,7 @@
 | `0x0047C0E9` | Hide the auxiliary window and show the secondary window while sending the native close command to the popup window when each is visible | `hide_auxiliary_windows_47c0e9` | `differential-verified` |
 | `0x0047C156` | Test the converted cursor against the main window and visible popup or secondary window using inclusive native rectangle bounds | `cursor_inside_game_windows_47c156` | `differential-verified` |
 | `0x0047E698` | Normalize a character to its low 16-bit high-byte and low-byte pair and dispatch it to the glyph bitmap builder | `dispatch_double_byte_glyph_47e698` | `differential-verified` |
+| `0x0047E6B9` | Render a two-byte glyph through the native main DC, extract its 16-row mono bitmap and copy the metric-selected words into the caller buffer | `build_double_byte_glyph_47e6b9` | `differential-verified` |
 | `0x0047C883` | Merge a non-empty rectangle into the selected surface's dirty extent, or dispatch the direct copy path when update mode is zero | `add_surface_dirty_rectangle_47c883` | `differential-verified` |
 | `0x0047C966` | Clamp and copy a source surface rectangle, including the legacy palette-to-DIB channel swap | `blend_surface_rectangle_47c966` | `differential-verified` |
 | `0x0047CAE3` | Select an in-range surface and load its bitmap-bits pointer into draw base `0x4BA21C` | `select_surface_draw_base_47cae3` | `differential-verified` |
@@ -810,6 +811,11 @@ The character-glyph dispatch suite passes five native differential vectors for
 `0x47E698`. It replaces `0x47E6B9` with an ordered 32-byte builder and compares
 the complete output plus the exact recomposed character for ASCII, zero high
 byte, mixed high bits, `0xA1A1` and discarded upper-word inputs.
+
+The glyph-bitmap suite passes six native differential vectors for `0x47E6B9`.
+It verifies the blank early return, exact `PatBlt`, background, text-color and
+text-output arguments, `GetDIBits` geometry, full and partial row reversal, the
+odd-offset even-address write behavior and negative metric clamping.
 
 The same differential pass exposed a recovered-signature error in
 `0x0047F3E6`: the shipped body ends in `ret 8`, and `0x0047CAE3` supplies a

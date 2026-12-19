@@ -185,6 +185,15 @@ if(BUILD_TESTING)
     tests/support/character_glyph_probe.cpp)
   target_link_libraries(character_glyph_probe PRIVATE caocao_core)
 
+  add_executable(glyph_bitmap_test tests/glyph_bitmap_test.cpp)
+  target_link_libraries(glyph_bitmap_test PRIVATE caocao_core)
+  target_compile_definitions(glyph_bitmap_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME glyph_bitmap COMMAND glyph_bitmap_test)
+
+  add_executable(glyph_bitmap_probe tests/support/glyph_bitmap_probe.cpp)
+  target_link_libraries(glyph_bitmap_probe PRIVATE caocao_core)
+
   add_executable(memory_bitmap_helpers_test
     tests/memory_bitmap_helpers_test.cpp)
   target_link_libraries(memory_bitmap_helpers_test PRIVATE caocao_core)
