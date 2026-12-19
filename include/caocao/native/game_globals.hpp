@@ -40,6 +40,10 @@ struct GlobalStateSnapshot {
   std::uint8_t value_4bcc3c;
   std::uint32_t value_4bccd0;
   std::uint32_t value_4bd004;
+  std::uint32_t value_4b93b4;
+  std::uint32_t value_4bc030;
+  std::uint32_t value_4bc028;
+  std::uint32_t value_4bc02c;
   std::array<std::uint8_t, 0x79> fixed_six_stride_state_4b6930;
   std::array<std::uint8_t, 0x4A> fixed_text_layout_state_492f38;
 };
@@ -228,6 +232,10 @@ void set_resize_game_window_entry(ResizeGameWindowEntry entry) noexcept;
 ResizeGameWindowEntry get_resize_game_window_entry() noexcept;
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
+void set_window_callback_4bc010(std::uintptr_t callback) noexcept;
+std::uintptr_t window_callback_4bc010() noexcept;
+void set_window_callback_4bc014(std::uintptr_t callback) noexcept;
+std::uintptr_t window_callback_4bc014() noexcept;
 std::uint32_t clear_global_4bcb88() noexcept;
 std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept;
 std::uint32_t exchange_global_4bcc48(std::uint32_t value) noexcept;
@@ -354,6 +362,10 @@ void resize_game_window_47ec82(
 WindowGeometrySnapshot window_geometry_snapshot() noexcept;
 void release_surface_47ef1f(std::uint32_t surface_index) noexcept;
 void destroy_renderer_surfaces_47d107() noexcept;
+void terminate_renderer_47f304(std::uint32_t exit_code) noexcept;
+std::uintptr_t window_proc_47ef5f(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept;
 RendererSetupSnapshot renderer_setup_snapshot() noexcept;
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept;
 PaletteSnapshot palette_snapshot() noexcept;

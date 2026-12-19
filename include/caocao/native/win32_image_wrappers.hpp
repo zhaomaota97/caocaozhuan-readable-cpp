@@ -37,6 +37,15 @@ using InvalidateRectEntry = std::int32_t(__stdcall*)(
 using UpdateWindowEntry = std::int32_t(__stdcall*)(void* window);
 using ShowWindowEntry = std::int32_t(__stdcall*)(void* window,
                                                  std::int32_t command);
+using BeginPaintEntry = void*(__stdcall*)(void* window, void* paint);
+using EndPaintEntry = std::int32_t(__stdcall*)(void* window,
+                                               const void* paint);
+using DefWindowProcEntry = std::uintptr_t(__stdcall*)(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam);
+using PostQuitMessageEntry = void(__stdcall*)(std::int32_t exit_code);
+using DestroyWindowEntry = std::int32_t(__stdcall*)(void* window);
+using ExitProcessEntry = void(__stdcall*)(std::uint32_t exit_code);
 using ImageListDestroyEntry = std::int32_t(__stdcall*)(void* image_list);
 using ImageListGetIconEntry = void*(__stdcall*)(
     void* image_list, std::int32_t index, std::uint32_t flags);
@@ -112,6 +121,18 @@ void set_update_window_entry(UpdateWindowEntry entry) noexcept;
 UpdateWindowEntry get_update_window_entry() noexcept;
 void set_show_window_entry(ShowWindowEntry entry) noexcept;
 ShowWindowEntry get_show_window_entry() noexcept;
+void set_begin_paint_entry(BeginPaintEntry entry) noexcept;
+BeginPaintEntry get_begin_paint_entry() noexcept;
+void set_end_paint_entry(EndPaintEntry entry) noexcept;
+EndPaintEntry get_end_paint_entry() noexcept;
+void set_def_window_proc_entry(DefWindowProcEntry entry) noexcept;
+DefWindowProcEntry get_def_window_proc_entry() noexcept;
+void set_post_quit_message_entry(PostQuitMessageEntry entry) noexcept;
+PostQuitMessageEntry get_post_quit_message_entry() noexcept;
+void set_destroy_window_entry(DestroyWindowEntry entry) noexcept;
+DestroyWindowEntry get_destroy_window_entry() noexcept;
+void set_exit_process_entry(ExitProcessEntry entry) noexcept;
+ExitProcessEntry get_exit_process_entry() noexcept;
 void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept;
 ImageListDestroyEntry get_image_list_destroy_entry() noexcept;
 void set_image_list_get_icon_entry(ImageListGetIconEntry entry) noexcept;
@@ -197,6 +218,14 @@ std::int32_t invalidate_rect(void* window, const void* rectangle,
                              std::int32_t erase) noexcept;
 std::int32_t update_window(void* window) noexcept;
 std::int32_t show_window(void* window, std::int32_t command) noexcept;
+void* begin_paint(void* window, void* paint) noexcept;
+std::int32_t end_paint(void* window, const void* paint) noexcept;
+std::uintptr_t def_window_proc(void* window, std::uint32_t message,
+                               std::uintptr_t wparam,
+                               std::intptr_t lparam) noexcept;
+void post_quit_message(std::int32_t exit_code) noexcept;
+std::int32_t destroy_window(void* window) noexcept;
+void exit_process(std::uint32_t exit_code) noexcept;
 std::int32_t set_map_mode(void* device_context, std::int32_t mode) noexcept;
 void* select_object(void* device_context, void* object) noexcept;
 std::int32_t delete_object(void* object) noexcept;

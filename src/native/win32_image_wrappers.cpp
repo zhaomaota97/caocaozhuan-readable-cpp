@@ -112,6 +112,35 @@ std::int32_t __stdcall system_show_window(
   return ::ShowWindow(static_cast<HWND>(window), command);
 }
 
+void* __stdcall system_begin_paint(void* window, void* paint) noexcept {
+  return ::BeginPaint(static_cast<HWND>(window),
+                      static_cast<PAINTSTRUCT*>(paint));
+}
+
+std::int32_t __stdcall system_end_paint(
+    void* window, const void* paint) noexcept {
+  return ::EndPaint(static_cast<HWND>(window),
+                    static_cast<const PAINTSTRUCT*>(paint));
+}
+
+std::uintptr_t __stdcall system_def_window_proc(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  return ::DefWindowProcA(static_cast<HWND>(window), message, wparam, lparam);
+}
+
+void __stdcall system_post_quit_message(std::int32_t exit_code) noexcept {
+  ::PostQuitMessage(exit_code);
+}
+
+std::int32_t __stdcall system_destroy_window(void* window) noexcept {
+  return ::DestroyWindow(static_cast<HWND>(window));
+}
+
+void __stdcall system_exit_process(std::uint32_t exit_code) noexcept {
+  ::ExitProcess(exit_code);
+}
+
 std::int32_t __stdcall system_image_list_destroy(void* image_list) noexcept {
   return ::ImageList_Destroy(static_cast<HIMAGELIST>(image_list));
 }
@@ -281,6 +310,12 @@ GetDeviceCapsEntry get_device_caps_entry = &system_get_device_caps;
 InvalidateRectEntry invalidate_rect_entry = &system_invalidate_rect;
 UpdateWindowEntry update_window_entry = &system_update_window;
 ShowWindowEntry show_window_entry = &system_show_window;
+BeginPaintEntry begin_paint_entry = &system_begin_paint;
+EndPaintEntry end_paint_entry = &system_end_paint;
+DefWindowProcEntry def_window_proc_entry = &system_def_window_proc;
+PostQuitMessageEntry post_quit_message_entry = &system_post_quit_message;
+DestroyWindowEntry destroy_window_entry = &system_destroy_window;
+ExitProcessEntry exit_process_entry = &system_exit_process;
 ImageListDestroyEntry image_list_destroy_entry = &system_image_list_destroy;
 ImageListGetIconEntry image_list_get_icon_entry = &system_image_list_get_icon;
 ImageListDrawEntry image_list_draw_entry = &system_image_list_draw;
@@ -440,6 +475,54 @@ void set_show_window_entry(ShowWindowEntry entry) noexcept {
 
 ShowWindowEntry get_show_window_entry() noexcept {
   return show_window_entry;
+}
+
+void set_begin_paint_entry(BeginPaintEntry entry) noexcept {
+  begin_paint_entry = entry;
+}
+
+BeginPaintEntry get_begin_paint_entry() noexcept {
+  return begin_paint_entry;
+}
+
+void set_end_paint_entry(EndPaintEntry entry) noexcept {
+  end_paint_entry = entry;
+}
+
+EndPaintEntry get_end_paint_entry() noexcept {
+  return end_paint_entry;
+}
+
+void set_def_window_proc_entry(DefWindowProcEntry entry) noexcept {
+  def_window_proc_entry = entry;
+}
+
+DefWindowProcEntry get_def_window_proc_entry() noexcept {
+  return def_window_proc_entry;
+}
+
+void set_post_quit_message_entry(PostQuitMessageEntry entry) noexcept {
+  post_quit_message_entry = entry;
+}
+
+PostQuitMessageEntry get_post_quit_message_entry() noexcept {
+  return post_quit_message_entry;
+}
+
+void set_destroy_window_entry(DestroyWindowEntry entry) noexcept {
+  destroy_window_entry = entry;
+}
+
+DestroyWindowEntry get_destroy_window_entry() noexcept {
+  return destroy_window_entry;
+}
+
+void set_exit_process_entry(ExitProcessEntry entry) noexcept {
+  exit_process_entry = entry;
+}
+
+ExitProcessEntry get_exit_process_entry() noexcept {
+  return exit_process_entry;
 }
 
 void set_image_list_destroy_entry(ImageListDestroyEntry entry) noexcept {
@@ -733,6 +816,32 @@ std::int32_t update_window(void* window) noexcept {
 
 std::int32_t show_window(void* window, std::int32_t command) noexcept {
   return show_window_entry(window, command);
+}
+
+void* begin_paint(void* window, void* paint) noexcept {
+  return begin_paint_entry(window, paint);
+}
+
+std::int32_t end_paint(void* window, const void* paint) noexcept {
+  return end_paint_entry(window, paint);
+}
+
+std::uintptr_t def_window_proc(void* window, std::uint32_t message,
+                               std::uintptr_t wparam,
+                               std::intptr_t lparam) noexcept {
+  return def_window_proc_entry(window, message, wparam, lparam);
+}
+
+void post_quit_message(std::int32_t exit_code) noexcept {
+  post_quit_message_entry(exit_code);
+}
+
+std::int32_t destroy_window(void* window) noexcept {
+  return destroy_window_entry(window);
+}
+
+void exit_process(std::uint32_t exit_code) noexcept {
+  exit_process_entry(exit_code);
 }
 
 std::int32_t set_map_mode(void* device_context, std::int32_t mode) noexcept {

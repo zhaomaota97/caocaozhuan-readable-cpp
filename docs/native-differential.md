@@ -701,3 +701,20 @@ python tools\run_animated_palette_differential.py `
   --cxx-probe build-win32\Release\animated_palette_probe.exe `
   --output verification\animated-palette.json
 ```
+
+The window-procedure suite isolates `0x0047EF5F` and `0x0047F304` with six
+vectors. It replaces paint, palette, default-window, activation, destruction and
+process-exit calls, then compares the returned message result, callback state,
+selected surface, input queue, mouse-button state and shutdown exit code:
+
+```powershell
+python tools\run_window_proc_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\window_proc_probe.exe `
+  --output verification\window-proc.json
+```
+
+The activation vector uses `0x4BC010`; the close hand-off uses the separate
+`0x4BC014` slot. Keeping both paths distinct is required for the callback event
+stream to match the shipped executable.

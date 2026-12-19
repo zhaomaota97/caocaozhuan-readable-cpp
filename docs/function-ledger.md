@@ -96,6 +96,8 @@
 | `0x0047F61D` | Fill a fixed number of strided rows | `fill_rows_47f61d` | `differential-verified` |
 | `0x0047F649` | Copy strided rows using destination-then-source order | `copy_rows_47f649` | `differential-verified` |
 | `0x0047F794` | Copy strided rows using reversed stride arguments | `copy_rows_swapped_stride_47f794` | `differential-verified` |
+| `0x0047EF5F` | Dispatch native window messages for sizing, painting, palette realization, activation, closure, keyboard input and mouse-button state | `window_proc_47ef5f` | `differential-verified` |
+| `0x0047F304` | On the first termination request clear the window callback, mark shutdown started, store the exit code, destroy the main window and exit the process | `terminate_renderer_47f304` | `differential-verified` |
 | `0x0047FB13` | Return zero for a limit below two or apply unsigned PRNG modulo | `random_modulo_47fb13` | `differential-verified` |
 | `0x0047FB32` | Compare the PRNG value modulo 100 with a threshold | `random_less_than_47fb32` | `differential-verified` |
 | `0x0047FBF4` | Format an unsigned value into uppercase radix digits | `format_radix_47fbf4` | `differential-verified` |
@@ -824,3 +826,11 @@ The same differential pass exposed a recovered-signature error in
 24-byte `BITMAP` output buffer before the object handle. Both the readable
 implementation and the wrapper suite now pass that caller buffer explicitly.
 The complete 38-vector image-wrapper suite was rerun after the correction.
+
+The window-procedure suite passes six native differential vectors for
+`0x0047EF5F` and `0x0047F304`. It replaces paint, palette, default-window,
+activation, destruction and process-exit calls with ordered callbacks and
+compares the window callback hand-off, message result, shutdown flag, selected
+surface index, input queue, mouse-button state and exit code. The activation
+vector also corrected the callback storage: `WM_ACTIVATE` uses `0x4BC010`,
+while `WM_CLOSE` uses the separate `0x4BC014` hand-off.

@@ -27,7 +27,8 @@ namespace caocao::native {
 
 namespace {
 
-std::uint32_t global_4bc014 = 0;
+std::uintptr_t global_4bc010 = 0;
+std::uintptr_t global_4bc014 = 0;
 std::uint32_t global_4bcb88 = 0;
 std::uint32_t global_48ecd4 = 0;
 std::uint32_t global_4bcc48 = 0;
@@ -65,6 +66,7 @@ std::uint32_t global_4bd044 = 0;
 std::uint32_t global_4bc018 = 0;
 std::uint32_t global_4bc028 = 0;
 std::uint32_t global_4bc02c = 0;
+std::uint32_t global_4bc030 = 0;
 
 std::int32_t __stdcall system_parameters_info(
     std::uint32_t action, std::uint32_t parameter, void* data,
@@ -586,8 +588,24 @@ ResizeGameWindowEntry get_resize_game_window_entry() noexcept {
 }
 
 std::uint32_t write_global_4bc014(std::uint32_t value) noexcept {
-  global_4bc014 = value;
+  global_4bc014 = static_cast<std::uintptr_t>(value);
   return value;
+}
+
+void set_window_callback_4bc010(std::uintptr_t callback) noexcept {
+  global_4bc010 = callback;
+}
+
+std::uintptr_t window_callback_4bc010() noexcept {
+  return global_4bc010;
+}
+
+void set_window_callback_4bc014(std::uintptr_t callback) noexcept {
+  global_4bc014 = callback;
+}
+
+std::uintptr_t window_callback_4bc014() noexcept {
+  return global_4bc014;
 }
 
 std::uint32_t clear_global_4bcb88() noexcept {
@@ -2678,6 +2696,163 @@ void destroy_renderer_surfaces_47d107() noexcept {
   }
 }
 
+void terminate_renderer_47f304(std::uint32_t exit_code) noexcept {
+  if (global_4bc030 != 0) return;
+  global_4bc014 = 0;
+  global_4bc030 = 1;
+  write_renderer_u32(0x004b93b4U, exit_code);
+  destroy_window(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      read_surface_window(0x004bbe80U))));
+  exit_process(exit_code);
+}
+
+std::uintptr_t window_proc_47ef5f(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  const auto callback = global_4bc014;
+  if (message < 6U) {
+    if (message == 5U) {
+      if (wparam == 1U) {
+        global_4bc02c = 1;
+      } else if (wparam == 0U && global_4bc02c != 0U) {
+        global_4bc02c = 0;
+        resize_game_window_47ec82(
+            std::bit_cast<std::int32_t>(read_renderer_u32(0x004b75b8U)),
+            std::bit_cast<std::int32_t>(read_renderer_u32(0x004ba220U)),
+            read_renderer_u32(0x004b9e08U));
+      }
+    } else if (message == 2U) {
+      destroy_renderer_surfaces_47d107();
+      post_quit_message(std::bit_cast<std::int32_t>(
+          read_renderer_u32(0x004b93b4U)));
+      return 0;
+    }
+    return def_window_proc(window, message, wparam, lparam);
+  }
+
+  if (message < 0x10U) {
+    if (message == 0xfU) {
+      std::array<std::uint8_t, 0x40> paint{};
+      auto* paint_dc = begin_paint(window, paint.data());
+      const auto palette_value = read_renderer_u32(0x004b8bdcU);
+      if (palette_value != 0U) {
+        auto* palette = reinterpret_cast<void*>(
+            static_cast<std::uintptr_t>(palette_value));
+        select_palette(paint_dc, palette, 0);
+        realize_palette(paint_dc);
+      }
+      std::uint32_t index = 0;
+      const auto surface_count = global_4bc028;
+      if (std::bit_cast<std::int32_t>(surface_count) > 0) {
+        do {
+          const auto surface_window = reinterpret_cast<void*>(
+              static_cast<std::uintptr_t>(read_surface_window(
+                  0x004bbe80U + index * sizeof(std::uint32_t))));
+          if (surface_window == window) break;
+          ++index;
+        } while (index < surface_count);
+      }
+      blend_surface_rectangle_47c966(
+          static_cast<std::int32_t>(index), 0, 0,
+          std::bit_cast<std::int32_t>(read_renderer_u32(
+              advance_address(0x004b9220U, index))),
+          std::bit_cast<std::int32_t>(read_renderer_u32(
+              advance_address(0x004b9ae0U, index))));
+      end_paint(window, paint.data());
+      return 0;
+    }
+    if (message == 6U) {
+      const auto activate_callback = global_4bc010;
+      if (activate_callback != 0U) {
+        reinterpret_cast<void(__cdecl*)(std::int32_t)>(
+            static_cast<std::uintptr_t>(activate_callback))(wparam != 0U ? 1 : 0);
+      }
+    } else if (message == 7U) {
+      invalidate_rect(window, nullptr, 1);
+      return 0;
+    }
+    return def_window_proc(window, message, wparam, lparam);
+  }
+
+  if (message < 0x15U) {
+    global_4bc014 = callback;
+    if (message != 0x14U) {
+      if (message != 0x10U) {
+        return def_window_proc(window, message, wparam, lparam);
+      }
+      if (global_4bc014 != 0U) {
+        global_4bc014 = 0;
+        reinterpret_cast<void(__cdecl*)()>(
+            static_cast<std::uintptr_t>(callback))();
+        global_4bc014 = callback;
+      }
+    }
+    return 0;
+  }
+
+  if (message < 0x101U) {
+    if (message != 0x100U) {
+      if (message == 0x7eU) {
+        rebuild_surface_palette_47c754(
+            std::bit_cast<std::int32_t>(read_renderer_u32(0x004b8bd8U)),
+            std::bit_cast<std::int32_t>(read_renderer_u32(0x004b9ad8U)));
+      }
+      return def_window_proc(window, message, wparam, lparam);
+    }
+    translate_key_to_input_47f24b(static_cast<std::uint16_t>(wparam));
+    return 0;
+  }
+
+  if (message == 0x102U) {
+    enqueue_input_byte_47f210(static_cast<std::uint8_t>(wparam));
+    return 0;
+  }
+  auto input_state = renderer_input_state_47eaf5();
+  if (message == 0x201U) {
+    input_state |= 1U;
+  } else if (message == 0x202U) {
+    input_state &= 0xfffffffeU;
+  } else if (message == 0x204U) {
+    input_state |= 2U;
+  } else if (message == 0x205U) {
+    input_state &= 0xfffffffdU;
+  } else if (message == 0x30fU ||
+             (message == 0x311U && wparam !=
+                  reinterpret_cast<std::uintptr_t>(window))) {
+    const auto legacy = read_renderer_u32(0x004b7db0U);
+    const auto surface_count = global_4bc028;
+    if (legacy != 0U && std::bit_cast<std::int32_t>(surface_count) > 0) {
+      std::uint32_t surface = 0;
+      do {
+        const auto dc = reinterpret_cast<void*>(
+            static_cast<std::uintptr_t>(read_renderer_u32(
+                advance_address(0x004b9948U, surface))));
+        set_dib_color_table_47f402(
+            dc, 0, 256, renderer_bss_pointer(0x004b9548U, 0x400));
+        ++surface;
+      } while (surface < surface_count);
+    }
+    auto* dc = get_device_context(window);
+    const auto palette_value = read_renderer_u32(0x004b8bdcU);
+    auto* palette = reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(palette_value));
+    if (palette_value != 0U) {
+      select_palette(dc, palette, 0);
+    }
+    const auto realized = realize_palette(dc);
+    release_device_context(window, dc);
+    if (realized != 0U) {
+      invalidate_rect(window, nullptr, 1);
+      return realized;
+    }
+    return 0;
+  } else {
+    return def_window_proc(window, message, wparam, lparam);
+  }
+  set_renderer_input_state_47eaf5(input_state);
+  return 0;
+}
+
 void initialize_renderer_surfaces_47cf49() noexcept {
   const std::uint32_t original_index = global_4bd044;
   const std::uint32_t count = global_4bc028;
@@ -3193,9 +3368,12 @@ void set_differential_global_value(std::uint32_t address,
     case 0x004bccd0U: global_4bccd0 = value; break;
     case 0x004bd004U: global_4bd004 = value; break;
     case 0x004bd044U: global_4bd044 = value; break;
+    case 0x004bc010U: global_4bc010 = static_cast<std::uintptr_t>(value); break;
+    case 0x004bc014U: global_4bc014 = static_cast<std::uintptr_t>(value); break;
     case 0x004bc018U: global_4bc018 = value; break;
     case 0x004bc028U: global_4bc028 = value; break;
     case 0x004bc02cU: global_4bc02c = value; break;
+    case 0x004bc030U: global_4bc030 = value; break;
     case 0x004bcff0U: global_4bcff0 = value; break;
     case 0x004bd884U: global_4bd884 = value; break;
     case 0x004bcff4U: global_4bcff4 = value; break;
@@ -3214,7 +3392,7 @@ void set_differential_global_value(std::uint32_t address,
 }
 
 GlobalStateSnapshot global_state_snapshot() noexcept {
-  return {global_4bc014, global_4bcb88, global_48ecd4, global_4bcc48,
+  return {static_cast<std::uint32_t>(global_4bc014), global_4bcb88, global_48ecd4, global_4bcc48,
           global_4abf98, global_4af4bc, global_498074, global_4ae4c0,
           global_497ae0, global_492e20, global_492e08, global_4ae4bc,
           global_4b69b0, global_4b69b4, global_4b0770, global_4b0772,
@@ -3223,6 +3401,8 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_4af488, global_4a1120, global_498070, global_4b422c,
           global_4b422d, global_4ac63c, global_4bcc3c,
           global_4bccd0, global_4bd004,
+          read_renderer_u32(0x004b93b4U), global_4bc030,
+          global_4bc028, global_4bc02c,
           fixed_six_stride_state_snapshot(),
           fixed_text_layout_state_snapshot()};
 }

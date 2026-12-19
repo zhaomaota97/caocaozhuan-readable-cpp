@@ -453,6 +453,15 @@ if(BUILD_TESTING)
     tests/support/animated_palette_probe.cpp)
   target_link_libraries(animated_palette_probe PRIVATE caocao_core)
 
+  add_executable(window_proc_test tests/window_proc_test.cpp)
+  target_link_libraries(window_proc_test PRIVATE caocao_core)
+  target_compile_definitions(window_proc_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_proc COMMAND window_proc_test)
+
+  add_executable(window_proc_probe tests/support/window_proc_probe.cpp)
+  target_link_libraries(window_proc_probe PRIVATE caocao_core)
+
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 
