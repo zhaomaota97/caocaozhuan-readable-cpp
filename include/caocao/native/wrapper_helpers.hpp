@@ -75,6 +75,15 @@ void dispatch_vtable_10_46dbfc(void* object) noexcept;
 std::uint32_t forward_window_message_462987(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
+std::uint32_t forward_nested_message_46ea3d(
+    void* object, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept;
+std::uint32_t forward_nested_message_46eb1a(
+    void* object, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept;
+std::uint32_t forward_nested_message_46ee94(
+    void* object, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept;
 void decrement_and_dispatch_463e95(void* object) noexcept;
 void store_and_dispatch_464d2b(
     void* object, std::uint32_t value, std::uint32_t preserve_value) noexcept;

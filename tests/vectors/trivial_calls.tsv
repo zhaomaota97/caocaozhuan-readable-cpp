@@ -2245,3 +2245,9 @@ forward-message-fallback-462987	0x00462987	0x20	0x11223344	0x55667788
 forward-message-special-handled-462987	0x00462987	0x14	0x11223344	0x55667788
 forward-message-special-zero-462987	0x00462987	0x14	0	0x55667788
 forward-message-near-special-462987	0x00462987	0x15	0x11223344	0x55667788
+nested-forward-inner-nonzero-46ea3d	0x0046EA3D	0x20	0x11223344	0x55667788
+nested-forward-inner-zero-46ea3d	0x0046EA3D	0x20	0	0x55667788
+nested-forward-inner-nonzero-46eb1a	0x0046EB1A	0x21	0x22334455	0x66778899
+nested-forward-inner-zero-46eb1a	0x0046EB1A	0x21	0	0x66778899
+nested-forward-inner-nonzero-46ee94	0x0046EE94	0x22	0x33445566	0x778899aa
+nested-forward-inner-zero-46ee94	0x0046EE94	0x22	0	0x778899aa

@@ -278,6 +278,22 @@ __declspec(naked) std::uint32_t record_forward_fallback_probe() {
     ret 12
   }
 }
+
+__declspec(naked) std::uint32_t record_forward_nested_probe() {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    inc dword ptr [eax + 0x80]
+    mov dword ptr [eax + 0x84], eax
+    mov ecx, dword ptr [esp + 8]
+    mov dword ptr [eax + 0x88], ecx
+    mov ecx, dword ptr [esp + 12]
+    mov dword ptr [eax + 0x8c], ecx
+    mov ecx, dword ptr [esp + 16]
+    mov dword ptr [eax + 0x90], ecx
+    mov eax, dword ptr [forward_special_return]
+    ret 16
+  }
+}
 #else
 void store_argument_38(void* object, std::uint32_t argument) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x38, &argument,
@@ -315,6 +331,18 @@ std::uint32_t record_forward_fallback_probe(
   std::memcpy(bytes + 0x70, &second, sizeof(second));
   std::memcpy(bytes + 0x74, &third, sizeof(third));
   return forward_fallback_return;
+}
+
+std::uint32_t record_forward_nested_probe(
+    void*, std::uint32_t target, std::uint32_t message,
+    std::uint32_t wparam, std::uint32_t lparam) noexcept {
+  auto* const bytes = reinterpret_cast<std::uint8_t*>(target);
+  ++*reinterpret_cast<std::uint32_t*>(bytes + 0x80);
+  std::memcpy(bytes + 0x84, &target, sizeof(target));
+  std::memcpy(bytes + 0x88, &message, sizeof(message));
+  std::memcpy(bytes + 0x8c, &wparam, sizeof(wparam));
+  std::memcpy(bytes + 0x90, &lparam, sizeof(lparam));
+  return forward_special_return;
 }
 #endif
 
@@ -1781,6 +1809,21 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       forward_fallback_return = vector.argument2;
       return {address, kU32, forward_window_message_462987(
           self, vector.argument0, vector.argument1, vector.argument2)};
+    case 0x0046EA3D:
+      forward_special_return = vector.argument1;
+      forward_fallback_return = vector.argument2;
+      return {address, kU32, forward_nested_message_46ea3d(
+          self, vector.argument0, vector.argument1, vector.argument2)};
+    case 0x0046EB1A:
+      forward_special_return = vector.argument1;
+      forward_fallback_return = vector.argument2;
+      return {address, kU32, forward_nested_message_46eb1a(
+          self, vector.argument0, vector.argument1, vector.argument2)};
+    case 0x0046EE94:
+      forward_special_return = vector.argument1;
+      forward_fallback_return = vector.argument2;
+      return {address, kU32, forward_nested_message_46ee94(
+          self, vector.argument0, vector.argument1, vector.argument2)};
     case 0x00403380:
       repeat_callback_403380(
           vector.argument0, vector.argument1,
@@ -1980,6 +2023,7 @@ int main(int argc, char** argv) {
       }
     }
     alignas(4) std::array<std::uint8_t, 0x40> fake_vtable{};
+    alignas(4) std::array<std::uint8_t, 0x40> fake_nested_vtable{};
     caocao::native::seed_differential_wrapper_global_state(vector.address);
     if (vector.address == 0x00472B60U) {
       const auto method = reinterpret_cast<std::uintptr_t>(&store_argument_38);
@@ -2013,6 +2057,28 @@ int main(int argc, char** argv) {
       const auto table = reinterpret_cast<std::uintptr_t>(fake_vtable.data());
       std::memcpy(object.data(), &table, sizeof(table));
     }
+    if (vector.address == 0x0046EA3DU ||
+        vector.address == 0x0046EB1AU ||
+        vector.address == 0x0046EE94U) {
+      std::memset(object.data() + 0x60, 0, 0x40);
+      const auto fallback_method = reinterpret_cast<std::uintptr_t>(
+          &record_forward_fallback_probe);
+      std::memcpy(fake_vtable.data() + 0x04, &fallback_method,
+                  sizeof(fallback_method));
+      const auto table = reinterpret_cast<std::uintptr_t>(fake_vtable.data());
+      std::memcpy(object.data(), &table, sizeof(table));
+      const auto self = reinterpret_cast<std::uintptr_t>(object.data());
+      std::memcpy(object.data() + 4U, &self, sizeof(self));
+      const auto nested_method = reinterpret_cast<std::uintptr_t>(
+          &record_forward_nested_probe);
+      std::memcpy(fake_nested_vtable.data() + 0x24, &nested_method,
+                  sizeof(nested_method));
+      const auto nested_table = reinterpret_cast<std::uintptr_t>(
+          fake_nested_vtable.data());
+      const auto nested_offset = vector.address == 0x0046EE94U ? 0x0cU : 0x24U;
+      std::memcpy(object.data() + nested_offset, &nested_table,
+                  sizeof(nested_table));
+    }
     if (vector.address == 0x00480580U) {
       callback_count_480580 = 0;
       caocao::native::set_callback_480580(&callback_480580);
@@ -2029,6 +2095,15 @@ int main(int argc, char** argv) {
         vector.address == 0x0046DBFCU ||
         vector.address == 0x00462987U) {
       std::memset(object.data(), 0, sizeof(std::uint32_t));
+    }
+    if (vector.address == 0x0046EA3DU ||
+        vector.address == 0x0046EB1AU ||
+        vector.address == 0x0046EE94U) {
+      std::memset(object.data(), 0, 2U * sizeof(std::uint32_t));
+      std::memset(object.data() + 0x84U, 0, sizeof(std::uint32_t));
+      const auto nested_offset = vector.address == 0x0046EE94U ? 0x0cU : 0x24U;
+      std::memset(object.data() + nested_offset, 0,
+                  sizeof(std::uint32_t));
     }
     std::uint32_t indirect_argument0_offset_after_call = 0xffffffffU;
     if (has_indirect_argument0) {

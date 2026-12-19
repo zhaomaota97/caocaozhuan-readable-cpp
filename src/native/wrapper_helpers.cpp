@@ -90,6 +90,21 @@ __declspec(naked) std::uint32_t __stdcall call_thiscall_u32x3_return_raw(
     ret 20
   }
 }
+
+__declspec(naked) std::uint32_t __stdcall call_thiscall_u32x4_return_raw(
+    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
+    std::uint32_t) {
+  __asm {
+    push dword ptr [esp + 24]
+    push dword ptr [esp + 24]
+    push dword ptr [esp + 24]
+    push dword ptr [esp + 24]
+    mov eax, dword ptr [esp + 20]
+    mov ecx, dword ptr [esp + 24]
+    call eax
+    ret 24
+  }
+}
 #endif
 
 void* clear_six_stride_and_return_4731ec(void* object) noexcept {
@@ -357,6 +372,70 @@ std::uint32_t forward_window_message_462987(
       void*, std::uint32_t, std::uint32_t, std::uint32_t)>(method_address);
   return method(object, message, wparam, lparam);
 #endif
+}
+
+namespace {
+
+std::uint32_t forward_nested_message(
+    void* object, std::size_t nested_offset, std::uint32_t message,
+    std::uint32_t wparam, std::uint32_t lparam) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(object);
+  void* const nested = bytes + nested_offset;
+  std::uint32_t target = 0;
+  std::memcpy(&target, bytes + 4U, sizeof(target));
+
+  const auto nested_table = *static_cast<const std::uintptr_t*>(nested);
+  std::uintptr_t nested_method = 0;
+  std::memcpy(&nested_method,
+              reinterpret_cast<const void*>(nested_table + 0x24U),
+              sizeof(nested_method));
+#if defined(_M_IX86)
+  const auto nested_result = call_thiscall_u32x4_return_raw(
+      reinterpret_cast<void*>(nested_method), nested, target, message,
+      wparam, lparam);
+#else
+  const auto nested_call = reinterpret_cast<std::uint32_t (*)(
+      void*, std::uint32_t, std::uint32_t, std::uint32_t,
+      std::uint32_t)>(nested_method);
+  const auto nested_result = nested_call(
+      nested, target, message, wparam, lparam);
+#endif
+  if (nested_result != 0U) return 1U;
+
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + 0x04U),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  return call_thiscall_u32x3_return_raw(
+      reinterpret_cast<void*>(method_address), object, message, wparam,
+      lparam);
+#else
+  const auto method = reinterpret_cast<std::uint32_t (*)(
+      void*, std::uint32_t, std::uint32_t, std::uint32_t)>(method_address);
+  return method(object, message, wparam, lparam);
+#endif
+}
+
+}  // namespace
+
+std::uint32_t forward_nested_message_46ea3d(
+    void* object, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  return forward_nested_message(object, 0x24U, message, wparam, lparam);
+}
+
+std::uint32_t forward_nested_message_46eb1a(
+    void* object, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  return forward_nested_message(object, 0x24U, message, wparam, lparam);
+}
+
+std::uint32_t forward_nested_message_46ee94(
+    void* object, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  return forward_nested_message(object, 0x0cU, message, wparam, lparam);
 }
 
 void decrement_and_dispatch_463e95(void* object) noexcept {

@@ -7,6 +7,7 @@
 #include <cstring>
 #include <iostream>
 #include <source_location>
+#include <utility>
 
 namespace {
 
@@ -51,6 +52,9 @@ std::uint32_t store_callback_field = 0;
 std::uint32_t forward_special_calls = 0;
 std::uint32_t forward_fallback_calls = 0;
 std::uint32_t forward_special_argument = 0;
+std::uint32_t forward_nested_message = 0;
+std::uint32_t forward_nested_wparam = 0;
+std::uint32_t forward_nested_lparam = 0;
 std::uint32_t forward_fallback_first = 0;
 std::uint32_t forward_fallback_second = 0;
 std::uint32_t forward_fallback_third = 0;
@@ -124,6 +128,22 @@ __declspec(naked) std::uint32_t record_forward_special() {
   }
 }
 
+__declspec(naked) std::uint32_t record_forward_nested() {
+  __asm {
+    inc dword ptr [forward_special_calls]
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [forward_special_argument], eax
+    mov eax, dword ptr [esp + 8]
+    mov dword ptr [forward_nested_message], eax
+    mov eax, dword ptr [esp + 12]
+    mov dword ptr [forward_nested_wparam], eax
+    mov eax, dword ptr [esp + 16]
+    mov dword ptr [forward_nested_lparam], eax
+    mov eax, dword ptr [forward_special_return]
+    ret 16
+  }
+}
+
 __declspec(naked) std::uint32_t record_forward_fallback() {
   __asm {
     inc dword ptr [forward_fallback_calls]
@@ -182,6 +202,17 @@ std::uint32_t record_forward_special(
     void*, std::uint32_t argument) noexcept {
   ++forward_special_calls;
   forward_special_argument = argument;
+  return forward_special_return;
+}
+
+std::uint32_t record_forward_nested(
+    void*, std::uint32_t target, std::uint32_t message,
+    std::uint32_t wparam, std::uint32_t lparam) noexcept {
+  ++forward_special_calls;
+  forward_special_argument = target;
+  forward_nested_message = message;
+  forward_nested_wparam = wparam;
+  forward_nested_lparam = lparam;
   return forward_special_return;
 }
 
@@ -394,6 +425,57 @@ int main() {
   expect_equal(forward_fallback_first, 0x20U);
   expect_equal(forward_fallback_second, 0x12345678U);
   expect_equal(forward_fallback_third, 0x9abcdef0U);
+
+  alignas(4) std::array<std::uint8_t, 0x40> nested_vtable{};
+  const auto nested_method = reinterpret_cast<std::uintptr_t>(
+      &record_forward_nested);
+  std::memcpy(nested_vtable.data() + 0x24, &nested_method,
+              sizeof(nested_method));
+  const auto nested_table = reinterpret_cast<std::uintptr_t>(
+      nested_vtable.data());
+  using NestedForward = std::uint32_t (*)(
+      void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
+  const std::array<std::pair<std::size_t, NestedForward>, 3> nested_forwards = {{
+      {0x24U, &forward_nested_message_46ea3d},
+      {0x24U, &forward_nested_message_46eb1a},
+      {0x0cU, &forward_nested_message_46ee94},
+  }};
+  for (const auto& [nested_offset, forward] : nested_forwards) {
+    object.fill(0);
+    std::memcpy(object.data(), &forward_table, sizeof(forward_table));
+    const auto self = reinterpret_cast<std::uintptr_t>(object.data());
+    std::memcpy(object.data() + 4U, &self, sizeof(self));
+    std::memcpy(object.data() + nested_offset, &nested_table,
+                sizeof(nested_table));
+
+    forward_special_calls = 0;
+    forward_fallback_calls = 0;
+    forward_special_return = 0x11223344U;
+    forward_fallback_return = 0x55667788U;
+    expect_equal(forward(object.data(), 0x20U, 0xaabbccddU,
+                         0x01020304U),
+                 1U);
+    expect_equal(forward_special_calls, 1U);
+    expect_equal(forward_fallback_calls, 0U);
+    expect_equal(forward_special_argument,
+                 static_cast<std::uint32_t>(self));
+    expect_equal(forward_nested_message, 0x20U);
+    expect_equal(forward_nested_wparam, 0xaabbccddU);
+    expect_equal(forward_nested_lparam, 0x01020304U);
+
+    forward_special_calls = 0;
+    forward_fallback_calls = 0;
+    forward_special_return = 0U;
+    forward_fallback_return = 0x55667788U;
+    expect_equal(forward(object.data(), 0x20U, 0xaabbccddU,
+                         0x01020304U),
+                 0x55667788U);
+    expect_equal(forward_special_calls, 1U);
+    expect_equal(forward_fallback_calls, 1U);
+    expect_equal(forward_fallback_first, 0x20U);
+    expect_equal(forward_fallback_second, 0xaabbccddU);
+    expect_equal(forward_fallback_third, 0x01020304U);
+  }
 
   object.fill(0);
   const auto decrement_method = reinterpret_cast<std::uintptr_t>(

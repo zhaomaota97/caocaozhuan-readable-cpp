@@ -667,6 +667,9 @@ CALL_SPECS = {
     0x0040E2C0: (True, 3, 12, V),
     0x0046DBFC: (True, 0, 0, V),
     0x00462987: (True, 3, 12, U32),
+    0x0046EA3D: (True, 3, 12, U32),
+    0x0046EB1A: (True, 3, 12, U32),
+    0x0046EE94: (True, 3, 12, U32),
     0x00472ED0: (True, 0, 0, PTR_OFFSET),
     0x00473030: (True, 0, 0, PTR_OFFSET),
     0x00473060: (True, 0, 0, PTR_OFFSET),
@@ -1041,6 +1044,45 @@ function snapshot(vector, invokeFunction = true) {
     vtable.add(0x04).writePointer(stubs.add(18));
     object.writePointer(vtable);
   }
+  if (vector.address === 0x46EA3D || vector.address === 0x46EB1A ||
+      vector.address === 0x46EE94) {
+    for (let index = 0x60; index < 0xA0; index++) object.add(index).writeU8(0);
+    const outerVtable = Memory.alloc(0x20);
+    const outerStub = Memory.alloc(Process.pageSize);
+    outerStub.writeByteArray([
+      0xFF, 0x41, 0x68,
+      0x8B, 0x44, 0x24, 0x04, 0x89, 0x41, 0x6C,
+      0x8B, 0x44, 0x24, 0x08, 0x89, 0x41, 0x70,
+      0x8B, 0x44, 0x24, 0x0C, 0x89, 0x41, 0x74,
+      0xB8, 0x00, 0x00, 0x00, 0x00,
+      0xC2, 0x0C, 0x00]);
+    outerStub.add(25).writeU32(vector.argument2);
+    Memory.protect(outerStub, Process.pageSize, 'rwx');
+    outerVtable.add(0x04).writePointer(outerStub);
+
+    const nestedVtable = Memory.alloc(0x40);
+    const nestedStub = Memory.alloc(Process.pageSize);
+    nestedStub.writeByteArray([
+      0x8B, 0x44, 0x24, 0x04,
+      0xFF, 0x80, 0x80, 0x00, 0x00, 0x00,
+      0x89, 0x80, 0x84, 0x00, 0x00, 0x00,
+      0x8B, 0x4C, 0x24, 0x08,
+      0x89, 0x88, 0x88, 0x00, 0x00, 0x00,
+      0x8B, 0x4C, 0x24, 0x0C,
+      0x89, 0x88, 0x8C, 0x00, 0x00, 0x00,
+      0x8B, 0x4C, 0x24, 0x10,
+      0x89, 0x88, 0x90, 0x00, 0x00, 0x00,
+      0xB8, 0x00, 0x00, 0x00, 0x00,
+      0xC2, 0x10, 0x00]);
+    nestedStub.add(47).writeU32(vector.argument1);
+    Memory.protect(nestedStub, Process.pageSize, 'rwx');
+    nestedVtable.add(0x24).writePointer(nestedStub);
+
+    object.writePointer(outerVtable);
+    object.add(0x04).writePointer(object);
+    const nestedOffset = vector.address === 0x46EE94 ? 0x0C : 0x24;
+    object.add(nestedOffset).writePointer(nestedVtable);
+  }
   if (vector.address === 0x480580) {
     const counter = Memory.alloc(4);
     counter.writeU32(0);
@@ -1275,6 +1317,14 @@ function snapshot(vector, invokeFunction = true) {
   if (vector.address === 0x472B60 || vector.address === 0x40E2C0 ||
       vector.address === 0x46DBFC || vector.address === 0x462987) {
     object.writeU32(0);
+  }
+  if (vector.address === 0x46EA3D || vector.address === 0x46EB1A ||
+      vector.address === 0x46EE94) {
+    object.writeU32(0);
+    object.add(0x04).writeU32(0);
+    object.add(0x84).writeU32(0);
+    const nestedOffset = vector.address === 0x46EE94 ? 0x0C : 0x24;
+    object.add(nestedOffset).writeU32(0);
   }
   if (vector.address === 0x481720) {
     for (let index = 0; index < 16; index++) {
