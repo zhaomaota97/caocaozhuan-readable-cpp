@@ -394,6 +394,38 @@ class DialogSessionOrderHarness {
     return result;
   }
 
+  DialogSessionOrderResult run_refresh(std::uint32_t mode) {
+    object_.fill(0xa5U);
+    store_u32(0x00U, 0x11223344U);
+    store_u32(0x04U, 9U);
+    called_ = false;
+    comparator_ = 0;
+    count_ = 0;
+    direction_ = 0;
+    context_ = 0;
+    bytes_offset_ = 0xffffffffU;
+    caocao::native::dialog_session_order_dependencies() = {
+        &sort_bytes,
+        nullptr,
+        nullptr,
+        nullptr,
+    };
+    caocao::native::dialog_session_order_state().active_mode = mode;
+    caocao::native::refresh_session_order_45f7d0(object_.data());
+    caocao::native::reset_dialog_session_order_state();
+
+    DialogSessionOrderResult result;
+    result.called = called_;
+    result.comparator = comparator_;
+    result.count = count_;
+    result.direction = direction_;
+    result.context = context_;
+    result.bytes_offset = bytes_offset_;
+    result.hash = dialog_constructor_hash(object_);
+    result.object = object_;
+    return result;
+  }
+
  private:
   void store_u32(std::uint32_t offset, std::uint32_t value) noexcept {
     std::memcpy(object_.data() + offset, &value, sizeof(value));

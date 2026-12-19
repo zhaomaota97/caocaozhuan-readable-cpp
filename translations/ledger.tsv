@@ -1015,3 +1015,4 @@ address	state	source	behaviour
 0x0045DE14	differential-verified	src/native/dialog_session.cpp	Compare mode-four records through the class-two action-stat result with right-minus-left subtraction
 0x0045DE58	differential-verified	src/native/dialog_session.cpp	Compare mode-five records through the class-one action-stat result with right-minus-left subtraction
 0x00407872	differential-verified	src/native/dialog_session.cpp	Map the categorized state value through the native 27-byte rank table and add the low-state remainder with byte wraparound
+0x0045F7D0	differential-verified	src/native/dialog_session.cpp	Read the active session ordering mode at native global 0x0048E3A8 and forward the object to the fixed comparator dispatcher

@@ -162,6 +162,7 @@ DialogSessionOrderDependencies current_order_dependencies = {
     &action_stat_407188,
     &action_stat_407157,
 };
+DialogSessionOrderState current_order_state;
 
 }  // namespace
 
@@ -367,6 +368,10 @@ void __fastcall order_session_45de9c(
       const_cast<std::uint8_t*>(base + 0x0a), count, compare, 0U, context);
 }
 
+void __fastcall refresh_session_order_45f7d0(void* object) noexcept {
+  order_session_45de9c(object, nullptr, current_order_state.active_mode);
+}
+
 DialogSessionDependencies& dialog_session_dependencies() noexcept {
   return current_dependencies;
 }
@@ -433,6 +438,14 @@ void reset_dialog_session_order_dependencies() noexcept {
       &action_stat_407188,
       &action_stat_407157,
   };
+}
+
+DialogSessionOrderState& dialog_session_order_state() noexcept {
+  return current_order_state;
+}
+
+void reset_dialog_session_order_state() noexcept {
+  current_order_state = {};
 }
 
 void* __cdecl run_game_session_dialog_45e6b3(

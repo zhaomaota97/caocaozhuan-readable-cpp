@@ -216,6 +216,8 @@ const sortSessionBytes = new NativeFunction(
     ['pointer', 'uint', 'pointer', 'uint', 'uint'], 'mscdecl');
 const orderSession = new NativeFunction(
     address(0x45DE9C), 'void', ['pointer', 'uint'], 'thiscall');
+const refreshSession = new NativeFunction(
+    address(0x45F7D0), 'void', ['pointer'], 'thiscall');
 const comparatorFunctions = [
   new NativeFunction(address(0x45DCEE), 'int',
                      ['uint', 'uint', 'pointer'], 'mscdecl'),
@@ -231,7 +233,8 @@ const comparatorFunctions = [
                      ['uint', 'uint', 'pointer'], 'mscdecl'),
 ];
 keepAlive.push(construct, initializeRender, clearImages, destroySession,
-               sortSessionBytes, orderSession, ...comparatorFunctions);
+               sortSessionBytes, orderSession, refreshSession,
+               ...comparatorFunctions);
 
 function renderSnapshot() {
   fill(renderBlock, 0x40);
@@ -302,6 +305,28 @@ function orderSnapshot(name, mode) {
   orderContext = 0;
   orderBytesOffset = 0xFFFFFFFF;
   orderSession(fakeObject, mode);
+  return 'name=' + name + ' called=' + (orderCalled ? '1' : '0') +
+      ' compare=' + hex8(orderComparator) +
+      ' count=' + hex8(orderCount) +
+      ' direction=' + hex8(orderDirection) +
+      ' context=' + hex8(orderContext) +
+      ' bytes=' + hex8(orderBytesOffset) +
+      ' hash=' + hex8(fnv1a(fakeObject, 0x300));
+}
+
+function refreshSnapshot(name, mode) {
+  fill(fakeObject, 0x300);
+  fakeObject.add(0x00).writeU32(0x11223344);
+  fakeObject.add(0x04).writeU32(9);
+  address(0x48E3A8).writeU32(mode);
+  orderCalled = false;
+  orderComparator = 0;
+  orderCount = 0;
+  orderDirection = 0;
+  orderContext = 0;
+  orderBytesOffset = 0xFFFFFFFF;
+  refreshSession(fakeObject);
+  address(0x48E3A8).writeU32(1);
   return 'name=' + name + ' called=' + (orderCalled ? '1' : '0') +
       ' compare=' + hex8(orderComparator) +
       ' count=' + hex8(orderCount) +
@@ -396,6 +421,13 @@ Interceptor.attach(address(0x483BC0), {
         orderSnapshot('order-mode-4', 4),
         orderSnapshot('order-mode-5', 5),
         orderSnapshot('order-invalid', 6),
+        refreshSnapshot('refresh-mode-0', 0),
+        refreshSnapshot('refresh-mode-1', 1),
+        refreshSnapshot('refresh-mode-2', 2),
+        refreshSnapshot('refresh-mode-3', 3),
+        refreshSnapshot('refresh-mode-4', 4),
+        refreshSnapshot('refresh-mode-5', 5),
+        refreshSnapshot('refresh-invalid', 6),
       ].concat(vectors.map(snapshot)), done: true});
     } catch (error) {
       send({error: String(error && error.stack || error)});
@@ -534,7 +566,7 @@ def main():
             '0x0045BE6D', '0x004613F3', '0x0045C01B', '0x0045F680',
             '0x0045BDC3', '0x0045DE9C', '0x0045DCEE', '0x0045DD32',
             '0x0045DD81', '0x0045DDD0', '0x0045DE14', '0x0045DE58',
-            '0x00407872',
+            '0x00407872', '0x0045F7D0',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} dialog constructor snapshots match')

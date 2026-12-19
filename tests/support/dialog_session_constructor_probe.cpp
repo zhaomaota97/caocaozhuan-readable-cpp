@@ -165,6 +165,17 @@ int main(int argc, char** argv) {
       << caocao::test_support::format_dialog_session_order_result(
              "order-invalid", order_harness.run(6U))
       << '\n';
+  for (std::uint32_t mode = 0; mode < 6U; ++mode) {
+    std::cout
+        << caocao::test_support::format_dialog_session_order_result(
+               "refresh-mode-" + std::to_string(mode),
+               order_harness.run_refresh(mode))
+        << '\n';
+  }
+  std::cout
+      << caocao::test_support::format_dialog_session_order_result(
+             "refresh-invalid", order_harness.run_refresh(6U))
+      << '\n';
   for (const auto& vector :
        caocao::test_support::load_dialog_session_constructor_vectors(
            argv[1])) {

@@ -42,6 +42,7 @@
 | `0x0045DE14` | Compare mode-four records through the class-two action stat and return right minus left | `compare_session_mode4_45de14` | `differential-verified` |
 | `0x0045DE58` | Compare mode-five records through the class-one action stat and return right minus left | `compare_session_mode5_45de58` | `differential-verified` |
 | `0x00407872` | Map the categorized state through the fixed 27-entry rank table and add the low-state remainder with byte wraparound | `action_rank_407872` | `differential-verified` |
+| `0x0045F7D0` | Read active ordering mode `0x0048E3A8` and forward the session object to the fixed comparator dispatcher | `refresh_session_order_45f7d0` | `differential-verified` |
 | `0x0047C74E` | Tail-dispatch `DdeClientTransaction` with all eight stdcall arguments and preserve its return value | `dde_client_transaction_47c74e` | `differential-verified` |
 | `0x0044005D` | Return one exactly for action classes 2, 4 and 5 and zero for every other low-byte class | `source_class_gate_44005d` | `differential-verified` |
 | `0x0043B50D` | Resolve the swapped source and target units, apply the source-class and target-marker gate, target mask, strength bands and source/target modifiers without reading the unused action argument | `relation_probability_43b50d` | `differential-verified` |
@@ -1182,10 +1183,12 @@ release order plus both destruction flag paths.
 
 The session-ordering extension verifies the stable insertion sort
 `0x0045BDC3`, dispatcher `0x0045DE9C`, all six comparators from `0x0045DCEE`
-through `0x0045DE58`, and rank mapper `0x00407872`. Native snapshots compare
+through `0x0045DE58`, rank mapper `0x00407872`, and active-mode refresh
+`0x0045F7D0`. Native snapshots compare
 both sort directions, the exact comparator call sequence and byte-only
 arguments, all mode-to-comparator mappings, high-byte argument masking, the
-right-minus-left direction used by five comparators, and the post-call record
-state. The three action-stat call sites are replaced only for this isolated
+right-minus-left direction used by five comparators, the globally selected
+refresh mode for every valid value and the invalid rejection path, and the
+post-call record state. The three action-stat call sites are replaced only for this isolated
 comparator test because their original functions are already independently
 differential-verified.

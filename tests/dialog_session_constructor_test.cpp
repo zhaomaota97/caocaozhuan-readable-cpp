@@ -186,9 +186,18 @@ void test_ordering() {
     require(result.bytes_offset == 0x0aU);
     require(result.hash ==
             caocao::test_support::dialog_constructor_hash(result.object));
+    const auto refreshed = harness.run_refresh(mode);
+    require(refreshed.called);
+    require(refreshed.comparator == comparators[mode]);
+    require(refreshed.count == 9U);
+    require(refreshed.direction == 0U);
+    require(refreshed.context == 0x11223344U);
+    require(refreshed.bytes_offset == 0x0aU);
   }
   const auto invalid = harness.run(6U);
   require(!invalid.called);
+  const auto invalid_refresh = harness.run_refresh(6U);
+  require(!invalid_refresh.called);
 }
 
 }  // namespace

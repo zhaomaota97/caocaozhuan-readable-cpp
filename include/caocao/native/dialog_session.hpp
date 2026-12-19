@@ -81,6 +81,11 @@ struct DialogSessionOrderDependencies {
   DialogSessionActionStatEntry action_stat_mode5;
 };
 
+struct DialogSessionOrderState {
+  std::uint32_t active_mode = 1;
+  std::uint32_t applied_mode = 2;
+};
+
 DialogSessionDependencies& dialog_session_dependencies() noexcept;
 void reset_dialog_session_dependencies() noexcept;
 DialogSessionConstructorDependencies&
@@ -92,6 +97,8 @@ DialogSessionDestroyDependencies& dialog_session_destroy_dependencies() noexcept
 void reset_dialog_session_destroy_dependencies() noexcept;
 DialogSessionOrderDependencies& dialog_session_order_dependencies() noexcept;
 void reset_dialog_session_order_dependencies() noexcept;
+DialogSessionOrderState& dialog_session_order_state() noexcept;
+void reset_dialog_session_order_state() noexcept;
 
 void* __fastcall initialize_render_block_4613f3(
     void* block, void* unused_edx, std::uint32_t first,
@@ -128,6 +135,7 @@ int __cdecl compare_session_mode5_45de58(
     std::uint32_t context) noexcept;
 void __fastcall order_session_45de9c(
     void* object, void*, std::uint32_t mode) noexcept;
+void __fastcall refresh_session_order_45f7d0(void* object) noexcept;
 
 void* __cdecl run_game_session_dialog_45e6b3(
     void* units, std::uint32_t active_count, std::int32_t limit) noexcept;
