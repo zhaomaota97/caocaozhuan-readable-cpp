@@ -824,3 +824,16 @@ python tools\run_action_candidates_differential.py `
   --cxx-probe build-win32\Release\action_candidates_probe.exe `
   --output verification\action-candidates.json
 ```
+
+The action-expand-candidates suite isolates `0x0043652E`. It patches the
+indexed unit coordinate pair in the original process, replaces `0x00435D06`
+with a callback, and compares ten complete call snapshots, including masked
+unit indices, little-endian positions, modes, limits and returned cursors:
+
+```powershell
+python tools\run_action_expand_candidates_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_expand_candidates_probe.exe `
+  --output verification\action-expand-candidates.json
+```

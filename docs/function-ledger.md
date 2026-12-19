@@ -910,3 +910,9 @@ dword action indices above 255, and both class-based veto paths.
 The action-candidates suite passes 10 native differential vectors for
 `0x435AAD`. It verifies the direct two-byte seed, both neighbor-expansion modes,
 all forwarded limits, return-cursor offsets and low-byte argument semantics.
+
+The candidate-expansion wrapper `0x43652E` is also covered by 10 native
+snapshots. Its reconstruction copies the indexed unit record's coordinate pair
+from offset `+6`, preserves 32-bit input masking and little-endian word
+packing, forwards every callback argument, and returns the expansion cursor
+without rewriting it.

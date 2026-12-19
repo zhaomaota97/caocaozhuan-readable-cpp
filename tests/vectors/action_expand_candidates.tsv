@@ -1,0 +1,11 @@
+case	unit	flag	coord0	coord1	mode	first_limit	second_limit	result_offset	expected
+origin_zero	00	00	00	00	00	00	00	00	00
+origin_low	00	01	05	07	00	11	22	03	03
+unit_one	01	02	12	34	01	33	44	04	04
+unit_ff	ff	03	fe	7f	02	55	66	05	05
+high_bits	100	04	10	20	03	77	88	06	06
+high_byte	1234	05	ab	cd	04	99	aa	07	07
+zero_position	05	06	00	00	05	00	00	08	08
+max_position	06	07	ff	ff	06	ff	ff	09	09
+zero_limits	07	08	21	43	07	00	00	0a	0a
+high_limits	08	09	55	66	ff	ff	ff	0b	0b
