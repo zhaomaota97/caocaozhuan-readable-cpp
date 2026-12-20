@@ -2,6 +2,8 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00474BD7` | Format the variadic text into a 128-byte stack buffer, then show the fixed error caption with flags `0x2030` for the main game window | `show_native_error_message_474bd7` | `differential-verified` |
+| `0x00474C11` | Use the same buffered formatting path, show the fixed confirmation caption with flags `0x2035`, and return true exactly when the native MessageBox result equals `4` | `confirm_native_message_474c11` | `differential-verified` |
 | `0x0046254D` | Insert one window/holder tracker after the linked-list tail, reject duplicate window keys with zero, and preserve the native success return when allocation produces a null node | `register_window_tracker_46254d` | `differential-verified` |
 | `0x0046280A` | Lazily allocate and clear the fixed window tracker map, store the window at holder `+8`, save the previous WNDPROC at `+4` while installing fixed procedure `0x00462934`, then register the holder | `install_window_tracker_46280a` | `differential-verified` |
 | `0x00461B6A` | Resolve the immediate parent, initialize the point to zero, multiply the native `ClientToScreen`, `ScreenToClient` and `GetClientRect` results in order, add the translated X coordinate to the left/right fields and Y to the top/bottom fields, and return the wrapping 32-bit product | `get_client_rectangle_in_parent_461b6a` | `differential-verified` |

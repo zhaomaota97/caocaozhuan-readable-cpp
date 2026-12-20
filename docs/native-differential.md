@@ -3253,3 +3253,23 @@ python tools\run_startup_notice_control_differential.py `
 
 The suite passes all ten snapshots with output SHA-256
 `1682cf1ebaf02dc4273ff74e0f87c5c968fc694f9853a577a921f29756f5bbfa`.
+
+The native message-dialog pair executes `0x00474BD7` and `0x00474C11` while
+replacing only `wvsprintfA` and `MessageBoxA`. Fourteen vectors compare the
+formatted ANSI bytes, main-window handle, both fixed caption byte sequences,
+message flags, and the confirmation return path. Coverage includes literal,
+signed, unsigned, hexadecimal, character, width, percent, string and mixed
+conversions, a 120-byte result, and MessageBox result values `0`, `2`, `4` and
+`6`. The native assembly compares with the literal `4`, not `IDYES` (`6`), and
+the suite caught and preserves that distinction:
+
+```powershell
+python tools\run_native_message_dialog_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\native_message_dialog_probe.exe `
+  --output verification\native-message-dialog.json
+```
+
+The suite passes all fourteen snapshots with output SHA-256
+`047f77b994f97bde18c518387118e39e964bd0826a83c43e6686a67ebd204ac7`.

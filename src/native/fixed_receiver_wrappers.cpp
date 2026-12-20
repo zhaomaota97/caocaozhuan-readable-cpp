@@ -1,6 +1,7 @@
 #include <caocao/native/fixed_receiver_wrappers.hpp>
 
 #include <caocao/native/direct_sound.hpp>
+#include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/window_state.hpp>
 
@@ -47,9 +48,10 @@ std::uint32_t __fastcall release_fixed_memory_adapter(
 
 std::uint32_t __cdecl show_native_message_adapter(
     const char* format, std::uint32_t value) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(const char*, std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00474BD7U))(format, value);
+  show_native_error_message_474bd7(format, value);
+  // 0x0042B540 immediately overwrites EAX after this call, so the native
+  // MessageBoxA result is intentionally not observable there.
+  return 0;
 }
 
 std::uint32_t __cdecl finish_palette_and_input_adapter() noexcept {

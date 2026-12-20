@@ -1,0 +1,15 @@
+case	operation	window	message_box_result	format	arg_count	arg0	arg1	arg2	arg3
+error-literal	0x00474BD7	12345678	00000000	literal	0				
+error-int	0x00474BD7	89abcdef	00000000	value=%08X	1	n:deadbeef			
+error-signed	0x00474BD7	13579bdf	00000000	delta=%d	1	n:ffffffff			
+error-unsigned	0x00474BD7	2468ace0	00000000	count=%u	1	n:ffffffff			
+error-string	0x00474BD7	31415926	00000000	load failed: %s	1	s:stage.dat			
+error-mixed	0x00474BD7	27182818	00000000	unit=%d name=%s hp=%u	3	n:00000007	s:guards	n:ffffffff	
+error-percent	0x00474BD7	11223344	00000000	100%% ready	0				
+error-characters	0x00474BD7	55667788	00000000	%c%c	2	n:00000041	n:00000042		
+error-width	0x00474BD7	99aabbcc	00000000	%08d	1	n:fffffffe			
+error-long-string	0x00474BD7	ddeeff00	00000000	%s	1	s:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx			
+confirm-yes	0x00474C11	10203040	00000004	Overwrite save %u?	1	n:00000007			
+confirm-no	0x00474C11	20304050	00000006	Overwrite save %u?	1	n:00000008			
+confirm-cancel	0x00474C11	30405060	00000002	Overwrite save %u?	1	n:00000009			
+confirm-other	0x00474C11	40506070	00000000	Overwrite save %u?	1	n:0000000a			

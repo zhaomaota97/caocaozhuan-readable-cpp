@@ -36,6 +36,7 @@ add_library(caocao_core
   src/native/fixed_exit_registrations.cpp
   src/native/static_lifecycle_sequences.cpp
   src/native/fixed_receiver_wrappers.cpp
+  src/native/native_message_dialog.cpp
   src/native/startup_resource_helpers.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
@@ -926,6 +927,18 @@ if(BUILD_TESTING)
   add_executable(fixed_receiver_wrappers_probe
     tests/support/fixed_receiver_wrappers_probe.cpp)
   target_link_libraries(fixed_receiver_wrappers_probe PRIVATE caocao_core)
+
+  add_executable(native_message_dialog_test
+    tests/native_message_dialog_test.cpp)
+  target_link_libraries(native_message_dialog_test PRIVATE caocao_core)
+  target_compile_definitions(native_message_dialog_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME native_message_dialog
+    COMMAND native_message_dialog_test)
+
+  add_executable(native_message_dialog_probe
+    tests/support/native_message_dialog_probe.cpp)
+  target_link_libraries(native_message_dialog_probe PRIVATE caocao_core)
 
   add_executable(startup_resource_helpers_test
     tests/startup_resource_helpers_test.cpp)

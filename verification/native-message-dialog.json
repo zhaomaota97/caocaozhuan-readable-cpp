@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "native-message-dialog",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "78a172d13ec8d3c5a9b3935f5a3b3b449ecf943a0d6b86f1ba31269963ffaf33",
+  "vectorCount": 14,
+  "outputSha256": "047f77b994f97bde18c518387118e39e964bd0826a83c43e6686a67ebd204ac7",
+  "functions": [
+    "0x00474BD7",
+    "0x00474C11"
+  ]
+}

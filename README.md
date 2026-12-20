@@ -1419,6 +1419,14 @@ This command cross-checks translated addresses against the complete native
 function inventory, verifies source paths and prints the number of untranslated,
 draft, verified and blocked functions.
 
+The native message-dialog pair `0x00474BD7` and `0x00474C11` is
+differential-verified with fourteen snapshots. The suite compares buffered ANSI
+formatting, the main-window handle, exact error and confirmation caption bytes,
+flags `0x2030` and `0x2035`, and every tested MessageBox result branch. It also
+preserves the native confirmation comparison with literal `4` rather than the
+Windows `IDYES` constant. Output SHA-256 is
+`047f77b994f97bde18c518387118e39e964bd0826a83c43e6686a67ebd204ac7`.
+
 The scene-object table lifecycle functions `0x00403470`, `0x004034B0` and
 `0x004032F0` are differential-verified. The suite compares the full `0x140`-byte
 object, receiver return identity, 80 ordered release addresses and the exact
