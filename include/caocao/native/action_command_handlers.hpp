@@ -21,6 +21,17 @@ using ActionCommandTargetMatchEntry = std::uint8_t(__cdecl*)(
 using ActionCommandStatusConfigureEntry = std::uint32_t(__cdecl*)(
     std::uint16_t identifier, std::uint16_t first,
     std::uint16_t second) noexcept;
+using ActionCommandTextCopyEntry = std::uint8_t*(__cdecl*)(
+    std::uint8_t* output, const std::uint8_t* source) noexcept;
+using ActionCommandRuntimeTextEntry = std::uint32_t(__cdecl*)(
+    std::uint32_t level, const char* text) noexcept;
+using ActionCommandTextDisplayEntry = std::uint32_t(__cdecl*)(
+    const std::uint8_t* text, std::uint32_t first,
+    std::uint32_t second) noexcept;
+using ActionCommandTextTransformEntry = void(__cdecl*)(const char* text) noexcept;
+using ActionCommandTargetRectangleEntry = std::uint32_t(__cdecl*)(
+    std::uint32_t selector, std::uint8_t first_x, std::uint8_t first_y,
+    std::uint8_t second_x, std::uint8_t second_y) noexcept;
 
 struct ActionCommandHandlerDependencies {
   ActionCommandParserEntry parse;
@@ -34,6 +45,12 @@ struct ActionCommandHandlerDependencies {
   ActionCommandActionSearchEntry search_actions;
   ActionCommandTargetMatchEntry target_matches;
   ActionCommandStatusConfigureEntry configure_status;
+  ActionCommandTextCopyEntry copy_text;
+  ActionCommandRuntimeTextEntry runtime_text;
+  ActionCommandTextDisplayEntry display_text;
+  ActionCommandTextTransformEntry transform_notice_text;
+  ActionCommandTextTransformEntry transform_dialog_text;
+  ActionCommandTargetRectangleEntry target_rectangle_matches;
 };
 
 ActionCommandHandlerDependencies&
@@ -64,6 +81,14 @@ std::uint32_t __cdecl sequence_action_search_411a54(
 std::uint32_t __cdecl sequence_action_target_match_411b50(
     void* packed_command) noexcept;
 
+// Native function 0x00411C36.
+std::uint32_t __cdecl sequence_action_rectangle_match_411c36(
+    void* packed_command) noexcept;
+
+// Native function 0x00411748.
+std::uint32_t __cdecl compare_sequence_runtime_word_411748(
+    void* packed_command) noexcept;
+
 // Native function 0x00411FA5.
 std::uint32_t __cdecl compare_sequence_command_dword_411fa5(
     void* packed_command) noexcept;
@@ -81,6 +106,16 @@ std::uint32_t __cdecl apply_sequence_dialog_word_41431e(
 
 // Native function 0x00414361.
 std::uint32_t __cdecl store_sequence_command_dword_414361(
+    void* packed_command) noexcept;
+
+// Native functions 0x00413A05, 0x00413A5A, 0x00413AB4 and 0x00413B07.
+std::uint32_t __cdecl present_sequence_text_413a05(
+    void* packed_command) noexcept;
+std::uint32_t __cdecl present_sequence_wrapped_text_413a5a(
+    void* packed_command) noexcept;
+std::uint32_t __cdecl present_sequence_notice_text_413ab4(
+    void* packed_command) noexcept;
+std::uint32_t __cdecl present_sequence_dialog_text_413b07(
     void* packed_command) noexcept;
 
 // Native function 0x004134C9.

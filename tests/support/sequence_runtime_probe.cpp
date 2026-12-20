@@ -49,6 +49,15 @@ struct FakeRuntime {
   std::uint32_t status_result = 0;
   std::vector<std::array<std::uint32_t, 3>> status_calls;
   std::uint32_t resets = 0;
+  std::uint32_t runtime_result = 0;
+  std::vector<std::pair<std::uint32_t, std::string>> runtime_calls;
+  std::vector<std::pair<std::string, std::array<std::uint32_t, 2>>>
+      display_calls;
+  std::vector<std::string> notice_calls;
+  std::vector<std::string> dialog_calls;
+  std::uint32_t rectangle_result = 0;
+  std::vector<std::array<std::uint32_t, 5>> rectangle_calls;
+  std::uint8_t mode = 0;
 };
 
 FakeRuntime fake;
@@ -119,6 +128,38 @@ void __cdecl reset_status_objects() noexcept {
   ++fake.resets;
 }
 
+std::uint32_t __cdecl runtime_text(
+    std::uint32_t level, const char* text) noexcept {
+  fake.runtime_calls.emplace_back(
+      level, level == 1U ? std::string("<fixed>") : std::string(text));
+  return fake.runtime_result;
+}
+
+std::uint32_t __cdecl display_text(
+    const std::uint8_t* text, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  fake.display_calls.emplace_back(
+      reinterpret_cast<const char*>(text),
+      std::array<std::uint32_t, 2>{first, second});
+  return 0U;
+}
+
+void __cdecl notice_text(const char* text) noexcept {
+  fake.notice_calls.emplace_back(text);
+}
+
+void __cdecl dialog_text(const char* text) noexcept {
+  fake.dialog_calls.emplace_back(text);
+}
+
+std::uint32_t __cdecl rectangle_match(
+    std::uint32_t selector, std::uint8_t first_x, std::uint8_t first_y,
+    std::uint8_t second_x, std::uint8_t second_y) noexcept {
+  fake.rectangle_calls.push_back(
+      {selector, first_x, first_y, second_x, second_y});
+  return fake.rectangle_result;
+}
+
 void install_handler_probe_dependencies() {
   caocao::native::reset_action_command_handler_dependencies();
   auto& hooks = caocao::native::action_command_handler_dependencies();
@@ -126,6 +167,11 @@ void install_handler_probe_dependencies() {
   hooks.target_matches = &target_matches;
   hooks.configure_status = &configure_status;
   hooks.reset_status_objects = &reset_status_objects;
+  hooks.runtime_text = &runtime_text;
+  hooks.display_text = &display_text;
+  hooks.transform_notice_text = &notice_text;
+  hooks.transform_dialog_text = &dialog_text;
+  hooks.target_rectangle_matches = &rectangle_match;
 }
 
 std::uint32_t __cdecl selected_command(void*) noexcept {
@@ -194,6 +240,16 @@ std::uint32_t address(const void* value) {
 std::string hex8(std::uint32_t value) {
   std::ostringstream output;
   output << std::hex << std::setfill('0') << std::setw(8) << value;
+  return output.str();
+}
+
+std::string hex_bytes(const std::string& value) {
+  std::ostringstream output;
+  output << std::hex << std::setfill('0');
+  for (const auto byte : value) {
+    output << std::setw(2)
+           << static_cast<unsigned>(static_cast<std::uint8_t>(byte));
+  }
   return output.str();
 }
 
@@ -517,6 +573,24 @@ void setup_action_handler_vector(
     store_u16(command, 0x0a, 4);
     store_u32(command, 0x0c, vector.dde_present);
     fake.target_result = static_cast<std::uint8_t>(vector.second_result);
+  } else if (vector.address == 0x00411C36U) {
+    store_u16(command, 0x00, 2);
+    store_u16(command, 0x02, static_cast<std::uint16_t>(vector.setup));
+    store_u16(command, 0x04, 4);
+    store_u32(command, 0x06, vector.version);
+    store_u16(command, 0x0a, 4);
+    store_u32(command, 0x0c, vector.mode);
+    store_u16(command, 0x10, 4);
+    store_u32(command, 0x12, vector.dde_present);
+    store_u16(command, 0x16, 4);
+    store_u32(command, 0x18, vector.first_result);
+    fake.mode = static_cast<std::uint8_t>(vector.second_result);
+    fake.rectangle_result =
+        (vector.second_result >> 8U) & 0xffU;
+  } else if (vector.address == 0x00411748U) {
+    store_u16(command, 0x00, 0x26);
+    store_u16(command, 0x02, static_cast<std::uint16_t>(vector.version));
+    fake.runtime_result = vector.first_result;
   } else if (vector.address == 0x004134C9U) {
     store_u16(command, 0x04, 0x0d);
     store_u16(command, 0x06, static_cast<std::uint16_t>(vector.mode));
@@ -539,6 +613,16 @@ void setup_action_handler_vector(
       std::memset(action, 0, 0x48);
       action[0x2a] = static_cast<std::uint8_t>(vector.dde_present);
     }
+  } else if (vector.address == 0x00413A05U ||
+             vector.address == 0x00413A5AU ||
+             vector.address == 0x00413AB4U ||
+             vector.address == 0x00413B07U) {
+    store_u16(command, 0x00, static_cast<std::uint16_t>(vector.setup));
+    command[0x02] = static_cast<std::uint8_t>(vector.version);
+    command[0x03] = static_cast<std::uint8_t>(vector.mode);
+    command[0x04] = static_cast<std::uint8_t>(vector.dde_present);
+    command[0x05] = static_cast<std::uint8_t>(vector.first_result);
+    command[0x06] = static_cast<std::uint8_t>(vector.second_result);
   }
   store_u32(object.data(), 0x0c, address(command));
   caocao::native::set_differential_global_value(
@@ -678,15 +762,27 @@ std::string snapshot(const Vector& vector) {
         object.data());
   } else if (vector.address == 0x00411A54U ||
              vector.address == 0x00411B50U ||
+             vector.address == 0x00411C36U ||
+             vector.address == 0x00411748U ||
              vector.address == 0x004134C9U ||
              vector.address == 0x00413567U ||
-             vector.address == 0x00415CBFU) {
+             vector.address == 0x00415CBFU ||
+             vector.address == 0x00413A05U ||
+             vector.address == 0x00413A5AU ||
+             vector.address == 0x00413AB4U ||
+             vector.address == 0x00413B07U) {
     setup_action_handler_vector(vector, object, storage);
     if (vector.address == 0x00411A54U) {
       returned = caocao::native::sequence_action_search_411a54(
           object.data());
     } else if (vector.address == 0x00411B50U) {
       returned = caocao::native::sequence_action_target_match_411b50(
+          object.data());
+    } else if (vector.address == 0x00411C36U) {
+      returned = caocao::native::sequence_action_rectangle_match_411c36(
+          object.data());
+    } else if (vector.address == 0x00411748U) {
+      returned = caocao::native::compare_sequence_runtime_word_411748(
           object.data());
     } else if (vector.address == 0x004134C9U) {
       returned = caocao::native::configure_status_position_4134c9(
@@ -695,8 +791,20 @@ std::string snapshot(const Vector& vector) {
       returned =
           caocao::native::configure_status_position_without_y_413567(
               object.data());
-    } else {
+    } else if (vector.address == 0x00415CBFU) {
       returned = caocao::native::compare_unit_configuration_byte_415cbf(
+          object.data());
+    } else if (vector.address == 0x00413A05U) {
+      returned = caocao::native::present_sequence_text_413a05(
+          object.data());
+    } else if (vector.address == 0x00413A5AU) {
+      returned = caocao::native::present_sequence_wrapped_text_413a5a(
+          object.data());
+    } else if (vector.address == 0x00413AB4U) {
+      returned = caocao::native::present_sequence_notice_text_413ab4(
+          object.data());
+    } else {
+      returned = caocao::native::present_sequence_dialog_text_413b07(
           object.data());
     }
   } else if (vector.address == 0x00413652U) {
@@ -760,7 +868,38 @@ std::string snapshot(const Vector& vector) {
            << hex8(static_cast<std::uint32_t>(call[1])) << ':'
            << hex8(static_cast<std::uint32_t>(call[2]));
   }
-  output << ']' << 'R' << '=' << fake.resets;
+  output << "];runtime=[";
+  for (std::size_t index = 0; index < fake.runtime_calls.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.runtime_calls[index].first) << ':'
+           << hex_bytes(fake.runtime_calls[index].second);
+  }
+  output << "];display=[";
+  for (std::size_t index = 0; index < fake.display_calls.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex_bytes(fake.display_calls[index].first) << ':'
+           << hex8(fake.display_calls[index].second[0]) << ':'
+           << hex8(fake.display_calls[index].second[1]);
+  }
+  output << "];notice=[";
+  for (std::size_t index = 0; index < fake.notice_calls.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex_bytes(fake.notice_calls[index]);
+  }
+  output << "];dialog=[";
+  for (std::size_t index = 0; index < fake.dialog_calls.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex_bytes(fake.dialog_calls[index]);
+  }
+  output << "];rect=[";
+  for (std::size_t index = 0; index < fake.rectangle_calls.size(); ++index) {
+    if (index != 0) output << ',';
+    for (std::size_t argument = 0; argument < 5; ++argument) {
+      if (argument != 0) output << ':';
+      output << hex8(fake.rectangle_calls[index][argument]);
+    }
+  }
+  output << "]R=" << fake.resets;
   return output.str();
 }
 

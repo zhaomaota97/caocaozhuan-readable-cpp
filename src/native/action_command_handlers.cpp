@@ -9,8 +9,11 @@
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/status_records.hpp>
+#include <caocao/native/text_scanning.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
+
+#include <array>
 
 namespace caocao::native {
 namespace {
@@ -73,6 +76,52 @@ std::uint32_t __cdecl default_configure_status(
       static_cast<std::int16_t>(second));
 }
 
+std::uint8_t* __cdecl default_copy_text(
+    std::uint8_t* output, const std::uint8_t* source) noexcept {
+  return copy_text_until_line_marker_4179a5(nullptr, output, source);
+}
+
+std::uint32_t __cdecl default_runtime_text(
+    std::uint32_t level, const char* text) noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)(std::int32_t, const char*);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0042F699U))(
+      static_cast<std::int32_t>(level), text);
+}
+
+std::uint32_t __cdecl default_display_text(
+    const std::uint8_t* text, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)(
+      const std::uint8_t*, std::uint32_t, std::uint32_t);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0042D5F1U))(text, first, second);
+}
+
+void __cdecl default_transform_notice_text(const char* text) noexcept {
+  using RawEntry = void(__cdecl*)(const char*);
+  reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0040BB78U))(text);
+}
+
+void __cdecl default_transform_dialog_text(const char* text) noexcept {
+  using RawEntry = void(__cdecl*)(const char*);
+  reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0040BB48U))(text);
+}
+
+std::uint32_t __cdecl default_target_rectangle_matches(
+    std::uint32_t selector, std::uint8_t first_x, std::uint8_t first_y,
+    std::uint8_t second_x, std::uint8_t second_y) noexcept {
+  using RawEntry = std::uint8_t(__fastcall*)(
+      void*, void*, std::uint32_t, std::uint8_t, std::uint8_t,
+      std::uint8_t, std::uint8_t);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0045B4A5U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5DF0U)),
+      nullptr, selector, first_x, first_y, second_x, second_y);
+}
+
 constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_parse,
     &default_mode_is_three,
@@ -85,6 +134,12 @@ constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_search_actions,
     &default_target_matches,
     &default_configure_status,
+    &default_copy_text,
+    &default_runtime_text,
+    &default_display_text,
+    &default_transform_notice_text,
+    &default_transform_dialog_text,
+    &default_target_rectangle_matches,
 };
 
 ActionCommandHandlerDependencies dependencies = kDefaultDependencies;
@@ -108,6 +163,20 @@ std::uint32_t __cdecl sequence_command_mode_byte_match_4116ee(
   if (hooks.mode_is_three() == 0U) return 0U;
   return field_u8_41c330(fixed_condition_state_4b3d08()) ==
                  static_cast<std::uint8_t>(value)
+             ? 1U
+             : 0U;
+}
+
+std::uint32_t __cdecl compare_sequence_runtime_word_411748(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto expected = hooks.parse(packed_command, nullptr, 0x26U);
+  if (static_cast<std::uint16_t>(expected) == 0x8000U) return 5U;
+  const auto actual = hooks.runtime_text(
+      1U, reinterpret_cast<const char*>(
+              static_cast<std::uintptr_t>(0x0048B3ACU)));
+  return static_cast<std::uint16_t>(actual) ==
+                 static_cast<std::uint16_t>(expected)
              ? 1U
              : 0U;
 }
@@ -232,6 +301,35 @@ std::uint32_t __cdecl sequence_action_target_match_411b50(
              : 0U;
 }
 
+std::uint32_t __cdecl sequence_action_rectangle_match_411c36(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto selector = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(selector) == 0x8000U) return 5U;
+  const auto first_x = hooks.parse(packed_command, nullptr, 4U);
+  if (first_x == 0x80000000U) return 5U;
+  const auto first_y = hooks.parse(packed_command, nullptr, 4U);
+  if (first_y == 0x80000000U) return 5U;
+  const auto second_x = hooks.parse(packed_command, nullptr, 4U);
+  if (second_x == 0x80000000U) return 5U;
+  const auto second_y = hooks.parse(packed_command, nullptr, 4U);
+  if (second_y == 0x80000000U) return 5U;
+
+  if (hooks.mode_is_three() == 0U) return 0U;
+  const auto low_selector = static_cast<std::uint16_t>(selector);
+  if (low_selector > 0x200U &&
+      (low_selector < 0x400U || low_selector > 0x402U)) {
+    return 0U;
+  }
+  return hooks.target_rectangle_matches(
+             low_selector, static_cast<std::uint8_t>(first_x),
+             static_cast<std::uint8_t>(first_y),
+             static_cast<std::uint8_t>(second_x),
+             static_cast<std::uint8_t>(second_y)) != 0U
+             ? 1U
+             : 0U;
+}
+
 std::uint32_t __cdecl compare_sequence_command_dword_411fa5(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();
@@ -273,6 +371,58 @@ std::uint32_t __cdecl store_sequence_command_dword_414361(
   const auto value = hooks.parse(packed_command, nullptr, 0x36U);
   if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
   store_u32_418518(packed_command, static_cast<std::uint16_t>(value));
+  return 1U;
+}
+
+std::uint32_t __cdecl present_sequence_text_413a05(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto source = hooks.parse(packed_command, nullptr, 5U);
+  if (source == 0x80000000U) return 5U;
+  std::array<std::uint8_t, 0x404> text{};
+  hooks.copy_text(text.data(),
+                  reinterpret_cast<const std::uint8_t*>(
+                      static_cast<std::uintptr_t>(source)));
+  (void)hooks.runtime_text(
+      2U, reinterpret_cast<const char*>(text.data()));
+  return 1U;
+}
+
+std::uint32_t __cdecl present_sequence_wrapped_text_413a5a(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto source = hooks.parse(packed_command, nullptr, 5U);
+  if (source == 0x80000000U) return 5U;
+  std::array<std::uint8_t, 0x404> text{};
+  hooks.copy_text(text.data(),
+                  reinterpret_cast<const std::uint8_t*>(
+                      static_cast<std::uintptr_t>(source)));
+  (void)hooks.display_text(text.data(), 0xffffU, 0x20U);
+  return 1U;
+}
+
+std::uint32_t __cdecl present_sequence_notice_text_413ab4(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto source = hooks.parse(packed_command, nullptr, 5U);
+  if (source == 0x80000000U) return 5U;
+  std::array<std::uint8_t, 0x404> text{};
+  hooks.copy_text(text.data(),
+                  reinterpret_cast<const std::uint8_t*>(
+                      static_cast<std::uintptr_t>(source)));
+  hooks.transform_notice_text(
+      reinterpret_cast<const char*>(text.data()));
+  return 1U;
+}
+
+std::uint32_t __cdecl present_sequence_dialog_text_413b07(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto source = hooks.parse(packed_command, nullptr, 5U);
+  if (source == 0x80000000U) return 5U;
+  hooks.transform_dialog_text(
+      reinterpret_cast<const char*>(
+          static_cast<std::uintptr_t>(source)));
   return 1U;
 }
 

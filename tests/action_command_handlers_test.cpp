@@ -1,6 +1,7 @@
 #include <caocao/native/action_command_handlers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/text_scanning.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -8,6 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -35,6 +37,13 @@ struct Trace {
   std::vector<std::array<std::uint32_t, 3>> targets;
   std::uint32_t status_result = 0;
   std::vector<std::array<std::uint32_t, 3>> statuses;
+  std::uint32_t runtime_result = 0;
+  std::vector<std::pair<std::uint32_t, std::string>> runtime_texts;
+  std::vector<std::pair<std::string, std::array<std::uint32_t, 2>>> displayed;
+  std::vector<std::string> notice_texts;
+  std::vector<std::string> dialog_texts;
+  std::uint32_t rectangle_result = 0;
+  std::vector<std::array<std::uint32_t, 5>> rectangles;
 };
 
 Trace trace;
@@ -95,6 +104,38 @@ std::uint32_t __cdecl status_entry(
   return trace.status_result;
 }
 
+std::uint32_t __cdecl runtime_text_entry(
+    std::uint32_t level, const char* text) noexcept {
+  trace.runtime_texts.emplace_back(
+      level, level == 1U ? std::string("<fixed>") : std::string(text));
+  return trace.runtime_result;
+}
+
+std::uint32_t __cdecl display_text_entry(
+    const std::uint8_t* text, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  trace.displayed.emplace_back(
+      reinterpret_cast<const char*>(text),
+      std::array<std::uint32_t, 2>{first, second});
+  return 0U;
+}
+
+void __cdecl notice_text_entry(const char* text) noexcept {
+  trace.notice_texts.emplace_back(text);
+}
+
+void __cdecl dialog_text_entry(const char* text) noexcept {
+  trace.dialog_texts.emplace_back(text);
+}
+
+std::uint32_t __cdecl rectangle_entry(
+    std::uint32_t selector, std::uint8_t first_x, std::uint8_t first_y,
+    std::uint8_t second_x, std::uint8_t second_y) noexcept {
+  trace.rectangles.push_back(
+      {selector, first_x, first_y, second_x, second_y});
+  return trace.rectangle_result;
+}
+
 void install_trace() {
   trace = {};
   auto& hooks = caocao::native::action_command_handler_dependencies();
@@ -109,6 +150,11 @@ void install_trace() {
   hooks.search_actions = &search_entry;
   hooks.target_matches = &target_entry;
   hooks.configure_status = &status_entry;
+  hooks.runtime_text = &runtime_text_entry;
+  hooks.display_text = &display_text_entry;
+  hooks.transform_notice_text = &notice_text_entry;
+  hooks.transform_dialog_text = &dialog_text_entry;
+  hooks.target_rectangle_matches = &rectangle_entry;
 }
 
 }  // namespace
@@ -477,6 +523,111 @@ int main() {
   trace.parsed_values = {5U, 8U, 0x8000U};
   trace.parsed_index = 0;
   check(compare_unit_configuration_byte_415cbf(object.data()) == 5U);
+
+  trace.runtime_result = 0x1234U;
+  trace.runtime_texts.clear();
+  trace.parsed_values = {0x81234U};
+  trace.parsed_index = 0;
+  const auto runtime_first = compare_sequence_runtime_word_411748(object.data());
+  check(runtime_first == 1U);
+  check(trace.runtime_texts.size() == 1U);
+  check(trace.runtime_texts[0].first == 1U);
+  trace.parsed_values = {0x81235U};
+  trace.parsed_index = 0;
+  check(compare_sequence_runtime_word_411748(object.data()) == 0U);
+  trace.parsed_values = {0x8000U};
+  trace.parsed_index = 0;
+  trace.runtime_texts.clear();
+  check(compare_sequence_runtime_word_411748(object.data()) == 5U);
+  check(trace.runtime_texts.empty());
+
+  trace.mode = 1U;
+  trace.rectangle_result = 1U;
+  trace.parsed_values = {0x0200U, 0x0102U, 0x0304U, 0x0506U, 0x0708U};
+  trace.parsed_index = 0;
+  trace.rectangles.clear();
+  check(sequence_action_rectangle_match_411c36(object.data()) == 1U);
+  check(trace.rectangles.size() == 1U);
+  check(trace.rectangles[0] ==
+        std::array<std::uint32_t, 5>{0x200U, 2U, 4U, 6U, 8U});
+  trace.parsed_values = {0x0400U, 0x0102U, 0x0304U, 0x0506U, 0x0708U};
+  trace.parsed_index = 0;
+  check(sequence_action_rectangle_match_411c36(object.data()) == 1U);
+  trace.parsed_values = {0x0201U, 0U, 0U, 0U, 0U};
+  trace.parsed_index = 0;
+  trace.rectangles.clear();
+  check(sequence_action_rectangle_match_411c36(object.data()) == 0U);
+  check(trace.rectangles.empty());
+  trace.mode = 0U;
+  trace.parsed_values = {0x0200U, 0U, 0U, 0U, 0U};
+  trace.parsed_index = 0;
+  check(sequence_action_rectangle_match_411c36(object.data()) == 0U);
+  trace.mode = 1U;
+  trace.parsed_values = {0x0200U, 0x80000000U};
+  trace.parsed_index = 0;
+  check(sequence_action_rectangle_match_411c36(object.data()) == 5U);
+
+  std::array<std::uint8_t, 8> message{{'A', 'B', 0, 0, 0, 0, 0, 0}};
+  const std::array<std::uint8_t, 8> line_marker{{'A', 0x01, 0x0a, 0x26, 'B', 0, 0, 0}};
+  std::array<std::uint8_t, 8> copied{};
+  std::array<std::uint8_t, 8> direct_copied{};
+  copy_text_until_line_marker_4179a5(
+      nullptr, direct_copied.data(), line_marker.data());
+  check(action_command_handler_dependencies().copy_text(
+            copied.data(), line_marker.data()) == copied.data());
+  check(copied[0] == 'A' && copied[1] == 0x01U && copied[2] == 0U);
+  trace.parsed_values = {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(message.data()))};
+  trace.parsed_index = 0;
+  trace.runtime_texts.clear();
+  check(present_sequence_text_413a05(object.data()) == 1U);
+  check(trace.runtime_texts.size() == 1U);
+  check(trace.runtime_texts[0] ==
+        std::pair<std::uint32_t, std::string>{2U, "AB"});
+
+  trace.displayed.clear();
+  trace.parsed_values = {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(message.data()))};
+  trace.parsed_index = 0;
+  check(present_sequence_wrapped_text_413a5a(object.data()) == 1U);
+  check(trace.displayed.size() == 1U);
+  check(trace.displayed[0].first == "AB");
+  check(trace.displayed[0].second ==
+        std::array<std::uint32_t, 2>{0xffffU, 0x20U});
+
+  trace.notice_texts.clear();
+  message = {{'C', 'D', 0, 0, 0, 0, 0, 0}};
+  trace.parsed_values = {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(message.data()))};
+  trace.parsed_index = 0;
+  check(present_sequence_notice_text_413ab4(object.data()) == 1U);
+  check(trace.notice_texts == std::vector<std::string>{"CD"});
+
+  trace.dialog_texts.clear();
+  message = {{'E', 0x0a, 0x26, 'F', 0, 0, 0, 0}};
+  trace.parsed_values = {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(message.data()))};
+  trace.parsed_index = 0;
+  check(present_sequence_dialog_text_413b07(object.data()) == 1U);
+  check(trace.dialog_texts == std::vector<std::string>{"E\n&F"});
+
+  trace.parsed_values = {0x80000000U};
+  trace.parsed_index = 0;
+  trace.runtime_texts.clear();
+  trace.displayed.clear();
+  trace.notice_texts.clear();
+  trace.dialog_texts.clear();
+  check(present_sequence_text_413a05(object.data()) == 5U);
+  trace.parsed_index = 0;
+  check(present_sequence_wrapped_text_413a5a(object.data()) == 5U);
+  trace.parsed_index = 0;
+  check(present_sequence_notice_text_413ab4(object.data()) == 5U);
+  trace.parsed_index = 0;
+  check(present_sequence_dialog_text_413b07(object.data()) == 5U);
+  check(trace.runtime_texts.empty());
+  check(trace.displayed.empty());
+  check(trace.notice_texts.empty());
+  check(trace.dialog_texts.empty());
   reset_action_command_handler_dependencies();
   std::cout << "action command handlers: ok\n";
   return 0;
