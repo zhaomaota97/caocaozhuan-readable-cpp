@@ -13,6 +13,23 @@ inline constexpr std::size_t kMapGridWords = kMapGridRows * kMapGridColumns;
 inline constexpr std::size_t kMapGridStorageBytes = 0x9C50;
 
 using MapGridSnapshot = std::array<std::uint16_t, kMapGridWords>;
+using GridDimensionEntry = std::uint8_t(__cdecl*)() noexcept;
+using GridCellEntry = std::uint8_t*(__cdecl*)(
+    std::uint16_t x, std::uint16_t y, std::uint16_t width) noexcept;
+
+struct GridCellDependencies {
+  GridDimensionEntry width;
+  GridDimensionEntry height;
+  GridCellEntry cell;
+};
+
+GridCellDependencies& grid_cell_dependencies() noexcept;
+void reset_grid_cell_dependencies() noexcept;
+
+// Native function 0x00453840. Bounds-check a byte coordinate against the map
+// dimensions and set its byte in the 0x004AF4A8 map container to one.
+void __cdecl mark_map_cell_453840(
+    std::uint8_t x, std::uint8_t y) noexcept;
 
 // Native function 0x004276F3. The native code loads the current
 // DAT_0049CEA4 pointer and writes 80 sequential words every 200 words.

@@ -1608,3 +1608,18 @@ through both original callback slots, applying the verified low-byte floor of
 ten. The rebuilt common suite passes all 2,367 native/C++ snapshots with output
 SHA-256
 `c967730abfb9976d1d24e7db75bd032d212776bb49ac1d085d1fe74e8eead9a7`.
+
+The map-coordinate and configured-unit follow-up batch verifies additional
+`0x0044FA1F`, `0x0045602B` and `0x00453840`. `0x0044FA1F` subtracts the
+signed camera fields divided by `0x30` from each byte coordinate and writes the
+wrapped byte pair through the caller's output pointer. `0x0045602B` resolves
+the identity held at label `0x735`, requires configuration kind two and a
+nonzero `+0x10` value in the first matching active record, and returns the
+original identity or `0x0000FFFF`. `0x00453840` bounds-checks byte coordinates
+against map dimensions `0x004B422C` and `0x004B422D`, computes the native
+row-major cell offset, resolves it through the real `0x004AF4A8` container and
+stores byte one. Fifteen snapshots cover camera divisors and negative wrapping,
+record rejection and inactive-record skipping, valid width and height, X/Y
+rejection, corners and high-byte argument truncation. The rebuilt common suite
+passes all 2,382 native/C++ snapshots with output SHA-256
+`cfbed098befa3234bb867d9b4c1ef32ffcec36d6c962b0810f52d9b4d0e8d598`.

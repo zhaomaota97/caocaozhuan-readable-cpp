@@ -102,4 +102,27 @@ std::uint64_t __cdecl tile_origin_pixels_44fa7e(
       (static_cast<std::uint64_t>(y) << 32U);
 }
 
+std::uint16_t* __cdecl camera_relative_tile_44fa1f(
+    std::uint16_t* output, std::uint32_t packed_coordinates) noexcept {
+  std::size_t byte_count = 0;
+  const auto* const camera = differential_global_object_4b4250(byte_count);
+  if (camera == nullptr || byte_count < 0x0C) return output;
+
+  const auto camera_x = static_cast<std::int32_t>(field_u32_451a93(camera));
+  const auto camera_y = static_cast<std::int32_t>(field_u32_451aa4(camera));
+  const auto cell_x = static_cast<std::uint8_t>(packed_coordinates);
+  const auto cell_y = static_cast<std::uint8_t>(packed_coordinates >> 8U);
+  const auto quotient_x = static_cast<std::int64_t>(camera_x) / 0x30;
+  const auto quotient_y = static_cast<std::int64_t>(camera_y) / 0x30;
+  const auto relative_x = static_cast<std::uint8_t>(
+      static_cast<std::uint32_t>(cell_x) -
+      static_cast<std::uint32_t>(quotient_x));
+  const auto relative_y = static_cast<std::uint8_t>(
+      static_cast<std::uint32_t>(cell_y) -
+      static_cast<std::uint32_t>(quotient_y));
+  *output = static_cast<std::uint16_t>(
+      relative_x | static_cast<std::uint16_t>(relative_y << 8U));
+  return output;
+}
+
 }  // namespace caocao::native

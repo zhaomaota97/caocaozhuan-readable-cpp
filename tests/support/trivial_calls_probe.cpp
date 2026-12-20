@@ -11,6 +11,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/grid_tables.hpp>
 #include <caocao/native/image_memory.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
@@ -237,6 +238,17 @@ std::uint32_t callback_expected_481000 = 0;
 std::uint32_t callback_result_481000 = 0;
 std::uint32_t forward_special_return = 0;
 std::uint32_t forward_fallback_return = 0;
+std::uint8_t grid_test_width = 0;
+std::uint8_t grid_test_height = 0;
+std::uint8_t* grid_test_object = nullptr;
+
+std::uint8_t grid_test_width_value() noexcept { return grid_test_width; }
+std::uint8_t grid_test_height_value() noexcept { return grid_test_height; }
+std::uint8_t* grid_test_cell(std::uint16_t x, std::uint16_t y,
+                             std::uint16_t width) noexcept {
+  return grid_test_object + 0x100U +
+         static_cast<std::uint32_t>(y) * width + x;
+}
 
 void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
@@ -433,6 +445,33 @@ void seed_configured_unit_lookup_456079(std::uint32_t identity,
     set_record(2, identity, 1);
   } else if (scenario == 4U) {
     set_record(0x72U, identity, 1);
+  }
+}
+
+void seed_configured_unit_validation_45602b(std::uint32_t scenario) {
+  caocao::native::seed_differential_unit_records_4b2c50(0);
+  const auto set_record = [](std::uint32_t index, std::uint32_t identity,
+                             std::uint8_t configuration,
+                             std::uint32_t value) {
+    auto* const record =
+        caocao::native::differential_unit_record_4b2c50(index);
+    if (record == nullptr) return;
+    std::memcpy(record, &identity, sizeof(identity));
+    record[0x0C] = configuration;
+    std::memcpy(record + 0x10, &value, sizeof(value));
+  };
+  if (scenario == 3U) {
+    set_record(0, 0x735U, 2U, 0x11223344U);
+  } else if (scenario == 4U) {
+    set_record(0, 0x735U, 2U, 0U);
+  } else if (scenario == 5U) {
+    set_record(0, 0x735U, 0U, 0xFFFFFFFFU);
+    set_record(1, 0x1735U, 2U, 0x55U);
+    set_record(2, 0x735U, 2U, 0x66U);
+  } else if (scenario == 6U) {
+    set_record(0x72U, 0x735U, 2U, 0x77U);
+  } else if (scenario == 2U) {
+    set_record(0, 0x735U, 1U, 0x44U);
   }
 }
 
@@ -1979,6 +2018,37 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       copy_to_indexed_table_value_410077(
           self, nullptr, vector.argument0, argument_buffers[1],
           vector.argument2);
+      return {address, kVoid, 0};
+    }
+    case 0x0044FA1F: {
+      std::size_t byte_count = 0;
+      auto* const camera = differential_global_object_4b4250(byte_count);
+      if (camera == nullptr || byte_count < 0x0C) return {address, kVoid, 0};
+      std::memcpy(camera + 4U, &vector.argument2, sizeof(vector.argument2));
+      std::memcpy(camera + 8U, &vector.argument3, sizeof(vector.argument3));
+      return {address, kArgumentPointerOffset, pointer_delta(
+          reinterpret_cast<std::uintptr_t>(camera_relative_tile_44fa1f(
+              static_cast<std::uint16_t*>(argument_buffers[0]),
+              vector.argument1)), argument_buffers[0])};
+    }
+    case 0x0045602B:
+      seed_configured_unit_validation_45602b(vector.argument0);
+      return {address, kU32,
+              validate_configured_unit_identity_45602b(self, nullptr)};
+    case 0x00453840: {
+      grid_test_width = static_cast<std::uint8_t>(vector.argument2);
+      grid_test_height = static_cast<std::uint8_t>(vector.argument2 >> 8U);
+      set_differential_global_value(0x004b422cU, grid_test_width);
+      set_differential_global_value(0x004b422dU, grid_test_height);
+      grid_test_object = object.data();
+      auto& hooks = grid_cell_dependencies();
+      hooks.width = &grid_test_width_value;
+      hooks.height = &grid_test_height_value;
+      hooks.cell = &grid_test_cell;
+      mark_map_cell_453840(static_cast<std::uint8_t>(vector.argument0),
+                          static_cast<std::uint8_t>(vector.argument1));
+      reset_grid_cell_dependencies();
+      grid_test_object = nullptr;
       return {address, kVoid, 0};
     }
     case 0x0042FAB0:

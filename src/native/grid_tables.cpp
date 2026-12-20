@@ -21,6 +21,31 @@ std::size_t map_grid_pointer_offset_49cea4 =
 std::uint16_t map_tile_draw_origin_49cef0 = 0U;
 std::uint16_t map_grid_row_advance_value_49ceb0 = 0U;
 
+std::uint8_t default_grid_width() noexcept {
+  return global_state_snapshot().value_4b422c;
+}
+
+std::uint8_t default_grid_height() noexcept {
+  return global_state_snapshot().value_4b422d;
+}
+
+std::uint8_t* default_grid_cell(std::uint16_t x, std::uint16_t y,
+                                std::uint16_t width) noexcept {
+  const auto index = static_cast<std::uint32_t>(y) * width + x;
+  return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+      container_extent_pointer_47fa40(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004AF4A8U)),
+          index, 0U, 4U)));
+}
+
+constexpr GridCellDependencies kDefaultGridCellDependencies = {
+    &default_grid_width,
+    &default_grid_height,
+    &default_grid_cell,
+};
+
+GridCellDependencies grid_dependencies = kDefaultGridCellDependencies;
+
 std::uint16_t* current_map_grid() noexcept {
   return map_grid_storage_4aeb38.data() + map_grid_pointer_offset_49cea4;
 }
@@ -41,6 +66,23 @@ std::uint16_t read_map_storage_word(std::uint32_t byte_offset) noexcept {
 }
 
 }  // namespace
+
+GridCellDependencies& grid_cell_dependencies() noexcept {
+  return grid_dependencies;
+}
+
+void reset_grid_cell_dependencies() noexcept {
+  grid_dependencies = kDefaultGridCellDependencies;
+}
+
+void __cdecl mark_map_cell_453840(
+    std::uint8_t x, std::uint8_t y) noexcept {
+  auto& hooks = grid_cell_dependencies();
+  const auto width = hooks.width();
+  const auto height = hooks.height();
+  if (x >= width || y >= height) return;
+  *hooks.cell(x, y, width) = 1U;
+}
 
 void initialize_map_grid_4276f3() noexcept {
   auto* grid = current_map_grid();

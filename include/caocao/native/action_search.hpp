@@ -55,6 +55,12 @@ std::uint8_t find_unit_by_record_identity_477adc(
 std::uint8_t* __cdecl find_configured_unit_by_identity_456079(
     std::uint32_t identity) noexcept;
 
+// Native function 0x0045602B. Resolve the identity held by the receiver,
+// require configuration kind 2 and a nonzero value at +0x10, and return the
+// original identity or 0x0000FFFF.
+std::uint32_t __fastcall validate_configured_unit_identity_45602b(
+    const void* identity_holder, void*) noexcept;
+
 // Native function 0x0045B2A8. Rebuild the candidate list from one unit's
 // action range and report whether the second unit is present in that list.
 std::uint8_t action_reachability_45b2a8(

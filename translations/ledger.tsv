@@ -1298,3 +1298,6 @@ address	state	source	behaviour
 0x0044FA7E	differential-verified	src/native/tile_lookup.cpp	Convert the fixed camera coordinates to native tile-origin pixels with signed idiv 0x30 truncation, the 0x38 Y origin and 32-bit wrapping
 0x00456079	differential-verified	src/native/action_search.cpp	Return the first active unit record whose leading identity dword matches, or 0xFFFFFFFF when none of the 0x73 records matches
 0x004072BD	differential-verified	src/native/action_records.cpp	Evaluate the native action score and apply its low-byte floor of ten
+0x0044FA1F	differential-verified	src/native/tile_lookup.cpp	Subtract signed camera fields divided by 0x30 from a packed byte coordinate and write the wrapped byte pair through the caller output pointer
+0x0045602B	differential-verified	src/native/action_search.cpp	Resolve a holder identity, require configuration kind 2 and a nonzero +0x10 value, and return the identity or 0x0000FFFF
+0x00453840	differential-verified	src/native/grid_tables.cpp	Bounds-check byte coordinates against the map dimensions and set the addressed byte in the 0x004AF4A8 container

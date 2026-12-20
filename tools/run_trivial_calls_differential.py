@@ -280,6 +280,9 @@ CALL_SPECS = {
     0x00477ADC: (True, 1, 0, U8),
     0x00456079: (False, 1, 4, PTR_MODULE_OFFSET),
     0x0044FA7E: (False, 1, 0, U64),
+    0x0044FA1F: (False, 2, 8, PTR_ARGUMENT0),
+    0x0045602B: (True, 0, 0, U32),
+    0x00453840: (False, 2, 0, V),
     0x004072BD: (True, 0, 0, U8),
     0x00407907: (True, 1, 4, U32),
     0x0047FD13: (False, 3, 0, V),
@@ -1554,10 +1557,38 @@ function snapshot(vector, invokeFunction = true) {
       setRecord(0x72, vector.argument0, 1);
     }
   }
-  if (vector.address === 0x44FA7E) {
+  if (vector.address === 0x44FA7E || vector.address === 0x44FA1F) {
     const camera = moduleBase.add(0x4B4250 - 0x400000);
-    camera.add(4).writeU32(vector.argument1);
-    camera.add(8).writeU32(vector.argument2);
+    camera.add(4).writeU32(
+        vector.address === 0x44FA7E ? vector.argument1 : vector.argument2);
+    camera.add(8).writeU32(
+        vector.address === 0x44FA7E ? vector.argument2 : vector.argument3);
+  }
+  if (vector.address === 0x45602B) {
+    object.writeU32(0x735);
+    const records = moduleBase.add(0x4B2C50 - 0x400000);
+    for (let index = 0; index < 0x73 * 0x24; index++) {
+      records.add(index).writeU8(0);
+    }
+    const setRecord = (index, identity, configuration, value) => {
+      const record = records.add(index * 0x24);
+      record.writeU32(identity);
+      record.add(0x0C).writeU8(configuration);
+      record.add(0x10).writeU32(value);
+    };
+    if (vector.argument0 === 2) {
+      setRecord(0, 0x735, 1, 0x44);
+    } else if (vector.argument0 === 3) {
+      setRecord(0, 0x735, 2, 0x11223344);
+    } else if (vector.argument0 === 4) {
+      setRecord(0, 0x735, 2, 0);
+    } else if (vector.argument0 === 5) {
+      setRecord(0, 0x735, 0, 0xFFFFFFFF);
+      setRecord(1, 0x1735, 2, 0x55);
+      setRecord(2, 0x735, 2, 0x66);
+    } else if (vector.argument0 === 6) {
+      setRecord(0x72, 0x735, 2, 0x77);
+    }
   }
   if (vector.address === 0x407907) {
     const conditions = moduleBase.add(0x4A1140 - 0x400000);
@@ -1596,6 +1627,23 @@ function snapshot(vector, invokeFunction = true) {
     unitRecords.fill(vector.argument0 & 0xFF);
     moduleBase.add(0x4B2C50 - 0x400000).writeByteArray(unitRecords);
   }
+  let gridLookupPatch = null;
+  if (vector.address === 0x453840) {
+    moduleBase.add(0x4B422C - 0x400000)
+        .writeU8(vector.argument2 & 0xFF);
+    moduleBase.add(0x4B422D - 0x400000)
+        .writeU8((vector.argument2 >> 8) & 0xFF);
+    const target = Memory.alloc(0x400);
+    for (let index = 0; index < 0x400; index++) {
+      target.add(index).writeU8(object.add(0x100 + index).readU8());
+    }
+    const container = moduleBase.add(0x4AF4A8 - 0x400000);
+    const containerBackup = container.readByteArray(0x20);
+    container.add(0x04).writeU32(0x400);
+    container.add(0x0C).writePointer(target);
+    container.add(0x10).writeU8(4);
+    gridLookupPatch = {target, container, containerBackup};
+  }
   let exitRegistrationCounter = null;
   let exitRegistrationHook = null;
   if (vector.address === 0x4072BD) {
@@ -1627,6 +1675,14 @@ function snapshot(vector, invokeFunction = true) {
                 callArguments[2], callArguments[3],
                 callArguments[4], callArguments[5], callArguments[6])
       : 0;
+  if (gridLookupPatch !== null) {
+    for (let index = 0; index < 0x400; index++) {
+      object.add(0x100 + index)
+          .writeU8(gridLookupPatch.target.add(index).readU8());
+    }
+    gridLookupPatch.container
+        .writeByteArray(gridLookupPatch.containerBackup);
+  }
   if (exitRegistrationHook !== null) {
     Interceptor.revert(moduleBase.add(0x481080 - 0x400000));
   }
