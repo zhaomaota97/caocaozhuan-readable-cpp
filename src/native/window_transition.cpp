@@ -18,6 +18,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <commctrl.h>
 
 namespace caocao::native {
 namespace {
@@ -211,6 +212,25 @@ void __cdecl default_release_secondary_object_46308d(void*) noexcept {
 void __cdecl default_deactivate_secondary_object_463111(void*) noexcept {
 }
 
+void __fastcall default_attach_toolbar_46280a(
+    void*, void*, void*) noexcept {
+}
+
+void* __stdcall default_create_toolbar(
+    void* parent, std::uint32_t style, std::uint32_t id,
+    std::int32_t bitmap_count, void* bitmap_instance,
+    std::uint32_t bitmap_id, void* buttons, std::int32_t button_count,
+    std::int32_t button_width, std::int32_t button_height,
+    std::int32_t bitmap_width, std::int32_t bitmap_height,
+    std::uint32_t structure_size) noexcept {
+  return static_cast<void*>(::CreateToolbarEx(
+      static_cast<HWND>(parent), style, id, bitmap_count,
+      static_cast<HINSTANCE>(bitmap_instance),
+      static_cast<UINT_PTR>(bitmap_id),
+      reinterpret_cast<LPCTBBUTTON>(buttons), button_count, button_width,
+      button_height, bitmap_width, bitmap_height, structure_size));
+}
+
 void* __cdecl default_initialize_surface_409b08(
     void* object, void* device_context) noexcept {
   return initialize_surface_bitmap_409b08(object, device_context);
@@ -260,6 +280,8 @@ WindowTransitionDependencies dependencies{
     &default_begin_paint,
     &default_end_paint,
     &default_dispatch_window_message,
+    &default_create_toolbar,
+    &default_attach_toolbar_46280a,
 };
 
 alignas(8) std::uint8_t transition_window_storage_4b6a98[0x10c]{};
@@ -473,6 +495,36 @@ void move_window_image_46341d(
     std::uint32_t image) noexcept {
   set_window_image_list_46337d(object, nullptr, image_list);
   set_window_image_4633cf(object, nullptr, image);
+}
+
+void* create_toolbar_46359e(
+    void* object, void*, void* parent, std::uint32_t style,
+    std::uint32_t id, std::int32_t bitmap_count, void* bitmap_instance,
+    std::uint32_t bitmap_id, void* buttons, std::int32_t button_count,
+    std::int32_t button_width, std::int32_t button_height,
+    std::int32_t bitmap_width, std::int32_t bitmap_height,
+    std::uint32_t structure_size) noexcept {
+  if (dependencies.is_window(object_window(object)) != 0) {
+    return object_window(object);
+  }
+
+  void* const created = dependencies.create_toolbar(
+      parent, style, id, bitmap_count, bitmap_instance, bitmap_id, buttons,
+      button_count, button_width, button_height, bitmap_width, bitmap_height,
+      structure_size);
+  store_u32(subobject(object, kWindowHandleOffset),
+            static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+                created)));
+  if (created != nullptr) {
+    dependencies.attach_toolbar_46280a(object, nullptr, created);
+  }
+  store_u32(subobject(object, 0x0cU), 0U);
+  store_u32(subobject(object, 0x10U),
+            static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+                buttons)));
+  store_u32(subobject(object, 0x14U),
+            static_cast<std::uint32_t>(button_count));
+  return created;
 }
 
 void render_window_image_463183(void* object, std::int32_t mode) noexcept {

@@ -240,6 +240,25 @@ const dispatchWindowMessage = new NativeCallback((object, message, deviceContext
       ':' + hex32(deviceContext.toUInt32()) + ':' + hex32(parameter) + ';';
   return currentVector.dispatch_result >>> 0;
 }, 'uint', ['pointer', 'int', 'pointer', 'uint'], 'thiscall');
+const createToolbar = new NativeCallback(
+    (parent, style, id, bitmapCount, bitmapInstance, bitmapId, buttons,
+     buttonCount, buttonWidth, buttonHeight, bitmapWidth, bitmapHeight,
+     structureSize) => {
+      trace += 'create=' + hex32(parent.toUInt32()) + ':' + hex32(style) +
+          ':' + hex32(id) + ':' + hex32(bitmapCount) + ':' +
+          hex32(bitmapInstance.toUInt32()) + ':' + hex32(bitmapId) + ':' +
+          hex32(buttons.toUInt32()) + ':' + hex32(buttonCount) + ':' +
+          hex32(buttonWidth) + ':' + hex32(buttonHeight) + ':' +
+          hex32(bitmapWidth) + ':' + hex32(bitmapHeight) + ':' +
+          hex32(structureSize) + ';';
+      return ptr(currentVector.toolbar_result >>> 0);
+    }, 'pointer', ['pointer', 'uint', 'uint', 'int', 'pointer', 'uint',
+                    'pointer', 'int', 'int', 'int', 'int', 'int', 'uint'],
+    'stdcall');
+const attachToolbar = new NativeCallback((object, window) => {
+  trace += 'attach=' + hex32(methodOffset(object)) + ':' +
+      hex32(window.toUInt32()) + ';';
+}, 'void', ['pointer', 'pointer'], 'thiscall');
 const dispatchVtable = Memory.alloc(8);
 dispatchVtable.add(4).writePointer(dispatchWindowMessage);
 const destroySurface = new NativeCallback(surfaceObject => {
@@ -264,7 +283,7 @@ keepAlive.push(isWindow, isWindowVisible, lockWindow, getDeviceContext,
                 createCompatibleDc, objectField472840, selectObject, bitBlt,
                 deleteCompatibleDc, beginPaint, endPaint,
                 dispatchWindowMessage, destroySurface, initializeSurface,
-                refreshSurface);
+                refreshSurface, createToolbar, attachToolbar);
 muteNativeAudioImports();
 replaceIat('IsWindow', isWindow);
 replaceIat('IsWindowVisible', isWindowVisible);
@@ -283,6 +302,7 @@ replaceIat('BitBlt', bitBlt);
 replaceIat('DeleteDC', deleteCompatibleDc);
 replaceIat('BeginPaint', beginPaint);
 replaceIat('EndPaint', endPaint);
+replaceIat('CreateToolbarEx', createToolbar);
 Interceptor.replace(address(0x480ff0), swapHeapRetry);
 Interceptor.replace(address(0x480fe0), allocateHeap);
 Interceptor.replace(address(0x481020), freeHeap);
@@ -298,6 +318,7 @@ Interceptor.replace(address(0x40b78d), imageListWidth);
 Interceptor.replace(address(0x40a1c2), imageListRender);
 Interceptor.replace(address(0x472840), objectField472840);
 Interceptor.replace(address(0x409caa), destroySurface);
+Interceptor.replace(address(0x46280a), attachToolbar);
 
 const releaseObject = new NativeFunction(
     address(0x475efa), 'void', ['pointer'], 'thiscall');
@@ -321,6 +342,10 @@ const setImage = new NativeFunction(
     address(0x4633cf), 'void', ['pointer', 'uint'], 'thiscall');
 const moveImage = new NativeFunction(
     address(0x46341d), 'void', ['pointer', 'uint', 'uint'], 'thiscall');
+const createToolbarObject = new NativeFunction(
+    address(0x46359e), 'pointer',
+    ['pointer', 'pointer', 'uint', 'uint', 'int', 'pointer', 'uint', 'pointer',
+     'int', 'int', 'int', 'int', 'int', 'uint'], 'thiscall');
 const renderImage = new NativeFunction(
     address(0x463183), 'void', ['pointer', 'int'], 'thiscall');
 const handleWindowMessage = new NativeFunction(
@@ -328,7 +353,7 @@ const handleWindowMessage = new NativeFunction(
     'thiscall');
 keepAlive.push(releaseObject, flushObject, retainActivation, releaseActivation,
                retainSurface, releaseSurface, beginVisible, endVisible,
-               setImageList, setImage, moveImage, renderImage,
+               setImageList, setImage, moveImage, createToolbarObject, renderImage,
                handleWindowMessage);
 
 function snapshot(vector) {
@@ -382,6 +407,19 @@ function snapshot(vector) {
   } else if (vector.operation === 0x46341d) {
     moveImage(currentObject, vector.visible_handle >>> 0,
               vector.renderer_index >>> 0);
+  } else if (vector.operation === 0x46359e) {
+    const result = createToolbarObject(
+        currentObject, ptr(vector.toolbar_parent >>> 0),
+        vector.toolbar_style >>> 0,
+        vector.toolbar_id >>> 0, vector.toolbar_bitmap_count | 0,
+        ptr(vector.toolbar_bitmap_instance >>> 0),
+        vector.toolbar_bitmap_id >>> 0, ptr(vector.toolbar_buttons >>> 0),
+        vector.toolbar_button_count | 0, vector.toolbar_button_width | 0,
+        vector.toolbar_button_height | 0, vector.toolbar_bitmap_width | 0,
+        vector.toolbar_bitmap_height | 0,
+        vector.toolbar_structure_size >>> 0);
+    return 'name=' + vector.case + ' trace=' + trace + ' result=' +
+        hex32(result.toUInt32()) + ' object=' + hex32(crc32(currentObject, 0x10c));
   } else if (vector.operation === 0x463183) {
     renderImage(currentObject, vector.image_mode | 0);
   } else if (vector.operation === 0x4632b1) {
@@ -415,7 +453,13 @@ FIELDS = ('operation', 'window_valid', 'visible_valid', 'window_handle',
           'surface_height', 'surface_width', 'renderer_index',
           'image_list_height', 'image_list_width', 'image_mode',
           'window_message', 'window_message_parameter', 'paint_dc',
-          'object_field_472840', 'compatible_dc', 'dispatch_result')
+          'object_field_472840', 'compatible_dc', 'dispatch_result',
+          'toolbar_parent', 'toolbar_style', 'toolbar_id',
+          'toolbar_bitmap_count', 'toolbar_bitmap_instance',
+          'toolbar_bitmap_id', 'toolbar_buttons', 'toolbar_button_count',
+          'toolbar_button_width', 'toolbar_button_height',
+          'toolbar_bitmap_width', 'toolbar_bitmap_height',
+          'toolbar_structure_size', 'toolbar_result')
 
 
 def sha256(path):
@@ -486,7 +530,8 @@ def run_native(vectors, executable, working_directory):
   names = ('IsWindow', 'IsWindowVisible', 'LockWindowUpdate', 'GetDC',
            'ReleaseDC', 'InvalidateRect', 'UpdateWindow', 'GetClientRect',
            'SendMessageA', 'ShowWindow', 'SetWindowPos', 'CreateCompatibleDC',
-           'SelectObject', 'BitBlt', 'DeleteDC', 'BeginPaint', 'EndPaint')
+           'SelectObject', 'BitBlt', 'DeleteDC', 'BeginPaint', 'EndPaint',
+           'CreateToolbarEx')
   iat = {name: find_import_iat(executable, name) for name in names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -569,7 +614,7 @@ def main():
                       '0x00463111', '0x00475EFA', '0x00475F45',
                       '0x00462BDE', '0x00462CF4', '0x0046337D',
                       '0x004633CF', '0x0046341D', '0x00463183',
-                      '0x004632B1'],
+                      '0x004632B1', '0x0046359E'],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window transition snapshots match')
   print('output sha256: ' + output_digest)

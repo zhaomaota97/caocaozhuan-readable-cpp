@@ -46,6 +46,20 @@ struct Vector {
   std::uint32_t object_field_472840 = 0;
   std::uint32_t compatible_dc = 0;
   std::uint32_t dispatch_result = 0;
+  std::uint32_t toolbar_parent = 0;
+  std::uint32_t toolbar_style = 0;
+  std::uint32_t toolbar_id = 0;
+  std::uint32_t toolbar_bitmap_count = 0;
+  std::uint32_t toolbar_bitmap_instance = 0;
+  std::uint32_t toolbar_bitmap_id = 0;
+  std::uint32_t toolbar_buttons = 0;
+  std::uint32_t toolbar_button_count = 0;
+  std::uint32_t toolbar_button_width = 0;
+  std::uint32_t toolbar_button_height = 0;
+  std::uint32_t toolbar_bitmap_width = 0;
+  std::uint32_t toolbar_bitmap_height = 0;
+  std::uint32_t toolbar_structure_size = 0;
+  std::uint32_t toolbar_result = 0;
 };
 
 struct Context {
@@ -376,6 +390,40 @@ inline std::uint32_t __fastcall record_dispatch_window_message(
   return context().vector->dispatch_result;
 }
 
+inline void* __stdcall record_create_toolbar(
+    void* parent, std::uint32_t style, std::uint32_t id,
+    std::int32_t bitmap_count, void* bitmap_instance,
+    std::uint32_t bitmap_id, void* buttons, std::int32_t button_count,
+    std::int32_t button_width, std::int32_t button_height,
+    std::int32_t bitmap_width, std::int32_t bitmap_height,
+    std::uint32_t structure_size) noexcept {
+  context().trace += "create=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(parent))) + ':' +
+      hex32(style) + ':' + hex32(id) + ':' +
+      hex32(static_cast<std::uint32_t>(bitmap_count)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(bitmap_instance))) + ':' +
+      hex32(bitmap_id) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(buttons))) + ':' +
+      hex32(static_cast<std::uint32_t>(button_count)) + ':' +
+      hex32(static_cast<std::uint32_t>(button_width)) + ':' +
+      hex32(static_cast<std::uint32_t>(button_height)) + ':' +
+      hex32(static_cast<std::uint32_t>(bitmap_width)) + ':' +
+      hex32(static_cast<std::uint32_t>(bitmap_height)) + ':' +
+      hex32(structure_size) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      context().vector->toolbar_result));
+}
+
+inline void __fastcall record_attach_toolbar(
+    void* object, void*, void* window) noexcept {
+  context().trace += "attach=" + hex32(method_offset(object)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ';';
+}
+
 inline void __cdecl record_begin_visible(void*) noexcept {
   context().trace += "begin462bde;";
 }
@@ -415,7 +463,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() < 9U || fields.size() > 30U) {
+    if (fields.size() < 9U || fields.size() > 44U) {
       throw std::runtime_error("malformed window transition vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -465,6 +513,20 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.object_field_472840 = optional_unsigned(27, 0U);
     vector.compatible_dc = optional_unsigned(28, 0U);
     vector.dispatch_result = optional_unsigned(29, 0U);
+    vector.toolbar_parent = optional_unsigned(30, 0U);
+    vector.toolbar_style = optional_unsigned(31, 0U);
+    vector.toolbar_id = optional_unsigned(32, 0U);
+    vector.toolbar_bitmap_count = optional_unsigned(33, 0U);
+    vector.toolbar_bitmap_instance = optional_unsigned(34, 0U);
+    vector.toolbar_bitmap_id = optional_unsigned(35, 0U);
+    vector.toolbar_buttons = optional_unsigned(36, 0U);
+    vector.toolbar_button_count = optional_unsigned(37, 0U);
+    vector.toolbar_button_width = optional_unsigned(38, 0U);
+    vector.toolbar_button_height = optional_unsigned(39, 0U);
+    vector.toolbar_bitmap_width = optional_unsigned(40, 0U);
+    vector.toolbar_bitmap_height = optional_unsigned(41, 0U);
+    vector.toolbar_structure_size = optional_unsigned(42, 0U);
+    vector.toolbar_result = optional_unsigned(43, 0U);
     vectors.push_back(vector);
   }
   return vectors;
@@ -553,6 +615,8 @@ inline std::string run(const Vector& vector) {
       &record_begin_paint,
       &record_end_paint,
       &record_dispatch_window_message,
+      &record_create_toolbar,
+      &record_attach_toolbar,
   };
 
   if (vector.operation == 0x475efaU) {
@@ -579,6 +643,28 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x46341dU) {
     move_window_image_46341d(object.data(), nullptr, vector.visible_handle,
                              vector.renderer_index);
+  } else if (vector.operation == 0x46359eU) {
+    const auto result = create_toolbar_46359e(
+        object.data(), nullptr,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.toolbar_parent)),
+        vector.toolbar_style, vector.toolbar_id,
+        static_cast<std::int32_t>(vector.toolbar_bitmap_count),
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.toolbar_bitmap_instance)),
+        vector.toolbar_bitmap_id,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.toolbar_buttons)),
+        static_cast<std::int32_t>(vector.toolbar_button_count),
+        static_cast<std::int32_t>(vector.toolbar_button_width),
+        static_cast<std::int32_t>(vector.toolbar_button_height),
+        static_cast<std::int32_t>(vector.toolbar_bitmap_width),
+        static_cast<std::int32_t>(vector.toolbar_bitmap_height),
+        vector.toolbar_structure_size);
+    return "name=" + vector.name + " trace=" + current.trace +
+           " result=" + hex32(static_cast<std::uint32_t>(
+               reinterpret_cast<std::uintptr_t>(result))) +
+           " object=" + hex32(crc32(object.data(), object.size()));
   } else if (vector.operation == 0x463183U) {
     render_window_image_463183(object.data(), vector.image_mode);
   } else if (vector.operation == 0x4632b1U) {

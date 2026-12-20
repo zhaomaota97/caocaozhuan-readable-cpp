@@ -74,6 +74,15 @@ using WindowTransitionEndPaintEntry = std::int32_t (__stdcall*)(
 using WindowTransitionDispatchEntry = std::uint32_t (__fastcall*)(
     void* object, void* unused_edx, std::int32_t message,
     void* device_context, std::uint32_t parameter) noexcept;
+using WindowTransitionAttachToolbarEntry = void (__fastcall*)(
+    void* object, void* unused_edx, void* window) noexcept;
+using WindowTransitionCreateToolbarEntry = void* (__stdcall*)(
+    void* parent, std::uint32_t style, std::uint32_t id,
+    std::int32_t bitmap_count, void* bitmap_instance,
+    std::uint32_t bitmap_id, void* buttons, std::int32_t button_count,
+    std::int32_t button_width, std::int32_t button_height,
+    std::int32_t bitmap_width, std::int32_t bitmap_height,
+    std::uint32_t structure_size) noexcept;
 
 struct WindowTransitionDependencies {
   WindowTransitionIsWindowEntry is_window;
@@ -115,6 +124,8 @@ struct WindowTransitionDependencies {
   WindowTransitionBeginPaintEntry begin_paint;
   WindowTransitionEndPaintEntry end_paint;
   WindowTransitionDispatchEntry dispatch_window_message;
+  WindowTransitionCreateToolbarEntry create_toolbar;
+  WindowTransitionAttachToolbarEntry attach_toolbar_46280a;
 };
 
 WindowTransitionDependencies& window_transition_dependencies() noexcept;
@@ -169,6 +180,18 @@ void set_window_image_4633cf(
 void move_window_image_46341d(
     void* object, void*, std::uint32_t image_list,
     std::uint32_t image) noexcept;
+
+// Native function 0x0046359E. Return the existing window unchanged when
+// IsWindow succeeds. Otherwise pass all thirteen arguments to CreateToolbarEx,
+// attach a successfully created toolbar, and initialize the three toolbar
+// fields even when creation fails.
+void* create_toolbar_46359e(
+    void* object, void*, void* parent, std::uint32_t style,
+    std::uint32_t id, std::int32_t bitmap_count, void* bitmap_instance,
+    std::uint32_t bitmap_id, void* buttons, std::int32_t button_count,
+    std::int32_t button_width, std::int32_t button_height,
+    std::int32_t bitmap_width, std::int32_t bitmap_height,
+    std::uint32_t structure_size) noexcept;
 
 // Native function 0x0046337D's sibling drawing selector 0x00463183. Draw the
 // attached surface directly for selector zero, or perform the native
