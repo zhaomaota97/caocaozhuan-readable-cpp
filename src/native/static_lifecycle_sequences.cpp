@@ -61,6 +61,26 @@ void reset_static_lifecycle_step_entry() noexcept {
 
 CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_40b583,
                                     0x0040B592U, 0x0040B5A1U)
+CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_40b5c2,
+                                    0x0040B5D1U, 0x0040B5EDU)
+CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_40b60e,
+                                    0x0040B61DU, 0x0040B639U)
+CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_40b65a,
+                                    0x0040B669U, 0x0040B685U)
+CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_40b6a6,
+                                    0x0040B6B5U, 0x0040B6D1U)
+CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_40b6f2,
+                                    0x0040B701U, 0x0040B71DU)
+CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_4109b0,
+                                    0x004109BFU, 0x004109CEU)
+CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_449a90,
+                                    0x00449A9FU, 0x00449AAEU)
+CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_44f9e0,
+                                    0x0044F9EFU, 0x0044F9FEU)
+CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_45e65b,
+                                    0x0045E66AU, 0x0045E679U)
+CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_476e44,
+                                    0x00476E53U, 0x00476E76U)
 CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_419570,
                                     0x0041957FU, 0x0041958EU)
 CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_41ef40,
@@ -88,11 +108,31 @@ CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE(initialize_and_register_47438f,
 
 #undef CAOCAO_IMPLEMENT_LIFECYCLE_SEQUENCE
 
-const std::array<StaticLifecycleSequence, 13>&
+const std::array<StaticLifecycleSequence, 23>&
 static_lifecycle_sequences() noexcept {
-  static constexpr std::array<StaticLifecycleSequence, 13> sequences = {{
+  static constexpr std::array<StaticLifecycleSequence, 23> sequences = {{
       {"0x0040B583", 0x0040B592U, 0x0040B5A1U,
        &initialize_and_register_40b583},
+      {"0x0040B5C2", 0x0040B5D1U, 0x0040B5EDU,
+       &initialize_and_register_40b5c2},
+      {"0x0040B60E", 0x0040B61DU, 0x0040B639U,
+       &initialize_and_register_40b60e},
+      {"0x0040B65A", 0x0040B669U, 0x0040B685U,
+       &initialize_and_register_40b65a},
+      {"0x0040B6A6", 0x0040B6B5U, 0x0040B6D1U,
+       &initialize_and_register_40b6a6},
+      {"0x0040B6F2", 0x0040B701U, 0x0040B71DU,
+       &initialize_and_register_40b6f2},
+      {"0x004109B0", 0x004109BFU, 0x004109CEU,
+       &initialize_and_register_4109b0},
+      {"0x00449A90", 0x00449A9FU, 0x00449AAEU,
+       &initialize_and_register_449a90},
+      {"0x0044F9E0", 0x0044F9EFU, 0x0044F9FEU,
+       &initialize_and_register_44f9e0},
+      {"0x0045E65B", 0x0045E66AU, 0x0045E679U,
+       &initialize_and_register_45e65b},
+      {"0x00476E44", 0x00476E53U, 0x00476E76U,
+       &initialize_and_register_476e44},
       {"0x00419570", 0x0041957FU, 0x0041958EU,
        &initialize_and_register_419570},
       {"0x0041EF40", 0x0041EF4FU, 0x0041EF5EU,

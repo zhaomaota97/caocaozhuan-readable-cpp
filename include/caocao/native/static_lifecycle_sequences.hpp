@@ -18,10 +18,20 @@ struct StaticLifecycleSequence {
 StaticLifecycleStepEntry& static_lifecycle_step_entry() noexcept;
 void reset_static_lifecycle_step_entry() noexcept;
 
-const std::array<StaticLifecycleSequence, 13>&
+const std::array<StaticLifecycleSequence, 23>&
 static_lifecycle_sequences() noexcept;
 
 void __cdecl initialize_and_register_40b583() noexcept;
+void __cdecl initialize_and_register_40b5c2() noexcept;
+void __cdecl initialize_and_register_40b60e() noexcept;
+void __cdecl initialize_and_register_40b65a() noexcept;
+void __cdecl initialize_and_register_40b6a6() noexcept;
+void __cdecl initialize_and_register_40b6f2() noexcept;
+void __cdecl initialize_and_register_4109b0() noexcept;
+void __cdecl initialize_and_register_449a90() noexcept;
+void __cdecl initialize_and_register_44f9e0() noexcept;
+void __cdecl initialize_and_register_45e65b() noexcept;
+void __cdecl initialize_and_register_476e44() noexcept;
 void __cdecl initialize_and_register_419570() noexcept;
 void __cdecl initialize_and_register_41ef40() noexcept;
 void __cdecl initialize_and_register_41ef7f() noexcept;
