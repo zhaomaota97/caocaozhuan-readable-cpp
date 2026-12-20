@@ -15,10 +15,6 @@ std::uint32_t __fastcall unavailable_method(void*, void*) noexcept {
   return 0;
 }
 
-std::uint32_t __cdecl unavailable_value(std::uint32_t) noexcept {
-  return 0;
-}
-
 std::uint32_t __cdecl unavailable_no_arg() noexcept {
   return 0;
 }
@@ -241,7 +237,7 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &unavailable_method,
     &stop_direct_sound_adapter,
     &destroy_native_subobject_adapter,
-    &unavailable_value,
+    &destroy_game_runtime_42b5f0,
     &release_fixed_memory_adapter,
     &release_fixed_memory_adapter,
     &release_fixed_memory_adapter,

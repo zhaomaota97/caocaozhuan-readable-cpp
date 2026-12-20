@@ -51,6 +51,11 @@ const char* expected_event(std::uint32_t operation) {
 
 int main() {
   using namespace fixed_receiver_wrappers_test_support;
+  caocao::native::reset_fixed_receiver_wrapper_dependencies();
+  if (caocao::native::fixed_receiver_wrapper_dependencies().invoke_42b5f0 !=
+      &caocao::native::destroy_game_runtime_42b5f0) {
+    return 9;
+  }
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/fixed_receiver_wrappers.tsv");
   if (vectors.size() != 45U) return 10;
