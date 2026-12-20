@@ -1441,3 +1441,4 @@ address	state	source	behaviour
 0x00463811	differential-verified	src/native/rich_edit_navigation.cpp	Route rich-edit mouse messages through packed-coordinate line selection, left-click sound zero and the original vtable +0x08/+0x04 fallback order
 0x004638F9	differential-verified	src/native/rich_edit_navigation.cpp	Transform and scan native rich-edit line metrics, select the containing line and replace the first coordinate with its signed half-height centre
 0x004639D7	differential-verified	src/native/rich_edit_navigation.cpp	Query every rich-edit line, clear flag bit 0x4000, set flag bit 0x8000 and submit each modified structure through message 0x1204
+0x00463A66	differential-verified	src/native/rich_edit_navigation.cpp	Handle draw item id 100 by querying line style, drawing its frame and text through the native RichEdit flags, system highlight color and exact mode-one shadow selector

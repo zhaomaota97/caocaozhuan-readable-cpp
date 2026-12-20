@@ -158,6 +158,7 @@ inline std::intptr_t __stdcall send(
                             ? active_vector->line_heights[next_line]
                             : 0;
     line_data[5] = active_vector->flags;
+    line_data[2] = 0x55555555U;
     events += hex8(static_cast<std::uint32_t>(wparam)) + ':' +
               hex8(line_data[0]) + ':' + hex8(line_data[5]) + '/';
     line_data[1] = std::bit_cast<std::uint32_t>(height);
@@ -176,6 +177,54 @@ inline std::intptr_t __stdcall send(
 
 inline void __fastcall play_sound(void*, void*, std::int32_t sound) noexcept {
   events += "sound:" + hex8(static_cast<std::uint32_t>(sound)) + '/';
+}
+
+inline void __cdecl draw_frame(
+    void* device_context, void* window, void* rectangle,
+    std::uint32_t flags, void* clip) noexcept {
+  const auto* const rect = static_cast<const RichEditRectangle*>(rectangle);
+  events += "frame:" + hex8(pointer_word(device_context)) + ':' +
+            hex8(pointer_word(window)) + ':' +
+            hex8(static_cast<std::uint32_t>(rect->left)) + ':' +
+            hex8(static_cast<std::uint32_t>(rect->top)) + ':' +
+            hex8(static_cast<std::uint32_t>(rect->right)) + ':' +
+            hex8(static_cast<std::uint32_t>(rect->bottom)) + ':' +
+            hex8(flags) + ':' + hex8(pointer_word(clip)) + '/';
+}
+
+inline std::uint32_t __cdecl alternate_mode() noexcept {
+  const auto result = active_vector->special_result == 1 ? 1U : 0U;
+  events += "mode:" + hex8(result) + '/';
+  return result;
+}
+
+inline std::uint32_t __stdcall get_system_color(std::int32_t index) noexcept {
+  events += "color:" + hex8(static_cast<std::uint32_t>(index)) + ':' +
+            hex8(active_vector->lparam) + '/';
+  return active_vector->lparam;
+}
+
+inline std::uint32_t __cdecl draw_text(
+    void* device_context, const char* text, std::int32_t count,
+    std::uint32_t flags, std::uint32_t color, void* rectangle,
+    void* parameters, std::int32_t shadow) noexcept {
+  const auto* const rect = static_cast<const RichEditRectangle*>(rectangle);
+  const auto* const params =
+      static_cast<const RichEditDrawTextParameters*>(parameters);
+  events += "text:" + hex8(pointer_word(device_context)) + ':' +
+            hex8(pointer_word(text)) + ':' +
+            hex8(static_cast<std::uint32_t>(count)) + ':' + hex8(flags) +
+            ':' + hex8(color) + ':' +
+            hex8(static_cast<std::uint32_t>(rect->left)) + ':' +
+            hex8(static_cast<std::uint32_t>(rect->top)) + ':' +
+            hex8(static_cast<std::uint32_t>(rect->right)) + ':' +
+            hex8(static_cast<std::uint32_t>(rect->bottom)) + ':' +
+            hex8(params->size) + ':' +
+            hex8(static_cast<std::uint32_t>(params->tab_length)) + ':' +
+            hex8(static_cast<std::uint32_t>(params->left_margin)) + ':' +
+            hex8(static_cast<std::uint32_t>(params->right_margin)) + ':' +
+            hex8(static_cast<std::uint32_t>(shadow)) + '/';
+  return active_vector->base_result;
 }
 
 #if defined(_M_IX86)
@@ -227,6 +276,10 @@ inline void install_callbacks() noexcept {
   auto& hooks = rich_edit_navigation_dependencies();
   hooks.send_message = &send;
   hooks.play_forced_sound = &play_sound;
+  hooks.draw_frame = &draw_frame;
+  hooks.alternate_mode = &alternate_mode;
+  hooks.get_system_color = &get_system_color;
+  hooks.draw_text = &draw_text;
 }
 
 }  // namespace detail
@@ -259,6 +312,23 @@ inline std::string run(const Vector& vector) {
     result = select_rich_edit_line_4638f9(object.data(), nullptr, &point);
   } else if (vector.function == 0x004639d7U) {
     format_rich_edit_lines_4639d7(object.data());
+  } else if (vector.function == 0x00463a66U) {
+    alignas(4) std::array<std::uint8_t, 0x40> draw_item{};
+    write_field(draw_item.data(), 0x00U, vector.message);
+    write_field(draw_item.data(), 0x08U, 3U);
+    write_field(draw_item.data(), 0x18U, vector.wparam);
+    write_field(draw_item.data(), 0x1cU,
+                std::bit_cast<std::uint32_t>(vector.point_first));
+    write_field(draw_item.data(), 0x20U,
+                std::bit_cast<std::uint32_t>(vector.point_second));
+    write_field(draw_item.data(), 0x24U,
+                std::bit_cast<std::uint32_t>(vector.line_count));
+    const auto bottom = vector.line_heights.empty()
+                            ? 0 : vector.line_heights.front();
+    write_field(draw_item.data(), 0x28U,
+                std::bit_cast<std::uint32_t>(bottom));
+    result = draw_rich_edit_control_line_463a66(
+        object.data(), nullptr, draw_item.data());
   } else if (vector.function == 0x00463811U) {
     point.first = std::bit_cast<std::int32_t>(vector.lparam & 0xffffU);
     point.second = std::bit_cast<std::int32_t>(

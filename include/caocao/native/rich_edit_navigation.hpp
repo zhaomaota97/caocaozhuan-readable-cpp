@@ -10,19 +10,54 @@ struct RichEditLinePoint {
   std::uint32_t flags;
 };
 
+struct RichEditRectangle {
+  std::int32_t left;
+  std::int32_t top;
+  std::int32_t right;
+  std::int32_t bottom;
+};
+
+struct RichEditDrawTextParameters {
+  std::uint32_t size;
+  std::int32_t tab_length;
+  std::int32_t left_margin;
+  std::int32_t right_margin;
+  std::uint32_t trailing_spaces;
+};
+
 using RichEditSendMessageEntry = std::intptr_t(__stdcall*)(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
 using RichEditPlayForcedSoundEntry = void(__fastcall*)(
     void* fixed_sound_state, void* unused_edx, std::int32_t sound) noexcept;
+using RichEditDrawFrameEntry = void(__cdecl*)(
+    void* device_context, void* window, void* rectangle,
+    std::uint32_t flags, void* clip) noexcept;
+using RichEditAlternateModeEntry = std::uint32_t(__cdecl*)() noexcept;
+using RichEditSystemColorEntry = std::uint32_t(__stdcall*)(
+    std::int32_t index) noexcept;
+using RichEditDrawTextEntry = std::uint32_t(__cdecl*)(
+    void* device_context, const char* text, std::int32_t count,
+    std::uint32_t flags, std::uint32_t color, void* rectangle,
+    void* parameters, std::int32_t shadow) noexcept;
 
 struct RichEditNavigationDependencies {
   RichEditSendMessageEntry send_message;
   RichEditPlayForcedSoundEntry play_forced_sound;
+  RichEditDrawFrameEntry draw_frame;
+  RichEditAlternateModeEntry alternate_mode;
+  RichEditSystemColorEntry get_system_color;
+  RichEditDrawTextEntry draw_text;
 };
 
 RichEditNavigationDependencies& rich_edit_navigation_dependencies() noexcept;
 void reset_rich_edit_navigation_dependencies() noexcept;
+
+// Native function 0x00463A66. Handle draw item id 100 by querying line data,
+// mapping its low style bits to the native RichEdit draw flags, painting the
+// line frame and then drawing the text with the global-mode shadow selector.
+std::int32_t __fastcall draw_rich_edit_control_line_463a66(
+    void* object, void* unused_edx, const void* draw_item) noexcept;
 
 // Native function 0x004639D7. For every native line, query its metrics, clear
 // bit 0x4000 and set bit 0x8000 in the line flag dword, then submit the changed

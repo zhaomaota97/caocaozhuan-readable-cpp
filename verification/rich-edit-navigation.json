@@ -3,12 +3,13 @@
   "suite": "rich-edit-navigation",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "a7d7aad48666db301854f53e500ccf53e3dea14fdadec793e224140100e35246",
-  "vectorCount": 23,
-  "outputSha256": "a394a03ba9e43a7330ab4beda3420fce30c8448dd828f2a46324da91b1144d9d",
+  "cxxProbeSha256": "ec971d2f7c52122d54192c94c59e84dc05bafb615bf8c02637982d49fd82d2df",
+  "vectorCount": 28,
+  "outputSha256": "21a608c06eac3192d5feb071b60b7ebdf7d7ec6e6ea8aff0a44984dd8bef5e05",
   "functions": [
     "0x00463811",
     "0x004638F9",
-    "0x004639D7"
+    "0x004639D7",
+    "0x00463A66"
   ]
 }

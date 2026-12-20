@@ -2,6 +2,7 @@
 
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #ifndef NOMINMAX
@@ -23,6 +24,14 @@ constexpr std::uint32_t kTransformPointMessage = 0x1206U;
 constexpr std::uint32_t kGetLineCountMessage = 0x1200U;
 constexpr std::uint32_t kGetLineMessage = 0x1203U;
 constexpr std::uint32_t kSetLineMessage = 0x1204U;
+constexpr std::size_t kDrawItemIdentifierOffset = 0x00U;
+constexpr std::size_t kDrawItemDeviceContextOffset = 0x18U;
+constexpr std::size_t kDrawItemRectangleOffset = 0x1cU;
+constexpr std::size_t kDrawItemLineIndexOffset = 0x08U;
+constexpr std::uint32_t kExpectedDrawIdentifier = 100U;
+constexpr std::uint32_t kLineRequestSize = 6U;
+constexpr std::uint32_t kTextCapacity = 0x20U;
+constexpr std::uint32_t kBaseDrawFlags = 0x18124U;
 
 template <typename T>
 T read_field(const void* object, std::size_t offset) noexcept {
@@ -47,6 +56,37 @@ void __fastcall system_play_forced_sound(
       static_cast<DirectSoundState*>(fixed_sound_state), unused_edx, sound);
 }
 
+void __cdecl system_draw_frame(
+    void* device_context, void* window, void* rectangle,
+    std::uint32_t flags, void* clip) noexcept {
+  using Entry = void (__cdecl*)(void*, void*, void*, std::uint32_t,
+                                void*) noexcept;
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0047109EU))(
+      device_context, window, rectangle, flags, clip);
+}
+
+std::uint32_t __cdecl system_alternate_mode() noexcept {
+  const auto state = global_state_snapshot();
+  return first_u32_equals_one_40b0b8(&state.value_492e20);
+}
+
+std::uint32_t __stdcall system_get_system_color(
+    std::int32_t index) noexcept {
+  return static_cast<std::uint32_t>(::GetSysColor(index));
+}
+
+std::uint32_t __cdecl system_draw_text(
+    void* device_context, const char* text, std::int32_t count,
+    std::uint32_t flags, std::uint32_t color, void* rectangle,
+    void* parameters, std::int32_t shadow) noexcept {
+  using Entry = std::uint32_t (__cdecl*)(
+      void*, const char*, std::int32_t, std::uint32_t, std::uint32_t,
+      void*, void*, std::int32_t) noexcept;
+  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00471411U))(
+      device_context, text, count, flags, color, rectangle, parameters,
+      shadow);
+}
+
 void* fixed_sound_state() noexcept {
   return fixed_global_sound_state_4b69b0();
 }
@@ -54,6 +94,10 @@ void* fixed_sound_state() noexcept {
 constexpr RichEditNavigationDependencies kDefaultDependencies = {
     &system_send_message,
     &system_play_forced_sound,
+    &system_draw_frame,
+    &system_alternate_mode,
+    &system_get_system_color,
+    &system_draw_text,
 };
 
 RichEditNavigationDependencies dependencies = kDefaultDependencies;
@@ -71,6 +115,56 @@ RichEditNavigationDependencies& rich_edit_navigation_dependencies() noexcept {
 
 void reset_rich_edit_navigation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+std::int32_t __fastcall draw_rich_edit_control_line_463a66(
+    void* object, void*, const void* draw_item) noexcept {
+  const auto identifier = read_field<std::uint32_t>(
+      draw_item, kDrawItemIdentifierOffset);
+  if (identifier != kExpectedDrawIdentifier) return 0;
+
+  auto& hooks = rich_edit_navigation_dependencies();
+  const auto window_word = read_field<std::uintptr_t>(
+      object, kControlWindowOffset);
+  void* const window = reinterpret_cast<void*>(window_word);
+  const auto line_index = read_field<std::uintptr_t>(
+      draw_item, kDrawItemLineIndexOffset);
+
+  std::array<std::uint32_t, 6> line_data{};
+  line_data[0] = kLineRequestSize;
+  line_data[2] = 0x55555555U;
+  line_data[4] = kTextCapacity;
+  (void)hooks.send_message(
+      window, kGetLineMessage,
+      static_cast<std::uintptr_t>(line_index),
+      static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(
+          line_data.data())));
+
+  std::uint32_t draw_flags = kBaseDrawFlags;
+  switch (line_data[5] & 3U) {
+    case 1U: draw_flags |= 2U; break;
+    case 2U: draw_flags |= 1U; break;
+    default: break;
+  }
+
+  RichEditDrawTextParameters parameters{
+      0x14U, 1, 5, 5, 0U};
+  void* const device_context = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(read_field<std::uint32_t>(
+          draw_item, kDrawItemDeviceContextOffset)));
+  void* const rectangle = const_cast<std::uint8_t*>(
+      static_cast<const std::uint8_t*>(draw_item)) + kDrawItemRectangleOffset;
+
+  hooks.draw_frame(device_context, window, rectangle, 1U, nullptr);
+  const auto alternate = hooks.alternate_mode();
+  const auto color = hooks.get_system_color(8);
+  (void)hooks.draw_text(
+      device_context,
+      reinterpret_cast<const char*>(
+          static_cast<std::uintptr_t>(line_data[2])),
+      -1, draw_flags, color, rectangle, &parameters,
+      alternate == 0U ? 0 : 1);
+  return 1;
 }
 
 void __fastcall format_rich_edit_lines_4639d7(void* object) noexcept {

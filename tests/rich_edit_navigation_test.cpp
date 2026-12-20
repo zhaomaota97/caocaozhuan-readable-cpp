@@ -71,6 +71,34 @@ int main() {
         has(run(*outside), "send:")) {
       return 16;
     }
+
+    const auto other_draw = find("draw-other-identifier");
+    if (other_draw == vectors.end() || !has(run(*other_draw),
+        "result=00000000") || has(run(*other_draw), "send:")) {
+      return 17;
+    }
+
+    const auto style_one = find("draw-style-one-mode-one");
+    if (style_one == vectors.end() || !has(run(*style_one),
+        "result=00000001") || !has(run(*style_one), "frame:11111111:") ||
+        !has(run(*style_one), ":00018126:00000010:") ||
+        !has(run(*style_one), ":00000001/")) {
+      return 18;
+    }
+
+    const auto style_two = find("draw-style-two-mode-one");
+    if (style_two == vectors.end() || !has(run(*style_two),
+        ":00018125:00000010:") || !has(run(*style_two),
+        "mode:00000001/color:00000008:")) {
+      return 19;
+    }
+
+    const auto style_three = find("draw-style-three-mode-zero");
+    if (style_three == vectors.end() || !has(run(*style_three),
+        ":00018124:00000010:") || !has(run(*style_three),
+        "text:11111111:55555555:ffffffff:00018124:")) {
+      return 20;
+    }
   } catch (const std::exception&) {
     return 40;
   }

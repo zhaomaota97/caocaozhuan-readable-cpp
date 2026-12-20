@@ -90,6 +90,8 @@ const sendMessageReplacement = new NativeCallback(
         const height = nextLine < current.lineHeights.length
             ? current.lineHeights[nextLine] : 0;
         write32(lParam, 20, current.flags);
+        write32(lParam, 8, 0x55555555);
+        write32(lParam, 16, 32);
         events += hex8(wParam.toUInt32()) + ':' +
                   hex8(lParam.readU32()) + ':' +
                   hex8(lParam.add(20).readU32()) + '/';
@@ -125,14 +127,60 @@ const playForcedSound = new NativeCallback((_state, sound) => {
   events += 'sound:' + hex8(sound) + '/';
 }, 'void', ['pointer', 'int'], 'thiscall');
 
+const drawFrame = new NativeCallback((deviceContext, window, rectangle) => {
+  events += 'frame:' + hex8(deviceContext.toUInt32()) + ':' +
+            hex8(window.toUInt32()) + ':' +
+            hex8(rectangle.readU32()) + ':' +
+            hex8(rectangle.add(4).readU32()) + ':' +
+            hex8(rectangle.add(8).readU32()) + ':' +
+            hex8(rectangle.add(12).readU32()) + ':00000001:00000000/';
+}, 'void', ['pointer', 'pointer', 'pointer', 'uint', 'pointer'], 'mscdecl');
+
+const alternateMode = new NativeCallback(object => {
+  const value = object.readU32();
+  const result = value === 1 ? 1 : 0;
+  events += 'mode:' + hex8(result) + '/';
+  return result;
+}, 'int', ['pointer'], 'thiscall');
+
+const getSystemColor = new NativeCallback(index => {
+  events += 'color:' + hex8(index) + ':' + hex8(current.lParam) + '/';
+  return current.lParam >>> 0;
+}, 'uint', ['int'], 'stdcall');
+
+const drawText = new NativeCallback(
+    (deviceContext, text, count, flags, color, rectangle, parameters, shadow) => {
+      events += 'text:' + hex8(deviceContext.toUInt32()) + ':' +
+                hex8(text.toUInt32()) + ':' + hex8(count) + ':' +
+                hex8(flags) + ':' + hex8(color) + ':' +
+                hex8(rectangle.readU32()) + ':' +
+                hex8(rectangle.add(4).readU32()) + ':' +
+                hex8(rectangle.add(8).readU32()) + ':' +
+                hex8(rectangle.add(12).readU32()) + ':' +
+                hex8(parameters.readU32()) + ':' +
+                hex8(parameters.add(4).readU32()) + ':' +
+                hex8(parameters.add(8).readU32()) + ':' +
+                hex8(parameters.add(12).readU32()) + ':' +
+                hex8(shadow) + '/';
+      return current.baseResult >>> 0;
+    }, 'uint', ['pointer', 'pointer', 'int', 'uint', 'uint', 'pointer',
+                'pointer', 'int'], 'mscdecl');
+
 keepAlive.push(sendMessageReplacement, specialVtable, baseVtable,
-               playForcedSound);
+               playForcedSound, drawFrame, alternateMode, getSystemColor,
+               drawText);
 muteNativeAudioImports();
 
 const sendSlot = moduleBase.add(iat.SendMessageA);
 Memory.protect(sendSlot, Process.pointerSize, 'rw-');
 sendSlot.writePointer(sendMessageReplacement);
+const colorSlot = moduleBase.add(iat.GetSysColor);
+Memory.protect(colorSlot, Process.pointerSize, 'rw-');
+colorSlot.writePointer(getSystemColor);
 Interceptor.replace(address(0x4746ad), playForcedSound);
+Interceptor.replace(address(0x47109e), drawFrame);
+Interceptor.replace(address(0x471411), drawText);
+Interceptor.replace(address(0x40b0b8), alternateMode);
 
 const fakeVtable = Memory.alloc(0x20);
 fakeVtable.add(0x04).writePointer(baseVtable);
@@ -141,6 +189,8 @@ const helper = new NativeFunction(
     address(0x4638f9), 'int', ['pointer', 'pointer'], 'thiscall');
 const formatLines = new NativeFunction(
     address(0x4639d7), 'void', ['pointer'], 'thiscall');
+const drawControlLine = new NativeFunction(
+    address(0x463a66), 'int', ['pointer', 'pointer'], 'thiscall');
 const dispatch = new NativeFunction(
     address(0x463811), 'int', ['pointer', 'uint', 'uint', 'uint'], 'thiscall');
 
@@ -163,6 +213,19 @@ function snapshot(vector) {
     result = helper(object, point);
   } else if (vector.function === 0x4639d7) {
     formatLines(object);
+  } else if (vector.function === 0x463a66) {
+    const drawItem = Memory.alloc(0x40);
+    drawItem.writeByteArray(new Uint8Array(0x40));
+    write32(drawItem, 0x00, vector.message);
+    write32(drawItem, 0x08, 3);
+    write32(drawItem, 0x18, vector.wParam);
+    write32(drawItem, 0x1c, vector.pointFirst);
+    write32(drawItem, 0x20, vector.pointSecond);
+    write32(drawItem, 0x24, vector.lineCount);
+    write32(drawItem, 0x28,
+            vector.lineHeights.length ? vector.lineHeights[0] : 0);
+    write32(address(0x492e20), 0, vector.specialResult);
+    result = drawControlLine(object, drawItem);
   } else if (vector.function === 0x463811) {
     write32(point, 0, vector.lparam & 0xffff);
     write32(point, 4, (vector.lparam >>> 16) & 0xffff);
@@ -259,7 +322,10 @@ def run_native(vectors, executable, working_directory):
         payloads.append(payload)
       finished.set()
 
-  iat = {'SendMessageA': find_import_iat(executable, 'SendMessageA')}
+  iat = {
+      'SendMessageA': find_import_iat(executable, 'SendMessageA'),
+      'GetSysColor': find_import_iat(executable, 'GetSysColor'),
+  }
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
             .replace('__IAT__', json.dumps(iat, separators=(',', ':'))))
@@ -339,7 +405,8 @@ def main():
       'cxxProbeSha256': sha256(probe),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
-      'functions': ['0x00463811', '0x004638F9', '0x004639D7'],
+      'functions': ['0x00463811', '0x004638F9', '0x004639D7',
+                    '0x00463A66'],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

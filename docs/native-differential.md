@@ -2547,13 +2547,14 @@ python tools\run_native_action_panel_runtime_differential.py `
 The suite passes all 115 snapshots with output SHA-256
 `dad90a62e84c928b6118e6abe68dc6b3fcfdc9a478500b542258f3c03a5c8b6e`.
 
-The rich-edit-navigation suite verifies `0x00463811`, `0x004638F9` and
-`0x004639D7`. Native execution keeps the shipped message branch, point
-transformation, line scan, flag update, vtable dispatch and fixed sound-zero
+The rich-edit-navigation suite verifies `0x00463811`, `0x004638F9`,
+`0x004639D7` and `0x00463A66`. Native execution keeps the shipped message
+branch, point transformation, line scan, flag update, vtable dispatch, fixed sound-zero
 call in place while replacing only `SendMessageA`, the two injected vtable
-entries and the addressed sound routine. Twenty-three snapshots cover transformed and blocked points, zero and
+entries, the addressed sound routine and the two drawing boundaries. Twenty-eight snapshots cover transformed and blocked points, zero and
 negative line counts, all three line intervals and inclusive start boundaries,
-line-centre signed division, line flag word updates, `WM_CLOSE`, `WM_COMMAND` zero/high-bit results,
+line-centre signed division, line flag word updates, all four style-bit branches, exact mode-one shadow selection,
+`WM_CLOSE`, `WM_COMMAND` zero/high-bit results,
 all four native mouse messages, passthrough messages, remapped packed
 coordinates and a left-button hit outside every line. Run it with:
 
@@ -2565,5 +2566,5 @@ python tools\run_native_rich_edit_navigation_differential.py `
   --output verification\rich-edit-navigation.json
 ```
 
-The suite passes all twenty-three snapshots with output SHA-256
-`a394a03ba9e43a7330ab4beda3420fce30c8448dd828f2a46324da91b1144d9d`.
+The suite passes all twenty-eight snapshots with output SHA-256
+`21a608c06eac3192d5feb071b60b7ebdf7d7ec6e6ea8aff0a44984dd8bef5e05`.

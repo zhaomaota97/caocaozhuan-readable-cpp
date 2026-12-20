@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand four hundred forty-two of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,593
+One thousand four hundred forty-three of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,592
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -632,8 +632,8 @@ array entries, both child-call arguments and their exact order. The flag matrix
 verifies the native `0 -> 0x8000` and non-zero `-> 1` mapping.
 
 The window-state suite adds nine snapshots for `0x0047C0E9` and `0x0047257E`.
-The rich-edit-navigation suite adds twenty-three snapshots for `0x00463811`,
-`0x004638F9` and `0x004639D7`.
+The rich-edit-navigation suite adds twenty-eight snapshots for `0x00463811`,
+`0x004638F9`, `0x004639D7` and `0x00463A66`.
 It replaces the visibility, show, send, invalidate and update APIs with ordered
 callbacks and checks all hidden and visible combinations, the exact popup-close
 command, and the repaint routine's four-window game-window sequence, null-handle
