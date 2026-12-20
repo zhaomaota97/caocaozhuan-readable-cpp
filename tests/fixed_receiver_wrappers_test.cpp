@@ -26,6 +26,21 @@ const char* expected_event(std::uint32_t operation) {
       return "method=0040e1f0:object=004b6cc8;";
     case 0x0042B7B7U:
       return "call=0042b5f0:argument=00000001;";
+    case 0x0042B5CDU:
+      return "method=0047f9b6:object=004ae4a8;"
+             "method=0047f9b6:object=004aab80;"
+             "method=0047f9b6:object=004aeb38;";
+    case 0x0042B57DU:
+      return "method=0047f9b6:object=004af478;"
+             "method=0047f9b6:object=004a1110;"
+             "method=0047f9b6:object=004aab68;"
+             "method=0047f9b6:object=004af4a8;"
+             "method=0047f9b6:object=004ae4c8;"
+             "method=0047f9b6:object=004af490;"
+             "method=0047f9b6:object=004aeb50;"
+             "method=0047f9b6:object=004ae4a8;"
+             "method=0047f9b6:object=004aab80;"
+             "method=0047f9b6:object=004aeb38;";
     default:
       return nullptr;
   }
@@ -37,10 +52,21 @@ int main() {
   using namespace fixed_receiver_wrappers_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/fixed_receiver_wrappers.tsv");
-  if (vectors.size() != 30U) return 10;
+  if (vectors.size() != 39U) return 10;
   for (const auto& vector : vectors) {
-    const auto* event = expected_event(vector.operation);
-    if (event == nullptr) return 11;
+    std::string event;
+    if (vector.operation == 0x0042B540U) {
+      event = "call=00474bd7:format=0048c778:argument=" +
+          hex32(vector.callee_result) + ";call=0041e68f;" +
+          expected_event(0x0042B57DU) +
+          "method=00480538:object=004bcbc4:first=00000000:"
+          "second=00000001;call=0047d107;"
+          "call=0047f304:argument=00000000;";
+    } else {
+      const auto* expected = expected_event(vector.operation);
+      if (expected == nullptr) return 11;
+      event = expected;
+    }
     const auto expected = "name=" + vector.name + " result=" +
         hex32(vector.callee_result) + " events=" + event;
     const auto observed = run(vector);

@@ -3,9 +3,9 @@
   "suite": "fixed-receiver-wrappers",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "c40e513f1fe1ebdaca8b8e04f321310660d098315f479a33ed95f39ba4b1856c",
-  "vectorCount": 30,
-  "outputSha256": "e66d3b1550bde101fe074b935ba8e88ffe7e6ea0f53712e1c570a3bb98e7cfd1",
+  "cxxProbeSha256": "66dd11eff6f13c3c6dbce4e4978ec81117d644549365a91ab867e365fdec0129",
+  "vectorCount": 39,
+  "outputSha256": "8cd54f2da4d59d0f4a2ded6b7d0bc1a57e91eb58ee1beeb39b119c47207dbe13",
   "functions": [
     "0x004109BF",
     "0x004109E0",
@@ -16,6 +16,9 @@
     "0x00474380",
     "0x004743BF",
     "0x00479155",
-    "0x0042B7B7"
+    "0x0042B7B7",
+    "0x0042B5CD",
+    "0x0042B57D",
+    "0x0042B540"
   ]
 }

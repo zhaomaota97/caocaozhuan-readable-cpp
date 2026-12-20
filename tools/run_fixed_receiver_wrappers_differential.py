@@ -16,6 +16,7 @@ PROCEDURES = (
     0x0045E66A, 0x0045E68B,
     0x00474380, 0x004743BF,
     0x00479155, 0x0042B7B7,
+    0x0042B5CD, 0x0042B57D, 0x0042B540,
 )
 
 FRIDA_SOURCE = r"""
@@ -116,20 +117,70 @@ const valueReplacement = makeCdeclReplacement(valueEntry, 1);
 Interceptor.replace(address(0x42b5f0), valueReplacement);
 keepAlive.push(valueEntry, valueReplacement);
 
+const releaseEntry = new NativeCallback((object, unused) => {
+  appendMethod("0047f9b6", object);
+  return current.calleeResult;
+}, "uint", ["pointer", "pointer"], "fastcall");
+Interceptor.replace(address(0x47f9b6), releaseEntry);
+
+const messageEntry = new NativeCallback((format, value) => {
+  events += "call=00474bd7:format=" + hex32(u32(format)) +
+      ":argument=" + hex32(u32(value)) + ";";
+  return current.calleeResult;
+}, "uint", ["pointer", "pointer"], "mscdecl");
+const messageReplacement = makeCdeclReplacement(messageEntry, 2);
+Interceptor.replace(address(0x474bd7), messageReplacement);
+
+const finishEntry = new NativeCallback(() => {
+  events += "call=0041e68f;";
+  return current.calleeResult;
+}, "uint", [], "mscdecl");
+const finishReplacement = makeCdeclReplacement(finishEntry, 0);
+Interceptor.replace(address(0x41e68f), finishReplacement);
+
+const releaseSurfacesEntry = new NativeCallback(() => {
+  events += "call=0047d107;";
+  return current.calleeResult;
+}, "uint", [], "mscdecl");
+const releaseSurfacesReplacement = makeCdeclReplacement(releaseSurfacesEntry, 0);
+Interceptor.replace(address(0x47d107), releaseSurfacesReplacement);
+
+const finalizeEntry = new NativeCallback((object, unused, first, second) => {
+  events += "method=00480538:object=" + hex32(u32(object)) +
+      ":first=" + hex32(u32(first)) + ":second=" + hex32(u32(second)) + ";";
+  return current.calleeResult;
+}, "uint", ["pointer", "pointer", "pointer", "pointer"], "fastcall");
+Interceptor.replace(address(0x480538), finalizeEntry);
+
+const exitEntry = new NativeCallback(value => {
+  events += "call=0047f304:argument=" + hex32(u32(value)) + ";";
+  return current.calleeResult;
+}, "uint", ["pointer"], "mscdecl");
+const exitReplacement = makeCdeclReplacement(exitEntry, 1);
+Interceptor.replace(address(0x47f304), exitReplacement);
+
 const functions = {};
 for (const operation of [
   0x4109bf, 0x4109e0, 0x449a9f, 0x449c9f, 0x45e66a,
   0x45e68b, 0x474380, 0x4743bf, 0x479155, 0x42b7b7,
+  0x42b5cd, 0x42b57d,
 ]) {
   functions[operation] = new NativeFunction(
       address(operation), "uint", [], "mscdecl");
 }
-keepAlive.push(...Object.values(functions), ...fixedCallbacks);
+functions[0x42b540] = new NativeFunction(
+    address(0x42b540), "uint", ["uint"], "mscdecl");
+keepAlive.push(...Object.values(functions), ...fixedCallbacks, releaseEntry,
+              messageEntry, messageReplacement, finishEntry, finishReplacement,
+              releaseSurfacesEntry, releaseSurfacesReplacement, finalizeEntry,
+              exitEntry, exitReplacement);
 
 function snapshot(vector) {
   current = vector;
   events = "";
-  const result = functions[vector.operation]() >>> 0;
+  const result = (vector.operation === 0x42b540
+      ? functions[vector.operation](vector.calleeResult)
+      : functions[vector.operation]()) >>> 0;
   return "name=" + vector.name + " result=" + hex32(result) +
       " events=" + events;
 }

@@ -29,3 +29,12 @@ destroy-4b6cc8-maximum	0x00479155	0xffffffff
 invoke-one-zero	0x0042B7B7	0x00000000
 invoke-one-pattern	0x0042B7B7	0x12345678
 invoke-one-maximum	0x0042B7B7	0xffffffff
+release-final-memory-zero	0x0042B5CD	0x00000000
+release-final-memory-pattern	0x0042B5CD	0x12345678
+release-final-memory-maximum	0x0042B5CD	0xffffffff
+release-seven-memory-zero	0x0042B57D	0x00000000
+release-seven-memory-pattern	0x0042B57D	0x12345678
+release-seven-memory-maximum	0x0042B57D	0xffffffff
+release-renderer-zero	0x0042B540	0x00000000
+release-renderer-pattern	0x0042B540	0x12345678
+release-renderer-maximum	0x0042B540	0xffffffff

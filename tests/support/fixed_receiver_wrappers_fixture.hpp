@@ -123,6 +123,46 @@ inline std::uint32_t __cdecl invoke_42b5f0(std::uint32_t value) noexcept {
   return context().vector->callee_result;
 }
 
+inline std::uint32_t __fastcall release_memory_holder(
+    void* receiver, void*) noexcept {
+  append_method_event("0047f9b6", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl show_message(
+    const char* format, std::uint32_t value) noexcept {
+  context().events += "call=00474bd7:format=" + hex32(
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(format))) +
+      ":argument=" + hex32(value) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl finish_palette_and_input() noexcept {
+  context().events += "call=0041e68f;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl release_renderer_surfaces() noexcept {
+  context().events += "call=0047d107;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall finalize_fixed_4bcbc4(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  context().events += "method=00480538:object=" + hex32(
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(receiver))) +
+      ":first=" + hex32(first) + ":second=" + hex32(second) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl exit_process(std::uint32_t value) noexcept {
+  context().events += "call=0047f304:argument=" + hex32(value) + ";";
+  return context().vector->callee_result;
+}
+
 inline void install_dependencies() {
   caocao::native::fixed_receiver_wrapper_dependencies() = {
       &initialize_492f90,
@@ -135,6 +175,21 @@ inline void install_dependencies() {
       &destroy_4b69b0,
       &destroy_4b6cc8,
       &invoke_42b5f0,
+      &release_memory_holder,
+      &release_memory_holder,
+      &release_memory_holder,
+      &release_memory_holder,
+      &release_memory_holder,
+      &release_memory_holder,
+      &release_memory_holder,
+      &release_memory_holder,
+      &release_memory_holder,
+      &release_memory_holder,
+      &show_message,
+      &finish_palette_and_input,
+      &release_renderer_surfaces,
+      &finalize_fixed_4bcbc4,
+      &exit_process,
   };
 }
 
@@ -157,6 +212,11 @@ inline std::string run(const Vector& vector) {
     case 0x004743BFU: result = destroy_fixed_4b69b0_4743bf(); break;
     case 0x00479155U: result = destroy_fixed_4b6cc8_479155(); break;
     case 0x0042B7B7U: result = invoke_fixed_one_42b7b7(); break;
+    case 0x0042B5CDU: result = release_final_memory_holders_42b5cd(); break;
+    case 0x0042B57DU: result = release_memory_holders_42b57d(); break;
+    case 0x0042B540U:
+      result = release_renderer_state_42b540(vector.callee_result);
+      break;
     default:
       reset_fixed_receiver_wrapper_dependencies();
       return {};

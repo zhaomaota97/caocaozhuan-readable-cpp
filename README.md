@@ -106,11 +106,13 @@ native sequence oracle. The expanded suite checks all 23 hardcoded startup and
 shutdown call orders against the binary. Output SHA-256 is
 `0c42661035eb77334f16de6c163bdb0a67544f4a38aa74e1a10c04a1b4358c03`.
 
-Ten fixed-receiver wrappers are now differential-verified independently from
-their callees. Thirty snapshots check nine exact receiver/callee pairs, the
-constant-one cdecl call at `0x0042B7B7`, and preservation of each callee's
-32-bit return value. Output SHA-256 is
-`e66d3b1550bde101fe074b935ba8e88ffe7e6ea0f53712e1c570a3bb98e7cfd1`.
+Thirteen fixed-receiver wrappers are now differential-verified independently
+from their callees. Thirty-nine snapshots check exact receiver/callee pairs,
+the constant-one cdecl call at `0x0042B7B7`, the ten-holder ordered teardown
+through `0x0042B5CD`, `0x0042B57D` and `0x0042B540`, the renderer cleanup
+arguments and preservation of each callee's 32-bit return value. Output
+SHA-256 is
+`8cd54f2da4d59d0f4a2ded6b7d0bc1a57e91eb58ee1beeb39b119c47207dbe13`.
 
 Eleven small passthrough functions are differential-verified with 33 native
 snapshots. The suite covers fixed string pointers, CRT exit argument triples,

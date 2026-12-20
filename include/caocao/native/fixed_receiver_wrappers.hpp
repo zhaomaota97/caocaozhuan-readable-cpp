@@ -8,6 +8,12 @@ using FixedReceiverMethodEntry = std::uint32_t(__fastcall*)(
     void* receiver, void* unused_edx) noexcept;
 using FixedReceiverValueEntry = std::uint32_t(__cdecl*)(
     std::uint32_t value) noexcept;
+using FixedReceiverNoArgEntry = std::uint32_t(__cdecl*)() noexcept;
+using FixedReceiverMessageEntry = std::uint32_t(__cdecl*)(
+    const char* format, std::uint32_t value) noexcept;
+using FixedReceiverTwoValueEntry = std::uint32_t(__fastcall*)(
+    void* receiver, void* unused_edx, std::uint32_t first,
+    std::uint32_t second) noexcept;
 
 struct FixedReceiverWrapperDependencies {
   FixedReceiverMethodEntry initialize_492f90_418a30;
@@ -20,6 +26,21 @@ struct FixedReceiverWrapperDependencies {
   FixedReceiverMethodEntry destroy_4b69b0_47463f;
   FixedReceiverMethodEntry destroy_4b6cc8_40e1f0;
   FixedReceiverValueEntry invoke_42b5f0;
+  FixedReceiverMethodEntry release_4af478_47f9b6;
+  FixedReceiverMethodEntry release_4a1110_47f9b6;
+  FixedReceiverMethodEntry release_4aab68_47f9b6;
+  FixedReceiverMethodEntry release_4af4a8_47f9b6;
+  FixedReceiverMethodEntry release_4ae4c8_47f9b6;
+  FixedReceiverMethodEntry release_4af490_47f9b6;
+  FixedReceiverMethodEntry release_4aeb50_47f9b6;
+  FixedReceiverMethodEntry release_4ae4a8_47f9b6;
+  FixedReceiverMethodEntry release_4aab80_47f9b6;
+  FixedReceiverMethodEntry release_4aeb38_47f9b6;
+  FixedReceiverMessageEntry show_message_474bd7;
+  FixedReceiverNoArgEntry finish_palette_and_input_41e68f;
+  FixedReceiverNoArgEntry release_renderer_surfaces_47d107;
+  FixedReceiverTwoValueEntry finalize_fixed_4bcbc4_480538;
+  FixedReceiverValueEntry exit_process_47f304;
 };
 
 FixedReceiverWrapperDependencies&
@@ -55,5 +76,15 @@ std::uint32_t __cdecl destroy_fixed_4b6cc8_479155() noexcept;
 
 // Native function 0x0042B7B7. Invoke 0x0042B5F0 with the fixed argument one.
 std::uint32_t __cdecl invoke_fixed_one_42b7b7() noexcept;
+
+// Native function 0x0042B5CD. Release the final three fixed memory holders.
+std::uint32_t __cdecl release_final_memory_holders_42b5cd() noexcept;
+
+// Native function 0x0042B57D. Release seven fixed holders and then 0x0042B5CD.
+std::uint32_t __cdecl release_memory_holders_42b57d() noexcept;
+
+// Native function 0x0042B540. Tear down the renderer and its fixed holders.
+std::uint32_t __cdecl release_renderer_state_42b540(
+    std::uint32_t message_value) noexcept;
 
 }  // namespace caocao::native
