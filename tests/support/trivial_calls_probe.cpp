@@ -2900,6 +2900,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       return {address, kPtrModuleOffset,
               entry == 0 ? 0U : entry - 0x00400000U};
     }
+    case 0x0047980D: return {address, kU32,
+        rebuild_action_identity_table_47980d(vector.argument0)};
     default:
       std::cerr << "unsupported address 0x" << std::hex << std::setw(8)
                 << std::setfill('0') << address << std::dec << std::endl;
@@ -3164,6 +3166,33 @@ int main(int argc, char** argv) {
       caocao::native::fixed_exit_registration_entry() =
           &capture_exit_registration;
       exit_registration_value = 0;
+    }
+    if (vector.address == 0x0047980DU) {
+      caocao::native::seed_differential_unit_records_4b2c50(0U);
+      if (vector.argument1 != 0U) {
+        const std::uint32_t identities[] = {
+            vector.argument2, 0x100U, 0x50U, 0x400U, 0x200U};
+        const std::uint8_t below_status[] = {
+            0x10U, 0x10U, 0x10U, 0x10U, 0x10U};
+        const std::uint8_t above_status[] = {
+            0x30U, 0x23U, 0x30U, 0x30U, 0x30U};
+        const std::uint8_t mixed_status[] = {
+            0x10U, 0x23U, 0x10U, 0x30U, 0x22U};
+        const std::uint8_t mixed_configurations[] = {
+            2U, 2U, 1U, 2U, 2U};
+        for (std::uint32_t index = 0; index < 5U; ++index) {
+          auto* const record =
+              caocao::native::differential_unit_record_4b2c50(index);
+          std::memcpy(record, &identities[index],
+                      sizeof(identities[index]));
+          record[0x04] = vector.argument1 == 1U
+              ? below_status[index]
+              : (vector.argument1 == 2U ? above_status[index]
+                                        : mixed_status[index]);
+          record[0x0c] = vector.argument1 == 3U
+              ? mixed_configurations[index] : 2U;
+        }
+      }
     }
     Row row = invoke(vector, object, argument_pointers);
     if ((vector.address == 0x0041004DU ||
@@ -3476,7 +3505,8 @@ int main(int argc, char** argv) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);
       }
     }
-    if (vector.address == 0x00479694U) {
+    if (vector.address == 0x00479694U ||
+        vector.address == 0x0047980DU) {
       const auto lookup = caocao::native::game_lookup_table_snapshot();
       for (const std::uint32_t value : lookup.dword_table_4b6cf0) {
         std::cout << std::setw(8) << value;

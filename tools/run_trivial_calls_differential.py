@@ -756,6 +756,7 @@ CALL_SPECS = {
     0x0042702E: (False, 0, 0, U16),
     0x00426FF1: (False, 1, 0, U16),
     0x00479694: (False, 1, 0, U16),
+    0x0047980D: (False, 7, 0, U32),
     0x00482F90: (False, 3, 0, U32),
     0x00482F70: (False, 1, 0, U32),
     0x00482F20: (False, 1, 0, PTR_MODULE_OFFSET),
@@ -1835,6 +1836,25 @@ function snapshot(vector, invokeFunction = true) {
     callArguments[5] = (vector.argument1 >>> 8) & 0xFF;
     callArguments[6] = (vector.argument1 >>> 16) & 0xFF;
   }
+  if (vector.address === 0x47980D) {
+    const unitBase = moduleBase.add(0x4B2C50 - 0x400000);
+    unitBase.writeByteArray(new Uint8Array(0x102C));
+    if (vector.argument1 !== 0) {
+      const identities = [vector.argument2, 0x100, 0x50, 0x400, 0x200];
+      const belowStatus = [0x10, 0x10, 0x10, 0x10, 0x10];
+      const aboveStatus = [0x30, 0x23, 0x30, 0x30, 0x30];
+      const mixedStatus = [0x10, 0x23, 0x10, 0x30, 0x22];
+      const mixedConfiguration = [2, 2, 1, 2, 2];
+      for (let index = 0; index < 5; index++) {
+        const record = unitBase.add(index * 0x24);
+        record.writeU32(identities[index]);
+        record.add(0x04).writeU8(vector.argument1 === 1 ? belowStatus[index] :
+            (vector.argument1 === 2 ? aboveStatus[index] : mixedStatus[index]));
+        record.add(0x0C).writeU8(vector.argument1 === 3 ?
+            mixedConfiguration[index] : 2);
+      }
+    }
+  }
   if (vector.address === 0x403380) {
     callArguments[3] = vector.callback403380.toUInt32();
   }
@@ -2604,7 +2624,7 @@ function snapshot(vector, invokeFunction = true) {
           .toString(16).padStart(2, '0');
     }
   }
-  if (vector.address === 0x479694) {
+  if (vector.address === 0x479694 || vector.address === 0x47980D) {
     for (let index = 0; index < 0x200; index++) {
       memory += hex8(moduleBase.add(0x4B6CF0 - 0x400000 + index * 4)
           .readU32());

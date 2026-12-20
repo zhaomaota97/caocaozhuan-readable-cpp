@@ -40,6 +40,13 @@ std::uint16_t assign_status_slot_426ff1(std::uint32_t value) noexcept;
 // returns 0xFFFF when the value is absent.
 std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept;
 
+// Native function 0x0047980D. Rebuild the 512-entry action identity table
+// from the fixed 0x73 unit records. A nonzero selector keeps records whose
+// byte 0x04 is below 0x23; zero keeps the complementary set. Eligible
+// configuration-kind-2 records are inserted by identity as unsigned dwords.
+std::uint32_t rebuild_action_identity_table_47980d(
+    std::uint32_t selector) noexcept;
+
 // Native function 0x00482F90. The low argument byte indexes both tables. A
 // non-zero masked font byte or masked table word makes the predicate true.
 bool font_attribute_test_482f90(

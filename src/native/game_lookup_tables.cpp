@@ -1,6 +1,8 @@
 #include <caocao/native/game_lookup_tables.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/game_status.hpp>
 
 #include <cstddef>
@@ -111,6 +113,34 @@ std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept {
     if (dword_table_4b6cf0[index] == value) return index;
   }
   return 0xffffU;
+}
+
+std::uint32_t rebuild_action_identity_table_47980d(
+    std::uint32_t selector) noexcept {
+  dword_table_4b6cf0.fill(0xffffffffU);
+  std::uint32_t count = 0;
+  for (std::uint32_t unit = 0; unit < 0x73U; ++unit) {
+    const auto* const record = differential_unit_record_4b2c50(unit);
+    if (record == nullptr || configuration_byte_0c(record) != 2U) continue;
+
+    const bool below_limit = record_byte_04_is_below_23(record);
+    if ((selector != 0U && !below_limit) ||
+        (selector == 0U && below_limit)) {
+      continue;
+    }
+
+    dword_table_4b6cf0[count] = field_u32_45f670(record);
+    ++count;
+    for (std::uint32_t index = count - 1U;
+         index > 0U &&
+         dword_table_4b6cf0[index] < dword_table_4b6cf0[index - 1U];
+         --index) {
+      const auto previous = dword_table_4b6cf0[index - 1U];
+      dword_table_4b6cf0[index - 1U] = dword_table_4b6cf0[index];
+      dword_table_4b6cf0[index] = previous;
+    }
+  }
+  return count;
 }
 
 bool font_attribute_test_482f90(

@@ -1749,3 +1749,14 @@ effects and short-return sentinels are compared without executing a real wait
 or mutating global status state. Fourteen vectors cover success and rejection
 paths for each parser, both mode branches, both wrappers, the full indexed
 clear and delay/reset call traces.
+
+The action-identity table builder `0x0047980D` is differential-verified. It
+clears all 512 native dwords to `0xFFFFFFFF`, scans exactly 0x73 unit records,
+requires configuration kind two, and applies the mode-three status split at
+byte `+0x04`: nonzero selectors retain values below `0x23`, while selector zero
+retains the complementary values. Each matching identity from `0x0045F670` is
+inserted with the native unsigned ascending order, including high-bit dwords.
+Six vectors cover an empty table, below and above filtering, the exact `0x23`
+boundary, mixed configuration rejection, complementary selection and unsigned
+ordering. The common suite passes all 2,487 snapshots with output SHA-256
+`a3db4ef87f552b011ae5f07a57c97fdb1dfdfbcfec4d3267d7838ddebc1cc68d`.

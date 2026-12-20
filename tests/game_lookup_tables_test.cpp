@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <source_location>
 #include <string>
 #include <iostream>
@@ -63,6 +64,33 @@ int main() {
   set_differential_game_lookup_value(0x004b6cf0U + 511U * 4U,
                                      0x55667788U);
   expect_equal(find_dword_table_index_479694(0x55667788U), 511);
+
+  seed_differential_unit_records_4b2c50(0U);
+  constexpr std::uint32_t identities[] = {
+      300U, 100U, 200U, 50U, 400U, 500U};
+  constexpr std::uint8_t status_bytes[] = {
+      0x10U, 0x30U, 0x22U, 0x10U, 0x23U, 0x22U};
+  constexpr std::uint8_t configurations[] = {2U, 2U, 2U, 1U, 2U, 2U};
+  for (std::uint32_t index = 0; index < 6U; ++index) {
+    auto* const record = differential_unit_record_4b2c50(index);
+    std::memcpy(record, &identities[index], sizeof(identities[index]));
+    record[0x04] = status_bytes[index];
+    record[0x0c] = configurations[index];
+  }
+
+  expect_equal(rebuild_action_identity_table_47980d(1U), 3U);
+  auto lookup = game_lookup_table_snapshot();
+  expect_equal(lookup.dword_table_4b6cf0[0], 200U);
+  expect_equal(lookup.dword_table_4b6cf0[1], 300U);
+  expect_equal(lookup.dword_table_4b6cf0[2], 500U);
+  expect_equal(lookup.dword_table_4b6cf0[3], 0xffffffffU);
+  expect_equal(lookup.dword_table_4b6cf0[511], 0xffffffffU);
+
+  expect_equal(rebuild_action_identity_table_47980d(0U), 2U);
+  lookup = game_lookup_table_snapshot();
+  expect_equal(lookup.dword_table_4b6cf0[0], 100U);
+  expect_equal(lookup.dword_table_4b6cf0[1], 400U);
+  expect_equal(lookup.dword_table_4b6cf0[2], 0xffffffffU);
 
   set_differential_global_value(0x004bcdf0U, 0x00000004U);
   expect_equal(font_attribute_test_482f90(7, 0, 4), 1);

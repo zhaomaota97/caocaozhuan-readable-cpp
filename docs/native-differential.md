@@ -1870,3 +1870,21 @@ python tools\run_status_record_resource_differential.py `
 
 This suite passes with output SHA-256
 `5e235bfc4dc559780d606f5fbf00844dbb7b2e6787ebcf08677ae37a8041cb6a`.
+
+The action-identity table suite verifies `0x0047980D`. Both implementations
+start from clean unit storage, seed configuration bytes, search the real unit
+records and compare the complete 512-dword output table. Cases cover an empty
+selection set, below-limit and complementary filtering, the exact `0x23`
+boundary, non-kind-two rejection, mixed eligible records, insertion sorting and
+unsigned ordering of a high-bit identity. Run the common suite with:
+
+```powershell
+python tools\run_trivial_calls_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\trivial_calls_probe.exe `
+  --output verification\native-trivial-calls.json
+```
+
+The suite passes all 2,487 snapshots with output SHA-256
+`a3db4ef87f552b011ae5f07a57c97fdb1dfdfbcfec4d3267d7838ddebc1cc68d`.
