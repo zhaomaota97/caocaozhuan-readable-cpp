@@ -1599,6 +1599,8 @@ address	state	source	behaviour
 0x0040F9CF	differential-verified	src/native/tile_text_helpers.cpp	Feed text bytes and a zero trailing argument to 0x0040EDC0 until the first nonzero result or terminator
 0x0040FA1A	differential-verified	src/native/tile_text_helpers.cpp	Wrap the byte-at-a-time text append loop in the render-frame begin and end updates and preserve the final result
 0x0040FA39	differential-verified	src/native/tile_text_helpers.cpp	Measure a byte string, derive unsigned centered padding, advance the wrapping text cursor and process the string inside one render frame
+0x0040E56B	differential-verified	src/native/text_formatting.cpp	Format C, D, S and U conversions with native left/right padding, precision, length handling and in-place signed absolute values
+0x0040FAA0	differential-verified	src/native/text_formatting.cpp	Discard the first stack argument, wrap the variadic formatter in render-frame begin and end updates and preserve the native format ABI
 0x0040DEC0	differential-verified	src/native/text_window_lifecycle.cpp	Construct the inherited text-window base and receiver plus 0x2C member then install vtable 0x00486458 and return the receiver
 0x0040DF20	differential-verified	src/native/text_window_lifecycle.cpp	Destroy receiver plus 0x2C and then the text-window base while preserving the final base-destructor result
 0x0040EDC0	differential-verified	src/native/text_layout_cursor.cpp	Dispatch one byte through the ten native text-parser states, command setters and two-byte accumulator, then render and advance the cursor with the original wrapping rules

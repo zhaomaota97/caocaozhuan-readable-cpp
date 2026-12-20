@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred five of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,430
+One thousand six hundred seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,428
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -158,6 +158,18 @@ byte walk termination contract, unsigned text-width padding, odd-padding
 truncation, cursor wrapping and the render-frame begin/append/end ordering.
 Output SHA-256 is
 `80d579056f45e11809bfd8ba049563d42fb25cd67ca166acf167ce23c72859d9`.
+
+The native text formatter `0x0040E56B` and its render-frame wrapper
+`0x0040FAA0` are differential-verified with 20 snapshots. The formatter
+preserves C, D, S and U conversions, left and right alignment, zero and space
+padding, precision, the lowercase `l` path, truncated format tails, the
+malformed `%lu` signed-digit behavior and the original in-place absolute-value
+write for negative `%d` arguments. The suite compares the complete 256-byte
+buffer at `0x00492E30`, both output modes, parser stop results and wrapper
+begin/end ordering. It also verifies the non-obvious ABI where the first stack
+argument at `0x0040FAA0` is ignored and the format string is the second argument.
+Output SHA-256 is
+`f18249bae806701554434585302d85009c6df45fde68f9acf19bdf07d4e77e7f`.
 
 The text-window constructor and destructor are differential-verified with four
 native snapshots. The suite checks the `0x00486458` vtable overwrite, inherited
