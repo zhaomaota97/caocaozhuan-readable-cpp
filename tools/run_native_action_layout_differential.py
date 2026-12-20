@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+import threading
+from pathlib import Path
+
+import frida
+import pefile
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "native_action_layout.tsv"
+REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
+
+FRIDA_SOURCE = r"""
+const vectors = __VECTORS__;
+const sendMessageIat = __SEND_MESSAGE_IAT__;
+const keepAlive = [];
+const moduleBase = Process.getModuleByName("Ekd5.exe").base;
+let current = null;
+let freeCount = 0;
+let firstFree = 0;
+let allocationSize = -1;
+let messageCalls = 0;
+let requestValues = [];
+const allocation = Memory.alloc(0x1000);
+
+function address(rva) { return moduleBase.add(rva - 0x400000); }
+function hex8(value) { return (value >>> 0).toString(16).padStart(8, "0"); }
+function hex2(value) { return (value & 0xff).toString(16).padStart(2, "0"); }
+
+const allocate = new NativeCallback(size => {
+  allocationSize = size >>> 0;
+  return allocation;
+}, "pointer", ["uint"], "mscdecl");
+const freeBlock = new NativeCallback(block => {
+  if (freeCount === 0) firstFree = block >>> 0;
+  freeCount += 1;
+}, "void", ["uint"], "mscdecl");
+const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
+  messageCalls += 1;
+  if ((message >>> 0) === 0x1007) {
+    requestValues = [];
+    const request = ptr(lparam);
+    for (let index = 0; index < 9; index += 1) {
+      requestValues.push(request.add(index * 4).readU32());
+    }
+  }
+  return current.message_result;
+}, "int", ["pointer", "uint", "uint", "int"], "stdcall");
+keepAlive.push(allocate, freeBlock, sendMessage);
+Interceptor.replace(address(0x480fe0), allocate);
+Interceptor.replace(address(0x481020), freeBlock);
+const slot = moduleBase.add(sendMessageIat);
+Memory.protect(slot, Process.pointerSize, "rw-");
+slot.writePointer(sendMessage);
+
+const assignArray = new NativeFunction(
+    address(0x463cfb), "void", ["pointer", "uchar", "pointer"], "thiscall");
+const insertAction = new NativeFunction(
+    address(0x463d83), "uchar", ["pointer", "uint", "pointer"], "thiscall");
+keepAlive.push(assignArray, insertAction);
+
+function snapshot(vector) {
+  current = vector;
+  freeCount = 0;
+  firstFree = 0;
+  allocationSize = -1;
+  messageCalls = 0;
+  requestValues = [];
+  const object = Memory.alloc(0x40);
+  for (let index = 0; index < 0x40; index += 1) {
+    object.add(index).writeU8((index * 7 + 3) & 0xff);
+  }
+
+  if (vector.operation === 0x00463CFB) {
+    object.add(0x18).writeU32(vector.old_present ? 0x12345678 : 0);
+    const values = Memory.alloc(Math.max(4, vector.count * 4));
+    for (let index = 0; index < vector.count; index += 1) {
+      values.add(index * 4).writeU32(
+          (vector.seed + index * 0x01010101) >>> 0);
+    }
+    assignArray(object, vector.count, values);
+    const pointer = object.add(0x18).readU32();
+    const allocationValue = allocation.toUInt32() >>> 0;
+    let valuesText = "";
+    for (let index = 0; index < vector.count; index += 1) {
+      valuesText += hex8(allocation.add(index * 4).readU32());
+    }
+    return "name=" + vector.case + " free=" + freeCount +
+        (freeCount ? ":" + hex8(firstFree) : "") +
+        " alloc=" + (allocationSize < 0 ? "none" : allocationSize) +
+        " count=" + hex2(object.add(0x14).readU8()) +
+        " adjacent=" + hex2(object.add(0x15).readU8()) +
+        hex2(object.add(0x16).readU8()) + hex2(object.add(0x17).readU8()) +
+        " pointer=" + (pointer === 0 ? "none" :
+            pointer === allocationValue ? "heap" : "other") +
+        " values=" + valuesText;
+  }
+
+  if (vector.operation === 0x00463D83) {
+    object.add(0x10).writePointer(ptr(vector.object_window));
+    const record = 0x004a0000 + ((vector.seed & 0xff) * 0x48);
+    const result = insertAction(object, vector.seed >>> 0, ptr(record));
+    let requestText = "";
+    for (let index = 0; index < requestValues.length; index += 1) {
+      requestText += hex8(requestValues[index]);
+    }
+    return "name=" + vector.case + " calls=" + messageCalls +
+        " result=" + (result ? 1 : 0) + " request=" + requestText;
+  }
+
+  throw new Error("unknown action layout operation");
+}
+
+send({ done: true, rows: vectors.map(snapshot) });
+"""
+
+
+def sha256(path):
+  return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def reference_digest():
+  modules = json.loads(REFERENCE_MODULES.read_text(encoding="utf-8"))
+  for module in modules["modules"]:
+    if module["file"] == "Ekd5.exe":
+      return module["sha256"]
+  raise RuntimeError("Ekd5.exe is absent from the reference manifest")
+
+
+def parse_hex(text):
+  value = int(text, 16)
+  return value - 0x100000000 if value & 0x80000000 else value
+
+
+def load_vectors(path):
+  with Path(path).open(newline="", encoding="utf-8") as stream:
+    rows = list(csv.DictReader(stream, delimiter="\t"))
+  return [{
+      "case": row["case"],
+      "operation": int(row["operation"], 16),
+      "object_window": int(row["object_window"], 16),
+      "old_present": int(row["old_present"], 16),
+      "count": int(row["count"], 16),
+      "seed": int(row["seed"], 16),
+      "message_result": parse_hex(row["message_result"]),
+  } for row in rows]
+
+
+def find_import_iat(executable, imported_name):
+  image = pefile.PE(str(executable), fast_load=True)
+  image.parse_data_directories(
+      directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
+  for module in image.DIRECTORY_ENTRY_IMPORT:
+    for imported in module.imports:
+      if imported.name == imported_name.encode("ascii"):
+        return imported.address - image.OPTIONAL_HEADER.ImageBase
+  raise RuntimeError(imported_name + " import is absent")
+
+
+def run_native(vectors, executable, working_directory, send_message_iat):
+  finished = threading.Event()
+  rows = []
+  errors = []
+
+  def on_message(message, _data):
+    if message.get("type") == "error":
+      errors.append(message.get("stack") or message.get("description", ""))
+      finished.set()
+    elif message.get("type") == "send":
+      payload = message.get("payload", {})
+      if payload.get("done"):
+        rows.extend(payload.get("rows", []))
+      else:
+        errors.append(str(payload))
+      finished.set()
+
+  source = (FRIDA_SOURCE
+            .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
+            .replace("__SEND_MESSAGE_IAT__", str(send_message_iat)))
+  device = frida.get_local_device()
+  pid = device.spawn([str(executable)], cwd=str(working_directory),
+                     stdio="pipe")
+  session = None
+  try:
+    session = device.attach(pid)
+    script = session.create_script(source)
+    script.on("message", on_message)
+    script.load()
+    if not finished.wait(45):
+      raise RuntimeError("action layout worker produced no snapshot")
+    if errors:
+      raise RuntimeError(errors[0])
+    return rows
+  finally:
+    if session is not None:
+      session.detach()
+    try:
+      device.kill(pid)
+    except frida.ProcessNotFoundError:
+      pass
+
+
+def main():
+  parser = argparse.ArgumentParser()
+  parser.add_argument("--exe", type=Path, required=True)
+  parser.add_argument("--working-directory", type=Path)
+  parser.add_argument("--cxx-probe", type=Path, required=True)
+  parser.add_argument("--vectors", type=Path, default=DEFAULT_VECTORS)
+  parser.add_argument("--output", type=Path)
+  args = parser.parse_args()
+
+  executable = args.exe.resolve()
+  working_directory = (args.working_directory or executable.parent).resolve()
+  probe = args.cxx_probe.resolve()
+  vector_path = args.vectors.resolve()
+  vectors = load_vectors(vector_path)
+  digest = sha256(executable)
+  if digest != reference_digest():
+    raise ValueError("Ekd5.exe digest does not match the reference manifest")
+
+  send_message_iat = find_import_iat(executable, "SendMessageA")
+  native_rows = run_native(
+      vectors, executable, working_directory, send_message_iat)
+  completed = subprocess.run(
+      [str(probe), str(vector_path)], check=True,
+      capture_output=True, text=True, encoding="utf-8")
+  cxx_rows = completed.stdout.splitlines()
+  if cxx_rows != native_rows:
+    for index, (actual, expected) in enumerate(zip(cxx_rows, native_rows)):
+      if actual != expected:
+        print("mismatch at row " + str(index))
+        print("C++:    " + actual)
+        print("native: " + expected)
+        break
+    if len(cxx_rows) != len(native_rows):
+      print("row count mismatch")
+    return 1
+
+  output_digest = hashlib.sha256(
+      ("\n".join(cxx_rows) + "\n").encode("utf-8")).hexdigest()
+  report = {
+      "schemaVersion": 1,
+      "suite": "native-action-layout",
+      "nativeImage": "Ekd5.exe",
+      "nativeImageSha256": digest,
+      "cxxProbeSha256": sha256(probe),
+      "vectorCount": len(vectors),
+      "outputSha256": output_digest,
+      "functions": ["0x00463CFB", "0x00463D83"],
+  }
+  if args.output:
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2) + "\n",
+                           encoding="utf-8")
+  print("PASS: " + str(len(vectors)) + " action layout snapshots match")
+  print("output sha256: " + output_digest)
+  return 0
+
+
+if __name__ == "__main__":
+  raise SystemExit(main())

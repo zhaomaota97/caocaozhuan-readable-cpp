@@ -27,6 +27,9 @@ using ActionListUnitByteEntry = std::uint8_t(__fastcall*)(
 using ActionListUnitFilterEntry = std::uint32_t(__fastcall*)(
     const void* unit_record, void* unused_edx) noexcept;
 using ActionListModeEntry = std::uint8_t(__cdecl*)() noexcept;
+using ActionListAllocateEntry = std::uint32_t(__cdecl*)(
+    std::uint32_t size) noexcept;
+using ActionListFreeEntry = void(__cdecl*)(std::uint32_t block) noexcept;
 
 struct ActionListDependencies {
   ActionListPanelVisibleEntry panel_visible;
@@ -42,6 +45,8 @@ struct ActionListDependencies {
   ActionListUnitByteEntry unit_configuration;
   ActionListUnitFilterEntry unit_below_identity_limit;
   ActionListModeEntry mode_is_three;
+  ActionListAllocateEntry allocate_heap_block;
+  ActionListFreeEntry free_heap_block;
 };
 
 ActionListDependencies& action_list_dependencies() noexcept;
@@ -60,6 +65,20 @@ void __cdecl send_action_panel_command_47993a() noexcept;
 // 0x20 after the control has filled the response fields.
 std::uint32_t __fastcall query_action_identity_463f9c(
     void* object, void*, std::int32_t action_index) noexcept;
+
+// Native function 0x00463CFB. Free the existing dword array at object offset
+// 0x18, store the byte count at 0x14, allocate count*4 through the startup
+// heap, copy the source dwords in ascending order and store the new pointer.
+void __fastcall assign_action_layout_array_463cfb(
+    void* object, void*, std::uint8_t count,
+    const std::uint32_t* values) noexcept;
+
+// Native function 0x00463D83. Submit one action record through RichEdit
+// message 0x1007 using the complete nine-dword request layout. Return whether
+// the native message result differs from -1.
+bool __fastcall insert_action_request_463d83(
+    void* object, void*, std::uint32_t action_index,
+    const void* action_record) noexcept;
 
 // Native function 0x00479728. Validate the action-record index, play the
 // panel-open sound when the panel is hidden, refresh the panel for that action

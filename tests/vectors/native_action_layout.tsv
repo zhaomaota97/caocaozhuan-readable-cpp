@@ -1,0 +1,7 @@
+case	operation	object_window	old_present	count	seed	message_result
+assign-empty	00463CFB	00000000	0	0	11223344	00000000
+assign-three	00463CFB	00000000	0	3	55667788	00000000
+assign-replace	00463CFB	00000000	1	5	89ABCDEF	FFFFFFFF
+register-minus-one	00463D83	00630000	0	0	123456AB	FFFFFFFF
+register-zero	00463D83	00640000	0	0	00000005	00000000
+register-high-bit	00463D83	00650000	0	0	7FFFFFFF	80000000

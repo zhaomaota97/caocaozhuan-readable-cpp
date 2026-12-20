@@ -2269,3 +2269,22 @@ python tools\run_native_action_lookup_differential.py `
 
 The suite passes all six snapshots with output SHA-256
 `5cc0e343de07d12cd63ebba6b28a26c09224aedc9f776d868088f38eaf2416ad`.
+
+The action-layout suite verifies `0x00463CFB` and `0x00463D83`. Native
+execution replaces only the startup-heap allocate/free boundaries and
+`SendMessageA` while preserving the original loops, field writes and caller
+cleanup. The six snapshots cover empty, copied and replacing arrays; exact free
+and allocation arguments; preservation of adjacent object bytes; and all nine
+request dwords for action indices including `-1`, zero and a high-bit value.
+Run it with:
+
+```powershell
+python tools\run_native_action_layout_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_action_layout_probe.exe `
+  --output verification\native-action-layout.json
+```
+
+The suite passes all six snapshots with output SHA-256
+`6cc3e0cf6b61a5ebc297e6b47fd71f948887a7958c6c2b4b46d3bc1f1c07cb81`.

@@ -4,6 +4,7 @@
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/window_state.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdlib>
@@ -33,6 +34,11 @@ struct Trace {
   std::array<std::uintptr_t, 3> command{};
   std::uint32_t command_count = 0;
   std::array<std::uint32_t, 3> identity_request{};
+  std::array<std::uint32_t, 9> action_request{};
+  std::vector<std::uint32_t> freed_blocks;
+  std::vector<std::uint32_t> allocation_sizes;
+  alignas(4) std::array<std::uint32_t, 32> allocation{};
+  std::intptr_t message_result = 17;
   std::vector<std::uint32_t> rebuild_selectors;
   std::uint8_t unit_index = 0xffU;
   std::uint8_t configuration = 2U;
@@ -74,9 +80,24 @@ std::intptr_t __stdcall send_message(
                    static_cast<std::uintptr_t>(lparam)};
   ++trace.command_count;
   const auto request = reinterpret_cast<std::uint32_t*>(lparam);
+  if (message == 0x1007U) {
+    std::copy_n(request, trace.action_request.size(),
+                trace.action_request.begin());
+    return trace.message_result;
+  }
   trace.identity_request = {request[0], request[1], request[2]};
   request[8] = static_cast<std::uint32_t>(request[1]) ^ 0x12345678U;
-  return 17;
+  return trace.message_result;
+}
+
+std::uint32_t __cdecl allocate_heap_block(std::uint32_t size) noexcept {
+  trace.allocation_sizes.push_back(size);
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      trace.allocation.data()));
+}
+
+void __cdecl free_heap_block(std::uint32_t block) noexcept {
+  trace.freed_blocks.push_back(block);
 }
 
 void set_table(const std::vector<std::uint32_t>& values) {
@@ -126,6 +147,8 @@ void install_trace() {
   hooks.unit_configuration = &unit_configuration;
   hooks.unit_below_identity_limit = &unit_below_limit;
   hooks.mode_is_three = &mode_is_three;
+  hooks.allocate_heap_block = &allocate_heap_block;
+  hooks.free_heap_block = &free_heap_block;
   caocao::native::set_send_message_entry(&send_message);
 }
 
@@ -157,6 +180,62 @@ int main() {
   expect(trace.identity_request[0] == 4U);
   expect(trace.identity_request[1] == 0x10203040U);
   expect(trace.identity_request[2] == 0U);
+
+  reset_trace();
+  alignas(4) std::array<std::uint8_t, 0x40> layout_object{};
+  layout_object.fill(0x5aU);
+  constexpr std::uint32_t no_previous_layout = 0U;
+  std::memcpy(layout_object.data() + 0x18, &no_previous_layout,
+              sizeof(no_previous_layout));
+  const std::array<std::uint32_t, 3> layout_values{
+      0x11223344U, 0xaabbccddU, 0x01020304U};
+  assign_action_layout_array_463cfb(
+      layout_object.data(), nullptr, static_cast<std::uint8_t>(3U),
+      layout_values.data());
+  expect(layout_object[0x14] == 3U);
+  expect(layout_object[0x15] == 0x5aU);
+  expect(trace.freed_blocks.empty());
+  expect(trace.allocation_sizes == std::vector<std::uint32_t>{12U});
+  expect(trace.allocation[0] == 0x11223344U);
+  expect(trace.allocation[1] == 0xaabbccddU);
+  expect(trace.allocation[2] == 0x01020304U);
+
+  reset_trace();
+  layout_object.fill(0x3cU);
+  constexpr std::uint32_t previous_layout = 0x12345678U;
+  std::memcpy(layout_object.data() + 0x18, &previous_layout,
+              sizeof(previous_layout));
+  const std::array<std::uint32_t, 2> replacement_values{
+      0x76543210U, 0xfedcba98U};
+  assign_action_layout_array_463cfb(
+      layout_object.data(), nullptr, static_cast<std::uint8_t>(2U),
+      replacement_values.data());
+  expect(trace.freed_blocks == std::vector<std::uint32_t>{previous_layout});
+  expect(trace.allocation_sizes == std::vector<std::uint32_t>{8U});
+  expect(trace.allocation[0] == 0x76543210U);
+  expect(trace.allocation[1] == 0xfedcba98U);
+  expect(layout_object[0x14] == 2U);
+
+  reset_trace();
+  constexpr std::uintptr_t action_window = 0x00630000U;
+  std::memcpy(layout_object.data() + 0x10, &action_window,
+              sizeof(action_window));
+  constexpr std::uintptr_t action_record = 0x004a1f40U;
+  expect(insert_action_request_463d83(
+      layout_object.data(), nullptr, 0x123456abU,
+      reinterpret_cast<const void*>(action_record)));
+  expect(trace.command_count == 1U);
+  expect(trace.command[0] == action_window);
+  expect(trace.command[1] == 0x10070000U);
+  expect(trace.action_request == std::array<std::uint32_t, 9>{
+      0x0fU, 0xabU, 0U, 0U, 0U, 0xffffffffU, 0x20U,
+      0xffffffffU, 0x004a1f40U});
+
+  reset_trace();
+  trace.message_result = -1;
+  expect(!insert_action_request_463d83(
+      layout_object.data(), nullptr, 5U,
+      reinterpret_cast<const void*>(action_record)));
 
   reset_trace();
   trace.visible = 0;

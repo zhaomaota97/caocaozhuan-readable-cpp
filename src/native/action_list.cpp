@@ -8,6 +8,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <cstddef>
@@ -88,6 +89,15 @@ std::uint8_t __cdecl default_mode_is_three() noexcept {
   return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
 }
 
+std::uint32_t __cdecl default_allocate_heap_block(
+    std::uint32_t size) noexcept {
+  return allocate_heap_block_480fe0(size);
+}
+
+void __cdecl default_free_heap_block(std::uint32_t block) noexcept {
+  free_heap_block_481020(block);
+}
+
 constexpr ActionListDependencies kDefaultDependencies = {
     &default_panel_visible,
     &default_play_panel_open_sound,
@@ -102,6 +112,8 @@ constexpr ActionListDependencies kDefaultDependencies = {
     &default_unit_configuration,
     &default_unit_below_identity_limit,
     &default_mode_is_three,
+    &default_allocate_heap_block,
+    &default_free_heap_block,
 };
 
 ActionListDependencies dependencies = kDefaultDependencies;
@@ -160,6 +172,61 @@ std::uint32_t __fastcall query_action_identity_463f9c(
       reinterpret_cast<void*>(window), 0x1005U, 0U,
       static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(&request)));
   return request.response[5];
+}
+
+void __fastcall assign_action_layout_array_463cfb(
+    void* object, void*, std::uint8_t count,
+    const std::uint32_t* values) noexcept {
+  auto& hooks = action_list_dependencies();
+  std::uint32_t previous = 0;
+  std::memcpy(&previous, static_cast<std::uint8_t*>(object) + 0x18U,
+              sizeof(previous));
+  if (previous != 0U) hooks.free_heap_block(previous);
+
+  static_cast<std::uint8_t*>(object)[0x14U] = count;
+  const auto allocation = hooks.allocate_heap_block(
+      static_cast<std::uint32_t>(count) << 2U);
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x18U,
+              &allocation, sizeof(allocation));
+  auto* const destination = reinterpret_cast<std::uint32_t*>(
+      static_cast<std::uintptr_t>(allocation));
+  for (std::uint32_t index = 0; index < count; ++index) {
+    destination[index] = values[index];
+  }
+}
+
+bool __fastcall insert_action_request_463d83(
+    void* object, void*, std::uint32_t action_index,
+    const void* action_record) noexcept {
+  struct Request {
+    std::uint32_t command;
+    std::uint32_t action_index;
+    std::uint32_t reserved0;
+    std::uint32_t reserved1;
+    std::uint32_t reserved2;
+    std::uint32_t sentinel0;
+    std::uint32_t flags;
+    std::uint32_t sentinel1;
+    std::uint32_t action_record;
+  } request{
+      0x0fU,
+      action_index & 0xffU,
+      0U,
+      0U,
+      0U,
+      0xffffffffU,
+      0x20U,
+      0xffffffffU,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          action_record))};
+
+  std::uintptr_t window = 0;
+  std::memcpy(&window, static_cast<const std::uint8_t*>(object) + 0x10U,
+              sizeof(window));
+  const auto result = get_send_message_entry()(
+      reinterpret_cast<void*>(window), 0x1007U, 0U,
+      static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(&request)));
+  return result != -1;
 }
 
 void __cdecl refresh_action_panel_479728(
