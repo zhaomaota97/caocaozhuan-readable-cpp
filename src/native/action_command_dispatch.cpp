@@ -1,5 +1,6 @@
 #include <caocao/native/action_command_dispatch.hpp>
 
+#include <caocao/native/action_list.hpp>
 #include <caocao/native/action_commands.hpp>
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -44,7 +45,9 @@ void __fastcall default_apply_direct(
       identity, command, value, prepare_visual);
 }
 
-void __cdecl default_post_update(std::uint32_t) noexcept {}
+void __cdecl default_post_update(std::uint32_t action_index) noexcept {
+  toggle_action_selection_479a01(action_index);
+}
 
 void __cdecl default_apply_area(
     const void* receiver, std::uint8_t x_begin, std::uint8_t y_begin,

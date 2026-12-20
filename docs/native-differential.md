@@ -1888,3 +1888,30 @@ python tools\run_trivial_calls_differential.py `
 
 The suite passes all 2,487 snapshots with output SHA-256
 `a3db4ef87f552b011ae5f07a57c97fdb1dfdfbcfec4d3267d7838ddebc1cc68d`.
+
+The action-list suite verifies `0x0047993A`, `0x00479728`, `0x00479795`,
+`0x00479A01`, `0x00479954` and `0x004799B0`. It compares the selected
+`0x004B7504` index, the first four `0x004B6CF0` table dwords and the ordered
+events at the panel-visible, refresh, redraw, `ShowWindow`, surface-selection,
+rebuild, unit lookup and rebuild-filter boundaries. Seventeen reachable vectors
+cover hidden and visible refresh, invalid indices, found and fallback selection,
+mode-zero lookup, hidden and invalid selections, empty/replacement/earlier
+toggles, invalid units, single-action replacement and ensure-selected recovery.
+The `select-absent` vector is an undefined synthetic state: native execution
+performs the literal address calculation `0x004B6CF0 + 0xFFFF * 4`, reads
+`0x004F6CEC` outside the `0xCE000`-byte image and raises an access violation.
+The verification report records that fault explicitly rather than redirecting
+the instruction or treating the invalid state as a successful panel refresh.
+Run it with:
+
+```powershell
+python tools\run_action_list_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_list_probe.exe `
+  --output verification\native-action-list.json
+```
+
+The suite passes 17 comparable snapshots plus one expected native access fault
+with output SHA-256
+`082e55e812f81d8ce570e7338dc7899e683be8ada5566b75f99aca10db011961`.

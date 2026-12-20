@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred eighteen of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,717
+One thousand three hundred twenty-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,711
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -808,6 +808,16 @@ The common trivial-call suite now contains 2,318 native/C++ snapshots.
 `0x00413EE2` adds two low- and high-depth snapshots for the native palette
 cleanup wrapper. It verifies the release-first order, the mode-one fade call and
 the fixed return value of one.
+
+The action-list suite adds six differential-verified functions:
+`0x0047993A`, `0x00479728`, `0x00479795`, `0x00479A01`, `0x00479954` and
+`0x004799B0`. It covers the secondary-panel command, hidden/visible refresh,
+split-table rebuild fallback, removal and selected-index repair, single-action
+replacement and ensure-selected recovery. Seventeen reachable states match
+the native oracle exactly. The synthetic no-result state is recorded separately:
+the original attempts its literal out-of-image read at `0x004F6CEC` and raises
+an access violation, while the readable implementation retains the same
+`0xFFFFFFFF` refresh-guard semantics without reading unmapped memory.
 
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.

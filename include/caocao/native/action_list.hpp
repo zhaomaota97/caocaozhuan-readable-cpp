@@ -1,0 +1,86 @@
+#pragma once
+
+#include <cstdint>
+
+namespace caocao::native {
+
+using ActionListPanelVisibleEntry = std::int32_t(__stdcall*)(void*) noexcept;
+using ActionListPlaySoundEntry = void(__cdecl*)() noexcept;
+using ActionListRefreshPanelEntry = void(__cdecl*)(
+    std::uint32_t action_index, void* panel) noexcept;
+using ActionListRedrawPanelEntry = void(__cdecl*)(void* panel) noexcept;
+using ActionListShowWindowEntry = std::int32_t(__stdcall*)(
+    void* panel, std::int32_t command) noexcept;
+using ActionListSelectSurfaceEntry = void(__cdecl*)(
+    std::uint32_t surface) noexcept;
+using ActionListSendCommandEntry = std::uintptr_t(__stdcall*)(
+    void* panel, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept;
+using ActionListRebuildEntry = std::uint32_t(__cdecl*)(
+    std::uint32_t selector) noexcept;
+using ActionListFindEntry = std::uint16_t(__cdecl*)(
+    std::uint32_t identity) noexcept;
+using ActionListFindUnitEntry = std::uint8_t(__cdecl*)(
+    const std::uint16_t* action_identifier) noexcept;
+using ActionListUnitByteEntry = std::uint8_t(__fastcall*)(
+    const void* unit_record, void* unused_edx) noexcept;
+using ActionListUnitFilterEntry = std::uint32_t(__fastcall*)(
+    const void* unit_record, void* unused_edx) noexcept;
+using ActionListModeEntry = std::uint8_t(__cdecl*)() noexcept;
+
+struct ActionListDependencies {
+  ActionListPanelVisibleEntry panel_visible;
+  ActionListPlaySoundEntry play_panel_open_sound;
+  ActionListRefreshPanelEntry refresh_panel;
+  ActionListRedrawPanelEntry redraw_panel;
+  ActionListShowWindowEntry show_window;
+  ActionListSelectSurfaceEntry select_surface;
+  ActionListSendCommandEntry send_command;
+  ActionListRebuildEntry rebuild_table;
+  ActionListFindEntry find_table_index;
+  ActionListFindUnitEntry find_unit;
+  ActionListUnitByteEntry unit_configuration;
+  ActionListUnitFilterEntry unit_below_identity_limit;
+  ActionListModeEntry mode_is_three;
+};
+
+ActionListDependencies& action_list_dependencies() noexcept;
+void reset_action_list_dependencies() noexcept;
+
+std::uint32_t selected_action_list_index_4b7504() noexcept;
+void set_selected_action_list_index_4b7504(std::uint32_t index) noexcept;
+
+// Native function 0x0047993A. Ask the secondary/action panel to execute its
+// command-one handler by posting WM_COMMAND(1, 0).
+void __cdecl send_action_panel_command_47993a() noexcept;
+
+// Native function 0x00479728. Validate the action-record index, play the
+// panel-open sound when the panel is hidden, refresh the panel for that action
+// record, redraw its three native child controls, restore it, and select the
+// primary drawing surface.
+void __cdecl refresh_action_panel_479728(std::uint32_t action_index) noexcept;
+
+// Native function 0x00479795. In mode three rebuild the split identity table
+// with selector one, then retry with selector zero when the identity is absent.
+// Publish the selected index and refresh the raw indexed table entry. The raw
+// entry is intentionally read for index 0xFFFF as well.
+void __cdecl select_action_identity_479795(std::uint32_t identity) noexcept;
+
+// Native function 0x00479A01. Process a secondary-panel record activation:
+// remove an already selected identity from the mode-three list, repair the
+// selected index when an earlier record was removed, and refresh the current
+// matching action. The final refresh is deliberately outside the mode-three
+// and unit-kind-three branches.
+void __cdecl toggle_action_selection_479a01(std::uint32_t action_index) noexcept;
+
+// Native function 0x00479954. Replace the action list with one identity and an
+// immediate 0xFFFF terminator, reset the selected index, and refresh it.
+void __cdecl replace_action_list_with_identity_479954(
+    std::uint32_t identity) noexcept;
+
+// Native function 0x004799B0. Select an action already present in the current
+// table, or replace the table with that lone action when absent.
+void __cdecl ensure_action_index_selected_4799b0(
+    std::uint32_t action_index) noexcept;
+
+}  // namespace caocao::native

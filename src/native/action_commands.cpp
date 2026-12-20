@@ -1,5 +1,6 @@
 #include <caocao/native/action_commands.hpp>
 
+#include <caocao/native/action_list.hpp>
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_records.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -18,7 +19,9 @@ void __cdecl default_prepare(std::uint8_t, std::uint8_t,
 
 void __fastcall default_refresh(const void*, void*) noexcept {}
 
-void __cdecl default_post_update(std::uint32_t) noexcept {}
+void __cdecl default_post_update(std::uint32_t action_index) noexcept {
+  toggle_action_selection_479a01(action_index);
+}
 
 std::uint8_t __cdecl default_area_occupant(
     const std::uint8_t* coordinates) noexcept {

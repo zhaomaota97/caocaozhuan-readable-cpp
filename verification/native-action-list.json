@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-list",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "63c536816c8d5db43b0319dcd679f82b131892e285d2720e1b049365aacbe930",
+  "totalVectorCount": 18,
+  "comparableVectorCount": 17,
+  "expectedNativeFaults": [
+    {
+      "case": "select-absent",
+      "detail": "Error: access violation accessing 0x4f6cec\n    at snapshot (/script1.js:164)\n    at map (native)\n    at <eval> (/script1.js:175)"
+    }
+  ],
+  "outputSha256": "082e55e812f81d8ce570e7338dc7899e683be8ada5566b75f99aca10db011961",
+  "functions": [
+    "0x0047993A",
+    "0x00479728",
+    "0x00479795",
+    "0x00479A01",
+    "0x00479954",
+    "0x004799B0"
+  ]
+}

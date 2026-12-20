@@ -1,0 +1,235 @@
+#include <caocao/native/action_list.hpp>
+
+#include <caocao/native/action_search.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/window_state.hpp>
+
+#include <cstdint>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::uint32_t kPrimarySurface = 0;
+
+std::int32_t __stdcall default_panel_visible(void* panel) noexcept {
+  return get_is_window_visible_entry()(panel);
+}
+
+void __cdecl default_play_panel_open_sound() noexcept {}
+
+void __cdecl default_refresh_panel(
+    std::uint32_t, void*) noexcept {}
+
+void __cdecl default_redraw_panel(void*) noexcept {}
+
+std::int32_t __stdcall default_show_window(
+    void* panel, std::int32_t command) noexcept {
+  return get_show_window_entry()(panel, command);
+}
+
+void __cdecl default_select_surface(std::uint32_t surface) noexcept {
+  select_surface_draw_base_47cae3(surface);
+}
+
+std::uintptr_t __stdcall default_send_command(
+    void* panel, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  return static_cast<std::uintptr_t>(get_send_message_entry()(
+      panel, message, wparam, lparam));
+}
+
+std::uint32_t __cdecl default_rebuild(
+    std::uint32_t selector) noexcept {
+  return rebuild_action_identity_table_47980d(selector);
+}
+
+std::uint16_t __cdecl default_find(
+    std::uint32_t identity) noexcept {
+  return find_dword_table_index_479694(identity);
+}
+
+std::uint8_t __cdecl default_find_unit(
+    const std::uint16_t* action_identifier) noexcept {
+  return find_unit_by_record_identity_477adc(action_identifier);
+}
+
+std::uint8_t __fastcall default_unit_configuration(
+    const void* unit_record, void*) noexcept {
+  return configuration_byte_0c(
+      static_cast<const std::uint8_t*>(unit_record));
+}
+
+std::uint32_t __fastcall default_unit_below_identity_limit(
+    const void* unit_record, void*) noexcept {
+  return record_byte_04_is_below_23(
+             static_cast<const std::uint8_t*>(unit_record))
+             ? 1U
+             : 0U;
+}
+
+std::uint8_t __cdecl default_mode_is_three() noexcept {
+  return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
+}
+
+constexpr ActionListDependencies kDefaultDependencies = {
+    &default_panel_visible,
+    &default_play_panel_open_sound,
+    &default_refresh_panel,
+    &default_redraw_panel,
+    &default_show_window,
+    &default_select_surface,
+    &default_send_command,
+    &default_rebuild,
+    &default_find,
+    &default_find_unit,
+    &default_unit_configuration,
+    &default_unit_below_identity_limit,
+    &default_mode_is_three,
+};
+
+ActionListDependencies dependencies = kDefaultDependencies;
+std::uint32_t selected_action_index = 0;
+
+void* secondary_panel_4b7508() noexcept {
+  return reinterpret_cast<void*>(
+      auxiliary_window_snapshot().secondary_window_4b7508);
+}
+
+void redraw_action_panel_with_479728(std::uint32_t action_index) noexcept {
+  refresh_action_panel_479728(action_index);
+}
+
+}  // namespace
+
+ActionListDependencies& action_list_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_action_list_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+std::uint32_t selected_action_list_index_4b7504() noexcept {
+  return selected_action_index;
+}
+
+void set_selected_action_list_index_4b7504(
+    std::uint32_t index) noexcept {
+  selected_action_index = index;
+}
+
+void __cdecl send_action_panel_command_47993a() noexcept {
+  auto& hooks = action_list_dependencies();
+  (void)hooks.send_command(
+      secondary_panel_4b7508(), 0x111U, 1U, 0);
+}
+
+void __cdecl refresh_action_panel_479728(
+    std::uint32_t action_index) noexcept {
+  if (action_index >= 0x200U) return;
+
+  auto& hooks = action_list_dependencies();
+  auto* const panel = secondary_panel_4b7508();
+  if (hooks.panel_visible(panel) == 0) {
+    hooks.play_panel_open_sound();
+  }
+
+  hooks.refresh_panel(action_index, panel);
+  hooks.redraw_panel(panel);
+  (void)hooks.show_window(panel, 9);
+  hooks.select_surface(kPrimarySurface);
+}
+
+void __cdecl select_action_identity_479795(
+    std::uint32_t identity) noexcept {
+  auto& hooks = action_list_dependencies();
+  if (hooks.mode_is_three() != 0U) {
+    (void)hooks.rebuild_table(1U);
+    selected_action_index = hooks.find_table_index(identity);
+    if (selected_action_index == 0xffffU) {
+      (void)hooks.rebuild_table(0U);
+      selected_action_index = hooks.find_table_index(identity);
+    }
+  } else {
+    selected_action_index = hooks.find_table_index(identity);
+  }
+
+  redraw_action_panel_with_479728(
+      action_identity_table_word_at_index(selected_action_index));
+}
+
+void __cdecl toggle_action_selection_479a01(
+    std::uint32_t action_index) noexcept {
+  auto& hooks = action_list_dependencies();
+  if (hooks.panel_visible(secondary_panel_4b7508()) == 0 ||
+      selected_action_index >= 0x200U) {
+    return;
+  }
+
+  if (hooks.mode_is_three() != 0U) {
+    auto identifier = static_cast<std::uint16_t>(action_index);
+    const auto unit_index = hooks.find_unit(&identifier);
+    if (unit_index > 0x72U) return;
+
+    auto* const unit_record = differential_unit_record_4b2c50(unit_index);
+    if (hooks.unit_configuration(unit_record, nullptr) == 3U) {
+      if (action_identity_table_word_at_index(
+              selected_action_index) == action_index) {
+        if (selected_action_index != 0U) {
+          --selected_action_index;
+        }
+        (void)hooks.rebuild_table(
+            hooks.unit_below_identity_limit(unit_record, nullptr) != 0U
+                ? 1U
+                : 0U);
+        action_index = action_identity_table_word_at_index(
+            selected_action_index);
+        if (action_index >= 0x200U) {
+          selected_action_index = 0xffffU;
+          send_action_panel_command_47993a();
+          return;
+        }
+      } else {
+        const auto found = hooks.find_table_index(action_index);
+        if (found < selected_action_index) {
+          (void)hooks.rebuild_table(
+              hooks.unit_below_identity_limit(unit_record, nullptr) != 0U
+                  ? 1U
+                  : 0U);
+          --selected_action_index;
+        }
+      }
+    }
+  }
+
+  if (action_identity_table_word_at_index(
+          selected_action_index) == action_index) {
+    select_action_identity_479795(action_index);
+  }
+}
+
+void __cdecl replace_action_list_with_identity_479954(
+    std::uint32_t identity) noexcept {
+  seed_single_action_identity_table_479954(identity);
+  selected_action_index = 0U;
+  refresh_action_panel_479728(identity);
+}
+
+void __cdecl ensure_action_index_selected_4799b0(
+    std::uint32_t action_index) noexcept {
+  if (action_index >= 0x200U) return;
+
+  auto& hooks = action_list_dependencies();
+  selected_action_index = hooks.find_table_index(action_index);
+  if (selected_action_index == 0xffffU) {
+    replace_action_list_with_identity_479954(action_index);
+  } else {
+    refresh_action_panel_479728(action_identity_table_word_at_index(
+        selected_action_index));
+  }
+}
+
+}  // namespace caocao::native

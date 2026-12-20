@@ -40,6 +40,19 @@ std::uint16_t assign_status_slot_426ff1(std::uint32_t value) noexcept;
 // returns 0xFFFF when the value is absent.
 std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept;
 
+// Raw native view of the dword table. 0x00479795 indexes the table with 0xFFFF
+// when neither filter finds the selected identity. The x86 address calculation
+// is 0x004B6CF0 + 0xFFFF * 4, which is the out-of-image address 0x004F6CEC;
+// it is not the table word immediately before 0x004B6CF0.
+std::uint32_t action_identity_table_word_at_index(
+    std::uint32_t index) noexcept;
+
+// Native function 0x00479954's table mutation: clear all entries, install the
+// requested word at index zero, install the 0xFFFF terminator at index one, and
+// leave the adjacent pre-table word untouched.
+void seed_single_action_identity_table_479954(
+    std::uint32_t identity) noexcept;
+
 // Native function 0x0047980D. Rebuild the 512-entry action identity table
 // from the fixed 0x73 unit records. A nonzero selector keeps records whose
 // byte 0x04 is below 0x23; zero keeps the complementary set. Eligible

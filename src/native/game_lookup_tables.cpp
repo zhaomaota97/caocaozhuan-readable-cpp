@@ -12,6 +12,7 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kFontMaskBase = 0x0049159aU;
+constexpr std::uint32_t kDwordTableOutOfImageWord = 0x004f6cecU;
 constexpr std::uint32_t kDwordTableBase = 0x004b6cf0U;
 constexpr std::uint32_t kRegisteredLookupBase = 0x0048f348U;
 constexpr std::uint32_t kRegisteredLookupCount = 0x0048f3c8U;
@@ -51,6 +52,7 @@ std::array<std::uint16_t, 256> font_mask_words_49159a{{
   0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
 }};
 std::array<std::uint32_t, 512> dword_table_4b6cf0{};
+std::uint32_t dword_out_of_image_4f6cec = 0xffffffffU;
 
 struct RegisteredLookupState {
   std::array<RegisteredLookupRecord, 10> records{};
@@ -113,6 +115,22 @@ std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept {
     if (dword_table_4b6cf0[index] == value) return index;
   }
   return 0xffffU;
+}
+
+std::uint32_t action_identity_table_word_at_index(
+    std::uint32_t index) noexcept {
+  if (index < dword_table_4b6cf0.size()) {
+    return dword_table_4b6cf0[index];
+  }
+  if (index == 0xffffU) return dword_out_of_image_4f6cec;
+  return 0xffffffffU;
+}
+
+void seed_single_action_identity_table_479954(
+    std::uint32_t identity) noexcept {
+  dword_table_4b6cf0.fill(0xffffU);
+  dword_table_4b6cf0[0] = identity;
+  dword_table_4b6cf0[1] = 0xffffU;
 }
 
 std::uint32_t rebuild_action_identity_table_47980d(
@@ -215,6 +233,10 @@ RegisteredLookupSnapshot registered_lookup_snapshot() noexcept {
 
 void set_differential_game_lookup_value(std::uint32_t address,
                                         std::uint32_t value) noexcept {
+  if (address == kDwordTableOutOfImageWord) {
+    dword_out_of_image_4f6cec = value;
+    return;
+  }
   if (address >= 0x0049efb0U && address < 0x0049efbfU) {
     set_differential_game_status_value(address, value);
     return;

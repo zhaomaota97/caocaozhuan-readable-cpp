@@ -1,0 +1,252 @@
+#include <caocao/native/action_list.hpp>
+#include <caocao/native/action_commands.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/window_state.hpp>
+
+#include <array>
+#include <cstdint>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+namespace {
+
+std::uint32_t check_number = 0;
+
+void expect(bool condition) {
+  ++check_number;
+  if (condition) return;
+  std::cerr << check_number;
+  std::cerr.put('\n');
+  std::exit(1);
+}
+
+struct Trace {
+  std::int32_t visible = 1;
+  std::uint32_t sounds = 0;
+  std::vector<std::uint32_t> refreshed;
+  std::uint32_t redraws = 0;
+  std::vector<std::int32_t> show_commands;
+  std::vector<std::uint32_t> surfaces;
+  std::array<std::uintptr_t, 3> command{};
+  std::uint32_t command_count = 0;
+  std::vector<std::uint32_t> rebuild_selectors;
+  std::uint8_t unit_index = 0xffU;
+  std::uint8_t configuration = 2U;
+  std::uint32_t below_limit = 1U;
+  std::uint8_t mode = 1U;
+  std::array<std::vector<std::uint32_t>, 2> rebuilt_tables;
+};
+
+Trace trace;
+
+std::int32_t __stdcall panel_visible(void*) noexcept { return trace.visible; }
+void __cdecl play_sound() noexcept { ++trace.sounds; }
+void __cdecl refresh_panel(std::uint32_t action_index, void*) noexcept {
+  trace.refreshed.push_back(action_index);
+}
+void __cdecl redraw_panel(void*) noexcept { ++trace.redraws; }
+std::int32_t __stdcall show_window(void*, std::int32_t command) noexcept {
+  trace.show_commands.push_back(command);
+  return 1;
+}
+void __cdecl select_surface(std::uint32_t surface) noexcept {
+  trace.surfaces.push_back(surface);
+}
+std::uintptr_t __stdcall send_command(
+    void* panel, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  trace.command = {reinterpret_cast<std::uintptr_t>(panel),
+                   (static_cast<std::uintptr_t>(message) << 16U) | wparam,
+                   static_cast<std::uintptr_t>(lparam)};
+  ++trace.command_count;
+  return 1;
+}
+
+void set_table(const std::vector<std::uint32_t>& values) {
+  for (std::uint32_t index = 0; index < 0x200U; ++index) {
+    const auto value = index < values.size() ? values[index] : 0xffffffffU;
+    caocao::native::set_differential_game_lookup_value(
+        0x004b6cf0U + index * 4U, value);
+  }
+}
+
+std::uint32_t __cdecl rebuild_table(std::uint32_t selector) noexcept {
+  trace.rebuild_selectors.push_back(selector);
+  const auto& values = trace.rebuilt_tables[selector == 0U ? 1U : 0U];
+  set_table(values);
+  return static_cast<std::uint32_t>(values.size());
+}
+std::uint8_t __cdecl find_unit(const std::uint16_t*) noexcept {
+  return trace.unit_index;
+}
+std::uint8_t __fastcall unit_configuration(const void*, void*) noexcept {
+  return trace.configuration;
+}
+std::uint32_t __fastcall unit_below_limit(const void*, void*) noexcept {
+  return trace.below_limit;
+}
+std::uint8_t __cdecl mode_is_three() noexcept { return trace.mode; }
+
+void reset_trace() {
+  trace = {};
+  trace.rebuilt_tables[0] = {0xffffffffU};
+  trace.rebuilt_tables[1] = {0xffffffffU};
+  set_table({0xffffffffU});
+  caocao::native::set_selected_action_list_index_4b7504(0U);
+}
+
+void install_trace() {
+  auto& hooks = caocao::native::action_list_dependencies();
+  hooks.panel_visible = &panel_visible;
+  hooks.play_panel_open_sound = &play_sound;
+  hooks.refresh_panel = &refresh_panel;
+  hooks.redraw_panel = &redraw_panel;
+  hooks.show_window = &show_window;
+  hooks.select_surface = &select_surface;
+  hooks.send_command = &send_command;
+  hooks.rebuild_table = &rebuild_table;
+  hooks.find_unit = &find_unit;
+  hooks.unit_configuration = &unit_configuration;
+  hooks.unit_below_identity_limit = &unit_below_limit;
+  hooks.mode_is_three = &mode_is_three;
+}
+
+}  // namespace
+
+int main() {
+  using namespace caocao::native;
+  constexpr std::uintptr_t panel = 0x00610000U;
+  set_secondary_window_handle_4b7508(panel);
+  install_trace();
+
+  reset_trace();
+  send_action_panel_command_47993a();
+  expect(trace.command_count == 1U);
+  expect(trace.command[0] == panel);
+  expect(trace.command[1] == 0x01110001U);
+  expect(trace.command[2] == 0U);
+
+  reset_trace();
+  trace.visible = 0;
+  refresh_action_panel_479728(3U);
+  expect(trace.sounds == 1U);
+  expect(trace.refreshed == std::vector<std::uint32_t>{3U});
+  expect(trace.redraws == 1U);
+  expect(trace.show_commands == std::vector<std::int32_t>{9});
+  expect(trace.surfaces == std::vector<std::uint32_t>{0U});
+
+  reset_trace();
+  refresh_action_panel_479728(0x200U);
+  expect(trace.refreshed.empty());
+  expect(trace.show_commands.empty());
+
+  reset_trace();
+  trace.rebuilt_tables[0] = {10U, 20U, 30U};
+  select_action_identity_479795(20U);
+  expect(trace.rebuild_selectors == std::vector<std::uint32_t>{1U});
+  expect(selected_action_list_index_4b7504() == 1U);
+  expect(trace.refreshed == std::vector<std::uint32_t>{20U});
+
+  reset_trace();
+  trace.rebuilt_tables[0] = {10U, 20U};
+  trace.rebuilt_tables[1] = {30U, 40U};
+  select_action_identity_479795(30U);
+  expect(trace.rebuild_selectors == std::vector<std::uint32_t>({1U, 0U}));
+  expect(selected_action_list_index_4b7504() == 0U);
+
+  reset_trace();
+  trace.mode = 0U;
+  set_table({40U, 50U});
+  select_action_identity_479795(50U);
+  expect(trace.rebuild_selectors.empty());
+  expect(selected_action_list_index_4b7504() == 1U);
+
+  reset_trace();
+  trace.visible = 0;
+  set_table({60U, 70U});
+  toggle_action_selection_479a01(70U);
+  expect(trace.command_count == 0U);
+  expect(trace.rebuild_selectors.empty());
+
+  reset_trace();
+  trace.configuration = 3U;
+  trace.unit_index = 5U;
+  set_selected_action_list_index_4b7504(1U);
+  set_table({3U, 7U});
+  trace.rebuilt_tables[0] = {0xffffffffU};
+  toggle_action_selection_479a01(7U);
+  expect(trace.rebuild_selectors == std::vector<std::uint32_t>{1U});
+  expect(selected_action_list_index_4b7504() == 0xffffU);
+  expect(trace.command_count == 1U);
+  expect(trace.refreshed.empty());
+
+  reset_trace();
+  trace.configuration = 3U;
+  trace.unit_index = 6U;
+  trace.below_limit = 0U;
+  set_selected_action_list_index_4b7504(1U);
+  set_table({3U, 7U, 9U});
+  trace.rebuilt_tables[1] = {1U, 4U};
+  toggle_action_selection_479a01(7U);
+  expect(trace.rebuild_selectors == std::vector<std::uint32_t>({0U, 1U, 0U}));
+  expect(selected_action_list_index_4b7504() == 0U);
+  expect(trace.refreshed == std::vector<std::uint32_t>{1U});
+
+  reset_trace();
+  trace.configuration = 3U;
+  trace.unit_index = 7U;
+  set_selected_action_list_index_4b7504(2U);
+  set_table({2U, 7U, 11U});
+  trace.rebuilt_tables[0] = {4U, 8U};
+  toggle_action_selection_479a01(7U);
+  expect(trace.rebuild_selectors == std::vector<std::uint32_t>{1U});
+  expect(selected_action_list_index_4b7504() == 1U);
+  expect(trace.refreshed.empty());
+
+  reset_trace();
+  trace.configuration = 2U;
+  trace.unit_index = 8U;
+  set_selected_action_list_index_4b7504(1U);
+  set_table({5U, 12U});
+  trace.rebuilt_tables[0] = {12U};
+  toggle_action_selection_479a01(12U);
+  expect(trace.refreshed == std::vector<std::uint32_t>{12U});
+
+  reset_trace();
+  replace_action_list_with_identity_479954(99U);
+  auto lookup = game_lookup_table_snapshot();
+  expect(lookup.dword_table_4b6cf0[0] == 99U);
+  expect(lookup.dword_table_4b6cf0[1] == 0xffffU);
+  expect(lookup.dword_table_4b6cf0[2] == 0xffffU);
+  expect(lookup.dword_table_4b6cf0[3] == 0xffffU);
+  expect(lookup.dword_table_4b6cf0[0x1ff] == 0xffffU);
+  expect(selected_action_list_index_4b7504() == 0U);
+  expect(trace.refreshed == std::vector<std::uint32_t>{99U});
+
+  reset_trace();
+  set_table({4U, 6U, 8U});
+  ensure_action_index_selected_4799b0(6U);
+  expect(selected_action_list_index_4b7504() == 1U);
+  expect(trace.refreshed == std::vector<std::uint32_t>{6U});
+
+  reset_trace();
+  trace.mode = 0U;
+  set_table({7U});
+  seed_differential_unit_records_4b2c50(0U);
+  auto* const unit = differential_unit_record_4b2c50(0U);
+  unit[0] = 7U;
+  unit[0x0c] = 2U;
+  reset_action_command_dependencies();
+  apply_action_command_45aa5c(7U, 0xffU, 0U, 0);
+  expect(trace.refreshed == std::vector<std::uint32_t>{7U});
+  expect(trace.redraws == 1U);
+  expect(trace.show_commands == std::vector<std::int32_t>{9});
+  expect(trace.surfaces == std::vector<std::uint32_t>{0U});
+
+  reset_action_list_dependencies();
+  std::cout.put('O');
+  std::cout.put('\n');
+  return 0;
+}

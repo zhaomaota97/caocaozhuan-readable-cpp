@@ -58,6 +58,12 @@
 | `0x0041E222` | Animate palette entries `10..245` to black through the zero-mode palette transition | `fade_palette_to_black_41e222` | `differential-verified` |
 | `0x0041E231` | Use a zero mode for immediate black or any nonzero mode for eleven direct integer-scaled fade levels, pumping each message and waiting one tick per level only at 8-bit color depth | `fade_loaded_palette_41e231` | `differential-verified` |
 | `0x0041E405` | Configure surface mode `7`, fade through levels `0..9`, restore entries `10..245` from the loaded palette, wait three ticks and flush fixed window objects | `restore_loaded_palette_41e405` | `differential-verified` |
+| `0x0047993A` | Send `WM_COMMAND` `0x111` with wparam one and lparam zero to the secondary action-panel window | `send_action_panel_command_47993a` | `differential-verified` |
+| `0x00479728` | Reject action indices at or above `0x200`; otherwise play the hidden-panel sound, refresh the `0x48`-byte record, redraw controls `0x560`, `0x564` and `0x565`, restore the panel and select surface zero | `refresh_action_panel_479728` | `differential-verified` |
+| `0x00479795` | In mode three rebuild action identities with selector one and retry selector zero on absence, publish the selected index and refresh the raw indexed table entry | `select_action_identity_479795` | `differential-verified` |
+| `0x00479A01` | Process a visible secondary-panel activation, remove selected mode-three kind-three identities, repair the selected index and refresh only a current matching entry | `toggle_action_selection_479a01` | `differential-verified` |
+| `0x00479954` | Fill all `512` action-list dwords with `0x0000FFFF`, install one identity and terminator, reset selection and refresh the identity | `replace_action_list_with_identity_479954` | `differential-verified` |
+| `0x004799B0` | Find an action below `0x200`, replace the list when absent or refresh the selected table entry when present | `ensure_action_index_selected_4799b0` | `differential-verified` |
 | `0x0041E5C2` | Release fixed window objects before invoking the nonzero palette fade | `release_and_fade_loaded_palette_41e5c2` | `differential-verified` |
 | `0x0041E5DB` | Increment the byte render-frame lock counter and issue the renderer update with adjustment zero | `retain_render_frame_41e5db` | `differential-verified` |
 | `0x0041E5F6` | Issue the renderer update with adjustment one only when the frame-lock counter is nonzero, then decrement it | `release_render_frame_41e5f6` | `differential-verified` |
