@@ -74,6 +74,15 @@ using WindowLayoutClientToScreenEntry = std::int32_t (__stdcall*)(
 using WindowLayoutPointInRectEntry = std::int32_t (__stdcall*)(
     const NativeLayoutRectangle* rectangle,
     const NativeLayoutPoint* point) noexcept;
+using WindowLayoutSetDlgItemTextEntry = std::int32_t (__stdcall*)(
+    void* dialog, std::int32_t identifier, const char* text) noexcept;
+using WindowLayoutEnableWindowEntry = std::int32_t (__stdcall*)(
+    void* window, std::int32_t enabled) noexcept;
+using WindowLayoutFormatTextEntry = std::int32_t (__cdecl*)(
+    char* output, const char* format, std::uint32_t first,
+    std::uint32_t second) noexcept;
+using WindowLayoutFormatItemNameEntry = void (__cdecl*)(
+    char* text, std::int32_t item_index) noexcept;
 
 struct WindowItemLayoutDependencies {
   WindowLayoutIsWindowEntry is_window;
@@ -100,6 +109,10 @@ struct WindowItemLayoutDependencies {
   WindowLayoutReleaseCaptureEntry release_capture;
   WindowLayoutClientToScreenEntry client_to_screen;
   WindowLayoutPointInRectEntry point_in_rectangle;
+  WindowLayoutSetDlgItemTextEntry set_dialog_item_text;
+  WindowLayoutEnableWindowEntry enable_window;
+  WindowLayoutFormatTextEntry format_text;
+  WindowLayoutFormatItemNameEntry format_item_name;
 };
 
 WindowItemLayoutDependencies& window_item_layout_dependencies() noexcept;
@@ -148,6 +161,12 @@ void __fastcall refresh_item_product_panel_470103(
 void __fastcall paint_item_state_47018c(
     void* receiver, void* unused_edx, void* device_context,
     void* window) noexcept;
+
+// Native function 0x00470493. Refresh the selected item's two labels and image
+// according to item visibility while preserving native formatting and call
+// order.
+void __fastcall refresh_item_details_470493(
+    void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0047026D. Apply the item mouse-capture state machine for
 // messages 0x0200, 0x0201, 0x0202, 0x0204, 0x0205 and 0x0215, then dispatch

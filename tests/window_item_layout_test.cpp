@@ -7,7 +7,7 @@ int main() {
   using namespace window_item_layout_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/window_item_layout.tsv");
-  if (vectors.size() != 39U) return 10;
+  if (vectors.size() != 41U) return 10;
   const auto find = [&](const char* name) {
     return std::find_if(vectors.begin(), vectors.end(),
                         [name](const auto& vector) {
@@ -133,6 +133,29 @@ int main() {
           "resource=00000003;base_dispatch=1:00000215:00000000:00005555;") ==
           std::string::npos) {
     return 26;
+  }
+  const auto details_visible = find("item-details-visible");
+  if (details_visible == vectors.end() ||
+      run(*details_visible).find(
+          "events=dlg_item=00000415:11111111;install_tracker=22222222;"
+          "resource=00000008;format=0048e79c:0000002a:004a11bd;"
+          "dlg_text=000003f8:11111111:F0048e79c:0000002a:004a11bd;"
+          "item_name=00000005;dlg_text=000005af:11111111:N:00000005;"
+          "record_byte=004a11bd:0000007b;"
+          "global_u32=00492e14:00abcdef;"
+          "move_image=00abcdef:0000007b;") == std::string::npos) {
+    return 27;
+  }
+  const auto details_hidden = find("item-details-hidden");
+  if (details_hidden == vectors.end() ||
+      run(*details_hidden).find(
+          "events=dlg_item=00000415:11111111;install_tracker=22222222;"
+          "resource=00000008;format=0048e7a8:0000002a:00486ee8;"
+          "dlg_text=000003f8:11111111:F0048e7a8:0000002a:00486ee8;"
+          "dlg_item=000003f8:11111111;enable=22222222:00000000;"
+          "global_u32=00492e14:00445566;"
+          "move_image=00445566:00000068;") == std::string::npos) {
+    return 28;
   }
   return 0;
 }

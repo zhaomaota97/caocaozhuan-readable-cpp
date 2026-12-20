@@ -310,6 +310,38 @@ inline std::int32_t __stdcall point_in_rectangle(
   return active->set_position_result;
 }
 
+inline std::int32_t __stdcall set_dialog_item_text(
+    void* dialog, std::int32_t identifier, const char* text) noexcept {
+  events += "dlg_text=" + hex_signed(identifier) + ':' +
+            hex32(pointer_word(dialog)) + ':' +
+            (text == nullptr ? std::string{} : std::string(text)) + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall enable_window(
+    void* window, std::int32_t enabled) noexcept {
+  events += "enable=" + hex32(pointer_word(window)) + ':' +
+            hex_signed(enabled) + ';';
+  return 1;
+}
+
+inline std::int32_t __cdecl format_text(
+    char* output, const char* format, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  const auto format_word = pointer_word(format);
+  events += "format=" + hex32(format_word) + ':' + hex32(first) + ':' +
+            hex32(second) + ';';
+  return std::snprintf(output, 32, "F%08x:%08x:%08x", format_word,
+                       first, second);
+}
+
+inline void __cdecl format_item_name(
+    char* text, std::int32_t item_index) noexcept {
+  events += "item_name=" + hex_signed(item_index) + ';';
+  std::snprintf(text, 32, "N:%08x",
+                static_cast<std::uint32_t>(item_index));
+}
+
 }  // namespace detail
 
 inline std::string run(const Vector& vector) {
@@ -340,6 +372,10 @@ inline std::string run(const Vector& vector) {
   hooks.release_capture = &detail::release_capture;
   hooks.client_to_screen = &detail::client_to_screen;
   hooks.point_in_rectangle = &detail::point_in_rectangle;
+  hooks.set_dialog_item_text = &detail::set_dialog_item_text;
+  hooks.enable_window = &detail::enable_window;
+  hooks.format_text = &detail::format_text;
+  hooks.format_item_name = &detail::format_item_name;
 
   std::array<std::uint8_t, 0x100> receiver{};
   receiver.fill(0xa5);
@@ -354,6 +390,9 @@ inline std::string run(const Vector& vector) {
   std::memcpy(receiver.data() + 0x18, &x, sizeof(x));
   std::memcpy(receiver.data() + 0x1c, &y, sizeof(y));
   std::memcpy(receiver.data() + 0x24, &auxiliary, sizeof(auxiliary));
+  if (vector.operation == 0x470493U) {
+    std::memcpy(receiver.data() + 0x0c, &x, sizeof(x));
+  }
   receiver[0x28] = static_cast<std::uint8_t>(x);
   receiver[0x29] = static_cast<std::uint8_t>(
       vector.operation == 0x47018CU ? auxiliary : y);
@@ -407,6 +446,8 @@ inline std::string run(const Vector& vector) {
     std::int32_t activation = 0;
     std::memcpy(&activation, receiver.data() + 0x14, sizeof(activation));
     state = " state=" + hex_signed(activation);
+  } else if (vector.operation == 0x470493U) {
+    refresh_item_details_470493(receiver.data(), nullptr);
   } else {
     throw std::runtime_error("unknown item layout operation");
   }

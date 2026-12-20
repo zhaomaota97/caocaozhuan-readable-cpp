@@ -210,11 +210,37 @@ const pointInRectangle = new NativeCallback((rectangle, x, y) => {
   return currentVector.set_position_result | 0;
 }, 'int', ['pointer', 'int', 'int'], 'stdcall');
 
+const setDialogItemText = new NativeCallback((dialog, identifier, text) => {
+  trace += 'dlg_text=' + hex32(identifier) + ':' + pointerHex(dialog) + ':' +
+      text.readUtf8String() + ';';
+  return 1;
+}, 'int', ['pointer', 'int', 'pointer'], 'stdcall');
+
+const enableWindow = new NativeCallback((window, enabled) => {
+  trace += 'enable=' + pointerHex(window) + ':' + hex32(enabled) + ';';
+  return 1;
+}, 'int', ['pointer', 'int'], 'stdcall');
+
+const formatText = new NativeCallback((output, format, first, second) => {
+  const formatWord = format.toUInt32() >>> 0;
+  trace += 'format=' + hex32(formatWord) + ':' + hex32(first) + ':' +
+      hex32(second) + ';';
+  output.writeUtf8String('F' + hex32(formatWord) + ':' + hex32(first) + ':' +
+      hex32(second));
+  return 28;
+}, 'int', ['pointer', 'pointer', 'uint32', 'uint32'], 'mscdecl');
+
+const formatItemName = new NativeCallback((text, itemIndex) => {
+  trace += 'item_name=' + hex32(itemIndex) + ';';
+  text.writeUtf8String('N:' + hex32(itemIndex));
+}, 'void', ['pointer', 'int'], 'mscdecl');
+
 keepAlive.push(installWindowTracker, readRecordByte, readGlobalU32,
                moveWindowImage, populatePanel, drawItemState,
                initializeRenderBlock, renderStyledText, readState,
                notify40Bef7, dispatchBase, getCapture, setCapture,
-               releaseCapture, clientToScreen, pointInRectangle);
+               releaseCapture, clientToScreen, pointInRectangle,
+               setDialogItemText, enableWindow, formatText, formatItemName);
 Interceptor.replace(address(0x46280a), installWindowTracker);
 Interceptor.replace(address(0x472c70), readRecordByte);
 Interceptor.replace(address(0x45f670), readGlobalU32);
@@ -225,11 +251,15 @@ Interceptor.replace(address(0x4613f3), initializeRenderBlock);
 Interceptor.replace(address(0x46146f), renderStyledText);
 Interceptor.replace(address(0x472840), readState);
 Interceptor.replace(address(0x40bef7), notify40Bef7);
+Interceptor.replace(address(0x461ef3), formatItemName);
 replaceIat('GetCapture', getCapture);
 replaceIat('SetCapture', setCapture);
 replaceIat('ReleaseCapture', releaseCapture);
 replaceIat('ClientToScreen', clientToScreen);
 replaceIat('PtInRect', pointInRectangle);
+replaceIat('SetDlgItemTextA', setDialogItemText);
+replaceIat('EnableWindow', enableWindow);
+replaceIat('wsprintfA', formatText);
 
 Interceptor.attach(address(0x47024b), {
   onEnter(args) {
@@ -277,6 +307,7 @@ const measureItem = makeWrapper(0x470431, 1, 4, 'pointer');
 const alignItem = makeWrapper(0x4708f1, 2, 8);
 const setActivation = makeWrapper(0x47024b, 1, 4);
 const dispatchMouseMessage = makeWrapper(0x47026d, 3, 12);
+const refreshItemDetails = makeWrapper(0x470493, 0, 0);
 const populateItem = makeWrapper(0x470103, 0, 0);
 const paintItem = makeWrapper(0x47018c, 2, 8);
 const itemVisible = new NativeFunction(
@@ -295,6 +326,7 @@ const rows = vectors.map(vector => {
   receiver.add(4).writeU32(vector.window >>> 0);
   receiver.add(0x20).writeU32(vector.cell_window >>> 0);
   receiver.add(0x10).writeS32(vector.auxiliary | 0);
+  if (vector.operation === 0x470493) receiver.add(0x0c).writeS32(vector.x | 0);
   receiver.add(0x18).writeS32(vector.x | 0);
   receiver.add(0x1c).writeS32(vector.y | 0);
   receiver.add(0x24).writeS32(vector.auxiliary | 0);
@@ -342,6 +374,8 @@ const rows = vectors.map(vector => {
     result = dispatchMouseMessage(
         receiver, vector.mode | 0, vector.y | 0, vector.x | 0, 0);
     state = ' state=' + hex32(receiver.add(0x14).readU32());
+  } else if (vector.operation === 0x470493) {
+    refreshItemDetails(receiver, 0, 0, 0, 0);
   } else {
     throw new Error('unknown item layout operation: ' + vector.operation);
   }
@@ -434,7 +468,8 @@ def run_native(vectors, executable, working_directory):
 
   import_names = ('IsWindow', 'GetWindowRect', 'GetClientRect', 'SetWindowPos',
                   'GetDlgItem', 'GetCapture', 'SetCapture', 'ReleaseCapture',
-                  'ClientToScreen', 'PtInRect')
+                  'ClientToScreen', 'PtInRect', 'SetDlgItemTextA',
+                  'EnableWindow', 'wsprintfA')
   iat = {name: find_import_iat(executable, name) for name in import_names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -515,7 +550,8 @@ def main():
         'outputSha256': output_digest,
         'functions': [
             '0x00470103', '0x0047018C', '0x0047024B', '0x0047026D',
-            '0x004703F5', '0x00470431', '0x00470664', '0x004708F1'
+            '0x004703F5', '0x00470431', '0x00470493', '0x00470664',
+            '0x004708F1'
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window-item-layout snapshots match')

@@ -150,6 +150,27 @@ std::int32_t __stdcall system_point_in_rectangle(
                     *reinterpret_cast<const POINT*>(point));
 }
 
+std::int32_t __stdcall system_set_dialog_item_text(
+    void* dialog, std::int32_t identifier, const char* text) noexcept {
+  return ::SetDlgItemTextA(static_cast<HWND>(dialog), identifier, text);
+}
+
+std::int32_t __stdcall system_enable_window(
+    void* window, std::int32_t enabled) noexcept {
+  return ::EnableWindow(static_cast<HWND>(window), enabled);
+}
+
+std::int32_t __cdecl system_format_text(
+    char* output, const char* format, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  return ::wsprintfA(output, format, first, second);
+}
+
+void __cdecl unimplemented_format_item_name_461ef3(
+    char* text, std::int32_t) noexcept {
+  if (text != nullptr) text[0] = '\0';
+}
+
 const WindowItemLayoutDependencies kDefaultDependencies{
     &system_is_window,
     &system_get_window_rectangle,
@@ -175,6 +196,10 @@ const WindowItemLayoutDependencies kDefaultDependencies{
     &system_release_capture,
     &system_client_to_screen,
     &system_point_in_rectangle,
+    &system_set_dialog_item_text,
+    &system_enable_window,
+    &system_format_text,
+    &unimplemented_format_item_name_461ef3,
 };
 
 WindowItemLayoutDependencies dependencies = kDefaultDependencies;
@@ -373,6 +398,46 @@ void __fastcall paint_item_state_47018c(
   (void)dependencies.get_client_rectangle(window, &rectangle);
   dependencies.render_styled_text(
       render_block, nullptr, device_context, &rectangle, nullptr, 5U);
+}
+
+void __fastcall refresh_item_details_470493(void* receiver, void*) noexcept {
+  void* const dialog = read_pointer(receiver, 0x04U);
+  void* const holder = static_cast<std::uint8_t*>(receiver) + 0x20U;
+  dependencies.install_window_tracker(
+      holder, nullptr, dependencies.get_dialog_item(dialog, 0x415U));
+
+  char text[32]{};
+  if (item_visible_470664(receiver, nullptr) == 0U) {
+    (void)dependencies.format_text(
+        text, static_cast<const char*>(native_address(0x0048E7A8U)),
+        static_cast<std::uint32_t>(read_i32(receiver, 0x0cU)),
+        0x00486EE8U);
+    (void)dependencies.set_dialog_item_text(dialog, 0x3f8, text);
+    (void)dependencies.enable_window(
+        dependencies.get_dialog_item(dialog, 0x3f8), 0);
+    const auto image = dependencies.read_global_u32(
+        native_address(0x00492E14U), nullptr);
+    dependencies.move_window_image(holder, nullptr, image, 0x68U);
+    return;
+  }
+
+  const auto item_index = read_i32(receiver, 0x10U);
+  auto* const entry = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      0x004A1140U + static_cast<std::uint32_t>(item_index) * 0x19U));
+  const auto entry_address = pointer_self_45f710(entry);
+  (void)dependencies.format_text(
+      text, static_cast<const char*>(native_address(0x0048E79CU)),
+      static_cast<std::uint32_t>(read_i32(receiver, 0x0cU)),
+      static_cast<std::uint32_t>(entry_address));
+  (void)dependencies.set_dialog_item_text(dialog, 0x3f8, text);
+  dependencies.format_item_name(text, item_index);
+  (void)dependencies.set_dialog_item_text(dialog, 0x5af, text);
+
+  const auto image = static_cast<std::uint32_t>(
+      dependencies.read_record_byte(entry, nullptr)) & 0xffU;
+  const auto image_list = dependencies.read_global_u32(
+      native_address(0x00492E14U), nullptr);
+  dependencies.move_window_image(holder, nullptr, image_list, image);
 }
 
 std::uint32_t __fastcall dispatch_item_mouse_message_47026d(

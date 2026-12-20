@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred eighty-three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,252
+One thousand seven hundred eighty-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,251
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -92,7 +92,7 @@ installation, wrapping record addressing, zero-extended field reads and the
 complete five-argument panel-population call order.
 
 The item-state painter `0x0047018C` extends the window-item layout suite to
-thirty-nine native snapshots. It verifies the unconditional state draw, dialog
+forty-one native snapshots. It verifies the unconditional state draw, dialog
 item 0x565 branch, complete 0x20-byte render-block initialization, client
 rectangle query and mode-five styled-text call.
 
@@ -104,6 +104,10 @@ The item mouse-message state machine `0x0047026D` verifies the original
 capture, hit-test, press, release, parent-notification and virtual base-dispatch
 order for messages `0x0200`, `0x0201`, `0x0202`, `0x0204`, `0x0205` and
 `0x0215`.
+
+The item-detail refresh `0x00470493` verifies the dialog-tracker attachment,
+visible and missing item formatting branches, control disable state, record
+lookup and image-list selection in native call order.
 
 The startup lifecycle wrappers are differential-verified through
 `0x004031D9`. Eighteen snapshots check both fixed receivers
