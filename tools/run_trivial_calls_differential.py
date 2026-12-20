@@ -275,6 +275,7 @@ CALL_SPECS = {
     0x0040BEB8: (False, 1, 0, PTR_MODULE_OFFSET),
     0x0040948A: (True, 1, 4, PTR_ARGUMENT0),
     0x0040FD4A: (True, 0, 0, PTR_OBJECT_POINTER),
+    0x0041A190: (False, 1, 0, U32),
     0x0047FD13: (False, 3, 0, V),
     0x0047FCC3: (False, 2, 0, U32),
     0x00420AB6: (False, 1, 0, U8),

@@ -484,6 +484,8 @@
 | `0x0040FB78` | Read the nested indexed word, clear offset `0x08` and rebase offset `0x0C` from nested pointer offset `0x20` | `reset_nested_u32_cursor_40fb78` | `differential-verified` |
 | `0x0040FCE2` | Consume two bytes through `0x0040FCB1` and return the first in the low byte and the second in the high byte | `consume_packed_word_40fce2` | `differential-verified` |
 | `0x004183F7` | Validate a packed selector in the object byte stream, then return its word, dword, string pointer or native sentinel while preserving each branch's exact cursor consumption | `select_packed_value_4183f7` | `differential-verified` |
+| `0x0041A190` | Read configuration byte `0x2A` from the indexed `0x48`-byte action record at `0x004A1B68` and return true only when it is zero | `action_record_configuration_is_clear_41a190` | `differential-verified` |
+| `0x0041E68F` | Select native surface index zero and refresh the complete selected surface rectangle through `0x0047D340` | `refresh_selected_surface_41e68f` | `differential-verified` |
 | `0x0040FD9B` | Read bytes at index plus one and index through `0x0040FD82`, returning high-byte-first 16-bit packing | `read_packed_adjacent_bytes_40fd9b` | `differential-verified` |
 | `0x00416DFA` | Clear global dword `0x004B3D10` only when mode byte `0x004AC63C` equals three, then return one | `clear_flag_in_mode_three_and_return_one_416dfa` | `differential-verified` |
 | `0x00418AE0` | Initialize the nested `0x00410910` field block, clear offsets `0x18` through `0x2C`, install vtable `0x00486628` and return the receiver | `initialize_control_window_418ae0` | `differential-verified` |
@@ -1558,3 +1560,17 @@ only when that word matches, otherwise the native `0x80000000` sentinel. Other
 selectors consume a second word on a match or return `0x8000` on a mismatch.
 Six snapshots compare the return value, all `0x4000` object bytes and the
 advanced byte cursor for every branch.
+
+The action-state and surface-refresh wrapper batch verifies `0x0041A190` and
+`0x0041E68F`. The action-state read uses the shared `0xF618`-byte native object
+table storage rooted at `0x004A1140`, so lifecycle construction and the
+`0x004A1B68 + index * 0x48` lookup observe the same bytes. Three common-suite
+vectors cover a nonzero record, a nonzero indexed record and a cleared indexed
+record. The surface refresh selects surface zero through `0x0047CAE3`, then
+refreshes the complete selected surface rectangle through `0x0047D340`; its
+renderer vector verifies the normalized draw-base and platform-call sequence.
+The rebuilt common suite passes all 2,343 native/C++ snapshots with output
+SHA-256
+`d3c8f8482ba8cc5a0a5ed43673a635a0659eb1556a8d09d4a7a5e0d3187625fc`.
+The renderer-surface suite passes all 14 snapshots with output SHA-256
+`47a0716fb868b1dd053cee4175f137eb5d5aefe0a3b5bc89ec24af3d2166f031`.

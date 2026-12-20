@@ -3,10 +3,11 @@
   "suite": "renderer-surface",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "321f2af7939a906d4d694c571812e2675b382730b4bd125c3c5a99608830a970",
-  "vectorCount": 13,
-  "outputSha256": "7e9b8e280970aaec99011a9bba9b4ed3ce1fb674bbeac0bc11870c0a27f6e147",
+  "cxxProbeSha256": "c000e3eb1bcdfc880af7deb5c10354fc5d75136c41f9fdd801760c83f3da6d1b",
+  "vectorCount": 14,
+  "outputSha256": "47a0716fb868b1dd053cee4175f137eb5d5aefe0a3b5bc89ec24af3d2166f031",
   "functions": [
+    "0x0041E68F",
     "0x0047C883",
     "0x0047C966",
     "0x0047CAE3"

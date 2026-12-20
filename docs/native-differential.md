@@ -275,9 +275,9 @@ The runner installs these callbacks only after the original startup entry is
 reached, skips that entry once sampling is complete, and kills the process
 afterward. All WINMM and KOEI CD-audio imports remain muted during the run.
 
-The renderer-surface suite covers `0x0047C883`, `0x0047C966` and
-`0x0047CAE3`. It replaces the palette, device-context, palette-selection and
-blit imports with ordered recording callbacks. Thirteen vectors compare the
+The renderer-surface suite covers `0x0041E68F`, `0x0047C883`, `0x0047C966`
+and `0x0047CAE3`. It replaces the palette, device-context, palette-selection and
+blit imports with ordered recording callbacks. Fourteen vectors compare the
 selected surface index, update/disable/legacy modes, merged dirty rectangle,
 draw-base pointer and the complete ordered API event sequence. Cases include
 zero-sized and contained rectangles, right/bottom growth, left/top expansion,

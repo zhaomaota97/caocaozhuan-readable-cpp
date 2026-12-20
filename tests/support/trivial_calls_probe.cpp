@@ -1157,6 +1157,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00418C00:
       discard_packed_word_418c00(self, nullptr);
       return {address, kVoid, 0};
+    case 0x0041A190: return {address, kU32,
+        action_record_configuration_is_clear_41a190(
+            vector.argument0) ? 1U : 0U};
     case 0x0040BE60: {
       const auto entry = record_table_entry_40be60(vector.argument0);
       return {address, kPtrModuleOffset,

@@ -436,6 +436,7 @@ void add_surface_dirty_rectangle_47c883(
     std::int32_t height) noexcept;
 bool update_surface_frame_counter_47eba5(std::int32_t operation) noexcept;
 void select_surface_draw_base_47cae3(std::int32_t surface_index) noexcept;
+void refresh_selected_surface_41e68f() noexcept;
 void* allocate_system_palette_47f445(
     std::int32_t first, std::int32_t count,
     std::uint8_t* palette_entries) noexcept;
@@ -487,6 +488,8 @@ std::uint8_t text_case_mapping_byte_4bcef0(std::size_t index) noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
 std::uint8_t* differential_unit_record_4b2c50(
+    std::uint32_t index) noexcept;
+std::uint8_t* differential_action_record_4a1b68(
     std::uint32_t index) noexcept;
 const std::uint8_t* differential_unit_records_4b2c50(
     std::size_t& byte_count) noexcept;

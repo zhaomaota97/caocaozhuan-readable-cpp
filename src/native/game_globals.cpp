@@ -7,6 +7,7 @@
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/native_object.hpp>
+#include <caocao/native/object_table_lifecycles.hpp>
 #include <caocao/native/pixel_operations.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/win32_image_wrappers.hpp>
@@ -3281,6 +3282,11 @@ void select_surface_draw_base_47cae3(std::int32_t surface_index) noexcept {
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(bits)));
 }
 
+void refresh_selected_surface_41e68f() noexcept {
+  select_surface_draw_base_47cae3(0);
+  refresh_surface_rectangle_47d340();
+}
+
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept {
   const std::uint32_t index = global_4bd044;
   const std::uint32_t offset = index * sizeof(std::uint32_t);
@@ -3510,6 +3516,17 @@ std::uint8_t text_case_mapping_byte_4bcef0(std::size_t index) noexcept {
 
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
+  constexpr std::uint32_t action_record_base = 0x004a1b68U;
+  constexpr std::size_t action_record_bytes = 0x200U * 0x48U;
+  auto& object_storage = object_table_storage();
+  if (address >= action_record_base &&
+      address - action_record_base <= action_record_bytes - sizeof(value)) {
+    const auto offset = static_cast<std::size_t>(
+        (action_record_base - kObjectTableStorageBase) +
+        (address - action_record_base));
+    std::memcpy(object_storage.data() + offset, &value, sizeof(value));
+    return;
+  }
   if (address >= kUnitRecordBase4b2c50 &&
       address - kUnitRecordBase4b2c50 <=
           unit_records_4b2c50.size() - sizeof(value)) {
@@ -3660,6 +3677,18 @@ std::uint8_t* differential_unit_record_4b2c50(
   return offset < unit_records_4b2c50.size()
       ? unit_records_4b2c50.data() + offset
       : nullptr;
+}
+
+std::uint8_t* differential_action_record_4a1b68(
+    std::uint32_t index) noexcept {
+  constexpr std::uint32_t action_record_base = 0x004a1b68U;
+  constexpr std::uint64_t action_record_stride = 0x48U;
+  const auto offset = static_cast<std::uint64_t>(
+      action_record_base - kObjectTableStorageBase) +
+      static_cast<std::uint64_t>(index) * action_record_stride;
+  auto& storage = object_table_storage();
+  return offset + action_record_stride <= storage.size()
+      ? storage.data() + offset : nullptr;
 }
 
 const std::uint8_t* differential_unit_records_4b2c50(

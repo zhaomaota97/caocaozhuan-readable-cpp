@@ -1,5 +1,6 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
@@ -542,6 +543,13 @@ void set_configuration_byte_07(std::uint8_t* record,
 
 std::uint8_t configuration_byte_2a(const std::uint8_t* record) noexcept {
   return record[0x2A];
+}
+
+bool action_record_configuration_is_clear_41a190(
+    std::uint32_t index) noexcept {
+  const auto* const record = differential_action_record_4a1b68(index);
+  if (record == nullptr) return true;
+  return configuration_byte_2a(record) == 0U;
 }
 
 void clear_configuration_bits_1e(std::uint8_t* record,

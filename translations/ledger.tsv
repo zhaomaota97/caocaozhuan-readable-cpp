@@ -1291,3 +1291,5 @@ address	state	source	behaviour
 0x0041C350	differential-verified	src/native/lzss.cpp	Forward the receiver, index and output to 0x0041FC89 and preserve the decoded size in EAX
 0x0041E6E2	differential-verified	src/native/wrapper_helpers.cpp	Decode the supplied index from fixed resource 0x004AC538 through 0x0041FC89
 0x004183F7	differential-verified	src/native/trivial_calls.cpp	Validate a packed selector and return its word, dword, string pointer or sentinel with exact cursor consumption
+0x0041A190	differential-verified	src/native/game_record.cpp	Read configuration byte 0x2A from the indexed 0x48-byte action record at 0x004A1B68 and return true only when it is zero
+0x0041E68F	differential-verified	src/native/game_globals.cpp	Select native surface index zero and refresh the complete selected surface rectangle through 0x0047D340

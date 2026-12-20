@@ -49,6 +49,7 @@ std::uint32_t parse_hex(const std::string& text) {
 }
 
 std::vector<std::string> events;
+alignas(4) std::array<std::uint8_t, 0x10000> scratch_bits{};
 
 std::string hex8(std::uint32_t value) {
   std::ostringstream output;
@@ -158,12 +159,14 @@ std::int32_t __stdcall bitblt(
     void* destination, std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height, void* source, std::int32_t source_x,
     std::int32_t source_y, std::uint32_t operation) noexcept {
+  const std::string source_text =
+      active.function == 0x0041e68fU ? "bits" : hex8(raw(source));
   events.push_back("b:" + hex8(raw(destination)) + ":" +
                    hex8(static_cast<std::uint32_t>(x)) + ":" +
                    hex8(static_cast<std::uint32_t>(y)) + ":" +
                    hex8(static_cast<std::uint32_t>(width)) + ":" +
                    hex8(static_cast<std::uint32_t>(height)) + ":" +
-                   hex8(raw(source)) + ":" +
+                   source_text + ":" +
                    hex8(static_cast<std::uint32_t>(source_x)) + ":" +
                    hex8(static_cast<std::uint32_t>(source_y)) + ":" +
                    hex8(operation));
@@ -174,7 +177,9 @@ std::int32_t __stdcall get_object(
     void*, std::int32_t size, void* output) noexcept {
   auto* bytes = static_cast<std::uint8_t*>(output);
   std::memset(bytes, 0x5a, 24);
-  std::memcpy(bytes + 20, &active.object_bits, sizeof(active.object_bits));
+  const std::uint32_t bits = active.function == 0x0041e68fU
+      ? raw(scratch_bits.data()) : active.object_bits;
+  std::memcpy(bytes + 20, &bits, sizeof(bits));
   return size == 24 ? 24 : 0;
 }
 
@@ -213,9 +218,13 @@ std::string run_vector(const Vector& vector_value) {
   } else if (active.function == 0x0047cae3U) {
     select_surface_draw_base_47cae3(
         static_cast<std::int32_t>(active.current_index));
+  } else if (active.function == 0x0041e68fU) {
+    refresh_selected_surface_41e68f();
   }
 
   const auto state = surface_update_snapshot();
+  const std::string draw_text = active.function == 0x0041e68fU
+      ? "bits" : hex8(state.draw_base_4ba21c);
   std::ostringstream output;
   output << "name=" << active.name
          << " index=" << hex8(state.current_surface_index)
@@ -227,7 +236,7 @@ std::string run_vector(const Vector& vector_value) {
          << "," << hex8(std::bit_cast<std::uint32_t>(state.rectangle_y_4b7f58))
          << "," << hex8(std::bit_cast<std::uint32_t>(state.rectangle_width_4b7a90))
          << "," << hex8(std::bit_cast<std::uint32_t>(state.rectangle_height_4b7c20))
-         << " draw=" << hex8(state.draw_base_4ba21c) << " events=";
+         << " draw=" << draw_text << " events=";
   if (events.empty()) {
     output << "none";
   } else {

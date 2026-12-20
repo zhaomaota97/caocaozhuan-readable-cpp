@@ -20,6 +20,7 @@ const keepAlive = [];
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 let active = null;
 let events = [];
+let scratchBits = null;
 
 function asU32(value) {
   return typeof value === 'number' ? value >>> 0 : value.toUInt32();
@@ -132,8 +133,10 @@ const setDibReplacement = new NativeCallback(
 
 const bitBltReplacement = new NativeCallback(
     (destination, x, y, width, height, source, sourceX, sourceY, operation) => {
+      const sourceText = active.function === 0x41e68f ?
+          'bits' : hex8(source);
       events.push('b:' + hex8(destination) + ':' + hex8(x) + ':' + hex8(y) +
-                  ':' + hex8(width) + ':' + hex8(height) + ':' + hex8(source) +
+                  ':' + hex8(width) + ':' + hex8(height) + ':' + sourceText +
                   ':' + hex8(sourceX) + ':' + hex8(sourceY) + ':' +
                   hex8(operation));
       return 1;
@@ -144,7 +147,12 @@ const getObjectReplacement = new NativeCallback((_object, size, output) => {
   for (let index = 0; index < 24; index += 1) {
     output.add(index).writeU8(0x5a);
   }
-  output.add(20).writeU32(active.object_bits >>> 0);
+  let bits = active.object_bits >>> 0;
+  if (active.function === 0x41e68f) {
+    if (scratchBits === null) scratchBits = Memory.alloc(0x10000);
+    bits = scratchBits.toUInt32();
+  }
+  output.add(20).writeU32(bits);
   return size === 24 ? 24 : 0;
 }, 'int', ['pointer', 'int', 'pointer'], 'stdcall');
 
@@ -175,8 +183,10 @@ const blendSurfaceRectangle = new NativeFunction(
     'mscdecl');
 const selectSurfaceDrawBase = new NativeFunction(
     address(0x47cae3), 'void', ['int32'], 'mscdecl');
+const refreshSelectedSurface = new NativeFunction(
+    address(0x41e68f), 'void', [], 'mscdecl');
 keepAlive.push(addSurfaceRectangle, blendSurfaceRectangle,
-               selectSurfaceDrawBase);
+               selectSurfaceDrawBase, refreshSelectedSurface);
 
 function snapshot(vector) {
   active = vector;
@@ -207,6 +217,8 @@ function snapshot(vector) {
                           active.width | 0, active.height | 0);
   } else if (active.function === 0x47cae3) {
     selectSurfaceDrawBase(active.current_index | 0);
+  } else if (active.function === 0x41e68f) {
+    refreshSelectedSurface();
   } else {
     throw new Error('unknown vector function: ' + active.name);
   }
@@ -219,7 +231,8 @@ function snapshot(vector) {
       ' update=' + hex8(readWord(0x4bc018)) +
       ' disable=' + hex8(readWord(0x4bc02c)) +
       ' legacy=' + hex8(readWord(0x4b7db0)) +
-      ' rect=' + rectangle + ' draw=' + hex8(readWord(0x4ba21c)) +
+      ' rect=' + rectangle + ' draw=' +
+      (active.function === 0x41e68f ? 'bits' : hex8(readWord(0x4ba21c))) +
       ' events=' + (events.length === 0 ? 'none' : events.join('|'));
 }
 
@@ -373,7 +386,8 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0047C883', '0x0047C966', '0x0047CAE3'],
+            'functions': ['0x0041E68F', '0x0047C883', '0x0047C966',
+                          '0x0047CAE3'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} renderer surface snapshots match')
     print('output sha256: ' + output_digest)
