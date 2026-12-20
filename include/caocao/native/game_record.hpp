@@ -106,6 +106,8 @@ void set_configuration_byte_07(std::uint8_t* record,
 std::uint8_t configuration_byte_2a(const std::uint8_t* record) noexcept;
 bool action_record_configuration_is_clear_41a190(
     std::uint32_t index) noexcept;
+std::uint32_t evaluate_condition_action_407907(
+    const void* owner, std::uint8_t condition_index) noexcept;
 void clear_configuration_bits_1e(std::uint8_t* record,
                                  std::uint32_t mask) noexcept;         // 418DA0
 std::uint8_t* configuration_nested_record(std::uint8_t* record,

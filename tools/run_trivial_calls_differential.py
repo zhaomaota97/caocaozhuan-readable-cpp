@@ -276,6 +276,8 @@ CALL_SPECS = {
     0x0040948A: (True, 1, 4, PTR_ARGUMENT0),
     0x0040FD4A: (True, 0, 0, PTR_OBJECT_POINTER),
     0x0041A190: (False, 1, 0, U32),
+    0x00477ADC: (True, 1, 0, U8),
+    0x00407907: (True, 1, 4, U32),
     0x0047FD13: (False, 3, 0, V),
     0x0047FCC3: (False, 2, 0, U32),
     0x00420AB6: (False, 1, 0, U8),
@@ -1472,6 +1474,62 @@ function snapshot(vector, invokeFunction = true) {
   if (vector.address === 0x416DFA) {
     moduleBase.add(0x4AC63C - 0x400000)
         .writeU8(vector.argument0 & 0xFF);
+  }
+  if (vector.address === 0x477ADC) {
+    const records = moduleBase.add(0x4B2C50 - 0x400000);
+    for (let index = 0; index < 0x73 * 0x24; index++) {
+      records.add(index).writeU8(0);
+    }
+    const setRecord = (index, identity, configured) => {
+      const record = records.add(index * 0x24);
+      record.writeU32(identity);
+      record.add(0x0C).writeU8(configured);
+    };
+    if (vector.argument0 === 1) {
+      setRecord(0, 0x735, 0);
+      setRecord(1, 0x735, 1);
+    } else if (vector.argument0 === 2) {
+      setRecord(0, 0x735, 1);
+      setRecord(1, 0x735, 1);
+    } else if (vector.argument0 === 3) {
+      setRecord(0x72, 0xABC, 1);
+    } else if (vector.argument0 === 4) {
+      setRecord(0, 0x10000735, 1);
+    } else if (vector.argument0 === 5) {
+      setRecord(0, 0x735, 1);
+    }
+  }
+  if (vector.address === 0x407907) {
+    const conditions = moduleBase.add(0x4A1140 - 0x400000);
+    const classes = moduleBase.add(0x4ABFA0 - 0x400000);
+    for (let index = 0; index < 0x68 * 0x19; index++) {
+      conditions.add(index).writeU8(0);
+    }
+    for (let index = 0; index < 0x35 * 0x1B; index++) {
+      classes.add(index).writeU8(0);
+    }
+    const setCondition = (index, state, tag) => {
+      conditions.add(index * 0x19 + 0x11).writeU8(state);
+      conditions.add(index * 0x19 + 0x17).writeU8(tag);
+    };
+    const setClassByte = (entry, offset, value) => {
+      classes.add(entry * 0x1B + offset).writeU8(value);
+    };
+    if (vector.argument1 === 1) {
+      setCondition(1, 0x3F, 0);
+    } else if (vector.argument1 === 2) {
+      setCondition(2, 0x20, 5);
+    } else if (vector.argument1 === 3) {
+      setCondition(2, 0x20, 5);
+    } else if (vector.argument1 === 4) {
+      setCondition(2, 0x20, 0xFF);
+    } else if (vector.argument1 === 5) {
+      setCondition(2, 0x0D, 0);
+      setClassByte(2, 0x16, 0xA5);
+    } else if (vector.argument1 === 6) {
+      setCondition(2, 0x0F, 0);
+      setClassByte(3, 0x18, 0x5A);
+    }
   }
   if ([0x43E480, 0x43E48F, 0x43E4BE].includes(vector.address)) {
     const unitRecords = new Uint8Array(0x102C);

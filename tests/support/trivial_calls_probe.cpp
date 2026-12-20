@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <caocao/native/action_records.hpp>
+#include <caocao/native/action_search.hpp>
 #include <caocao/native/character_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/fixed_exit_registrations.hpp>
@@ -14,6 +15,7 @@
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/native_object.hpp>
+#include <caocao/native/object_table_lifecycles.hpp>
 #include <caocao/native/pixel_operations.hpp>
 #include <caocao/native/runtime_primitives.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -371,6 +373,68 @@ void seed_registered_lookup(std::uint32_t count, std::uint32_t mode) {
         0x0048f348U + 6U * 12U + 4U, 0x203U);
   }
   set_differential_registered_lookup_value(0x0048f3c8U, count);
+}
+
+void seed_record_identity_search_477adc(std::uint32_t scenario) {
+  caocao::native::seed_differential_unit_records_4b2c50(0);
+  const auto set_record = [](std::uint32_t index, std::uint32_t identity,
+                             std::uint8_t configured) {
+    auto* const record =
+        caocao::native::differential_unit_record_4b2c50(index);
+    if (record == nullptr) return;
+    std::memcpy(record, &identity, sizeof(identity));
+    record[0x0C] = configured;
+  };
+  if (scenario == 1U) {
+    set_record(0, 0x735U, 0);
+    set_record(1, 0x735U, 1);
+  } else if (scenario == 2U) {
+    set_record(0, 0x735U, 1);
+    set_record(1, 0x735U, 1);
+  } else if (scenario == 3U) {
+    set_record(0x72U, 0xABCU, 1);
+  } else if (scenario == 4U) {
+    set_record(0, 0x10000735U, 1);
+  } else if (scenario == 5U) {
+    set_record(0, 0x735U, 1);
+  }
+}
+
+void seed_condition_action_407907(std::uint32_t scenario) {
+  auto& storage = caocao::native::object_table_storage();
+  constexpr std::uint32_t condition_offset = 0U;
+  constexpr std::uint32_t condition_bytes = 0x68U * 0x19U;
+  constexpr std::uint32_t class_offset = 0x004ABFA0U - 0x004A1140U;
+  constexpr std::uint32_t class_bytes = 0x35U * 0x1BU;
+  std::memset(storage.data() + condition_offset, 0, condition_bytes);
+  std::memset(storage.data() + class_offset, 0, class_bytes);
+  const auto set_condition = [](std::uint32_t index, std::uint8_t state,
+                                std::uint8_t tag) {
+    auto& bytes = caocao::native::object_table_storage();
+    const auto offset = index * 0x19U;
+    bytes[offset + 0x11U] = state;
+    bytes[offset + 0x17U] = tag;
+  };
+  const auto set_class_byte = [](std::uint32_t entry,
+                                 std::uint32_t offset, std::uint8_t value) {
+    auto& bytes = caocao::native::object_table_storage();
+    bytes[(0x004ABFA0U - 0x004A1140U) + entry * 0x1BU + offset] = value;
+  };
+  if (scenario == 1U) {
+    set_condition(1U, 0x3FU, 0U);
+  } else if (scenario == 2U) {
+    set_condition(2U, 0x20U, 5U);
+  } else if (scenario == 3U) {
+    set_condition(2U, 0x20U, 5U);
+  } else if (scenario == 4U) {
+    set_condition(2U, 0x20U, 0xFFU);
+  } else if (scenario == 5U) {
+    set_condition(2U, 0x0DU, 0U);
+    set_class_byte(2U, 0x16U, 0xA5U);
+  } else if (scenario == 6U) {
+    set_condition(2U, 0x0FU, 0U);
+    set_class_byte(3U, 0x18U, 0x5AU);
+  }
 }
 
 Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
@@ -1160,6 +1224,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0041A190: return {address, kU32,
         action_record_configuration_is_clear_41a190(
             vector.argument0) ? 1U : 0U};
+    case 0x00477ADC: return {address, kU8,
+        find_unit_by_record_identity_477adc(
+            static_cast<const std::uint16_t*>(self))};
+    case 0x00407907: return {address, kU32,
+        evaluate_condition_action_407907(
+            self, static_cast<std::uint8_t>(vector.argument0))};
     case 0x0040BE60: {
       const auto entry = record_table_entry_40be60(vector.argument0);
       return {address, kPtrModuleOffset,
@@ -2319,6 +2389,12 @@ int main(int argc, char** argv) {
     if (vector.address == 0x00416DFAU) {
       caocao::native::set_differential_global_value(
           0x004ac63cU, vector.argument0);
+    }
+    if (vector.address == 0x00477ADCU) {
+      seed_record_identity_search_477adc(vector.argument0);
+    }
+    if (vector.address == 0x00407907U) {
+      seed_condition_action_407907(vector.argument1);
     }
     if (vector.address == 0x0043E480U ||
         vector.address == 0x0043E48FU ||

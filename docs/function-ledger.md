@@ -486,6 +486,8 @@
 | `0x004183F7` | Validate a packed selector in the object byte stream, then return its word, dword, string pointer or native sentinel while preserving each branch's exact cursor consumption | `select_packed_value_4183f7` | `differential-verified` |
 | `0x0041A190` | Read configuration byte `0x2A` from the indexed `0x48`-byte action record at `0x004A1B68` and return true only when it is zero | `action_record_configuration_is_clear_41a190` | `differential-verified` |
 | `0x0041E68F` | Select native surface index zero and refresh the complete selected surface rectangle through `0x0047D340` | `refresh_selected_surface_41e68f` | `differential-verified` |
+| `0x00477ADC` | In mode `3`, scan the `0x73` unit records, require configuration byte `+0x0C`, and return the first whose first dword equals the low 12 bits of the supplied identifier word, otherwise `0xFF` | `find_unit_by_record_identity_477adc` | `differential-verified` |
+| `0x00407907` | Evaluate an indexed `0x19`-byte condition record across state bands `0..3`, including the `+0x17` tag gate and class-table byte lookup selected by owner byte `+0x2B` | `evaluate_condition_action_407907` | `differential-verified` |
 | `0x0040FD9B` | Read bytes at index plus one and index through `0x0040FD82`, returning high-byte-first 16-bit packing | `read_packed_adjacent_bytes_40fd9b` | `differential-verified` |
 | `0x00416DFA` | Clear global dword `0x004B3D10` only when mode byte `0x004AC63C` equals three, then return one | `clear_flag_in_mode_three_and_return_one_416dfa` | `differential-verified` |
 | `0x00418AE0` | Initialize the nested `0x00410910` field block, clear offsets `0x18` through `0x2C`, install vtable `0x00486628` and return the receiver | `initialize_control_window_418ae0` | `differential-verified` |
@@ -1574,3 +1576,22 @@ SHA-256
 `d3c8f8482ba8cc5a0a5ed43673a635a0659eb1556a8d09d4a7a5e0d3187625fc`.
 The renderer-surface suite passes all 14 snapshots with output SHA-256
 `47a0716fb868b1dd053cee4175f137eb5d5aefe0a3b5bc89ec24af3d2166f031`.
+
+The unit-and-condition lookup batch verifies `0x00477ADC` and `0x00407907`.
+`0x00477ADC` short-circuits unless global mode byte `0x004AC63C` equals three,
+then scans all `0x73` records at `0x004B2C50` in unsigned byte-index order. It
+skips records whose `+0x0C` byte is zero, compares the full first dword with the
+low 12-bit masked identifier word, and returns the first matching byte index or
+`0xFF`. Five snapshots cover the mode gate, an inactive first record followed
+by an active match, first-match precedence, unit `0x72`, identifier masking and
+a full-dword mismatch.
+
+`0x00407907` treats a condition index of `0xFF` as immediately true and maps the
+condition's `+0x11` state byte into bands `0..3`. Band three returns false; band
+two accepts an absent `+0x17` tag or compares it with the mapped owner class;
+bands zero and one select a byte from the class entry at
+`0x004ABFA0 + owner[0x2B] * 0x1B` using the condition state byte plus nine. Seven
+snapshots cover the short-circuit, rejection, tag match/mismatch/absence and
+both class-table lookup bands. The rebuilt common suite passes all 2,355
+native/C++ snapshots with output SHA-256
+`c9ddcd8d3c43eb3ac6d3af3ad950ab8b0b980561b68265cb1bdd63098fa9bd5e`.

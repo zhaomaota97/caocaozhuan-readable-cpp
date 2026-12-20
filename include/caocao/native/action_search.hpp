@@ -44,6 +44,12 @@ struct ActionSearchDependencies {
 ActionSearchDependencies& action_search_dependencies() noexcept;
 void reset_action_search_dependencies() noexcept;
 
+// Native function 0x00477ADC. In mode 3, scan the fixed 0x73 unit records
+// and return the first configured record whose first dword equals the low
+// 12 bits of the supplied identifier word.
+std::uint8_t find_unit_by_record_identity_477adc(
+    const std::uint16_t* identifier) noexcept;
+
 // Native function 0x0045B2A8. Rebuild the candidate list from one unit's
 // action range and report whether the second unit is present in that list.
 std::uint8_t action_reachability_45b2a8(

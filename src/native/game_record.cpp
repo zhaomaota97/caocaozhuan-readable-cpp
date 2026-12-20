@@ -1,6 +1,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/object_table_lifecycles.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
@@ -550,6 +551,37 @@ bool action_record_configuration_is_clear_41a190(
   const auto* const record = differential_action_record_4a1b68(index);
   if (record == nullptr) return true;
   return configuration_byte_2a(record) == 0U;
+}
+
+std::uint32_t evaluate_condition_action_407907(
+    const void* owner, std::uint8_t condition_index) noexcept {
+  if (condition_index == 0xFFU) return 1U;
+  constexpr std::uint32_t condition_base = 0x004A1140U;
+  constexpr std::uint32_t condition_stride = 0x19U;
+  constexpr std::uint32_t class_base = 0x004ABFA0U;
+  constexpr std::uint32_t class_stride = 0x1BU;
+  auto& storage = object_table_storage();
+  const auto condition_offset =
+      static_cast<std::uint32_t>(condition_base - kObjectTableStorageBase) +
+      static_cast<std::uint32_t>(condition_index) * condition_stride;
+  const auto* const condition = storage.data() + condition_offset;
+  const auto band = nested_state_band_40c6ea(condition);
+  if (band == 3U) return 0U;
+  if (band == 2U) {
+    const auto tag = condition[0x17];
+    if (tag != 0xFFU &&
+        tag != static_cast<std::uint8_t>(
+                   class_from_state_4077d0(owner))) {
+      return 0U;
+    }
+    return 1U;
+  }
+  const auto class_index = static_cast<const std::uint8_t*>(owner)[0x2B];
+  const auto action_index = condition[0x11];
+  const auto class_offset =
+      static_cast<std::uint32_t>(class_base - kObjectTableStorageBase) +
+      static_cast<std::uint32_t>(class_index) * class_stride;
+  return storage[class_offset + action_index + 9U];
 }
 
 void clear_configuration_bits_1e(std::uint8_t* record,
