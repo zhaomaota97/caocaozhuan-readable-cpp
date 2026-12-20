@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred thirty-four of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,301
+One thousand seven hundred thirty-six of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,299
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -615,6 +615,12 @@ differential-verified across four native snapshots. The tests compare system
 color `0x0F`, the full argument order and values for both background and border
 paths, signed geometry, null options and discarded return values. The deeper
 renderers remain independent translation targets.
+
+The window background and border runtime path is now differential-verified for
+`0x004710C8` and `0x004712B1` across seven complete native snapshots. Coverage
+includes window ancestry, coordinate conversion, one-time tiled-resource
+initialization, system-color selection, custom-color fallback, exact return
+values and conditional clip-region cleanup.
 
 The action-availability batch verifies `0x0043C738`. It resolves the unit's
 selected `0x48`-byte action record, returns `100` when the nonzero branch finds

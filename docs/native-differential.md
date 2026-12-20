@@ -1753,6 +1753,27 @@ python tools\run_window_paint_forwarders_differential.py `
 This suite passes with output SHA-256
 `e8caa704488c5bdc03232b0c18c9578c15728abb935ce30c7c422fc9a5f9f779`.
 
+The window-paint-runtime suite verifies `0x004710C8` and `0x004712B1` with
+seven native snapshots. It covers palette forwarding, two-level child-window
+ancestry walking, client-to-screen-to-client origin conversion, null and
+explicit rectangles and points, one-time initialization of both resources and
+their complete exit-registration order, system-color versus custom-color
+resource selection, the solid-brush fallback, signed geometry and return values,
+and the border path's conditional zero-size clip region. Internal renderer and
+palette dependencies remain deterministic boundaries for independent
+reconstruction. Run it with:
+
+```powershell
+python tools\run_window_paint_runtime_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_paint_runtime_probe.exe `
+  --output verification\window-paint-runtime.json
+```
+
+This suite passes with output SHA-256
+`ed72d0ceeba9ae5b559a1bca3812578dfe07a11836f5c6a811567da89ffee1e6`.
+
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,
