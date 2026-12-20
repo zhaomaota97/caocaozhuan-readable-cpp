@@ -3,6 +3,7 @@
 #include <caocao/native/startup_allocation_layout.hpp>
 #include <caocao/native/startup_allocation_registration.hpp>
 #include <caocao/native/startup_object_initialization.hpp>
+#include <caocao/native/scene_record_sort.hpp>
 
 #include <array>
 #include <cstdint>
@@ -173,6 +174,11 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
       trace_suffix = " trace=" + allocation_callback_trace;
       break;
     }
+    case 0x004017AFU:
+      caocao::native::sort_scene_records_4017af(buffer.data(), nullptr);
+      numeric_result = 0U;
+      has_numeric_result = true;
+      break;
     default:
       return {};
   }

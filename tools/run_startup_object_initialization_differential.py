@@ -10,7 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "startup_object_initialization.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x00401000, 0x00401386, 0x004033B0, 0x00401265, 0x00403510)
+PROCEDURES = (0x00401000, 0x00401386, 0x004017AF, 0x004033B0,
+              0x00401265, 0x00403510)
 BUFFER_SIZE = 0xFE0
 ARGUMENT_SIZE = 0x40000
 
@@ -67,6 +68,8 @@ const functions = {
       address(0x401000), "uint", ["pointer", "pointer"], "thiscall"),
   0x401386: new NativeFunction(
       address(0x401386), "uint", ["pointer", "uint"], "thiscall"),
+  0x4017af: new NativeFunction(
+      address(0x4017af), "void", ["pointer"], "fastcall"),
   0x4033b0: new NativeFunction(
       address(0x4033b0), "pointer", ["pointer"], "fastcall"),
   0x401265: new NativeFunction(
@@ -147,6 +150,9 @@ function snapshot(vector) {
     registrationAllocationResult = fields[2];
     resultValue = functions[vector.operation](buffer, fields[0]) >>> 0;
     traceSuffix = " trace=" + registrationTrace;
+  } else if (vector.operation === 0x4017af) {
+    functions[vector.operation](buffer);
+    resultValue = 0;
   } else if (vector.operation === 0x401000) {
     const argument = Memory.alloc(argumentSize);
     argument.writeByteArray(makeArgument(vector.argument));

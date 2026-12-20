@@ -147,6 +147,7 @@ add_library(caocao_core
   src/native/startup_allocation_layout.cpp
   src/native/startup_allocation_registration.cpp
   src/native/startup_object_initialization.cpp
+  src/native/scene_record_sort.cpp
   src/native/startup_object_destruction.cpp
   src/native/scene_lifecycle_members.cpp
   src/native/window_control_helpers.cpp

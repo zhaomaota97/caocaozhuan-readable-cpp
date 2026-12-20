@@ -21,3 +21,6 @@ registration-last-slot	0x00401386	74	00000010:10203040:a1b2c3d4
 registration-full	0x00401386	75	00000020:deadbeef:12345678
 registration-failure	0x00401386	00	00000000:fedcba98:00000000
 registration-count-two	0x00401386	02	00000100:00000007:89abcdef
+scene-sort-empty	0x004017af	00
+scene-sort-pattern	0x004017af	pattern
+scene-sort-a5	0x004017af	a5

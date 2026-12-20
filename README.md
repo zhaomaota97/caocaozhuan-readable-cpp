@@ -83,13 +83,15 @@ callbacks and the exact 32-bit value returned by every wrapper. Output SHA-256
 is `a8ff6a210345d6a852d3f1b69c3990313f62026dc243abacc585bf41057d4c41`.
 
 The startup allocation layout `0x00401000`, scene allocation registration
-`0x00401386` and concrete object initializers `0x004033B0`, `0x00401265` and
-`0x00403510` are differential-verified with twenty-two full-buffer snapshots.
-The suite covers empty, mixed, signed-stride, full and already-initialized
-allocation tables, the native `+0x294` cursor alias, successful and failed
-allocation registration, restoration of the retry flag and the full
-`0x75`-entry boundary. Output SHA-256 is
-`983fc3782a8b89859221486a685d30e782fa2eecb72d91f2af789a52931eb4a5`.
+`0x00401386`, scene record sort `0x004017AF` and concrete object initializers
+`0x004033B0`, `0x00401265` and `0x00403510` are differential-verified with
+twenty-five full-buffer snapshots. The suite covers empty, mixed,
+signed-stride, full and already-initialized allocation tables, the native
+`+0x294` cursor alias, successful and failed allocation registration,
+restoration of the retry flag, the full `0x75`-entry boundary and stable and
+cross-field insertion-sort order including equal primary keys and signed
+records. Output SHA-256 is
+`7af124ce6634ecf59d419f0bd6e05b970fcba38d14e4f05466bea735541ca414`.
 
 The scene and registry destructor wrappers `0x0040133E` and `0x00403650` are
 verified with eight native snapshots. They preserve thiscall receivers, the
