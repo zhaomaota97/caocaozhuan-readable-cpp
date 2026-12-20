@@ -531,6 +531,7 @@ address	state	source	behaviour
 0x00473A5B	differential-verified	src/native/window_frame.cpp	Redraw a changed progress thumb from the native progress position before repainting the zero band
 0x00473AE5	differential-verified	src/native/window_frame.cpp	Draw the three nested decorated window bands selected by the low mode byte
 0x00473BEF	differential-verified	src/native/window_frame.cpp	Draw the inset highlight rectangle from the stored window span with native signed wraparound
+0x0047371D	differential-verified	src/native/window_scrollbar.cpp	Track scrollbar clicks, dragging, page steps and arrow steps with the native region gates and final thumb refresh
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count

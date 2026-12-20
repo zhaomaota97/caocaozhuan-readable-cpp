@@ -87,6 +87,7 @@ add_library(caocao_core
   src/native/window_state.cpp
   src/native/window_transition.cpp
   src/native/window_frame.cpp
+  src/native/window_scrollbar.cpp
 )
 
 target_include_directories(caocao_core PUBLIC include)
@@ -1202,6 +1203,15 @@ if(BUILD_TESTING)
 
   add_executable(window_frame_probe tests/support/window_frame_probe.cpp)
   target_link_libraries(window_frame_probe PRIVATE caocao_core)
+
+  add_executable(window_scrollbar_test tests/window_scrollbar_test.cpp)
+  target_link_libraries(window_scrollbar_test PRIVATE caocao_core)
+  target_compile_definitions(window_scrollbar_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_scrollbar COMMAND window_scrollbar_test)
+
+  add_executable(window_scrollbar_probe tests/support/window_scrollbar_probe.cpp)
+  target_link_libraries(window_scrollbar_probe PRIVATE caocao_core)
 
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)

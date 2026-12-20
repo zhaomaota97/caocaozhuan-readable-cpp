@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-scrollbar",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "03b934af77f1753ffe81010510a2d05d27f1a59543363dd0e3e48f003f730e7d",
+  "vectorCount": 11,
+  "outputSha256": "d6e788d6bcdd5df978eb4d54218951671a9e70b3e3dac9376a08bbdba3f3d9f5",
+  "functions": [
+    "0x0047371D"
+  ]
+}
