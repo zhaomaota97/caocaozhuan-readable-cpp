@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred thirty-two of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,703
+One thousand three hundred thirty-three of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,702
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -86,6 +86,19 @@ Twelve snapshots cover the missing-control gate, zero and maximum bytes, every
 selector boundary, the `0xAD/0xAE` description cutoff, hidden counts and count
 byte extrema. Output SHA-256 is
 `93cf41e0f8bb4a4ccf5dd5a2f6efeb6550f54d7734cfe75e7ecf6a96f7ce39f2`.
+
+The action-terrain panel is differential-verified through `0x00477B62`. The
+complete refresh is gated by control `0x5A6`; class identity uses the full
+53-entry GBK table; equipment and auxiliary compatibility scan slots zero
+through eight; the five ratings are read in native order; and the fixed
+200-byte class description begins at `IMSG.E5` record 350. `UNIT_MOV.E5`,
+mode-three tinted overlays and `HITAREA.E5` preserve action-image selection,
+the distinct `0x4192C5` close and `0x4032D0` final-destroy paths, surface
+configuration, bitmap centering and zero-surface restoration. Twelve snapshots
+cover the missing-control gate, equipment boundaries, rating extremes, movement
+and class byte limits, both action-image branches, unit `0x72/0x73` and the
+maximum resource indexes. Output SHA-256 is
+`8032b42c5437ee3b70054f9e41205e99a32d718df6287fefe13a3aae5b51247b`.
 
 The action-command batch verifies `0x0045AA5C`. It rejects identities above
 `0x200`, resolves the unit through the native record scan, and requires

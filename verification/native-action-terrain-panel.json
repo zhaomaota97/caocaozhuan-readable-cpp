@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-terrain-panel",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "518fe2a3b78e175e59ce6bde147e2b8c758e2f79b17947df44e315671ee7b75c",
+  "vectorCount": 12,
+  "outputSha256": "8032b42c5437ee3b70054f9e41205e99a32d718df6287fefe13a3aae5b51247b",
+  "functions": [
+    "0x00477B62"
+  ]
+}

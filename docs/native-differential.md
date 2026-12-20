@@ -1991,3 +1991,24 @@ python tools\run_action_summary_panel_differential.py `
 
 The suite passes all 9 snapshots with output SHA-256
 `e27ae578e79ee8f541412cd9d3a90faea36efb1d6fb750d51784da94ae17dcde`.
+
+The action-terrain panel suite verifies `0x00477B62`. Native execution keeps
+the real class strings, rating table, description lookup and action-image
+arithmetic while replacing the Win32, equipment record, unit lookup, resource
+and GDI boundaries. Twelve vectors compare the control `0x5A6` gate, all nine
+equipment compatibility slots, five ordered ratings, movement and class byte
+extrema, the 53-entry class-name table, fixed 200-byte class descriptions,
+`UNIT_MOV.E5` and mode-three tinted branches, the `0x72/0x73` unit boundary,
+`HITAREA.E5` decode, close/destroy separation, surface configuration, bitmap
+centering and surface-zero restoration. Run it with:
+
+```powershell
+python tools\run_action_terrain_panel_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_terrain_panel_probe.exe `
+  --output verification\native-action-terrain-panel.json
+```
+
+The suite passes all 12 snapshots with output SHA-256
+`8032b42c5437ee3b70054f9e41205e99a32d718df6287fefe13a3aae5b51247b`.

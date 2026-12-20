@@ -11,6 +11,7 @@
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_status_text.hpp>
 #include <caocao/native/action_summary_panel.hpp>
+#include <caocao/native/action_terrain_panel.hpp>
 #include <caocao/native/action_unit_panel.hpp>
 #include <caocao/native/dialog_support.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -161,7 +162,10 @@ void __fastcall default_refresh_unit(
     void* action_record, void* unused_edx, void* dialog) noexcept {
   refresh_action_unit_panel_4783c1(action_record, unused_edx, dialog);
 }
-void __fastcall default_refresh_terrain(void*, void*, void*) noexcept {}
+void __fastcall default_refresh_terrain(
+    void* action_record, void* unused_edx, void* dialog) noexcept {
+  refresh_action_terrain_panel_477b62(action_record, unused_edx, dialog);
+}
 
 std::uint32_t __fastcall default_global_level(
     const void* object, void*) noexcept {
