@@ -453,6 +453,11 @@ std::uint32_t __fastcall action_panel_available_463ecd(
   return 0U;
 }
 
+void __fastcall attach_action_window_child_463636(
+    void* object, void*, void* child) noexcept {
+  dependencies.attach_child(object, nullptr, child);
+}
+
 void __fastcall begin_action_panel_capture_463e67(
     void* object, void*) noexcept {
   auto& hooks = dependencies;

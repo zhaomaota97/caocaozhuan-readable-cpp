@@ -1433,3 +1433,4 @@ address	state	source	behaviour
 0x00463F36	differential-verified	src/native/action_panel_runtime.cpp	Increment the signed window-update nesting counter and lock painting on the dialog window only for the zero-to-one transition
 0x00463F67	differential-verified	src/native/action_panel_runtime.cpp	Decrement the signed window-update nesting counter, clamp non-positive values to zero and unlock painting at that boundary
 0x00463ECD	differential-verified	src/native/action_panel_runtime.cpp	Walk the child-window style chain to its top level, then enable the action panel only when capture depth is zero and the native dialog-owner lookup returns null
+0x00463636	differential-verified	src/native/action_panel_runtime.cpp	Forward the child window argument to the verified native attach routine with the receiver object unchanged

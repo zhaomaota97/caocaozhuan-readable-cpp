@@ -159,6 +159,11 @@ void __fastcall notify_action_panel_46403f(void* object, void*) noexcept;
 std::uint32_t __fastcall action_panel_available_463ecd(
     void* object, void*) noexcept;
 
+// Native function 0x00463636. Forward a child window to the verified native
+// attach routine with the receiver as the secondary object.
+void __fastcall attach_action_window_child_463636(
+    void* object, void*, void* child) noexcept;
+
 // Native function 0x00463E67. Increment the unsigned capture-depth counter and
 // release mouse capture only when the action control currently owns it.
 void __fastcall begin_action_panel_capture_463e67(void* object, void*) noexcept;

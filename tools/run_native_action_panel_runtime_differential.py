@@ -320,6 +320,7 @@ const findChildAtOrigin = new NativeCallback(parent => {
 
 const attachChild = new NativeCallback((secondary, child) => {
   event("attach:" + (secondary.equals(objectBase.add(0x40)) ? "secondary" :
+        secondary.equals(objectBase) ? "object" :
         hex32(secondary.toUInt32())) + ":" + hex32(child.toUInt32()) + "/");
 }, "void", ["pointer", "pointer"], "thiscall");
 
@@ -423,6 +424,8 @@ const notifyPanel = new NativeFunction(
     address(0x0046403f), 'void', ['pointer'], 'thiscall');
 const panelAvailableAt = new NativeFunction(
     address(0x00463ecd), 'uint', ['pointer'], 'thiscall');
+const attachWindowChild = new NativeFunction(
+    address(0x00463636), 'void', ['pointer', 'pointer'], 'thiscall');
 const beginCapture = new NativeFunction(
     address(0x00463e67), 'void', ['pointer'], 'thiscall');
 const beginUpdate = new NativeFunction(
@@ -453,8 +456,8 @@ const layoutRectangle = new NativeFunction(
 const drawRows = new NativeFunction(
     address(0x004649af), "void", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, selectedItem, drawItem,
-               resizePanel, notifyPanel, panelAvailableAt, beginCapture,
-               beginUpdate, endUpdate, validateCapture,
+               resizePanel, notifyPanel, panelAvailableAt, attachWindowChild,
+               beginCapture, beginUpdate, endUpdate, validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
                destroyFixedObjects, attachChildAtOrigin, queryItemCount,
                layoutRectangle, drawRows);
@@ -554,6 +557,8 @@ const rows = vectors.map(vector => {
       } finally {
         Interceptor.replace(availabilityTarget, panelAvailable);
       }
+    } else if (vector.function === 0x00463636) {
+      attachWindowChild(object, ptr(vector.value0));
     } else if (vector.function === 0x00463e67) {
       beginCapture(object);
     } else if (vector.function === 0x00463f36) {
@@ -716,7 +721,7 @@ def main():
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00464535",
                     "0x00464599", "0x004643DF", "0x0046403F",
                     "0x00463ECD", "0x00463E67", "0x00463F36",
-                    "0x00463F67",
+                    "0x00463F67", "0x00463636",
                     "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
                     "0x004651F7", "0x00464994", "0x00464A44",

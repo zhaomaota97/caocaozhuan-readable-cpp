@@ -353,8 +353,11 @@ void __fastcall attach_child(
     void* secondary, void*, void* child) noexcept {
   const auto is_secondary = object_base != nullptr &&
                             secondary == object_base + 0x40U;
+  const auto is_object = object_base != nullptr &&
+                         secondary == object_base;
   events += std::string("attach:") +
-            (is_secondary ? "secondary" : hex32(pointer_value(secondary))) +
+            (is_secondary ? "secondary" :
+             is_object ? "object" : hex32(pointer_value(secondary))) +
             ":" + hex32(pointer_value(child)) + "/";
 }
 
@@ -594,6 +597,11 @@ std::string run(const Vector& vector) {
   } else if (vector.function == 0x00463ecdU) {
     result = caocao::native::action_panel_available_463ecd(
         object.data(), nullptr);
+  } else if (vector.function == 0x00463636U) {
+    caocao::native::attach_action_window_child_463636(
+        object.data(), nullptr,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.values[0])));
   } else if (vector.function == 0x00463e67U) {
     caocao::native::begin_action_panel_capture_463e67(object.data(), nullptr);
   } else if (vector.function == 0x00463f36U) {

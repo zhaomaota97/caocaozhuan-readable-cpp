@@ -2481,7 +2481,7 @@ python tools\run_native_action_panel_message_differential.py `
 The suite passes all 23 snapshots with output SHA-256
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-The action-panel-runtime suite verifies twenty-one adjacent functions as a batch.
+The action-panel-runtime suite verifies twenty-two adjacent functions as a batch.
 `0x00464FEF` covers ordered reset and conditional array release;
 `0x00464E1F` covers previous-item toggling and the exact three-word `0x1030`
 request; `0x00464F8E` covers availability/current-item gates, the draw request
@@ -2518,7 +2518,8 @@ boundary. `0x00463ECD` walks the style chain to the top-level window and gates
 availability on zero capture depth plus the exact dialog-owner lookup. The
 availability vector temporarily restores the original `0x00463ECD` entry before
 calling it, then reinstalls the callback used by the other runtime cases.
-Ninety-eight snapshots
+`0x00463636` forwards child attachment through the readable object path with two
+child-handle vectors. One hundred snapshots
 compare every state write, message field, vtable call, capture operation and
 return value. Run it with:
 
@@ -2530,5 +2531,5 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 98 snapshots with output SHA-256
-`2be0f3270ad637488f8c275c873716d20a21f417cc9109d3979b451a9b4168e5`.
+The suite passes all 100 snapshots with output SHA-256
+`04e0134c4cb2ea38b7694ca36849e411fa448815730e8f9be281ab566f41f597`.
