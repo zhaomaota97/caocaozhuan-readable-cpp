@@ -1,5 +1,6 @@
 #pragma once
 
+#include <caocao/native/action_equipment_panel.hpp>
 #include <caocao/native/action_dialog_runtime.hpp>
 #include <caocao/native/window_state.hpp>
 
@@ -34,6 +35,15 @@ struct Vector {
   std::uint32_t selected_result = 0;
   std::uint8_t record_byte1 = 0;
   std::uint32_t hdc = 0;
+  std::uint32_t layout_start = 0;
+  std::uint32_t layout_count = 0;
+  std::uint32_t width_base = 0;
+  std::uint32_t availability_value = 0;
+  std::uint32_t action_table_index = 0;
+  std::uint32_t unit_index = 0;
+  std::uint32_t unit_reach = 0;
+  std::uint32_t marker_present = 0;
+  std::uint32_t marker_value = 0;
 };
 
 struct Context {
@@ -69,6 +79,7 @@ inline std::uint32_t crc32(const std::uint8_t* data, std::size_t size) {
 inline std::uint32_t object_crc_without_limit_pointer(
     const std::array<std::uint8_t, 0x60>& object) {
   auto copy = object;
+  std::fill(copy.begin() + 0x18, copy.begin() + 0x1c, 0U);
   std::fill(copy.begin() + 0x50, copy.begin() + 0x54, 0U);
   return crc32(copy.data(), copy.size());
 }
@@ -139,7 +150,7 @@ inline std::uint32_t __fastcall record_availability(
     void*, void*, std::int32_t action_index) noexcept {
   context().trace += "available-check=" +
       hex32(static_cast<std::uint32_t>(action_index)) + ';';
-  return context().vector->value_a;
+  return context().vector->availability_value;
 }
 
 inline std::uint32_t __fastcall record_lookup_identity(
@@ -160,7 +171,9 @@ inline std::uint32_t __stdcall record_set_text_color(
 }
 
 inline void* __fastcall record_image_list_source(void*, void*) noexcept {
-  context().trace += "image-source=global;";
+  context().trace += context().vector->operation == 0x4654e1U
+                         ? "image-source=492e0c;"
+                         : "image-source=492e18;";
   return reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(context().vector->api_result));
 }
@@ -169,14 +182,105 @@ inline void __fastcall record_refresh_columns(void*, void*) noexcept {
   context().trace += "refresh;";
 }
 
+inline std::uint32_t __fastcall record_virtual_width(
+    void*, void*, std::uint32_t index) noexcept {
+  const auto width = context().vector->width_base + index;
+  context().trace += "width=" + hex32(index) + ':' + hex32(width) + ';';
+  return width;
+}
+
+inline std::uint8_t* __fastcall record_copy_string(
+    std::uint8_t* destination, void*, const std::uint8_t* source) noexcept {
+  std::string encoded;
+  constexpr char digits[] = "0123456789abcdef";
+  std::size_t count = 0;
+  for (; source[count] != 0U; ++count) {
+    encoded.push_back(digits[source[count] >> 4U]);
+    encoded.push_back(digits[source[count] & 0x0fU]);
+  }
+  encoded.push_back('0');
+  encoded.push_back('0');
+  std::memcpy(destination, source, count + 1U);
+  context().trace += "copy=" + encoded + ';';
+  return destination;
+}
+
+inline void __fastcall record_relayout(void*, void*) noexcept {
+  context().trace += "relayout;";
+}
+
+inline std::int32_t __stdcall record_redraw_window(
+    void* window, const void* rectangle, void* region,
+    std::uint32_t flags) noexcept {
+  context().trace += "redraw=" +
+      hex32(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window))) +
+      ':' + (rectangle == nullptr ? "null" : "rect") + ':' +
+      (region == nullptr ? "null" : "region") + ':' + hex32(flags) + ';';
+  return 1;
+}
+
+inline std::uint32_t __fastcall record_marker_present(
+    void*, void*, std::int32_t marker) noexcept {
+  context().trace += "marker-present=" +
+      hex32(static_cast<std::uint32_t>(marker)) + ';';
+  return context().vector->marker_present;
+}
+
+inline std::uint8_t __fastcall record_marker_value(
+    void*, void*, std::int32_t marker) noexcept {
+  context().trace += "marker-value=" +
+      hex32(static_cast<std::uint32_t>(marker)) + ';';
+  return static_cast<std::uint8_t>(context().vector->marker_value);
+}
+
+inline std::uint32_t __fastcall record_unit_index(void*, void*) noexcept {
+  context().trace += "unit-index;";
+  return context().vector->unit_index;
+}
+
+inline std::uint32_t __fastcall record_table_index(
+    void*, void*, std::int32_t action_index) noexcept {
+  context().trace += "table-index=" +
+      hex32(static_cast<std::uint32_t>(action_index)) + ';';
+  return context().vector->action_table_index;
+}
+
 inline std::intptr_t __stdcall record_send_message(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
+  std::string extra;
+  std::string lparam_text = hex32(static_cast<std::uint32_t>(lparam));
+  if (message == 0x101bU && lparam != 0) {
+    lparam_text = "record";
+    const auto* const record = reinterpret_cast<const std::uint8_t*>(
+        static_cast<std::uintptr_t>(lparam));
+    std::uint32_t sentinel = 0;
+    std::uint32_t style = 0;
+    std::uint32_t width = 0;
+    std::uint32_t text_pointer = 0;
+    std::memcpy(&sentinel, record, sizeof(sentinel));
+    std::memcpy(&style, record + 4, sizeof(style));
+    std::memcpy(&width, record + 8, sizeof(width));
+    std::memcpy(&text_pointer, record + 12, sizeof(text_pointer));
+    const auto* const text = reinterpret_cast<const std::uint8_t*>(
+        static_cast<std::uintptr_t>(text_pointer));
+    std::string encoded;
+    constexpr char digits[] = "0123456789abcdef";
+    std::size_t count = 0;
+    for (; text[count] != 0U; ++count) {
+      encoded.push_back(digits[text[count] >> 4U]);
+      encoded.push_back(digits[text[count] & 0x0fU]);
+    }
+    encoded.push_back('0');
+    encoded.push_back('0');
+    extra = " column=" + hex32(sentinel) + ':' + hex32(style) + ':' +
+            hex32(width) + ':' + encoded;
+  }
   context().trace += "send=" +
       hex32(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window))) +
       ':' + hex32(message) + ':' +
       hex32(static_cast<std::uint32_t>(wparam)) + ':' +
-      hex32(static_cast<std::uint32_t>(lparam)) + ';';
+      lparam_text + extra + ';';
   return static_cast<std::intptr_t>(context().vector->selected_result);
 }
 
@@ -194,7 +298,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() != 16U) {
+    if (fields.size() != 25U) {
       throw std::runtime_error("malformed dialog runtime vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -217,6 +321,15 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.selected_result = number(13);
     vector.record_byte1 = static_cast<std::uint8_t>(number(14));
     vector.hdc = number(15);
+    vector.layout_start = number(16);
+    vector.layout_count = number(17);
+    vector.width_base = number(18);
+    vector.availability_value = number(19);
+    vector.action_table_index = number(20);
+    vector.unit_index = number(21);
+    vector.unit_reach = number(22);
+    vector.marker_present = number(23);
+    vector.marker_value = number(24);
     vectors.push_back(vector);
   }
   return vectors;
@@ -234,6 +347,26 @@ inline std::string run(const Vector& vector) {
   std::array<std::uint8_t, 0x10> limit{};
   auto limit_pointer = limit.data();
   std::memcpy(object.data() + 0x50U, &limit_pointer, sizeof(limit_pointer));
+
+  std::array<std::uint32_t, 16> layout{};
+  for (std::uint32_t index = 0; index < vector.layout_count && index < layout.size();
+       ++index) {
+    layout[index] = vector.layout_start + index;
+  }
+  object[0x14U] = static_cast<std::uint8_t>(vector.layout_count);
+  auto layout_pointer = layout.data();
+  std::memcpy(object.data() + 0x18U, &layout_pointer, sizeof(layout_pointer));
+
+  std::size_t equipment_size = 0;
+  auto* const equipment_table =
+      caocao::native::differential_action_equipment_table_4af4c0(
+          equipment_size);
+  std::vector<std::uint8_t> previous_equipment(
+      equipment_table, equipment_table + equipment_size);
+  std::fill(equipment_table, equipment_table + equipment_size, 0U);
+  equipment_table[static_cast<std::uintptr_t>(vector.action_table_index) *
+                      0x46U +
+                  0x0eU] = static_cast<std::uint8_t>(vector.unit_reach);
 
   std::array<std::uint8_t, 4> identity{};
   const auto identity_value = vector.value_b + 1U;
@@ -255,6 +388,11 @@ inline std::string run(const Vector& vector) {
   current.object = &object;
   current.identity = identity.data();
   current.trace.clear();
+  const caocao::native::ActionDialogRuntimeLookupEntry lookup =
+      vector.operation == 0x466446U || vector.operation == 0x4659F9U ||
+              vector.operation == 0x466388U
+          ? &record_table_index
+          : &record_lookup_identity;
   caocao::native::action_dialog_runtime_dependencies() = {
       &record_get_item,
       &record_client_rect,
@@ -263,10 +401,17 @@ inline std::string run(const Vector& vector) {
       &record_limit_field,
       &record_process_draw_item,
       &record_availability,
-      &record_lookup_identity,
+      lookup,
       &record_set_text_color,
       &record_image_list_source,
       &record_refresh_columns,
+      &record_virtual_width,
+      &record_copy_string,
+      &record_relayout,
+      &record_redraw_window,
+      &record_marker_present,
+      &record_marker_value,
+      &record_unit_index,
   };
   const auto previous_send = caocao::native::get_send_message_entry();
   caocao::native::set_send_message_entry(&record_send_message);
@@ -290,12 +435,28 @@ inline std::string run(const Vector& vector) {
     caocao::native::refresh_action_dialog_image_list_4676ef(
         object.data(), nullptr);
     result = "void";
+  } else if (vector.operation == 0x4654e1U) {
+    caocao::native::refresh_combat_status_columns_4654e1(object.data(), nullptr);
+    result = "void";
+  } else if (vector.operation == 0x466388U) {
+    caocao::native::refresh_action_reach_466388(
+        object.data(), nullptr, vector.action_index);
+    result = "void";
+  } else if (vector.operation == 0x466446U) {
+    const auto value = caocao::native::query_action_reach_466446(
+        object.data(), nullptr, vector.action_index);
+    result = hex32(value);
+  } else if (vector.operation == 0x466548U) {
+    caocao::native::refresh_action_dialog_columns_466548(object.data(), nullptr);
+    result = "void";
   } else {
     throw std::runtime_error("unknown dialog runtime operation");
   }
 
   caocao::native::set_send_message_entry(previous_send);
   caocao::native::reset_action_dialog_runtime_dependencies();
+  std::copy(previous_equipment.begin(), previous_equipment.end(),
+            equipment_table);
   return "name=" + vector.name + " ret=" + result + " trace=" + current.trace +
          " object=" + hex32(object_crc_without_limit_pointer(object)) +
          " item=" + hex32(crc32(draw_item.data(), draw_item.size()));

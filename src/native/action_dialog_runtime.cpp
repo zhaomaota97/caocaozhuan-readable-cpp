@@ -1,7 +1,10 @@
 #include <caocao/native/action_dialog_runtime.hpp>
 
+#include <caocao/native/action_equipment_panel.hpp>
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/record_validation.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <windows.h>
@@ -60,6 +63,43 @@ void* __fastcall default_get_image_list(void* holder, void*) noexcept {
 
 void __fastcall default_refresh_columns(void*, void*) noexcept {}
 
+std::uint32_t __fastcall default_virtual_width(
+    void*, void*, std::uint32_t) noexcept {
+  return 0U;
+}
+
+std::uint8_t* __fastcall default_copy_string(
+    std::uint8_t* destination, void*, const std::uint8_t* source) noexcept {
+  return copy_c_string_481190(destination, source);
+}
+
+void __fastcall default_relayout(void* object, void*) noexcept {
+  relayout_action_panel_4640cd(object, nullptr);
+}
+
+std::int32_t __stdcall default_redraw_window(
+    void* window, const void* rectangle, void* region,
+    std::uint32_t flags) noexcept {
+  return ::RedrawWindow(static_cast<HWND>(window),
+                        static_cast<const RECT*>(rectangle),
+                        static_cast<HRGN>(region), flags);
+}
+
+std::uint32_t __fastcall default_marker_present(
+    void* record, void*, std::int32_t marker) noexcept {
+  return record_has_marker_407a09(record, nullptr, marker);
+}
+
+std::uint8_t __fastcall default_marker_value(
+    void* record, void*, std::int32_t marker) noexcept {
+  return record_marker_value_407af2(record, nullptr, marker);
+}
+
+std::uint32_t __fastcall default_read_unit_index(
+    void* object, void*) noexcept {
+  return field_u32_45f670(object);
+}
+
 constexpr ActionDialogRuntimeDependencies kDefaultDependencies = {
     &default_get_item,
     &default_get_client_rect,
@@ -71,11 +111,53 @@ constexpr ActionDialogRuntimeDependencies kDefaultDependencies = {
     &default_lookup_identity,
     &default_set_text_color,
     &default_get_image_list,
-    &default_refresh_columns,
+    &refresh_action_dialog_columns_466548,
+    &default_virtual_width,
+    &default_copy_string,
+    &default_relayout,
+    &default_redraw_window,
+    &default_marker_present,
+    &default_marker_value,
+    &default_read_unit_index,
 };
 
 ActionDialogRuntimeDependencies dependencies = kDefaultDependencies;
 std::array<std::uint8_t, 4> image_list_holder_492e18{};
+std::array<std::uint8_t, 4> stat_image_list_holder_492e0c{};
+
+struct ActionColumnRecord {
+  std::uint32_t sentinel;
+  std::uint32_t style;
+  std::uint32_t width;
+  const char* text;
+};
+
+struct ActionColumnMapping {
+  std::uint32_t style;
+  const char* text;
+};
+
+constexpr std::array<ActionColumnMapping, 13> kRuntimeColumnMappings{{
+    {0U, "\xC3\xFB\xB3\xC6"},
+    {1U, "Lv"},
+    {1U, "Exp"},
+    {2U, "\xCA\xF4\xD0\xD4"},
+    {2U, "\xB9\xA6\xD0\xA7"},
+    {1U, "\xD0\xA7\xB9\xFB"},
+    {1U, "\xBC\xDB\xB8\xF1"},
+    {1U, "\xD7\xDC\xCA\xFD"},
+    {2U, "\xD7\xB0\xB1\xB8"},
+    {1U, "\xC2\xF4\xBC\xDB"},
+    {2U, "\xCC\xD8\xCA\xE2\xD0\xA7\xB9\xFB"},
+    {1U, "\xBF\xE2\xB4\xE6"},
+    {2U, "\xB3\xD6\xD3\xD0\xD5\xDF"},
+}};
+
+constexpr std::array<ActionColumnMapping, 3> kCombatStatusMappings{{
+    {0U, "\xB2\xDF\xC2\xD4\xC3\xFB"},
+    {2U, "\xD0\xA7\xB9\xFB"},
+    {1U, "MP"},
+}};
 
 void* load_pointer(const void* object, std::size_t offset) noexcept {
   void* value = nullptr;
@@ -106,6 +188,10 @@ void* action_dialog_runtime_image_list_holder_492e18() noexcept {
   return image_list_holder_492e18.data();
 }
 
+void* action_dialog_runtime_stat_image_list_holder_492e0c() noexcept {
+  return stat_image_list_holder_492e0c.data();
+}
+
 std::uint32_t __fastcall paint_action_dialog_item_4663f9(
     void* object, void*, void* device_context, void* window) noexcept {
   auto& hooks = dependencies;
@@ -123,7 +209,7 @@ std::uint32_t __fastcall can_use_action_4659f9(
     void* object, void*, std::int32_t action_index) noexcept {
   if (action_index < 0) return 0U;
   auto& hooks = dependencies;
-  const auto reach = hooks.action_reach(object, nullptr, action_index);
+  const auto reach = query_action_reach_466446(object, nullptr, action_index);
   const auto limit = hooks.read_limit_field(load_pointer(object, 0x50U),
                                             nullptr);
   return reach <= limit ? 1U : 0U;
@@ -159,6 +245,110 @@ void __fastcall refresh_action_dialog_image_list_4676ef(
       load_pointer(object, 0x10U), 0x1003U, 1U,
       static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(image_list)));
   hooks.refresh_columns(object, nullptr);
+}
+
+void __fastcall refresh_combat_status_columns_4654e1(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  const auto count = static_cast<const std::uint8_t*>(object)[0x14U];
+  const auto* const layout = static_cast<const std::uint32_t*>(
+      load_pointer(object, 0x18U));
+
+  for (std::uint32_t index = 0; index < count; ++index) {
+    std::array<std::uint8_t, 16> text{};
+    ActionColumnRecord record{};
+    record.sentinel = 0x0fU;
+    record.width = hooks.virtual_width(object, nullptr, index);
+    const auto value = layout[index];
+    if (value < kCombatStatusMappings.size()) {
+      const auto& mapping = kCombatStatusMappings[value];
+      (void)hooks.copy_string(
+          text.data(), nullptr,
+          reinterpret_cast<const std::uint8_t*>(mapping.text));
+      record.style = mapping.style;
+    }
+    record.text = reinterpret_cast<const char*>(text.data());
+    (void)get_send_message_entry()(
+        load_pointer(object, 0x10U), 0x101bU, index,
+        static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(&record)));
+  }
+
+  hooks.relayout(object, nullptr);
+  void* const image_list = hooks.get_image_list(
+      action_dialog_runtime_stat_image_list_holder_492e0c(), nullptr);
+  (void)get_send_message_entry()(
+      load_pointer(object, 0x10U), 0x1003U, 1U,
+      static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(image_list)));
+}
+
+void __fastcall refresh_action_reach_466388(
+    void* object, void*, std::int32_t action_index) noexcept {
+  auto& hooks = dependencies;
+  std::uint32_t reach = 0U;
+  if (action_index >= 0 &&
+      hooks.availability(object, nullptr, action_index) != 0U) {
+    reach = query_action_reach_466446(object, nullptr, action_index);
+  }
+  const auto limit = hooks.read_limit_field(load_pointer(object, 0x50U),
+                                            nullptr);
+  const auto remaining = static_cast<std::uint32_t>(limit - reach);
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x54U, &remaining,
+              sizeof(remaining));
+  void* const item = hooks.get_item(load_pointer(object, 0x0cU), 0x564);
+  (void)hooks.redraw_window(item, nullptr, nullptr, 1U);
+}
+
+std::uint32_t __fastcall query_action_reach_466446(
+    void* object, void*, std::int32_t action_index) noexcept {
+  auto& hooks = dependencies;
+  const auto table_index = hooks.lookup_identity(object, nullptr, action_index);
+  std::size_t table_size = 0;
+  const auto* const equipment_table =
+      differential_action_equipment_table_4af4c0(table_size);
+  (void)table_size;
+  std::uint32_t reach = equipment_table[
+      static_cast<std::uintptr_t>(table_index) * 0x46U + 0x0eU];
+
+  auto* const record = differential_action_record_4a1b68(
+      hooks.read_unit_index(load_pointer(object, 0x50U), nullptr));
+  if (hooks.marker_present(record, nullptr, 0x31) != 0U) {
+    auto* const marker_record = differential_action_record_4a1b68(
+        hooks.read_unit_index(load_pointer(object, 0x50U), nullptr));
+    const auto divisor = static_cast<std::int32_t>(
+        hooks.marker_value(marker_record, nullptr, 0x31));
+    auto divided = static_cast<std::int32_t>(reach);
+    divided /= divisor;
+    reach = static_cast<std::uint32_t>(divided);
+  }
+  return reach;
+}
+
+void __fastcall refresh_action_dialog_columns_466548(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  const auto count = static_cast<const std::uint8_t*>(object)[0x14U];
+  const auto* const layout = static_cast<const std::uint32_t*>(
+      load_pointer(object, 0x18U));
+
+  for (std::uint32_t index = 0; index < count; ++index) {
+    std::array<std::uint8_t, 16> text{};
+    ActionColumnRecord record{};
+    record.sentinel = 0x0fU;
+    record.width = hooks.virtual_width(object, nullptr, index);
+    const auto value = layout[index];
+    if (value < kRuntimeColumnMappings.size()) {
+      const auto& mapping = kRuntimeColumnMappings[value];
+      (void)hooks.copy_string(
+          text.data(), nullptr,
+          reinterpret_cast<const std::uint8_t*>(mapping.text));
+      record.style = mapping.style;
+    }
+    record.text = reinterpret_cast<const char*>(text.data());
+    hooks.relayout(object, nullptr);
+    (void)get_send_message_entry()(
+        load_pointer(object, 0x10U), 0x101bU, index,
+        static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(&record)));
+  }
 }
 
 }  // namespace caocao::native

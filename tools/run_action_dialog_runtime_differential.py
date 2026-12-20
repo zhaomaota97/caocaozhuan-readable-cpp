@@ -15,6 +15,7 @@ DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'action_dialog_runtime.tsv'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
 
 FRIDA_SOURCE = r'''
+try {
 const vectors = __VECTORS__;
 const iat = __IAT__;
 const keepAlive = [];
@@ -24,6 +25,8 @@ let trace = '';
 let objectBase = null;
 let identityBase = null;
 let drawItemBase = null;
+let layoutBase = null;
+let limitBase = null;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function hex32(value) {
@@ -34,6 +37,19 @@ function crc32Masked(source, size, skipStart, skipEnd) {
   for (let index = 0; index < size; index += 1) {
     const value = index >= skipStart && index < skipEnd ?
         0 : source.add(index).readU8();
+    crc ^= value;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = ((crc >>> 1) ^ (0xedb88320 & (0 - (crc & 1)))) >>> 0;
+    }
+  }
+  return (~crc) >>> 0;
+}
+function crc32RuntimeObject(source) {
+  let crc = 0xffffffff;
+  for (let index = 0; index < 0x60; index += 1) {
+    const skipped = (index >= 0x18 && index < 0x1c) ||
+        (index >= 0x50 && index < 0x54);
+    const value = skipped ? 0 : source.add(index).readU8();
     crc ^= value;
     for (let bit = 0; bit < 8; bit += 1) {
       crc = ((crc >>> 1) ^ (0xedb88320 & (0 - (crc & 1)))) >>> 0;
@@ -105,10 +121,6 @@ const paintPanel = new NativeCallback(
           (text.isNull() ? 'null' : 'text') + ':' + hex32(mode) + ';';
     }, 'void', ['pointer', 'pointer', 'pointer', 'pointer', 'uint'],
     'thiscall');
-const actionReach = new NativeCallback((_object, actionIndex) => {
-  trace += 'reach=' + hex32(actionIndex) + ';';
-  return current.value_a >>> 0;
-}, 'uint', ['pointer', 'int'], 'thiscall');
 const limitField = new NativeCallback(_object => {
   trace += 'limit;';
   return current.value_b >>> 0;
@@ -118,9 +130,14 @@ const processDrawItem = new NativeCallback((_object, drawItem) => {
 }, 'void', ['pointer', 'pointer'], 'thiscall');
 const availability = new NativeCallback((_object, actionIndex) => {
   trace += 'available-check=' + hex32(actionIndex) + ';';
-  return current.value_a >>> 0;
+  return current.availability_value >>> 0;
 }, 'uint', ['pointer', 'int'], 'thiscall');
 const lookup = new NativeCallback((_object, actionIndex) => {
+  if (current.operation === 0x466446 || current.operation === 0x4659f9 ||
+      current.operation === 0x466388) {
+    trace += 'table-index=' + hex32(actionIndex) + ';';
+    return ptr(current.action_table_index >>> 0);
+  }
   trace += 'lookup=' + hex32(actionIndex) + ';';
   return identityBase;
 }, 'pointer', ['pointer', 'int'], 'thiscall');
@@ -130,33 +147,95 @@ const setTextColor = new NativeCallback((deviceContext, color) => {
   return 1;
 }, 'uint', ['pointer', 'uint'], 'stdcall');
 const imageSource = new NativeCallback(_holder => {
-  trace += 'image-source=global;';
+  if (current.operation === 0x466446 || current.operation === 0x4659f9 ||
+      current.operation === 0x466388) {
+    trace += 'unit-index;';
+    return ptr(current.unit_index >>> 0);
+  }
+  trace += current.operation === 0x4654e1 ? 'image-source=492e0c;' :
+      'image-source=492e18;';
   return ptr(current.api_result >>> 0);
 }, 'pointer', ['pointer'], 'thiscall');
 const refreshColumns = new NativeCallback(_object => {
   trace += 'refresh;';
 }, 'void', ['pointer'], 'thiscall');
+const virtualWidth = new NativeCallback((_object, index) => {
+  const width = (current.width_base + index) >>> 0;
+  trace += 'width=' + hex32(index) + ':' + hex32(width) + ';';
+  return width;
+}, 'uint', ['pointer', 'uint'], 'thiscall');
+const copyString = new NativeCallback((destination, source) => {
+  let encoded = '';
+  for (let index = 0; ; index += 1) {
+    const value = source.add(index).readU8();
+    destination.add(index).writeU8(value);
+    encoded += hex32(value).slice(6);
+    if (value === 0) break;
+  }
+  trace += 'copy=' + encoded + ';';
+  return destination;
+}, 'pointer', ['pointer', 'pointer'], 'mscdecl');
+const relayout = new NativeCallback(_object => {
+  trace += 'relayout;';
+}, 'void', ['pointer'], 'thiscall');
+const redrawWindow = new NativeCallback((window, rectangle, region, flags) => {
+  trace += 'redraw=' + hex32(window.toUInt32()) + ':' +
+      (rectangle.isNull() ? 'null' : 'rect') + ':' +
+      (region.isNull() ? 'null' : 'region') + ':' + hex32(flags) + ';';
+  return 1;
+}, 'int', ['pointer', 'pointer', 'pointer', 'uint'], 'stdcall');
+const markerPresent = new NativeCallback((_record, marker) => {
+  trace += 'marker-present=' + hex32(marker) + ';';
+  return current.marker_present >>> 0;
+}, 'uint', ['pointer', 'int'], 'thiscall');
+const markerValue = new NativeCallback((_record, marker) => {
+  trace += 'marker-value=' + hex32(marker) + ';';
+  return current.marker_value & 0xff;
+}, 'int', ['pointer', 'int'], 'thiscall');
 const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
+  let extra = '';
+  let lparamText = hex32(lparam.toUInt32());
+  if (message === 0x101b && !lparam.isNull()) {
+    lparamText = 'record';
+    const record = lparam;
+    const sentinel = record.readU32();
+    const style = record.add(4).readU32();
+    const width = record.add(8).readU32();
+    const text = record.add(12).readPointer();
+    let encoded = '';
+    for (let index = 0; ; index += 1) {
+      const value = text.add(index).readU8();
+      encoded += hex32(value).slice(6);
+      if (value === 0) break;
+    }
+    extra = ' column=' + hex32(sentinel) + ':' + hex32(style) + ':' +
+        hex32(width) + ':' + encoded;
+  }
   trace += 'send=' + hex32(window.toUInt32()) + ':' + hex32(message) + ':' +
-      hex32(wparam) + ':' + hex32(lparam) + ';';
+      hex32(wparam) + ':' + lparamText + extra + ';';
   return current.selected_result | 0;
-}, 'int', ['pointer', 'uint', 'uint', 'int'], 'stdcall');
+}, 'int', ['pointer', 'uint', 'uint', 'pointer'], 'stdcall');
 
-keepAlive.push(getItem, getClientRect, paintPanel, actionReach, limitField,
+keepAlive.push(getItem, getClientRect, paintPanel, limitField,
                processDrawItem, availability, lookup, setTextColor,
-               imageSource, refreshColumns, sendMessage);
+               imageSource, refreshColumns, virtualWidth, copyString, relayout,
+               redrawWindow, markerPresent, markerValue, sendMessage);
 muteNativeAudioImports();
 Interceptor.replace(address(0x46146f), paintPanel);
-Interceptor.replace(address(0x466446), actionReach);
 Interceptor.replace(address(0x472840), limitField);
 Interceptor.replace(address(0x464599), processDrawItem);
 Interceptor.replace(address(0x463f9c), lookup);
 Interceptor.replace(address(0x45f670), imageSource);
-Interceptor.replace(address(0x466548), refreshColumns);
+Interceptor.replace(address(0x481190), copyString);
+Interceptor.replace(address(0x4640cd), relayout);
+Interceptor.replace(address(0x407a09), markerPresent);
+Interceptor.replace(address(0x407af2), markerValue);
 replaceIat('GetDlgItem', getItem);
 replaceIat('GetClientRect', getClientRect);
 replaceIat('SendMessageA', sendMessage);
 replaceIat('SetTextColor', setTextColor);
+replaceIat('RedrawWindow', redrawWindow);
+if (__REPLACE_COLUMNS__) Interceptor.replace(address(0x466548), refreshColumns);
 
 const paintActionItem = new NativeFunction(
     address(0x4663f9), 'uint',
@@ -167,8 +246,17 @@ const colorDrawItem = new NativeFunction(
     address(0x4670b5), 'void', ['pointer', 'pointer'], 'thiscall');
 const refreshImageList = new NativeFunction(
     address(0x4676ef), 'void', ['pointer'], 'thiscall');
+const statusColumns = new NativeFunction(
+    address(0x4654e1), 'void', ['pointer'], 'thiscall');
+const setReach = new NativeFunction(
+    address(0x466388), 'void', ['pointer', 'int'], 'thiscall');
+const queryReach = new NativeFunction(
+    address(0x466446), 'uint', ['pointer', 'int'], 'thiscall');
+const refreshColumnsFunction = new NativeFunction(
+    address(0x466548), 'void', ['pointer'], 'thiscall');
 keepAlive.push(paintActionItem, canUseAction, colorDrawItem,
-               refreshImageList);
+               refreshImageList, statusColumns, setReach, queryReach,
+               refreshColumnsFunction);
 
 function snapshot(vector) {
   current = vector;
@@ -180,8 +268,23 @@ function snapshot(vector) {
   }
   objectBase.add(0x0c).writeU32(vector.window >>> 0);
   objectBase.add(0x10).writeU32((vector.window + 0x100) >>> 0);
-  const limitBase = Memory.alloc(0x10);
+  limitBase = Memory.alloc(0x10);
   objectBase.add(0x50).writePointer(limitBase);
+
+  layoutBase = Memory.alloc(16 * 4);
+  for (let index = 0; index < 16; index += 1) {
+    layoutBase.add(index * 4).writeU32(
+        index < vector.layout_count ? (vector.layout_start + index) >>> 0 : 0);
+  }
+  objectBase.add(0x14).writeU8(vector.layout_count & 0xff);
+  objectBase.add(0x18).writePointer(layoutBase);
+
+  const equipment = address(0x4af4c0);
+  const equipmentSize = 0x44 * 0x46;
+  Memory.protect(equipment, equipmentSize, 'rw-');
+  equipment.writeByteArray(new Uint8Array(equipmentSize));
+  equipment.add((vector.action_table_index >>> 0) * 0x46 + 0x0e).writeU8(
+      vector.unit_reach & 0xff);
 
   identityBase = Memory.alloc(4);
   identityBase.writeU32((vector.value_b + 1) >>> 0);
@@ -196,9 +299,15 @@ function snapshot(vector) {
   drawItemBase.add(0x18).writeU32(vector.hdc >>> 0);
 
   let previousVtable = null;
-  if (vector.operation === 0x4670b5) {
+  if (vector.operation === 0x4670b5 || vector.operation === 0x466388) {
     const vtable = Memory.alloc(0x24);
     vtable.add(0x20).writePointer(availability);
+    previousVtable = objectBase.readPointer();
+    objectBase.writePointer(vtable);
+  } else if (vector.operation === 0x4654e1 ||
+             vector.operation === 0x466548) {
+    const vtable = Memory.alloc(0x18);
+    vtable.add(0x14).writePointer(virtualWidth);
     previousVtable = objectBase.readPointer();
     objectBase.writePointer(vtable);
   }
@@ -213,17 +322,34 @@ function snapshot(vector) {
     colorDrawItem(objectBase, drawItemBase);
   } else if (vector.operation === 0x4676ef) {
     refreshImageList(objectBase);
+  } else if (vector.operation === 0x4654e1) {
+    statusColumns(objectBase);
+  } else if (vector.operation === 0x466388) {
+    setReach(objectBase, vector.action_index | 0);
+  } else if (vector.operation === 0x466446) {
+    result = hex32(queryReach(objectBase, vector.action_index | 0));
+  } else if (vector.operation === 0x466548) {
+    refreshColumnsFunction(objectBase);
   } else {
     throw new Error('unknown dialog runtime operation');
   }
   if (previousVtable !== null) objectBase.writePointer(previousVtable);
   return 'name=' + vector.case + ' ret=' + result + ' trace=' + trace +
-      ' object=' + hex32(crc32Masked(objectBase, 0x60, 0x50, 0x54)) +
+      ' object=' + hex32(crc32RuntimeObject(objectBase)) +
       ' item=' + hex32(crc32Masked(drawItemBase, 0x20, 0x20, 0x20));
 }
 
 try {
-  send({rows: vectors.map(snapshot), done: true});
+  send({rows: vectors.map(vector => {
+    try {
+      return snapshot(vector);
+    } catch (error) {
+      throw new Error(vector.case + ': ' + (error.stack || String(error)));
+    }
+  }), done: true});
+} catch (error) {
+  send({error: error.stack || String(error)});
+}
 } catch (error) {
   send({error: error.stack || String(error)});
 }
@@ -231,7 +357,10 @@ try {
 
 FIELDS = ('operation', 'action_index', 'api_result', 'value_a', 'value_b',
           'window', 'object_seed', 'rect_left', 'rect_top', 'rect_right',
-          'rect_bottom', 'item_index', 'selected_result', 'record_byte1', 'hdc')
+          'rect_bottom', 'item_index', 'selected_result', 'record_byte1', 'hdc',
+          'layout_start', 'layout_count', 'width_base', 'availability_value',
+          'action_table_index', 'unit_index', 'unit_reach', 'marker_present',
+          'marker_value')
 
 
 def sha256(path):
@@ -267,14 +396,15 @@ def load_vectors(path):
   }} for row in rows]
 
 
-def run_native(vectors, executable, working_directory):
+def run_native_batch(vectors, executable, working_directory, replace_columns):
   finished = threading.Event()
   payloads = []
   errors = []
 
   def on_message(message, _data):
     if message.get('type') == 'error':
-      errors.append(message.get('stack') or message.get('description', ''))
+      errors.append(message.get('stack') or message.get('stacktrace') or
+                    repr(message))
       finished.set()
     elif message.get('type') == 'send':
       payload = message.get('payload', {})
@@ -287,11 +417,13 @@ def run_native(vectors, executable, working_directory):
   iat = {
       name: find_import_iat(executable, name)
       for name in ('GetDlgItem', 'GetClientRect', 'SendMessageA',
-                   'SetTextColor')
+                   'SetTextColor', 'RedrawWindow')
   }
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
-            .replace('__IAT__', json.dumps(iat, separators=(',', ':'))))
+            .replace('__IAT__', json.dumps(iat, separators=(',', ':')))
+            .replace('__REPLACE_COLUMNS__',
+                     'true' if replace_columns else 'false'))
   device = frida.get_local_device()
   pid = device.spawn([str(executable)], cwd=str(working_directory),
                      stdio='pipe')
@@ -313,6 +445,26 @@ def run_native(vectors, executable, working_directory):
       device.kill(pid)
     except frida.ProcessNotFoundError:
       pass
+
+
+def run_native(vectors, executable, working_directory):
+  groups = (
+      ([row for row in vectors if row['operation'] == 0x466446],
+       True),
+      ([row for row in vectors if row['operation'] == 0x466548],
+       False),
+      ([row for row in vectors if row['operation'] not in (0x466446, 0x466548)],
+       True),
+  )
+  by_case = {}
+  for rows, replace_columns in groups:
+    if not rows:
+      continue
+    native_rows = run_native_batch(rows, executable, working_directory,
+                                   replace_columns)
+    for vector, native_row in zip(rows, native_rows):
+      by_case[vector['case']] = native_row
+  return [by_case[vector['case']] for vector in vectors]
 
 
 def main():
@@ -358,8 +510,9 @@ def main():
         'cxxProbeSha256': sha256(probe),
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
-        'functions': ['0x004659F9', '0x004663F9', '0x004670B5',
-                      '0x004676EF'],
+        'functions': ['0x004654E1', '0x004659F9', '0x00466388',
+                      '0x004663F9', '0x00466446', '0x00466548',
+                      '0x004670B5', '0x004676EF'],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} action dialog runtime snapshots match')
   print('output sha256: ' + output_digest)
