@@ -1,6 +1,7 @@
 #include <caocao/native/action_panel_runtime.hpp>
 
 #include <caocao/native/object_lifecycle.hpp>
+#include <caocao/native/window_control_helpers.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -61,9 +62,12 @@ std::uint32_t __fastcall default_panel_available(void* object, void*) noexcept {
 }
 
 std::uint32_t __fastcall default_current_item(void* object, void*) noexcept {
-  using Entry = std::uint32_t (__fastcall*)(void*, void*) noexcept;
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00464535U))(
-      object, nullptr);
+  return find_action_panel_selected_item_464535(object, nullptr);
+}
+
+std::uint32_t __fastcall default_item_count(void* object, void*) noexcept {
+  return static_cast<std::uint32_t>(
+      notify_window_control_1004_41c3c0(object));
 }
 
 void* __stdcall default_get_capture() noexcept {
@@ -242,6 +246,7 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_send_message,
     &default_panel_available,
     &default_current_item,
+    &default_item_count,
     &default_get_capture,
     &default_release_capture,
     &default_set_capture,
@@ -285,6 +290,21 @@ ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept {
 
 void reset_action_panel_runtime_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+std::uint32_t __fastcall find_action_panel_selected_item_464535(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  std::uint32_t item = 0;
+  while (static_cast<std::int32_t>(item) <
+             static_cast<std::int32_t>(hooks.item_count(object, nullptr)) &&
+         hooks.send_message(field_pointer(object, kControlWindowOffset),
+                            0x102cU, static_cast<std::uintptr_t>(item), 2) !=
+             2) {
+    ++item;
+  }
+  if (item == hooks.item_count(object, nullptr)) item = 0xffffffffU;
+  return item;
 }
 
 void __fastcall reset_action_panel_state_464fef(void* object, void*) noexcept {
@@ -539,7 +559,7 @@ std::intptr_t __fastcall query_action_panel_item_count_46400e(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   void* const control = field_pointer(object, kControlWindowOffset);
-  if (hooks.send_message(control, 0x1004U, 0, 0) == 0) return 0;
+  if (hooks.item_count(object, nullptr) == 0U) return 0;
   return hooks.send_message(control, 0x1027U, 0, 0);
 }
 

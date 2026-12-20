@@ -2498,11 +2498,14 @@ fixed action-panel objects, `0x00464A44` covers the origin-child attach gate and
 `0x0046400E` covers the conditional control-count query; `0x00464239` covers the
 rectangle branches, repeated secondary-window lookup and cached-height update.
 `0x004649AF` covers the visible-row interval and signed absolute-parity color
-selection. Disassembly corrected two
+selection. `0x00464535` re-queries the control result before every item probe
+and once after the loop, stops only on a `0x102C` result of exactly two, and
+returns `-1` only when the final WPARAM equals the newly queried count.
+Disassembly corrected two
 Ghidra ambiguities: the
 captured-control function reads the current item through vtable `+0x10`, not by
 calling `0x00464535`, and the pointer function's `and eax,0xFFFF` is compared
-against 32-bit `-1`, so its first guard is unreachable. Sixty-four snapshots
+against 32-bit `-1`, so its first guard is unreachable. Seventy snapshots
 compare every state write, message field, vtable call, capture operation and
 return value. Run it with:
 
@@ -2514,5 +2517,5 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 64 snapshots with output SHA-256
-`fc11731ca6474bf896e5b7fe0a5bfe100aa2b78bb81c5108efb302a60f6d329f`.
+The suite passes all 70 snapshots with output SHA-256
+`16d902a93ee0d3f714183de2bef602a0c67a203013ae3e3bde4702ca8721ae37`.

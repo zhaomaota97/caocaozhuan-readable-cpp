@@ -137,6 +137,13 @@ const setFocus = new NativeCallback(window => {
 }, "pointer", ["pointer"], "stdcall");
 
 const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
+  if (message === 0x102c && current.function === 0x00464535) {
+    const index = wparam.toUInt32() & 31;
+    const result = ((current.value0 >>> index) & 1) === 1 ? 2 : current.value1;
+    event('m' + hex32(window.toUInt32()) + ':' + hex32(wparam.toUInt32()) +
+          ':' + hex32(lparam.toUInt32()) + ':' + hex32(result) + '/');
+    return result;
+  }
   if (message === 0x1030) {
     event("m30:" + hex32(window.toUInt32()) + ":" +
           hex32(wparam.add(4).readU32()) + ":" +
@@ -316,13 +323,18 @@ const endSuppressedLayout = new NativeCallback((object, argument) => {
   event("end:" + objectLabel(object) + ":" + hex32(argument) + "/");
 }, "void", ["pointer", "uint"], "thiscall");
 
-keepAlive.push(freeBlock, panelAvailable, currentItem, getCapture,
+const itemCount = new NativeCallback(object => {
+  event('q' + hex32(current.query_result) + '/');
+  return current.query_result >>> 0;
+}, 'uint', ['pointer'], 'thiscall');
+
+keepAlive.push(freeBlock, panelAvailable, currentItem, itemCount, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
                virtual38, virtual40);
 
 Interceptor.replace(address(0x00481020), freeBlock);
 Interceptor.replace(address(0x00463ecd), panelAvailable);
-Interceptor.replace(address(0x00464535), currentItem);
+Interceptor.replace(address(0x0041c3c0), itemCount);
 replaceIat("SendMessageA", sendMessage);
 replaceIat("GetCapture", getCapture);
 replaceIat("ReleaseCapture", releaseCapture);
@@ -348,6 +360,8 @@ const updateItem = new NativeFunction(
     address(0x00464e1f), "void", ["pointer", "int"], "thiscall");
 const selectCurrent = new NativeFunction(
     address(0x00464f8e), "void", ["pointer"], "thiscall");
+const selectedItem = new NativeFunction(
+    address(0x00464535), 'uint', ['pointer'], 'thiscall');
 const validateCapture = new NativeFunction(
     address(0x00465225), "uint", ["pointer"], "thiscall");
 const handlePointer = new NativeFunction(
@@ -371,7 +385,7 @@ const layoutRectangle = new NativeFunction(
     address(0x00464239), "int", ["pointer", "pointer"], "thiscall");
 const drawRows = new NativeFunction(
     address(0x004649af), "void", ["pointer", "pointer"], "thiscall");
-keepAlive.push(resetState, updateItem, selectCurrent, validateCapture,
+keepAlive.push(resetState, updateItem, selectCurrent, selectedItem, validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
                destroyFixedObjects, attachChildAtOrigin, queryItemCount,
                layoutRectangle, drawRows);
@@ -435,6 +449,8 @@ const rows = vectors.map(vector => {
       updateItem(object, vector.item_index | 0);
     } else if (vector.function === 0x00464f8e) {
       selectCurrent(object);
+    } else if (vector.function === 0x00464535) {
+      result = selectedItem(object);
     } else if (vector.function === 0x00465225) {
       result = validateCapture(object);
     } else if (vector.function === 0x00464e90) {
@@ -582,7 +598,8 @@ def main():
       "totalVectorCount": len(vectors),
       "comparableVectorCount": len(vectors),
       "outputSha256": output_digest,
-      "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225",
+      "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00464535",
+                    "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
                     "0x004651F7", "0x00464994", "0x00464A44",
                     "0x0046400E", "0x00464239", "0x004649AF"],

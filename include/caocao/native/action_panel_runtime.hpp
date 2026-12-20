@@ -12,6 +12,8 @@ using ActionPanelRuntimeAvailabilityEntry =
     std::uint32_t (__fastcall*)(void* object, void* unused_edx) noexcept;
 using ActionPanelRuntimeCurrentItemEntry =
     std::uint32_t (__fastcall*)(void* object, void* unused_edx) noexcept;
+using ActionPanelRuntimeItemCountEntry =
+    std::uint32_t (__fastcall*)(void* object, void* unused_edx) noexcept;
 using ActionPanelRuntimeCaptureEntry = void* (__stdcall*)() noexcept;
 using ActionPanelRuntimeReleaseCaptureEntry = std::int32_t (__stdcall*)() noexcept;
 using ActionPanelRuntimeSetCaptureEntry =
@@ -73,6 +75,7 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeSendMessageEntry send_message;
   ActionPanelRuntimeAvailabilityEntry panel_available;
   ActionPanelRuntimeCurrentItemEntry current_item;
+  ActionPanelRuntimeItemCountEntry item_count;
   ActionPanelRuntimeCaptureEntry get_capture;
   ActionPanelRuntimeReleaseCaptureEntry release_capture;
   ActionPanelRuntimeSetCaptureEntry set_capture;
@@ -108,6 +111,12 @@ struct ActionPanelRuntimeDependencies {
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
 void reset_action_panel_runtime_dependencies() noexcept;
+
+// Native function 0x00464535. Re-query the control result before each item
+// probe, stop only when message 0x102C returns exactly two, query the count once
+// more and return -1 when the final WPARAM equals that count.
+std::uint32_t __fastcall find_action_panel_selected_item_464535(
+    void* object, void*) noexcept;
 
 // Native function 0x00464FEF. Clear the dialog and control handles, byte 0x14,
 // the item array and capture-related state, releasing the array first when set.

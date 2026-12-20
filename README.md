@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand four hundred seventeen of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,618
+One thousand four hundred twenty-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,608
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -142,8 +142,8 @@ every notification code, notification routing rejection, all three owner-draw
 messages, activation, refresh and message-range boundaries. Output SHA-256 is
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-Thirteen adjacent action-panel runtime functions are now differential-verified:
-`0x00464FEF`, `0x00464E1F`, `0x00464F8E`, `0x00465225`, `0x00464E90`,
+Fourteen adjacent action-panel runtime functions are now differential-verified:
+`0x00464FEF`, `0x00464E1F`, `0x00464535`, `0x00464F8E`, `0x00465225`, `0x00464E90`,
 `0x004652B9`, the `0x00465053` input dispatcher, the `0x004651F7` paint entry,
 the `0x00464994` fixed-object destructor, the `0x00464A44` child attach path and
 the `0x0046400E` conditional count query, plus the `0x00464239` rectangle layout
@@ -161,10 +161,12 @@ palette-then-draw path; `0x00464994` verifies fixed-object destruction and
 `0x00464A44` verifies the origin-child attach gates; `0x0046400E` verifies the
 conditional control-count query and `0x00464239` verifies rectangle layout,
 repeated secondary-window lookup and cached-height updates. `0x004649AF`
-verifies the visible-row interval and signed parity color selection. Sixty-four snapshots compare all state writes, message
+verifies the visible-row interval and signed parity color selection. `0x00464535`
+re-queries the control result before every `0x102C` item probe and once after the
+loop, with the final 32-bit equality producing the `-1` sentinel. Seventy snapshots compare all state writes, message
 arguments, request fields, vtable calls, capture operations and return values
 with output SHA-256
-`fc11731ca6474bf896e5b7fe0a5bfe100aa2b78bb81c5108efb302a60f6d329f`.
+`16d902a93ee0d3f714183de2bef602a0c67a203013ae3e3bde4702ca8721ae37`.
 
 The action-area batch verifies `0x0045ADE5`. It traverses a byte-coordinate
 rectangle with X varying fastest, asks the verified occupant lookup for each

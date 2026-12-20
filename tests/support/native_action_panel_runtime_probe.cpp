@@ -108,9 +108,16 @@ std::uint32_t __fastcall panel_available(void*, void*) noexcept {
   return current->availability;
 }
 
-std::uint32_t __fastcall current_item(void*, void*) noexcept {
-  events += "c:" + hex32(current->current_item) + "/";
-  return current->current_item;
+std::uint32_t __fastcall current_item(void* object, void*) noexcept {
+  return caocao::native::find_action_panel_selected_item_464535(object,
+                                                                nullptr);
+}
+
+std::uint32_t __fastcall item_count(void*, void*) noexcept {
+  events += 'q';
+  events += hex32(current->query_result);
+  events += '/';
+  return current->query_result;
 }
 
 void* __stdcall get_capture() noexcept {
@@ -185,6 +192,21 @@ std::uint32_t virtual_10(void* object) noexcept {
 std::intptr_t __stdcall send_message(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
+  if (message == 0x102cU && current->function == 0x00464535U) {
+    const auto index = static_cast<std::uint32_t>(wparam) & 31U;
+    const std::uint32_t result =
+        ((current->values[0] >> index) & 1U) != 0U ? 2U : current->values[1];
+    events += 'm';
+    events += hex32(pointer_value(window));
+    events += ':';
+    events += hex32(static_cast<std::uint32_t>(wparam));
+    events += ':';
+    events += hex32(static_cast<std::uint32_t>(lparam));
+    events += ':';
+    events += hex32(result);
+    events += '/';
+    return result;
+  }
   if (message == 0x1030U) {
     const auto* request = reinterpret_cast<const std::uint32_t*>(wparam);
     events += "m30:" + hex32(pointer_value(window)) + ":" +
@@ -398,6 +420,7 @@ void install_hooks() noexcept {
   hooks.send_message = &send_message;
   hooks.panel_available = &panel_available;
   hooks.current_item = &current_item;
+  hooks.item_count = &item_count;
   hooks.get_capture = &get_capture;
   hooks.release_capture = &release_capture;
   hooks.set_capture = &set_capture;
@@ -470,6 +493,9 @@ std::string run(const Vector& vector) {
         object.data(), nullptr, static_cast<std::int32_t>(vector.item_index));
   } else if (vector.function == 0x00464f8eU) {
     caocao::native::select_action_panel_current_item_464f8e(
+        object.data(), nullptr);
+  } else if (vector.function == 0x00464535U) {
+    result = caocao::native::find_action_panel_selected_item_464535(
         object.data(), nullptr);
   } else if (vector.function == 0x00465225U) {
     result = caocao::native::validate_action_panel_capture_465225(
