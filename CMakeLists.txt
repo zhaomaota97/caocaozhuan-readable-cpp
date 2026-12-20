@@ -118,6 +118,7 @@ add_library(caocao_core
   src/native/window_layout.cpp
   src/native/window_state.cpp
   src/native/window_transition.cpp
+  src/native/window_child_handlers.cpp
   src/native/window_control_helpers.cpp
   src/native/window_frame.cpp
   src/native/window_scrollbar.cpp
@@ -1036,6 +1037,18 @@ if(BUILD_TESTING)
   add_executable(action_dialog_predicates_probe
     tests/support/action_dialog_predicates_probe.cpp)
   target_link_libraries(action_dialog_predicates_probe PRIVATE caocao_core)
+
+  add_executable(window_child_handlers_test
+    tests/window_child_handlers_test.cpp)
+  target_link_libraries(window_child_handlers_test PRIVATE caocao_core)
+  target_compile_definitions(window_child_handlers_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_child_handlers
+    COMMAND window_child_handlers_test)
+
+  add_executable(window_child_handlers_probe
+    tests/support/window_child_handlers_probe.cpp)
+  target_link_libraries(window_child_handlers_probe PRIVATE caocao_core)
 
   add_executable(action_list_test tests/action_list_test.cpp)
   target_link_libraries(action_list_test PRIVATE caocao_core)

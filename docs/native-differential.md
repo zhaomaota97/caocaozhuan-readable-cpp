@@ -2656,3 +2656,24 @@ python tools\run_action_dialog_predicates_differential.py `
 
 The suite passes all eleven snapshots with output SHA-256
 `25044e874ad37afd2d7b44db8b5eb6736452985a17b465db1e4e2e30c8fce4d0`.
+
+The window-child-handlers suite verifies `0x004629DF`, `0x00462A0C`,
+`0x00462AF9` and `0x00462F3D`. Native execution keeps each shipped call order
+and virtual-slot dispatch while replacing only the three Win32 boundaries, the
+child painter and the test virtual method. Eight snapshots cover normal and
+high-bit message forwarding, the exact five-argument paint call, child and null
+detach paths, destroy-time detach-before-dispatch, null and non-null child
+handles, and a non-destroy passthrough message. Traces compare API arguments,
+call order, child state observed by the virtual method, return values and every
+object byte except the vtable pointer. Run it with:
+
+```powershell
+python tools\run_window_child_handlers_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\window_child_handlers_probe.exe `
+  --output verification\window-child-handlers.json
+```
+
+The suite passes all eight snapshots with output SHA-256
+`7c476b1cb1f1d153f15453a47b2ed3c1b8c318330ed3ed0adfa6ea4d928b8dda`.

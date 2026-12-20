@@ -1467,3 +1467,7 @@ address	state	source	behaviour
 0x004654E1	differential-verified	src/native/action_dialog_runtime.cpp	Publish the three combat-status columns with native labels and styles, relayout once after the loop, then install the image list from global 0x00492E0C through message 0x1003
 0x004653A9	differential-verified	src/native/action_dialog_predicates.cpp	Compare two signed values directly in mode zero, or subtract the zero-extended 0x0F or 0x0E byte fields of two 0x46-byte action-state records for modes one and two
 0x00467146	differential-verified	src/native/action_dialog_predicates.cpp	Reject negative actions; otherwise return zero only when the lookup record dword at +0x04 is zero and its first-byte condition record reports native state band three
+0x004629DF	differential-verified	src/native/window_child_handlers.cpp	Forward a child-window message through the previous window procedure at +0x04 with the attached window at +0x08 and preserve the returned LRESULT
+0x00462A0C	differential-verified	src/native/window_child_handlers.cpp	Paint the attached window at +0x08 through the five-argument native child painter with the supplied DC, two null rectangles and flags one
+0x00462AF9	differential-verified	src/native/window_child_handlers.cpp	Hide the child window at +0x0C, clear its parent and then clear the stored child handle
+0x00462F3D	differential-verified	src/native/window_child_handlers.cpp	Detach the child first for message two, then dispatch the message through virtual slot +0x04 and return the virtual result
