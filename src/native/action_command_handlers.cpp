@@ -1,5 +1,6 @@
 #include <caocao/native/action_command_handlers.hpp>
 
+#include <caocao/native/action_search.hpp>
 #include <caocao/native/dialog_text.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -7,6 +8,7 @@
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/status_records.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -50,6 +52,27 @@ void __cdecl default_reset_status_objects() noexcept {
   reset_game_status_objects_426bd5();
 }
 
+std::uint32_t __cdecl default_search_actions(
+    std::uint32_t first, std::uint32_t second,
+    std::int32_t direct) noexcept {
+  return action_search_45afca(first, second, direct);
+}
+
+std::uint8_t __cdecl default_target_matches(
+    std::uint32_t selector, std::uint8_t x,
+    std::uint8_t y) noexcept {
+  return action_target_match_45b371(selector, x, y);
+}
+
+std::uint32_t __cdecl default_configure_status(
+    std::uint16_t identifier, std::uint16_t first,
+    std::uint16_t second) noexcept {
+  return configure_status_record_428b87(
+      static_cast<std::int16_t>(identifier),
+      static_cast<std::int16_t>(first),
+      static_cast<std::int16_t>(second));
+}
+
 constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_parse,
     &default_mode_is_three,
@@ -59,6 +82,9 @@ constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_wait_delay,
     &default_store_indexed_dword,
     &default_reset_status_objects,
+    &default_search_actions,
+    &default_target_matches,
+    &default_configure_status,
 };
 
 ActionCommandHandlerDependencies dependencies = kDefaultDependencies;
@@ -162,6 +188,50 @@ std::uint32_t __cdecl compare_sequence_indexed_value_4119e7(
              : 0U;
 }
 
+std::uint32_t __cdecl sequence_action_search_411a54(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto first = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(first) == 0x8000U) return 5U;
+  const auto second = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(second) == 0x8000U) return 5U;
+  const auto direct = hooks.parse(packed_command, nullptr, 0x26U);
+  if (static_cast<std::uint16_t>(direct) == 0x8000U) return 5U;
+
+  const auto first_unit = static_cast<std::uint16_t>(first);
+  const auto second_unit = static_cast<std::uint16_t>(second);
+  if (first_unit == 0xffffU || second_unit == 0xffffU) return 0U;
+  if (global_byte_4ac63c_equals_3_40b922() == 0U) return 0U;
+
+  const auto direct_match = static_cast<std::int32_t>(
+      static_cast<std::uint16_t>(direct) == 0xffffU
+          ? 0U
+          : static_cast<std::uint16_t>(direct));
+  return hooks.search_actions(first_unit, second_unit, direct_match) != 0U
+             ? 1U
+             : 0U;
+}
+
+std::uint32_t __cdecl sequence_action_target_match_411b50(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto selector = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(selector) == 0x8000U) return 5U;
+  const auto x = hooks.parse(packed_command, nullptr, 4U);
+  if (x == 0x80000000U) return 5U;
+  const auto y = hooks.parse(packed_command, nullptr, 4U);
+  if (y == 0x80000000U) return 5U;
+  if (global_byte_4ac63c_equals_3_40b922() == 0U) return 0U;
+
+  const auto value = static_cast<std::uint16_t>(selector);
+  if (value > 0x200U && (value < 0x400U || value > 0x402U)) return 0U;
+  return hooks.target_matches(
+             value, static_cast<std::uint8_t>(x),
+             static_cast<std::uint8_t>(y)) != 0U
+             ? 1U
+             : 0U;
+}
+
 std::uint32_t __cdecl compare_sequence_command_dword_411fa5(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();
@@ -203,6 +273,39 @@ std::uint32_t __cdecl store_sequence_command_dword_414361(
   const auto value = hooks.parse(packed_command, nullptr, 0x36U);
   if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
   store_u32_418518(packed_command, static_cast<std::uint16_t>(value));
+  return 1U;
+}
+
+std::uint32_t __cdecl configure_status_position_4134c9(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto identifier = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(identifier) == 0x8000U) return 5U;
+  const auto x = hooks.parse(packed_command, nullptr, 0x0dU);
+  if (static_cast<std::uint16_t>(x) == 0x8000U) return 5U;
+  const auto y = hooks.parse(packed_command, nullptr, 0x2bU);
+  if (static_cast<std::uint16_t>(y) == 0x8000U) return 5U;
+
+  const auto tagged = static_cast<std::uint16_t>(
+      static_cast<std::uint16_t>(identifier) | 0x1000U);
+  (void)hooks.configure_status(
+      tagged, static_cast<std::uint16_t>(x),
+      static_cast<std::uint16_t>(y));
+  return 1U;
+}
+
+std::uint32_t __cdecl configure_status_position_without_y_413567(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto identifier = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(identifier) == 0x8000U) return 5U;
+  const auto x = hooks.parse(packed_command, nullptr, 0x0dU);
+  if (static_cast<std::uint16_t>(x) == 0x8000U) return 5U;
+
+  const auto tagged = static_cast<std::uint16_t>(
+      static_cast<std::uint16_t>(identifier) | 0x1000U);
+  (void)hooks.configure_status(
+      tagged, static_cast<std::uint16_t>(x), 0xffffU);
   return 1U;
 }
 

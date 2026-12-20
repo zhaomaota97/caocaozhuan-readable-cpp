@@ -13,6 +13,14 @@ using ActionCommandDelayEntry = void(__cdecl*)(std::uint32_t amount) noexcept;
 using ActionCommandIndexedStoreEntry = void(*)(
     void* object, std::uint32_t index, std::uint32_t value) noexcept;
 using ActionCommandStatusResetEntry = void(__cdecl*)() noexcept;
+using ActionCommandActionSearchEntry = std::uint32_t(__cdecl*)(
+    std::uint32_t first, std::uint32_t second,
+    std::int32_t direct) noexcept;
+using ActionCommandTargetMatchEntry = std::uint8_t(__cdecl*)(
+    std::uint32_t selector, std::uint8_t x, std::uint8_t y) noexcept;
+using ActionCommandStatusConfigureEntry = std::uint32_t(__cdecl*)(
+    std::uint16_t identifier, std::uint16_t first,
+    std::uint16_t second) noexcept;
 
 struct ActionCommandHandlerDependencies {
   ActionCommandParserEntry parse;
@@ -23,6 +31,9 @@ struct ActionCommandHandlerDependencies {
   ActionCommandDelayEntry wait_delay;
   ActionCommandIndexedStoreEntry store_indexed_dword;
   ActionCommandStatusResetEntry reset_status_objects;
+  ActionCommandActionSearchEntry search_actions;
+  ActionCommandTargetMatchEntry target_matches;
+  ActionCommandStatusConfigureEntry configure_status;
 };
 
 ActionCommandHandlerDependencies&
@@ -45,6 +56,14 @@ std::uint32_t __cdecl compare_sequence_global_value_4118d4(
 std::uint32_t __cdecl compare_sequence_indexed_value_4119e7(
     void* packed_command) noexcept;
 
+// Native function 0x00411A54.
+std::uint32_t __cdecl sequence_action_search_411a54(
+    void* packed_command) noexcept;
+
+// Native function 0x00411B50.
+std::uint32_t __cdecl sequence_action_target_match_411b50(
+    void* packed_command) noexcept;
+
 // Native function 0x00411FA5.
 std::uint32_t __cdecl compare_sequence_command_dword_411fa5(
     void* packed_command) noexcept;
@@ -62,6 +81,14 @@ std::uint32_t __cdecl apply_sequence_dialog_word_41431e(
 
 // Native function 0x00414361.
 std::uint32_t __cdecl store_sequence_command_dword_414361(
+    void* packed_command) noexcept;
+
+// Native function 0x004134C9.
+std::uint32_t __cdecl configure_status_position_4134c9(
+    void* packed_command) noexcept;
+
+// Native function 0x00413567.
+std::uint32_t __cdecl configure_status_position_without_y_413567(
     void* packed_command) noexcept;
 
 // Native function 0x00414EC4.

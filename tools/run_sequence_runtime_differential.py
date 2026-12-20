@@ -136,6 +136,9 @@ function runVector() {
     virtual10Result: vector.mode,
     virtualCResult: vector.setup === 1 ? 1 : 0,
     areaCalls: [],
+    searches: [],
+    targets: [],
+    statuses: [],
   };
 
   const freeCallback = new NativeCallback(block => {
@@ -168,6 +171,20 @@ function runVector() {
         return vector.ddePresent;
       }, 'uint8', ['uint32', 'uint32', 'uint32', 'uint32', 'uint32',
                    'uint32'], 'mscdecl');
+  const searchCallback = new NativeCallback((first, second, direct) => {
+    state.searches.push([first >>> 0, second >>> 0, direct >>> 0]);
+    return vector.secondResult >>> 0;
+  }, 'uint32', ['uint32', 'uint32', 'int32'], 'mscdecl');
+  const targetCallback = new NativeCallback((selector, x, y) => {
+    state.targets.push([selector >>> 0, x & 0xFF, y & 0xFF]);
+    return vector.secondResult & 0xFF;
+  }, 'uint8', ['uint32', 'uint8', 'uint8'], 'mscdecl');
+  const statusConfigureCallback = new NativeCallback(
+      (identifier, first, second) => {
+        state.statuses.push([identifier & 0xFFFF, first & 0xFFFF,
+                             second & 0xFFFF]);
+        return 0;
+      }, 'uint32', ['uint16', 'uint16', 'uint16'], 'mscdecl');
   const occupantCallback = new NativeCallback(coordinates => {
     const x = coordinates.readU8();
     const y = coordinates.add(1).readU8();
@@ -181,7 +198,8 @@ function runVector() {
   }, 'uint8', ['pointer'], 'mscdecl');
   keepAlive.push(freeCallback, virtual8Callback, virtualCCallback,
                  virtual10Callback, ddeCallback, areaCounterCallback,
-                 occupantCallback);
+                 occupantCallback, searchCallback, targetCallback,
+                 statusConfigureCallback);
 
   Interceptor.replace(moduleBase.add(0x81020), freeCallback);
   Interceptor.replace(moduleBase.add(0x7C74E), ddeCallback);
@@ -190,6 +208,15 @@ function runVector() {
   }
   if (vector.address === 0x44C8E6) {
     Interceptor.replace(moduleBase.add(0x35884), occupantCallback);
+  }
+  if (vector.address === 0x411A54) {
+    Interceptor.replace(moduleBase.add(0x5AFCA), searchCallback);
+  }
+  if (vector.address === 0x411B50) {
+    Interceptor.replace(moduleBase.add(0x5B371), targetCallback);
+  }
+  if (vector.address === 0x4134C9 || vector.address === 0x413567) {
+    Interceptor.replace(moduleBase.add(0x28B87), statusConfigureCallback);
   }
   moduleBase.add(0x92F88).writePointer(
       vector.ddePresent ? ptr('0x12345678') : ptr(0));
@@ -373,7 +400,37 @@ function runVector() {
     object.add(0x2038).writeU32(vector.secondResult);
     object.add(0x38).writeU32(vector.secondResult);
     returned = invokeCdecl1(
-        object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;  } else if (vector.address === 0x44C8E6) {
+        object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else if (vector.address === 0x411A54 ||
+             vector.address === 0x411B50 ||
+             vector.address === 0x4134C9 ||
+             vector.address === 0x413567) {
+    record.add(0x40).writeU16(vector.setup === 0 ? 2 : vector.setup);
+    record.add(0x42).writeU16(vector.version & 0xFFFF);
+    if (vector.address === 0x411A54) {
+      record.add(0x44).writeU16(2);
+      record.add(0x46).writeU16(vector.mode & 0xFFFF);
+      record.add(0x48).writeU16(0x26);
+      record.add(0x4A).writeU16(vector.ddePresent & 0xFFFF);
+    } else if (vector.address === 0x411B50) {
+      record.add(0x44).writeU16(4);
+      record.add(0x46).writeU32(vector.mode);
+      record.add(0x4A).writeU16(4);
+      record.add(0x4C).writeU32(vector.ddePresent);
+    } else if (vector.address === 0x4134C9) {
+      record.add(0x44).writeU16(0x0D);
+      record.add(0x46).writeU16(vector.mode & 0xFFFF);
+      record.add(0x48).writeU16(0x2B);
+      record.add(0x4A).writeU16(vector.ddePresent & 0xFFFF);
+    } else {
+      record.add(0x44).writeU16(0x0D);
+      record.add(0x46).writeU16(vector.mode & 0xFFFF);
+    }
+    moduleBase.add(0xAC63C).writeU8(vector.firstResult & 0xFF);
+    object.add(0x0C).writeU32(recordBase + 0x40);
+    returned = invokeCdecl1(
+        object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else if (vector.address === 0x44C8E6) {
     moduleBase.add(0xB2C50).writeByteArray(new Uint8Array(0x73 * 0x24));
     for (let index = 0; index < 7; index++) {
       const unit = moduleBase.add(0xB2C50 + index * 0x24);
@@ -470,6 +527,13 @@ function runVector() {
     if (index !== 0) areaText += ',';
     areaText += state.areaCalls[index].map(hex8).join(':');
   }
+  let handlerText = ';handlers=[S';
+  for (const call of state.searches) handlerText += ':' + call.map(hex8).join(':');
+  handlerText += ';T';
+  for (const call of state.targets) handlerText += ':' + call.map(hex8).join(':');
+  handlerText += ';C';
+  for (const call of state.statuses) handlerText += ':' + call.map(hex8).join(':');
+  handlerText += ']';
   return vector.caseName + '\t' + hex8(vector.address) + '\t' +
       hex8(returned) + '\treturn=' + hex8(returned) +
       ';flag=' + hex8(object.add(0x34).readU32()) +
@@ -489,7 +553,8 @@ function runVector() {
       ';field203c=' + hex8(object.add(0x203C).readU32()) +
       ';global772=' + hex8(moduleBase.add(0xB0772).readU16()) +
       ';freed=[' + freedText + '];dde=[' + ddeText + ']' +
-      ';virtual_calls=' + state.virtualIndex + ';area=[' + areaText + ']';
+      ';virtual_calls=' + state.virtualIndex + ';area=[' + areaText + ']' +
+      handlerText;
 }
 
 setImmediate(() => {
@@ -634,7 +699,8 @@ def main():
             '0x004100A1', '0x00410273', '0x004105A8', '0x0041084E',
             '0x004109EF', '0x004112E9', '0x0041149D', '0x00411652',
             '0x004116EE', '0x004117A1', '0x004118D4', '0x004119E7',
-            '0x00411FA5', '0x00411FDC',
+            '0x00411A54', '0x00411B50', '0x00411FA5', '0x00411FDC',
+            '0x004134C9', '0x00413567',
             '0x004142B2', '0x0041431E', '0x00414361', '0x0044C8E6'
         ],
     }

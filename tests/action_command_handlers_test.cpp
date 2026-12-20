@@ -29,6 +29,12 @@ struct Trace {
   std::vector<std::pair<std::uint32_t, std::uint32_t>> indexed;
   std::uint32_t delayed = 0;
   std::uint32_t resets = 0;
+  std::uint32_t search_result = 0;
+  std::vector<std::array<std::uint32_t, 3>> searches;
+  std::uint8_t target_result = 0;
+  std::vector<std::array<std::uint32_t, 3>> targets;
+  std::uint32_t status_result = 0;
+  std::vector<std::array<std::uint32_t, 3>> statuses;
 };
 
 Trace trace;
@@ -67,6 +73,28 @@ void indexed_entry(void*, std::uint32_t index,
 
 void __cdecl reset_entry() noexcept { ++trace.resets; }
 
+std::uint32_t __cdecl search_entry(
+    std::uint32_t first, std::uint32_t second,
+    std::int32_t direct) noexcept {
+  trace.searches.push_back({first, second,
+                            static_cast<std::uint32_t>(direct)});
+  return trace.search_result;
+}
+
+std::uint8_t __cdecl target_entry(
+    std::uint32_t selector, std::uint8_t x,
+    std::uint8_t y) noexcept {
+  trace.targets.push_back({selector, x, y});
+  return trace.target_result;
+}
+
+std::uint32_t __cdecl status_entry(
+    std::uint16_t identifier, std::uint16_t first,
+    std::uint16_t second) noexcept {
+  trace.statuses.push_back({identifier, first, second});
+  return trace.status_result;
+}
+
 void install_trace() {
   trace = {};
   auto& hooks = caocao::native::action_command_handler_dependencies();
@@ -78,6 +106,9 @@ void install_trace() {
   hooks.wait_delay = &delay_entry;
   hooks.store_indexed_dword = &indexed_entry;
   hooks.reset_status_objects = &reset_entry;
+  hooks.search_actions = &search_entry;
+  hooks.target_matches = &target_entry;
+  hooks.configure_status = &status_entry;
 }
 
 }  // namespace
@@ -362,6 +393,68 @@ int main() {
   check(compare_sequence_indexed_value_4119e7(indexed_object.data()) == 0U);
   trace.parsed_value = 0x8000U;
   check(compare_sequence_indexed_value_4119e7(indexed_object.data()) == 5U);
+  trace.parsed_values = {5U, 6U, 0U};
+  trace.parsed_index = 0;
+  trace.search_result = 7U;
+  set_differential_global_value(0x004ac63cU, 3U);
+  check(sequence_action_search_411a54(object.data()) == 1U);
+  check(trace.searches.size() == 1U);
+  check(trace.searches[0] == std::array<std::uint32_t, 3>{5U, 6U, 0U});
+  trace.parsed_values = {5U, 6U, 0xffffU};
+  trace.parsed_index = 0;
+  trace.searches.clear();
+  check(sequence_action_search_411a54(object.data()) == 1U);
+  check(trace.searches[0] == std::array<std::uint32_t, 3>{5U, 6U, 0U});
+  set_differential_global_value(0x004ac63cU, 2U);
+  trace.parsed_values = {5U, 6U, 0U};
+  trace.parsed_index = 0;
+  trace.searches.clear();
+  check(sequence_action_search_411a54(object.data()) == 0U);
+  check(trace.searches.empty());
+  set_differential_global_value(0x004ac63cU, 3U);
+  trace.parsed_values = {0xffffU, 6U, 0U};
+  trace.parsed_index = 0;
+  check(sequence_action_search_411a54(object.data()) == 0U);
+  trace.parsed_values = {5U, 0x8000U};
+  trace.parsed_index = 0;
+  check(sequence_action_search_411a54(object.data()) == 5U);
+
+  trace.parsed_values = {0x200U, 0x1234U, 0x5678U};
+  trace.parsed_index = 0;
+  trace.target_result = 1U;
+  check(sequence_action_target_match_411b50(object.data()) == 1U);
+  check(trace.targets.size() == 1U);
+  check(trace.targets[0] ==
+        std::array<std::uint32_t, 3>{0x200U, 0x34U, 0x78U});
+  trace.parsed_values = {0x201U, 0U, 0U};
+  trace.parsed_index = 0;
+  trace.targets.clear();
+  check(sequence_action_target_match_411b50(object.data()) == 0U);
+  check(trace.targets.empty());
+  trace.parsed_values = {0x400U, 0U, 0U};
+  trace.parsed_index = 0;
+  check(sequence_action_target_match_411b50(object.data()) == 1U);
+  trace.parsed_values = {0x403U, 0U, 0U};
+  trace.parsed_index = 0;
+  check(sequence_action_target_match_411b50(object.data()) == 0U);
+  trace.parsed_values = {0x200U, 0x80000000U};
+  trace.parsed_index = 0;
+  check(sequence_action_target_match_411b50(object.data()) == 5U);
+
+  trace.parsed_values = {0x2345U, 0x1234U, 0xabcdU};
+  trace.parsed_index = 0;
+  check(configure_status_position_4134c9(object.data()) == 1U);
+  check(trace.statuses.size() == 1U);
+  check(trace.statuses[0] ==
+        std::array<std::uint32_t, 3>{0x3345, 0x1234, 0xabcd});
+  trace.parsed_values = {0x0123U, 0xfffeU};
+  trace.parsed_index = 0;
+  check(configure_status_position_without_y_413567(object.data()) == 1U);
+  check(trace.statuses.back() ==
+        std::array<std::uint32_t, 3>{0x1123, 0xfffe, 0xffff});
+  trace.parsed_values = {0x8000U};
+  trace.parsed_index = 0;
+  check(configure_status_position_4134c9(object.data()) == 5U);
   reset_action_command_handler_dependencies();
   std::cout << "action command handlers: ok\n";
   return 0;

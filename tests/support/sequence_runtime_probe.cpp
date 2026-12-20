@@ -42,6 +42,12 @@ struct FakeRuntime {
   std::uint32_t dde_present = 0;
   std::uint8_t area_count_result = 0;
   std::vector<std::array<std::uint32_t, 6>> area_calls;
+  std::uint32_t search_result = 0;
+  std::vector<std::array<std::uint32_t, 3>> search_calls;
+  std::uint8_t target_result = 0;
+  std::vector<std::array<std::uint32_t, 3>> target_calls;
+  std::uint32_t status_result = 0;
+  std::vector<std::array<std::uint32_t, 3>> status_calls;
 };
 
 FakeRuntime fake;
@@ -84,6 +90,36 @@ std::uint8_t __cdecl count_area(
       {selector & 0xffU, filter & 0xffU, x_begin & 0xffU, y_begin & 0xffU,
        x_end & 0xffU, y_end & 0xffU});
   return fake.area_count_result;
+}
+
+std::uint32_t __cdecl search_actions(
+    std::uint32_t first, std::uint32_t second,
+    std::int32_t direct) noexcept {
+  fake.search_calls.push_back(
+      {first, second, static_cast<std::uint32_t>(direct)});
+  return fake.search_result;
+}
+
+std::uint8_t __cdecl target_matches(
+    std::uint32_t selector, std::uint8_t x,
+    std::uint8_t y) noexcept {
+  fake.target_calls.push_back({selector, x, y});
+  return fake.target_result;
+}
+
+std::uint32_t __cdecl configure_status(
+    std::uint16_t identifier, std::uint16_t first,
+    std::uint16_t second) noexcept {
+  fake.status_calls.push_back({identifier, first, second});
+  return fake.status_result;
+}
+
+void install_handler_probe_dependencies() {
+  caocao::native::reset_action_command_handler_dependencies();
+  auto& hooks = caocao::native::action_command_handler_dependencies();
+  hooks.search_actions = &search_actions;
+  hooks.target_matches = &target_matches;
+  hooks.configure_status = &configure_status;
 }
 
 std::uint32_t __cdecl selected_command(void*) noexcept {
@@ -449,7 +485,46 @@ void setup_command_handler_vector(
   caocao::native::write_global_word_4b0772(0);
   caocao::native::store_u32_4184eb(object.data(), vector.second_result);
   caocao::native::store_indexed_u32_4184d1(object.data(), 0, vector.second_result);
-  caocao::native::reset_action_command_handler_dependencies();
+  install_handler_probe_dependencies();
+}
+
+void setup_action_handler_vector(
+    const Vector& vector, std::array<std::uint8_t, 0x2100>& object,
+    std::array<std::uint8_t, 0x400>& storage) {
+  fake.record_base = address(storage.data());
+  fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
+  auto* const command = storage.data() + 0x40;
+  const auto first_selector = static_cast<std::uint16_t>(
+      vector.setup != 0U ? vector.setup : 2U);
+  store_u16(command, 0x00, first_selector);
+  store_u16(command, 0x02, static_cast<std::uint16_t>(vector.version));
+  if (vector.address == 0x00411A54U) {
+    store_u16(command, 0x04, 2);
+    store_u16(command, 0x06, static_cast<std::uint16_t>(vector.mode));
+    store_u16(command, 0x08, 0x26);
+    store_u16(command, 0x0a,
+              static_cast<std::uint16_t>(vector.dde_present));
+    fake.search_result = vector.second_result;
+  } else if (vector.address == 0x00411B50U) {
+    store_u16(command, 0x04, 4);
+    store_u32(command, 0x06, vector.mode);
+    store_u16(command, 0x0a, 4);
+    store_u32(command, 0x0c, vector.dde_present);
+    fake.target_result = static_cast<std::uint8_t>(vector.second_result);
+  } else if (vector.address == 0x004134C9U) {
+    store_u16(command, 0x04, 0x0d);
+    store_u16(command, 0x06, static_cast<std::uint16_t>(vector.mode));
+    store_u16(command, 0x08, 0x2b);
+    store_u16(command, 0x0a,
+              static_cast<std::uint16_t>(vector.dde_present));
+  } else {
+    store_u16(command, 0x04, 0x0d);
+    store_u16(command, 0x06, static_cast<std::uint16_t>(vector.mode));
+  }
+  store_u32(object.data(), 0x0c, address(command));
+  caocao::native::set_differential_global_value(
+      0x004ac63cU, static_cast<std::uint8_t>(vector.first_result));
+  install_handler_probe_dependencies();
 }
 
 void setup_condition_handler_vector(
@@ -582,6 +657,25 @@ std::string snapshot(const Vector& vector) {
     }
     returned = caocao::native::dispatch_sequence_command_4109ef(
         object.data());
+  } else if (vector.address == 0x00411A54U ||
+             vector.address == 0x00411B50U ||
+             vector.address == 0x004134C9U ||
+             vector.address == 0x00413567U) {
+    setup_action_handler_vector(vector, object, storage);
+    if (vector.address == 0x00411A54U) {
+      returned = caocao::native::sequence_action_search_411a54(
+          object.data());
+    } else if (vector.address == 0x00411B50U) {
+      returned = caocao::native::sequence_action_target_match_411b50(
+          object.data());
+    } else if (vector.address == 0x004134C9U) {
+      returned = caocao::native::configure_status_position_4134c9(
+          object.data());
+    } else {
+      returned =
+          caocao::native::configure_status_position_without_y_413567(
+              object.data());
+    }
   } else {
     setup_compare_vector(vector, object, storage);
     returned = caocao::native::compare_sequence_dword_411652(object.data());
@@ -623,6 +717,23 @@ std::string snapshot(const Vector& vector) {
       if (argument != 0) output << ':';
       output << hex8(fake.area_calls[index][argument]);
     }
+  }
+  output << ']';
+  output << ";handlers=[S";
+  for (const auto& call : fake.search_calls) {
+    output << ':' << hex8(call[0]) << ':' << hex8(call[1]) << ':'
+           << hex8(call[2]);
+  }
+  output << ";T";
+  for (const auto& call : fake.target_calls) {
+    output << ':' << hex8(call[0]) << ':' << hex8(call[1]) << ':'
+           << hex8(call[2]);
+  }
+  output << ";C";
+  for (const auto& call : fake.status_calls) {
+    output << ':' << hex8(static_cast<std::uint32_t>(call[0])) << ':'
+           << hex8(static_cast<std::uint32_t>(call[1])) << ':'
+           << hex8(static_cast<std::uint32_t>(call[2]));
   }
   output << ']';
   return output.str();
