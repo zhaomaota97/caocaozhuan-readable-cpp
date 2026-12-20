@@ -14,3 +14,16 @@ load_notification_no_dde	0x00410273	3	1	1	0	0	0
 load_reject_mode	0x00410273	4	1	3	0	0	0
 load_reject_version	0x00410273	5	2	0	0	0	0
 load_multiple_notifications	0x00410273	6	0	1	1	0	0
+advance_read_state8	0x004105A8	0	0	0	8	8	0
+advance_read_state2	0x004105A8	0	0	4660	0	2	0
+advance_predecode_disabled	0x004105A8	1	0	0	8	8	0
+advance_zero_then_state8	0x004105A8	0	0	0	8	0	8
+advance_state7_returns3	0x004105A8	2	0	0	0	7	3
+advance_state9_returns3	0x004105A8	2	0	0	0	9	3
+advance_terminal_returns4	0x004105A8	3	1	0	0	9	3
+advance_exhausted_returns4	0x004105A8	4	0	0	0	3	0
+advance_state4_then5	0x004105A8	0	0	0	0	4	5
+advance_state5_returns1	0x004105A8	0	0	0	0	5	0
+read_state_disabled	0x0041084E	0	0	0	0	0	0
+read_state_consumes_word	0x0041084E	1	0	0	0	0	0
+read_state_terminal_forward	0x0041084E	2	0	1	0	8	0

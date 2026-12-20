@@ -11,6 +11,7 @@ using SequenceDdeSend = void (__cdecl*)(const char*) noexcept;
 struct SequenceRuntimeDependencies {
   void (__cdecl* free_block)(std::uint32_t) noexcept;
   SequenceVirtualMethod invoke_virtual_8;
+  SequenceVirtualMethod invoke_virtual_10;
   SequenceVirtualMethod invoke_virtual_c;
   SequenceDdeAvailability dde_available;
   SequenceDdeSend dde_send;
@@ -30,6 +31,17 @@ std::uint32_t __fastcall reload_sequence_entries_4100a1(
 // sequence cursor state.
 std::uint32_t __fastcall load_sequence_record_410273(
     void* object, void*, const std::uint8_t* record) noexcept;
+
+// Native function 0x004105A8. Advance one sequence frame, consult the nested
+// state machine and retain its delayed-entry marker at offset 0x14.
+std::uint32_t __fastcall advance_sequence_frame_4105a8(
+    void* object, void*, std::int32_t entry_index) noexcept;
+
+// Native function 0x0041084E. Consume the next packed word or forward into the
+// frame decoder while preserving the delayed-entry clear contract.
+std::uint32_t __fastcall read_sequence_state_41084e(
+    void* object, void*, std::uint32_t terminal_scan,
+    std::int32_t entry_index) noexcept;
 
 // The original process keeps its DDE conversation in global 0x00492F88.
 void set_sequence_dde_conversation(void* conversation) noexcept;

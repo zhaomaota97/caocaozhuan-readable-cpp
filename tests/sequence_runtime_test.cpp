@@ -16,6 +16,7 @@ struct FakeRuntime {
   std::vector<std::string> dde_payloads;
   std::vector<std::uint32_t> virtual_8_results;
   std::size_t virtual_8_index = 0;
+  std::uint32_t virtual_10_result = 0;
   std::uint32_t virtual_c_result = 0;
   std::uint32_t dde_present = 0;
 };
@@ -37,6 +38,10 @@ std::uint32_t __fastcall virtual_c(void*, void*) noexcept {
   return fake.virtual_c_result;
 }
 
+std::uint32_t __fastcall virtual_10(void*, void*) noexcept {
+  return fake.virtual_10_result;
+}
+
 std::uint32_t __cdecl dde_available() noexcept {
   return fake.dde_present;
 }
@@ -48,7 +53,8 @@ void __cdecl dde_send(const char* payload) noexcept {
 void reset_fake() {
   fake = FakeRuntime{};
   caocao::native::sequence_runtime_dependencies() = {
-      &free_block, &virtual_8, &virtual_c, &dde_available, &dde_send};
+      &free_block, &virtual_8, &virtual_10, &virtual_c, &dde_available,
+      &dde_send};
 }
 
 void store_u16(void* object, std::size_t offset, std::uint16_t value) {

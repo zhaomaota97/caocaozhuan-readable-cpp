@@ -31,6 +31,7 @@ struct FakeRuntime {
   std::vector<std::string> dde_payloads;
   std::vector<std::uint32_t> virtual_8_results;
   std::size_t virtual_8_index = 0;
+  std::uint32_t virtual_10_result = 0;
   std::uint32_t virtual_c_result = 0;
   std::uint32_t dde_present = 0;
 };
@@ -50,6 +51,10 @@ std::uint32_t __fastcall virtual_8(void*, void*) noexcept {
 
 std::uint32_t __fastcall virtual_c(void*, void*) noexcept {
   return fake.virtual_c_result;
+}
+
+std::uint32_t __fastcall virtual_10(void*, void*) noexcept {
+  return fake.virtual_10_result;
 }
 
 std::uint32_t __cdecl dde_available() noexcept {
@@ -220,21 +225,65 @@ void setup_reload_vector(const Vector& vector,
   }
 }
 
+void setup_state_vector(const Vector& vector,
+                        std::array<std::uint8_t, 0x100>& object,
+                        std::array<std::uint8_t, 0x400>& storage) {
+  fake.record_base = address(storage.data());
+  fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
+  fake.virtual_8_results = {
+      vector.first_result, vector.second_result, vector.dde_present};
+  fake.virtual_10_result = vector.mode;
+  store_u16(storage.data(), 0x40, 7);
+  store_u32(object.data(), 0x20, address(storage.data()));
+  store_u32(object.data(), 0x0c, address(storage.data() + 0x40));
+
+  if (vector.address == 0x0041084EU) {
+    store_u32(object.data(), 0x14, vector.setup == 0 ? 0U : 0xffffffffU);
+    store_u32(object.data(), 0x28, vector.setup == 0 ? 0U : 1U);
+    return;
+  }
+
+  store_u32(object.data(), 0x28, 1);
+  if (vector.setup == 1) {
+    store_u32(object.data(), 0x14, vector.version + 1U);
+    store_u32(object.data(), 0x28, 0U);
+    return;
+  }
+
+  store_u32(object.data(), 0x14, vector.setup == 3 ? 0U : 0xffffffffU);
+  store_u32(object.data(), 0x30, 0);
+  store_u32(storage.data(), 0, 8);
+  if (vector.setup >= 2) {
+    store_u32(object.data(), 0x24, 1);
+    if (vector.setup == 4) store_u32(object.data(), 0x04, 1);
+  }
+}
+
 std::string snapshot(const Vector& vector) {
   fake = FakeRuntime{};
   std::array<std::uint8_t, 0x100> object{};
   std::array<std::uint8_t, 0x400> storage{};
   std::uint32_t returned = 0;
   caocao::native::sequence_runtime_dependencies() = {
-      &free_block, &virtual_8, &virtual_c, &dde_available, &dde_send};
+      &free_block, &virtual_8, &virtual_10, &virtual_c, &dde_available,
+      &dde_send};
   if (vector.address == 0x00410273U) {
     setup_load_vector(vector, object, storage);
     returned = caocao::native::load_sequence_record_410273(
         object.data(), nullptr, storage.data());
-  } else {
+  } else if (vector.address == 0x004100A1U) {
     setup_reload_vector(vector, object, storage);
     returned = caocao::native::reload_sequence_entries_4100a1(
         object.data(), nullptr);
+  } else if (vector.address == 0x004105A8U) {
+    setup_state_vector(vector, object, storage);
+    returned = caocao::native::advance_sequence_frame_4105a8(
+        object.data(), nullptr, static_cast<std::int32_t>(vector.version));
+  } else {
+    setup_state_vector(vector, object, storage);
+    returned = caocao::native::read_sequence_state_41084e(
+        object.data(), nullptr, vector.mode,
+        static_cast<std::int32_t>(vector.version));
   }
 
   std::ostringstream output;
@@ -246,6 +295,11 @@ std::string snapshot(const Vector& vector) {
          << ";ready=" << hex8(load_u32(object.data(), 0x28))
          << ";count=" << hex8(load_u32(object.data(), 0x24))
          << ";cursor=" << offset_text(load_u32(object.data(), 0x0c))
+         << ";word10=" << hex8(load_u32(object.data(), 0x10))
+         << ";entry14=" << hex8(load_u32(object.data(), 0x14))
+         << ";index04=" << hex8(load_u32(object.data(), 0x04))
+         << ";offset08=" << hex8(load_u32(object.data(), 0x08))
+         << ";clear2c=" << hex8(load_u32(object.data(), 0x2c))
          << ";freed=[";
   for (std::size_t index = 0; index < fake.freed.size(); ++index) {
     if (index != 0) output << ',';

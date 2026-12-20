@@ -67,6 +67,10 @@ std::uint32_t __fastcall default_virtual_c(void* object, void*) noexcept {
   return dispatch_vtable_u32_noargs_return_at(object, 0x0cU);
 }
 
+std::uint32_t __fastcall default_virtual_10(void* object, void*) noexcept {
+  return dispatch_vtable_u32_noargs_return_at(object, 0x10U);
+}
+
 std::uint32_t __cdecl default_dde_available() noexcept {
   return current_dde_conversation == nullptr ? 0U : 1U;
 }
@@ -82,6 +86,7 @@ void __cdecl default_dde_send(const char* payload) noexcept {
 SequenceRuntimeDependencies dependencies = {
     &default_free_block,
     &default_virtual_8,
+    &default_virtual_10,
     &default_virtual_c,
     &default_dde_available,
     &default_dde_send,
@@ -97,6 +102,7 @@ void reset_sequence_runtime_dependencies() noexcept {
   dependencies = {
       &default_free_block,
       &default_virtual_8,
+      &default_virtual_10,
       &default_virtual_c,
       &default_dde_available,
       &default_dde_send,
@@ -201,6 +207,136 @@ std::uint32_t __fastcall load_sequence_record_410273(
                 record + nested + load_u32(object, 0x08U));
   store_u32(object, 0x28U, 1U);
   return 1U;
+}
+
+std::uint32_t __fastcall advance_sequence_frame_4105a8(
+    void* object, void*, std::int32_t entry_index) noexcept {
+  bool single_path = true;
+  bool delayed_path = false;
+  bool terminal_path = false;
+  std::int32_t state = 1;
+  bool read_first =
+      static_cast<std::int32_t>(load_u32(object, 0x14U)) <= entry_index;
+  bool decode_step = !read_first;
+  if (read_first) store_u32(object, 0x14U, 0xffffffffU);
+
+  for (;;) {
+    if (read_first) {
+      read_first = false;
+      if (load_u32(object, 0x34U) != 0U) {
+        (void)consume_packed_word_40fce2(object, nullptr);
+      }
+      const auto virtual_word = static_cast<std::uint16_t>(
+          dependencies.invoke_virtual_10(object, nullptr));
+      state = static_cast<std::int32_t>(
+          dependencies.invoke_virtual_8(object, nullptr));
+      switch (static_cast<std::uint32_t>(state)) {
+        case 0:
+        case 1:
+        case 3:
+          break;
+        case 2:
+          store_u16(object, 0x10U, virtual_word);
+          store_u32(object, 0x14U,
+                    static_cast<std::uint32_t>(entry_index));
+          return 2U;
+        case 4: {
+          const auto nested_state = static_cast<std::int32_t>(
+              dependencies.invoke_virtual_8(object, nullptr));
+          state = nested_state;
+          if (nested_state == 0) {
+            single_path = false;
+          } else if (nested_state == 1) {
+            single_path = true;
+          } else if (nested_state == 5) {
+            return 1U;
+          }
+          decode_step = true;
+          break;
+        }
+        case 5:
+          return 1U;
+        case 7:
+          delayed_path = true;
+          break;
+        case 8:
+          return 5U;
+        case 9:
+          terminal_path = true;
+          break;
+        default:
+          return 1U;
+      }
+    }
+
+    if (decode_step) {
+      decode_step = false;
+      const auto terminal_scan =
+          ((state == 6 && !single_path) || state == 1) ? 1U : 0U;
+      const auto result = read_sequence_state_41084e(
+          object, nullptr, terminal_scan, entry_index + 1);
+      switch (result) {
+        case 0: break;
+        case 1: return 1U;
+        case 2: return 2U;
+        case 3: return 3U;
+        case 4: return 4U;
+        case 5: return 5U;
+        default: return 1U;
+      }
+    } else if (state != 3) {
+      read_first = true;
+      continue;
+    }
+
+    if (state != 3) {
+      read_first = true;
+      continue;
+    }
+    if (delayed_path ||
+        (entry_index == 0 && load_u32(object, 0x24U) == 1U)) {
+      store_u32(object, 0x04U, load_u32(object, 0x04U) + 1U);
+      store_u32(object, 0x08U, 0U);
+      const auto count = nested_word_count_40fc87(object);
+      if (load_u32(object, 0x04U) >= count) {
+        store_u32(object, 0x28U, 0U);
+        return 4U;
+      }
+      return 3U;
+    }
+
+    const auto count = nested_word_count_40fc87(object);
+    if (load_u32(object, 0x04U) >= count) {
+      store_u32(object, 0x28U, 0U);
+      return 4U;
+    }
+    if (terminal_path) {
+      store_u32(object, 0x28U, 0U);
+      return 4U;
+    }
+    return 0U;
+  }
+}
+
+std::uint32_t __fastcall read_sequence_state_41084e(
+    void* object, void*, std::uint32_t terminal_scan,
+    std::int32_t entry_index) noexcept {
+  if (load_u32(object, 0x28U) == 0U) return 4U;
+
+  if (static_cast<std::int32_t>(load_u32(object, 0x14U)) < 0) {
+    if (entry_index == 0) store_u32(object, 0x2cU, 1U);
+    const auto word = consume_packed_word_40fce2(object, nullptr);
+    if (terminal_scan == 0U) {
+      add_to_u32_pair_40fc3b(object, word);
+      if (entry_index == 0) store_u32(object, 0x2cU, 0U);
+      return 0U;
+    }
+  }
+
+  const auto result = advance_sequence_frame_4105a8(object, nullptr,
+                                                     entry_index);
+  if (result != 2U && entry_index == 0) store_u32(object, 0x2cU, 0U);
+  return result;
 }
 
 }  // namespace caocao::native

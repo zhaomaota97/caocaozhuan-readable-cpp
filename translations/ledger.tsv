@@ -1302,6 +1302,8 @@ address	state	source	behaviour
 0x0040FF90	differential-verified	src/native/sequence_storage.cpp	Validate a counted pointer array and fill every non-null pointed block with the requested number of 0xFF bytes, releasing the array when a null block is found
 0x004100A1	differential-verified	src/native/sequence_runtime.cpp	Reopen a sequence, walk every indexed entry through the virtual state machine and copy the first five-word result that remains non-negative back into the object
 0x00410273	differential-verified	src/native/sequence_runtime.cpp	Validate an EEX sequence record, release the previous backing store, dispatch embedded DDE notification records and install the new cursor state
+0x004105A8	differential-verified	src/native/sequence_runtime.cpp	Advance one sequence frame through the virtual state machine while preserving delayed entries, terminal state and path-selection semantics
+0x0041084E	differential-verified	src/native/sequence_runtime.cpp	Read the next packed sequence word or forward into the frame decoder while applying the delayed-entry clear contract
 0x0040FCE2	differential-verified	src/native/trivial_calls.cpp	Consume two bytes and return their low-byte-first packed word
 0x0040FD9B	differential-verified	src/native/trivial_calls.cpp	Read two adjacent bytes and return their high-byte-first packed word
 0x00416DFA	differential-verified	src/native/trivial_calls.cpp	Clear global 4B3D10 in mode byte three and always return one
