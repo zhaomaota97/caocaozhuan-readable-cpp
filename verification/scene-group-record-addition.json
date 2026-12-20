@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-group-record-addition",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "2ba2cd859adba2fd074a1cccc9bedf6e59c532c1891fe4273e6a9c5a37590ed2",
+  "vectorCount": 14,
+  "outputSha256": "100295a93848f0d11c6ea6f368247eae68dac447b1b06f54f3989ff49422d885",
+  "functions": [
+    "0x00401C88",
+    "0x00401E3C"
+  ]
+}

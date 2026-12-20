@@ -151,6 +151,7 @@ add_library(caocao_core
   src/native/scene_record_collisions.cpp
   src/native/scene_record_addition.cpp
   src/native/scene_resource_loading.cpp
+  src/native/scene_group_record_addition.cpp
   src/native/startup_object_destruction.cpp
   src/native/scene_lifecycle_members.cpp
   src/native/window_control_helpers.cpp
@@ -1415,6 +1416,18 @@ if(BUILD_TESTING)
   add_executable(scene_resource_loading_probe
     tests/support/scene_resource_loading_probe.cpp)
   target_link_libraries(scene_resource_loading_probe PRIVATE caocao_core)
+
+  add_executable(scene_group_record_addition_test
+    tests/scene_group_record_addition_test.cpp)
+  target_link_libraries(scene_group_record_addition_test PRIVATE caocao_core)
+  target_compile_definitions(scene_group_record_addition_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME scene_group_record_addition
+    COMMAND scene_group_record_addition_test)
+
+  add_executable(scene_group_record_addition_probe
+    tests/support/scene_group_record_addition_probe.cpp)
+  target_link_libraries(scene_group_record_addition_probe PRIVATE caocao_core)
 
   add_executable(startup_object_destruction_test
     tests/startup_object_destruction_test.cpp)

@@ -8,6 +8,8 @@
 | `0x004018BD` | Clear and rebuild the one-dword flag for each counted scene record, scanning from the current record back through record zero with signed 32-bit wrapping X/Y bounds | `mark_scene_record_collisions_4018bd` | `differential-verified` |
 | `0x004019A4` | Clamp the requested record count to `0x74`, center X/Y pairs by the signed object width and height, reuse positive remaining byte capacity first, then register one allocation per remaining record and stop cleanly on a null allocation | `add_scene_records_4019a4` | `differential-verified` |
 | `0x004014F8` | Destroy existing scene members, preserve output/limit, open and decode the low-byte resource index with a temporary native record, apply unsigned stride division and wrapped allocation counters, ignore close/layout results and destroy the record exactly once on success or open failure | `load_scene_resource_4014f8` | `differential-verified` |
+| `0x00401C88` | Scan the low-byte requested ID list until `0xFF`, resolve each 16-bit record coordinate through the native ID table, convert it to a tile origin, add `0x18` to both signed coordinates, reject points outside the exclusive screen bounds with short-circuited extent queries, compact accepted entries and stop at exactly `0x74` total records before appending through `0x004019A4` | `add_scene_group_records_401c88` | `differential-verified` |
+| `0x00401E3C` | Pass one stack argument by address to `0x00401C88`, consuming its low byte as the ID and returning the low byte produced by record insertion | `add_single_scene_group_record_401e3c` | `differential-verified` |
 | `0x004096A0` | Query `GetDeviceCaps` capability 12 and create/delete a temporary `DISPLAY` DC only when the caller supplied no DC, without adding a failure check | `display_bit_depth_4096a0` | `differential-verified` |
 | `0x0040971D` | Destroy the prior surface, load resource type `2` by the low `16` bits of the identifier, lock the data into both pointer fields, then add the fixed header and format-selected palette size to the bits pointer | `load_bitmap_resource_40971d` | `differential-verified` |
 | `0x0040979D` | Destroy the prior surface, allocate and initialize the native `0x428`-byte eight-bit DIB header and 256-entry palette, copy source rows, and clear both allocations on failure | `initialize_raw_surface_40979d` | `differential-verified` |
@@ -1988,3 +1990,13 @@ cancel handling, selected-byte writeback, teardown order and the final absolute
 row return.
 Output SHA-256 is
 `aac87f03ebf950b6732a2d6cddad7ac3f509548b09b9f8078687a89b6bb1cbd3`.
+
+The scene group record path `0x00401C88` and wrapper `0x00401E3C` is
+differential-verified with fourteen native snapshots. The suite compares the
+complete `0xFE0`-byte scene buffer, return byte, tile-origin input, screen-extent
+query order and all centered record coordinates passed to `0x004019A4`.
+Coverage includes the `0xFF` terminator, negative and wrapped X coordinates,
+exclusive width/height bounds, rejected-entry compaction, immediate termination
+at exactly `0x74` total records, continuation when the total would be `0x75`,
+low-byte request-count truncation and wrapper ID truncation. Output SHA-256 is
+`100295a93848f0d11c6ea6f368247eae68dac447b1b06f54f3989ff49422d885`.

@@ -2844,3 +2844,23 @@ python tools\run_scene_resource_loading_differential.py `
 
 The suite passes all fourteen snapshots with output SHA-256
 `3f24f9e39fae1b6aa8dc596eb75b7e5b3084fcce7f34288169e12a3222ed9957`.
+
+The scene-group record suite verifies `0x00401C88` and `0x00401E3C` by replacing
+the native ID-table offset, tile-origin, screen-extent and append dependencies
+while executing the original two functions. Fourteen vectors compare the full
+`0xFE0`-byte scene buffer, return byte, exact ordered dependency trace and every
+coordinate pair handed to `0x004019A4`. Coverage includes the `0xFF` terminator,
+negative and wrapped X coordinates, exclusive width and height limits, rejection
+compaction, immediate `0x74` total-record termination, continuation at `0x75`,
+low-byte request-count truncation and wrapper ID truncation:
+
+```powershell
+python tools\run_scene_group_record_addition_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_group_record_addition_probe.exe `
+  --output verification\scene-group-record-addition.json
+```
+
+The suite passes all fourteen snapshots with output SHA-256
+`100295a93848f0d11c6ea6f368247eae68dac447b1b06f54f3989ff49422d885`.
