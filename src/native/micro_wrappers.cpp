@@ -1,0 +1,143 @@
+#include <caocao/native/micro_wrappers.hpp>
+
+#include <cstdint>
+#include <cstring>
+
+namespace caocao::native {
+namespace {
+
+std::uint32_t __fastcall unavailable_method(void*, void*) noexcept {
+  return 0;
+}
+
+std::uint32_t __fastcall unavailable_method1(void*, void*,
+                                              std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __fastcall unavailable_method2(void*, void*,
+                                              std::uint32_t,
+                                              std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __stdcall unavailable_end_dialog(void*, std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __stdcall unavailable_no_arg() noexcept {
+  return 0;
+}
+
+std::uint32_t __cdecl unavailable_unwind(std::uint32_t,
+                                         std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __cdecl unavailable_register(
+    void*, std::uint32_t, std::uint32_t, void*) noexcept {
+  return 0;
+}
+
+constexpr MicroWrapperDependencies kDefaultDependencies = {
+    &unavailable_method,
+    &unavailable_method2,
+    &unavailable_method2,
+    &unavailable_method1,
+    &unavailable_end_dialog,
+    &unavailable_register,
+    &unavailable_method2,
+    &unavailable_unwind,
+    &unavailable_method1,
+    &unavailable_method,
+    &unavailable_no_arg,
+};
+
+MicroWrapperDependencies dependencies = kDefaultDependencies;
+
+std::uint32_t load_u32(const void* address) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+void* field_address(void* receiver, std::uintptr_t offset) noexcept {
+  return reinterpret_cast<void*>(
+      reinterpret_cast<std::uintptr_t>(receiver) + offset);
+}
+
+void* integer_pointer(std::uint32_t value) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
+}
+
+}  // namespace
+
+MicroWrapperDependencies& micro_wrapper_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_micro_wrapper_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+std::uint32_t __fastcall call_25fe0_and_return_one_425c48(
+    void* receiver, void*) noexcept {
+  (void)micro_wrapper_dependencies().call_25fe0(receiver, nullptr);
+  return 1U;
+}
+
+std::uint32_t __fastcall forward_417966(
+    void* receiver, void*) noexcept {
+  return micro_wrapper_dependencies().call_40fe1f(
+      receiver, nullptr, 8U, 0x004865F0U);
+}
+
+std::uint32_t __fastcall forward_417980(
+    void* receiver, void*) noexcept {
+  return micro_wrapper_dependencies().call_40ff90(
+      receiver, nullptr, 8U, 0x004865F0U);
+}
+
+std::uint32_t __fastcall forward_45bcd0(
+    void* receiver, void*) noexcept {
+  return micro_wrapper_dependencies().call_45badb(
+      receiver, nullptr, load_u32(field_address(receiver, 4U)));
+}
+
+std::uint32_t __fastcall end_dialog_two_4758b0(
+    void* receiver, void*) noexcept {
+  return micro_wrapper_dependencies().end_dialog(
+      integer_pointer(load_u32(field_address(receiver, 4U))), 2U);
+}
+
+std::uint32_t __cdecl register_fixed_object_46a693() noexcept {
+  return micro_wrapper_dependencies().register_4814e0(
+      integer_pointer(0x004B66A8U), 0x10CU, 2U,
+      integer_pointer(0x0040ACBCU));
+}
+
+std::uint32_t __fastcall forward_4745fe(
+    void* receiver, void*, std::uint32_t argument) noexcept {
+  return micro_wrapper_dependencies().call_4745b1(
+      receiver, nullptr, argument, 1U);
+}
+
+std::uint32_t __cdecl local_unwind_482cc5(void* descriptor) noexcept {
+  const auto first = load_u32(field_address(descriptor, 0x18U));
+  const auto second = load_u32(field_address(descriptor, 0x1CU));
+  return micro_wrapper_dependencies().local_unwind_480f32(first, second);
+}
+
+std::uint32_t __fastcall forward_45bcea(
+    void* receiver, void*) noexcept {
+  return micro_wrapper_dependencies().call_45bab4(
+      field_address(receiver, 0x24U), nullptr, 0xFFU);
+}
+
+std::uint32_t __fastcall terminate_cd_audio_47443f(
+    void* receiver, void*) noexcept {
+  (void)micro_wrapper_dependencies().call_744d4(receiver, nullptr);
+  return micro_wrapper_dependencies().terminate_cd_audio();
+}
+
+}  // namespace caocao::native

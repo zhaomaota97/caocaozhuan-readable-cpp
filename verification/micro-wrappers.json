@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "suite": "micro-wrappers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "43157bf6731d700cda5866bf5a4efbeef9fda95acadb8a881b5ffeae7fb8297d",
+  "vectorCount": 30,
+  "outputSha256": "fe67680e68547f0b711c81fbf40793f7265c4ad4339edb731b6e1795dca6c8e2",
+  "functions": [
+    "0x00425C48",
+    "0x00417966",
+    "0x00417980",
+    "0x0045BCD0",
+    "0x004758B0",
+    "0x0046A693",
+    "0x004745FE",
+    "0x00482CC5",
+    "0x0045BCEA",
+    "0x0047443F"
+  ]
+}

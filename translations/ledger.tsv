@@ -1566,3 +1566,13 @@ address	state	source	behaviour
 0x00442AE4	differential-verified	src/native/small_forwarder_variants.cpp	Forward receiver +6 and 0xFF to 0x00435900
 0x00472E50	differential-verified	src/native/small_forwarder_variants.cpp	Run 0x00472E90, store vtable 0x004871F0 at the receiver and return the receiver
 0x004730D0	differential-verified	src/native/small_forwarder_variants.cpp	Run 0x00472F50, store vtable 0x00487400 at the receiver and return the receiver
+0x00425C48	differential-verified	src/native/micro_wrappers.cpp	Call 0x00425FE0 with the thiscall receiver and return the fixed value one
+0x00417966	differential-verified	src/native/micro_wrappers.cpp	Forward the receiver to 0x0040FE1F with arguments 8 and 0x004865F0
+0x00417980	differential-verified	src/native/micro_wrappers.cpp	Forward the receiver to 0x0040FF90 with arguments 8 and 0x004865F0
+0x0045BCD0	differential-verified	src/native/micro_wrappers.cpp	Load the dword at receiver +4 and forward it to 0x0045BADB
+0x004758B0	differential-verified	src/native/micro_wrappers.cpp	Read the window handle at receiver +4 and call EndDialog with result two
+0x0046A693	differential-verified	src/native/micro_wrappers.cpp	Register fixed object 0x004B66A8 with size 0x10C, flags two and destructor 0x0040ACBC
+0x004745FE	differential-verified	src/native/micro_wrappers.cpp	Forward the receiver and supplied argument to 0x004745B1 with trailing argument one
+0x00482CC5	differential-verified	src/native/micro_wrappers.cpp	Read two dwords from descriptor offsets 0x18 and 0x1C and forward them to 0x00480F32
+0x0045BCEA	differential-verified	src/native/micro_wrappers.cpp	Forward receiver +0x24 to 0x0045BAB4 with the fixed value 0xFF
+0x0047443F	differential-verified	src/native/micro_wrappers.cpp	Call 0x004744D4 with the receiver, then invoke the fixed CD-audio termination entry
