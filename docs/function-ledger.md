@@ -1961,3 +1961,13 @@ the posted click. The exit suite compares the fixed availability gate,
 teardown order, absolute receivers, text configuration and mode-specific audio
 selection. Output SHA-256 is
 `ce19954dc61629f013e7f3e8ee6b5b254c5572c7968801052d7a70b2237a5f6a`.
+
+The title-list row path adds differential verification for `0x00473C61`,
+`0x00473E33`, `0x004740E5`, `0x004741DF` and `0x00474237` across twenty-two
+native snapshots. The suite compares the complete ordered draw and interaction
+traces for centered and left-aligned text, disabled coloring, empty text, fixed
+and variable row origins, row initialization, first-action termination,
+non-zero state aggregation, in-row and flag-forced clicks, disabled rows,
+non-click input, release inside and outside the row, exclusive right/bottom
+edges and signed origins. Output SHA-256 is
+`461355668be3ca8b4c87f09930a11f2632f7d58629b47d6686b456c0d676ec5d`.

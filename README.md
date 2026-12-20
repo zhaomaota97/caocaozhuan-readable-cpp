@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred eighty of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,355
+One thousand six hundred eighty-five of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,350
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -123,6 +123,15 @@ posted click. The exit pass covers the unavailable-scene return and mode-one
 through mode-four teardown/audio branches. Every callback and fixed receiver is
 compared in order. Output SHA-256 is
 `ce19954dc61629f013e7f3e8ee6b5b254c5572c7968801052d7a70b2237a5f6a`.
+
+The title-list row path `0x00473C61`, `0x00473E33`, `0x004740E5`, `0x004741DF`
+and `0x00474237` is differential-verified with twenty-two native snapshots. The
+suite covers centered and left-aligned text, flag-dependent colors, empty text,
+fixed and variable row stride, row initialization, first-action termination,
+row-state aggregation, in-row and forced clicks, disabled rows, non-click input,
+release inside and outside, inclusive boundary rejection and signed origins.
+Output SHA-256 is
+`461355668be3ca8b4c87f09930a11f2632f7d58629b47d6686b456c0d676ec5d`.
 
 The scene member lifecycle `0x004011F2` through `0x004016AB` is verified with
 thirteen snapshots. The suite checks the previous +0x294 return value, exact

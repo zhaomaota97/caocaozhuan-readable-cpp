@@ -2765,3 +2765,22 @@ python tools\run_window_startup_forwarders_differential.py `
 
 The suite passes all twenty snapshots with output SHA-256
 `b26042446933558e0b4eaee5a97215cb029494fedf5c424b4abd628cb31bce87`.
+
+The title-list row suite isolates `0x00473C61`, `0x00473E33`, `0x004740E5`,
+`0x004741DF` and `0x00474237`. Each native operation runs in its own suspended
+`Ekd5.exe` process so fixed dependency replacements cannot leak between
+functions. Twenty-two vectors compare the complete ordered render, cursor,
+capture, rectangle, bitmap, timing and action traces, including fixed and
+variable row stride, empty and multi-string lists, forced and disabled rows,
+release inside and outside, state short-circuiting and signed boundaries:
+
+```powershell
+python tools\run_startup_title_list_row_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\startup_title_list_row_probe.exe `
+  --output verification\startup-title-list-row.json
+```
+
+The suite passes all twenty-two snapshots with output SHA-256
+`461355668be3ca8b4c87f09930a11f2632f7d58629b47d6686b456c0d676ec5d`.
