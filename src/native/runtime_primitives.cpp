@@ -1,6 +1,7 @@
 #include <caocao/native/runtime_primitives.hpp>
 
 #include <cstddef>
+#include <cstring>
 #include <intrin.h>
 
 #ifndef NOMINMAX
@@ -71,13 +72,20 @@ std::uint32_t abnormal_termination_480f9a() noexcept {
   const auto* registration =
       reinterpret_cast<const std::uint32_t*>(__readfsdword(0));
   if (registration[1] != 0x00480f10U) return 0;
-  const auto* nested = reinterpret_cast<const std::uint32_t*>(registration[3]);
+  const auto* nested = reinterpret_cast<const std::uint32_t*>(
+      static_cast<std::uintptr_t>(registration[3]));
   return registration[2] == nested[3] ? 1U : 0U;
 #else
-  const auto* registration = static_cast<const std::uint32_t*>(
-      NtCurrentTeb()->ExceptionList);
+  const auto teb = reinterpret_cast<const std::uint8_t*>(
+      __readgsqword(0x30));
+  std::uintptr_t registration_address = 0;
+  std::memcpy(&registration_address, teb, sizeof(registration_address));
+  if (registration_address == 0) return 0;
+  const auto* registration = reinterpret_cast<const std::uint32_t*>(
+      registration_address);
   if (registration[1] != 0x00480f10U) return 0;
-  const auto* nested = reinterpret_cast<const std::uint32_t*>(registration[3]);
+  const auto* nested = reinterpret_cast<const std::uint32_t*>(
+      static_cast<std::uintptr_t>(registration[3]));
   return registration[2] == nested[3] ? 1U : 0U;
 #endif
 }

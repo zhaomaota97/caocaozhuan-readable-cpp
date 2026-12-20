@@ -1,6 +1,7 @@
 #pragma once
 
 #include <caocao/native/action_records.hpp>
+#include <caocao/native/game_globals.hpp>
 
 #include <array>
 #include <cstdint>
@@ -158,7 +159,9 @@ inline std::uint8_t __fastcall hook_record_byte(
 inline std::uint32_t __fastcall hook_unit_field(
     const void* record, void*) noexcept {
   const auto address = pointer_low(record);
-  const auto index = (address - kUnitRecordBase) / kUnitRecordStride;
+  const auto base = pointer_low(
+      caocao::native::differential_unit_record_4b2c50(0U));
+  const auto index = (address - base) / kUnitRecordStride;
   event("unit:" + hex8(index));
   if (index == active->vector->match_index) {
     return active->vector->value;

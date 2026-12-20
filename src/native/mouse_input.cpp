@@ -55,7 +55,8 @@ std::uint8_t* __cdecl system_cursor_tile(
     void* container, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
   return reinterpret_cast<std::uint8_t*>(
-      container_extent_pointer_47fa40(container, offset, first_index, count));
+      static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+          container, offset, first_index, count)));
 }
 
 std::uint8_t* __cdecl system_cursor_overlay_backup() noexcept {
@@ -177,7 +178,8 @@ void __fastcall position_cursor_from_client_point_426241(
 
 void __fastcall apply_active_window_cursor_4262e3(void* object) noexcept {
   if (get_get_active_window_entry()() !=
-      reinterpret_cast<void*>(read_u32(object, 0))) {
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+          read_u32(object, 0)))) {
     return;
   }
   const auto index = read_u32(object, 0x0c);
@@ -332,7 +334,8 @@ void __cdecl update_game_window_cursor_42b81b(
 
   const auto set_cursor = [](std::int32_t index) {
     auto current = cursor_tracker_snapshot();
-    configure_4262a2(current.bytes_497fb0.data(), game_window_handle_4b6a68(),
+    configure_4262a2(current.bytes_497fb0.data(),
+                     static_cast<std::uint32_t>(game_window_handle_4b6a68()),
                      static_cast<std::uint32_t>(index));
     set_cursor_tracker_state(current);
     apply_active_window_cursor_4262e3(current.bytes_497fb0.data());
@@ -396,7 +399,8 @@ namespace {
 
 void set_global_cursor(std::int32_t index) noexcept {
   auto tracker = cursor_tracker_snapshot();
-  configure_4262a2(tracker.bytes_497fb0.data(), game_window_handle_4b6a68(),
+  configure_4262a2(tracker.bytes_497fb0.data(),
+                   static_cast<std::uint32_t>(game_window_handle_4b6a68()),
                    static_cast<std::uint32_t>(index));
   set_cursor_tracker_state(tracker);
   apply_active_window_cursor_4262e3(tracker.bytes_497fb0.data());

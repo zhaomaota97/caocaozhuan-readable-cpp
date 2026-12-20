@@ -72,7 +72,7 @@ void __fastcall probe_destructor(void* object) {
   std::memcpy(object, &value, sizeof(value));
 }
 
-std::int32_t __cdecl capture_registration(std::uintptr_t callback) {
+std::int32_t __cdecl capture_registration(std::uint32_t callback) {
   registered_callback = callback;
   return 1;
 }

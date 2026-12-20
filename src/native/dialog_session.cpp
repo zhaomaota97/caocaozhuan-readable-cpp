@@ -50,9 +50,9 @@ int signed_dword(std::uint32_t value) noexcept {
   return result;
 }
 
-constexpr std::array<std::size_t, 4> kBufferOffsets = {
+constexpr std::array<std::uint32_t, 4> kBufferOffsets = {
     0x38U, 0x4cU, 0x60U, 0x74U};
-constexpr std::array<std::size_t, 4> kBufferSizes = {
+constexpr std::array<std::uint32_t, 4> kBufferSizes = {
     0x10e00U, 0x1a400U, 0x08700U, 0x0ec4U};
 constexpr std::array<std::uintptr_t, 4> kBufferErrorMessages = {
     0x0048e3b8U, 0x0048e3e0U, 0x0048e408U, 0x0048e430U};
@@ -204,7 +204,7 @@ void* __fastcall construct_game_session_45be6d(void* object) noexcept {
   std::memcpy(base + 0x88, &zero, sizeof(zero));
   std::memcpy(base + 0x104, &ff, sizeof(ff));
 
-  for (std::size_t index = 0; index < kBufferOffsets.size(); ++index) {
+  for (std::uint32_t index = 0; index < kBufferOffsets.size(); ++index) {
     const auto offset = kBufferOffsets[index];
     if (dependencies.allocate_holder(
             base + offset, nullptr, kBufferSizes[index], 1U) == 0U) {
@@ -456,7 +456,8 @@ void* __cdecl run_game_session_dialog_45e6b3(
   const auto allocation = dependencies.allocate(0x214U);
   void* object = nullptr;
   if (allocation != 0) {
-    object = dependencies.construct(reinterpret_cast<void*>(allocation));
+    object = dependencies.construct(reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(allocation)));
   }
   *dependencies.object_slot = object;
   dependencies.exchange_global(previous_global);

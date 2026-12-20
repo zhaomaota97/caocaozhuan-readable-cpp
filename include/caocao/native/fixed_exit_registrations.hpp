@@ -6,7 +6,7 @@
 
 namespace caocao::native {
 
-using FixedExitRegistrationEntry = std::int32_t(__cdecl*)(std::uintptr_t);
+using FixedExitRegistrationEntry = std::int32_t(__cdecl*)(std::uint32_t);
 using FixedExitRegistrationInvoker = std::int32_t(__cdecl*)() noexcept;
 
 struct FixedExitRegistration {

@@ -41,7 +41,7 @@ std::uint32_t fnv1a(const std::uint8_t* bytes, std::size_t size) {
   return hash;
 }
 
-std::int32_t __cdecl capture_registration(std::uintptr_t callback) {
+std::int32_t __cdecl capture_registration(std::uint32_t callback) {
   registered_callback = callback;
   return 1;
 }

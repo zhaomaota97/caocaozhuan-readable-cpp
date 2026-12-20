@@ -9,7 +9,7 @@ namespace {
 
 FixedExitRegistrationEntry entry = &append_heap_vector_boolean_481100;
 
-std::int32_t register_callback(std::uintptr_t callback) noexcept {
+std::int32_t register_callback(std::uint32_t callback) noexcept {
   return entry(callback);
 }
 
@@ -25,7 +25,7 @@ void reset_fixed_exit_registration_entry() noexcept {
 
 #define CAOCAO_IMPLEMENT_FIXED_EXIT_REGISTRATION(address, callback) \
   std::int32_t __cdecl register_exit_callback_##address() noexcept { \
-    return register_callback(static_cast<std::uintptr_t>(callback)); \
+    return register_callback(static_cast<std::uint32_t>(callback)); \
   }
 
 CAOCAO_IMPLEMENT_FIXED_EXIT_REGISTRATION(00403188, 0x0040319AU)

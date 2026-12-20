@@ -3154,7 +3154,8 @@ bool update_surface_frame_counter_47eba5(
     if (global_4bc018 != 0U) return true;
 
     const auto index = global_4bd044;
-    const auto word_offset = index * sizeof(std::uint32_t);
+    const auto word_offset =
+        index * static_cast<std::uint32_t>(sizeof(std::uint32_t));
     blend_surface_rectangle_47c966(
         static_cast<std::int32_t>(index),
         std::bit_cast<std::int32_t>(read_renderer_u32(

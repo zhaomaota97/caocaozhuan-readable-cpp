@@ -47,8 +47,8 @@ constexpr std::size_t kObjectSize = 0x4000;
 std::uint32_t exit_registration_value = 0;
 
 std::int32_t __cdecl capture_exit_registration(
-    std::uintptr_t callback) noexcept {
-  exit_registration_value = static_cast<std::uint32_t>(callback);
+    std::uint32_t callback) noexcept {
+  exit_registration_value = callback;
   return 0x13579BDF;
 }
 

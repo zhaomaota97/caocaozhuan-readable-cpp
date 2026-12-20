@@ -19,8 +19,8 @@ std::string hex32(std::uint32_t value) {
   return output.str();
 }
 
-std::int32_t __cdecl register_exit(std::uintptr_t callback) noexcept {
-  events << "callback:" << hex32(static_cast<std::uint32_t>(callback)) << ':';
+std::int32_t __cdecl register_exit(std::uint32_t callback) noexcept {
+  events << "callback:" << hex32(callback) << ':';
   return result;
 }
 

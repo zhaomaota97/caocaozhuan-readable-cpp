@@ -203,7 +203,7 @@ void pause_current_mci_audio_41f8ba() noexcept {
 
 std::uint32_t resume_current_mci_audio_41f8c9() noexcept {
   return play_mci_with_notification_41f7a1(
-      game_window_handle_4b6a68());
+      static_cast<std::uint32_t>(game_window_handle_4b6a68()));
 }
 
 std::uint32_t initialize_avi_device_41f05f() noexcept {
