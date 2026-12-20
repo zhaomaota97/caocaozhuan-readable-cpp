@@ -98,6 +98,9 @@
 | `0x0047B350` | Initialize the base object and seven dwords at offset `0x10`, then install vtable `0x004876E0` and clear offset `0x0C` | `initialize_small_surface_holder_47b350` | `differential-verified` |
 | `0x0047B120` | Destroy the surface at offset `0x18` through `0x0040B890`, then forward the base object to `0x0046279F` | `destroy_surface_holder_47b120` | `differential-verified` |
 | `0x0047B170` | Destroy the surface at offset `0x10` through `0x0040B890`, then forward the base object to `0x0046279F` | `destroy_small_surface_holder_47b170` | `differential-verified` |
+| `0x0040BB48` | Copy an action line into the fixed `0x004A1128` buffer, invoke the action text renderer with that exact buffer and dispatch title action mode two | `route_action_text_40bb48` | `differential-verified` |
+| `0x0040BB78` | Copy a notice line into the fixed `0x004B0758` buffer, invoke the notice text renderer with that exact buffer and dispatch title action mode two | `route_notice_text_40bb78` | `differential-verified` |
+| `0x0040BBA8` | Loop on the fixed `0x004ABF9C` transition mask, invoke `0x004180C1` with the fixed scene receiver and a pushed zero whenever the complete state is not two, and preserve the exact `0x6E` exit mask | `wait_for_startup_transition_40bba8` | `differential-verified` |
 | `0x0047B080` | Initialize the base object and embedded surface holders at offsets `0x18`, `0x4C`, `0x80`, `0xB4` and `0xE0`, then install composite vtable `0x00487658` | `initialize_surface_composite_47b080` | `differential-verified` |
 | `0x0047AFF0` | Destroy embedded surface holders at `0xE0`, `0xB4`, `0x80`, `0x4C` and `0x18` in that order, then destroy the base subobject | `destroy_surface_composite_47aff0` | `differential-verified` |
 | `0x0047B230` | Initialize the base object and embedded surface holders at `0x18`, `0x4C` and `0x80`, then install composite vtable `0x00487668` | `initialize_medium_surface_composite_47b230` | `differential-verified` |

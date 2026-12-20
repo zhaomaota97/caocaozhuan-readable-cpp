@@ -39,6 +39,7 @@ add_library(caocao_core
   src/native/startup_resource_helpers.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
+  src/native/startup_notice_control.cpp
   src/native/startup_title_text.cpp
   src/native/title_string_dialog.cpp
   src/native/startup_title_scene.cpp
@@ -938,6 +939,20 @@ if(BUILD_TESTING)
   add_executable(startup_attract_loop_probe
     tests/support/startup_attract_loop_probe.cpp)
   target_link_libraries(startup_attract_loop_probe PRIVATE caocao_core)
+
+  add_executable(startup_notice_control_test
+    tests/startup_notice_control_test.cpp)
+  target_link_libraries(startup_notice_control_test PRIVATE caocao_core)
+  target_include_directories(startup_notice_control_test PRIVATE tests)
+  target_compile_definitions(startup_notice_control_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_notice_control
+    COMMAND startup_notice_control_test)
+
+  add_executable(startup_notice_control_probe
+    tests/support/startup_notice_control_probe.cpp)
+  target_link_libraries(startup_notice_control_probe PRIVATE caocao_core)
+  target_include_directories(startup_notice_control_probe PRIVATE tests/support)
 
   add_executable(startup_title_prepare_test
     tests/startup_title_prepare_test.cpp)

@@ -3172,3 +3172,23 @@ python tools\run_composite_constructors_differential.py `
 
 The suite passes all twenty-eight snapshots with output SHA-256
 `7f1a78b3b1033b1fae5a5611be409f0daf20372bf0eeef37eca296432538d269`.
+
+The startup notice-control suite executes `0x0040BB48`, `0x0040BB78` and
+`0x0040BBA8` while replacing only the fixed text renderers, title dispatch and
+the scene event at `0x004180C1`. Ten vectors compare the complete `0x16`-byte
+action and notice buffers, transition state, ordered copy/notice/dispatch/event
+trace, empty and escaped text, and each side of the `0x6E` transition mask. The
+native disassembly also confirms that `0x0040BBA8` pushes zero before the
+fastcall scene event and that `0x004180C1` consumes that stack argument with
+`ret 4`:
+
+```powershell
+python tools\run_startup_notice_control_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\startup_notice_control_probe.exe `
+  --output verification\startup-notice-control.json
+```
+
+The suite passes all ten snapshots with output SHA-256
+`1682cf1ebaf02dc4273ff74e0f87c5c968fc694f9853a577a921f29756f5bbfa`.
