@@ -2902,3 +2902,22 @@ python tools\run_scene_record_presentation_differential.py `
 
 The suite passes all six snapshots with output SHA-256
 `6e64e520c103b8f0b045c66c79d6975396819ee89d1db5958647e6701eda71b8`.
+
+The scene-object table lifecycle suite executes the original `0x00403470`,
+`0x004034B0` and `0x004032F0` bodies while replacing only the native release
+dependency. Ten vectors compare the complete `0x140`-byte object, returned
+receiver identity and all 80 ordered release addresses. Coverage includes both
+zero-fill and patterned initialization, null and populated tables, duplicate
+addresses, direct table release and delete-flag values that differ in low bit
+zero and one:
+
+```powershell
+python tools\run_scene_object_table_lifecycle_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_object_table_lifecycle_probe.exe `
+  --output verification\scene-object-table-lifecycle.json
+```
+
+The suite passes all ten snapshots with output SHA-256
+`5af411c42fc8460f268d8fdb8649e04a482790f4b8a1142915f5638675887360`.

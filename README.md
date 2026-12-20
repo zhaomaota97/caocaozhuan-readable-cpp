@@ -1375,3 +1375,9 @@ python tools/report_translation_progress.py --check
 This command cross-checks translated addresses against the complete native
 function inventory, verifies source paths and prints the number of untranslated,
 draft, verified and blocked functions.
+
+The scene-object table lifecycle functions `0x00403470`, `0x004034B0` and
+`0x004032F0` are differential-verified. The suite compares the full `0x140`-byte
+object, receiver return identity, 80 ordered release addresses and the exact
+delete-flag masking in ten native snapshots. Output SHA-256 is
+`5af411c42fc8460f268d8fdb8649e04a482790f4b8a1142915f5638675887360`.

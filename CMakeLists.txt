@@ -154,6 +154,7 @@ add_library(caocao_core
   src/native/scene_group_record_addition.cpp
   src/native/scene_layer_presentation.cpp
   src/native/scene_record_presentation.cpp
+  src/native/scene_object_table_lifecycle.cpp
   src/native/startup_object_destruction.cpp
   src/native/scene_lifecycle_members.cpp
   src/native/window_control_helpers.cpp
@@ -1454,6 +1455,18 @@ if(BUILD_TESTING)
   add_executable(scene_record_presentation_probe
     tests/support/scene_record_presentation_probe.cpp)
   target_link_libraries(scene_record_presentation_probe PRIVATE caocao_core)
+
+  add_executable(scene_object_table_lifecycle_test
+    tests/scene_object_table_lifecycle_test.cpp)
+  target_link_libraries(scene_object_table_lifecycle_test PRIVATE caocao_core)
+  target_compile_definitions(scene_object_table_lifecycle_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME scene_object_table_lifecycle
+    COMMAND scene_object_table_lifecycle_test)
+
+  add_executable(scene_object_table_lifecycle_probe
+    tests/support/scene_object_table_lifecycle_probe.cpp)
+  target_link_libraries(scene_object_table_lifecycle_probe PRIVATE caocao_core)
 
   add_executable(startup_object_destruction_test
     tests/startup_object_destruction_test.cpp)

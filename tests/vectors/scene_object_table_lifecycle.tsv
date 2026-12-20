@@ -1,0 +1,11 @@
+case	operation	seed	table	flag
+initialize-zero	0x00403470	00	null	00000000
+initialize-pattern	0x00403470	pattern	pattern	00000000
+release-null	0x004034B0	00	null	00000000
+release-pattern-zero	0x004034B0	00	pattern	00000000
+release-pattern-mask	0x004034B0	pattern	pattern	FFFFFFFF
+release-duplicates	0x004034B0	5A	duplicates	00000000
+destroy-keep	0x004032F0	00	pattern	00000000
+destroy-delete	0x004032F0	pattern	pattern	00000001
+destroy-ignore-high-bits	0x004032F0	00	duplicates	FFFFFFFE
+destroy-delete-high-bits	0x004032F0	5A	null	80000001
