@@ -2,6 +2,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/window_client_rectangle.hpp>
 #include <caocao/native/window_transition.hpp>
 
 #include <array>
@@ -144,19 +145,8 @@ void* __cdecl system_copy_string(
 
 std::int32_t __cdecl advanced_client_rectangle(
     void* window, std::int32_t* rectangle) noexcept {
-  const auto parent = ::GetParent(static_cast<HWND>(window));
-  POINT origin{};
-  std::int32_t result = ::ClientToScreen(
-      static_cast<HWND>(window), &origin);
-  result *= ::ScreenToClient(parent, &origin);
-  RECT client{};
-  const auto client_result = ::GetClientRect(
-      static_cast<HWND>(window), &client);
-  rectangle[0] = client.left + origin.x;
-  rectangle[1] = client.top + origin.y;
-  rectangle[2] = client.right + origin.x;
-  rectangle[3] = client.bottom + origin.y;
-  return result * client_result;
+  return get_client_rectangle_in_parent_461b6a(
+      window, reinterpret_cast<NativeClientRectangle*>(rectangle));
 }
 
 std::int32_t __stdcall system_is_window(void* window) noexcept {

@@ -139,6 +139,7 @@ add_library(caocao_core
   src/native/window_layout.cpp
   src/native/window_state.cpp
   src/native/window_transition.cpp
+  src/native/window_client_rectangle.cpp
   src/native/window_dialog_content.cpp
   src/native/window_message_dispatch.cpp
   src/native/window_palette.cpp
@@ -338,6 +339,18 @@ if(BUILD_TESTING)
 
   add_executable(window_hit_probe tests/support/window_hit_probe.cpp)
   target_link_libraries(window_hit_probe PRIVATE caocao_core)
+
+  add_executable(window_client_rectangle_test
+    tests/window_client_rectangle_test.cpp)
+  target_link_libraries(window_client_rectangle_test PRIVATE caocao_core)
+  target_compile_definitions(window_client_rectangle_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_client_rectangle
+    COMMAND window_client_rectangle_test)
+
+  add_executable(window_client_rectangle_probe
+    tests/support/window_client_rectangle_probe.cpp)
+  target_link_libraries(window_client_rectangle_probe PRIVATE caocao_core)
 
   add_executable(mouse_input_probe tests/support/mouse_input_probe.cpp)
   target_link_libraries(mouse_input_probe PRIVATE caocao_core)

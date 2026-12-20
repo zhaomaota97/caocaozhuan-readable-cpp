@@ -12,6 +12,7 @@
 #include <caocao/native/lzss.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
+#include <caocao/native/window_client_rectangle.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -259,19 +260,8 @@ std::int32_t __stdcall default_show_window(
 
 std::int32_t __cdecl default_client_rect_in_parent(
     void* window, ActionTerrainRectangle* rectangle) noexcept {
-  HWND const hwnd = static_cast<HWND>(window);
-  HWND const parent = ::GetParent(hwnd);
-  POINT point{0, 0};
-  std::int32_t result = 1;
-  result *= ::ClientToScreen(hwnd, &point);
-  result *= ::ScreenToClient(parent, &point);
-  RECT native_rectangle{};
-  const auto got_rectangle = ::GetClientRect(hwnd, &native_rectangle);
-  rectangle->left = native_rectangle.left + point.x;
-  rectangle->right = native_rectangle.right + point.x;
-  rectangle->top = native_rectangle.top + point.y;
-  rectangle->bottom = native_rectangle.bottom + point.y;
-  return result * got_rectangle;
+  return get_client_rectangle_in_parent_461b6a(
+      window, reinterpret_cast<NativeClientRectangle*>(rectangle));
 }
 
 constexpr ActionTerrainPanelDependencies kDefaultDependencies = {
