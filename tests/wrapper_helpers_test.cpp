@@ -60,6 +60,12 @@ std::uint32_t forward_fallback_second = 0;
 std::uint32_t forward_fallback_third = 0;
 std::uint32_t forward_special_return = 0;
 std::uint32_t forward_fallback_return = 0;
+std::uint32_t generic_noargs_value = 0;
+std::uint32_t generic_pointer_value = 0;
+std::uint32_t generic_word_value = 0;
+std::uint32_t direct_word_argument = 0;
+std::uint32_t direct_wordx2_first = 0;
+std::uint32_t direct_wordx2_second = 0;
 
 void callback_480580() noexcept { ++callback_count_480580; }
 void callback_403380() noexcept { ++callback_count_403380; }
@@ -101,6 +107,47 @@ __declspec(naked) void record_vtable_18() {
     mov eax, dword ptr [esp + 4]
     mov dword ptr [ecx + 0x44], eax
     ret 4
+  }
+}
+
+__declspec(naked) void record_generic_noargs() {
+  __asm {
+    mov dword ptr [generic_noargs_value], 0x28a8
+    ret
+  }
+}
+
+__declspec(naked) void record_generic_pointer() {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [generic_pointer_value], eax
+    ret 4
+  }
+}
+
+__declspec(naked) void record_generic_word() {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [generic_word_value], eax
+    ret 4
+  }
+}
+
+__declspec(naked) void record_direct_word() {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [direct_word_argument], eax
+    ret 4
+  }
+}
+
+__declspec(naked) void record_direct_wordx2() {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [direct_wordx2_first], eax
+    mov eax, dword ptr [esp + 8]
+    mov dword ptr [direct_wordx2_second], eax
+    ret 8
   }
 }
 
@@ -190,6 +237,29 @@ void record_vtable_18(void* object, void* argument) noexcept {
       reinterpret_cast<std::uintptr_t>(argument));
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x44, &value,
               sizeof(value));
+}
+
+void record_generic_noargs(void*) noexcept {
+  generic_noargs_value = 0x28a8U;
+}
+
+void record_generic_pointer(void*, void* argument) noexcept {
+  generic_pointer_value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(argument));
+}
+
+void record_generic_word(void*, std::uint32_t argument) noexcept {
+  generic_word_value = argument;
+}
+
+void record_direct_word(void*, std::uint32_t argument) noexcept {
+  direct_word_argument = argument;
+}
+
+void record_direct_wordx2(
+    void*, std::uint32_t first, std::uint32_t second) noexcept {
+  direct_wordx2_first = first;
+  direct_wordx2_second = second;
 }
 
 void record_decrement_callback(void* object) noexcept {
@@ -399,6 +469,32 @@ int main() {
       static_cast<std::uintptr_t>(0xaabbccddU));
   dispatch_vtable_18_pointer(object.data(), argument);
   expect_equal(load_u32(object, 0x44), 0xaabbccddU);
+
+  const auto method28 = reinterpret_cast<std::uintptr_t>(
+      &record_generic_noargs);
+  const auto method2c = reinterpret_cast<std::uintptr_t>(
+      &record_generic_pointer);
+  const auto method30 = reinterpret_cast<std::uintptr_t>(
+      &record_generic_word);
+  std::memcpy(vtable.data() + 0x28, &method28, sizeof(method28));
+  std::memcpy(vtable.data() + 0x2c, &method2c, sizeof(method2c));
+  std::memcpy(vtable.data() + 0x30, &method30, sizeof(method30));
+  dispatch_vtable_noargs_at(object.data(), 0x28U);
+  expect_equal(generic_noargs_value, 0x28a8U);
+  dispatch_vtable_pointer_at(object.data(), 0x2cU, argument);
+  expect_equal(generic_pointer_value, 0xaabbccddU);
+  dispatch_vtable_u32_at(object.data(), 0x30U, 0x55667788U);
+  expect_equal(generic_word_value, 0x55667788U);
+
+  invoke_thiscall_u32_at(
+      reinterpret_cast<std::uintptr_t>(&record_direct_word), object.data(),
+      0x13579bdfU);
+  expect_equal(direct_word_argument, 0x13579bdfU);
+  invoke_thiscall_u32x2_at(
+      reinterpret_cast<std::uintptr_t>(&record_direct_wordx2), object.data(),
+      0x2468ace0U, 0x0f1e2d3cU);
+  expect_equal(direct_wordx2_first, 0x2468ace0U);
+  expect_equal(direct_wordx2_second, 0x0f1e2d3cU);
 
   const auto forward_special_method = reinterpret_cast<std::uintptr_t>(
       &record_forward_special);

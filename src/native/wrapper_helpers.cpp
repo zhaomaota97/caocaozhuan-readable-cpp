@@ -401,10 +401,30 @@ std::uint32_t dispatch_vtable_14_u32_4640cd(
 }
 
 void dispatch_vtable_18_pointer(void* object, void* argument) noexcept {
+  dispatch_vtable_pointer_at(object, 0x18U, argument);
+}
+
+void dispatch_vtable_noargs_at(
+    void* object, std::size_t method_offset) noexcept {
   const auto table_address = *static_cast<const std::uintptr_t*>(object);
   std::uintptr_t method_address = 0;
   std::memcpy(&method_address,
-              reinterpret_cast<const void*>(table_address + 0x18U),
+              reinterpret_cast<const void*>(table_address + method_offset),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  call_thiscall_noargs_raw(reinterpret_cast<void*>(method_address), object);
+#else
+  const auto method = reinterpret_cast<void (*)(void*)>(method_address);
+  method(object);
+#endif
+}
+
+void dispatch_vtable_pointer_at(
+    void* object, std::size_t method_offset, void* argument) noexcept {
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + method_offset),
               sizeof(method_address));
 #if defined(_M_IX86)
   call_thiscall_u32_raw(
@@ -414,6 +434,50 @@ void dispatch_vtable_18_pointer(void* object, void* argument) noexcept {
 #else
   const auto method = reinterpret_cast<void (*)(void*, void*)>(method_address);
   method(object, argument);
+#endif
+}
+
+void dispatch_vtable_u32_at(
+    void* object, std::size_t method_offset,
+    std::uint32_t argument) noexcept {
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + method_offset),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  call_thiscall_u32_raw(
+      reinterpret_cast<void*>(method_address), object, argument);
+#else
+  const auto method = reinterpret_cast<void (*)(void*, std::uint32_t)>(
+      method_address);
+  method(object, argument);
+#endif
+}
+
+void invoke_thiscall_u32_at(
+    std::uintptr_t method_address, void* object,
+    std::uint32_t argument) noexcept {
+#if defined(_M_IX86)
+  call_thiscall_u32_raw(
+      reinterpret_cast<void*>(method_address), object, argument);
+#else
+  const auto method = reinterpret_cast<void (*)(void*, std::uint32_t)>(
+      method_address);
+  method(object, argument);
+#endif
+}
+
+void invoke_thiscall_u32x2_at(
+    std::uintptr_t method_address, void* object,
+    std::uint32_t first, std::uint32_t second) noexcept {
+#if defined(_M_IX86)
+  (void)call_thiscall_u32x2_return_raw(
+      reinterpret_cast<void*>(method_address), object, first, second);
+#else
+  const auto method = reinterpret_cast<void (*)(
+      void*, std::uint32_t, std::uint32_t)>(method_address);
+  method(object, first, second);
 #endif
 }
 

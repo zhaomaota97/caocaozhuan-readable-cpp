@@ -1,5 +1,6 @@
 #include <caocao/native/action_list.hpp>
 
+#include <caocao/native/action_panel_message.hpp>
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_panel_redraw.hpp>
 #include <caocao/native/action_panel_refresh.hpp>
@@ -312,14 +313,9 @@ void __fastcall default_destroy_dialog_panel(void* object) noexcept {
 std::intptr_t __fastcall default_dispatch_dialog_message(
     void* object, void*, void* window, std::uint32_t message,
     std::uintptr_t wparam, std::intptr_t lparam) noexcept {
-  std::uint32_t table = 0;
-  std::uint32_t method = 0;
-  std::memcpy(&table, object, sizeof(table));
-  std::memcpy(&method, reinterpret_cast<const void*>(
-      static_cast<std::uintptr_t>(table) + 0x24U), sizeof(method));
-  const auto dispatch = reinterpret_cast<ActionListDialogDispatchEntry>(
-      static_cast<std::uintptr_t>(method));
-  return dispatch(object, nullptr, window, message, wparam, lparam);
+  return static_cast<std::intptr_t>(dispatch_action_panel_message_464a97(
+      object, nullptr, window, message, wparam,
+      static_cast<std::uintptr_t>(lparam)));
 }
 
 std::intptr_t __stdcall default_end_dialog(

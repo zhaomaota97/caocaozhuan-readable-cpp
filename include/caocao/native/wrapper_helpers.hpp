@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 namespace caocao::native {
@@ -83,6 +84,19 @@ void dispatch_vtable_10_46dbfc(void* object) noexcept;
 std::uint32_t dispatch_vtable_14_u32_4640cd(
     void* object, std::uint32_t argument) noexcept;
 void dispatch_vtable_18_pointer(void* object, void* argument) noexcept;
+void dispatch_vtable_noargs_at(
+    void* object, std::size_t method_offset) noexcept;
+void dispatch_vtable_pointer_at(
+    void* object, std::size_t method_offset, void* argument) noexcept;
+void dispatch_vtable_u32_at(
+    void* object, std::size_t method_offset,
+    std::uint32_t argument) noexcept;
+void invoke_thiscall_u32_at(
+    std::uintptr_t method_address, void* object,
+    std::uint32_t argument) noexcept;
+void invoke_thiscall_u32x2_at(
+    std::uintptr_t method_address, void* object,
+    std::uint32_t first, std::uint32_t second) noexcept;
 std::uint32_t dispatch_vtable_20_u32(
     void* object, std::uint32_t argument) noexcept;
 std::uint32_t forward_window_message_462987(

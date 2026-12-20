@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand four hundred five of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,630
+One thousand four hundred thirteen of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,622
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -131,6 +131,16 @@ record/class/status colors and advances each row rectangle before invoking the
 verified shadowed-text path. Six snapshots compare the full text, style, color,
 rectangle and restoration trace with output SHA-256
 `0622bb9f43ec8b22056cc548722a90516c83267dcb6133f6c43be948ea30a66d`.
+
+The action-panel window procedure `0x00464A97` is now differential-verified and
+is the readable implementation used by the action-dialog dispatcher. Native
+comparison found and corrected two porting errors: `WM_DRAWITEM` must take its
+HDC from `DRAWITEMSTRUCT+0x18`, not `wParam`, and the initialization message
+must be sent to the control handle stored at object `+0x10`. Twenty-three
+snapshots cover both paint branches, all initialization child-handle branches,
+every notification code, notification routing rejection, all three owner-draw
+messages, activation, refresh and message-range boundaries. Output SHA-256 is
+`eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
 The action-area batch verifies `0x0045ADE5`. It traverses a byte-coordinate
 rectangle with X varying fastest, asks the verified occupant lookup for each

@@ -2458,3 +2458,24 @@ python tools\run_native_action_row_render_differential.py `
 
 The suite passes all six snapshots with output SHA-256
 `0622bb9f43ec8b22056cc548722a90516c83267dcb6133f6c43be948ea30a66d`.
+
+The action-panel-message suite verifies `0x00464A97`. Native execution calls
+the shipped window procedure and replaces only its isolated dependency
+boundaries. The `WM_DRAWITEM` path proves that the palette receives the HDC at
+`DRAWITEMSTRUCT+0x18` and that `wParam` is ignored; initialization proves that
+`WM_SETTEXT` goes to the newly stored control at object `+0x10`. Twenty-three
+snapshots cover matched and unmatched paint, child, equal-child and no-child
+initialization, return mismatches, all three notification handlers, wrong-window
+rejection, activation, three owner-draw messages, refresh and range boundaries.
+Run it with:
+
+```powershell
+python tools\run_native_action_panel_message_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_action_panel_message_probe.exe `
+  --output verification\native-action-panel-message.json
+```
+
+The suite passes all 23 snapshots with output SHA-256
+`eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
