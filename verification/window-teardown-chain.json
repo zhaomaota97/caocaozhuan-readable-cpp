@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-teardown-chain",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "16b7c3b2a9206fca2373b258c7136bc28693fb7c6dfe41b2e834823328d704b4",
+  "vectorCount": 7,
+  "outputSha256": "a5e4c7b92a4f4f76801054c657f0b0750e03c707f646e5d57d54a3871975709d",
+  "functions": [
+    "0x0046D207",
+    "0x0046E9DB",
+    "0x00470036"
+  ]
+}

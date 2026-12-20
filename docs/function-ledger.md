@@ -2,6 +2,9 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x0046D207` | Read the tracked handle at receiver `+4`, unlink it from the fixed `0x004B68E8` tracker map and clear the receiver field | `release_tracked_handle_46d207` | `differential-verified` |
+| `0x0046E9DB` | Destroy the child at receiver `+0x0C` through `0x0046E77E`, then release and clear the tracked handle through `0x0046D207` | `destroy_window_chain_46e9db` | `differential-verified` |
+| `0x00470036` | Hide fixed windows `0x004B5FF8` and `0x004B5FFC`, reparent each to a freshly loaded `0x004B6A68` main window, then destroy the receiver window chain through `0x0046E9DB` | `detach_window_pair_470036` | `differential-verified` |
 | `0x00461DDC` | Format the cdecl variable arguments with `wvsprintfA` into an uninitialized native 256-byte stack buffer, ignore the formatter result, pass the buffer to `SetWindowTextA` and ignore that result | `format_window_text_461ddc` | `differential-verified` |
 | `0x00470E93` | Create resource `0x015B`, repeatedly requery the dialog and controls while applying the recovered control and parent resize deltas, center the parent, format fields `0x00472840`/`0x00473140` into control `0x059D`, and show the requery-owned dialog with command five | `resize_help_dialog_470e93` | `differential-verified` |
 | `0x00470B00` | Recompute packed-width columns and packed-height pages, retain the proportional scroll position, reposition all fifty item slots while updates are locked, and publish the native scroll-info record | `layout_scroll_items_470b00` | `differential-verified` |
