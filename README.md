@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand two hundred seventeen of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,818
+One thousand two hundred twenty-two of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,813
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -258,6 +258,11 @@ capped layer descriptor, native inset and area arithmetic, primary-surface
 resolution, render-frame lifetime, the `0x30`-pixel tile grid, all three style
 masks, both mode branches, layer popping and the final border order through the
 wrapper's real child calls.
+The window-frame suite adds `0x004736EC`, `0x00473A30`, `0x00473A5B`,
+`0x00473AE5` and `0x00473BEF` with twelve native snapshots. It verifies the
+progress-position division path, all three nested color bands, mode-specific Y
+placement, signed coordinate wraparound, thumb change gates, span update order
+and the complete multi-function repaint sequence.
 
 The action-priority suite adds `0x0043BFAA` with 32 snapshots covering the
 direct-action gate, relation rejection, validation, early action-point returns,

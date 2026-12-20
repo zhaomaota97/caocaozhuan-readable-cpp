@@ -86,6 +86,7 @@ add_library(caocao_core
   src/native/window_layout.cpp
   src/native/window_state.cpp
   src/native/window_transition.cpp
+  src/native/window_frame.cpp
 )
 
 target_include_directories(caocao_core PUBLIC include)
@@ -1192,6 +1193,15 @@ if(BUILD_TESTING)
 
   add_executable(dialog_window_probe tests/support/dialog_window_probe.cpp)
   target_link_libraries(dialog_window_probe PRIVATE caocao_core)
+
+  add_executable(window_frame_test tests/window_frame_test.cpp)
+  target_link_libraries(window_frame_test PRIVATE caocao_core)
+  target_compile_definitions(window_frame_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_frame COMMAND window_frame_test)
+
+  add_executable(window_frame_probe tests/support/window_frame_probe.cpp)
+  target_link_libraries(window_frame_probe PRIVATE caocao_core)
 
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)

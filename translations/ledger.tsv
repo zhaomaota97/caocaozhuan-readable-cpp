@@ -526,6 +526,11 @@ address	state	source	behaviour
 0x0047349C	differential-verified	src/native/dialog_window.cpp	Prepare a capped dialog-window layer stack with native inset geometry, area accumulation and primary-surface resolution
 0x004735BB	differential-verified	src/native/dialog_support.cpp	Prepare the fixed dialog-window object and draw its background through the native wrapped geometry and style calls
 0x00473623	differential-verified	src/native/dialog_window.cpp	Pop the current dialog layer and draw its stored geometry after compositing the remaining lower-layer area
+0x004736EC	differential-verified	src/native/window_frame.cpp	Repaint the window special bands, inset edge and zero band in the native call order
+0x00473A30	differential-verified	src/native/window_frame.cpp	Clear the progress thumb and store a new window span only when the width changes
+0x00473A5B	differential-verified	src/native/window_frame.cpp	Redraw a changed progress thumb from the native progress position before repainting the zero band
+0x00473AE5	differential-verified	src/native/window_frame.cpp	Draw the three nested decorated window bands selected by the low mode byte
+0x00473BEF	differential-verified	src/native/window_frame.cpp	Draw the inset highlight rectangle from the stored window span with native signed wraparound
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count

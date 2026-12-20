@@ -74,6 +74,11 @@
 | `0x0047349C` | Prepare a capped dialog-window layer stack with native inset geometry, area accumulation and primary-surface resolution | `prepare_dialog_window_47349c` | `differential-verified` |
 | `0x004735BB` | Prepare the fixed dialog-window object and draw its background through the native wrapped geometry and style calls | `draw_dialog_window_4735bb` | `differential-verified` |
 | `0x00473623` | Pop the current dialog layer and draw its stored geometry after compositing the remaining lower-layer area | `draw_dialog_window_top_layer_473623` | `differential-verified` |
+| `0x004736EC` | Repaint the window special bands, inset edge and zero band in the native call order | `redraw_window_frame_4736ec` | `differential-verified` |
+| `0x00473A30` | Clear the progress thumb and store a new window span only when the width changes | `set_window_span_473a30` | `differential-verified` |
+| `0x00473A5B` | Redraw a changed progress thumb from the native progress position before repainting the zero band | `refresh_window_thumb_473a5b` | `differential-verified` |
+| `0x00473AE5` | Draw the three nested decorated window bands selected by the low mode byte | `draw_window_tint_473ae5` | `differential-verified` |
+| `0x00473BEF` | Draw the inset highlight rectangle from the stored window span with native signed wraparound | `draw_window_edge_473bef` | `differential-verified` |
 | `0x00462BDE` | Capture the client area into a retry-suspended heap buffer, initialize and attach the bitmap surface, hide the visibility window, restore selection and free the buffer | `begin_visible_window_462bde` | `differential-verified` |
 | `0x00462CF4` | On a nonzero visibility message, show and clear the window, resize to the absolute surface dimensions plus two, then destroy the surface unconditionally | `end_visible_window_462cf4` | `differential-verified` |
 | `0x00462D7C` | Run the first-visible initialization only when the main and visibility windows are valid and the activation count is zero, then increment that count | `retain_window_activation_462d7c` | `differential-verified` |
