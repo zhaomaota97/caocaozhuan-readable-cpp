@@ -143,6 +143,7 @@
 | `0x004651F7` | Select and realize the shared `0x492E08` palette on the supplied DC with background mode one, then draw the action panel and return one | `paint_action_panel_4651f7` | `differential-verified` |
 | `0x00464994` | Destroy the four fixed `0x10C`-byte action-panel objects at `0x004B6168` in the native reverse order through the verified range-destruction primitive | `destroy_fixed_action_panel_objects_464994` | `differential-verified` |
 | `0x00464A44` | Query the child window at the control origin and attach it to the embedded selection object only for non-null children different from the control | `attach_action_child_at_origin_464a44` | `differential-verified` |
+| `0x0046400E` | Send `0x1004` to the action control and issue `0x1027` only for a non-zero first result, preserving the returned count | `query_action_panel_item_count_46400e` | `differential-verified` |
 | `0x0046308D` | Run first-surface initialization with `GetDC`, `409B08`, `ReleaseDC`, invalidation and update, then increment the surface count | `retain_window_surface_46308d` | `differential-verified` |
 | `0x00463111` | Decrement the surface count, rebuild the bitmap surface and refresh the window on an exact zero result with a valid window, and clamp only negatives | `release_window_surface_463111` | `differential-verified` |
 | `0x00475EFA` | Release three string subobjects and two secondary subobjects at the exact native offsets and in order | `release_transition_object_475efa` | `differential-verified` |

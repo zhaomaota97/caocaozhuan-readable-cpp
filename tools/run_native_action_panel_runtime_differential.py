@@ -154,7 +154,10 @@ const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
     event("sm:" + hex32(window.toUInt32()) + ":" + hex32(message) + ":" +
           hex32(wparam.toUInt32()) + ":" + hex32(lparam.toUInt32()) + "/");
   }
-  return message === 0x102c ? current.query_result | 0 : 0;
+  if (message === 0x102c || message === 0x1004) {
+    return current.query_result | 0;
+  }
+  return message === 0x1027 ? current.value0 | 0 : 0;
 }, "int", ["pointer", "uint", "pointer", "pointer"], "stdcall");
 
 const virtual30 = new NativeCallback((object, argument) => {
@@ -300,9 +303,11 @@ const destroyFixedObjects = new NativeFunction(
     address(0x00464994), "void", [], "stdcall");
 const attachChildAtOrigin = new NativeFunction(
     address(0x00464a44), "void", ["pointer"], "thiscall");
+const queryItemCount = new NativeFunction(
+    address(0x0046400e), "int", ["pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
-               destroyFixedObjects, attachChildAtOrigin);
+               destroyFixedObjects, attachChildAtOrigin, queryItemCount);
 
 const rows = vectors.map(vector => {
   current = vector;
@@ -370,6 +375,8 @@ const rows = vectors.map(vector => {
       destroyFixedObjects();
     } else if (vector.function === 0x00464a44) {
       attachChildAtOrigin(object);
+    } else if (vector.function === 0x0046400e) {
+      result = queryItemCount(object);
     } else {
       throw new Error("unknown runtime function");
     }
@@ -490,7 +497,8 @@ def main():
       "outputSha256": output_digest,
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
-                    "0x004651F7", "0x00464994", "0x00464A44"],
+                    "0x004651F7", "0x00464994", "0x00464A44",
+                    "0x0046400E"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

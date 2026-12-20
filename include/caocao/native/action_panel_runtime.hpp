@@ -143,4 +143,9 @@ void __cdecl destroy_fixed_action_panel_objects_464994() noexcept;
 // control window itself.
 void __fastcall attach_action_child_at_origin_464a44(void* object, void*) noexcept;
 
+// Native function 0x0046400E. Send 0x1004 to the control and, only when that
+// result is non-zero, query the control count with message 0x1027.
+std::intptr_t __fastcall query_action_panel_item_count_46400e(
+    void* object, void*) noexcept;
+
 }  // namespace caocao::native

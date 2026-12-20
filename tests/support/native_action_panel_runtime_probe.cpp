@@ -205,7 +205,10 @@ std::intptr_t __stdcall send_message(
               hex32(static_cast<std::uint32_t>(wparam)) + ":" +
               hex32(static_cast<std::uint32_t>(lparam)) + "/";
   }
-  return message == 0x102cU ? current->query_result : 0;
+  if (message == 0x102cU || message == 0x1004U) {
+    return current->query_result;
+  }
+  return message == 0x1027U ? current->values[0] : 0;
 }
 
 std::uint32_t virtual_20(void* object, std::uint32_t argument) noexcept {
@@ -415,6 +418,10 @@ std::string run(const Vector& vector) {
   } else if (vector.function == 0x00464a44U) {
     caocao::native::attach_action_child_at_origin_464a44(
         object.data(), nullptr);
+  } else if (vector.function == 0x0046400eU) {
+    result = static_cast<std::uint32_t>(
+        caocao::native::query_action_panel_item_count_46400e(
+            object.data(), nullptr));
   } else {
     return "bad-function";
   }

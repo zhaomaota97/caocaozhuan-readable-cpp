@@ -2481,7 +2481,7 @@ python tools\run_native_action_panel_message_differential.py `
 The suite passes all 23 snapshots with output SHA-256
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-The action-panel-runtime suite verifies ten adjacent functions as a batch.
+The action-panel-runtime suite verifies eleven adjacent functions as a batch.
 `0x00464FEF` covers ordered reset and conditional array release;
 `0x00464E1F` covers previous-item toggling and the exact three-word `0x1030`
 request; `0x00464F8E` covers availability/current-item gates, the draw request
@@ -2494,12 +2494,12 @@ mouse activation and unchanged message forwarding; `0x00465053` covers the
 resize, timer, close, command, pointer, focus and activation message classes,
 including the exact close-value range and secondary-object request; `0x004651F7`
 verifies the shared-palette then panel-draw order; `0x00464994` covers the four
-fixed action-panel objects and `0x00464A44` covers the origin-child attach gate.
-Disassembly corrected two
+fixed action-panel objects, `0x00464A44` covers the origin-child attach gate and
+`0x0046400E` covers the conditional control-count query. Disassembly corrected two
 Ghidra ambiguities: the
 captured-control function reads the current item through vtable `+0x10`, not by
 calling `0x00464535`, and the pointer function's `and eax,0xFFFF` is compared
-against 32-bit `-1`, so its first guard is unreachable. Fifty-three snapshots
+against 32-bit `-1`, so its first guard is unreachable. Fifty-six snapshots
 compare every state write, message field, vtable call, capture operation and
 return value. Run it with:
 
@@ -2511,5 +2511,5 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 53 snapshots with output SHA-256
-`e88611e42acb55c7d94d0287348043883fc978ea2fbc14ffd3557ef82decb838`.
+The suite passes all 56 snapshots with output SHA-256
+`1f140c0720cb433ad7a5472b7d000241bb4e71cece78d470b9ebe6aa9a1ae9e2`.

@@ -1422,3 +1422,4 @@ address	state	source	behaviour
 0x004651F7	differential-verified	src/native/action_panel_runtime.cpp	Apply the shared palette at 0x492E08 with background mode one, then run the action-panel drawing pass and return one unconditionally
 0x00464994	differential-verified	src/native/action_panel_runtime.cpp	Destroy the four fixed 0x10C-byte action-panel objects at 0x4B6168 through the verified range-destruction primitive and fixed object destructor
 0x00464A44	differential-verified	src/native/action_panel_runtime.cpp	Find the child at the control origin and attach it to the embedded selection object only when the child is non-null and differs from the control window
+0x0046400E	differential-verified	src/native/action_panel_runtime.cpp	Send message 0x1004 to the action control and query message 0x1027 only when the first result is non-zero, preserving the complete returned count

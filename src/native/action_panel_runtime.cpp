@@ -491,4 +491,12 @@ void __fastcall attach_action_child_at_origin_464a44(
   }
 }
 
+std::intptr_t __fastcall query_action_panel_item_count_46400e(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  void* const control = field_pointer(object, kControlWindowOffset);
+  if (hooks.send_message(control, 0x1004U, 0, 0) == 0) return 0;
+  return hooks.send_message(control, 0x1027U, 0, 0);
+}
+
 }  // namespace caocao::native
