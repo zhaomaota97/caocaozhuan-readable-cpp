@@ -6,6 +6,7 @@
 #include <Windows.h>
 
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/action_equipment_panel.hpp>
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_status_text.hpp>
 #include <caocao/native/dialog_support.hpp>
@@ -143,7 +144,10 @@ std::uint32_t __cdecl default_decode(
 void __cdecl default_complete_layout() noexcept {}
 void __fastcall default_refresh_summary(void*, void*, void*) noexcept {}
 void __fastcall default_refresh_detail(void*, void*, void*) noexcept {}
-void __fastcall default_refresh_equipment(void*, void*, void*) noexcept {}
+void __fastcall default_refresh_equipment(
+    void*, void*, void* dialog) noexcept {
+  refresh_action_equipment_panel_478615(dialog);
+}
 void __fastcall default_refresh_unit(void*, void*, void*) noexcept {}
 void __fastcall default_refresh_terrain(void*, void*, void*) noexcept {}
 

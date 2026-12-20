@@ -1,0 +1,10 @@
+case	operation	selected	action	object_count	window	found	class	level	pattern
+panel-found	panel	0001	0000	0000	00000000	0001	0002	0005	0001
+panel-missing	panel	0001	0000	0000	00000000	0000	0002	0005	0001
+object-low-level	object	0001	0000	0000	00000000	0000	0002	0005	0001
+object-zero-level	object	0001	0000	0000	00000000	0000	0002	0000	0001
+object-all-level	object	0001	0000	0000	00000000	0000	0002	00FF	0001
+object-existing-list	object	0001	0000	0001	00610000	0000	0002	0005	0001
+object-no-selection	object	FFFF	0000	0000	00000000	0000	0002	0005	0001
+object-class-zero	object	0000	0001	0000	00000000	0000	0000	0008	0003
+object-high-action	object	0002	0002	0000	00000000	0000	0033	00FF	0000

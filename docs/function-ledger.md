@@ -1768,3 +1768,12 @@ Six vectors cover an empty table, below and above filtering, the exact `0x23`
 boundary, mixed configuration rejection, complementary selection and unsigned
 ordering. The common suite passes all 2,487 snapshots with output SHA-256
 `a3db4ef87f552b011ae5f07a57c97fdb1dfdfbcfec4d3267d7838ddebc1cc68d`.
+
+The action-equipment panel path is differential-verified as a batch of three
+functions. `0x00478615` performs the native control-`0x521` existence gate;
+`0x004658C0` preserves the initialize-versus-`WM 0x1009` split, the selected
+action lookup, all 68 equipment slots and their class/level acceptance, then
+calls layout refresh before row-zero selection. The helper `0x00409580` reads
+the class-indexed byte at slot offset `+0x11`. Nine native snapshots compare all
+reachable branch and boundary effects with output SHA-256
+`550141d179eda041cb445f16d82542bbf9657aac3361aa9dec199554bca00164`.

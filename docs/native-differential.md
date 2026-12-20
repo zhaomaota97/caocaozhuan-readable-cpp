@@ -1953,3 +1953,22 @@ python tools\run_action_panel_refresh_differential.py `
 
 The suite passes all 10 snapshots with output SHA-256
 `21d64be3bfa46c7874fc5b9a316aed07f7281c339ddc8af7707668f777b291c2`.
+
+The action-equipment panel suite verifies `0x00478615`, `0x004658C0` and the
+in-chain helper `0x00409580`. It executes both real native entry points and
+replaces only `GetDlgItem`, `SendMessageA` and the list/layout/selection
+boundaries. Nine vectors compare control `0x521` presence, the initialization
+and notification branches, all 68 equipment slots, class-zero and high-class
+lookups, zero/full levels, a selected-list terminator and the fixed post-filter
+layout and row-zero selection order. Run it with:
+
+```powershell
+python tools\run_action_equipment_panel_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_equipment_panel_probe.exe `
+  --output verification\native-action-equipment-panel.json
+```
+
+The suite passes all 9 snapshots with output SHA-256
+`550141d179eda041cb445f16d82542bbf9657aac3361aa9dec199554bca00164`.
