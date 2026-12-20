@@ -464,6 +464,8 @@
 | `0x004143AE` | Write action word zero through `0x0042C858` and return the fixed native status seven | `select_zero_action_and_return_seven_4143ae` | `differential-verified` |
 | `0x00472A10` | Forward the nested receiver at offset `0x24` to the verified `0x00472A30` one-word setter and clean one stack argument | `store_nested_u32_472a10` | `differential-verified` |
 | `0x00472FF0` | Initialize the receiver as a `0x26`-entry render block through `0x004613F3` with zero first three fields and preserve the returned receiver pointer | `initialize_render_block_472ff0` | `differential-verified` |
+| `0x0042B422` | Destroy the fixed `0x004AC538` owned handle through the verified `0x004032D0` and `0x00418F49` chain | `destroy_fixed_handle_4ac538_42b422` | `differential-verified` |
+| `0x0042B461` | Destroy the fixed `0x004AC640` owned handle through the verified `0x004032D0` and `0x00418F49` chain | `destroy_fixed_handle_4ac640_42b461` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,

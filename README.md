@@ -593,6 +593,11 @@ the zero action-word write and fixed return seven, nested receiver forwarding at
 offset `0x24`, and render-block initialization with a `0x26` count and preserved
 receiver pointer.
 
+Two fixed-handle destructor callbacks, `0x0042B422` and `0x0042B461`, add two
+native snapshots. They verify the exact `0x004AC538` and `0x004AC640` global
+receivers and confirm both use the reconstructed close-handle chain without
+changing the callback's stack contract.
+
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.
 

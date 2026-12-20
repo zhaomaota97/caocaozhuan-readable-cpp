@@ -42,6 +42,8 @@ std::uint32_t query_word_bit_44f7d0(
 std::uint32_t small_record_entry_40beb8(std::uint32_t index) noexcept;
 void clear_fixed_u32_4ac538_42b401() noexcept;
 void clear_fixed_u32_4ac640_42b440() noexcept;
+void destroy_fixed_handle_4ac538_42b422() noexcept;
+void destroy_fixed_handle_4ac640_42b461() noexcept;
 void initialize_fixed_window_47435f() noexcept;
 void initialize_fixed_fields_45f89e() noexcept;
 void exchange_u32_4036a0(void* object, std::uint32_t value) noexcept;

@@ -4,6 +4,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/session_initialization.hpp>
 
 #include <atomic>
 #include <cstring>
@@ -230,6 +231,16 @@ void clear_fixed_u32_4ac538_42b401() noexcept {
 
 void clear_fixed_u32_4ac640_42b440() noexcept {
   (void)clear_first_u32_and_return_4032b0(state_4ac640.data());
+}
+
+void destroy_fixed_handle_4ac538_42b422() noexcept {
+  (void)destroy_action_record_4032d0(
+      reinterpret_cast<std::uint32_t*>(state_4ac538.data()));
+}
+
+void destroy_fixed_handle_4ac640_42b461() noexcept {
+  (void)destroy_action_record_4032d0(
+      reinterpret_cast<std::uint32_t*>(state_4ac640.data()));
 }
 
 void initialize_fixed_window_47435f() noexcept {
@@ -581,8 +592,10 @@ void set_callback_480580(Callback480580 callback) noexcept {
 void seed_differential_wrapper_global_state(
     std::uint32_t function_address) noexcept {
   switch (function_address) {
-    case 0x0042b401U: seed_pattern(state_4ac538); break;
-    case 0x0042b440U: seed_pattern(state_4ac640); break;
+    case 0x0042b401U:
+    case 0x0042b422U: seed_pattern(state_4ac538); break;
+    case 0x0042b440U:
+    case 0x0042b461U: seed_pattern(state_4ac640); break;
     case 0x0047435fU: seed_pattern(window_state_4b69b8); break;
     case 0x0045f89eU: seed_pattern(field_state_4b6028); break;
     case 0x0041957fU: seed_pattern(zero_state_496f38); break;

@@ -1551,6 +1551,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0042B440:
       clear_fixed_u32_4ac640_42b440();
       return {address, kVoid, 0};
+    case 0x0042B422:
+      destroy_fixed_handle_4ac538_42b422();
+      return {address, kVoid, 0};
+    case 0x0042B461:
+      destroy_fixed_handle_4ac640_42b461();
+      return {address, kVoid, 0};
     case 0x0047435F:
       initialize_fixed_window_47435f();
       return {address, kVoid, 0};
@@ -2287,6 +2293,8 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x0042B401U ||
         vector.address == 0x0042B440U ||
+        vector.address == 0x0042B422U ||
+        vector.address == 0x0042B461U ||
         vector.address == 0x0047435FU ||
         vector.address == 0x0045F89EU ||
         vector.address == 0x0041957FU ||

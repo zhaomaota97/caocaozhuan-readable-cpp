@@ -273,6 +273,8 @@ CALL_SPECS = {
     0x0045F89E: (False, 0, 0, V),
     0x0042B401: (False, 0, 0, V),
     0x0042B440: (False, 0, 0, V),
+    0x0042B422: (False, 0, 0, V),
+    0x0042B461: (False, 0, 0, V),
     0x00413652: (False, 0, 0, U32),
     0x0041957F: (False, 0, 0, V),
     0x0041EF4F: (False, 0, 0, V),
@@ -1007,6 +1009,8 @@ function seedWrapperGlobalState(vector) {
   const ranges = {
     0x42B401: [0x4AC538, 4],
     0x42B440: [0x4AC640, 4],
+    0x42B422: [0x4AC538, 4],
+    0x42B461: [0x4AC640, 4],
     0x47435F: [0x4B69B8, 0x24],
     0x45F89E: [0x4B6028, 0x0C],
     0x41957F: [0x496F38, 0x11],
@@ -1567,7 +1571,7 @@ function snapshot(vector, invokeFunction = true) {
           .toString(16).padStart(4, '0');
     }
   }
-  if ([0x42B401, 0x42B440, 0x47435F, 0x45F89E, 0x41957F, 0x41EF4F,
+  if ([0x42B401, 0x42B440, 0x42B422, 0x42B461, 0x47435F, 0x45F89E, 0x41957F, 0x41EF4F,
        0x41F838, 0x41EF8E, 0x425B7F, 0x449CD2].includes(vector.address)) {
     for (const [base, size] of [[0x4AC538, 4], [0x4AC640, 4],
                                 [0x4B69B8, 0x24], [0x4B6028, 0x0C],

@@ -1228,3 +1228,5 @@ address	state	source	behaviour
 0x004143AE	differential-verified	src/native/trivial_calls.cpp	Write action word zero through 0x0042C858 and return the fixed native status seven
 0x00472A10	differential-verified	src/native/trivial_calls.cpp	Forward the nested receiver at offset 0x24 to the verified 0x00472A30 one-word setter and clean one stack argument
 0x00472FF0	differential-verified	src/native/trivial_calls.cpp	Initialize the receiver as a 0x26-entry render block through 0x004613F3 with zero first three fields and preserve the returned receiver pointer
+0x0042B422	differential-verified	src/native/wrapper_helpers.cpp	Destroy the fixed 4AC538 owned handle through the verified 4032D0 and 418F49 chain
+0x0042B461	differential-verified	src/native/wrapper_helpers.cpp	Destroy the fixed 4AC640 owned handle through the verified 4032D0 and 418F49 chain
