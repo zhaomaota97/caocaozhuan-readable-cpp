@@ -2701,3 +2701,23 @@ python tools\run_window_object_state_differential.py `
 
 The suite passes all seventeen snapshots with output SHA-256
 `f396569e30234126594e16b2f0be38aae4257853575d3c97cc8e24250607c4f5`.
+
+The fixed-window-procedure suite verifies the fourteen identical wrappers from
+`0x00460295` through `0x004607B4`. Disassembly establishes four stack arguments,
+`WM_COMMAND` dispatch through the `DefWindowProcA` import, every other message
+through the cdecl game procedure at `0x0047EF5F`, preservation of the callee's
+EAX result and `ret 0x10` cleanup. Native execution replaces only those two
+dependency boundaries. Twenty-eight snapshots exercise `WM_COMMAND` and a
+different message for every wrapper, comparing the full 32-bit return value,
+argument forwarding and the exact dependency branch. Run it with:
+
+```powershell
+python tools\run_native_window_procedures_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_window_procedures_probe.exe `
+  --output verification\native-window-procedures.json
+```
+
+The suite passes all twenty-eight snapshots with output SHA-256
+`1d25605713754fec20fd73cc91f451e1ee793be7776b81b86758876f588c6edc`.

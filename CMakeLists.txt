@@ -120,6 +120,7 @@ add_library(caocao_core
   src/native/window_transition.cpp
   src/native/window_child_handlers.cpp
   src/native/window_object_state.cpp
+  src/native/native_window_procedures.cpp
   src/native/window_control_helpers.cpp
   src/native/window_frame.cpp
   src/native/window_scrollbar.cpp
@@ -1062,6 +1063,18 @@ if(BUILD_TESTING)
   add_executable(window_object_state_probe
     tests/support/window_object_state_probe.cpp)
   target_link_libraries(window_object_state_probe PRIVATE caocao_core)
+
+  add_executable(native_window_procedures_test
+    tests/native_window_procedures_test.cpp)
+  target_link_libraries(native_window_procedures_test PRIVATE caocao_core)
+  target_compile_definitions(native_window_procedures_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME native_window_procedures
+    COMMAND native_window_procedures_test)
+
+  add_executable(native_window_procedures_probe
+    tests/support/native_window_procedures_probe.cpp)
+  target_link_libraries(native_window_procedures_probe PRIVATE caocao_core)
 
   add_executable(action_list_test tests/action_list_test.cpp)
   target_link_libraries(action_list_test PRIVATE caocao_core)
