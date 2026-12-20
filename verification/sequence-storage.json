@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "sequence-storage",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "9550b43e1081bb177837f537763fbbd0f31f0e5d01cc4c865cc2fd0bba9ac4d6",
+  "vectorCount": 8,
+  "outputSha256": "cc4a92c4b5ec7b6dfa97859977104c7e19bda74f979610a563c2ff99d9386ef8",
+  "functions": [
+    "0x0040FE1F",
+    "0x0040FF90"
+  ]
+}

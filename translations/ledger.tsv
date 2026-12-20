@@ -1298,6 +1298,8 @@ address	state	source	behaviour
 0x0040AC82	differential-verified	src/native/trivial_calls.cpp	Initialize seven leading words and wrapped 0x30-stride block dimensions
 0x0040FB78	differential-verified	src/native/trivial_calls.cpp	Reset sequence state and rebase the output cursor from a nested indexed word
 0x0040FBA9	differential-verified	src/native/trivial_calls.cpp	Consume a sequence header and the requested packed words, optionally skipping one word per entry and adding each value into both cursor fields
+0x0040FE1F	differential-verified	src/native/sequence_storage.cpp	Replace a counted pointer array, release the previous blocks, allocate each requested block and roll every allocation back on failure while restoring the heap retry flag
+0x0040FF90	differential-verified	src/native/sequence_storage.cpp	Validate a counted pointer array and fill every non-null pointed block with the requested number of 0xFF bytes, releasing the array when a null block is found
 0x0040FCE2	differential-verified	src/native/trivial_calls.cpp	Consume two bytes and return their low-byte-first packed word
 0x0040FD9B	differential-verified	src/native/trivial_calls.cpp	Read two adjacent bytes and return their high-byte-first packed word
 0x00416DFA	differential-verified	src/native/trivial_calls.cpp	Clear global 4B3D10 in mode byte three and always return one

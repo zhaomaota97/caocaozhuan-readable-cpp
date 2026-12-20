@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,427
+One thousand six hundred ten of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,425
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -178,6 +178,14 @@ low-byte-first word parsing, and unsigned 16-bit accumulation into both cursor
 fields. The suite compares the complete 16,384-byte object, nested source block,
 source pointer offset and both cursor values. Output SHA-256 is
 `55b8fa9b99eb1f07001671d1bd5fe2f0465841f93a91bb4bf98f022bd843da5c`.
+
+The sequence-storage functions `0x0040FE1F` and `0x0040FF90` are
+differential-verified with eight native snapshots. The suite checks replacement
+and release of an existing counted pointer array, per-entry allocation sizes,
+array and block allocation failures with rollback, retry-flag restoration,
+length rejection, null-block rejection, and exact `0xFF` byte filling. The C++
+test additionally checks the complete allocation and free order. Output SHA-256
+is `cc4a92c4b5ec7b6dfa97859977104c7e19bda74f979610a563c2ff99d9386ef8`.
 
 The text-window constructor and destructor are differential-verified with four
 native snapshots. The suite checks the `0x00486458` vtable overwrite, inherited
