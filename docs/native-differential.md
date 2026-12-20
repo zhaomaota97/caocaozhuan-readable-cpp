@@ -2416,3 +2416,25 @@ python tools\run_native_text_draw_differential.py `
 
 The suite passes all ten snapshots with output SHA-256
 `131f6a335ee71e5c9922194a9cd1fa3ab6c19df9d12756310ae1c448b6fbc110`.
+
+The action-text-render suite verifies `0x00464D62`. Native execution calls the
+shipped function with a real action-row layout, the native global mode object,
+and a thiscall vtable entry. Only the GDI imports are replaced, while the
+shipped global-mode branch, virtual row query, action index load, HDC load,
+text count, shadow selection and `0x0047130C` boundary remain in place. Twelve
+snapshots cover global mode one and zero, zero and non-zero virtual results,
+white and non-white current colors, the special and ordinary window colors,
+empty text, negative and wrapping rectangles, a maximum action index, and
+unusual global values. The suite corrected the ordinary shadow color to
+`0x00FFFFFF`, matching the machine code. Run it with:
+
+```powershell
+python tools\run_native_action_text_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_action_text_render_probe.exe `
+  --output verification\native-action-text-render.json
+```
+
+The suite passes all twelve snapshots with output SHA-256
+`8f158c05800c23b67980092ac599176652cb6030e9d25853a0f5725d8b4f4a8e`.
