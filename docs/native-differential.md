@@ -1774,6 +1774,25 @@ python tools\run_window_paint_runtime_differential.py `
 This suite passes with output SHA-256
 `ed72d0ceeba9ae5b559a1bca3812578dfe07a11836f5c6a811567da89ffee1e6`.
 
+The window-message-dispatch suite verifies `0x00470686` with seven native
+snapshots. It covers the exclusive notification path, both mouse branch values,
+other mouse messages, commands, ordinary messages and zero-valued callbacks.
+Every row compares the callback order and arguments. The mouse path also
+preserves the original partial-register operation: its first argument takes the
+low word from `lparam` while retaining the high word of the receiver pointer.
+Run it with:
+
+```powershell
+python tools\run_window_message_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_message_dispatch_probe.exe `
+  --output verification\window-message-dispatch.json
+```
+
+This suite passes with output SHA-256
+`4a97a6efa9047df1a81c76b8f47b28c35eb8a7421f7fe2dd1f395d225d00a699`.
+
 The tiled window-paint suite verifies `0x0040AD27` with six native snapshots.
 It covers selector rejection, compatible-DC reuse and creation failure,
 resource-preparation failure, existing-DC preservation, signed negative

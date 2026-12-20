@@ -140,6 +140,7 @@ add_library(caocao_core
   src/native/window_state.cpp
   src/native/window_transition.cpp
   src/native/window_dialog_content.cpp
+  src/native/window_message_dispatch.cpp
   src/native/window_palette.cpp
   src/native/window_paint_forwarders.cpp
   src/native/window_paint_runtime.cpp
@@ -2102,6 +2103,20 @@ if(BUILD_TESTING)
   add_executable(window_palette_probe
     tests/support/window_palette_probe.cpp)
   target_link_libraries(window_palette_probe PRIVATE caocao_core)
+
+  add_executable(window_message_dispatch_test
+    tests/window_message_dispatch_test.cpp)
+  target_link_libraries(window_message_dispatch_test PRIVATE caocao_core)
+  target_include_directories(window_message_dispatch_test PRIVATE tests)
+  target_compile_definitions(window_message_dispatch_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_message_dispatch
+    COMMAND window_message_dispatch_test)
+
+  add_executable(window_message_dispatch_probe
+    tests/support/window_message_dispatch_probe.cpp)
+  target_link_libraries(window_message_dispatch_probe PRIVATE caocao_core)
+  target_include_directories(window_message_dispatch_probe PRIVATE tests/support)
 
   add_executable(bitmap_surface_test tests/bitmap_surface_test.cpp)
   target_link_libraries(bitmap_surface_test PRIVATE caocao_core)

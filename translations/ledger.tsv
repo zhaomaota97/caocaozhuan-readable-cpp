@@ -1,4 +1,5 @@
 address	state	source	behaviour
+0x00470686	differential-verified	src/native/window_message_dispatch.cpp	Route notification 0x214 exclusively through vtable +0x28; send mouse message 5 with wparam 0 or 2 through +0x2C while preserving the native partial-register quirk in the first argument, send command 0x115 through +0x30, and dispatch every path through base vtable +0x04 as required
 0x0040EB54	differential-verified	src/native/text_layout_cursor.cpp	Wrap a text-layout X coordinate into the inclusive horizontal range
 0x0040EB97	differential-verified	src/native/text_layout_cursor.cpp	Clamp the unsigned text-layout Y coordinate to the bottom bound
 0x0040EBD7	differential-verified	src/native/text_layout_cursor.cpp	Move the text-layout cursor to X then Y

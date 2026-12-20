@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00470686` | Route notification `0x214` exclusively through vtable `+0x28`; send mouse message `5` with `wparam` zero or two through `+0x2C`, including the native partial-register replacement of the first argument's low word; send command `0x115` through `+0x30`; then use base vtable `+0x04` on every non-exclusive path | `dispatch_window_message_470686` | `differential-verified` |
 | `0x00401000` | Copy the twenty-byte allocation descriptor, generate four native pointer tables with width-times-height or `0x300` steps, preserve cursor aliasing when a table overlaps `+0x294`, and return the resulting cursor or zero when already initialized | `initialize_allocation_layout_401000` | `differential-verified` |
 | `0x00401386` | Temporarily disable heap retry, allocate the requested block, store it in the next `+0xDFC` scene slot and restore retry before incrementing the `+0x319` count only on success; reject indices at or above `0x75` without calling either dependency | `register_scene_allocation_401386` | `differential-verified` |
 | `0x004017AF` | Insertion-sort the byte-counted adjacent eight-byte scene records at `+0x314`, ordering by each record's second dword and then its first dword, and swap both dwords as one record | `sort_scene_records_4017af` | `differential-verified` |
