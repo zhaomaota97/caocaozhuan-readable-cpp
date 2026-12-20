@@ -122,6 +122,7 @@ add_library(caocao_core
   src/native/window_object_state.cpp
   src/native/native_window_procedures.cpp
   src/native/window_class_registration.cpp
+  src/native/window_startup_forwarders.cpp
   src/native/window_control_helpers.cpp
   src/native/window_frame.cpp
   src/native/window_scrollbar.cpp
@@ -1088,6 +1089,18 @@ if(BUILD_TESTING)
   add_executable(window_class_registration_probe
     tests/support/window_class_registration_probe.cpp)
   target_link_libraries(window_class_registration_probe PRIVATE caocao_core)
+
+  add_executable(window_startup_forwarders_test
+    tests/window_startup_forwarders_test.cpp)
+  target_link_libraries(window_startup_forwarders_test PRIVATE caocao_core)
+  target_compile_definitions(window_startup_forwarders_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_startup_forwarders
+    COMMAND window_startup_forwarders_test)
+
+  add_executable(window_startup_forwarders_probe
+    tests/support/window_startup_forwarders_probe.cpp)
+  target_link_libraries(window_startup_forwarders_probe PRIVATE caocao_core)
 
   add_executable(action_list_test tests/action_list_test.cpp)
   target_link_libraries(action_list_test PRIVATE caocao_core)

@@ -2743,3 +2743,25 @@ python tools\run_window_class_registration_differential.py `
 
 The suite passes all twenty-eight snapshots with output SHA-256
 `07088a463f20267461b99cf64726720c3d22a78f38fa538c1bad094fb318441c`.
+
+The window-startup-forwarder suite verifies `0x00403147`, `0x0044F840`,
+`0x0044F880`, `0x004519E6`, `0x0045F850` and `0x0045F85F`. The first restarts
+the fixed `0x004B69B0` sound state with the zero-extended unit byte at `+0x2C`
+plus 100. The next two preserve the native thiscall `ret 4` wrappers around
+indexed table slots five and six. The capture wrapper forwards all five cdecl
+arguments unchanged, while the remaining pair initialize the fixed
+`0x004B5F80` window object and then register callback `0x0045F880` in that order.
+Native execution replaces only the five dependency boundaries. Twenty snapshots
+cover zero, one, signed/high-bit and maximum arguments plus the exact callback
+order and fixed-object identity. Run it with:
+
+```powershell
+python tools\run_window_startup_forwarders_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\window_startup_forwarders_probe.exe `
+  --output verification\window-startup-forwarders.json
+```
+
+The suite passes all twenty snapshots with output SHA-256
+`b26042446933558e0b4eaee5a97215cb029494fedf5c424b4abd628cb31bce87`.

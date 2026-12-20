@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-startup-forwarders",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4a495e3f777b51cbf4b8ac3181e002ec6a1b24800230bcbafbaead5a0db0181c",
+  "vectorCount": 20,
+  "outputSha256": "b26042446933558e0b4eaee5a97215cb029494fedf5c424b4abd628cb31bce87",
+  "functions": [
+    "0x00403147",
+    "0x0044F840",
+    "0x0044F880",
+    "0x004519E6",
+    "0x0045F850",
+    "0x0045F85F"
+  ]
+}

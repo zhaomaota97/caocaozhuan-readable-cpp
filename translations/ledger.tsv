@@ -1504,3 +1504,9 @@ address	state	source	behaviour
 0x00460163	differential-verified	src/native/window_class_registration.cpp	Register the TokugiInf window class with style 0x0B, window procedure 0x004607B4, a null cursor and system background through a byte-exact 0x28-byte WNDCLASSA structure
 0x004601C3	differential-verified	src/native/window_class_registration.cpp	Register the HexMapName window class with style 3, window procedure 0x00460295, the shared arrow cursor and system background through a byte-exact 0x28-byte WNDCLASSA structure
 0x0046022C	differential-verified	src/native/window_class_registration.cpp	Register the HexTurnName window class with style 3, window procedure 0x004602E0, the shared arrow cursor and system background through a byte-exact 0x28-byte WNDCLASSA structure
+0x00403147	differential-verified	src/native/window_startup_forwarders.cpp	Read the unit byte at +0x2C, add 100 and restart the fixed 0x004B69B0 sound state with restart flag one
+0x0044F840	differential-verified	src/native/window_startup_forwarders.cpp	Copy one stack dword through the native indexed table writer into slot five with count four and thiscall ret 4 cleanup
+0x0044F880	differential-verified	src/native/window_startup_forwarders.cpp	Copy one stack dword through the native indexed table writer into slot six with count four and thiscall ret 4 cleanup
+0x004519E6	differential-verified	src/native/window_startup_forwarders.cpp	Forward all five cdecl arguments unchanged to the verified 0x0047E251 surface capture routine
+0x0045F850	differential-verified	src/native/window_startup_forwarders.cpp	Reset the fixed 0x004B5F80 window object and then register the fixed 0x0045F880 exit callback in native order
+0x0045F85F	differential-verified	src/native/window_startup_forwarders.cpp	Initialize the fixed 0x004B5F80 window object through the verified 0x00461C20 reset routine
