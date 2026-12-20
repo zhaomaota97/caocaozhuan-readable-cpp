@@ -52,6 +52,10 @@ struct Trace {
   std::uint32_t construction_base_calls = 0;
   std::uint32_t construction_count = 0;
   std::vector<std::uint32_t> construction_values;
+  std::string dialog_order;
+  std::vector<void*> dialog_objects;
+  void* dialog_instance = nullptr;
+  void* dialog_parent = nullptr;
 };
 
 Trace trace;
@@ -210,6 +214,26 @@ void __fastcall assign_action_construction_layout(
     const std::uint32_t* values) noexcept {
   trace.construction_count = count;
   trace.construction_values.assign(values, values + count);
+}
+
+void* __fastcall construct_dialog_panel(void* object, void*) noexcept {
+  trace.dialog_order.push_back('c');
+  trace.dialog_objects.push_back(object);
+  return object;
+}
+
+std::intptr_t __fastcall open_dialog_panel(
+    void* object, void*, void* instance, void* parent) noexcept {
+  trace.dialog_order.push_back('o');
+  trace.dialog_objects.push_back(object);
+  trace.dialog_instance = instance;
+  trace.dialog_parent = parent;
+  return 0;
+}
+
+void __fastcall destroy_dialog_panel(void* object) noexcept {
+  trace.dialog_order.push_back('d');
+  trace.dialog_objects.push_back(object);
 }
 
 std::string run(const Vector& vector) {
@@ -385,6 +409,26 @@ std::string run(const Vector& vector) {
     return output;
   }
 
+  if (vector.operation == 0x0047af8aU) {
+    const auto instance = reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(vector.object_window));
+    const auto parent = reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(vector.old_present));
+    caocao::native::open_action_panel_dialog_47af8a(instance, parent);
+    const bool same = trace.dialog_objects.size() == 3U &&
+                      trace.dialog_objects[0] == trace.dialog_objects[1] &&
+                      trace.dialog_objects[1] == trace.dialog_objects[2];
+    std::string output = std::string{"name="} + vector.name;
+    output += " order=" + trace.dialog_order;
+    output += " objects=" + std::to_string(trace.dialog_objects.size());
+    output += " same=" + std::to_string(same ? 1 : 0);
+    output += " instance=" + hex8(static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(trace.dialog_instance)));
+    output += " parent=" + hex8(static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(trace.dialog_parent)));
+    return output;
+  }
+
   throw std::runtime_error("unknown action layout operation");
 }
 
@@ -410,6 +454,10 @@ int main(int argc, char** argv) {
         caocao::native::action_list_construction_dependencies();
     construction.initialize_base = &initialize_action_base;
     construction.assign_layout = &assign_action_construction_layout;
+    auto& dialog = caocao::native::action_list_dialog_dependencies();
+    dialog.construct_panel = &construct_dialog_panel;
+    dialog.open_dialog = &open_dialog_panel;
+    dialog.destroy_panel = &destroy_dialog_panel;
     const auto previous_message_entry = caocao::native::get_send_message_entry();
     caocao::native::set_send_message_entry(&send_message);
     for (const auto& vector : load_vectors(argv[1])) {

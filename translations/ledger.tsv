@@ -1378,6 +1378,7 @@ address	state	source	behaviour
 0x00479D12	differential-verified	src/native/action_list.cpp	Rebuild the mode-selected table, insert each indexed 0x48-byte action record, dispatch a nonnegative selected slot and reconcile control widths
 0x0047AE51	differential-verified	src/native/action_list.cpp	On selector change play forced sound one through the fixed sound state, store offset 0x58, send message 0x1009 and rebuild the complete action panel layout
 0x00479C45	differential-verified	src/native/action_list.cpp	Initialize the action-panel base, install vtable 0x00487700, set mode fields 0x54 and 0x58, assign the eleven-entry 0..10 layout and clear the selected slot at offset 0x1C
+0x0047AF8A	differential-verified	src/native/action_list.cpp	Construct a 0x60-byte action-panel object on the stack, open dialog resource 0xBA with the supplied instance and parent, then destroy the object in native order
 0x00465392	differential-verified	src/native/rich_edit_message_helpers.cpp	Play sound zero through the forced direct-sound wrapper using the fixed native sound state at 0x004B69B0
 0x00465453	differential-verified	src/native/rich_edit_message_helpers.cpp	Map a dword choice in the array at object offset 0x18 through RichEdit message 0x1011 and add the native per-choice bias
 0x0047B2D0	differential-verified	src/native/native_object_wrappers.cpp	Initialize the base object, clear seven dwords at offset 0x18, install vtable 0x004876D0 and clear offsets 0x0C and 0x14

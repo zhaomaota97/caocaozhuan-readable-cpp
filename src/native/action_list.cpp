@@ -3,12 +3,14 @@
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_panel_redraw.hpp>
 #include <caocao/native/action_panel_refresh.hpp>
+#include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/native_object.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 #include <caocao/native/window_state.hpp>
@@ -202,6 +204,28 @@ constexpr ActionListConstructionDependencies kDefaultConstructionDependencies = 
 ActionListConstructionDependencies construction_dependencies =
     kDefaultConstructionDependencies;
 
+void* __fastcall default_construct_dialog_panel(void* object, void*) noexcept {
+  return initialize_action_panel_object_479c45(object, nullptr);
+}
+
+std::intptr_t __fastcall default_open_dialog_panel(
+    void* object, void*, void* instance, void* parent) noexcept {
+  return open_dialog_479f5f(object, nullptr, instance, parent);
+}
+
+void __fastcall default_destroy_dialog_panel(void* object) noexcept {
+  destroy_vtable_object_475830(object);
+}
+
+constexpr ActionListDialogDependencies kDefaultDialogDependencies = {
+    &default_construct_dialog_panel,
+    &default_open_dialog_panel,
+    &default_destroy_dialog_panel,
+};
+
+ActionListDialogDependencies dialog_dependencies =
+    kDefaultDialogDependencies;
+
 void* secondary_panel_4b7508() noexcept {
   return reinterpret_cast<void*>(
       auxiliary_window_snapshot().secondary_window_4b7508);
@@ -236,6 +260,14 @@ action_list_construction_dependencies() noexcept {
 
 void reset_action_list_construction_dependencies() noexcept {
   construction_dependencies = kDefaultConstructionDependencies;
+}
+
+ActionListDialogDependencies& action_list_dialog_dependencies() noexcept {
+  return dialog_dependencies;
+}
+
+void reset_action_list_dialog_dependencies() noexcept {
+  dialog_dependencies = kDefaultDialogDependencies;
 }
 
 std::uint32_t selected_action_list_index_4b7504() noexcept {
@@ -459,6 +491,15 @@ void* __fastcall initialize_action_panel_object_479c45(
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x1cU,
               &zero, sizeof(zero));
   return object;
+}
+
+void __cdecl open_action_panel_dialog_47af8a(
+    void* instance, void* parent) noexcept {
+  alignas(4) std::array<std::uint8_t, 0x60> object;
+  auto& hooks = action_list_dialog_dependencies();
+  (void)hooks.construct_panel(object.data(), nullptr);
+  (void)hooks.open_dialog(object.data(), nullptr, instance, parent);
+  hooks.destroy_panel(object.data());
 }
 
 void __cdecl refresh_action_panel_479728(

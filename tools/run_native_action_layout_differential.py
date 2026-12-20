@@ -40,6 +40,10 @@ let selectionMessageCalls = 0;
 let constructionBaseCalls = 0;
 let constructionCount = 0;
 let constructionValues = [];
+let dialogOrder = "";
+let dialogObjects = [];
+let dialogInstance = 0;
+let dialogParent = 0;
 const allocation = Memory.alloc(0x1000);
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
@@ -134,10 +138,27 @@ const assignConstructionLayout = new NativeCallback((object, count, values) => {
     constructionValues.push(ptr(values).add(index * 4).readU32());
   }
 }, "void", ["pointer", "uchar", "pointer"], "thiscall");
+const constructDialogPanel = new NativeCallback(object => {
+  dialogOrder += "c";
+  dialogObjects.push(object);
+  return object;
+}, "pointer", ["pointer"], "thiscall");
+const openDialogPanel = new NativeCallback((object, instance, parent) => {
+  dialogOrder += "o";
+  dialogObjects.push(object);
+  dialogInstance = instance.toUInt32() >>> 0;
+  dialogParent = parent.toUInt32() >>> 0;
+  return 0;
+}, "int", ["pointer", "pointer", "pointer"], "thiscall");
+const destroyDialogPanel = new NativeCallback(object => {
+  dialogOrder += "d";
+  dialogObjects.push(object);
+}, "void", ["pointer"], "thiscall");
 keepAlive.push(allocate, freeBlock, sendMessage, widthMethod, getClientRect,
                showWindow, updateRebuildRecords, updateRebuildIdentities,
                updateInsert, updateStore, updateRelayout, forcedSound,
-               initializeActionBase, assignConstructionLayout);
+               initializeActionBase, assignConstructionLayout,
+               constructDialogPanel, openDialogPanel, destroyDialogPanel);
 Interceptor.replace(address(0x480fe0), allocate);
 Interceptor.replace(address(0x481020), freeBlock);
 Interceptor.replace(address(0x4746ad), forcedSound);
@@ -162,8 +183,10 @@ const setSelection = new NativeFunction(
     address(0x47ae51), "void", ["pointer", "int"], "thiscall");
 const constructPanel = new NativeFunction(
     address(0x479c45), "pointer", ["pointer"], "thiscall");
+const openPanelDialog = new NativeFunction(
+    address(0x47af8a), "void", ["pointer", "pointer"], "mscdecl");
 keepAlive.push(assignArray, insertAction, relayout, updatePanel, setSelection,
-               constructPanel);
+               constructPanel, openPanelDialog);
 
 function installUpdateReplacements() {
   if (updateReplacementsInstalled) return;
@@ -194,6 +217,10 @@ function snapshot(vector) {
   constructionBaseCalls = 0;
   constructionCount = 0;
   constructionValues = [];
+  dialogOrder = "";
+  dialogObjects = [];
+  dialogInstance = 0;
+  dialogParent = 0;
   const object = Memory.alloc(0x80);
   for (let index = 0; index < 0x80; index += 1) {
     object.add(index).writeU8((index * 7 + 3) & 0xff);
@@ -321,6 +348,22 @@ function snapshot(vector) {
         " selector=" + hex8(object.add(0x58).readU32()) +
         " selected=" + hex8(object.add(0x1c).readU32()) +
         " count=" + constructionCount + " values=" + values;
+  }
+
+  if (vector.operation === 0x0047AF8A) {
+    Interceptor.replace(address(0x479c45), constructDialogPanel);
+    Interceptor.replace(address(0x479f5f), openDialogPanel);
+    Interceptor.replace(address(0x475830), destroyDialogPanel);
+    openPanelDialog(ptr(vector.object_window), ptr(vector.old_present));
+    let same = dialogObjects.length === 3 ? 1 : 0;
+    if (same && (!dialogObjects[0].equals(dialogObjects[1]) ||
+        !dialogObjects[1].equals(dialogObjects[2]))) {
+      same = 0;
+    }
+    return "name=" + vector.case + " order=" + dialogOrder +
+        " objects=" + dialogObjects.length + " same=" + same +
+        " instance=" + hex8(dialogInstance) +
+        " parent=" + hex8(dialogParent);
   }
 
   throw new Error("unknown action layout operation");
@@ -467,7 +510,7 @@ def main():
       "outputSha256": output_digest,
       "functions": [
           "0x00463CFB", "0x00463D83", "0x004640CD", "0x00479D12",
-          "0x0047AE51", "0x00479C45"
+          "0x0047AE51", "0x00479C45", "0x0047AF8A"
       ],
   }
   if args.output:

@@ -91,6 +91,17 @@ struct ActionListConstructionDependencies {
   ActionListAssignLayoutEntry assign_layout;
 };
 
+using ActionListDialogConstructEntry = void*(__fastcall*)(void* object, void*) noexcept;
+using ActionListDialogOpenEntry = std::intptr_t(__fastcall*)(
+    void* object, void*, void* instance, void* parent) noexcept;
+using ActionListDialogDestroyEntry = void(__fastcall*)(void* object) noexcept;
+
+struct ActionListDialogDependencies {
+  ActionListDialogConstructEntry construct_panel;
+  ActionListDialogOpenEntry open_dialog;
+  ActionListDialogDestroyEntry destroy_panel;
+};
+
 ActionListDependencies& action_list_dependencies() noexcept;
 void reset_action_list_dependencies() noexcept;
 ActionListUpdateDependencies& action_list_update_dependencies() noexcept;
@@ -98,6 +109,8 @@ void reset_action_list_update_dependencies() noexcept;
 ActionListConstructionDependencies&
 action_list_construction_dependencies() noexcept;
 void reset_action_list_construction_dependencies() noexcept;
+ActionListDialogDependencies& action_list_dialog_dependencies() noexcept;
+void reset_action_list_dialog_dependencies() noexcept;
 
 std::uint32_t selected_action_list_index_4b7504() noexcept;
 void set_selected_action_list_index_4b7504(std::uint32_t index) noexcept;
@@ -149,6 +162,12 @@ void __fastcall set_action_panel_selection_47ae51(
 // layout array and clear the selected slot last.
 void* __fastcall initialize_action_panel_object_479c45(
     void* object, void*) noexcept;
+
+// Native function 0x0047AF8A. Construct a 0x60-byte action-panel object on the
+// stack, open dialog resource 0xBA with the supplied instance and parent, then
+// destroy the object in native order.
+void __cdecl open_action_panel_dialog_47af8a(
+    void* instance, void* parent) noexcept;
 
 // Native function 0x00479728. Validate the action-record index, play the
 // panel-open sound when the panel is hidden, refresh the panel for that action

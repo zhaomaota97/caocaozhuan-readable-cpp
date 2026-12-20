@@ -55,6 +55,10 @@ struct Trace {
   std::uint32_t construction_base_calls = 0;
   std::uint32_t construction_count = 0;
   std::vector<std::uint32_t> construction_values;
+  std::string dialog_order;
+  std::vector<void*> dialog_objects;
+  void* dialog_instance = nullptr;
+  void* dialog_parent = nullptr;
   std::vector<std::uint32_t> rebuild_selectors;
   std::uint8_t unit_index = 0xffU;
   std::uint8_t configuration = 2U;
@@ -209,6 +213,26 @@ void __fastcall assign_action_construction_layout(
   trace.construction_values.assign(values, values + count);
 }
 
+void* __fastcall construct_dialog_panel(void* object, void*) noexcept {
+  trace.dialog_order.push_back('c');
+  trace.dialog_objects.push_back(object);
+  return object;
+}
+
+std::intptr_t __fastcall open_dialog_panel(
+    void* object, void*, void* instance, void* parent) noexcept {
+  trace.dialog_order.push_back('o');
+  trace.dialog_objects.push_back(object);
+  trace.dialog_instance = instance;
+  trace.dialog_parent = parent;
+  return 0x12345678;
+}
+
+void __fastcall destroy_dialog_panel(void* object) noexcept {
+  trace.dialog_order.push_back('d');
+  trace.dialog_objects.push_back(object);
+}
+
 void reset_trace() {
   trace = {};
   trace.rebuilt_tables[0] = {0xffffffffU};
@@ -247,6 +271,10 @@ void install_trace() {
       caocao::native::action_list_construction_dependencies();
   construction.initialize_base = &initialize_action_base;
   construction.assign_layout = &assign_action_construction_layout;
+  auto& dialog = caocao::native::action_list_dialog_dependencies();
+  dialog.construct_panel = &construct_dialog_panel;
+  dialog.open_dialog = &open_dialog_panel;
+  dialog.destroy_panel = &destroy_dialog_panel;
 }
 
 }  // namespace
@@ -462,6 +490,17 @@ int main() {
       0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 9U, 10U});
 
   reset_trace();
+  const auto dialog_instance = reinterpret_cast<void*>(0x00640000U);
+  const auto dialog_parent = reinterpret_cast<void*>(0x00650000U);
+  open_action_panel_dialog_47af8a(dialog_instance, dialog_parent);
+  expect(trace.dialog_order == std::string{"cod"});
+  expect(trace.dialog_objects.size() == 3U);
+  expect(trace.dialog_objects[0] == trace.dialog_objects[1]);
+  expect(trace.dialog_objects[1] == trace.dialog_objects[2]);
+  expect(trace.dialog_instance == dialog_instance);
+  expect(trace.dialog_parent == dialog_parent);
+
+  reset_trace();
   trace.visible = 0;
   refresh_action_panel_479728(3U);
   expect(trace.sounds == 1U);
@@ -579,6 +618,7 @@ int main() {
   expect(trace.surfaces == std::vector<std::uint32_t>{0U});
 
   reset_action_list_dependencies();
+  reset_action_list_dialog_dependencies();
   caocao::native::set_send_message_entry(nullptr);
   std::cout.put('O');
   std::cout.put('\n');
