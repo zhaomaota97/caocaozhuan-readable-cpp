@@ -101,6 +101,7 @@
 | `0x00463111` | Decrement the surface count, rebuild the bitmap surface and refresh the window on an exact zero result with a valid window, and clamp only negatives | `release_window_surface_463111` | `differential-verified` |
 | `0x00475EFA` | Release three string subobjects and two secondary subobjects at the exact native offsets and in order | `release_transition_object_475efa` | `differential-verified` |
 | `0x00475F45` | Guard lock and unlock with independent `IsWindow` calls, surround three string deactivations, and finish with two secondary deactivations | `flush_transition_object_475f45` | `differential-verified` |
+| `0x00476EAB` | Refresh the weapon, armor and auxiliary detail rows from action-record bytes `0x2E`, preserving the `0x56F` gate, missing/present branches, repeated entry/value lookups, gauge redraw/show order, generated detail text and color-object updates | `refresh_action_detail_panel_476eab` | `differential-verified` |
 | `0x0040CC65` | Decode the native 654-byte serialized unit record into the fixed object layout and return the first byte beyond the input | `decode_serialized_unit_record_40cc65` | `differential-verified` |
 | `0x0040CF6A` | Encode the fixed object layout into the native 654-byte serialized unit record and return the first byte beyond the output | `encode_serialized_unit_record_40cf6a` | `differential-verified` |
 | `0x0040C7A9` | Scale the entry condition byte by 300 and apply the native state-band and modifier rules while preserving the `0xFFFF` sentinel | `unit_condition_value_40c7a9` | `differential-verified` |
@@ -1785,3 +1786,12 @@ formats `score + 2 ( +2 )`. When summary mode is zero it calls `0x00476A79`,
 which redraws controls `0x566` through `0x56A` with null rectangle, null region
 and `RDW_INVALIDATE`. Nine native snapshots pass with output SHA-256
 `e27ae578e79ee8f541412cd9d3a90faea36efb1d6fb750d51784da94ae17dcde`.
+
+The action-detail rows are differential-verified through `0x00476EAB`.
+Control `0x56F` gates the entire refresh. Each row then follows its native
+missing or present branch, including the repeated entry/value reads, the two
+gauge `RDW_INVALIDATE`/show pairs, the generated stat text, and the final
+color-object update. Ten native snapshots cover gate failure, all-missing,
+all-present, each mixed and per-row missing case, zero/max values and the last
+valid unit indexes. Output SHA-256 is
+`9229b5cc671d0878be4980352c6863eae8792b631cfe3af793ab4c9e4ba57b8d`.

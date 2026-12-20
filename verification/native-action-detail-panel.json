@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-detail-panel",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "1400745568a5a9728188461970bd68d7160d5e1112ad6a9f84ef3a37f3dbb716",
+  "vectorCount": 10,
+  "outputSha256": "9229b5cc671d0878be4980352c6863eae8792b631cfe3af793ab4c9e4ba57b8d",
+  "functions": [
+    "0x00476EAB"
+  ]
+}

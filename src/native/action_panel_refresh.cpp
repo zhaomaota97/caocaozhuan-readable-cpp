@@ -6,6 +6,7 @@
 #include <Windows.h>
 
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/action_detail_panel.hpp>
 #include <caocao/native/action_equipment_panel.hpp>
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_status_text.hpp>
@@ -147,7 +148,10 @@ void __fastcall default_refresh_summary(
     void* action_record, void*, void* dialog) noexcept {
   refresh_action_summary_panel_476987(action_record, nullptr, dialog);
 }
-void __fastcall default_refresh_detail(void*, void*, void*) noexcept {}
+void __fastcall default_refresh_detail(
+    void* action_record, void*, void* dialog) noexcept {
+  refresh_action_detail_panel_476eab(action_record, nullptr, dialog);
+}
 void __fastcall default_refresh_equipment(
     void*, void*, void* dialog) noexcept {
   refresh_action_equipment_panel_478615(dialog);

@@ -39,6 +39,7 @@ add_library(caocao_core
   src/native/action_priority.cpp
   src/native/action_panel_refresh.cpp
   src/native/action_equipment_panel.cpp
+  src/native/action_detail_panel.cpp
   src/native/action_summary_panel.cpp
   src/native/action_search.cpp
   src/native/action_status_text.cpp
@@ -961,6 +962,15 @@ if(BUILD_TESTING)
   add_executable(action_summary_panel_probe
     tests/support/action_summary_panel_probe.cpp)
   target_link_libraries(action_summary_panel_probe PRIVATE caocao_core)
+
+  add_executable(action_detail_panel_test
+    tests/action_detail_panel_test.cpp)
+  target_link_libraries(action_detail_panel_test PRIVATE caocao_core)
+  add_test(NAME action_detail_panel COMMAND action_detail_panel_test)
+
+  add_executable(action_detail_panel_probe
+    tests/support/action_detail_panel_probe.cpp)
+  target_link_libraries(action_detail_panel_probe PRIVATE caocao_core)
 
   add_executable(tile_lookup_probe tests/support/tile_lookup_probe.cpp)
   target_link_libraries(tile_lookup_probe PRIVATE caocao_core)
