@@ -2,6 +2,7 @@
 
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/window_button_paint.hpp>
 #include <caocao/native/window_paint_runtime.hpp>
 
 #include <bit>
@@ -49,9 +50,13 @@ std::uint32_t __cdecl system_draw_background(
       device_context, window, color, rectangle, mode, point);
 }
 
-void __cdecl unavailable_draw_button(
-    void*, void*, std::uint32_t, std::uint32_t, std::int32_t, void*,
-    std::int32_t*) noexcept {}
+void __cdecl default_draw_button(
+    void* device_context, void* window, std::uint32_t primary_color,
+    std::uint32_t secondary_color, std::int32_t mode, void* parameters,
+    std::int32_t* point) noexcept {
+  draw_window_button_4719b4(device_context, window, primary_color,
+                             secondary_color, mode, parameters, point);
+}
 
 std::int32_t __stdcall system_get_client_rectangle(
     void* window, NativeControlRectangle* rectangle) noexcept {
@@ -121,7 +126,7 @@ const WindowStaticControlDependencies kDefaultDependencies{
     &system_is_window_enabled,
     &system_send_message,
     &system_draw_background,
-    &unavailable_draw_button,
+    &default_draw_button,
     &system_get_client_rectangle,
     &system_get_icon_info,
     &system_get_object,

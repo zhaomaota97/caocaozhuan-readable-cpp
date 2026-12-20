@@ -332,7 +332,7 @@ inline std::string run(Vector vector) {
         device_context, vector.text.data(), vector.text_count, vector.format,
         vector.text_color, rectangle, parameters, vector.shadow);
   } else if (vector.operation == 0x4714e4U) {
-    caocao::native::draw_window_caption_text_4714e4(
+    result = caocao::native::draw_window_caption_text_4714e4(
         device_context, window, vector.format, vector.text_color, rectangle,
         parameters, vector.shadow);
   } else {

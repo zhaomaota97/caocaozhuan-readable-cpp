@@ -255,7 +255,7 @@ inline std::uint32_t __stdcall get_system_color(std::int32_t index) noexcept {
   return context().vector->system_color;
 }
 
-inline void __cdecl draw_caption_text(
+inline std::int32_t __cdecl draw_caption_text(
     void* dc, void* window, std::uint32_t format, std::uint32_t text_color,
     caocao::native::NativeControlRectangle* rectangle, void* parameters,
     std::int32_t shadow) noexcept {
@@ -264,6 +264,7 @@ inline void __cdecl draw_caption_text(
       ':' + rectangle_text(rectangle) + ':' + point_text(
           static_cast<const std::int32_t*>(parameters)) + ':' +
       hex32(static_cast<std::uint32_t>(shadow)) + ';';
+  return 1;
 }
 
 inline void* __stdcall create_rectangle_region(

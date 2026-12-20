@@ -63,7 +63,7 @@ using StaticControlGlobalPredicateEntry = bool (__fastcall*)(
     const void* state) noexcept;
 using StaticControlGetSystemColorEntry = std::uint32_t (__stdcall*)(
     std::int32_t index) noexcept;
-using StaticControlDrawCaptionTextEntry = void (__cdecl*)(
+using StaticControlDrawCaptionTextEntry = std::int32_t (__cdecl*)(
     void* device_context, void* window, std::uint32_t format,
     std::uint32_t text_color, NativeControlRectangle* rectangle,
     void* parameters, std::int32_t shadow) noexcept;

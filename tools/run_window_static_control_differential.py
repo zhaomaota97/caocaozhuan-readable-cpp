@@ -193,7 +193,8 @@ const drawCaption = new NativeCallback(
           hex32(format) + ":" + hex32(textColor) + ":" +
           rectangleText(rectangle) + ":" + pointText(parameters) + ":" +
           hex32(shadow) + ";";
-    }, "void",
+      return 1;
+    }, "int",
     ["pointer", "pointer", "uint", "uint", "pointer", "pointer", "int"],
     "mscdecl");
 

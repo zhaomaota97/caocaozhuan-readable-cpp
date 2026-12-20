@@ -146,7 +146,7 @@ std::int32_t __cdecl draw_window_control_text_471411(
   return extent[0];
 }
 
-void __cdecl draw_window_caption_text_4714e4(
+std::int32_t __cdecl draw_window_caption_text_4714e4(
     void* device_context, void* window, std::uint32_t format,
     std::uint32_t text_color, NativeControlRectangle* rectangle,
     void* parameters, std::int32_t shadow) noexcept {
@@ -164,8 +164,8 @@ void __cdecl draw_window_caption_text_4714e4(
     text_color = hooks.get_system_color(0x10);
     shadow = 1;
   }
-  hooks.draw_471411(device_context, text, length, format, text_color,
-                    &resolved, parameters, shadow);
+  return hooks.draw_471411(device_context, text, length, format, text_color,
+                           &resolved, parameters, shadow);
 }
 
 }  // namespace caocao::native

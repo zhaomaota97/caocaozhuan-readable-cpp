@@ -170,7 +170,7 @@ const draw471411Native = new NativeFunction(
     ["pointer", "pointer", "int", "uint", "uint", "pointer", "pointer", "int"],
     "mscdecl");
 const draw4714e4Native = new NativeFunction(
-    address(0x4714e4), "void",
+    address(0x4714e4), "int",
     ["pointer", "pointer", "uint", "uint", "pointer", "pointer", "int"],
     "mscdecl");
 keepAlive.push(draw471411Native, draw4714e4Native);
@@ -199,9 +199,9 @@ const rows = vectors.map(vector => {
         vector.text_color >>> 0, rectanglePointer, parametersPointer,
         vector.shadow | 0);
   } else if (vector.operation === 0x4714e4) {
-    draw4714e4Native(dc, window, vector.format >>> 0,
-                     vector.text_color >>> 0, rectanglePointer,
-                     parametersPointer, vector.shadow | 0);
+    result = draw4714e4Native(dc, window, vector.format >>> 0,
+                              vector.text_color >>> 0, rectanglePointer,
+                              parametersPointer, vector.shadow | 0);
   } else {
     throw new Error("unknown control-text operation: " + vector.operation);
   }

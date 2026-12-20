@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-button-paint",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8560b228df91aa2d38dd8e8ddd6060ed5f351608fe8e2ea0352f9545da3fe090",
+  "vectorCount": 10,
+  "outputSha256": "9e83e417c3919cd3828652e8b4e7373e0865a52b942b22487370e9864bce5de9",
+  "functions": [
+    "0x004719B4"
+  ]
+}
