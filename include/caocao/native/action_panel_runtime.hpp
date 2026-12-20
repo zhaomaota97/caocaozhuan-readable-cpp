@@ -8,6 +8,8 @@ using ActionPanelRuntimeFreeEntry = void (__cdecl*)(void* block) noexcept;
 using ActionPanelRuntimeSendMessageEntry = std::intptr_t (__stdcall*)(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
+using ActionPanelRuntimeUpdateWindowEntry =
+    std::int32_t (__stdcall*)(void* window) noexcept;
 using ActionPanelRuntimeAvailabilityEntry =
     std::uint32_t (__fastcall*)(void* object, void* unused_edx) noexcept;
 using ActionPanelRuntimeCurrentItemEntry =
@@ -95,6 +97,7 @@ using ActionPanelRuntimeDirectSoundEntry = void (__fastcall*)(
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
   ActionPanelRuntimeSendMessageEntry send_message;
+  ActionPanelRuntimeUpdateWindowEntry update_window;
   ActionPanelRuntimeAvailabilityEntry panel_available;
   ActionPanelRuntimeCurrentItemEntry current_item;
   ActionPanelRuntimeItemCountEntry item_count;
@@ -143,6 +146,22 @@ struct ActionPanelRuntimeDependencies {
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
 void reset_action_panel_runtime_dependencies() noexcept;
+
+// Native function 0x00463FDA. Find a list-view item whose item data equals the
+// supplied value and return the control's index or 0xFFFFFFFF.
+std::uint32_t __fastcall find_action_item_by_value_463fda(
+    void* object, void*, std::uint32_t value) noexcept;
+
+// Native function 0x00464060. Find an item by value, redraw that single item
+// through message 0x1015 and call UpdateWindow; report whether it was found.
+bool __fastcall redraw_action_item_by_value_464060(
+    void* object, void*, std::uint32_t value) noexcept;
+
+// Native function 0x00463DFA. Find an item by value, bracket deletion and the
+// zero-argument 0x102A notification with the native window-update scope, and
+// report whether the item existed.
+bool __fastcall delete_action_item_by_value_463dfa(
+    void* object, void*, std::uint32_t value) noexcept;
 
 // Native function 0x00464535. Re-query the control result before each item
 // probe, stop only when message 0x102C returns exactly two, query the count once

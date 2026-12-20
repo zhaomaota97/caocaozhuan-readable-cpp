@@ -59,6 +59,10 @@ std::intptr_t __stdcall default_send_message(
   return ::SendMessageA(static_cast<HWND>(window), message, wparam, lparam);
 }
 
+std::int32_t __stdcall default_update_window(void* window) noexcept {
+  return ::UpdateWindow(static_cast<HWND>(window));
+}
+
 std::uint32_t __fastcall default_panel_available(void* object, void*) noexcept {
   return action_panel_available_463ecd(object, nullptr);
 }
@@ -302,6 +306,7 @@ void __fastcall default_play_action_direct_sound(
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
+    &default_update_window,
     &default_panel_available,
     &default_current_item,
     &default_item_count,
@@ -358,6 +363,43 @@ ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept {
 
 void reset_action_panel_runtime_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+std::uint32_t __fastcall find_action_item_by_value_463fda(
+    void* object, void*, std::uint32_t value) noexcept {
+  // The native frame leaves the middle dword uninitialized. Preserve that
+  // shape without manufacturing a value the control never receives.
+  std::array<std::uint32_t, 3> request;
+  request[0] = 1U;
+  request[2] = value;
+  return static_cast<std::uint32_t>(dependencies.send_message(
+      field_pointer(object, kControlWindowOffset), 0x100dU, 0xffffffffU,
+      static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(
+          request.data()))));
+}
+
+bool __fastcall redraw_action_item_by_value_464060(
+    void* object, void*, std::uint32_t value) noexcept {
+  auto& hooks = dependencies;
+  const auto index = find_action_item_by_value_463fda(object, nullptr, value);
+  if (index == 0xffffffffU) return false;
+  void* const window = field_pointer(object, kControlWindowOffset);
+  (void)hooks.send_message(window, 0x1015U, index, index);
+  (void)hooks.update_window(window);
+  return true;
+}
+
+bool __fastcall delete_action_item_by_value_463dfa(
+    void* object, void*, std::uint32_t value) noexcept {
+  auto& hooks = dependencies;
+  const auto index = find_action_item_by_value_463fda(object, nullptr, value);
+  if (index == 0xffffffffU) return false;
+  begin_action_panel_update_463f36(object, nullptr);
+  void* const window = field_pointer(object, kControlWindowOffset);
+  (void)hooks.send_message(window, 0x1008U, index, 0);
+  (void)hooks.send_message(window, 0x102aU, index, 0);
+  end_action_panel_update_463f67(object, nullptr);
+  return true;
 }
 
 std::uint32_t __fastcall find_action_panel_selected_item_464535(

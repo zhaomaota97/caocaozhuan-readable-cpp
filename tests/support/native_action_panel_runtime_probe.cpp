@@ -218,6 +218,13 @@ std::intptr_t __stdcall send_message(
     events += '/';
     return result;
   }
+  if (message == 0x100dU) {
+    const auto* request = reinterpret_cast<const std::uint32_t*>(lparam);
+    events += std::string("m100d:") + hex32(pointer_value(window)) + ":" +
+              hex32(request[0]) + ":" + hex32(request[2]) + ":" +
+              hex32(current->query_result) + "/";
+    return current->query_result;
+  }
   if (message == 0x1030U) {
     const auto* request = reinterpret_cast<const std::uint32_t*>(wparam);
     events += "m30:" + hex32(pointer_value(window)) + ":" +
@@ -266,6 +273,11 @@ std::intptr_t __stdcall send_message(
   }
   if (message == 0x1027U) return current->values[0];
   return message == 0x100eU ? current->values[1] : 0;
+}
+
+std::int32_t __stdcall update_window(void* window) noexcept {
+  events += std::string("uw:") + hex32(pointer_value(window)) + "/";
+  return static_cast<std::int32_t>(current->query_result);
 }
 
 std::uint32_t virtual_20(void* object, std::uint32_t argument) noexcept {
@@ -516,6 +528,7 @@ void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
   hooks.send_message = &send_message;
+  hooks.update_window = &update_window;
   hooks.panel_available = &panel_available;
   hooks.current_item = &current_item;
   hooks.item_count = &item_count;
@@ -707,6 +720,17 @@ std::string run(const Vector& vector) {
     result = static_cast<std::uint32_t>(
         caocao::native::query_action_panel_item_count_46400e(
             object.data(), nullptr));
+  } else if (vector.function == 0x00463fdaU) {
+    result = caocao::native::find_action_item_by_value_463fda(
+        object.data(), nullptr, vector.item_index);
+  } else if (vector.function == 0x00464060U) {
+    result = static_cast<std::uint32_t>(
+        caocao::native::redraw_action_item_by_value_464060(
+            object.data(), nullptr, vector.item_index));
+  } else if (vector.function == 0x00463dfaU) {
+    result = static_cast<std::uint32_t>(
+        caocao::native::delete_action_item_by_value_463dfa(
+            object.data(), nullptr, vector.item_index));
   } else if (vector.function == 0x00464239U) {
     result = static_cast<std::uint32_t>(
         caocao::native::layout_action_panel_rectangle_464239(
