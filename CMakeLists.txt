@@ -143,6 +143,7 @@ add_library(caocao_core
   src/native/window_layout.cpp
   src/native/window_state.cpp
   src/native/window_transition.cpp
+  src/native/window_runtime.cpp
   src/native/window_client_rectangle.cpp
   src/native/window_dialog_content.cpp
   src/native/window_message_dispatch.cpp
@@ -2149,6 +2150,16 @@ if(BUILD_TESTING)
   add_executable(window_transition_probe
     tests/support/window_transition_probe.cpp)
   target_link_libraries(window_transition_probe PRIVATE caocao_core)
+
+  add_executable(window_runtime_test tests/window_runtime_test.cpp)
+  target_link_libraries(window_runtime_test PRIVATE caocao_core)
+  target_compile_definitions(window_runtime_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_runtime COMMAND window_runtime_test)
+
+  add_executable(window_runtime_probe
+    tests/support/window_runtime_probe.cpp)
+  target_link_libraries(window_runtime_probe PRIVATE caocao_core)
 
   add_executable(window_dialog_content_test
     tests/window_dialog_content_test.cpp)

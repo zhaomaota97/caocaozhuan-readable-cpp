@@ -5,6 +5,7 @@
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/small_passthrough_wrappers.hpp>
+#include <caocao/native/window_runtime.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <cstdint>
@@ -88,9 +89,9 @@ std::uint32_t __fastcall update_fixed_4b6a98_adapter(
 
 std::uint32_t __fastcall update_fixed_4b6bc0_adapter(
     void* receiver, void*, std::uint32_t value) noexcept {
-  using RawEntry = std::uint32_t(__thiscall*)(void*, std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00476176U))(receiver, value);
+  update_title_window_content_476176(
+      receiver, nullptr, static_cast<std::int32_t>(value));
+  return 0U;
 }
 
 std::uint32_t __cdecl update_menu_adapter(std::uint32_t value) noexcept {
@@ -119,9 +120,8 @@ std::uint32_t __cdecl query_mode_three_adapter() noexcept {
 }
 
 std::uint32_t __cdecl restore_normal_window_adapter() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x004764B8U))();
+  reset_session_window_4764b8();
+  return 0U;
 }
 
 std::uint32_t __fastcall close_fixed_dialogs_adapter(

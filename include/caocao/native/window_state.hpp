@@ -112,6 +112,8 @@ void set_popup_window_handle_4b5fd8(std::uintptr_t handle) noexcept;
 void set_secondary_window_handle_4b7508(std::uintptr_t handle) noexcept;
 void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept;
 std::uintptr_t game_window_handle_4b6a68() noexcept;
+void set_active_window_handle_4b6a8c(std::uintptr_t handle) noexcept;
+std::uintptr_t active_window_handle_4b6a8c() noexcept;
 void set_program_exit_state_4b6a6c(std::uint32_t value) noexcept;
 std::uint32_t program_exit_state_4b6a6c() noexcept;
 void set_child_window_handle_4b6020(std::uintptr_t handle) noexcept;

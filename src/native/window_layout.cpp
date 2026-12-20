@@ -14,7 +14,6 @@ std::array<std::uint8_t, 0x44> window_rectangle_4b4250{};
 std::uint32_t window_width_48e858 = 0x280U;
 std::uint32_t window_height_48e85c = 0x1e0U;
 std::uint32_t game_window_4b6a68 = 0;
-std::uint32_t size_window_4b6a8c = 0;
 NativeWindowRectangle window_rectangle_4b7548{};
 
 constexpr std::array<char, 8> window_title_48e848{
@@ -72,7 +71,7 @@ void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept {
   window_width_48e858 = state.width_48e858;
   window_height_48e85c = state.height_48e85c;
   game_window_4b6a68 = state.game_window_4b6a68;
-  size_window_4b6a8c = state.size_window_4b6a8c;
+  set_active_window_handle_4b6a8c(state.size_window_4b6a8c);
   window_rectangle_4b7548 = {
       state.rectangle_4b7548.left, state.rectangle_4b7548.top,
       state.rectangle_4b7548.right, state.rectangle_4b7548.bottom};
@@ -81,7 +80,7 @@ void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept {
 WindowLayoutSnapshot window_layout_snapshot() noexcept {
   return {window_rectangle_4b4250, window_width_48e858,
           window_height_48e85c, game_window_4b6a68,
-          size_window_4b6a8c,
+          static_cast<std::uint32_t>(active_window_handle_4b6a8c()),
           {window_rectangle_4b7548.left, window_rectangle_4b7548.top,
            window_rectangle_4b7548.right, window_rectangle_4b7548.bottom}};
 }
@@ -177,7 +176,7 @@ void restore_window_frame_47bb9f() noexcept {
   const auto game_window = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(game_window_4b6a68));
   const auto size_window = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(size_window_4b6a8c));
+      active_window_handle_4b6a8c());
   if (get_is_iconic_entry()(game_window) != 0) {
     get_show_window_entry()(game_window, 9);
   }
@@ -359,7 +358,7 @@ void reset_window_layout_47b4f7() noexcept {
       0, 0, static_cast<std::int32_t>(field_u32_455e44(rectangle)),
       static_cast<std::int32_t>(field_u32_455e6b(rectangle)));
   get_send_message_entry()(
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(size_window_4b6a8c)),
+      reinterpret_cast<void*>(active_window_handle_4b6a8c()),
       5U, 0,
       static_cast<std::intptr_t>(
           low_word_pair(outer_width, outer_height)));

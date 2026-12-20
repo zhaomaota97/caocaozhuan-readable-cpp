@@ -1738,6 +1738,24 @@ toolbar reuse, all child offsets and measured geometry, and the title-only
 `+0x38` store. This suite passes with output SHA-256
 `9978741863bd0f0b1eb54e11473b61324279f6787600dd502c355d754cc681cd`.
 
+The window-runtime suite verifies `0x00476029`, `0x00476176`, `0x004761D9`,
+`0x00476203`, `0x0047645E` and `0x004764B8` with 14 native snapshots. It covers
+both action-module offsets and aliases, invalid-window short-circuiting, the
+complete lock/activate/unlock order, fixed title and session construction,
+successful and failed publication, hide/destroy/reconstruct ordering,
+message-five arguments, SW_SHOW restoration and menu reset. Run it with:
+
+```powershell
+python tools\run_window_runtime_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_runtime_probe.exe `
+  --output verification\window-runtime.json
+```
+
+This suite passes with output SHA-256
+`03eb86ac59ff0d8dd356592fd542fb20e0109ccace8840cbb8a7d7b244d934f2`.
+
 The window-dialog-content suite verifies `0x00471FDE`, `0x00472000` and
 `0x00472281` with 13 native snapshots. It covers the default-color forwarding
 wrapper and its rejected item type in addition to the type gate, handled and
@@ -2324,7 +2342,8 @@ The suite passes all 7 snapshots with output SHA-256
 The action-dialog lifecycle suite verifies `0x00479B59`, `0x00479BBD`,
 `0x00479BD9` and `0x00479BF1`. The worker replaces only `IsWindow`,
 `CreateDialogParamA`, `ShowWindow`, the preparation boundary `0x004607FF`,
-the session-close boundary `0x0047645E` and the separately verified status
+the independently verified session-close function `0x0047645E` and the
+separately verified status
 reset `0x00426C32`. Eight snapshots compare the exact call order and pointer
 arguments for reused and newly created dialogs, creation failure, the guarded
 prepare path, close order, all three hidden windows and menu reset dwords. Run

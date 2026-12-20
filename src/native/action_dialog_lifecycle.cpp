@@ -9,6 +9,7 @@
 #include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/window_runtime.hpp>
 #include <caocao/native/window_state.hpp>
 
 namespace caocao::native {
@@ -55,9 +56,7 @@ void __cdecl default_prepare_dialog_4607ff() noexcept {
 }
 
 void __cdecl default_close_session_47645e() noexcept {
-  using CloseEntry = void (__cdecl*)() noexcept;
-  reinterpret_cast<CloseEntry>(
-      static_cast<std::uintptr_t>(0x0047645EU))();
+  reset_title_window_47645e();
 }
 
 void* secondary_window() noexcept {
