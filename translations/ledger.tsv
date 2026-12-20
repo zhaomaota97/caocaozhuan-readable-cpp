@@ -6,6 +6,7 @@ address	state	source	behaviour
 0x004269A5	differential-verified	src/native/game_lookup_tables.cpp	Round the low-word value up to the next low-word multiple with x86 division semantics
 0x00426EFE	differential-verified	src/native/game_lookup_tables.cpp	Find the low-byte value in the 15-entry state table or return the sentinel 15
 0x00479694	differential-verified	src/native/game_lookup_tables.cpp	Find a dword in the 512-entry table or return the sentinel 0xFFFF
+0x004796DC	differential-verified	src/native/game_lookup_tables.cpp	Scan exactly 0x73 0x24-byte unit records through 0x0045F670 and return the first matching index or 0xFFFF
 0x0047980D	differential-verified	src/native/game_lookup_tables.cpp	Rebuild the ordered action identity table from eligible configuration-kind-2 unit records
 0x00482F90	differential-verified	src/native/game_lookup_tables.cpp	Test indexed font bytes and mask words against the required attribute bits
 0x0040AF14	differential-verified	src/native/game_lookup_tables.cpp	Select one of five four-byte initialization descriptors by the low argument byte

@@ -346,6 +346,7 @@
 | `0x004269A5` | Round a low-word value up to a low-word multiple with x86 division semantics | `round_up_word_multiple_4269a5` | `differential-verified` |
 | `0x00426EFE` | Find the low-byte value in the 15-entry state table or return `15` | `find_state_slot_426efe` | `differential-verified` |
 | `0x00479694` | Find a dword in the 512-entry table or return `0xFFFF` | `find_dword_table_index_479694` | `differential-verified` |
+| `0x004796DC` | Scan exactly `0x73` `0x24`-byte unit records and return the first index whose offset-zero dword equals the argument, or `0xFFFF` | `find_unit_index_by_field_4796dc` | `differential-verified` |
 | `0x00482F90` | Test indexed font bytes and mask words against required attribute bits | `font_attribute_test_482f90` | `differential-verified` |
 | `0x0040AF14` | Select an initialization descriptor by the low argument byte | `initialization_block_pointer_offset_40af14` | `differential-verified` |
 | `0x00426F52` | Age active status slots while resetting the selected slot to zero | `age_game_status_slots_426f52` | `differential-verified` |

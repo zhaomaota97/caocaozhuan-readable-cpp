@@ -2472,6 +2472,24 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         assign_status_slot_426ff1(vector.argument0)};
     case 0x00479694: return {address, kU16,
         find_dword_table_index_479694(vector.argument0)};
+    case 0x004796DC: {
+      seed_differential_unit_records_4b2c50(0U);
+      const auto set_identity = [](std::uint32_t index,
+                                   std::uint32_t value) {
+        auto* const record = differential_unit_record_4b2c50(index);
+        std::memcpy(record, &value, sizeof(value));
+      };
+      if (vector.argument1 == 1U) {
+        set_identity(vector.argument2, vector.argument0);
+      } else if (vector.argument1 == 2U) {
+        set_identity(5U, vector.argument0);
+        set_identity(9U, vector.argument0);
+      } else if (vector.argument1 == 3U) {
+        set_identity(0x72U, 0xfffffffeU);
+      }
+      return {address, kU32,
+          find_unit_index_by_field_4796dc(vector.argument0)};
+    }
     case 0x00482F90: return {address, kU32,
         font_attribute_test_482f90(
             vector.argument0, vector.argument1, vector.argument2) ? 1U : 0U};

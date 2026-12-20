@@ -66,6 +66,39 @@ int main() {
   expect_equal(find_dword_table_index_479694(0x55667788U), 511);
 
   seed_differential_unit_records_4b2c50(0U);
+  expect_equal(find_unit_index_by_field_4796dc(0U), 0U);
+  expect_equal(find_unit_index_by_field_4796dc(0x11223344U), 0xffffU);
+  {
+    auto* const record = differential_unit_record_4b2c50(0U);
+    constexpr std::uint32_t identity = 0x11223344U;
+    std::memcpy(record, &identity, sizeof(identity));
+  }
+  expect_equal(find_unit_index_by_field_4796dc(0x11223344U), 0U);
+  seed_differential_unit_records_4b2c50(0U);
+  {
+    auto* const record = differential_unit_record_4b2c50(0x72U);
+    constexpr std::uint32_t identity = 0x55667788U;
+    std::memcpy(record, &identity, sizeof(identity));
+  }
+  expect_equal(find_unit_index_by_field_4796dc(0x55667788U), 0x72U);
+  seed_differential_unit_records_4b2c50(0U);
+  {
+    auto* const first = differential_unit_record_4b2c50(5U);
+    auto* const second = differential_unit_record_4b2c50(9U);
+    constexpr std::uint32_t identity = 0x99aabbccU;
+    std::memcpy(first, &identity, sizeof(identity));
+    std::memcpy(second, &identity, sizeof(identity));
+  }
+  expect_equal(find_unit_index_by_field_4796dc(0x99aabbccU), 5U);
+  seed_differential_unit_records_4b2c50(0U);
+  {
+    auto* const record = differential_unit_record_4b2c50(0x72U);
+    constexpr std::uint32_t identity = 0xffffffffU;
+    std::memcpy(record, &identity, sizeof(identity));
+  }
+  expect_equal(find_unit_index_by_field_4796dc(0x7fffffffU), 0xffffU);
+
+  seed_differential_unit_records_4b2c50(0U);
   constexpr std::uint32_t identities[] = {
       300U, 100U, 200U, 50U, 400U, 500U};
   constexpr std::uint8_t status_bytes[] = {

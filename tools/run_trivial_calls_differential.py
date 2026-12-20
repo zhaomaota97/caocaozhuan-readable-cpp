@@ -756,6 +756,7 @@ CALL_SPECS = {
     0x0042702E: (False, 0, 0, U16),
     0x00426FF1: (False, 1, 0, U16),
     0x00479694: (False, 1, 0, U16),
+    0x004796DC: (False, 1, 0, U32),
     0x0047980D: (False, 7, 0, U32),
     0x00482F90: (False, 3, 0, U32),
     0x00482F70: (False, 1, 0, U32),
@@ -1601,6 +1602,21 @@ function snapshot(vector, invokeFunction = true) {
     setRecord(3, 0x103, 2, 2);
     setRecord(4, 0x104, 2, 3);
     setRecord(5, 0x105, 1, 0);
+  }
+  if (vector.address === 0x4796DC) {
+    const records = moduleBase.add(0x4B2C50 - 0x400000);
+    records.writeByteArray(new Uint8Array(0x73 * 0x24));
+    const setIdentity = (index, value) => {
+      records.add(index * 0x24).writeU32(value);
+    };
+    if (vector.argument1 === 1) {
+      setIdentity(vector.argument2, vector.argument0);
+    } else if (vector.argument1 === 2) {
+      setIdentity(5, vector.argument0);
+      setIdentity(9, vector.argument0);
+    } else if (vector.argument1 === 3) {
+      setIdentity(0x72, 0xFFFFFFFE);
+    }
   }
   if (vector.object_edit_enabled !== 0) {
     object.add(vector.object_edit_offset).writeU32(vector.object_edit_value);

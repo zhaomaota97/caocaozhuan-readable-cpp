@@ -40,6 +40,12 @@ std::uint16_t assign_status_slot_426ff1(std::uint32_t value) noexcept;
 // returns 0xFFFF when the value is absent.
 std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept;
 
+// Native function 0x004796DC. Scan exactly 0x73 unit records at 0x004B2C50
+// and return the first index whose dword at offset zero through 0x0045F670
+// equals the supplied value, or 0xFFFF when no record matches.
+std::uint32_t __cdecl find_unit_index_by_field_4796dc(
+    std::uint32_t value) noexcept;
+
 // Raw native view of the dword table. 0x00479795 indexes the table with 0xFFFF
 // when neither filter finds the selected identity. The x86 address calculation
 // is 0x004B6CF0 + 0xFFFF * 4, which is the out-of-image address 0x004F6CEC;

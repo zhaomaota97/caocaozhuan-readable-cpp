@@ -2067,3 +2067,24 @@ python tools\run_direct_sound_differential.py `
   --cxx-probe build-win32\Debug\direct_sound_probe.exe `
   --output verification\native-direct-sound.json
 ```
+
+The unit-field lookup suite verifies `0x004796DC`. Native execution runs the
+real table scan and its `0x0045F670` field reader with no imported-platform
+replacement. Seven snapshots clear and seed the real `0x004B2C50` records to
+cover a zero identity in an all-zero table, a missing nonzero identity, the
+first record, the last permitted record `0x72`, duplicate identities resolving
+to the first match, a high-bit identity and a nonmatch beside the maximum
+record. Run it with:
+
+```powershell
+python tools\run_trivial_calls_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\trivial_calls_probe.exe `
+  --vectors tests\vectors\unit_field_lookup_4796dc.tsv `
+  --suite unit-field-lookup-4796dc `
+  --output verification\native-unit-field-lookup-4796dc.json
+```
+
+The suite passes all 7 snapshots with output SHA-256
+`7ddea584079052316b5388aae736702f60b849a9782cb1101d5bbd8a1cef1055`.

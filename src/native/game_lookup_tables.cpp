@@ -117,6 +117,15 @@ std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept {
   return 0xffffU;
 }
 
+std::uint32_t __cdecl find_unit_index_by_field_4796dc(
+    std::uint32_t value) noexcept {
+  for (std::uint32_t index = 0; index < 0x73U; ++index) {
+    const auto* const record = differential_unit_record_4b2c50(index);
+    if (field_u32_45f670(record) == value) return index;
+  }
+  return 0xffffU;
+}
+
 std::uint32_t action_identity_table_word_at_index(
     std::uint32_t index) noexcept {
   if (index < dword_table_4b6cf0.size()) {

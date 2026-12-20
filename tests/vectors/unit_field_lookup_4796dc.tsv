@@ -1,0 +1,8 @@
+case	address	argument0	argument1	argument2
+unit-field-lookup-4796dc-empty-zero	0x004796DC	0x00000000	0	0
+unit-field-lookup-4796dc-empty-missing	0x004796DC	0x11223344	0	0
+unit-field-lookup-4796dc-first	0x004796DC	0x11223344	1	0
+unit-field-lookup-4796dc-last-valid	0x004796DC	0x55667788	1	0x72
+unit-field-lookup-4796dc-duplicate-first	0x004796DC	0x99AABBCC	2	0
+unit-field-lookup-4796dc-high-bit	0x004796DC	0xFFFFFFFF	1	0x72
+unit-field-lookup-4796dc-no-match-at-max	0x004796DC	0x7FFFFFFF	3	0
