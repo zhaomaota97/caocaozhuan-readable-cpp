@@ -148,6 +148,8 @@ add_library(caocao_core
   src/native/window_message_dispatch.cpp
   src/native/window_palette.cpp
   src/native/window_paint_forwarders.cpp
+  src/native/window_control_text.cpp
+  src/native/window_static_control.cpp
   src/native/window_paint_runtime.cpp
   src/native/window_paint_tile_resource.cpp
   src/native/window_paint_tiled.cpp
@@ -2174,6 +2176,28 @@ if(BUILD_TESTING)
   add_executable(window_paint_runtime_probe
     tests/support/window_paint_runtime_probe.cpp)
   target_link_libraries(window_paint_runtime_probe PRIVATE caocao_core)
+
+  add_executable(window_control_text_test
+    tests/window_control_text_test.cpp)
+  target_link_libraries(window_control_text_test PRIVATE caocao_core)
+  target_compile_definitions(window_control_text_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_control_text COMMAND window_control_text_test)
+
+  add_executable(window_control_text_probe
+    tests/support/window_control_text_probe.cpp)
+  target_link_libraries(window_control_text_probe PRIVATE caocao_core)
+
+  add_executable(window_static_control_test
+    tests/window_static_control_test.cpp)
+  target_link_libraries(window_static_control_test PRIVATE caocao_core)
+  target_compile_definitions(window_static_control_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_static_control COMMAND window_static_control_test)
+
+  add_executable(window_static_control_probe
+    tests/support/window_static_control_probe.cpp)
+  target_link_libraries(window_static_control_probe PRIVATE caocao_core)
 
   add_executable(window_paint_tiled_test
     tests/window_paint_tiled_test.cpp)

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-static-control",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "bf7588e0516d7f0d17a6ed1a6d0fc58a0c8cbc63cad7bdc533b03f1bc0dbfad4",
+  "vectorCount": 7,
+  "outputSha256": "f6e8edf7de2f6b3319376374baf65352bb867f9ad6bed5c8ec919fd746a11fcd",
+  "functions": [
+    "0x004715BA"
+  ]
+}

@@ -1,6 +1,7 @@
 #include <caocao/native/window_paint_forwarders.hpp>
 
 #include <caocao/native/window_paint_runtime.hpp>
+#include <caocao/native/window_static_control.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -30,9 +31,13 @@ void __cdecl default_draw_border(
       device_context, window, color, mode, rectangle);
 }
 
-void __cdecl unavailable_styled_border(
-    void*, void*, std::uint32_t, std::uint32_t, std::int32_t,
-    std::int32_t*) noexcept {}
+void __cdecl default_draw_styled_border(
+    void* device_context, void* window, std::uint32_t primary_color,
+    std::uint32_t secondary_color, std::int32_t mode,
+    std::int32_t* rectangle) noexcept {
+  draw_window_styled_control_4715ba(
+      device_context, window, primary_color, secondary_color, mode, rectangle);
+}
 
 void __cdecl unavailable_owner_draw_border(
     void*, void*, std::uint32_t, std::uint32_t, std::int32_t, void*,
@@ -42,7 +47,7 @@ constexpr WindowPaintForwarderDependencies kDefaultDependencies{
     &system_get_system_color,
     &default_draw_background,
     &default_draw_border,
-    &unavailable_styled_border,
+    &default_draw_styled_border,
     &unavailable_owner_draw_border,
 };
 
