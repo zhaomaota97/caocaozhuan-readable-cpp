@@ -56,6 +56,10 @@ struct Trace {
   std::vector<void*> dialog_objects;
   void* dialog_instance = nullptr;
   void* dialog_parent = nullptr;
+  std::vector<std::array<std::uintptr_t, 5>> dialog_dispatches;
+  std::intptr_t dialog_dispatch_result = 0;
+  std::vector<std::array<std::intptr_t, 2>> dialog_ends;
+  std::vector<std::array<std::intptr_t, 2>> dialog_selections;
 };
 
 Trace trace;
@@ -234,6 +238,29 @@ std::intptr_t __fastcall open_dialog_panel(
 void __fastcall destroy_dialog_panel(void* object) noexcept {
   trace.dialog_order.push_back('d');
   trace.dialog_objects.push_back(object);
+}
+
+std::intptr_t __fastcall dispatch_dialog_message(
+    void* object, void*, void* window, std::uint32_t message,
+    std::uintptr_t wparam, std::intptr_t lparam) noexcept {
+  trace.dialog_dispatches.push_back({
+      reinterpret_cast<std::uintptr_t>(object),
+      reinterpret_cast<std::uintptr_t>(window),
+      message, wparam, static_cast<std::uintptr_t>(lparam)});
+  return trace.dialog_dispatch_result;
+}
+
+std::intptr_t __stdcall end_dialog(
+    void* window, std::intptr_t result) noexcept {
+  trace.dialog_ends.push_back({
+      reinterpret_cast<std::intptr_t>(window), result});
+  return 1;
+}
+
+void __fastcall set_dialog_selection(
+    void* object, void*, std::int32_t selector) noexcept {
+  trace.dialog_selections.push_back({
+      reinterpret_cast<std::intptr_t>(object), selector});
 }
 
 std::string run(const Vector& vector) {
@@ -429,6 +456,64 @@ std::string run(const Vector& vector) {
     return output;
   }
 
+  if (vector.operation == 0x0047ae9cU) {
+    const auto window = reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(vector.object_window));
+    const auto panel = reinterpret_cast<void*>(object.data());
+    const auto initial_object = vector.client_width != 0U
+                                    ? panel
+                                    : nullptr;
+    caocao::native::set_action_panel_dialog_global_4b7510(initial_object);
+    trace.dialog_dispatch_result = vector.message_result;
+    const auto lparam = vector.count == 0x110U
+                            ? static_cast<std::intptr_t>(
+                                  reinterpret_cast<std::uintptr_t>(panel))
+                            : static_cast<std::intptr_t>(vector.seed);
+    const auto result = caocao::native::action_panel_dialog_proc_47ae9c(
+        window, vector.count, vector.old_present,
+        lparam);
+    const auto global = static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(
+            caocao::native::action_panel_dialog_global_4b7510()));
+    std::string output = std::string{"name="} + vector.name;
+    output += " result=" + hex8(static_cast<std::uint32_t>(result));
+    output += " global=";
+    output += global == 0U ? "none" :
+              caocao::native::action_panel_dialog_global_4b7510() == panel
+                  ? "panel" : "other";
+    output += " dispatch=";
+    for (std::size_t index = 0; index < trace.dialog_dispatches.size();
+         ++index) {
+      if (index != 0U) output += ",";
+      const auto& call = trace.dialog_dispatches[index];
+      output += reinterpret_cast<void*>(call[0]) == panel ? "p:" : "o:";
+      output += hex8(static_cast<std::uint32_t>(call[1])) + ":";
+      output += hex8(static_cast<std::uint32_t>(call[2])) + ":";
+      output += hex8(static_cast<std::uint32_t>(call[3])) + ":";
+      output += hex8(static_cast<std::uint32_t>(call[4]));
+    }
+    output += " end=";
+    for (std::size_t index = 0; index < trace.dialog_ends.size(); ++index) {
+      if (index != 0U) output += ",";
+      output += hex8(static_cast<std::uint32_t>(
+          trace.dialog_ends[index][0]));
+      output += ":" + hex8(static_cast<std::uint32_t>(
+          trace.dialog_ends[index][1]));
+    }
+    output += " select=";
+    for (std::size_t index = 0; index < trace.dialog_selections.size();
+         ++index) {
+      if (index != 0U) output += ",";
+      output += reinterpret_cast<void*>(trace.dialog_selections[index][0]) ==
+                        panel
+                    ? "p"
+                    : "o";
+      output += ":" + hex8(static_cast<std::uint32_t>(
+          trace.dialog_selections[index][1]));
+    }
+    return output;
+  }
+
   throw std::runtime_error("unknown action layout operation");
 }
 
@@ -458,6 +543,9 @@ int main(int argc, char** argv) {
     dialog.construct_panel = &construct_dialog_panel;
     dialog.open_dialog = &open_dialog_panel;
     dialog.destroy_panel = &destroy_dialog_panel;
+    dialog.dispatch_message = &dispatch_dialog_message;
+    dialog.end_dialog = &end_dialog;
+    dialog.set_selection = &set_dialog_selection;
     const auto previous_message_entry = caocao::native::get_send_message_entry();
     caocao::native::set_send_message_entry(&send_message);
     for (const auto& vector : load_vectors(argv[1])) {

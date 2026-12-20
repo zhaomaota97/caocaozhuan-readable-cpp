@@ -59,6 +59,10 @@ struct Trace {
   std::vector<void*> dialog_objects;
   void* dialog_instance = nullptr;
   void* dialog_parent = nullptr;
+  std::vector<std::array<std::uintptr_t, 5>> dialog_dispatches;
+  std::intptr_t dialog_dispatch_result = 0;
+  std::vector<std::array<std::intptr_t, 2>> dialog_ends;
+  std::vector<std::array<std::intptr_t, 2>> dialog_selections;
   std::vector<std::uint32_t> rebuild_selectors;
   std::uint8_t unit_index = 0xffU;
   std::uint8_t configuration = 2U;
@@ -233,6 +237,29 @@ void __fastcall destroy_dialog_panel(void* object) noexcept {
   trace.dialog_objects.push_back(object);
 }
 
+std::intptr_t __fastcall dispatch_dialog_message(
+    void* object, void*, void* window, std::uint32_t message,
+    std::uintptr_t wparam, std::intptr_t lparam) noexcept {
+  trace.dialog_dispatches.push_back({
+      reinterpret_cast<std::uintptr_t>(object),
+      reinterpret_cast<std::uintptr_t>(window),
+      message, wparam, static_cast<std::uintptr_t>(lparam)});
+  return trace.dialog_dispatch_result;
+}
+
+std::intptr_t __stdcall end_dialog(
+    void* window, std::intptr_t result) noexcept {
+  trace.dialog_ends.push_back({
+      reinterpret_cast<std::intptr_t>(window), result});
+  return 1;
+}
+
+void __fastcall set_dialog_selection(
+    void* object, void*, std::int32_t selector) noexcept {
+  trace.dialog_selections.push_back({
+      reinterpret_cast<std::intptr_t>(object), selector});
+}
+
 void reset_trace() {
   trace = {};
   trace.rebuilt_tables[0] = {0xffffffffU};
@@ -275,6 +302,9 @@ void install_trace() {
   dialog.construct_panel = &construct_dialog_panel;
   dialog.open_dialog = &open_dialog_panel;
   dialog.destroy_panel = &destroy_dialog_panel;
+  dialog.dispatch_message = &dispatch_dialog_message;
+  dialog.end_dialog = &end_dialog;
+  dialog.set_selection = &set_dialog_selection;
 }
 
 }  // namespace
@@ -499,6 +529,59 @@ int main() {
   expect(trace.dialog_objects[1] == trace.dialog_objects[2]);
   expect(trace.dialog_instance == dialog_instance);
   expect(trace.dialog_parent == dialog_parent);
+
+  reset_trace();
+  set_action_panel_dialog_global_4b7510(nullptr);
+  const auto dialog_window = reinterpret_cast<void*>(0x00660000U);
+  const auto dialog_panel = reinterpret_cast<void*>(0x00670000U);
+  expect(action_panel_dialog_proc_47ae9c(
+             dialog_window, 0x110U, 0x12345678U,
+             reinterpret_cast<std::intptr_t>(dialog_panel)) == 0);
+  expect(action_panel_dialog_global_4b7510() == dialog_panel);
+  expect(trace.dialog_dispatches.size() == 1U);
+  expect(trace.dialog_dispatches[0] == std::array<std::uintptr_t, 5>{
+      reinterpret_cast<std::uintptr_t>(dialog_panel),
+      reinterpret_cast<std::uintptr_t>(dialog_window),
+      0x110U, 0x12345678U, 0x402U});
+
+  reset_trace();
+  trace.dialog_dispatch_result = 1;
+  expect(action_panel_dialog_proc_47ae9c(
+             dialog_window, 0x111U, 0x409U, 0) == 1);
+  expect(action_panel_dialog_global_4b7510() == dialog_panel);
+  expect(trace.dialog_dispatches.size() == 1U);
+  expect(trace.dialog_selections.empty());
+
+  reset_trace();
+  expect(action_panel_dialog_proc_47ae9c(
+             dialog_window, 0x111U, 0x12340002U, 0) == 0);
+  expect(trace.dialog_ends == std::vector<std::array<std::intptr_t, 2>>{{
+      reinterpret_cast<std::intptr_t>(dialog_window), 0}});
+
+  reset_trace();
+  expect(action_panel_dialog_proc_47ae9c(
+             dialog_window, 0x111U, 0x12340409U, 0) == 0);
+  expect(trace.dialog_selections ==
+         std::vector<std::array<std::intptr_t, 2>>{{
+             reinterpret_cast<std::intptr_t>(dialog_panel), 1}});
+
+  reset_trace();
+  expect(action_panel_dialog_proc_47ae9c(
+             dialog_window, 0x111U, 0x12340413U, 0) == 0);
+  expect(trace.dialog_selections ==
+         std::vector<std::array<std::intptr_t, 2>>{{
+             reinterpret_cast<std::intptr_t>(dialog_panel), 0}});
+
+  reset_trace();
+  expect(action_panel_dialog_proc_47ae9c(
+             dialog_window, 2U, 0, 0) == 0);
+  expect(action_panel_dialog_global_4b7510() == nullptr);
+  expect(trace.dialog_dispatches.size() == 1U);
+
+  reset_trace();
+  expect(action_panel_dialog_proc_47ae9c(
+             dialog_window, 2U, 0, 0) == 0);
+  expect(trace.dialog_dispatches.empty());
 
   reset_trace();
   trace.visible = 0;

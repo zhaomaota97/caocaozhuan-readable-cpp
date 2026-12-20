@@ -217,14 +217,42 @@ void __fastcall default_destroy_dialog_panel(void* object) noexcept {
   destroy_vtable_object_475830(object);
 }
 
+std::intptr_t __fastcall default_dispatch_dialog_message(
+    void* object, void*, void* window, std::uint32_t message,
+    std::uintptr_t wparam, std::intptr_t lparam) noexcept {
+  std::uint32_t table = 0;
+  std::uint32_t method = 0;
+  std::memcpy(&table, object, sizeof(table));
+  std::memcpy(&method, reinterpret_cast<const void*>(
+      static_cast<std::uintptr_t>(table) + 0x24U), sizeof(method));
+  const auto dispatch = reinterpret_cast<ActionListDialogDispatchEntry>(
+      static_cast<std::uintptr_t>(method));
+  return dispatch(object, nullptr, window, message, wparam, lparam);
+}
+
+std::intptr_t __stdcall default_end_dialog(
+    void* window, std::intptr_t result) noexcept {
+  return ::EndDialog(static_cast<HWND>(window),
+                     static_cast<INT_PTR>(result));
+}
+
+void __fastcall default_set_dialog_selection(
+    void* object, void*, std::int32_t selector) noexcept {
+  set_action_panel_selection_47ae51(object, nullptr, selector);
+}
+
 constexpr ActionListDialogDependencies kDefaultDialogDependencies = {
     &default_construct_dialog_panel,
     &default_open_dialog_panel,
     &default_destroy_dialog_panel,
+    &default_dispatch_dialog_message,
+    &default_end_dialog,
+    &default_set_dialog_selection,
 };
 
 ActionListDialogDependencies dialog_dependencies =
     kDefaultDialogDependencies;
+void* dialog_action_panel_4b7510 = nullptr;
 
 void* secondary_panel_4b7508() noexcept {
   return reinterpret_cast<void*>(
@@ -268,6 +296,14 @@ ActionListDialogDependencies& action_list_dialog_dependencies() noexcept {
 
 void reset_action_list_dialog_dependencies() noexcept {
   dialog_dependencies = kDefaultDialogDependencies;
+}
+
+void* action_panel_dialog_global_4b7510() noexcept {
+  return dialog_action_panel_4b7510;
+}
+
+void set_action_panel_dialog_global_4b7510(void* object) noexcept {
+  dialog_action_panel_4b7510 = object;
 }
 
 std::uint32_t selected_action_list_index_4b7504() noexcept {
@@ -500,6 +536,45 @@ void __cdecl open_action_panel_dialog_47af8a(
   (void)hooks.construct_panel(object.data(), nullptr);
   (void)hooks.open_dialog(object.data(), nullptr, instance, parent);
   hooks.destroy_panel(object.data());
+}
+
+std::intptr_t __stdcall action_panel_dialog_proc_47ae9c(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  auto& hooks = action_list_dialog_dependencies();
+  if (message == 0x110U) {
+    auto* const object = reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(lparam));
+    dialog_action_panel_4b7510 = object;
+    return hooks.dispatch_message(
+        object, nullptr, window, 0x110U, wparam, 0x402);
+  }
+
+  void* const object = dialog_action_panel_4b7510;
+  if (object != nullptr &&
+      hooks.dispatch_message(
+          object, nullptr, window, message, wparam, lparam) != 0) {
+    return 1;
+  }
+
+  if (message == 2U) {
+    dialog_action_panel_4b7510 = nullptr;
+  } else if (message == 0x111U) {
+    switch (wparam & 0xffffU) {
+      case 2U:
+        (void)hooks.end_dialog(window, 0);
+        break;
+      case 0x409U:
+        hooks.set_selection(object, nullptr, 1);
+        break;
+      case 0x413U:
+        hooks.set_selection(object, nullptr, 0);
+        break;
+      default:
+        break;
+    }
+  }
+  return 0;
 }
 
 void __cdecl refresh_action_panel_479728(

@@ -2271,7 +2271,8 @@ The suite passes all six snapshots with output SHA-256
 `5cc0e343de07d12cd63ebba6b28a26c09224aedc9f776d868088f38eaf2416ad`.
 
 The action-layout suite verifies `0x00463CFB`, `0x00463D83`, `0x004640CD`,
-`0x00479D12`, `0x0047AE51`, `0x00479C45` and `0x0047AF8A`. Native
+`0x00479D12`, `0x0047AE51`, `0x00479C45`, `0x0047AF8A` and `0x0047AE9C`.
+Native
 execution replaces only the startup-heap allocate/free boundaries and
 window message/client-rectangle/visibility imports while preserving the
 original loops, virtual width calls, field writes, `MulDiv` operations and
@@ -2285,14 +2286,20 @@ vtable overwrite, mode-field writes, eleven-entry temporary array, assignment
 call and final selected-slot clear. The dialog-entry snapshot replaces its
 verified construction, dialog-opening and destruction boundaries, preserving
 the native stack-object identity, constructor/open/destructor order and the
-instance and parent arguments. The eighteen snapshots cover empty, copied
+instance and parent arguments. The dialog-procedure snapshots replace only the
+vtable, dialog-ending and selector-setting boundaries. They preserve the
+`WM_INITDIALOG` global installation and forced `0x402` LPARAM, the virtual
+dispatch short circuit, the low-word command mask, exact `EndDialog` arguments,
+both selection commands, unknown-command behavior, and `WM_DESTROY` clearing
+with and without a stored object. The twenty-seven snapshots cover empty, copied
 and replacing arrays;
 exact free and allocation arguments; preservation of adjacent object bytes;
 all nine request dwords for action indices including `-1`, zero and a high-bit
 value; equal, empty, single-item and redistributed panel widths; both table
 modes; signed selected slots; and empty, two-, three- and four-item updates.
 They also cover changed and unchanged selectors, the complete action-panel
-construction sequence and its stack-lifetime dialog invocation.
+construction sequence, its stack-lifetime dialog invocation and every branch
+of the dialog procedure.
 Run it with:
 
 ```powershell
@@ -2303,5 +2310,5 @@ python tools\run_native_action_layout_differential.py `
   --output verification\native-action-layout.json
 ```
 
-The suite passes all eighteen snapshots with output SHA-256
-`bf5167f1070e7f1ea7a9f1902a2c12c6eb52e295a58f8206f8cf1bf03aa5cc32`.
+The suite passes all twenty-seven snapshots with output SHA-256
+`e48b404c3e959ec89a00ad30cc7f0b9e396fd54b12cd335c9d7da239318d2343`.

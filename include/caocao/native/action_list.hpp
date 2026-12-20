@@ -95,11 +95,21 @@ using ActionListDialogConstructEntry = void*(__fastcall*)(void* object, void*) n
 using ActionListDialogOpenEntry = std::intptr_t(__fastcall*)(
     void* object, void*, void* instance, void* parent) noexcept;
 using ActionListDialogDestroyEntry = void(__fastcall*)(void* object) noexcept;
+using ActionListDialogDispatchEntry = std::intptr_t(__fastcall*)(
+    void* object, void*, void* window, std::uint32_t message,
+    std::uintptr_t wparam, std::intptr_t lparam) noexcept;
+using ActionListDialogEndEntry = std::intptr_t(__stdcall*)(
+    void* window, std::intptr_t result) noexcept;
+using ActionListDialogSelectionEntry = void(__fastcall*)(
+    void* object, void*, std::int32_t selector) noexcept;
 
 struct ActionListDialogDependencies {
   ActionListDialogConstructEntry construct_panel;
   ActionListDialogOpenEntry open_dialog;
   ActionListDialogDestroyEntry destroy_panel;
+  ActionListDialogDispatchEntry dispatch_message;
+  ActionListDialogEndEntry end_dialog;
+  ActionListDialogSelectionEntry set_selection;
 };
 
 ActionListDependencies& action_list_dependencies() noexcept;
@@ -111,6 +121,8 @@ action_list_construction_dependencies() noexcept;
 void reset_action_list_construction_dependencies() noexcept;
 ActionListDialogDependencies& action_list_dialog_dependencies() noexcept;
 void reset_action_list_dialog_dependencies() noexcept;
+void* action_panel_dialog_global_4b7510() noexcept;
+void set_action_panel_dialog_global_4b7510(void* object) noexcept;
 
 std::uint32_t selected_action_list_index_4b7504() noexcept;
 void set_selected_action_list_index_4b7504(std::uint32_t index) noexcept;
@@ -168,6 +180,13 @@ void* __fastcall initialize_action_panel_object_479c45(
 // destroy the object in native order.
 void __cdecl open_action_panel_dialog_47af8a(
     void* instance, void* parent) noexcept;
+
+// Native function 0x0047AE9C. Action-panel dialog procedure: install the
+// LPARAM object during WM_INITDIALOG, forward messages through vtable offset
+// 0x24, and only handle WM_COMMAND/WM_DESTROY when that dispatch returns zero.
+std::intptr_t __stdcall action_panel_dialog_proc_47ae9c(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept;
 
 // Native function 0x00479728. Validate the action-record index, play the
 // panel-open sound when the panel is hidden, refresh the panel for that action
