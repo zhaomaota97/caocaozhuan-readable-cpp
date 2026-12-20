@@ -2546,3 +2546,24 @@ python tools\run_native_action_panel_runtime_differential.py `
 
 The suite passes all 115 snapshots with output SHA-256
 `dad90a62e84c928b6118e6abe68dc6b3fcfdc9a478500b542258f3c03a5c8b6e`.
+
+The rich-edit-navigation suite verifies `0x00463811` and `0x004638F9`. Native
+execution keeps the shipped message branch, point transformation, line scan,
+vtable dispatch and fixed sound-zero call in place while replacing only
+`SendMessageA`, the two injected vtable entries and the addressed sound
+routine. Twenty snapshots cover transformed and blocked points, zero and
+negative line counts, all three line intervals and inclusive start boundaries,
+line-centre signed division, `WM_CLOSE`, `WM_COMMAND` zero/high-bit results,
+all four native mouse messages, passthrough messages, remapped packed
+coordinates and a left-button hit outside every line. Run it with:
+
+```powershell
+python tools\run_native_rich_edit_navigation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\rich_edit_navigation_probe.exe `
+  --output verification\rich-edit-navigation.json
+```
+
+The suite passes all twenty snapshots with output SHA-256
+`4dc053a74f5e19ac3f31e84d330109effd77cf3db7a128274d04e569675de420`.

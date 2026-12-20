@@ -1438,3 +1438,5 @@ address	state	source	behaviour
 0x0046364F	differential-verified	src/native/action_panel_runtime.cpp	Destroy the child window at offset 0x08, ignore the Win32 result, then clear the dialog and control handles at offsets 0x0C and 0x10
 0x00463691	differential-verified	src/native/action_panel_runtime.cpp	Route action-window size, left-click record probing and command repaint messages through their exact native branches before delegating to vtable offset 0x04
 0x0046305A	differential-verified	src/native/action_panel_runtime.cpp	Hide the child window with command zero for a zero selector and show it with command five for every nonzero 32-bit selector
+0x00463811	differential-verified	src/native/rich_edit_navigation.cpp	Route rich-edit mouse messages through packed-coordinate line selection, left-click sound zero and the original vtable +0x08/+0x04 fallback order
+0x004638F9	differential-verified	src/native/rich_edit_navigation.cpp	Transform and scan native rich-edit line metrics, select the containing line and replace the first coordinate with its signed half-height centre

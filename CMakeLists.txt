@@ -93,6 +93,7 @@ add_library(caocao_core
   src/native/pixel_operations.cpp
   src/native/record_validation.cpp
   src/native/render_frame_counter.cpp
+  src/native/rich_edit_navigation.cpp
   src/native/runtime_primitives.cpp
   src/native/scalar_fields.cpp
   src/native/selector_lifecycle.cpp
@@ -243,6 +244,17 @@ if(BUILD_TESTING)
 
   add_executable(window_state_probe tests/support/window_state_probe.cpp)
   target_link_libraries(window_state_probe PRIVATE caocao_core)
+
+  add_executable(rich_edit_navigation_test
+    tests/rich_edit_navigation_test.cpp)
+  target_link_libraries(rich_edit_navigation_test PRIVATE caocao_core)
+  target_compile_definitions(rich_edit_navigation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME rich_edit_navigation COMMAND rich_edit_navigation_test)
+
+  add_executable(rich_edit_navigation_probe
+    tests/support/rich_edit_navigation_probe.cpp)
+  target_link_libraries(rich_edit_navigation_probe PRIVATE caocao_core)
 
   add_executable(window_control_helpers_test
     tests/window_control_helpers_test.cpp)
