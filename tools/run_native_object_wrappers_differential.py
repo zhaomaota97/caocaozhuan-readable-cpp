@@ -19,6 +19,8 @@ const keepAlive = [];
 const moduleBase = Process.getModuleByName("Ekd5.exe").base;
 let events = "";
 const currentObjectStorage = Memory.alloc(4);
+let sequenceSurface = false;
+let sequenceMedium = false;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function hex32(value) {
@@ -95,6 +97,24 @@ Interceptor.replace(address(0x0046279F),
 Interceptor.replace(address(0x0040E1F0),
                     makeThiscallCallbackWrapper(destroyBaseSubobjectBoundary));
 
+Interceptor.attach(address(0x004758F8), {
+  onEnter() { if (sequenceSurface) event("I"); }
+});
+Interceptor.attach(address(0x00475937), {
+  onEnter() { if (sequenceMedium) event("H"); }
+});
+const registerSurfaceExit = new NativeCallback(() => {
+  if (sequenceSurface) event("R");
+  return 0;
+}, "int", [], "mscdecl");
+const registerMediumExit = new NativeCallback(() => {
+  if (sequenceMedium) event("Q");
+  return 0;
+}, "int", [], "mscdecl");
+keepAlive.push(registerSurfaceExit, registerMediumExit);
+Interceptor.replace(address(0x00475907), registerSurfaceExit);
+Interceptor.replace(address(0x00475946), registerMediumExit);
+
 const constructSurface = new NativeFunction(
     address(0x0047B2D0), "pointer", ["pointer"], "thiscall");
 const constructSmall = new NativeFunction(
@@ -111,15 +131,52 @@ const constructMedium = new NativeFunction(
     address(0x0047B230), "pointer", ["pointer"], "thiscall");
 const destroyMedium = new NativeFunction(
     address(0x0047B1C0), "void", ["pointer"], "thiscall");
+const initializeFixedSurface = new NativeFunction(
+    address(0x004758F8), "void", [], "mscdecl");
+const destroyFixedSurface = new NativeFunction(
+    address(0x00475919), "void", [], "mscdecl");
+const initializeFixedMedium = new NativeFunction(
+    address(0x00475937), "void", [], "mscdecl");
+const destroyFixedMedium = new NativeFunction(
+    address(0x00475958), "void", [], "mscdecl");
+const sequenceFixedSurface = new NativeFunction(
+    address(0x004758E9), "void", [], "mscdecl");
+const sequenceFixedMedium = new NativeFunction(
+    address(0x00475928), "void", [], "mscdecl");
 keepAlive.push(constructSurface, constructSmall, destroySurface, destroySmall);
 keepAlive.push(constructComposite, destroyComposite);
 keepAlive.push(constructMedium, destroyMedium);
+keepAlive.push(initializeFixedSurface, destroyFixedSurface,
+               initializeFixedMedium, destroyFixedMedium,
+               sequenceFixedSurface, sequenceFixedMedium);
 
 function snapshot(vector) {
   events = "";
-  const object = Memory.alloc(0x120);
-  object.writeByteArray(new Array(0x120).fill(vector.seed));
+  const fixedSurface = vector.operation === 0x004758F8 ||
+                       vector.operation === 0x00475919 ||
+                       vector.operation === 0x004758E9;
+  const fixedMedium = vector.operation === 0x00475937 ||
+                      vector.operation === 0x00475958 ||
+                      vector.operation === 0x00475928;
+  const composite = vector.operation === 0x0047B080 ||
+                    vector.operation === 0x0047AFF0 ||
+                    vector.operation === 0x0047B230 ||
+                    vector.operation === 0x0047B1C0;
+  let object;
+  let stateSize = composite ? 0x120 : 0x40;
+  if (fixedSurface) {
+    object = address(0x004B6A98);
+    stateSize = 0x120;
+  } else if (fixedMedium) {
+    object = address(0x004B6BC0);
+    stateSize = 0xB4;
+  } else {
+    object = Memory.alloc(0x120);
+  }
+  object.writeByteArray(new Array(stateSize).fill(vector.seed));
   currentObjectStorage.writePointer(object);
+  sequenceSurface = false;
+  sequenceMedium = false;
   address(0x4B68C8).writeU32(vector.count);
   let result = "void";
   if (vector.operation === 0x0047B2D0) {
@@ -138,16 +195,28 @@ function snapshot(vector) {
     result = constructMedium(object).equals(object) ? "self" : "other";
   } else if (vector.operation === 0x0047B1C0) {
     destroyMedium(object);
+  } else if (vector.operation === 0x004758F8) {
+    initializeFixedSurface();
+  } else if (vector.operation === 0x00475919) {
+    destroyFixedSurface();
+  } else if (vector.operation === 0x00475937) {
+    initializeFixedMedium();
+  } else if (vector.operation === 0x00475958) {
+    destroyFixedMedium();
+  } else if (vector.operation === 0x004758E9) {
+    sequenceSurface = true;
+    sequenceFixedSurface();
+  } else if (vector.operation === 0x00475928) {
+    sequenceMedium = true;
+    sequenceFixedMedium();
   } else {
     result = "unknown";
   }
-  const composite = vector.operation === 0x0047B080 ||
-                    vector.operation === 0x0047AFF0 ||
-                    vector.operation === 0x0047B230 ||
-                    vector.operation === 0x0047B1C0;
+  sequenceSurface = false;
+  sequenceMedium = false;
   return "name=" + vector.case + " result=" + result +
       " count=" + hex32(address(0x4B68C8).readU32()) +
-      " object=" + objectHex(object, composite ? 0x120 : 0x40) +
+      " object=" + objectHex(object, stateSize) +
       " events=" + events;
 }
 
@@ -268,6 +337,8 @@ def main():
       "functions": [
           "0x0047AFF0", "0x0047B080", "0x0047B120", "0x0047B170",
           "0x0047B1C0", "0x0047B230", "0x0047B2D0", "0x0047B350",
+          "0x004758E9", "0x004758F8", "0x00475919", "0x00475928",
+          "0x00475937", "0x00475958",
       ],
   }
   if args.output:

@@ -51,6 +51,34 @@ void __fastcall destroy_base_subobject(void*, void* unused) noexcept {
   events += "B=0/";
 }
 
+void __cdecl sequence_initialize_surface() noexcept {
+  events += "I/";
+  initialize_fixed_surface_composite_4758f8();
+}
+
+void __cdecl sequence_destroy_surface() noexcept {
+  events += "D/";
+}
+
+std::int32_t __cdecl sequence_register_surface() noexcept {
+  events += "R/";
+  return -1;
+}
+
+void __cdecl sequence_initialize_medium() noexcept {
+  events += "H/";
+  initialize_fixed_medium_surface_475937();
+}
+
+void __cdecl sequence_destroy_medium() noexcept {
+  events += "G/";
+}
+
+std::int32_t __cdecl sequence_register_medium() noexcept {
+  events += "Q/";
+  return 0;
+}
+
 }  // namespace
 
 int main() {
@@ -61,6 +89,13 @@ int main() {
   hooks.destroy_base = &destroy_base;
   native_object_composite_dependencies().destroy_base_subobject =
       &destroy_base_subobject;
+  auto& fixed = native_object_fixed_dependencies();
+  fixed.initialize_surface = &sequence_initialize_surface;
+  fixed.destroy_surface = &sequence_destroy_surface;
+  fixed.register_surface = &sequence_register_surface;
+  fixed.initialize_medium = &sequence_initialize_medium;
+  fixed.destroy_medium = &sequence_destroy_medium;
+  fixed.register_medium = &sequence_register_medium;
 
   std::memset(object, 0x7E, sizeof(object));
   set_native_object_count_4b68c8(5);
@@ -129,7 +164,38 @@ int main() {
   destroy_medium_surface_composite_47b1c0(composite, nullptr);
   check(events == "s=152/b=128/s=100/b=76/s=48/b=24/B=0/");
 
+  auto* surface = fixed_surface_composite_storage_4b6a98();
+  std::memset(surface, 0x51, 0x120);
+  current_object = surface;
+  set_native_object_count_4b68c8(5);
+  initialize_fixed_surface_composite_4758f8();
+  check(global_object_count_4b68c8() == 11);
+  check(load(surface, 0x00) == 0x00487658U);
+  events.clear();
+  destroy_fixed_surface_composite_475919();
+  check(events == "s=240/b=224/s=196/b=180/s=152/b=128/"
+                    "s=100/b=76/s=48/b=24/B=0/");
+
+  auto* medium = fixed_medium_surface_storage_4b6bc0();
+  std::memset(medium, 0x52, 0xB4);
+  current_object = medium;
+  set_native_object_count_4b68c8(0xFFFFFFFFU);
+  initialize_fixed_medium_surface_475937();
+  check(global_object_count_4b68c8() == 3);
+  check(load(medium, 0x00) == 0x00487668U);
+  events.clear();
+  destroy_fixed_medium_surface_475958();
+  check(events == "s=152/b=128/s=100/b=76/s=48/b=24/B=0/");
+
+  events.clear();
+  run_fixed_surface_lifecycle_4758e9();
+  check(events == "I/R/");
+  events.clear();
+  run_fixed_medium_lifecycle_475928();
+  check(events == "H/Q/");
+
   current_object = nullptr;
+  reset_native_object_fixed_dependencies();
   reset_native_object_composite_dependencies();
   reset_native_object_wrapper_dependencies();
   std::cout << "O\n";

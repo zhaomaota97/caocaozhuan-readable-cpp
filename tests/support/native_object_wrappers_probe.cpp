@@ -66,6 +66,34 @@ void __fastcall destroy_base_subobject(void*, void*) noexcept {
   events += "B=0/";
 }
 
+void __cdecl sequence_initialize_surface() noexcept {
+  events += "I/";
+  initialize_fixed_surface_composite_4758f8();
+}
+
+void __cdecl sequence_destroy_surface() noexcept {
+  events += "D/";
+}
+
+std::int32_t __cdecl sequence_register_surface() noexcept {
+  events += "R/";
+  return -1;
+}
+
+void __cdecl sequence_initialize_medium() noexcept {
+  events += "H/";
+  initialize_fixed_medium_surface_475937();
+}
+
+void __cdecl sequence_destroy_medium() noexcept {
+  events += "G/";
+}
+
+std::int32_t __cdecl sequence_register_medium() noexcept {
+  events += "Q/";
+  return 0;
+}
+
 std::vector<Vector> load(const char* path) {
   std::ifstream stream(path);
   if (!stream) throw std::runtime_error("cannot open object-wrapper vectors");
@@ -100,12 +128,38 @@ int main(int argc, char** argv) {
     hooks.destroy_base = &destroy_base;
     native_object_composite_dependencies().destroy_base_subobject =
         &destroy_base_subobject;
+    auto& fixed = native_object_fixed_dependencies();
+    fixed.initialize_surface = &sequence_initialize_surface;
+    fixed.destroy_surface = &sequence_destroy_surface;
+    fixed.register_surface = &sequence_register_surface;
+    fixed.initialize_medium = &sequence_initialize_medium;
+    fixed.destroy_medium = &sequence_destroy_medium;
+    fixed.register_medium = &sequence_register_medium;
 
     alignas(4) std::uint8_t object[0x120]{};
-    active_object = object;
     for (const auto& vector : load(argv[1])) {
       if (argc == 3 && vector.name != argv[2]) continue;
-      std::memset(object, vector.seed, sizeof(object));
+      const bool fixed_surface = vector.operation == 0x004758F8U ||
+                                 vector.operation == 0x00475919U ||
+                                 vector.operation == 0x004758E9U;
+      const bool fixed_medium = vector.operation == 0x00475937U ||
+                                vector.operation == 0x00475958U ||
+                                vector.operation == 0x00475928U;
+      const bool composite = vector.operation == 0x0047B080U ||
+                             vector.operation == 0x0047AFF0U ||
+                             vector.operation == 0x0047B230U ||
+                             vector.operation == 0x0047B1C0U;
+      std::uint8_t* state = object;
+      std::size_t state_size = composite ? 0x120 : 0x40;
+      if (fixed_surface) {
+        state = fixed_surface_composite_storage_4b6a98();
+        state_size = 0x120;
+      } else if (fixed_medium) {
+        state = fixed_medium_surface_storage_4b6bc0();
+        state_size = 0xB4;
+      }
+      std::memset(state, vector.seed, state_size);
+      active_object = state;
       set_native_object_count_4b68c8(vector.count);
       events.clear();
       void* result = nullptr;
@@ -130,19 +184,28 @@ int main(int argc, char** argv) {
         result_text = result == object ? "self" : "other";
       } else if (vector.operation == 0x0047B1C0U) {
         destroy_medium_surface_composite_47b1c0(object, nullptr);
+      } else if (vector.operation == 0x004758F8U) {
+        initialize_fixed_surface_composite_4758f8();
+      } else if (vector.operation == 0x00475919U) {
+        destroy_fixed_surface_composite_475919();
+      } else if (vector.operation == 0x00475937U) {
+        initialize_fixed_medium_surface_475937();
+      } else if (vector.operation == 0x00475958U) {
+        destroy_fixed_medium_surface_475958();
+      } else if (vector.operation == 0x004758E9U) {
+        run_fixed_surface_lifecycle_4758e9();
+      } else if (vector.operation == 0x00475928U) {
+        run_fixed_medium_lifecycle_475928();
       } else {
         result_text = "unknown";
       }
-      const bool composite = vector.operation == 0x0047B080U ||
-                             vector.operation == 0x0047AFF0U ||
-                             vector.operation == 0x0047B230U ||
-                             vector.operation == 0x0047B1C0U;
       std::cout << "name=" << vector.name << " result=" << result_text
                 << " count=" << hex32(global_object_count_4b68c8())
-                << " object=" << object_hex(object, composite ? 0x120 : 0x40)
+                << " object=" << object_hex(state, state_size)
                 << " events=" << events << '\n';
     }
     active_object = nullptr;
+    reset_native_object_fixed_dependencies();
     reset_native_object_composite_dependencies();
     reset_native_object_wrapper_dependencies();
   } catch (const std::exception& error) {

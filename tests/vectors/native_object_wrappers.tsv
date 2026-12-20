@@ -7,3 +7,9 @@ construct-composite-wrap	0x0047B080	FFFFFFFA	11
 destroy-composite	0x0047AFF0	00000002	22
 construct-medium-wrap	0x0047B230	FFFFFFFF	2D
 destroy-medium	0x0047B1C0	00000002	2C
+initialize-fixed-surface	0x004758F8	00000005	51
+destroy-fixed-surface	0x00475919	00000002	62
+initialize-fixed-medium	0x00475937	FFFFFFFF	52
+destroy-fixed-medium	0x00475958	00000002	63
+sequence-fixed-surface	0x004758E9	00000007	71
+sequence-fixed-medium	0x00475928	00000007	72

@@ -1381,3 +1381,9 @@ address	state	source	behaviour
 0x0047AFF0	differential-verified	src/native/native_object_wrappers.cpp	Destroy the five embedded surface holders in reverse construction order then destroy the base subobject
 0x0047B230	differential-verified	src/native/native_object_wrappers.cpp	Initialize the base object and three embedded surface holders at offsets 0x18, 0x4C and 0x80 then install vtable 0x00487668
 0x0047B1C0	differential-verified	src/native/native_object_wrappers.cpp	Destroy the three embedded surface holders in reverse construction order then destroy the base subobject
+0x004758F8	differential-verified	src/native/native_object_wrappers.cpp	Initialize the fixed composite object at 0x004B6A98 through 0x0047B080
+0x00475919	differential-verified	src/native/native_object_wrappers.cpp	Destroy the fixed composite object at 0x004B6A98 through 0x0047AFF0
+0x00475937	differential-verified	src/native/native_object_wrappers.cpp	Initialize the fixed medium object at 0x004B6BC0 through 0x0047B230
+0x00475958	differential-verified	src/native/native_object_wrappers.cpp	Destroy the fixed medium object at 0x004B6BC0 through 0x0047B1C0
+0x004758E9	differential-verified	src/native/native_object_wrappers.cpp	Initialize the fixed composite at 0x004B6A98 then register exit callback 0x00475919 through 0x00475907
+0x00475928	differential-verified	src/native/native_object_wrappers.cpp	Initialize the fixed medium object at 0x004B6BC0 then register exit callback 0x00475958 through 0x00475946
