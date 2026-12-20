@@ -116,10 +116,26 @@ const releaseCapture = new NativeCallback(() => {
   event('release-capture');
   return 1;
 }, 'int', [], 'stdcall');
+const constructDialogStack = new NativeCallback(receiver => {
+  event('construct-dialog-stack');
+  return receiver;
+}, 'pointer', ['pointer'], 'thiscall');
+const openStackDialog = new NativeCallback(
+    (receiver, parent, index, value28, value29) => {
+      event('dialog-stack-open=' + hex32(parent.toUInt32()) + ':' +
+            hex32(index) + ':' + hex32(value28 & 0xff) + ':' +
+            hex32(value29 & 0xff));
+      return 0;
+    }, 'int', ['pointer', 'pointer', 'uint', 'uint', 'uint'], 'thiscall');
+const destroyDialogStack = new NativeCallback(receiver => {
+  event('destroy-dialog-stack');
+  return 0;
+}, 'uint', ['pointer'], 'thiscall');
 
 keepAlive.push(getCursorPos, windowFromPoint, getParent, getItem,
                getWindowRect, pointInRectangle, setCapture, redraw,
-               getCapture, releaseCapture);
+               getCapture, releaseCapture, constructDialogStack,
+               openStackDialog, destroyDialogStack);
 for (const name of ['GetCursorPos', 'WindowFromPoint', 'GetParent',
                     'GetDlgItem', 'GetWindowRect', 'PtInRect', 'SetCapture',
                     'RedrawWindow', 'GetCapture', 'ReleaseCapture']) {
@@ -131,6 +147,16 @@ for (const name of ['GetCursorPos', 'WindowFromPoint', 'GetParent',
                      GetCapture: getCapture, ReleaseCapture: releaseCapture};
   replaceIat(name, callbacks[name]);
 }
+Interceptor.replace(address(0x40dec0), constructDialogStack);
+Interceptor.replace(address(0x4700c4), openStackDialog);
+Interceptor.replace(address(0x40df20), destroyDialogStack);
+Interceptor.attach(address(0x40bef7), {
+  onEnter(args) {
+    event('open-row=' + hex32(args[0].toUInt32()) + ':' +
+          hex32(args[1].toUInt32()) + ':' + hex32(args[2].toUInt32()) + ':' +
+          hex32(args[3].toUInt32()));
+  }
+});
 
 function snapshot(vector) {
   current = vector;
@@ -149,6 +175,27 @@ function snapshot(vector) {
   } else if (vector.operation === 0x47748b) {
     new NativeFunction(address(0x47748b), 'void', ['pointer', 'pointer'],
                        'mscdecl')(ptr(vector.parent >>> 0), state);
+  } else if (vector.operation === 0x47753d) {
+    const selected = vector.cursor_x >>> 0;
+    const actionIndex = vector.cursor_y >>> 0;
+    address(0x4b7504).writeU32(selected);
+    address(0x4b6cf0).add(selected * 4).writeU32(actionIndex);
+    const record = address(0x4a1b68).add(actionIndex * 0x48);
+    record.writeByteArray(new Uint8Array(0x48));
+    const row = vector.hover_index;
+    if (row < 3) {
+      record.add(0x2e + row * 3).writeU8(vector.capture & 0xff);
+      record.add(0x2f + row * 3).writeU8(vector.state & 0xff);
+      record.add(0x30 + row * 3).writeU8(vector.parameter & 0xff);
+    }
+    new NativeFunction(address(0x47753d), 'void',
+                       ['pointer', 'pointer', 'uint'], 'thiscall')(
+        ptr(0), ptr(vector.window >>> 0), row);
+  } else if (vector.operation === 0x40bef7) {
+    new NativeFunction(address(0x40bef7), 'void',
+                       ['pointer', 'uint', 'uint', 'uint'], 'mscdecl')(
+        ptr(vector.parent >>> 0), vector.parameter >>> 0,
+        vector.cursor_x >>> 0, vector.cursor_y >>> 0);
   } else {
     throw new Error('unknown action detail hover operation');
   }
@@ -295,7 +342,8 @@ def main():
       'cxxProbeSha256': sha256(probe),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
-      'functions': ['0x0047733C', '0x00477442', '0x0047748B'],
+      'functions': ['0x0040BEF7', '0x0047733C', '0x00477442',
+                    '0x0047748B', '0x0047753D'],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

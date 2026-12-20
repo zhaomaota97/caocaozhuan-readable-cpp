@@ -75,6 +75,7 @@ add_library(caocao_core
   src/native/draw_state_lifecycle.cpp
   src/native/action_detail_panel.cpp
   src/native/action_detail_hover.cpp
+  src/native/action_detail_row.cpp
   src/native/action_equipment_panel.cpp
   src/native/complete_action_layout.cpp
   src/native/action_terrain_panel.cpp
@@ -91,6 +92,7 @@ add_library(caocao_core
   src/native/dialog_entry.cpp
   src/native/dialog_flow.cpp
   src/native/dialog_session.cpp
+  src/native/dialog_stack.cpp
   src/native/dialog_support.cpp
   src/native/dialog_text.cpp
   src/native/dialog_window.cpp

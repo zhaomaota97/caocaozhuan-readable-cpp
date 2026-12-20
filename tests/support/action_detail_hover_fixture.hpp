@@ -1,7 +1,11 @@
 #pragma once
 
 #include <caocao/native/action_detail_hover.hpp>
+#include <caocao/native/action_detail_row.hpp>
+#include <caocao/native/dialog_stack.hpp>
+#include <caocao/native/game_record.hpp>
 
+#include <array>
 #include <cstdint>
 #include <fstream>
 #include <iomanip>
@@ -27,6 +31,7 @@ struct Vector {
 
 inline const Vector* current = nullptr;
 inline std::string events;
+inline std::array<std::uint8_t, 0x200> selected_record{};
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream stream;
@@ -151,6 +156,65 @@ inline std::int32_t __stdcall release_capture() noexcept {
   return 1;
 }
 
+inline void* __fastcall construct_dialog_stack(
+    void* receiver, void*) noexcept {
+  event("construct-dialog-stack");
+  return receiver;
+}
+
+inline std::intptr_t __fastcall open_stack_dialog(
+    void*, void*, void* parent, std::uint32_t index,
+    std::uint32_t value_28, std::uint32_t value_29) noexcept {
+  event("dialog-stack-open=" + hex32(pointer_value(parent)) + ":" +
+        hex32(index) + ":" + hex32(value_28) + ":" + hex32(value_29));
+  return 0;
+}
+
+inline std::uint32_t __fastcall destroy_dialog_stack(
+    void*, void*) noexcept {
+  event("destroy-dialog-stack");
+  return 0;
+}
+
+inline std::uint8_t __fastcall record_byte_30(
+    const void* record, void*, std::uint32_t index) noexcept {
+  return caocao::native::record_triple_30(
+      static_cast<const std::uint8_t*>(record), index);
+}
+
+inline std::uint8_t __fastcall record_byte_2f(
+    const void* record, void*, std::uint32_t index) noexcept {
+  return caocao::native::record_triple_2f(
+      static_cast<const std::uint8_t*>(record), index);
+}
+
+inline std::uint8_t __fastcall record_byte_2e(
+    const void* record, void*, std::uint32_t index) noexcept {
+  return caocao::native::record_triple_2e(
+      static_cast<const std::uint8_t*>(record), index);
+}
+
+inline std::uint32_t __cdecl selected_action_index() noexcept {
+  return current->cursor_x;
+}
+
+inline std::uint32_t __cdecl action_table_word(std::uint32_t) noexcept {
+  return current->cursor_y;
+}
+
+inline void* __cdecl resolve_action_record(std::uint32_t) noexcept {
+  return selected_record.data();
+}
+
+inline void __cdecl open_row_dialog(
+    void* parent, std::uint32_t value_2e, std::uint32_t value_2f,
+    std::uint32_t value_30) noexcept {
+  event("open-row=" + hex32(pointer_value(parent)) + ":" +
+        hex32(value_2e) + ":" + hex32(value_2f) + ":" + hex32(value_30));
+  caocao::native::open_row_dialog_40bef7(
+      parent, value_2e, value_2f, value_30);
+}
+
 inline void install_dependencies() {
   caocao::native::action_detail_hover_dependencies() = {
       &get_cursor_pos,
@@ -163,6 +227,21 @@ inline void install_dependencies() {
       &redraw_window,
       &get_capture,
       &release_capture,
+  };
+  caocao::native::dialog_stack_dependencies() = {
+      &construct_dialog_stack,
+      &open_stack_dialog,
+      &destroy_dialog_stack,
+  };
+  caocao::native::action_detail_row_dependencies() = {
+      &record_byte_30,
+      &record_byte_2f,
+      &record_byte_2e,
+      &get_parent,
+      &selected_action_index,
+      &action_table_word,
+      &resolve_action_record,
+      &open_row_dialog,
   };
 }
 
@@ -183,6 +262,27 @@ inline std::string run(const Vector& vector) {
             parent, vector.parameter));
   } else if (vector.operation == 0x0047748BU) {
     caocao::native::update_action_detail_hover_47748b(parent, &state);
+  } else if (vector.operation == 0x0047753DU) {
+    selected_record.fill(0);
+    const auto row = static_cast<std::size_t>(vector.hover_index);
+    if (row < 3U) {
+      selected_record[0x2E + row * 3U] =
+          static_cast<std::uint8_t>(vector.capture);
+      selected_record[0x2F + row * 3U] =
+          static_cast<std::uint8_t>(vector.state);
+      selected_record[0x30 + row * 3U] =
+          static_cast<std::uint8_t>(vector.parameter);
+    }
+    caocao::native::open_action_detail_row_47753d(
+        nullptr, nullptr,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
+        vector.hover_index);
+  } else if (vector.operation == 0x0040BEF7U) {
+    event("open-row=" + hex32(vector.parent) + ":" +
+          hex32(vector.parameter) + ":" + hex32(vector.cursor_x) + ":" +
+          hex32(vector.cursor_y));
+    caocao::native::open_row_dialog_40bef7(
+        parent, vector.parameter, vector.cursor_x, vector.cursor_y);
   } else {
     return "unknown-operation";
   }
