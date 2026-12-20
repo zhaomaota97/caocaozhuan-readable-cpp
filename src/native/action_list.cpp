@@ -10,7 +10,9 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/window_state.hpp>
 
+#include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
@@ -137,6 +139,27 @@ void __cdecl send_action_panel_command_47993a() noexcept {
   auto& hooks = action_list_dependencies();
   (void)hooks.send_command(
       secondary_panel_4b7508(), 0x111U, 1U, 0);
+}
+
+std::uint32_t __fastcall query_action_identity_463f9c(
+    void* object, void*, std::int32_t action_index) noexcept {
+  struct Request {
+    std::uint32_t command;
+    std::int32_t action_index;
+    std::uint32_t reserved;
+    std::uint32_t response[6];
+  } request;
+  request.command = 4U;
+  request.action_index = action_index;
+  request.reserved = 0U;
+
+  std::uintptr_t window = 0;
+  std::memcpy(&window, static_cast<const std::uint8_t*>(object) + 0x10U,
+              sizeof(window));
+  (void)get_send_message_entry()(
+      reinterpret_cast<void*>(window), 0x1005U, 0U,
+      static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(&request)));
+  return request.response[5];
 }
 
 void __cdecl refresh_action_panel_479728(

@@ -7,6 +7,7 @@
 #include <array>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <vector>
 
@@ -31,6 +32,7 @@ struct Trace {
   std::vector<std::uint32_t> surfaces;
   std::array<std::uintptr_t, 3> command{};
   std::uint32_t command_count = 0;
+  std::array<std::uint32_t, 3> identity_request{};
   std::vector<std::uint32_t> rebuild_selectors;
   std::uint8_t unit_index = 0xffU;
   std::uint8_t configuration = 2U;
@@ -62,6 +64,19 @@ std::uintptr_t __stdcall send_command(
                    static_cast<std::uintptr_t>(lparam)};
   ++trace.command_count;
   return 1;
+}
+
+std::intptr_t __stdcall send_message(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  trace.command = {reinterpret_cast<std::uintptr_t>(window),
+                   (static_cast<std::uintptr_t>(message) << 16U) | wparam,
+                   static_cast<std::uintptr_t>(lparam)};
+  ++trace.command_count;
+  const auto request = reinterpret_cast<std::uint32_t*>(lparam);
+  trace.identity_request = {request[0], request[1], request[2]};
+  request[8] = static_cast<std::uint32_t>(request[1]) ^ 0x12345678U;
+  return 17;
 }
 
 void set_table(const std::vector<std::uint32_t>& values) {
@@ -111,6 +126,7 @@ void install_trace() {
   hooks.unit_configuration = &unit_configuration;
   hooks.unit_below_identity_limit = &unit_below_limit;
   hooks.mode_is_three = &mode_is_three;
+  caocao::native::set_send_message_entry(&send_message);
 }
 
 }  // namespace
@@ -127,6 +143,20 @@ int main() {
   expect(trace.command[0] == panel);
   expect(trace.command[1] == 0x01110001U);
   expect(trace.command[2] == 0U);
+
+  reset_trace();
+  alignas(4) std::uint8_t identity_object[0x20]{};
+  constexpr std::uintptr_t identity_window = 0x00620000U;
+  std::memcpy(identity_object + 0x10, &identity_window,
+              sizeof(identity_window));
+  expect(query_action_identity_463f9c(
+             identity_object, nullptr, 0x10203040) == 0x02146638U);
+  expect(trace.command_count == 1U);
+  expect(trace.command[0] == identity_window);
+  expect(trace.command[1] == 0x10050000U);
+  expect(trace.identity_request[0] == 4U);
+  expect(trace.identity_request[1] == 0x10203040U);
+  expect(trace.identity_request[2] == 0U);
 
   reset_trace();
   trace.visible = 0;
@@ -246,6 +276,7 @@ int main() {
   expect(trace.surfaces == std::vector<std::uint32_t>{0U});
 
   reset_action_list_dependencies();
+  caocao::native::set_send_message_entry(nullptr);
   std::cout.put('O');
   std::cout.put('\n');
   return 0;

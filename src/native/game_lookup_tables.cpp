@@ -4,6 +4,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/runtime_primitives.hpp>
 
 #include <cstddef>
 #include <cstring>
@@ -115,6 +116,18 @@ std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept {
     if (dword_table_4b6cf0[index] == value) return index;
   }
   return 0xffffU;
+}
+
+std::uint32_t rebuild_action_table_4768c0() noexcept {
+  native_memset_480b30(dword_table_4b6cf0.data(), 0xffff, 0x800U);
+  std::uint32_t count = 0;
+  for (std::uint32_t index = 0; index < 0xaeU; ++index) {
+    if (action_record_configuration_is_clear_41a190(index)) {
+      dword_table_4b6cf0[count] = index;
+      ++count;
+    }
+  }
+  return count;
 }
 
 std::uint32_t __cdecl find_unit_index_by_field_4796dc(

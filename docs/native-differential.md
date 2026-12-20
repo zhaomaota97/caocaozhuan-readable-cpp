@@ -2246,3 +2246,26 @@ python tools\run_native_object_wrappers_differential.py `
 
 The suite passes all sixteen snapshots with output SHA-256
 `d783763e8950036c521948f203662b8b8e4afc74af7fe2652441fe34d3edf474`.
+
+The action-lookup suite verifies `0x00463F9C` and `0x004768C0`. Native execution
+replaces only `SendMessageA` for the first function while preserving its
+thiscall receiver, request initialization and caller cleanup in the shipped
+binary. The request starts with command 4, the supplied action index and a zero
+third dword; the control writes a nine-dword response and the function returns
+the final dword at offset `0x20`. The action-table function runs without
+replacement and compares all 512 output words plus its return count. Its byte
+`memset` receives `0xFFFF`, so every unwritten dword is the native
+`0xFFFFFFFF`. Six snapshots cover signed action indices, response wrapping,
+empty and edge selections, and selections crossing all six 32-bit input masks.
+Run it with:
+
+```powershell
+python tools\run_native_action_lookup_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_action_lookup_probe.exe `
+  --output verification\native-action-lookup.json
+```
+
+The suite passes all six snapshots with output SHA-256
+`5cc0e343de07d12cd63ebba6b28a26c09224aedc9f776d868088f38eaf2416ad`.

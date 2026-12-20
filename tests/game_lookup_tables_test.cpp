@@ -65,6 +65,26 @@ int main() {
                                      0x55667788U);
   expect_equal(find_dword_table_index_479694(0x55667788U), 511);
 
+  for (std::uint32_t index = 0; index < 0xaeU; ++index) {
+    auto* const record = differential_action_record_4a1b68(index);
+    std::memset(record, 0x5a, 0x48);
+    record[0x2a] = 1U;
+  }
+  for (std::uint32_t index = 0; index < 0x200U; ++index) {
+    set_differential_game_lookup_value(0x004b6cf0U + index * 4U,
+                                       0xaaaaaaaaU);
+  }
+  differential_action_record_4a1b68(0U)[0x2a] = 0U;
+  differential_action_record_4a1b68(5U)[0x2a] = 0U;
+  differential_action_record_4a1b68(0xadU)[0x2a] = 0U;
+  expect_equal(rebuild_action_table_4768c0(), 3U);
+  auto lookup = game_lookup_table_snapshot();
+  expect_equal(lookup.dword_table_4b6cf0[0], 0U);
+  expect_equal(lookup.dword_table_4b6cf0[1], 5U);
+  expect_equal(lookup.dword_table_4b6cf0[2], 0xadU);
+  expect_equal(lookup.dword_table_4b6cf0[3], 0xffffffffU);
+  expect_equal(lookup.dword_table_4b6cf0[0x1ff], 0xffffffffU);
+
   seed_differential_unit_records_4b2c50(0U);
   expect_equal(find_unit_index_by_field_4796dc(0U), 0U);
   expect_equal(find_unit_index_by_field_4796dc(0x11223344U), 0xffffU);
@@ -112,7 +132,7 @@ int main() {
   }
 
   expect_equal(rebuild_action_identity_table_47980d(1U), 3U);
-  auto lookup = game_lookup_table_snapshot();
+  lookup = game_lookup_table_snapshot();
   expect_equal(lookup.dword_table_4b6cf0[0], 200U);
   expect_equal(lookup.dword_table_4b6cf0[1], 300U);
   expect_equal(lookup.dword_table_4b6cf0[2], 500U);

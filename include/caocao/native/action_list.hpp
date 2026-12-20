@@ -54,6 +54,13 @@ void set_selected_action_list_index_4b7504(std::uint32_t index) noexcept;
 // command-one handler by posting WM_COMMAND(1, 0).
 void __cdecl send_action_panel_command_47993a() noexcept;
 
+// Native function 0x00463F9C. Query the action identity associated with an
+// index through RichEdit message 0x1005. The request block begins with three
+// initialized dwords; the native function returns the ninth dword at offset
+// 0x20 after the control has filled the response fields.
+std::uint32_t __fastcall query_action_identity_463f9c(
+    void* object, void*, std::int32_t action_index) noexcept;
+
 // Native function 0x00479728. Validate the action-record index, play the
 // panel-open sound when the panel is hidden, refresh the panel for that action
 // record, redraw its three native child controls, restore it, and select the

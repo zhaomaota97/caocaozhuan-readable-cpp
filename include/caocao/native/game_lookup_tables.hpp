@@ -40,6 +40,12 @@ std::uint16_t assign_status_slot_426ff1(std::uint32_t value) noexcept;
 // returns 0xFFFF when the value is absent.
 std::uint16_t find_dword_table_index_479694(std::uint32_t value) noexcept;
 
+// Native function 0x004768C0. Clear the 512-entry action table to 0xFFFFFFFF
+// (the native memset receives 0xFFFF but consumes only the low byte) and
+// collect the ascending indices of the 0xAE action records whose byte 0x2A is
+// clear. Return the number of collected records.
+std::uint32_t rebuild_action_table_4768c0() noexcept;
+
 // Native function 0x004796DC. Scan exactly 0x73 unit records at 0x004B2C50
 // and return the first index whose dword at offset zero through 0x0045F670
 // equals the supplied value, or 0xFFFF when no record matches.
