@@ -455,6 +455,28 @@ int main() {
   trace.parsed_values = {0x8000U};
   trace.parsed_index = 0;
   check(configure_status_position_4134c9(object.data()) == 5U);
+
+  trace.resets = 0U;
+  check(reset_status_objects_command_413652() == 1U);
+  check(trace.resets == 1U);
+
+  auto* const action = differential_action_record_4a1b68(5U);
+  action[0x2a] = 9U;
+  trace.parsed_values = {5U, 9U, 1U};
+  trace.parsed_index = 0;
+  check(compare_unit_configuration_byte_415cbf(object.data()) == 1U);
+  trace.parsed_values = {5U, 9U, 0U};
+  trace.parsed_index = 0;
+  check(compare_unit_configuration_byte_415cbf(object.data()) == 0U);
+  trace.parsed_values = {5U, 8U, 0U};
+  trace.parsed_index = 0;
+  check(compare_unit_configuration_byte_415cbf(object.data()) == 1U);
+  trace.parsed_values = {5U, 8U, 1U};
+  trace.parsed_index = 0;
+  check(compare_unit_configuration_byte_415cbf(object.data()) == 0U);
+  trace.parsed_values = {5U, 8U, 0x8000U};
+  trace.parsed_index = 0;
+  check(compare_unit_configuration_byte_415cbf(object.data()) == 5U);
   reset_action_command_handler_dependencies();
   std::cout << "action command handlers: ok\n";
   return 0;

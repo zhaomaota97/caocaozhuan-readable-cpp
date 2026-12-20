@@ -309,6 +309,31 @@ std::uint32_t __cdecl configure_status_position_without_y_413567(
   return 1U;
 }
 
+std::uint32_t __cdecl reset_status_objects_command_413652() noexcept {
+  action_command_handler_dependencies().reset_status_objects();
+  return 1U;
+}
+
+std::uint32_t __cdecl compare_unit_configuration_byte_415cbf(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto unit = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(unit) == 0x8000U) return 5U;
+  const auto expected = hooks.parse(packed_command, nullptr, 0x0eU);
+  if (static_cast<std::uint16_t>(expected) == 0x8000U) return 5U;
+  const auto non_matching_result =
+      hooks.parse(packed_command, nullptr, 0x3aU);
+  if (static_cast<std::uint16_t>(non_matching_result) == 0x8000U) return 5U;
+
+  const auto* const record = differential_action_record_4a1b68(
+      static_cast<std::uint16_t>(unit));
+  const bool matches =
+      configuration_byte_2a(record) == static_cast<std::uint16_t>(expected);
+  const bool requested =
+      static_cast<std::uint16_t>(non_matching_result) != 0U;
+  return matches == requested ? 1U : 0U;
+}
+
 std::uint32_t __cdecl parse_condition_byte_04_414ec4(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();

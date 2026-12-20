@@ -139,6 +139,7 @@ function runVector() {
     searches: [],
     targets: [],
     statuses: [],
+    resets: 0,
   };
 
   const freeCallback = new NativeCallback(block => {
@@ -185,6 +186,9 @@ function runVector() {
                              second & 0xFFFF]);
         return 0;
       }, 'uint32', ['uint16', 'uint16', 'uint16'], 'mscdecl');
+  const resetStatusCallback = new NativeCallback(() => {
+    state.resets += 1;
+  }, 'void', [], 'mscdecl');
   const occupantCallback = new NativeCallback(coordinates => {
     const x = coordinates.readU8();
     const y = coordinates.add(1).readU8();
@@ -199,7 +203,7 @@ function runVector() {
   keepAlive.push(freeCallback, virtual8Callback, virtualCCallback,
                  virtual10Callback, ddeCallback, areaCounterCallback,
                  occupantCallback, searchCallback, targetCallback,
-                 statusConfigureCallback);
+                 statusConfigureCallback, resetStatusCallback);
 
   Interceptor.replace(moduleBase.add(0x81020), freeCallback);
   Interceptor.replace(moduleBase.add(0x7C74E), ddeCallback);
@@ -217,6 +221,9 @@ function runVector() {
   }
   if (vector.address === 0x4134C9 || vector.address === 0x413567) {
     Interceptor.replace(moduleBase.add(0x28B87), statusConfigureCallback);
+  }
+  if (vector.address === 0x413652) {
+    Interceptor.replace(moduleBase.add(0x26BD5), resetStatusCallback);
   }
   moduleBase.add(0x92F88).writePointer(
       vector.ddePresent ? ptr('0x12345678') : ptr(0));
@@ -404,7 +411,8 @@ function runVector() {
   } else if (vector.address === 0x411A54 ||
              vector.address === 0x411B50 ||
              vector.address === 0x4134C9 ||
-             vector.address === 0x413567) {
+             vector.address === 0x413567 ||
+             vector.address === 0x415CBF) {
     record.add(0x40).writeU16(vector.setup === 0 ? 2 : vector.setup);
     record.add(0x42).writeU16(vector.version & 0xFFFF);
     if (vector.address === 0x411A54) {
@@ -422,12 +430,27 @@ function runVector() {
       record.add(0x46).writeU16(vector.mode & 0xFFFF);
       record.add(0x48).writeU16(0x2B);
       record.add(0x4A).writeU16(vector.ddePresent & 0xFFFF);
-    } else {
+    } else if (vector.address === 0x413567) {
       record.add(0x44).writeU16(0x0D);
       record.add(0x46).writeU16(vector.mode & 0xFFFF);
+    } else {
+      record.add(0x40).writeU16(2);
+      record.add(0x42).writeU16(vector.setup);
+      record.add(0x44).writeU16(0x0E);
+      record.add(0x46).writeU16(vector.version);
+      record.add(0x48).writeU16(0x3A);
+      record.add(0x4A).writeU16(vector.mode);
+      const actionUnit = vector.setup & 0xFFFF;
+      if (actionUnit !== 0x8000) {
+        moduleBase.add(0xA1B68 + actionUnit * 0x48 + 0x2A)
+            .writeU8(vector.ddePresent & 0xFF);
+      }
     }
     moduleBase.add(0xAC63C).writeU8(vector.firstResult & 0xFF);
     object.add(0x0C).writeU32(recordBase + 0x40);
+    returned = invokeCdecl1(
+        object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else if (vector.address === 0x413652) {
     returned = invokeCdecl1(
         object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
   } else if (vector.address === 0x44C8E6) {
@@ -533,7 +556,7 @@ function runVector() {
   for (const call of state.targets) handlerText += ':' + call.map(hex8).join(':');
   handlerText += ';C';
   for (const call of state.statuses) handlerText += ':' + call.map(hex8).join(':');
-  handlerText += ']';
+  handlerText += ']R=' + state.resets;
   return vector.caseName + '\t' + hex8(vector.address) + '\t' +
       hex8(returned) + '\treturn=' + hex8(returned) +
       ';flag=' + hex8(object.add(0x34).readU32()) +
@@ -700,7 +723,7 @@ def main():
             '0x004109EF', '0x004112E9', '0x0041149D', '0x00411652',
             '0x004116EE', '0x004117A1', '0x004118D4', '0x004119E7',
             '0x00411A54', '0x00411B50', '0x00411FA5', '0x00411FDC',
-            '0x004134C9', '0x00413567',
+            '0x004134C9', '0x00413567', '0x00413652', '0x00415CBF',
             '0x004142B2', '0x0041431E', '0x00414361', '0x0044C8E6'
         ],
     }

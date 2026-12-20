@@ -91,6 +91,13 @@ std::uint32_t __cdecl configure_status_position_4134c9(
 std::uint32_t __cdecl configure_status_position_without_y_413567(
     void* packed_command) noexcept;
 
+// Native function 0x00413652.
+std::uint32_t __cdecl reset_status_objects_command_413652() noexcept;
+
+// Native function 0x00415CBF.
+std::uint32_t __cdecl compare_unit_configuration_byte_415cbf(
+    void* packed_command) noexcept;
+
 // Native function 0x00414EC4.
 std::uint32_t __cdecl parse_condition_byte_04_414ec4(
     void* packed_command) noexcept;

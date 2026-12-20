@@ -48,6 +48,7 @@ struct FakeRuntime {
   std::vector<std::array<std::uint32_t, 3>> target_calls;
   std::uint32_t status_result = 0;
   std::vector<std::array<std::uint32_t, 3>> status_calls;
+  std::uint32_t resets = 0;
 };
 
 FakeRuntime fake;
@@ -114,12 +115,17 @@ std::uint32_t __cdecl configure_status(
   return fake.status_result;
 }
 
+void __cdecl reset_status_objects() noexcept {
+  ++fake.resets;
+}
+
 void install_handler_probe_dependencies() {
   caocao::native::reset_action_command_handler_dependencies();
   auto& hooks = caocao::native::action_command_handler_dependencies();
   hooks.search_actions = &search_actions;
   hooks.target_matches = &target_matches;
   hooks.configure_status = &configure_status;
+  hooks.reset_status_objects = &reset_status_objects;
 }
 
 std::uint32_t __cdecl selected_command(void*) noexcept {
@@ -517,9 +523,22 @@ void setup_action_handler_vector(
     store_u16(command, 0x08, 0x2b);
     store_u16(command, 0x0a,
               static_cast<std::uint16_t>(vector.dde_present));
-  } else {
+  } else if (vector.address == 0x00413567U) {
     store_u16(command, 0x04, 0x0d);
     store_u16(command, 0x06, static_cast<std::uint16_t>(vector.mode));
+  } else if (vector.address == 0x00415CBFU) {
+    store_u16(command, 0x00, 2);
+    store_u16(command, 0x02, static_cast<std::uint16_t>(vector.setup));
+    store_u16(command, 0x04, 0x0e);
+    store_u16(command, 0x06, static_cast<std::uint16_t>(vector.version));
+    store_u16(command, 0x08, 0x3a);
+    store_u16(command, 0x0a, static_cast<std::uint16_t>(vector.mode));
+    if (static_cast<std::uint16_t>(vector.setup) != 0x8000U) {
+      auto* const action = caocao::native::differential_action_record_4a1b68(
+          static_cast<std::uint16_t>(vector.setup));
+      std::memset(action, 0, 0x48);
+      action[0x2a] = static_cast<std::uint8_t>(vector.dde_present);
+    }
   }
   store_u32(object.data(), 0x0c, address(command));
   caocao::native::set_differential_global_value(
@@ -660,7 +679,8 @@ std::string snapshot(const Vector& vector) {
   } else if (vector.address == 0x00411A54U ||
              vector.address == 0x00411B50U ||
              vector.address == 0x004134C9U ||
-             vector.address == 0x00413567U) {
+             vector.address == 0x00413567U ||
+             vector.address == 0x00415CBFU) {
     setup_action_handler_vector(vector, object, storage);
     if (vector.address == 0x00411A54U) {
       returned = caocao::native::sequence_action_search_411a54(
@@ -671,11 +691,16 @@ std::string snapshot(const Vector& vector) {
     } else if (vector.address == 0x004134C9U) {
       returned = caocao::native::configure_status_position_4134c9(
           object.data());
-    } else {
+    } else if (vector.address == 0x00413567U) {
       returned =
           caocao::native::configure_status_position_without_y_413567(
               object.data());
+    } else {
+      returned = caocao::native::compare_unit_configuration_byte_415cbf(
+          object.data());
     }
+  } else if (vector.address == 0x00413652U) {
+    returned = caocao::native::reset_status_objects_command_413652();
   } else {
     setup_compare_vector(vector, object, storage);
     returned = caocao::native::compare_sequence_dword_411652(object.data());
@@ -735,7 +760,7 @@ std::string snapshot(const Vector& vector) {
            << hex8(static_cast<std::uint32_t>(call[1])) << ':'
            << hex8(static_cast<std::uint32_t>(call[2]));
   }
-  output << ']';
+  output << ']' << 'R' << '=' << fake.resets;
   return output.str();
 }
 
