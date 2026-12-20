@@ -1692,14 +1692,15 @@ python tools\run_palette_transition_differential.py `
 This suite passes with output SHA-256
 `3dae93fb16d46cf398857957607141a809c711b81e739cc93cf13a62a66a0b3e`.
 
-The window-transition suite verifies `0x00462BDE`, `0x00462CF4`, `0x00462D7C`,
-`0x00462DC9`, `0x0046308D`, `0x00463111`, `0x00463183`, `0x004632B1`,
-`0x0046337D`, `0x004633CF`, `0x0046341D`, `0x00463442`, `0x0046359E`,
-`0x00472403`, `0x00475EFA` and `0x00475F45` with 55 native snapshots. Windows, device contexts,
+The window-transition suite verifies `0x00462BDE`, `0x00462B2C`, `0x00462CF4`,
+`0x00462E1A`, `0x00462D7C`, `0x00462DC9`, `0x0046308D`, `0x00463111`,
+`0x00463183`, `0x004632B1`, `0x0046337D`, `0x004633CF`, `0x0046341D`,
+`0x00463442`, `0x0046359E`, `0x00472403`, `0x00475E67`, `0x00475EFA`,
+`0x00475F45` and `0x00475FC7` with 72 native snapshots. Windows, device contexts,
 rectangle updates,
 image-list measurement and rendering, compatible-DC selection, `BitBlt`,
 painting and heap allocation, surface capture/configuration and the bitmap
-boundaries are deterministic callbacks while all fifteen reconstructed control
+boundaries are deterministic callbacks while all twenty reconstructed control
 functions execute normally. Cases cover image-list geometry and 32-bit size
 wraparound, missing lists, visible and invisible invalidation gates, direct and
 three-operation blend rendering, paint and virtual-message branches, and the
@@ -1730,7 +1731,7 @@ python tools\run_window_transition_differential.py `
 ```
 
 This suite passes with output SHA-256
-`dd4aab55284023efff090aaa5edfe7174265af4414cababdd3efd85494717f0a`.
+`b4df4daf6bcfdf872664a3c3ee2f21075a509a1ea590e0a41aa184adabaf8d1a`.
 
 The window-dialog-content suite verifies `0x00471FDE`, `0x00472000` and
 `0x00472281` with 13 native snapshots. It covers the default-color forwarding

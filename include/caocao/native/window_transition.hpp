@@ -39,6 +39,9 @@ using WindowTransitionCaptureSurfaceEntry = void (__cdecl*)(
 using WindowTransitionInitializeSurfacePayloadEntry = std::int32_t (__cdecl*)(
     void* surface, const void* bits, std::uint32_t width,
     std::uint32_t height) noexcept;
+using WindowTransitionResizeSurfaceEntry = std::int32_t (__cdecl*)(
+    void* surface, const void* bits, std::uint32_t width,
+    std::uint32_t height) noexcept;
 using WindowTransitionSurfaceU32Entry = std::uint32_t (__cdecl*)(
     const void* surface) noexcept;
 using WindowTransitionSurfaceDestroyEntry = void (__cdecl*)(
@@ -138,6 +141,7 @@ struct WindowTransitionDependencies {
   WindowTransitionSelectSurfaceEntry select_surface_47cae3;
   WindowTransitionCaptureSurfaceEntry capture_surface_47e251;
   WindowTransitionInitializeSurfacePayloadEntry initialize_surface_payload_40979d;
+  WindowTransitionResizeSurfaceEntry resize_surface_40995f;
   WindowTransitionSurfaceU32Entry surface_height_409c11;
   WindowTransitionSurfaceU32Entry surface_width_409bf2;
   WindowTransitionSurfaceDestroyEntry destroy_surface_409caa;
@@ -260,6 +264,30 @@ void render_window_image_463183(void* object, std::int32_t mode) noexcept;
 std::uint32_t handle_window_message_4632b1(
     void* object, std::int32_t message, void* device_context,
     std::uint32_t parameter) noexcept;
+
+// Native function 0x00462B2C. Selector zero hides the companion window and
+// conditionally restores the captured item bitmap and shrinks the window to
+// its surface dimensions plus two. Nonzero selectors show an empty companion
+// or begin the captured visibility transition.
+void __fastcall activate_window_content_462b2c(
+    void* object, void* unused_edx, std::int32_t selector) noexcept;
+
+// Native function 0x00462E1A. When the activation count is positive, capture
+// the complete client rectangle into the nested surface, repaint it into the
+// companion window and hide that companion before restoring renderer state.
+void __fastcall refresh_window_surface_462e1a(
+    void* object, void* unused_edx) noexcept;
+
+// Native function 0x00475E67. Lock the top-level window, switch the three
+// text-group objects and two action-panel objects to the requested selector,
+// unlock paint and store the selector at +0x10C.
+void __fastcall set_window_content_visible_475e67(
+    void* object, void* unused_edx, std::int32_t selector) noexcept;
+
+// Native function 0x00475FC7. When the top-level window is valid, refresh the
+// text group selected by an exact selector of zero, one or two.
+void __fastcall refresh_selected_window_surface_475fc7(
+    void* object, void* unused_edx, std::int32_t selector) noexcept;
 
 // Native function 0x00475EFA. Invoke three 0x00462D7C releases followed by
 // two 0x0046308D releases on fixed subobjects of the supplied window object.

@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred ninety-seven of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,238
+One thousand eight hundred one of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,234
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -674,8 +674,16 @@ short-circuiting, direct image rendering, the native three-operation
 compatible-DC blend, `WM_PAINT`, the virtual-message fallback, enabled and
 disabled list-image centering, left/right mirroring, high-bit flag masking and
 the native disabled-render width/height quirk. The window-transition suite
-passes all 55 native/C++ snapshots with output SHA-256
-`dd4aab55284023efff090aaa5edfe7174265af4414cababdd3efd85494717f0a`.
+passes all 72 native/C++ snapshots with output SHA-256
+`b4df4daf6bcfdf872664a3c3ee2f21075a509a1ea590e0a41aa184adabaf8d1a`.
+
+The visible-content transition path `0x00462B2C`, `0x00462E1A`,
+`0x00475E67` and `0x00475FC7` is now differential-verified. The tests cover
+companion hiding and showing, visibility-message gating, height-before-width
+surface measurement, retry-suspended capture allocation, native surface resize
+through `0x0040995F`, surface publication and cleanup, the complete five-window
+lock scope, the unconditional `+0x10C` selector store, and all three exact
+surface selectors.
 
 The window-dialog content batch `0x00471FDE`, `0x00472000` and `0x00472281` is
 now differential-verified across 13 native snapshots. The tests cover the

@@ -171,6 +171,13 @@ const initializeSurfacePayload = new NativeCallback(
           ';';
       return currentVector.payload_result | 0;
     }, 'int', ['pointer', 'pointer', 'uint', 'uint'], 'thiscall');
+const resizeSurface = new NativeCallback(
+    (surfaceObject, bits, width, height) => {
+      trace += 'resize=' + hex32(methodOffset(surfaceObject)) + ':' +
+          hex32(bits.toUInt32()) + ':' + hex32(width) + ':' + hex32(height) +
+          ';';
+      return currentVector.payload_result | 0;
+    }, 'int', ['pointer', 'pointer', 'uint', 'uint'], 'thiscall');
 const surfaceHeight = new NativeCallback(surfaceObject => {
   trace += 'height=' + hex32(methodOffset(surfaceObject)) + ';';
   return currentVector.surface_height >>> 0;
@@ -340,8 +347,9 @@ keepAlive.push(isWindow, isWindowVisible, lockWindow, getDeviceContext,
                releaseDeviceContext, invalidateRect, updateWindow,
                getClientRect, sendMessage, showWindow, setWindowPos,
                swapHeapRetry, allocateHeap, freeHeap, selectSurface,
-               captureSurface, initializeSurfacePayload, surfaceHeight,
-                surfaceWidth, imageListHeight, imageListWidth, imageListRender,
+               captureSurface, initializeSurfacePayload, resizeSurface,
+               surfaceHeight, surfaceWidth, imageListHeight, imageListWidth,
+               imageListRender,
                 createCompatibleDc, objectField472840, selectObject, bitBlt,
                 deleteCompatibleDc, beginPaint, endPaint,
                 dispatchWindowMessage, destroySurface, initializeSurface,
@@ -382,6 +390,7 @@ Interceptor.replace(address(0x481020), freeHeap);
 Interceptor.replace(address(0x47cae3), selectSurface);
 Interceptor.replace(address(0x47e251), captureSurface);
 Interceptor.replace(address(0x40979d), initializeSurfacePayload);
+Interceptor.replace(address(0x40995f), resizeSurface);
 Interceptor.replace(address(0x409b08), initializeSurface);
 Interceptor.replace(address(0x40a51c), refreshSurface);
 Interceptor.replace(address(0x409c11), surfaceHeight);
@@ -434,16 +443,26 @@ const handleWindowMessage = new NativeFunction(
 const drawWindowImage = new NativeFunction(
     address(0x472403), 'void',
     ['pointer', 'pointer', 'pointer', 'int', 'uint'], 'mscdecl');
+const activateContent = new NativeFunction(
+    address(0x462b2c), 'void', ['pointer', 'int'], 'thiscall');
+const refreshContentSurface = new NativeFunction(
+    address(0x462e1a), 'void', ['pointer'], 'thiscall');
+const setContentVisible = new NativeFunction(
+    address(0x475e67), 'void', ['pointer', 'int'], 'thiscall');
+const refreshSelectedSurface = new NativeFunction(
+    address(0x475fc7), 'void', ['pointer', 'int'], 'thiscall');
 keepAlive.push(releaseObject, flushObject, retainActivation, releaseActivation,
                retainSurface, releaseSurface, beginVisible, endVisible,
                setImageList, setImage, moveImage, createToolbarObject, renderImage,
-               handleToolbarMessage, handleWindowMessage, drawWindowImage);
+               handleToolbarMessage, handleWindowMessage, drawWindowImage,
+               activateContent, refreshContentSurface, setContentVisible,
+               refreshSelectedSurface);
 
 function snapshot(vector) {
   currentVector = vector;
   trace = '';
-  currentObject = Memory.alloc(0x10c);
-  for (let index = 0; index < 0x10c; index += 1) {
+  currentObject = Memory.alloc(0x110);
+  for (let index = 0; index < 0x110; index += 1) {
     currentObject.add(index).writeU8(
         (vector.object_seed + index * 11 + 5) & 0xff);
   }
@@ -455,12 +474,15 @@ function snapshot(vector) {
   } else {
     currentObject.add(0x0c).writeU32(vector.visible_handle >>> 0);
   }
-  if (vector.operation === 0x475efa || vector.operation === 0x475f45) {
+  if (vector.operation === 0x475efa || vector.operation === 0x475f45 ||
+      vector.operation === 0x475e67 || vector.operation === 0x475fc7) {
     for (const offset of [0x18, 0x4c, 0x80]) {
       currentObject.add(offset + 8).writeU32(vector.window_handle >>> 0);
       currentObject.add(offset + 0x0c).writeU32(vector.visible_handle >>> 0);
       currentObject.add(offset + 0x14).writeU32(
           vector.activation_count >>> 0);
+      currentObject.add(offset + 0x10).writeU32(
+          vector.renderer_index >>> 0);
     }
     for (const offset of [0xb4, 0xe0]) {
       currentObject.add(offset + 8).writeU32(vector.window_handle >>> 0);
@@ -471,6 +493,14 @@ function snapshot(vector) {
     releaseObject(currentObject);
   } else if (vector.operation === 0x475f45) {
     flushObject(currentObject);
+  } else if (vector.operation === 0x462b2c) {
+    activateContent(currentObject, vector.selector | 0);
+  } else if (vector.operation === 0x462e1a) {
+    refreshContentSurface(currentObject);
+  } else if (vector.operation === 0x475e67) {
+    setContentVisible(currentObject, vector.selector | 0);
+  } else if (vector.operation === 0x475fc7) {
+    refreshSelectedSurface(currentObject, vector.selector | 0);
   } else if (vector.operation === 0x462d7c) {
     retainActivation(currentObject);
   } else if (vector.operation === 0x462dc9) {
@@ -502,7 +532,7 @@ function snapshot(vector) {
         vector.toolbar_bitmap_height | 0,
         vector.toolbar_structure_size >>> 0);
     return 'name=' + vector.case + ' trace=' + trace + ' result=' +
-        hex32(result.toUInt32()) + ' object=' + hex32(crc32(currentObject, 0x10c));
+        hex32(result.toUInt32()) + ' object=' + hex32(crc32(currentObject, 0x110));
   } else if (vector.operation === 0x463442) {
     const previousVtable = currentObject.readU32();
     currentObject.writePointer(dispatchVtable);
@@ -511,7 +541,7 @@ function snapshot(vector) {
         ptr(vector.renderer_index >>> 0), vector.window_message_parameter >>> 0);
     currentObject.writeU32(previousVtable);
     return 'name=' + vector.case + ' trace=' + trace + ' result=' +
-        hex32(result) + ' object=' + hex32(crc32(currentObject, 0x10c));
+        hex32(result) + ' object=' + hex32(crc32(currentObject, 0x110));
   } else if (vector.operation === 0x463183) {
     renderImage(currentObject, vector.image_mode | 0);
   } else if (vector.operation === 0x4632b1) {
@@ -522,7 +552,7 @@ function snapshot(vector) {
         ptr(vector.renderer_index >>> 0), vector.window_message_parameter >>> 0);
     currentObject.writeU32(previousVtable);
     return 'name=' + vector.case + ' trace=' + trace + ' result=' +
-        hex32(result) + ' object=' + hex32(crc32(currentObject, 0x10c));
+        hex32(result) + ' object=' + hex32(crc32(currentObject, 0x110));
   } else if (vector.operation === 0x472403) {
     const rectangle = Memory.alloc(16);
     rectangle.writeS32(vector.client_left | 0);
@@ -536,13 +566,13 @@ function snapshot(vector) {
     throw new Error('unknown window transition operation');
   }
   return 'name=' + vector.case + ' trace=' + trace +
-      ' object=' + hex32(crc32(currentObject, 0x10c));
+      ' object=' + hex32(crc32(currentObject, 0x110));
 }
 
 try {
   send({rows: vectors.map(snapshot), done: true});
 } catch (error) {
-  send({error: error.stack || String(error)});
+  send({error: (error.stack || String(error)) + ' trace=' + trace});
 }
 '''
 
@@ -564,7 +594,7 @@ FIELDS = ('operation', 'window_valid', 'visible_valid', 'window_handle',
           'window_enabled_result', 'image_list_icon_result',
           'draw_state_result', 'destroy_icon_result', 'system_color',
           'solid_brush_result', 'fill_rect_result', 'delete_object_result',
-          'erase_background_result', 'draw_flags')
+          'erase_background_result', 'draw_flags', 'selector')
 
 
 def sha256(path):
@@ -721,7 +751,8 @@ def main():
                       '0x00462BDE', '0x00462CF4', '0x0046337D',
                       '0x004633CF', '0x0046341D', '0x00463183',
                       '0x004632B1', '0x00463442', '0x0046359E',
-                      '0x00472403'],
+                      '0x00472403', '0x00462B2C', '0x00462E1A',
+                      '0x00475E67', '0x00475FC7'],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window transition snapshots match')
   print('output sha256: ' + output_digest)

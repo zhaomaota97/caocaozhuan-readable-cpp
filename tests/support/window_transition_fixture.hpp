@@ -1,5 +1,6 @@
 #pragma once
 
+#include <caocao/native/action_panel_runtime.hpp>
 #include <caocao/native/window_transition.hpp>
 
 #include <array>
@@ -14,6 +15,8 @@
 #include <vector>
 
 namespace window_transition_test_support {
+
+constexpr std::size_t kObjectSize = 0x110U;
 
 struct Vector {
   std::string name;
@@ -70,6 +73,7 @@ struct Vector {
   std::uint32_t delete_object_result = 0;
   std::uint32_t erase_background_result = 0;
   std::uint32_t draw_flags = 0;
+  std::int32_t selector = 0;
 };
 
 struct Context {
@@ -206,6 +210,22 @@ inline std::int32_t __stdcall record_show_window(
   return 1;
 }
 
+struct ActionPanelShowWindowScope {
+  caocao::native::ActionPanelRuntimeShowWindowEntry previous;
+
+  ActionPanelShowWindowScope()
+      : previous(caocao::native::action_panel_runtime_dependencies()
+                     .show_window) {
+    caocao::native::action_panel_runtime_dependencies().show_window =
+        &record_show_window;
+  }
+
+  ~ActionPanelShowWindowScope() {
+    caocao::native::action_panel_runtime_dependencies().show_window =
+        previous;
+  }
+};
+
 inline std::int32_t __stdcall record_set_window_pos(
     void* window, void* insert_after, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height,
@@ -264,6 +284,16 @@ inline std::int32_t __cdecl record_initialize_surface_payload(
     void* surface, const void* bits, std::uint32_t width,
     std::uint32_t height) noexcept {
   context().trace += "payload=" + hex32(method_offset(surface)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(bits))) + ':' +
+      hex32(width) + ':' + hex32(height) + ';';
+  return static_cast<std::int32_t>(context().vector->payload_result);
+}
+
+inline std::int32_t __cdecl record_resize_surface(
+    void* surface, const void* bits, std::uint32_t width,
+    std::uint32_t height) noexcept {
+  context().trace += "resize=" + hex32(method_offset(surface)) + ':' +
       hex32(static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(bits))) + ':' +
       hex32(width) + ':' + hex32(height) + ';';
@@ -587,7 +617,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() < 9U || fields.size() > 54U) {
+    if (fields.size() < 9U || fields.size() > 55U) {
       throw std::runtime_error("malformed window transition vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -661,6 +691,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.delete_object_result = optional_unsigned(51, 0U);
     vector.erase_background_result = optional_unsigned(52, 0U);
     vector.draw_flags = optional_unsigned(53, 0U);
+    vector.selector = optional_signed(54);
     vectors.push_back(vector);
   }
   return vectors;
@@ -668,7 +699,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
 
 inline std::string run(const Vector& vector) {
   using namespace caocao::native;
-  std::array<std::uint8_t, 0x10c> object{};
+  std::array<std::uint8_t, kObjectSize> object{};
   for (std::size_t index = 0; index < object.size(); ++index) {
     object[index] = generated_byte(vector.object_seed, index, 11U, 5U);
   }
@@ -687,7 +718,8 @@ inline std::string run(const Vector& vector) {
     std::memcpy(object.data() + 0x0cU, &visible_window,
                 sizeof(visible_window));
   }
-  if (vector.operation == 0x475efaU || vector.operation == 0x475f45U) {
+  if (vector.operation == 0x475efaU || vector.operation == 0x475f45U ||
+      vector.operation == 0x475e67U || vector.operation == 0x475fc7U) {
     constexpr std::size_t string_offsets[] = {0x18U, 0x4cU, 0x80U};
     for (const auto offset : string_offsets) {
       std::memcpy(object.data() + offset + 8U, &window, sizeof(window));
@@ -695,6 +727,8 @@ inline std::string run(const Vector& vector) {
                   sizeof(visible_window));
       std::memcpy(object.data() + offset + 0x14U, &vector.activation_count,
                   sizeof(vector.activation_count));
+      std::memcpy(object.data() + offset + 0x10U, &vector.renderer_index,
+                  sizeof(vector.renderer_index));
     }
     constexpr std::size_t secondary_offsets[] = {0xb4U, 0xe0U};
     for (const auto offset : secondary_offsets) {
@@ -735,6 +769,7 @@ inline std::string run(const Vector& vector) {
       &record_select_surface,
       &record_capture_surface,
       &record_initialize_surface_payload,
+      &record_resize_surface,
       &record_surface_height,
       &record_surface_width,
       &record_destroy_surface,
@@ -764,10 +799,23 @@ inline std::string run(const Vector& vector) {
       &record_erase_background,
   };
 
+  ActionPanelShowWindowScope action_panel_show_window_scope;
+
   if (vector.operation == 0x475efaU) {
     release_transition_object_475efa(object.data());
   } else if (vector.operation == 0x475f45U) {
     flush_transition_object_475f45(object.data());
+  } else if (vector.operation == 0x462b2cU) {
+    activate_window_content_462b2c(
+        object.data(), nullptr, vector.selector);
+  } else if (vector.operation == 0x462e1aU) {
+    refresh_window_surface_462e1a(object.data(), nullptr);
+  } else if (vector.operation == 0x475e67U) {
+    set_window_content_visible_475e67(
+        object.data(), nullptr, vector.selector);
+  } else if (vector.operation == 0x475fc7U) {
+    refresh_selected_window_surface_475fc7(
+        object.data(), nullptr, vector.selector);
   } else if (vector.operation == 0x462d7cU) {
     retain_window_activation_462d7c(object.data());
   } else if (vector.operation == 0x462dc9U) {

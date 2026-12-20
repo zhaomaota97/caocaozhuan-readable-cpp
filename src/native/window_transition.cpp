@@ -1,5 +1,6 @@
 #include <caocao/native/window_transition.hpp>
 
+#include <caocao/native/action_panel_runtime.hpp>
 #include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -121,6 +122,12 @@ std::int32_t __cdecl default_initialize_surface_payload_40979d(
     void* surface, const void* bits, std::uint32_t width,
     std::uint32_t height) noexcept {
   return initialize_raw_surface_40979d(surface, bits, width, height);
+}
+
+std::int32_t __cdecl default_resize_surface_40995f(
+    void* surface, const void* bits, std::uint32_t width,
+    std::uint32_t height) noexcept {
+  return resize_raw_surface_40995f(surface, bits, width, height);
 }
 
 std::uint32_t __cdecl default_surface_height_409c11(
@@ -329,6 +336,7 @@ WindowTransitionDependencies dependencies{
     &default_select_surface_47cae3,
     &default_capture_surface_47e251,
     &default_initialize_surface_payload_40979d,
+    &default_resize_surface_40995f,
     &default_surface_height_409c11,
     &default_surface_width_409bf2,
     &default_destroy_surface_409caa,
@@ -358,7 +366,7 @@ WindowTransitionDependencies dependencies{
     &default_erase_background_47109e,
 };
 
-alignas(8) std::uint8_t transition_window_storage_4b6a98[0x10c]{};
+alignas(8) std::uint8_t transition_window_storage_4b6a98[0x110]{};
 
 void* subobject(void* object, std::size_t offset) noexcept {
   return static_cast<std::uint8_t*>(object) + offset;
@@ -424,6 +432,7 @@ void reset_window_transition_dependencies() noexcept {
       &default_select_surface_47cae3,
       &default_capture_surface_47e251,
       &default_initialize_surface_payload_40979d,
+      &default_resize_surface_40995f,
       &default_surface_height_409c11,
       &default_surface_width_409bf2,
       &default_destroy_surface_409caa,
@@ -746,6 +755,113 @@ std::uint32_t handle_window_message_4632b1(
       subobject(object, 0x10U), nullptr, paint_dc, 0, 0, 0, 1);
   (void)dependencies.end_paint(window, paint.data());
   return 0;
+}
+
+void __fastcall activate_window_content_462b2c(
+    void* object, void*, std::int32_t selector) noexcept {
+  void* const window = object_window(object);
+  void* const companion = load_pointer(subobject(object, 0x0cU));
+  const auto activation_count = static_cast<std::int32_t>(
+      load_u32(subobject(object, 0x14U)));
+
+  if (selector == 0) {
+    (void)dependencies.show_window(companion, 0);
+    if (activation_count <= 0) return;
+    if (dependencies.send_message(window, 0x173U, 0, 0) == 0) return;
+
+    (void)dependencies.send_message(window, 0x172U, 0, 0);
+    const auto height = dependencies.surface_height_409c11(
+        subobject(object, 0x18U));
+    const auto width = dependencies.surface_width_409bf2(
+        subobject(object, 0x18U));
+    (void)dependencies.set_window_pos(
+        window, nullptr, 0, 0,
+        static_cast<std::int32_t>(width + 2U),
+        static_cast<std::int32_t>(height + 2U), 0x26U);
+    return;
+  }
+
+  if (activation_count == 0) {
+    (void)dependencies.show_window(companion, 5);
+    return;
+  }
+  dependencies.begin_visible_462bde(object);
+}
+
+void __fastcall refresh_window_surface_462e1a(
+    void* object, void*) noexcept {
+  if (static_cast<std::int32_t>(load_u32(
+          subobject(object, 0x14U))) <= 0) {
+    return;
+  }
+
+  std::array<std::int32_t, 4> client{};
+  void* const window = object_window(object);
+  (void)dependencies.get_client_rect(window, client.data());
+  const auto width = static_cast<std::uint32_t>(
+      client[2] - client[0]);
+  const auto height = static_cast<std::uint32_t>(
+      client[3] - client[1]);
+  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0);
+  void* const capture = dependencies.allocate_heap_block_480fe0(
+      width * height);
+  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+  if (capture == nullptr) return;
+
+  dependencies.select_surface_47cae3(static_cast<std::int32_t>(
+      load_u32(subobject(object, 0x10U))));
+  dependencies.capture_surface_47e251(
+      0, 0, width, static_cast<std::int32_t>(height),
+      static_cast<std::uint8_t*>(capture));
+  void* const surface = subobject(object, 0x18U);
+  (void)dependencies.resize_surface_40995f(
+      surface, capture, width, height);
+  void* const device_context = dependencies.get_device_context(window);
+  const auto parameter = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(
+          dependencies.initialize_surface_409b08(
+              surface, device_context)));
+  (void)dependencies.send_message(window, 0x172U, 0, parameter);
+  (void)dependencies.release_device_context(window, device_context);
+  (void)dependencies.show_window(
+      load_pointer(subobject(object, 0x0cU)), 0);
+  dependencies.select_surface_47cae3(0);
+  dependencies.free_heap_block_481020(capture);
+}
+
+void __fastcall set_window_content_visible_475e67(
+    void* object, void*, std::int32_t selector) noexcept {
+  if (dependencies.is_window(object_window(object)) != 0) {
+    (void)dependencies.lock_window_update(object_window(object));
+    activate_window_content_462b2c(
+        subobject(object, 0x18U), nullptr, selector);
+    activate_window_content_462b2c(
+        subobject(object, 0x4cU), nullptr, selector);
+    activate_window_content_462b2c(
+        subobject(object, 0x80U), nullptr, selector);
+    set_action_window_visible_46305a(
+        subobject(object, 0xb4U), nullptr, selector);
+    set_action_window_visible_46305a(
+        subobject(object, 0xe0U), nullptr, selector);
+    (void)dependencies.lock_window_update(nullptr);
+  }
+  store_u32(subobject(object, 0x10cU),
+            static_cast<std::uint32_t>(selector));
+}
+
+void __fastcall refresh_selected_window_surface_475fc7(
+    void* object, void*, std::int32_t selector) noexcept {
+  if (dependencies.is_window(object_window(object)) == 0) return;
+  if (selector == 0) {
+    refresh_window_surface_462e1a(
+        subobject(object, 0x18U), nullptr);
+  } else if (selector == 1) {
+    refresh_window_surface_462e1a(
+        subobject(object, 0x4cU), nullptr);
+  } else if (selector == 2) {
+    refresh_window_surface_462e1a(
+        subobject(object, 0x80U), nullptr);
+  }
 }
 
 void release_transition_object_475efa(void* object) noexcept {
