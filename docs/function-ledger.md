@@ -145,6 +145,7 @@
 | `0x00464A44` | Query the child window at the control origin and attach it to the embedded selection object only for non-null children different from the control | `attach_action_child_at_origin_464a44` | `differential-verified` |
 | `0x0046400E` | Send `0x1004` to the action control and issue `0x1027` only for a non-zero first result, preserving the returned count | `query_action_panel_item_count_46400e` | `differential-verified` |
 | `0x00464239` | Query the action rectangle, handle fixed-height secondary-window and suppressed-layout branches, and update the cached height only after a non-zero `0x100E` result | `layout_action_panel_rectangle_464239` | `differential-verified` |
+| `0x004649AF` | Derive the visible row interval from the client/layout rectangles and item count, select row colors with the native signed absolute-parity rule, and draw each row | `draw_action_panel_rows_4649af` | `differential-verified` |
 | `0x0046308D` | Run first-surface initialization with `GetDC`, `409B08`, `ReleaseDC`, invalidation and update, then increment the surface count | `retain_window_surface_46308d` | `differential-verified` |
 | `0x00463111` | Decrement the surface count, rebuild the bitmap surface and refresh the window on an exact zero result with a valid window, and clamp only negatives | `release_window_surface_463111` | `differential-verified` |
 | `0x00475EFA` | Release three string subobjects and two secondary subobjects at the exact native offsets and in order | `release_transition_object_475efa` | `differential-verified` |

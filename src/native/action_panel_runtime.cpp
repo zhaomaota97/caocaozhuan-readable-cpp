@@ -169,9 +169,7 @@ void __fastcall default_apply_palette(
 
 void __fastcall default_draw_panel(
     void* object, void*, void* device_context) noexcept {
-  using Entry = void (__fastcall*)(void*, void*, void*) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004649AFU))(
-      object, nullptr, device_context);
+  draw_action_panel_rows_4649af(object, nullptr, device_context);
 }
 
 void* __cdecl default_find_child_at_origin(void* parent) noexcept {
@@ -230,6 +228,15 @@ void __fastcall default_end_suppressed_layout(
       object, nullptr, argument);
 }
 
+void __fastcall default_draw_action_row(
+    void* object, void*, void* device_context, std::uint32_t row_index,
+    std::uint32_t row_color) noexcept {
+  using Entry = void (__fastcall*)(void*, void*, void*, std::uint32_t,
+                                  std::uint32_t) noexcept;
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004646AFU))(
+      object, nullptr, device_context, row_index, row_color);
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -265,6 +272,7 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_get_client_rect,
     &default_begin_suppressed_layout,
     &default_end_suppressed_layout,
+    &default_draw_action_row,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -586,6 +594,49 @@ std::intptr_t __fastcall layout_action_panel_rectangle_464239(
     hooks.end_suppressed_layout(object, nullptr, 0U);
   }
   return result;
+}
+
+void __fastcall draw_action_panel_rows_4649af(
+    void* object, void*, void* device_context) noexcept {
+  auto& hooks = dependencies;
+  std::array<std::uint8_t, 0x10> client{};
+  std::array<std::uint8_t, 0x10> row{};
+  (void)hooks.get_client_rect(field_pointer(object, kControlWindowOffset),
+                             client.data());
+  (void)layout_action_panel_rectangle_464239(object, nullptr, row.data());
+
+  const auto row_height =
+      read_field<std::int32_t>(row.data(), 0x0cU) -
+      read_field<std::int32_t>(row.data(), 0x04U);
+  std::int32_t row_index = static_cast<std::int32_t>(
+      query_action_panel_item_count_46400e(object, nullptr));
+
+  const auto numerator = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(
+          read_field<std::int32_t>(client.data(), 0x0cU) -
+          read_field<std::int32_t>(row.data(), 0x04U)) +
+      static_cast<std::uint32_t>(row_height) - 1U);
+  const auto extra_rows = numerator / row_height;
+  const auto end_row = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(row_index) +
+      static_cast<std::uint32_t>(extra_rows));
+
+  while (row_index < end_row) {
+    const auto unsigned_index = static_cast<std::uint32_t>(row_index);
+    const std::uint32_t sign =
+        (unsigned_index & 0x80000000U) != 0U ? 0xffffffffU : 0U;
+    const std::uint32_t parity =
+        ((unsigned_index ^ sign) - sign) & 1U;
+    const auto color_index = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>((parity ^ sign) - sign));
+    const auto color = read_field<std::uint32_t>(
+        object, static_cast<std::size_t>(0x28 +
+                                         static_cast<std::ptrdiff_t>(
+                                             color_index) * 4));
+    hooks.draw_action_row(object, nullptr, device_context,
+                          unsigned_index, color);
+    row_index = static_cast<std::int32_t>(unsigned_index + 1U);
+  }
 }
 
 }  // namespace caocao::native

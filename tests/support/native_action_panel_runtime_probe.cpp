@@ -383,6 +383,15 @@ void __fastcall end_suppressed_layout(
             ":" + hex32(argument) + "/";
 }
 
+void __fastcall draw_action_row(
+    void* object, void*, void* device_context, std::uint32_t row_index,
+    std::uint32_t row_color) noexcept {
+  events += std::string("row:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(pointer_value(device_context)) + ":" +
+            hex32(row_index) + ":" + hex32(row_color) + "/";
+}
+
 void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
@@ -409,7 +418,6 @@ void install_hooks() noexcept {
   hooks.virtual_50 = &virtual_50;
   hooks.secondary_10 = &secondary_10;
   hooks.apply_palette = &apply_palette;
-  hooks.draw_panel = &draw_panel;
   hooks.find_child_at_origin = &find_child_at_origin;
   hooks.attach_child = &attach_child;
   hooks.destroy_action_object = &destroy_action_object;
@@ -419,6 +427,7 @@ void install_hooks() noexcept {
   hooks.get_client_rect = &get_client_rect;
   hooks.begin_suppressed_layout = &begin_suppressed_layout;
   hooks.end_suppressed_layout = &end_suppressed_layout;
+  hooks.draw_action_row = &draw_action_row;
 }
 
 std::string run(const Vector& vector) {
@@ -444,8 +453,13 @@ std::string run(const Vector& vector) {
   store(object.data(), 0x20U,
         vector.function == 0x004652b9U ? vector.values[3]
                                         : static_cast<std::uint32_t>(0x99U));
-  if (vector.function == 0x00464239U) {
+  if (vector.function == 0x00464239U ||
+      vector.function == 0x004649afU) {
     store(object.data(), 0x4cU, vector.values[2]);
+  }
+  if (vector.function == 0x004649afU) {
+    store(object.data(), 0x28U, static_cast<std::uint32_t>(0x11112222U));
+    store(object.data(), 0x2cU, static_cast<std::uint32_t>(0x33334444U));
   }
 
   std::uint32_t result = 0;
@@ -500,6 +514,11 @@ std::string run(const Vector& vector) {
               ":" + hex32(static_cast<std::uint32_t>(rectangle[1])) + ":" +
               hex32(static_cast<std::uint32_t>(rectangle[2])) + ":" +
               hex32(static_cast<std::uint32_t>(rectangle[3])) + "/";
+  } else if (vector.function == 0x004649afU) {
+    caocao::native::draw_action_panel_rows_4649af(
+        object.data(), nullptr,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.capture_window)));
   } else {
     return "bad-function";
   }

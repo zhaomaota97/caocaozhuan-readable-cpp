@@ -253,6 +253,13 @@ const drawPanel = new NativeCallback((object, deviceContext) => {
         hex32(deviceContext.toUInt32()) + "/");
 }, "void", ["pointer", "pointer"], "thiscall");
 
+const drawActionRow = new NativeCallback((object, deviceContext, rowIndex,
+                                          rowColor) => {
+  event("row:" + objectLabel(object) + ":" +
+        hex32(deviceContext.toUInt32()) + ":" + hex32(rowIndex) + ":" +
+        hex32(rowColor) + "/");
+}, "void", ["pointer", "pointer", "uint", "uint"], "thiscall");
+
 const findChildAtOrigin = new NativeCallback(parent => {
   event("child:" + hex32(parent.toUInt32()) + ":" +
         hex32(current.capture_window) + "/");
@@ -328,7 +335,7 @@ replaceIat("ChildWindowFromPoint", findChildAtOrigin);
 replaceIat("IsWindow", isWindow);
 replaceIat("GetClientRect", getClientRect);
 Interceptor.replace(address(0x0040b540), applyPalette);
-Interceptor.replace(address(0x004649af), drawPanel);
+Interceptor.replace(address(0x004646af), drawActionRow);
 Interceptor.replace(address(0x0046280a), attachChild);
 Interceptor.replace(address(0x004814e0), destroyActionObjects);
 Interceptor.replace(address(0x00463d83), beginSuppressedLayout);
@@ -362,10 +369,12 @@ const queryItemCount = new NativeFunction(
     address(0x0046400e), "int", ["pointer"], "thiscall");
 const layoutRectangle = new NativeFunction(
     address(0x00464239), "int", ["pointer", "pointer"], "thiscall");
+const drawRows = new NativeFunction(
+    address(0x004649af), "void", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
                destroyFixedObjects, attachChildAtOrigin, queryItemCount,
-               layoutRectangle);
+               layoutRectangle, drawRows);
 
 const rows = vectors.map(vector => {
   current = vector;
@@ -391,8 +400,12 @@ const rows = vectors.map(vector => {
   object.add(0x1c).writeU32(vector.previous_item);
   object.add(0x20).writeU32(vector.function === 0x004652b9 ?
                                 vector.value3 : 0x99);
-  if (vector.function === 0x00464239) {
+  if (vector.function === 0x00464239 || vector.function === 0x004649af) {
     object.add(0x4c).writeU32(vector.value2);
+  }
+  if (vector.function === 0x004649af) {
+    object.add(0x28).writeU32(0x11112222);
+    object.add(0x2c).writeU32(0x33334444);
   }
 
   const vtable = Memory.alloc(0x54);
@@ -449,6 +462,8 @@ const rows = vectors.map(vector => {
             hex32(rectangle.add(4).readU32()) + ":" +
             hex32(rectangle.add(8).readU32()) + ":" +
             hex32(rectangle.add(12).readU32()) + "/");
+    } else if (vector.function === 0x004649af) {
+      drawRows(object, ptr(vector.capture_window));
     } else {
       throw new Error("unknown runtime function");
     }
@@ -570,7 +585,7 @@ def main():
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
                     "0x004651F7", "0x00464994", "0x00464A44",
-                    "0x0046400E", "0x00464239"],
+                    "0x0046400E", "0x00464239", "0x004649AF"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -64,6 +64,9 @@ using ActionPanelRuntimeLayoutEntry = void (__fastcall*)(
     std::uint32_t second) noexcept;
 using ActionPanelRuntimeLayoutEndEntry = void (__fastcall*)(
     void* object, void* unused_edx, std::uint32_t argument) noexcept;
+using ActionPanelRuntimeDrawRowEntry = void (__fastcall*)(
+    void* object, void* unused_edx, void* device_context,
+    std::uint32_t row_index, std::uint32_t row_color) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -100,6 +103,7 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeGetClientRectEntry get_client_rect;
   ActionPanelRuntimeLayoutEntry begin_suppressed_layout;
   ActionPanelRuntimeLayoutEndEntry end_suppressed_layout;
+  ActionPanelRuntimeDrawRowEntry draw_action_row;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -169,5 +173,11 @@ std::intptr_t __fastcall query_action_panel_item_count_46400e(
 // when message 0x100E returns non-zero.
 std::intptr_t __fastcall layout_action_panel_rectangle_464239(
     void* object, void*, void* rectangle) noexcept;
+
+// Native function 0x004649AF. Query the client and row rectangles, derive the
+// first and exclusive ending row from the control count, select each row color
+// by the native absolute-parity rule and draw every visible row.
+void __fastcall draw_action_panel_rows_4649af(
+    void* object, void*, void* device_context) noexcept;
 
 }  // namespace caocao::native
