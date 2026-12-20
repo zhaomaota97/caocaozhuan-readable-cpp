@@ -6,6 +6,8 @@
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_availability.hpp>
+#include <caocao/native/action_command_handlers.hpp>
+#include <caocao/native/action_command_dispatch.hpp>
 #include <caocao/native/action_commands.hpp>
 #include <caocao/native/action_stats.hpp>
 #include <caocao/native/character_output.hpp>
@@ -81,6 +83,32 @@ std::uint32_t action_availability_random_calls_43c975 = 0;
 std::string action_command_events_45aa5c;
 std::string action_area_events_45ade5;
 std::uint32_t action_area_scenario_45ade5 = 0;
+std::string action_dispatch_events_4150e7;
+std::uint32_t action_dispatch_validation_4150e7 = 0;
+std::uint32_t action_dispatch_configuration_4150e7 = 0;
+std::uint32_t action_dispatch_identity_4150e7 = 0;
+std::string action_handler_events_41;
+std::uint32_t action_handler_delay_415b0f = 0;
+std::uint32_t action_handler_reset_count_415c67 = 0;
+
+bool is_action_command_handler_vector_41(std::uint32_t address) noexcept {
+  return address == 0x00414EC4U || address == 0x00414F03U ||
+         address == 0x00455FFDU || address == 0x00415795U ||
+         address == 0x00415890U || address == 0x00415AD7U ||
+         address == 0x00415B0FU || address == 0x00415C67U;
+}
+
+void __cdecl capture_action_handler_delay_415b0f(
+    std::uint32_t amount) noexcept {
+  action_handler_delay_415b0f = amount;
+  action_handler_events_41 +=
+      "w=" + std::to_string(amount) + ';';
+}
+
+void __cdecl capture_action_handler_reset_415c67() noexcept {
+  ++action_handler_reset_count_415c67;
+  action_handler_events_41 += "r;";
+}
 
 void record_action_value_event(const std::string& event) {
   action_value_events_43c548 += event;
@@ -317,6 +345,75 @@ void seed_action_area_records_45ade5() {
   set_record(5, 0x105, 1, 0);
 }
 
+std::uint32_t __fastcall capture_action_dispatch_validation_4150e7(
+    const void* holder, void*) noexcept {
+  std::size_t fixed_global_size = 0;
+  const auto* const fixed_global =
+      caocao::native::differential_global_object_4b5df0(
+          fixed_global_size);
+  action_dispatch_events_4150e7 += 'v';
+  if (holder != fixed_global || fixed_global_size == 0U) {
+    action_dispatch_events_4150e7 += '!';
+  }
+  action_dispatch_events_4150e7 += ';';
+  return action_dispatch_validation_4150e7;
+}
+
+std::uint32_t __fastcall capture_action_dispatch_configuration_4150e7(
+    const void*, void*) noexcept {
+  action_dispatch_events_4150e7 += 'c';
+  action_dispatch_events_4150e7 += ';';
+  return action_dispatch_configuration_4150e7;
+}
+
+std::uint32_t __fastcall capture_action_dispatch_identity_4150e7(
+    const void*, void*) noexcept {
+  action_dispatch_events_4150e7 += 'i';
+  action_dispatch_events_4150e7 += ';';
+  return action_dispatch_identity_4150e7;
+}
+
+void __fastcall capture_action_dispatch_direct_4150e7(
+    const void* receiver, void*, std::uint32_t identity,
+    std::uint8_t command, std::uint8_t value,
+    std::int32_t prepare_visual) noexcept {
+  std::size_t fixed_global_size = 0;
+  const auto* const fixed_global =
+      caocao::native::differential_global_object_4b5df0(
+          fixed_global_size);
+  action_dispatch_events_4150e7 += 'd';
+  if (receiver != fixed_global || fixed_global_size == 0U) {
+    action_dispatch_events_4150e7 += '!';
+  }
+  action_dispatch_events_4150e7 += '=' + std::to_string(identity) + ',' +
+      std::to_string(command) + ',' + std::to_string(value) + ',' +
+      std::to_string(prepare_visual) + ';';
+}
+
+void __cdecl capture_action_dispatch_post_4150e7(
+    std::uint32_t action_index) noexcept {
+  action_dispatch_events_4150e7 +=
+      std::string(1, 'q') + '=' + std::to_string(action_index) + ';';
+}
+
+void __cdecl capture_action_dispatch_area_4150e7(
+    const void* receiver, std::uint8_t x_begin, std::uint8_t y_begin,
+    std::uint8_t x_end, std::uint8_t y_end, std::uint8_t action_group,
+    std::uint8_t command, std::uint8_t value) noexcept {
+  std::size_t fixed_global_size = 0;
+  const auto* const fixed_global =
+      caocao::native::differential_global_object_4b5df0(
+          fixed_global_size);
+  action_dispatch_events_4150e7 += 'a';
+  if (receiver != fixed_global || fixed_global_size == 0U) {
+    action_dispatch_events_4150e7 += '!';
+  }
+  action_dispatch_events_4150e7 += '=' + std::to_string(x_begin) + ',' +
+      std::to_string(y_begin) + ',' + std::to_string(x_end) + ',' +
+      std::to_string(y_end) + ',' + std::to_string(action_group) + ',' +
+      std::to_string(command) + ',' + std::to_string(value) + ';';
+}
+
 std::uint32_t __fastcall differential_action_score_hook_4072bd(
     const void* record, void*, std::uint32_t) noexcept {
   auto* const bytes = const_cast<std::uint8_t*>(
@@ -375,6 +472,7 @@ struct Vector {
   std::uint32_t argument1_indirect_argument0_offset{};
   std::uint32_t argument1_zero_offset{};
   std::string argument_buffer_edits;
+  std::string object_bytes;
 };
 
 std::uint32_t parse_hex(const std::string& text) {
@@ -494,9 +592,20 @@ std::vector<Vector> load_vectors(const char* path) {
         optional_field(fields, 51),
         optional_field(fields, 52),
         optional_text(fields, 53),
+        optional_text(fields, 54),
     });
   }
   return vectors;
+}
+
+void apply_object_bytes(const std::string& text,
+                        std::uint8_t* const object) {
+  if (text.empty()) return;
+  if ((text.size() & 1U) != 0U) throw 3;
+  for (std::size_t index = 0; index < text.size(); index += 2) {
+    const auto byte = std::stoul(text.substr(index, 2), nullptr, 16);
+    object[index / 2] = static_cast<std::uint8_t>(byte);
+  }
 }
 
 std::uint32_t callback_count_480580 = 0;
@@ -784,6 +893,11 @@ void seed_condition_action_407907(std::uint32_t scenario) {
 Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
            const std::array<void*, 7>& argument_buffers) {
   const auto address = vector.address;
+  if (address != 0x004150E7U && address != 0x00414EC4U &&
+      address != 0x00414F03U && address != 0x00415B0FU &&
+      address != 0x00415C67U) {
+    apply_object_bytes(vector.object_bytes, object.data());
+  }
   void* self = object.data();
   using namespace caocao::native;
   if (address == 0x004143AEU) {
@@ -2032,6 +2146,67 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       caocao::native::reset_action_command_area_dependencies();
       return {address, kVoid, 0};
     }
+    case 0x004150E7: {
+      action_dispatch_validation_4150e7 = vector.argument0;
+      action_dispatch_configuration_4150e7 =
+          vector.argument1 & 0xffU;
+      action_dispatch_identity_4150e7 = vector.argument2;
+      action_dispatch_events_4150e7.clear();
+      auto& hooks = caocao::native::action_command_dispatch_dependencies();
+      hooks.validate_configured_identity =
+          &capture_action_dispatch_validation_4150e7;
+      hooks.unit_configuration =
+          &capture_action_dispatch_configuration_4150e7;
+      hooks.unit_identity = &capture_action_dispatch_identity_4150e7;
+      hooks.apply_direct = &capture_action_dispatch_direct_4150e7;
+      hooks.post_update = &capture_action_dispatch_post_4150e7;
+      hooks.apply_area = &capture_action_dispatch_area_4150e7;
+      const auto result =
+          caocao::native::dispatch_action_command_4150e7(self);
+      caocao::native::reset_action_command_dispatch_dependencies();
+      return {address, kU32, result};
+    }
+    case 0x00414EC4:
+      return {address, kU32,
+          caocao::native::parse_condition_byte_04_414ec4(self)};
+    case 0x00414F03:
+      return {address, kU32,
+          caocao::native::parse_condition_byte_11_414f03(self)};
+    case 0x00455FFD:
+      return {address, kU32,
+          caocao::native::store_mode_gated_condition_byte_455ffd(
+              static_cast<std::uint8_t>(vector.argument0))};
+    case 0x00415795:
+      return {address, kU32,
+          caocao::native::store_condition_byte_two_415795()};
+    case 0x00415890:
+      return {address, kU32,
+          caocao::native::store_condition_byte_three_415890()};
+    case 0x00415AD7:
+      return {address, kU32,
+          caocao::native::clear_indexed_command_dwords_415ad7(self)};
+    case 0x00415B0F: {
+      action_handler_events_41.clear();
+      action_handler_delay_415b0f = 0;
+      auto& hooks =
+          caocao::native::action_command_handler_dependencies();
+      hooks.wait_delay = &capture_action_handler_delay_415b0f;
+      const auto result =
+          caocao::native::parse_delay_dword_415b0f(self);
+      caocao::native::reset_action_command_handler_dependencies();
+      return {address, kU32, result};
+    }
+    case 0x00415C67: {
+      action_handler_events_41.clear();
+      action_handler_reset_count_415c67 = 0;
+      auto& hooks =
+          caocao::native::action_command_handler_dependencies();
+      hooks.reset_status_objects = &capture_action_handler_reset_415c67;
+      const auto result =
+          caocao::native::parse_status_reset_word_415c67(self);
+      caocao::native::reset_action_command_handler_dependencies();
+      return {address, kU32, result};
+    }
     case 0x0043B490: {
       auto* output = static_cast<std::uint16_t*>(argument_buffers[0]);
       return {address, kArgumentPointerOffset, pointer_delta(
@@ -2774,6 +2949,13 @@ int main(int argc, char** argv) {
       object_pointer_buffer[index] =
           static_cast<std::uint8_t>((index * 11 + 5) & 0xff);
     }
+    if (vector.address == 0x004150E7U ||
+        vector.address == 0x00414EC4U ||
+        vector.address == 0x00414F03U ||
+        vector.address == 0x00415B0FU ||
+        vector.address == 0x00415C67U) {
+      apply_object_bytes(vector.object_bytes, object_pointer_buffer.data());
+    }
     if (vector.object_pointer_edit_enabled != 0) {
       std::memcpy(object_pointer_buffer.data() +
                       vector.object_pointer_edit_offset,
@@ -2866,6 +3048,12 @@ int main(int argc, char** argv) {
     alignas(4) std::array<std::uint8_t, 0x40> fake_vtable{};
     alignas(4) std::array<std::uint8_t, 0x40> fake_nested_vtable{};
     caocao::native::seed_differential_wrapper_global_state(vector.address);
+    if (is_action_command_handler_vector_41(vector.address)) {
+      auto* const storage = caocao::native::global_state_4b0770();
+      for (std::size_t index = 0; index < 0x30U; ++index) {
+        storage[index] = static_cast<std::uint8_t>(index * 13U + 0x41U);
+      }
+    }
     if (vector.address == 0x00472B60U) {
       const auto method = reinterpret_cast<std::uintptr_t>(&store_argument_38);
       std::memcpy(fake_vtable.data() + 0x38, &method, sizeof(method));
@@ -2977,7 +3165,7 @@ int main(int argc, char** argv) {
           &capture_exit_registration;
       exit_registration_value = 0;
     }
-    const Row row = invoke(vector, object, argument_pointers);
+    Row row = invoke(vector, object, argument_pointers);
     if ((vector.address == 0x0041004DU ||
          vector.address == 0x00410077U) &&
         object_pointer_buffer.size() >= sizeof(std::uint32_t)) {
@@ -3378,6 +3566,20 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x0045ADE5) {
       std::cout << action_area_events_45ade5;
+    }
+    if (vector.address == 0x004150E7) {
+      std::cout << action_dispatch_events_4150e7;
+    }
+    if (is_action_command_handler_vector_41(vector.address)) {
+      for (const std::uint8_t value :
+           caocao::native::wrapper_global_state_snapshot().state_4b3d08) {
+        std::cout << std::setw(2) << static_cast<unsigned>(value);
+      }
+      for (std::size_t index = 0; index < 0x30U; ++index) {
+        std::cout << std::setw(2) << static_cast<unsigned>(
+            caocao::native::global_state_4b0770()[index]);
+      }
+      std::cout << action_handler_events_41;
     }
     std::cout << '\n';
   }

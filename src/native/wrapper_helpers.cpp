@@ -23,7 +23,7 @@ std::array<std::uint8_t, 0x11> zero_state_496f38{};
 std::array<std::uint8_t, 0x18> string_state_497a78{};
 std::array<std::uint8_t, 0x40> surface_state_497aa0{};
 std::array<std::uint8_t, 0x40> surface_state_497fb0{};
-std::array<std::uint8_t, 0x02> state_4b3d08{};
+std::array<std::uint8_t, 0x12> state_4b3d08{};
 Callback480580 callback_4bcbf0 = nullptr;
 
 template <std::size_t Size>
@@ -623,6 +623,14 @@ void seed_differential_wrapper_global_state(
     case 0x0041ef8eU: seed_pattern(surface_state_497aa0); break;
     case 0x00425b7fU: seed_pattern(surface_state_497fb0); break;
     case 0x00449cd2U: seed_pattern(state_4b3d08); break;
+    case 0x00414ec4U:
+    case 0x00414f03U:
+    case 0x00455ffdU:
+    case 0x00415795U:
+    case 0x00415890U:
+    case 0x00415ad7U:
+    case 0x00415b0fU:
+    case 0x00415c67U: seed_pattern(state_4b3d08); break;
     case 0x00480580U: callback_4bcbf0 = nullptr; break;
     default: break;
   }
@@ -664,6 +672,20 @@ void conditionally_store_seven_449cd2() noexcept {
   if (global_byte_4ac63c_equals_3_40b922()) {
     store_u8_40be20(state_4b3d08.data(), 7U);
   }
+}
+
+std::uint8_t* fixed_condition_state_4b3d08() noexcept {
+  return state_4b3d08.data();
+}
+
+void set_differential_fixed_condition_value(
+    std::uint32_t address, std::uint32_t value) noexcept {
+  constexpr std::uint32_t base = 0x004b3d08U;
+  if (address < base ||
+      address - base > state_4b3d08.size() - sizeof(value)) {
+    return;
+  }
+  std::memcpy(state_4b3d08.data() + (address - base), &value, sizeof(value));
 }
 
 }  // namespace caocao::native

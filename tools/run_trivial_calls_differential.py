@@ -617,6 +617,15 @@ CALL_SPECS = {
     0x0043C975: (True, 0, 0, V),
     0x0045AA5C: (True, 4, 16, V),
     0x0045ADE5: (True, 7, 28, V),
+    0x004150E7: (False, 1, 0, U32),
+    0x00414EC4: (False, 1, 0, U32),
+    0x00414F03: (False, 1, 0, U32),
+    0x00455FFD: (False, 1, 0, U32),
+    0x00415795: (False, 0, 0, U32),
+    0x00415890: (False, 0, 0, U32),
+    0x00415AD7: (False, 1, 0, U32),
+    0x00415B0F: (False, 1, 0, U32),
+    0x00415C67: (False, 1, 0, U32),
     0x0043B490: (True, 1, 4, PTR_ARGUMENT0),
     0x0045F830: (True, 1, 4, U32),
     0x0040FC1A: (True, 1, 4, V),
@@ -829,6 +838,7 @@ def load_vectors(path):
                 'argument1_zero_offset': int(
                     row.get('argument1_zero_offset') or '0', 16),
                 'argument_buffer_edits': row.get('argument_buffer_edits') or '',
+                'object_bytes': row.get('object_bytes') or '',
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -1224,6 +1234,91 @@ const actionAreaReplacements45ADE5 = [
 ];
 let actionAreaPatchesInstalled45ADE5 = false;
 
+let actionDispatchEvents4150E7 = '';
+let actionHandlerEvents41 = '';
+const actionHandlerDelayCallback41 = new NativeCallback(
+    amount => {
+      actionHandlerEvents41 += `w=${amount >>> 0};`;
+      return 0;
+    }, 'int', ['int'], 'mscdecl');
+const actionHandlerResetCallback41 = new NativeCallback(
+    () => {
+      actionHandlerEvents41 += 'r;';
+      return 0;
+    }, 'int', [], 'mscdecl');
+keepAlive.push(actionHandlerDelayCallback41, actionHandlerResetCallback41);
+const actionHandlerDelayReplacement41 =
+    makeCdeclCallbackWrapper(actionHandlerDelayCallback41, 1);
+const actionHandlerResetReplacement41 =
+    makeCdeclCallbackWrapper(actionHandlerResetCallback41, 0);
+
+const actionDispatchInput4150E7 = {
+  validation: 0,
+  configuration: 0,
+  identity: 0,
+};
+const actionDispatchValidationCallback4150E7 = new NativeCallback(
+    holder => {
+      actionDispatchEvents4150E7 +=
+          holder.equals(ptr('0x4b5df0')) ? 'v;' : 'v!;';
+      return actionDispatchInput4150E7.validation >>> 0;
+    }, 'uint', ['pointer'], 'mscdecl');
+const actionDispatchConfigurationCallback4150E7 = new NativeCallback(
+    _ => {
+      actionDispatchEvents4150E7 += 'c;';
+      return actionDispatchInput4150E7.configuration >>> 0;
+    }, 'uint', ['pointer'], 'mscdecl');
+const actionDispatchIdentityCallback4150E7 = new NativeCallback(
+    _ => {
+      actionDispatchEvents4150E7 += 'i;';
+      return actionDispatchInput4150E7.identity >>> 0;
+    }, 'uint', ['pointer'], 'mscdecl');
+const actionDispatchDirectCallback4150E7 = new NativeCallback(
+    (receiver, identity, command, value, prepareVisual) => {
+      actionDispatchEvents4150E7 +=
+          receiver.equals(ptr('0x4b5df0')) ? 'd' : 'd!';
+      actionDispatchEvents4150E7 +=
+          `=${identity},${command & 0xFF},${value & 0xFF},` +
+          `${prepareVisual};`;
+      return 0;
+    }, 'uint', ['pointer', 'uint', 'uint', 'uint', 'uint'], 'mscdecl');
+const actionDispatchPostCallback4150E7 = new NativeCallback(
+    actionIndex => {
+      actionDispatchEvents4150E7 += `q=${actionIndex};`;
+      return 0;
+    }, 'uint', ['uint'], 'mscdecl');
+const actionDispatchAreaCallback4150E7 = new NativeCallback(
+    (receiver, xBegin, yBegin, xEnd, yEnd, actionGroup, command, value) => {
+      actionDispatchEvents4150E7 +=
+          (receiver.equals(ptr('0x4b5df0')) ? 'a=' : 'a!=') +
+          `${xBegin & 0xFF},${yBegin & 0xFF},${xEnd & 0xFF},` +
+          `${yEnd & 0xFF},${actionGroup & 0xFF},${command & 0xFF},` +
+          `${value & 0xFF};`;
+      return 0;
+    }, 'uint', ['pointer', 'uint', 'uint', 'uint', 'uint', 'uint',
+                'uint', 'uint'], 'mscdecl');
+keepAlive.push(
+    actionDispatchValidationCallback4150E7,
+    actionDispatchConfigurationCallback4150E7,
+    actionDispatchIdentityCallback4150E7,
+    actionDispatchDirectCallback4150E7,
+    actionDispatchPostCallback4150E7,
+    actionDispatchAreaCallback4150E7);
+const actionDispatchReplacements4150E7 = [
+  [0x45602B, makeThiscallCallbackWrapper(
+      actionDispatchValidationCallback4150E7, 0)],
+  [0x418C90, makeThiscallCallbackWrapper(
+      actionDispatchConfigurationCallback4150E7, 0)],
+  [0x45F670, makeThiscallCallbackWrapper(
+      actionDispatchIdentityCallback4150E7, 0)],
+  [0x45AA5C, makeThiscallCallbackWrapper(
+      actionDispatchDirectCallback4150E7, 4)],
+  [0x479A01, makeCdeclCallbackWrapper(
+      actionDispatchPostCallback4150E7, 1)],
+  [0x45ADE5, makeThiscallCallbackWrapper(
+      actionDispatchAreaCallback4150E7, 7)],
+];
+
 const relativeJumpOriginals43C548 = new Map();
 function installRelativeJump43C548(target, replacement) {
   const key = target.toString();
@@ -1394,12 +1489,27 @@ function seedWrapperGlobalState(vector) {
     0x41F838: [0x497A78, 0x18],
     0x41EF8E: [0x497AA0, 0x40],
     0x425B7F: [0x497FB0, 0x40],
-    0x449CD2: [0x4B3D08, 0x02],
+    0x449CD2: [0x4B3D08, 0x12],
+    0x414EC4: [0x4B3D08, 0x12],
+    0x414F03: [0x4B3D08, 0x12],
+    0x455FFD: [0x4B3D08, 0x12],
+    0x415795: [0x4B3D08, 0x12],
+    0x415890: [0x4B3D08, 0x12],
+    0x415AD7: [0x4B3D08, 0x12],
+    0x415B0F: [0x4B3D08, 0x12],
+    0x415C67: [0x4B3D08, 0x12],
   };
   const range = ranges[address];
   if (range) {
     for (let index = 0; index < range[1]; index++) {
       moduleBase.add(range[0] - 0x400000 + index)
+          .writeU8((index * 13 + 0x41) & 0xFF);
+    }
+  }
+  if ([0x414EC4, 0x414F03, 0x455FFD, 0x415795, 0x415890,
+       0x415AD7, 0x415B0F, 0x415C67].includes(address)) {
+    for (let index = 0; index < 0x30; index++) {
+      moduleBase.add(0x4B0770 - 0x400000 + index)
           .writeU8((index * 13 + 0x41) & 0xFF);
     }
   }
@@ -1686,6 +1796,15 @@ function snapshot(vector, invokeFunction = true) {
       objectPointerPattern.push((index * 11 + 5) & 0xFF);
     objectPointerBuffer = Memory.alloc(vector.object_pointer_size);
     objectPointerBuffer.writeByteArray(objectPointerPattern);
+    if ([0x4150E7, 0x414EC4, 0x414F03, 0x415B0F, 0x415C67]
+        .includes(vector.address) && vector.object_bytes) {
+      if ((vector.object_bytes.length & 1) !== 0)
+        throw new Error('invalid object byte string');
+      for (let index = 0; index < vector.object_bytes.length; index += 2) {
+        objectPointerBuffer.add(index / 2).writeU8(
+            parseInt(vector.object_bytes.slice(index, index + 2), 16));
+      }
+    }
     if (vector.object_pointer_edit_enabled !== 0) {
       objectPointerBuffer.add(vector.object_pointer_edit_offset)
           .writeU32(vector.object_pointer_edit_value);
@@ -1696,6 +1815,13 @@ function snapshot(vector, invokeFunction = true) {
   const callArguments = [vector.argument0, vector.argument1, vector.argument2,
                          vector.argument3, vector.argument4, vector.argument5,
                          vector.argument6];
+  if (vector.address === 0x4150E7) {
+    callArguments[0] = object.toUInt32();
+  }
+  if ([0x414EC4, 0x414F03, 0x415AD7, 0x415B0F, 0x415C67]
+      .includes(vector.address)) {
+    callArguments[0] = object.toUInt32();
+  }
   if (vector.address === 0x45AA5C) {
     callArguments[0] = vector.argument0 & 0xFFFF;
     callArguments[3] = vector.argument0 >>> 31;
@@ -2098,6 +2224,37 @@ function snapshot(vector, invokeFunction = true) {
       actionAreaPatchesInstalled45ADE5 = true;
     }
   }
+  let actionDispatchPatched4150E7 = false;
+  if (vector.address === 0x4150E7) {
+    actionDispatchEvents4150E7 = '';
+    actionDispatchInput4150E7.validation = vector.argument0 >>> 0;
+    actionDispatchInput4150E7.configuration = vector.argument1 & 0xFF;
+    actionDispatchInput4150E7.identity = vector.argument2 >>> 0;
+    for (const [address, replacement] of actionDispatchReplacements4150E7) {
+      const target = moduleBase.add(address - 0x400000);
+      restoreRelativeJump43C548(target);
+      installRelativeJump43C548(target, replacement);
+    }
+    actionDispatchPatched4150E7 = true;
+  }
+  let actionHandlerDelayPatched41 = false;
+  let actionHandlerResetPatched41 = false;
+  if ([0x414EC4, 0x414F03, 0x455FFD, 0x415795, 0x415890,
+       0x415AD7, 0x415B0F, 0x415C67].includes(vector.address)) {
+    actionHandlerEvents41 = '';
+  }
+  if (vector.address === 0x415B0F) {
+    installRelativeJump43C548(
+        moduleBase.add(0x42C522 - 0x400000),
+        actionHandlerDelayReplacement41);
+    actionHandlerDelayPatched41 = true;
+  }
+  if (vector.address === 0x415C67) {
+    installRelativeJump43C548(
+        moduleBase.add(0x426BD5 - 0x400000),
+        actionHandlerResetReplacement41);
+    actionHandlerResetPatched41 = true;
+  }
   let exitRegistrationCounter = null;
   let exitRegistrationHook = null;
   if (vector.address === 0x4072BD) {
@@ -2129,6 +2286,17 @@ function snapshot(vector, invokeFunction = true) {
                 callArguments[2], callArguments[3],
                 callArguments[4], callArguments[5], callArguments[6])
       : 0;
+  if (actionDispatchPatched4150E7) {
+    for (const [address] of actionDispatchReplacements4150E7) {
+      restoreRelativeJump43C548(moduleBase.add(address - 0x400000));
+    }
+  }
+  if (actionHandlerDelayPatched41) {
+    restoreRelativeJump43C548(moduleBase.add(0x42C522 - 0x400000));
+  }
+  if (actionHandlerResetPatched41) {
+    restoreRelativeJump43C548(moduleBase.add(0x426BD5 - 0x400000));
+  }
   if (gridLookupPatch !== null) {
     for (let index = 0; index < 0x400; index++) {
       object.add(0x100 + index)
@@ -2321,7 +2489,7 @@ function snapshot(vector, invokeFunction = true) {
                                 [0x4B69B8, 0x24], [0x4B6028, 0x0C],
                                 [0x496F38, 0x11], [0x497A78, 0x18],
                                 [0x497AA0, 0x40], [0x497FB0, 0x40],
-                                [0x4B3D08, 0x02]]) {
+                                [0x4B3D08, 0x12]]) {
       for (let index = 0; index < size; index++) {
         memory += moduleBase.add(base - 0x400000 + index).readU8()
             .toString(16).padStart(2, '0');
@@ -2519,6 +2687,19 @@ function snapshot(vector, invokeFunction = true) {
   if (vector.address === 0x43C975) memory += actionAvailabilityEvents43C975;
   if (vector.address === 0x45AA5C) memory += actionCommandEvents45AA5C;
   if (vector.address === 0x45ADE5) memory += actionAreaEvents45ADE5;
+  if (vector.address === 0x4150E7) memory += actionDispatchEvents4150E7;
+  if ([0x414EC4, 0x414F03, 0x455FFD, 0x415795, 0x415890,
+       0x415AD7, 0x415B0F, 0x415C67].includes(vector.address)) {
+    for (let index = 0; index < 0x12; index++) {
+      memory += moduleBase.add(0x4B3D08 - 0x400000 + index).readU8()
+          .toString(16).padStart(2, '0');
+    }
+    for (let index = 0; index < 0x30; index++) {
+      memory += moduleBase.add(0x4B0770 - 0x400000 + index).readU8()
+          .toString(16).padStart(2, '0');
+    }
+    memory += actionHandlerEvents41;
+  }
   const renderedValue = spec[3] === 11 ? value : hex8(value);
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
       hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +

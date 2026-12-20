@@ -11,6 +11,8 @@ add_library(caocao_core
   src/native/action_candidate_bonus.cpp
   src/native/action_candidate_selection.cpp
   src/native/action_candidate_aggregate.cpp
+  src/native/action_command_dispatch.cpp
+  src/native/action_command_handlers.cpp
   src/native/action_commands.cpp
   src/native/action_tile_bonus.cpp
   src/native/action_record_variant.cpp
@@ -907,6 +909,12 @@ if(BUILD_TESTING)
   target_compile_definitions(action_search_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_search COMMAND action_search_test)
+
+  add_executable(action_command_handlers_test
+    tests/action_command_handlers_test.cpp)
+  target_link_libraries(action_command_handlers_test PRIVATE caocao_core)
+  add_test(NAME action_command_handlers
+    COMMAND action_command_handlers_test)
 
   add_executable(tile_lookup_probe tests/support/tile_lookup_probe.cpp)
   target_link_libraries(tile_lookup_probe PRIVATE caocao_core)

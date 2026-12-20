@@ -1,0 +1,139 @@
+#include <caocao/native/action_command_handlers.hpp>
+
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/game_status.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
+
+namespace caocao::native {
+namespace {
+
+std::uint32_t __fastcall default_parse(
+    void* object, void* unused_edx, std::uint32_t selector) noexcept {
+  return select_packed_value_4183f7(object, unused_edx, selector);
+}
+
+std::uint8_t __cdecl default_mode_is_three() noexcept {
+  return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
+}
+
+void __fastcall default_store_condition_byte_04(
+    void*, void*, std::uint32_t value) noexcept {
+  set_configuration_byte_04(fixed_condition_state_4b3d08(), value);
+}
+
+void __fastcall default_store_condition_byte_01(
+    void*, void*, std::uint32_t value) noexcept {
+  store_u8_40be20(fixed_condition_state_4b3d08(), value);
+}
+
+void __fastcall default_store_condition_byte_11(
+    void*, void*, std::uint32_t value) noexcept {
+  set_configuration_byte_11(fixed_condition_state_4b3d08(), value);
+}
+
+void __cdecl default_wait_delay(std::uint32_t amount) noexcept {
+  wait_for_optional_delay_42c522(static_cast<std::int32_t>(amount));
+}
+
+void default_store_indexed_dword(
+    void* object, std::uint32_t index, std::uint32_t value) noexcept {
+  store_indexed_u32_4184d1(object, index, value);
+}
+
+void __cdecl default_reset_status_objects() noexcept {
+  reset_game_status_objects_426bd5();
+}
+
+constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
+    &default_parse,
+    &default_mode_is_three,
+    &default_store_condition_byte_01,
+    &default_store_condition_byte_04,
+    &default_store_condition_byte_11,
+    &default_wait_delay,
+    &default_store_indexed_dword,
+    &default_reset_status_objects,
+};
+
+ActionCommandHandlerDependencies dependencies = kDefaultDependencies;
+
+}  // namespace
+
+ActionCommandHandlerDependencies&
+action_command_handler_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_action_command_handler_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+std::uint32_t __cdecl parse_condition_byte_04_414ec4(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 0x22U);
+  if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
+  hooks.store_condition_byte_04(nullptr, nullptr, value);
+  return 1U;
+}
+
+std::uint32_t __cdecl parse_condition_byte_11_414f03(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 0x47U);
+  if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
+  hooks.store_condition_byte_11(nullptr, nullptr, value);
+  return 1U;
+}
+
+std::uint32_t __cdecl store_mode_gated_condition_byte_455ffd(
+    std::uint8_t value) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  if (hooks.mode_is_three() == 0U) return 0xffffffffU;
+  hooks.store_condition_byte_01(nullptr, nullptr, value);
+  return 1U;
+}
+
+std::uint32_t __cdecl store_condition_byte_two_415795() noexcept {
+  (void)store_mode_gated_condition_byte_455ffd(2U);
+  return 1U;
+}
+
+std::uint32_t __cdecl store_condition_byte_three_415890() noexcept {
+  (void)store_mode_gated_condition_byte_455ffd(3U);
+  return 1U;
+}
+
+std::uint32_t __cdecl clear_indexed_command_dwords_415ad7(
+    void* const object) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  for (std::uint32_t index = 0; index < 0x100U; ++index) {
+    hooks.store_indexed_dword(object, index, 0U);
+  }
+  return 1U;
+}
+
+std::uint32_t __cdecl parse_delay_dword_415b0f(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 4U);
+  if (value == 0x80000000U) return 5U;
+  hooks.wait_delay(value);
+  return 1U;
+}
+
+std::uint32_t __cdecl parse_status_reset_word_415c67(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 0x37U);
+  if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
+  hooks.reset_status_objects();
+  set_configuration_byte_07(global_state_4b0770(), value);
+  return 9U;
+}
+
+}  // namespace caocao::native

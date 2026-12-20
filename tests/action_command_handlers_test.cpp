@@ -1,0 +1,215 @@
+#include <caocao/native/action_command_handlers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
+
+#include <array>
+#include <cstdint>
+#include <cstdlib>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+namespace {
+
+void expect(bool condition, const char* message) {
+  if (condition) return;
+  std::cerr << message << '\n';
+  std::exit(1);
+}
+
+struct Trace {
+  std::uint32_t parse_selector = 0;
+  std::uint32_t parsed_value = 0;
+  std::uint8_t mode = 0;
+  std::vector<std::pair<std::uint8_t, std::uint32_t>> stores;
+  std::vector<std::pair<std::uint32_t, std::uint32_t>> indexed;
+  std::uint32_t delayed = 0;
+  std::uint32_t resets = 0;
+};
+
+Trace trace;
+
+std::uint32_t __fastcall parse_entry(
+    void*, void*, std::uint32_t selector) noexcept {
+  trace.parse_selector = selector;
+  return trace.parsed_value;
+}
+
+std::uint8_t __cdecl mode_entry() noexcept { return trace.mode; }
+
+void __fastcall store_04_entry(void*, void*, std::uint32_t value) noexcept {
+  trace.stores.emplace_back(4, value);
+}
+
+void __fastcall store_01_entry(void*, void*, std::uint32_t value) noexcept {
+  trace.stores.emplace_back(1, value);
+}
+
+void __fastcall store_11_entry(void*, void*, std::uint32_t value) noexcept {
+  trace.stores.emplace_back(0x11, value);
+}
+
+void __cdecl delay_entry(std::uint32_t amount) noexcept {
+  trace.delayed = amount;
+}
+
+void indexed_entry(void*, std::uint32_t index,
+                   std::uint32_t value) noexcept {
+  trace.indexed.emplace_back(index, value);
+}
+
+void __cdecl reset_entry() noexcept { ++trace.resets; }
+
+void install_trace() {
+  trace = {};
+  auto& hooks = caocao::native::action_command_handler_dependencies();
+  hooks.parse = &parse_entry;
+  hooks.mode_is_three = &mode_entry;
+  hooks.store_condition_byte_01 = &store_01_entry;
+  hooks.store_condition_byte_04 = &store_04_entry;
+  hooks.store_condition_byte_11 = &store_11_entry;
+  hooks.wait_delay = &delay_entry;
+  hooks.store_indexed_dword = &indexed_entry;
+  hooks.reset_status_objects = &reset_entry;
+}
+
+}  // namespace
+
+int main() {
+  using namespace caocao::native;
+  std::array<std::uint8_t, 8> object{};
+
+  global_state_4b0770()[0] = 0;
+  global_state_4b0770()[1] = 0;
+  global_state_4b0770()[2] = 0x72;
+  global_state_4b0770()[3] = 0x07;
+  set_differential_global_value(0x004b0770U, 0x800U);
+  expect(read_global_4b0770() == 0x800U,
+         "differential word storage should update the first word");
+  expect(read_global_word_4b0772() == 0x0772U,
+         "differential word storage must preserve the adjacent word");
+  set_flag_word_4b3d10(0x55667788U);
+  expect(flag_word_4b3d10() == 0x55667788U,
+         "the flag word accessor should round-trip");
+  expect(fixed_condition_state_4b3d08()[0x08] == 0x88U &&
+             fixed_condition_state_4b3d08()[0x09] == 0x77U,
+         "the flag word should occupy the contiguous fixed state object");
+
+  install_trace();
+  trace.parsed_value = 0x1234U;
+  expect(parse_condition_byte_04_414ec4(object.data()) == 1U,
+         "condition byte 04 should parse");
+  expect(trace.parse_selector == 0x22U,
+         "condition byte 04 should use selector 0x22");
+  expect(trace.stores == std::vector<std::pair<std::uint8_t,
+                                                std::uint32_t>>{{4U, 0x1234U}},
+         "condition byte 04 should store the parsed word");
+
+  trace.parsed_value = 0x18000U;
+  trace.stores.clear();
+  expect(parse_condition_byte_04_414ec4(object.data()) == 5U,
+         "condition byte 04 should reject the sentinel");
+  expect(trace.stores.empty(),
+         "a rejected condition byte 04 must not be stored");
+
+  trace.parsed_value = 0xabU;
+  expect(parse_condition_byte_11_414f03(object.data()) == 1U,
+         "condition byte 11 should parse");
+  expect(trace.parse_selector == 0x47U,
+         "condition byte 11 should use selector 0x47");
+  expect(trace.stores == std::vector<std::pair<std::uint8_t,
+                                                std::uint32_t>>{{0x11U, 0xabU}},
+         "condition byte 11 should store the parsed byte");
+
+  trace.parsed_value = 0x18000U;
+  trace.stores.clear();
+  expect(parse_condition_byte_11_414f03(object.data()) == 5U,
+         "condition byte 11 should reject the sentinel");
+  expect(trace.stores.empty(),
+         "a rejected condition byte 11 must not be stored");
+
+  trace.mode = 0U;
+  expect(store_mode_gated_condition_byte_455ffd(0xa5U) == 0xffffffffU,
+         "mode-gated storage should fail outside mode three");
+  expect(trace.stores.empty(),
+         "a mode-gated rejection must not store");
+
+  trace.mode = 1U;
+  expect(store_mode_gated_condition_byte_455ffd(0xa5U) == 1U,
+         "mode-gated storage should succeed in mode three");
+  expect(trace.stores == std::vector<std::pair<std::uint8_t,
+                                                std::uint32_t>>{{1U, 0xa5U}},
+         "mode-gated storage should use condition byte 01");
+
+  trace.stores.clear();
+  expect(store_condition_byte_two_415795() == 1U,
+         "condition wrapper two should always return one");
+  expect(trace.stores == std::vector<std::pair<std::uint8_t,
+                                                std::uint32_t>>{{1U, 2U}},
+         "condition wrapper two should store two");
+
+  trace.stores.clear();
+  expect(store_condition_byte_three_415890() == 1U,
+         "condition wrapper three should always return one");
+  expect(trace.stores == std::vector<std::pair<std::uint8_t,
+                                                std::uint32_t>>{{1U, 3U}},
+         "condition wrapper three should store three");
+
+  trace.mode = 0U;
+  trace.stores.clear();
+  expect(store_condition_byte_two_415795() == 1U,
+         "condition wrapper two should still return one when gated");
+  expect(trace.stores.empty(),
+         "condition wrapper two should respect the mode gate");
+
+  trace.indexed.clear();
+  expect(clear_indexed_command_dwords_415ad7(object.data()) == 1U,
+         "indexed command clearing should succeed");
+  expect(trace.indexed.size() == 0x100U,
+         "indexed command clearing should visit 256 entries");
+  for (std::uint32_t index = 0; index < 0x100U; ++index) {
+    expect(trace.indexed[index].first == index &&
+               trace.indexed[index].second == 0U,
+           "indexed command clearing should visit consecutive indices");
+  }
+
+  trace.parsed_value = 0x89abcdefU;
+  expect(parse_delay_dword_415b0f(object.data()) == 1U,
+         "delay dword should parse");
+  expect(trace.parse_selector == 4U,
+         "delay dword should use selector four");
+  expect(trace.delayed == 0x89abcdefU,
+         "delay dword should preserve all bits");
+
+  trace.parsed_value = 0x80000000U;
+  trace.delayed = 0U;
+  expect(parse_delay_dword_415b0f(object.data()) == 5U,
+         "delay dword should reject the sentinel");
+  expect(trace.delayed == 0U,
+         "a rejected delay must not wait");
+
+  trace.parsed_value = 0x12345678U;
+  trace.resets = 0U;
+  trace.stores.clear();
+  global_state_4b0770()[7] = 0;
+  expect(parse_status_reset_word_415c67(object.data()) == 9U,
+         "status reset should return nine after success");
+  expect(trace.parse_selector == 0x37U,
+         "status reset should use selector 0x37");
+  expect(trace.resets == 1U,
+         "status reset should reset status objects exactly once");
+  expect(global_state_4b0770()[7] == 0x78U,
+         "status reset should truncate the parsed value to byte seven");
+
+  trace.parsed_value = 0x18000U;
+  trace.resets = 0U;
+  trace.stores.clear();
+  expect(parse_status_reset_word_415c67(object.data()) == 5U,
+         "status reset should reject the sentinel");
+  expect(trace.resets == 0U && trace.stores.empty(),
+         "a rejected status reset must have no side effects");
+
+  reset_action_command_handler_dependencies();
+  std::cout << "action command handlers: ok\n";
+  return 0;
+}

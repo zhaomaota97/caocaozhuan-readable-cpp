@@ -85,8 +85,8 @@ std::uint32_t global_492e08 = 0x00492e08U;
 std::uint32_t global_4ae4bc = 0x004ae4bcU;
 std::uint32_t global_4b69b0 = 0x004b69b0U;
 std::uint32_t global_4b69b4 = 0x000069b4U;
-std::uint16_t global_4b0770 = 0;
-std::uint16_t global_4b0772 = 0x0772U;
+alignas(4) std::array<std::uint8_t, 0x30> global_state_4b0770_bytes{
+    0, 0, 0x72, 0x07, 0};
 std::uint8_t global_4ae4b8 = 0x5aU;
 std::uint8_t global_4aab90 = 0x5aU;
 std::uint8_t global_4aeb48 = 0x5aU;
@@ -124,10 +124,14 @@ std::array<std::uint8_t,
 
 constexpr std::size_t kGlobalObjectSize4b4250 = 0x1b90U;
 constexpr std::size_t kGlobalObjectSize4b6c78 = 0x60U;
+constexpr std::size_t kGlobalObjectSize4b5df0 = 0x08U;
 alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b4250>
     global_object_4b4250{};
 alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b6c78>
     global_object_4b6c78{};
+alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b5df0>
+    global_object_4b5df0{0xff, 0xff, 0xff, 0xff,
+                         0xff, 0xff, 0xff, 0xff};
 
 std::int32_t __stdcall system_parameters_info(
     std::uint32_t action, std::uint32_t parameter, void* data,
@@ -238,7 +242,6 @@ std::uint32_t global_4bd000 = 0;
 std::uint32_t global_4bd018 = 0;
 std::uint32_t global_4bd020 = 0;
 std::uint32_t global_4bd760 = 0;
-std::uint32_t global_4b3d10 = 0;
 
 struct BuiltInCodePage {
   std::uint32_t code_page;
@@ -850,19 +853,29 @@ std::uint32_t* fixed_owned_handle_4ae4bc() noexcept {
 }
 
 std::uint16_t read_global_4b0770() noexcept {
-  return global_4b0770;
+  std::uint16_t value = 0;
+  std::memcpy(&value, global_state_4b0770_bytes.data(), sizeof(value));
+  return value;
 }
 
 void write_global_4b0770(std::uint16_t value) noexcept {
-  global_4b0770 = value;
+  std::memcpy(global_state_4b0770_bytes.data(), &value, sizeof(value));
+}
+
+std::uint8_t* global_state_4b0770() noexcept {
+  return global_state_4b0770_bytes.data();
 }
 
 std::uint16_t read_global_word_4b0772() noexcept {
-  return global_4b0772;
+  std::uint16_t value = 0;
+  std::memcpy(&value, global_state_4b0770_bytes.data() + 2,
+              sizeof(value));
+  return value;
 }
 
 void write_global_word_4b0772(std::uint16_t value) noexcept {
-  global_4b0772 = value;
+  std::memcpy(global_state_4b0770_bytes.data() + 2, &value,
+              sizeof(value));
 }
 
 void initialize_global_pair_4b69b0() noexcept {
@@ -3535,6 +3548,26 @@ void set_differential_global_value(std::uint32_t address,
     std::memcpy(unit_records_4b2c50.data() + offset, &value, sizeof(value));
     return;
   }
+  if (address >= 0x004b0770U &&
+      address - 0x004b0770U <=
+          global_state_4b0770_bytes.size() - sizeof(value)) {
+    if (address == 0x004b0770U || address == 0x004b0772U) {
+      const auto word = static_cast<std::uint16_t>(value);
+      std::memcpy(global_state_4b0770_bytes.data() +
+                      (address - 0x004b0770U),
+                  &word, sizeof(word));
+      return;
+    }
+    std::memcpy(global_state_4b0770_bytes.data() +
+                    (address - 0x004b0770U),
+                &value, sizeof(value));
+    return;
+  }
+  if (address >= 0x004b3d08U &&
+      address - 0x004b3d08U <= 0x12U - sizeof(value)) {
+    set_differential_fixed_condition_value(address, value);
+    return;
+  }
   if (address == 0x0048baecU) {
     global_48baec = value;
     return;
@@ -3635,7 +3668,12 @@ void set_differential_global_value(std::uint32_t address,
     case 0x004ae4c0U: global_4ae4c0 = value; break;
     case 0x00497ae0U: global_497ae0 = static_cast<std::uint16_t>(value); break;
     case 0x00498070U: global_498070 = value; break;
-    case 0x004b0770U: global_4b0770 = static_cast<std::uint16_t>(value); break;
+    case 0x004b0770U:
+      write_global_4b0770(static_cast<std::uint16_t>(value));
+      break;
+    case 0x004b0772U:
+      write_global_word_4b0772(static_cast<std::uint16_t>(value));
+      break;
     case 0x004b422cU:
       global_4b422c = static_cast<std::uint8_t>(value);
       global_4b422d = static_cast<std::uint8_t>(value >> 8U);
@@ -3713,11 +3751,18 @@ std::uint8_t* differential_global_object_4b6c78(
   return global_object_4b6c78.data();
 }
 
+std::uint8_t* differential_global_object_4b5df0(
+    std::size_t& byte_count) noexcept {
+  byte_count = global_object_4b5df0.size();
+  return global_object_4b5df0.data();
+}
+
 GlobalStateSnapshot global_state_snapshot() noexcept {
   return {static_cast<std::uint32_t>(global_4bc014), global_4bcb88, global_48ecd4, global_4bcc48,
           global_4abf98, global_4abf9c, global_4af4bc, global_498074, global_4ae4c0,
           global_497ae0, global_492e20, global_492e08, global_4ae4bc,
-          global_4b69b0, global_4b69b4, global_4b0770, global_4b0772,
+          global_4b69b0, global_4b69b4, read_global_4b0770(),
+          read_global_word_4b0772(),
           global_4ae4b8, global_4aab90, global_4aeb48, global_4aab78,
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
           global_4af488, global_4a1120, global_498070, global_4b422c,
@@ -3739,10 +3784,16 @@ void set_map_resource_selection_48baec(std::uint32_t value) noexcept {
   global_48baec = value;
 }
 
-std::uint32_t flag_word_4b3d10() noexcept { return global_4b3d10; }
+std::uint32_t flag_word_4b3d10() noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, fixed_condition_state_4b3d08() + 0x08U,
+              sizeof(value));
+  return value;
+}
 
 void set_flag_word_4b3d10(std::uint32_t value) noexcept {
-  global_4b3d10 = value;
+  std::memcpy(fixed_condition_state_4b3d08() + 0x08U, &value,
+              sizeof(value));
 }
 
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {

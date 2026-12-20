@@ -484,6 +484,15 @@
 | `0x0040FB78` | Read the nested indexed word, clear offset `0x08` and rebase offset `0x0C` from nested pointer offset `0x20` | `reset_nested_u32_cursor_40fb78` | `differential-verified` |
 | `0x0040FCE2` | Consume two bytes through `0x0040FCB1` and return the first in the low byte and the second in the high byte | `consume_packed_word_40fce2` | `differential-verified` |
 | `0x004183F7` | Validate a packed selector in the object byte stream, then return its word, dword, string pointer or native sentinel while preserving each branch's exact cursor consumption | `select_packed_value_4183f7` | `differential-verified` |
+| `0x004150E7` | Parse a packed action command in fixed selector order, preserving short-integer truncation and cursor consumption, then resolve direct, configured and `0x400..0x402` targets against fixed global `0x004B5DF0` and dispatch commands `0..8` through the native direct or area paths | `dispatch_action_command_4150e7` | `differential-verified` |
+| `0x00414EC4` | Parse selector `0x22`, reject low-word sentinel `0x8000`, otherwise store fixed-state byte `+0x04` and return one | `parse_condition_byte_04_414ec4` | `differential-verified` |
+| `0x00414F03` | Parse selector `0x47`, reject low-word sentinel `0x8000`, otherwise store fixed-state byte `+0x11` and return one | `parse_condition_byte_11_414f03` | `differential-verified` |
+| `0x00455FFD` | In mode three store the low byte at fixed-state offset `+0x01` and return one, otherwise return `0xFFFFFFFF` | `store_mode_gated_condition_byte_455ffd` | `differential-verified` |
+| `0x00415795` | Respect mode three, conditionally store byte two through `0x00455FFD`, and always return one | `store_condition_byte_two_415795` | `differential-verified` |
+| `0x00415890` | Respect mode three, conditionally store byte three through `0x00455FFD`, and always return one | `store_condition_byte_three_415890` | `differential-verified` |
+| `0x00415AD7` | Clear all `0x100` indexed command dwords through `0x004184D1` and return one | `clear_indexed_command_dwords_415ad7` | `differential-verified` |
+| `0x00415B0F` | Parse selector four as a dword, reject `0x80000000`, otherwise apply the native optional delay and return one | `parse_delay_dword_415b0f` | `differential-verified` |
+| `0x00415C67` | Parse selector `0x37`, reject low-word sentinel `0x8000`, reset status objects, store fixed-state byte `+0x07` and return nine | `parse_status_reset_word_415c67` | `differential-verified` |
 | `0x0041A190` | Read configuration byte `0x2A` from the indexed `0x48`-byte action record at `0x004A1B68` and return true only when it is zero | `action_record_configuration_is_clear_41a190` | `differential-verified` |
 | `0x0041E68F` | Select native surface index zero and refresh the complete selected surface rectangle through `0x0047D340` | `refresh_selected_surface_41e68f` | `differential-verified` |
 | `0x00477ADC` | In mode `3`, scan the `0x73` unit records, require configuration byte `+0x0C`, and return the first whose first dword equals the low 12 bits of the supplied identifier word, otherwise `0xFF` | `find_unit_by_record_identity_477adc` | `differential-verified` |
@@ -1716,3 +1725,27 @@ invalid groups, command/value forwarding and a mixed 2x2 pattern that records
 the complete X-inner/Y-outer callback order. The common suite passes all 2,456
 snapshots with output SHA-256
 `7980ac7f15cdbd41d20512410a9847724bca2aaebba97e207a641c75fc473c43`.
+
+The packed action-command dispatcher `0x004150E7` is differential-verified.
+It consumes the record through the real native packed-selector parser in fixed
+order, preserves the native short truncations and rejected-selector cursor
+positions, and gates the full command sequence on global status. Type zero
+special targets and every area command use the fixed `0x004B5DF0` receiver;
+type one resolves a configured unit identity; type two normalizes group
+`0xFFFF` to six. Direct commands call prepare flag one followed by the native
+post-update dependency, while area commands traverse every cell. Eleven vectors
+cover parse rejection, global rejection, configured and special targets,
+direct and area sequences, byte truncation and the non-special `0x403`
+boundary. The common suite passes all 2,481 snapshots with output SHA-256
+`071f2a7cedeaa7ad299948b7d0634c067bdec71bcb87bb4950e13750647a2dfc`.
+
+The eight packed action handlers are differential-verified as a batch. Selector
+`0x22` stores fixed-state byte `+0x04`, selector `0x47` stores byte `+0x11`,
+and selector `0x37` resets status objects and stores byte `+0x07`. Mode-gated
+storage and its two wrappers write fixed-state byte `+0x01`, not the parser
+byte at `+0x04`. The indexed clear visits all `0x100` dwords through
+`0x004184D1`. Delay and reset calls are captured separately so their side
+effects and short-return sentinels are compared without executing a real wait
+or mutating global status state. Fourteen vectors cover success and rejection
+paths for each parser, both mode branches, both wrappers, the full indexed
+clear and delay/reset call traces.

@@ -66,13 +66,13 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,727
+One thousand three hundred seventeen of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,718
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 2,456 vectors. The floating-window placement used
+post-call object buffer across 2,481 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
 
@@ -128,6 +128,27 @@ short-circuiting, every command mask, accepted and rejected probability rolls,
 and one- versus two-subtraction paths. The common scalar suite now passes all
 2,417 native/C++ snapshots with output SHA-256
 `d8612ba1eb5a0591a0b66c6e99fc5690dd47970ff00506b97016fcd79f245eaa`.
+
+The packed action-command dispatch batch verifies `0x004150E7`. It consumes the
+command record in the native selector order, preserves signed and truncated
+values, resolves direct and area targets through the fixed `0x004B5DF0` global,
+and dispatches commands zero through eight with optional visual preparation and
+native post-update ordering. Eleven vectors cover parser rejection, global
+gating, configured and special targets, direct and area sequences, short-value
+truncation, and the `0x403` boundary. The common scalar suite now passes all
+2,467 native/C++ snapshots with output SHA-256
+`071f2a7cedeaa7ad299948b7d0634c067bdec71bcb87bb4950e13750647a2dfc`.
+
+The packed action-handler batch verifies eight native command handlers. It
+separates fixed-state stores at offsets `+0x01`, `+0x04` and `+0x11`, preserves
+the mode-three gates, consumes selector `0x22`, `0x47`, `0x37` and dword selector
+`4`, rejects each handler's exact sentinel, clears all `0x100` indexed command
+dwords, and records delay and status-reset calls. Fourteen vectors cover both
+success and rejection paths for the parsers, both sides of the mode gate, the
+two mode-three wrappers, the full indexed clear, and the delay/reset side
+effects. The common scalar suite now passes all 2,481 native/C++ snapshots with
+output SHA-256
+`071f2a7cedeaa7ad299948b7d0634c067bdec71bcb87bb4950e13750647a2dfc`.
 
 The action-availability batch verifies `0x0043C738`. It resolves the unit's
 selected `0x48`-byte action record, returns `100` when the nonzero branch finds

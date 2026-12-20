@@ -319,6 +319,7 @@ void clear_global_4ae4bc() noexcept;
 std::uint32_t* fixed_owned_handle_4ae4bc() noexcept;
 std::uint16_t read_global_4b0770() noexcept;
 void write_global_4b0770(std::uint16_t value) noexcept;
+std::uint8_t* global_state_4b0770() noexcept;
 std::uint16_t read_global_word_4b0772() noexcept;
 void write_global_word_4b0772(std::uint16_t value) noexcept;
 void initialize_global_pair_4b69b0() noexcept;
@@ -497,6 +498,8 @@ void seed_differential_unit_records_4b2c50(std::uint8_t value) noexcept;
 std::uint8_t* differential_global_object_4b4250(
     std::size_t& byte_count) noexcept;
 std::uint8_t* differential_global_object_4b6c78(
+    std::size_t& byte_count) noexcept;
+std::uint8_t* differential_global_object_4b5df0(
     std::size_t& byte_count) noexcept;
 void initialize_triangle_table_427b5c() noexcept;
 const TriangleTable& triangle_table_snapshot() noexcept;

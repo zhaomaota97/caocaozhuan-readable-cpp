@@ -14,7 +14,7 @@ struct WrapperGlobalSnapshot {
   std::array<std::uint8_t, 0x18> string_state_497a78;
   std::array<std::uint8_t, 0x40> surface_state_497aa0;
   std::array<std::uint8_t, 0x40> surface_state_497fb0;
-  std::array<std::uint8_t, 0x02> state_4b3d08;
+  std::array<std::uint8_t, 0x12> state_4b3d08;
 };
 
 void* clear_six_stride_and_return_4731ec(void* object) noexcept;
@@ -112,5 +112,8 @@ void* identity_object_418aa0(void* object) noexcept;
 void match_fixed_string_state_41f838(std::uint32_t first,
                                      std::uint32_t second) noexcept;
 void conditionally_store_seven_449cd2() noexcept;
+std::uint8_t* fixed_condition_state_4b3d08() noexcept;
+void set_differential_fixed_condition_value(
+    std::uint32_t address, std::uint32_t value) noexcept;
 
 }  // namespace caocao::native
