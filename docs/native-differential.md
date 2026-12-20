@@ -3018,13 +3018,18 @@ python tools\run_action_window_constructors_differential.py `
 The suite passes all six snapshots with output SHA-256
 `7a3832cdecdb4c19fae0d7a0caa0f5a8f5ea567be09744c3a93a65fbbd6dab41`.
 
-The composite constructor and destructor suite covers `0x00472960`,
-`0x00472A50`, `0x00472AB0`, `0x00472CB0`, `0x00472F50`, `0x00472B80` and
-`0x00472DE0` with fourteen snapshots. It compares the complete `0x2400`-byte
-receiver, native object-count delta, return identity and ordered offsets for
-all nested construction and destruction calls. The suite caught and corrected
-the `0x00403380` argument order: `0x00472F50` constructs three render blocks
-with stride `0x20`, not thirty-two blocks:
+The composite object suite covers `0x00472960`, `0x00472A50`, `0x00472AB0`,
+`0x00472CB0`, `0x00472F50`, `0x00472B80`, `0x00472DE0`, `0x004726A0`,
+`0x00472600`, `0x004726D0`, `0x00472750` and `0x00473110` with twenty-four
+snapshots. It compares the complete `0x2400`-byte receiver, native object-count
+delta, return identity, ordered subobject offsets and the conditional heap-free
+call. The fourth vector field supplies the flags argument, and the native free
+boundary is intercepted so the ownership branch can be tested without
+releasing the snapshot buffer. The range destructors are invoked at their
+native nested bases, so the `+0x6A0` root in `0x00472600` reaches image offsets
+`+0x730`, `+0x744` and `+0x758`, not the root offsets themselves. The suite also
+caught and corrected the `0x00403380` argument order: `0x00472F50` constructs
+three render blocks with stride `0x20`, not thirty-two blocks:
 
 ```powershell
 python tools\run_composite_constructors_differential.py `
@@ -3034,5 +3039,5 @@ python tools\run_composite_constructors_differential.py `
   --output verification\composite-constructors.json
 ```
 
-The suite passes all fourteen snapshots with output SHA-256
-`1fa1a24dc0bae948e2a62b0044a2905bb28ddb075821a01cf4b12b62a72b1a7c`.
+The suite passes all twenty-four snapshots with output SHA-256
+`a5e778962f763fae471a876b259fc869ce6f026f34260a938cc07128336c9231`.

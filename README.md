@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred twenty of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,315
+One thousand seven hundred twenty-five of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,310
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -1419,9 +1419,10 @@ and the exact `0x1004`/`0x1007` message trace, including all nine request
 dwords. Output SHA-256 is
 `7a3832cdecdb4c19fae0d7a0caa0f5a8f5ea567be09744c3a93a65fbbd6dab41`.
 
-Seven composite object constructors and destructors are differential-verified
-with fourteen full-buffer snapshots. The suite compares a `0x2400`-byte
-receiver, object-count changes and every nested construction/destruction offset.
-It also caught an argument-order error in `0x00472F50`: the native path creates
-three `0x20`-stride render blocks rather than thirty-two. Output SHA-256 is
-`1fa1a24dc0bae948e2a62b0044a2905bb28ddb075821a01cf4b12b62a72b1a7c`.
+Twelve composite object constructors and destructors are differential-verified
+with twenty-four full-buffer snapshots. The suite compares a `0x2400`-byte
+receiver, object-count changes, every nested construction/destruction offset and
+the conditional heap-release call. It also caught an argument-order error in
+`0x00472F50`: the native path creates three `0x20`-stride render blocks rather
+than thirty-two. Output SHA-256 is
+`a5e778962f763fae471a876b259fc869ce6f026f34260a938cc07128336c9231`.

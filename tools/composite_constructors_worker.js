@@ -11,7 +11,9 @@ function hex32(value) {
 }
 
 function objectOffset(pointer) {
-  const value = pointer.toUInt32();
+  return objectOffsetValue(pointer.toUInt32());
+}
+function objectOffsetValue(value) {
   const base = object.toUInt32();
   if (value >= base && value < base + objectSize)
     return hex32(value - base);
@@ -31,10 +33,15 @@ const traceCleanup = new NativeCallback(target => {
   trace += "cleanup=" + objectOffset(target) + ";";
 }, "void", ["pointer"], "thiscall");
 keepAlive.push(traceSubobject, traceWindows, traceVtable, traceCleanup);
+const traceFree = new NativeCallback(target => {
+  trace += "free=" + objectOffsetValue(target >>> 0) + ";";
+}, "void", ["uint32"], "mscdecl");
+keepAlive.push(traceFree);
 Interceptor.replace(address(0x0040E1F0), traceSubobject);
 Interceptor.replace(address(0x00475790), traceWindows);
 Interceptor.replace(address(0x00475830), traceVtable);
 Interceptor.replace(address(0x0046E377), traceCleanup);
+Interceptor.replace(address(0x00481020), traceFree);
 
 const functions = {
   0x00472960: new NativeFunction(
@@ -52,6 +59,16 @@ const functions = {
   0x00472DE0: new NativeFunction(
       address(0x00472DE0), "void", ["pointer"], "thiscall"),
 };
+functions[0x004726A0] = new NativeFunction(
+    address(0x004726A0), "void", ["pointer"], "thiscall");
+functions[0x00472600] = new NativeFunction(
+    address(0x00472600), "void", ["pointer"], "thiscall");
+functions[0x004726D0] = new NativeFunction(
+    address(0x004726D0), "void", ["pointer"], "thiscall");
+functions[0x00472750] = new NativeFunction(
+    address(0x00472750), "void", ["pointer"], "thiscall");
+functions[0x00473110] = new NativeFunction(
+    address(0x00473110), "pointer", ["pointer", "uint32"], "thiscall");
 keepAlive.push(...Object.values(functions));
 
 function seedObject(vector) {
@@ -80,10 +97,14 @@ function snapshot(vector) {
   const operation = functions[vector.operation];
   if (!operation) throw new Error("unsupported operation: " + vector.name);
   let result = "void";
-  if (vector.operation === 0x00472B80 || vector.operation === 0x00472DE0) {
+  if (vector.operation === 0x00472B80 || vector.operation === 0x00472DE0 ||
+      vector.operation === 0x004726A0 || vector.operation === 0x00472600 ||
+      vector.operation === 0x004726D0 || vector.operation === 0x00472750) {
     operation(object);
   } else {
-    const returned = operation(object);
+    const returned = vector.operation === 0x00473110
+        ? operation(object, vector.flags)
+        : operation(object);
     result = returned.equals(object) ? "object" : "other";
   }
   const count = address(0x004b68c8).readU32();

@@ -1719,3 +1719,8 @@ address	state	source	behaviour
 0x00472F50	differential-verified	src/native/composite_constructors.cpp	Construct three render blocks at +0x30 with stride 0x20 and three window-image objects at +0x90 with stride 0x14, install vtable 0x00487278 and initialize the scalar tail
 0x00472B80	differential-verified	src/native/composite_constructors.cpp	Destroy the windows object at +0x24 through 0x00475790, then clean the receiver subobject through 0x0040E460
 0x00472DE0	differential-verified	src/native/composite_constructors.cpp	Destroy the text object at +0xE8C, windows objects at +0xDB4 and +0x5C, then the layout base object in exact native order
+0x004726A0	differential-verified	src/native/composite_constructors.cpp	Destroy three window-image objects beginning at +0x90 with stride 0x14 in reverse order through 0x0040E1F0
+0x00472600	differential-verified	src/native/composite_constructors.cpp	Destroy the window-image range rooted at +0x6A0 through 0x004726A0, then the windows object at +8
+0x004726D0	differential-verified	src/native/composite_constructors.cpp	Destroy the +0x27C subobject, the window-image range rooted at +0x1B0, then the windows objects at +0xE0 and +0xC
+0x00472750	differential-verified	src/native/composite_constructors.cpp	Destroy the +0x778 subobject, then the windows objects at +0x6A0 and +0xC
+0x00473110	differential-verified	src/native/composite_constructors.cpp	Run 0x0046E377 on the receiver, release it through 0x00481020 only when bit zero of the flags argument is set, and return the receiver

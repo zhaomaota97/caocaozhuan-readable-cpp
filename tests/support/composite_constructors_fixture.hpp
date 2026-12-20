@@ -23,6 +23,7 @@ struct Vector {
   std::string name;
   std::uint32_t operation;
   std::string seed;
+  std::uint32_t flags;
 };
 
 struct Context {
@@ -56,10 +57,16 @@ inline std::vector<Vector> load_vectors(const char* path) {
     if (line.empty()) continue;
     const auto first = line.find('\t');
     const auto second = line.find('\t', first + 1);
+    const auto third = line.find('\t', second + 1);
     vectors.push_back({line.substr(0, first),
                        parse_hex(line.substr(first + 1,
                                              second - first - 1)),
-                       line.substr(second + 1)});
+                       third == std::string::npos
+                           ? line.substr(second + 1)
+                           : line.substr(second + 1, third - second - 1),
+                       third == std::string::npos
+                           ? 0U
+                           : parse_hex(line.substr(third + 1))});
   }
   return vectors;
 }
@@ -86,6 +93,13 @@ inline std::uint32_t __fastcall trace_cleanup(
     void* object, void*) noexcept {
   context().trace += "cleanup=" + hex32(offset_of(object)) + ";";
   return 0;
+}
+
+inline void __cdecl trace_free(std::uint32_t object) noexcept {
+  const auto address = static_cast<std::uintptr_t>(object);
+  const auto base = reinterpret_cast<std::uintptr_t>(context().object->data());
+  context().trace += "free=" + hex32(static_cast<std::uint32_t>(
+      address - base)) + ";";
 }
 
 inline std::string encode(const Buffer& object) {
@@ -160,6 +174,45 @@ inline std::string run(const Vector& vector) {
       lifecycle.destroy_vtable_object_475830 = previous_vtable;
       break;
     }
+    case 0x004726A0U:
+    case 0x00472600U:
+    case 0x004726D0U:
+    case 0x00472750U: {
+      auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
+      const auto previous_subobject = lifecycle.destroy_subobject_40e1f0;
+      const auto previous_windows = lifecycle.destroy_windows_object_475790;
+      lifecycle.destroy_subobject_40e1f0 = &trace_subobject;
+      lifecycle.destroy_windows_object_475790 = &trace_windows;
+      if (vector.operation == 0x004726A0U) {
+        caocao::native::destroy_window_image_range_4726a0(
+            object.data(), nullptr);
+      } else if (vector.operation == 0x00472600U) {
+        caocao::native::destroy_window_image_roots_472600(
+            object.data(), nullptr);
+      } else if (vector.operation == 0x004726D0U) {
+        caocao::native::destroy_nested_windows_4726d0(
+            object.data(), nullptr);
+      } else {
+        caocao::native::destroy_nested_subobjects_472750(
+            object.data(), nullptr);
+      }
+      lifecycle.destroy_subobject_40e1f0 = previous_subobject;
+      lifecycle.destroy_windows_object_475790 = previous_windows;
+      break;
+    }
+    case 0x00473110U: {
+      auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
+      auto& draw = caocao::native::draw_state_wrapper_dependencies();
+      const auto previous_cleanup = draw.cleanup_46e377;
+      const auto previous_free = lifecycle.free_heap_block_481020;
+      draw.cleanup_46e377 = &trace_cleanup;
+      lifecycle.free_heap_block_481020 = &trace_free;
+      returned = caocao::native::destroy_draw_state_473110(
+          object.data(), nullptr, vector.flags);
+      draw.cleanup_46e377 = previous_cleanup;
+      lifecycle.free_heap_block_481020 = previous_free;
+      break;
+    }
     default:
       current.object = nullptr;
       return {};
@@ -167,7 +220,11 @@ inline std::string run(const Vector& vector) {
 
   const auto count = caocao::native::global_object_count_4b68c8();
   const auto is_destructor = vector.operation == 0x00472B80U ||
-                             vector.operation == 0x00472DE0U;
+                             vector.operation == 0x00472DE0U ||
+                             vector.operation == 0x004726A0U ||
+                             vector.operation == 0x00472600U ||
+                             vector.operation == 0x004726D0U ||
+                             vector.operation == 0x00472750U;
   const auto row = "name=" + vector.name + " count=" + hex32(count) +
          " result=" + (is_destructor ? "void" :
                        (returned == object.data() ? "object" : "other")) +

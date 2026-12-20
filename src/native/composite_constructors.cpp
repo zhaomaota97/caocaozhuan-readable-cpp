@@ -5,6 +5,7 @@
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_lifecycle.hpp>
+#include <caocao/native/small_passthrough_wrappers.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
 #include <cstddef>
@@ -115,6 +116,52 @@ void __fastcall destroy_nested_text_layout_472de0(void* object, void*) noexcept 
   hooks.destroy_windows_object_475790(offset_pointer(object, 0xdb4U));
   hooks.destroy_windows_object_475790(offset_pointer(object, 0x5cU));
   hooks.destroy_vtable_object_475830(object);
+}
+
+namespace {
+
+void __fastcall range_destroy_40e1f0(void* object) noexcept {
+  native_object_lifecycle_dependencies().destroy_subobject_40e1f0(object);
+}
+
+}  // namespace
+
+void __fastcall destroy_window_image_range_4726a0(
+    void* object, void*) noexcept {
+  destroy_object_range_reverse_4814e0(
+      offset_pointer(object, 0x90U), 0x14U, 3,
+      &range_destroy_40e1f0);
+}
+
+void __fastcall destroy_window_image_roots_472600(void* object, void*) noexcept {
+  destroy_window_image_range_4726a0(offset_pointer(object, 0x6a0U), nullptr);
+  native_object_lifecycle_dependencies().destroy_windows_object_475790(
+      offset_pointer(object, 0x08U));
+}
+
+void __fastcall destroy_nested_windows_4726d0(void* object, void*) noexcept {
+  auto& hooks = native_object_lifecycle_dependencies();
+  hooks.destroy_subobject_40e1f0(offset_pointer(object, 0x27cU));
+  destroy_window_image_range_4726a0(offset_pointer(object, 0x1b0U), nullptr);
+  hooks.destroy_windows_object_475790(offset_pointer(object, 0xe0U));
+  hooks.destroy_windows_object_475790(offset_pointer(object, 0x0cU));
+}
+
+void __fastcall destroy_nested_subobjects_472750(void* object, void*) noexcept {
+  auto& hooks = native_object_lifecycle_dependencies();
+  hooks.destroy_subobject_40e1f0(offset_pointer(object, 0x778U));
+  hooks.destroy_windows_object_475790(offset_pointer(object, 0x6a0U));
+  hooks.destroy_windows_object_475790(offset_pointer(object, 0x0cU));
+}
+
+void* __fastcall destroy_draw_state_473110(
+    void* object, void*, std::uint32_t flags) noexcept {
+  (void)draw_state_wrapper_dependencies().cleanup_46e377(object, nullptr);
+  if ((flags & 1U) != 0U) {
+    native_object_lifecycle_dependencies().free_heap_block_481020(
+        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(object)));
+  }
+  return object;
 }
 
 }  // namespace caocao::native

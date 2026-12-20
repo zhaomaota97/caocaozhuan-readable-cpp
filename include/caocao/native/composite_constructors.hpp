@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace caocao::native {
 
 // Native function 0x00472960. Construct the text-window base, construct the
@@ -39,5 +41,30 @@ void __fastcall destroy_layout_windows_472b80(
 // objects at +0xDB4 and +0x5C in that order, then the layout base object.
 void __fastcall destroy_nested_text_layout_472de0(
     void* object, void* unused_edx) noexcept;
+
+// Native function 0x004726A0. Destroy the three +0x90 window-image objects in
+// reverse order with stride 0x14 through 0x0040E1F0.
+void __fastcall destroy_window_image_range_4726a0(
+    void* object, void* unused_edx) noexcept;
+
+// Native function 0x00472600. Destroy the +0x6A0 window-image range, then the
+// windows object at +8.
+void __fastcall destroy_window_image_roots_472600(
+    void* object, void* unused_edx) noexcept;
+
+// Native function 0x004726D0. Destroy the +0x27C subobject, the +0x1B0 image
+// range, the +0xE0 windows object and the +0xC windows object in order.
+void __fastcall destroy_nested_windows_4726d0(
+    void* object, void* unused_edx) noexcept;
+
+// Native function 0x00472750. Destroy the +0x778 subobject, then the +0x6A0
+// and +0xC windows objects in order.
+void __fastcall destroy_nested_subobjects_472750(
+    void* object, void* unused_edx) noexcept;
+
+// Native function 0x00473110. Run the draw-state cleanup, optionally free the
+// receiver when bit zero of flags is set, and return the original receiver.
+void* __fastcall destroy_draw_state_473110(
+    void* object, void* unused_edx, std::uint32_t flags) noexcept;
 
 }  // namespace caocao::native

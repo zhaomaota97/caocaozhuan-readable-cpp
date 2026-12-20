@@ -12,7 +12,8 @@ DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "composite_constructors.tsv"
 WORKER = ROOT / "tools" / "composite_constructors_worker.js"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
 PROCEDURES = (0x00472960, 0x00472A50, 0x00472AB0, 0x00472CB0,
-              0x00472F50, 0x00472B80, 0x00472DE0)
+              0x00472F50, 0x00472B80, 0x00472DE0, 0x004726A0,
+              0x00472600, 0x004726D0, 0x00472750, 0x00473110)
 
 
 def sha256(path):
@@ -36,6 +37,7 @@ def load_vectors(path):
   with Path(path).open(newline="", encoding="utf-8") as stream:
     for row in csv.DictReader(stream, delimiter="\t"):
       vectors.append({
+          "flags": int(row.get("flags") or "0", 16),
           "name": row["case"],
           "operation": int(row["operation"], 16),
           "seed": row["seed"],

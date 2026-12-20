@@ -1,4 +1,4 @@
-case	operation	seed
+case	operation	seed	flags
 text-window-zero	0x00472960	00
 text-window-pattern	0x00472960	pattern
 text-layout-composite-zero	0x00472A50	00
@@ -13,3 +13,13 @@ layout-windows-zero	0x00472B80	00
 layout-windows-pattern	0x00472B80	pattern
 nested-text-destroy-zero	0x00472DE0	00
 nested-text-destroy-pattern	0x00472DE0	pattern
+image-range-zero	0x004726A0	00
+image-range-pattern	0x004726A0	pattern
+image-roots-zero	0x00472600	00
+image-roots-pattern	0x00472600	pattern
+nested-windows-zero	0x004726D0	00
+nested-windows-pattern	0x004726D0	pattern
+nested-subobjects-zero	0x00472750	00
+nested-subobjects-pattern	0x00472750	pattern
+draw-state-cleanup-zero	0x00473110	00	0
+draw-state-cleanup-free-pattern	0x00473110	pattern	1

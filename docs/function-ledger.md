@@ -672,6 +672,11 @@
 | `0x00472F50` | Construct three render blocks at `+0x30` with stride `0x20` and three window-image objects at `+0x90` with stride `0x14`, install vtable `0x00487278` and initialize the scalar tail | `construct_render_table_472f50` | `differential-verified` |
 | `0x00472B80` | Destroy the windows object at `+0x24` through `0x00475790`, then clean the receiver subobject through `0x0040E460` | `destroy_layout_windows_472b80` | `differential-verified` |
 | `0x00472DE0` | Destroy the text object at `+0xE8C`, windows objects at `+0xDB4` and `+0x5C`, then the layout base object in exact native order | `destroy_nested_text_layout_472de0` | `differential-verified` |
+| `0x004726A0` | Destroy three window-image objects beginning at `+0x90` with stride `0x14` in reverse order through `0x0040E1F0` | `destroy_window_image_range_4726a0` | `differential-verified` |
+| `0x00472600` | Destroy the window-image range rooted at `+0x6A0` through `0x004726A0`, then the windows object at `+8` | `destroy_window_image_roots_472600` | `differential-verified` |
+| `0x004726D0` | Destroy the `+0x27C` subobject, the window-image range rooted at `+0x1B0`, then the windows objects at `+0xE0` and `+0xC` | `destroy_nested_windows_4726d0` | `differential-verified` |
+| `0x00472750` | Destroy the `+0x778` subobject, then the windows objects at `+0x6A0` and `+0xC` | `destroy_nested_subobjects_472750` | `differential-verified` |
+| `0x00473110` | Run `0x0046E377` on the receiver, release it through `0x00481020` only when bit zero of the flags argument is set, and return the receiver | `destroy_draw_state_473110` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
