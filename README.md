@@ -97,6 +97,14 @@ boundary, wrapped 32-bit bounds, record-capacity clamping, contiguous insertion,
 individual allocation success/failure and mixed-capacity paths. Output SHA-256 is
 `883920d30a8738f99097b7d129ebf0906278c77e12066f298aa12b5be5cae4a4`.
 
+The scene resource loader `0x004014F8` is differential-verified with fourteen
+snapshots that compare the complete scene buffer, return value and ordered
+resource dependency trace. Coverage includes open failure, low-byte resource
+selection, unsigned stride division, signed and wrapped width-times-height,
+wrapped output/used counters, close failure, ignored layout failure and exactly
+one temporary-resource destruction on both paths. Output SHA-256 is
+`3f24f9e39fae1b6aa8dc596eb75b7e5b3084fcce7f34288169e12a3222ed9957`.
+
 The scene and registry destructor wrappers `0x0040133E` and `0x00403650` are
 verified with eight native snapshots. They preserve thiscall receivers, the
 flag-one registry clear, the `+8` subobject pointer and the final nested return

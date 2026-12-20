@@ -150,6 +150,7 @@ add_library(caocao_core
   src/native/scene_record_sort.cpp
   src/native/scene_record_collisions.cpp
   src/native/scene_record_addition.cpp
+  src/native/scene_resource_loading.cpp
   src/native/startup_object_destruction.cpp
   src/native/scene_lifecycle_members.cpp
   src/native/window_control_helpers.cpp
@@ -1402,6 +1403,18 @@ if(BUILD_TESTING)
   add_executable(startup_object_initialization_probe
     tests/support/startup_object_initialization_probe.cpp)
   target_link_libraries(startup_object_initialization_probe PRIVATE caocao_core)
+
+  add_executable(scene_resource_loading_test
+    tests/scene_resource_loading_test.cpp)
+  target_link_libraries(scene_resource_loading_test PRIVATE caocao_core)
+  target_compile_definitions(scene_resource_loading_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME scene_resource_loading
+    COMMAND scene_resource_loading_test)
+
+  add_executable(scene_resource_loading_probe
+    tests/support/scene_resource_loading_probe.cpp)
+  target_link_libraries(scene_resource_loading_probe PRIVATE caocao_core)
 
   add_executable(startup_object_destruction_test
     tests/startup_object_destruction_test.cpp)

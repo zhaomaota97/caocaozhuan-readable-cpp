@@ -2823,3 +2823,24 @@ are normalized once per written slot so overlapping tables remain comparable
 across process address spaces without hiding the native `+0x294` cursor-alias
 behaviour. Output SHA-256 is
 `883920d30a8738f99097b7d129ebf0906278c77e12066f298aa12b5be5cae4a4`.
+
+The scene-resource loading suite verifies `0x004014F8` by replacing its seven
+native dependencies with observable deterministic entries while executing the
+original function body itself. Fourteen vectors compare the full `0xFE0`-byte
+receiver, return value, low-byte resource selection and exact ordered trace from
+scene destruction through temporary-record destruction. Coverage includes
+resource-open failure, close and allocation-layout failures that must not alter
+control flow, unsigned division of `0xFFFFFFFF`, positive and negative
+dimensions, wrapped signed multiplication, wrapped decoded and tile-size
+additions, output and end-pointer wrapping and single-path resource cleanup:
+
+```powershell
+python tools\run_scene_resource_loading_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_resource_loading_probe.exe `
+  --output verification\scene-resource-loading.json
+```
+
+The suite passes all fourteen snapshots with output SHA-256
+`3f24f9e39fae1b6aa8dc596eb75b7e5b3084fcce7f34288169e12a3222ed9957`.
