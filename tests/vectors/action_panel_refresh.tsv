@@ -1,0 +1,11 @@
+case	selected	a0	a1	a2	a3	identity	unit	team	class	level	global	width	height	name_text	case_copy
+found-army	0	123	234	345	456	123	0	0	06	fE	4D2	0140	00F0	Nm	found-army
+found-ally	1	123	234	345	456	123	0	1	07	fD	0064	0120	00A0	Ab	found-ally
+found-enemy-a	2	123	234	345	456	234	0	2	08	fC	FFFF	0100	0080	Cd	found-enemy-a
+found-enemy-b	3	123	234	345	456	345	0	3	09	fB	0000	00F0	0070	Ef	found-enemy-b
+unmapped-team	4	123	234	345	456	123	0	FE	0A	fA	7FFF	00E0	0060	Gh	unmapped-team
+absent	5	200	300	400	500	0	255	0	0B	f9	8000	00D0	0050	Ij	absent
+selected-zero-valid	0	456	123	234	345	123	0	0	0C	FA	0001	00C0	0040	Kl	selected-zero-valid
+selected-510	1FE	123	234	345	456	123	0	0	0D	FB	0010	00B0	0030	Mn	selected-510
+identity-high	1	200	234	345	456	F123	0	1	0E	fC	0100	00A0	0020	Op	identity-high
+long-name	2	123	234	345	456	0345	0	2	0F	fD	0200	0090	0010	ABCDEFGHIJKLMNOP	found-enemy-b

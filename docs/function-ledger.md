@@ -64,6 +64,7 @@
 | `0x00479A01` | Process a visible secondary-panel activation, remove selected mode-three kind-three identities, repair the selected index and refresh only a current matching entry | `toggle_action_selection_479a01` | `differential-verified` |
 | `0x00479954` | Fill all `512` action-list dwords with `0x0000FFFF`, install one identity and terminator, reset selection and refresh the identity | `replace_action_list_with_identity_479954` | `differential-verified` |
 | `0x004799B0` | Find an action below `0x200`, replace the list when absent or refresh the selected table entry when present | `ensure_action_index_selected_4799b0` | `differential-verified` |
+| `0x00478688` | Refresh one action record's panel controls, unit identity and team, class and level text, action status, surface-four image, five nested panels and identity-controlled final controls | `refresh_action_panel_478688` | `differential-verified` |
 | `0x00478A0F` | Build a unit status line from record masks `8`, `2`, `0x10`, `4`, stat bytes `+0x18`, `+0x1A`, `+0x19`, `+0x1B`, `+0x1C`, record bit `+0x0D`, and the exact native GBK text order | `set_action_status_text_478a0f` | `differential-verified` |
 | `0x0041E5C2` | Release fixed window objects before invoking the nonzero palette fade | `release_and_fade_loaded_palette_41e5c2` | `differential-verified` |
 | `0x0041E5DB` | Increment the byte render-frame lock counter and issue the renderer update with adjustment zero | `retain_render_frame_41e5db` | `differential-verified` |

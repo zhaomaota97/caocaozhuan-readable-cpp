@@ -1933,3 +1933,23 @@ python tools\run_action_status_text_differential.py `
 
 The suite passes all 12 snapshots with output SHA-256
 `25ce7fa582ac08ca21da2580967cbb7304a1b35231347b483ecf3d54dcd10f3c`.
+
+The action-panel suite verifies `0x00478688`. The native worker executes the
+real unit lookup and status-text routines while replacing only the Win32,
+container, surface and five separately tracked nested-panel boundaries. Ten
+vectors compare the ordered control lookup, enable, text and visibility calls;
+the action table slot used by control `0x404`; found and absent units; all four
+team groups; the 52-entry native class table; signed level formatting; the
+action-image width flow; both container reads; surface configuration; and the
+final identity-controlled `0x52B`/`0x432` branch. Run it with:
+
+```powershell
+python tools\run_action_panel_refresh_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_panel_refresh_probe.exe `
+  --output verification\native-action-panel-refresh.json
+```
+
+The suite passes all 10 snapshots with output SHA-256
+`21d64be3bfa46c7874fc5b9a316aed07f7281c339ddc8af7707668f777b291c2`.

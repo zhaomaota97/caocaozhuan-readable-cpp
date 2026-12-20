@@ -37,6 +37,7 @@ add_library(caocao_core
   src/native/action_scores.cpp
   src/native/combat_score.cpp
   src/native/action_priority.cpp
+  src/native/action_panel_refresh.cpp
   src/native/action_search.cpp
   src/native/action_status_text.cpp
   src/native/action_stats.cpp
@@ -932,6 +933,14 @@ if(BUILD_TESTING)
   add_executable(action_status_text_probe
     tests/support/action_status_text_probe.cpp)
   target_link_libraries(action_status_text_probe PRIVATE caocao_core)
+
+  add_executable(action_panel_refresh_test tests/action_panel_refresh_test.cpp)
+  target_link_libraries(action_panel_refresh_test PRIVATE caocao_core)
+  add_test(NAME action_panel_refresh COMMAND action_panel_refresh_test)
+
+  add_executable(action_panel_refresh_probe
+    tests/support/action_panel_refresh_probe.cpp)
+  target_link_libraries(action_panel_refresh_probe PRIVATE caocao_core)
 
   add_executable(tile_lookup_probe tests/support/tile_lookup_probe.cpp)
   target_link_libraries(tile_lookup_probe PRIVATE caocao_core)

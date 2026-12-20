@@ -824,6 +824,12 @@ the original executable. Its twelve snapshots compare the complete GBK output
 for the status-mask order, all five stat labels, neutral values, the disabled
 unit, the `Normal` fallback and the action-complete suffix.
 
+The action-panel refresh routine `0x00478688` is connected to
+`0x00479728` and differential-verified across ten native snapshots. The suite
+covers action-list control enablement, unit and team lookup, class and level
+text, the real status-line builder, two container reads, action-image surface
+setup and the ordered five-panel refresh sequence.
+
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.
 
