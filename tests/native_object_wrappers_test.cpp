@@ -1,5 +1,7 @@
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/native_object_wrappers.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -193,6 +195,16 @@ int main() {
   events.clear();
   run_fixed_medium_lifecycle_475928();
   check(events == "H/Q/");
+
+  std::memset(composite, 0x35, sizeof(composite));
+  set_native_object_count_4b68c8(5);
+  check(initialize_layout_47b2b0(composite, nullptr) == composite);
+  check(global_object_count_4b68c8() == 7);
+  check(load(composite, 0x00) == 0x00487678U);
+  check(load(composite, 0x40) == 0x00486F78U);
+  check(load(composite, 0x4C) == 0);
+  check(load(composite, 0x50) == 0x35353535U);
+  check(constant_pointer_47b340(composite) == 0x00486950U);
 
   current_object = nullptr;
   reset_native_object_fixed_dependencies();

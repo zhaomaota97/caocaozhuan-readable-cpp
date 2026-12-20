@@ -1,5 +1,7 @@
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/native_object_wrappers.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -34,6 +36,11 @@ std::string hex32(std::uint32_t value) {
   std::ostringstream stream;
   stream << std::hex << std::setfill('0') << std::setw(8) << value;
   return stream.str();
+}
+
+std::uint32_t pointer_value(const void* pointer) {
+  return static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(pointer));
 }
 
 std::string object_hex(const void* object, std::size_t size) {
@@ -148,7 +155,8 @@ int main(int argc, char** argv) {
       const bool composite = vector.operation == 0x0047B080U ||
                              vector.operation == 0x0047AFF0U ||
                              vector.operation == 0x0047B230U ||
-                             vector.operation == 0x0047B1C0U;
+                             vector.operation == 0x0047B1C0U ||
+                             vector.operation == 0x0047B2B0U;
       std::uint8_t* state = object;
       std::size_t state_size = composite ? 0x120 : 0x40;
       if (fixed_surface) {
@@ -196,6 +204,11 @@ int main(int argc, char** argv) {
         run_fixed_surface_lifecycle_4758e9();
       } else if (vector.operation == 0x00475928U) {
         run_fixed_medium_lifecycle_475928();
+      } else if (vector.operation == 0x0047B2B0U) {
+        result = initialize_layout_47b2b0(object, nullptr);
+        result_text = result == object ? "self" : "other";
+      } else if (vector.operation == 0x0047B340U) {
+        result_text = hex32(constant_pointer_47b340(object));
       } else {
         result_text = "unknown";
       }

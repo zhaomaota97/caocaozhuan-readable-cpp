@@ -143,12 +143,17 @@ const sequenceFixedSurface = new NativeFunction(
     address(0x004758E9), "void", [], "mscdecl");
 const sequenceFixedMedium = new NativeFunction(
     address(0x00475928), "void", [], "mscdecl");
+const constructLayoutWrapper = new NativeFunction(
+    address(0x0047B2B0), "pointer", ["pointer"], "thiscall");
+const layoutControlName = new NativeFunction(
+    address(0x0047B340), "pointer", ["pointer"], "thiscall");
 keepAlive.push(constructSurface, constructSmall, destroySurface, destroySmall);
 keepAlive.push(constructComposite, destroyComposite);
 keepAlive.push(constructMedium, destroyMedium);
 keepAlive.push(initializeFixedSurface, destroyFixedSurface,
                initializeFixedMedium, destroyFixedMedium,
                sequenceFixedSurface, sequenceFixedMedium);
+keepAlive.push(constructLayoutWrapper, layoutControlName);
 
 function snapshot(vector) {
   events = "";
@@ -161,7 +166,8 @@ function snapshot(vector) {
   const composite = vector.operation === 0x0047B080 ||
                     vector.operation === 0x0047AFF0 ||
                     vector.operation === 0x0047B230 ||
-                    vector.operation === 0x0047B1C0;
+                    vector.operation === 0x0047B1C0 ||
+                    vector.operation === 0x0047B2B0;
   let object;
   let stateSize = composite ? 0x120 : 0x40;
   if (fixedSurface) {
@@ -209,6 +215,10 @@ function snapshot(vector) {
   } else if (vector.operation === 0x00475928) {
     sequenceMedium = true;
     sequenceFixedMedium();
+  } else if (vector.operation === 0x0047B2B0) {
+    result = constructLayoutWrapper(object).equals(object) ? "self" : "other";
+  } else if (vector.operation === 0x0047B340) {
+    result = hex32(layoutControlName(object).toUInt32());
   } else {
     result = "unknown";
   }
@@ -337,6 +347,7 @@ def main():
       "functions": [
           "0x0047AFF0", "0x0047B080", "0x0047B120", "0x0047B170",
           "0x0047B1C0", "0x0047B230", "0x0047B2D0", "0x0047B350",
+          "0x0047B2B0", "0x0047B340",
           "0x004758E9", "0x004758F8", "0x00475919", "0x00475928",
           "0x00475937", "0x00475958",
       ],

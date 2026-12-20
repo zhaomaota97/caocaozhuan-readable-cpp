@@ -13,3 +13,5 @@ initialize-fixed-medium	0x00475937	FFFFFFFF	52
 destroy-fixed-medium	0x00475958	00000002	63
 sequence-fixed-surface	0x004758E9	00000007	71
 sequence-fixed-medium	0x00475928	00000007	72
+construct-layout-wrapper	0x0047B2B0	00000005	35
+layout-control-name	0x0047B340	00000005	36

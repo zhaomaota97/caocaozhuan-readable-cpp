@@ -2223,7 +2223,7 @@ python tools\run_rich_edit_message_helpers_differential.py `
 The suite passes all five snapshots with output SHA-256
 `ca35315623266b5c9ca47bcfb43b87aaad46d61d9813c9cfa13f0f9a62b40309`.
 
-The native-object wrapper suite verifies fourteen lifecycle functions from
+The native-object wrapper suite verifies sixteen lifecycle functions from
 `0x004758E9` through `0x0047B350`. Constructor
 snapshots compare the complete `0x40`-byte holder or `0x120`-byte composite
 object and the global live-object count, including `0xFFFFFFFA + 6` wraparound.
@@ -2232,7 +2232,9 @@ preserving the original call order. They verify receivers at offsets `0x18` and
 `0x10`, plus both composite teardown orders (`0xE0`, `0xB4`, `0x80`, `0x4C`,
 `0x18` and `0x80`, `0x4C`, `0x18`) followed by the base subobject. Fixed-object
 vectors compare the complete `0x120` bytes at `0x004B6A98` or `0xB4` bytes at
-`0x004B6BC0`, plus the exact initialize-then-register order. Run it with:
+`0x004B6BC0`, plus the exact initialize-then-register order. The layout-wrapper
+vectors compare the complete nested `0x00472B40` construction and the fixed
+control-name return. Run it with:
 
 ```powershell
 python tools\run_native_object_wrappers_differential.py `
@@ -2242,5 +2244,5 @@ python tools\run_native_object_wrappers_differential.py `
   --output verification\native-object-wrappers.json
 ```
 
-The suite passes all fourteen snapshots with output SHA-256
-`bab08ecf426877bf6f2f38b53e686dc0e78295acfbb7438d2b619c818649895f`.
+The suite passes all sixteen snapshots with output SHA-256
+`d783763e8950036c521948f203662b8b8e4afc74af7fe2652441fe34d3edf474`.
