@@ -1234,3 +1234,8 @@ address	state	source	behaviour
 0x0041EF70	differential-verified	src/native/mci_audio.cpp	Invoke the fixed-object AVI MCI initialization wrapper 41F05F and discard its result
 0x0042B4A0	differential-verified	src/native/wrapper_helpers.cpp	Release the fixed 4AE4BC owned handle through the verified 418F49 close path
 0x00413EE2	differential-verified	src/native/palette_transition.cpp	Release fixed window objects, fade the loaded palette with mode one and return one
+0x004096F2	differential-verified	src/native/trivial_calls.cpp	Detach object field 0x10 before surface destruction and return the detached value
+0x0040AC82	differential-verified	src/native/trivial_calls.cpp	Initialize seven leading words and wrapped 0x30-stride block dimensions
+0x0040FB78	differential-verified	src/native/trivial_calls.cpp	Reset sequence state and rebase the output cursor from a nested indexed word
+0x0040FCE2	differential-verified	src/native/trivial_calls.cpp	Consume two bytes and return their low-byte-first packed word
+0x0040FD9B	differential-verified	src/native/trivial_calls.cpp	Read two adjacent bytes and return their high-byte-first packed word

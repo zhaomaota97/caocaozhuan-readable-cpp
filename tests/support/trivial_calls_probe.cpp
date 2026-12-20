@@ -716,6 +716,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         nested_word_count_40fc87(self)};
     case 0x0040FCB1: return {address, kU8,
         increment_state_and_consume_byte_40fcb1(self)};
+    case 0x0040FCE2: return {address, kU16,
+        consume_packed_word_40fce2(self, nullptr)};
     case 0x0044A842:
       set_pane_borders_44a842(
           self, static_cast<const std::int32_t*>(argument_buffers[0]));
@@ -1083,6 +1085,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         global_byte_4ac63c_equals_3_40b922() ? 1U : 0U};
     case 0x0040FD82: return {address, kU8,
         byte_from_object_pointer_40fd82(self, vector.argument0)};
+    case 0x0040FD9B: return {address, kU16,
+        read_packed_adjacent_bytes_40fd9b(self, nullptr,
+                                          vector.argument0)};
     case 0x0040BE60: {
       const auto entry = record_table_entry_40be60(vector.argument0);
       return {address, kPtrModuleOffset,
@@ -1717,6 +1722,14 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040B830: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_seven_dwords_40b830(self)),
         self)};
+    case 0x004096F2: return {address, kU32,
+        detach_and_destroy_surface_4096f2(self, nullptr)};
+    case 0x0040AC82: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_stride_blocks_40ac82(
+            self, nullptr, vector.argument0, vector.argument1)), self)};
+    case 0x0040FB78:
+      reset_nested_u32_cursor_40fb78(self, nullptr);
+      return {address, kVoid, 0};
     case 0x00432AA1: return {address, kU8,
         find_stride_twelve_entry_432aa1(self, vector.argument0)};
     case 0x0040D9EE: return {address, kU32,
@@ -1962,6 +1975,9 @@ int main(int argc, char** argv) {
     alignas(4) std::array<std::uint8_t, kObjectSize> object{};
     for (std::size_t index = 0; index < object.size(); ++index) {
       object[index] = static_cast<std::uint8_t>((index * 7 + 3) & 0xff);
+    }
+    if (vector.address == 0x004096F2U) {
+      std::memset(object.data(), 0, object.size());
     }
     if (vector.object_edit_enabled != 0) {
       std::memcpy(object.data() + vector.object_edit_offset,
@@ -2212,6 +2228,7 @@ int main(int argc, char** argv) {
     }
     bool pointer_preserved = true;
     std::uint32_t pointer_offset_after_call = 0xffffffffU;
+    std::uint32_t secondary_pointer_offset_after_call = 0xffffffffU;
     if (has_injected_pointer) {
       std::uintptr_t pointer_after_call = 0;
       std::memcpy(&pointer_after_call,
@@ -2234,6 +2251,21 @@ int main(int argc, char** argv) {
             static_cast<std::uint8_t>(((vector.object_pointer_offset + index) *
                                        7U + 3U) &
                                       0xffU);
+      }
+      if (vector.address == 0x0040FB78U) {
+        std::uintptr_t secondary_pointer = 0;
+        std::memcpy(&secondary_pointer, object.data() + 0x0cU,
+                    sizeof(secondary_pointer));
+        if (secondary_pointer >= injected_pointer_value &&
+            secondary_pointer - injected_pointer_value <
+                object_pointer_buffer.size()) {
+          secondary_pointer_offset_after_call = static_cast<std::uint32_t>(
+              secondary_pointer - injected_pointer_value);
+        }
+        for (std::size_t index = 0; index < sizeof(std::uintptr_t); ++index) {
+          object[0x0cU + index] =
+              static_cast<std::uint8_t>(((0x0cU + index) * 7U + 3U) & 0xffU);
+        }
       }
     }
     std::cout << std::hex << std::setfill('0') << std::setw(8) << row.address;
@@ -2364,6 +2396,9 @@ int main(int argc, char** argv) {
     if (has_injected_pointer) {
       std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
       std::cout << std::setw(8) << pointer_offset_after_call;
+      if (vector.address == 0x0040FB78U) {
+        std::cout << std::setw(8) << secondary_pointer_offset_after_call;
+      }
     }
     for (const std::uint8_t byte : object_pointer_buffer) {
       std::cout << std::setw(2) << static_cast<unsigned>(byte);

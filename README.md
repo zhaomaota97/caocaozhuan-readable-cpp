@@ -603,6 +603,12 @@ six native snapshots. It verifies selected-menu forwarding, fixed-object AVI
 device initialization for success and failure, and release of the fixed
 `0x004AE4BC` owned handle.
 
+The scalar-wrapper batch adds `0x004096F2`, `0x0040AC82`, `0x0040FB78`,
+`0x0040FCE2` and `0x0040FD9B` with twelve native snapshots. It verifies
+surface-handle detachment before destruction, 32-bit `0x30`-stride wrapping,
+nested indexed cursor rebasing, and both two-byte packing orders. The suite now
+contains 2,292 differential snapshots.
+
 `0x00413EE2` adds two low- and high-depth snapshots for the native palette
 cleanup wrapper. It verifies the release-first order, the mode-one fade call and
 the fixed return value of one.

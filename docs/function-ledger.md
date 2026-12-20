@@ -470,6 +470,11 @@
 | `0x0041EF70` | Invoke the fixed-object AVI MCI initialization wrapper `0x0041F05F` and discard its result | `initialize_fixed_avi_device_41ef70` | `differential-verified` |
 | `0x0042B4A0` | Release the fixed `0x004AE4BC` owned handle through the verified `0x00418F49` close path | `destroy_fixed_handle_4ae4bc_42b4a0` | `differential-verified` |
 | `0x00413EE2` | Release fixed window objects, fade the loaded palette with mode one and return one | `release_and_fade_and_return_one_413ee2` | `differential-verified` |
+| `0x004096F2` | Save object field `0x10`, clear it before surface destruction and return the detached 32-bit value | `detach_and_destroy_surface_4096f2` | `differential-verified` |
+| `0x0040AC82` | Clear seven leading words, store wrapped width and height multiples of `0x30` at offsets `0x24` and `0x28`, clear offset `0x20` and return the receiver | `initialize_stride_blocks_40ac82` | `differential-verified` |
+| `0x0040FB78` | Read the nested indexed word, clear offset `0x08` and rebase offset `0x0C` from nested pointer offset `0x20` | `reset_nested_u32_cursor_40fb78` | `differential-verified` |
+| `0x0040FCE2` | Consume two bytes through `0x0040FCB1` and return the first in the low byte and the second in the high byte | `consume_packed_word_40fce2` | `differential-verified` |
+| `0x0040FD9B` | Read bytes at index plus one and index through `0x0040FD82`, returning high-byte-first 16-bit packing | `read_packed_adjacent_bytes_40fd9b` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -526,7 +531,7 @@ Every row compares the complete `0x40`-byte object, return value
 and ordered Win32 API event sequence, including deterministic message-pump
 callbacks through `PeekMessageA`.
 
-Ninety small native entry points in `src/native/trivial_calls.cpp` have
+Ninety-five small native entry points in `src/native/trivial_calls.cpp` have
 passed the `verification/native-trivial-calls.json` oracle suite. It exercises
 both thiscall and cdecl wrappers, including one-, two- and three-argument
 forms, callee stack cleanup, void and 32-bit constants, and the observable

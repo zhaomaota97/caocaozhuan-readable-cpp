@@ -99,6 +99,31 @@ std::uint32_t ignored_return_47f96c(std::uint32_t argument0,
 // surface destructor 0x00409CAA without changing its stack or result contract.
 void __fastcall destroy_surface_40b890(void* surface, void*) noexcept;
 
+// Native function 0x004096F2. Detach offset 0x10 before destroying the
+// surface, then return the detached 32-bit value.
+std::uint32_t __fastcall detach_and_destroy_surface_4096f2(
+    void* surface, void*) noexcept;
+
+// Native function 0x0040AC82. Clear the object's seven leading words and
+// store 0x30-scaled dimensions at offsets 0x24 and 0x28.
+void* __fastcall initialize_stride_blocks_40ac82(
+    void* object, void*, std::uint32_t width,
+    std::uint32_t height) noexcept;
+
+// Native function 0x0040FB78. Reset the sequence cursor using the nested
+// indexed word at object offsets 0x20 and 0x04.
+void __fastcall reset_nested_u32_cursor_40fb78(void* object, void*) noexcept;
+
+// Native function 0x0040FCE2. Consume two bytes and return the first in the
+// low byte and the second in the high byte of a zero-extended word.
+std::uint16_t __fastcall consume_packed_word_40fce2(
+    void* object, void*) noexcept;
+
+// Native function 0x0040FD9B. Read two adjacent bytes and return their
+// reversed packing as a zero-extended word.
+std::uint16_t __fastcall read_packed_adjacent_bytes_40fd9b(
+    const void* object, void*, std::uint32_t index) noexcept;
+
 // Native function 0x00472A10. Forward the nested object at receiver + 0x24 to
 // the verified one-word setter 0x00472A30, then clean the single stack argument.
 void __fastcall store_nested_u32_472a10(

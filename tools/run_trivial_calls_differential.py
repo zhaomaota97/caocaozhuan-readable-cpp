@@ -126,7 +126,9 @@ CALL_SPECS = {
     0x0040FB50: (True, 0, 0, U32),
     0x0040FC87: (True, 0, 0, U32),
     0x0040FCB1: (True, 0, 0, U8),
+    0x0040FCE2: (True, 0, 0, U16),
     0x0040FD82: (True, 1, 4, U8),
+    0x0040FD9B: (True, 1, 4, U16),
     0x0040BE60: (False, 1, 0, PTR_MODULE_OFFSET),
     0x0040BE92: (False, 1, 0, PTR_MODULE_OFFSET),
     0x0040E3A0: (True, 0, 0, PTR_OFFSET),
@@ -210,6 +212,9 @@ CALL_SPECS = {
     0x00474A70: (True, 0, 0, PTR_OFFSET),
     0x0042FAB0: (True, 7, 28, V),
     0x0040B830: (True, 0, 0, PTR_OFFSET),
+    0x004096F2: (True, 0, 0, U32),
+    0x0040AC82: (True, 2, 8, PTR_OFFSET),
+    0x0040FB78: (True, 0, 0, V),
     0x00432AA1: (True, 1, 4, U8),
     0x0040D9EE: (True, 0, 0, U32),
     0x0045D7F4: (True, 0, 0, V),
@@ -1067,7 +1072,7 @@ function snapshot(vector, invokeFunction = true) {
   const pattern = [];
   for (let index = 0; index < __OBJECT_SIZE__; index++) pattern.push((index * 7 + 3) & 0xFF);
   object.writeByteArray(pattern);
-  if (vector.address === 0x40B890) {
+  if (vector.address === 0x40B890 || vector.address === 0x4096F2) {
     object.writeByteArray(new Uint8Array(__OBJECT_SIZE__));
   }
   if (vector.object_edit_enabled !== 0) {
@@ -1488,6 +1493,7 @@ function snapshot(vector, invokeFunction = true) {
   }
   let pointerPreserved = '';
   let pointerOffsetAfterCall = 0xFFFFFFFF;
+  let secondaryPointerOffsetAfterCall = 0xFFFFFFFF;
   if (objectPointerBuffer !== null) {
     const pointerBefore = objectPointerBuffer.toUInt32();
     const pointerAfter = object.add(vector.object_pointer_offset).readU32();
@@ -1500,6 +1506,17 @@ function snapshot(vector, invokeFunction = true) {
     for (let index = 0; index < 8; index++) {
       object.add(vector.object_pointer_offset + index).writeU8(
           ((vector.object_pointer_offset + index) * 7 + 3) & 0xFF);
+    }
+    if (vector.address === 0x40FB78) {
+      const secondaryPointerAfter = object.add(0x0C).readU32();
+      if (secondaryPointerAfter >= pointerBefore &&
+          secondaryPointerAfter - pointerBefore < vector.object_pointer_size) {
+        secondaryPointerOffsetAfterCall =
+            (secondaryPointerAfter - pointerBefore) >>> 0;
+      }
+      for (let index = 0; index < 8; index++) {
+        object.add(0x0C + index).writeU8(((0x0C + index) * 7 + 3) & 0xFF);
+      }
     }
   }
   let value = 0;
@@ -1612,6 +1629,8 @@ function snapshot(vector, invokeFunction = true) {
   if (objectPointerBuffer !== null) {
     memory += pointerPreserved;
     memory += hex8(pointerOffsetAfterCall);
+    if (vector.address === 0x40FB78)
+      memory += hex8(secondaryPointerOffsetAfterCall);
   }
   if (objectPointerBuffer !== null) {
     for (let index = 0; index < vector.object_pointer_size; index++)

@@ -6,7 +6,27 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
+#include <cstring>
+
 namespace caocao::native {
+
+namespace {
+
+std::uint32_t load_u32_field(const void* object,
+                             std::size_t offset) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+void store_u32_field(void* object, std::size_t offset,
+                     std::uint32_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+}  // namespace
 
 void empty_thiscall_40e240(const void* object, std::uint32_t argument) noexcept {
   (void)object;
@@ -200,6 +220,51 @@ std::uint32_t ignored_return_47f96c(std::uint32_t argument0,
 
 void __fastcall destroy_surface_40b890(void* surface, void*) noexcept {
   destroy_surface_409caa(surface);
+}
+
+std::uint32_t __fastcall detach_and_destroy_surface_4096f2(
+    void* surface, void*) noexcept {
+  const auto detached = load_u32_field(surface, 0x10U);
+  store_u32_field(surface, 0x10U, 0U);
+  destroy_surface_409caa(surface);
+  return detached;
+}
+
+void* __fastcall initialize_stride_blocks_40ac82(
+    void* object, void*, std::uint32_t width,
+    std::uint32_t height) noexcept {
+  (void)initialize_seven_dwords_40b830(object);
+  store_u32_field(object, 0x24U, width * 0x30U);
+  store_u32_field(object, 0x28U, height * 0x30U);
+  store_u32_field(object, 0x20U, 0U);
+  return object;
+}
+
+void __fastcall reset_nested_u32_cursor_40fb78(
+    void* object, void*) noexcept {
+  const auto result = nested_indexed_u32_40fb50(object);
+  store_u32_field(object, 0x08U, 0U);
+  store_u32_field(object, 0x0cU,
+                  load_u32_field(object, 0x20U) + result);
+}
+
+std::uint16_t __fastcall consume_packed_word_40fce2(
+    void* object, void*) noexcept {
+  const auto low = static_cast<std::uint16_t>(
+      increment_state_and_consume_byte_40fcb1(object));
+  const auto high = static_cast<std::uint16_t>(
+      increment_state_and_consume_byte_40fcb1(object));
+  return static_cast<std::uint16_t>(low | static_cast<std::uint16_t>(high << 8U));
+}
+
+std::uint16_t __fastcall read_packed_adjacent_bytes_40fd9b(
+    const void* object, void*, std::uint32_t index) noexcept {
+  const auto high = static_cast<std::uint16_t>(
+      byte_from_object_pointer_40fd82(object, index + 1U));
+  const auto low = static_cast<std::uint16_t>(
+      byte_from_object_pointer_40fd82(object, index));
+  return static_cast<std::uint16_t>(low |
+                                    static_cast<std::uint16_t>(high << 8U));
 }
 
 void __fastcall store_nested_u32_472a10(
