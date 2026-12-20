@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "suite": "draw-state-wrappers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "03806a3590559e6391192b1079c8854c9af442c624b8c1a0cb7ec95ecd110bc8",
+  "vectorCount": 19,
+  "outputSha256": "db91fbbc3db27ef0c3516c8b9a96b5786bce35c0fc21a00f05aff791bb1efe30",
+  "functions": [
+    "0x0040E310",
+    "0x0040E340",
+    "0x0040E370",
+    "0x0040D910",
+    "0x0040E460"
+  ]
+}

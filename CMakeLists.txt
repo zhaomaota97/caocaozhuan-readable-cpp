@@ -41,6 +41,7 @@ add_library(caocao_core
   src/native/micro_wrappers.cpp
   src/native/resource_bridge_wrappers.cpp
   src/native/resource_record_loaders.cpp
+  src/native/draw_state_wrappers.cpp
   src/native/native_forwarders.cpp
   src/native/cursor_lifecycle.cpp
   src/native/action_neighbor_relation.cpp
@@ -903,6 +904,18 @@ if(BUILD_TESTING)
   add_executable(resource_record_loaders_probe
     tests/support/resource_record_loaders_probe.cpp)
   target_link_libraries(resource_record_loaders_probe PRIVATE caocao_core)
+
+  add_executable(draw_state_wrappers_test
+    tests/draw_state_wrappers_test.cpp)
+  target_link_libraries(draw_state_wrappers_test PRIVATE caocao_core)
+  target_compile_definitions(draw_state_wrappers_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME draw_state_wrappers
+    COMMAND draw_state_wrappers_test)
+
+  add_executable(draw_state_wrappers_probe
+    tests/support/draw_state_wrappers_probe.cpp)
+  target_link_libraries(draw_state_wrappers_probe PRIVATE caocao_core)
 
   add_executable(object_table_lifecycles_test
     tests/object_table_lifecycles_test.cpp)

@@ -1590,3 +1590,8 @@ address	state	source	behaviour
 0x0040BFC6	differential-verified	src/native/resource_record_loaders.cpp	Load record 0x15E plus an unsigned index below 0x35
 0x0040BFE8	differential-verified	src/native/resource_record_loaders.cpp	Load record 0x1C2 plus an unsigned index below 0xAE
 0x0040C00D	differential-verified	src/native/resource_record_loaders.cpp	Load record 0x28A plus an unsigned index below 0x1A
+0x0040E310	differential-verified	src/native/draw_state_wrappers.cpp	Forward two stack arguments to 0x0047128B followed by mode one and a null pointer while preserving the callee result
+0x0040E340	differential-verified	src/native/draw_state_wrappers.cpp	Forward two stack arguments to 0x0047158B followed by mode one and a null pointer while preserving the callee result
+0x0040E370	differential-verified	src/native/draw_state_wrappers.cpp	Forward two stack arguments to 0x00471981 followed by mode one and two null pointers while preserving the callee result
+0x0040D910	differential-verified	src/native/draw_state_wrappers.cpp	Split a packed argument into three low bytes and forward them with the original thiscall receiver to 0x0040D79C
+0x0040E460	differential-verified	src/native/draw_state_wrappers.cpp	Forward receiver plus 0x0C to 0x0046E377 and preserve the callee result
