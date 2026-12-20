@@ -83,6 +83,31 @@ using WindowTransitionCreateToolbarEntry = void* (__stdcall*)(
     std::int32_t button_width, std::int32_t button_height,
     std::int32_t bitmap_width, std::int32_t bitmap_height,
     std::uint32_t structure_size) noexcept;
+using WindowTransitionIsWindowEnabledEntry = std::int32_t (__stdcall*)(
+    void* window) noexcept;
+using WindowTransitionImageListIconEntry = void* (__fastcall*)(
+    void* holder, void* unused_edx) noexcept;
+using WindowTransitionImageListDrawEntry = void (__fastcall*)(
+    void* holder, void* unused_edx, void* device_context,
+    std::int32_t x, std::int32_t y) noexcept;
+using WindowTransitionDrawStateEntry = std::int32_t (__stdcall*)(
+    void* device_context, void* brush, void* callback, void* data,
+    std::uint32_t parameter, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept;
+using WindowTransitionDestroyIconEntry = std::int32_t (__stdcall*)(
+    void* icon) noexcept;
+using WindowTransitionGetSysColorEntry = std::uint32_t (__stdcall*)(
+    std::int32_t index) noexcept;
+using WindowTransitionCreateSolidBrushEntry = void* (__stdcall*)(
+    std::uint32_t color) noexcept;
+using WindowTransitionFillRectEntry = std::int32_t (__stdcall*)(
+    void* device_context, const void* rectangle, void* brush) noexcept;
+using WindowTransitionDeleteObjectEntry = std::int32_t (__stdcall*)(
+    void* object) noexcept;
+using WindowTransitionEraseBackgroundEntry = std::uint32_t (__cdecl*)(
+    void* device_context, void* window, const void* rectangle,
+    std::int32_t flags, const void* point) noexcept;
 
 struct WindowTransitionDependencies {
   WindowTransitionIsWindowEntry is_window;
@@ -126,6 +151,16 @@ struct WindowTransitionDependencies {
   WindowTransitionDispatchEntry dispatch_window_message;
   WindowTransitionCreateToolbarEntry create_toolbar;
   WindowTransitionAttachToolbarEntry attach_toolbar_46280a;
+  WindowTransitionIsWindowEnabledEntry is_window_enabled;
+  WindowTransitionImageListIconEntry image_list_icon_40b80c;
+  WindowTransitionImageListDrawEntry image_list_draw_40b75f;
+  WindowTransitionDrawStateEntry draw_state;
+  WindowTransitionDestroyIconEntry destroy_icon;
+  WindowTransitionGetSysColorEntry get_sys_color;
+  WindowTransitionCreateSolidBrushEntry create_solid_brush;
+  WindowTransitionFillRectEntry fill_rect;
+  WindowTransitionDeleteObjectEntry delete_object;
+  WindowTransitionEraseBackgroundEntry erase_background_47109e;
 };
 
 WindowTransitionDependencies& window_transition_dependencies() noexcept;
@@ -192,6 +227,14 @@ void* create_toolbar_46359e(
     std::int32_t button_width, std::int32_t button_height,
     std::int32_t bitmap_width, std::int32_t bitmap_height,
     std::uint32_t structure_size) noexcept;
+
+// Native function 0x00463442. Invalidate on WM_SETREDRAW, paint the enabled
+// image list or disabled icon through DrawStateA on WM_PAINT, and clear the
+// client area with the system face color on WM_ERASEBKGND when the native
+// background helper reports false. Other messages use vtable +0x04.
+std::uint32_t handle_toolbar_window_message_463442(
+    void* object, std::int32_t message, void* device_context,
+    std::uint32_t parameter) noexcept;
 
 // Native function 0x0046337D's sibling drawing selector 0x00463183. Draw the
 // attached surface directly for selector zero, or perform the native

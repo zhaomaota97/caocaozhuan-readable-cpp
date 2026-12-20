@@ -10,6 +10,7 @@
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <bit>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -231,6 +232,62 @@ void* __stdcall default_create_toolbar(
       button_height, bitmap_width, bitmap_height, structure_size));
 }
 
+std::int32_t __stdcall default_is_window_enabled(void* window) noexcept {
+  return ::IsWindowEnabled(static_cast<HWND>(window));
+}
+
+void* __fastcall default_image_list_icon_40b80c(
+    void* holder, void*) noexcept {
+  return image_list_icon_40b80c(holder);
+}
+
+void __fastcall default_image_list_draw_40b75f(
+    void* holder, void*, void* device_context, std::int32_t x,
+    std::int32_t y) noexcept {
+  image_list_draw_40b75f(holder, nullptr, device_context, x, y);
+}
+
+std::int32_t __stdcall default_draw_state(
+    void* device_context, void* brush, void* callback, void* data,
+    std::uint32_t parameter, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept {
+  return ::DrawStateA(
+      static_cast<HDC>(device_context), static_cast<HBRUSH>(brush),
+      reinterpret_cast<DRAWSTATEPROC>(callback),
+      reinterpret_cast<LPARAM>(data), static_cast<WPARAM>(parameter), x, y,
+      width, height, flags);
+}
+
+std::int32_t __stdcall default_destroy_icon(void* icon) noexcept {
+  return ::DestroyIcon(static_cast<HICON>(icon));
+}
+
+std::uint32_t __stdcall default_get_sys_color(
+    std::int32_t index) noexcept {
+  return ::GetSysColor(index);
+}
+
+void* __stdcall default_create_solid_brush(std::uint32_t color) noexcept {
+  return ::CreateSolidBrush(color);
+}
+
+std::int32_t __stdcall default_fill_rect(
+    void* device_context, const void* rectangle, void* brush) noexcept {
+  return ::FillRect(static_cast<HDC>(device_context),
+                    static_cast<const RECT*>(rectangle),
+                    static_cast<HBRUSH>(brush));
+}
+
+std::int32_t __stdcall default_delete_object(void* object) noexcept {
+  return ::DeleteObject(static_cast<HGDIOBJ>(object));
+}
+
+std::uint32_t __cdecl default_erase_background_47109e(
+    void*, void*, const void*, std::int32_t, const void*) noexcept {
+  return 0U;
+}
+
 void* __cdecl default_initialize_surface_409b08(
     void* object, void* device_context) noexcept {
   return initialize_surface_bitmap_409b08(object, device_context);
@@ -282,6 +339,16 @@ WindowTransitionDependencies dependencies{
     &default_dispatch_window_message,
     &default_create_toolbar,
     &default_attach_toolbar_46280a,
+    &default_is_window_enabled,
+    &default_image_list_icon_40b80c,
+    &default_image_list_draw_40b75f,
+    &default_draw_state,
+    &default_destroy_icon,
+    &default_get_sys_color,
+    &default_create_solid_brush,
+    &default_fill_rect,
+    &default_delete_object,
+    &default_erase_background_47109e,
 };
 
 alignas(8) std::uint8_t transition_window_storage_4b6a98[0x10c]{};
@@ -525,6 +592,58 @@ void* create_toolbar_46359e(
   store_u32(subobject(object, 0x14U),
             static_cast<std::uint32_t>(button_count));
   return created;
+}
+
+std::uint32_t handle_toolbar_window_message_463442(
+    void* object, std::int32_t message, void* device_context,
+    std::uint32_t parameter) noexcept {
+  void* const window = object_window(object);
+  if (message == 0x0a) {
+    (void)dependencies.invalidate_rect(window, nullptr, 1);
+  } else if (message == 0x0f) {
+    std::array<std::uint8_t, 0x40> paint{};
+    (void)dependencies.begin_paint(window, paint.data());
+    void* paint_dc = nullptr;
+    std::memcpy(&paint_dc, paint.data(), sizeof(paint_dc));
+    if (load_u32(subobject(object, 0x0cU)) != 0U) {
+      if (dependencies.is_window_enabled(window) != 0) {
+        dependencies.image_list_draw_40b75f(
+            subobject(object, 0x0cU), nullptr, paint_dc, 0, 0);
+      } else {
+        void* const icon = dependencies.image_list_icon_40b80c(
+            subobject(object, 0x0cU), nullptr);
+        const auto height = static_cast<std::uint32_t>(
+            dependencies.image_list_height_40b7bc(
+                subobject(object, 0x0cU), nullptr));
+        const auto width = static_cast<std::uint32_t>(
+            dependencies.image_list_width_40b78d(
+                subobject(object, 0x0cU), nullptr));
+        (void)dependencies.draw_state(
+            paint_dc, nullptr, nullptr, icon, 0U, 0, 0,
+            std::bit_cast<std::int32_t>(width),
+            std::bit_cast<std::int32_t>(height), 0x23U);
+        (void)dependencies.destroy_icon(icon);
+      }
+    }
+    (void)dependencies.end_paint(window, paint.data());
+    return 0U;
+  } else if (message == 0x14) {
+    if (dependencies.erase_background_47109e(
+            device_context, window, nullptr, 1, nullptr) == 0U) {
+      const auto color = dependencies.get_sys_color(0x0f);
+      void* const brush = dependencies.create_solid_brush(color);
+      RECT rectangle{};
+      (void)dependencies.get_client_rect(window, &rectangle);
+      (void)dependencies.fill_rect(device_context, &rectangle, brush);
+      (void)dependencies.delete_object(brush);
+    }
+    return 0U;
+  } else {
+    return dependencies.dispatch_window_message(
+        object, nullptr, message, device_context, parameter);
+  }
+  return dependencies.dispatch_window_message(
+      object, nullptr, message, device_context, parameter);
 }
 
 void render_window_image_463183(void* object, std::int32_t mode) noexcept {

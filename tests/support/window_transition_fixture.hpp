@@ -60,6 +60,15 @@ struct Vector {
   std::uint32_t toolbar_bitmap_height = 0;
   std::uint32_t toolbar_structure_size = 0;
   std::uint32_t toolbar_result = 0;
+  std::uint32_t window_enabled_result = 0;
+  std::uint32_t image_list_icon_result = 0;
+  std::uint32_t draw_state_result = 0;
+  std::uint32_t destroy_icon_result = 0;
+  std::uint32_t system_color = 0;
+  std::uint32_t solid_brush_result = 0;
+  std::uint32_t fill_rect_result = 0;
+  std::uint32_t delete_object_result = 0;
+  std::uint32_t erase_background_result = 0;
 };
 
 struct Context {
@@ -424,6 +433,109 @@ inline void __fastcall record_attach_toolbar(
           reinterpret_cast<std::uintptr_t>(window))) + ';';
 }
 
+inline std::int32_t __stdcall record_is_window_enabled(
+    void* window) noexcept {
+  context().trace += "enabled=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ';';
+  return context().vector->window_enabled_result != 0 ? 1 : 0;
+}
+
+inline void* __fastcall record_image_list_icon(
+    void* holder, void*) noexcept {
+  context().trace += "icon=" + hex32(method_offset(holder)) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      context().vector->image_list_icon_result));
+}
+
+inline void __fastcall record_image_list_draw(
+    void* holder, void*, void* device_context, std::int32_t x,
+    std::int32_t y) noexcept {
+  context().trace += "ildraw=" + hex32(method_offset(holder)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ':' +
+      hex32(static_cast<std::uint32_t>(x)) + ':' +
+      hex32(static_cast<std::uint32_t>(y)) + ';';
+}
+
+inline std::int32_t __stdcall record_draw_state(
+    void* device_context, void* brush, void* callback, void* data,
+    std::uint32_t parameter, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept {
+  context().trace += "drawstate=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(brush))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(callback))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(data))) + ':' +
+      hex32(parameter) + ':' +
+      hex32(static_cast<std::uint32_t>(x)) + ':' +
+      hex32(static_cast<std::uint32_t>(y)) + ':' +
+      hex32(static_cast<std::uint32_t>(width)) + ':' +
+      hex32(static_cast<std::uint32_t>(height)) + ':' +
+      hex32(flags) + ';';
+  return static_cast<std::int32_t>(context().vector->draw_state_result);
+}
+
+inline std::int32_t __stdcall record_destroy_icon(void* icon) noexcept {
+  context().trace += "destroyicon=" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(icon))) + ';';
+  return static_cast<std::int32_t>(context().vector->destroy_icon_result);
+}
+
+inline std::uint32_t __stdcall record_get_sys_color(
+    std::int32_t index) noexcept {
+  context().trace += "syscolor=" +
+      hex32(static_cast<std::uint32_t>(index)) + ';';
+  return context().vector->system_color;
+}
+
+inline void* __stdcall record_create_solid_brush(
+    std::uint32_t color) noexcept {
+  context().trace += "brush=" + hex32(color) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      context().vector->solid_brush_result));
+}
+
+inline std::int32_t __stdcall record_fill_rect(
+    void* device_context, const void* rectangle, void* brush) noexcept {
+  const auto* const values = static_cast<const std::int32_t*>(rectangle);
+  context().trace += "fill=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ':' +
+      hex32(static_cast<std::uint32_t>(values[0])) + ':' +
+      hex32(static_cast<std::uint32_t>(values[1])) + ':' +
+      hex32(static_cast<std::uint32_t>(values[2])) + ':' +
+      hex32(static_cast<std::uint32_t>(values[3])) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(brush))) + ';';
+  return static_cast<std::int32_t>(context().vector->fill_rect_result);
+}
+
+inline std::int32_t __stdcall record_delete_object(void* object) noexcept {
+  context().trace += "deleteobject=" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object))) + ';';
+  return static_cast<std::int32_t>(context().vector->delete_object_result);
+}
+
+inline std::uint32_t __cdecl record_erase_background(
+    void* device_context, void* window, const void* rectangle,
+    std::int32_t flags, const void* point) noexcept {
+  context().trace += "erase47109e=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      (rectangle == nullptr ? "0" : "1") + ':' +
+      hex32(static_cast<std::uint32_t>(flags)) + ':' +
+      (point == nullptr ? "0" : "1") + ';';
+  return context().vector->erase_background_result;
+}
+
 inline void __cdecl record_begin_visible(void*) noexcept {
   context().trace += "begin462bde;";
 }
@@ -463,7 +575,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() < 9U || fields.size() > 44U) {
+    if (fields.size() < 9U || fields.size() > 53U) {
       throw std::runtime_error("malformed window transition vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -527,6 +639,15 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.toolbar_bitmap_height = optional_unsigned(41, 0U);
     vector.toolbar_structure_size = optional_unsigned(42, 0U);
     vector.toolbar_result = optional_unsigned(43, 0U);
+    vector.window_enabled_result = optional_unsigned(44, 0U);
+    vector.image_list_icon_result = optional_unsigned(45, 0U);
+    vector.draw_state_result = optional_unsigned(46, 0U);
+    vector.destroy_icon_result = optional_unsigned(47, 0U);
+    vector.system_color = optional_unsigned(48, 0U);
+    vector.solid_brush_result = optional_unsigned(49, 0U);
+    vector.fill_rect_result = optional_unsigned(50, 0U);
+    vector.delete_object_result = optional_unsigned(51, 0U);
+    vector.erase_background_result = optional_unsigned(52, 0U);
     vectors.push_back(vector);
   }
   return vectors;
@@ -617,6 +738,16 @@ inline std::string run(const Vector& vector) {
       &record_dispatch_window_message,
       &record_create_toolbar,
       &record_attach_toolbar,
+      &record_is_window_enabled,
+      &record_image_list_icon,
+      &record_image_list_draw,
+      &record_draw_state,
+      &record_destroy_icon,
+      &record_get_sys_color,
+      &record_create_solid_brush,
+      &record_fill_rect,
+      &record_delete_object,
+      &record_erase_background,
   };
 
   if (vector.operation == 0x475efaU) {
@@ -665,6 +796,15 @@ inline std::string run(const Vector& vector) {
            " result=" + hex32(static_cast<std::uint32_t>(
                reinterpret_cast<std::uintptr_t>(result))) +
            " object=" + hex32(crc32(object.data(), object.size()));
+  } else if (vector.operation == 0x463442U) {
+    const auto result = handle_toolbar_window_message_463442(
+        object.data(), vector.window_message,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.renderer_index)),
+        vector.window_message_parameter);
+    return "name=" + vector.name + " trace=" + current.trace +
+           " result=" + hex32(result) + " object=" +
+           hex32(crc32(object.data(), object.size()));
   } else if (vector.operation == 0x463183U) {
     render_window_image_463183(object.data(), vector.image_mode);
   } else if (vector.operation == 0x4632b1U) {

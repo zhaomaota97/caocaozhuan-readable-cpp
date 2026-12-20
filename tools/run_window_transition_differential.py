@@ -259,6 +259,61 @@ const attachToolbar = new NativeCallback((object, window) => {
   trace += 'attach=' + hex32(methodOffset(object)) + ':' +
       hex32(window.toUInt32()) + ';';
 }, 'void', ['pointer', 'pointer'], 'thiscall');
+const isWindowEnabled = new NativeCallback(window => {
+  trace += 'enabled=' + hex32(window.toUInt32()) + ';';
+  return currentVector.window_enabled_result ? 1 : 0;
+}, 'int', ['pointer'], 'stdcall');
+const imageListIcon = new NativeCallback(holder => {
+  trace += 'icon=' + hex32(methodOffset(holder)) + ';';
+  return ptr(currentVector.image_list_icon_result >>> 0);
+}, 'pointer', ['pointer'], 'thiscall');
+const imageListDraw = new NativeCallback(
+    (holder, deviceContext, x, y) => {
+      trace += 'ildraw=' + hex32(methodOffset(holder)) + ':' +
+          hex32(deviceContext.toUInt32()) + ':' + hex32(x) + ':' + hex32(y) +
+          ';';
+    }, 'void', ['pointer', 'pointer', 'int', 'int'], 'thiscall');
+const drawState = new NativeCallback(
+    (deviceContext, brush, callback, data, parameter, x, y, width, height,
+     flags) => {
+      trace += 'drawstate=' + hex32(deviceContext.toUInt32()) + ':' +
+          hex32(brush.toUInt32()) + ':' + hex32(callback.toUInt32()) + ':' +
+          hex32(data.toUInt32()) + ':' + hex32(parameter) + ':' +
+          hex32(x) + ':' + hex32(y) + ':' + hex32(width) + ':' +
+          hex32(height) + ':' + hex32(flags) + ';';
+      return currentVector.draw_state_result | 0;
+    }, 'int', ['pointer', 'pointer', 'pointer', 'pointer', 'uint', 'int',
+                'int', 'int', 'int', 'uint'], 'stdcall');
+const destroyIcon = new NativeCallback(icon => {
+  trace += 'destroyicon=' + hex32(icon.toUInt32()) + ';';
+  return currentVector.destroy_icon_result | 0;
+}, 'int', ['pointer'], 'stdcall');
+const getSysColor = new NativeCallback(index => {
+  trace += 'syscolor=' + hex32(index) + ';';
+  return currentVector.system_color >>> 0;
+}, 'uint', ['int'], 'stdcall');
+const createSolidBrush = new NativeCallback(color => {
+  trace += 'brush=' + hex32(color) + ';';
+  return ptr(currentVector.solid_brush_result >>> 0);
+}, 'pointer', ['uint'], 'stdcall');
+const fillRect = new NativeCallback((deviceContext, rectangle, brush) => {
+  trace += 'fill=' + hex32(deviceContext.toUInt32()) + ':' +
+      hex32(rectangle.readU32()) + ':' + hex32(rectangle.add(4).readU32()) +
+      ':' + hex32(rectangle.add(8).readU32()) + ':' +
+      hex32(rectangle.add(12).readU32()) + ':' + hex32(brush.toUInt32()) + ';';
+  return currentVector.fill_rect_result | 0;
+}, 'int', ['pointer', 'pointer', 'pointer'], 'stdcall');
+const deleteObject = new NativeCallback(object => {
+  trace += 'deleteobject=' + hex32(object.toUInt32()) + ';';
+  return currentVector.delete_object_result | 0;
+}, 'int', ['pointer'], 'stdcall');
+const eraseBackground = new NativeCallback(
+    (deviceContext, window, rectangle, flags, point) => {
+      trace += 'erase47109e=' + hex32(deviceContext.toUInt32()) + ':' +
+          hex32(window.toUInt32()) + ':' + (rectangle.isNull() ? '0' : '1') +
+          ':' + hex32(flags) + ':' + (point.isNull() ? '0' : '1') + ';';
+      return currentVector.erase_background_result >>> 0;
+    }, 'uint', ['pointer', 'pointer', 'pointer', 'int', 'pointer'], 'mscdecl');
 const dispatchVtable = Memory.alloc(8);
 dispatchVtable.add(4).writePointer(dispatchWindowMessage);
 const destroySurface = new NativeCallback(surfaceObject => {
@@ -283,7 +338,10 @@ keepAlive.push(isWindow, isWindowVisible, lockWindow, getDeviceContext,
                 createCompatibleDc, objectField472840, selectObject, bitBlt,
                 deleteCompatibleDc, beginPaint, endPaint,
                 dispatchWindowMessage, destroySurface, initializeSurface,
-                refreshSurface, createToolbar, attachToolbar);
+                refreshSurface, createToolbar, attachToolbar, isWindowEnabled,
+                imageListIcon, imageListDraw, drawState, destroyIcon,
+                getSysColor, createSolidBrush, fillRect, deleteObject,
+                eraseBackground);
 muteNativeAudioImports();
 replaceIat('IsWindow', isWindow);
 replaceIat('IsWindowVisible', isWindowVisible);
@@ -303,6 +361,13 @@ replaceIat('DeleteDC', deleteCompatibleDc);
 replaceIat('BeginPaint', beginPaint);
 replaceIat('EndPaint', endPaint);
 replaceIat('CreateToolbarEx', createToolbar);
+replaceIat('IsWindowEnabled', isWindowEnabled);
+replaceIat('DrawStateA', drawState);
+replaceIat('DestroyIcon', destroyIcon);
+replaceIat('GetSysColor', getSysColor);
+replaceIat('CreateSolidBrush', createSolidBrush);
+replaceIat('FillRect', fillRect);
+replaceIat('DeleteObject', deleteObject);
 Interceptor.replace(address(0x480ff0), swapHeapRetry);
 Interceptor.replace(address(0x480fe0), allocateHeap);
 Interceptor.replace(address(0x481020), freeHeap);
@@ -319,6 +384,9 @@ Interceptor.replace(address(0x40a1c2), imageListRender);
 Interceptor.replace(address(0x472840), objectField472840);
 Interceptor.replace(address(0x409caa), destroySurface);
 Interceptor.replace(address(0x46280a), attachToolbar);
+Interceptor.replace(address(0x40b80c), imageListIcon);
+Interceptor.replace(address(0x40b75f), imageListDraw);
+Interceptor.replace(address(0x47109e), eraseBackground);
 
 const releaseObject = new NativeFunction(
     address(0x475efa), 'void', ['pointer'], 'thiscall');
@@ -346,6 +414,9 @@ const createToolbarObject = new NativeFunction(
     address(0x46359e), 'pointer',
     ['pointer', 'pointer', 'uint', 'uint', 'int', 'pointer', 'uint', 'pointer',
      'int', 'int', 'int', 'int', 'int', 'uint'], 'thiscall');
+const handleToolbarMessage = new NativeFunction(
+    address(0x463442), 'uint', ['pointer', 'int', 'pointer', 'uint'],
+    'thiscall');
 const renderImage = new NativeFunction(
     address(0x463183), 'void', ['pointer', 'int'], 'thiscall');
 const handleWindowMessage = new NativeFunction(
@@ -354,7 +425,7 @@ const handleWindowMessage = new NativeFunction(
 keepAlive.push(releaseObject, flushObject, retainActivation, releaseActivation,
                retainSurface, releaseSurface, beginVisible, endVisible,
                setImageList, setImage, moveImage, createToolbarObject, renderImage,
-               handleWindowMessage);
+               handleToolbarMessage, handleWindowMessage);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -420,6 +491,15 @@ function snapshot(vector) {
         vector.toolbar_structure_size >>> 0);
     return 'name=' + vector.case + ' trace=' + trace + ' result=' +
         hex32(result.toUInt32()) + ' object=' + hex32(crc32(currentObject, 0x10c));
+  } else if (vector.operation === 0x463442) {
+    const previousVtable = currentObject.readU32();
+    currentObject.writePointer(dispatchVtable);
+    const result = handleToolbarMessage(
+        currentObject, vector.window_message | 0,
+        ptr(vector.renderer_index >>> 0), vector.window_message_parameter >>> 0);
+    currentObject.writeU32(previousVtable);
+    return 'name=' + vector.case + ' trace=' + trace + ' result=' +
+        hex32(result) + ' object=' + hex32(crc32(currentObject, 0x10c));
   } else if (vector.operation === 0x463183) {
     renderImage(currentObject, vector.image_mode | 0);
   } else if (vector.operation === 0x4632b1) {
@@ -459,7 +539,11 @@ FIELDS = ('operation', 'window_valid', 'visible_valid', 'window_handle',
           'toolbar_bitmap_id', 'toolbar_buttons', 'toolbar_button_count',
           'toolbar_button_width', 'toolbar_button_height',
           'toolbar_bitmap_width', 'toolbar_bitmap_height',
-          'toolbar_structure_size', 'toolbar_result')
+          'toolbar_structure_size', 'toolbar_result',
+          'window_enabled_result', 'image_list_icon_result',
+          'draw_state_result', 'destroy_icon_result', 'system_color',
+          'solid_brush_result', 'fill_rect_result', 'delete_object_result',
+          'erase_background_result')
 
 
 def sha256(path):
@@ -531,7 +615,8 @@ def run_native(vectors, executable, working_directory):
            'ReleaseDC', 'InvalidateRect', 'UpdateWindow', 'GetClientRect',
            'SendMessageA', 'ShowWindow', 'SetWindowPos', 'CreateCompatibleDC',
            'SelectObject', 'BitBlt', 'DeleteDC', 'BeginPaint', 'EndPaint',
-           'CreateToolbarEx')
+           'CreateToolbarEx', 'IsWindowEnabled', 'DrawStateA', 'DestroyIcon',
+           'GetSysColor', 'CreateSolidBrush', 'FillRect', 'DeleteObject')
   iat = {name: find_import_iat(executable, name) for name in names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -614,7 +699,7 @@ def main():
                       '0x00463111', '0x00475EFA', '0x00475F45',
                       '0x00462BDE', '0x00462CF4', '0x0046337D',
                       '0x004633CF', '0x0046341D', '0x00463183',
-                      '0x004632B1', '0x0046359E'],
+                      '0x004632B1', '0x00463442', '0x0046359E'],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window transition snapshots match')
   print('output sha256: ' + output_digest)

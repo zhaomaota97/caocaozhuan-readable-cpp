@@ -1672,18 +1672,20 @@ This suite passes with output SHA-256
 
 The window-transition suite verifies `0x00462BDE`, `0x00462CF4`, `0x00462D7C`,
 `0x00462DC9`, `0x0046308D`, `0x00463111`, `0x00463183`, `0x004632B1`,
-`0x0046337D`, `0x004633CF`, `0x0046341D`, `0x0046359E`, `0x00475EFA` and
-`0x00475F45` with 44 native snapshots. Windows, device contexts, rectangle updates,
+`0x0046337D`, `0x004633CF`, `0x0046341D`, `0x00463442`, `0x0046359E`,
+`0x00475EFA` and `0x00475F45` with 51 native snapshots. Windows, device contexts,
+rectangle updates,
 image-list measurement and rendering, compatible-DC selection, `BitBlt`,
 painting and heap allocation, surface capture/configuration and the bitmap
-boundaries are deterministic callbacks while all fourteen reconstructed control
+boundaries are deterministic callbacks while all fifteen reconstructed control
 functions execute normally. Cases cover image-list geometry and 32-bit size
 wraparound, missing lists, visible and invisible invalidation gates, direct and
 three-operation blend rendering, paint and virtual-message branches, and the
 combined call order, all thirteen toolbar arguments in both creation outcomes,
-the existing-window short circuit and conditional attachment in addition to
-client capture and allocation failure, zero
-dimensions, missing bitmap handles, visibility-message acceptance and denial,
+the existing-window short circuit and conditional attachment, toolbar paint,
+disabled-icon DrawStateA, redraw invalidation, both background erase outcomes,
+message forwarding, client capture and allocation failure, zero dimensions,
+missing bitmap handles, visibility-message acceptance and denial,
 plus the complete resize and teardown order. Activation and release cases also
 exercise the real begin/end functions. Existing coverage retains invisible and
 visible first activation, locked and wrapping activation counts, exact-zero
@@ -1702,7 +1704,7 @@ python tools\run_window_transition_differential.py `
 ```
 
 This suite passes with output SHA-256
-`b04103c90621defbd10b9d6b4283a22f809325cdf7ce27e054caf51caa8b5daa`.
+`030f76577133befb4c5d1f47ba6ca444bc606afb458552a4c18fab41b7e467a0`.
 
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
