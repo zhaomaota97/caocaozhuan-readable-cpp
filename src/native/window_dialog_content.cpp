@@ -316,6 +316,12 @@ std::uint32_t __cdecl draw_window_list_item_472000(
   return 1;
 }
 
+void __cdecl draw_window_list_item_default_471fde(
+    void* item, std::int32_t mode, std::int32_t* point) noexcept {
+  const auto color = dependencies.get_system_color(0xf);
+  (void)draw_window_list_item_472000(item, color, mode, point);
+}
+
 void __cdecl layout_window_columns_472281(
     void* window, const char* const* texts,
     const void* const* child_windows) noexcept {

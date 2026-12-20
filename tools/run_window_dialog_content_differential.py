@@ -226,9 +226,11 @@ keepAlive.push(clientRectangle);
 const drawListItem = new NativeFunction(
     address(0x472000), "uint", ["pointer", "uint", "int", "pointer"],
     "mscdecl");
+const drawListItemDefault = new NativeFunction(
+    address(0x471fde), "void", ["pointer", "int", "pointer"], "mscdecl");
 const layoutColumns = new NativeFunction(
     address(0x472281), "void", ["pointer", "pointer", "pointer"], "mscdecl");
-keepAlive.push(drawListItem, layoutColumns);
+keepAlive.push(drawListItem, drawListItemDefault, layoutColumns);
 
 function writeU32At(rva, value) {
   const target = address(rva);
@@ -258,6 +260,12 @@ const rows = vectors.map(vector => {
     point.writeS32(vector.point_x | 0);
     point.add(4).writeS32(vector.point_y | 0);
     result = drawListItem(object, vector.color >>> 0, vector.mode | 0, point);
+  } else if (vector.operation === 0x471fde) {
+    const point = Memory.alloc(8);
+    keepAlive.push(point);
+    point.writeS32(vector.point_x | 0);
+    point.add(4).writeS32(vector.point_y | 0);
+    drawListItemDefault(object, vector.mode | 0, point);
   } else if (vector.operation === 0x472281) {
     const texts = Memory.alloc(8);
     const children = Memory.alloc(8);
@@ -459,7 +467,7 @@ def main():
         "cxxProbeSha256": sha256(probe),
         "vectorCount": len(vectors),
         "outputSha256": output_digest,
-        "functions": ["0x00472000", "0x00472281"],
+        "functions": ["0x00471FDE", "0x00472000", "0x00472281"],
     }, indent=2) + "\n", encoding="utf-8")
   print(f"PASS: {len(vectors)} window-dialog snapshots match")
   print("output sha256: " + output_digest)

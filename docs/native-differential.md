@@ -1712,14 +1712,15 @@ python tools\run_window_transition_differential.py `
 This suite passes with output SHA-256
 `dd4aab55284023efff090aaa5edfe7174265af4414cababdd3efd85494717f0a`.
 
-The window-dialog-content suite verifies `0x00472000` and `0x00472281` with 11
-native snapshots. It covers the type gate, handled and fallback backgrounds,
-the `0x1305`/`0x130A`/`0x1302` message order, text and image rectangles,
-predicate and alternate highlight colors, enabled and disabled images, signed
-and wrapping text metrics, both header-column records, the global header text,
-valid and invalid child windows, dialog-unit insets and `SetWindowPos` argument
-order. Every row compares the return value and complete ordered dependency
-trace. Run it with:
+The window-dialog-content suite verifies `0x00471FDE`, `0x00472000` and
+`0x00472281` with 13 native snapshots. It covers the default-color forwarding
+wrapper and its rejected item type in addition to the type gate, handled and
+fallback backgrounds, the `0x1305`/`0x130A`/`0x1302` message order, text and
+image rectangles, predicate and alternate highlight colors, enabled and
+disabled images, signed and wrapping text metrics, both header-column records,
+the global header text, valid and invalid child windows, dialog-unit insets and
+`SetWindowPos` argument order. Every row compares the return value and complete
+ordered dependency trace. Run it with:
 
 ```powershell
 python tools\run_window_dialog_content_differential.py `
@@ -1730,7 +1731,7 @@ python tools\run_window_dialog_content_differential.py `
 ```
 
 This suite passes with output SHA-256
-`3e3209efb23e17e425972e44b8db3f527e8be6c0f79947dd1af23372b7c48003`.
+`830f762d79c1cb5ac8ba27bedbbe1ba355f5b13585be8fb11c1de9d585e62b8d`.
 
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,

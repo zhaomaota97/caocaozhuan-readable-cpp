@@ -88,6 +88,11 @@ std::uint32_t __cdecl draw_window_list_item_472000(
     void* item, std::uint32_t color, std::int32_t mode,
     std::int32_t* point) noexcept;
 
+// Native function 0x00471FDE. Supply the native default background color and
+// discard the owner-draw result when forwarding to 0x00472000.
+void __cdecl draw_window_list_item_default_471fde(
+    void* item, std::int32_t mode, std::int32_t* point) noexcept;
+
 // Native function 0x00472281. Recreate the two-column list header from the
 // caller's string pair, report its rectangle to the parent, derive placement
 // from GetDialogBaseUnits and position both child windows when valid.

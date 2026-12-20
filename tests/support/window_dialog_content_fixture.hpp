@@ -478,6 +478,10 @@ inline std::string run(const Vector& vector) {
     result = caocao::native::draw_window_list_item_472000(
         object.data(), vector.color, vector.mode,
         const_cast<std::int32_t*>(vector.point.data()));
+  } else if (vector.operation == 0x471fdeU) {
+    caocao::native::draw_window_list_item_default_471fde(
+        object.data(), vector.mode,
+        const_cast<std::int32_t*>(vector.point.data()));
   } else if (vector.operation == 0x472281U) {
     std::array<std::array<std::uint8_t, 0x40>, 2> texts{};
     const std::array<const char*, 2> text_pointers{
