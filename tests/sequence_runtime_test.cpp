@@ -1,5 +1,6 @@
 #include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/sequence_command_dispatch.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -23,6 +24,8 @@ struct FakeRuntime {
   std::uint32_t dde_present = 0;
   std::uint8_t area_count_result = 0;
   std::vector<std::array<std::uint32_t, 6>> area_calls;
+  std::uint32_t selected_command_result = 0;
+  std::uint32_t fallback_command_result = 0;
 };
 
 FakeRuntime fake;
@@ -58,6 +61,14 @@ std::uint8_t __cdecl count_area(
       {selector & 0xffU, filter & 0xffU, x_begin & 0xffU, y_begin & 0xffU,
        x_end & 0xffU, y_end & 0xffU});
   return fake.area_count_result;
+}
+
+std::uint32_t __cdecl selected_command(void*) noexcept {
+  return fake.selected_command_result;
+}
+
+std::uint32_t __cdecl fallback_command(void*) noexcept {
+  return fake.fallback_command_result;
 }
 
 void __cdecl dde_send(const char* payload) noexcept {
@@ -503,6 +514,31 @@ int main() {
               object.data()) == 5U,
           54);
   }
+  {
+    fake.selected_command_result = 0x12345678U;
+    fake.fallback_command_result = 0x11111111U;
+    caocao::native::sequence_command_dispatch_dependencies().handlers.fill(
+        &fallback_command);
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x20> command{};
+    auto dispatch = [&object, &command](std::uint16_t value) {
+      store_u16(command.data(), 0, value);
+      store_u32(object.data(), 0x0c, address(command.data()));
+      return caocao::native::dispatch_sequence_command_4109ef(
+          object.data());
+    };
+    check(dispatch(0) == 3U, 55);
+    check(dispatch(1) == 4U, 56);
+    check(dispatch(0x6c) == 5U, 57);
+    for (std::uint16_t value = 2; value <= 0x6b; ++value) {
+      caocao::native::sequence_command_dispatch_dependencies()
+          .handlers[value - 2] = &selected_command;
+      check(dispatch(value) == 0x12345678U, 58);
+      caocao::native::sequence_command_dispatch_dependencies()
+          .handlers[value - 2] = &fallback_command;
+    }
+  }
+  caocao::native::reset_sequence_command_dispatch_dependencies();
   caocao::native::reset_sequence_runtime_dependencies();
   return 0;
 }

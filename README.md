@@ -213,9 +213,15 @@ action attributes, unit lookup, special identity mapping, parser rejection and
 all unsigned comparison modes. Area comparison `0x0041149D` and its unit-count
 routine `0x0044C8E6` add twenty-three snapshots for the fixed unit table,
 rectangle occupancy, class predicates, sentinel normalization and every parser
-rejection path. The combined sequence-runtime suite now contains seventy-eight
-native snapshots. Output SHA-256 is
+rejection path. The combined sequence-runtime suite then contained seventy-eight
+native snapshots. Output SHA-256 was
 `bd20ea562cf3676caf4361dd238dd05edc9aafb4983f50b1f75bddc0e656fe47`.
+
+The sequence command dispatcher `0x004109EF` adds 109 native snapshots for the
+fixed zero, one and out-of-range results plus every one of the 106 table-backed
+commands from `0x02` through `0x6B`. The combined sequence-runtime suite now
+contains 187 native snapshots. Output SHA-256 is
+`189e9fcfcbe83296395c2a7d9540b8e06e74ea138466a09f077f94f510e4da0b`.
 
 The text-window constructor and destructor are differential-verified with four
 native snapshots. The suite checks the `0x00486458` vtable overwrite, inherited

@@ -334,6 +334,32 @@ function runVector() {
         vector.version & 0xFFFF, (vector.version >>> 16) & 0xFFFF,
         vector.mode & 0xFFFF, (vector.mode >>> 16) & 0xFFFF,
         moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else if (vector.address === 0x4109EF) {
+    const commandTable = moduleBase.add(0x1112F);
+    const selectedStub = Memory.alloc(7);
+    const fallbackStub = Memory.alloc(7);
+    Memory.patchCode(selectedStub, 7, code => {
+      code.writeU8(0xB8);
+      code.add(1).writeU32(vector.firstResult);
+      code.add(5).writeU8(0xC9);
+      code.add(6).writeU8(0xC3);
+    });
+    Memory.patchCode(fallbackStub, 7, code => {
+      code.writeU8(0xB8);
+      code.add(1).writeU32(vector.secondResult);
+      code.add(5).writeU8(0xC9);
+      code.add(6).writeU8(0xC3);
+    });
+    Memory.protect(commandTable, 108 * 4, 'rwx');
+    for (let index = 2; index <= 0x6B; index++) {
+      commandTable.add(index * 4).writePointer(
+          index === vector.setup ? selectedStub : fallbackStub);
+    }
+    record.add(0x40).writeU16(vector.setup);
+    object.add(0x0C).writeU32(recordBase + 0x40);
+
+    returned = invokeFastcall(
+        object, moduleBase.add(vector.address - 0x400000)) >>> 0;
   } else {
     const table = Memory.alloc(0x14);
     table.writeByteArray(new Uint8Array(0x14));
@@ -550,7 +576,8 @@ def main():
         'outputSha256': output_digest,
         'functions': [
             '0x004100A1', '0x00410273', '0x004105A8', '0x0041084E',
-            '0x004112E9', '0x0041149D', '0x00411652', '0x0044C8E6'
+            '0x004109EF', '0x004112E9', '0x0041149D', '0x00411652',
+            '0x0044C8E6'
         ],
     }
     if args.output:

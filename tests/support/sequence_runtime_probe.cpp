@@ -1,5 +1,6 @@
 #include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/sequence_command_dispatch.hpp>
 #include <caocao/native/tile_lookup.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -81,6 +82,14 @@ std::uint8_t __cdecl count_area(
       {selector & 0xffU, filter & 0xffU, x_begin & 0xffU, y_begin & 0xffU,
        x_end & 0xffU, y_end & 0xffU});
   return fake.area_count_result;
+}
+
+std::uint32_t __cdecl selected_command(void*) noexcept {
+  return fake.virtual_10_result;
+}
+
+std::uint32_t __cdecl fallback_command(void*) noexcept {
+  return fake.virtual_c_result;
 }
 
 void __cdecl dde_send(const char* payload) noexcept {
@@ -449,6 +458,22 @@ std::string snapshot(const Vector& vector) {
         nullptr, nullptr, vector.dde_present, vector.first_result,
         vector.version & 0xffffU, vector.version >> 16U,
         vector.mode & 0xffffU, vector.mode >> 16U);
+  } else if (vector.address == 0x004109EFU) {
+    fake.record_base = address(storage.data());
+    fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
+    store_u32(object.data(), 0x0c, address(storage.data() + 0x40));
+    store_u16(storage.data(), 0x40,
+              static_cast<std::uint16_t>(vector.setup));
+    fake.virtual_10_result = vector.first_result;
+    fake.virtual_c_result = vector.second_result;
+    caocao::native::sequence_command_dispatch_dependencies().handlers.fill(
+        &fallback_command);
+    if (vector.setup >= 2U && vector.setup <= 0x6bU) {
+      caocao::native::sequence_command_dispatch_dependencies()
+          .handlers[vector.setup - 2U] = &selected_command;
+    }
+    returned = caocao::native::dispatch_sequence_command_4109ef(
+        object.data());
   } else {
     setup_compare_vector(vector, object, storage);
     returned = caocao::native::compare_sequence_dword_411652(object.data());
@@ -498,6 +523,7 @@ int main(int argc, char** argv) {
     std::cout << snapshot(vector) << '\n';
   }
   caocao::native::reset_tile_lookup_dependencies();
+  caocao::native::reset_sequence_command_dispatch_dependencies();
   caocao::native::reset_sequence_runtime_dependencies();
   return 0;
 }

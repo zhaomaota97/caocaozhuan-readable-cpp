@@ -110,6 +110,7 @@ add_library(caocao_core
   src/native/runtime_primitives.cpp
   src/native/scalar_fields.cpp
   src/native/sequence_runtime.cpp
+  src/native/sequence_command_dispatch.cpp
   src/native/sequence_storage.cpp
   src/native/selector_lifecycle.cpp
   src/native/session_dialog_layout.cpp
