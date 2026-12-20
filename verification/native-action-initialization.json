@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "native-action-initialization",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "af94e90cd67fd5fd0b89e7fd41d8edd23fa7c01de1f7dc9be310c6b09bb2d35d",
+  "totalVectorCount": 11,
+  "comparableVectorCount": 11,
+  "outputSha256": "5b04c0ee7356666aaf80a02aebf73b42d2ab44aa78c6bfd6c0e9b7cc1e51e00a",
+  "functions": [
+    "0x004623A6",
+    "0x0046436D",
+    "0x0047A3CC"
+  ]
+}

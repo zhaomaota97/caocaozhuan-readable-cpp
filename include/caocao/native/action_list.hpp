@@ -42,6 +42,23 @@ using ActionListClientRectEntry = std::int32_t(__stdcall*)(
     void* window, ActionListRectangle* rectangle) noexcept;
 using ActionListForcedSoundEntry = void(__fastcall*)(
     void* sound_state, void*, std::int32_t sound) noexcept;
+using ActionListGetDialogItemEntry = void*(__stdcall*)(
+    void* dialog, std::int32_t identifier) noexcept;
+using ActionListInitializationModeEntry = std::uint8_t(__cdecl*)() noexcept;
+using ActionListSessionEndEntry = void(__cdecl*)(
+    void* window, std::int32_t ending) noexcept;
+using ActionListCenterWindowsEntry = void(__cdecl*)(void* window, void* anchor) noexcept;
+using ActionListInitializeImageListEntry = void(__fastcall*)(
+    void* object, void*) noexcept;
+using ActionListUpdateLayoutEntry = void(__fastcall*)(void* object, void*) noexcept;
+using ActionListCreateImageListEntry = void*(__stdcall*)(
+    std::int32_t width, std::int32_t height, std::uint32_t flags,
+    std::int32_t initial, std::int32_t grow) noexcept;
+using ActionListGetDeviceContextEntry = void*(__stdcall*)(void* window) noexcept;
+using ActionListReleaseDeviceContextEntry = std::int32_t(__stdcall*)(
+    void* window, void* device_context) noexcept;
+using ActionListGetDeviceCapsEntry = std::int32_t(__stdcall*)(
+    void* device_context, std::int32_t index) noexcept;
 
 struct ActionListDependencies {
   ActionListPanelVisibleEntry panel_visible;
@@ -62,6 +79,22 @@ struct ActionListDependencies {
   ActionListLayoutWidthEntry layout_width;
   ActionListClientRectEntry client_rect;
   ActionListForcedSoundEntry play_forced_sound;
+};
+
+struct ActionListInitializationDependencies {
+  ActionListGetDialogItemEntry get_dialog_item;
+  ActionListInitializationModeEntry query_mode;
+  ActionListSessionEndEntry set_session_end;
+  ActionListCenterWindowsEntry center_windows;
+  ActionListLayoutWidthEntry layout_width;
+  ActionListSendCommandEntry send_message;
+  ActionListShowWindowEntry show_window;
+  ActionListInitializeImageListEntry initialize_image_list;
+  ActionListUpdateLayoutEntry update_layout;
+  ActionListGetDeviceContextEntry get_device_context;
+  ActionListReleaseDeviceContextEntry release_device_context;
+  ActionListGetDeviceCapsEntry get_device_caps;
+  ActionListCreateImageListEntry create_image_list;
 };
 
 using ActionListRebuildRecordsEntry = std::uint32_t(__cdecl*)() noexcept;
@@ -134,6 +167,9 @@ struct ActionListSelectionDependencies {
 
 ActionListDependencies& action_list_dependencies() noexcept;
 void reset_action_list_dependencies() noexcept;
+ActionListInitializationDependencies&
+action_list_initialization_dependencies() noexcept;
+void reset_action_list_initialization_dependencies() noexcept;
 ActionListUpdateDependencies& action_list_update_dependencies() noexcept;
 void reset_action_list_update_dependencies() noexcept;
 ActionListConstructionDependencies&
@@ -152,6 +188,22 @@ void set_selected_action_list_index_4b7504(std::uint32_t index) noexcept;
 // Native function 0x0047993A. Ask the secondary/action panel to execute its
 // command-one handler by posting WM_COMMAND(1, 0).
 void __cdecl send_action_panel_command_47993a() noexcept;
+
+// Native function 0x004623A6. Center the supplied window over a visible,
+// non-iconic anchor, otherwise over the primary work area. Always clamp the
+// result against the work area before moving without changing size or Z-order.
+void __cdecl center_action_window_4623a6(void* window, void* anchor) noexcept;
+
+// Native function 0x0046436D. Create a one-pixel-wide image list whose height
+// is nine logical pixels scaled by the action window's vertical DPI, then send
+// it to the action control through message 0x1003 with wparam one.
+void __fastcall initialize_action_image_list_46436d(void* object, void*) noexcept;
+
+// Native function 0x0047A3CC. Initialize the action list from the mode-selected
+// table, map every layout value to its native label/style, publish each record
+// through message 0x101B, hide the two mode-dependent controls when disabled,
+// install the DPI-scaled image list and reconcile the final panel layout.
+void __fastcall initialize_action_panel_content_47a3cc(void* object, void*) noexcept;
 
 // Native function 0x00463F9C. Query the action identity associated with an
 // index through RichEdit message 0x1005. The request block begins with three

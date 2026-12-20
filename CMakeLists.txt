@@ -952,6 +952,10 @@ if(BUILD_TESTING)
   add_executable(action_list_probe tests/support/action_list_probe.cpp)
   target_link_libraries(action_list_probe PRIVATE caocao_core)
 
+  add_executable(native_action_initialization_probe
+    tests/support/native_action_initialization_probe.cpp)
+  target_link_libraries(native_action_initialization_probe PRIVATE caocao_core)
+
   add_executable(native_action_lookup_probe
     tests/support/native_action_lookup_probe.cpp)
   target_link_libraries(native_action_lookup_probe PRIVATE caocao_core)

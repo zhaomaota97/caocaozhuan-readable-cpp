@@ -13,6 +13,7 @@
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
+#include <caocao/native/window_control_helpers.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <cstddef>
@@ -25,6 +26,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <commctrl.h>
 
 namespace caocao::native {
 namespace {
@@ -100,6 +102,54 @@ std::uint8_t __cdecl default_mode_is_three() noexcept {
   return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
 }
 
+std::uint8_t __cdecl default_initialization_mode() noexcept {
+  return default_mode_is_three();
+}
+
+void* __stdcall default_get_dialog_item(
+    void* dialog, std::int32_t identifier) noexcept {
+  return ::GetDlgItem(static_cast<HWND>(dialog), identifier);
+}
+
+void __cdecl default_set_session_end(
+    void* window, std::int32_t ending) noexcept {
+  set_window_session_end_41b8cf(window, ending);
+}
+
+void __cdecl default_center_windows(void* window, void* anchor) noexcept {
+  center_action_window_4623a6(window, anchor);
+}
+
+void __fastcall default_initialize_image_list(void* object, void*) noexcept {
+  initialize_action_image_list_46436d(object, nullptr);
+}
+
+void __fastcall default_update_action_layout(void* object, void*) noexcept {
+  update_action_panel_layout_479d12(object, nullptr);
+}
+
+void* __stdcall default_create_image_list(
+    std::int32_t width, std::int32_t height, std::uint32_t flags,
+    std::int32_t initial, std::int32_t grow) noexcept {
+  return ::ImageList_Create(width, height, static_cast<UINT>(flags), initial,
+                            grow);
+}
+
+void* __stdcall default_get_device_context(void* window) noexcept {
+  return ::GetDC(static_cast<HWND>(window));
+}
+
+std::int32_t __stdcall default_release_device_context(
+    void* window, void* device_context) noexcept {
+  return ::ReleaseDC(static_cast<HWND>(window),
+                     static_cast<HDC>(device_context));
+}
+
+std::int32_t __stdcall default_get_device_caps(
+    void* device_context, std::int32_t index) noexcept {
+  return ::GetDeviceCaps(static_cast<HDC>(device_context), index);
+}
+
 std::uint32_t __cdecl default_allocate_heap_block(
     std::uint32_t size) noexcept {
   return allocate_heap_block_480fe0(size);
@@ -158,6 +208,26 @@ constexpr ActionListDependencies kDefaultDependencies = {
 };
 
 ActionListDependencies dependencies = kDefaultDependencies;
+
+constexpr ActionListInitializationDependencies
+    kDefaultInitializationDependencies = {
+        &default_get_dialog_item,
+        &default_initialization_mode,
+        &default_set_session_end,
+        &default_center_windows,
+        &default_layout_width,
+        &default_send_command,
+        &default_show_window,
+        &default_initialize_image_list,
+        &default_update_action_layout,
+        &default_get_device_context,
+        &default_release_device_context,
+        &default_get_device_caps,
+        &default_create_image_list,
+};
+
+ActionListInitializationDependencies initialization_dependencies =
+    kDefaultInitializationDependencies;
 
 constexpr ActionListSelectionDependencies kDefaultSelectionDependencies = {
     &query_action_identity_463f9c,
@@ -293,6 +363,15 @@ ActionListDependencies& action_list_dependencies() noexcept {
 
 void reset_action_list_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+ActionListInitializationDependencies&
+action_list_initialization_dependencies() noexcept {
+  return initialization_dependencies;
+}
+
+void reset_action_list_initialization_dependencies() noexcept {
+  initialization_dependencies = kDefaultInitializationDependencies;
 }
 
 ActionListUpdateDependencies& action_list_update_dependencies() noexcept {
@@ -488,6 +567,158 @@ void __fastcall relayout_action_panel_4640cd(
     message_total += static_cast<std::uint32_t>(difference);
   }
   (void)hooks.show_window(native_window, 5);
+}
+
+void __cdecl center_action_window_4623a6(
+    void* window, void* anchor) noexcept {
+  ActionListRectangle window_rectangle{};
+  (void)get_window_geometry_rectangle_entry()(window, &window_rectangle);
+
+  ActionListRectangle anchor_rectangle{};
+  if (get_is_window_visible_entry()(anchor) != 0 &&
+      get_is_iconic_entry()(anchor) == 0) {
+    (void)get_window_geometry_rectangle_entry()(anchor, &anchor_rectangle);
+  } else {
+    (void)get_system_parameters_info_entry()(
+        0x30U, 0U, &anchor_rectangle, 0U);
+  }
+
+  const auto window_width = static_cast<std::int64_t>(window_rectangle.right) -
+                            window_rectangle.left;
+  const auto window_height = static_cast<std::int64_t>(window_rectangle.bottom) -
+                             window_rectangle.top;
+  auto x = static_cast<std::int32_t>(
+      (static_cast<std::int64_t>(anchor_rectangle.right) +
+       anchor_rectangle.left - window_width) /
+      2);
+  auto y = static_cast<std::int32_t>(
+      (static_cast<std::int64_t>(anchor_rectangle.bottom) +
+       anchor_rectangle.top - window_height) /
+      2);
+
+  (void)get_system_parameters_info_entry()(
+      0x30U, 0U, &anchor_rectangle, 0U);
+  if (x < anchor_rectangle.left) x = anchor_rectangle.left;
+  if (y < anchor_rectangle.top) y = anchor_rectangle.top;
+  if (static_cast<std::int64_t>(x) + window_width > anchor_rectangle.right) {
+    x = static_cast<std::int32_t>(anchor_rectangle.right - window_width);
+  }
+  if (static_cast<std::int64_t>(y) + window_height > anchor_rectangle.bottom) {
+    y = static_cast<std::int32_t>(anchor_rectangle.bottom - window_height);
+  }
+
+  (void)get_set_window_position_entry()(
+      window, nullptr, x, y, 0, 0, 5U);
+}
+
+void __fastcall initialize_action_image_list_46436d(
+    void* object, void*) noexcept {
+  auto& hooks = action_list_initialization_dependencies();
+  std::uintptr_t window = 0;
+  std::memcpy(&window, static_cast<const std::uint8_t*>(object) + 0x10U,
+              sizeof(window));
+  auto* const native_window = reinterpret_cast<void*>(window);
+  void* const device_context = hooks.get_device_context(native_window);
+  const auto logical_height = hooks.get_device_caps(device_context, 0x5a);
+  const auto height = ::MulDiv(9, logical_height, 0x48) + 1;
+  void* const image_list = hooks.create_image_list(1, height, 0U, 0, 0);
+  (void)hooks.send_message(
+      native_window, 0x1003U, 1U,
+      static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(image_list)));
+  (void)hooks.release_device_context(native_window, device_context);
+}
+
+struct ActionColumnRecord {
+  std::uint32_t sentinel;
+  std::int32_t style;
+  std::uint32_t width;
+  const char* text;
+};
+
+struct ActionColumnMapping {
+  std::int32_t style;
+  const char* text;
+};
+
+constexpr std::array<ActionColumnMapping, 11> kActionColumnMappings{{
+    {0, "\xCE\xE4\xBD\xAB\xC3\xFB"},
+    {2, "\xB2\xBF\xB6\xD3\xCA\xF4\xD0\xD4"},
+    {1, "Lv"},
+    {1, "Exp"},
+    {2, "HP"},
+    {2, "MP"},
+    {1, "\xB9\xA5\xBB\xF7"},
+    {1, "\xBE\xAB\xC9\xF1"},
+    {1, "\xB7\xC0\xD3\xF9"},
+    {1, "\xB1\xAC\xB7\xA2"},
+    {1, "\xCA\xBF\xC6\xF8"},
+}};
+
+void __fastcall initialize_action_panel_content_47a3cc(
+    void* object, void*) noexcept {
+  auto& hooks = action_list_initialization_dependencies();
+  const auto mode = static_cast<std::uint32_t>(hooks.query_mode());
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x54U,
+              &mode, sizeof(mode));
+
+  std::uintptr_t dialog = 0;
+  std::uintptr_t action_window = 0;
+  std::uintptr_t anchor_window = 0;
+  std::memcpy(&dialog, static_cast<const std::uint8_t*>(object) + 0x0cU,
+              sizeof(dialog));
+  std::memcpy(&action_window, static_cast<const std::uint8_t*>(object) + 0x10U,
+              sizeof(action_window));
+  std::memcpy(&anchor_window, static_cast<const std::uint8_t*>(object) + 0x50U,
+              sizeof(anchor_window));
+
+  void* const first_control = hooks.get_dialog_item(
+      reinterpret_cast<void*>(dialog), 0x409);
+  hooks.set_session_end(first_control, 1);
+  const std::uint32_t enabled = 1U;
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x58U,
+              &enabled, sizeof(enabled));
+
+  hooks.center_windows(reinterpret_cast<void*>(dialog),
+                       reinterpret_cast<void*>(anchor_window));
+
+  const auto count = static_cast<std::uint8_t*>(object)[0x14U];
+  std::uint32_t values_pointer = 0;
+  std::memcpy(&values_pointer,
+              static_cast<const std::uint8_t*>(object) + 0x18U,
+              sizeof(values_pointer));
+  const auto* const values = reinterpret_cast<const std::uint32_t*>(
+      static_cast<std::uintptr_t>(values_pointer));
+
+  std::array<char, 16> text{};
+  std::int32_t style = 0;
+  for (std::uint32_t index = 0; index < count; ++index) {
+    const auto width = hooks.layout_width(object, nullptr, index);
+    std::uint32_t value = 0;
+    std::memcpy(&value, values + index, sizeof(value));
+    if (value < kActionColumnMappings.size()) {
+      const auto& mapping = kActionColumnMappings[value];
+      (void)copy_c_string_481190(
+          reinterpret_cast<std::uint8_t*>(text.data()),
+          reinterpret_cast<const std::uint8_t*>(mapping.text));
+      style = mapping.style;
+    }
+    ActionColumnRecord record{
+        0x0fU, style, width, text.data()};
+    (void)hooks.send_message(
+        reinterpret_cast<void*>(action_window), 0x101bU, index,
+        static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(&record)));
+  }
+
+  if (mode == 0U) {
+    void* const first = hooks.get_dialog_item(
+        reinterpret_cast<void*>(dialog), 0x409);
+    (void)hooks.show_window(first, 0);
+    void* const second = hooks.get_dialog_item(
+        reinterpret_cast<void*>(dialog), 0x413);
+    (void)hooks.show_window(second, 0);
+  }
+  hooks.initialize_image_list(object, nullptr);
+  hooks.update_layout(object, nullptr);
 }
 
 void __fastcall update_action_panel_layout_479d12(

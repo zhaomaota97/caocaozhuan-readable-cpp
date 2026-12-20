@@ -2353,3 +2353,26 @@ python tools\run_native_action_layout_differential.py `
 
 The suite passes all twenty-seven snapshots with output SHA-256
 `e48b404c3e959ec89a00ad30cc7f0b9e396fd54b12cd335c9d7da239318d2343`.
+
+The action-initialization suite verifies `0x004623A6`, `0x0046436D` and
+`0x0047A3CC`. Native execution replaces only the window placement, drawing,
+control lookup, DPI and message imports plus the already verified mode,
+session-end and final-layout boundaries. The original centering arithmetic,
+work-area clamps, `MulDiv` image-list sizing, action-column switch, GBK string
+copies, per-item width reads, `0x101B` message layout, conditional hide order
+and final initialization order remain in the shipped binary. Eleven snapshots
+cover visible, hidden and iconic anchors, top-left and bottom-right clamping,
+72/96/120-DPI image lists, all eleven column mappings in both mode branches,
+an empty action list and an unknown value retaining the preceding column data.
+Run it with:
+
+```powershell
+python tools\run_native_action_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_action_initialization_probe.exe `
+  --output verification\native-action-initialization.json
+```
+
+The suite passes all eleven snapshots with output SHA-256
+`5b04c0ee7356666aaf80a02aebf73b42d2ab44aa78c6bfd6c0e9b7cc1e51e00a`.

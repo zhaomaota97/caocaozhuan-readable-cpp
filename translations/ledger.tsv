@@ -1404,3 +1404,6 @@ address	state	source	behaviour
 0x0041C3C0	differential-verified	src/native/window_control_helpers.cpp	Send message 0x1004 with zero wparam and lparam to the window pointer stored at receiver offset 0x10
 0x0041C430	differential-verified	src/native/window_control_helpers.cpp	Send message 0x101D and the unmodified 32-bit wparam to the window pointer stored at receiver offset 0x10
 0x0041C4B0	differential-verified	src/native/window_control_helpers.cpp	Call EndDialog with the receiver's window pointer at offset 0x04 and result -1
+0x004623A6	differential-verified	src/native/action_list.cpp	Center a window over a visible non-iconic anchor or the primary work area, clamp both axes against the work area, and move without changing size or Z-order
+0x0046436D	differential-verified	src/native/action_list.cpp	Create a one-by-one logical image list using nine logical pixels scaled by vertical DPI, attach it through message 0x1003 with wparam one, and release the action window DC
+0x0047A3CC	differential-verified	src/native/action_list.cpp	Initialize mode and selector state, center the dialog, publish all mapped action-column labels and styles through message 0x101B, conditionally hide controls 0x409 and 0x413, install the image list and reconcile the final layout
