@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-layer-presentation",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4f4aea4b28e1d469deef8ab87306d8b66c5e5e3904424aa7978ee2d32382c1d6",
+  "vectorCount": 13,
+  "outputSha256": "e780dc2837cd8c4ef680dcf7b4c7bec39a66f2d8d60de01e7d80c5a13fa32b0a",
+  "functions": [
+    "0x0040205E",
+    "0x0040208B",
+    "0x00402221"
+  ]
+}

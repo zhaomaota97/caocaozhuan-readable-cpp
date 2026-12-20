@@ -2864,3 +2864,23 @@ python tools\run_scene_group_record_addition_differential.py `
 
 The suite passes all fourteen snapshots with output SHA-256
 `100295a93848f0d11c6ea6f368247eae68dac447b1b06f54f3989ff49422d885`.
+
+The scene-layer presentation suite executes the original `0x0040205E`,
+`0x0040208B` and `0x00402221` bodies while replacing fixed-sound, surface-state,
+frame, draw and capture dependencies. Thirteen vectors compare the full
+`0xFE0`-byte scene buffer, move-all return dword and exact ordered dependency
+trace. Coverage includes zero and `0xFF` sound bytes, low-byte capture indexes,
+signed geometry, empty and populated scenes, layer-zero movement, capture-only
+mode, X/Y and flag descriptor changes, descending record order, collision
+filtering and wrapped coordinate addition:
+
+```powershell
+python tools\run_scene_layer_presentation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_layer_presentation_probe.exe `
+  --output verification\scene-layer-presentation.json
+```
+
+The suite passes all thirteen snapshots with output SHA-256
+`e780dc2837cd8c4ef680dcf7b4c7bec39a66f2d8d60de01e7d80c5a13fa32b0a`.

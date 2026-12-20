@@ -10,6 +10,9 @@
 | `0x004014F8` | Destroy existing scene members, preserve output/limit, open and decode the low-byte resource index with a temporary native record, apply unsigned stride division and wrapped allocation counters, ignore close/layout results and destroy the record exactly once on success or open failure | `load_scene_resource_4014f8` | `differential-verified` |
 | `0x00401C88` | Scan the low-byte requested ID list until `0xFF`, resolve each 16-bit record coordinate through the native ID table, convert it to a tile origin, add `0x18` to both signed coordinates, reject points outside the exclusive screen bounds with short-circuited extent queries, compact accepted entries and stop at exactly `0x74` total records before appending through `0x004019A4` | `add_scene_group_records_401c88` | `differential-verified` |
 | `0x00401E3C` | Pass one stack argument by address to `0x00401C88`, consuming its low byte as the ID and returning the low byte produced by record insertion | `add_single_scene_group_record_401e3c` | `differential-verified` |
+| `0x0040205E` | Stop fixed sound object `0x004B69B0`, then restart it with flag one at the zero-extended scene byte `+0x10` plus `0x64` | `update_scene_sound_40205e` | `differential-verified` |
+| `0x0040208B` | Select surface state zero, establish the move-all dword from layer zero, the selected descriptor flag or changed descriptor X/Y, frame once, process records in descending byte order, draw only when capture-only is zero, filter by collision unless moving all, apply wrapped descriptor-relative positions when moving all, release the frame and return the move-all dword | `present_scene_layer_40208b` | `differential-verified` |
+| `0x00402221` | Capture one record selected by the low-byte index from its translated X/Y tail, scene width/height and indexed allocation pointer | `capture_scene_record_402221` | `differential-verified` |
 | `0x004096A0` | Query `GetDeviceCaps` capability 12 and create/delete a temporary `DISPLAY` DC only when the caller supplied no DC, without adding a failure check | `display_bit_depth_4096a0` | `differential-verified` |
 | `0x0040971D` | Destroy the prior surface, load resource type `2` by the low `16` bits of the identifier, lock the data into both pointer fields, then add the fixed header and format-selected palette size to the bits pointer | `load_bitmap_resource_40971d` | `differential-verified` |
 | `0x0040979D` | Destroy the prior surface, allocate and initialize the native `0x428`-byte eight-bit DIB header and 256-entry palette, copy source rows, and clear both allocations on failure | `initialize_raw_surface_40979d` | `differential-verified` |
@@ -2000,3 +2003,13 @@ exclusive width/height bounds, rejected-entry compaction, immediate termination
 at exactly `0x74` total records, continuation when the total would be `0x75`,
 low-byte request-count truncation and wrapper ID truncation. Output SHA-256 is
 `100295a93848f0d11c6ea6f368247eae68dac447b1b06f54f3989ff49422d885`.
+
+The scene layer presentation path adds three differential-verified functions.
+`0x0040205E` preserves fixed-sound stop/restart arguments. `0x0040208B`
+preserves surface selection, move-all short-circuiting, descending record order,
+collision filtering, capture-only suppression, wrapped descriptor-relative
+positions and frame lifetime. `0x00402221` preserves the low-byte record index,
+translated position, scene dimensions and allocation pointer for capture.
+Thirteen native snapshots compare the complete scene buffer, return dword and
+ordered dependency trace with output SHA-256
+`e780dc2837cd8c4ef680dcf7b4c7bec39a66f2d8d60de01e7d80c5a13fa32b0a`.

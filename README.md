@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred ninety-four of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,341
+One thousand six hundred ninety-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,338
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -114,6 +114,16 @@ height bounds, rejected-record compaction, the exact `0x74` total-record stop,
 the non-matching `0x75` case, low-byte count truncation and wrapper ID truncation.
 Output SHA-256 is
 `100295a93848f0d11c6ea6f368247eae68dac447b1b06f54f3989ff49422d885`.
+
+The scene layer presentation path `0x0040205E`, `0x0040208B` and `0x00402221`
+is differential-verified with thirteen snapshots. The suite compares the full
+scene buffer, move-all return dword, fixed-sound arguments, surface-state
+selection, frame begin/end order, draw/capture geometry and pixel allocation.
+Coverage includes zero and `0xFF` sound bytes, low-byte record indexing, signed
+dimensions and positions, empty scenes, layer-zero movement, capture-only mode,
+X/Y and flag-driven layer changes, descending record order, collision-filtered
+drawing and wrapped coordinate addition. Output SHA-256 is
+`e780dc2837cd8c4ef680dcf7b4c7bec39a66f2d8d60de01e7d80c5a13fa32b0a`.
 
 The scene and registry destructor wrappers `0x0040133E` and `0x00403650` are
 verified with eight native snapshots. They preserve thiscall receivers, the
