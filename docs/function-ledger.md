@@ -634,6 +634,10 @@
 | `0x0042B2A1` | Destroy all secondary class entries in reverse order through the empty `0x0042B510` | `destroy_secondary_class_entries_42b2a1` | `differential-verified` |
 | `0x0045AA5C` | Resolve a bounded unit identity, require configuration type two, optionally prepare commands zero through six, write an action slot or mask change or apply an axis score cap, then refresh and publish the selected action index | `apply_action_command_45aa5c` | `differential-verified` |
 | `0x0045ADE5` | Traverse a byte-coordinate rectangle with X varying fastest, resolve each configured occupied unit, match action-state groups zero through six, and apply the command to every match with preparation enabled | `scan_action_command_area_45ade5` | `differential-verified` |
+| `0x0042B6B2` | Present six-frame LOGO resource 6 in sequence 1,2, draw at `(0,0x28)` with size `0x280x400`, poll loop byte `0x00497A70`, then queue scene three | `present_startup_logo_42b6b2` | `differential-verified` |
+| `0x0042BC5F` | Present scene-one LOGO resource 12 in sequence 3,2, draw the full `0x280x1E0` image and queue scene one after prepare and finish calls | `present_scene_logo_42bc5f` | `differential-verified` |
+| `0x0042BD60` | Present title LOGO resource zero plus three icon slots, draw the title and icon-query-selected slots at `x = 0xBC + index * 100` | `present_startup_title_42bd60` | `differential-verified` |
+| `0x0042B95E` | Execute the fixed startup sequence through buffer allocation, scene-one logo, startup audio and title, preserving the wrapped window height and returning one | `initialize_startup_scene_42b95e` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,

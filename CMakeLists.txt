@@ -37,6 +37,7 @@ add_library(caocao_core
   src/native/static_lifecycle_sequences.cpp
   src/native/fixed_receiver_wrappers.cpp
   src/native/startup_resource_helpers.cpp
+  src/native/startup_scene_sequences.cpp
   src/native/small_passthrough_wrappers.cpp
   src/native/small_forwarder_variants.cpp
   src/native/micro_wrappers.cpp
@@ -887,6 +888,18 @@ if(BUILD_TESTING)
   add_executable(startup_resource_helpers_probe
     tests/support/startup_resource_helpers_probe.cpp)
   target_link_libraries(startup_resource_helpers_probe PRIVATE caocao_core)
+
+  add_executable(startup_scene_sequences_test
+    tests/startup_scene_sequences_test.cpp)
+  target_link_libraries(startup_scene_sequences_test PRIVATE caocao_core)
+  target_compile_definitions(startup_scene_sequences_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_scene_sequences
+    COMMAND startup_scene_sequences_test)
+
+  add_executable(startup_scene_sequences_probe
+    tests/support/startup_scene_sequences_probe.cpp)
+  target_link_libraries(startup_scene_sequences_probe PRIVATE caocao_core)
 
   add_executable(small_passthrough_wrappers_test
     tests/small_passthrough_wrappers_test.cpp)

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "startup-scene-sequences",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "615de53d1dcc144a4379f0fed55ae866d25f58e5f69ed08c3a3eb9814ac5c222",
+  "vectorCount": 15,
+  "outputSha256": "80dd95791b181b2c1dab935f89ca5202c70f366b8e6bd406e5c54928c939dbae",
+  "functions": [
+    "0x0042B6B2",
+    "0x0042BC5F",
+    "0x0042BD60",
+    "0x0042B95E"
+  ]
+}
