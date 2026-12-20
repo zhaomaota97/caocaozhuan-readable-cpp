@@ -609,6 +609,13 @@ surface-handle detachment before destruction, 32-bit `0x30`-stride wrapping,
 nested indexed cursor rebasing, and both two-byte packing orders. The suite now
 contains 2,292 differential snapshots.
 
+The control-wrapper batch adds `0x00416DFA`, `0x00418AE0`, `0x0042F810`,
+`0x0042FA70` and `0x004430B0` with eight native snapshots. It verifies the
+mode-three flag clear, the complete `0x00486628` control-window constructor,
+five- and seven-argument constructor forwarding, and the two offset identity
+calls with the final `0x0000FFFF` dword store. The suite now contains 2,300
+differential snapshots.
+
 `0x00413EE2` adds two low- and high-depth snapshots for the native palette
 cleanup wrapper. It verifies the release-first order, the mode-one fade call and
 the fixed return value of one.

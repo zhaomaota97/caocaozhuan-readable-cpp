@@ -475,6 +475,11 @@
 | `0x0040FB78` | Read the nested indexed word, clear offset `0x08` and rebase offset `0x0C` from nested pointer offset `0x20` | `reset_nested_u32_cursor_40fb78` | `differential-verified` |
 | `0x0040FCE2` | Consume two bytes through `0x0040FCB1` and return the first in the low byte and the second in the high byte | `consume_packed_word_40fce2` | `differential-verified` |
 | `0x0040FD9B` | Read bytes at index plus one and index through `0x0040FD82`, returning high-byte-first 16-bit packing | `read_packed_adjacent_bytes_40fd9b` | `differential-verified` |
+| `0x00416DFA` | Clear global dword `0x004B3D10` only when mode byte `0x004AC63C` equals three, then return one | `clear_flag_in_mode_three_and_return_one_416dfa` | `differential-verified` |
+| `0x00418AE0` | Initialize the nested `0x00410910` field block, clear offsets `0x18` through `0x2C`, install vtable `0x00486628` and return the receiver | `initialize_control_window_418ae0` | `differential-verified` |
+| `0x0042F810` | Forward five arguments to the verified six-field initializer `0x0042F840` and return the receiver | `initialize_six_fields_42f810` | `differential-verified` |
+| `0x0042FA70` | Forward seven arguments to the verified rectangle initializer `0x0042FAB0` and return the receiver | `initialize_rectangle_42fa70` | `differential-verified` |
+| `0x004430B0` | Invoke the identity helper on receiver offsets `0x06` and `0x09`, store dword `0x0000FFFF` at offset zero and return the receiver | `initialize_identity_object_4430b0` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -531,7 +536,7 @@ Every row compares the complete `0x40`-byte object, return value
 and ordered Win32 API event sequence, including deterministic message-pump
 callbacks through `PeekMessageA`.
 
-Ninety-five small native entry points in `src/native/trivial_calls.cpp` have
+One hundred small native entry points in the trivial-call group have
 passed the `verification/native-trivial-calls.json` oracle suite. It exercises
 both thiscall and cdecl wrappers, including one-, two- and three-argument
 forms, callee stack cleanup, void and 32-bit constants, and the observable

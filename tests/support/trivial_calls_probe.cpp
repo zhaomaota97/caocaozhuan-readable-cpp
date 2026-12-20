@@ -543,6 +543,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x004143A4: return {address, kU32, constant_4143a4()};
     case 0x004143AE: return {address, kU32,
         select_zero_action_and_return_seven_4143ae()};
+    case 0x00416DFA: return {address, kU32,
+        clear_flag_in_mode_three_and_return_one_416dfa()};
     case 0x0041947E: return {address, kU32, constant_41947e()};
     case 0x0041C3B0: return {address, kU8, constant_41c3b0()};
     case 0x004758A0: return {address, kU32, ignored_return_4758a0(
@@ -1244,6 +1246,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           self, vector.argument0, vector.argument1, vector.argument2,
           vector.argument3, vector.argument4);
       return {address, kVoid, 0};
+    case 0x0042F810: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_six_fields_42f810(
+            self, vector.argument0, vector.argument1, vector.argument2,
+            vector.argument3, vector.argument4)), self)};
     case 0x0047F905:
       unpack_nibbles_47f905(
           vector.argument0, vector.argument1,
@@ -1719,6 +1725,11 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           vector.argument3, vector.argument4, vector.argument5,
           vector.argument6);
       return {address, kVoid, 0};
+    case 0x0042FA70: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_rectangle_42fa70(
+            self, vector.argument0, vector.argument1, vector.argument2,
+            vector.argument3, vector.argument4, vector.argument5,
+            vector.argument6)), self)};
     case 0x0040B830: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_seven_dwords_40b830(self)),
         self)};
@@ -1730,6 +1741,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040FB78:
       reset_nested_u32_cursor_40fb78(self, nullptr);
       return {address, kVoid, 0};
+    case 0x00418AE0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_control_window_418ae0(
+            self)), self)};
+    case 0x004430B0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_identity_object_4430b0(
+            self)), self)};
     case 0x00432AA1: return {address, kU8,
         find_stride_twelve_entry_432aa1(self, vector.argument0)};
     case 0x0040D9EE: return {address, kU32,
@@ -2181,6 +2198,10 @@ int main(int argc, char** argv) {
       caocao::native::set_callback_480580(&callback_480580);
     }
     if (vector.address == 0x00403380U) callback_count_403380 = 0;
+    if (vector.address == 0x00416DFAU) {
+      caocao::native::set_differential_global_value(
+          0x004ac63cU, vector.argument0);
+    }
     const Row row = invoke(vector, object, argument_pointers);
     if (vector.address == 0x00462650U) {
       std::memset(object.data(), 0, 8);
@@ -2321,6 +2342,10 @@ int main(int argc, char** argv) {
     for (const std::uint8_t value :
          globals.fixed_text_layout_state_492f38) {
       std::cout << std::setw(2) << static_cast<unsigned>(value);
+    }
+    if (vector.address == 0x00416DFAU) {
+      std::cout << std::setw(8)
+                << caocao::native::flag_word_4b3d10();
     }
     if (vector.address == 0x00427B5CU) {
       for (const std::int16_t value :

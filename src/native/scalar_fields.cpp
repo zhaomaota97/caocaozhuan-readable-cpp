@@ -1219,6 +1219,15 @@ void initialize_rectangle_42fab0(
   store_u8(object, 0x15, seventh);
 }
 
+void* initialize_rectangle_42fa70(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t fourth, std::uint32_t fifth,
+    std::uint32_t sixth, std::uint32_t seventh) noexcept {
+  initialize_rectangle_42fab0(object, first, second, third, fourth, fifth,
+                              sixth, seventh);
+  return object;
+}
+
 void* initialize_seven_dwords_40b830(void* object) noexcept {
   for (std::uint32_t index = 0; index < 7; ++index) {
     store_u32(object, index * 4U, 0);

@@ -300,6 +300,10 @@ void initialize_rectangle_42fab0(
     void* object, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth, std::uint32_t fifth,
     std::uint32_t sixth, std::uint32_t seventh) noexcept;
+void* initialize_rectangle_42fa70(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t fourth, std::uint32_t fifth,
+    std::uint32_t sixth, std::uint32_t seventh) noexcept;
 
 void* initialize_seven_dwords_40b830(void* object) noexcept;
 std::uint8_t find_stride_twelve_entry_432aa1(

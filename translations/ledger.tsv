@@ -1239,3 +1239,8 @@ address	state	source	behaviour
 0x0040FB78	differential-verified	src/native/trivial_calls.cpp	Reset sequence state and rebase the output cursor from a nested indexed word
 0x0040FCE2	differential-verified	src/native/trivial_calls.cpp	Consume two bytes and return their low-byte-first packed word
 0x0040FD9B	differential-verified	src/native/trivial_calls.cpp	Read two adjacent bytes and return their high-byte-first packed word
+0x00416DFA	differential-verified	src/native/trivial_calls.cpp	Clear global 4B3D10 in mode byte three and always return one
+0x00418AE0	differential-verified	src/native/native_object.cpp	Construct the control-window object, clear fields and install its vtable
+0x0042F810	differential-verified	src/native/exact_helpers.cpp	Forward five arguments to the six-field initializer and return the object
+0x0042FA70	differential-verified	src/native/scalar_fields.cpp	Forward seven arguments to the rectangle initializer and return the object
+0x004430B0	differential-verified	src/native/exact_helpers.cpp	Store the low-word sentinel after identity calls on offsets six and nine

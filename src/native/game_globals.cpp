@@ -223,6 +223,7 @@ std::uint32_t global_4bd000 = 0;
 std::uint32_t global_4bd018 = 0;
 std::uint32_t global_4bd020 = 0;
 std::uint32_t global_4bd760 = 0;
+std::uint32_t global_4b3d10 = 0;
 
 struct BuiltInCodePage {
   std::uint32_t code_page;
@@ -3605,6 +3606,7 @@ void set_differential_global_value(std::uint32_t address,
     case 0x004bccd0U: global_4bccd0 = value; break;
     case 0x004bd004U: global_4bd004 = value; break;
     case 0x004bd044U: global_4bd044 = value; break;
+    case 0x004b3d10U: set_flag_word_4b3d10(value); break;
     case 0x004bc010U: global_4bc010 = static_cast<std::uintptr_t>(value); break;
     case 0x004bc014U: global_4bc014 = static_cast<std::uintptr_t>(value); break;
     case 0x004bc018U: global_4bc018 = value; break;
@@ -3652,6 +3654,12 @@ std::uint32_t map_resource_selection_48baec() noexcept {
 
 void set_map_resource_selection_48baec(std::uint32_t value) noexcept {
   global_48baec = value;
+}
+
+std::uint32_t flag_word_4b3d10() noexcept { return global_4b3d10; }
+
+void set_flag_word_4b3d10(std::uint32_t value) noexcept {
+  global_4b3d10 = value;
 }
 
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {

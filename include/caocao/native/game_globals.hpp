@@ -494,6 +494,8 @@ void set_triangle_table_value_498080(std::size_t index,
 GlobalStateSnapshot global_state_snapshot() noexcept;
 std::uint32_t map_resource_selection_48baec() noexcept;
 void set_map_resource_selection_48baec(std::uint32_t value) noexcept;
+std::uint32_t flag_word_4b3d10() noexcept;
+void set_flag_word_4b3d10(std::uint32_t value) noexcept;
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept;
 
 }  // namespace caocao::native

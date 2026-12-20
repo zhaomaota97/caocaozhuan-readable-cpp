@@ -308,6 +308,22 @@ void initialize_six_fields_42f840(
   store_u32(object, 0x14, 0);
 }
 
+void* initialize_six_fields_42f810(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t fourth,
+    std::uint32_t fifth) noexcept {
+  initialize_six_fields_42f840(object, first, second, third, fourth, fifth);
+  return object;
+}
+
+void* initialize_identity_object_4430b0(void* object) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(object);
+  (void)pointer_self_45f710(bytes + 0x06U);
+  (void)pointer_self_45f710(bytes + 0x09U);
+  store_u32(object, 0x00U, 0x0000ffffU);
+  return object;
+}
+
 std::uint32_t threshold_from_remainder_468c7d(
     std::uint32_t value, std::uint32_t threshold) noexcept {
   const auto byte = static_cast<std::uint8_t>(value);

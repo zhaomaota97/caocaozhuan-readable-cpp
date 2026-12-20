@@ -53,6 +53,7 @@ CALL_SPECS = {
     0x00413EF1: (False, 0, 0, U32),
     0x004143A4: (False, 0, 0, U32),
     0x004143AE: (False, 0, 0, U32),
+    0x00416DFA: (False, 0, 0, U32),
     0x0041947E: (False, 0, 0, U32),
     0x0041C3B0: (False, 0, 0, U8),
     0x004758A0: (True, 3, 12, U32),
@@ -194,6 +195,7 @@ CALL_SPECS = {
     0x004826F0: (False, 2, 0, PTR_ARGUMENT0),
     0x0047FB4C: (False, 1, 0, U32),
     0x0042F840: (True, 5, 20, V),
+    0x0042F810: (True, 5, 20, PTR_OFFSET),
     0x0047F905: (False, 4, 0, V),
     0x0047E621: (False, 6, 0, V),
     0x00403262: (True, 0, 0, U32),
@@ -211,10 +213,13 @@ CALL_SPECS = {
     0x0045D3CC: (True, 1, 4, U32),
     0x00474A70: (True, 0, 0, PTR_OFFSET),
     0x0042FAB0: (True, 7, 28, V),
+    0x0042FA70: (True, 7, 28, PTR_OFFSET),
     0x0040B830: (True, 0, 0, PTR_OFFSET),
     0x004096F2: (True, 0, 0, U32),
     0x0040AC82: (True, 2, 8, PTR_OFFSET),
     0x0040FB78: (True, 0, 0, V),
+    0x00418AE0: (True, 0, 0, PTR_OFFSET),
+    0x004430B0: (True, 0, 0, PTR_OFFSET),
     0x00432AA1: (True, 1, 4, U8),
     0x0040D9EE: (True, 0, 0, U32),
     0x0045D7F4: (True, 0, 0, V),
@@ -1430,6 +1435,10 @@ function snapshot(vector, invokeFunction = true) {
       global.writePointer(callback);
     }
   }
+  if (vector.address === 0x416DFA) {
+    moduleBase.add(0x4AC63C - 0x400000)
+        .writeU8(vector.argument0 & 0xFF);
+  }
   const returned = invokeFunction
       ? spec[4](object, callArguments[0], callArguments[1],
                 callArguments[2], callArguments[3],
@@ -1583,6 +1592,9 @@ function snapshot(vector, invokeFunction = true) {
   for (let index = 0; index < 0x4A; index++) {
     memory += moduleBase.add(0x492F38 - 0x400000 + index).readU8()
         .toString(16).padStart(2, '0');
+  }
+  if (vector.address === 0x416DFA) {
+    memory += hex8(moduleBase.add(0x4B3D10 - 0x400000).readU32());
   }
   if (vector.address === 0x427B5C) {
     for (let index = 0; index < 10000; index++) {

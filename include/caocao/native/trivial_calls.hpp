@@ -84,6 +84,7 @@ std::uint32_t constant_4108fb(const void* object) noexcept;
 std::uint32_t constant_413ef1() noexcept;
 std::uint32_t constant_4143a4() noexcept;
 std::uint32_t select_zero_action_and_return_seven_4143ae() noexcept;
+std::uint32_t clear_flag_in_mode_three_and_return_one_416dfa() noexcept;
 std::uint32_t constant_41947e() noexcept;
 std::uint8_t constant_41c3b0() noexcept;
 std::uint32_t ignored_return_4758a0(const void* object, std::uint32_t argument0,

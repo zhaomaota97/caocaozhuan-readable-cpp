@@ -193,6 +193,12 @@ std::uint32_t select_zero_action_and_return_seven_4143ae() noexcept {
   (void)set_dialog_action_word_42c858(0);
   return 7;
 }
+std::uint32_t clear_flag_in_mode_three_and_return_one_416dfa() noexcept {
+  if (global_byte_4ac63c_equals_3_40b922()) {
+    set_flag_word_4b3d10(0U);
+  }
+  return 1U;
+}
 std::uint32_t constant_41947e() noexcept { return 1; }
 std::uint8_t constant_41c3b0() noexcept { return 5; }
 

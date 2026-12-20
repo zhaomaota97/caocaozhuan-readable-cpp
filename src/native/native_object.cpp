@@ -17,6 +17,7 @@ constexpr std::uint32_t kTextLayoutVtable = 0x00486528U;
 constexpr std::uint32_t kTextBaseVtable = 0x004864d0U;
 constexpr std::uint32_t kTextSubobjectVtable = 0x004865e0U;
 constexpr std::uint32_t kTextCompositeVtable = 0x004865b8U;
+constexpr std::uint32_t kControlWindowVtable = 0x00486628U;
 constexpr std::uint32_t kTextWindowBaseVtable = 0x00486480U;
 constexpr std::uint32_t kTextWindowVtable = 0x004864a8U;
 constexpr std::uint32_t kTextLayout472940Vtable = 0x00486f90U;
@@ -141,6 +142,16 @@ void* initialize_text_composite_40e3e0(void* object) noexcept {
   initialize_vtable_40e3a0(object);
   initialize_text_subobject_40e410(static_cast<std::uint8_t*>(object) + 0x0c);
   store_u32(object, 0x00, kTextCompositeVtable);
+  return object;
+}
+
+void* initialize_control_window_418ae0(void* object) noexcept {
+  (void)initialize_fields_410910(
+      static_cast<std::uint8_t*>(object) + 0x04U);
+  for (std::size_t offset = 0x18U; offset <= 0x2cU; offset += 4U) {
+    store_u32(object, offset, 0U);
+  }
+  store_u32(object, 0x00U, kControlWindowVtable);
   return object;
 }
 
