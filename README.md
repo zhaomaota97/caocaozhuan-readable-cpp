@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred seventy-seven of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,358
+One thousand six hundred eighty of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,355
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -104,13 +104,15 @@ result. Output SHA-256 values are
 `71c8dd51ed6390670c2d960453f2e3e20aff17a666153f51f50dad4a5aa68413` and
 `09ae1d990d8d4a1a5611034c7181785a9ce152ffa6504da4164809e76a7e374c`.
 
-The title text path `0x0042F114`, `0x0042F190` and `0x0042F422` is
-differential-verified with sixteen snapshots over an unchanged 0x200-byte output
-buffer. The suite covers ASCII and two-byte literal copying, the 1..8 width
-parser, `%s`, `%u` and full-width `%w`, left padding, invalid-width fallback,
-the exact fixed title buffer and the native variadic stack-address forwarder.
-Output SHA-256 is
-`7766975b620767d2988e49bb07c8b40e08614bd37cddd65621e2b15719b45504`.
+The title text path `0x0042F114`, `0x0042F190`, `0x0042F422` and `0x0042F890`
+is differential-verified with twenty-two snapshots over the complete 0x200-byte
+fixed title buffer and the complete 0x134-byte title-list object. The suite
+covers ASCII and two-byte literal copying, the 1..8 width parser, `%s`, `%u` and
+full-width `%w`, left padding, invalid-width fallback, the native variadic
+stack-address forwarder, twelve-record construction, empty and multiple-string
+lists, minimum-width selection, row limiting and fixed-data copying. Output
+SHA-256 is
+`14a471254edc77a55a71a36f4f7123ab77678d120dbba4e5ab25cb4d382ffa4b`.
 
 The title menu path `0x0042F433`, `0x0042F699` and `0x0042F754` is
 differential-verified with twenty snapshots. The render pass covers default and

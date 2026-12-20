@@ -6,6 +6,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -108,6 +109,29 @@ inline bool uses_text_argument(const std::vector<std::uint8_t>& format) {
   return false;
 }
 
+inline void construct_title_records(void*) noexcept {}
+
+inline std::vector<const char*> make_string_pointers(
+    const std::vector<std::uint8_t>& bytes,
+    std::vector<std::string>& storage) {
+  storage.clear();
+  std::size_t start = 0;
+  while (start < bytes.size()) {
+    std::size_t end = start;
+    while (end < bytes.size() && bytes[end] != 0U) ++end;
+    storage.emplace_back(bytes.begin() + static_cast<std::ptrdiff_t>(start),
+                         bytes.begin() + static_cast<std::ptrdiff_t>(end));
+    if (end == bytes.size()) break;
+    start = end + 1;
+  }
+  storage.reserve(storage.size() + 1U);
+  std::vector<const char*> pointers;
+  pointers.reserve(storage.size() + 1U);
+  for (const auto& value : storage) pointers.push_back(value.c_str());
+  pointers.push_back(nullptr);
+  return pointers;
+}
+
 inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   if (vector.operation == 0x0042F114U) {
@@ -115,6 +139,31 @@ inline std::string run(const Vector& vector) {
     format_fullwidth_decimal_42f114(
         reinterpret_cast<char*>(output.data()), vector.value);
     return hex_bytes(output.data(), output.size());
+  }
+
+  if (vector.operation == 0x0042F890U) {
+    std::vector<std::string> storage;
+    auto pointers = make_string_pointers(vector.text, storage);
+    std::array<std::uint8_t, 0x134> object{};
+    title_string_list_dependencies().construct_records_481440 =
+        &construct_title_records;
+    const auto minimum_width = vector.values.empty() ? 0U : vector.values[0];
+    const auto maximum_rows = vector.values.size() < 2U ? 0U : vector.values[1];
+    initialize_title_string_list_42f890(
+        object.data(), nullptr, pointers.data(),
+        vector.format.empty() ? nullptr : vector.format.data(),
+        minimum_width, maximum_rows);
+    reset_title_string_list_dependencies();
+    std::memset(object.data() + 4U, 0, 4U);
+    const char prefix[] = {
+        'c','o','n','s','t','r','u','c','t',':',
+        '0','0','0','0','0','0','0','8',':',
+        '0','0','0','0','0','0','1','8',':',
+        '0','0','0','0','0','0','0','c',':',
+        '0','0','4','2','f','a','4','0',':',
+        '0','0','4','2','b','5','1','0',';',
+        'o','b','j','e','c','t','=','\0'};
+    return prefix + hex_bytes(object.data(), object.size());
   }
 
   if (vector.operation != 0x0042F190U &&

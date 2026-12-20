@@ -1,10 +1,13 @@
 #include <caocao/native/startup_title_text.hpp>
 
+#include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_scanning.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <array>
 #include <cstdint>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
@@ -22,7 +25,40 @@ void append_padding(char*& output, std::uint32_t count) noexcept {
   }
 }
 
+void* __fastcall construct_zero_title_record(void* object) noexcept {
+  initialize_zero_rectangle_42fa40(object, nullptr);
+  return object;
+}
+
+void __fastcall destroy_empty_title_record(void*) noexcept {}
+
+void __cdecl construct_title_records(void* object) noexcept {
+  construct_object_range_forward_481440(
+      static_cast<std::uint8_t*>(object) + 8U, 0x18U, 0xc,
+      &construct_zero_title_record, &destroy_empty_title_record);
+}
+
+constexpr TitleStringListDependencies kDefaultListDependencies = {
+    &construct_title_records,
+};
+
+TitleStringListDependencies list_dependencies = kDefaultListDependencies;
+
+void store_u32(void* object, std::size_t offset,
+               std::uint32_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
 }  // namespace
+
+TitleStringListDependencies& title_string_list_dependencies() noexcept {
+  return list_dependencies;
+}
+
+void reset_title_string_list_dependencies() noexcept {
+  list_dependencies = kDefaultListDependencies;
+}
 
 char* title_text_buffer_4b1a18() noexcept {
   return title_buffer_4b1a18.data();
@@ -102,6 +138,45 @@ void __cdecl format_title_text_42f190(
 void __cdecl forward_title_format_42f422(
     std::uint32_t first_argument, ...) noexcept {
   format_title_text_42f190(&first_argument);
+}
+
+void* __fastcall initialize_title_string_list_42f890(
+    void* object, void*, const char* const* strings,
+    const std::uint8_t* fixed_data, std::uint32_t minimum_width,
+    std::uint32_t maximum_rows) noexcept {
+  auto& access = title_string_list_dependencies();
+  auto* bytes = static_cast<std::uint8_t*>(object);
+  struct local {
+    static std::uint8_t byte_length(const char* text) noexcept {
+      std::uint8_t length = 0;
+      while (text[length] != '\0') {
+        length = static_cast<std::uint8_t>(length + 1U);
+      }
+      return length;
+    }
+  };
+
+  access.construct_records_481440(object);
+  store_u32(object, 4U, static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(strings)));
+
+  std::uint8_t count = 0;
+  std::uint8_t width = static_cast<std::uint8_t>(minimum_width);
+  while (strings[count] != nullptr) {
+    const auto length = local::byte_length(strings[count]);
+    width = length < width ? width : length;
+    count = static_cast<std::uint8_t>(count + 1U);
+  }
+  const auto row_limit = static_cast<std::uint8_t>(maximum_rows);
+  bytes[0] = count < row_limit ? count : row_limit;
+  bytes[1] = width < 9U ? static_cast<std::uint8_t>(8U) : width;
+
+  for (std::uint8_t index = 0; index < 0x0CU;
+       index = static_cast<std::uint8_t>(index + 1U)) {
+    bytes[0x128U + index] =
+        fixed_data == nullptr ? 0U : fixed_data[index];
+  }
+  return object;
 }
 
 }  // namespace caocao::native

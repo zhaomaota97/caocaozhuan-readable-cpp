@@ -10,12 +10,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'startup_title_text.tsv'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
-PROCEDURES = (0x0042F114, 0x0042F190, 0x0042F422)
+PROCEDURES = (0x0042F114, 0x0042F190, 0x0042F422, 0x0042F890)
 
 FRIDA_SOURCE = r'''
 const vectors = __VECTORS__;
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 const titleBuffer = moduleBase.add(0x4b1a18 - 0x400000);
+let currentObject = 0;
+let trace = '';
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function pointerToU32(pointer) { return ptr(pointer).toUInt32(); }
@@ -27,11 +29,46 @@ function hexBytes(pointer, length) {
   }
   return result;
 }
+function log(name, values) {
+  trace += name;
+  for (const value of (values || [])) {
+    trace += ':' + (value >>> 0).toString(16).padStart(8, '0');
+  }
+  trace += ';';
+}
 function allocateBytes(bytes) {
   const buffer = Memory.alloc(bytes.length + 1);
   buffer.writeByteArray(new Uint8Array(bytes.concat([0])));
   return buffer;
 }
+
+function allocateStringList(bytes) {
+  const data = Memory.alloc(bytes.length + 1);
+  data.writeByteArray(new Uint8Array(bytes.concat([0])));
+  const starts = [];
+  let start = 0;
+  while (start < bytes.length) {
+    let end = start;
+    while (end < bytes.length && bytes[end] !== 0) end += 1;
+    starts.push(start);
+    if (end === bytes.length) break;
+    start = end + 1;
+  }
+  const pointers = Memory.alloc((starts.length + 1) * 4);
+  for (let index = 0; index < starts.length; index += 1) {
+    pointers.add(index * 4).writeU32(
+        data.add(starts[index]).toUInt32());
+  }
+  pointers.add(starts.length * 4).writeU32(0);
+  return {data: data, pointers: pointers};
+}
+
+const constructRecords = new NativeCallback(
+    (base, stride, count, constructor, destructor) => {
+      log('construct', [base.toUInt32() - currentObject, stride, count,
+                        0x42fa40, 0x42b510]);
+    }, 'void', ['pointer', 'uint', 'int', 'pointer', 'pointer'], 'stdcall');
+Interceptor.replace(address(0x481440), constructRecords);
 
 const fullwidth = new NativeFunction(
     address(0x42f114), 'void', ['pointer', 'uint'], 'mscdecl');
@@ -39,6 +76,9 @@ const formatter = new NativeFunction(
     address(0x42f190), 'void', ['pointer'], 'mscdecl');
 const forwarder = new NativeFunction(
     address(0x42f422), 'void', ['uint', 'uint', 'uint', 'uint'], 'mscdecl');
+const initializeList = new NativeFunction(
+    address(0x42f890), 'pointer',
+    ['pointer', 'pointer', 'pointer', 'uint', 'uint'], 'thiscall');
 
 function snapshot(vector) {
   if (vector.operation === 0x42f114) {
@@ -46,6 +86,24 @@ function snapshot(vector) {
     output.writeByteArray(new Uint8Array(64));
     fullwidth(output, vector.value);
     return hexBytes(output, 64);
+  }
+
+  if (vector.operation === 0x42f890) {
+    const object = Memory.alloc(0x134);
+    object.writeByteArray(new Uint8Array(0x134));
+    currentObject = ptr(object).toUInt32();
+    trace = '';
+    const stringList = allocateStringList(vector.text);
+    const strings = stringList.pointers;
+    let fixedData = ptr(0);
+    if (vector.format.length !== 0) {
+      fixedData = Memory.alloc(vector.format.length);
+      fixedData.writeByteArray(new Uint8Array(vector.format));
+    }
+    initializeList(object, strings, fixedData,
+                   vector.values[0] >>> 0, vector.values[1] >>> 0);
+    object.add(4).writeU32(0);
+    return trace + 'object=' + hexBytes(object, 0x134);
   }
 
   const format = allocateBytes(vector.format);
