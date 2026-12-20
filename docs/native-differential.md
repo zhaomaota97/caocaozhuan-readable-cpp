@@ -2202,3 +2202,23 @@ python tools\run_bitmap_surface_cleanup_wrappers_differential.py `
 
 The suite passes all six snapshots with output SHA-256
 `ddbceb5940036f32ae827bfb6aa0005c23a5f864125f02d06707c77c43f6c04d`.
+
+The RichEdit message-helper suite verifies `0x00465392` and `0x00465453`.
+The first helper records the fixed `0x004B69B0` receiver and sound zero passed
+to the verified `0x004746AD` forced-sound entry. The second replaces only the
+`SendMessageA` import while executing the native array read, choice switch,
+message constants, signed return addition and caller cleanup in the shipped
+binary. Five snapshots cover the fixed sound call, index seven, index `-1`,
+choices zero through two, an unknown choice and signed message-return wrapping.
+Run it with:
+
+```powershell
+python tools\run_rich_edit_message_helpers_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\rich_edit_message_helpers_probe.exe `
+  --output verification\native-rich-edit-message-helpers.json
+```
+
+The suite passes all five snapshots with output SHA-256
+`ca35315623266b5c9ca47bcfb43b87aaad46d61d9813c9cfa13f0f9a62b40309`.

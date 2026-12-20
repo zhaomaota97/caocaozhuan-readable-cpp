@@ -1371,3 +1371,5 @@ address	state	source	behaviour
 0x00479BBD	differential-verified	src/native/action_dialog_lifecycle.cpp	Prepare the secondary action dialog only after 0x00479B59 succeeds and preserve the boolean result
 0x00479BD9	differential-verified	src/native/action_dialog_lifecycle.cpp	Hide the secondary action dialog then invoke the fixed session-close sequence 0x0047645E
 0x00479BF1	differential-verified	src/native/action_dialog_lifecycle.cpp	Hide popup, auxiliary and secondary windows in order, set three 0x0048BAE0 dwords to 0xFFFF and reset game status
+0x00465392	differential-verified	src/native/rich_edit_message_helpers.cpp	Play sound zero through the forced direct-sound wrapper using the fixed native sound state at 0x004B69B0
+0x00465453	differential-verified	src/native/rich_edit_message_helpers.cpp	Map a dword choice in the array at object offset 0x18 through RichEdit message 0x1011 and add the native per-choice bias

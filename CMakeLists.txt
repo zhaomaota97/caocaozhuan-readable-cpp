@@ -20,6 +20,7 @@ add_library(caocao_core
   src/native/dialog_value_sync.cpp
   src/native/action_record_count.cpp
   src/native/bitmap_surface_cleanup_wrappers.cpp
+  src/native/rich_edit_message_helpers.cpp
   src/native/action_tile_bonus.cpp
   src/native/action_record_variant.cpp
   src/native/action_availability.cpp
@@ -1072,6 +1073,16 @@ if(BUILD_TESTING)
   add_executable(bitmap_surface_cleanup_wrappers_probe
     tests/support/bitmap_surface_cleanup_wrappers_probe.cpp)
   target_link_libraries(bitmap_surface_cleanup_wrappers_probe PRIVATE caocao_core)
+
+  add_executable(rich_edit_message_helpers_test
+    tests/rich_edit_message_helpers_test.cpp)
+  target_link_libraries(rich_edit_message_helpers_test PRIVATE caocao_core)
+  add_test(NAME rich_edit_message_helpers
+    COMMAND rich_edit_message_helpers_test)
+
+  add_executable(rich_edit_message_helpers_probe
+    tests/support/rich_edit_message_helpers_probe.cpp)
+  target_link_libraries(rich_edit_message_helpers_probe PRIVATE caocao_core)
 
   add_executable(direct_sound_test tests/direct_sound_test.cpp)
   target_link_libraries(direct_sound_test PRIVATE caocao_core)

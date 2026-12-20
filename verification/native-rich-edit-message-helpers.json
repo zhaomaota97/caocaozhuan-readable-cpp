@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "rich-edit-message-helpers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "f3225991f718df00133ced5c39e59f395c666dfba084260eefedd449013fa491",
+  "vectorCount": 5,
+  "outputSha256": "ca35315623266b5c9ca47bcfb43b87aaad46d61d9813c9cfa13f0f9a62b40309",
+  "functions": [
+    "0x00465392",
+    "0x00465453"
+  ]
+}
