@@ -1,4 +1,4 @@
-case	operation	seed
+case	operation	seed	argument
 scene-storage-zero	0x004033b0	00
 scene-storage-pattern	0x004033b0	pattern
 scene-storage-a5	0x004033b0	a5
@@ -11,3 +11,8 @@ registry-state-zero	0x00403510	00
 registry-state-pattern	0x00403510	pattern
 registry-state-a5	0x00403510	a5
 registry-state-ff	0x00403510	ff
+allocation-empty	0x00401000	00	0000000000000000020000000300000000000000
+allocation-mixed	0x00401000	00	0102030400000000020000000300000000000000
+allocation-signed-stride	0x00401000	00	0102030400000000ffffffff0200000000000000
+allocation-full-tables	0x00401000	00	ffffffff00000000020000000300000000000000
+allocation-already-initialized	0x00401000	pattern	0102030400000000020000000300000000000000

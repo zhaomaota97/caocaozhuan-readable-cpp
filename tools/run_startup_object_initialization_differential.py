@@ -10,12 +10,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "startup_object_initialization.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x004033B0, 0x00401265, 0x00403510)
+PROCEDURES = (0x00401000, 0x004033B0, 0x00401265, 0x00403510)
 BUFFER_SIZE = 0xFE0
+ARGUMENT_SIZE = 0x40000
 
 FRIDA_SOURCE = r"""
 const vectors = __VECTORS__;
 const bufferSize = __BUFFER_SIZE__;
+const argumentSize = __ARGUMENT_SIZE__;
 const keepAlive = [];
 const moduleBase = Process.getModuleByName("Ekd5.exe").base;
 
@@ -61,6 +63,8 @@ function muteNativeAudioImports() {
 muteNativeAudioImports();
 
 const functions = {
+  0x401000: new NativeFunction(
+      address(0x401000), "uint", ["pointer", "pointer"], "thiscall"),
   0x4033b0: new NativeFunction(
       address(0x4033b0), "pointer", ["pointer"], "fastcall"),
   0x401265: new NativeFunction(
@@ -89,12 +93,50 @@ function encode(buffer) {
   return text;
 }
 
+function makeArgument(argument) {
+  const bytes = new Uint8Array(argumentSize);
+  for (let index = 0; index < bytes.length; index += 1)
+    bytes[index] = (index * 53 + 7) & 0xff;
+  const descriptor = argument || "";
+  for (let index = 0; index * 2 < descriptor.length; index += 1)
+    bytes[index] = parseInt(descriptor.slice(index * 2, index * 2 + 2), 16);
+  return bytes;
+}
+
+function normalizePointerSlots(buffer, base) {
+  const tables = [0x014, 0x0b4, 0x154, 0x1f4];
+  const written = new Uint8Array(bufferSize / 4);
+  for (let table = 0; table < tables.length; table += 1) {
+    const count = buffer.add(table).readU8();
+    for (let index = 0; index < count; index += 1)
+      written[tables[table] / 4 + index] = 1;
+  }
+  for (let index = 0; index < written.length; index += 1) {
+    if (!written[index]) continue;
+    const field = buffer.add(index * 4);
+    field.writeU32((field.readU32() - base) >>> 0);
+  }
+}
+
 function snapshot(vector) {
   const buffer = Memory.alloc(bufferSize);
   buffer.writeByteArray(makeSeed(vector.seed));
-  const result = functions[vector.operation](buffer);
-  const resultOffset = result.equals(buffer) ? 0 : result.sub(buffer).toUInt32();
-  return "name=" + vector.name + " result=" + hex32(resultOffset) +
+  let resultValue;
+  if (vector.operation === 0x401000) {
+    const argument = Memory.alloc(argumentSize);
+    argument.writeByteArray(makeArgument(vector.argument));
+    resultValue = functions[vector.operation](buffer, argument) >>> 0;
+    if (resultValue !== 0) {
+      const base = argument.toUInt32();
+      normalizePointerSlots(buffer, base);
+      const relativeResult = (resultValue - base) >>> 0;
+      if (relativeResult < argumentSize) resultValue = relativeResult;
+    }
+  } else {
+    const result = functions[vector.operation](buffer);
+    resultValue = result.equals(buffer) ? 0 : result.sub(buffer).toUInt32();
+  }
+  return "name=" + vector.name + " result=" + hex32(resultValue) +
       " buffer=" + encode(buffer);
 }
 
@@ -126,6 +168,7 @@ def load_vectors(path):
           "name": row["case"],
           "operation": int(row["operation"], 16),
           "seed": row["seed"],
+          "argument": row.get("argument", ""),
       })
   return vectors
 
@@ -154,7 +197,8 @@ def run_native(vectors, executable, working_directory):
 
   source = FRIDA_SOURCE.replace(
       "__VECTORS__", json.dumps(vectors, separators=(",", ":"))).replace(
-          "__BUFFER_SIZE__", hex(BUFFER_SIZE))
+          "__BUFFER_SIZE__", hex(BUFFER_SIZE)).replace(
+          "__ARGUMENT_SIZE__", hex(ARGUMENT_SIZE))
   device = frida.get_local_device()
   pid = device.spawn([str(executable)], cwd=str(working_directory),
                      stdio="pipe")
@@ -204,8 +248,13 @@ def main():
     for index, (actual, expected) in enumerate(zip(cxx_rows, native_rows)):
       if actual != expected:
         print("mismatch at row " + str(index))
-        print("C++:    " + actual[:160] + "...")
-        print("native: " + expected[:160] + "...")
+        mismatch = next((offset for offset, (left, right) in
+                         enumerate(zip(actual, expected)) if left != right),
+                        min(len(actual), len(expected)))
+        start = max(0, mismatch - 80)
+        print("character " + str(mismatch))
+        print("C++:    " + actual[start:mismatch + 160] + "...")
+        print("native: " + expected[start:mismatch + 160] + "...")
         break
     if len(cxx_rows) != len(native_rows):
       print("row count mismatch")

@@ -18,11 +18,16 @@ int main() {
   using namespace startup_object_initialization_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/startup_object_initialization.tsv");
-  if (vectors.size() != 12U) return 10;
+  if (vectors.size() != 17U) return 10;
   for (const auto& vector : vectors) {
     Buffer buffer{};
     const auto row = run(vector, buffer);
-    if (row.find("result=00000000 buffer=") == std::string::npos) return 11;
+    const bool zero_result = row.find("result=00000000 buffer=") !=
+                             std::string::npos;
+    if (vector.operation == 0x00401000U ? zero_result !=
+            (vector.name == "allocation-already-initialized") : !zero_result) {
+      return 11;
+    }
     if (vector.operation == 0x004033B0U) {
       if (load<std::uint8_t>(buffer, 0) != 0 ||
           load<std::uint32_t>(buffer, 4) != 0x32 ||
@@ -48,6 +53,14 @@ int main() {
           load<std::uint8_t>(buffer, 0x58) != 0 ||
           load<std::uint32_t>(buffer, 0x5c) != 0xfffffc18U ||
           load<std::uint32_t>(buffer, 0x60) != 0xfffffc18U) return 16;
+    } else if (vector.operation == 0x00401000U) {
+      const auto cursor = load<std::uint32_t>(buffer, 0x294);
+      if (vector.name == "allocation-empty" && cursor != 0x14U) return 17;
+      if (vector.name == "allocation-mixed" && cursor != 0xc46U) return 18;
+      if (vector.name == "allocation-full-tables" &&
+          cursor != 0x394f4U) return 19;
+      if (vector.name == "allocation-already-initialized" &&
+          cursor == 0U) return 20;
     } else {
       return 17;
     }

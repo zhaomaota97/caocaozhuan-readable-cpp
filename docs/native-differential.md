@@ -2805,3 +2805,12 @@ python tools\run_startup_title_string_dialog_differential.py `
 
 The suite passes all nine snapshots with output SHA-256
 `aac87f03ebf950b6732a2d6cddad7ac3f509548b09b9f8078687a89b6bb1cbd3`.
+
+The startup-object suite verifies `0x00401000` together with the three concrete
+object initializers. Seventeen vectors compare the full 0xFE0-byte receiver and
+the returned allocation cursor, including empty, mixed, signed-stride, fully
+populated and preinitialized tables. Pointer values are normalized once per
+written slot so overlapping tables remain comparable across process address
+spaces without hiding the native `+0x294` cursor-alias behaviour. Output
+SHA-256 is
+`8b6db9780b6cff85a7cadc714f8c8f5c72927530090b70bd8abf6d032250cf3c`.

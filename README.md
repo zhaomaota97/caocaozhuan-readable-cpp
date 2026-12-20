@@ -82,11 +82,13 @@ The startup lifecycle wrappers are differential-verified through
 callbacks and the exact 32-bit value returned by every wrapper. Output SHA-256
 is `a8ff6a210345d6a852d3f1b69c3990313f62026dc243abacc585bf41057d4c41`.
 
-The concrete startup object initializers `0x004033B0`, `0x00401265` and
-`0x00403510` are differential-verified with twelve full-buffer snapshots. Four
-prefill patterns are applied to the complete 0xFE0-byte object region, including
-bytes beyond each initialized member span. Output SHA-256 is
-`7a5cefa51d315d92cbd2641269a3820667b121ad04ed3a79813356f0dab3c4f4`.
+The startup allocation layout `0x00401000` and concrete object initializers
+`0x004033B0`, `0x00401265` and `0x00403510` are differential-verified with
+seventeen full-buffer snapshots. The suite covers empty, mixed, signed-stride,
+full and already-initialized allocation tables, including the native alias
+where pointer tables overwrite the `+0x294` cursor. Four prefill patterns are
+applied to the complete 0xFE0-byte object region. Output SHA-256 is
+`8b6db9780b6cff85a7cadc714f8c8f5c72927530090b70bd8abf6d032250cf3c`.
 
 The scene and registry destructor wrappers `0x0040133E` and `0x00403650` are
 verified with eight native snapshots. They preserve thiscall receivers, the

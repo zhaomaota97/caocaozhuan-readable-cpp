@@ -1,11 +1,13 @@
 #pragma once
 
+#include <caocao/native/startup_allocation_layout.hpp>
 #include <caocao/native/startup_object_initialization.hpp>
 
 #include <array>
 #include <cstdint>
 #include <fstream>
 #include <iomanip>
+#include <iterator>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -13,14 +15,17 @@
 namespace startup_object_initialization_test_support {
 
 constexpr std::size_t kBufferSize = 0xfe0;
+constexpr std::size_t kArgumentSize = 0x40000;
 
 struct Vector {
   std::string name;
   std::uint32_t operation;
   std::string seed;
+  std::string argument;
 };
 
 using Buffer = std::array<std::uint8_t, kBufferSize>;
+using Argument = std::array<std::uint8_t, kArgumentSize>;
 
 inline std::uint32_t parse_hex(const std::string& text) {
   return static_cast<std::uint32_t>(std::stoull(text, nullptr, 16));
@@ -36,8 +41,12 @@ inline std::vector<Vector> load_vectors(const char* path) {
     if (line.empty()) continue;
     const auto first = line.find('\t');
     const auto second = line.find('\t', first + 1);
+    const auto third = line.find('\t', second + 1);
     vectors.push_back({line.substr(0, first), parse_hex(
-        line.substr(first + 1, second - first - 1)), line.substr(second + 1)});
+        line.substr(first + 1, second - first - 1)),
+        line.substr(second + 1, third == std::string::npos
+            ? std::string::npos : third - second - 1),
+        third == std::string::npos ? std::string{} : line.substr(third + 1)});
   }
   return vectors;
 }
@@ -50,6 +59,42 @@ inline void seed_buffer(Buffer& buffer, const std::string& seed) {
     return;
   }
   buffer.fill(static_cast<std::uint8_t>(parse_hex(seed)));
+}
+
+inline std::uint32_t load_u32(const Buffer& buffer, std::size_t offset) {
+  std::uint32_t value = 0;
+  std::memcpy(&value, buffer.data() + offset, sizeof(value));
+  return value;
+}
+
+inline void store_u32(Buffer& buffer, std::size_t offset,
+                      std::uint32_t value) {
+  std::memcpy(buffer.data() + offset, &value, sizeof(value));
+}
+
+inline void seed_argument(Argument& argument, const std::string& descriptor) {
+  for (std::size_t index = 0; index < argument.size(); ++index) {
+    argument[index] = static_cast<std::uint8_t>(index * 53U + 7U);
+  }
+  for (std::size_t index = 0; index < descriptor.size() / 2U; ++index) {
+    argument[index] = static_cast<std::uint8_t>(parse_hex(
+        descriptor.substr(index * 2U, 2U)));
+  }
+}
+
+inline void normalize_pointer_slots(Buffer& buffer, std::uint32_t base) {
+  std::array<bool, kBufferSize / 4U> written{};
+  constexpr std::size_t tables[] = {0x014U, 0x0b4U, 0x154U, 0x1f4U};
+  for (std::size_t table = 0; table < std::size(tables); ++table) {
+    for (std::uint8_t index = 0; index < buffer[table]; ++index) {
+      written[(tables[table] / 4U) + index] = true;
+    }
+  }
+  for (std::size_t index = 0; index < written.size(); ++index) {
+    if (written[index]) {
+      store_u32(buffer, index * 4U, load_u32(buffer, index * 4U) - base);
+    }
+  }
 }
 
 inline std::string encode(const Buffer& buffer) {
@@ -65,7 +110,11 @@ inline std::string encode(const Buffer& buffer) {
 
 inline std::string run(const Vector& vector, Buffer& buffer) {
   seed_buffer(buffer, vector.seed);
+  Argument argument{};
+  seed_argument(argument, vector.argument);
   void* result = nullptr;
+  std::uint32_t numeric_result = 0;
+  bool has_numeric_result = false;
   switch (vector.operation) {
     case 0x004033B0U:
       result = caocao::native::initialize_scene_storage_4033b0(buffer.data());
@@ -76,16 +125,28 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
     case 0x00403510U:
       result = caocao::native::initialize_registry_state_403510(buffer.data());
       break;
+    case 0x00401000U:
+      numeric_result = caocao::native::initialize_allocation_layout_401000(
+          buffer.data(), argument.data());
+      has_numeric_result = true;
+      if (numeric_result != 0U) {
+        const auto allocation_base = static_cast<std::uint32_t>(
+            reinterpret_cast<std::uintptr_t>(argument.data()));
+        normalize_pointer_slots(buffer, allocation_base);
+        const auto relative_result = numeric_result - allocation_base;
+        if (relative_result < argument.size()) numeric_result = relative_result;
+      }
+      break;
     default:
       return {};
   }
-  const std::uint32_t result_offset = result == buffer.data()
-      ? 0U : static_cast<std::uint32_t>(
-            reinterpret_cast<std::uint8_t*>(result) - buffer.data());
   std::ostringstream output;
-  output << "name=" << vector.name
-         << " result=" << std::hex << std::nouppercase << std::setfill('0')
-         << std::setw(8) << result_offset << " buffer=" << encode(buffer);
+  output << "name=" << vector.name << " result=" << std::hex
+         << std::nouppercase << std::setfill('0') << std::setw(8)
+         << (has_numeric_result ? numeric_result : result == buffer.data() ?
+             0U : static_cast<std::uint32_t>(
+                 reinterpret_cast<std::uint8_t*>(result) - buffer.data()))
+         << " buffer=" << encode(buffer);
   return output.str();
 }
 
