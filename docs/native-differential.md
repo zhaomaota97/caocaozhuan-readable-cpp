@@ -2481,7 +2481,7 @@ python tools\run_native_action_panel_message_differential.py `
 The suite passes all 23 snapshots with output SHA-256
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-The action-panel-runtime suite verifies twenty-three adjacent functions as a batch.
+The action-panel-runtime suite verifies twenty-four adjacent functions as a batch.
 `0x00464FEF` covers ordered reset and conditional array release;
 `0x00464E1F` covers previous-item toggling and the exact three-word `0x1030`
 request; `0x00464F8E` covers availability/current-item gates, the draw request
@@ -2519,8 +2519,10 @@ availability on zero capture depth plus the exact dialog-owner lookup. The
 availability vector temporarily restores the original `0x00463ECD` entry before
 calling it, then reinstalls the callback used by the other runtime cases.
 `0x00463636` forwards child attachment through the readable object path with two
-child-handle vectors. `0x0046305A` preserves the full-dword zero/nonzero
-visibility mapping to commands zero and five. One hundred four snapshots
+child-handle vectors. `0x0046364F` destroys the child window at offset `0x08`,
+ignores the Win32 result and clears the dialog and control handles.
+`0x0046305A` preserves the full-dword zero/nonzero visibility mapping to
+commands zero and five. One hundred six snapshots
 compare every state write, message field, vtable call, capture operation and
 return value. Run it with:
 
@@ -2532,5 +2534,5 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 104 snapshots with output SHA-256
-`74fca587dae1e1c143c50df0db00a034ad705bb23cac4ff97eec6223cf7a5957`.
+The suite passes all 106 snapshots with output SHA-256
+`d571c7137dfae3519a362f0b3193ef552adafa164565e7387000c5bc03f43fe9`.

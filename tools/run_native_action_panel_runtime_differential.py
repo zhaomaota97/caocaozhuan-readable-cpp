@@ -143,6 +143,11 @@ const showWindow = new NativeCallback((window, command) => {
   return 1;
 }, 'int', ['pointer', 'int'], 'stdcall');
 
+const destroyWindow = new NativeCallback(window => {
+  event('dwin:' + hex32(window.toUInt32()) + '/');
+  return current.query_result | 0;
+}, 'int', ['pointer'], 'stdcall');
+
 const setFocus = new NativeCallback(window => {
   event("sf:" + hex32(window.toUInt32()) + "/");
   return window;
@@ -384,7 +389,7 @@ keepAlive.push(freeBlock, panelAvailable, currentItem, itemCount, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
                virtual38, virtual40, setTextColor, showScrollBar,
                getWindowRect, setWindowPos, lockWindowUpdate,
-               findDialogOwner, showWindow);
+               findDialogOwner, showWindow, destroyWindow);
 
 Interceptor.replace(address(0x00481020), freeBlock);
 Interceptor.replace(address(0x00463ecd), panelAvailable);
@@ -407,6 +412,7 @@ replaceIat('GetWindowRect', getWindowRect);
 replaceIat('SetWindowPos', setWindowPos);
 replaceIat('LockWindowUpdate', lockWindowUpdate);
 replaceIat('ShowWindow', showWindow);
+replaceIat('DestroyWindow', destroyWindow);
 Interceptor.replace(address(0x0040b540), applyPalette);
 Interceptor.replace(address(0x004646af), drawActionRow);
 Interceptor.replace(address(0x0046280a), attachChild);
@@ -433,6 +439,8 @@ const panelAvailableAt = new NativeFunction(
     address(0x00463ecd), 'uint', ['pointer'], 'thiscall');
 const attachWindowChild = new NativeFunction(
     address(0x00463636), 'void', ['pointer', 'pointer'], 'thiscall');
+const destroyWindowAt = new NativeFunction(
+    address(0x0046364f), 'void', ['pointer'], 'thiscall');
 const setWindowVisible = new NativeFunction(
     address(0x0046305a), 'void', ['pointer', 'int'], 'thiscall');
 const beginCapture = new NativeFunction(
@@ -466,7 +474,8 @@ const drawRows = new NativeFunction(
     address(0x004649af), "void", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, selectedItem, drawItem,
                resizePanel, notifyPanel, panelAvailableAt, attachWindowChild,
-               setWindowVisible, beginCapture, beginUpdate, endUpdate,
+               destroyWindowAt, setWindowVisible, beginCapture, beginUpdate,
+               endUpdate,
                validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
                destroyFixedObjects, attachChildAtOrigin, queryItemCount,
@@ -500,7 +509,7 @@ const rows = vectors.map(vector => {
   object.add(0x1c).writeU32(vector.previous_item);
   object.add(0x20).writeU32(vector.function === 0x004652b9 ?
                                 vector.value3 : 0x99);
-  if (vector.function === 0x0046305a) {
+  if (vector.function === 0x0046305a || vector.function === 0x0046364f) {
     object.add(0x08).writeU32(vector.capture_window);
   }
   if (vector.function === 0x00463e67) {
@@ -572,6 +581,8 @@ const rows = vectors.map(vector => {
       }
     } else if (vector.function === 0x00463636) {
       attachWindowChild(object, ptr(vector.value0));
+    } else if (vector.function === 0x0046364f) {
+      destroyWindowAt(object);
     } else if (vector.function === 0x0046305a) {
       setWindowVisible(object, vector.item_index | 0);
     } else if (vector.function === 0x00463e67) {
@@ -659,7 +670,8 @@ def run_native(vectors, executable, working_directory):
                    "GetWindowLongA", "GetActiveWindow", "GetParent", "SetFocus",
                    "ChildWindowFromPoint", "IsWindow", "GetClientRect",
                    'SetTextColor', 'ShowScrollBar', 'GetWindowRect',
-                   'SetWindowPos', 'LockWindowUpdate', 'ShowWindow')
+                   'SetWindowPos', 'LockWindowUpdate', 'ShowWindow',
+                   'DestroyWindow')
   }
   source = (FRIDA_SOURCE
             .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))

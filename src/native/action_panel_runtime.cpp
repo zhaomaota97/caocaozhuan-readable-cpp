@@ -279,6 +279,10 @@ std::int32_t __stdcall default_show_window(
   return ::ShowWindow(static_cast<HWND>(window), command);
 }
 
+std::int32_t __stdcall default_destroy_window(void* window) noexcept {
+  return ::DestroyWindow(static_cast<HWND>(window));
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -323,6 +327,7 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_lock_window_update,
     &default_find_dialog_owner,
     &default_show_window,
+    &default_destroy_window,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -462,6 +467,12 @@ std::uint32_t __fastcall action_panel_available_463ecd(
 void __fastcall attach_action_window_child_463636(
     void* object, void*, void* child) noexcept {
   dependencies.attach_child(object, nullptr, child);
+}
+
+void __fastcall destroy_action_window_46364f(void* object, void*) noexcept {
+  (void)dependencies.destroy_window(field_pointer(object, 0x08U));
+  write_field<std::uint32_t>(object, kDialogWindowOffset, 0U);
+  write_field<std::uint32_t>(object, kControlWindowOffset, 0U);
 }
 
 void __fastcall set_action_window_visible_46305a(

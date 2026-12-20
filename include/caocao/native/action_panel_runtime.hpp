@@ -85,6 +85,8 @@ using ActionPanelRuntimeOwnerLookupEntry =
     void* (__cdecl*)(void* window) noexcept;
 using ActionPanelRuntimeShowWindowEntry = std::int32_t (__stdcall*)(
     void* window, std::int32_t command) noexcept;
+using ActionPanelRuntimeDestroyWindowEntry =
+    std::int32_t (__stdcall*)(void* window) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -130,6 +132,7 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeLockWindowEntry lock_window_update;
   ActionPanelRuntimeOwnerLookupEntry find_dialog_owner;
   ActionPanelRuntimeShowWindowEntry show_window;
+  ActionPanelRuntimeDestroyWindowEntry destroy_window;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -166,6 +169,10 @@ std::uint32_t __fastcall action_panel_available_463ecd(
 // attach routine with the receiver as the secondary object.
 void __fastcall attach_action_window_child_463636(
     void* object, void*, void* child) noexcept;
+
+// Native function 0x0046364F. Destroy the child window at offset 0x08, ignore
+// the DestroyWindow result, then clear the dialog and control handles.
+void __fastcall destroy_action_window_46364f(void* object, void*) noexcept;
 
 // Native function 0x0046305A. Hide the child window for a zero selector and
 // show it with SW_SHOW for every nonzero selector, observing the full dword.
