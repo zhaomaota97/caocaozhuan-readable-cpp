@@ -3,3 +3,5 @@ construct-surface	0x0047B2D0	00000005	7E
 construct-small-wrap	0x0047B350	FFFFFFFF	5A
 destroy-surface	0x0047B120	00000002	33
 destroy-small	0x0047B170	00000002	44
+construct-composite-wrap	0x0047B080	FFFFFFFA	11
+destroy-composite	0x0047AFF0	00000002	22

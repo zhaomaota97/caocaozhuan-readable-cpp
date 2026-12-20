@@ -70,8 +70,8 @@ function makeThiscallCallbackWrapper(callback) {
   return stub;
 }
 
-function objectHex(object) {
-  const bytes = new Uint8Array(object.readByteArray(0x40));
+function objectHex(object, size) {
+  const bytes = new Uint8Array(object.readByteArray(size));
   return Array.from(bytes, value => value.toString(16).padStart(2, "0"))
       .join("");
 }
@@ -83,11 +83,17 @@ const destroySurfaceBoundary = new NativeCallback(surface => {
 const destroyBaseBoundary = new NativeCallback(object => {
   event("b=" + object.sub(currentObjectStorage.readPointer()).toInt32());
 }, "void", ["pointer"], "mscdecl");
-keepAlive.push(destroySurfaceBoundary, destroyBaseBoundary);
+const destroyBaseSubobjectBoundary = new NativeCallback(() => {
+  event("B=0");
+}, "void", ["pointer"], "mscdecl");
+keepAlive.push(destroySurfaceBoundary, destroyBaseBoundary,
+               destroyBaseSubobjectBoundary);
 Interceptor.replace(address(0x0040B890),
                     makeThiscallCallbackWrapper(destroySurfaceBoundary));
 Interceptor.replace(address(0x0046279F),
                     makeThiscallCallbackWrapper(destroyBaseBoundary));
+Interceptor.replace(address(0x0040E1F0),
+                    makeThiscallCallbackWrapper(destroyBaseSubobjectBoundary));
 
 const constructSurface = new NativeFunction(
     address(0x0047B2D0), "pointer", ["pointer"], "thiscall");
@@ -97,12 +103,17 @@ const destroySurface = new NativeFunction(
     address(0x0047B120), "void", ["pointer"], "thiscall");
 const destroySmall = new NativeFunction(
     address(0x0047B170), "void", ["pointer"], "thiscall");
+const constructComposite = new NativeFunction(
+    address(0x0047B080), "pointer", ["pointer"], "thiscall");
+const destroyComposite = new NativeFunction(
+    address(0x0047AFF0), "void", ["pointer"], "thiscall");
 keepAlive.push(constructSurface, constructSmall, destroySurface, destroySmall);
+keepAlive.push(constructComposite, destroyComposite);
 
 function snapshot(vector) {
   events = "";
-  const object = Memory.alloc(0x40);
-  object.writeByteArray(new Array(0x40).fill(vector.seed));
+  const object = Memory.alloc(0x120);
+  object.writeByteArray(new Array(0x120).fill(vector.seed));
   currentObjectStorage.writePointer(object);
   address(0x4B68C8).writeU32(vector.count);
   let result = "void";
@@ -114,12 +125,19 @@ function snapshot(vector) {
     destroySurface(object);
   } else if (vector.operation === 0x0047B170) {
     destroySmall(object);
+  } else if (vector.operation === 0x0047B080) {
+    result = constructComposite(object).equals(object) ? "self" : "other";
+  } else if (vector.operation === 0x0047AFF0) {
+    destroyComposite(object);
   } else {
     result = "unknown";
   }
+  const composite = vector.operation === 0x0047B080 ||
+                    vector.operation === 0x0047AFF0;
   return "name=" + vector.case + " result=" + result +
       " count=" + hex32(address(0x4B68C8).readU32()) +
-      " object=" + objectHex(object) + " events=" + events;
+      " object=" + objectHex(object, composite ? 0x120 : 0x40) +
+      " events=" + events;
 }
 
 send({done: true, rows: vectors.map(snapshot)});
@@ -237,7 +255,8 @@ def main():
       "vectorCount": len(vectors),
       "outputSha256": output_digest,
       "functions": [
-          "0x0047B120", "0x0047B170", "0x0047B2D0", "0x0047B350",
+          "0x0047AFF0", "0x0047B080", "0x0047B120", "0x0047B170",
+          "0x0047B2D0", "0x0047B350",
       ],
   }
   if args.output:

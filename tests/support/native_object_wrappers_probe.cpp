@@ -36,11 +36,11 @@ std::string hex32(std::uint32_t value) {
   return stream.str();
 }
 
-std::string object_hex(const void* object) {
+std::string object_hex(const void* object, std::size_t size) {
   static constexpr char digits[] = "0123456789abcdef";
   const auto* bytes = static_cast<const std::uint8_t*>(object);
-  std::string result(0x80, '0');
-  for (std::size_t index = 0; index < 0x40; ++index) {
+  std::string result(size * 2, '0');
+  for (std::size_t index = 0; index < size; ++index) {
     result[index * 2] = digits[bytes[index] >> 4U];
     result[index * 2 + 1] = digits[bytes[index] & 0x0FU];
   }
@@ -60,6 +60,10 @@ void __fastcall destroy_surface(void* object, void*) noexcept {
 
 void __fastcall destroy_base(void* object, void*) noexcept {
   event_for(object, "b=");
+}
+
+void __fastcall destroy_base_subobject(void*, void*) noexcept {
+  events += "B=0/";
 }
 
 std::vector<Vector> load(const char* path) {
@@ -94,8 +98,10 @@ int main(int argc, char** argv) {
     auto& hooks = native_object_wrapper_dependencies();
     hooks.destroy_surface = &destroy_surface;
     hooks.destroy_base = &destroy_base;
+    native_object_composite_dependencies().destroy_base_subobject =
+        &destroy_base_subobject;
 
-    alignas(4) std::uint8_t object[0x40]{};
+    alignas(4) std::uint8_t object[0x120]{};
     active_object = object;
     for (const auto& vector : load(argv[1])) {
       if (argc == 3 && vector.name != argv[2]) continue;
@@ -114,15 +120,23 @@ int main(int argc, char** argv) {
         destroy_surface_holder_47b120(object, nullptr);
       } else if (vector.operation == 0x0047B170U) {
         destroy_small_surface_holder_47b170(object, nullptr);
+      } else if (vector.operation == 0x0047B080U) {
+        result = initialize_surface_composite_47b080(object, nullptr);
+        result_text = result == object ? "self" : "other";
+      } else if (vector.operation == 0x0047AFF0U) {
+        destroy_surface_composite_47aff0(object, nullptr);
       } else {
         result_text = "unknown";
       }
+      const bool composite = vector.operation == 0x0047B080U ||
+                             vector.operation == 0x0047AFF0U;
       std::cout << "name=" << vector.name << " result=" << result_text
                 << " count=" << hex32(global_object_count_4b68c8())
-                << " object=" << object_hex(object)
+                << " object=" << object_hex(object, composite ? 0x120 : 0x40)
                 << " events=" << events << '\n';
     }
     active_object = nullptr;
+    reset_native_object_composite_dependencies();
     reset_native_object_wrapper_dependencies();
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

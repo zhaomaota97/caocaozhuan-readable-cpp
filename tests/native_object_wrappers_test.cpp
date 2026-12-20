@@ -46,6 +46,11 @@ void __fastcall destroy_base(void* object, void* unused) noexcept {
   event_for(object, current_object, "b=");
 }
 
+void __fastcall destroy_base_subobject(void*, void* unused) noexcept {
+  (void)unused;
+  events += "B=0/";
+}
+
 }  // namespace
 
 int main() {
@@ -54,6 +59,8 @@ int main() {
   auto& hooks = native_object_wrapper_dependencies();
   hooks.destroy_surface = &destroy_surface;
   hooks.destroy_base = &destroy_base;
+  native_object_composite_dependencies().destroy_base_subobject =
+      &destroy_base_subobject;
 
   std::memset(object, 0x7E, sizeof(object));
   set_native_object_count_4b68c8(5);
@@ -87,7 +94,27 @@ int main() {
   destroy_small_surface_holder_47b170(object, nullptr);
   check(events == "s=16/b=0/");
 
+  alignas(4) std::uint8_t composite[0x120];
+  current_object = composite;
+  std::memset(composite, 0x6D, sizeof(composite));
+  set_native_object_count_4b68c8(5);
+  check(initialize_surface_composite_47b080(composite, nullptr) == composite);
+  check(global_object_count_4b68c8() == 11);
+  check(load(composite, 0x00) == 0x00487658U);
+  check(load(composite, 0x18) == 0x004876D0U);
+  check(load(composite, 0x4C) == 0x004876D0U);
+  check(load(composite, 0x80) == 0x004876D0U);
+  check(load(composite, 0xB4) == 0x004876E0U);
+  check(load(composite, 0xE0) == 0x004876E0U);
+  check(load(composite, 0x10C) == 0x6D6D6D6DU);
+
+  events.clear();
+  destroy_surface_composite_47aff0(composite, nullptr);
+  check(events == "s=240/b=224/s=196/b=180/s=152/b=128/"
+                    "s=100/b=76/s=48/b=24/B=0/");
+
   current_object = nullptr;
+  reset_native_object_composite_dependencies();
   reset_native_object_wrapper_dependencies();
   std::cout << "O\n";
   return 0;
