@@ -163,7 +163,11 @@ const selectCurrent = new NativeFunction(
     address(0x00464f8e), "void", ["pointer"], "thiscall");
 const validateCapture = new NativeFunction(
     address(0x00465225), "uint", ["pointer"], "thiscall");
-keepAlive.push(resetState, updateItem, selectCurrent, validateCapture);
+const handlePointer = new NativeFunction(
+    address(0x00464e90), "uint",
+    ["pointer", "pointer", "uint", "uint16"], "thiscall");
+keepAlive.push(resetState, updateItem, selectCurrent, validateCapture,
+               handlePointer);
 
 const rows = vectors.map(vector => {
   current = vector;
@@ -202,6 +206,9 @@ const rows = vectors.map(vector => {
       selectCurrent(object);
     } else if (vector.function === 0x00465225) {
       result = validateCapture(object);
+    } else if (vector.function === 0x00464e90) {
+      result = handlePointer(object, ptr(vector.capture_window),
+                             vector.item_index, vector.previous_item & 0xffff);
     } else {
       throw new Error("unknown runtime function");
     }
@@ -318,7 +325,8 @@ def main():
       "totalVectorCount": len(vectors),
       "comparableVectorCount": len(vectors),
       "outputSha256": output_digest,
-      "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225"],
+      "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225",
+                    "0x00464E90"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

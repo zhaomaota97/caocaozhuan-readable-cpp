@@ -211,6 +211,12 @@ std::string run(const Vector& vector) {
   } else if (vector.function == 0x00465225U) {
     result = caocao::native::validate_action_panel_capture_465225(
         object.data(), nullptr);
+  } else if (vector.function == 0x00464e90U) {
+    result = caocao::native::handle_action_panel_pointer_464e90(
+        object.data(), nullptr,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.capture_window)),
+        vector.item_index, static_cast<std::uint16_t>(vector.previous_item));
   } else {
     return "bad-function";
   }

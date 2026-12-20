@@ -59,4 +59,11 @@ void __fastcall select_action_panel_current_item_464f8e(
 std::uint32_t __fastcall validate_action_panel_capture_465225(
     void* object, void*) noexcept;
 
+// Native function 0x00464E90. Route an action-control pointer event through
+// availability, item selection, redraw and capture setup. Preserve the
+// native ineffective 16-bit key guard and 0x205 terminal area cleanup path.
+std::uint32_t __fastcall handle_action_panel_pointer_464e90(
+    void* object, void*, void* pointer_window, std::uint32_t key_flags,
+    std::uint16_t area_code) noexcept;
+
 }  // namespace caocao::native

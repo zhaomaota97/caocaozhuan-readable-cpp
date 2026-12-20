@@ -2480,16 +2480,19 @@ python tools\run_native_action_panel_message_differential.py `
 The suite passes all 23 snapshots with output SHA-256
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-The action-panel-runtime suite verifies four adjacent functions as a batch.
+The action-panel-runtime suite verifies five adjacent functions as a batch.
 `0x00464FEF` covers ordered reset and conditional array release;
 `0x00464E1F` covers previous-item toggling and the exact three-word `0x1030`
 request; `0x00464F8E` covers availability/current-item gates, the draw request
 and terminal vtable `+0x30` call; `0x00465225` covers capture ownership,
-negative-item cleanup and conditional redraw. Disassembly corrected a Ghidra
-ambiguity: the captured-control function reads the current item through vtable
-`+0x10`, not by calling `0x00464535`. Fourteen snapshots compare every state
-write, message field, vtable call, capture operation and return value. Run it
-with:
+negative-item cleanup and conditional redraw; `0x00464E90` covers pointer-window
+routing, current-item selection, the `0x102C`/`0x102B` sequence, capture setup
+and the `0x205` cleanup path. Disassembly corrected two Ghidra ambiguities: the
+captured-control function reads the current item through vtable `+0x10`, not by
+calling `0x00464535`, and the pointer function's `and eax,0xFFFF` is compared
+against 32-bit `-1`, so its first guard is unreachable. Twenty-two snapshots
+compare every state write, message field, vtable call, capture operation and
+return value. Run it with:
 
 ```powershell
 python tools\run_native_action_panel_runtime_differential.py `
@@ -2499,5 +2502,5 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 14 snapshots with output SHA-256
-`27032a70398f5951f88a5df7d63e22fddaef51a1aa7762fe7d9ddee02d385ac6`.
+The suite passes all 22 snapshots with output SHA-256
+`c0be1df8d4d26a3316b89fc3a28643359e68d0a5aa3abc6ed357446004cec7b0`.

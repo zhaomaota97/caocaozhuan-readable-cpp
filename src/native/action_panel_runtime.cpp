@@ -202,4 +202,48 @@ std::uint32_t __fastcall validate_action_panel_capture_465225(
   return 1U;
 }
 
+std::uint32_t __fastcall handle_action_panel_pointer_464e90(
+    void* object, void*, void* pointer_window, std::uint32_t key_flags,
+    std::uint16_t area_code) noexcept {
+  auto& hooks = dependencies;
+  // The native sequence masks to 16 bits and then compares against the full
+  // 32-bit -1 value, so this first guard is unreachable. Preserve that exact
+  // comparison rather than the seemingly equivalent 0xffff comparison.
+  const std::uint32_t masked_key_flags = key_flags & 0xffffU;
+  if (masked_key_flags == 0xffffffffU ||
+      hooks.panel_available(object, nullptr) == 0U) {
+    return 0U;
+  }
+
+  const auto cleanup = [&]() noexcept {
+    hooks.virtual_40(object);
+    if (area_code == 0x205U) hooks.virtual_38(object, 0xffffffffU);
+  };
+
+  void* const control = field_pointer(object, kControlWindowOffset);
+  if (pointer_window != control) {
+    cleanup();
+    return 0U;
+  }
+
+  const auto item = hooks.virtual_10(object);
+  if (static_cast<std::int32_t>(item) < 0) {
+    cleanup();
+    return 0U;
+  }
+
+  const auto state = hooks.send_message(
+      control, 0x102cU, static_cast<std::uintptr_t>(item), 2);
+  if (state != 2) {
+    std::array<std::uint8_t, 0x14> request{};
+    write_field<std::uint32_t>(request.data(), 0x0cU, 3U);
+    write_field<std::uint32_t>(request.data(), 0x10U, 3U);
+    (void)hooks.send_message(control, 0x102bU,
+                             static_cast<std::uintptr_t>(item),
+                             reinterpret_cast<std::uintptr_t>(request.data()));
+  }
+  (void)hooks.set_capture(control);
+  return 1U;
+}
+
 }  // namespace caocao::native
