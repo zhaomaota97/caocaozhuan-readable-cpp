@@ -207,3 +207,7 @@ dialog_word_value_sentinel	0x0041431E	0x2E	0x8000	0	0	0	0
 command_dword_store_success	0x00414361	0x36	0x3456	0	0	0	0
 command_dword_store_selector_mismatch	0x00414361	0x37	0x3456	0	0	0	0
 command_dword_store_value_sentinel	0x00414361	0x36	0x8000	0	0	0	0
+command_predicate_store_nonzero	0x004142B2	0x04	0x00000001	0x00020027	0	0	0
+command_predicate_store_zero	0x004142B2	0x04	0x00000001	0x00000027	0	0	0
+command_predicate_index_sentinel	0x004142B2	0x05	0	0	0	0	0
+command_predicate_value_sentinel	0x004142B2	0x04	0x00000001	0x80000027	0	0	0

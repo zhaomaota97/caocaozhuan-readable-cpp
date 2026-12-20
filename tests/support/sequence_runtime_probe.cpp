@@ -489,6 +489,7 @@ std::string snapshot(const Vector& vector) {
              vector.address == 0x004117A1U ||
              vector.address == 0x00411FA5U ||
              vector.address == 0x00411FDCU ||
+             vector.address == 0x004142B2U ||
              vector.address == 0x0041431EU ||
              vector.address == 0x00414361U) {
     setup_command_handler_vector(vector, object, storage);
@@ -500,6 +501,9 @@ std::string snapshot(const Vector& vector) {
       returned = caocao::native::compare_sequence_command_dword_411fa5(object.data());
     } else if (vector.address == 0x00411FDCU) {
       returned = caocao::native::validate_sequence_text_operand_411fdc(object.data());
+    } else if (vector.address == 0x004142B2U) {
+      returned = caocao::native::store_sequence_command_predicate_4142b2(
+          object.data());
     } else if (vector.address == 0x0041431EU) {
       returned = caocao::native::apply_sequence_dialog_word_41431e(object.data());
     } else {
@@ -545,6 +549,8 @@ std::string snapshot(const Vector& vector) {
          << ";index04=" << hex8(load_u32(object.data(), 0x04))
          << ";offset08=" << hex8(load_u32(object.data(), 0x08))
          << ";clear2c=" << hex8(load_u32(object.data(), 0x2c))
+         << ";slot0038=" << hex8(load_u32(object.data(), 0x38))
+         << ";slot003c=" << hex8(load_u32(object.data(), 0x3c))
          << ";field2038=" << hex8(load_u32(object.data(), 0x2038))
          << ";field203c=" << hex8(load_u32(object.data(), 0x203c))
          << ";global772=" << hex8(caocao::native::read_global_word_4b0772())

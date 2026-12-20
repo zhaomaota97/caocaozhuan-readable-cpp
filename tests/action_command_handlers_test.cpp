@@ -21,6 +21,8 @@ void expect(bool condition, const char* message) {
 struct Trace {
   std::uint32_t parse_selector = 0;
   std::uint32_t parsed_value = 0;
+  std::vector<std::uint32_t> parsed_values;
+  std::size_t parsed_index = 0;
   std::uint8_t mode = 0;
   std::vector<std::pair<std::uint8_t, std::uint32_t>> stores;
   std::vector<std::pair<std::uint32_t, std::uint32_t>> indexed;
@@ -33,6 +35,9 @@ Trace trace;
 std::uint32_t __fastcall parse_entry(
     void*, void*, std::uint32_t selector) noexcept {
   trace.parse_selector = selector;
+  if (trace.parsed_index < trace.parsed_values.size()) {
+    return trace.parsed_values[trace.parsed_index++];
+  }
   return trace.parsed_value;
 }
 
@@ -274,6 +279,27 @@ int main() {
   trace.parsed_value = 0x18000U;
   expect(store_sequence_command_dword_414361(wide_object.data()) == 5U,
          "sequence command dword store should reject the sentinel");
+  trace.parsed_values = {7U, 2U};
+  trace.parsed_index = 0;
+  store_indexed_u32_4184d1(wide_object.data(), 7, 0);
+  expect(store_sequence_command_predicate_4142b2(wide_object.data()) == 1U,
+         "sequence predicate store should succeed");
+  expect(indexed_u32_nonzero_4184b2(wide_object.data(), 7) == 1U,
+         "sequence predicate store should write one for a nonzero value");
+  trace.parsed_values = {7U, 0U};
+  trace.parsed_index = 0;
+  expect(store_sequence_command_predicate_4142b2(wide_object.data()) == 1U,
+         "sequence predicate store should accept zero");
+  expect(indexed_u32_nonzero_4184b2(wide_object.data(), 7) == 0U,
+         "sequence predicate store should write zero for a zero value");
+  trace.parsed_values = {7U, 0x18000U};
+  trace.parsed_index = 0;
+  expect(store_sequence_command_predicate_4142b2(wide_object.data()) == 5U,
+         "sequence predicate store should reject a value sentinel");
+  trace.parsed_values = {0x80000000U};
+  trace.parsed_index = 0;
+  expect(store_sequence_command_predicate_4142b2(wide_object.data()) == 5U,
+         "sequence predicate store should reject an index sentinel");
   reset_action_command_handler_dependencies();
   std::cout << "action command handlers: ok\n";
   return 0;

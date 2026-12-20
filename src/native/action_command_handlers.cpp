@@ -130,6 +130,17 @@ std::uint32_t __cdecl validate_sequence_text_operand_411fdc(
   return hooks.parse(packed_command, nullptr, 5U) == 0x80000000U ? 5U : 1U;
 }
 
+std::uint32_t __cdecl store_sequence_command_predicate_4142b2(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto index = hooks.parse(packed_command, nullptr, 4U);
+  if (index == 0x80000000U) return 5U;
+  const auto value = hooks.parse(packed_command, nullptr, 0x27U);
+  if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
+  store_indexed_u32_4184d1(
+      packed_command, index, static_cast<std::uint16_t>(value) != 0U ? 1U : 0U);
+  return 1U;
+}
 std::uint32_t __cdecl apply_sequence_dialog_word_41431e(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();

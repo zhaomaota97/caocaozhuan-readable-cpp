@@ -326,6 +326,7 @@ function runVector() {
              vector.address === 0x4117A1 ||
              vector.address === 0x411FA5 ||
              vector.address === 0x411FDC ||
+             vector.address === 0x4142B2 ||
              vector.address === 0x41431E ||
              vector.address === 0x414361) {
     record.add(0x40).writeU16(vector.setup);
@@ -456,6 +457,8 @@ function runVector() {
       ';index04=' + hex8(object.add(0x04).readU32()) +
       ';offset08=' + hex8(object.add(0x08).readU32()) +
       ';clear2c=' + hex8(object.add(0x2C).readU32()) +
+      ';slot0038=' + hex8(object.add(0x38).readU32()) +
+      ';slot003c=' + hex8(object.add(0x3C).readU32()) +
       ';field2038=' + hex8(object.add(0x2038).readU32()) +
       ';field203c=' + hex8(object.add(0x203C).readU32()) +
       ';global772=' + hex8(moduleBase.add(0xB0772).readU16()) +
@@ -605,7 +608,7 @@ def main():
             '0x004100A1', '0x00410273', '0x004105A8', '0x0041084E',
             '0x004109EF', '0x004112E9', '0x0041149D', '0x00411652',
             '0x004116EE', '0x004117A1', '0x00411FA5', '0x00411FDC',
-            '0x0041431E', '0x00414361', '0x0044C8E6'
+            '0x004142B2', '0x0041431E', '0x00414361', '0x0044C8E6'
         ],
     }
     if args.output:

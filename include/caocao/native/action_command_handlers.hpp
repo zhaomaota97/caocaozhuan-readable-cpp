@@ -45,6 +45,9 @@ std::uint32_t __cdecl compare_sequence_command_dword_411fa5(
 std::uint32_t __cdecl validate_sequence_text_operand_411fdc(
     void* packed_command) noexcept;
 
+// Native function 0x004142B2.
+std::uint32_t __cdecl store_sequence_command_predicate_4142b2(
+    void* packed_command) noexcept;
 // Native function 0x0041431E.
 std::uint32_t __cdecl apply_sequence_dialog_word_41431e(
     void* packed_command) noexcept;
