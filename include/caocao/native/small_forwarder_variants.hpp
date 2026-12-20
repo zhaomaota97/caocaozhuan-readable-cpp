@@ -1,0 +1,93 @@
+#pragma once
+
+#include <cstdint>
+
+namespace caocao::native {
+
+using SmallForwarderMethodEntry = std::uint32_t(__fastcall*)(
+    void* receiver, void* unused_edx) noexcept;
+using SmallForwarderMethod2Entry = std::uint32_t(__fastcall*)(
+    void* receiver, void* unused_edx,
+    std::uint32_t first, std::uint32_t second) noexcept;
+using SmallForwarderMethodBufferEntry = std::uint32_t(__fastcall*)(
+    void* receiver, void* unused_edx, std::uint32_t mode,
+    const std::uint32_t* arguments, std::uint32_t byte_count) noexcept;
+using SmallForwarderEndDialogEntry = std::uint32_t(__stdcall*)(
+    void* window, std::uint32_t result) noexcept;
+using SmallForwarderCdecl3Entry = std::uint32_t(__cdecl*)(
+    void* object, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept;
+using SmallForwarderCdecl2Entry = std::uint32_t(__cdecl*)(
+    void* object, std::uint32_t second) noexcept;
+
+struct SmallForwarderVariantDependencies {
+  SmallForwarderEndDialogEntry end_dialog;
+  SmallForwarderMethod2Entry call_419102;
+  SmallForwarderMethod2Entry call_4191af;
+  SmallForwarderMethod2Entry call_41923c;
+  SmallForwarderMethodBufferEntry call_410077;
+  SmallForwarderCdecl3Entry call_40bef7;
+  SmallForwarderMethod2Entry call_4541a9;
+  SmallForwarderCdecl2Entry call_435900;
+  SmallForwarderMethodEntry call_472e90;
+  SmallForwarderMethodEntry call_472f50;
+};
+
+SmallForwarderVariantDependencies&
+small_forwarder_variant_dependencies() noexcept;
+void reset_small_forwarder_variant_dependencies() noexcept;
+std::uint32_t& fixed_forwarder_global_4b6a68() noexcept;
+
+// Native function 0x0040E2F0. End the dialog held at receiver + 4 with 0xFF.
+std::uint32_t __fastcall end_dialog_ff_40e2f0(
+    void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x00472E70. End the dialog held at receiver + 4 with zero.
+std::uint32_t __fastcall end_dialog_zero_472e70(
+    void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x00419167. Forward receiver and two stack arguments.
+std::uint32_t __fastcall forward_419167(
+    void* receiver, void* unused_edx,
+    std::uint32_t first, std::uint32_t second) noexcept;
+
+// Native function 0x0041921F. Forward receiver and two stack arguments.
+std::uint32_t __fastcall forward_41921f(
+    void* receiver, void* unused_edx,
+    std::uint32_t first, std::uint32_t second) noexcept;
+
+// Native function 0x0041927D. Forward receiver and two stack arguments.
+std::uint32_t __fastcall forward_41927d(
+    void* receiver, void* unused_edx,
+    std::uint32_t first, std::uint32_t second) noexcept;
+
+// Native function 0x0045B910. Forward three stack arguments as a 0xC-byte
+// buffer with mode three.
+std::uint32_t __fastcall forward_45b910(
+    void* receiver, void* unused_edx, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept;
+
+// Native function 0x0040BED8. Prepend global 0x004B6A68 and forward three
+// arguments to 0x0040BEF7.
+std::uint32_t __cdecl forward_40bed8(
+    std::uint32_t first, std::uint32_t second, std::uint32_t third) noexcept;
+
+// Native function 0x0045418F. Forward zero and 0xFF as two stack arguments.
+std::uint32_t __fastcall forward_45418f(
+    void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x00442AE4. Forward receiver + 6 and 0xFF to 0x00435900.
+std::uint32_t __fastcall forward_442ae4(
+    void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x00472E50. Run 0x00472E90, install vtable 0x004871F0 and
+// return the original receiver.
+void* __fastcall initialize_vtable_472e50(
+    void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x004730D0. Run 0x00472F50, install vtable 0x00487400 and
+// return the original receiver.
+void* __fastcall initialize_vtable_4730d0(
+    void* receiver, void* unused_edx) noexcept;
+
+}  // namespace caocao::native

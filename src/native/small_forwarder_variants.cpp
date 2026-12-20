@@ -1,0 +1,173 @@
+#include <caocao/native/small_forwarder_variants.hpp>
+
+#include <array>
+#include <cstdint>
+#include <cstring>
+
+namespace caocao::native {
+namespace {
+
+std::uint32_t __fastcall unavailable_method(void*, void*) noexcept {
+  return 0;
+}
+
+std::uint32_t __fastcall unavailable_method2(void*, void*,
+                                              std::uint32_t,
+                                              std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __fastcall unavailable_method_buffer(
+    void*, void*, std::uint32_t, const std::uint32_t*,
+    std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __stdcall unavailable_end_dialog(void*, std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __cdecl unavailable_cdecl3(
+    void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __cdecl unavailable_cdecl2(void*, std::uint32_t) noexcept {
+  return 0;
+}
+
+constexpr SmallForwarderVariantDependencies kDefaultDependencies = {
+    &unavailable_end_dialog,
+    &unavailable_method2,
+    &unavailable_method2,
+    &unavailable_method2,
+    &unavailable_method_buffer,
+    &unavailable_cdecl3,
+    &unavailable_method2,
+    &unavailable_cdecl2,
+    &unavailable_method,
+    &unavailable_method,
+};
+
+SmallForwarderVariantDependencies dependencies = kDefaultDependencies;
+std::uint32_t forwarder_global_4b6a68 = 0;
+
+void* field_address(void* receiver, std::uintptr_t offset) noexcept {
+  return reinterpret_cast<void*>(
+      reinterpret_cast<std::uintptr_t>(receiver) + offset);
+}
+
+std::uint32_t load_u32(const void* address) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+void store_u32(void* address, std::uint32_t value) noexcept {
+  std::memcpy(address, &value, sizeof(value));
+}
+
+void* initialize_vtable(
+    void* receiver, SmallForwarderMethodEntry initializer,
+    std::uint32_t vtable) noexcept {
+  (void)initializer(receiver, nullptr);
+  store_u32(receiver, vtable);
+  return receiver;
+}
+
+}  // namespace
+
+SmallForwarderVariantDependencies&
+small_forwarder_variant_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_small_forwarder_variant_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+std::uint32_t& fixed_forwarder_global_4b6a68() noexcept {
+  return forwarder_global_4b6a68;
+}
+
+std::uint32_t __fastcall end_dialog_ff_40e2f0(
+    void* receiver, void*) noexcept {
+  return small_forwarder_variant_dependencies().end_dialog(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+          load_u32(field_address(receiver, 4U)))), 0xFFU);
+}
+
+std::uint32_t __fastcall end_dialog_zero_472e70(
+    void* receiver, void*) noexcept {
+  return small_forwarder_variant_dependencies().end_dialog(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+          load_u32(field_address(receiver, 4U)))), 0U);
+}
+
+std::uint32_t __fastcall forward_419167(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  return small_forwarder_variant_dependencies().call_419102(
+      receiver, nullptr, first, second);
+}
+
+std::uint32_t __fastcall forward_41921f(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  return small_forwarder_variant_dependencies().call_4191af(
+      receiver, nullptr, first, second);
+}
+
+std::uint32_t __fastcall forward_41927d(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  return small_forwarder_variant_dependencies().call_41923c(
+      receiver, nullptr, first, second);
+}
+
+std::uint32_t __fastcall forward_45b910(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept {
+  const std::array<std::uint32_t, 3> arguments{first, second, third};
+  return small_forwarder_variant_dependencies().call_410077(
+      receiver, nullptr, 3U, arguments.data(), 0x0CU);
+}
+
+std::uint32_t __cdecl forward_40bed8(
+    std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  return small_forwarder_variant_dependencies().call_40bef7(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+          fixed_forwarder_global_4b6a68())),
+      first, second, third);
+}
+
+std::uint32_t __fastcall forward_45418f(
+    void* receiver, void*) noexcept {
+  return small_forwarder_variant_dependencies().call_4541a9(
+      receiver, nullptr, 0U, 0xFFU);
+}
+
+std::uint32_t __fastcall forward_442ae4(
+    void* receiver, void*) noexcept {
+  return small_forwarder_variant_dependencies().call_435900(
+      field_address(receiver, 6U), 0xFFU);
+}
+
+void* __fastcall initialize_vtable_472e50(
+    void* receiver, void*) noexcept {
+  return initialize_vtable(
+      receiver,
+      small_forwarder_variant_dependencies().call_472e90,
+      0x004871F0U);
+}
+
+void* __fastcall initialize_vtable_4730d0(
+    void* receiver, void*) noexcept {
+  return initialize_vtable(
+      receiver,
+      small_forwarder_variant_dependencies().call_472f50,
+      0x00487400U);
+}
+
+}  // namespace caocao::native

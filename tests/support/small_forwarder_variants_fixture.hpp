@@ -1,0 +1,254 @@
+#pragma once
+
+#include <caocao/native/small_forwarder_variants.hpp>
+
+#include <array>
+#include <cstdint>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace small_forwarder_variants_test_support {
+
+struct Vector {
+  std::string name;
+  std::uint32_t operation;
+  std::uint32_t receiver;
+  std::uint32_t argument0;
+  std::uint32_t argument1;
+  std::uint32_t argument2;
+  std::uint32_t callee_result;
+  std::uint32_t memory_value;
+};
+
+struct Context {
+  const Vector* vector = nullptr;
+  std::string events;
+};
+
+inline Context& context() {
+  static Context value{};
+  return value;
+}
+
+inline std::string hex32(std::uint32_t value) {
+  std::ostringstream stream;
+  stream << std::hex << std::nouppercase << std::setfill('0')
+         << std::setw(8) << value;
+  return stream.str();
+}
+
+inline std::uint32_t parse_hex(const std::string& text) {
+  return static_cast<std::uint32_t>(std::stoull(text, nullptr, 16));
+}
+
+inline std::vector<Vector> load_vectors(const char* path) {
+  std::ifstream stream(path);
+  if (!stream) return {};
+  std::vector<Vector> vectors;
+  std::string line;
+  std::getline(stream, line);
+  while (std::getline(stream, line)) {
+    if (line.empty()) continue;
+    std::array<std::string, 8> fields;
+    std::size_t start = 0;
+    for (std::size_t index = 0; index < fields.size(); ++index) {
+      const auto separator = line.find('\t', start);
+      const auto length = separator == std::string::npos
+                              ? std::string::npos
+                              : separator - start;
+      fields[index] = line.substr(start, length);
+      if (index + 1 != fields.size()) start = separator + 1;
+    }
+    vectors.push_back({
+        fields[0], parse_hex(fields[1]), parse_hex(fields[2]),
+        parse_hex(fields[3]), parse_hex(fields[4]), parse_hex(fields[5]),
+        parse_hex(fields[6]), parse_hex(fields[7])});
+  }
+  return vectors;
+}
+
+inline void append_method_event(
+    const char* method, void* receiver, const char* suffix = ";") {
+  context().events += "method=";
+  context().events += method;
+  context().events += ":object=";
+  context().events += hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver)));
+  context().events += suffix;
+}
+
+inline std::uint32_t __stdcall end_dialog(
+    void* window, std::uint32_t result) noexcept {
+  context().events += "end-dialog:window=";
+  context().events += hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window)));
+  context().events += ":result=";
+  context().events += hex32(result);
+  context().events += ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_419102(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  append_method_event("00419102", receiver,
+      (":first=" + hex32(first) + ":second=" + hex32(second) + ";").c_str());
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_4191af(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  append_method_event("004191af", receiver,
+      (":first=" + hex32(first) + ":second=" + hex32(second) + ";").c_str());
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_41923c(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  append_method_event("0041923c", receiver,
+      (":first=" + hex32(first) + ":second=" + hex32(second) + ";").c_str());
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_410077(
+    void* receiver, void*, std::uint32_t mode,
+    const std::uint32_t* arguments, std::uint32_t byte_count) noexcept {
+  context().events += "method=00410077:object=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(receiver))) +
+      ":mode=" + hex32(mode) + ":arguments=" + hex32(arguments[0]) +
+      "/" + hex32(arguments[1]) + "/" + hex32(arguments[2]) +
+      ":bytes=" + hex32(byte_count) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl call_40bef7(
+    void* object, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept {
+  context().events += "call=0040bef7:object=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(object))) +
+      ":first=" + hex32(first) + ":second=" + hex32(second & 0xFFU) +
+      ":third=" + hex32(third & 0xFFU) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_4541a9(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  append_method_event("004541a9", receiver,
+      (":first=" + hex32(first) + ":second=" + hex32(second) + ";").c_str());
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl call_435900(
+    void* object, std::uint32_t second) noexcept {
+  context().events += "call=00435900:object=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(object))) +
+      ":second=" + hex32(second) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_472e90(void*, void*) noexcept {
+  context().events += "method=00472e90;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_472f50(void*, void*) noexcept {
+  context().events += "method=00472f50;";
+  return context().vector->callee_result;
+}
+
+inline void install_dependencies() {
+  caocao::native::small_forwarder_variant_dependencies() = {
+      &end_dialog,
+      &method_419102,
+      &method_4191af,
+      &method_41923c,
+      &method_410077,
+      &call_40bef7,
+      &method_4541a9,
+      &call_435900,
+      &method_472e90,
+      &method_472f50,
+  };
+}
+
+inline std::string run(const Vector& vector) {
+  auto& current = context();
+  current.vector = &vector;
+  current.events.clear();
+  install_dependencies();
+  caocao::native::fixed_forwarder_global_4b6a68() = vector.memory_value;
+
+  using namespace caocao::native;
+  auto* receiver = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(vector.receiver));
+  std::array<std::uint32_t, 2> dialog_object{0U, vector.argument0};
+  std::uint32_t vtable_object = vector.memory_value;
+  std::uint32_t result = 0;
+  std::string extra;
+  switch (vector.operation) {
+    case 0x0040E2F0U:
+      result = end_dialog_ff_40e2f0(&dialog_object, nullptr);
+      break;
+    case 0x00472E70U:
+      result = end_dialog_zero_472e70(&dialog_object, nullptr);
+      break;
+    case 0x00419167U:
+      result = forward_419167(receiver, nullptr,
+                              vector.argument0, vector.argument1);
+      break;
+    case 0x0041921FU:
+      result = forward_41921f(receiver, nullptr,
+                              vector.argument0, vector.argument1);
+      break;
+    case 0x0041927DU:
+      result = forward_41927d(receiver, nullptr,
+                              vector.argument0, vector.argument1);
+      break;
+    case 0x0045B910U:
+      result = forward_45b910(receiver, nullptr, vector.argument0,
+                              vector.argument1, vector.argument2);
+      break;
+    case 0x0040BED8U:
+      result = forward_40bed8(vector.argument0, vector.argument1,
+                              vector.argument2);
+      break;
+    case 0x0045418FU:
+      result = forward_45418f(receiver, nullptr);
+      break;
+    case 0x00442AE4U:
+      result = forward_442ae4(receiver, nullptr);
+      break;
+    case 0x00472E50U: {
+      const auto returned = initialize_vtable_472e50(&vtable_object, nullptr);
+      result = returned == &vtable_object ? 1U : 0U;
+      extra = " store=004871f0 memory=" + hex32(vtable_object);
+      break;
+    }
+    case 0x004730D0U: {
+      const auto returned = initialize_vtable_4730d0(&vtable_object, nullptr);
+      result = returned == &vtable_object ? 1U : 0U;
+      extra = " store=00487400 memory=" + hex32(vtable_object);
+      break;
+    }
+    default:
+      reset_small_forwarder_variant_dependencies();
+      caocao::native::fixed_forwarder_global_4b6a68() = 0;
+      return {};
+  }
+
+  reset_small_forwarder_variant_dependencies();
+  caocao::native::fixed_forwarder_global_4b6a68() = 0;
+  return "name=" + vector.name + " result=" + hex32(result) + extra +
+         " events=" + current.events;
+}
+
+}  // namespace small_forwarder_variants_test_support

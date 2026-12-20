@@ -1555,3 +1555,14 @@ address	state	source	behaviour
 0x00472680	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the thiscall receiver to 0x004726A0 and preserve the callee result
 0x004743CE	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the thiscall receiver to 0x0047443F and preserve the callee result
 0x00474619	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the thiscall receiver to 0x004744D4 and preserve the callee result
+0x0040E2F0	differential-verified	src/native/small_forwarder_variants.cpp	Read the window handle at receiver +4 and call EndDialog with result 0xFF
+0x00472E70	differential-verified	src/native/small_forwarder_variants.cpp	Read the window handle at receiver +4 and call EndDialog with result zero
+0x00419167	differential-verified	src/native/small_forwarder_variants.cpp	Forward the thiscall receiver and two stack arguments to 0x00419102 with ret 8 cleanup
+0x0041921F	differential-verified	src/native/small_forwarder_variants.cpp	Forward the thiscall receiver and two stack arguments to 0x004191AF with ret 8 cleanup
+0x0041927D	differential-verified	src/native/small_forwarder_variants.cpp	Forward the thiscall receiver and two stack arguments to 0x0041923C with ret 8 cleanup
+0x0045B910	differential-verified	src/native/small_forwarder_variants.cpp	Forward a three-dword stack buffer to 0x00410077 with mode 3 and byte count 0xC
+0x0040BED8	differential-verified	src/native/small_forwarder_variants.cpp	Load global 0x004B6A68 and forward it plus three arguments to 0x0040BEF7, preserving byte-width trailing parameters
+0x0045418F	differential-verified	src/native/small_forwarder_variants.cpp	Forward the thiscall receiver plus fixed stack arguments zero and 0xFF to 0x004541A9
+0x00442AE4	differential-verified	src/native/small_forwarder_variants.cpp	Forward receiver +6 and 0xFF to 0x00435900
+0x00472E50	differential-verified	src/native/small_forwarder_variants.cpp	Run 0x00472E90, store vtable 0x004871F0 at the receiver and return the receiver
+0x004730D0	differential-verified	src/native/small_forwarder_variants.cpp	Run 0x00472F50, store vtable 0x00487400 at the receiver and return the receiver
