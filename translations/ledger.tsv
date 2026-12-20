@@ -1099,6 +1099,8 @@ address	state	source	behaviour
 0x004743AD	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x004743BF through 0x00481100 and preserve its return value
 0x00475907	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00475919 through 0x00481100 and preserve its return value
 0x00475946	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00475958 through 0x00481100 and preserve its return value
+0x00476987	differential-verified	src/native/action_summary_panel.cpp	Refresh action-summary control 0x3F0 from the selected unit score and team, using integer text for team groups below four and the native formatted score delta otherwise
+0x00476A79	differential-verified	src/native/action_summary_panel.cpp	Redraw action-summary controls 0x566 through 0x56A in native order with null update rectangle, null region and RDW_INVALIDATE
 0x00476E76	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00476E88 through 0x00481100 and preserve its return value
 0x004785F4	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00478606 through 0x00481100 and preserve its return value
 0x00478615	differential-verified	src/native/action_equipment_panel.cpp	Refresh the fixed equipment object only when dialog control 0x521 exists

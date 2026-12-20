@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred twenty-eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,707
+One thousand three hundred thirty of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,705
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -835,6 +835,12 @@ snapshots. `0x00478615` gates refresh on control `0x521`, and `0x004658C0`
 matches the native initialize/notify branch, all 68 class- and level-filtered
 slots, layout refresh and row-zero selection. The shared slot-byte helper
 `0x00409580` is exercised in the same real native call chain.
+
+The action-summary panel path is differential-verified across nine native
+snapshots. `0x00476987` now resolves the unit before its score, uses integer
+display for team groups below four, and preserves the native
+`score + 2 ( +2 )` formatting for other teams. `0x00476A79` redraws controls
+`0x566` through `0x56A` in their exact order and flags.
 
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.

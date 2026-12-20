@@ -1777,3 +1777,11 @@ calls layout refresh before row-zero selection. The helper `0x00409580` reads
 the class-indexed byte at slot offset `+0x11`. Nine native snapshots compare all
 reachable branch and boundary effects with output SHA-256
 `550141d179eda041cb445f16d82542bbf9657aac3361aa9dec199554bca00164`.
+
+The action-summary panel adds two differential-verified functions.
+`0x00476987` gates on control `0x566`, resolves the unit before calculating its
+score, chooses integer display for team groups below four, and otherwise
+formats `score + 2 ( +2 )`. When summary mode is zero it calls `0x00476A79`,
+which redraws controls `0x566` through `0x56A` with null rectangle, null region
+and `RDW_INVALIDATE`. Nine native snapshots pass with output SHA-256
+`e27ae578e79ee8f541412cd9d3a90faea36efb1d6fb750d51784da94ae17dcde`.

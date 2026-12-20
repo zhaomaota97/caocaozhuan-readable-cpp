@@ -9,6 +9,7 @@
 #include <caocao/native/action_equipment_panel.hpp>
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_status_text.hpp>
+#include <caocao/native/action_summary_panel.hpp>
 #include <caocao/native/dialog_support.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -142,7 +143,10 @@ std::uint32_t __cdecl default_decode(
 }
 
 void __cdecl default_complete_layout() noexcept {}
-void __fastcall default_refresh_summary(void*, void*, void*) noexcept {}
+void __fastcall default_refresh_summary(
+    void* action_record, void*, void* dialog) noexcept {
+  refresh_action_summary_panel_476987(action_record, nullptr, dialog);
+}
 void __fastcall default_refresh_detail(void*, void*, void*) noexcept {}
 void __fastcall default_refresh_equipment(
     void*, void*, void* dialog) noexcept {

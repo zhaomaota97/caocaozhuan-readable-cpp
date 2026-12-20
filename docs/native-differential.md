@@ -1972,3 +1972,22 @@ python tools\run_action_equipment_panel_differential.py `
 
 The suite passes all 9 snapshots with output SHA-256
 `550141d179eda041cb445f16d82542bbf9657aac3361aa9dec199554bca00164`.
+
+The action-summary suite verifies `0x00476987` and its redraw child
+`0x00476A79`. Native execution supplies the real formatting routine, while
+the unit lookup, action score, team-byte and Win32 boundaries are observed.
+Nine vectors cover a missing `0x566` control, unknown units, all team decision
+edges, summary-mode gating and the fixed five-control redraw sequence. The
+native order is unit lookup, unit-record access, team read, score calculation,
+value assignment, then redraw. Run it with:
+
+```powershell
+python tools\run_action_summary_panel_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_summary_panel_probe.exe `
+  --output verification\native-action-summary-panel.json
+```
+
+The suite passes all 9 snapshots with output SHA-256
+`e27ae578e79ee8f541412cd9d3a90faea36efb1d6fb750d51784da94ae17dcde`.

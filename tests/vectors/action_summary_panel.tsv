@@ -1,0 +1,10 @@
+case	found	unit	team	score	mode	identifier
+missing-control	0000	00FF	0000	002A	0000	1234
+unknown-unit	0001	00FF	0000	002A	0001	1234
+team-zero	0001	0000	0000	002A	0001	1234
+team-three	0001	0003	0003	002A	0001	1234
+team-four-mode-one	0001	0003	0004	002A	0001	1234
+team-four-mode-zero	0001	0003	0004	002A	0000	1234
+team-ff	0001	0005	00FF	007F	0000	BEEF
+score-zero	0001	0001	0004	0000	0000	0001
+score-ff	0001	0002	0004	00FF	0000	ABCD
