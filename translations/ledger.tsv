@@ -1329,8 +1329,10 @@ address	state	source	behaviour
 0x00426AF3	differential-verified	src/native/status_records.cpp	Return zero for an unselected or inactive selected status record and one when the selected record has the active bit 0x8000
 0x00426B35	differential-verified	src/native/menu_state.cpp	Skip matching checked states, otherwise propagate the requested state through the full menu update and conditionally set or clear the first four 496F38 state bits
 0x00426BA3	differential-verified	src/native/menu_state.cpp	Read the selected word 4B0772 and apply it through the checked menu-state update path
+0x00475967	differential-verified	src/native/menu_state.cpp	Read the current game menu, load the fixed APPMENU resource from the program instance, install it on the game window, redraw the menu bar and destroy the previous menu in native call order
 0x004759BC	differential-verified	src/native/menu_state.cpp	Update the fixed command window, top-level menu, submenu entries and checked state in native order before drawing and repainting the game window
 0x00475B17	differential-verified	src/native/menu_state.cpp	Send the twelve command IDs with the low 16-bit parameter and, outside mode three, send four zero-valued disable commands
+0x00475CEA	differential-verified	src/native/menu_state.cpp	Check-menu-item clear flag 0x400 for every item index below the supplied count while preserving the native unsigned loop bound
 0x0040B890	differential-verified	src/native/trivial_calls.cpp	Forward the fixed ECX surface receiver to destructor 0x00409CAA with no external arguments and preserve the native thiscall contract
 0x004143AE	differential-verified	src/native/trivial_calls.cpp	Write action word zero through 0x0042C858 and return the fixed native status seven
 0x00472A10	differential-verified	src/native/trivial_calls.cpp	Forward the nested receiver at offset 0x24 to the verified 0x00472A30 one-word setter and clean one stack argument

@@ -547,8 +547,10 @@
 | `0x00426AF3` | Return zero for no selection or an inactive selected record, and one for an active selected record | `selected_status_record_is_active_426af3` | `differential-verified` |
 | `0x00426B35` | Return early when the native checked state already matches the requested state, otherwise update the full menu and conditionally set or clear the first four state bits | `update_checked_game_menu_state_426b35` | `differential-verified` |
 | `0x00426BA3` | Read selected word `4B0772` and pass it to the checked menu-state update | `update_selected_game_menu_state_426ba3` | `differential-verified` |
+| `0x00475967` | Replace the game-window menu with the fixed `APPMENU` resource, redraw the menu bar and destroy the previous handle in native order | `rebuild_game_menu_475967` | `differential-verified` |
 | `0x004759BC` | Update commands, top-level and submenu enabled states, then draw and repaint the game window in native order | `enable_game_menu_4759bc` | `differential-verified` |
 | `0x00475B17` | Send twelve menu commands with the low word of the parameter and conditionally disable four commands with zero | `send_game_window_commands_475b17` | `differential-verified` |
+| `0x00475CEA` | Apply check-menu-item clear flag `0x400` to every item below the unsigned count | `clear_menu_check_marks_475cea` | `differential-verified` |
 | `0x00462650` | Search a native linked list by key and copy the matched value | `lookup_linked_list_value_462650` | `differential-verified` |
 | `0x00462765` | Install the base vtable and maintain the live-object count | `initialize_native_object_462765` | `differential-verified` |
 | `0x0040E290` | Construct a native base object and install the text-object vtable | `initialize_text_object_40e290` | `differential-verified` |

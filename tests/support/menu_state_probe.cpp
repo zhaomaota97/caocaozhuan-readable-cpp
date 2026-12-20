@@ -23,6 +23,8 @@ constexpr std::uintptr_t kMenu = 0x11223344U;
 constexpr std::uintptr_t kSubMenuOne = 0x22334455U;
 constexpr std::uintptr_t kSubMenuTwo = 0x33445566U;
 constexpr std::uintptr_t kOtherSubMenu = 0x44556677U;
+constexpr std::uintptr_t kLoadedMenu = 0x55667788U;
+constexpr std::uintptr_t kProgramInstance = 0x66666666U;
 
 struct Vector {
   std::string name;
@@ -83,6 +85,34 @@ void* __stdcall get_menu(void* window) noexcept {
   return reinterpret_cast<void*>(kMenu);
 }
 
+void* __stdcall load_menu(void* instance, const char* name) noexcept {
+  event("load_menu:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(instance))) + ":" + hex32(
+          static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(name))));
+  return reinterpret_cast<void*>(kLoadedMenu);
+}
+
+std::int32_t __stdcall set_menu(void* window, void* menu) noexcept {
+  event("set_menu:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))) + ":" + hex32(
+          static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(menu))));
+  return 0;
+}
+
+std::int32_t __stdcall destroy_menu(void* menu) noexcept {
+  event("destroy_menu:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(menu))));
+  return 0;
+}
+
+std::uint32_t __stdcall check_menu_item(
+    void* menu, std::uint32_t item, std::uint32_t flags) noexcept {
+  event("check_menu_item:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(menu))) + ":" + hex32(item) + ":" +
+        hex32(flags));
+  return 0;
+}
+
 std::uint32_t __stdcall get_menu_state(
     void* menu, std::uint32_t item, std::uint32_t flags) noexcept {
   event("get_menu_state:" + hex32(static_cast<std::uint32_t>(
@@ -141,6 +171,7 @@ std::string run_vector(const Vector& vector) {
   active_menu_count = vector.menu_count;
   write_global_byte_4ac63c_40b900(vector.global_mode);
   set_game_window_handle_4b6a68(kGameWindow);
+  set_program_instance_handle_4b6a60(kProgramInstance);
   auto layout = window_layout_snapshot();
   layout.game_window_4b6a68 = static_cast<std::uint32_t>(kGameWindow);
   layout.size_window_4b6a8c = static_cast<std::uint32_t>(kSizeWindow);
@@ -153,12 +184,19 @@ std::string run_vector(const Vector& vector) {
   std::memcpy(state.data(), &vector.zero_word, sizeof(vector.zero_word));
 
   MenuStateDependencies dependencies{
-      &get_menu, &get_menu_state, &get_menu_item_count, &enable_menu_item,
-      &get_sub_menu, &draw_menu_bar, &update_window, &send_message};
+      &get_menu, &load_menu, &set_menu, &destroy_menu, &check_menu_item,
+      &get_menu_state, &get_menu_item_count, &enable_menu_item, &get_sub_menu,
+      &draw_menu_bar, &update_window, &send_message};
   set_menu_state_dependencies(dependencies);
 
   if (vector.function == 0x00475B17U) {
     send_game_window_commands_475b17(vector.parameter);
+  } else if (vector.function == 0x00475967U) {
+    rebuild_game_menu_475967();
+  } else if (vector.function == 0x00475CEAU) {
+    clear_menu_check_marks_475cea(
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.parameter)),
+        static_cast<std::uint32_t>(vector.menu_count));
   } else if (vector.function == 0x004759BCU) {
     enable_game_menu_4759bc(vector.parameter);
   } else if (vector.function == 0x00426B35U) {

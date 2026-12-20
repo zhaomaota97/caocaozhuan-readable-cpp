@@ -22,6 +22,26 @@ MenuHandleEntry __stdcall system_get_menu(void* window) noexcept {
   return ::GetMenu(static_cast<HWND>(window));
 }
 
+MenuHandleEntry __stdcall system_load_menu(
+    void* instance, const char* name) noexcept {
+  return ::LoadMenuA(static_cast<HINSTANCE>(instance), name);
+}
+
+std::int32_t __stdcall system_set_menu(
+    void* window, MenuHandleEntry menu) noexcept {
+  return ::SetMenu(static_cast<HWND>(window), static_cast<HMENU>(menu));
+}
+
+std::int32_t __stdcall system_destroy_menu(MenuHandleEntry menu) noexcept {
+  return ::DestroyMenu(static_cast<HMENU>(menu));
+}
+
+std::uint32_t __stdcall system_check_menu_item(
+    MenuHandleEntry menu, std::uint32_t item,
+    std::uint32_t flags) noexcept {
+  return ::CheckMenuItem(static_cast<HMENU>(menu), item, flags);
+}
+
 std::uint32_t __stdcall system_get_menu_state(
     MenuHandleEntry menu, std::uint32_t item,
     std::uint32_t flags) noexcept {
@@ -62,6 +82,10 @@ std::intptr_t __stdcall system_send_message(
 
 constexpr MenuStateDependencies kDefaultDependencies{
     &system_get_menu,
+    &system_load_menu,
+    &system_set_menu,
+    &system_destroy_menu,
+    &system_check_menu_item,
     &system_get_menu_state,
     &system_get_menu_item_count,
     &system_enable_menu_item,
@@ -164,6 +188,24 @@ void enable_game_menu_4759bc(std::uint32_t parameter) noexcept {
 
   dependencies.draw_menu_bar(game_window());
   dependencies.update_window(game_window());
+}
+
+void rebuild_game_menu_475967() noexcept {
+  auto* const old_menu = dependencies.get_menu(game_window());
+  auto* const new_menu = dependencies.load_menu(
+      reinterpret_cast<void*>(program_instance_handle_4b6a60()),
+      reinterpret_cast<const char*>(
+          static_cast<std::uintptr_t>(0x0048EBA8U)));
+  (void)dependencies.set_menu(game_window(), new_menu);
+  (void)dependencies.draw_menu_bar(game_window());
+  (void)dependencies.destroy_menu(old_menu);
+}
+
+void clear_menu_check_marks_475cea(
+    MenuHandleEntry menu, std::uint32_t count) noexcept {
+  for (std::uint32_t item = 0U; item < count; ++item) {
+    (void)dependencies.check_menu_item(menu, item, 0x400U);
+  }
 }
 
 void update_checked_game_menu_state_426b35(

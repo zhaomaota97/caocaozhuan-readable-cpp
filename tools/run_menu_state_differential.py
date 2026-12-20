@@ -26,6 +26,8 @@ const menu = ptr(0x11223344);
 const subMenuOne = ptr(0x22334455);
 const subMenuTwo = ptr(0x33445566);
 const otherSubMenu = ptr(0x44556677);
+const loadedMenu = ptr(0x55667788);
+const programInstance = ptr(0x66666666);
 let current = null;
 let events = [];
 
@@ -86,6 +88,24 @@ const getMenuReplacement = new NativeCallback(window => {
   event('get_menu:' + hex8(window.toUInt32()));
   return menu;
 }, 'pointer', ['pointer'], 'stdcall');
+const loadMenuReplacement = new NativeCallback((instance, name) => {
+  event('load_menu:' + hex8(instance.toUInt32()) + ':' + hex8(name.toUInt32()));
+  return loadedMenu;
+}, 'pointer', ['pointer', 'pointer'], 'stdcall');
+const setMenuReplacement = new NativeCallback((window, handle) => {
+  event('set_menu:' + hex8(window.toUInt32()) + ':' +
+        hex8(handle.toUInt32()));
+  return 0;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+const destroyMenuReplacement = new NativeCallback(handle => {
+  event('destroy_menu:' + hex8(handle.toUInt32()));
+  return 0;
+}, 'int', ['pointer'], 'stdcall');
+const checkMenuItemReplacement = new NativeCallback((handle, item, flags) => {
+  event('check_menu_item:' + hex8(handle.toUInt32()) + ':' + hex8(item) +
+        ':' + hex8(flags));
+  return 0;
+}, 'uint', ['pointer', 'uint', 'uint'], 'stdcall');
 const getMenuStateReplacement = new NativeCallback((handle, item, flags) => {
   event('get_menu_state:' + hex8(handle.toUInt32()) + ':' + hex8(item) +
         ':' + hex8(flags));
@@ -122,7 +142,9 @@ const sendMessageReplacement = new NativeCallback(
       return ptr(0);
     }, 'pointer', ['pointer', 'uint', 'pointer', 'pointer'], 'stdcall');
 
-keepAlive.push(getMenuReplacement, getMenuStateReplacement,
+keepAlive.push(getMenuReplacement, loadMenuReplacement, setMenuReplacement,
+               destroyMenuReplacement, checkMenuItemReplacement,
+               getMenuStateReplacement,
                getMenuCountReplacement, enableMenuReplacement,
                getSubMenuReplacement, drawMenuBarReplacement,
                updateWindowReplacement, sendMessageReplacement);
@@ -135,6 +157,10 @@ function replaceIat(name, replacement) {
 
 muteNativeAudioImports();
 replaceIat('GetMenu', getMenuReplacement);
+replaceIat('LoadMenuA', loadMenuReplacement);
+replaceIat('SetMenu', setMenuReplacement);
+replaceIat('DestroyMenu', destroyMenuReplacement);
+replaceIat('CheckMenuItem', checkMenuItemReplacement);
 replaceIat('GetMenuState', getMenuStateReplacement);
 replaceIat('GetMenuItemCount', getMenuCountReplacement);
 replaceIat('EnableMenuItem', enableMenuReplacement);
@@ -147,19 +173,25 @@ const sendCommands = new NativeFunction(
     at(0x475B17), 'void', ['uint'], 'mscdecl');
 const enableMenu = new NativeFunction(
     at(0x4759BC), 'void', ['uint'], 'mscdecl');
+const rebuildMenu = new NativeFunction(
+    at(0x475967), 'void', [], 'mscdecl');
+const clearMenuMarks = new NativeFunction(
+    at(0x475CEA), 'void', ['pointer', 'uint'], 'mscdecl');
 const updateCheckedMenu = new NativeFunction(
     at(0x426B35), 'void', ['uint'], 'mscdecl');
 const updateSelectedMenu = new NativeFunction(
     at(0x426BA3), 'void', [], 'mscdecl');
 const updateSelectedMenuWrapper = new NativeFunction(
     at(0x42979E), 'void', [], 'mscdecl');
-keepAlive.push(sendCommands, enableMenu, updateCheckedMenu,
+keepAlive.push(sendCommands, enableMenu, rebuildMenu, clearMenuMarks,
+               updateCheckedMenu,
                updateSelectedMenu, updateSelectedMenuWrapper);
 
 function seed(vector) {
   current = vector;
   events = [];
   at(0x4b6a68).writeU32(gameWindow.toUInt32());
+  at(0x4b6a60).writeU32(programInstance.toUInt32());
   at(0x4b6a8c).writeU32(sizeWindow.toUInt32());
   at(0x4ac63c).writeU8(vector.globalMode);
   const state = at(0x496f38);
@@ -174,6 +206,10 @@ function run(vector) {
   seed(vector);
   if (vector.function === 0x00475B17)
     sendCommands(vector.parameter);
+  else if (vector.function === 0x00475967)
+    rebuildMenu();
+  else if (vector.function === 0x00475CEA)
+    clearMenuMarks(ptr(vector.parameter >>> 0), vector.menuCount >>> 0);
   else if (vector.function === 0x004759BC)
     enableMenu(vector.parameter);
   else if (vector.function === 0x00426B35)
@@ -258,7 +294,8 @@ def run_native(vectors, executable, working_directory):
                 rows.extend(payload.get('rows', []))
                 finished.set()
 
-    names = ('GetMenu', 'GetMenuState', 'GetMenuItemCount',
+    names = ('GetMenu', 'LoadMenuA', 'SetMenu', 'DestroyMenu',
+             'CheckMenuItem', 'GetMenuState', 'GetMenuItemCount',
              'EnableMenuItem', 'GetSubMenu', 'DrawMenuBar',
              'UpdateWindow', 'SendMessageA')
     iat = {name: find_import_iat(executable, name) for name in names}
@@ -333,8 +370,9 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x00475B17', '0x004759BC', '0x00426B35',
-                          '0x00426BA3', '0x0042979E'],
+            'functions': ['0x00475B17', '0x004759BC', '0x00475967',
+                          '0x00475CEA', '0x00426B35', '0x00426BA3',
+                          '0x0042979E'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} menu state traces match')
     print('output sha256: ' + output_digest)

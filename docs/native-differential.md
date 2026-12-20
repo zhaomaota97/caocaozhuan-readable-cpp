@@ -3429,3 +3429,22 @@ python tools\run_cd_audio_state_differential.py `
 
 The suite passes all thirty-one snapshots with output SHA-256
 `85036b2287f9226feb0bdc996a45e1ed169d74037a8bdcf61d954873eeca4da6`.
+
+The menu-state suite now covers `0x00475967` and `0x00475CEA` in addition to
+the five existing menu-entry paths. Thirty-three vectors execute the original
+native addresses while replacing the ordered Win32 menu APIs. They compare the
+fixed application instance and `APPMENU` string address, current and replacement
+menu handles, set-menu and redraw order, destruction of the previous menu, and
+every zero-based `CheckMenuItem(..., 0x400)` call for counts zero, one, three
+and six:
+
+```powershell
+python tools\run_menu_state_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\menu_state_probe.exe `
+  --output verification\menu-state.json
+```
+
+The expanded suite passes all thirty-three traces with output SHA-256
+`0006eb6a23099ad4e5fb9e75fa94aec90ac1d7872227dcad73f94b6943bf52a6`.

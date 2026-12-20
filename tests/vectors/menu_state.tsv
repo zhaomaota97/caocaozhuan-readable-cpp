@@ -26,3 +26,9 @@ selected-ffff-mode-three	0x00426BA3	0xFFFF	0	7	3	0x87654321	1
 wrapper-selected-zero	0x0042979E	0	0	7	0	0	1
 wrapper-selected-one-clear-bits	0x0042979E	1	0	7	0	0x87654321	1
 wrapper-selected-wide-one	0x0042979E	0x00010001	0	7	0	0x87654321	1
+menu-rebuild-basic	0x00475967	0	0	7	0	0	1
+menu-rebuild-wide-state	0x00475967	0xFFFFFFFF	0xFFFFFFFF	7	3	0xFFFFFFFF	0xA5
+clear-marks-zero	0x00475CEA	0x11223344	0	0	0	0	1
+clear-marks-one	0x00475CEA	0x11223344	0	1	0	0	1
+clear-marks-three	0x00475CEA	0x22334455	0	3	0	0	1
+clear-marks-six	0x00475CEA	0xFFFFFFFF	0	6	0	0	1
