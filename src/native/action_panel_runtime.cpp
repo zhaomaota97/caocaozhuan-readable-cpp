@@ -419,6 +419,12 @@ std::int32_t __fastcall resize_action_panel_4643df(
   return delta;
 }
 
+void __fastcall notify_action_panel_46403f(void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  (void)hooks.send_message(field_pointer(object, kControlWindowOffset),
+                           0x102aU, 0U, 0);
+}
+
 void __fastcall reset_action_panel_state_464fef(void* object, void*) noexcept {
   auto& hooks = dependencies;
   write_field<std::uintptr_t>(object, kDialogWindowOffset, 0U);

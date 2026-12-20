@@ -405,6 +405,8 @@ const drawItem = new NativeFunction(
     address(0x00464599), 'void', ['pointer', 'pointer'], 'thiscall');
 const resizePanel = new NativeFunction(
     address(0x004643df), 'int', ['pointer', 'int'], 'thiscall');
+const notifyPanel = new NativeFunction(
+    address(0x0046403f), 'void', ['pointer'], 'thiscall');
 const validateCapture = new NativeFunction(
     address(0x00465225), "uint", ["pointer"], "thiscall");
 const handlePointer = new NativeFunction(
@@ -429,7 +431,7 @@ const layoutRectangle = new NativeFunction(
 const drawRows = new NativeFunction(
     address(0x004649af), "void", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, selectedItem, drawItem,
-               resizePanel, validateCapture,
+               resizePanel, notifyPanel, validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
                destroyFixedObjects, attachChildAtOrigin, queryItemCount,
                layoutRectangle, drawRows);
@@ -510,6 +512,8 @@ const rows = vectors.map(vector => {
       drawItem(object, item);
     } else if (vector.function === 0x004643df) {
       result = resizePanel(object, vector.item_index | 0);
+    } else if (vector.function === 0x0046403f) {
+      notifyPanel(object);
     } else if (vector.function === 0x00465225) {
       result = validateCapture(object);
     } else if (vector.function === 0x00464e90) {
@@ -662,7 +666,8 @@ def main():
       "comparableVectorCount": len(vectors),
       "outputSha256": output_digest,
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00464535",
-                    "0x00464599", "0x004643DF", "0x00465225",
+                    "0x00464599", "0x004643DF", "0x0046403F",
+                    "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
                     "0x004651F7", "0x00464994", "0x00464A44",
                     "0x0046400E", "0x00464239", "0x004649AF"],

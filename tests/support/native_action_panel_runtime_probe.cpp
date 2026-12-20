@@ -565,6 +565,8 @@ std::string run(const Vector& vector) {
         caocao::native::resize_action_panel_4643df(
             object.data(), nullptr,
             static_cast<std::int32_t>(vector.item_index)));
+  } else if (vector.function == 0x0046403fU) {
+    caocao::native::notify_action_panel_46403f(object.data(), nullptr);
   } else if (vector.function == 0x00465225U) {
     result = caocao::native::validate_action_panel_capture_465225(
         object.data(), nullptr);

@@ -143,6 +143,10 @@ void __fastcall draw_action_panel_item_464599(
 std::int32_t __fastcall resize_action_panel_4643df(
     void* object, void*, std::int32_t rows) noexcept;
 
+// Native function 0x0046403F. Send zero-argument message 0x102A to the action
+// control.
+void __fastcall notify_action_panel_46403f(void* object, void*) noexcept;
+
 // Native function 0x00464FEF. Clear the dialog and control handles, byte 0x14,
 // the item array and capture-related state, releasing the array first when set.
 void __fastcall reset_action_panel_state_464fef(void* object, void*) noexcept;
