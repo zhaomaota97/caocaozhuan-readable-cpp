@@ -2501,11 +2501,13 @@ rectangle branches, repeated secondary-window lookup and cached-height update.
 selection. `0x00464535` re-queries the control result before every item probe
 and once after the loop, stops only on a `0x102C` result of exactly two, and
 returns `-1` only when the final WPARAM equals the newly queried count.
-Disassembly corrected two
+`0x00464599` selects selected/unselected text and row colors from the exact
+`0x102C` result and vtable `+0x20` value, including the odd/even unselected color
+table, and is now the default `+0x2C` dispatch target. Disassembly corrected two
 Ghidra ambiguities: the
 captured-control function reads the current item through vtable `+0x10`, not by
 calling `0x00464535`, and the pointer function's `and eax,0xFFFF` is compared
-against 32-bit `-1`, so its first guard is unreachable. Seventy snapshots
+against 32-bit `-1`, so its first guard is unreachable. Seventy-seven snapshots
 compare every state write, message field, vtable call, capture operation and
 return value. Run it with:
 
@@ -2517,5 +2519,5 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 70 snapshots with output SHA-256
-`16d902a93ee0d3f714183de2bef602a0c67a203013ae3e3bde4702ca8721ae37`.
+The suite passes all 77 snapshots with output SHA-256
+`a4dfff17752ac8f3630dbd59e401579b844e243ae89d35bc9156ede634d64b72`.

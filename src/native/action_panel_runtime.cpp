@@ -241,6 +241,11 @@ void __fastcall default_draw_action_row(
       object, nullptr, device_context, row_index, row_color);
 }
 
+std::uint32_t __stdcall default_set_text_color(
+    void* device_context, std::uint32_t color) noexcept {
+  return ::SetTextColor(static_cast<HDC>(device_context), color);
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -278,6 +283,7 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_begin_suppressed_layout,
     &default_end_suppressed_layout,
     &default_draw_action_row,
+    &default_set_text_color,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -305,6 +311,43 @@ std::uint32_t __fastcall find_action_panel_selected_item_464535(
   }
   if (item == hooks.item_count(object, nullptr)) item = 0xffffffffU;
   return item;
+}
+
+void __fastcall draw_action_panel_item_464599(
+    void* object, void*, void* item) noexcept {
+  auto& hooks = dependencies;
+  const std::uint32_t item_index = read_field<std::uint32_t>(item, 0x08U);
+  void* const device_context = field_pointer(item, 0x18U);
+  const bool selected =
+      hooks.send_message(field_pointer(object, kControlWindowOffset), 0x102cU,
+                         item_index, 2) == 2;
+  const bool has_value = hooks.virtual_20(object, item_index) != 0U;
+
+  if (selected) {
+    if (has_value) {
+      (void)hooks.set_text_color(device_context, 0x00ffffffU);
+      write_field<std::uint32_t>(
+          object, 0x3cU, read_field<std::uint32_t>(object, 0x38U));
+    } else {
+      (void)hooks.set_text_color(device_context, 0x01000018U);
+      write_field<std::uint32_t>(object, 0x3cU, 0x01000014U);
+    }
+  } else {
+    const std::uint32_t parity = item_index % 2U;
+    if (has_value) {
+      (void)hooks.set_text_color(
+          device_context,
+          read_field<std::uint32_t>(object, 0x30U + parity * 4U));
+    } else {
+      (void)hooks.set_text_color(device_context, 0x01000018U);
+    }
+    write_field<std::uint32_t>(
+        object, 0x3cU,
+        read_field<std::uint32_t>(object, 0x28U + parity * 4U));
+  }
+
+  hooks.draw_action_row(object, nullptr, device_context, item_index,
+                        read_field<std::uint32_t>(object, 0x3cU));
 }
 
 void __fastcall reset_action_panel_state_464fef(void* object, void*) noexcept {

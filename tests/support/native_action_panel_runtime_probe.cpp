@@ -252,7 +252,8 @@ std::uint32_t virtual_20(void* object, std::uint32_t argument) noexcept {
   events += std::string("v20:") +
             (object == object_base ? "object" : hex32(pointer_value(object))) +
             ":" + hex32(argument) + ":" + hex32(current->query_result) + "/";
-  return current->query_result;
+  return current->function == 0x00464599U ? current->values[0]
+                                          : current->query_result;
 }
 
 void virtual_30(void* object, std::uint32_t argument) noexcept {
@@ -414,6 +415,13 @@ void __fastcall draw_action_row(
             hex32(row_index) + ":" + hex32(row_color) + "/";
 }
 
+std::uint32_t __stdcall set_text_color(
+    void* device_context, std::uint32_t color) noexcept {
+  events += "st:" + hex32(pointer_value(device_context)) + ":" +
+            hex32(color) + "/";
+  return color;
+}
+
 void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
@@ -451,6 +459,7 @@ void install_hooks() noexcept {
   hooks.begin_suppressed_layout = &begin_suppressed_layout;
   hooks.end_suppressed_layout = &end_suppressed_layout;
   hooks.draw_action_row = &draw_action_row;
+  hooks.set_text_color = &set_text_color;
 }
 
 std::string run(const Vector& vector) {
@@ -463,6 +472,9 @@ std::string run(const Vector& vector) {
       static_cast<std::int32_t>(0xccccccccU),
       static_cast<std::int32_t>(0xddddddddU)};
   std::array<std::uint32_t, 4> values = vector.values;
+  std::array<std::uint8_t, 0x1c> item{};
+  store(item.data(), 0x08U, vector.item_index);
+  store(item.data(), 0x18U, vector.capture_window);
   object_base = object.data();
   array_base = reinterpret_cast<std::uint8_t*>(values.data());
   store(object.data(), 0x0cU, static_cast<std::uint32_t>(0x1000U));
@@ -484,6 +496,13 @@ std::string run(const Vector& vector) {
     store(object.data(), 0x28U, static_cast<std::uint32_t>(0x11112222U));
     store(object.data(), 0x2cU, static_cast<std::uint32_t>(0x33334444U));
   }
+  if (vector.function == 0x00464599U) {
+    store(object.data(), 0x28U, static_cast<std::uint32_t>(0x11111111U));
+    store(object.data(), 0x2cU, static_cast<std::uint32_t>(0x22222222U));
+    store(object.data(), 0x30U, static_cast<std::uint32_t>(0x33333333U));
+    store(object.data(), 0x34U, static_cast<std::uint32_t>(0x44444444U));
+    store(object.data(), 0x38U, static_cast<std::uint32_t>(0x55555555U));
+  }
 
   std::uint32_t result = 0;
   if (vector.function == 0x00464fefU) {
@@ -497,6 +516,9 @@ std::string run(const Vector& vector) {
   } else if (vector.function == 0x00464535U) {
     result = caocao::native::find_action_panel_selected_item_464535(
         object.data(), nullptr);
+  } else if (vector.function == 0x00464599U) {
+    caocao::native::draw_action_panel_item_464599(object.data(), nullptr,
+                                                  item.data());
   } else if (vector.function == 0x00465225U) {
     result = caocao::native::validate_action_panel_capture_465225(
         object.data(), nullptr);
@@ -559,6 +581,9 @@ std::string run(const Vector& vector) {
          << " prev=" << hex32(load<std::uint32_t>(object.data(), 0x1cU))
          << " depth=" << hex32(load<std::uint32_t>(object.data(), 0x20U))
          << " events=" << events;
+  if (vector.function == 0x00464599U) {
+    output << " color=" << hex32(load<std::uint32_t>(object.data(), 0x3cU));
+  }
   return output.str();
 }
 

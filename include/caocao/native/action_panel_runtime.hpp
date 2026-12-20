@@ -69,6 +69,9 @@ using ActionPanelRuntimeLayoutEndEntry = void (__fastcall*)(
 using ActionPanelRuntimeDrawRowEntry = void (__fastcall*)(
     void* object, void* unused_edx, void* device_context,
     std::uint32_t row_index, std::uint32_t row_color) noexcept;
+using ActionPanelRuntimeSetTextColorEntry =
+    std::uint32_t (__stdcall*)(void* device_context,
+                               std::uint32_t color) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -107,6 +110,7 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeLayoutEntry begin_suppressed_layout;
   ActionPanelRuntimeLayoutEndEntry end_suppressed_layout;
   ActionPanelRuntimeDrawRowEntry draw_action_row;
+  ActionPanelRuntimeSetTextColorEntry set_text_color;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -117,6 +121,11 @@ void reset_action_panel_runtime_dependencies() noexcept;
 // more and return -1 when the final WPARAM equals that count.
 std::uint32_t __fastcall find_action_panel_selected_item_464535(
     void* object, void*) noexcept;
+
+// Native function 0x00464599. Select the action row's text and row colors from
+// the exact 0x102C state and vtable +0x20 result, then draw the row.
+void __fastcall draw_action_panel_item_464599(
+    void* object, void*, void* item) noexcept;
 
 // Native function 0x00464FEF. Clear the dialog and control handles, byte 0x14,
 // the item array and capture-related state, releasing the array first when set.

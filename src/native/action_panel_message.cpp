@@ -1,5 +1,6 @@
 #include <caocao/native/action_panel_message.hpp>
 
+#include <caocao/native/action_panel_runtime.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstddef>
@@ -113,7 +114,7 @@ void default_virtual_28(void* object) noexcept {
 }
 
 void default_virtual_2c(void* object, void* argument) noexcept {
-  dispatch_vtable_pointer_at(object, 0x2cU, argument);
+  draw_action_panel_item_464599(object, nullptr, argument);
 }
 
 void default_virtual_30(void* object, std::uint32_t argument) noexcept {
