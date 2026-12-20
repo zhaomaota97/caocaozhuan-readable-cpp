@@ -135,6 +135,11 @@ std::uint32_t __fastcall consume_two_packed_words_40fd1a(
 std::uint32_t __fastcall read_two_packed_words_40fdda(
     const void* object, void*) noexcept;
 
+// Native function 0x004183F7. Validate a packed selector in the object byte
+// stream and return the requested word, dword, string pointer or sentinel.
+std::uint32_t __fastcall select_packed_value_4183f7(
+    void* object, void*, std::uint32_t selector) noexcept;
+
 // Native function 0x00418C00. Read the index-zero byte pair and discard it.
 void __fastcall discard_packed_word_418c00(
     const void* object, void*) noexcept;

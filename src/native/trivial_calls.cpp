@@ -299,6 +299,27 @@ std::uint32_t __fastcall read_two_packed_words_40fdda(
   return low | (high << 16U);
 }
 
+std::uint32_t __fastcall select_packed_value_4183f7(
+    void* object, void*, std::uint32_t selector) noexcept {
+  const auto current = static_cast<std::uint32_t>(
+      consume_packed_word_40fce2(object, nullptr));
+  if (selector == 1U) return current;
+
+  const bool mismatch = current != selector;
+  if (selector == 4U) {
+    return mismatch ? 0x80000000U
+                    : consume_two_packed_words_40fd1a(object, nullptr);
+  }
+  if (selector == 5U) {
+    if (mismatch) return 0x80000000U;
+    return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+        scan_zero_and_advance_40fd4a(object)));
+  }
+  if (mismatch) return 0x00008000U;
+  return static_cast<std::uint32_t>(
+      consume_packed_word_40fce2(object, nullptr));
+}
+
 void __fastcall discard_packed_word_418c00(
     const void* object, void*) noexcept {
   (void)read_packed_adjacent_bytes_40fd9b(object, nullptr, 0U);

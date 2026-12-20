@@ -483,6 +483,7 @@
 | `0x0040AC82` | Clear seven leading words, store wrapped width and height multiples of `0x30` at offsets `0x24` and `0x28`, clear offset `0x20` and return the receiver | `initialize_stride_blocks_40ac82` | `differential-verified` |
 | `0x0040FB78` | Read the nested indexed word, clear offset `0x08` and rebase offset `0x0C` from nested pointer offset `0x20` | `reset_nested_u32_cursor_40fb78` | `differential-verified` |
 | `0x0040FCE2` | Consume two bytes through `0x0040FCB1` and return the first in the low byte and the second in the high byte | `consume_packed_word_40fce2` | `differential-verified` |
+| `0x004183F7` | Validate a packed selector in the object byte stream, then return its word, dword, string pointer or native sentinel while preserving each branch's exact cursor consumption | `select_packed_value_4183f7` | `differential-verified` |
 | `0x0040FD9B` | Read bytes at index plus one and index through `0x0040FD82`, returning high-byte-first 16-bit packing | `read_packed_adjacent_bytes_40fd9b` | `differential-verified` |
 | `0x00416DFA` | Clear global dword `0x004B3D10` only when mode byte `0x004AC63C` equals three, then return one | `clear_flag_in_mode_three_and_return_one_416dfa` | `differential-verified` |
 | `0x00418AE0` | Initialize the nested `0x00410910` field block, clear offsets `0x18` through `0x2C`, install vtable `0x00486628` and return the receiver | `initialize_control_window_418ae0` | `differential-verified` |
@@ -1537,9 +1538,9 @@ preserves its full constructor state plus the global object counter.
 copies it into the supplied destination; `0x00410077` performs the reverse
 direction. Both delegate byte movement to the independently verified
 `0x004807F0` overlap-safe primitive. Normal and overlapping copies are covered.
-The rebuilt common suite passes all 2,334 native/C++ snapshots with output
+The rebuilt common suite passes all 2,340 native/C++ snapshots with output
 SHA-256
-`c09246fc72ea80c920a0af65afec465d2a429b63c870a2a12674786a92e320e1`.
+`2d754814756d1e7f0691875466cb30fbe9b9620de8e98e2c7c95022876ad1e44`.
 
 The LZSS-entry wrapper batch verifies three additional functions. `0x0040BC1A`
 adds the unsigned `0x73` bound before decoding from fixed resource state
@@ -1550,3 +1551,10 @@ native snapshots cover the first, last permitted and rejected unit indices,
 normal and negative index arithmetic, and the complete ordered read/seek
 sequence. The rebuilt LZSS suite passes with output SHA-256
 `125c80b351c8daf028ed72608a176a816174d9d46ce7aaec91a112f6c2ce3bfb`.
+
+The packed-selector batch verifies `0x004183F7`. Selector `1` returns the
+first consumed word. Selectors `4` and `5` return a dword or NUL-string pointer
+only when that word matches, otherwise the native `0x80000000` sentinel. Other
+selectors consume a second word on a match or return `0x8000` on a mismatch.
+Six snapshots compare the return value, all `0x4000` object bytes and the
+advanced byte cursor for every branch.

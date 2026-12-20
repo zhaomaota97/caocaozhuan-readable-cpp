@@ -1290,3 +1290,4 @@ address	state	source	behaviour
 0x0040BC1A	differential-verified	src/native/wrapper_helpers.cpp	Decode fixed resource 0x004AC640 through 0x0041FC89 only when the unsigned index is below 0x73
 0x0041C350	differential-verified	src/native/lzss.cpp	Forward the receiver, index and output to 0x0041FC89 and preserve the decoded size in EAX
 0x0041E6E2	differential-verified	src/native/wrapper_helpers.cpp	Decode the supplied index from fixed resource 0x004AC538 through 0x0041FC89
+0x004183F7	differential-verified	src/native/trivial_calls.cpp	Validate a packed selector and return its word, dword, string pointer or sentinel with exact cursor consumption

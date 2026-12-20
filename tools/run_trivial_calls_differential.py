@@ -20,6 +20,7 @@ PTR_ARGUMENT0 = 6
 PTR_MODULE_OFFSET = 7
 PTR_OBJECT_POINTER = 8
 PTR_ARGUMENT1 = 9
+SELECT_PACKED_4183F7 = 10
 OBJECT_SIZE = 0x4000
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
@@ -134,6 +135,7 @@ CALL_SPECS = {
     0x0040FD9B: (True, 1, 4, U16),
     0x0040FD1A: (True, 0, 0, U32),
     0x0040FDDA: (True, 0, 0, U32),
+    0x004183F7: (True, 1, 4, SELECT_PACKED_4183F7),
     0x00418C00: (True, 0, 0, V),
     0x0040BE60: (False, 1, 0, PTR_MODULE_OFFSET),
     0x0040BE92: (False, 1, 0, PTR_MODULE_OFFSET),
@@ -1602,6 +1604,11 @@ function snapshot(vector, invokeFunction = true) {
   }
   if (spec[3] === 9) {
     value = ptr(returned >>> 0).sub(argumentBuffers[1]).toInt32() >>> 0;
+  }
+  if (spec[3] === 10) {
+    value = vector.argument0 === 5 ?
+        ptr(returned >>> 0).sub(objectPointerBuffer).toInt32() >>> 0 :
+        returned >>> 0;
   }
   let memory = '';
   for (let index = 0; index < __OBJECT_SIZE__; index++) {

@@ -1138,6 +1138,22 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         consume_two_packed_words_40fd1a(self, nullptr)};
     case 0x0040FDDA: return {address, kU32,
         read_two_packed_words_40fdda(self, nullptr)};
+    case 0x004183F7: {
+      std::uintptr_t object_pointer = 0;
+      if (vector.argument0 == 5U) {
+        std::memcpy(&object_pointer,
+                    static_cast<const std::uint8_t*>(self) +
+                        vector.object_pointer_offset,
+                    sizeof(object_pointer));
+      }
+      const auto result = select_packed_value_4183f7(
+          self, nullptr, vector.argument0);
+      if (vector.argument0 == 5U) {
+        return {address, 10, pointer_delta(result,
+            reinterpret_cast<const void*>(object_pointer))};
+      }
+      return {address, 10, result};
+    }
     case 0x00418C00:
       discard_packed_word_418c00(self, nullptr);
       return {address, kVoid, 0};
