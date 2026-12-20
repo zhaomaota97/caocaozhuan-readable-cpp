@@ -32,10 +32,10 @@ std::uintptr_t load_pointer(const void* object, std::size_t offset) noexcept {
   return value;
 }
 
-void send_control_message(
+std::intptr_t send_control_message(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
-  (void)get_send_message_entry()(window, message, wparam, lparam);
+  return get_send_message_entry()(window, message, wparam, lparam);
 }
 
 }  // namespace
@@ -63,8 +63,9 @@ void __fastcall destroy_window_control_subobject_41c290(
       static_cast<std::uint8_t*>(object) + 0x0cU);
 }
 
-void __fastcall notify_window_control_1004_41c3c0(void* object) noexcept {
-  send_control_message(
+std::intptr_t __fastcall notify_window_control_1004_41c3c0(
+    void* object) noexcept {
+  return send_control_message(
       reinterpret_cast<void*>(load_pointer(object, 0x10U)),
       0x1004U, 0U, 0);
 }

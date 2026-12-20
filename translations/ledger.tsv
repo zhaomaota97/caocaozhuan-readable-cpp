@@ -1404,7 +1404,7 @@ address	state	source	behaviour
 0x0041B8AF	differential-verified	src/native/window_control_helpers.cpp	Send WM_QUERYENDSESSION with zero wparam and lparam and return true only when the native SendMessageA result is exactly one
 0x0041B8CF	differential-verified	src/native/window_control_helpers.cpp	Send WM_ENDSESSION with wparam normalized to zero or one from the full 32-bit signed ending argument
 0x0041C290	differential-verified	src/native/window_control_helpers.cpp	Pass the embedded object address at receiver offset 0x0C to the verified vtable destructor 0x00475830
-0x0041C3C0	differential-verified	src/native/window_control_helpers.cpp	Send message 0x1004 with zero wparam and lparam to the window pointer stored at receiver offset 0x10
+0x0041C3C0	differential-verified	src/native/window_control_helpers.cpp	Send message 0x1004 with zero wparam and lparam to the window pointer stored at receiver offset 0x10 and preserve the SendMessageA result as the native EAX return value
 0x0041C430	differential-verified	src/native/window_control_helpers.cpp	Send message 0x101D and the unmodified 32-bit wparam to the window pointer stored at receiver offset 0x10
 0x0041C4B0	differential-verified	src/native/window_control_helpers.cpp	Call EndDialog with the receiver's window pointer at offset 0x04 and result -1
 0x004623A6	differential-verified	src/native/action_list.cpp	Center a window over a visible non-iconic anchor or the primary work area, clamp both axes against the work area, and move without changing size or Z-order

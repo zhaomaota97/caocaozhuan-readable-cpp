@@ -76,7 +76,7 @@ const callSession = new NativeFunction(address(0x41B8CF), "void",
                                        ["pointer", "int"], "mscdecl");
 const callDestroy = new NativeFunction(address(0x41C290), "void", ["pointer"],
                                        "thiscall");
-const callNotify1004 = new NativeFunction(address(0x41C3C0), "void",
+const callNotify1004 = new NativeFunction(address(0x41C3C0), "int",
                                           ["pointer"], "thiscall");
 const callNotify101D = new NativeFunction(address(0x41C430), "void",
                                           ["pointer", "uint"], "thiscall");
@@ -105,7 +105,7 @@ function snapshot(vector) {
       callDestroy(object);
       break;
     case 0x0041C3C0:
-      callNotify1004(object);
+      result = callNotify1004(object);
       break;
     case 0x0041C430:
       callNotify101D(object, vector.argument0 >>> 0);

@@ -26,8 +26,10 @@ void __cdecl set_window_session_end_41b8cf(
 void __fastcall destroy_window_control_subobject_41c290(
     void* object) noexcept;
 
-// Native function 0x0041C3C0. Send message 0x1004 to the window at +0x10.
-void __fastcall notify_window_control_1004_41c3c0(void* object) noexcept;
+// Native function 0x0041C3C0. Send message 0x1004 to the window at +0x10 and
+// return the SendMessageA result through EAX.
+std::intptr_t __fastcall notify_window_control_1004_41c3c0(
+    void* object) noexcept;
 
 // Native function 0x0041C430. Send message 0x101D and the unmodified wparam to
 // the window at +0x10.

@@ -115,8 +115,8 @@ std::uint32_t invoke(const Vector& vector) {
       caocao::native::destroy_window_control_subobject_41c290(object.data());
       return 0;
     case 0x0041C3C0U:
-      caocao::native::notify_window_control_1004_41c3c0(object.data());
-      return 0;
+      return static_cast<std::uint32_t>(
+          caocao::native::notify_window_control_1004_41c3c0(object.data()));
     case 0x0041C430U:
       caocao::native::notify_window_control_101d_41c430(
           object.data(), nullptr, vector.argument0);

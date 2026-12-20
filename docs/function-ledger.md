@@ -97,7 +97,7 @@
 | `0x0041B8AF` | Send `WM_QUERYENDSESSION` with zero wparam/lparam and return true only for an exact result of one | `query_window_session_end_41b8af` | `differential-verified` |
 | `0x0041B8CF` | Send `WM_ENDSESSION` with a normalized zero/one wparam from the full signed ending argument | `set_window_session_end_41b8cf` | `differential-verified` |
 | `0x0041C290` | Pass receiver offset `0x0C` to the embedded vtable destructor | `destroy_window_control_subobject_41c290` | `differential-verified` |
-| `0x0041C3C0` | Send zero-argument message `0x1004` to the window held at receiver offset `0x10` | `notify_window_control_1004_41c3c0` | `differential-verified` |
+| `0x0041C3C0` | Send zero-argument message `0x1004` to the window held at receiver offset `0x10` and return the unmodified `SendMessageA` result through EAX | `notify_window_control_1004_41c3c0` | `differential-verified` |
 | `0x0041C430` | Send message `0x101D` and the unmodified wparam to the window held at receiver offset `0x10` | `notify_window_control_101d_41c430` | `differential-verified` |
 | `0x0041C4B0` | End the receiver's dialog from offset `0x04` with result `-1` | `close_window_control_dialog_41c4b0` | `differential-verified` |
 | `0x00403340` | Forward a timed deadline object and amount through the thiscall deadline-setter wrapper | `set_timing_deadline_403340` | `differential-verified` |

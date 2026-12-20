@@ -1943,8 +1943,9 @@ The window-control-helper suite verifies `0x0041B8AF`, `0x0041B8CF`,
 `0x0041C290`, `0x0041C3C0`, `0x0041C430` and `0x0041C4B0`. Native execution
 replaces only `SendMessageA`, `EndDialog` and the verified vtable-destructor
 boundary, preserving each original call site, receiver offset and return
-path. Eleven vectors compare exact message arguments, the embedded object's
-normalized `+0x0C` offset and the dialog result:
+path. Thirteen vectors compare exact message arguments, the embedded object's
+normalized `+0x0C` offset, the dialog result and the EAX return of the `0x1004`
+notification that later layout code consumes:
 
 ```powershell
 python tools\run_window_control_helpers_differential.py `
@@ -1954,8 +1955,8 @@ python tools\run_window_control_helpers_differential.py `
   --output verification\native-window-control-helpers.json
 ```
 
-The suite passes all eleven snapshots with output SHA-256
-`b580618ef832dc586c7a3da59e2335d4fafa0c076daa5d6b7ae8ebc186e3c320`.
+The suite passes all thirteen snapshots with output SHA-256
+`30fddcf4dc57012b6e653855432a457416d42aafcc3a1021a2e52c7d46d2fd13`.
 
 The action-status-text suite verifies `0x00478A0F`. It executes the real native
 routine, replaces only the `SetWindowTextA` boundary, and compares the complete

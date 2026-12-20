@@ -901,9 +901,10 @@ Output SHA-256 is
 The window-control helper batch adds six differential-verified functions. It
 preserves exact `WM_QUERYENDSESSION` and `WM_ENDSESSION` arguments, return
 normalization, the `+0x0C` embedded-destructor target, both `+0x10` window
-messages, and the `+0x04` dialog termination result. Eleven native snapshots
-cover all branches and message arguments. Output SHA-256 is
-`b580618ef832dc586c7a3da59e2335d4fafa0c076daa5d6b7ae8ebc186e3c320`.
+messages, the `+0x04` dialog termination result, and the EAX return from the
+`0x1004` notification used by its caller. Thirteen native snapshots cover all
+branches, message arguments and return paths. Output SHA-256 is
+`30fddcf4dc57012b6e653855432a457416d42aafcc3a1021a2e52c7d46d2fd13`.
 
 The action-panel redraw helper `0x0047963C` is differential-verified across
 normal, high-bit and null dialog identities. It resolves controls `0x560`,

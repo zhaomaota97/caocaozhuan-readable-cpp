@@ -101,10 +101,14 @@ int main() {
       reinterpret_cast<std::uintptr_t>(object.data()) + 0x0cU});
   expect(trace.messages.empty());
 
-  trace = {};
-  notify_window_control_1004_41c3c0(object.data());
-  expect(trace.messages == std::vector<std::array<std::uintptr_t, 4>>{{
-      window_10, 0x1004U, 0U, 0U}});
+  for (const std::intptr_t message_result :
+       {std::intptr_t{0}, std::intptr_t{-1}, std::intptr_t{0x12345678}}) {
+    trace = {};
+    trace.message_result = message_result;
+    expect(notify_window_control_1004_41c3c0(object.data()) == message_result);
+    expect(trace.messages == std::vector<std::array<std::uintptr_t, 4>>{{
+        window_10, 0x1004U, 0U, 0U}});
+  }
 
   trace = {};
   notify_window_control_101d_41c430(
