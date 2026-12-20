@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "suite": "small-passthrough-wrappers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "b878ea95185cd23a304c0f8e1fb2fb776826c4a36ffc7b2e1e52d75f38eb7675",
+  "vectorCount": 33,
+  "outputSha256": "743088a71546f91eef31fd843d1dceca41fc76293fb2c362c5a5b0f60d2f93fc",
+  "functions": [
+    "0x0041590D",
+    "0x00476870",
+    "0x00476882",
+    "0x00481630",
+    "0x00481650",
+    "0x0040DF90",
+    "0x00418A10",
+    "0x00472660",
+    "0x00472680",
+    "0x004743CE",
+    "0x00474619"
+  ]
+}

@@ -1,0 +1,186 @@
+#pragma once
+
+#include <caocao/native/small_passthrough_wrappers.hpp>
+
+#include <array>
+#include <cstdint>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace small_passthrough_wrappers_test_support {
+
+struct Vector {
+  std::string name;
+  std::uint32_t operation;
+  std::uint32_t receiver_or_argument;
+  std::uint32_t callee_result;
+};
+
+struct Context {
+  const Vector* vector = nullptr;
+  std::string events;
+};
+
+inline Context& context() {
+  static Context value{};
+  return value;
+}
+
+inline std::string hex32(std::uint32_t value) {
+  std::ostringstream stream;
+  stream << std::hex << std::nouppercase << std::setfill('0')
+         << std::setw(8) << value;
+  return stream.str();
+}
+
+inline std::uint32_t parse_hex(const std::string& text) {
+  return static_cast<std::uint32_t>(std::stoull(text, nullptr, 16));
+}
+
+inline std::vector<Vector> load_vectors(const char* path) {
+  std::ifstream stream(path);
+  if (!stream) return {};
+  std::vector<Vector> vectors;
+  std::string line;
+  std::getline(stream, line);
+  while (std::getline(stream, line)) {
+    if (line.empty()) continue;
+    std::array<std::string, 4> fields;
+    std::size_t start = 0;
+    for (std::size_t index = 0; index < fields.size(); ++index) {
+      const auto separator = line.find('\t', start);
+      const auto length = separator == std::string::npos
+                              ? std::string::npos
+                              : separator - start;
+      fields[index] = line.substr(start, length);
+      if (index + 1 != fields.size()) start = separator + 1;
+    }
+    vectors.push_back({fields[0], parse_hex(fields[1]),
+                       parse_hex(fields[2]), parse_hex(fields[3])});
+  }
+  return vectors;
+}
+
+inline void append_method_event(const char* method, void* receiver) {
+  context().events += "method=";
+  context().events += method;
+  context().events += ":object=";
+  context().events += hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver)));
+  context().events += ";";
+}
+
+inline std::uint32_t __cdecl call_33359() noexcept {
+  context().events += "call=00033359;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl call_7650f(void* argument) noexcept {
+  context().events += "call=0007650f:argument=";
+  context().events += hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(argument)));
+  context().events += ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl call_76612(void* argument) noexcept {
+  context().events += "call=00076612:argument=";
+  context().events += hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(argument)));
+  context().events += ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl call_81670(std::uint32_t code,
+                                        std::uint32_t second,
+                                        std::uint32_t third) noexcept {
+  context().events += "call=00081670:code=" + hex32(code) +
+      ":second=" + hex32(second) + ":third=" + hex32(third) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall call_40e460(void* receiver, void*) noexcept {
+  append_method_event("0000e460", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall call_18b40(void* receiver, void*) noexcept {
+  append_method_event("00018b40", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall call_75790(void* receiver, void*) noexcept {
+  append_method_event("00075790", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall call_726a0(void* receiver, void*) noexcept {
+  append_method_event("000726a0", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall call_7443f(void* receiver, void*) noexcept {
+  append_method_event("0007443f", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall call_744d4(void* receiver, void*) noexcept {
+  append_method_event("000744d4", receiver);
+  return context().vector->callee_result;
+}
+
+inline void install_dependencies() {
+  caocao::native::small_passthrough_wrapper_dependencies() = {
+      &call_33359,
+      &call_7650f,
+      &call_76612,
+      &call_81670,
+      &call_40e460,
+      &call_18b40,
+      &call_75790,
+      &call_726a0,
+      &call_7443f,
+      &call_744d4,
+  };
+}
+
+inline std::string run(const Vector& vector) {
+  auto& current = context();
+  current.vector = &vector;
+  current.events.clear();
+  install_dependencies();
+
+  using namespace caocao::native;
+  auto* receiver = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(vector.receiver_or_argument));
+  std::uint32_t result = 0;
+  switch (vector.operation) {
+    case 0x0041590DU: result = call_33359_and_return_one_41590d(); break;
+    case 0x00476870U: result = invoke_fixed_4b7514_476870(); break;
+    case 0x00476882U: result = invoke_fixed_4b7518_476882(); break;
+    case 0x00481630U:
+      result = exit_dispatch_481630(vector.receiver_or_argument);
+      break;
+    case 0x00481650U:
+      result = exit_dispatch_481650(vector.receiver_or_argument);
+      break;
+    case 0x0040DF90U: result = destroy_40df90(receiver, nullptr); break;
+    case 0x00418A10U: result = destroy_418a10(receiver, nullptr); break;
+    case 0x00472660U: result = destroy_472660(receiver, nullptr); break;
+    case 0x00472680U: result = destroy_472680(receiver, nullptr); break;
+    case 0x004743CEU: result = initialize_4743ce(receiver, nullptr); break;
+    case 0x00474619U: result = destroy_474619(receiver, nullptr); break;
+    default:
+      reset_small_passthrough_wrapper_dependencies();
+      return {};
+  }
+
+  reset_small_passthrough_wrapper_dependencies();
+  return "name=" + vector.name + " result=" + hex32(result) +
+         " events=" + current.events;
+}
+
+}  // namespace small_passthrough_wrappers_test_support

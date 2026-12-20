@@ -1544,3 +1544,14 @@ address	state	source	behaviour
 0x004743BF	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x0047463F with the fixed 0x004B69B0 receiver and preserve the 32-bit callee result
 0x00479155	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x0040E1F0 with the fixed 0x004B6CC8 receiver and preserve the 32-bit callee result
 0x0042B7B7	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x0042B5F0 with the fixed cdecl argument one and preserve the 32-bit callee result
+0x0041590D	differential-verified	src/native/small_passthrough_wrappers.cpp	Invoke the no-argument 0x00433359 routine and return the fixed value one regardless of its result
+0x00476870	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the fixed 0x004B7514 string pointer to 0x0047650F and preserve the callee result
+0x00476882	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the fixed 0x004B7518 string pointer to 0x00476612 and preserve the callee result
+0x00481630	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward an exit code to 0x00481670 with second and third arguments zero
+0x00481650	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward an exit code to 0x00481670 with second argument one and third argument zero
+0x0040DF90	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the thiscall receiver to 0x0040E460 and preserve the callee result
+0x00418A10	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the thiscall receiver to 0x00418B40 and preserve the callee result
+0x00472660	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the thiscall receiver to 0x00475790 and preserve the callee result
+0x00472680	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the thiscall receiver to 0x004726A0 and preserve the callee result
+0x004743CE	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the thiscall receiver to 0x0047443F and preserve the callee result
+0x00474619	differential-verified	src/native/small_passthrough_wrappers.cpp	Forward the thiscall receiver to 0x004744D4 and preserve the callee result

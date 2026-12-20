@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand five hundred forty-five of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,490
+One thousand five hundred fifty-six of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,479
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -111,6 +111,12 @@ their callees. Thirty snapshots check nine exact receiver/callee pairs, the
 constant-one cdecl call at `0x0042B7B7`, and preservation of each callee's
 32-bit return value. Output SHA-256 is
 `e66d3b1550bde101fe074b935ba8e88ffe7e6ea0f53712e1c570a3bb98e7cfd1`.
+
+Eleven small passthrough functions are differential-verified with 33 native
+snapshots. The suite covers fixed string pointers, CRT exit argument triples,
+the forced return-one path, thiscall receivers, ignored callee values and
+preserved 32-bit results. Output SHA-256 is
+`743088a71546f91eef31fd843d1dceca41fc76293fb2c362c5a5b0f60d2f93fc`.
 
 The action-unit panel is differential-verified through `0x004783C1`. Control
 `0x5A6` gates the complete refresh; the five selector values are read and
