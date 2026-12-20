@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-tracker",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "e7d824ba6561f748cd44d3ac59524c6241cc4114f671050ecee5157582caadaf",
+  "vectorCount": 13,
+  "outputSha256": "2a963e91437251666002701faa4f7ac859d4274ee08edfefdc095ccc7c00e827",
+  "functions": [
+    "0x0040B8C0",
+    "0x004624A4",
+    "0x0046254D",
+    "0x0046280A"
+  ]
+}

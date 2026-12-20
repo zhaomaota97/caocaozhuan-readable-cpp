@@ -3,7 +3,7 @@
   "suite": "native-object-lifecycle",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "5e573076d19510af0854801ca7cb0c0ac801e45fafc2947b571229080b667a8d",
+  "cxxProbeSha256": "0c10d3fb8fcebd3bf845e29d5f562071e95225c10ee59979987b125cfc14b054",
   "vectorCount": 23,
   "outputSha256": "b9940075614243777cec8cc74ecea4bafe318a0948c696a0ab9aaa5077c1d571",
   "functions": [

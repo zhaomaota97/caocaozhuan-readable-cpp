@@ -1,6 +1,7 @@
 #include <caocao/native/action_panel_message.hpp>
 
 #include <caocao/native/action_panel_runtime.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -46,9 +47,9 @@ void* __cdecl default_find_child_at_origin(void* parent) noexcept {
 
 void __fastcall default_set_control_window(
     void* object, void*, void* window) noexcept {
-  invoke_thiscall_u32_at(
-      static_cast<std::uintptr_t>(0x0046280AU), object,
-      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)));
+  install_window_tracker_46280a(
+      object, nullptr, static_cast<std::uint32_t>(
+                           reinterpret_cast<std::uintptr_t>(window)));
 }
 
 void __cdecl default_install_palette(void* device_context) noexcept {

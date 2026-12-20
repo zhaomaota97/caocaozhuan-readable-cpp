@@ -1,6 +1,7 @@
 #include <caocao/native/action_panel_runtime.hpp>
 
 #include <caocao/native/direct_sound.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/window_control_helpers.hpp>
 #include <caocao/native/window_state.hpp>
@@ -205,9 +206,9 @@ void* __cdecl default_find_child_at_origin(void* parent) noexcept {
 
 void __fastcall default_attach_child(
     void* secondary, void*, void* child) noexcept {
-  invoke_thiscall_u32_at(
-      static_cast<std::uintptr_t>(0x0046280AU), secondary,
-      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(child)));
+  install_window_tracker_46280a(
+      secondary, nullptr, static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(child)));
 }
 
 void __fastcall default_destroy_action_object(

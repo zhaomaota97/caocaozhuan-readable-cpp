@@ -1,6 +1,7 @@
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <caocao/native/native_object.hpp>
+#include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_state.hpp>
 
@@ -39,6 +40,11 @@ void __cdecl default_free_heap_block_481020(
   free_heap_block_481020(block);
 }
 
+std::uint32_t __cdecl default_allocate_heap_block_480fe0(
+    std::uint32_t size) noexcept {
+  return allocate_heap_block_480fe0(size);
+}
+
 void* __fastcall default_destroy_heap_object_4727c0(
     void* object, std::uint32_t flags) noexcept {
   return destroy_heap_object_4727c0(object, flags);
@@ -55,6 +61,7 @@ std::uint32_t __stdcall default_unlink_window_tracker_462696(
 }
 
 constexpr NativeObjectLifecycleDependencies kDefaultDependencies = {
+    &default_allocate_heap_block_480fe0,
     &default_free_heap_block_481020,
     &default_unlink_window_tracker_462696,
     &default_destroy_heap_object_4727c0,
@@ -89,6 +96,69 @@ std::uint32_t native_window_tracker_map_4b68cc() noexcept {
 void set_native_window_tracker_map_4b68cc(
     std::uint32_t value) noexcept {
   window_tracker_map_4b68cc = value;
+}
+
+std::uint32_t __fastcall register_window_tracker_46254d(
+    void* map, void*, std::uint32_t window, void* holder) noexcept {
+  auto& hooks = native_object_lifecycle_dependencies();
+  auto head = load_u32(map, 0);
+  if (head == 0) {
+    const auto allocation = hooks.allocate_heap_block_480fe0(0x0cU);
+    const auto node = allocation == 0
+                          ? 0U
+                          : static_cast<std::uint32_t>(
+                                reinterpret_cast<std::uintptr_t>(
+                                    initialize_three_4624a4(
+                                        pointer(allocation), window,
+                                        static_cast<std::uint32_t>(
+                                            reinterpret_cast<std::uintptr_t>(
+                                                holder)))));
+    store_u32(map, 0, node);
+    return 1;
+  }
+
+  while (true) {
+    if (load_u32(pointer(head), 4) == window) return 0;
+    const auto next = load_u32(pointer(head), 0);
+    if (next == 0) {
+      const auto allocation = hooks.allocate_heap_block_480fe0(0x0cU);
+      const auto node = allocation == 0
+                            ? 0U
+                            : static_cast<std::uint32_t>(
+                                  reinterpret_cast<std::uintptr_t>(
+                                      initialize_three_4624a4(
+                                          pointer(allocation), window,
+                                          static_cast<std::uint32_t>(
+                                              reinterpret_cast<std::uintptr_t>(
+                                                  holder)))));
+      store_u32(pointer(head), 0, node);
+      return 1;
+    }
+    head = next;
+  }
+}
+
+void __fastcall install_window_tracker_46280a(
+    void* holder, void*, std::uint32_t window) noexcept {
+  auto& hooks = native_object_lifecycle_dependencies();
+  if (window_tracker_map_4b68cc == 0) {
+    const auto allocation = hooks.allocate_heap_block_480fe0(4U);
+    const auto map = allocation == 0
+                         ? 0U
+                         : static_cast<std::uint32_t>(
+                               reinterpret_cast<std::uintptr_t>(
+                                   clear_first_u32_40b8c0(
+                                       pointer(allocation))));
+    window_tracker_map_4b68cc = map;
+  }
+
+  store_u32(holder, 8, window);
+  const auto previous = static_cast<std::uint32_t>(
+      get_set_window_long_entry()(pointer(window), -4,
+                                  static_cast<std::int32_t>(0x00462934U)));
+  store_u32(holder, 4, previous);
+  (void)register_window_tracker_46254d(
+      pointer(window_tracker_map_4b68cc), nullptr, window, holder);
 }
 
 void __fastcall destroy_owned_object_4624cf(void* object) noexcept {

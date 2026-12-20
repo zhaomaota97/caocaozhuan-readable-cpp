@@ -1,4 +1,6 @@
 address	state	source	behaviour
+0x0046254D	differential-verified	src/native/native_object_lifecycle.cpp	Insert a twelve-byte window key/holder node into the native linked list, reject duplicate keys, append after the tail, and preserve the native success result even when allocation returns null
+0x0046280A	differential-verified	src/native/native_object_lifecycle.cpp	Lazily allocate and clear the global tracker map, store the window and previous WNDPROC in the holder, install fixed procedure 0x00462934, then register the window/holder pair
 0x00461B6A	differential-verified	src/native/window_client_rectangle.cpp	Resolve the immediate parent, translate a zero origin through ClientToScreen and ScreenToClient, query the child client rectangle, add the translated origin to its left/right and top/bottom fields and return the wrapping 32-bit product of all three success results
 0x00470686	differential-verified	src/native/window_message_dispatch.cpp	Route notification 0x214 exclusively through vtable +0x28; send mouse message 5 with wparam 0 or 2 through +0x2C while preserving the native partial-register quirk in the first argument, send command 0x115 through +0x30, and dispatch every path through base vtable +0x04 as required
 0x0040EB54	differential-verified	src/native/text_layout_cursor.cpp	Wrap a text-layout X coordinate into the inclusive horizontal range

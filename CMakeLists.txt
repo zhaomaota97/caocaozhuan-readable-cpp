@@ -352,6 +352,15 @@ if(BUILD_TESTING)
     tests/support/window_client_rectangle_probe.cpp)
   target_link_libraries(window_client_rectangle_probe PRIVATE caocao_core)
 
+  add_executable(window_tracker_test tests/window_tracker_test.cpp)
+  target_link_libraries(window_tracker_test PRIVATE caocao_core)
+  target_compile_definitions(window_tracker_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_tracker COMMAND window_tracker_test)
+
+  add_executable(window_tracker_probe tests/support/window_tracker_probe.cpp)
+  target_link_libraries(window_tracker_probe PRIVATE caocao_core)
+
   add_executable(mouse_input_probe tests/support/mouse_input_probe.cpp)
   target_link_libraries(mouse_input_probe PRIVATE caocao_core)
 

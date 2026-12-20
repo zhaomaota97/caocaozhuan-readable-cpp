@@ -6,6 +6,8 @@ namespace caocao::native {
 
 using NativeObjectFreeEntry =
     void (__cdecl*)(std::uint32_t block) noexcept;
+using NativeObjectAllocateEntry =
+    std::uint32_t (__cdecl*)(std::uint32_t size) noexcept;
 using NativeObjectOneArgEntry =
     void (__fastcall*)(void* object) noexcept;
 using NativeObjectHeapDestructorEntry =
@@ -14,6 +16,7 @@ using NativeObjectUnlinkEntry =
     std::uint32_t (__stdcall*)(void* map, std::uint32_t key) noexcept;
 
 struct NativeObjectLifecycleDependencies {
+  NativeObjectAllocateEntry allocate_heap_block_480fe0;
   NativeObjectFreeEntry free_heap_block_481020;
   NativeObjectUnlinkEntry unlink_window_tracker_462696;
   NativeObjectHeapDestructorEntry destroy_heap_object_4727c0;
@@ -34,6 +37,19 @@ void reset_native_object_lifecycle_dependencies() noexcept;
 
 std::uint32_t native_window_tracker_map_4b68cc() noexcept;
 void set_native_window_tracker_map_4b68cc(std::uint32_t value) noexcept;
+
+// Native function 0x0046254D. Insert one window/holder tracker after the last
+// node in the native linked list, or return zero when the window key already
+// exists. Allocation failure still reports success and stores a null node.
+std::uint32_t __fastcall register_window_tracker_46254d(
+    void* map, void* unused_edx, std::uint32_t window,
+    void* holder) noexcept;
+
+// Native function 0x0046280A. Lazily initialize the global window tracker map,
+// store the window at holder +8, replace its WNDPROC with 0x00462934 while
+// saving the previous procedure at holder +4, then register the holder.
+void __fastcall install_window_tracker_46280a(
+    void* holder, void* unused_edx, std::uint32_t window) noexcept;
 
 // Native function 0x004624CF. Destroy the owned pointer stored at offset zero
 // through 0x004727C0, preserving the caller's pointer field.

@@ -2355,6 +2355,28 @@ python tools\run_native_object_lifecycle_differential.py `
 The suite passes all 23 snapshots with output SHA-256
 `b9940075614243777cec8cc74ecea4bafe318a0948c696a0ab9aaa5077c1d571`.
 
+The window-tracker suite verifies `0x0046254D` and `0x0046280A` while rechecking
+the already translated map/node initializers at `0x0040B8C0` and `0x004624A4`.
+Its thirteen snapshots replace the native allocator and `SetWindowLongA`, then
+compare the normalized linked-list pointers, all node fields, the global map,
+allocation request sizes and ordered API calls. Coverage includes empty-map
+creation, allocation failure, duplicate and missed keys, head and tail append,
+new and existing global maps, saved window procedures and failed node creation.
+The action-panel runtime and message paths now call the verified tracker
+implementation instead of invoking `0x0046280A` through a placeholder address.
+Run it with:
+
+```powershell
+python tools\run_window_tracker_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_tracker_probe.exe `
+  --output verification\window-tracker.json
+```
+
+This suite passes with output SHA-256
+`2a963e91437251666002701faa4f7ac859d4274ee08edfefdc095ccc7c00e827`.
+
 The action-window exit suite verifies `0x004785D6` and `0x00478606`. Native
 execution replaces the fixed initialization and exit-registration boundaries,
 plus the restored `0x00475790` destructor entry, to compare call order and the
