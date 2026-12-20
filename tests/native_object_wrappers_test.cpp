@@ -113,6 +113,22 @@ int main() {
   check(events == "s=240/b=224/s=196/b=180/s=152/b=128/"
                     "s=100/b=76/s=48/b=24/B=0/");
 
+  constexpr std::uint8_t kMediumSeed = 0x2D;
+  std::memset(composite, kMediumSeed, sizeof(composite));
+  set_native_object_count_4b68c8(0xFFFFFFFFU);
+  check(initialize_medium_surface_composite_47b230(composite, nullptr) ==
+        composite);
+  check(global_object_count_4b68c8() == 3);
+  check(load(composite, 0x00) == 0x00487668U);
+  check(load(composite, 0x18) == 0x004876D0U);
+  check(load(composite, 0x4C) == 0x004876D0U);
+  check(load(composite, 0x80) == 0x004876D0U);
+  check(load(composite, 0xB4) == 0x2D2D2D2DU);
+
+  events.clear();
+  destroy_medium_surface_composite_47b1c0(composite, nullptr);
+  check(events == "s=152/b=128/s=100/b=76/s=48/b=24/B=0/");
+
   current_object = nullptr;
   reset_native_object_composite_dependencies();
   reset_native_object_wrapper_dependencies();

@@ -107,8 +107,13 @@ const constructComposite = new NativeFunction(
     address(0x0047B080), "pointer", ["pointer"], "thiscall");
 const destroyComposite = new NativeFunction(
     address(0x0047AFF0), "void", ["pointer"], "thiscall");
+const constructMedium = new NativeFunction(
+    address(0x0047B230), "pointer", ["pointer"], "thiscall");
+const destroyMedium = new NativeFunction(
+    address(0x0047B1C0), "void", ["pointer"], "thiscall");
 keepAlive.push(constructSurface, constructSmall, destroySurface, destroySmall);
 keepAlive.push(constructComposite, destroyComposite);
+keepAlive.push(constructMedium, destroyMedium);
 
 function snapshot(vector) {
   events = "";
@@ -129,11 +134,17 @@ function snapshot(vector) {
     result = constructComposite(object).equals(object) ? "self" : "other";
   } else if (vector.operation === 0x0047AFF0) {
     destroyComposite(object);
+  } else if (vector.operation === 0x0047B230) {
+    result = constructMedium(object).equals(object) ? "self" : "other";
+  } else if (vector.operation === 0x0047B1C0) {
+    destroyMedium(object);
   } else {
     result = "unknown";
   }
   const composite = vector.operation === 0x0047B080 ||
-                    vector.operation === 0x0047AFF0;
+                    vector.operation === 0x0047AFF0 ||
+                    vector.operation === 0x0047B230 ||
+                    vector.operation === 0x0047B1C0;
   return "name=" + vector.case + " result=" + result +
       " count=" + hex32(address(0x4B68C8).readU32()) +
       " object=" + objectHex(object, composite ? 0x120 : 0x40) +
@@ -256,7 +267,7 @@ def main():
       "outputSha256": output_digest,
       "functions": [
           "0x0047AFF0", "0x0047B080", "0x0047B120", "0x0047B170",
-          "0x0047B2D0", "0x0047B350",
+          "0x0047B1C0", "0x0047B230", "0x0047B2D0", "0x0047B350",
       ],
   }
   if args.output:

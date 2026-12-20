@@ -3,14 +3,16 @@
   "suite": "native-object-wrappers",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "4ff3b5ec2d0e1dd19223d21978eccaa7250e97900fa8c63a46a4b6b0f3fd3828",
-  "vectorCount": 6,
-  "outputSha256": "f18a24c238e7f36d13fd825efcf7e8641b670fa29984c8c6222e63a27c3736af",
+  "cxxProbeSha256": "686933a7793b319d9909060510d9b7a04b760e94d0d7428d646dc996d7d0efe6",
+  "vectorCount": 8,
+  "outputSha256": "2a1f97d55e3e3f734b50c91fc21c158437d1ebfff957a3de1cad09e167ae9980",
   "functions": [
     "0x0047AFF0",
     "0x0047B080",
     "0x0047B120",
     "0x0047B170",
+    "0x0047B1C0",
+    "0x0047B230",
     "0x0047B2D0",
     "0x0047B350"
   ]

@@ -2224,13 +2224,14 @@ The suite passes all five snapshots with output SHA-256
 `ca35315623266b5c9ca47bcfb43b87aaad46d61d9813c9cfa13f0f9a62b40309`.
 
 The native-object wrapper suite verifies `0x0047AFF0`, `0x0047B080`,
-`0x0047B120`, `0x0047B170`, `0x0047B2D0` and `0x0047B350`. Constructor
+`0x0047B120`, `0x0047B170`, `0x0047B1C0`, `0x0047B230`, `0x0047B2D0` and
+`0x0047B350`. Constructor
 snapshots compare the complete `0x40`-byte holder or `0x120`-byte composite
 object and the global live-object count, including `0xFFFFFFFA + 6` wraparound.
 Destructor snapshots replace only verified dependency boundaries while
 preserving the original call order. They verify receivers at offsets `0x18` and
-`0x10`, plus the composite teardown order `0xE0`, `0xB4`, `0x80`, `0x4C`,
-`0x18`, then the base subobject. Run it with:
+`0x10`, plus both composite teardown orders (`0xE0`, `0xB4`, `0x80`, `0x4C`,
+`0x18` and `0x80`, `0x4C`, `0x18`) followed by the base subobject. Run it with:
 
 ```powershell
 python tools\run_native_object_wrappers_differential.py `
@@ -2240,5 +2241,5 @@ python tools\run_native_object_wrappers_differential.py `
   --output verification\native-object-wrappers.json
 ```
 
-The suite passes all six snapshots with output SHA-256
-`f18a24c238e7f36d13fd825efcf7e8641b670fa29984c8c6222e63a27c3736af`.
+The suite passes all eight snapshots with output SHA-256
+`2a1f97d55e3e3f734b50c91fc21c158437d1ebfff957a3de1cad09e167ae9980`.

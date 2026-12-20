@@ -1379,3 +1379,5 @@ address	state	source	behaviour
 0x0047B170	differential-verified	src/native/native_object_wrappers.cpp	Destroy the surface at offset 0x10 through 0x0040B890 then forward the base object to 0x0046279F
 0x0047B080	differential-verified	src/native/native_object_wrappers.cpp	Initialize the base object and five embedded surface holders at offsets 0x18, 0x4C, 0x80, 0xB4 and 0xE0 then install vtable 0x00487658
 0x0047AFF0	differential-verified	src/native/native_object_wrappers.cpp	Destroy the five embedded surface holders in reverse construction order then destroy the base subobject
+0x0047B230	differential-verified	src/native/native_object_wrappers.cpp	Initialize the base object and three embedded surface holders at offsets 0x18, 0x4C and 0x80 then install vtable 0x00487668
+0x0047B1C0	differential-verified	src/native/native_object_wrappers.cpp	Destroy the three embedded surface holders in reverse construction order then destroy the base subobject

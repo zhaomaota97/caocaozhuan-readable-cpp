@@ -5,3 +5,5 @@ destroy-surface	0x0047B120	00000002	33
 destroy-small	0x0047B170	00000002	44
 construct-composite-wrap	0x0047B080	FFFFFFFA	11
 destroy-composite	0x0047AFF0	00000002	22
+construct-medium-wrap	0x0047B230	FFFFFFFF	2D
+destroy-medium	0x0047B1C0	00000002	2C

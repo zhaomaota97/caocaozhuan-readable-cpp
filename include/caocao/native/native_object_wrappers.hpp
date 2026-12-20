@@ -31,6 +31,17 @@ void* __fastcall initialize_surface_composite_47b080(
 void __fastcall destroy_surface_composite_47aff0(
     void* object, void*) noexcept;
 
+// Native function 0x0047B230. Initialize the base object and three embedded
+// surface holders at offsets 0x18, 0x4C and 0x80, then install vtable
+// 0x00487668.
+void* __fastcall initialize_medium_surface_composite_47b230(
+    void* object, void*) noexcept;
+
+// Native function 0x0047B1C0. Destroy the three embedded surface holders in
+// reverse construction order, then destroy the base subobject.
+void __fastcall destroy_medium_surface_composite_47b1c0(
+    void* object, void*) noexcept;
+
 // Native function 0x0047B2D0. Initialize a base object, clear seven dwords at
 // offset 0x18, install vtable 0x004876D0 and clear offsets 0x0C and 0x14.
 void* __fastcall initialize_surface_holder_47b2d0(void* object, void*) noexcept;

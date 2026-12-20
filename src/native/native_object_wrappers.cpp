@@ -15,6 +15,7 @@ namespace {
 constexpr std::uint32_t kSurfaceHolderVtable = 0x004876D0U;
 constexpr std::uint32_t kSmallSurfaceHolderVtable = 0x004876E0U;
 constexpr std::uint32_t kSurfaceCompositeVtable = 0x00487658U;
+constexpr std::uint32_t kMediumSurfaceCompositeVtable = 0x00487668U;
 
 void store_u32(void* object, std::size_t offset,
                std::uint32_t value) noexcept {
@@ -90,6 +91,24 @@ void __fastcall destroy_surface_composite_47aff0(
     void* object, void*) noexcept {
   destroy_small_surface_holder_47b170(byte_offset(object, 0xE0), nullptr);
   destroy_small_surface_holder_47b170(byte_offset(object, 0xB4), nullptr);
+  destroy_surface_holder_47b120(byte_offset(object, 0x80), nullptr);
+  destroy_surface_holder_47b120(byte_offset(object, 0x4C), nullptr);
+  destroy_surface_holder_47b120(byte_offset(object, 0x18), nullptr);
+  native_object_composite_dependencies().destroy_base_subobject(object, nullptr);
+}
+
+void* __fastcall initialize_medium_surface_composite_47b230(
+    void* object, void*) noexcept {
+  (void)initialize_native_object_47b3c0(object, nullptr);
+  (void)initialize_surface_holder_47b2d0(byte_offset(object, 0x18), nullptr);
+  (void)initialize_surface_holder_47b2d0(byte_offset(object, 0x4C), nullptr);
+  (void)initialize_surface_holder_47b2d0(byte_offset(object, 0x80), nullptr);
+  store_u32(object, 0x00, kMediumSurfaceCompositeVtable);
+  return object;
+}
+
+void __fastcall destroy_medium_surface_composite_47b1c0(
+    void* object, void*) noexcept {
   destroy_surface_holder_47b120(byte_offset(object, 0x80), nullptr);
   destroy_surface_holder_47b120(byte_offset(object, 0x4C), nullptr);
   destroy_surface_holder_47b120(byte_offset(object, 0x18), nullptr);

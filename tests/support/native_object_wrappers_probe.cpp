@@ -125,11 +125,18 @@ int main(int argc, char** argv) {
         result_text = result == object ? "self" : "other";
       } else if (vector.operation == 0x0047AFF0U) {
         destroy_surface_composite_47aff0(object, nullptr);
+      } else if (vector.operation == 0x0047B230U) {
+        result = initialize_medium_surface_composite_47b230(object, nullptr);
+        result_text = result == object ? "self" : "other";
+      } else if (vector.operation == 0x0047B1C0U) {
+        destroy_medium_surface_composite_47b1c0(object, nullptr);
       } else {
         result_text = "unknown";
       }
       const bool composite = vector.operation == 0x0047B080U ||
-                             vector.operation == 0x0047AFF0U;
+                             vector.operation == 0x0047AFF0U ||
+                             vector.operation == 0x0047B230U ||
+                             vector.operation == 0x0047B1C0U;
       std::cout << "name=" << vector.name << " result=" << result_text
                 << " count=" << hex32(global_object_count_4b68c8())
                 << " object=" << object_hex(object, composite ? 0x120 : 0x40)
