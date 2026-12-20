@@ -1,6 +1,7 @@
 #pragma once
 
 #include <caocao/native/fixed_receiver_wrappers.hpp>
+#include <caocao/native/window_state.hpp>
 
 #include <array>
 #include <cstdint>
@@ -163,6 +164,117 @@ inline std::uint32_t __cdecl exit_process(std::uint32_t value) noexcept {
   return context().vector->callee_result;
 }
 
+inline std::uint32_t __fastcall update_fixed(
+    const char* method, void* receiver, std::uint32_t value) noexcept {
+  context().events += "method=";
+  context().events += method;
+  context().events += ":object=" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver))) +
+      ":value=" + hex32(value) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall update_4b6a98(
+    void* receiver, void*, std::uint32_t value) noexcept {
+  return update_fixed("00475e67", receiver, value);
+}
+
+inline std::uint32_t __fastcall update_4b6bc0(
+    void* receiver, void*, std::uint32_t value) noexcept {
+  return update_fixed("00476176", receiver, value);
+}
+
+inline std::uint32_t __cdecl update_menu(std::uint32_t value) noexcept {
+  context().events += "call=004759bc:argument=" + hex32(value) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall clear_fixed_496f38(
+    void* receiver, void*) noexcept {
+  append_method_event("0041a0c0", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl finish_window_palette() noexcept {
+  context().events += "call=0041e5c2;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl query_mode_three() noexcept {
+  context().events += "call=0040b922;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl restore_normal_window() noexcept {
+  context().events += "call=004764b8;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall close_fixed_dialogs(
+    void* receiver, void*) noexcept {
+  append_method_event("00419fe2", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl restore_window_layout() noexcept {
+  context().events += "call=0047b4f7;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl hide_child_windows() noexcept {
+  context().events += "call=004607ff;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall close_fixed_4b69b8(
+    void* receiver, void*) noexcept {
+  append_method_event("00474619", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall close_cd_fixed_4b69b8(
+    void* receiver, void*) noexcept {
+  append_method_event("0047443f", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall stop_fixed_sound(
+    void* receiver, void*) noexcept {
+  append_method_event("00474652", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl close_fixed_video(std::uint32_t value) noexcept {
+  context().events += "call=0041f80d:window=" + hex32(value) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl restore_logo() noexcept {
+  context().events += "call=0042b6b2;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __stdcall kill_timer(
+    void* window, std::uint32_t timer_id) noexcept {
+  context().events += "call=kill-timer:window=" + hex32(
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) +
+      ":id=" + hex32(timer_id) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __stdcall destroy_window(void* window) noexcept {
+  context().events += "call=destroy-window:window=" + hex32(
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl exit_game(std::uint32_t value) noexcept {
+  context().events += "call=00481630:argument=" + hex32(value) + ";";
+  return context().vector->callee_result;
+}
+
 inline void install_dependencies() {
   caocao::native::fixed_receiver_wrapper_dependencies() = {
       &initialize_492f90,
@@ -190,6 +302,24 @@ inline void install_dependencies() {
       &release_renderer_surfaces,
       &finalize_fixed_4bcbc4,
       &exit_process,
+      &update_4b6a98,
+      &update_4b6bc0,
+      &update_menu,
+      &clear_fixed_496f38,
+      &finish_window_palette,
+      &query_mode_three,
+      &restore_normal_window,
+      &close_fixed_dialogs,
+      &restore_window_layout,
+      &hide_child_windows,
+      &close_fixed_4b69b8,
+      &close_cd_fixed_4b69b8,
+      &stop_fixed_sound,
+      &close_fixed_video,
+      &restore_logo,
+      &kill_timer,
+      &destroy_window,
+      &exit_game,
   };
 }
 
@@ -216,6 +346,10 @@ inline std::string run(const Vector& vector) {
     case 0x0042B57DU: result = release_memory_holders_42b57d(); break;
     case 0x0042B540U:
       result = release_renderer_state_42b540(vector.callee_result);
+      break;
+    case 0x0042B5F0U:
+      set_game_window_handle_4b6a68(0x60000000U);
+      result = destroy_game_runtime_42b5f0(vector.callee_result);
       break;
     default:
       reset_fixed_receiver_wrapper_dependencies();

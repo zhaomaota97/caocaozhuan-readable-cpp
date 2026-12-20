@@ -14,6 +14,12 @@ using FixedReceiverMessageEntry = std::uint32_t(__cdecl*)(
 using FixedReceiverTwoValueEntry = std::uint32_t(__fastcall*)(
     void* receiver, void* unused_edx, std::uint32_t first,
     std::uint32_t second) noexcept;
+using FixedReceiverMethodValueEntry = std::uint32_t(__fastcall*)(
+    void* receiver, void* unused_edx, std::uint32_t value) noexcept;
+using FixedReceiverKillTimerEntry = std::uint32_t(__stdcall*)(
+    void* window, std::uint32_t timer_id) noexcept;
+using FixedReceiverDestroyWindowEntry = std::uint32_t(__stdcall*)(
+    void* window) noexcept;
 
 struct FixedReceiverWrapperDependencies {
   FixedReceiverMethodEntry initialize_492f90_418a30;
@@ -41,6 +47,24 @@ struct FixedReceiverWrapperDependencies {
   FixedReceiverNoArgEntry release_renderer_surfaces_47d107;
   FixedReceiverTwoValueEntry finalize_fixed_4bcbc4_480538;
   FixedReceiverValueEntry exit_process_47f304;
+  FixedReceiverMethodValueEntry update_4b6a98_475e67;
+  FixedReceiverMethodValueEntry update_4b6bc0_476176;
+  FixedReceiverValueEntry update_menu_4759bc;
+  FixedReceiverMethodEntry clear_fixed_496f38_41a0c0;
+  FixedReceiverNoArgEntry finish_window_palette_41e5c2;
+  FixedReceiverNoArgEntry query_mode_three_40b922;
+  FixedReceiverNoArgEntry restore_normal_window_4764b8;
+  FixedReceiverMethodEntry close_fixed_dialogs_496f38_419fe2;
+  FixedReceiverNoArgEntry restore_window_layout_47b4f7;
+  FixedReceiverNoArgEntry hide_child_windows_4607ff;
+  FixedReceiverMethodEntry close_fixed_4b69b8_474619;
+  FixedReceiverMethodEntry close_cd_fixed_4b69b8_47443f;
+  FixedReceiverMethodEntry stop_fixed_sound_4b69b0_474652;
+  FixedReceiverValueEntry close_fixed_video_41f80d;
+  FixedReceiverNoArgEntry restore_logo_42b6b2;
+  FixedReceiverKillTimerEntry kill_timer;
+  FixedReceiverDestroyWindowEntry destroy_window;
+  FixedReceiverValueEntry exit_game_481630;
 };
 
 FixedReceiverWrapperDependencies&
@@ -86,5 +110,10 @@ std::uint32_t __cdecl release_memory_holders_42b57d() noexcept;
 // Native function 0x0042B540. Tear down the renderer and its fixed holders.
 std::uint32_t __cdecl release_renderer_state_42b540(
     std::uint32_t message_value) noexcept;
+
+// Native function 0x0042B5F0. Tear down the game runtime and preserve the mode
+// argument's full-dword branch semantics.
+std::uint32_t __cdecl destroy_game_runtime_42b5f0(
+    std::uint32_t mode) noexcept;
 
 }  // namespace caocao::native

@@ -16,7 +16,7 @@ PROCEDURES = (
     0x0045E66A, 0x0045E68B,
     0x00474380, 0x004743BF,
     0x00479155, 0x0042B7B7,
-    0x0042B5CD, 0x0042B57D, 0x0042B540,
+    0x0042B5CD, 0x0042B57D, 0x0042B540, 0x0042B5F0,
 )
 
 FRIDA_SOURCE = r"""
@@ -159,6 +159,95 @@ const exitEntry = new NativeCallback(value => {
 const exitReplacement = makeCdeclReplacement(exitEntry, 1);
 Interceptor.replace(address(0x47f304), exitReplacement);
 
+function appendMethodValue(method, object, value) {
+  events += "method=" + method + ":object=" + hex32(u32(object)) +
+      ":value=" + hex32(u32(value)) + ";";
+}
+
+const shutdownMethodValueCallbacks = [
+  [0x475e67, "00475e67"],
+  [0x476176, "00476176"],
+].map(([target, method]) => {
+  const callback = new NativeCallback((object, unused, value) => {
+    appendMethodValue(method, object, value);
+    return current.calleeResult;
+  }, "uint", ["pointer", "pointer", "pointer"], "fastcall");
+  Interceptor.replace(address(target), callback);
+  return callback;
+});
+
+const shutdownMethodCallbacks = [
+  [0x41a0c0, "0041a0c0"],
+  [0x419fe2, "00419fe2"],
+  [0x474619, "00474619"],
+  [0x47443f, "0047443f"],
+  [0x474652, "00474652"],
+].map(([target, method]) => {
+  const callback = new NativeCallback((object, unused) => {
+    appendMethod(method, object);
+    return current.calleeResult;
+  }, "uint", ["pointer", "pointer"], "fastcall");
+  Interceptor.replace(address(target), callback);
+  return callback;
+});
+
+function makeNamedNoArgReplacement(event, result) {
+  const callback = new NativeCallback(() => {
+    events += event;
+    return result ? current.calleeResult : 0;
+  }, "uint", [], "mscdecl");
+  const replacement = makeCdeclReplacement(callback, 0);
+  keepAlive.push(callback, replacement);
+  return replacement;
+}
+
+const shutdownNoArgReplacements = [
+  [0x41e5c2, "call=0041e5c2;", false],
+  [0x40b922, "call=0040b922;", true],
+  [0x4764b8, "call=004764b8;", false],
+  [0x47b4f7, "call=0047b4f7;", false],
+  [0x4607ff, "call=004607ff;", false],
+  [0x42b6b2, "call=0042b6b2;", false],
+].map(([target, event, result]) => {
+  const replacement = makeNamedNoArgReplacement(event, result);
+  Interceptor.replace(address(target), replacement);
+  return replacement;
+});
+
+function makeNamedValueReplacement(event, result) {
+  const callback = new NativeCallback(value => {
+    events += event + hex32(u32(value)) + ";";
+    return result ? current.calleeResult : 0;
+  }, "uint", ["pointer"], "mscdecl");
+  const replacement = makeCdeclReplacement(callback, 1);
+  keepAlive.push(callback, replacement);
+  return replacement;
+}
+
+const updateMenuReplacement = makeNamedValueReplacement(
+    "call=004759bc:argument=", false);
+Interceptor.replace(address(0x4759bc), updateMenuReplacement);
+const closeVideoReplacement = makeNamedValueReplacement(
+    "call=0041f80d:window=", false);
+Interceptor.replace(address(0x41f80d), closeVideoReplacement);
+const exitGameReplacement = makeNamedValueReplacement(
+    "call=00481630:argument=", true);
+Interceptor.replace(address(0x481630), exitGameReplacement);
+
+const killTimerEntry = new NativeCallback((window, timerId) => {
+  events += "call=kill-timer:window=" + hex32(u32(window)) +
+      ":id=" + hex32(u32(timerId)) + ";";
+  return current.calleeResult;
+}, "int", ["pointer", "pointer"], "stdcall");
+const destroyWindowEntry = new NativeCallback(window => {
+  events += "call=destroy-window:window=" + hex32(u32(window)) + ";";
+  return current.calleeResult;
+}, "int", ["pointer"], "stdcall");
+Memory.protect(address(0x486250), 4, "rw-");
+address(0x486250).writePointer(killTimerEntry);
+Memory.protect(address(0x486254), 4, "rw-");
+address(0x486254).writePointer(destroyWindowEntry);
+
 const functions = {};
 for (const operation of [
   0x4109bf, 0x4109e0, 0x449a9f, 0x449c9f, 0x45e66a,
@@ -173,13 +262,44 @@ functions[0x42b540] = new NativeFunction(
 keepAlive.push(...Object.values(functions), ...fixedCallbacks, releaseEntry,
               messageEntry, messageReplacement, finishEntry, finishReplacement,
               releaseSurfacesEntry, releaseSurfacesReplacement, finalizeEntry,
-              exitEntry, exitReplacement);
+              exitEntry, exitReplacement, shutdownMethodValueCallbacks,
+              shutdownMethodCallbacks, shutdownNoArgReplacements,
+              updateMenuReplacement, closeVideoReplacement, exitGameReplacement,
+              killTimerEntry, destroyWindowEntry);
+
+let restoredRuntimeShutdown = false;
+address(0x4b6a68).writeU32(0x60000000);
+const directRuntimeArgument = Memory.alloc(4);
+const directRuntimeStub = Memory.alloc(32);
+const directRuntimeCode = [
+  0xff, 0x35, 0, 0, 0, 0,
+  0xe8, 0, 0, 0, 0,
+  0x83, 0xc4, 0x04,
+  0xc3,
+];
+Memory.patchCode(directRuntimeStub, directRuntimeCode.length,
+                 cursor => cursor.writeByteArray(directRuntimeCode));
+directRuntimeStub.add(2).writePointer(directRuntimeArgument);
+directRuntimeStub.add(7).writeS32(
+    address(0x42b5f0).sub(directRuntimeStub.add(11)).toInt32());
+const callRuntimeShutdown = new NativeFunction(
+    directRuntimeStub, "uint", [], "mscdecl");
+keepAlive.push(directRuntimeArgument, directRuntimeStub, callRuntimeShutdown);
 
 function snapshot(vector) {
   current = vector;
   events = "";
-  const result = (vector.operation === 0x42b540
-      ? functions[vector.operation](vector.calleeResult)
+  if (vector.operation === 0x42b5f0 && !restoredRuntimeShutdown) {
+    Interceptor.revert(address(0x42b5f0));
+    restoredRuntimeShutdown = true;
+  }
+  if (vector.operation === 0x42b5f0)
+    directRuntimeArgument.writeU32(vector.calleeResult);
+  const result = (vector.operation === 0x42b540 ||
+                  vector.operation === 0x42b5f0
+      ? (vector.operation === 0x42b5f0
+          ? callRuntimeShutdown()
+          : functions[vector.operation](vector.calleeResult))
       : functions[vector.operation]()) >>> 0;
   return "name=" + vector.name + " result=" + hex32(result) +
       " events=" + events;

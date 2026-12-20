@@ -2,8 +2,10 @@
 
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/window_state.hpp>
 
 #include <cstdint>
+#include <windows.h>
 
 namespace caocao::native {
 namespace {
@@ -77,6 +79,120 @@ std::uint32_t __cdecl exit_process_adapter(std::uint32_t value) noexcept {
       static_cast<std::uintptr_t>(0x0047F304U))(value);
 }
 
+std::uint32_t __fastcall update_fixed_4b6a98_adapter(
+    void* receiver, void*, std::uint32_t value) noexcept {
+  using RawEntry = std::uint32_t(__thiscall*)(void*, std::uint32_t);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x00475E67U))(receiver, value);
+}
+
+std::uint32_t __fastcall update_fixed_4b6bc0_adapter(
+    void* receiver, void*, std::uint32_t value) noexcept {
+  using RawEntry = std::uint32_t(__thiscall*)(void*, std::uint32_t);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x00476176U))(receiver, value);
+}
+
+std::uint32_t __cdecl update_menu_adapter(std::uint32_t value) noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)(std::uint32_t);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x004759BCU))(value);
+}
+
+std::uint32_t __fastcall clear_fixed_496f38_adapter(
+    void* receiver, void*) noexcept {
+  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0041A0C0U))(receiver, nullptr);
+}
+
+std::uint32_t __cdecl finish_window_palette_adapter() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0041E5C2U))();
+}
+
+std::uint32_t __cdecl query_mode_three_adapter() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0040B922U))();
+}
+
+std::uint32_t __cdecl restore_normal_window_adapter() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x004764B8U))();
+}
+
+std::uint32_t __fastcall close_fixed_dialogs_adapter(
+    void* receiver, void*) noexcept {
+  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x00419FE2U))(receiver, nullptr);
+}
+
+std::uint32_t __cdecl restore_window_layout_adapter() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0047B4F7U))();
+}
+
+std::uint32_t __cdecl hide_child_windows_adapter() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x004607FFU))();
+}
+
+std::uint32_t __fastcall close_fixed_4b69b8_adapter(
+    void* receiver, void*) noexcept {
+  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x00474619U))(receiver, nullptr);
+}
+
+std::uint32_t __fastcall close_cd_fixed_4b69b8_adapter(
+    void* receiver, void*) noexcept {
+  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0047443FU))(receiver, nullptr);
+}
+
+std::uint32_t __fastcall stop_fixed_sound_adapter(
+    void* receiver, void*) noexcept {
+  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x00474652U))(receiver, nullptr);
+}
+
+std::uint32_t __cdecl close_fixed_video_adapter(std::uint32_t value) noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)(std::uint32_t);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0041F80DU))(value);
+}
+
+std::uint32_t __cdecl restore_logo_adapter() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0042B6B2U))();
+}
+
+std::uint32_t __stdcall kill_timer_adapter(
+    void* window, std::uint32_t timer_id) noexcept {
+  return static_cast<std::uint32_t>(
+      ::KillTimer(static_cast<HWND>(window), timer_id));
+}
+
+std::uint32_t __stdcall destroy_window_adapter(void* window) noexcept {
+  return static_cast<std::uint32_t>(
+      ::DestroyWindow(static_cast<HWND>(window)));
+}
+
+std::uint32_t __cdecl exit_game_adapter(std::uint32_t value) noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)(std::uint32_t);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x00481630U))(value);
+}
+
 constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &unavailable_method,
     &unavailable_method,
@@ -103,6 +219,24 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &release_renderer_surfaces_adapter,
     &finalize_fixed_4bcbc4_adapter,
     &exit_process_adapter,
+    &update_fixed_4b6a98_adapter,
+    &update_fixed_4b6bc0_adapter,
+    &update_menu_adapter,
+    &clear_fixed_496f38_adapter,
+    &finish_window_palette_adapter,
+    &query_mode_three_adapter,
+    &restore_normal_window_adapter,
+    &close_fixed_dialogs_adapter,
+    &restore_window_layout_adapter,
+    &hide_child_windows_adapter,
+    &close_fixed_4b69b8_adapter,
+    &close_cd_fixed_4b69b8_adapter,
+    &stop_fixed_sound_adapter,
+    &close_fixed_video_adapter,
+    &restore_logo_adapter,
+    &kill_timer_adapter,
+    &destroy_window_adapter,
+    &exit_game_adapter,
 };
 
 FixedReceiverWrapperDependencies dependencies = kDefaultDependencies;
@@ -213,6 +347,46 @@ std::uint32_t __cdecl release_renderer_state_42b540(
       fixed_receiver(0x004BCBC4U), nullptr, 0U, 1U);
   result = hooks.release_renderer_surfaces_47d107();
   return hooks.exit_process_47f304(0U);
+}
+
+std::uint32_t __cdecl destroy_game_runtime_42b5f0(
+    std::uint32_t mode) noexcept {
+  auto& hooks = fixed_receiver_wrapper_dependencies();
+  const auto window = static_cast<std::uint32_t>(game_window_handle_4b6a68());
+
+  auto result = hooks.update_4b6a98_475e67(
+      fixed_receiver(0x004B6A98U), nullptr, 0U);
+  result = hooks.update_4b6bc0_476176(
+      fixed_receiver(0x004B6BC0U), nullptr, 0U);
+  result = hooks.update_menu_4759bc(0U);
+  result = hooks.clear_fixed_496f38_41a0c0(
+      fixed_receiver(0x00496F38U), nullptr);
+  result = hooks.finish_window_palette_41e5c2();
+  result = hooks.query_mode_three_40b922();
+  if (result != 0U) {
+    result = hooks.restore_normal_window_4764b8();
+  }
+  result = hooks.close_fixed_dialogs_496f38_419fe2(
+      fixed_receiver(0x00496F38U), nullptr);
+  result = hooks.restore_window_layout_47b4f7();
+  result = hooks.hide_child_windows_4607ff();
+  result = hooks.close_fixed_4b69b8_474619(
+      fixed_receiver(0x004B69B8U), nullptr);
+  result = hooks.close_cd_fixed_4b69b8_47443f(
+      fixed_receiver(0x004B69B8U), nullptr);
+  result = hooks.stop_fixed_sound_4b69b0_474652(
+      fixed_receiver(0x004B69B0U), nullptr);
+  result = hooks.close_fixed_video_41f80d(window);
+  if (mode != 0U) {
+    result = hooks.restore_logo_42b6b2();
+  }
+  result = release_memory_holders_42b57d();
+  result = hooks.kill_timer(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)), 999U);
+  result = hooks.release_renderer_surfaces_47d107();
+  result = hooks.destroy_window(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)));
+  return hooks.exit_game_481630(0U);
 }
 
 }  // namespace caocao::native
