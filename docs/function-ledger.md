@@ -493,6 +493,7 @@
 | `0x0040E290` | Construct a native base object and install the text-object vtable | `initialize_text_object_40e290` | `differential-verified` |
 | `0x00472820` | Construct a native subobject and install its vtable | `initialize_native_subobject_472820` | `differential-verified` |
 | `0x00463BAD` | Construct main/subobjects and initialize native layout fields | `initialize_native_layout_object_463bad` | `differential-verified` |
+| `0x00463322` | Initialize the native base object and live-object count, clear `+0x0C/+0x10`, install vtable `0x00486F10`, and return the object | `initialize_window_image_object_463322` | `differential-verified` |
 | `0x004624CF` | Destroy the owned pointer at offset zero through `0x004727C0`, leaving the owner field unchanged | `destroy_owned_object_4624cf` | `differential-verified` |
 | `0x0046250E` | Run the base-class ownership cleanup with the same unlink and free semantics | `destroy_owned_object_46250e` | `differential-verified` |
 | `0x00462696` | Remove the first linked-list node whose key at offset four matches, clear the detached node's next pointer and destroy it | `unlink_window_tracker_462696` | `differential-verified` |
@@ -1870,6 +1871,11 @@ or mutating global status state. Fourteen vectors cover success and rejection
 paths for each parser, both mode branches, both wrappers, the full indexed
 clear and delay/reset call traces.
 
+The window-image object constructor `0x00463322` is differential-verified. It
+delegates to the base constructor, clears both image fields at `+0x0C/+0x10`,
+installs vtable `0x00486F10` and returns its receiver; the common suite compares
+the complete object buffer and incremented global object count.
+
 The action-identity table builder `0x0047980D` is differential-verified. It
 clears all 512 native dwords to `0xFFFFFFFF`, scans exactly 0x73 unit records,
 requires configuration kind two, and applies the mode-three status split at
@@ -1878,8 +1884,8 @@ retains the complementary values. Each matching identity from `0x0045F670` is
 inserted with the native unsigned ascending order, including high-bit dwords.
 Six vectors cover an empty table, below and above filtering, the exact `0x23`
 boundary, mixed configuration rejection, complementary selection and unsigned
-ordering. The common suite passes all 2,487 snapshots with output SHA-256
-`a3db4ef87f552b011ae5f07a57c97fdb1dfdfbcfec4d3267d7838ddebc1cc68d`.
+ordering. The common suite passes all 2,488 snapshots with output SHA-256
+`8c8009a9a98302aba4e85028bc05fc67ad1002af68a12066414f36aa1a3d8006`.
 
 The action-equipment panel path is differential-verified as a batch of three
 functions. `0x00478615` performs the native control-`0x521` existence gate;

@@ -1893,8 +1893,11 @@ python tools\run_trivial_calls_differential.py `
   --output verification\native-trivial-calls.json
 ```
 
-The suite passes all 2,487 snapshots with output SHA-256
-`a3db4ef87f552b011ae5f07a57c97fdb1dfdfbcfec4d3267d7838ddebc1cc68d`.
+The window-image constructor `0x00463322` is covered by the same common suite.
+It initializes the native object and count, clears fields `+0x0C/+0x10`, installs
+vtable `0x00486F10`, and returns the receiver. The suite passes all 2,488
+snapshots with output SHA-256
+`8c8009a9a98302aba4e85028bc05fc67ad1002af68a12066414f36aa1a3d8006`.
 
 The action-list suite verifies `0x0047993A`, `0x00479728`, `0x00479795`,
 `0x00479A01`, `0x00479954` and `0x004799B0`. It compares the selected

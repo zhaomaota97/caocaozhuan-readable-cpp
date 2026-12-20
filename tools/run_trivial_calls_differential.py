@@ -715,6 +715,7 @@ CALL_SPECS = {
     0x0040E290: (True, 0, 0, PTR_OFFSET),
     0x00472820: (True, 0, 0, PTR_OFFSET),
     0x00463BAD: (True, 0, 0, PTR_OFFSET),
+    0x00463322: (True, 0, 0, PTR_OFFSET),
     0x0040E250: (True, 0, 0, PTR_OFFSET),
     0x0040E210: (True, 0, 0, PTR_OFFSET),
     0x0040E410: (True, 0, 0, PTR_OFFSET),
@@ -2705,7 +2706,7 @@ function snapshot(vector, invokeFunction = true) {
       vector.address === 0x473030 || vector.address === 0x473060 ||
       vector.address === 0x475600 || vector.address === 0x475810 ||
       vector.address === 0x475750 || vector.address === 0x475770 ||
-      vector.address === 0x40E0B0 ||
+      vector.address === 0x40E0B0 || vector.address === 0x463322 ||
       vector.address === 0x41C3F0 || vector.address === 0x472D40 ||
       vector.address === 0x472D80 || vector.address === 0x472E90 ||
       vector.address === 0x47B3C0) {

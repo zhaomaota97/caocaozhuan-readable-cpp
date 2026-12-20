@@ -1008,6 +1008,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(initialize_native_subobject_472820(self)), self)};
     case 0x00463BAD: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_native_layout_object_463bad(self)), self)};
+    case 0x00463322: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_window_image_object_463322(self)), self)};
     case 0x0040E250: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_text_layout_object_40e250(self)), self)};
     case 0x0040E210: return {address, kPtrOffset, pointer_delta(
@@ -3574,6 +3576,7 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x00462765U || vector.address == 0x0040E290U ||
         vector.address == 0x00472820U || vector.address == 0x00463BADU ||
+        vector.address == 0x00463322U ||
         vector.address == 0x0040E250U || vector.address == 0x0040E210U ||
         vector.address == 0x0040E410U || vector.address == 0x0040E3E0U ||
         vector.address == 0x0040DF70U || vector.address == 0x0043E410U ||

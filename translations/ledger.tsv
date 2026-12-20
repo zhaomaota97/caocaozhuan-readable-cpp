@@ -33,6 +33,7 @@ address	state	source	behaviour
 0x0040E290	differential-verified	src/native/native_object.cpp	Construct the native base object and install the text-object vtable
 0x00472820	differential-verified	src/native/native_object.cpp	Construct a base object then install the native subobject vtable
 0x00463BAD	differential-verified	src/native/native_object.cpp	Construct the main and 0x40-offset subobjects and initialize layout fields
+0x00463322	differential-verified	src/native/native_object.cpp	Initialize the native base object and live-object count, clear the two window-image fields at 0x0C and 0x10, then install vtable 0x00486F10 and return the object
 0x0040E250	differential-verified	src/native/native_object.cpp	Install the text-layout vtable and copy the paired default-field values
 0x0040E210	differential-verified	src/native/native_object.cpp	Run the text-layout constructor and install the text-base vtable
 0x0040E410	differential-verified	src/native/native_object.cpp	Construct the subobject and install its vtable while clearing fields 0x0C through 0x14

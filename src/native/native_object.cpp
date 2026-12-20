@@ -13,6 +13,7 @@ constexpr std::uint32_t kBaseVtable = 0x00486f00U;
 constexpr std::uint32_t kTextObjectVtable = 0x00486580U;
 constexpr std::uint32_t kSubobjectVtable = 0x00486f78U;
 constexpr std::uint32_t kLayoutVtable = 0x00486f20U;
+constexpr std::uint32_t kWindowImageVtable = 0x00486f10U;
 constexpr std::uint32_t kTextLayoutVtable = 0x00486528U;
 constexpr std::uint32_t kTextBaseVtable = 0x004864d0U;
 constexpr std::uint32_t kTextSubobjectVtable = 0x004865e0U;
@@ -121,6 +122,14 @@ void* initialize_native_layout_object_463bad(void* object) noexcept {
   store_u32(object, 0x34, 0);
   store_u32(object, 0x38, 0x010000aaU);
   store_u32(object, 0x4c, 0);
+  return object;
+}
+
+void* initialize_window_image_object_463322(void* object) noexcept {
+  initialize_native_object_462765(object);
+  initialize_u32_pair_40b73e(
+      static_cast<std::uint8_t*>(object) + 0x0c, 0, 0);
+  store_u32(object, 0x00, kWindowImageVtable);
   return object;
 }
 

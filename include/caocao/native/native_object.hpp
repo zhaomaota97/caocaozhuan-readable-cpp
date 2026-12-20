@@ -14,6 +14,7 @@ std::uint32_t lookup_linked_list_value_462650(
 void* initialize_text_object_40e290(void* object) noexcept;
 void* initialize_native_subobject_472820(void* object) noexcept;
 void* initialize_native_layout_object_463bad(void* object) noexcept;
+void* initialize_window_image_object_463322(void* object) noexcept;
 void* initialize_text_layout_object_40e250(void* object) noexcept;
 void* initialize_text_base_object_40e210(void* object) noexcept;
 void* initialize_text_subobject_40e410(void* object) noexcept;
