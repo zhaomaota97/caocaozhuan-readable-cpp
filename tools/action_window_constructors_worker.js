@@ -1,5 +1,5 @@
 const vectors = __VECTORS__;
-const objectSize = 0x80;
+const objectSize = 0xb00;
 const windowValue = 0x004c1000;
 const keepAlive = [];
 const moduleBase = Process.getModuleByName("Ekd5.exe").base;
@@ -64,6 +64,12 @@ replaceImport("user32.dll", "SendMessageA", sendMessage);
 const functions = {
   0x00473080: new NativeFunction(
       address(0x00473080), "void", ["pointer", "uint"], "thiscall"),
+  0x00475620: new NativeFunction(
+      address(0x00475620), "pointer", ["pointer"], "thiscall"),
+  0x00475700: new NativeFunction(
+      address(0x00475700), "pointer", ["pointer"], "thiscall"),
+  0x004757b0: new NativeFunction(
+      address(0x004757b0), "pointer", ["pointer"], "thiscall"),
   0x00475850: new NativeFunction(
       address(0x00475850), "pointer", ["pointer"], "thiscall"),
 };
@@ -97,7 +103,10 @@ function snapshot(vector) {
   let result = "void";
   if (vector.operation === 0x00473080) {
     functions[vector.operation](object, vector.action_record >>> 0);
-  } else if (vector.operation === 0x00475850) {
+  } else if (vector.operation === 0x00475620 ||
+             vector.operation === 0x00475700 ||
+             vector.operation === 0x004757b0 ||
+             vector.operation === 0x00475850) {
     const returned = functions[vector.operation](object);
     result = returned.equals(object) ? "object" : "other";
   } else {

@@ -15,7 +15,7 @@
 
 namespace action_window_constructors_test_support {
 
-constexpr std::size_t kObjectSize = 0x80U;
+constexpr std::size_t kObjectSize = 0xB00U;
 constexpr std::uint32_t kWindow = 0x004c1000U;
 using Buffer = std::array<std::uint8_t, kObjectSize>;
 
@@ -135,6 +135,19 @@ inline std::string run(const Vector& vector) {
   if (vector.operation == 0x00473080U) {
     caocao::native::dispatch_window_action_473080(
         object.data(), nullptr, vector.action_record);
+  } else if (vector.operation == 0x00475620U) {
+    const auto returned = caocao::native::construct_text_layout_pair_475620(
+        object.data(), nullptr);
+    result = returned == object.data() ? "object" : "other";
+  } else if (vector.operation == 0x00475700U) {
+    const auto returned =
+        caocao::native::construct_nested_window_module_table_475700(
+            object.data(), nullptr);
+    result = returned == object.data() ? "object" : "other";
+  } else if (vector.operation == 0x004757b0U) {
+    const auto returned = caocao::native::construct_window_module_table_4757b0(
+        object.data(), nullptr);
+    result = returned == object.data() ? "object" : "other";
   } else if (vector.operation == 0x00475850U) {
     const auto returned = caocao::native::initialize_window_module_475850(
         object.data(), nullptr);

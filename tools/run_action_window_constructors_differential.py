@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "action_window_constructors.tsv"
 WORKER = ROOT / "tools" / "action_window_constructors_worker.js"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x00473080, 0x00475850)
+PROCEDURES = (0x00473080, 0x00475620, 0x00475700, 0x004757b0,
+              0x00475850)
 
 
 def sha256(path):

@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred ninety-four of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,241
+One thousand seven hundred ninety-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,238
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -89,6 +89,13 @@ The nested layout-destruction pair `0x00475730` and `0x004757F0` is now
 differential-verified through the native-object lifecycle suite. It preserves
 the `+0x0C` forwarding offset, the `+0x1C` range base, stride `0x34`, count
 `0x32` and fixed destructor `0x00475880` in the original reverse-cleanup path.
+
+The composite constructors `0x00475620`, `0x00475700` and `0x004757B0` are now
+differential-verified with fifteen full-buffer snapshots. The `0xB00`-byte
+receiver captures the `+0x0C` text object, the layouts at `+0x18` and `+0x68`,
+and all fifty stride-`0x34` window modules from `+0x1C` through `+0xA34`.
+Zero-, patterned- and `0xFF`-initialized receivers, object-count deltas,
+returns and final vtables match the original executable byte for byte.
 
 The variadic window-text formatter `0x00461DDC` and help-dialog resize/show path
 `0x00470E93` are differential-verified together with fifteen native snapshots.

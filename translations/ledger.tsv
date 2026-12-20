@@ -1749,6 +1749,9 @@ address	state	source	behaviour
 0x00475880	differential-verified	src/native/atl_destructor_wrappers.cpp	Call 0x0040E1F0 with the receiver plus 0x20 to destroy the ATL window-module subobject
 0x00473080	differential-verified	src/native/action_window_constructors.cpp	Query the control with message 0x1004, pass its low-byte result and the caller action-record pointer through the native nine-dword message 0x1007 request, and discard the insertion result
 0x00475850	differential-verified	src/native/action_window_constructors.cpp	Initialize the base vtable object, construct the nested window-image object at +0x20, install vtable 0x004875E0 and return the receiver
+0x00475620	differential-verified	src/native/action_window_constructors.cpp	Construct the text object at +0x0C, the layouts at +0x18 and +0x68, install vtable 0x00487438 and return the receiver
+0x00475700	differential-verified	src/native/action_window_constructors.cpp	Construct the 0x004757B0 window-module table at +0x0C, install vtable 0x00487460 and return the receiver
+0x004757B0	differential-verified	src/native/action_window_constructors.cpp	Construct 0x32 stride-0x34 window modules from +0x1C, install vtable 0x00487548 and return the receiver
 0x00472960	differential-verified	src/native/composite_constructors.cpp	Construct the text-window base object, construct the window-image object at +0x2028, install vtable 0x00486FE8 and return the receiver
 0x00472A50	differential-verified	src/native/composite_constructors.cpp	Construct the text composite object and nested layout at +0x24, install vtable 0x00487010 and return the receiver
 0x00472AB0	differential-verified	src/native/composite_constructors.cpp	Construct the nested layout and render block at +0x54, install vtable 0x00487038, clear +0x50 and copy the paired fields from +0x28/+0x30 to +0x2C/+0x34

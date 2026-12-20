@@ -704,6 +704,9 @@
 | `0x00472EF0` | Forward the receiver unchanged to the native lambda destructor at `0x00472F10` | `destroy_lambda_472ef0` | `differential-verified` |
 | `0x00472F10` | Call `0x0040DF90` with the receiver plus `0xC` and ignore its return value | `destroy_lambda_members_472f10` | `differential-verified` |
 | `0x00475880` | Call `0x0040E1F0` with the receiver plus `0x20` to destroy the ATL window-module subobject | `destroy_atl_window_module_475880` | `differential-verified` |
+| `0x00475620` | Construct the text object at `+0x0C`, the layout objects at `+0x18` and `+0x68`, install vtable `0x00487438` and return the receiver | `construct_text_layout_pair_475620` | `differential-verified` |
+| `0x00475700` | Construct the `0x004757B0` window-module table at `+0x0C`, install vtable `0x00487460` and return the receiver | `construct_nested_window_module_table_475700` | `differential-verified` |
+| `0x004757B0` | Construct `0x32` stride-`0x34` window modules beginning at `+0x1C`, install vtable `0x00487548` and return the receiver | `construct_window_module_table_4757b0` | `differential-verified` |
 | `0x00473080` | Query the control with message `0x1004`, pass its low-byte result and the caller's action-record pointer through the native nine-dword message `0x1007` request, and discard the insertion result | `dispatch_window_action_473080` | `differential-verified` |
 | `0x00475850` | Initialize the base vtable object, construct the nested window-image object at `+0x20`, install vtable `0x004875E0` and return the receiver | `initialize_window_module_475850` | `differential-verified` |
 | `0x00472960` | Construct the text-window base object, construct the window-image object at `+0x2028`, install vtable `0x00486FE8` and return the receiver | `construct_text_window_472960` | `differential-verified` |

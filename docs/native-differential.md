@@ -3189,13 +3189,15 @@ python tools\run_atl_destructor_wrappers_differential.py `
 The suite passes all six snapshots with output SHA-256
 `17d8eb6fb546562d4a784b77eec26b82a6bc0314a07471a9ab9c23796b64c3da`.
 
-The action/window constructor suite executes the original `0x00473080` and
-`0x00475850` bodies while replacing the `SendMessageA` import. Six vectors
-compare the complete `0x80`-byte receiver, return identity, native object-count
-delta and ordered message trace. Coverage includes the `0x1004` query result,
-the complete nine-dword `0x1007` request layout for zero, nonnegative and
-negative message results, and zero-, patterned- and `0xFF`-initialized window
-module objects:
+The action/window constructor suite executes the original `0x00473080`,
+`0x00475620`, `0x00475700`, `0x004757B0` and `0x00475850` bodies while
+replacing the `SendMessageA` import. Fifteen vectors compare the complete
+`0xB00`-byte receiver, return identity, native object-count delta and ordered
+message trace. Coverage includes the `0x1004` query result, the complete
+nine-dword `0x1007` request layout for zero, nonnegative and negative message
+results, zero-, patterned- and `0xFF`-initialized composite receivers, the
+text object at `+0x0C`, layouts at `+0x18` and `+0x68`, and all fifty
+stride-`0x34` window modules through the last object at `+0xA34`:
 
 ```powershell
 python tools\run_action_window_constructors_differential.py `
@@ -3205,8 +3207,8 @@ python tools\run_action_window_constructors_differential.py `
   --output verification\action-window-constructors.json
 ```
 
-The suite passes all six snapshots with output SHA-256
-`7a3832cdecdb4c19fae0d7a0caa0f5a8f5ea567be09744c3a93a65fbbd6dab41`.
+The suite passes all fifteen snapshots with output SHA-256
+`18e1b352001121229e880b06048c05fbc03a76c90de76cd5a7473e837a89d9e7`.
 
 The composite object suite covers `0x00472960`, `0x00472A50`, `0x00472AB0`,
 `0x00472CB0`, `0x00472F50`, `0x00472B80`, `0x00472DE0`, `0x004726A0`,
