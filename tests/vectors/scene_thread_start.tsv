@@ -1,0 +1,6 @@
+case	seed	first	second	open_result	thread_handle
+fail-zero	00	00000000	00000000	00000000	00000000
+fail-pattern	pattern	11223344	55667788	00000000	DEADBEEF
+success-null	00	00000000	FFFFFFFF	00000001	00000000
+success-thread	pattern	89ABCDEF	01020304	00000001	0000ABCD
+success-maximum	00	FFFFFFFF	7FFFFFFF	00000001	FFFFFFFF

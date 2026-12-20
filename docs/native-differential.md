@@ -2961,3 +2961,22 @@ python tools\run_scene_header_restore_differential.py `
 
 The suite passes all eleven snapshots with output SHA-256
 `60deb0e7164e7a4e544aa5ce4533b139cb52dc49345d81bf0000cf01246607fe`.
+
+The scene thread start suite executes the original `0x00402F7F` body while
+replacing file opening, thread creation and thread-priority operations. Five
+vectors compare the complete `0x80`-byte scene object, return value and ordered
+dependency trace. Coverage includes file-open failure with both zero and
+nonzero proposed thread handles, a successful open whose thread creation
+returns null, a valid worker start with priority `2`, the maximum handle and
+zero-versus-patterned object initialization:
+
+```powershell
+python tools\run_scene_thread_start_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_thread_start_probe.exe `
+  --output verification\scene-thread-start.json
+```
+
+The suite passes all five snapshots with output SHA-256
+`a5fff8a5aaea1a636ed15780091fc9fdd758dcef77287c64d0de7871768e391d`.
