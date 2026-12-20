@@ -61,8 +61,27 @@ struct ActionListDependencies {
   ActionListClientRectEntry client_rect;
 };
 
+using ActionListRebuildRecordsEntry = std::uint32_t(__cdecl*)() noexcept;
+using ActionListInsertRecordEntry = bool(__fastcall*)(
+    void* object, void*, std::uint32_t index,
+    const void* action_record) noexcept;
+using ActionListStoreSelectionEntry = void(__fastcall*)(
+    void* object, void*, std::uint32_t value,
+    std::uint32_t preserve_value) noexcept;
+using ActionListRelayoutEntry = void(__fastcall*)(void* object, void*) noexcept;
+
+struct ActionListUpdateDependencies {
+  ActionListRebuildRecordsEntry rebuild_records;
+  ActionListRebuildEntry rebuild_identities;
+  ActionListInsertRecordEntry insert_record;
+  ActionListStoreSelectionEntry store_selection;
+  ActionListRelayoutEntry relayout;
+};
+
 ActionListDependencies& action_list_dependencies() noexcept;
 void reset_action_list_dependencies() noexcept;
+ActionListUpdateDependencies& action_list_update_dependencies() noexcept;
+void reset_action_list_update_dependencies() noexcept;
 
 std::uint32_t selected_action_list_index_4b7504() noexcept;
 void set_selected_action_list_index_4b7504(std::uint32_t index) noexcept;
@@ -96,6 +115,12 @@ bool __fastcall insert_action_request_463d83(
 // the current client width differs from their sum, resize every item through
 // RichEdit message 0x101E using MulDiv and 16-bit widths, then show it again.
 void __fastcall relayout_action_panel_4640cd(void* object, void*) noexcept;
+
+// Native function 0x00479D12. Rebuild the action table through the mode-selected
+// entry, insert every table index with its 0x48-byte record, dispatch a
+// nonnegative selected index, then reconcile the panel control widths.
+void __fastcall update_action_panel_layout_479d12(
+    void* object, void*) noexcept;
 
 // Native function 0x00479728. Validate the action-record index, play the
 // panel-open sound when the panel is hidden, refresh the panel for that action

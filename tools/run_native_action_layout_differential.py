@@ -28,6 +28,13 @@ let requestValues = [];
 let showCommands = "";
 let resizedValues = [];
 let clientRectCalls = 0;
+let updateRebuilds = [];
+let updateInserts = [];
+let updateStores = [];
+let updateRelayouts = 0;
+let updateCount = 0;
+let updateSeed = 0;
+let updateReplacementsInstalled = false;
 const allocation = Memory.alloc(0x1000);
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
@@ -75,8 +82,37 @@ const showWindow = new NativeCallback((window, command) => {
   showCommands += String(command);
   return 1;
 }, "int", ["pointer", "int"], "stdcall");
+function fillUpdateTable() {
+  const table = address(0x4b6cf0);
+  for (let index = 0; index < updateCount; index += 1) {
+    table.add(index * 4).writeU32(
+        (updateSeed + index * 3) & 0x1ff);
+  }
+}
+const updateRebuildRecords = new NativeCallback(() => {
+  updateRebuilds.push(0xffffffff);
+  fillUpdateTable();
+  return updateCount;
+}, "uint", [], "mscdecl");
+const updateRebuildIdentities = new NativeCallback(selector => {
+  updateRebuilds.push(selector >>> 0);
+  fillUpdateTable();
+  return updateCount;
+}, "uint", ["uint"], "mscdecl");
+const updateInsert = new NativeCallback((object, index, record) => {
+  updateInserts.push([index >>> 0,
+      ptr(record).sub(address(0x4a1b68)).toUInt32() >>> 0]);
+  return 1;
+}, "uchar", ["pointer", "uint", "pointer"], "thiscall");
+const updateStore = new NativeCallback((object, value, preserve) => {
+  updateStores.push(value >>> 0);
+}, "void", ["pointer", "uint", "uint"], "thiscall");
+const updateRelayout = new NativeCallback(object => {
+  updateRelayouts += 1;
+}, "void", ["pointer"], "thiscall");
 keepAlive.push(allocate, freeBlock, sendMessage, widthMethod, getClientRect,
-               showWindow);
+               showWindow, updateRebuildRecords, updateRebuildIdentities,
+               updateInsert, updateStore, updateRelayout);
 Interceptor.replace(address(0x480fe0), allocate);
 Interceptor.replace(address(0x481020), freeBlock);
 function replaceIat(name, replacement) {
@@ -94,7 +130,9 @@ const insertAction = new NativeFunction(
     address(0x463d83), "uchar", ["pointer", "uint", "pointer"], "thiscall");
 const relayout = new NativeFunction(
     address(0x4640cd), "void", ["pointer"], "thiscall");
-keepAlive.push(assignArray, insertAction, relayout);
+const updatePanel = new NativeFunction(
+    address(0x479d12), "void", ["pointer"], "thiscall");
+keepAlive.push(assignArray, insertAction, relayout, updatePanel);
 
 function snapshot(vector) {
   current = vector;
@@ -106,8 +144,12 @@ function snapshot(vector) {
   showCommands = "";
   resizedValues = [];
   clientRectCalls = 0;
-  const object = Memory.alloc(0x40);
-  for (let index = 0; index < 0x40; index += 1) {
+  updateRebuilds = [];
+  updateInserts = [];
+  updateStores = [];
+  updateRelayouts = 0;
+  const object = Memory.alloc(0x80);
+  for (let index = 0; index < 0x80; index += 1) {
     object.add(index).writeU8((index * 7 + 3) & 0xff);
   }
 
@@ -162,6 +204,42 @@ function snapshot(vector) {
     }
     return "name=" + vector.case + " rects=" + clientRectCalls +
         " show=" + showCommands + " resize=" + resizeText;
+  }
+
+  if (vector.operation === 0x00479D12) {
+    updateCount = vector.count >>> 0;
+    updateSeed = vector.seed >>> 0;
+    object.add(0x1c).writeU32(vector.object_window >>> 0);
+    object.add(0x54).writeU32(vector.old_present >>> 0);
+    object.add(0x58).writeU32(vector.message_result >>> 0);
+    if (!updateReplacementsInstalled) {
+      Interceptor.replace(address(0x4768c0), updateRebuildRecords);
+      Interceptor.replace(address(0x47980d), updateRebuildIdentities);
+      Interceptor.replace(address(0x463d83), updateInsert);
+      Interceptor.replace(address(0x464d2b), updateStore);
+      Interceptor.replace(address(0x4640cd), updateRelayout);
+      updateReplacementsInstalled = true;
+    }
+    updatePanel(object);
+    let rebuildText = "";
+    for (let index = 0; index < updateRebuilds.length; index += 1) {
+      if (index) rebuildText += ",";
+      rebuildText += hex8(updateRebuilds[index]);
+    }
+    let insertText = "";
+    for (let index = 0; index < updateInserts.length; index += 1) {
+      if (index) insertText += ",";
+      insertText += updateInserts[index][0] + ":" +
+          hex8(updateInserts[index][1]);
+    }
+    let storeText = "";
+    for (let index = 0; index < updateStores.length; index += 1) {
+      if (index) storeText += ",";
+      storeText += hex8(updateStores[index]);
+    }
+    return "name=" + vector.case + " rebuild=" + rebuildText +
+        " insert=" + insertText + " store=" + storeText +
+        " relayout=" + updateRelayouts;
   }
 
   throw new Error("unknown action layout operation");
@@ -306,7 +384,9 @@ def main():
       "cxxProbeSha256": sha256(probe),
       "vectorCount": len(vectors),
       "outputSha256": output_digest,
-      "functions": ["0x00463CFB", "0x00463D83", "0x004640CD"],
+      "functions": [
+          "0x00463CFB", "0x00463D83", "0x004640CD", "0x00479D12"
+      ],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

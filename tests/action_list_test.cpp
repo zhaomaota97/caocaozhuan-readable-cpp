@@ -45,6 +45,11 @@ struct Trace {
   std::vector<std::uint32_t> resized_widths;
   std::int32_t client_width = 0;
   std::uint32_t client_rect_calls = 0;
+  std::vector<std::uint32_t> update_rebuilds;
+  std::vector<std::uint32_t> inserted_indices;
+  std::vector<std::uintptr_t> inserted_records;
+  std::vector<std::uint32_t> stored_values;
+  std::uint32_t relayouts = 0;
   std::vector<std::uint32_t> rebuild_selectors;
   std::uint8_t unit_index = 0xffU;
   std::uint8_t configuration = 2U;
@@ -151,6 +156,33 @@ std::uint32_t __fastcall unit_below_limit(const void*, void*) noexcept {
 }
 std::uint8_t __cdecl mode_is_three() noexcept { return trace.mode; }
 
+std::uint32_t __cdecl update_rebuild_records() noexcept {
+  trace.update_rebuilds.push_back(0xffffffffU);
+  return 3U;
+}
+
+std::uint32_t __cdecl update_rebuild_identities(
+    std::uint32_t selector) noexcept {
+  trace.update_rebuilds.push_back(selector);
+  return 2U;
+}
+
+bool __fastcall update_insert_record(
+    void*, void*, std::uint32_t index, const void* record) noexcept {
+  trace.inserted_indices.push_back(index);
+  trace.inserted_records.push_back(reinterpret_cast<std::uintptr_t>(record));
+  return true;
+}
+
+void __fastcall update_store_selection(
+    void*, void*, std::uint32_t value, std::uint32_t) noexcept {
+  trace.stored_values.push_back(value);
+}
+
+void __fastcall update_relayout(void*, void*) noexcept {
+  ++trace.relayouts;
+}
+
 void reset_trace() {
   trace = {};
   trace.rebuilt_tables[0] = {0xffffffffU};
@@ -178,6 +210,12 @@ void install_trace() {
   hooks.layout_width = &layout_width;
   hooks.client_rect = &client_rect;
   caocao::native::set_send_message_entry(&send_message);
+  auto& update = caocao::native::action_list_update_dependencies();
+  update.rebuild_records = &update_rebuild_records;
+  update.rebuild_identities = &update_rebuild_identities;
+  update.insert_record = &update_insert_record;
+  update.store_selection = &update_store_selection;
+  update.relayout = &update_relayout;
 }
 
 }  // namespace
@@ -292,6 +330,45 @@ int main() {
   expect(trace.client_rect_calls == 2U);
   expect(trace.resized_indices == std::vector<std::uint32_t>{2U, 1U, 0U});
   expect(trace.resized_widths == std::vector<std::uint32_t>{50U, 33U, 17U});
+
+  reset_trace();
+  alignas(4) std::array<std::uint8_t, 0x60> update_object{};
+  constexpr std::uint32_t identity_mode = 0U;
+  constexpr std::uint32_t identity_selector = 77U;
+  constexpr std::uint32_t negative_selection = 0x80000000U;
+  std::memcpy(update_object.data() + 0x54, &identity_mode,
+              sizeof(identity_mode));
+  std::memcpy(update_object.data() + 0x58, &identity_selector,
+              sizeof(identity_selector));
+  std::memcpy(update_object.data() + 0x1c, &negative_selection,
+              sizeof(negative_selection));
+  set_table({0U, 2U, 5U});
+  update_action_panel_layout_479d12(update_object.data(), nullptr);
+  expect(trace.update_rebuilds == std::vector<std::uint32_t>{0xffffffffU});
+  expect(trace.inserted_indices == std::vector<std::uint32_t>{0U, 1U, 2U});
+  const auto record_base = reinterpret_cast<std::uintptr_t>(
+      differential_action_record_4a1b68(0U));
+  expect(trace.inserted_records == std::vector<std::uintptr_t>{
+      record_base, record_base + 2U * 0x48U, record_base + 5U * 0x48U});
+  expect(trace.stored_values.empty());
+  expect(trace.relayouts == 1U);
+
+  reset_trace();
+  constexpr std::uint32_t unit_mode = 1U;
+  constexpr std::uint32_t unit_selector = 9U;
+  constexpr std::uint32_t selected_value = 1U;
+  std::memcpy(update_object.data() + 0x54, &unit_mode, sizeof(unit_mode));
+  std::memcpy(update_object.data() + 0x58, &unit_selector,
+              sizeof(unit_selector));
+  std::memcpy(update_object.data() + 0x1c, &selected_value,
+              sizeof(selected_value));
+  set_table({4U, 7U});
+  update_action_panel_layout_479d12(update_object.data(), nullptr);
+  expect(trace.update_rebuilds == std::vector<std::uint32_t>{unit_selector});
+  expect(trace.inserted_records == std::vector<std::uintptr_t>{
+      record_base + 4U * 0x48U, record_base + 7U * 0x48U});
+  expect(trace.stored_values == std::vector<std::uint32_t>{selected_value});
+  expect(trace.relayouts == 1U);
 
   reset_trace();
   trace.visible = 0;

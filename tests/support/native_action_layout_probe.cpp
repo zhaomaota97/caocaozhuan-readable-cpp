@@ -1,4 +1,7 @@
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <algorithm>
@@ -39,6 +42,11 @@ struct Trace {
   std::vector<std::int32_t> show_commands;
   std::int32_t client_width = 0;
   std::uint32_t client_rect_calls = 0;
+  std::vector<std::uint32_t> update_rebuilds;
+  std::vector<std::uint32_t> inserted_indices;
+  std::vector<std::uintptr_t> inserted_records;
+  std::vector<std::uint32_t> stored_values;
+  std::uint32_t relayouts = 0;
 };
 
 Trace trace;
@@ -138,11 +146,51 @@ std::int32_t __stdcall show_window(void*, std::int32_t command) noexcept {
   return 1;
 }
 
+std::uint32_t update_count = 0;
+std::uint32_t update_seed = 0;
+
+std::uint32_t __cdecl update_rebuild_records_counted() noexcept {
+  trace.update_rebuilds.push_back(0xffffffffU);
+  for (std::uint32_t index = 0; index < update_count; ++index) {
+    caocao::native::set_differential_game_lookup_value(
+        0x004b6cf0U + index * 4U,
+        (update_seed + index * 3U) & 0x1ffU);
+  }
+  return update_count;
+}
+
+std::uint32_t __cdecl update_rebuild_identities(
+    std::uint32_t selector) noexcept {
+  trace.update_rebuilds.push_back(selector);
+  for (std::uint32_t index = 0; index < update_count; ++index) {
+    caocao::native::set_differential_game_lookup_value(
+        0x004b6cf0U + index * 4U,
+        (update_seed + index * 3U) & 0x1ffU);
+  }
+  return update_count;
+}
+
+bool __fastcall update_insert_record(
+    void*, void*, std::uint32_t index, const void* record) noexcept {
+  trace.inserted_indices.push_back(index);
+  trace.inserted_records.push_back(reinterpret_cast<std::uintptr_t>(record));
+  return true;
+}
+
+void __fastcall update_store_selection(
+    void*, void*, std::uint32_t value, std::uint32_t) noexcept {
+  trace.stored_values.push_back(value);
+}
+
+void __fastcall update_relayout(void*, void*) noexcept {
+  ++trace.relayouts;
+}
+
 std::string run(const Vector& vector) {
   trace = {};
   active_message_result = vector.message_result;
   trace.client_width = vector.client_width;
-  alignas(4) std::array<std::uint8_t, 0x40> object{};
+  alignas(4) std::array<std::uint8_t, 0x80> object{};
   for (std::uint32_t index = 0; index < object.size(); ++index) {
     object[index] = static_cast<std::uint8_t>(index * 7U + 3U);
   }
@@ -222,6 +270,40 @@ std::string run(const Vector& vector) {
     return output;
   }
 
+  if (vector.operation == 0x00479d12U) {
+    const auto mode = vector.old_present;
+    const auto selector = static_cast<std::uint32_t>(vector.message_result);
+    const auto selected = vector.object_window;
+    std::memcpy(object.data() + 0x54U, &mode, sizeof(mode));
+    std::memcpy(object.data() + 0x58U, &selector, sizeof(selector));
+    std::memcpy(object.data() + 0x1cU, &selected, sizeof(selected));
+    update_count = vector.count;
+    update_seed = vector.seed;
+    caocao::native::update_action_panel_layout_479d12(
+        object.data(), nullptr);
+    std::string output = std::string{"name="} + vector.name + " rebuild=";
+    for (std::size_t index = 0; index < trace.update_rebuilds.size(); ++index) {
+      output += hex8(trace.update_rebuilds[index]);
+      if (index + 1U != trace.update_rebuilds.size()) output += ",";
+    }
+    output += " insert=";
+    const auto record_base = reinterpret_cast<std::uintptr_t>(
+        caocao::native::differential_action_record_4a1b68(0U));
+    for (std::size_t index = 0; index < trace.inserted_indices.size(); ++index) {
+      output += std::to_string(trace.inserted_indices[index]);
+      output += ":" + hex8(static_cast<std::uint32_t>(
+          trace.inserted_records[index] - record_base));
+      if (index + 1U != trace.inserted_indices.size()) output += ",";
+    }
+    output += " store=";
+    for (std::size_t index = 0; index < trace.stored_values.size(); ++index) {
+      output += hex8(trace.stored_values[index]);
+      if (index + 1U != trace.stored_values.size()) output += ",";
+    }
+    output += " relayout=" + std::to_string(trace.relayouts);
+    return output;
+  }
+
   throw std::runtime_error("unknown action layout operation");
 }
 
@@ -236,6 +318,12 @@ int main(int argc, char** argv) {
     hooks.layout_width = &layout_width;
     hooks.client_rect = &client_rect;
     hooks.show_window = &show_window;
+    auto& update = caocao::native::action_list_update_dependencies();
+    update.rebuild_records = &update_rebuild_records_counted;
+    update.rebuild_identities = &update_rebuild_identities;
+    update.insert_record = &update_insert_record;
+    update.store_selection = &update_store_selection;
+    update.relayout = &update_relayout;
     const auto previous_message_entry = caocao::native::get_send_message_entry();
     caocao::native::set_send_message_entry(&send_message);
     for (const auto& vector : load_vectors(argv[1])) {

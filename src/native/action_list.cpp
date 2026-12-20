@@ -138,6 +138,43 @@ constexpr ActionListDependencies kDefaultDependencies = {
 ActionListDependencies dependencies = kDefaultDependencies;
 std::uint32_t selected_action_index = 0;
 
+std::uint32_t __cdecl default_rebuild_records() noexcept {
+  return rebuild_action_table_4768c0();
+}
+
+std::uint32_t __cdecl default_rebuild_identities(
+    std::uint32_t selector) noexcept {
+  return rebuild_action_identity_table_47980d(selector);
+}
+
+bool __fastcall default_insert_record(
+    void* object, void*, std::uint32_t index,
+    const void* action_record) noexcept {
+  return insert_action_request_463d83(
+      object, nullptr, index, action_record);
+}
+
+void __fastcall default_store_selection(
+    void* object, void*, std::uint32_t value,
+    std::uint32_t preserve_value) noexcept {
+  store_and_dispatch_464d2b(object, value, preserve_value);
+}
+
+void __fastcall default_relayout_panel(void* object, void*) noexcept {
+  relayout_action_panel_4640cd(object, nullptr);
+}
+
+constexpr ActionListUpdateDependencies kDefaultUpdateDependencies = {
+    &default_rebuild_records,
+    &default_rebuild_identities,
+    &default_insert_record,
+    &default_store_selection,
+    &default_relayout_panel,
+};
+
+ActionListUpdateDependencies update_dependencies =
+    kDefaultUpdateDependencies;
+
 void* secondary_panel_4b7508() noexcept {
   return reinterpret_cast<void*>(
       auxiliary_window_snapshot().secondary_window_4b7508);
@@ -155,6 +192,14 @@ ActionListDependencies& action_list_dependencies() noexcept {
 
 void reset_action_list_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+ActionListUpdateDependencies& action_list_update_dependencies() noexcept {
+  return update_dependencies;
+}
+
+void reset_action_list_update_dependencies() noexcept {
+  update_dependencies = kDefaultUpdateDependencies;
 }
 
 std::uint32_t selected_action_list_index_4b7504() noexcept {
@@ -308,6 +353,35 @@ void __fastcall relayout_action_panel_4640cd(
     message_total += static_cast<std::uint32_t>(difference);
   }
   (void)hooks.show_window(native_window, 5);
+}
+
+void __fastcall update_action_panel_layout_479d12(
+    void* object, void*) noexcept {
+  auto& hooks = action_list_update_dependencies();
+  std::uint32_t mode = 0;
+  std::uint32_t selector = 0;
+  std::uint32_t selected = 0;
+  std::memcpy(&mode, static_cast<const std::uint8_t*>(object) + 0x54U,
+              sizeof(mode));
+  std::memcpy(&selector, static_cast<const std::uint8_t*>(object) + 0x58U,
+              sizeof(selector));
+  std::memcpy(&selected, static_cast<const std::uint8_t*>(object) + 0x1cU,
+              sizeof(selected));
+
+  const auto count = mode == 0U
+                         ? hooks.rebuild_records()
+                         : static_cast<std::uint32_t>(
+                               hooks.rebuild_identities(selector));
+  for (std::uint32_t index = 0; index < count; ++index) {
+    const auto record_index = action_identity_table_word_at_index(index);
+    (void)hooks.insert_record(
+        object, nullptr, index,
+        differential_action_record_4a1b68(record_index));
+  }
+  if (static_cast<std::int32_t>(selected) >= 0) {
+    hooks.store_selection(object, nullptr, selected, 0U);
+  }
+  hooks.relayout(object, nullptr);
 }
 
 void __cdecl refresh_action_panel_479728(

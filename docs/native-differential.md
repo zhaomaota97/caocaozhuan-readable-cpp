@@ -2270,15 +2270,19 @@ python tools\run_native_action_lookup_differential.py `
 The suite passes all six snapshots with output SHA-256
 `5cc0e343de07d12cd63ebba6b28a26c09224aedc9f776d868088f38eaf2416ad`.
 
-The action-layout suite verifies `0x00463CFB`, `0x00463D83` and `0x004640CD`.
-Native
+The action-layout suite verifies `0x00463CFB`, `0x00463D83`, `0x004640CD` and
+`0x00479D12`. Native
 execution replaces only the startup-heap allocate/free boundaries and
 window message/client-rectangle/visibility imports while preserving the
 original loops, virtual width calls, field writes, `MulDiv` operations and
-caller cleanup. The ten snapshots cover empty, copied and replacing arrays;
+caller cleanup. For the orchestration function, only its five verified
+dependency boundaries are replaced, preserving its native branch, loop,
+global-table reads and call order. The fourteen snapshots cover empty, copied
+and replacing arrays;
 exact free and allocation arguments; preservation of adjacent object bytes;
 all nine request dwords for action indices including `-1`, zero and a high-bit
-value; and equal, empty, single-item and redistributed panel widths.
+value; equal, empty, single-item and redistributed panel widths; both table
+modes; signed selected slots; and empty, two-, three- and four-item updates.
 Run it with:
 
 ```powershell
@@ -2289,5 +2293,5 @@ python tools\run_native_action_layout_differential.py `
   --output verification\native-action-layout.json
 ```
 
-The suite passes all ten snapshots with output SHA-256
-`9214e65b54b9d57ca6c1d3245082296a405f8c0be1bb0eeb8bc630068e956cb8`.
+The suite passes all fourteen snapshots with output SHA-256
+`deebb879c91afd798b9415621c68981d78a33575e54c0082eb6a926a7e613ead`.

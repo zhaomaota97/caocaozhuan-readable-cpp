@@ -1375,6 +1375,7 @@ address	state	source	behaviour
 0x00463CFB	differential-verified	src/native/action_list.cpp	Free the existing layout array, store the byte count at object offset 0x14, allocate count times four bytes and copy the source dwords in order
 0x00463D83	differential-verified	src/native/action_list.cpp	Submit an action record through RichEdit message 0x1007 with a fully initialized nine-dword request and report whether the result differs from -1
 0x004640CD	differential-verified	src/native/action_list.cpp	Sum native control widths, hide a mismatched panel, reallocate every item through message 0x101E using MulDiv and 16-bit widths, then show it with command five
+0x00479D12	differential-verified	src/native/action_list.cpp	Rebuild the mode-selected table, insert each indexed 0x48-byte action record, dispatch a nonnegative selected slot and reconcile control widths
 0x00465392	differential-verified	src/native/rich_edit_message_helpers.cpp	Play sound zero through the forced direct-sound wrapper using the fixed native sound state at 0x004B69B0
 0x00465453	differential-verified	src/native/rich_edit_message_helpers.cpp	Map a dword choice in the array at object offset 0x18 through RichEdit message 0x1011 and add the native per-choice bias
 0x0047B2D0	differential-verified	src/native/native_object_wrappers.cpp	Initialize the base object, clear seven dwords at offset 0x18, install vtable 0x004876D0 and clear offsets 0x0C and 0x14
