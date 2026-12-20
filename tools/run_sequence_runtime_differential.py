@@ -161,6 +161,13 @@ function runVector() {
     fixedReleases: [],
     fixedApply: [],
     fixedCopy: [],
+    extraCalls: [0, 0, 0],
+    fixedPairs: [],
+    windowPairs: [],
+    runtimeModes: [],
+    soundPairs: [],
+    commandPairs: [],
+    actionBytes: [],
   };
 
   const freeCallback = new NativeCallback(block => {
@@ -265,6 +272,36 @@ function runVector() {
     state.fixedCopy.push(readHexBytes(source));
     return output;
   }, 'pointer', ['pointer', 'pointer', 'pointer'], 'thiscall');
+  const cleanup44CC03 = new NativeCallback(() => {
+    state.extraCalls[0] += 1;
+  }, 'void', [], 'mscdecl');
+  const render428B11 = new NativeCallback(() => {
+    state.extraCalls[1] += 1;
+  }, 'void', [], 'mscdecl');
+  const fade41E405 = new NativeCallback(() => {
+    state.extraCalls[2] += 1;
+  }, 'void', [], 'mscdecl');
+  const fixed45503FCallback = new NativeCallback((self, first, second) => {
+    state.fixedPairs.push([first & 0xFF, second & 0xFF]);
+  }, 'void', ['pointer', 'uint32', 'uint32'], 'thiscall');
+  const window41A1B0Callback = new NativeCallback((first, second) => {
+    // The native call moves only DL before pushing EDX. The callee consumes the
+    // low byte, so the inherited high bytes are not part of the observable ABI.
+    state.windowPairs.push([first & 0xFF, second >>> 0]);
+  }, 'void', ['uint32', 'uint32'], 'mscdecl');
+  const runtime42B7C6Callback = new NativeCallback(value => {
+    state.runtimeModes.push(value >>> 0);
+  }, 'void', ['uint32'], 'mscdecl');
+  const sound474A07Callback = new NativeCallback((self, first, second) => {
+    state.soundPairs.push([first >>> 0, second >>> 0]);
+  }, 'void', ['pointer', 'uint32', 'uint32'], 'thiscall');
+  const command448524Callback = new NativeCallback((self, first, second) => {
+    state.commandPairs.push([first & 0xFFFF, second & 0xFF]);
+  }, 'void', ['pointer', 'uint32', 'uint32'], 'thiscall');
+  const action418C50Callback = new NativeCallback((self, value) => {
+    const recordOffset = self.sub(moduleBase).toUInt32() - 0xA1B68;
+    state.actionBytes.push([recordOffset / 0x48, value & 0xFF]);
+  }, 'void', ['pointer', 'uint32'], 'thiscall');
   const occupantCallback = new NativeCallback(coordinates => {
     const x = coordinates.readU8();
     const y = coordinates.add(1).readU8();
@@ -285,7 +322,11 @@ function runVector() {
                  stateCall44C658, stateCall44C74D, stateCall44BAC2,
                  finalize4498E0, restore448FF5, scenarioModeCallback,
                  indexedReleaseCallback, fixedReleaseCallback,
-                 fixedApplyCallback, fixedCopyCallback);
+                 fixedApplyCallback, fixedCopyCallback, cleanup44CC03,
+                 render428B11, fade41E405, fixed45503FCallback,
+                 window41A1B0Callback, runtime42B7C6Callback,
+                 sound474A07Callback, command448524Callback,
+                 action418C50Callback);
 
   Interceptor.replace(moduleBase.add(0x81020), freeCallback);
   Interceptor.replace(moduleBase.add(0x7C74E), ddeCallback);
@@ -348,6 +389,32 @@ function runVector() {
   }
   if (vector.address === 0x4176A8) {
     Interceptor.replace(moduleBase.add(0x48FF5), restore448FF5);
+  }
+  if (vector.address === 0x415771) {
+    Interceptor.replace(moduleBase.add(0x4CC03), cleanup44CC03);
+  }
+  if (vector.address === 0x416C97) {
+    Interceptor.replace(moduleBase.add(0x4BAC2), stateCall44BAC2);
+  }
+  if (vector.address === 0x413EBD) {
+    Interceptor.replace(moduleBase.add(0x28B11), render428B11);
+    Interceptor.replace(moduleBase.add(0x1E405), fade41E405);
+  }
+  if (vector.address === 0x414257) {
+    Interceptor.replace(moduleBase.add(0x5503F), fixed45503FCallback);
+  }
+  if (vector.address === 0x4158AF) {
+    Interceptor.replace(moduleBase.add(0x1A1B0), window41A1B0Callback);
+    Interceptor.replace(moduleBase.add(0x2B7C6), runtime42B7C6Callback);
+  }
+  if (vector.address === 0x4157B4) {
+    Interceptor.replace(moduleBase.add(0x74A07), sound474A07Callback);
+  }
+  if (vector.address === 0x4177B6) {
+    Interceptor.replace(moduleBase.add(0x48524), command448524Callback);
+  }
+  if (vector.address === 0x4135DE) {
+    Interceptor.replace(moduleBase.add(0x18C50), action418C50Callback);
   }
   moduleBase.add(0x92F88).writePointer(
       vector.ddePresent ? ptr('0x12345678') : ptr(0));
@@ -538,8 +605,13 @@ function runVector() {
              vector.address === 0x411D63 ||
              vector.address === 0x411D8E ||
              vector.address === 0x4121ED ||
+             vector.address === 0x4135DE ||
+             vector.address === 0x414257 ||
+             vector.address === 0x4157B4 ||
+             vector.address === 0x4158AF ||
              vector.address === 0x4172BB ||
              vector.address === 0x4176BC ||
+             vector.address === 0x4177B6 ||
              vector.address === 0x413BD1 ||
              vector.address === 0x413C0E ||
              vector.address === 0x411748 ||
@@ -573,6 +645,24 @@ function runVector() {
       record.add(0x52).writeU32(vector.ddePresent);
       record.add(0x56).writeU16(4);
       record.add(0x58).writeU32(vector.firstResult);
+    } else if (vector.address === 0x4135DE) {
+      record.add(0x40).writeU16(2);
+      record.add(0x42).writeU16(vector.setup & 0xFFFF);
+      record.add(0x44).writeU16(0x13);
+      record.add(0x46).writeU16(vector.version & 0xFFFF);
+    } else if (vector.address === 0x414257) {
+      record.add(0x40).writeU16(4);
+      record.add(0x42).writeU32(vector.setup);
+      record.add(0x46).writeU16(4);
+      record.add(0x48).writeU32(vector.version);
+    } else if (vector.address === 0x4157B4) {
+      record.add(0x40).writeU16(0x1E);
+      record.add(0x42).writeU16(vector.setup & 0xFFFF);
+      record.add(0x44).writeU16(4);
+      record.add(0x46).writeU32(vector.version);
+    } else if (vector.address === 0x4158AF) {
+      record.add(0x40).writeU16(0x12);
+      record.add(0x42).writeU16(vector.setup & 0xFFFF);
     } else if (vector.address === 0x411748) {
       record.add(0x40).writeU16(0x26);
       record.add(0x42).writeU16(vector.version);
@@ -596,6 +686,11 @@ function runVector() {
         moduleBase.add(0xA1B68 + actionUnit * 0x48 + 0x2A)
             .writeU8(vector.ddePresent & 0xFF);
       }
+    } else if (vector.address === 0x4177B6) {
+      record.add(0x40).writeU16(0x26);
+      record.add(0x42).writeU16(vector.setup & 0xFFFF);
+      record.add(0x44).writeU16(0x4C);
+      record.add(0x46).writeU16(vector.version & 0xFFFF);
     } else if (vector.address === 0x411D63 ||
                vector.address === 0x411D8E ||
                vector.address === 0x4121ED ||
@@ -627,7 +722,11 @@ function runVector() {
     }
     returned = invokeCdecl1(
         object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
-  } else if (vector.address === 0x413652) {
+  } else if (vector.address === 0x413652 ||
+             vector.address === 0x413EBD ||
+             vector.address === 0x415771 ||
+             vector.address === 0x416C97) {
+    moduleBase.add(0xAC63C).writeU8(vector.firstResult & 0xFF);
     returned = invokeCdecl1(
         object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
   } else if (vector.address === 0x4175E8 ||
@@ -766,6 +865,19 @@ function runVector() {
       state.fixedReleases.map(hex8).join(',') + ']';
   handlerText += ';fixedApply=[' + state.fixedApply.join(',') + ']';
   handlerText += ';fixedCopy=[' + state.fixedCopy.join(',') + ']';
+  handlerText += ';extraCalls=' + state.extraCalls.join(':');
+  handlerText += ';fixedPair=[' + state.fixedPairs.map(
+      pair => hex8(pair[0]) + ':' + hex8(pair[1])).join(',') + ']';
+  handlerText += ';windowPair=[' + state.windowPairs.map(
+      pair => hex8(pair[0]) + ':' + hex8(pair[1])).join(',') + ']';
+  handlerText += ';runtimeModes=[' +
+      state.runtimeModes.map(hex8).join(',') + ']';
+  handlerText += ';soundPair=[' + state.soundPairs.map(
+      pair => hex8(pair[0]) + ':' + hex8(pair[1])).join(',') + ']';
+  handlerText += ';commandPair=[' + state.commandPairs.map(
+      pair => hex8(pair[0]) + ':' + hex8(pair[1])).join(',') + ']';
+  handlerText += ';actionByte=[' + state.actionBytes.map(
+      pair => hex8(pair[0]) + ':' + hex8(pair[1])).join(',') + ']';
   return vector.caseName + '\t' + hex8(vector.address) + '\t' +
       hex8(returned) + '\treturn=' + hex8(returned) +
       ';flag=' + hex8(object.add(0x34).readU32()) +
@@ -933,9 +1045,11 @@ def main():
             '0x004116EE', '0x00411748', '0x004117A1', '0x004118D4', '0x004119E7',
             '0x00411A54', '0x00411B50', '0x00411FA5', '0x00411FDC',
             '0x00411C36', '0x00411D63', '0x00411D8E', '0x004121ED',
-            '0x004134C9', '0x00413567', '0x00413652', '0x00413BD1',
-            '0x00413C0E', '0x004172BB', '0x004175E8', '0x004176A8',
-            '0x004176BC',
+            '0x004134C9', '0x00413567', '0x004135DE', '0x00413652',
+            '0x00413BD1', '0x00413C0E', '0x00413EBD', '0x00414257',
+            '0x00415771', '0x004157B4', '0x004158AF', '0x00416C97',
+            '0x004172BB', '0x004175E8', '0x004176A8', '0x004176BC',
+            '0x004177B6',
             '0x00413A05', '0x00413A5A', '0x00413AB4', '0x00413B07',
             '0x00415CBF',
             '0x004142B2', '0x0041431E', '0x00414361', '0x0044C8E6'

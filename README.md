@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred forty-eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,387
+One thousand six hundred fifty-six of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,379
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -264,9 +264,21 @@ snapshots cover the indirect `0x0041004D` table reads, fixed-state calls,
 direct `0x00496CA0` text copies, the global mode-three text path,
 scenario-mode forwarding, the 0x200 indexed-release boundary, low-word
 release operands, selector sentinels and the two fixed `0x004B3C80`
-lifecycle wrappers. The combined suite contains 301 native snapshots. Output
+lifecycle wrappers. The combined suite contains 321 native snapshots. Output
 SHA-256 is
-`178cde5d89a377aaa98af12b7eba74fc6844f6626e1db45690bc388c6c943fb3`.
+`a5d4533bbb111f33235a8b0bb8c3f528df99361dff57697ad9c9aefa179dbb1c`.
+
+Eight remaining short sequence commands are differential-verified:
+`0x004135DE`, `0x00413EBD`, `0x00414257`, `0x00415771`, `0x004157B4`,
+`0x004158AF`, `0x00416C97` and `0x004177B6`. Twenty snapshots cover the
+mode-three unit cleanup, mode-two status rendering, fixed-state clearing,
+double-dword and mixed word/dword forwarding, the selector-0x12 runtime-mode
+branch, direct sound selection and indexed action-record byte writes. The
+comparison preserves every low-word and dword parser sentinel, masks the
+native EDX high bytes that the selector-0x12 path does not define, and checks
+the computed `0x00418C50` thiscall receiver index rather than undefined stack
+padding. The combined suite contains 321 native snapshots and reports the
+digest above.
 
 The text-window constructor and destructor are differential-verified with four
 native snapshots. The suite checks the `0x00486458` vtable overwrite, inherited

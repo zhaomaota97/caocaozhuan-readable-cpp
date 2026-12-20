@@ -53,6 +53,15 @@ struct Trace {
   std::vector<std::uint32_t> fixed_releases_4b3c80;
   std::vector<std::string> fixed_applied_texts;
   std::vector<std::string> fixed_copied_texts;
+  std::size_t cleanup_44cc03 = 0;
+  std::size_t render_428b11 = 0;
+  std::size_t fade_41e405 = 0;
+  std::vector<std::array<std::uint32_t, 2>> fixed_45503f;
+  std::vector<std::array<std::uint32_t, 2>> window_41a1b0;
+  std::vector<std::uint32_t> runtime_modes_42b7c6;
+  std::vector<std::array<std::uint32_t, 2>> sound_474a07;
+  std::vector<std::array<std::uint32_t, 2>> fixed_448524;
+  std::vector<std::array<std::uint32_t, 2>> action_bytes_418c50;
 };
 
 Trace trace;
@@ -172,6 +181,39 @@ std::uint8_t* __cdecl fixed_copy_entry(const std::uint8_t* source) noexcept {
   return const_cast<std::uint8_t*>(source);
 }
 
+void __cdecl cleanup_44cc03_entry() noexcept { ++trace.cleanup_44cc03; }
+void __cdecl render_428b11_entry() noexcept { ++trace.render_428b11; }
+void __cdecl fade_41e405_entry() noexcept { ++trace.fade_41e405; }
+
+void __cdecl fixed_45503f_entry(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  trace.fixed_45503f.push_back({first, second});
+}
+
+void __cdecl window_41a1b0_entry(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  trace.window_41a1b0.push_back({first, second});
+}
+
+void __cdecl runtime_mode_42b7c6_entry(std::uint32_t value) noexcept {
+  trace.runtime_modes_42b7c6.push_back(value);
+}
+
+void __cdecl sound_474a07_entry(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  trace.sound_474a07.push_back({first, second});
+}
+
+void __cdecl fixed_448524_entry(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  trace.fixed_448524.push_back({first, second});
+}
+
+void __cdecl action_418c50_entry(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  trace.action_bytes_418c50.push_back({first, second});
+}
+
 void install_trace() {
   trace = {};
   auto& hooks = caocao::native::action_command_handler_dependencies();
@@ -201,6 +243,15 @@ void install_trace() {
   hooks.finalize_fixed_4b3c80_4498e0 = &finalize_4b3c80_entry;
   hooks.restore_fixed_4b3c80_448ff5 = &restore_4b3c80_entry;
   hooks.copy_text_to_fixed_496ca0 = &fixed_copy_entry;
+  hooks.cleanup_inactive_units_44cc03 = &cleanup_44cc03_entry;
+  hooks.render_status_428b11 = &render_428b11_entry;
+  hooks.fade_palette_41e405 = &fade_41e405_entry;
+  hooks.configure_fixed_4b4250_45503f = &fixed_45503f_entry;
+  hooks.apply_fixed_window_value_41a1b0 = &window_41a1b0_entry;
+  hooks.select_runtime_mode_42b7c6 = &runtime_mode_42b7c6_entry;
+  hooks.select_fixed_direct_sound_474a07 = &sound_474a07_entry;
+  hooks.apply_fixed_4b3c80_pair_448524 = &fixed_448524_entry;
+  hooks.apply_action_record_byte_418c50 = &action_418c50_entry;
 }
 
 }  // namespace
@@ -703,6 +754,75 @@ int main() {
   check(finalize_fixed_command_state_4175e8() == 1U);
   check(restore_fixed_command_state_4176a8() == 1U);
   check(trace.finalize_4b3c80 == 1U && trace.restore_4b3c80 == 1U);
+
+  trace.mode = 0U;
+  check(cleanup_inactive_units_in_mode_three_415771() == 1U);
+  check(trace.cleanup_44cc03 == 0U);
+  trace.mode = 1U;
+  check(cleanup_inactive_units_in_mode_three_415771() == 1U);
+  check(trace.cleanup_44cc03 == 1U);
+  trace.call_44c74d = 0U;
+  check(clear_fixed_command_state_416c97() == 1U);
+  check(trace.call_44c74d == 1U);
+
+  write_global_byte_4ac63c_40b900(2U);
+  check(render_status_in_mode_two_413ebd() == 1U);
+  check(trace.render_428b11 == 1U && trace.fade_41e405 == 0U);
+  write_global_byte_4ac63c_40b900(1U);
+  check(render_status_in_mode_two_413ebd() == 1U);
+  check(trace.render_428b11 == 1U && trace.fade_41e405 == 1U);
+
+  trace.parsed_values = {0x4142U, 0x4344U};
+  trace.parsed_index = 0;
+  check(configure_fixed_pair_414257(object.data()) == 1U);
+  check(trace.fixed_45503f ==
+        std::vector<std::array<std::uint32_t, 2>>{{0x42U, 0x44U}});
+  trace.parsed_values = {0x4142U, 0x80000000U};
+  trace.parsed_index = 0;
+  check(configure_fixed_pair_414257(object.data()) == 5U);
+
+  trace.parsed_values = {2U};
+  trace.parsed_index = 0;
+  check(apply_runtime_mode_value_4158af(object.data()) == 1U);
+  check(trace.window_41a1b0 ==
+        std::vector<std::array<std::uint32_t, 2>>{{2U, 1U}});
+  check(trace.runtime_modes_42b7c6 == std::vector<std::uint32_t>{2U});
+  trace.parsed_values = {3U};
+  trace.parsed_index = 0;
+  check(apply_runtime_mode_value_4158af(object.data()) == 1U);
+  check(trace.window_41a1b0.size() == 1U);
+  check(trace.runtime_modes_42b7c6 ==
+        std::vector<std::uint32_t>{2U, 3U});
+  trace.parsed_values = {0x18000U};
+  trace.parsed_index = 0;
+  check(apply_runtime_mode_value_4158af(object.data()) == 5U);
+
+  trace.parsed_values = {0x12345U, 0x89abcdefU};
+  trace.parsed_index = 0;
+  check(select_fixed_direct_sound_4157b4(object.data()) == 1U);
+  check(trace.sound_474a07 ==
+        std::vector<std::array<std::uint32_t, 2>>{{0x2345U, 0x89abcdefU}});
+  trace.parsed_values = {0x18000U};
+  trace.parsed_index = 0;
+  check(select_fixed_direct_sound_4157b4(object.data()) == 5U);
+
+  trace.parsed_values = {0x12345U, 0x6789U};
+  trace.parsed_index = 0;
+  check(apply_fixed_command_pair_4177b6(object.data()) == 1U);
+  check(trace.fixed_448524 ==
+        std::vector<std::array<std::uint32_t, 2>>{{0x2345U, 0x89U}});
+  trace.parsed_values = {0x18000U};
+  trace.parsed_index = 0;
+  check(apply_fixed_command_pair_4177b6(object.data()) == 5U);
+
+  trace.parsed_values = {5U, 0x1234U};
+  trace.parsed_index = 0;
+  check(apply_action_record_byte_4135de(object.data()) == 1U);
+  check(trace.action_bytes_418c50 ==
+        std::vector<std::array<std::uint32_t, 2>>{{5U, 0x34U}});
+  trace.parsed_values = {0x8000U};
+  trace.parsed_index = 0;
+  check(apply_action_record_byte_4135de(object.data()) == 5U);
 
   std::array<std::uint8_t, 8> message{{'A', 'B', 0, 0, 0, 0, 0, 0}};
   const std::array<std::uint8_t, 8> line_marker{{'A', 0x01, 0x0a, 0x26, 'B', 0, 0, 0}};

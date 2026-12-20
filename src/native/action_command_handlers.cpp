@@ -199,6 +199,77 @@ std::uint8_t* __cdecl default_copy_text_to_fixed_496ca0(
       source);
 }
 
+void __cdecl default_cleanup_inactive_units_44cc03() noexcept {
+  using RawEntry = void(__fastcall*)(void*, void*);
+  reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0044CC03U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
+      nullptr);
+}
+
+void __cdecl default_render_status_428b11() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  (void)reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x00428B11U))();
+}
+
+void __cdecl default_fade_palette_41e405() noexcept {
+  using RawEntry = void(__cdecl*)();
+  reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0041E405U))();
+}
+
+void __cdecl default_configure_fixed_4b4250_45503f(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  using RawEntry = void(__fastcall*)(
+      void*, void*, std::uint32_t, std::uint32_t);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0045503FU))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B4250U)),
+      nullptr, first, second);
+}
+
+void __cdecl default_apply_fixed_window_value_41a1b0(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  using RawEntry = void(__cdecl*)(std::uint32_t, std::uint32_t);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0041A1B0U))(
+      first, second);
+}
+
+void __cdecl default_select_runtime_mode_42b7c6(
+    std::uint32_t value) noexcept {
+  using RawEntry = void(__cdecl*)(std::uint32_t);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0042B7C6U))(
+      value);
+}
+
+void __cdecl default_select_fixed_direct_sound_474a07(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  using RawEntry = void(__fastcall*)(
+      void*, void*, std::uint32_t, std::uint32_t);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00474A07U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B69B0U)),
+      nullptr, first, second);
+}
+
+void __cdecl default_apply_fixed_4b3c80_pair_448524(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  using RawEntry = void(__fastcall*)(
+      void*, void*, std::uint32_t, std::uint32_t);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00448524U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3C80U)),
+      nullptr, first, second);
+}
+
+void __cdecl default_apply_action_record_byte_418c50(
+    std::uint32_t index, std::uint32_t value) noexcept {
+  using RawEntry = void(__fastcall*)(
+      void*, void*, std::uint32_t);
+  const auto record = static_cast<std::uintptr_t>(0x004A1B68U) +
+      static_cast<std::uint16_t>(index) * 0x48U;
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00418C50U))(
+      reinterpret_cast<void*>(record), nullptr, value);
+}
+
 constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_parse,
     &default_mode_is_three,
@@ -227,6 +298,15 @@ constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_finalize_fixed_4b3c80_4498e0,
     &default_restore_fixed_4b3c80_448ff5,
     &default_copy_text_to_fixed_496ca0,
+    &default_cleanup_inactive_units_44cc03,
+    &default_render_status_428b11,
+    &default_fade_palette_41e405,
+    &default_configure_fixed_4b4250_45503f,
+    &default_apply_fixed_window_value_41a1b0,
+    &default_select_runtime_mode_42b7c6,
+    &default_select_fixed_direct_sound_474a07,
+    &default_apply_fixed_4b3c80_pair_448524,
+    &default_apply_action_record_byte_418c50,
 };
 
 ActionCommandHandlerDependencies dependencies = kDefaultDependencies;
@@ -653,6 +733,93 @@ std::uint32_t __cdecl finalize_fixed_command_state_4175e8() noexcept {
 
 std::uint32_t __cdecl restore_fixed_command_state_4176a8() noexcept {
   action_command_handler_dependencies().restore_fixed_4b3c80_448ff5();
+  return 1U;
+}
+
+std::uint32_t __cdecl cleanup_inactive_units_in_mode_three_415771() noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  if (hooks.mode_is_three() != 0U) {
+    hooks.cleanup_inactive_units_44cc03();
+  }
+  return 1U;
+}
+
+std::uint32_t __cdecl clear_fixed_command_state_416c97() noexcept {
+  action_command_handler_dependencies().clear_fixed_4b3d08_44bac2();
+  return 1U;
+}
+
+std::uint32_t __cdecl render_status_in_mode_two_413ebd() noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  if (read_global_byte_4ac63c() == 2U) {
+    hooks.render_status_428b11();
+  } else {
+    hooks.fade_palette_41e405();
+  }
+  return 1U;
+}
+
+std::uint32_t __cdecl configure_fixed_pair_414257(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto first = hooks.parse(packed_command, nullptr, 4U);
+  if (first == 0x80000000U) return 5U;
+  const auto second = hooks.parse(packed_command, nullptr, 4U);
+  if (second == 0x80000000U) return 5U;
+  hooks.configure_fixed_4b4250_45503f(
+      static_cast<std::uint8_t>(first),
+      static_cast<std::uint8_t>(second));
+  return 1U;
+}
+
+std::uint32_t __cdecl apply_runtime_mode_value_4158af(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 0x12U);
+  const auto mode = static_cast<std::uint16_t>(value);
+  if (mode == 0x8000U) return 5U;
+  if (mode < 3U) {
+    hooks.apply_fixed_window_value_41a1b0(mode, 1U);
+  }
+  hooks.select_runtime_mode_42b7c6(mode);
+  return 1U;
+}
+
+std::uint32_t __cdecl select_fixed_direct_sound_4157b4(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto first = hooks.parse(packed_command, nullptr, 0x1eU);
+  if (static_cast<std::uint16_t>(first) == 0x8000U) return 5U;
+  const auto second = hooks.parse(packed_command, nullptr, 4U);
+  if (second == 0x80000000U) return 5U;
+  hooks.select_fixed_direct_sound_474a07(
+      static_cast<std::uint16_t>(first), second);
+  return 1U;
+}
+
+std::uint32_t __cdecl apply_fixed_command_pair_4177b6(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto first = hooks.parse(packed_command, nullptr, 0x26U);
+  if (static_cast<std::uint16_t>(first) == 0x8000U) return 5U;
+  const auto second = hooks.parse(packed_command, nullptr, 0x4cU);
+  if (static_cast<std::uint16_t>(second) == 0x8000U) return 5U;
+  hooks.apply_fixed_4b3c80_pair_448524(
+      static_cast<std::uint16_t>(first),
+      static_cast<std::uint8_t>(second));
+  return 1U;
+}
+
+std::uint32_t __cdecl apply_action_record_byte_4135de(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto index = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(index) == 0x8000U) return 5U;
+  const auto value = hooks.parse(packed_command, nullptr, 0x13U);
+  if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
+  hooks.apply_action_record_byte_418c50(
+      static_cast<std::uint16_t>(index),
+      static_cast<std::uint8_t>(value));
   return 1U;
 }
 

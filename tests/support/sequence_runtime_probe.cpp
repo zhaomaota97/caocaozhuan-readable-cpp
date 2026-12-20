@@ -67,6 +67,15 @@ struct FakeRuntime {
   std::vector<std::uint32_t> fixed_releases;
   std::vector<std::string> fixed_applied_texts;
   std::vector<std::string> fixed_copied_texts;
+  std::size_t cleanup_44cc03 = 0;
+  std::size_t render_428b11 = 0;
+  std::size_t fade_41e405 = 0;
+  std::vector<std::array<std::uint32_t, 2>> fixed_45503f;
+  std::vector<std::array<std::uint32_t, 2>> window_41a1b0;
+  std::vector<std::uint32_t> runtime_modes_42b7c6;
+  std::vector<std::array<std::uint32_t, 2>> sound_474a07;
+  std::vector<std::array<std::uint32_t, 2>> fixed_448524;
+  std::vector<std::array<std::uint32_t, 2>> action_bytes_418c50;
   std::uint8_t mode = 0;
 };
 
@@ -198,6 +207,34 @@ std::uint8_t* __cdecl fixed_copy_text(const std::uint8_t* source) noexcept {
   return const_cast<std::uint8_t*>(source);
 }
 
+void __cdecl cleanup_44cc03() noexcept { ++fake.cleanup_44cc03; }
+void __cdecl render_428b11() noexcept { ++fake.render_428b11; }
+void __cdecl fade_41e405() noexcept { ++fake.fade_41e405; }
+
+void __cdecl fixed_45503f(std::uint32_t first, std::uint32_t second) noexcept {
+  fake.fixed_45503f.push_back({first, second});
+}
+
+void __cdecl window_41a1b0(std::uint32_t first, std::uint32_t second) noexcept {
+  fake.window_41a1b0.push_back({first, second});
+}
+
+void __cdecl runtime_mode_42b7c6(std::uint32_t value) noexcept {
+  fake.runtime_modes_42b7c6.push_back(value);
+}
+
+void __cdecl sound_474a07(std::uint32_t first, std::uint32_t second) noexcept {
+  fake.sound_474a07.push_back({first, second});
+}
+
+void __cdecl fixed_448524(std::uint32_t first, std::uint32_t second) noexcept {
+  fake.fixed_448524.push_back({first, second});
+}
+
+void __cdecl action_418c50(std::uint32_t first, std::uint32_t second) noexcept {
+  fake.action_bytes_418c50.push_back({first, second});
+}
+
 void install_handler_probe_dependencies() {
   caocao::native::reset_action_command_handler_dependencies();
   auto& hooks = caocao::native::action_command_handler_dependencies();
@@ -220,6 +257,15 @@ void install_handler_probe_dependencies() {
   hooks.finalize_fixed_4b3c80_4498e0 = &finalize_4498e0;
   hooks.restore_fixed_4b3c80_448ff5 = &restore_448ff5;
   hooks.copy_text_to_fixed_496ca0 = &fixed_copy_text;
+  hooks.cleanup_inactive_units_44cc03 = &cleanup_44cc03;
+  hooks.render_status_428b11 = &render_428b11;
+  hooks.fade_palette_41e405 = &fade_41e405;
+  hooks.configure_fixed_4b4250_45503f = &fixed_45503f;
+  hooks.apply_fixed_window_value_41a1b0 = &window_41a1b0;
+  hooks.select_runtime_mode_42b7c6 = &runtime_mode_42b7c6;
+  hooks.select_fixed_direct_sound_474a07 = &sound_474a07;
+  hooks.apply_fixed_4b3c80_pair_448524 = &fixed_448524;
+  hooks.apply_action_record_byte_418c50 = &action_418c50;
 }
 
 std::uint32_t __cdecl selected_command(void*) noexcept {
@@ -641,6 +687,35 @@ void setup_action_handler_vector(
     fake.mode = static_cast<std::uint8_t>(vector.second_result);
     fake.rectangle_result =
         (vector.second_result >> 8U) & 0xffU;
+  } else if (vector.address == 0x004135DEU) {
+    store_u16(command, 0x00, 2);
+    store_u16(command, 0x02,
+              static_cast<std::uint16_t>(vector.setup));
+    store_u16(command, 0x04, 0x13);
+    store_u16(command, 0x06,
+              static_cast<std::uint16_t>(vector.version));
+  } else if (vector.address == 0x00414257U) {
+    store_u16(command, 0x00, 4);
+    store_u32(command, 0x02, vector.setup);
+    store_u16(command, 0x06, 4);
+    store_u32(command, 0x08, vector.version);
+  } else if (vector.address == 0x004157B4U) {
+    store_u16(command, 0x00, 0x1e);
+    store_u16(command, 0x02,
+              static_cast<std::uint16_t>(vector.setup));
+    store_u16(command, 0x04, 4);
+    store_u32(command, 0x06, vector.version);
+  } else if (vector.address == 0x004158AFU) {
+    store_u16(command, 0x00, 0x12);
+    store_u16(command, 0x02,
+              static_cast<std::uint16_t>(vector.setup));
+  } else if (vector.address == 0x004177B6U) {
+    store_u16(command, 0x00, 0x26);
+    store_u16(command, 0x02,
+              static_cast<std::uint16_t>(vector.setup));
+    store_u16(command, 0x04, 0x4c);
+    store_u16(command, 0x06,
+              static_cast<std::uint16_t>(vector.version));
   } else if (vector.address == 0x00411748U) {
     store_u16(command, 0x00, 0x26);
     store_u16(command, 0x02, static_cast<std::uint16_t>(vector.version));
@@ -820,7 +895,12 @@ std::string snapshot(const Vector& vector) {
              vector.address == 0x00411D63U ||
              vector.address == 0x00411D8EU ||
              vector.address == 0x004121EDU ||
+             vector.address == 0x004135DEU ||
+             vector.address == 0x00414257U ||
+             vector.address == 0x004157B4U ||
+             vector.address == 0x004158AFU ||
              vector.address == 0x004172BBU ||
+             vector.address == 0x004177B6U ||
              vector.address == 0x004176BCU ||
              vector.address == 0x00413BD1U ||
              vector.address == 0x00413C0EU ||
@@ -850,8 +930,22 @@ std::string snapshot(const Vector& vector) {
           object.data());
     } else if (vector.address == 0x004121EDU) {
       returned = caocao::native::set_scenario_mode_4121ed(object.data());
+    } else if (vector.address == 0x004135DEU) {
+      returned = caocao::native::apply_action_record_byte_4135de(
+          object.data());
+    } else if (vector.address == 0x00414257U) {
+      returned = caocao::native::configure_fixed_pair_414257(object.data());
+    } else if (vector.address == 0x004157B4U) {
+      returned = caocao::native::select_fixed_direct_sound_4157b4(
+          object.data());
+    } else if (vector.address == 0x004158AFU) {
+      returned = caocao::native::apply_runtime_mode_value_4158af(
+          object.data());
     } else if (vector.address == 0x004172BBU) {
       returned = caocao::native::release_indexed_fixed_entries_4172bb(
+          object.data());
+    } else if (vector.address == 0x004177B6U) {
+      returned = caocao::native::apply_fixed_command_pair_4177b6(
           object.data());
     } else if (vector.address == 0x004176BCU) {
       returned = caocao::native::release_fixed_entry_4176bc(object.data());
@@ -893,6 +987,16 @@ std::string snapshot(const Vector& vector) {
     returned = caocao::native::finalize_fixed_command_state_4175e8();
   } else if (vector.address == 0x004176A8U) {
     returned = caocao::native::restore_fixed_command_state_4176a8();
+  } else if (vector.address == 0x00415771U) {
+    caocao::native::set_differential_global_value(
+        0x004ac63cU, static_cast<std::uint8_t>(vector.first_result));
+    returned = caocao::native::cleanup_inactive_units_in_mode_three_415771();
+  } else if (vector.address == 0x00416C97U) {
+    returned = caocao::native::clear_fixed_command_state_416c97();
+  } else if (vector.address == 0x00413EBDU) {
+    caocao::native::set_differential_global_value(
+        0x004ac63cU, static_cast<std::uint8_t>(vector.first_result));
+    returned = caocao::native::render_status_in_mode_two_413ebd();
   } else {
     setup_compare_vector(vector, object, storage);
     returned = caocao::native::compare_sequence_dword_411652(object.data());
@@ -1011,6 +1115,44 @@ std::string snapshot(const Vector& vector) {
   for (std::size_t index = 0; index < fake.fixed_copied_texts.size(); ++index) {
     if (index != 0) output << ',';
     output << hex_bytes(fake.fixed_copied_texts[index]);
+  }
+  output << ']';
+  output << ";extraCalls=" << fake.cleanup_44cc03 << ':'
+         << fake.render_428b11 << ':' << fake.fade_41e405;
+  output << ";fixedPair=[";
+  for (std::size_t index = 0; index < fake.fixed_45503f.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.fixed_45503f[index][0]) << ':'
+           << hex8(fake.fixed_45503f[index][1]);
+  }
+  output << "];windowPair=[";
+  for (std::size_t index = 0; index < fake.window_41a1b0.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.window_41a1b0[index][0]) << ':'
+           << hex8(fake.window_41a1b0[index][1]);
+  }
+  output << "];runtimeModes=[";
+  for (std::size_t index = 0; index < fake.runtime_modes_42b7c6.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.runtime_modes_42b7c6[index]);
+  }
+  output << "];soundPair=[";
+  for (std::size_t index = 0; index < fake.sound_474a07.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.sound_474a07[index][0]) << ':'
+           << hex8(fake.sound_474a07[index][1]);
+  }
+  output << "];commandPair=[";
+  for (std::size_t index = 0; index < fake.fixed_448524.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.fixed_448524[index][0]) << ':'
+           << hex8(fake.fixed_448524[index][1]);
+  }
+  output << "];actionByte=[";
+  for (std::size_t index = 0; index < fake.action_bytes_418c50.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.action_bytes_418c50[index][0]) << ':'
+           << hex8(fake.action_bytes_418c50[index][1]);
   }
   output << ']';
   return output.str();

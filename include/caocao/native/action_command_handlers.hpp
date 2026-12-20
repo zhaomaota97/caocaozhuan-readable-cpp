@@ -35,6 +35,8 @@ using ActionCommandTargetRectangleEntry = std::uint32_t(__cdecl*)(
 using ActionCommandSequenceCallEntry = void(__cdecl*)() noexcept;
 using ActionCommandSequenceWordCallEntry = void(__cdecl*)(
     std::uint32_t value) noexcept;
+using ActionCommandSequenceTwoWordCallEntry = void(__cdecl*)(
+    std::uint32_t first, std::uint32_t second) noexcept;
 using ActionCommandSequenceTextCallEntry = void(__cdecl*)(
     const char* text) noexcept;
 using ActionCommandFixedSequenceTextEntry = std::uint8_t*(__cdecl*)(
@@ -68,6 +70,15 @@ struct ActionCommandHandlerDependencies {
   ActionCommandSequenceCallEntry finalize_fixed_4b3c80_4498e0;
   ActionCommandSequenceCallEntry restore_fixed_4b3c80_448ff5;
   ActionCommandFixedSequenceTextEntry copy_text_to_fixed_496ca0;
+  ActionCommandSequenceCallEntry cleanup_inactive_units_44cc03;
+  ActionCommandSequenceCallEntry render_status_428b11;
+  ActionCommandSequenceCallEntry fade_palette_41e405;
+  ActionCommandSequenceTwoWordCallEntry configure_fixed_4b4250_45503f;
+  ActionCommandSequenceTwoWordCallEntry apply_fixed_window_value_41a1b0;
+  ActionCommandSequenceWordCallEntry select_runtime_mode_42b7c6;
+  ActionCommandSequenceTwoWordCallEntry select_fixed_direct_sound_474a07;
+  ActionCommandSequenceTwoWordCallEntry apply_fixed_4b3c80_pair_448524;
+  ActionCommandSequenceTwoWordCallEntry apply_action_record_byte_418c50;
 };
 
 ActionCommandHandlerDependencies&
@@ -131,6 +142,26 @@ std::uint32_t __cdecl release_fixed_entry_4176bc(
 // Native functions 0x004175E8 and 0x004176A8.
 std::uint32_t __cdecl finalize_fixed_command_state_4175e8() noexcept;
 std::uint32_t __cdecl restore_fixed_command_state_4176a8() noexcept;
+
+// Native functions 0x00415771 and 0x00416C97.
+std::uint32_t __cdecl cleanup_inactive_units_in_mode_three_415771() noexcept;
+std::uint32_t __cdecl clear_fixed_command_state_416c97() noexcept;
+
+// Native function 0x00413EBD.
+std::uint32_t __cdecl render_status_in_mode_two_413ebd() noexcept;
+
+// Native functions 0x00414257, 0x004158AF, 0x004157B4,
+// 0x004177B6 and 0x004135DE.
+std::uint32_t __cdecl configure_fixed_pair_414257(
+    void* packed_command) noexcept;
+std::uint32_t __cdecl apply_runtime_mode_value_4158af(
+    void* packed_command) noexcept;
+std::uint32_t __cdecl select_fixed_direct_sound_4157b4(
+    void* packed_command) noexcept;
+std::uint32_t __cdecl apply_fixed_command_pair_4177b6(
+    void* packed_command) noexcept;
+std::uint32_t __cdecl apply_action_record_byte_4135de(
+    void* packed_command) noexcept;
 
 // Native function 0x00411748.
 std::uint32_t __cdecl compare_sequence_runtime_word_411748(
