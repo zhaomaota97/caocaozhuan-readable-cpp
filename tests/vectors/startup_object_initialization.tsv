@@ -1,0 +1,13 @@
+case	operation	seed
+scene-storage-zero	0x004033b0	00
+scene-storage-pattern	0x004033b0	pattern
+scene-storage-a5	0x004033b0	a5
+scene-storage-ff	0x004033b0	ff
+large-scene-zero	0x00401265	00
+large-scene-pattern	0x00401265	pattern
+large-scene-a5	0x00401265	a5
+large-scene-ff	0x00401265	ff
+registry-state-zero	0x00403510	00
+registry-state-pattern	0x00403510	pattern
+registry-state-a5	0x00403510	a5
+registry-state-ff	0x00403510	ff
