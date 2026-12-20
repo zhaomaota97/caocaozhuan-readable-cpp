@@ -2128,3 +2128,19 @@ python tools\run_native_object_lifecycle_differential.py `
 
 The suite passes all 23 snapshots with output SHA-256
 `b9940075614243777cec8cc74ecea4bafe318a0948c696a0ab9aaa5077c1d571`.
+
+The action-window exit suite verifies `0x004785D6` and `0x00478606`. Native
+execution replaces the fixed initialization and exit-registration boundaries,
+plus the restored `0x00475790` destructor entry, to compare call order and the
+exact `0x004B6C78` object identity. Run it with:
+
+```powershell
+python tools\run_action_window_exit_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_window_exit_probe.exe `
+  --output verification\native-action-window-exit.json
+```
+
+The suite passes both snapshots with output SHA-256
+`d8fa94297b1ee80193ad4288ff93de8d249d496623ceb15977db1b7e3a54fcea`.

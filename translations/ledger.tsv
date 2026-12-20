@@ -28,6 +28,8 @@ address	state	source	behaviour
 0x00475790	differential-verified	src/native/native_object_lifecycle.cpp	Forward the object through the 0x00475830 windows-object destructor
 0x0040E120	differential-verified	src/native/native_object_lifecycle.cpp	Destroy the 0x6A8 text subobject then the 0x14 windows-object chain
 0x004756A0	differential-verified	src/native/native_object_lifecycle.cpp	Destroy windows objects at 0x68 and 0x18 then the 0x0C subobject in native order
+0x004785D6	differential-verified	src/native/action_window_exit.cpp	Initialize the fixed 0x004B6C78 action-window object then register the 0x00478606 exit callback
+0x00478606	differential-verified	src/native/action_window_exit.cpp	Destroy the fixed 0x004B6C78 action-window object through the restored 0x00475790 chain
 0x0040E290	differential-verified	src/native/native_object.cpp	Construct the native base object and install the text-object vtable
 0x00472820	differential-verified	src/native/native_object.cpp	Construct a base object then install the native subobject vtable
 0x00463BAD	differential-verified	src/native/native_object.cpp	Construct the main and 0x40-offset subobjects and initialize layout fields

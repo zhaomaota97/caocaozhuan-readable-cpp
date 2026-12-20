@@ -438,6 +438,8 @@
 | `0x00475790` | Forward the object through the `0x00475830` windows-object destructor | `destroy_windows_object_475790` | `differential-verified` |
 | `0x0040E120` | Destroy the text subobject at `0x6A8`, then the windows-object chain at `0x14` | `destroy_text_window_object_40e120` | `differential-verified` |
 | `0x004756A0` | Destroy windows objects at `0x68` and `0x18`, then the `0xC`-offset subobject | `destroy_text_composite_object_4756a0` | `differential-verified` |
+| `0x004785D6` | Initialize the fixed `0x004B6C78` action-window object, then register the `0x00478606` exit callback | `initialize_action_window_4785d6` | `differential-verified` |
+| `0x00478606` | Destroy the fixed `0x004B6C78` action-window object through the restored `0x00475790` chain | `destroy_action_window_478606` | `differential-verified` |
 | `0x0040E250` | Install the text-layout vtable and paired default fields | `initialize_text_layout_object_40e250` | `differential-verified` |
 | `0x0040E210` | Run the text-layout constructor and install the text-base vtable | `initialize_text_base_object_40e210` | `differential-verified` |
 | `0x0043E340` | Construct the text composite, initialize the `+0x24` text-layout subobject and install vtable `0x00486710` | `initialize_text_composite_43e340` | `differential-verified` |

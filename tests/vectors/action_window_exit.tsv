@@ -1,0 +1,3 @@
+case	operation	expected_result
+initialize	0x004785D6	0
+destroy	0x00478606	0

@@ -16,6 +16,7 @@ add_library(caocao_core
   src/native/action_commands.cpp
   src/native/action_list.cpp
   src/native/action_dialog_lifecycle.cpp
+  src/native/action_window_exit.cpp
   src/native/action_tile_bonus.cpp
   src/native/action_record_variant.cpp
   src/native/action_availability.cpp
@@ -1034,6 +1035,14 @@ if(BUILD_TESTING)
   add_executable(native_object_lifecycle_probe
     tests/support/native_object_lifecycle_probe.cpp)
   target_link_libraries(native_object_lifecycle_probe PRIVATE caocao_core)
+
+  add_executable(action_window_exit_test tests/action_window_exit_test.cpp)
+  target_link_libraries(action_window_exit_test PRIVATE caocao_core)
+  add_test(NAME action_window_exit COMMAND action_window_exit_test)
+
+  add_executable(action_window_exit_probe
+    tests/support/action_window_exit_probe.cpp)
+  target_link_libraries(action_window_exit_probe PRIVATE caocao_core)
 
   add_executable(direct_sound_test tests/direct_sound_test.cpp)
   target_link_libraries(direct_sound_test PRIVATE caocao_core)
