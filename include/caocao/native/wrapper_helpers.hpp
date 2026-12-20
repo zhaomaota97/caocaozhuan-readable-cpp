@@ -44,6 +44,7 @@ void clear_fixed_u32_4ac538_42b401() noexcept;
 void clear_fixed_u32_4ac640_42b440() noexcept;
 void destroy_fixed_handle_4ac538_42b422() noexcept;
 void destroy_fixed_handle_4ac640_42b461() noexcept;
+void destroy_fixed_handle_4ae4bc_42b4a0() noexcept;
 void initialize_fixed_window_47435f() noexcept;
 void initialize_fixed_fields_45f89e() noexcept;
 void exchange_u32_4036a0(void* object, std::uint32_t value) noexcept;

@@ -598,6 +598,11 @@ native snapshots. They verify the exact `0x004AC538` and `0x004AC640` global
 receivers and confirm both use the reconstructed close-handle chain without
 changing the callback's stack contract.
 
+The wrapper follow-up adds `0x0042979E`, `0x0041EF70` and `0x0042B4A0` with
+six native snapshots. It verifies selected-menu forwarding, fixed-object AVI
+device initialization for success and failure, and release of the fixed
+`0x004AE4BC` owned handle.
+
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.
 

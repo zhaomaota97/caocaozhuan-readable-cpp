@@ -490,6 +490,7 @@ inline std::string run(const Vector& vector) {
           static_cast<std::int32_t>(vector.play_continue),
           static_cast<std::int32_t>(vector.play_keep_open));
       break;
+    case 18: initialize_fixed_avi_device_41ef70(); break;
     case 15:
       result = play_avi_41f4bd(
           &player, reinterpret_cast<void*>(
@@ -542,7 +543,8 @@ inline std::string run(const Vector& vector) {
 
   std::ostringstream output;
   const auto* observed = vector.operation == 11U || vector.operation == 13U ||
-          vector.operation == 16U || vector.operation == 17U
+          vector.operation == 16U || vector.operation == 17U ||
+          vector.operation == 18U
       ? fixed_string_state_497a78().data() : reinterpret_cast<const std::uint8_t*>(
           player.data());
   const auto* object = reinterpret_cast<const std::uint32_t*>(observed);

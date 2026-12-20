@@ -316,6 +316,7 @@ void clear_global_4abf9c_43327a() noexcept;
 void clear_global_492e20() noexcept;
 void clear_global_492e08() noexcept;
 void clear_global_4ae4bc() noexcept;
+std::uint32_t* fixed_owned_handle_4ae4bc() noexcept;
 std::uint16_t read_global_4b0770() noexcept;
 void write_global_4b0770(std::uint16_t value) noexcept;
 std::uint16_t read_global_word_4b0772() noexcept;
@@ -343,6 +344,7 @@ std::uint32_t play_mci_with_notification_41f7a1(
 void pause_current_mci_audio_41f8ba() noexcept;
 std::uint32_t resume_current_mci_audio_41f8c9() noexcept;
 std::uint32_t initialize_avi_device_41f05f() noexcept;
+void initialize_fixed_avi_device_41ef70() noexcept;
 std::uint32_t initialize_avi_device_41f072() noexcept;
 std::uint32_t initialize_avi_device_41f7fe() noexcept;
 std::uint32_t mci_playback_is_paused_41f6b3() noexcept;

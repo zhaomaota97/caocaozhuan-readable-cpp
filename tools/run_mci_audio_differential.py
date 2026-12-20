@@ -274,6 +274,8 @@ const initializeAviWrapper = new NativeFunction(
     address(0x41f05f), 'int', ['pointer'], 'thiscall');
 const initializeAviAltWrapper = new NativeFunction(
     address(0x41f7fe), 'int', ['pointer'], 'thiscall');
+const initializeFixedAviWrapper = new NativeFunction(
+    address(0x41ef70), 'void', [], 'mscdecl');
 const queryPaused = new NativeFunction(
     address(0x41f6b3), 'int', ['pointer'], 'thiscall');
 const seekAndPlay = new NativeFunction(
@@ -302,6 +304,7 @@ const playAviFixedCallback = new NativeFunction(
     address(0x41f88f), 'void', ['uint', 'int', 'int', 'int'], 'mscdecl');
 keepAlive.push(queryState, pause, play, pauseWrapper, resumeWrapper,
                initializeAvi, initializeAviWrapper, initializeAviAltWrapper,
+               initializeFixedAviWrapper,
                queryPaused, seekAndPlay, closeAvi, centerAvi, closeFixedAvi,
                centerFixedAvi, initializeAviPlayer, playAvi,
                playAviDefaultCallback, playAviFixedCallback);
@@ -377,6 +380,8 @@ for (const vector of vectors) {
     currentPlayer = address(0x497a78);
     playAviFixedCallback(vector.notify_result, vector.play_loop,
                          vector.play_continue, vector.play_keep_open);
+  } else if (vector.operation === 18) {
+    initializeFixedAviWrapper();
   }
   else throw new Error('unsupported MCI operation');
   tracking = false;
@@ -391,7 +396,8 @@ for (const vector of vectors) {
             hex8(pumpCalls) + ':' + hex8(inputCallbackCalls) + ':' +
             hex8(motionQueryCalls);
   const observed = vector.operation === 11 || vector.operation === 13 ||
-          vector.operation === 16 || vector.operation === 17
+          vector.operation === 16 || vector.operation === 17 ||
+          vector.operation === 18
       ? address(0x497a78) : player;
   rows.push('name=' + vector.name + ' result=' + hex8(result) +
             ' device=' + hex8(vector.device) +
@@ -542,7 +548,7 @@ def main():
             'cxxProbeSha256': sha256(probe),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0041F05F', '0x0041F072', '0x0041F0CB',
+            'functions': ['0x0041EF70', '0x0041F05F', '0x0041F072', '0x0041F0CB',
                           '0x0041F13B', '0x0041F2DA', '0x0041F3E4',
                           '0x0041F4BD', '0x0041F6B3',
                           '0x0041F707', '0x0041F76B', '0x0041F7A1',

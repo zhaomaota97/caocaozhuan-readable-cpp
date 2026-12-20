@@ -151,8 +151,10 @@ const updateCheckedMenu = new NativeFunction(
     at(0x426B35), 'void', ['uint'], 'mscdecl');
 const updateSelectedMenu = new NativeFunction(
     at(0x426BA3), 'void', [], 'mscdecl');
+const updateSelectedMenuWrapper = new NativeFunction(
+    at(0x42979E), 'void', [], 'mscdecl');
 keepAlive.push(sendCommands, enableMenu, updateCheckedMenu,
-               updateSelectedMenu);
+               updateSelectedMenu, updateSelectedMenuWrapper);
 
 function seed(vector) {
   current = vector;
@@ -164,7 +166,7 @@ function seed(vector) {
   for (let index = 0; index < 0x11; index++)
     state.add(index).writeU8((vector.stateSeed + index) & 0xff);
   state.writeU32(vector.zeroWord);
-  if (vector.function === 0x00426BA3)
+  if (vector.function === 0x00426BA3 || vector.function === 0x0042979E)
     at(0x4b0772).writeU16(vector.parameter);
 }
 
@@ -178,6 +180,8 @@ function run(vector) {
     updateCheckedMenu(vector.parameter);
   else if (vector.function === 0x00426BA3)
     updateSelectedMenu();
+  else if (vector.function === 0x0042979E)
+    updateSelectedMenuWrapper();
   else
     throw new Error('unsupported function ' + hex8(vector.function));
   return 'case=' + vector.name +
@@ -330,7 +334,7 @@ def main():
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
             'functions': ['0x00475B17', '0x004759BC', '0x00426B35',
-                          '0x00426BA3'],
+                          '0x00426BA3', '0x0042979E'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} menu state traces match')
     print('output sha256: ' + output_digest)

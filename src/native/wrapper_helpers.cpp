@@ -243,6 +243,10 @@ void destroy_fixed_handle_4ac640_42b461() noexcept {
       reinterpret_cast<std::uint32_t*>(state_4ac640.data()));
 }
 
+void destroy_fixed_handle_4ae4bc_42b4a0() noexcept {
+  (void)release_owned_handle_418f49(fixed_owned_handle_4ae4bc());
+}
+
 void initialize_fixed_window_47435f() noexcept {
   (void)initialize_window_state_474a70(window_state_4b69b8.data());
 }

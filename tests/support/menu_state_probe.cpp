@@ -167,6 +167,10 @@ std::string run_vector(const Vector& vector) {
     write_global_word_4b0772(
         static_cast<std::uint16_t>(vector.parameter));
     update_selected_game_menu_state_426ba3();
+  } else if (vector.function == 0x0042979EU) {
+    write_global_word_4b0772(
+        static_cast<std::uint16_t>(vector.parameter));
+    update_selected_game_menu_state_42979e();
   } else {
     return "unsupported";
   }

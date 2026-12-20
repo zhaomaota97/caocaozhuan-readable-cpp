@@ -193,4 +193,8 @@ void update_selected_game_menu_state_426ba3() noexcept {
       discard_word_4b0772_42c88d());
 }
 
+void update_selected_game_menu_state_42979e() noexcept {
+  update_selected_game_menu_state_426ba3();
+}
+
 }  // namespace caocao::native

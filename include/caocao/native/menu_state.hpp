@@ -41,5 +41,6 @@ void enable_game_menu_4759bc(std::uint32_t parameter) noexcept;
 void update_checked_game_menu_state_426b35(
     std::uint32_t parameter) noexcept;
 void update_selected_game_menu_state_426ba3() noexcept;
+void update_selected_game_menu_state_42979e() noexcept;
 
 }  // namespace caocao::native

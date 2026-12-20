@@ -372,6 +372,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     set_differential_global_value(0x004b0772U, vector.argument0 & 0xffffU);
     set_differential_global_value(0x004ac63cU, vector.argument1 & 0xffU);
   }
+  if (address == 0x0042B4A0U) {
+    *fixed_owned_handle_4ae4bc() = 0x685b4e41U;
+  }
   switch (address) {
     case 0x00427B5C:
       initialize_triangle_table_427b5c();
@@ -1556,6 +1559,9 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       return {address, kVoid, 0};
     case 0x0042B461:
       destroy_fixed_handle_4ac640_42b461();
+      return {address, kVoid, 0};
+    case 0x0042B4A0:
+      destroy_fixed_handle_4ae4bc_42b4a0();
       return {address, kVoid, 0};
     case 0x0047435F:
       initialize_fixed_window_47435f();

@@ -466,6 +466,9 @@
 | `0x00472FF0` | Initialize the receiver as a `0x26`-entry render block through `0x004613F3` with zero first three fields and preserve the returned receiver pointer | `initialize_render_block_472ff0` | `differential-verified` |
 | `0x0042B422` | Destroy the fixed `0x004AC538` owned handle through the verified `0x004032D0` and `0x00418F49` chain | `destroy_fixed_handle_4ac538_42b422` | `differential-verified` |
 | `0x0042B461` | Destroy the fixed `0x004AC640` owned handle through the verified `0x004032D0` and `0x00418F49` chain | `destroy_fixed_handle_4ac640_42b461` | `differential-verified` |
+| `0x0042979E` | Forward the no-argument menu refresh to the verified `0x00426BA3` selected-state path | `update_selected_game_menu_state_42979e` | `differential-verified` |
+| `0x0041EF70` | Invoke the fixed-object AVI MCI initialization wrapper `0x0041F05F` and discard its result | `initialize_fixed_avi_device_41ef70` | `differential-verified` |
+| `0x0042B4A0` | Release the fixed `0x004AE4BC` owned handle through the verified `0x00418F49` close path | `destroy_fixed_handle_4ae4bc_42b4a0` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,

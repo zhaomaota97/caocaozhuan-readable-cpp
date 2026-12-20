@@ -829,6 +829,10 @@ void clear_global_4ae4bc() noexcept {
   global_4ae4bc = 0;
 }
 
+std::uint32_t* fixed_owned_handle_4ae4bc() noexcept {
+  return &global_4ae4bc;
+}
+
 std::uint16_t read_global_4b0770() noexcept {
   return global_4b0770;
 }

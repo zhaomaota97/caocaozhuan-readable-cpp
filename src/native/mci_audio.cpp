@@ -210,6 +210,10 @@ std::uint32_t initialize_avi_device_41f05f() noexcept {
   return initialize_avi_device_41f072();
 }
 
+void initialize_fixed_avi_device_41ef70() noexcept {
+  (void)initialize_avi_device_41f05f();
+}
+
 std::uint32_t initialize_avi_device_41f072() noexcept {
   MciOpenParameters parameters{};
   parameters.device_type = "avivideo";
