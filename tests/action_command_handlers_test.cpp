@@ -6,6 +6,7 @@
 #include <array>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <utility>
 #include <vector>
@@ -300,6 +301,67 @@ int main() {
   trace.parsed_index = 0;
   expect(store_sequence_command_predicate_4142b2(wide_object.data()) == 5U,
          "sequence predicate store should reject an index sentinel");
+  reset_action_command_handler_dependencies();
+
+  const auto check = [](bool condition) {
+    if (!condition) std::exit(2);
+  };
+  install_trace();
+  std::memset(global_state_4b0770(), 0, 0x30);
+  const std::uint32_t global_dword = 10U;
+  std::memcpy(global_state_4b0770() + 0x0c, &global_dword,
+              sizeof(global_dword));
+  trace.parsed_values = {0U, 10U, 0U};
+  trace.parsed_index = 0;
+  check(compare_sequence_global_value_4118d4(object.data()) == 1U);
+  trace.parsed_values = {0U, 11U, 0U};
+  trace.parsed_index = 0;
+  check(compare_sequence_global_value_4118d4(object.data()) == 0U);
+  trace.parsed_values = {0U, 11U, 1U};
+  trace.parsed_index = 0;
+  check(compare_sequence_global_value_4118d4(object.data()) == 1U);
+  trace.parsed_values = {0U, 10U, 2U};
+  trace.parsed_index = 0;
+  check(compare_sequence_global_value_4118d4(object.data()) == 1U);
+  global_state_4b0770()[7] = 21U;
+  trace.parsed_values = {1U, 10U, 2U};
+  trace.parsed_index = 0;
+  check(compare_sequence_global_value_4118d4(object.data()) == 1U);
+  global_state_4b0770()[0x12] = 12U;
+  trace.parsed_values = {2U, 12U, 1U};
+  trace.parsed_index = 0;
+  check(compare_sequence_global_value_4118d4(object.data()) == 0U);
+  trace.parsed_values = {3U, 0U, 2U};
+  trace.parsed_index = 0;
+  check(compare_sequence_global_value_4118d4(object.data()) == 1U);
+  trace.parsed_values = {0x8000U};
+  trace.parsed_index = 0;
+  check(compare_sequence_global_value_4118d4(object.data()) == 5U);
+  trace.parsed_values = {0U, 0x80000000U};
+  trace.parsed_index = 0;
+  check(compare_sequence_global_value_4118d4(object.data()) == 5U);
+  trace.parsed_values = {0U, 0U, 0x8000U};
+  trace.parsed_index = 0;
+  check(compare_sequence_global_value_4118d4(object.data()) == 5U);
+
+  std::array<std::uint32_t, 2> table{};
+  std::uint32_t indexed_value = 0x12345678U;
+  std::array<std::uint8_t, 0x2040> indexed_object{};
+  table[1] = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(&indexed_value));
+  const auto table_address = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(table.data()));
+  std::memcpy(indexed_object.data() + 0x1c, &table_address,
+              sizeof(table_address));
+  global_state_4b0770()[0] = 0x20U;
+  trace.parsed_value = 0x5678U;
+  check(compare_sequence_indexed_value_4119e7(indexed_object.data()) == 1U);
+  trace.parsed_value = 0x5679U;
+  check(compare_sequence_indexed_value_4119e7(indexed_object.data()) == 0U);
+  global_state_4b0770()[0] = 0U;
+  check(compare_sequence_indexed_value_4119e7(indexed_object.data()) == 0U);
+  trace.parsed_value = 0x8000U;
+  check(compare_sequence_indexed_value_4119e7(indexed_object.data()) == 5U);
   reset_action_command_handler_dependencies();
   std::cout << "action command handlers: ok\n";
   return 0;

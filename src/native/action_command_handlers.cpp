@@ -116,6 +116,52 @@ std::uint32_t __cdecl sequence_command_index_predicate_pairs_4117a1(
   return result;
 }
 
+std::uint32_t __cdecl compare_sequence_global_value_4118d4(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto source = hooks.parse(packed_command, nullptr, 0x28U);
+  if (static_cast<std::uint16_t>(source) == 0x8000U) return 5U;
+
+  const auto right = hooks.parse(packed_command, nullptr, 4U);
+  if (right == 0x80000000U) return 5U;
+
+  const auto comparison = hooks.parse(packed_command, nullptr, 0x24U);
+  if (static_cast<std::uint16_t>(comparison) == 0x8000U) return 5U;
+
+  std::uint32_t value = 0;
+  const auto selector = static_cast<std::uint16_t>(source);
+  const auto* const state = global_state_4b0770();
+  if (selector == 0U) {
+    value = field_u32_40e1d0(state);
+  } else if (selector == 1U) {
+    value = unsigned_byte_half_40d28f(state);
+  } else if (selector == 2U) {
+    value = configuration_byte_12(state);
+  }
+
+  switch (static_cast<std::uint16_t>(comparison)) {
+    case 0: return value >= right ? 1U : 0U;
+    case 1: return value < right ? 1U : 0U;
+    default: return value == right ? 1U : 0U;
+  }
+}
+
+std::uint32_t __cdecl compare_sequence_indexed_value_4119e7(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto expected = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(expected) == 0x8000U) return 5U;
+  if ((field_u16_42a910(global_state_4b0770()) & 0x20U) == 0U) return 0U;
+
+  std::uint32_t value = 0;
+  copy_indexed_table_value_41004d(
+      packed_command, nullptr, 1U, &value, sizeof(value));
+  return static_cast<std::uint16_t>(value) ==
+                 static_cast<std::uint16_t>(expected)
+             ? 1U
+             : 0U;
+}
+
 std::uint32_t __cdecl compare_sequence_command_dword_411fa5(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();

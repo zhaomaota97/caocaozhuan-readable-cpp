@@ -37,6 +37,14 @@ std::uint32_t __cdecl sequence_command_mode_byte_match_4116ee(
 std::uint32_t __cdecl sequence_command_index_predicate_pairs_4117a1(
     void* packed_command) noexcept;
 
+// Native function 0x004118D4.
+std::uint32_t __cdecl compare_sequence_global_value_4118d4(
+    void* packed_command) noexcept;
+
+// Native function 0x004119E7.
+std::uint32_t __cdecl compare_sequence_indexed_value_4119e7(
+    void* packed_command) noexcept;
+
 // Native function 0x00411FA5.
 std::uint32_t __cdecl compare_sequence_command_dword_411fa5(
     void* packed_command) noexcept;

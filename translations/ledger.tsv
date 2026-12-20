@@ -169,6 +169,8 @@ address	state	source	behaviour
 0x00413EF1	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 2 from a cdecl function
 0x004116EE	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x48, reject its sentinel, require mode three and compare the global condition byte at 0x4B3D18 with the parsed low byte
 0x004117A1	differential-verified	src/native/action_command_handlers.cpp	Parse two counted selector-one index lists and combine the first list's nonzero predicates with the second list's zero predicates using the native two-pass overlap rules
+0x004118D4	differential-verified	src/native/action_command_handlers.cpp	Parse a selector-0x28 source, selector-four comparison value and selector-0x24 mode, read the selected dword, halved byte or configuration byte from the fixed global state, and apply the native unsigned greater-or-equal, less-than or equality result
+0x004119E7	differential-verified	src/native/action_command_handlers.cpp	Parse a selector-two value and, only when global status bit 0x20 is set, compare its low word with the dword copied from indexed table entry one
 0x00411FA5	differential-verified	src/native/action_command_handlers.cpp	Parse selector four, reject the 0x80000000 sentinel and compare the resulting dword with the receiver field at offset 0x2038
 0x00411FDC	differential-verified	src/native/action_command_handlers.cpp	Parse selector five through the native zero-terminated string scanner and return status five only for its sentinel
 0x0041431E	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x2E and pass the resulting low word to the native dialog action setter before returning status one

@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred eighteen of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,417
+One thousand six hundred twenty-eight of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,407
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -223,15 +223,17 @@ commands from `0x02` through `0x6B`. The suite then contained 187 native
 snapshots. Output SHA-256 was
 `189e9fcfcbe83296395c2a7d9540b8e06e74ea138466a09f077f94f510e4da0b`.
 
-Seven table-backed sequence handlers are differential-verified next:
-`0x004116EE`, `0x004117A1`, `0x00411FA5`, `0x00411FDC`, `0x004142B2`,
-`0x0041431E` and `0x00414361`. Twenty-five additional snapshots cover mode-byte
-matching, both indexed predicate passes, the indexed predicate store, dword and
+Nine table-backed sequence handlers are differential-verified next:
+`0x004116EE`, `0x004117A1`, `0x004118D4`, `0x004119E7`, `0x00411FA5`,
+`0x00411FDC`, `0x004142B2`, `0x0041431E` and `0x00414361`. Forty-two
+additional snapshots cover mode-byte matching, both indexed predicate passes,
+the three global-value comparison sources and comparison modes, indexed table
+reads gated by status bit `0x20`, the indexed predicate store, dword and
 terminated-text operands, command cursors, the global dialog word at
 `0x004B0772` and receiver fields `+0x0038`, `+0x003C`, `+0x2038` and `+0x203C`.
-The combined sequence-runtime suite now contains 212 native snapshots. Output
+The combined sequence-runtime suite now contains 229 native snapshots. Output
 SHA-256 is
-`150ea84c8e3a11edc6ed72dbef3657191adfdd82a354410dd77399e2923188f2`.
+`103e4ecaa81cffc345c7d09dea005f881d193ecb9e54f980061536579eb04c15`.
 
 The text-window constructor and destructor are differential-verified with four
 native snapshots. The suite checks the `0x00486458` vtable overwrite, inherited

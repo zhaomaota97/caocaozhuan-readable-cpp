@@ -324,22 +324,48 @@ function runVector() {
         object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
   } else if (vector.address === 0x4116EE ||
              vector.address === 0x4117A1 ||
+             vector.address === 0x4118D4 ||
+             vector.address === 0x4119E7 ||
              vector.address === 0x411FA5 ||
              vector.address === 0x411FDC ||
              vector.address === 0x4142B2 ||
              vector.address === 0x41431E ||
              vector.address === 0x414361) {
-    record.add(0x40).writeU16(vector.setup);
-    record.add(0x42).writeU16(vector.version & 0xFFFF);
-    record.add(0x44).writeU16((vector.version >>> 16) & 0xFFFF);
-    record.add(0x46).writeU16(vector.mode & 0xFFFF);
-    record.add(0x48).writeU16((vector.mode >>> 16) & 0xFFFF);
-    record.add(0x4A).writeU16(vector.ddePresent & 0xFFFF);
-    record.add(0x4C).writeU16((vector.ddePresent >>> 16) & 0xFFFF);
-    record.add(0x4E).writeU16(vector.firstResult & 0xFFFF);
-    record.add(0x50).writeU16((vector.firstResult >>> 16) & 0xFFFF);
-    record.add(0x52).writeU16(vector.secondResult & 0xFFFF);
-    record.add(0x54).writeU16((vector.secondResult >>> 16) & 0xFFFF);
+    if (vector.address === 0x4118D4 || vector.address === 0x4119E7) {
+      record.add(0x40).writeU16(vector.setup);
+      record.add(0x42).writeU16(vector.ddePresent & 0xFFFF);
+      record.add(0x44).writeU16(4);
+      record.add(0x46).writeU32(vector.version);
+      record.add(0x4A).writeU16(0x24);
+      record.add(0x4C).writeU16(vector.mode & 0xFFFF);
+      moduleBase.add(0xB0770).writeByteArray(new Uint8Array(0x30));
+      moduleBase.add(0xB077C).writeU32(vector.firstResult);
+      moduleBase.add(0xB0777).writeU8(vector.firstResult & 0xFF);
+      moduleBase.add(0xB0782).writeU8(vector.firstResult & 0xFF);
+      if (vector.address === 0x4119E7) {
+        record.add(0x40).writeU16(vector.setup);
+        record.add(0x42).writeU16(vector.version & 0xFFFF);
+        moduleBase.add(0xB0770).writeU16(vector.ddePresent);
+        record.add(0x00).writeU32(0);
+        record.add(0x04).writeU32(recordBase + 0x100);
+        record.add(0x100).writeU32(vector.firstResult);
+        object.add(0x1C).writeU32(recordBase);
+      } else {
+        object.add(0x1C).writeU32(0);
+      }
+    } else {
+      record.add(0x40).writeU16(vector.setup);
+      record.add(0x42).writeU16(vector.version & 0xFFFF);
+      record.add(0x44).writeU16((vector.version >>> 16) & 0xFFFF);
+      record.add(0x46).writeU16(vector.mode & 0xFFFF);
+      record.add(0x48).writeU16((vector.mode >>> 16) & 0xFFFF);
+      record.add(0x4A).writeU16(vector.ddePresent & 0xFFFF);
+      record.add(0x4C).writeU16((vector.ddePresent >>> 16) & 0xFFFF);
+      record.add(0x4E).writeU16(vector.firstResult & 0xFFFF);
+      record.add(0x50).writeU16((vector.firstResult >>> 16) & 0xFFFF);
+      record.add(0x52).writeU16(vector.secondResult & 0xFFFF);
+      record.add(0x54).writeU16((vector.secondResult >>> 16) & 0xFFFF);
+    }
     object.add(0x0C).writeU32(recordBase + 0x40);
     moduleBase.add(0xAC63C).writeU8(vector.ddePresent & 0xFF);
     moduleBase.add(0xB3D18).writeU8((vector.ddePresent >>> 8) & 0xFF);
@@ -607,7 +633,8 @@ def main():
         'functions': [
             '0x004100A1', '0x00410273', '0x004105A8', '0x0041084E',
             '0x004109EF', '0x004112E9', '0x0041149D', '0x00411652',
-            '0x004116EE', '0x004117A1', '0x00411FA5', '0x00411FDC',
+            '0x004116EE', '0x004117A1', '0x004118D4', '0x004119E7',
+            '0x00411FA5', '0x00411FDC',
             '0x004142B2', '0x0041431E', '0x00414361', '0x0044C8E6'
         ],
     }
