@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred eighty-six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,249
+One thousand seven hundred eighty-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,248
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -92,7 +92,7 @@ installation, wrapping record addressing, zero-extended field reads and the
 complete five-argument panel-population call order.
 
 The item-state painter `0x0047018C` extends the window-item layout suite to
-one hundred seventeen native snapshots. It verifies the unconditional state draw, dialog
+one hundred thirty-two native snapshots. It verifies the unconditional state draw, dialog
 item 0x565 branch, complete 0x20-byte render-block initialization, client
 rectangle query and mode-five styled-text call.
 
@@ -121,6 +121,14 @@ The vectors cover every category from `0x00` through `0x3A`, both out-of-range
 categories, the early and late quantity bytes, selector masking, wrapped
 negative record indexes, null output, and the zero, `0xFF` and positive number
 format paths.
+
+The item-list rebuild and centering path `0x0047072D` executes as its real native
+target with fifteen vectors. The suite covers empty, single, alternating,
+last-only and full 104-record lists, lower visible-row counts, measured and zero
+sizes, oversized non-client areas, negative odd centers and wrapped 32-bit
+width/height arithmetic. It compares all 104 record probes, every created-row
+ordinal, scroll reset, client-in-parent rectangle, first-row measurement and
+final `MoveWindow` arguments.
 
 The startup lifecycle wrappers are differential-verified through
 `0x004031D9`. Eighteen snapshots check both fixed receivers

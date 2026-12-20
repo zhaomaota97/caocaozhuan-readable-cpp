@@ -83,6 +83,18 @@ using WindowLayoutFormatTextEntry = std::int32_t (__cdecl*)(
     std::uint32_t second) noexcept;
 using WindowLayoutFormatItemNameEntry = void (__cdecl*)(
     char* text, std::int32_t item_index) noexcept;
+using WindowLayoutOpenItemEntry = std::intptr_t (__fastcall*)(
+    void* slot, void* unused_edx, std::uint32_t ordinal,
+    std::uint32_t item_index, void* parent) noexcept;
+using WindowLayoutSetScrollPosEntry = std::int32_t (__stdcall*)(
+    void* window, std::int32_t bar, std::int32_t position,
+    std::int32_t redraw) noexcept;
+using WindowLayoutClientInParentEntry = std::int32_t (__cdecl*)(
+    void* window, NativeLayoutRectangle* rectangle) noexcept;
+using WindowLayoutGetParentEntry = void* (__stdcall*)(void* window) noexcept;
+using WindowLayoutMoveWindowEntry = std::int32_t (__stdcall*)(
+    void* window, std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height, std::int32_t repaint) noexcept;
 
 struct WindowItemLayoutDependencies {
   WindowLayoutIsWindowEntry is_window;
@@ -113,6 +125,12 @@ struct WindowItemLayoutDependencies {
   WindowLayoutEnableWindowEntry enable_window;
   WindowLayoutFormatTextEntry format_text;
   WindowLayoutFormatItemNameEntry format_item_name;
+  WindowLayoutRecordByteEntry record_visible;
+  WindowLayoutOpenItemEntry open_item;
+  WindowLayoutSetScrollPosEntry set_scroll_position;
+  WindowLayoutClientInParentEntry get_client_in_parent;
+  WindowLayoutGetParentEntry get_parent;
+  WindowLayoutMoveWindowEntry move_window;
 };
 
 WindowItemLayoutDependencies& window_item_layout_dependencies() noexcept;
@@ -174,5 +192,11 @@ void __fastcall refresh_item_details_470493(
 std::uint32_t __fastcall dispatch_item_mouse_message_47026d(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept;
+
+// Native function 0x0047072D. Rebuild all 0x68 item rows, count created and
+// visible rows, then size and center the item dialog from the measured first
+// row using native wrapping arithmetic.
+void __fastcall rebuild_item_list_47072d(
+    void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

@@ -1,11 +1,14 @@
 #include <caocao/native/window_item_layout.hpp>
 
 #include <caocao/native/dialog_session.hpp>
+#include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/draw_state_wrappers.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/item_label.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/resource_bridge_wrappers.hpp>
+#include <caocao/native/window_client_rectangle.hpp>
 #include <caocao/native/window_transition.hpp>
 
 #ifndef NOMINMAX
@@ -167,6 +170,38 @@ std::int32_t __cdecl system_format_text(
   return ::wsprintfA(output, format, first, second);
 }
 
+std::uint32_t __fastcall system_record_visible(void* record, void*) noexcept {
+  return record_byte_18(static_cast<const std::uint8_t*>(record));
+}
+
+std::intptr_t __fastcall system_open_item(
+    void* slot, void*, std::uint32_t ordinal, std::uint32_t item_index,
+    void* parent) noexcept {
+  return open_dialog_4701fb(slot, nullptr, ordinal, item_index, parent);
+}
+
+std::int32_t __stdcall system_set_scroll_position(
+    void* window, std::int32_t bar, std::int32_t position,
+    std::int32_t redraw) noexcept {
+  return ::SetScrollPos(static_cast<HWND>(window), bar, position, redraw);
+}
+
+std::int32_t __cdecl system_get_client_in_parent(
+    void* window, NativeLayoutRectangle* rectangle) noexcept {
+  return get_client_rectangle_in_parent_461b6a(
+      window, reinterpret_cast<NativeClientRectangle*>(rectangle));
+}
+
+void* __stdcall system_get_parent(void* window) noexcept {
+  return static_cast<void*>(::GetParent(static_cast<HWND>(window)));
+}
+
+std::int32_t __stdcall system_move_window(
+    void* window, std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height, std::int32_t repaint) noexcept {
+  return ::MoveWindow(static_cast<HWND>(window), x, y, width, height, repaint);
+}
+
 const WindowItemLayoutDependencies kDefaultDependencies{
     &system_is_window,
     &system_get_window_rectangle,
@@ -196,6 +231,12 @@ const WindowItemLayoutDependencies kDefaultDependencies{
     &system_enable_window,
     &system_format_text,
     &format_item_label_461ef3,
+    &system_record_visible,
+    &system_open_item,
+    &system_set_scroll_position,
+    &system_get_client_in_parent,
+    &system_get_parent,
+    &system_move_window,
 };
 
 WindowItemLayoutDependencies dependencies = kDefaultDependencies;
@@ -232,6 +273,16 @@ std::int32_t subtract_i32(std::int32_t left, std::int32_t right) noexcept {
 std::int32_t add_i32(std::int32_t left, std::int32_t right) noexcept {
   return static_cast<std::int32_t>(
       static_cast<std::uint32_t>(left) + static_cast<std::uint32_t>(right));
+}
+
+std::int32_t multiply_i32(std::int32_t left, std::int32_t right) noexcept {
+  return static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(left) * static_cast<std::uint32_t>(right));
+}
+
+std::int32_t divide_i32_by_two_floor(std::int32_t value) noexcept {
+  if (value >= 0) return value / 2;
+  return -((-(value + 1)) / 2) - 1;
 }
 
 void* native_address(std::uint32_t address) noexcept {
@@ -486,6 +537,66 @@ std::uint32_t __fastcall dispatch_item_mouse_message_47026d(
   }
   return dependencies.dispatch_base(
       receiver, nullptr, message, wparam, lparam);
+}
+
+void __fastcall rebuild_item_list_47072d(void* receiver, void*) noexcept {
+  write_i32(receiver, 0x0cU, 3);
+  write_i32(receiver, 0x10U, 6);
+  write_i32(receiver, 0x14U, 0);
+  write_i32(receiver, 0x18U, 0);
+
+  for (std::uint32_t item_index = 0; item_index < 0x68U; ++item_index) {
+    const auto record_address = add_i32(
+        0x004A1140, multiply_i32(static_cast<std::int32_t>(item_index),
+                                 static_cast<std::int32_t>(0x19U)));
+    void* const record = native_address(
+        static_cast<std::uint32_t>(record_address));
+    if (dependencies.record_visible(record, nullptr) == 0U) continue;
+
+    const auto row_count = read_i32(receiver, 0x18U);
+    void* const slot = static_cast<std::uint8_t*>(receiver) + 0x1cU +
+                       static_cast<std::size_t>(multiply_i32(
+                           row_count, static_cast<std::int32_t>(0x34U)));
+    (void)dependencies.open_item(
+        slot, nullptr, static_cast<std::uint32_t>(add_i32(row_count, 1)),
+        item_index, read_pointer(receiver, 0x04U));
+    if (item_visible_470664(slot, nullptr) != 0U) {
+      write_i32(receiver, 0x14U, add_i32(read_i32(receiver, 0x14U), 1));
+    }
+    write_i32(receiver, 0x18U, add_i32(row_count, 1));
+  }
+
+  const auto window = read_pointer(receiver, 0x04U);
+  (void)dependencies.set_scroll_position(window, 1, 0, 0);
+
+  NativeLayoutRectangle rectangle{};
+  (void)dependencies.get_window_rectangle(window, &rectangle);
+  auto width = subtract_i32(rectangle.right, rectangle.left);
+  auto height = subtract_i32(rectangle.bottom, rectangle.top);
+
+  (void)dependencies.get_client_in_parent(window, &rectangle);
+  width = subtract_i32(
+      width, subtract_i32(rectangle.right, rectangle.left));
+  height = subtract_i32(
+      height, subtract_i32(rectangle.bottom, rectangle.top));
+
+  NativeLayoutSize measured{};
+  const auto* const size = dependencies.measure_item(
+      static_cast<std::uint8_t*>(receiver) + 0x1cU, nullptr, &measured);
+  const auto item_width = size->width;
+  const auto item_height = size->height;
+  width = add_i32(width,
+                  multiply_i32(item_width, read_i32(receiver, 0x0cU)));
+  height = add_i32(height,
+                   multiply_i32(item_height, read_i32(receiver, 0x10U)));
+
+  const auto parent = dependencies.get_parent(window);
+  (void)dependencies.get_window_rectangle(parent, &rectangle);
+  const auto x = divide_i32_by_two_floor(
+      subtract_i32(add_i32(rectangle.left, rectangle.right), width));
+  const auto y = divide_i32_by_two_floor(
+      subtract_i32(add_i32(rectangle.top, rectangle.bottom), height));
+  (void)dependencies.move_window(window, x, y, width, height, 0);
 }
 
 }  // namespace caocao::native

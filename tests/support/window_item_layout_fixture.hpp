@@ -140,7 +140,10 @@ inline std::int32_t __stdcall is_window(void* window) noexcept {
 
 inline std::int32_t __stdcall get_window_rectangle(
     void* window, NativeLayoutRectangle* rectangle) noexcept {
-  if (pointer_word(window) == active->cell_window) {
+  if (active->operation == 0x47072dU &&
+      pointer_word(window) == static_cast<std::uint32_t>(active->auxiliary)) {
+    *rectangle = active->target;
+  } else if (pointer_word(window) == active->cell_window) {
     *rectangle = {0, 0, active->cell_width, active->cell_height};
   } else {
     *rectangle = active->window_rectangle;
@@ -170,10 +173,103 @@ inline std::int32_t __stdcall set_window_position(
   return active->set_position_result;
 }
 
+inline std::uint32_t rebuild_visible_result(std::uint32_t identifier) noexcept {
+  const auto item_index = static_cast<std::int32_t>(identifier) - 3;
+  switch (static_cast<std::uint32_t>(active->x) & 0x0fU) {
+    case 0U: return 0;
+    case 1U: return 1;
+    case 2U: return static_cast<std::uint32_t>(item_index) & 1U;
+    case 3U: return item_index == 0 ? 1U : 0U;
+    case 4U: return item_index == 0x67 ? 1U : 0U;
+    case 5U: return item_index % 10 == 0 ? 1U : 0U;
+    case 6U: return item_index % 3 == 0 ? 1U : 0U;
+    case 7U: return item_index < 3 || item_index >= 0x65 ? 1U : 0U;
+    case 8U: return item_index == 0x43 ? 1U : 0U;
+    default: return 0;
+  }
+}
+
 inline std::uint32_t __cdecl query_resource(
     std::uint32_t identifier) noexcept {
   events += "resource=" + hex32(identifier) + ';';
-  return active->resource_result;
+  return active->operation == 0x47072dU
+             ? rebuild_visible_result(identifier)
+             : active->resource_result;
+}
+
+inline bool record_selected(std::uint32_t index) noexcept {
+  switch (static_cast<std::uint32_t>(active->mode) & 0x0fU) {
+    case 0U: return false;
+    case 1U: return index == 0;
+    case 2U: return true;
+    case 3U: return (index & 1U) != 0U;
+    case 4U: return index == 0x67U;
+    case 5U: return index != 0x43U;
+    case 6U: return index % 3U == 0U;
+    case 7U: return index == 0x42U || index == 0x43U;
+    case 8U: return index < 2U || index >= 0x66U;
+    case 9U: return index == 0U || index == 0x43U || index == 0x67U;
+    default: return false;
+  }
+}
+
+inline std::uint32_t __fastcall record_visible(void* record, void*) noexcept {
+  const auto address = pointer_word(record);
+  const auto index = static_cast<std::uint32_t>(
+      (address - 0x004a1140U) / 0x19U);
+  const auto result = record_selected(index) ? 1U : 0U;
+  events += "record_visible=" + hex32(address) + ':' + hex32(result) + ';';
+  return result;
+}
+
+inline std::intptr_t __fastcall open_item(
+    void* slot, void*, std::uint32_t ordinal, std::uint32_t item_index,
+    void* parent) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(slot) + 0x04U,
+              &active->cell_window, sizeof(active->cell_window));
+  std::memcpy(static_cast<std::uint8_t*>(slot) + 0x0cU,
+              &ordinal, sizeof(ordinal));
+  std::memcpy(static_cast<std::uint8_t*>(slot) + 0x10U,
+              &item_index, sizeof(item_index));
+  events += "open_row=" + hex32(ordinal) + ':' + hex32(item_index) + ':' +
+            hex32(pointer_word(parent)) + ';';
+  return static_cast<std::intptr_t>(active->cell_window);
+}
+
+inline std::int32_t __stdcall set_scroll_position(
+    void* window, std::int32_t bar, std::int32_t position,
+    std::int32_t redraw) noexcept {
+  events += "set_scroll_pos=" + hex32(pointer_word(window)) + ':' +
+            hex_signed(bar) + ':' + hex_signed(position) + ':' +
+            hex_signed(redraw) + ':' + hex_signed(active->set_position_result) +
+            ';';
+  return active->set_position_result;
+}
+
+inline std::int32_t __cdecl get_client_in_parent(
+    void* window, NativeLayoutRectangle* rectangle) noexcept {
+  *rectangle = active->client_rectangle;
+  events += "get_client_in_parent=" + hex32(pointer_word(window)) + ':' +
+            rectangle_text(*rectangle) + ':' +
+            hex_signed(active->set_position_result) + ';';
+  return active->set_position_result;
+}
+
+inline void* __stdcall get_parent(void* window) noexcept {
+  const auto parent = static_cast<std::uint32_t>(active->auxiliary);
+  events += "get_parent=" + hex32(pointer_word(window)) + ':' +
+            hex32(parent) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(parent));
+}
+
+inline std::int32_t __stdcall move_window(
+    void* window, std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height, std::int32_t repaint) noexcept {
+  events += "move_window=" + hex32(pointer_word(window)) + ':' + hex_signed(x) +
+            ':' + hex_signed(y) + ':' + hex_signed(width) + ':' +
+            hex_signed(height) + ':' + hex_signed(repaint) + ':' +
+            hex_signed(active->set_position_result) + ';';
+  return active->set_position_result;
 }
 
 inline NativeLayoutSize* __fastcall measure_item(
@@ -472,6 +568,12 @@ inline std::string run(const Vector& vector) {
   hooks.enable_window = &detail::enable_window;
   hooks.format_text = &detail::format_text;
   hooks.format_item_name = &format_item_label_461ef3;
+  hooks.record_visible = &detail::record_visible;
+  hooks.open_item = &detail::open_item;
+  hooks.set_scroll_position = &detail::set_scroll_position;
+  hooks.get_client_in_parent = &detail::get_client_in_parent;
+  hooks.get_parent = &detail::get_parent;
+  hooks.move_window = &detail::move_window;
 
   auto& label_hooks = item_label_dependencies();
   label_hooks.copy_text = &detail::item_label_copy;
@@ -491,8 +593,8 @@ inline std::string run(const Vector& vector) {
   quantity_hooks.select_state = &detail::item_label_state;
   quantity_hooks.format_number = &detail::item_quantity_format_number;
 
-  std::array<std::uint8_t, 0x100> receiver{};
-  receiver.fill(0xa5);
+  std::vector<std::uint8_t> receiver(
+      vector.operation == 0x47072dU ? 0x1600U : 0x100U, 0xa5U);
   const auto window = vector.window;
   const auto cell_window = vector.cell_window;
   const auto auxiliary = vector.auxiliary;
@@ -562,6 +664,19 @@ inline std::string run(const Vector& vector) {
     state = " state=" + hex_signed(activation);
   } else if (vector.operation == 0x470493U) {
     refresh_item_details_470493(receiver.data(), nullptr);
+  } else if (vector.operation == 0x47072dU) {
+    rebuild_item_list_47072d(receiver.data(), nullptr);
+    std::int32_t columns = 0;
+    std::int32_t rows_major = 0;
+    std::int32_t visible = 0;
+    std::int32_t rows = 0;
+    std::memcpy(&columns, receiver.data() + 0x0c, sizeof(columns));
+    std::memcpy(&rows_major, receiver.data() + 0x10, sizeof(rows_major));
+    std::memcpy(&visible, receiver.data() + 0x14, sizeof(visible));
+    std::memcpy(&rows, receiver.data() + 0x18, sizeof(rows));
+    state += " state=";
+    state += hex_signed(columns) + ':' + hex_signed(rows_major) + ':' +
+             hex_signed(visible) + ':' + hex_signed(rows);
   } else if (vector.operation == 0x461EF3U) {
     std::array<char, 0x20> text{};
     text.fill('#');

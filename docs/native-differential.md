@@ -3396,6 +3396,14 @@ early and late quantity byte selection, selector masking, wrapped negative
 record indexes, null caller buffers, and all empty, `0xFF`, zero, suffix-number
 and plain-number output paths.
 
-The combined window-item layout suite passes all 117 snapshots with output
+The item-list rebuild `0x0047072D` also runs as the real native target. Fifteen
+vectors compare all 104 record-visibility probes and row creations, both row
+and visible-row counters, the initial scroll reset, dialog and client-in-parent
+rectangles, first-row dimensions, parent lookup and centered `MoveWindow`
+arguments. Coverage includes empty, single, alternating, last-only and full
+lists, zero-size measurements, oversized non-client areas, negative odd centers,
+and 32-bit wrapping in multiplication, subtraction and addition.
+
+The combined window-item layout suite passes all 132 snapshots with output
 SHA-256
-`73afb10b22fd6a8a77f39c6b9e636147d51b691d73947fe30f859a49ecf25383`.
+`21cd99cd1e9137990ca81387acde0d9e9f2cf0fdcbaafb4925bff350f489efa9`.

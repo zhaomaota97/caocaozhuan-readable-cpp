@@ -45,6 +45,38 @@ function replaceIat(name, replacement) {
   slot.writePointer(replacement);
 }
 
+function recordSelected(index) {
+  switch (currentVector.mode & 0x0f) {
+    case 0: return false;
+    case 1: return index === 0;
+    case 2: return true;
+    case 3: return (index & 1) !== 0;
+    case 4: return index === 0x67;
+    case 5: return index !== 0x43;
+    case 6: return index % 3 === 0;
+    case 7: return index === 0x42 || index === 0x43;
+    case 8: return index < 2 || index >= 0x66;
+    case 9: return index === 0 || index === 0x43 || index === 0x67;
+    default: return false;
+  }
+}
+
+function rebuildVisibleResult(identifier) {
+  const itemIndex = (identifier - 3) >>> 0;
+  switch (currentVector.x & 0x0f) {
+    case 0: return 0;
+    case 1: return 1;
+    case 2: return itemIndex & 1;
+    case 3: return itemIndex === 0 ? 1 : 0;
+    case 4: return itemIndex === 0x67 ? 1 : 0;
+    case 5: return itemIndex % 10 === 0 ? 1 : 0;
+    case 6: return itemIndex % 3 === 0 ? 1 : 0;
+    case 7: return itemIndex < 3 || itemIndex >= 0x65 ? 1 : 0;
+    case 8: return itemIndex === 0x43 ? 1 : 0;
+    default: return 0;
+  }
+}
+
 const isWindow = new NativeCallback(window => {
   const result = currentVector.is_window_result | 0;
   trace += 'is_window=' + pointerHex(window) + ':' + hex32(result) + ';';
@@ -52,13 +84,17 @@ const isWindow = new NativeCallback(window => {
 }, 'int', ['pointer'], 'stdcall');
 
 const getWindowRect = new NativeCallback((window, rectangle) => {
+  const isParent = currentVector.operation === 0x47072d &&
+      window.toUInt32() === (currentVector.auxiliary >>> 0);
   const isCell = window.toUInt32() === (currentVector.cell_window >>> 0);
-  const left = isCell ? 0 : currentVector.window_left | 0;
-  const top = isCell ? 0 : currentVector.window_top | 0;
-  const right = isCell ? currentVector.cell_width | 0 :
-      currentVector.window_right | 0;
-  const bottom = isCell ? currentVector.cell_height | 0 :
-      currentVector.window_bottom | 0;
+  const left = isParent ? currentVector.target_left | 0 :
+      isCell ? 0 : currentVector.window_left | 0;
+  const top = isParent ? currentVector.target_top | 0 :
+      isCell ? 0 : currentVector.window_top | 0;
+  const right = isParent ? currentVector.target_right | 0 :
+      isCell ? currentVector.cell_width | 0 : currentVector.window_right | 0;
+  const bottom = isParent ? currentVector.target_bottom | 0 :
+      isCell ? currentVector.cell_height | 0 : currentVector.window_bottom | 0;
   rectangle.writeS32(left);
   rectangle.add(4).writeS32(top);
   rectangle.add(8).writeS32(right);
@@ -95,18 +131,79 @@ const getDlgItem = new NativeCallback((parent, identifier) => {
 }, 'pointer', ['pointer', 'int'], 'stdcall');
 
 const queryResource = new NativeCallback(identifier => {
+  const result = currentVector.operation === 0x47072d ?
+      rebuildVisibleResult(identifier) : currentVector.resource_result >>> 0;
   trace += 'resource=' + hex32(identifier) + ';';
-  return currentVector.resource_result >>> 0;
+  return result;
 }, 'uint', ['uint'], 'mscdecl');
 
+const recordVisible = new NativeCallback(record => {
+  const addressValue = record.toUInt32();
+  const index = Math.floor((addressValue - 0x004a1140) / 0x19);
+  const result = recordSelected(index) ? 1 : 0;
+  trace += 'record_visible=' + hex32(addressValue) + ':' + hex32(result) + ';';
+  return result;
+}, 'uint32', ['pointer'], 'thiscall');
+
+const openItem = new NativeCallback((slot, ordinal, itemIndex, parent) => {
+  const window = currentVector.cell_window >>> 0;
+  slot.add(4).writeU32(window);
+  slot.add(0x0c).writeU32(ordinal);
+  slot.add(0x10).writeU32(itemIndex);
+  trace += 'open_row=' + hex32(ordinal) + ':' + hex32(itemIndex) + ':' +
+      pointerHex(parent) + ';';
+  return ptr(window);
+}, 'pointer', ['pointer', 'uint', 'uint', 'pointer'], 'thiscall');
+
+const setScrollPosition = new NativeCallback(
+    (window, bar, position, redraw) => {
+  const result = currentVector.set_position_result | 0;
+  trace += 'set_scroll_pos=' + pointerHex(window) + ':' + hex32(bar) + ':' +
+      hex32(position) + ':' + hex32(redraw) + ':' + hex32(result) + ';';
+  return result;
+}, 'int', ['pointer', 'int', 'int', 'int'], 'stdcall');
+
+const getClientInParent = new NativeCallback((window, rectangle) => {
+  rectangle.writeS32(currentVector.client_left | 0);
+  rectangle.add(4).writeS32(currentVector.client_top | 0);
+  rectangle.add(8).writeS32(currentVector.client_right | 0);
+  rectangle.add(12).writeS32(currentVector.client_bottom | 0);
+  const result = currentVector.set_position_result | 0;
+  trace += 'get_client_in_parent=' + pointerHex(window) + ':' +
+      rectangleText(rectangle) + ':' + hex32(result) + ';';
+  return result;
+}, 'int', ['pointer', 'pointer'], 'mscdecl');
+
+const getParent = new NativeCallback(window => {
+  const parent = currentVector.auxiliary >>> 0;
+  trace += 'get_parent=' + pointerHex(window) + ':' + hex32(parent) + ';';
+  return ptr(parent);
+}, 'pointer', ['pointer'], 'stdcall');
+
+const moveWindow = new NativeCallback(
+    (window, x, y, width, height, repaint) => {
+  const result = currentVector.set_position_result | 0;
+  trace += 'move_window=' + pointerHex(window) + ':' + hex32(x) + ':' +
+      hex32(y) + ':' + hex32(width) + ':' + hex32(height) + ':' +
+      hex32(repaint) + ':' + hex32(result) + ';';
+  return result;
+}, 'int', ['pointer', 'int', 'int', 'int', 'int', 'int'], 'stdcall');
+
 keepAlive.push(isWindow, getWindowRect, getClientRect, setWindowPos,
-               getDlgItem, queryResource);
+               getDlgItem, queryResource, recordVisible, openItem,
+               setScrollPosition, getClientInParent, getParent, moveWindow);
 replaceIat('IsWindow', isWindow);
 replaceIat('GetWindowRect', getWindowRect);
 replaceIat('GetClientRect', getClientRect);
 replaceIat('SetWindowPos', setWindowPos);
 replaceIat('GetDlgItem', getDlgItem);
+replaceIat('SetScrollPos', setScrollPosition);
+replaceIat('GetParent', getParent);
+replaceIat('MoveWindow', moveWindow);
 Interceptor.replace(address(0x41a284), queryResource);
+Interceptor.replace(address(0x409600), recordVisible);
+Interceptor.replace(address(0x4701fb), openItem);
+Interceptor.replace(address(0x461b6a), getClientInParent);
 
 const installWindowTracker = new NativeCallback((holder, window) => {
   trace += 'install_tracker=' + pointerHex(window) + ';';
@@ -346,7 +443,8 @@ Interceptor.attach(address(0x47024b), {
 
 Interceptor.attach(address(0x470431), {
   onEnter() {
-    if (currentVector.operation === 0x4708f1) trace += 'measure;';
+    if (currentVector.operation === 0x4708f1 ||
+        currentVector.operation === 0x47072d) trace += 'measure;';
   }
 });
 
@@ -404,6 +502,7 @@ const formatItemLabel = makeWrapper(0x461ef3, 2, 0);
 const formatItemQuantity = makeWrapper(0x4621bb, 2, 0);
 const populateItem = makeWrapper(0x470103, 0, 0);
 const paintItem = makeWrapper(0x47018c, 2, 8);
+const rebuildItem = makeWrapper(0x47072d, 0, 0);
 const itemVisible = new NativeFunction(
     address(0x470664), 'uint32', ['pointer'], 'fastcall');
 keepAlive.push(itemVisible);
@@ -414,8 +513,9 @@ const rows = vectors.map(vector => {
   itemLabelCategoryText = null;
   itemLabelOutput = null;
   itemQuantityInProgress = false;
-  const receiver = Memory.alloc(0x100);
-  receiver.writeByteArray(Array(0x100).fill(0xa5));
+  const receiverSize = vector.operation === 0x47072d ? 0x1600 : 0x100;
+  const receiver = Memory.alloc(receiverSize);
+  receiver.writeByteArray(Array(receiverSize).fill(0xa5));
   const vtable = Memory.alloc(8);
   vtable.writePointer(ptr(0));
   vtable.add(4).writePointer(dispatchBase);
@@ -486,6 +586,12 @@ const rows = vectors.map(vector => {
       throw new Error('item details ' + vector.case + ' trace=' + trace +
                       ' error=' + error.message);
     }
+  } else if (vector.operation === 0x47072d) {
+    rebuildItem(receiver, 0, 0, 0, 0);
+    state = ' state=' + hex32(receiver.add(0x0c).readU32()) + ':' +
+        hex32(receiver.add(0x10).readU32()) + ':' +
+        hex32(receiver.add(0x14).readU32()) + ':' +
+        hex32(receiver.add(0x18).readU32());
   } else if (vector.operation === 0x461ef3) {
     const category = Memory.allocUtf8String(
         'CAT' + hex32(vector.target_left & 0xff).slice(6));
@@ -607,7 +713,8 @@ def run_native(vectors, executable, working_directory):
   import_names = ('IsWindow', 'GetWindowRect', 'GetClientRect', 'SetWindowPos',
                   'GetDlgItem', 'GetCapture', 'SetCapture', 'ReleaseCapture',
                   'ClientToScreen', 'PtInRect', 'SetDlgItemTextA',
-                  'EnableWindow', 'wsprintfA')
+                  'EnableWindow', 'wsprintfA', 'SetScrollPos', 'GetParent',
+                  'MoveWindow')
   iat = {name: find_import_iat(executable, name) for name in import_names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -694,7 +801,7 @@ def main():
         'functions': [
             '0x00461EF3', '0x004621BB', '0x00470103', '0x0047018C',
             '0x0047024B', '0x0047026D', '0x004703F5', '0x00470431',
-            '0x00470493', '0x00470664', '0x004708F1'
+            '0x00470493', '0x00470664', '0x0047072D', '0x004708F1'
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window-item-layout snapshots match')

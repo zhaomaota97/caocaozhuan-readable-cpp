@@ -7,7 +7,7 @@ int main() {
   using namespace window_item_layout_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/window_item_layout.tsv");
-  if (vectors.size() != 117U) return 10;
+  if (vectors.size() != 132U) return 10;
   const auto find = [&](const char* name) {
     return std::find_if(vectors.begin(), vectors.end(),
                         [name](const auto& vector) {
@@ -324,6 +324,67 @@ int main() {
           "field16=004a1127:00000007;state=004a1127:00000015;"
           "number=0048e694:00000007;") == std::string::npos) {
     return 47;
+  }
+  const auto rebuild_empty = find("rebuild-no-records");
+  if (rebuild_empty == vectors.end() ||
+      run(*rebuild_empty).find(
+          "state=00000003:00000006:00000000:00000000") ==
+          std::string::npos ||
+      run(*rebuild_empty).find(
+          "move_window=00111111:0000002c:ffffffc4:00000228:00000258:"
+          "00000000:00000001;") == std::string::npos) {
+    return 48;
+  }
+  const auto rebuild_all = find("rebuild-all-records");
+  if (rebuild_all == vectors.end() ||
+      run(*rebuild_all).find(
+          "state=00000003:00000006:00000068:00000068") ==
+          std::string::npos) {
+    return 49;
+  }
+  const auto rebuild_alternating = find("rebuild-alternating-rows");
+  if (rebuild_alternating == vectors.end() ||
+      run(*rebuild_alternating).find(
+          "state=00000003:00000006:00000034:00000034") ==
+          std::string::npos) {
+    return 50;
+  }
+  const auto rebuild_skip = find("rebuild-all-but-index-67");
+  if (rebuild_skip == vectors.end() ||
+      run(*rebuild_skip).find(
+          "state=00000003:00000006:00000000:00000067") ==
+          std::string::npos) {
+    return 51;
+  }
+  const auto rebuild_gap = find("rebuild-two-record-gap");
+  if (rebuild_gap == vectors.end() ||
+      run(*rebuild_gap).find(
+          "state=00000003:00000006:00000000:00000002") ==
+          std::string::npos) {
+    return 52;
+  }
+  const auto rebuild_last = find("rebuild-last-record");
+  if (rebuild_last == vectors.end() ||
+      run(*rebuild_last).find(
+          "state=00000003:00000006:00000001:00000001") ==
+          std::string::npos ||
+      run(*rebuild_last).find("open_row=00000001:00000067:00111111;") ==
+          std::string::npos) {
+    return 53;
+  }
+  const auto rebuild_negative = find("rebuild-negative-center");
+  if (rebuild_negative == vectors.end() ||
+      run(*rebuild_negative).find(
+          "move_window=00111111:ffffffe9:ffffffde:0000002d:00000046:"
+          "00000000:00000001;") == std::string::npos) {
+    return 54;
+  }
+  const auto rebuild_zero = find("rebuild-zero-measure");
+  if (rebuild_zero == vectors.end() ||
+      run(*rebuild_zero).find(
+          "move_window=00111111:fffffee4:ffffff2c:000000b8:000000a8:"
+          "00000000:00000001;") == std::string::npos) {
+    return 55;
   }
   return 0;
 }

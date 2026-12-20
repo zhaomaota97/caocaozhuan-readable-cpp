@@ -2110,5 +2110,11 @@ The quantity selector `0x004621BB` is differential-verified with seventy
 native vectors. It covers the complete assembly category switch through
 `0x3A`, both unlisted categories, early/late byte selection, selector masking,
 wrapped negative indexes, null output and every quantity text/number branch.
-The combined window-item layout suite passes 117 snapshots with output SHA-256
-`73afb10b22fd6a8a77f39c6b9e636147d51b691d73947fe30f859a49ecf25383`.
+The item-list rebuild `0x0047072D` is differential-verified with fifteen native
+vectors. It covers all 104 record probes, empty and full row sets, visible-row
+counts below the created-row count, zero and normal measurements, oversized
+non-client rectangles, signed odd centering and wrapped 32-bit multiplication
+and addition. The trace compares every row ordinal and item index, scroll reset,
+client-in-parent query, parent lookup and final `MoveWindow` arguments.
+The combined window-item layout suite passes 132 snapshots with output SHA-256
+`21cd99cd1e9137990ca81387acde0d9e9f2cf0fdcbaafb4925bff350f489efa9`.
