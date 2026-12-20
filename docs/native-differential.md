@@ -1671,18 +1671,20 @@ This suite passes with output SHA-256
 `3dae93fb16d46cf398857957607141a809c711b81e739cc93cf13a62a66a0b3e`.
 
 The window-transition suite verifies `0x00462BDE`, `0x00462CF4`, `0x00462D7C`,
-`0x00462DC9`, `0x0046308D`, `0x00463111`, `0x00475EFA` and `0x00475F45`
-with 27 native snapshots. Windows, device contexts, rectangle updates, heap
-allocation, surface capture/configuration and the four bitmap/painting
-boundaries are deterministic callbacks while all eight reconstructed control
-functions execute normally. Cases cover client capture and allocation failure,
-zero dimensions, missing bitmap handles, visibility-message acceptance and
-denial, plus the complete resize and teardown order; activation and release
-cases now also exercise the real begin/end functions instead of recording
-placeholders. Existing coverage retains invisible and visible first activation,
-locked and wrapping activation counts, exact-zero deactivation, negative count
-clamping, first surface initialization with the complete GDI call order,
-locked and invalid acquisitions, exact-zero surface rebuilding and all
+`0x00462DC9`, `0x0046308D`, `0x00463111`, `0x0046337D`, `0x004633CF`,
+`0x0046341D`, `0x00475EFA` and `0x00475F45` with 36 native snapshots.
+Windows, device contexts, rectangle updates, image-list measurement, heap
+allocation, surface capture/configuration and the bitmap/painting boundaries are
+deterministic callbacks while all eleven reconstructed control functions execute
+normally. Cases cover image-list geometry and 32-bit size wraparound, missing
+lists, visible and invisible invalidation gates, and the combined call order in
+addition to client capture and allocation failure, zero dimensions, missing
+bitmap handles, visibility-message acceptance and denial, plus the complete
+resize and teardown order. Activation and release cases also exercise the real
+begin/end functions. Existing coverage retains invisible and visible first
+activation, locked and wrapping activation counts, exact-zero deactivation,
+negative count clamping, first surface initialization with the complete GDI call
+order, locked and invalid acquisitions, exact-zero surface rebuilding and all
 five-method release/flush orderings. Every row compares the complete ordered
 call trace and full post-call object CRC. Run it with:
 
@@ -1695,7 +1697,7 @@ python tools\run_window_transition_differential.py `
 ```
 
 This suite passes with output SHA-256
-`3d74a3090114e2cef50fd1f66d1dcfecfe6458bc13c7cc175f624c22484ff288`.
+`572ce1a17dab4286b71f8ba63d2642dff9885eb4d5e510f5a587ff2ec5ff34bf`.
 
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,

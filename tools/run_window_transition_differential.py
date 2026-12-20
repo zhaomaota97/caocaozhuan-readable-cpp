@@ -179,6 +179,16 @@ const surfaceWidth = new NativeCallback(surfaceObject => {
   trace += 'width=' + hex32(methodOffset(surfaceObject)) + ';';
   return currentVector.surface_width >>> 0;
 }, 'uint', ['pointer'], 'thiscall');
+const imageListHeight = new NativeCallback(holder => {
+  trace += 'ilheight=' + hex32(methodOffset(holder)) + ':' +
+      hex32(currentVector.image_list_height) + ';';
+  return currentVector.image_list_height | 0;
+}, 'int', ['pointer'], 'thiscall');
+const imageListWidth = new NativeCallback(holder => {
+  trace += 'ilwidth=' + hex32(methodOffset(holder)) + ':' +
+      hex32(currentVector.image_list_width) + ';';
+  return currentVector.image_list_width | 0;
+}, 'int', ['pointer'], 'thiscall');
 const destroySurface = new NativeCallback(surfaceObject => {
   trace += 'destroy=' + hex32(methodOffset(surfaceObject)) + ';';
 }, 'void', ['pointer'], 'thiscall');
@@ -197,8 +207,8 @@ keepAlive.push(isWindow, isWindowVisible, lockWindow, getDeviceContext,
                getClientRect, sendMessage, showWindow, setWindowPos,
                swapHeapRetry, allocateHeap, freeHeap, selectSurface,
                captureSurface, initializeSurfacePayload, surfaceHeight,
-               surfaceWidth, destroySurface, initializeSurface,
-               refreshSurface);
+                surfaceWidth, imageListHeight, imageListWidth, destroySurface,
+                initializeSurface, refreshSurface);
 muteNativeAudioImports();
 replaceIat('IsWindow', isWindow);
 replaceIat('IsWindowVisible', isWindowVisible);
@@ -221,6 +231,8 @@ Interceptor.replace(address(0x409b08), initializeSurface);
 Interceptor.replace(address(0x40a51c), refreshSurface);
 Interceptor.replace(address(0x409c11), surfaceHeight);
 Interceptor.replace(address(0x409bf2), surfaceWidth);
+Interceptor.replace(address(0x40b7bc), imageListHeight);
+Interceptor.replace(address(0x40b78d), imageListWidth);
 Interceptor.replace(address(0x409caa), destroySurface);
 
 const releaseObject = new NativeFunction(
@@ -239,8 +251,15 @@ const beginVisible = new NativeFunction(
     address(0x462bde), 'void', ['pointer'], 'thiscall');
 const endVisible = new NativeFunction(
     address(0x462cf4), 'void', ['pointer'], 'thiscall');
+const setImageList = new NativeFunction(
+    address(0x46337d), 'void', ['pointer', 'uint'], 'thiscall');
+const setImage = new NativeFunction(
+    address(0x4633cf), 'void', ['pointer', 'uint'], 'thiscall');
+const moveImage = new NativeFunction(
+    address(0x46341d), 'void', ['pointer', 'uint', 'uint'], 'thiscall');
 keepAlive.push(releaseObject, flushObject, retainActivation, releaseActivation,
-               retainSurface, releaseSurface, beginVisible, endVisible);
+               retainSurface, releaseSurface, beginVisible, endVisible,
+               setImageList, setImage, moveImage);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -286,6 +305,13 @@ function snapshot(vector) {
     beginVisible(currentObject);
   } else if (vector.operation === 0x462cf4) {
     endVisible(currentObject);
+  } else if (vector.operation === 0x46337d) {
+    setImageList(currentObject, vector.visible_handle >>> 0);
+  } else if (vector.operation === 0x4633cf) {
+    setImage(currentObject, vector.renderer_index >>> 0);
+  } else if (vector.operation === 0x46341d) {
+    moveImage(currentObject, vector.visible_handle >>> 0,
+              vector.renderer_index >>> 0);
   } else {
     throw new Error('unknown window transition operation');
   }
@@ -305,7 +331,8 @@ FIELDS = ('operation', 'window_valid', 'visible_valid', 'window_handle',
           'object_seed', 'client_left', 'client_top', 'client_right',
           'client_bottom', 'heap_retry_previous', 'allocation_result',
           'payload_result', 'bitmap_result', 'message_173_result',
-          'surface_height', 'surface_width', 'renderer_index')
+          'surface_height', 'surface_width', 'renderer_index',
+          'image_list_height', 'image_list_width')
 
 
 def sha256(path):
@@ -456,7 +483,8 @@ def main():
         'outputSha256': output_digest,
         'functions': ['0x00462D7C', '0x00462DC9', '0x0046308D',
                       '0x00463111', '0x00475EFA', '0x00475F45',
-                      '0x00462BDE', '0x00462CF4'],
+                      '0x00462BDE', '0x00462CF4', '0x0046337D',
+                      '0x004633CF', '0x0046341D'],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window transition snapshots match')
   print('output sha256: ' + output_digest)

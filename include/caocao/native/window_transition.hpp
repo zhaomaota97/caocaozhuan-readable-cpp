@@ -48,6 +48,8 @@ using WindowTransitionSurfaceInitializeEntry = void* (__cdecl*)(
     void* object, void* device_context) noexcept;
 using WindowTransitionSurfaceRefreshEntry = void* (__cdecl*)(
     void* object) noexcept;
+using WindowTransitionImageListMeasureEntry =
+    std::int32_t (__fastcall*)(void* holder, void* unused_edx) noexcept;
 
 struct WindowTransitionDependencies {
   WindowTransitionIsWindowEntry is_window;
@@ -78,6 +80,8 @@ struct WindowTransitionDependencies {
   WindowTransitionSurfaceU32Entry surface_height_409c11;
   WindowTransitionSurfaceU32Entry surface_width_409bf2;
   WindowTransitionSurfaceDestroyEntry destroy_surface_409caa;
+  WindowTransitionImageListMeasureEntry image_list_height_40b7bc;
+  WindowTransitionImageListMeasureEntry image_list_width_40b78d;
 };
 
 WindowTransitionDependencies& window_transition_dependencies() noexcept;
@@ -116,6 +120,22 @@ void retain_window_surface_46308d(void* object) noexcept;
 // zero-to-zero transition when the window is valid, rebuild the bitmap surface
 // and refresh the window. Only a negative result is clamped back to zero.
 void release_window_surface_463111(void* object) noexcept;
+
+// Native function 0x0046337D. Store an optional image list and, when present,
+// resize the object window to its queried icon width and height plus two.
+void set_window_image_list_46337d(
+    void* object, void*, std::uint32_t image_list) noexcept;
+
+// Native function 0x004633CF. Store the image object and, when an image list is
+// attached and the window visible, invalidate and update the complete window.
+void set_window_image_4633cf(
+    void* object, void*, std::uint32_t image) noexcept;
+
+// Native function 0x0046341D. Apply the image-list/window geometry selector and
+// then the image selector in the native call order.
+void move_window_image_46341d(
+    void* object, void*, std::uint32_t image_list,
+    std::uint32_t image) noexcept;
 
 // Native function 0x00475EFA. Invoke three 0x00462D7C releases followed by
 // two 0x0046308D releases on fixed subobjects of the supplied window object.

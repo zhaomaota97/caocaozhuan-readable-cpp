@@ -37,6 +37,8 @@ struct Vector {
   std::uint32_t surface_height = 0;
   std::uint32_t surface_width = 0;
   std::uint32_t renderer_index = 0;
+  std::uint32_t image_list_height = 0;
+  std::uint32_t image_list_width = 0;
 };
 
 struct Context {
@@ -255,6 +257,20 @@ inline void __cdecl record_destroy_surface(void* surface) noexcept {
   context().trace += "destroy=" + hex32(method_offset(surface)) + ';';
 }
 
+inline std::int32_t __fastcall record_image_list_height(
+    void* holder, void*) noexcept {
+  context().trace += "ilheight=" + hex32(method_offset(holder)) + ':' +
+      hex32(context().vector->image_list_height) + ';';
+  return static_cast<std::int32_t>(context().vector->image_list_height);
+}
+
+inline std::int32_t __fastcall record_image_list_width(
+    void* holder, void*) noexcept {
+  context().trace += "ilwidth=" + hex32(method_offset(holder)) + ':' +
+      hex32(context().vector->image_list_width) + ';';
+  return static_cast<std::int32_t>(context().vector->image_list_width);
+}
+
 inline void __cdecl record_begin_visible(void*) noexcept {
   context().trace += "begin462bde;";
 }
@@ -294,7 +310,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() < 9U || fields.size() > 21U) {
+    if (fields.size() < 9U || fields.size() > 23U) {
       throw std::runtime_error("malformed window transition vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -335,6 +351,8 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.surface_height = optional_unsigned(18, 0U);
     vector.surface_width = optional_unsigned(19, 0U);
     vector.renderer_index = optional_unsigned(20, 0U);
+    vector.image_list_height = optional_unsigned(21, 0U);
+    vector.image_list_width = optional_unsigned(22, 0U);
     vectors.push_back(vector);
   }
   return vectors;
@@ -412,6 +430,8 @@ inline std::string run(const Vector& vector) {
       &record_surface_height,
       &record_surface_width,
       &record_destroy_surface,
+      &record_image_list_height,
+      &record_image_list_width,
   };
 
   if (vector.operation == 0x475efaU) {
@@ -430,6 +450,14 @@ inline std::string run(const Vector& vector) {
     begin_visible_window_462bde(object.data());
   } else if (vector.operation == 0x462cf4U) {
     end_visible_window_462cf4(object.data());
+  } else if (vector.operation == 0x46337dU) {
+    set_window_image_list_46337d(object.data(), nullptr,
+                                 vector.visible_handle);
+  } else if (vector.operation == 0x4633cfU) {
+    set_window_image_4633cf(object.data(), nullptr, vector.renderer_index);
+  } else if (vector.operation == 0x46341dU) {
+    move_window_image_46341d(object.data(), nullptr, vector.visible_handle,
+                             vector.renderer_index);
   } else {
     throw std::runtime_error("unknown window transition operation");
   }

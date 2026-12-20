@@ -4,6 +4,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
+#include <caocao/native/win32_image_wrappers.hpp>
 
 #include <bit>
 #include <cstddef>
@@ -131,6 +132,16 @@ void __cdecl default_destroy_surface_409caa(void* surface) noexcept {
   destroy_surface_409caa(surface);
 }
 
+std::int32_t __fastcall default_image_list_height_40b7bc(
+    void* holder, void*) noexcept {
+  return image_list_height_40b7bc(holder);
+}
+
+std::int32_t __fastcall default_image_list_width_40b78d(
+    void* holder, void*) noexcept {
+  return image_list_width_40b78d(holder);
+}
+
 void __cdecl default_release_string_object_462d7c(void*) noexcept {
 }
 
@@ -181,6 +192,8 @@ WindowTransitionDependencies dependencies{
     &default_surface_height_409c11,
     &default_surface_width_409bf2,
     &default_destroy_surface_409caa,
+    &default_image_list_height_40b7bc,
+    &default_image_list_width_40b78d,
 };
 
 alignas(8) std::uint8_t transition_window_storage_4b6a98[0x10c]{};
@@ -361,6 +374,39 @@ void release_window_surface_463111(void* object) noexcept {
   if (static_cast<std::int32_t>(remaining) < 0) {
     store_u32(subobject(object, 0x0cU), 0U);
   }
+}
+
+void set_window_image_list_46337d(
+    void* object, void*, std::uint32_t image_list) noexcept {
+  store_u32(subobject(object, 0x0cU), image_list);
+  if (image_list == 0U) return;
+  const auto height = static_cast<std::uint32_t>(
+      dependencies.image_list_height_40b7bc(
+          subobject(object, 0x0cU), nullptr)) + 2U;
+  const auto width = static_cast<std::uint32_t>(
+      dependencies.image_list_width_40b78d(
+          subobject(object, 0x0cU), nullptr)) + 2U;
+  (void)dependencies.set_window_pos(
+      object_window(object), nullptr, 0, 0,
+      std::bit_cast<std::int32_t>(width),
+      std::bit_cast<std::int32_t>(height), 6U);
+}
+
+void set_window_image_4633cf(
+    void* object, void*, std::uint32_t image) noexcept {
+  store_u32(subobject(object, 0x10U), image);
+  if (load_u32(subobject(object, 0x0cU)) == 0U) return;
+  void* const window = object_window(object);
+  if (dependencies.is_window_visible(window) == 0) return;
+  (void)dependencies.invalidate_rect(window, nullptr, 1);
+  (void)dependencies.update_window(window);
+}
+
+void move_window_image_46341d(
+    void* object, void*, std::uint32_t image_list,
+    std::uint32_t image) noexcept {
+  set_window_image_list_46337d(object, nullptr, image_list);
+  set_window_image_4633cf(object, nullptr, image);
 }
 
 void release_transition_object_475efa(void* object) noexcept {
