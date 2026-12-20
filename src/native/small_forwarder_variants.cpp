@@ -111,6 +111,14 @@ std::uint32_t __fastcall forward_419167(
       receiver, nullptr, first, second);
 }
 
+std::uint32_t __fastcall forward_419184(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept {
+  auto& hooks = small_forwarder_variant_dependencies();
+  (void)hooks.call_4191af(receiver, nullptr, first, 0U);
+  return hooks.call_419102(receiver, nullptr, second, third);
+}
+
 std::uint32_t __fastcall forward_41921f(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {

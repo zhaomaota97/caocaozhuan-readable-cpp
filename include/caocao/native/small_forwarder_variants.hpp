@@ -51,6 +51,13 @@ std::uint32_t __fastcall forward_419167(
     void* receiver, void* unused_edx,
     std::uint32_t first, std::uint32_t second) noexcept;
 
+// Native function 0x00419184. Call 0x004191AF with the first argument and
+// zero, then call 0x00419102 with the remaining two arguments and preserve
+// the second call's return value.
+std::uint32_t __fastcall forward_419184(
+    void* receiver, void* unused_edx, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept;
+
 // Native function 0x0041921F. Forward receiver and two stack arguments.
 std::uint32_t __fastcall forward_41921f(
     void* receiver, void* unused_edx,

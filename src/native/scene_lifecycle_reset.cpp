@@ -2,6 +2,7 @@
 
 #include <caocao/native/scene_object_table_lifecycle.hpp>
 #include <caocao/native/session_initialization.hpp>
+#include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstddef>
@@ -58,6 +59,22 @@ std::uint32_t __fastcall wait_for_scene_thread_40284f(void* object, void*) noexc
   }
   store_u32(object, 4U, 0U);
   return exit_code;
+}
+
+std::uint32_t __fastcall restore_scene_header_402805(
+    void* object, void*) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(object);
+  const auto count = forward_419184(
+      bytes + 8U, nullptr, 0U,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          bytes + 0x1cU)), 0x14U);
+  if (count == 0x14U) {
+    std::uint32_t duration = 0;
+    std::memcpy(&duration, bytes + 0x20U, sizeof(duration));
+    duration /= 0x32U;
+    std::memcpy(bytes + 0x20U, &duration, sizeof(duration));
+  }
+  return count == 0x14U ? 1U : 0U;
 }
 
 void __fastcall reset_scene_lifecycle_4025ae(

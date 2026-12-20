@@ -25,6 +25,12 @@ void reset_scene_lifecycle_reset_dependencies() noexcept;
 std::uint32_t __fastcall wait_for_scene_thread_40284f(
     void* object, void* unused_edx) noexcept;
 
+// Native function 0x00402805. Read the 0x14-byte scene header through
+// 0x00419184 and divide the wrapped duration field at +0x20 by 50 when the
+// exact header byte count is returned.
+std::uint32_t __fastcall restore_scene_header_402805(
+    void* object, void* unused_edx) noexcept;
+
 // Native function 0x004025AE. Optionally wait for the owned thread, clear the
 // two five-dword ranges and state fields, release the nested object table,
 // close the owned handle and reset both cached positions to -1000.

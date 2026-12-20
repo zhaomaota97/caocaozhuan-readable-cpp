@@ -1480,6 +1480,17 @@ if(BUILD_TESTING)
     tests/support/scene_lifecycle_reset_probe.cpp)
   target_link_libraries(scene_lifecycle_reset_probe PRIVATE caocao_core)
 
+  add_executable(scene_header_restore_test
+    tests/scene_header_restore_test.cpp)
+  target_link_libraries(scene_header_restore_test PRIVATE caocao_core)
+  target_compile_definitions(scene_header_restore_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME scene_header_restore COMMAND scene_header_restore_test)
+
+  add_executable(scene_header_restore_probe
+    tests/support/scene_header_restore_probe.cpp)
+  target_link_libraries(scene_header_restore_probe PRIVATE caocao_core)
+
   add_executable(startup_object_destruction_test
     tests/startup_object_destruction_test.cpp)
   target_link_libraries(startup_object_destruction_test PRIVATE caocao_core)

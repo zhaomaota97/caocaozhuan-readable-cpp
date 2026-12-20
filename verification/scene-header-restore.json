@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-header-restore",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "d5734a089ebacf3ac77a69535d48e06adaf3ae74272371575cdf782ff05200a7",
+  "vectorCount": 8,
+  "outputSha256": "58191d23683b1207f0806337891c77d8dd52bcfc82356e31fa56770862ae04ff",
+  "functions": [
+    "0x00419184",
+    "0x00402805"
+  ]
+}

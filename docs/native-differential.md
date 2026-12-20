@@ -2941,3 +2941,22 @@ python tools\run_scene_lifecycle_reset_differential.py `
 
 The suite passes all nine snapshots with output SHA-256
 `db677fb5655c2aad47c7b0c880110209d5eac89c19e3c7800a96beb9797c218d`.
+
+The scene header restore suite executes the original `0x00419184` and
+`0x00402805` bodies while replacing only the seek and read dependencies. Eight
+vectors compare the complete `0x40`-byte receiver, return value and ordered
+dependency trace. Coverage includes zero, patterned and maximum seek values,
+read-return preservation, short, exact and long reads, unsigned division of zero,
+remainder and maximum wrapped durations by `50`, and preservation of the header
+and duration on every non-exact read:
+
+```powershell
+python tools\run_scene_header_restore_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_header_restore_probe.exe `
+  --output verification\scene-header-restore.json
+```
+
+The suite passes all eight snapshots with output SHA-256
+`58191d23683b1207f0806337891c77d8dd52bcfc82356e31fa56770862ae04ff`.

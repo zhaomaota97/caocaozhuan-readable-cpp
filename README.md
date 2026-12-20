@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred ninety-eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,337
+One thousand seven hundred six of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,329
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -1388,3 +1388,11 @@ Coverage includes null and active thread waiting, message pumping, the 50 ms
 poll interval, nested table destruction, owned-handle release, state exchange,
 all cleared ranges and the restored `-1000` position pair. Output SHA-256 is
 `db677fb5655c2aad47c7b0c880110209d5eac89c19e3c7800a96beb9797c218d`.
+
+The scene header restore path `0x00419184` and `0x00402805` is
+differential-verified with eight native snapshots. Coverage includes zero,
+patterned and maximum seek arguments, preservation of the read return value,
+short and long reads, an exact `0x14` byte count, zero and maximum wrapped
+durations, unsigned division by `50` and non-exact-length field preservation.
+Output SHA-256 is
+`58191d23683b1207f0806337891c77d8dd52bcfc82356e31fa56770862ae04ff`.
