@@ -181,8 +181,8 @@ instead of a residual native call at the wrapper entry.
 result and then clears both the dialog and control handles.
 `0x00463691` preserves the size-sync early return, base-first left-click
 record probing with direct-sound index zero, command repaint order and the
-vtable `+0x04` fallback. Its command branch currently calls the explicit native
-repaint boundary `0x0047257E`, which remains to be translated.
+vtable `+0x04` fallback. Its command branch now calls the verified readable
+repaint routine `0x0047257E`.
 `0x0046305A` now maps the full 32-bit visibility selector to the native hide or
 show command without assuming a Boolean parameter.
 One hundred fifteen snapshots compare all state writes, message
@@ -631,10 +631,11 @@ old index, advanced surface count, selected slot, all sixteen width and window
 array entries, both child-call arguments and their exact order. The flag matrix
 verifies the native `0 -> 0x8000` and non-zero `-> 1` mapping.
 
-The window-state suite adds six snapshots for `0x0047C0E9`. It replaces
-`IsWindowVisible`, `ShowWindow` and `SendMessageA` with ordered callbacks and
-checks the three-window visibility gate, hide operations and the exact native
-popup-close message and command identifier.
+The window-state suite adds nine snapshots for `0x0047C0E9` and `0x0047257E`.
+It replaces the visibility, show, send, invalidate and update APIs with ordered
+callbacks and checks all hidden and visible combinations, the exact popup-close
+command, and the repaint routine's four-window game-window sequence, null-handle
+behavior and ignored high-bit update result.
 
 The cursor-position suite adds four snapshots for `0x004261DD`. It verifies the
 active-window client-point refresh, inactive-window saved-point branch,

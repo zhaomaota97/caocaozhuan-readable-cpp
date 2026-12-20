@@ -28,6 +28,8 @@ using ClientToScreenEntry = std::int32_t(__stdcall*)(
     void* window, void* point) noexcept;
 using GetWindowRectangleEntry = std::int32_t(__stdcall*)(
     void* window, void* rectangle) noexcept;
+using InvalidateRectEntry = std::int32_t(__stdcall*)(
+    void* window, const void* rectangle, std::int32_t erase) noexcept;
 
 struct NativeWindowPoint {
   std::int32_t x;
@@ -74,6 +76,8 @@ void set_set_window_text_entry(SetWindowTextEntry entry) noexcept;
 SetWindowTextEntry get_set_window_text_entry() noexcept;
 void set_repaint_window_entry(RepaintWindowEntry entry) noexcept;
 RepaintWindowEntry get_repaint_window_entry() noexcept;
+void set_window_state_invalidate_rect_entry(InvalidateRectEntry entry) noexcept;
+InvalidateRectEntry get_window_state_invalidate_rect_entry() noexcept;
 void set_get_active_window_entry(GetActiveWindowEntry entry) noexcept;
 GetActiveWindowEntry get_get_active_window_entry() noexcept;
 void set_get_cursor_position_entry(GetCursorPositionEntry entry) noexcept;
@@ -90,6 +94,10 @@ CursorPositionEntry get_cursor_position_entry_4261dd() noexcept;
 void set_auxiliary_window_handle_4b5fdc(std::uintptr_t handle) noexcept;
 void set_popup_window_handle_4b5fd8(std::uintptr_t handle) noexcept;
 void set_secondary_window_handle_4b7508(std::uintptr_t handle) noexcept;
+void set_repaint_window_handle_4b6014(std::uintptr_t handle) noexcept;
+std::uintptr_t repaint_window_handle_4b6014() noexcept;
+void set_repaint_window_handle_4b6018(std::uintptr_t handle) noexcept;
+std::uintptr_t repaint_window_handle_4b6018() noexcept;
 void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept;
 std::uintptr_t game_window_handle_4b6a68() noexcept;
 void set_program_instance_handle_4b6a60(std::uintptr_t handle) noexcept;
@@ -97,6 +105,11 @@ std::uintptr_t program_instance_handle_4b6a60() noexcept;
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept;
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept;
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept;
+
+// Native function 0x0047257E. Invalidate and update the supplied window. When
+// it is the game window, also invalidate and update fixed windows 0x004B6014,
+// 0x004B6018 and 0x004B5FDC in that exact order, including null handles.
+void repaint_window_47257e(void* window) noexcept;
 
 void hide_auxiliary_windows_47c0e9() noexcept;
 NativeWindowPoint* cursor_position_4261dd(

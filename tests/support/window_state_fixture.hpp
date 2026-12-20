@@ -17,12 +17,19 @@ using namespace caocao::native;
 
 struct Vector {
   std::string name;
+  std::uint32_t function = 0;
+  std::uint32_t target = 0;
+  std::uint32_t repaint_4b6014 = 0;
+  std::uint32_t repaint_4b6018 = 0;
+  std::uint32_t game_4b6a68 = 0;
   std::uint32_t auxiliary_4b5fdc = 0;
   std::uint32_t popup_4b5fd8 = 0;
   std::uint32_t secondary_4b7508 = 0;
   std::int32_t auxiliary_visible = 0;
   std::int32_t popup_visible = 0;
   std::int32_t secondary_visible = 0;
+  std::int32_t invalidate_result = 0;
+  std::int32_t update_result = 0;
 };
 
 inline std::vector<Vector> load_vectors(const std::string& path) {
@@ -38,13 +45,19 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::uint32_t auxiliary_visible = 0;
     std::uint32_t popup_visible = 0;
     std::uint32_t secondary_visible = 0;
-    row >> vector.name >> std::hex >> vector.auxiliary_4b5fdc >>
-        vector.popup_4b5fd8 >> vector.secondary_4b7508 >>
-        auxiliary_visible >> popup_visible >> secondary_visible;
+    std::uint32_t invalidate_result = 0;
+    std::uint32_t update_result = 0;
+    row >> vector.name >> std::hex >> vector.function >> vector.target >>
+        vector.repaint_4b6014 >> vector.repaint_4b6018 >> vector.game_4b6a68 >>
+        vector.auxiliary_4b5fdc >> vector.popup_4b5fd8 >>
+        vector.secondary_4b7508 >> auxiliary_visible >> popup_visible >>
+        secondary_visible >> invalidate_result >> update_result;
     if (!row) throw std::runtime_error("malformed vector: " + line);
     vector.auxiliary_visible = std::bit_cast<std::int32_t>(auxiliary_visible);
     vector.popup_visible = std::bit_cast<std::int32_t>(popup_visible);
     vector.secondary_visible = std::bit_cast<std::int32_t>(secondary_visible);
+    vector.invalidate_result = std::bit_cast<std::int32_t>(invalidate_result);
+    vector.update_result = std::bit_cast<std::int32_t>(update_result);
     vectors.push_back(std::move(vector));
   }
   if (vectors.empty()) throw std::runtime_error("vector file is empty");
@@ -98,10 +111,30 @@ inline std::intptr_t __stdcall send(void* window, std::uint32_t message,
   return 0;
 }
 
+inline std::int32_t __stdcall invalidate(
+    void* window, const void* rectangle, std::int32_t erase) noexcept {
+  events += "inv:" + hex8(pointer_word(window)) + ':' +
+            hex8(pointer_word(rectangle) == 0U ? 0U
+                                               : pointer_word(rectangle)) +
+            ':' + hex8(static_cast<std::uint32_t>(erase)) + ':' +
+            hex8(static_cast<std::uint32_t>(active_vector->invalidate_result)) +
+            '/';
+  return active_vector->invalidate_result;
+}
+
+inline std::int32_t __stdcall update(void* window) noexcept {
+  events += "upd:" + hex8(pointer_word(window)) + ':' +
+            hex8(static_cast<std::uint32_t>(active_vector->update_result)) +
+            '/';
+  return active_vector->update_result;
+}
+
 inline void install_callbacks() noexcept {
   set_is_window_visible_entry(&is_visible);
   set_show_window_entry(&show);
   set_send_message_entry(&send);
+  set_window_state_invalidate_rect_entry(&invalidate);
+  set_repaint_window_entry(&update);
 }
 
 }  // namespace detail
@@ -113,15 +146,32 @@ inline std::string run(const Vector& vector) {
   set_auxiliary_window_handle_4b5fdc(vector.auxiliary_4b5fdc);
   set_popup_window_handle_4b5fd8(vector.popup_4b5fd8);
   set_secondary_window_handle_4b7508(vector.secondary_4b7508);
-  hide_auxiliary_windows_47c0e9();
+  set_repaint_window_handle_4b6014(vector.repaint_4b6014);
+  set_repaint_window_handle_4b6018(vector.repaint_4b6018);
+  set_game_window_handle_4b6a68(vector.game_4b6a68);
+  if (vector.function == 0x47c0e9U) {
+    hide_auxiliary_windows_47c0e9();
+  } else if (vector.function == 0x47257eU) {
+    repaint_window_47257e(reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(vector.target)));
+  } else {
+    throw std::runtime_error("unknown window-state function");
+  }
   const auto state = auxiliary_window_snapshot();
   std::ostringstream output;
-  output << "name=" << vector.name << " aux1="
+  output << "name=" << vector.name << " function=" << hex8(vector.function)
+         << " target=" << hex8(vector.target) << " aux1="
          << hex8(static_cast<std::uint32_t>(state.auxiliary_window_4b5fdc))
          << " popup="
          << hex8(static_cast<std::uint32_t>(state.popup_window_4b5fd8))
          << " secondary="
          << hex8(static_cast<std::uint32_t>(state.secondary_window_4b7508))
+         << " repaint1=" << hex8(static_cast<std::uint32_t>(
+                repaint_window_handle_4b6014()))
+         << " repaint2=" << hex8(static_cast<std::uint32_t>(
+                repaint_window_handle_4b6018()))
+         << " game=" << hex8(static_cast<std::uint32_t>(
+                game_window_handle_4b6a68()))
          << " events=" << detail::events;
   return output.str();
 }

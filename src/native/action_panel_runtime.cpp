@@ -3,6 +3,7 @@
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/window_control_helpers.hpp>
+#include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -287,9 +288,8 @@ std::int32_t __stdcall default_destroy_window(void* window) noexcept {
 
 void __cdecl default_repaint_action_window(
     void* window, std::uint32_t context) noexcept {
-  using Entry = void (__cdecl*)(void*, std::uint32_t) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0047257EU))(
-      window, context);
+  (void)context;
+  repaint_window_47257e(window);
 }
 
 void __fastcall default_play_action_direct_sound(

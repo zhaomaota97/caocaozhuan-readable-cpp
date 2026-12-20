@@ -642,10 +642,12 @@ python tools\run_renderer_registration_differential.py `
   --output verification\renderer-registration.json
 ```
 
-The window-state suite isolates `0x0047C0E9` with six vectors. It replaces
-`IsWindowVisible`, `ShowWindow` and `SendMessageA` with ordered callbacks and
-compares all three handle globals and every event, including the native popup
-command and its non-zero visible result being treated as true:
+The window-state suite isolates `0x0047C0E9` and `0x0047257E` with nine vectors.
+It replaces `IsWindowVisible`, `ShowWindow`, `SendMessageA`, `InvalidateRect`
+and `UpdateWindow` with ordered callbacks and compares all fixed handle globals
+and every event. It covers the native popup command and non-zero visibility,
+plus the repaint routine's direct branch, game-window four-window sequence,
+null-associated-window calls and ignored high-bit update result:
 
 ```powershell
 python tools\run_window_state_differential.py `
@@ -654,6 +656,9 @@ python tools\run_window_state_differential.py `
   --cxx-probe build-win32\Release\window_state_probe.exe `
   --output verification\window-state.json
 ```
+
+The suite passes all nine snapshots with output SHA-256
+`4aa990051e05f5a643384c3637afd92aa249957f94ed4ebb8908c1edd84b5ae3`.
 
 The cursor-position suite isolates `0x004261DD` with four vectors. It replaces
 `GetActiveWindow`, `GetCursorPos` and `ScreenToClient`, calls the original
@@ -2524,8 +2529,8 @@ ignores the Win32 result and clears the dialog and control handles.
 `0x00463691` covers the positive-height size synchronization and no-op path,
 the base-first left-click scan across zero, missing and matching 20-byte action
 records, direct-sound index zero on the first match, command repaint order and
-unhandled fallback. Its repaint dependency is the explicit native boundary
-`0x0047257E`, which is still untranslated.
+unhandled fallback. Its repaint dependency now uses the separately verified
+readable routine `0x0047257E`.
 `0x0046305A` preserves the full-dword zero/nonzero visibility mapping to
 commands zero and five. One hundred fifteen snapshots
 compare every state write, message field, vtable call, capture operation and

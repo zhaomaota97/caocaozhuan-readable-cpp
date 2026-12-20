@@ -1,6 +1,7 @@
 #include <caocao/native/action_panel_message.hpp>
 
 #include <caocao/native/action_panel_runtime.hpp>
+#include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstddef>
@@ -78,8 +79,7 @@ void __cdecl default_activate_window(void* window) noexcept {
 }
 
 void __cdecl default_refresh_window(void* window) noexcept {
-  using Entry = void (__cdecl*)(void*) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0047257EU))(window);
+  repaint_window_47257e(window);
 }
 
 void __cdecl default_draw_control_135(

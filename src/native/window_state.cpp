@@ -15,6 +15,8 @@ namespace {
 std::uintptr_t auxiliary_window_4b5fdc = 0;
 std::uintptr_t popup_window_4b5fd8 = 0;
 std::uintptr_t secondary_window_4b7508 = 0;
+std::uintptr_t repaint_window_4b6014 = 0;
+std::uintptr_t repaint_window_4b6018 = 0;
 std::uintptr_t game_window_4b6a68 = 0;
 std::uintptr_t program_instance_4b6a60 = 0;
 std::array<std::uint8_t, 0x28> cursor_tracker_497fb0{};
@@ -96,6 +98,12 @@ std::int32_t __stdcall system_get_window_rectangle(
                          static_cast<RECT*>(rectangle));
 }
 
+std::int32_t __stdcall system_invalidate_rect(
+    void* window, const void* rectangle, std::int32_t erase) noexcept {
+  return ::InvalidateRect(static_cast<HWND>(window),
+                          static_cast<const RECT*>(rectangle), erase);
+}
+
 IsWindowVisibleEntry is_window_visible_entry = &system_is_window_visible;
 ShowWindowEntry show_window_entry = &system_show_window;
 IsIconicEntry is_iconic_entry = &system_is_iconic;
@@ -106,6 +114,7 @@ SetWindowLongEntry set_window_long_entry = &system_set_window_long;
 AdjustWindowRectEntry adjust_window_rect_entry = &system_adjust_window_rect;
 SetWindowTextEntry set_window_text_entry = &system_set_window_text;
 RepaintWindowEntry repaint_window_entry = &system_repaint_window;
+InvalidateRectEntry invalidate_rect_entry = &system_invalidate_rect;
 GetActiveWindowEntry get_active_window_entry = &system_get_active_window;
 GetCursorPositionEntry get_cursor_position_entry = &system_get_cursor_position;
 ScreenToClientEntry screen_to_client_entry = &system_screen_to_client;
@@ -196,6 +205,14 @@ RepaintWindowEntry get_repaint_window_entry() noexcept {
   return repaint_window_entry;
 }
 
+void set_window_state_invalidate_rect_entry(InvalidateRectEntry entry) noexcept {
+  invalidate_rect_entry = entry;
+}
+
+InvalidateRectEntry get_window_state_invalidate_rect_entry() noexcept {
+  return invalidate_rect_entry;
+}
+
 void set_get_active_window_entry(GetActiveWindowEntry entry) noexcept {
   get_active_window_entry = entry;
 }
@@ -256,6 +273,22 @@ void set_secondary_window_handle_4b7508(std::uintptr_t handle) noexcept {
   secondary_window_4b7508 = handle;
 }
 
+void set_repaint_window_handle_4b6014(std::uintptr_t handle) noexcept {
+  repaint_window_4b6014 = handle;
+}
+
+std::uintptr_t repaint_window_handle_4b6014() noexcept {
+  return repaint_window_4b6014;
+}
+
+void set_repaint_window_handle_4b6018(std::uintptr_t handle) noexcept {
+  repaint_window_4b6018 = handle;
+}
+
+std::uintptr_t repaint_window_handle_4b6018() noexcept {
+  return repaint_window_4b6018;
+}
+
 void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept {
   game_window_4b6a68 = handle;
 }
@@ -283,6 +316,24 @@ CursorTrackerSnapshot cursor_tracker_snapshot() noexcept {
 
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept {
   cursor_tracker_497fb0 = state.bytes_497fb0;
+}
+
+void repaint_window_47257e(void* window) noexcept {
+  (void)invalidate_rect_entry(window, nullptr, 1);
+  (void)repaint_window_entry(window);
+  if (window != reinterpret_cast<void*>(game_window_4b6a68)) return;
+
+  auto* const first = reinterpret_cast<void*>(repaint_window_4b6014);
+  (void)invalidate_rect_entry(first, nullptr, 1);
+  (void)repaint_window_entry(first);
+
+  auto* const second = reinterpret_cast<void*>(repaint_window_4b6018);
+  (void)invalidate_rect_entry(second, nullptr, 1);
+  (void)repaint_window_entry(second);
+
+  auto* const auxiliary = reinterpret_cast<void*>(auxiliary_window_4b5fdc);
+  (void)invalidate_rect_entry(auxiliary, nullptr, 1);
+  (void)repaint_window_entry(auxiliary);
 }
 
 void hide_auxiliary_windows_47c0e9() noexcept {

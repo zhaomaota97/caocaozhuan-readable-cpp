@@ -26,7 +26,10 @@ int main() {
 
     const auto hidden = find("all-hidden");
     if (hidden == vectors.end() || !has(run(*hidden),
-        "aux1=11111111 popup=22222222 secondary=33333333 events="))
+        "aux1=11111111 popup=22222222 secondary=33333333") ||
+        !has(run(*hidden),
+             "visible:11111111:00000000/visible:22222222:00000000/"
+             "visible:33333333:00000000/"))
       return 10;
 
     const auto auxiliary = find("auxiliary-only");
@@ -59,6 +62,37 @@ int main() {
         "send:52525252:00000111:00009cbd:00000000/"
         "visible:63636363:80000000/show:63636363:00000000/"))
       return 15;
+
+    const auto repaint_other = find("repaint-other-target");
+    if (repaint_other == vectors.end() || !has(run(*repaint_other),
+        "inv:11111111:00000000:00000001:00000001/"
+        "upd:11111111:80000000/") ||
+        has(run(*repaint_other), "inv:55555555:"))
+      return 16;
+
+    const auto repaint_game = find("repaint-game-target");
+    if (repaint_game == vectors.end() || !has(run(*repaint_game),
+        "inv:44444444:00000000:00000001:00000001/"
+        "upd:44444444:00000001/"
+        "inv:55555555:00000000:00000001:00000001/"
+        "upd:55555555:00000001/"
+        "inv:66666666:00000000:00000001:00000001/"
+        "upd:66666666:00000001/"
+        "inv:77777777:00000000:00000001:00000001/"
+        "upd:77777777:00000001/"))
+      return 17;
+
+    const auto repaint_null = find("repaint-game-null-associates");
+    if (repaint_null == vectors.end() || !has(run(*repaint_null),
+        "inv:44444444:00000000:00000001:00000000/"
+        "upd:44444444:00000001/"
+        "inv:00000000:00000000:00000001:00000000/"
+        "upd:00000000:00000001/"
+        "inv:00000000:00000000:00000001:00000000/"
+        "upd:00000000:00000001/"
+        "inv:00000000:00000000:00000001:00000000/"
+        "upd:00000000:00000001/"))
+      return 18;
   } catch (const std::exception&) {
     return 40;
   }

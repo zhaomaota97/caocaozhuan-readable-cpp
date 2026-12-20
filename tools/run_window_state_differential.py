@@ -100,7 +100,23 @@ const sendMessageReplacement = new NativeCallback(
       return ptr(0);
     }, 'pointer', ['pointer', 'uint', 'pointer', 'pointer'], 'stdcall');
 
-keepAlive.push(isVisibleReplacement, showReplacement, sendMessageReplacement);
+const invalidateRectReplacement = new NativeCallback(
+    (window, rectangle, erase) => {
+      events += 'inv:' + hex8(window.toUInt32()) + ':' +
+                hex8(rectangle.isNull() ? 0 : rectangle.toUInt32()) + ':' +
+                hex8(erase >>> 0) + ':' +
+                hex8(currentVector.invalidateResult) + '/';
+      return currentVector.invalidateResult | 0;
+    }, 'int', ['pointer', 'pointer', 'int'], 'stdcall');
+
+const updateWindowReplacement = new NativeCallback(window => {
+  events += 'upd:' + hex8(window.toUInt32()) + ':' +
+            hex8(currentVector.updateResult) + '/';
+  return currentVector.updateResult | 0;
+}, 'int', ['pointer'], 'stdcall');
+
+keepAlive.push(isVisibleReplacement, showReplacement, sendMessageReplacement,
+               invalidateRectReplacement, updateWindowReplacement);
 
 function replaceIat(name, replacement) {
   const slot = moduleBase.add(iat[name]);
@@ -112,10 +128,14 @@ muteNativeAudioImports();
 replaceIat('IsWindowVisible', isVisibleReplacement);
 replaceIat('ShowWindow', showReplacement);
 replaceIat('SendMessageA', sendMessageReplacement);
+replaceIat('InvalidateRect', invalidateRectReplacement);
+replaceIat('UpdateWindow', updateWindowReplacement);
 
 const hideAuxiliaryWindows = new NativeFunction(
     address(0x47c0e9), 'void', [], 'mscdecl');
-keepAlive.push(hideAuxiliaryWindows);
+const repaintWindow = new NativeFunction(
+    address(0x47257e), 'void', ['pointer'], 'mscdecl');
+keepAlive.push(hideAuxiliaryWindows, repaintWindow);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -123,10 +143,24 @@ function snapshot(vector) {
   setWord(0x4b5fdc, vector.aux1);
   setWord(0x4b5fd8, vector.popup);
   setWord(0x4b7508, vector.secondary);
-  hideAuxiliaryWindows();
-  return 'name=' + vector.name + ' aux1=' + hex8(readWord(0x4b5fdc)) +
+  setWord(0x4b6014, vector.repaint1);
+  setWord(0x4b6018, vector.repaint2);
+  setWord(0x4b6a68, vector.game);
+  if (vector.function === 0x47c0e9) {
+    hideAuxiliaryWindows();
+  } else if (vector.function === 0x47257e) {
+    repaintWindow(ptr(vector.target));
+  } else {
+    throw new Error('unknown window-state function');
+  }
+  return 'name=' + vector.name + ' function=' + hex8(vector.function) +
+      ' target=' + hex8(vector.target) +
+      ' aux1=' + hex8(readWord(0x4b5fdc)) +
       ' popup=' + hex8(readWord(0x4b5fd8)) +
       ' secondary=' + hex8(readWord(0x4b7508)) +
+      ' repaint1=' + hex8(readWord(0x4b6014)) +
+      ' repaint2=' + hex8(readWord(0x4b6018)) +
+      ' game=' + hex8(readWord(0x4b6a68)) +
       ' events=' + events;
 }
 
@@ -146,12 +180,19 @@ def load_vectors(path):
         for row in csv.DictReader(stream, delimiter='\t'):
             rows.append({
                 'name': row['case'],
+                'function': parse_hex(row['function']),
+                'target': parse_hex(row['target']),
+                'repaint1': parse_hex(row['repaint_4b6014']),
+                'repaint2': parse_hex(row['repaint_4b6018']),
+                'game': parse_hex(row['game_4b6a68']),
                 'aux1': parse_hex(row['aux1']),
                 'popup': parse_hex(row['popup']),
                 'secondary': parse_hex(row['secondary']),
                 'aux1Visible': parse_hex(row['aux1_visible']),
                 'popupVisible': parse_hex(row['popup_visible']),
                 'secondaryVisible': parse_hex(row['secondary_visible']),
+                'invalidateResult': parse_hex(row['invalidate_result']),
+                'updateResult': parse_hex(row['update_result']),
             })
     if not rows:
         raise ValueError('differential vector file is empty')
@@ -203,7 +244,8 @@ def run_native(vectors, executable, working_directory):
             payloads.append(payload)
             finished.set()
 
-    import_names = ('IsWindowVisible', 'ShowWindow', 'SendMessageA')
+    import_names = ('IsWindowVisible', 'ShowWindow', 'SendMessageA',
+                    'InvalidateRect', 'UpdateWindow')
     iat = {name: find_import_iat(executable, name) for name in import_names}
     source = (FRIDA_SOURCE
               .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -282,7 +324,9 @@ def main():
             'cxxProbeSha256': sha256(probe),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0047C0E9'],
+            'functions': sorted(
+                '0x%08X' % function
+                for function in {vector['function'] for vector in vectors}),
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} window state snapshots match')
     print('output sha256: ' + output_digest)
