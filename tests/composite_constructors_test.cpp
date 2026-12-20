@@ -6,7 +6,7 @@ int main() {
   using namespace composite_constructors_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/composite_constructors.tsv");
-  if (vectors.size() != 24U) return 10;
+  if (vectors.size() != 28U) return 10;
   for (const auto& vector : vectors) {
     const auto row = run(vector);
     if (vector.operation != 0x00472B80U &&
@@ -15,6 +15,7 @@ int main() {
         vector.operation != 0x00472600U &&
         vector.operation != 0x004726D0U &&
         vector.operation != 0x00472750U &&
+        vector.operation != 0x004729C0U &&
         row.find(" result=object object=") == std::string::npos) {
       return 11;
     }
@@ -59,6 +60,11 @@ int main() {
         row.find(" events=cleanup=00000000;free=00000000;") ==
             std::string::npos) {
       return 19;
+    }
+    if (vector.operation == 0x004729C0U &&
+        row.find(" events=small=00002028;base=00000000;") ==
+            std::string::npos) {
+      return 20;
     }
   }
   return 0;

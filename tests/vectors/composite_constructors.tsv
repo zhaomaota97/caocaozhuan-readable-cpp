@@ -23,3 +23,7 @@ nested-subobjects-zero	0x00472750	00
 nested-subobjects-pattern	0x00472750	pattern
 draw-state-cleanup-zero	0x00473110	00	0
 draw-state-cleanup-free-pattern	0x00473110	pattern	1
+nested-window-zero	0x004728C0	00
+nested-window-pattern	0x004728C0	pattern
+window-base-destroy-zero	0x004729C0	00
+window-base-destroy-pattern	0x004729C0	pattern

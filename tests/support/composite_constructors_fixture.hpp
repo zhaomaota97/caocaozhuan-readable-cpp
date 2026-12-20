@@ -4,6 +4,7 @@
 #include <caocao/native/draw_state_wrappers.hpp>
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/small_passthrough_wrappers.hpp>
 
 #include <array>
 #include <cstddef>
@@ -87,6 +88,12 @@ inline void __fastcall trace_windows(void* object) noexcept {
 
 inline void __fastcall trace_vtable(void* object) noexcept {
   context().trace += "base=" + hex32(offset_of(object)) + ";";
+}
+
+inline std::uint32_t __fastcall trace_base(
+    void* object, void*) noexcept {
+  context().trace += "base=" + hex32(offset_of(object)) + ";";
+  return 0;
 }
 
 inline std::uint32_t __fastcall trace_cleanup(
@@ -213,6 +220,23 @@ inline std::string run(const Vector& vector) {
       lifecycle.free_heap_block_481020 = previous_free;
       break;
     }
+    case 0x004728C0U:
+      returned = caocao::native::construct_nested_window_4728c0(
+          object.data(), nullptr);
+      break;
+    case 0x004729C0U: {
+      auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
+      auto& passthrough =
+          caocao::native::small_passthrough_wrapper_dependencies();
+      const auto previous_subobject = lifecycle.destroy_subobject_40e1f0;
+      const auto previous_base = passthrough.call_40e460;
+      lifecycle.destroy_subobject_40e1f0 = &trace_subobject;
+      passthrough.call_40e460 = &trace_base;
+      caocao::native::destroy_window_base_4729c0(object.data(), nullptr);
+      lifecycle.destroy_subobject_40e1f0 = previous_subobject;
+      passthrough.call_40e460 = previous_base;
+      break;
+    }
     default:
       current.object = nullptr;
       return {};
@@ -224,7 +248,8 @@ inline std::string run(const Vector& vector) {
                              vector.operation == 0x004726A0U ||
                              vector.operation == 0x00472600U ||
                              vector.operation == 0x004726D0U ||
-                             vector.operation == 0x00472750U;
+                             vector.operation == 0x00472750U ||
+                             vector.operation == 0x004729C0U;
   const auto row = "name=" + vector.name + " count=" + hex32(count) +
          " result=" + (is_destructor ? "void" :
                        (returned == object.data() ? "object" : "other")) +

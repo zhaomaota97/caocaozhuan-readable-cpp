@@ -164,4 +164,20 @@ void* __fastcall destroy_draw_state_473110(
   return object;
 }
 
+void* __fastcall construct_nested_window_4728c0(
+    void* object, void*) noexcept {
+  (void)initialize_text_base_object_40e210(offset_pointer(object, 0x0cU));
+  (void)initialize_text_layout_object_472940(offset_pointer(object, 0x6a0U));
+  (void)initialize_text_object_40e290(offset_pointer(object, 0x778U));
+  store_u32(object, 0x00U, 0U);
+  static_cast<std::uint8_t*>(object)[0x08U] = 0U;
+  return object;
+}
+
+void __fastcall destroy_window_base_4729c0(void* object, void*) noexcept {
+  native_object_lifecycle_dependencies().destroy_subobject_40e1f0(
+      offset_pointer(object, 0x2028U));
+  (void)destroy_40df90(object, nullptr);
+}
+
 }  // namespace caocao::native

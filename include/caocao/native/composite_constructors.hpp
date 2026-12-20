@@ -67,4 +67,15 @@ void __fastcall destroy_nested_subobjects_472750(
 void* __fastcall destroy_draw_state_473110(
     void* object, void* unused_edx, std::uint32_t flags) noexcept;
 
+// Native function 0x004728C0. Construct the text-base object at +0xC, the
+// text-layout object at +0x6A0 and the text object at +0x778, then clear the
+// receiver dword and byte +8.
+void* __fastcall construct_nested_window_4728c0(
+    void* object, void* unused_edx) noexcept;
+
+// Native function 0x004729C0. Destroy the window-image object at +0x2028,
+// then the text-window base object at offset zero.
+void __fastcall destroy_window_base_4729c0(
+    void* object, void* unused_edx) noexcept;
+
 }  // namespace caocao::native
