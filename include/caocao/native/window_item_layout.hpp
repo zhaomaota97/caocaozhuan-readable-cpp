@@ -26,6 +26,20 @@ using WindowLayoutResourceEntry = std::uint32_t (__cdecl*)(
     std::uint32_t identifier) noexcept;
 using WindowLayoutMeasureItemEntry = NativeLayoutSize* (__fastcall*)(
     void* receiver, void* unused_edx, NativeLayoutSize* size) noexcept;
+using WindowLayoutDialogItemEntry = void* (__stdcall*)(
+    void* parent, std::int32_t identifier) noexcept;
+using WindowLayoutInstallTrackerEntry = void (__fastcall*)(
+    void* holder, void* unused_edx, void* window) noexcept;
+using WindowLayoutRecordByteEntry = std::uint32_t (__fastcall*)(
+    void* record, void* unused_edx) noexcept;
+using WindowLayoutReadU32Entry = std::uint32_t (__fastcall*)(
+    void* object, void* unused_edx) noexcept;
+using WindowLayoutMoveImageEntry = void (__fastcall*)(
+    void* object, void* unused_edx, std::uint32_t image_list,
+    std::uint32_t image) noexcept;
+using WindowLayoutPopulatePanelEntry = void (__fastcall*)(
+    void* record, void* unused_edx, void* parent, std::uint32_t index,
+    std::uint32_t offset_28, std::uint32_t offset_29) noexcept;
 
 struct WindowItemLayoutDependencies {
   WindowLayoutIsWindowEntry is_window;
@@ -34,6 +48,12 @@ struct WindowItemLayoutDependencies {
   WindowLayoutSetPositionEntry set_window_position;
   WindowLayoutResourceEntry query_resource;
   WindowLayoutMeasureItemEntry measure_item;
+  WindowLayoutDialogItemEntry get_dialog_item;
+  WindowLayoutInstallTrackerEntry install_window_tracker;
+  WindowLayoutRecordByteEntry read_record_byte;
+  WindowLayoutReadU32Entry read_global_u32;
+  WindowLayoutMoveImageEntry move_window_image;
+  WindowLayoutPopulatePanelEntry populate_panel;
 };
 
 WindowItemLayoutDependencies& window_item_layout_dependencies() noexcept;
@@ -67,5 +87,12 @@ void __fastcall set_item_activation_47024b(
 std::int32_t __fastcall align_item_rectangle_4708f1(
     void* receiver, void* unused_edx, std::int32_t mode,
     NativeLayoutRectangle* target) noexcept;
+
+// Native function 0x00470103. Resolve dialog item 0x415, install it as the
+// tracked window for receiver +0x2C, select the 0x19-byte record at receiver
+// +0x24, move image-list slot 0x00492E14 to the record byte at +0x13 and then
+// populate the product panel with the parent, full index and two byte fields.
+void __fastcall refresh_item_product_panel_470103(
+    void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

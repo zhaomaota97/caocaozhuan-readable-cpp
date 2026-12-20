@@ -173,6 +173,46 @@ inline NativeLayoutSize* __fastcall measure_item(
   return measure_item_470431(receiver, nullptr, size);
 }
 
+inline void* __stdcall get_dialog_item(
+    void* parent, std::int32_t identifier) noexcept {
+  events += "dlg_item=" + hex_signed(identifier) + ':' +
+            hex32(pointer_word(parent)) + ';';
+  return reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(active->cell_window));
+}
+
+inline void __fastcall install_window_tracker(
+    void*, void*, void* window) noexcept {
+  events += "install_tracker=" + hex32(pointer_word(window)) + ';';
+}
+
+inline std::uint32_t __fastcall read_record_byte(void* record, void*) noexcept {
+  const auto value = static_cast<std::uint32_t>(active->is_window_result);
+  events += "record_byte=" + hex32(pointer_word(record)) + ':' +
+            hex32(value & 0xffU) + ';';
+  return value;
+}
+
+inline std::uint32_t __fastcall read_global_u32(void* object, void*) noexcept {
+  const auto value = std::bit_cast<std::uint32_t>(active->set_position_result);
+  events += "global_u32=" + hex32(pointer_word(object)) + ':' +
+            hex32(value) + ';';
+  return value;
+}
+
+inline void __fastcall move_window_image(
+    void*, void*, std::uint32_t image_list, std::uint32_t image) noexcept {
+  events += "move_image=" + hex32(image_list) + ':' + hex32(image) + ';';
+}
+
+inline void __fastcall populate_panel(
+    void* record, void*, void* parent, std::uint32_t index,
+    std::uint32_t offset_28, std::uint32_t offset_29) noexcept {
+  events += "populate=" + hex32(pointer_word(record)) + ':' +
+            hex32(pointer_word(parent)) + ':' + hex32(index) + ':' +
+            hex32(offset_28) + ':' + hex32(offset_29) + ';';
+}
+
 }  // namespace detail
 
 inline std::string run(const Vector& vector) {
@@ -185,6 +225,12 @@ inline std::string run(const Vector& vector) {
   hooks.set_window_position = &detail::set_window_position;
   hooks.query_resource = &detail::query_resource;
   hooks.measure_item = &detail::measure_item;
+  hooks.get_dialog_item = &detail::get_dialog_item;
+  hooks.install_window_tracker = &detail::install_window_tracker;
+  hooks.read_record_byte = &detail::read_record_byte;
+  hooks.read_global_u32 = &detail::read_global_u32;
+  hooks.move_window_image = &detail::move_window_image;
+  hooks.populate_panel = &detail::populate_panel;
 
   std::array<std::uint8_t, 0x100> receiver{};
   receiver.fill(0xa5);
@@ -198,6 +244,9 @@ inline std::string run(const Vector& vector) {
   std::memcpy(receiver.data() + 0x10, &auxiliary, sizeof(auxiliary));
   std::memcpy(receiver.data() + 0x18, &x, sizeof(x));
   std::memcpy(receiver.data() + 0x1c, &y, sizeof(y));
+  std::memcpy(receiver.data() + 0x24, &auxiliary, sizeof(auxiliary));
+  receiver[0x28] = static_cast<std::uint8_t>(x);
+  receiver[0x29] = static_cast<std::uint8_t>(y);
 
   auto target = vector.target;
   std::int32_t result = 0;
@@ -228,6 +277,8 @@ inline std::string run(const Vector& vector) {
     result = align_item_rectangle_4708f1(
         receiver.data(), nullptr, vector.mode, &target);
     state = " rect=" + rectangle_text(target);
+  } else if (vector.operation == 0x470103U) {
+    refresh_item_product_panel_470103(receiver.data(), nullptr);
   } else {
     throw std::runtime_error("unknown item layout operation");
   }

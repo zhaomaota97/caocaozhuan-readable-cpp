@@ -79,18 +79,62 @@ const setWindowPos = new NativeCallback(
 }, 'int', ['pointer', 'pointer', 'int', 'int', 'int', 'int', 'uint'],
    'stdcall');
 
+const getDlgItem = new NativeCallback((parent, identifier) => {
+  trace += 'dlg_item=' + hex32(identifier) + ':' + pointerHex(parent) + ';';
+  return ptr(currentVector.cell_window >>> 0);
+}, 'pointer', ['pointer', 'int'], 'stdcall');
+
 const queryResource = new NativeCallback(identifier => {
   trace += 'resource=' + hex32(identifier) + ';';
   return currentVector.resource_result >>> 0;
 }, 'uint', ['uint'], 'mscdecl');
 
 keepAlive.push(isWindow, getWindowRect, getClientRect, setWindowPos,
-               queryResource);
+               getDlgItem, queryResource);
 replaceIat('IsWindow', isWindow);
 replaceIat('GetWindowRect', getWindowRect);
 replaceIat('GetClientRect', getClientRect);
 replaceIat('SetWindowPos', setWindowPos);
+replaceIat('GetDlgItem', getDlgItem);
 Interceptor.replace(address(0x41a284), queryResource);
+
+const installWindowTracker = new NativeCallback((holder, window) => {
+  trace += 'install_tracker=' + pointerHex(window) + ';';
+}, 'void', ['pointer', 'pointer'], 'thiscall');
+
+const readRecordByte = new NativeCallback(record => {
+  const value = currentVector.is_window_result >>> 0;
+  trace += 'record_byte=' + pointerHex(record) + ':' +
+      hex32(value & 0xff) + ';';
+  return value;
+}, 'uint32', ['pointer'], 'thiscall');
+
+const readGlobalU32 = new NativeCallback(object => {
+  const value = currentVector.set_position_result >>> 0;
+  trace += 'global_u32=' + pointerHex(object) + ':' + hex32(value) + ';';
+  return value;
+}, 'uint32', ['pointer'], 'thiscall');
+
+const moveWindowImage = new NativeCallback(
+    (object, imageList, image) => {
+  trace += 'move_image=' + hex32(imageList) + ':' + hex32(image) + ';';
+}, 'void', ['pointer', 'uint32', 'uint32'], 'thiscall');
+
+const populatePanel = new NativeCallback(
+    (record, parent, index, offset28, offset29) => {
+  trace += 'populate=' + pointerHex(record) + ':' + pointerHex(parent) + ':' +
+      hex32(index) + ':' + hex32(offset28 & 0xff) + ':' +
+      hex32(offset29 & 0xff) + ';';
+}, 'void',
+   ['pointer', 'pointer', 'uint32', 'uint32', 'uint32'], 'thiscall');
+
+keepAlive.push(installWindowTracker, readRecordByte, readGlobalU32,
+               moveWindowImage, populatePanel);
+Interceptor.replace(address(0x46280a), installWindowTracker);
+Interceptor.replace(address(0x472c70), readRecordByte);
+Interceptor.replace(address(0x45f670), readGlobalU32);
+Interceptor.replace(address(0x46341d), moveWindowImage);
+Interceptor.replace(address(0x40c843), populatePanel);
 
 Interceptor.attach(address(0x470431), {
   onEnter() {
@@ -128,6 +172,7 @@ const moveItem = makeWrapper(0x4703f5, 2, 8);
 const measureItem = makeWrapper(0x470431, 1, 4, 'pointer');
 const alignItem = makeWrapper(0x4708f1, 2, 8);
 const setActivation = makeWrapper(0x47024b, 1, 4);
+const populateItem = makeWrapper(0x470103, 0, 0);
 const itemVisible = new NativeFunction(
     address(0x470664), 'uint32', ['pointer'], 'fastcall');
 keepAlive.push(itemVisible);
@@ -142,6 +187,9 @@ const rows = vectors.map(vector => {
   receiver.add(0x10).writeS32(vector.auxiliary | 0);
   receiver.add(0x18).writeS32(vector.x | 0);
   receiver.add(0x1c).writeS32(vector.y | 0);
+  receiver.add(0x24).writeS32(vector.auxiliary | 0);
+  receiver.add(0x28).writeU8(vector.x & 0xff);
+  receiver.add(0x29).writeU8(vector.y & 0xff);
   const target = Memory.alloc(16);
   target.writeS32(vector.target_left | 0);
   target.add(4).writeS32(vector.target_top | 0);
@@ -171,6 +219,8 @@ const rows = vectors.map(vector => {
   } else if (vector.operation === 0x4708f1) {
     result = alignItem(receiver, vector.mode | 0, target.toUInt32(), 0, 0);
     state = ' rect=' + rectangleText(target);
+  } else if (vector.operation === 0x470103) {
+    populateItem(receiver, 0, 0, 0, 0);
   } else {
     throw new Error('unknown item layout operation: ' + vector.operation);
   }
@@ -261,7 +311,8 @@ def run_native(vectors, executable, working_directory):
         payloads.append(payload)
       finished.set()
 
-  import_names = ('IsWindow', 'GetWindowRect', 'GetClientRect', 'SetWindowPos')
+  import_names = ('IsWindow', 'GetWindowRect', 'GetClientRect', 'SetWindowPos',
+                  'GetDlgItem')
   iat = {name: find_import_iat(executable, name) for name in import_names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -341,8 +392,8 @@ def main():
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
         'functions': [
-            '0x0047024B', '0x004703F5', '0x00470431', '0x00470664',
-            '0x004708F1'
+            '0x00470103', '0x0047024B', '0x004703F5', '0x00470431',
+            '0x00470664', '0x004708F1'
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window-item-layout snapshots match')

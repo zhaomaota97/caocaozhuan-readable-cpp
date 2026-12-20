@@ -1,6 +1,9 @@
 #include <caocao/native/window_item_layout.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/resource_bridge_wrappers.hpp>
+#include <caocao/native/window_transition.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -47,6 +50,38 @@ NativeLayoutSize* __fastcall system_measure_item(
   return measure_item_470431(receiver, nullptr, size);
 }
 
+void* __stdcall system_get_dialog_item(
+    void* parent, std::int32_t identifier) noexcept {
+  return ::GetDlgItem(static_cast<HWND>(parent), identifier);
+}
+
+void __fastcall system_install_window_tracker(
+    void* holder, void*, void* window) noexcept {
+  install_window_tracker_46280a(
+      holder, nullptr,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)));
+}
+
+std::uint32_t __fastcall system_read_record_byte(
+    void* record, void*) noexcept {
+  return field_u8_472c70(record);
+}
+
+std::uint32_t __fastcall system_read_global_u32(
+    void* object, void*) noexcept {
+  return field_u32_45f670(object);
+}
+
+void __fastcall system_move_window_image(
+    void* object, void*, std::uint32_t image_list,
+    std::uint32_t image) noexcept {
+  move_window_image_46341d(object, nullptr, image_list, image);
+}
+
+void __fastcall unimplemented_populate_panel_40c843(
+    void*, void*, void*, std::uint32_t, std::uint32_t,
+    std::uint32_t) noexcept {}
+
 const WindowItemLayoutDependencies kDefaultDependencies{
     &system_is_window,
     &system_get_window_rectangle,
@@ -54,6 +89,12 @@ const WindowItemLayoutDependencies kDefaultDependencies{
     &system_set_window_position,
     &system_query_resource,
     &system_measure_item,
+    &system_get_dialog_item,
+    &system_install_window_tracker,
+    &system_read_record_byte,
+    &system_read_global_u32,
+    &system_move_window_image,
+    &unimplemented_populate_panel_40c843,
 };
 
 WindowItemLayoutDependencies dependencies = kDefaultDependencies;
@@ -72,6 +113,10 @@ void* read_pointer(const void* receiver, std::uintptr_t offset) noexcept {
   return value;
 }
 
+std::uint8_t read_u8(const void* receiver, std::uintptr_t offset) noexcept {
+  return static_cast<const std::uint8_t*>(receiver)[offset];
+}
+
 void write_i32(void* receiver, std::uintptr_t offset,
                std::int32_t value) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(receiver) + offset, &value,
@@ -86,6 +131,10 @@ std::int32_t subtract_i32(std::int32_t left, std::int32_t right) noexcept {
 std::int32_t add_i32(std::int32_t left, std::int32_t right) noexcept {
   return static_cast<std::int32_t>(
       static_cast<std::uint32_t>(left) + static_cast<std::uint32_t>(right));
+}
+
+void* native_address(std::uint32_t address) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address));
 }
 
 }  // namespace
@@ -202,6 +251,29 @@ std::int32_t __fastcall align_item_rectangle_4708f1(
       return 0;
   }
   return 1;
+}
+
+void __fastcall refresh_item_product_panel_470103(
+    void* receiver, void*) noexcept {
+  void* const parent = read_pointer(receiver, 0x04U);
+  void* const dialog_item = dependencies.get_dialog_item(parent, 0x415U);
+  void* const holder = static_cast<std::uint8_t*>(receiver) + 0x2cU;
+  dependencies.install_window_tracker(holder, nullptr, dialog_item);
+
+  const auto index = static_cast<std::uint32_t>(read_i32(receiver, 0x24U));
+  const auto record_address = 0x004A1140U + index * 0x19U;
+  void* const record = native_address(record_address);
+  const auto record_byte =
+      static_cast<std::uint32_t>(dependencies.read_record_byte(
+          record, nullptr)) & 0xffU;
+  const auto image_list = dependencies.read_global_u32(
+      native_address(0x00492E14U), nullptr);
+  dependencies.move_window_image(
+      holder, nullptr, image_list, record_byte);
+  dependencies.populate_panel(
+      record, nullptr, parent, index,
+      static_cast<std::uint32_t>(read_u8(receiver, 0x28U)),
+      static_cast<std::uint32_t>(read_u8(receiver, 0x29U)));
 }
 
 }  // namespace caocao::native
