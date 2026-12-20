@@ -224,6 +224,17 @@ const secondary10 = new NativeCallback((object, argument) => {
   return current.query_result >>> 0;
 }, "uint", ["pointer", "uint"], "thiscall");
 
+const applyPalette = new NativeCallback((paletteState, deviceContext,
+                                         background) => {
+  event("pal:" + hex32(paletteState.toUInt32()) + ":" +
+        hex32(deviceContext.toUInt32()) + ":" + hex32(background) + "/");
+}, "void", ["pointer", "pointer", "int"], "thiscall");
+
+const drawPanel = new NativeCallback((object, deviceContext) => {
+  event("draw:" + objectLabel(object) + ":" +
+        hex32(deviceContext.toUInt32()) + "/");
+}, "void", ["pointer", "pointer"], "thiscall");
+
 keepAlive.push(freeBlock, panelAvailable, currentItem, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
                virtual38, virtual40);
@@ -239,6 +250,8 @@ replaceIat("GetWindowLongA", getWindowLong);
 replaceIat("GetActiveWindow", getActiveWindow);
 replaceIat("GetParent", getParent);
 replaceIat("SetFocus", setFocus);
+Interceptor.replace(address(0x0040b540), applyPalette);
+Interceptor.replace(address(0x004649af), drawPanel);
 
 const resetState = new NativeFunction(
     address(0x00464fef), "void", ["pointer"], "thiscall");
@@ -257,8 +270,10 @@ const relayPointer = new NativeFunction(
 const dispatchInput = new NativeFunction(
     address(0x00465053), "uint",
     ["pointer", "uint", "pointer", "pointer"], "thiscall");
+const paintPanel = new NativeFunction(
+    address(0x004651f7), "uint", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, validateCapture,
-               handlePointer, relayPointer, dispatchInput);
+               handlePointer, relayPointer, dispatchInput, paintPanel);
 
 const rows = vectors.map(vector => {
   current = vector;
@@ -320,6 +335,8 @@ const rows = vectors.map(vector => {
                              ptr(vector.previous_item),
                              vector.array_nonnull === 1 ? values :
                              ptr(vector.array_nonnull));
+    } else if (vector.function === 0x004651f7) {
+      result = paintPanel(object, ptr(vector.capture_window));
     } else {
       throw new Error("unknown runtime function");
     }
@@ -438,7 +455,8 @@ def main():
       "comparableVectorCount": len(vectors),
       "outputSha256": output_digest,
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225",
-                    "0x00464E90", "0x004652B9", "0x00465053"],
+                    "0x00464E90", "0x004652B9", "0x00465053",
+                    "0x004651F7"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

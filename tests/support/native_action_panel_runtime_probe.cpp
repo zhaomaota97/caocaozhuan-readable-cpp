@@ -280,6 +280,20 @@ std::uint32_t secondary_10(
   return current->query_result;
 }
 
+void __fastcall apply_palette(
+    void* palette_state, void*, void* device_context, int background) noexcept {
+  events += "pal:" + hex32(pointer_value(palette_state)) + ":" +
+            hex32(pointer_value(device_context)) + ":" +
+            hex32(static_cast<std::uint32_t>(background)) + "/";
+}
+
+void __fastcall draw_panel(
+    void* object, void*, void* device_context) noexcept {
+  events += std::string("draw:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(pointer_value(device_context)) + "/";
+}
+
 void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
@@ -305,6 +319,8 @@ void install_hooks() noexcept {
   hooks.virtual_4c = &virtual_4c;
   hooks.virtual_50 = &virtual_50;
   hooks.secondary_10 = &secondary_10;
+  hooks.apply_palette = &apply_palette;
+  hooks.draw_panel = &draw_panel;
 }
 
 std::string run(const Vector& vector) {
@@ -356,6 +372,11 @@ std::string run(const Vector& vector) {
     result = caocao::native::dispatch_action_panel_input_465053(
         object.data(), nullptr, vector.item_index, vector.previous_item,
         lparam);
+  } else if (vector.function == 0x004651f7U) {
+    result = caocao::native::paint_action_panel_4651f7(
+        object.data(), nullptr,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.capture_window)));
   } else {
     return "bad-function";
   }

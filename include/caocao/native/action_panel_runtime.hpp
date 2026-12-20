@@ -37,6 +37,12 @@ using ActionPanelRuntimeVirtualNoArgsEntry =
     void (*)(void* object) noexcept;
 using ActionPanelRuntimeVirtualReturnEntry =
     std::uint32_t (*)(void* object) noexcept;
+using ActionPanelRuntimePaletteEntry =
+    void (__fastcall*)(void* palette_state, void* unused_edx,
+                       void* device_context, int background) noexcept;
+using ActionPanelRuntimeDrawEntry =
+    void (__fastcall*)(void* object, void* unused_edx,
+                       void* device_context) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -62,6 +68,8 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeVirtualWords3ReturnEntry virtual_4c;
   ActionPanelRuntimeVirtualWords3Entry virtual_50;
   ActionPanelRuntimeVirtualWordReturnEntry secondary_10;
+  ActionPanelRuntimePaletteEntry apply_palette;
+  ActionPanelRuntimeDrawEntry draw_panel;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -106,5 +114,10 @@ void __fastcall relay_action_panel_pointer_4652b9(
 std::uint32_t __fastcall dispatch_action_panel_input_465053(
     void* object, void*, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
+
+// Native function 0x004651F7. Apply the shared palette to the supplied DC and
+// then run the native action-panel drawing pass, returning one unconditionally.
+std::uint32_t __fastcall paint_action_panel_4651f7(
+    void* object, void*, void* device_context) noexcept;
 
 }  // namespace caocao::native

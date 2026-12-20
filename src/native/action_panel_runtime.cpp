@@ -157,6 +157,20 @@ std::uint32_t default_secondary_10(
   return dispatch_vtable_u32_return_at(secondary, 0x10U, argument);
 }
 
+void __fastcall default_apply_palette(
+    void* palette_state, void*, void* device_context, int background) noexcept {
+  using Entry = void (__fastcall*)(void*, void*, void*, int) noexcept;
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040B540U))(
+      palette_state, nullptr, device_context, background);
+}
+
+void __fastcall default_draw_panel(
+    void* object, void*, void* device_context) noexcept {
+  using Entry = void (__fastcall*)(void*, void*, void*) noexcept;
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004649AFU))(
+      object, nullptr, device_context);
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -181,6 +195,8 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_virtual_4c,
     &default_virtual_50,
     &default_secondary_10,
+    &default_apply_palette,
+    &default_draw_panel,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -414,6 +430,15 @@ std::uint32_t __fastcall dispatch_action_panel_input_465053(
 
   if (result != 0U) return 1U;
   return hooks.virtual_04(object, message, wparam, lparam);
+}
+
+std::uint32_t __fastcall paint_action_panel_4651f7(
+    void* object, void*, void* device_context) noexcept {
+  auto& hooks = dependencies;
+  hooks.apply_palette(reinterpret_cast<void*>(0x00492E08U), nullptr,
+                      device_context, 1);
+  hooks.draw_panel(object, nullptr, device_context);
+  return 1U;
 }
 
 }  // namespace caocao::native
