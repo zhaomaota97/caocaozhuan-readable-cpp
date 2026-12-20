@@ -131,6 +131,12 @@ const getParent = new NativeCallback(window => {
   return ptr(parent);
 }, "pointer", ["pointer"], "stdcall");
 
+const findDialogOwner = new NativeCallback(window => {
+  event('own:' + hex32(window.toUInt32()) + ':' +
+        hex32(current.value2) + '/');
+  return ptr(current.value2);
+}, 'pointer', ['pointer'], 'mscdecl');
+
 const setFocus = new NativeCallback(window => {
   event("sf:" + hex32(window.toUInt32()) + "/");
   return window;
@@ -370,10 +376,12 @@ const itemCount = new NativeCallback(object => {
 keepAlive.push(freeBlock, panelAvailable, currentItem, itemCount, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
                virtual38, virtual40, setTextColor, showScrollBar,
-               getWindowRect, setWindowPos, lockWindowUpdate);
+               getWindowRect, setWindowPos, lockWindowUpdate,
+               findDialogOwner);
 
 Interceptor.replace(address(0x00481020), freeBlock);
 Interceptor.replace(address(0x00463ecd), panelAvailable);
+Interceptor.replace(address(0x0046e7e6), findDialogOwner);
 Interceptor.replace(address(0x0041c3c0), itemCount);
 replaceIat("SendMessageA", sendMessage);
 replaceIat("GetCapture", getCapture);
@@ -413,6 +421,8 @@ const resizePanel = new NativeFunction(
     address(0x004643df), 'int', ['pointer', 'int'], 'thiscall');
 const notifyPanel = new NativeFunction(
     address(0x0046403f), 'void', ['pointer'], 'thiscall');
+const panelAvailableAt = new NativeFunction(
+    address(0x00463ecd), 'uint', ['pointer'], 'thiscall');
 const beginCapture = new NativeFunction(
     address(0x00463e67), 'void', ['pointer'], 'thiscall');
 const beginUpdate = new NativeFunction(
@@ -443,8 +453,8 @@ const layoutRectangle = new NativeFunction(
 const drawRows = new NativeFunction(
     address(0x004649af), "void", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, selectedItem, drawItem,
-               resizePanel, notifyPanel, beginCapture, beginUpdate, endUpdate,
-               validateCapture,
+               resizePanel, notifyPanel, panelAvailableAt, beginCapture,
+               beginUpdate, endUpdate, validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
                destroyFixedObjects, attachChildAtOrigin, queryItemCount,
                layoutRectangle, drawRows);
@@ -478,6 +488,9 @@ const rows = vectors.map(vector => {
   object.add(0x20).writeU32(vector.function === 0x004652b9 ?
                                 vector.value3 : 0x99);
   if (vector.function === 0x00463e67) {
+    object.add(0x20).writeU32(vector.previous_item);
+  }
+  if (vector.function === 0x00463ecd) {
     object.add(0x20).writeU32(vector.previous_item);
   }
   if (vector.function === 0x00463f36 || vector.function === 0x00463f67) {
@@ -533,6 +546,14 @@ const rows = vectors.map(vector => {
       result = resizePanel(object, vector.item_index | 0);
     } else if (vector.function === 0x0046403f) {
       notifyPanel(object);
+    } else if (vector.function === 0x00463ecd) {
+      const availabilityTarget = address(0x00463ecd);
+      Interceptor.revert(availabilityTarget);
+      try {
+        result = panelAvailableAt(object);
+      } finally {
+        Interceptor.replace(availabilityTarget, panelAvailable);
+      }
     } else if (vector.function === 0x00463e67) {
       beginCapture(object);
     } else if (vector.function === 0x00463f36) {
@@ -694,7 +715,8 @@ def main():
       "outputSha256": output_digest,
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00464535",
                     "0x00464599", "0x004643DF", "0x0046403F",
-                    "0x00463E67", "0x00463F36", "0x00463F67",
+                    "0x00463ECD", "0x00463E67", "0x00463F36",
+                    "0x00463F67",
                     "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
                     "0x004651F7", "0x00464994", "0x00464A44",

@@ -57,9 +57,7 @@ std::intptr_t __stdcall default_send_message(
 }
 
 std::uint32_t __fastcall default_panel_available(void* object, void*) noexcept {
-  using Entry = std::uint32_t (__fastcall*)(void*, void*) noexcept;
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463ECDU))(
-      object, nullptr);
+  return action_panel_available_463ecd(object, nullptr);
 }
 
 std::uint32_t __fastcall default_current_item(void* object, void*) noexcept {
@@ -270,6 +268,12 @@ std::int32_t __stdcall default_lock_window_update(void* window) noexcept {
   return ::LockWindowUpdate(static_cast<HWND>(window));
 }
 
+void* __cdecl default_find_dialog_owner(void* window) noexcept {
+  using Entry = void* (__cdecl*)(void*) noexcept;
+  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046E7E6U))(
+      window);
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -312,6 +316,7 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_get_window_rect,
     &default_set_window_pos,
     &default_lock_window_update,
+    &default_find_dialog_owner,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -429,6 +434,23 @@ void __fastcall notify_action_panel_46403f(void* object, void*) noexcept {
   auto& hooks = dependencies;
   (void)hooks.send_message(field_pointer(object, kControlWindowOffset),
                            0x102aU, 0U, 0);
+}
+
+std::uint32_t __fastcall action_panel_available_463ecd(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  void* window = field_pointer(object, kDialogWindowOffset);
+  while ((static_cast<std::uint32_t>(
+              hooks.get_window_long(window, -0x10)) &
+          0x40000000U) == 0x40000000U) {
+    window = hooks.get_parent(window);
+  }
+
+  if (read_field<std::int32_t>(object, kCaptureDepthOffset) == 0 &&
+      hooks.find_dialog_owner(window) == nullptr) {
+    return 1U;
+  }
+  return 0U;
 }
 
 void __fastcall begin_action_panel_capture_463e67(

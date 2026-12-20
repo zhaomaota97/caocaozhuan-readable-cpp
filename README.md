@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand four hundred thirty-three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,602
+One thousand four hundred thirty-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,601
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -142,8 +142,8 @@ every notification code, notification routing rejection, all three owner-draw
 messages, activation, refresh and message-range boundaries. Output SHA-256 is
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-Twenty adjacent action-panel runtime functions are now differential-verified:
-`0x00464FEF`, `0x00464E1F`, `0x00464535`, `0x00464599`, `0x004643DF`, `0x0046403F`, `0x00463E67`, `0x00463F36`, `0x00463F67`, `0x00464F8E`, `0x00465225`, `0x00464E90`,
+Twenty-one adjacent action-panel runtime functions are now differential-verified:
+`0x00464FEF`, `0x00464E1F`, `0x00464535`, `0x00464599`, `0x004643DF`, `0x0046403F`, `0x00463ECD`, `0x00463E67`, `0x00463F36`, `0x00463F67`, `0x00464F8E`, `0x00465225`, `0x00464E90`,
 `0x004652B9`, the `0x00465053` input dispatcher, the `0x004651F7` paint entry,
 the `0x00464994` fixed-object destructor, the `0x00464A44` child attach path and
 the `0x0046400E` conditional count query, plus the `0x00464239` rectangle layout
@@ -169,13 +169,16 @@ selects the row text and fill colors from the exact selected state and vtable
 `+0x2C` message path. `0x004643DF` hides the horizontal scroll bar and applies
 the native positive-row or full-page height delta before resizing the control.
 `0x0046403F` sends the zero-argument `0x102A` control notification.
+`0x00463ECD` is now the default availability path: it follows the native
+child-window style chain to its top level and gates availability on zero capture
+depth plus the exact dialog-owner lookup.
 `0x00463E67` increments the native capture depth and releases capture only from
 the action control. `0x00463F36` and `0x00463F67` preserve the signed nested
 window-update scope, including first-entry lock, zero clamping and final unlock.
-Ninety-three snapshots compare all state writes, message
+Ninety-eight snapshots compare all state writes, message
 arguments, request fields, vtable calls, capture operations and return values
 with output SHA-256
-`1202eb193cad736a81426a3f62f9c9f04d1e913226a62efc94106cc33b8b54d1`.
+`2be0f3270ad637488f8c275c873716d20a21f417cc9109d3979b451a9b4168e5`.
 
 The action-area batch verifies `0x0045ADE5`. It traverses a byte-coordinate
 rectangle with X varying fastest, asks the verified occupant lookup for each

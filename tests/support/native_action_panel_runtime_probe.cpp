@@ -158,6 +158,13 @@ void* __stdcall get_parent(void* window) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(parent));
 }
 
+void* __cdecl find_dialog_owner(void* window) noexcept {
+  events += "own:" + hex32(pointer_value(window)) + ":" +
+            hex32(current->values[2]) + "/";
+  return reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(current->values[2]));
+}
+
 void* __stdcall set_focus(void* window) noexcept {
   events += "sf:" + hex32(pointer_value(window)) + "/";
   return window;
@@ -478,6 +485,7 @@ void install_hooks() noexcept {
   hooks.get_window_long = &get_window_long;
   hooks.get_active_window = &get_active_window;
   hooks.get_parent = &get_parent;
+  hooks.find_dialog_owner = &find_dialog_owner;
   hooks.set_focus = &set_focus;
   hooks.virtual_04 = &virtual_04;
   hooks.virtual_08 = &virtual_08;
@@ -538,6 +546,9 @@ std::string run(const Vector& vector) {
   if (vector.function == 0x00463e67U) {
     store(object.data(), 0x20U, vector.previous_item);
   }
+  if (vector.function == 0x00463ecdU) {
+    store(object.data(), 0x20U, vector.previous_item);
+  }
   if (vector.function == 0x00463f36U ||
       vector.function == 0x00463f67U) {
     store(object.data(), 0x24U, vector.previous_item);
@@ -580,6 +591,9 @@ std::string run(const Vector& vector) {
             static_cast<std::int32_t>(vector.item_index)));
   } else if (vector.function == 0x0046403fU) {
     caocao::native::notify_action_panel_46403f(object.data(), nullptr);
+  } else if (vector.function == 0x00463ecdU) {
+    result = caocao::native::action_panel_available_463ecd(
+        object.data(), nullptr);
   } else if (vector.function == 0x00463e67U) {
     caocao::native::begin_action_panel_capture_463e67(object.data(), nullptr);
   } else if (vector.function == 0x00463f36U) {

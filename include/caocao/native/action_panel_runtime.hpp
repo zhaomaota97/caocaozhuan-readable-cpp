@@ -81,6 +81,8 @@ using ActionPanelRuntimeSetWindowPosEntry = std::int32_t (__stdcall*)(
     std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept;
 using ActionPanelRuntimeLockWindowEntry =
     std::int32_t (__stdcall*)(void* window) noexcept;
+using ActionPanelRuntimeOwnerLookupEntry =
+    void* (__cdecl*)(void* window) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -124,6 +126,7 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeGetWindowRectEntry get_window_rect;
   ActionPanelRuntimeSetWindowPosEntry set_window_pos;
   ActionPanelRuntimeLockWindowEntry lock_window_update;
+  ActionPanelRuntimeOwnerLookupEntry find_dialog_owner;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -149,6 +152,12 @@ std::int32_t __fastcall resize_action_panel_4643df(
 // Native function 0x0046403F. Send zero-argument message 0x102A to the action
 // control.
 void __fastcall notify_action_panel_46403f(void* object, void*) noexcept;
+
+// Native function 0x00463ECD. Walk the child-window style chain to its top
+// level, then allow the panel only when capture depth is zero and the exact
+// native dialog-owner lookup finds no registered owner.
+std::uint32_t __fastcall action_panel_available_463ecd(
+    void* object, void*) noexcept;
 
 // Native function 0x00463E67. Increment the unsigned capture-depth counter and
 // release mouse capture only when the action control currently owns it.
