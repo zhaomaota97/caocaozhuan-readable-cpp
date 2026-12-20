@@ -47,6 +47,9 @@ address	state	source	behaviour
 0x00468E67	differential-verified	src/native/dialog_value_sync.cpp	Read up to 0x40 window-text bytes and update only when the returned length or exact content differs
 0x0046A72E	differential-verified	src/native/dialog_value_sync.cpp	Increment object dword 0x2C with 32-bit wrapping and release capture only when held by the window at object offset 0x04
 0x00467676	differential-verified	src/native/action_record_count.cpp	Resolve the selected condition record's state band, scan exactly 0xAE configured action records and count low-byte matches against the complete 32-bit selection
+0x0040ACBC	differential-verified	src/native/bitmap_surface_cleanup_wrappers.cpp	Delete the global device context and surface field 0x20 when present, then invoke the verified 0x0040B890 surface destructor on the same receiver
+0x0047126D	differential-verified	src/native/bitmap_surface_cleanup_wrappers.cpp	Clean the fixed surface at 0x004B6598 through 0x0040ACBC
+0x0047127C	differential-verified	src/native/bitmap_surface_cleanup_wrappers.cpp	Clean the fixed surface at 0x004B6058 through 0x0040ACBC
 0x0040D6BF	differential-verified	src/native/scalar_fields.cpp	Split a packed value into three bytes and return the matching three-byte table index
 0x0040D931	differential-verified	src/native/scalar_fields.cpp	Return zero only when all 200 three-byte table entries have a first byte other than 0xFF
 0x0040DBA3	differential-verified	src/native/scalar_fields.cpp	OR a two-byte object field and mask into the global word at 0x004B0770

@@ -19,6 +19,7 @@ add_library(caocao_core
   src/native/action_window_exit.cpp
   src/native/dialog_value_sync.cpp
   src/native/action_record_count.cpp
+  src/native/bitmap_surface_cleanup_wrappers.cpp
   src/native/action_tile_bonus.cpp
   src/native/action_record_variant.cpp
   src/native/action_availability.cpp
@@ -1061,6 +1062,16 @@ if(BUILD_TESTING)
   add_executable(action_record_count_probe
     tests/support/action_record_count_probe.cpp)
   target_link_libraries(action_record_count_probe PRIVATE caocao_core)
+
+  add_executable(bitmap_surface_cleanup_wrappers_test
+    tests/bitmap_surface_cleanup_wrappers_test.cpp)
+  target_link_libraries(bitmap_surface_cleanup_wrappers_test PRIVATE caocao_core)
+  add_test(NAME bitmap_surface_cleanup_wrappers
+    COMMAND bitmap_surface_cleanup_wrappers_test)
+
+  add_executable(bitmap_surface_cleanup_wrappers_probe
+    tests/support/bitmap_surface_cleanup_wrappers_probe.cpp)
+  target_link_libraries(bitmap_surface_cleanup_wrappers_probe PRIVATE caocao_core)
 
   add_executable(direct_sound_test tests/direct_sound_test.cpp)
   target_link_libraries(direct_sound_test PRIVATE caocao_core)

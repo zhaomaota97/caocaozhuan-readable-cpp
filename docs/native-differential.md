@@ -2183,3 +2183,22 @@ python tools\run_action_record_count_differential.py `
 
 The suite passes all seven snapshots with output SHA-256
 `a8338082909f3dd61cf775ad24a001c268cfae0652d7988a189dc83adb2ae3cb`.
+
+The bitmap-surface cleanup suite verifies `0x0040ACBC`, `0x0047126D` and
+`0x0047127C`. Native execution replaces `DeleteDC`, `DeleteObject` and the
+verified `0x0040B890` destructor boundary while preserving the original
+conditional reads and call order. Six snapshots cover all four independent
+presence combinations for the global device context and surface field `0x20`,
+plus both fixed-surface wrappers. They compare exact delete arguments and the
+fixed receiver identities `0x004B6598` and `0x004B6058`. Run it with:
+
+```powershell
+python tools\run_bitmap_surface_cleanup_wrappers_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\bitmap_surface_cleanup_wrappers_probe.exe `
+  --output verification\native-bitmap-surface-cleanup-wrappers.json
+```
+
+The suite passes all six snapshots with output SHA-256
+`ddbceb5940036f32ae827bfb6aa0005c23a5f864125f02d06707c77c43f6c04d`.

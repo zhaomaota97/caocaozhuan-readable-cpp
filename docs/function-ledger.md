@@ -444,6 +444,9 @@
 | `0x00468E67` | Read up to `0x40` window-text bytes and update only when the returned length or exact content differs | `sync_window_text_468e67` | `differential-verified` |
 | `0x0046A72E` | Increment object dword `0x2C` with 32-bit wrapping and release capture only when held by the window at object offset `0x04` | `increment_and_release_capture_46a72e` | `differential-verified` |
 | `0x00467676` | Resolve the selected condition record's state band, scan exactly `0xAE` configured action records and count low-byte matches against the complete 32-bit selection | `count_action_records_467676` | `differential-verified` |
+| `0x0040ACBC` | Delete the global device context and surface field `0x20` when present, then invoke the verified `0x0040B890` surface destructor on the same receiver | `cleanup_bitmap_surface_40acbc` | `differential-verified` |
+| `0x0047126D` | Clean the fixed surface at `0x004B6598` through `0x0040ACBC` | `cleanup_fixed_surface_47126d` | `differential-verified` |
+| `0x0047127C` | Clean the fixed surface at `0x004B6058` through `0x0040ACBC` | `cleanup_fixed_surface_47127c` | `differential-verified` |
 | `0x0040E250` | Install the text-layout vtable and paired default fields | `initialize_text_layout_object_40e250` | `differential-verified` |
 | `0x0040E210` | Run the text-layout constructor and install the text-base vtable | `initialize_text_base_object_40e210` | `differential-verified` |
 | `0x0043E340` | Construct the text composite, initialize the `+0x24` text-layout subobject and install vtable `0x00486710` | `initialize_text_composite_43e340` | `differential-verified` |
