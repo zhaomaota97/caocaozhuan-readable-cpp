@@ -116,6 +116,25 @@ inline const char kMethod[] = {'m', 'e', 't', 'h', 'o', 'd', '\0'};
 inline const char kMethodValue[] = {
     'm', 'e', 't', 'h', 'o', 'd', '-', 'v', 'a', 'l', 'u', 'e', '\0'};
 inline const char kAudio[] = {'a', 'u', 'd', 'i', 'o', '\0'};
+inline const char kLength[] = {'l', 'e', 'n', 'g', 't', 'h', '\0'};
+inline const char kEditor[] = {'e', 'd', 'i', 't', 'o', 'r', '\0'};
+inline const char kWidth[] = {'w', 'i', 'd', 't', 'h', '\0'};
+inline const char kHeight[] = {'h', 'e', 'i', 'g', 'h', 't', '\0'};
+inline const char kCursor[] = {'c', 'u', 'r', 's', 'o', 'r', '\0'};
+inline const char kShow[] = {'s', 'h', 'o', 'w', '\0'};
+inline const char kRetain[] = {'r', 'e', 't', 'a', 'i', 'n', '\0'};
+inline const char kWindow[] = {'w', 'i', 'n', 'd', 'o', 'w', '\0'};
+inline const char kState[] = {'s', 't', 'a', 't', 'e', '\0'};
+inline const char kShadow[] = {'s', 'h', 'a', 'd', 'o', 'w', '\0'};
+inline const char kColor[] = {'c', 'o', 'l', 'o', 'r', '\0'};
+inline const char kTail[] = {'t', 'a', 'i', 'l', '\0'};
+inline const char kMove[] = {'m', 'o', 'v', 'e', '\0'};
+inline const char kText[] = {'t', 'e', 'x', 't', '\0'};
+inline const char kRelease[] = {'r', 'e', 'l', 'e', 'a', 's', 'e', '\0'};
+inline const char kAction[] = {'a', 'c', 't', 'i', 'o', 'n', '\0'};
+inline const char kDelay[] = {'d', 'e', 'l', 'a', 'y', '\0'};
+inline const char kPop[] = {'p', 'o', 'p', '\0'};
+inline const char kWait[] = {'w', 'a', 'i', 't', '\0'};
 
 inline void log_call(const char* name,
                      std::initializer_list<std::uint32_t> values) noexcept {
@@ -172,11 +191,127 @@ inline void audio_config(std::uint32_t first, std::uint32_t second,
   log_call(kAudio, {first, second, third, fourth, fifth});
 }
 
+inline std::uint32_t text_length(const char*) noexcept {
+  const auto length = static_cast<std::uint32_t>(context().vector->text.size());
+  log_call(kLength, {length});
+  return length;
+}
+
+inline bool editor_mode() noexcept {
+  const auto value = context().vector->values[0];
+  log_call(kEditor, {value});
+  return value != 0U;
+}
+
+inline std::uint32_t __fastcall window_width(void*, void*) noexcept {
+  const auto value = context().vector->values[1];
+  log_call(kWidth, {value});
+  return value;
+}
+
+inline std::uint32_t __fastcall window_height(void*, void*) noexcept {
+  const auto value = context().vector->values[2];
+  log_call(kHeight, {value});
+  return value;
+}
+
+inline void cursor_update(std::int32_t index) noexcept {
+  log_call(kCursor, {static_cast<std::uint32_t>(index)});
+}
+
+inline void __fastcall show_cursor(void* object, void*) noexcept {
+  log_call(kShow, {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object))});
+}
+
+inline void retain_frame() noexcept { log_call(kRetain, {}); }
+inline void release_frame() noexcept { log_call(kRelease, {}); }
+inline void wait_cursor() noexcept { log_call(kWait, {}); }
+
+inline void __fastcall draw_window(
+    void* object, void*, std::uint32_t x, std::uint32_t y,
+    std::uint32_t width, std::uint32_t height,
+    std::uint32_t style) noexcept {
+  log_call(kWindow, {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object)), x, y, width, height, style});
+}
+
+inline void configure_text(void* object, void*, std::uint32_t value,
+                           const char* name) noexcept {
+  log_call(name, {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object)), value});
+}
+
+inline void __fastcall configure_state(
+    void* object, void* unused, std::uint32_t value) noexcept {
+  configure_text(object, unused, value, kState);
+}
+
+inline void __fastcall configure_shadow(
+    void* object, void* unused, std::uint32_t value) noexcept {
+  configure_text(object, unused, value, kShadow);
+}
+
+inline void __fastcall configure_color(
+    void* object, void* unused, std::uint32_t value) noexcept {
+  configure_text(object, unused, value, kColor);
+}
+
+inline void __fastcall configure_tail(
+    void* object, void* unused, std::uint32_t value) noexcept {
+  configure_text(object, unused, value, kTail);
+}
+
+inline void __fastcall move_title_text(
+    void* object, void*, std::uint32_t x, std::uint32_t y) noexcept {
+  log_call(kMove, {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object)), x, y});
+}
+
+inline std::uint32_t process_title_text(
+    void* object, const std::uint8_t*) noexcept {
+  log_call(kText, {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object))});
+  context().events += hex_bytes(context().vector->text) + ';';
+  return 0U;
+}
+
+inline std::uint8_t __fastcall action_byte(void*, void*) noexcept {
+  const auto value = context().vector->values[3];
+  log_call(kAction, {value});
+  return static_cast<std::uint8_t>(value);
+}
+
+inline void delay(std::int32_t amount) noexcept {
+  log_call(kDelay, {static_cast<std::uint32_t>(amount)});
+}
+
+inline void __fastcall pop_window(void* object, void*) noexcept {
+  log_call(kPop, {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object))});
+}
+
 inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   auto& current = context();
   current.vector = &vector;
   current.events.clear();
+
+  if (vector.operation == 0x0042F433U) {
+    title_scene_draw_dependencies() = {
+        &text_length, &editor_mode, &window_width, &window_height,
+        &cursor_update, &drain_input, &show_cursor, &click,
+        &retain_frame, &draw_window, &configure_state, &configure_shadow,
+        &configure_color, &configure_tail, &move_title_text,
+        &process_title_text, &release_frame, &action_byte, &delay,
+        &pop_window, &wait_cursor};
+    auto text = vector.text;
+    text.push_back(0);
+    draw_title_menu_42f433(text.data());
+    current.events += ';';
+    reset_title_scene_draw_dependencies();
+    return current.events;
+  }
 
   if (vector.operation == 0x0042F699U) {
     startup_title_scene_dependencies() = {

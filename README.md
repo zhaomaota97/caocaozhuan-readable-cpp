@@ -111,12 +111,15 @@ parser, `%s`, `%u` and full-width `%w`, left padding, invalid-width fallback and
 the exact fixed title buffer. Output SHA-256 is
 `e0fb44566bf225b1939f2b10bf0a47515f1f4ff2a87f83432f5c2ce62695a4bb`.
 
-The title action pair `0x0042F699` and `0x0042F754` is differential-verified
-with ten snapshots. The suite covers all three menu update modes, result
-preservation, the posted click, unavailable-scene early return and mode-one
-through mode-four teardown/audio branches. It compares every callback and fixed
-receiver in order. Output SHA-256 is
-`5d4b96ca5db4cb382862d697a63326927397841f9c1dcbc81bf947eb579d3f97`.
+The title menu path `0x0042F433`, `0x0042F699` and `0x0042F754` is
+differential-verified with twenty snapshots. The render pass covers default and
+editor-window centering, ceil-half character width, all three native remainder
+insets, row rounding and the complete draw/configure/delay/pop sequence. The
+action pass covers all three menu update modes, result preservation and the
+posted click. The exit pass covers the unavailable-scene return and mode-one
+through mode-four teardown/audio branches. Every callback and fixed receiver is
+compared in order. Output SHA-256 is
+`ce19954dc61629f013e7f3e8ee6b5b254c5572c7968801052d7a70b2237a5f6a`.
 
 The scene member lifecycle `0x004011F2` through `0x004016AB` is verified with
 thirteen snapshots. The suite checks the previous +0x294 return value, exact

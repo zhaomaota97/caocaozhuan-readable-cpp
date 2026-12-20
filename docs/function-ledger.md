@@ -1947,10 +1947,14 @@ padded `%s`, `%u` and `%w` conversions, and invalid-width fallback. Output
 SHA-256 is
 `e0fb44566bf225b1939f2b10bf0a47515f1f4ff2a87f83432f5c2ce62695a4bb`.
 
-The title action pair `0x0042F699` and `0x0042F754` is differential-verified
-with ten snapshots. The menu action suite compares argument formatting, cursor
-quiescence, all three menu modes, result preservation and the posted click.
-The exit suite compares the fixed availability gate, teardown order, absolute
-receivers, text configuration and mode-specific audio selection. Output
-SHA-256 is
-`5d4b96ca5db4cb382862d697a63326927397841f9c1dcbc81bf947eb579d3f97`.
+The title menu path adds differential verification for `0x0042F433`, together
+with the existing action pair `0x0042F699` and `0x0042F754`, across twenty
+native snapshots. The render suite covers the default and editor-window center,
+the native ceil(length/2) width, all three remainder-specific left insets, row
+rounding, the 0x30-pixel row geometry, text configuration, draw order, action
+byte delay and dialog-pop sequence. The menu action suite compares argument
+formatting, cursor quiescence, all three menu modes, result preservation and
+the posted click. The exit suite compares the fixed availability gate,
+teardown order, absolute receivers, text configuration and mode-specific audio
+selection. Output SHA-256 is
+`ce19954dc61629f013e7f3e8ee6b5b254c5572c7968801052d7a70b2237a5f6a`.

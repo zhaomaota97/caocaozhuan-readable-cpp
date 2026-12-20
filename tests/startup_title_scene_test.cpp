@@ -11,7 +11,7 @@ int main() {
   path += suffix;
   const auto vectors = startup_title_scene_test_support::load_vectors(
       path.c_str());
-  if (vectors.size() != 10U) return 10;
+  if (vectors.size() != 20U) return 10;
   for (const auto& vector : vectors) {
     if (startup_title_scene_test_support::run(vector).empty()) return 11;
   }

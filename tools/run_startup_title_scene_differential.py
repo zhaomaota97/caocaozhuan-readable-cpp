@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'startup_title_scene.tsv'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
-PROCEDURES = (0x0042F699, 0x0042F754)
+PROCEDURES = (0x0042F433, 0x0042F699, 0x0042F754)
 
 FRIDA_SOURCE = r'''
 const vectors = __VECTORS__;
@@ -40,7 +40,7 @@ const formatText = new NativeCallback(() => {
   trace += hexBytes(current.format) + ':' + hexBytes(current.text) + ';';
 }, 'void', ['pointer'], 'mscdecl');
 const pumpMouse = new NativeCallback(() => {
-  log('pump');
+  log(current.operation === 0x42f433 ? 'wait' : 'pump');
 }, 'void', [], 'mscdecl');
 const drainInput = new NativeCallback(() => {
   log('drain');
@@ -72,16 +72,96 @@ const methodValue = new NativeCallback((receiver, value) => {
 const audioConfig = new NativeCallback((first, second, third, fourth, fifth) => {
   log('audio', [first & 0xffff, second, third, fourth, fifth]);
 }, 'void', ['uint', 'uint', 'uint', 'uint', 'uint'], 'mscdecl');
+const textLength = new NativeCallback(() => {
+  const length = current.text.length >>> 0;
+  log('length', [length]);
+  return length;
+}, 'uint', ['pointer'], 'mscdecl');
+const editorMode = new NativeCallback(() => {
+  const value = current.values[0] >>> 0;
+  log('editor', [value]);
+  return value & 0xff;
+}, 'uint8', [], 'mscdecl');
+const windowWidth = new NativeCallback(() => {
+  const value = current.values[1] >>> 0;
+  log('width', [value]);
+  return value;
+}, 'uint', ['pointer'], 'thiscall');
+const windowHeight = new NativeCallback(() => {
+  const value = current.values[2] >>> 0;
+  log('height', [value]);
+  return value;
+}, 'uint', ['pointer'], 'thiscall');
+const cursorUpdate = new NativeCallback(index => {
+  log('cursor', [index]);
+}, 'void', ['int'], 'mscdecl');
+const showCursor = new NativeCallback(receiver => {
+  log('show', [receiver]);
+}, 'void', ['pointer'], 'thiscall');
+const retainFrame = new NativeCallback(() => {
+  log('retain');
+}, 'void', [], 'mscdecl');
+const drawWindow = new NativeCallback((receiver, x, y, width, height, style) => {
+  log('window', [receiver, x, y, width, height, style]);
+}, 'void', ['pointer', 'uint', 'uint', 'uint', 'uint', 'uint'], 'thiscall');
+const configureState = new NativeCallback((receiver, value) => {
+  log(current.operation === 0x42f754 ? 'method-value' : 'state',
+      [receiver, value]);
+}, 'void', ['pointer', 'uint'], 'thiscall');
+const configureShadow = new NativeCallback((receiver, value) => {
+  log('shadow', [receiver, value]);
+}, 'void', ['pointer', 'uint'], 'thiscall');
+const configureColor = new NativeCallback((receiver, value) => {
+  log(current.operation === 0x42f754 ? 'method-value' : 'color',
+      [receiver, value]);
+}, 'void', ['pointer', 'uint'], 'thiscall');
+const configureTail = new NativeCallback((receiver, value) => {
+  log('tail', [receiver, value]);
+}, 'void', ['pointer', 'uint'], 'thiscall');
+const moveText = new NativeCallback((receiver, x, y) => {
+  log('move', [receiver, x, y]);
+}, 'void', ['pointer', 'uint', 'uint'], 'thiscall');
+const processText = new NativeCallback((receiver, text) => {
+  log('text', [receiver]);
+  trace += hexBytes(current.text) + ';';
+  return 0;
+}, 'uint', ['pointer', 'pointer'], 'mscdecl');
+const releaseFrame = new NativeCallback(() => {
+  log('release');
+}, 'void', [], 'mscdecl');
+const actionByte = new NativeCallback(receiver => {
+  const value = current.values[3] & 0xff;
+  log('action', [value]);
+  return value;
+}, 'uint8', ['pointer'], 'thiscall');
+const delay = new NativeCallback(amount => {
+  log('delay', [amount]);
+}, 'void', ['int'], 'mscdecl');
+const popWindow = new NativeCallback(receiver => {
+  log('pop', [receiver]);
+}, 'void', ['pointer'], 'thiscall');
 
 keepAlive.push(formatText, pumpMouse, drainInput, loadMenu, replaceMenu,
-               drawMenu, sendMessage, noArg, method, methodValue, audioConfig);
+               drawMenu, sendMessage, noArg, method, methodValue, audioConfig,
+               textLength, editorMode, windowWidth, windowHeight, cursorUpdate,
+               showCursor, retainFrame, drawWindow,
+               configureState, configureShadow, configureColor, configureTail,
+               moveText, processText, releaseFrame, actionByte, delay,
+               popWindow);
 for (const [target, callback] of [
   [0x42f190, formatText], [0x42c600, pumpMouse], [0x42c557, drainInput],
   [0x474b59, loadMenu], [0x474af0, replaceMenu], [0x42f433, drawMenu],
   [0x4759bc, noArg], [0x474619, method],
-  [0x474652, method], [0x40ed36, methodValue],
-  [0x40ec84, methodValue], [0x41e68f, noArg], [0x41f862, audioConfig],
-  [0x41e222, noArg],
+  [0x474652, method], [0x41e68f, noArg], [0x41f862, audioConfig],
+  [0x41e222, noArg], [0x47fc5a, textLength], [0x40b922, editorMode],
+  [0x455e44, windowWidth], [0x455e6b, windowHeight],
+  [0x42b81b, cursorUpdate], [0x426066, showCursor],
+  [0x41e5db, retainFrame], [0x4735bb, drawWindow],
+  [0x40ed36, configureState], [0x40ed0a, configureShadow],
+  [0x40ec84, configureColor], [0x40ecbc, configureTail],
+  [0x40ebd7, moveText], [0x40fa1a, processText],
+  [0x41e5f6, releaseFrame], [0x41c330, actionByte],
+  [0x42c646, delay], [0x473623, popWindow],
 ]) {
   Interceptor.replace(address(target), callback);
 }
@@ -93,6 +173,9 @@ const executeMenuAction = new NativeFunction(
     address(0x42f699), 'uint', ['uint', 'pointer'], 'mscdecl');
 const exitTitleScene = new NativeFunction(
     address(0x42f754), 'void', ['uint'], 'mscdecl');
+const drawTitleMenu = new NativeFunction(
+    address(0x42f433), 'void', ['pointer'], 'mscdecl');
+let drawMenuDetached = false;
 
 function allocateText(bytes) {
   const buffer = Memory.alloc(bytes.length + 1);
@@ -103,6 +186,17 @@ function allocateText(bytes) {
 function snapshot(vector) {
   current = vector;
   trace = '';
+  if (vector.operation === 0x42f433) {
+    if (!drawMenuDetached) {
+      Interceptor.revert(address(0x42f433));
+      drawMenuDetached = true;
+    }
+    const text = allocateText(vector.text);
+    drawTitleMenu(text);
+    trace += ';';
+    return trace;
+  }
+
   if (vector.operation === 0x42f699) {
     const format = allocateText(vector.format);
     const text = allocateText(vector.text);
