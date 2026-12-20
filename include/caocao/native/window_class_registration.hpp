@@ -1,0 +1,39 @@
+#pragma once
+
+#include <caocao/native/win32_image_wrappers.hpp>
+
+#include <cstdint>
+
+namespace caocao::native {
+
+struct NativeWindowClassRegistrationDependencies {
+  LoadCursorEntry load_cursor;
+  LoadIconEntry load_icon;
+  RegisterClassEntry register_class;
+};
+
+NativeWindowClassRegistrationDependencies&
+window_class_registration_dependencies() noexcept;
+void reset_window_class_registration_dependencies() noexcept;
+
+#define CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(name) \
+  std::uint32_t __cdecl name(void* instance) noexcept
+
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_soldier_face_class_45fbbe);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_soldier_char_class_45fc27);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_weather_class_45fd04);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_effect_class_45fd6d);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_influence_class_45fdd6);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_name_input_class_45ff11);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_practice_class_45ff71);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_magic_effect_class_45ffd1);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_magic_influence_class_46003a);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_practice_message_class_4600a3);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_skill_effect_class_460103);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_skill_influence_class_460163);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_hex_map_name_class_4601c3);
+CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION(register_hex_turn_name_class_46022c);
+
+#undef CAOCAO_DECLARE_WINDOW_CLASS_REGISTRATION
+
+}  // namespace caocao::native

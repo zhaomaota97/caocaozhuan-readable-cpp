@@ -43,6 +43,12 @@ using EndPaintEntry = std::int32_t(__stdcall*)(void* window,
 using DefWindowProcEntry = std::uintptr_t(__stdcall*)(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam);
+using LoadCursorEntry = void*(__stdcall*)(void* instance,
+                                          const void* cursor_name);
+using LoadIconEntry = void*(__stdcall*)(void* instance,
+                                        const void* icon_name);
+using RegisterClassEntry = std::uint32_t(__stdcall*)(
+    const void* window_class);
 using PostQuitMessageEntry = void(__stdcall*)(std::int32_t exit_code);
 using DestroyWindowEntry = std::int32_t(__stdcall*)(void* window);
 using ExitProcessEntry = void(__stdcall*)(std::uint32_t exit_code);
@@ -127,6 +133,12 @@ void set_end_paint_entry(EndPaintEntry entry) noexcept;
 EndPaintEntry get_end_paint_entry() noexcept;
 void set_def_window_proc_entry(DefWindowProcEntry entry) noexcept;
 DefWindowProcEntry get_def_window_proc_entry() noexcept;
+void set_load_cursor_entry(LoadCursorEntry entry) noexcept;
+LoadCursorEntry get_load_cursor_entry() noexcept;
+void set_load_icon_entry(LoadIconEntry entry) noexcept;
+LoadIconEntry get_load_icon_entry() noexcept;
+void set_register_class_entry(RegisterClassEntry entry) noexcept;
+RegisterClassEntry get_register_class_entry() noexcept;
 void set_post_quit_message_entry(PostQuitMessageEntry entry) noexcept;
 PostQuitMessageEntry get_post_quit_message_entry() noexcept;
 void set_destroy_window_entry(DestroyWindowEntry entry) noexcept;
@@ -223,6 +235,9 @@ std::int32_t end_paint(void* window, const void* paint) noexcept;
 std::uintptr_t def_window_proc(void* window, std::uint32_t message,
                                std::uintptr_t wparam,
                                std::intptr_t lparam) noexcept;
+void* __stdcall load_cursor(void* instance, const void* cursor_name) noexcept;
+void* __stdcall load_icon(void* instance, const void* icon_name) noexcept;
+std::uint32_t __stdcall register_class(const void* window_class) noexcept;
 void post_quit_message(std::int32_t exit_code) noexcept;
 std::int32_t destroy_window(void* window) noexcept;
 void exit_process(std::uint32_t exit_code) noexcept;

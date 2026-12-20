@@ -129,6 +129,23 @@ std::uintptr_t __stdcall system_def_window_proc(
   return ::DefWindowProcA(static_cast<HWND>(window), message, wparam, lparam);
 }
 
+void* __stdcall system_load_cursor(
+    void* instance, const void* cursor_name) noexcept {
+  return ::LoadCursorA(static_cast<HINSTANCE>(instance),
+                       static_cast<LPCSTR>(cursor_name));
+}
+
+void* __stdcall system_load_icon(
+    void* instance, const void* icon_name) noexcept {
+  return ::LoadIconA(static_cast<HINSTANCE>(instance),
+                     static_cast<LPCSTR>(icon_name));
+}
+
+std::uint32_t __stdcall system_register_class(
+    const void* window_class) noexcept {
+  return ::RegisterClassA(static_cast<const WNDCLASSA*>(window_class));
+}
+
 void __stdcall system_post_quit_message(std::int32_t exit_code) noexcept {
   ::PostQuitMessage(exit_code);
 }
@@ -313,6 +330,9 @@ ShowWindowEntry show_window_entry = &system_show_window;
 BeginPaintEntry begin_paint_entry = &system_begin_paint;
 EndPaintEntry end_paint_entry = &system_end_paint;
 DefWindowProcEntry def_window_proc_entry = &system_def_window_proc;
+LoadCursorEntry load_cursor_entry = &system_load_cursor;
+LoadIconEntry load_icon_entry = &system_load_icon;
+RegisterClassEntry register_class_entry = &system_register_class;
 PostQuitMessageEntry post_quit_message_entry = &system_post_quit_message;
 DestroyWindowEntry destroy_window_entry = &system_destroy_window;
 ExitProcessEntry exit_process_entry = &system_exit_process;
@@ -499,6 +519,30 @@ void set_def_window_proc_entry(DefWindowProcEntry entry) noexcept {
 
 DefWindowProcEntry get_def_window_proc_entry() noexcept {
   return def_window_proc_entry;
+}
+
+void set_load_cursor_entry(LoadCursorEntry entry) noexcept {
+  load_cursor_entry = entry;
+}
+
+LoadCursorEntry get_load_cursor_entry() noexcept {
+  return load_cursor_entry;
+}
+
+void set_load_icon_entry(LoadIconEntry entry) noexcept {
+  load_icon_entry = entry;
+}
+
+LoadIconEntry get_load_icon_entry() noexcept {
+  return load_icon_entry;
+}
+
+void set_register_class_entry(RegisterClassEntry entry) noexcept {
+  register_class_entry = entry;
+}
+
+RegisterClassEntry get_register_class_entry() noexcept {
+  return register_class_entry;
 }
 
 void set_post_quit_message_entry(PostQuitMessageEntry entry) noexcept {
@@ -830,6 +874,19 @@ std::uintptr_t def_window_proc(void* window, std::uint32_t message,
                                std::uintptr_t wparam,
                                std::intptr_t lparam) noexcept {
   return def_window_proc_entry(window, message, wparam, lparam);
+}
+
+void* __stdcall load_cursor(void* instance, const void* cursor_name) noexcept {
+  return load_cursor_entry(instance, cursor_name);
+}
+
+void* __stdcall load_icon(void* instance, const void* icon_name) noexcept {
+  return load_icon_entry(instance, icon_name);
+}
+
+std::uint32_t __stdcall register_class(
+    const void* window_class) noexcept {
+  return register_class_entry(window_class);
 }
 
 void post_quit_message(std::int32_t exit_code) noexcept {
