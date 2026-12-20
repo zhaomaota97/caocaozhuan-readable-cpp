@@ -3273,3 +3273,20 @@ python tools\run_native_message_dialog_differential.py `
 
 The suite passes all fourteen snapshots with output SHA-256
 `047f77b994f97bde18c518387118e39e964bd0826a83c43e6686a67ebd204ac7`.
+
+The fixed-dialog entry `0x00474B78` executes through its real initializer and
+`DialogBoxParamA` path. Six snapshots compare the complete 24-byte stack
+receiver, dialog instance, resource `0x0153`, parent, fixed dialog procedure and
+return values. Coverage includes zero, maximum, single-bit and alternating
+arguments:
+
+```powershell
+python tools\run_fixed_dialog_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\fixed_dialog_probe.exe `
+  --output verification\fixed-dialog.json
+```
+
+The suite passes all six snapshots with output SHA-256
+`29f01ff4b1c9ab7dfcdaa5e4347fc4182602973b3b37b6eb9de7bc23056ec9fd`.

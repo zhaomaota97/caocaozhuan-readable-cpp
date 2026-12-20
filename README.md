@@ -1427,6 +1427,12 @@ preserves the native confirmation comparison with literal `4` rather than the
 Windows `IDYES` constant. Output SHA-256 is
 `047f77b994f97bde18c518387118e39e964bd0826a83c43e6686a67ebd204ac7`.
 
+The fixed-dialog entry `0x00474B78` is differential-verified with six native
+snapshots. It compares the complete stack receiver, resource `0x0153`, parent,
+instance and fixed procedure through the real dialog initialization path.
+Output SHA-256 is
+`29f01ff4b1c9ab7dfcdaa5e4347fc4182602973b3b37b6eb9de7bc23056ec9fd`.
+
 The scene-object table lifecycle functions `0x00403470`, `0x004034B0` and
 `0x004032F0` are differential-verified. The suite compares the full `0x140`-byte
 object, receiver return identity, 80 ordered release addresses and the exact

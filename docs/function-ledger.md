@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00474B78` | Initialize a 24-byte fixed dialog receiver, then open resource `0x0153` with parent, two value fields and final field while preserving the native dispatch EDX value | `show_fixed_dialog_474b78` | `differential-verified` |
 | `0x00474BD7` | Format the variadic text into a 128-byte stack buffer, then show the fixed error caption with flags `0x2030` for the main game window | `show_native_error_message_474bd7` | `differential-verified` |
 | `0x00474C11` | Use the same buffered formatting path, show the fixed confirmation caption with flags `0x2035`, and return true exactly when the native MessageBox result equals `4` | `confirm_native_message_474c11` | `differential-verified` |
 | `0x0046254D` | Insert one window/holder tracker after the linked-list tail, reject duplicate window keys with zero, and preserve the native success return when allocation produces a null node | `register_window_tracker_46254d` | `differential-verified` |
