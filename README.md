@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred thirty-eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,297
+One thousand seven hundred forty of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,295
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -635,6 +635,12 @@ condition, exact selector and lookup arguments, surface initialization and
 palette-shading failures, compatible-bitmap creation and reuse, 216-byte
 descriptor refresh, background fill, complete 48-pixel tile traversal,
 nonpositive geometry, ignored dependency results and ordered cleanup.
+
+The window-palette path now verifies `0x0040B3AC` and `0x0040B540` across ten
+native snapshots. The tests cover old-palette deletion, heap-retry restoration,
+allocation and palette-creation failures, both eight-bit and fixed-colour
+`LOGPALETTE` construction, temporary-buffer release, lazy creation, existing
+palette reuse, selection and realization, and signed foreground flags.
 
 The action-availability batch verifies `0x0043C738`. It resolves the unit's
 selected `0x48`-byte action record, returns `100` when the nonzero branch finds

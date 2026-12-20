@@ -139,6 +139,7 @@ add_library(caocao_core
   src/native/window_state.cpp
   src/native/window_transition.cpp
   src/native/window_dialog_content.cpp
+  src/native/window_palette.cpp
   src/native/window_paint_forwarders.cpp
   src/native/window_paint_runtime.cpp
   src/native/window_paint_tile_resource.cpp
@@ -2076,6 +2077,16 @@ if(BUILD_TESTING)
   add_executable(window_paint_tile_resource_probe
     tests/support/window_paint_tile_resource_probe.cpp)
   target_link_libraries(window_paint_tile_resource_probe PRIVATE caocao_core)
+
+  add_executable(window_palette_test tests/window_palette_test.cpp)
+  target_link_libraries(window_palette_test PRIVATE caocao_core)
+  target_compile_definitions(window_palette_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_palette COMMAND window_palette_test)
+
+  add_executable(window_palette_probe
+    tests/support/window_palette_probe.cpp)
+  target_link_libraries(window_palette_probe PRIVATE caocao_core)
 
   add_executable(bitmap_surface_test tests/bitmap_surface_test.cpp)
   target_link_libraries(bitmap_surface_test PRIVATE caocao_core)

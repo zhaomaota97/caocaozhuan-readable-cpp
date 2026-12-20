@@ -295,6 +295,8 @@
 | `0x0040B17F` | Destroy the image list stored at holder offset zero when present and preserve the native `EAX` result | `destroy_image_list_40b17f` | `differential-verified` |
 | `0x0040B38B` | Request an image-list icon using the supplied index and flags and discard the returned handle | `image_list_get_icon_40b38b` | `differential-verified` |
 | `0x0040B518` | Delete the GDI object at holder offset zero and clear the holder when present | `delete_palette_object_40b518` | `differential-verified` |
+| `0x0040B3AC` | Delete an existing palette, temporarily disable heap retry, allocate and fill a `0x404`-byte `LOGPALETTE` through the native eight-bit or fixed-palette branch, create the GDI palette, free the temporary block and preserve allocation or creation failure | `prepare_palette_40b3ac` | `differential-verified` |
+| `0x0040B540` | Ensure a holder palette exists, then select the still-non-null palette into the device context with the original foreground flag and realize the device palette | `select_palette_40b540` | `differential-verified` |
 | `0x0040B75F` | Draw the holder's indexed image-list icon at the supplied device coordinates with flags zero | `image_list_draw_40b75f` | `differential-verified` |
 | `0x0040B78D` | Query an image list's icon size and return its width, or zero when the query fails | `image_list_width_40b78d` | `differential-verified` |
 | `0x0040B7BC` | Query an image list's icon size and return its height, or zero when the query fails | `image_list_height_40b7bc` | `differential-verified` |

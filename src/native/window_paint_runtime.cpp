@@ -3,6 +3,7 @@
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/window_paint_tiled.hpp>
+#include <caocao/native/window_palette.hpp>
 
 #include <array>
 #include <cstddef>
@@ -32,7 +33,9 @@ PaintResourceStorage border_storage{};
 std::uint8_t initialization_flags = 0;
 
 void __cdecl default_select_palette(
-    void*, void*, std::int32_t) noexcept {
+    void* palette, void* device_context,
+    std::int32_t foreground) noexcept {
+  select_palette_40b540(palette, device_context, foreground);
 }
 
 std::uint32_t __stdcall default_get_window_long(

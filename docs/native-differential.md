@@ -1800,8 +1800,9 @@ lookup call, surface initialization and palette-shading failures, compatible
 bitmap creation and reuse, 216-byte descriptor refresh, solid background fill,
 the complete `0x30`-aligned render grid, nonpositive geometry, ignored
 dependency return values and ordered surface cleanup. The deeper surface,
-palette and image-list routines are deterministic boundaries with independent
-verification records. Run it with:
+and image-list routines are deterministic boundaries with independent
+verification records; palette construction is verified separately below. Run
+it with:
 
 ```powershell
 python tools\run_window_paint_tile_resource_differential.py `
@@ -1813,6 +1814,25 @@ python tools\run_window_paint_tile_resource_differential.py `
 
 This suite passes with output SHA-256
 `cec15d70460a07d9e1ddde28f2c2bc883ff8e00cd43438c84366df3f54f06f0d`.
+
+The window-palette suite verifies `0x0040B3AC` and `0x0040B540` with ten native
+snapshots. It checks existing-handle deletion, heap-retry save/restore,
+`0x404`-byte allocation failure, the exact eight-bit red ramp, fixed palette
+BGR conversion and four-bit shifts, `CreatePalette` failure, temporary-buffer
+release, lazy palette creation, existing-handle reuse, `SelectPalette`
+foreground flags including signed values, `RealizePalette`, call ordering and
+the final holder and return values. Run it with:
+
+```powershell
+python tools\run_window_palette_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_palette_probe.exe `
+  --output verification\window-palette.json
+```
+
+This suite passes with output SHA-256
+`5f4b068e58006be32c1b0bce31e5082f860faf47636f66bf5713d125733832e9`.
 
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,

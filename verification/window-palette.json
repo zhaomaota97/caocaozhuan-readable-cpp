@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-palette",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "75579ef843d7e1c312ec4d6156c51048192809eb0c9c21b98be63c371c63bc92",
+  "vectorCount": 10,
+  "outputSha256": "5f4b068e58006be32c1b0bce31e5082f860faf47636f66bf5713d125733832e9",
+  "functions": [
+    "0x0040B3AC",
+    "0x0040B540"
+  ]
+}
