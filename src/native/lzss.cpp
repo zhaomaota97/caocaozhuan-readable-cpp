@@ -236,4 +236,10 @@ std::uint32_t decompress_lzss_resource_41fc89(
   return output_size;
 }
 
+std::uint32_t __fastcall decode_lzss_resource_41c350(
+    void* resource, void*, std::int32_t index,
+    std::uint8_t* output) noexcept {
+  return decompress_lzss_resource_41fc89(resource, index, output);
+}
+
 }  // namespace caocao::native

@@ -105,8 +105,15 @@ const openSecondary = new NativeFunction(
     address(0x41fb86), 'int', ['pointer', 'pointer'], 'thiscall');
 const decompress = new NativeFunction(
     address(0x41fc89), 'uint', ['pointer', 'int', 'pointer'], 'thiscall');
+const wrapperThiscall = new NativeFunction(
+    address(0x41c350), 'uint', ['pointer', 'int', 'pointer'], 'thiscall');
+const wrapperUnit = new NativeFunction(
+    address(0x40bc1a), 'void', ['uint', 'pointer'], 'mscdecl');
+const wrapperUi = new NativeFunction(
+    address(0x41e6e2), 'void', ['uint', 'pointer'], 'mscdecl');
 keepAlive.push(readByte, readBits, readCode, decode, openPrimary,
-               openSecondary, decompress);
+               openSecondary, decompress, wrapperThiscall, wrapperUnit,
+               wrapperUi);
 
 function resetInput() {
   const buffer = Memory.alloc(0x400);
@@ -190,6 +197,23 @@ function snapshot(vector) {
     const result = decompress(resource, vector.index, destination);
     output += ' result=' + hex8(result) +
         ' output=' + hexBytes(decoded, 7) + ' ' + decodeStateText();
+  } else if (vector.operation === 'wrapper_thiscall') {
+    const decoded = Memory.alloc(7);
+    decoded.writeByteArray(new Array(7).fill(0xcc));
+    const result = wrapperThiscall(resource, vector.index, decoded);
+    output += ' result=' + hex8(result) +
+        ' output=' + hexBytes(decoded, 7) + ' ' + decodeStateText();
+  } else if (vector.operation === 'wrapper_unit' ||
+             vector.operation === 'wrapper_ui') {
+    const decoded = Memory.alloc(7);
+    decoded.writeByteArray(new Array(7).fill(0xcc));
+    if (vector.operation === 'wrapper_unit') {
+      wrapperUnit(vector.index, decoded);
+    } else {
+      wrapperUi(vector.index, decoded);
+    }
+    output += ' output=' + hexBytes(decoded, 7) +
+        ' ' + decodeStateText();
   } else {
     throw new Error('unknown operation: ' + vector.operation);
   }
@@ -353,6 +377,7 @@ def main():
     'functions': [
       '0x0041F9B0', '0x0041FA24', '0x0041FABA', '0x0041FB35',
       '0x0041FB86', '0x0041FBD7', '0x0041FC89',
+      '0x0040BC1A', '0x0041C350', '0x0041E6E2',
     ],
   }
   if args.output:

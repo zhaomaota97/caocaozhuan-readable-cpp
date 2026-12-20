@@ -50,6 +50,9 @@
 | `0x0042FB10` | Find the closest palette entry in the inclusive `10..245` search band using absolute channel differences, dominant-channel matching, maximum-first scoring and native tie retention | `nearest_palette_index_42fb10` | `differential-verified` |
 | `0x0042FCC6` | Rebuild all `0x1000` reverse-palette entries in the native red/green/blue nibble order | `rebuild_reverse_palette_42fcc6` | `differential-verified` |
 | `0x0041E050` | Load one of the three fixed palette resources, configure surface mode `7`, decode the low 16-bit resource index, narrow palette bytes to high nibbles, rebuild the reverse table and preserve both cleanup calls | `load_palette_resource_41e050` | `differential-verified` |
+| `0x0040BC1A` | Decode the fixed unit-resource state at `0x004AC640` through `0x0041FC89`, rejecting unsigned indices greater than or equal to `0x73` | `decode_fixed_unit_resource_40bc1a` | `differential-verified` |
+| `0x0041C350` | Forward a supplied resource, index and destination to `0x0041FC89` and preserve the decoded-size return value | `decode_lzss_resource_41c350` | `differential-verified` |
+| `0x0041E6E2` | Decode any supplied index from the fixed UI-resource state at `0x004AC538` through `0x0041FC89` | `decode_fixed_ui_resource_41e6e2` | `differential-verified` |
 | `0x0041E1F3` | Configure surface mode `7` and animate palette entries `10..245` from byte offset `0x1E` of the loaded palette block | `animate_loaded_palette_41e1f3` | `differential-verified` |
 | `0x0041E1E9` | Forward the loaded-palette animation refresh entry | `refresh_loaded_palette_41e1e9` | `differential-verified` |
 | `0x0041E222` | Animate palette entries `10..245` to black through the zero-mode palette transition | `fade_palette_to_black_41e222` | `differential-verified` |
@@ -1537,3 +1540,13 @@ direction. Both delegate byte movement to the independently verified
 The rebuilt common suite passes all 2,334 native/C++ snapshots with output
 SHA-256
 `c09246fc72ea80c920a0af65afec465d2a429b63c870a2a12674786a92e320e1`.
+
+The LZSS-entry wrapper batch verifies three additional functions. `0x0040BC1A`
+adds the unsigned `0x73` bound before decoding from fixed resource state
+`0x004AC640`; `0x0041E6E2` forwards arbitrary indices to fixed resource state
+`0x004AC538`; and `0x0041C350` forwards a caller-supplied resource and
+preserves the decoded-size value returned by `0x0041FC89`. Seventeen LZSS
+native snapshots cover the first, last permitted and rejected unit indices,
+normal and negative index arithmetic, and the complete ordered read/seek
+sequence. The rebuilt LZSS suite passes with output SHA-256
+`125c80b351c8daf028ed72608a176a816174d9d46ce7aaec91a112f6c2ce3bfb`.

@@ -55,5 +55,8 @@ bool load_lzss_window_41fb86(
     void* resource, const char* path) noexcept;
 std::uint32_t decompress_lzss_resource_41fc89(
     void* resource, std::int32_t index, std::uint8_t* output) noexcept;
+std::uint32_t __fastcall decode_lzss_resource_41c350(
+    void* resource, void*, std::int32_t index,
+    std::uint8_t* output) noexcept;
 
 }  // namespace caocao::native

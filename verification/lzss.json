@@ -3,9 +3,9 @@
   "suite": "lzss",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "446ad2b7f0cbdadf157658da02d348c7a698d4652435fa15546504989a629bb0",
-  "vectorCount": 11,
-  "outputSha256": "bdbd96cdb1d691209c24817829b7ccbe886331dfabf47f9aac68e2f69129fc18",
+  "cxxProbeSha256": "44fa8f73975947d6c09e19f7ddf6412961bea368d875c6044fe014c08388c66c",
+  "vectorCount": 17,
+  "outputSha256": "125c80b351c8daf028ed72608a176a816174d9d46ce7aaec91a112f6c2ce3bfb",
   "functions": [
     "0x0041F9B0",
     "0x0041FA24",
@@ -13,6 +13,9 @@
     "0x0041FB35",
     "0x0041FB86",
     "0x0041FBD7",
-    "0x0041FC89"
+    "0x0041FC89",
+    "0x0040BC1A",
+    "0x0041C350",
+    "0x0041E6E2"
   ]
 }

@@ -3,6 +3,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/lzss.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
 
@@ -231,6 +232,20 @@ void clear_fixed_u32_4ac538_42b401() noexcept {
 
 void clear_fixed_u32_4ac640_42b440() noexcept {
   (void)clear_first_u32_and_return_4032b0(state_4ac640.data());
+}
+
+void __cdecl decode_fixed_unit_resource_40bc1a(
+    std::uint32_t index, std::uint8_t* output) noexcept {
+  if (index < 0x73U) {
+    (void)decompress_lzss_resource_41fc89(
+        state_4ac640.data(), static_cast<std::int32_t>(index), output);
+  }
+}
+
+void __cdecl decode_fixed_ui_resource_41e6e2(
+    std::uint32_t index, std::uint8_t* output) noexcept {
+  (void)decompress_lzss_resource_41fc89(
+      state_4ac538.data(), static_cast<std::int32_t>(index), output);
 }
 
 void destroy_fixed_handle_4ac538_42b422() noexcept {

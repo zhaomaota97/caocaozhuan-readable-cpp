@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand two hundred eighty-eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,747
+One thousand two hundred ninety-one of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,744
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -81,6 +81,13 @@ functions and six native snapshots. It covers initialization of the fixed
 `0x004B4250` and `0x004B6C78` objects and both directions of the indexed-pointer
 copy wrappers, including overlapping source and destination buffers. The
 rebuilt common suite compares all 2,334 native/C++ snapshots.
+
+The LZSS-entry wrapper batch adds three differential-verified functions. It
+covers the fixed unit and UI resource contexts, the unsigned `0x73` unit-index
+limit, arbitrary and negative index arithmetic, and propagation of the decoder
+size through the reusable instance wrapper. The expanded LZSS suite compares
+17 native/C++ snapshots with output SHA-256
+`125c80b351c8daf028ed72608a176a816174d9d46ce7aaec91a112f6c2ce3bfb`.
 
 The text-layout wrapper batch adds eight differential-verified functions and
 ten native snapshots. It covers ordered bit mutation, two fixed text-layout

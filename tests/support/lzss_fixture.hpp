@@ -1,6 +1,7 @@
 #pragma once
 
 #include <caocao/native/lzss.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <algorithm>
 #include <array>
@@ -287,6 +288,26 @@ inline std::string run(const Vector& vector) {
         resource.data(), static_cast<std::int32_t>(vector.index), destination);
     output << " result=" << hex8(result)
            << " output=" << hex_bytes(decoded.data(), decoded.size())
+           << ' ' << detail::decode_state_text();
+  } else if (vector.operation == "wrapper_thiscall") {
+    std::array<std::uint8_t, 7> decoded{};
+    decoded.fill(0xCCU);
+    const auto result = decode_lzss_resource_41c350(
+        resource.data(), nullptr, static_cast<std::int32_t>(vector.index),
+        decoded.data());
+    output << " result=" << hex8(result)
+           << " output=" << hex_bytes(decoded.data(), decoded.size())
+           << ' ' << detail::decode_state_text();
+  } else if (vector.operation == "wrapper_unit" ||
+             vector.operation == "wrapper_ui") {
+    std::array<std::uint8_t, 7> decoded{};
+    decoded.fill(0xCCU);
+    if (vector.operation == "wrapper_unit") {
+      decode_fixed_unit_resource_40bc1a(vector.index, decoded.data());
+    } else {
+      decode_fixed_ui_resource_41e6e2(vector.index, decoded.data());
+    }
+    output << " output=" << hex_bytes(decoded.data(), decoded.size())
            << ' ' << detail::decode_state_text();
   } else {
     throw std::runtime_error("unknown LZSS operation");
