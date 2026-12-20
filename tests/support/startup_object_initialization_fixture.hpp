@@ -1,6 +1,7 @@
 #pragma once
 
 #include <caocao/native/startup_allocation_layout.hpp>
+#include <caocao/native/startup_allocation_registration.hpp>
 #include <caocao/native/startup_object_initialization.hpp>
 
 #include <array>
@@ -8,6 +9,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iterator>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -26,6 +28,21 @@ struct Vector {
 
 using Buffer = std::array<std::uint8_t, kBufferSize>;
 using Argument = std::array<std::uint8_t, kArgumentSize>;
+
+inline std::string allocation_callback_trace;
+inline std::uint32_t allocation_retry_result = 0;
+inline std::uint32_t allocation_result = 0;
+
+inline std::uint32_t __cdecl fixture_swap_retry(
+    std::uint32_t value) noexcept {
+  allocation_callback_trace += "swap-" + std::to_string(value) + ';';
+  return allocation_retry_result;
+}
+
+inline std::uint32_t __cdecl fixture_allocate(std::uint32_t size) noexcept {
+  allocation_callback_trace += "allocate-" + std::to_string(size) + ';';
+  return allocation_result;
+}
 
 inline std::uint32_t parse_hex(const std::string& text) {
   return static_cast<std::uint32_t>(std::stoull(text, nullptr, 16));
@@ -110,8 +127,11 @@ inline std::string encode(const Buffer& buffer) {
 
 inline std::string run(const Vector& vector, Buffer& buffer) {
   seed_buffer(buffer, vector.seed);
-  Argument argument{};
-  seed_argument(argument, vector.argument);
+  auto argument = std::make_unique<Argument>();
+  if (vector.operation == 0x00401000U) {
+    seed_argument(*argument, vector.argument);
+  }
+  std::string trace_suffix;
   void* result = nullptr;
   std::uint32_t numeric_result = 0;
   bool has_numeric_result = false;
@@ -127,16 +147,32 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
       break;
     case 0x00401000U:
       numeric_result = caocao::native::initialize_allocation_layout_401000(
-          buffer.data(), argument.data());
+          buffer.data(), argument->data());
       has_numeric_result = true;
       if (numeric_result != 0U) {
         const auto allocation_base = static_cast<std::uint32_t>(
-            reinterpret_cast<std::uintptr_t>(argument.data()));
+            reinterpret_cast<std::uintptr_t>(argument->data()));
         normalize_pointer_slots(buffer, allocation_base);
         const auto relative_result = numeric_result - allocation_base;
-        if (relative_result < argument.size()) numeric_result = relative_result;
+        if (relative_result < argument->size()) numeric_result = relative_result;
       }
       break;
+    case 0x00401386U: {
+      const auto first = vector.argument.find(':');
+      const auto second = vector.argument.find(':', first + 1);
+      allocation_callback_trace.clear();
+      allocation_retry_result = parse_hex(
+          vector.argument.substr(first + 1, second - first - 1));
+      allocation_result = parse_hex(vector.argument.substr(second + 1));
+      const auto size = parse_hex(vector.argument.substr(0, first));
+      const caocao::native::StartupAllocationRegistrationDependencies deps{
+          &fixture_swap_retry, &fixture_allocate};
+      numeric_result = caocao::native::register_scene_allocation_401386(
+          buffer.data(), size, deps);
+      has_numeric_result = true;
+      trace_suffix = " trace=" + allocation_callback_trace;
+      break;
+    }
     default:
       return {};
   }
@@ -146,7 +182,7 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
          << (has_numeric_result ? numeric_result : result == buffer.data() ?
              0U : static_cast<std::uint32_t>(
                  reinterpret_cast<std::uint8_t*>(result) - buffer.data()))
-         << " buffer=" << encode(buffer);
+         << " buffer=" << encode(buffer) << trace_suffix;
   return output.str();
 }
 

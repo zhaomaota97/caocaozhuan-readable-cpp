@@ -18,16 +18,10 @@ int main() {
   using namespace startup_object_initialization_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/startup_object_initialization.tsv");
-  if (vectors.size() != 17U) return 10;
+  if (vectors.size() != 22U) return 10;
   for (const auto& vector : vectors) {
     Buffer buffer{};
     const auto row = run(vector, buffer);
-    const bool zero_result = row.find("result=00000000 buffer=") !=
-                             std::string::npos;
-    if (vector.operation == 0x00401000U ? zero_result !=
-            (vector.name == "allocation-already-initialized") : !zero_result) {
-      return 11;
-    }
     if (vector.operation == 0x004033B0U) {
       if (load<std::uint8_t>(buffer, 0) != 0 ||
           load<std::uint32_t>(buffer, 4) != 0x32 ||
@@ -61,6 +55,15 @@ int main() {
           cursor != 0x394f4U) return 19;
       if (vector.name == "allocation-already-initialized" &&
           cursor == 0U) return 20;
+    } else if (vector.operation == 0x00401386U) {
+      const auto count = load<std::uint8_t>(buffer, 0x319);
+      if (vector.name == "registration-empty" && count != 1U) return 21;
+      if (vector.name == "registration-last-slot" && count != 0x75U) return 22;
+      if (vector.name == "registration-full" && count != 0x75U) return 23;
+      if (vector.name == "registration-failure" && count != 0U) return 24;
+      if (vector.name == "registration-count-two" && count != 3U) return 25;
+      if (vector.name == "registration-failure" &&
+          load<std::uint32_t>(buffer, 0xdfc) != 0U) return 26;
     } else {
       return 17;
     }

@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "startup_object_initialization.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x00401000, 0x004033B0, 0x00401265, 0x00403510)
+PROCEDURES = (0x00401000, 0x00401386, 0x004033B0, 0x00401265, 0x00403510)
 BUFFER_SIZE = 0xFE0
 ARGUMENT_SIZE = 0x40000
 
@@ -65,6 +65,8 @@ muteNativeAudioImports();
 const functions = {
   0x401000: new NativeFunction(
       address(0x401000), "uint", ["pointer", "pointer"], "thiscall"),
+  0x401386: new NativeFunction(
+      address(0x401386), "uint", ["pointer", "uint"], "thiscall"),
   0x4033b0: new NativeFunction(
       address(0x4033b0), "pointer", ["pointer"], "fastcall"),
   0x401265: new NativeFunction(
@@ -73,6 +75,21 @@ const functions = {
       address(0x403510), "pointer", ["pointer"], "fastcall"),
 };
 keepAlive.push(...Object.values(functions));
+
+let registrationTrace = "";
+let registrationRetryResult = 0;
+let registrationAllocationResult = 0;
+const swapRetry = new NativeCallback(value => {
+  registrationTrace += "swap-" + value + ";";
+  return registrationRetryResult >>> 0;
+}, "uint", ["uint"], "mscdecl");
+const allocate = new NativeCallback(size => {
+  registrationTrace += "allocate-" + size + ";";
+  return registrationAllocationResult >>> 0;
+}, "uint", ["uint"], "mscdecl");
+keepAlive.push(swapRetry, allocate);
+Interceptor.replace(address(0x480ff0), swapRetry);
+Interceptor.replace(address(0x480fe0), allocate);
 
 function makeSeed(kind) {
   const bytes = new Uint8Array(bufferSize);
@@ -122,7 +139,15 @@ function snapshot(vector) {
   const buffer = Memory.alloc(bufferSize);
   buffer.writeByteArray(makeSeed(vector.seed));
   let resultValue;
-  if (vector.operation === 0x401000) {
+  let traceSuffix = "";
+  if (vector.operation === 0x401386) {
+    const fields = vector.argument.split(":").map(value => parseInt(value, 16));
+    registrationTrace = "";
+    registrationRetryResult = fields[1];
+    registrationAllocationResult = fields[2];
+    resultValue = functions[vector.operation](buffer, fields[0]) >>> 0;
+    traceSuffix = " trace=" + registrationTrace;
+  } else if (vector.operation === 0x401000) {
     const argument = Memory.alloc(argumentSize);
     argument.writeByteArray(makeArgument(vector.argument));
     resultValue = functions[vector.operation](buffer, argument) >>> 0;
@@ -137,7 +162,7 @@ function snapshot(vector) {
     resultValue = result.equals(buffer) ? 0 : result.sub(buffer).toUInt32();
   }
   return "name=" + vector.name + " result=" + hex32(resultValue) +
-      " buffer=" + encode(buffer);
+      " buffer=" + encode(buffer) + traceSuffix;
 }
 
 send({rows: vectors.map(snapshot), done: true});

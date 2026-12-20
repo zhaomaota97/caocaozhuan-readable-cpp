@@ -3,6 +3,7 @@
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
 | `0x00401000` | Copy the twenty-byte allocation descriptor, generate four native pointer tables with width-times-height or `0x300` steps, preserve cursor aliasing when a table overlaps `+0x294`, and return the resulting cursor or zero when already initialized | `initialize_allocation_layout_401000` | `differential-verified` |
+| `0x00401386` | Temporarily disable heap retry, allocate the requested block, store it in the next `+0xDFC` scene slot and restore retry before incrementing the `+0x319` count only on success; reject indices at or above `0x75` without calling either dependency | `register_scene_allocation_401386` | `differential-verified` |
 | `0x004096A0` | Query `GetDeviceCaps` capability 12 and create/delete a temporary `DISPLAY` DC only when the caller supplied no DC, without adding a failure check | `display_bit_depth_4096a0` | `differential-verified` |
 | `0x0040971D` | Destroy the prior surface, load resource type `2` by the low `16` bits of the identifier, lock the data into both pointer fields, then add the fixed header and format-selected palette size to the bits pointer | `load_bitmap_resource_40971d` | `differential-verified` |
 | `0x0040979D` | Destroy the prior surface, allocate and initialize the native `0x428`-byte eight-bit DIB header and 256-entry palette, copy source rows, and clear both allocations on failure | `initialize_raw_surface_40979d` | `differential-verified` |
