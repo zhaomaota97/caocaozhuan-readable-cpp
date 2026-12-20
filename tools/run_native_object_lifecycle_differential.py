@@ -42,6 +42,8 @@ function tagValue(value) {
   if (value === object.add(0x0c).toUInt32()) return "obj+c";
   if (value === object.add(0x14).toUInt32()) return "obj+14";
   if (value === object.add(0x18).toUInt32()) return "obj+18";
+  if (value === object.add(0x1c).toUInt32()) return "obj+1c";
+  if (value === object.add(0x28).toUInt32()) return "obj+28";
   if (value === object.add(0x40).toUInt32()) return "obj+40";
   if (value === object.add(0x68).toUInt32()) return "obj+68";
   if (value === object.add(0x6a8).toUInt32()) return "obj+6a8";
@@ -134,6 +136,11 @@ const vtable475830 = new NativeCallback(target => {
 const windows475790 = new NativeCallback(target => {
   event("w=" + tag(target));
 }, "void", ["pointer"], "thiscall");
+const layoutRange4814e0 = new NativeCallback(
+    (base, stride, count, destructor) => {
+      event("r=" + tag(base) + ":" + hex32(stride) + ":" + hex32(count) +
+            ":" + hex32(destructor.toUInt32()));
+    }, "void", ["pointer", "uint", "int", "pointer"], "stdcall");
 const setWindowLong = new NativeCallback((window, index, newValue) => {
   event("L=" + tag(window) + ":" + index + ":" + hex32(newValue >>> 0));
   return 1;
@@ -141,7 +148,7 @@ const setWindowLong = new NativeCallback((window, index, newValue) => {
 keepAlive.push(freeBlock, heapDestroy, baseHeapDestroy, unlinkMap,
                owned4624cf, owned46250e, helper4628be, base46279f,
                subobject40e1f0, layout463c83, vtable475830, windows475790,
-               setWindowLong);
+               layoutRange4814e0, setWindowLong);
 replaceIat("SetWindowLongA", setWindowLong);
 
 function install(rva, replacement) {
@@ -160,11 +167,12 @@ install(0x40e1f0, subobject40e1f0);
 install(0x463c83, layout463c83);
 install(0x475830, vtable475830);
 install(0x475790, windows475790);
+install(0x4814e0, layoutRange4814e0);
 
 const oneArg = {};
 for (const rva of [0x4624cf, 0x46250e, 0x4628be, 0x46279f,
                    0x40e1f0, 0x463c83, 0x475830, 0x475790,
-                   0x40e120, 0x4756a0]) {
+                   0x475730, 0x4757f0, 0x40e120, 0x4756a0]) {
   oneArg[rva] = new NativeFunction(address(rva), "void", ["pointer"],
                                    "thiscall");
 }
@@ -193,6 +201,8 @@ function invoke(vector) {
     case 0x00463C83: oneArg[0x463c83](object); return 0;
     case 0x00475830: oneArg[0x475830](object); return 0;
     case 0x00475790: oneArg[0x475790](object); return 0;
+    case 0x00475730: oneArg[0x475730](object); return 0;
+    case 0x004757F0: oneArg[0x4757f0](object); return 0;
     case 0x0040E120: oneArg[0x40e120](object); return 0;
     case 0x004756A0: oneArg[0x4756a0](object); return 0;
     default: return 0xffffffff;
@@ -392,7 +402,7 @@ def main():
           "0x004624CF", "0x0046250E", "0x00462696", "0x004628BE",
           "0x0046279F", "0x004727C0", "0x004727F0", "0x0040E1F0",
           "0x00463C83", "0x00475830", "0x00475790", "0x0040E120",
-          "0x004756A0"],
+          "0x004756A0", "0x00475730", "0x004757F0"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

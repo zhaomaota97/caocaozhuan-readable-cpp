@@ -1,6 +1,8 @@
 #include <caocao/native/native_object_lifecycle.hpp>
 
+#include <caocao/native/atl_destructor_wrappers.hpp>
 #include <caocao/native/native_object.hpp>
+#include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_state.hpp>
@@ -60,10 +62,19 @@ std::uint32_t __stdcall default_unlink_window_tracker_462696(
   return unlink_window_tracker_462696(map, key);
 }
 
+void __stdcall default_destroy_layout_range_4814e0(
+    void* base, std::uint32_t stride, std::int32_t count,
+    std::uint32_t) noexcept {
+  destroy_object_range_reverse_4814e0(
+      base, stride, count,
+      reinterpret_cast<ObjectDestructor>(&destroy_atl_window_module_475880));
+}
+
 constexpr NativeObjectLifecycleDependencies kDefaultDependencies = {
     &default_allocate_heap_block_480fe0,
     &default_free_heap_block_481020,
     &default_unlink_window_tracker_462696,
+    &default_destroy_layout_range_4814e0,
     &default_destroy_heap_object_4727c0,
     &default_destroy_base_heap_object_4727f0,
     &destroy_owned_object_4624cf,
@@ -273,6 +284,16 @@ void __fastcall destroy_vtable_object_475830(void* object) noexcept {
 
 void __fastcall destroy_windows_object_475790(void* object) noexcept {
   native_object_lifecycle_dependencies().destroy_vtable_object_475830(object);
+}
+
+void __fastcall destroy_layout_object_475730(void* object) noexcept {
+  destroy_layout_range_4757f0(static_cast<std::uint8_t*>(object) + 0x0C);
+}
+
+void __fastcall destroy_layout_range_4757f0(void* object) noexcept {
+  native_object_lifecycle_dependencies().destroy_layout_range_4814e0(
+      static_cast<std::uint8_t*>(object) + 0x1CU, 0x34U, 0x32,
+      0x00475880U);
 }
 
 void __fastcall destroy_text_window_object_40e120(void* object) noexcept {

@@ -69,6 +69,8 @@ std::string tag(std::uint32_t value) {
   if (value == address(object + 0x0c)) return "obj+c";
   if (value == address(object + 0x14)) return "obj+14";
   if (value == address(object + 0x18)) return "obj+18";
+  if (value == address(object + 0x1c)) return "obj+1c";
+  if (value == address(object + 0x28)) return "obj+28";
   if (value == address(object + 0x40)) return "obj+40";
   if (value == address(object + 0x68)) return "obj+68";
   if (value == address(object + 0x6a8)) return "obj+6a8";
@@ -123,6 +125,13 @@ void __fastcall vtable_475830(void* value) noexcept {
 void __fastcall windows_475790(void* value) noexcept {
   event("w=" + tag(address(value)));
 }
+void __stdcall layout_range_4814e0(
+    void* base, std::uint32_t stride, std::int32_t count,
+    std::uint32_t destructor_address) noexcept {
+  event("r=" + tag(address(base)) + ':' + hex32(stride) + ':' +
+        hex32(static_cast<std::uint32_t>(count)) + ':' +
+        hex32(destructor_address));
+}
 std::int32_t __stdcall set_window_long(
     void* window, std::int32_t index, std::int32_t value) noexcept {
   event("L=" + tag(address(window)) + ':' + std::to_string(index) + ':' +
@@ -176,6 +185,8 @@ std::uint32_t invoke(const Vector& vector) {
     case 0x00463C83U: destroy_layout_object_463c83(object); return 0;
     case 0x00475830U: destroy_vtable_object_475830(object); return 0;
     case 0x00475790U: destroy_windows_object_475790(object); return 0;
+    case 0x00475730U: destroy_layout_object_475730(object); return 0;
+    case 0x004757F0U: destroy_layout_range_4757f0(object); return 0;
     case 0x0040E120U: destroy_text_window_object_40e120(object); return 0;
     case 0x004756A0U: destroy_text_composite_object_4756a0(object); return 0;
     default: return 0xffffffffU;
@@ -190,6 +201,7 @@ int main(int argc, char** argv) {
     auto& hooks = native_object_lifecycle_dependencies();
     hooks.free_heap_block_481020 = &free_block;
     hooks.unlink_window_tracker_462696 = &unlink_map;
+    hooks.destroy_layout_range_4814e0 = &layout_range_4814e0;
     hooks.destroy_heap_object_4727c0 = &heap_destroy;
     hooks.destroy_base_heap_object_4727f0 = &base_heap_destroy;
     hooks.destroy_owned_object_4624cf = &owned_4624cf;

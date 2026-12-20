@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred ninety-two of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,243
+One thousand seven hundred ninety-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,241
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -84,6 +84,11 @@ controlled. The traces cover initialize failure, repeated `SOUSOU` open retries,
 the exact retry result of one, sign-extended drive letters, same and changed
 tracks, stop-before-play ordering, failed playback, the `0x15`/`0x16` track
 boundary, and status bit `0x2000`.
+
+The nested layout-destruction pair `0x00475730` and `0x004757F0` is now
+differential-verified through the native-object lifecycle suite. It preserves
+the `+0x0C` forwarding offset, the `+0x1C` range base, stride `0x34`, count
+`0x32` and fixed destructor `0x00475880` in the original reverse-cleanup path.
 
 The variadic window-text formatter `0x00461DDC` and help-dialog resize/show path
 `0x00470E93` are differential-verified together with fifteen native snapshots.

@@ -56,6 +56,8 @@ address	state	source	behaviour
 0x00463C83	differential-verified	src/native/native_object_lifecycle.cpp	Destroy the layout allocation, 0x40-offset subobject and base object in native order
 0x00475830	differential-verified	src/native/native_object_lifecycle.cpp	Forward the object through the 0x00463C83 layout destructor
 0x00475790	differential-verified	src/native/native_object_lifecycle.cpp	Forward the object through the 0x00475830 windows-object destructor
+0x00475730	differential-verified	src/native/native_object_lifecycle.cpp	Forward receiver plus 0x0C into 0x004757F0 so its strided layout range is destroyed around the nested object
+0x004757F0	differential-verified	src/native/native_object_lifecycle.cpp	Destroy the fixed 0x32-element range at receiver +0x1C with stride 0x34, destructor 0x00475880 and the native reverse-order cleanup contract
 0x0040E120	differential-verified	src/native/native_object_lifecycle.cpp	Destroy the 0x6A8 text subobject then the 0x14 windows-object chain
 0x004756A0	differential-verified	src/native/native_object_lifecycle.cpp	Destroy windows objects at 0x68 and 0x18 then the 0x0C subobject in native order
 0x004785D6	differential-verified	src/native/action_window_exit.cpp	Initialize the fixed 0x004B6C78 action-window object then register the 0x00478606 exit callback

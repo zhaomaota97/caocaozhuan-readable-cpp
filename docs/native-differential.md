@@ -2335,14 +2335,15 @@ python tools\run_action_dialog_lifecycle_differential.py `
 The suite passes all 8 snapshots with output SHA-256
 `f206cfd041483a8afca1858406702da7b6f6fa2922be803fbe6cdb6d439ccb53`.
 
-The native-object lifecycle suite verifies 13 functions from `0x004624CF` through
-`0x00475790`, including the two text-composite destructors at `0x0040E120` and
+The native-object lifecycle suite verifies 15 functions from `0x004624CF` through
+`0x004757F0`, including the two text-composite destructors at `0x0040E120` and
 `0x004756A0`. Each vector runs in a fresh native process and replaces only the
-dependencies of the function under test. Twenty-three snapshots compare owned
+dependencies of the function under test. Twenty-seven snapshots compare owned
 pointer cleanup, linked-list head/tail/miss removal, window-procedure
 unregistration, object-count and global-map teardown, optional heap deletion,
 layout field `0x18` release, subobject/base order and the complete wrapper
-chains. Run it with:
+chains. The added vectors also compare the `+0x0C` wrapper offset, `+0x1C` range
+base, stride `0x34`, count `0x32` and fixed destructor `0x00475880`. Run it with:
 
 ```powershell
 python tools\run_native_object_lifecycle_differential.py `
@@ -2352,8 +2353,8 @@ python tools\run_native_object_lifecycle_differential.py `
   --output verification\native-object-lifecycle.json
 ```
 
-The suite passes all 23 snapshots with output SHA-256
-`b9940075614243777cec8cc74ecea4bafe318a0948c696a0ab9aaa5077c1d571`.
+The suite passes all 27 snapshots with output SHA-256
+`09e94514aabebd1573d200e3f701d6a2051e13f0e3deb960d061e4acc685ea7e`.
 
 The window-tracker suite verifies `0x0046254D` and `0x0046280A` while rechecking
 the already translated map/node initializers at `0x0040B8C0` and `0x004624A4`.

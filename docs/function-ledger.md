@@ -568,6 +568,8 @@
 | `0x00463C83` | Destroy the allocation at offset `0x18`, the `0x40`-offset subobject and finally the base object | `destroy_layout_object_463c83` | `differential-verified` |
 | `0x00475830` | Forward the object to the `0x00463C83` layout destructor | `destroy_vtable_object_475830` | `differential-verified` |
 | `0x00475790` | Forward the object through the `0x00475830` windows-object destructor | `destroy_windows_object_475790` | `differential-verified` |
+| `0x00475730` | Forward receiver `+0x0C` to the strided layout-range destructor | `destroy_layout_object_475730` | `differential-verified` |
+| `0x004757F0` | Destroy `0x32` stride-`0x34` elements at receiver `+0x1C` through destructor `0x00475880` | `destroy_layout_range_4757f0` | `differential-verified` |
 | `0x0040E120` | Destroy the text subobject at `0x6A8`, then the windows-object chain at `0x14` | `destroy_text_window_object_40e120` | `differential-verified` |
 | `0x004756A0` | Destroy windows objects at `0x68` and `0x18`, then the `0xC`-offset subobject | `destroy_text_composite_object_4756a0` | `differential-verified` |
 | `0x004785D6` | Initialize the fixed `0x004B6C78` action-window object, then register the `0x00478606` exit callback | `initialize_action_window_4785d6` | `differential-verified` |

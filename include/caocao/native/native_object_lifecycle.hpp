@@ -14,11 +14,15 @@ using NativeObjectHeapDestructorEntry =
     void* (__fastcall*)(void* object, std::uint32_t flags) noexcept;
 using NativeObjectUnlinkEntry =
     std::uint32_t (__stdcall*)(void* map, std::uint32_t key) noexcept;
+using NativeObjectLayoutRangeDestroyEntry = void (__stdcall*)(
+    void* base, std::uint32_t stride, std::int32_t count,
+    std::uint32_t destructor_address) noexcept;
 
 struct NativeObjectLifecycleDependencies {
   NativeObjectAllocateEntry allocate_heap_block_480fe0;
   NativeObjectFreeEntry free_heap_block_481020;
   NativeObjectUnlinkEntry unlink_window_tracker_462696;
+  NativeObjectLayoutRangeDestroyEntry destroy_layout_range_4814e0;
   NativeObjectHeapDestructorEntry destroy_heap_object_4727c0;
   NativeObjectHeapDestructorEntry destroy_base_heap_object_4727f0;
   NativeObjectOneArgEntry destroy_owned_object_4624cf;
@@ -98,6 +102,13 @@ void __fastcall destroy_vtable_object_475830(void* object) noexcept;
 
 // Native function 0x00475790. Forward the object through 0x00475830.
 void __fastcall destroy_windows_object_475790(void* object) noexcept;
+
+// Native function 0x00475730. Forward receiver +0x0C to 0x004757F0.
+void __fastcall destroy_layout_object_475730(void* object) noexcept;
+
+// Native function 0x004757F0. Destroy 0x32 strided elements at receiver +0x1C
+// with stride 0x34 and native destructor 0x00475880.
+void __fastcall destroy_layout_range_4757f0(void* object) noexcept;
 
 // Native function 0x0040E120. Destroy the text subobject at 0x6A8, then the
 // windows-object chain at 0x14.
