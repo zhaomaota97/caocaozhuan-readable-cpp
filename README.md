@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred seventy-three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,362
+One thousand six hundred seventy-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,358
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -103,6 +103,20 @@ the deadline wait, title scene invocation, cleanup order and the returned scene
 result. Output SHA-256 values are
 `71c8dd51ed6390670c2d960453f2e3e20aff17a666153f51f50dad4a5aa68413` and
 `09ae1d990d8d4a1a5611034c7181785a9ce152ffa6504da4164809e76a7e374c`.
+
+The title text formatter pair `0x0042F114` and `0x0042F190` is
+differential-verified with twelve snapshots over an unchanged 0x200-byte output
+buffer. The suite covers ASCII and two-byte literal copying, the 1..8 width
+parser, `%s`, `%u` and full-width `%w`, left padding, invalid-width fallback and
+the exact fixed title buffer. Output SHA-256 is
+`e0fb44566bf225b1939f2b10bf0a47515f1f4ff2a87f83432f5c2ce62695a4bb`.
+
+The title action pair `0x0042F699` and `0x0042F754` is differential-verified
+with ten snapshots. The suite covers all three menu update modes, result
+preservation, the posted click, unavailable-scene early return and mode-one
+through mode-four teardown/audio branches. It compares every callback and fixed
+receiver in order. Output SHA-256 is
+`5d4b96ca5db4cb382862d697a63326927397841f9c1dcbc81bf947eb579d3f97`.
 
 The scene member lifecycle `0x004011F2` through `0x004016AB` is verified with
 thirteen snapshots. The suite checks the previous +0x294 return value, exact

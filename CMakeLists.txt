@@ -39,6 +39,8 @@ add_library(caocao_core
   src/native/startup_resource_helpers.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
+  src/native/startup_title_text.cpp
+  src/native/startup_title_scene.cpp
   src/native/small_passthrough_wrappers.cpp
   src/native/small_forwarder_variants.cpp
   src/native/micro_wrappers.cpp
@@ -925,6 +927,32 @@ if(BUILD_TESTING)
   add_executable(startup_title_prepare_probe
     tests/support/startup_title_prepare_probe.cpp)
   target_link_libraries(startup_title_prepare_probe PRIVATE caocao_core)
+
+  add_executable(startup_title_text_test
+    tests/startup_title_text_test.cpp)
+  target_link_libraries(startup_title_text_test PRIVATE caocao_core)
+  target_include_directories(startup_title_text_test PRIVATE tests)
+  add_test(NAME startup_title_text
+    COMMAND startup_title_text_test
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
+  add_executable(startup_title_text_probe
+    tests/support/startup_title_text_probe.cpp)
+  target_link_libraries(startup_title_text_probe PRIVATE caocao_core)
+  target_include_directories(startup_title_text_probe PRIVATE tests/support)
+
+  add_executable(startup_title_scene_test
+    tests/startup_title_scene_test.cpp)
+  target_link_libraries(startup_title_scene_test PRIVATE caocao_core)
+  target_include_directories(startup_title_scene_test PRIVATE tests)
+  add_test(NAME startup_title_scene
+    COMMAND startup_title_scene_test
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
+  add_executable(startup_title_scene_probe
+    tests/support/startup_title_scene_probe.cpp)
+  target_link_libraries(startup_title_scene_probe PRIVATE caocao_core)
+  target_include_directories(startup_title_scene_probe PRIVATE tests/support)
 
   add_executable(small_passthrough_wrappers_test
     tests/small_passthrough_wrappers_test.cpp)

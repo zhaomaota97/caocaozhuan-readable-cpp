@@ -1,0 +1,13 @@
+case	operation	value	format_hex	text_hex	values
+fullwidth-zero	0x0042F114	00000000	-	-	-
+fullwidth-42	0x0042F114	0000002A	-	-	-
+fullwidth-eight-digits	0x0042F114	05F5E0FF	-	-	-
+literal-ascii	0x0042F190	00000000	5469746C65	-	-
+literal-double-byte	0x0042F190	00000000	81408241	-	-
+string-exact	0x0042F190	00000000	2573	616263	-
+string-padded	0x0042F190	00000000	253573	616263	-
+decimal-exact	0x0042F190	00000000	2575	-	0000002A
+decimal-padded	0x0042F190	00000000	253875	-	0000002A
+fullwidth-decimal	0x0042F190	00000000	2577	-	0000002A
+fullwidth-padded	0x0042F190	00000000	253377	-	0000002A
+mixed-invalid-width	0x0042F190	00000000	4C25397557	-	0000002A
