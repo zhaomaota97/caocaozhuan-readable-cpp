@@ -30,6 +30,16 @@ using ActionListModeEntry = std::uint8_t(__cdecl*)() noexcept;
 using ActionListAllocateEntry = std::uint32_t(__cdecl*)(
     std::uint32_t size) noexcept;
 using ActionListFreeEntry = void(__cdecl*)(std::uint32_t block) noexcept;
+using ActionListLayoutWidthEntry = std::uint32_t(__fastcall*)(
+    void* object, void*, std::uint32_t index) noexcept;
+struct ActionListRectangle {
+  std::int32_t left;
+  std::int32_t top;
+  std::int32_t right;
+  std::int32_t bottom;
+};
+using ActionListClientRectEntry = std::int32_t(__stdcall*)(
+    void* window, ActionListRectangle* rectangle) noexcept;
 
 struct ActionListDependencies {
   ActionListPanelVisibleEntry panel_visible;
@@ -47,6 +57,8 @@ struct ActionListDependencies {
   ActionListModeEntry mode_is_three;
   ActionListAllocateEntry allocate_heap_block;
   ActionListFreeEntry free_heap_block;
+  ActionListLayoutWidthEntry layout_width;
+  ActionListClientRectEntry client_rect;
 };
 
 ActionListDependencies& action_list_dependencies() noexcept;
@@ -79,6 +91,11 @@ void __fastcall assign_action_layout_array_463cfb(
 bool __fastcall insert_action_request_463d83(
     void* object, void*, std::uint32_t action_index,
     const void* action_record) noexcept;
+
+// Native function 0x004640CD. Query each control width, hide the panel when
+// the current client width differs from their sum, resize every item through
+// RichEdit message 0x101E using MulDiv and 16-bit widths, then show it again.
+void __fastcall relayout_action_panel_4640cd(void* object, void*) noexcept;
 
 // Native function 0x00479728. Validate the action-record index, play the
 // panel-open sound when the panel is hidden, refresh the panel for that action

@@ -39,6 +39,12 @@ struct Trace {
   std::vector<std::uint32_t> allocation_sizes;
   alignas(4) std::array<std::uint32_t, 32> allocation{};
   std::intptr_t message_result = 17;
+  std::array<std::uint32_t, 256> message_widths{};
+  std::array<std::uint32_t, 256> preferred_widths{};
+  std::vector<std::uint32_t> resized_indices;
+  std::vector<std::uint32_t> resized_widths;
+  std::int32_t client_width = 0;
+  std::uint32_t client_rect_calls = 0;
   std::vector<std::uint32_t> rebuild_selectors;
   std::uint8_t unit_index = 0xffU;
   std::uint8_t configuration = 2U;
@@ -80,6 +86,14 @@ std::intptr_t __stdcall send_message(
                    static_cast<std::uintptr_t>(lparam)};
   ++trace.command_count;
   const auto request = reinterpret_cast<std::uint32_t*>(lparam);
+  if (message == 0x101dU) {
+    return static_cast<std::intptr_t>(trace.message_widths[wparam & 0xffU]);
+  }
+  if (message == 0x101eU) {
+    trace.resized_indices.push_back(static_cast<std::uint32_t>(wparam));
+    trace.resized_widths.push_back(static_cast<std::uint32_t>(lparam));
+    return 1;
+  }
   if (message == 0x1007U) {
     std::copy_n(request, trace.action_request.size(),
                 trace.action_request.begin());
@@ -98,6 +112,18 @@ std::uint32_t __cdecl allocate_heap_block(std::uint32_t size) noexcept {
 
 void __cdecl free_heap_block(std::uint32_t block) noexcept {
   trace.freed_blocks.push_back(block);
+}
+
+std::uint32_t __fastcall layout_width(
+    void*, void*, std::uint32_t index) noexcept {
+  return trace.preferred_widths[index & 0xffU];
+}
+
+std::int32_t __stdcall client_rect(
+    void*, caocao::native::ActionListRectangle* rectangle) noexcept {
+  ++trace.client_rect_calls;
+  *rectangle = {0, 0, trace.client_width, 0};
+  return 1;
 }
 
 void set_table(const std::vector<std::uint32_t>& values) {
@@ -149,6 +175,8 @@ void install_trace() {
   hooks.mode_is_three = &mode_is_three;
   hooks.allocate_heap_block = &allocate_heap_block;
   hooks.free_heap_block = &free_heap_block;
+  hooks.layout_width = &layout_width;
+  hooks.client_rect = &client_rect;
   caocao::native::set_send_message_entry(&send_message);
 }
 
@@ -236,6 +264,34 @@ int main() {
   expect(!insert_action_request_463d83(
       layout_object.data(), nullptr, 5U,
       reinterpret_cast<const void*>(action_record)));
+
+  reset_trace();
+  layout_object[0x14] = 3U;
+  trace.message_widths[0] = 10U;
+  trace.message_widths[1] = 20U;
+  trace.message_widths[2] = 30U;
+  trace.preferred_widths[0] = 10U;
+  trace.preferred_widths[1] = 20U;
+  trace.preferred_widths[2] = 30U;
+  trace.client_width = 60;
+  relayout_action_panel_4640cd(layout_object.data(), nullptr);
+  expect(trace.resized_indices.empty());
+  expect(trace.show_commands.empty());
+  expect(trace.client_rect_calls == 1U);
+
+  reset_trace();
+  trace.message_widths[0] = 10U;
+  trace.message_widths[1] = 20U;
+  trace.message_widths[2] = 30U;
+  trace.preferred_widths[0] = 10U;
+  trace.preferred_widths[1] = 20U;
+  trace.preferred_widths[2] = 30U;
+  trace.client_width = 100;
+  relayout_action_panel_4640cd(layout_object.data(), nullptr);
+  expect(trace.show_commands == std::vector<std::int32_t>{0, 5});
+  expect(trace.client_rect_calls == 2U);
+  expect(trace.resized_indices == std::vector<std::uint32_t>{2U, 1U, 0U});
+  expect(trace.resized_widths == std::vector<std::uint32_t>{50U, 33U, 17U});
 
   reset_trace();
   trace.visible = 0;

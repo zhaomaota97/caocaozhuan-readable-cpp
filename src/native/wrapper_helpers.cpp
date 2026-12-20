@@ -383,6 +383,23 @@ void dispatch_vtable_10_46dbfc(void* object) noexcept {
 #endif
 }
 
+std::uint32_t dispatch_vtable_14_u32_4640cd(
+    void* object, std::uint32_t argument) noexcept {
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + 0x14U),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  return call_thiscall_u32_return_raw(
+      reinterpret_cast<void*>(method_address), object, argument);
+#else
+  const auto method = reinterpret_cast<std::uint32_t (*)(
+      void*, std::uint32_t)>(method_address);
+  return method(object, argument);
+#endif
+}
+
 std::uint32_t forward_window_message_462987(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {

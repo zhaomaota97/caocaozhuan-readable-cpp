@@ -80,6 +80,8 @@ void dispatch_vtable_04_args3_40e2c0(void* object, std::uint32_t first,
                                      std::uint32_t second,
                                      std::uint32_t third) noexcept;
 void dispatch_vtable_10_46dbfc(void* object) noexcept;
+std::uint32_t dispatch_vtable_14_u32_4640cd(
+    void* object, std::uint32_t argument) noexcept;
 std::uint32_t forward_window_message_462987(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;

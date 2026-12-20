@@ -16,7 +16,7 @@ REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
 
 FRIDA_SOURCE = r"""
 const vectors = __VECTORS__;
-const sendMessageIat = __SEND_MESSAGE_IAT__;
+const imports = __IMPORTS__;
 const keepAlive = [];
 const moduleBase = Process.getModuleByName("Ekd5.exe").base;
 let current = null;
@@ -25,6 +25,9 @@ let firstFree = 0;
 let allocationSize = -1;
 let messageCalls = 0;
 let requestValues = [];
+let showCommands = "";
+let resizedValues = [];
+let clientRectCalls = 0;
 const allocation = Memory.alloc(0x1000);
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
@@ -41,6 +44,13 @@ const freeBlock = new NativeCallback(block => {
 }, "void", ["uint"], "mscdecl");
 const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
   messageCalls += 1;
+  if ((message >>> 0) === 0x101d) {
+    return (10 + ((wparam & 0xff) * 10)) >>> 0;
+  }
+  if ((message >>> 0) === 0x101e) {
+    resizedValues.push([wparam >>> 0, lparam & 0xffff]);
+    return 1;
+  }
   if ((message >>> 0) === 0x1007) {
     requestValues = [];
     const request = ptr(lparam);
@@ -50,18 +60,41 @@ const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
   }
   return current.message_result;
 }, "int", ["pointer", "uint", "uint", "int"], "stdcall");
-keepAlive.push(allocate, freeBlock, sendMessage);
+const widthMethod = new NativeCallback((object, index) => {
+  return (10 + ((index & 0xff) * 10)) >>> 0;
+}, "uint", ["pointer", "uint"], "thiscall");
+const getClientRect = new NativeCallback((window, rectangle) => {
+  clientRectCalls += 1;
+  ptr(rectangle).writeS32(0);
+  ptr(rectangle).add(4).writeS32(0);
+  ptr(rectangle).add(8).writeS32(current.client_width);
+  ptr(rectangle).add(12).writeS32(0);
+  return 1;
+}, "int", ["pointer", "pointer"], "stdcall");
+const showWindow = new NativeCallback((window, command) => {
+  showCommands += String(command);
+  return 1;
+}, "int", ["pointer", "int"], "stdcall");
+keepAlive.push(allocate, freeBlock, sendMessage, widthMethod, getClientRect,
+               showWindow);
 Interceptor.replace(address(0x480fe0), allocate);
 Interceptor.replace(address(0x481020), freeBlock);
-const slot = moduleBase.add(sendMessageIat);
-Memory.protect(slot, Process.pointerSize, "rw-");
-slot.writePointer(sendMessage);
+function replaceIat(name, replacement) {
+  const slot = moduleBase.add(imports[name]);
+  Memory.protect(slot, Process.pointerSize, "rw-");
+  slot.writePointer(replacement);
+}
+replaceIat("SendMessageA", sendMessage);
+replaceIat("GetClientRect", getClientRect);
+replaceIat("ShowWindow", showWindow);
 
 const assignArray = new NativeFunction(
     address(0x463cfb), "void", ["pointer", "uchar", "pointer"], "thiscall");
 const insertAction = new NativeFunction(
     address(0x463d83), "uchar", ["pointer", "uint", "pointer"], "thiscall");
-keepAlive.push(assignArray, insertAction);
+const relayout = new NativeFunction(
+    address(0x4640cd), "void", ["pointer"], "thiscall");
+keepAlive.push(assignArray, insertAction, relayout);
 
 function snapshot(vector) {
   current = vector;
@@ -70,6 +103,9 @@ function snapshot(vector) {
   allocationSize = -1;
   messageCalls = 0;
   requestValues = [];
+  showCommands = "";
+  resizedValues = [];
+  clientRectCalls = 0;
   const object = Memory.alloc(0x40);
   for (let index = 0; index < 0x40; index += 1) {
     object.add(index).writeU8((index * 7 + 3) & 0xff);
@@ -112,6 +148,22 @@ function snapshot(vector) {
         " result=" + (result ? 1 : 0) + " request=" + requestText;
   }
 
+  if (vector.operation === 0x004640CD) {
+    const vtable = Memory.alloc(0x20);
+    vtable.add(0x14).writePointer(widthMethod);
+    object.writePointer(vtable);
+    object.add(0x10).writePointer(ptr(vector.object_window));
+    object.add(0x14).writeU8(vector.count & 0xff);
+    relayout(object);
+    let resizeText = "";
+    for (let index = 0; index < resizedValues.length; index += 1) {
+      if (index) resizeText += ",";
+      resizeText += resizedValues[index][0] + ":" + resizedValues[index][1];
+    }
+    return "name=" + vector.case + " rects=" + clientRectCalls +
+        " show=" + showCommands + " resize=" + resizeText;
+  }
+
   throw new Error("unknown action layout operation");
 }
 
@@ -147,6 +199,7 @@ def load_vectors(path):
       "count": int(row["count"], 16),
       "seed": int(row["seed"], 16),
       "message_result": parse_hex(row["message_result"]),
+      "client_width": parse_hex(row["client_width"]),
   } for row in rows]
 
 
@@ -161,7 +214,7 @@ def find_import_iat(executable, imported_name):
   raise RuntimeError(imported_name + " import is absent")
 
 
-def run_native(vectors, executable, working_directory, send_message_iat):
+def run_native(vectors, executable, working_directory, imports):
   finished = threading.Event()
   rows = []
   errors = []
@@ -180,7 +233,7 @@ def run_native(vectors, executable, working_directory, send_message_iat):
 
   source = (FRIDA_SOURCE
             .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
-            .replace("__SEND_MESSAGE_IAT__", str(send_message_iat)))
+            .replace("__IMPORTS__", json.dumps(imports, separators=(",", ":"))))
   device = frida.get_local_device()
   pid = device.spawn([str(executable)], cwd=str(working_directory),
                      stdio="pipe")
@@ -222,9 +275,12 @@ def main():
   if digest != reference_digest():
     raise ValueError("Ekd5.exe digest does not match the reference manifest")
 
-  send_message_iat = find_import_iat(executable, "SendMessageA")
+  imports = {
+      name: find_import_iat(executable, name)
+      for name in ("SendMessageA", "GetClientRect", "ShowWindow")
+  }
   native_rows = run_native(
-      vectors, executable, working_directory, send_message_iat)
+      vectors, executable, working_directory, imports)
   completed = subprocess.run(
       [str(probe), str(vector_path)], check=True,
       capture_output=True, text=True, encoding="utf-8")
@@ -250,7 +306,7 @@ def main():
       "cxxProbeSha256": sha256(probe),
       "vectorCount": len(vectors),
       "outputSha256": output_digest,
-      "functions": ["0x00463CFB", "0x00463D83"],
+      "functions": ["0x00463CFB", "0x00463D83", "0x004640CD"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

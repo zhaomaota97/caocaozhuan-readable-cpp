@@ -9,11 +9,17 @@
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/startup_heap.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 namespace caocao::native {
 namespace {
@@ -98,6 +104,17 @@ void __cdecl default_free_heap_block(std::uint32_t block) noexcept {
   free_heap_block_481020(block);
 }
 
+std::uint32_t __fastcall default_layout_width(
+    void* object, void*, std::uint32_t index) noexcept {
+  return dispatch_vtable_14_u32_4640cd(object, index);
+}
+
+std::int32_t __stdcall default_client_rect(
+    void* window, ActionListRectangle* rectangle) noexcept {
+  return get_get_client_rectangle_entry()(
+      window, reinterpret_cast<RECT*>(rectangle));
+}
+
 constexpr ActionListDependencies kDefaultDependencies = {
     &default_panel_visible,
     &default_play_panel_open_sound,
@@ -114,6 +131,8 @@ constexpr ActionListDependencies kDefaultDependencies = {
     &default_mode_is_three,
     &default_allocate_heap_block,
     &default_free_heap_block,
+    &default_layout_width,
+    &default_client_rect,
 };
 
 ActionListDependencies dependencies = kDefaultDependencies;
@@ -227,6 +246,68 @@ bool __fastcall insert_action_request_463d83(
       reinterpret_cast<void*>(window), 0x1007U, 0U,
       static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(&request)));
   return result != -1;
+}
+
+void __fastcall relayout_action_panel_4640cd(
+    void* object, void*) noexcept {
+  auto& hooks = action_list_dependencies();
+  std::uintptr_t window = 0;
+  std::memcpy(&window, static_cast<const std::uint8_t*>(object) + 0x10U,
+              sizeof(window));
+  auto* const native_window = reinterpret_cast<void*>(window);
+  const auto count = static_cast<std::uint8_t*>(object)[0x14U];
+
+  std::uint32_t message_total = 0;
+  std::uint32_t preferred_total = 0;
+  for (std::uint32_t index = 0; index < count; ++index) {
+    const auto message_width = static_cast<std::uint32_t>(
+        get_send_message_entry()(native_window, 0x101dU, index, 0));
+    message_total += message_width;
+    preferred_total += hooks.layout_width(object, nullptr, index);
+  }
+
+  ActionListRectangle rectangle{};
+  (void)hooks.client_rect(native_window, &rectangle);
+  auto client_width = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(rectangle.right) -
+      static_cast<std::uint32_t>(rectangle.left));
+  if (message_total == static_cast<std::uint32_t>(client_width)) return;
+
+  (void)hooks.show_window(native_window, 0);
+  for (;;) {
+    const auto difference = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(client_width) - message_total);
+    if (difference == 0) break;
+
+    auto remaining = client_width;
+    for (auto reverse = static_cast<std::uint32_t>(count);;) {
+      --reverse;
+      if (static_cast<std::int32_t>(reverse) < 0) break;
+      const auto item_width = static_cast<std::int32_t>(
+          hooks.layout_width(object, nullptr, reverse));
+      auto adjusted = ::MulDiv(
+          item_width, client_width,
+          static_cast<std::int32_t>(preferred_total));
+      remaining = static_cast<std::int32_t>(
+          static_cast<std::uint32_t>(remaining) -
+          static_cast<std::uint32_t>(adjusted));
+      if (reverse == 0U) {
+        adjusted = static_cast<std::int32_t>(
+            static_cast<std::uint32_t>(adjusted) +
+            static_cast<std::uint32_t>(remaining));
+      }
+      (void)get_send_message_entry()(
+          native_window, 0x101eU, reverse,
+          static_cast<std::uintptr_t>(adjusted) & 0xffffU);
+    }
+
+    (void)hooks.client_rect(native_window, &rectangle);
+    client_width = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(rectangle.right) -
+        static_cast<std::uint32_t>(rectangle.left));
+    message_total += static_cast<std::uint32_t>(difference);
+  }
+  (void)hooks.show_window(native_window, 5);
 }
 
 void __cdecl refresh_action_panel_479728(

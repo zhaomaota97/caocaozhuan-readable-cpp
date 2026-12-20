@@ -23,6 +23,7 @@ struct Vector {
   std::uint32_t count = 0;
   std::uint32_t seed = 0;
   std::int32_t message_result = 0;
+  std::int32_t client_width = 0;
 };
 
 struct Trace {
@@ -31,6 +32,13 @@ struct Trace {
   alignas(4) std::array<std::uint32_t, 64> allocation{};
   std::array<std::uint32_t, 9> request{};
   std::uint32_t message_calls = 0;
+  std::array<std::uint32_t, 256> message_widths{};
+  std::array<std::uint32_t, 256> preferred_widths{};
+  std::vector<std::uint32_t> resized_indices;
+  std::vector<std::uint32_t> resized_widths;
+  std::vector<std::int32_t> show_commands;
+  std::int32_t client_width = 0;
+  std::uint32_t client_rect_calls = 0;
 };
 
 Trace trace;
@@ -68,7 +76,7 @@ std::vector<Vector> load_vectors(const char* path) {
     while (std::getline(row, field, static_cast<char>(9))) {
       fields.push_back(field);
     }
-    if (fields.size() != 7U) throw std::runtime_error("bad layout row");
+    if (fields.size() != 8U) throw std::runtime_error("bad layout row");
     Vector vector;
     vector.name = fields[0];
     vector.operation = number(fields[1]);
@@ -77,6 +85,7 @@ std::vector<Vector> load_vectors(const char* path) {
     vector.count = number(fields[4]);
     vector.seed = number(fields[5]);
     vector.message_result = static_cast<std::int32_t>(number(fields[6]));
+    vector.client_width = static_cast<std::int32_t>(number(fields[7]));
     vectors.push_back(vector);
   }
   return vectors;
@@ -93,9 +102,17 @@ void __cdecl free_heap_block(std::uint32_t block) noexcept {
 }
 
 std::intptr_t __stdcall send_message(
-    void*, std::uint32_t message, std::uintptr_t,
+    void*, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
   ++trace.message_calls;
+  if (message == 0x101dU) {
+    return static_cast<std::intptr_t>(trace.message_widths[wparam & 0xffU]);
+  }
+  if (message == 0x101eU) {
+    trace.resized_indices.push_back(static_cast<std::uint32_t>(wparam));
+    trace.resized_widths.push_back(static_cast<std::uint32_t>(lparam));
+    return 1;
+  }
   if (message == 0x1007U) {
     const auto* const request =
         reinterpret_cast<const std::uint32_t*>(lparam);
@@ -104,9 +121,27 @@ std::intptr_t __stdcall send_message(
   return active_message_result;
 }
 
+std::uint32_t __fastcall layout_width(
+    void*, void*, std::uint32_t index) noexcept {
+  return trace.preferred_widths[index & 0xffU];
+}
+
+std::int32_t __stdcall client_rect(
+    void*, caocao::native::ActionListRectangle* rectangle) noexcept {
+  ++trace.client_rect_calls;
+  *rectangle = {0, 0, trace.client_width, 0};
+  return 1;
+}
+
+std::int32_t __stdcall show_window(void*, std::int32_t command) noexcept {
+  trace.show_commands.push_back(command);
+  return 1;
+}
+
 std::string run(const Vector& vector) {
   trace = {};
   active_message_result = vector.message_result;
+  trace.client_width = vector.client_width;
   alignas(4) std::array<std::uint8_t, 0x40> object{};
   for (std::uint32_t index = 0; index < object.size(); ++index) {
     object[index] = static_cast<std::uint8_t>(index * 7U + 3U);
@@ -161,6 +196,32 @@ std::string run(const Vector& vector) {
     return output;
   }
 
+  if (vector.operation == 0x004640cdU) {
+    const auto window = static_cast<std::uintptr_t>(vector.object_window);
+    std::memcpy(object.data() + 0x10U, &window, sizeof(window));
+    object[0x14] = static_cast<std::uint8_t>(vector.count);
+    for (std::uint32_t index = 0; index < vector.count; ++index) {
+      trace.message_widths[index] = 10U + index * 10U;
+      trace.preferred_widths[index] = 10U + index * 10U;
+    }
+    caocao::native::relayout_action_panel_4640cd(object.data(), nullptr);
+    std::string output = std::string{"name="} + vector.name;
+    output += " rects=" + std::to_string(trace.client_rect_calls);
+    output += " show=";
+    for (const auto command : trace.show_commands) {
+      output += std::to_string(command);
+    }
+    output += " resize=";
+    for (std::size_t index = 0; index < trace.resized_indices.size();
+         ++index) {
+      output += std::to_string(trace.resized_indices[index]);
+      output += ":";
+      output += std::to_string(trace.resized_widths[index]);
+      output += index + 1U == trace.resized_indices.size() ? "" : ",";
+    }
+    return output;
+  }
+
   throw std::runtime_error("unknown action layout operation");
 }
 
@@ -172,6 +233,9 @@ int main(int argc, char** argv) {
     auto& hooks = caocao::native::action_list_dependencies();
     hooks.allocate_heap_block = &allocate_heap_block;
     hooks.free_heap_block = &free_heap_block;
+    hooks.layout_width = &layout_width;
+    hooks.client_rect = &client_rect;
+    hooks.show_window = &show_window;
     const auto previous_message_entry = caocao::native::get_send_message_entry();
     caocao::native::set_send_message_entry(&send_message);
     for (const auto& vector : load_vectors(argv[1])) {
