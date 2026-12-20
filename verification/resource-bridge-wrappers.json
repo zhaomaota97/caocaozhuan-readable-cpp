@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "suite": "resource-bridge-wrappers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "dbcc848270b4f2f87d82cac9af3964f659ae18b2369b3eb8c02931f41ae8d49f",
+  "vectorCount": 28,
+  "outputSha256": "130850923b6a3e6113637b112641c2996dc886996637b99a00144e14fb4efc8e",
+  "functions": [
+    "0x0040B088",
+    "0x0040B127",
+    "0x0040B153",
+    "0x0040B5D1",
+    "0x0040B61D",
+    "0x0040B669",
+    "0x0040B6B5",
+    "0x0040B701"
+  ]
+}

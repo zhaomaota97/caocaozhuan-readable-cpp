@@ -1576,3 +1576,11 @@ address	state	source	behaviour
 0x00482CC5	differential-verified	src/native/micro_wrappers.cpp	Read two dwords from descriptor offsets 0x18 and 0x1C and forward them to 0x00480F32
 0x0045BCEA	differential-verified	src/native/micro_wrappers.cpp	Forward receiver +0x24 to 0x0045BAB4 with the fixed value 0xFF
 0x0047443F	differential-verified	src/native/micro_wrappers.cpp	Call 0x004744D4 with the receiver, then invoke the fixed CD-audio termination entry
+0x0040B088	differential-verified	src/native/resource_bridge_wrappers.cpp	Query resource 0x6B and apply its low byte when the signed receiver value is below five
+0x0040B127	differential-verified	src/native/resource_bridge_wrappers.cpp	Forward the receiver and five stack arguments to 0x0040B19E and return the receiver
+0x0040B153	differential-verified	src/native/resource_bridge_wrappers.cpp	Forward the receiver and five stack arguments to 0x0040B338 and return the receiver
+0x0040B5D1	differential-verified	src/native/resource_bridge_wrappers.cpp	Initialize the fixed MGC icon resource 0x00492E0C from string 0x0048B1B0
+0x0040B61D	differential-verified	src/native/resource_bridge_wrappers.cpp	Initialize the fixed MGC sub-icon resource 0x00492E10 from string 0x0048B1BC
+0x0040B669	differential-verified	src/native/resource_bridge_wrappers.cpp	Initialize the fixed item-icon resource 0x00492E18 from string 0x0048B1C8
+0x0040B6B5	differential-verified	src/native/resource_bridge_wrappers.cpp	Initialize the fixed item sub-icon resource 0x00492E14 from string 0x0048B1D8
+0x0040B701	differential-verified	src/native/resource_bridge_wrappers.cpp	Initialize the fixed command-icon resource 0x00492E1C from string 0x0048B1E8
