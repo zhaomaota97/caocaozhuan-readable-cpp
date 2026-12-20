@@ -121,8 +121,8 @@ function writeMagic(record) {
 }
 
 function runVector() {
-  const object = Memory.alloc(0x100);
-  object.writeByteArray(new Uint8Array(0x100));
+  const object = Memory.alloc(0x2100);
+  object.writeByteArray(new Uint8Array(0x2100));
   const record = Memory.alloc(0x400);
   record.writeByteArray(new Uint8Array(0x400));
   const recordBase = record.toUInt32();
@@ -322,7 +322,31 @@ function runVector() {
     object.add(0x0C).writeU32(recordBase + 0x40);
     returned = invokeCdecl1(
         object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
-  } else if (vector.address === 0x44C8E6) {
+  } else if (vector.address === 0x4116EE ||
+             vector.address === 0x4117A1 ||
+             vector.address === 0x411FA5 ||
+             vector.address === 0x411FDC ||
+             vector.address === 0x41431E ||
+             vector.address === 0x414361) {
+    record.add(0x40).writeU16(vector.setup);
+    record.add(0x42).writeU16(vector.version & 0xFFFF);
+    record.add(0x44).writeU16((vector.version >>> 16) & 0xFFFF);
+    record.add(0x46).writeU16(vector.mode & 0xFFFF);
+    record.add(0x48).writeU16((vector.mode >>> 16) & 0xFFFF);
+    record.add(0x4A).writeU16(vector.ddePresent & 0xFFFF);
+    record.add(0x4C).writeU16((vector.ddePresent >>> 16) & 0xFFFF);
+    record.add(0x4E).writeU16(vector.firstResult & 0xFFFF);
+    record.add(0x50).writeU16((vector.firstResult >>> 16) & 0xFFFF);
+    record.add(0x52).writeU16(vector.secondResult & 0xFFFF);
+    record.add(0x54).writeU16((vector.secondResult >>> 16) & 0xFFFF);
+    object.add(0x0C).writeU32(recordBase + 0x40);
+    moduleBase.add(0xAC63C).writeU8(vector.ddePresent & 0xFF);
+    moduleBase.add(0xB3D18).writeU8((vector.ddePresent >>> 8) & 0xFF);
+    moduleBase.add(0xB0772).writeU16(0);
+    object.add(0x2038).writeU32(vector.secondResult);
+    object.add(0x38).writeU32(vector.secondResult);
+    returned = invokeCdecl1(
+        object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;  } else if (vector.address === 0x44C8E6) {
     moduleBase.add(0xB2C50).writeByteArray(new Uint8Array(0x73 * 0x24));
     for (let index = 0; index < 7; index++) {
       const unit = moduleBase.add(0xB2C50 + index * 0x24);
@@ -432,6 +456,9 @@ function runVector() {
       ';index04=' + hex8(object.add(0x04).readU32()) +
       ';offset08=' + hex8(object.add(0x08).readU32()) +
       ';clear2c=' + hex8(object.add(0x2C).readU32()) +
+      ';field2038=' + hex8(object.add(0x2038).readU32()) +
+      ';field203c=' + hex8(object.add(0x203C).readU32()) +
+      ';global772=' + hex8(moduleBase.add(0xB0772).readU16()) +
       ';freed=[' + freedText + '];dde=[' + ddeText + ']' +
       ';virtual_calls=' + state.virtualIndex + ';area=[' + areaText + ']';
 }
@@ -577,7 +604,8 @@ def main():
         'functions': [
             '0x004100A1', '0x00410273', '0x004105A8', '0x0041084E',
             '0x004109EF', '0x004112E9', '0x0041149D', '0x00411652',
-            '0x0044C8E6'
+            '0x004116EE', '0x004117A1', '0x00411FA5', '0x00411FDC',
+            '0x0041431E', '0x00414361', '0x0044C8E6'
         ],
     }
     if args.output:

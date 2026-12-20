@@ -1,5 +1,7 @@
+#include <caocao/native/action_command_handlers.hpp>
 #include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/sequence_command_dispatch.hpp>
 #include <caocao/native/tile_lookup.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -180,7 +182,7 @@ void append_record(std::array<std::uint8_t, 0x400>& record,
 }
 
 void setup_load_vector(const Vector& vector,
-                       std::array<std::uint8_t, 0x100>& object,
+                       std::array<std::uint8_t, 0x2100>& object,
                        std::array<std::uint8_t, 0x400>& record) {
   fake.record_base = address(record.data());
   fake.record_end = fake.record_base + static_cast<std::uint32_t>(record.size());
@@ -226,7 +228,7 @@ void setup_load_vector(const Vector& vector,
 }
 
 void setup_reload_vector(const Vector& vector,
-                         std::array<std::uint8_t, 0x100>& object,
+                         std::array<std::uint8_t, 0x2100>& object,
                          std::array<std::uint8_t, 0x400>& sequence) {
   fake.record_base = address(sequence.data());
   fake.record_end = fake.record_base + static_cast<std::uint32_t>(sequence.size());
@@ -257,7 +259,7 @@ void setup_reload_vector(const Vector& vector,
 }
 
 void setup_state_vector(const Vector& vector,
-                        std::array<std::uint8_t, 0x100>& object,
+                        std::array<std::uint8_t, 0x2100>& object,
                         std::array<std::uint8_t, 0x400>& storage) {
   fake.record_base = address(storage.data());
   fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
@@ -291,7 +293,7 @@ void setup_state_vector(const Vector& vector,
 }
 
 void setup_compare_vector(const Vector& vector,
-                          std::array<std::uint8_t, 0x100>& object,
+                          std::array<std::uint8_t, 0x2100>& object,
                           std::array<std::uint8_t, 0x400>& storage) {
   fake.record_base = address(storage.data());
   fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
@@ -318,7 +320,7 @@ void clear_attribute_records() {
 }
 
 void setup_attribute_vector(const Vector& vector,
-                            std::array<std::uint8_t, 0x100>& object,
+                            std::array<std::uint8_t, 0x2100>& object,
                             std::array<std::uint8_t, 0x400>& storage) {
   clear_attribute_records();
   fake.record_base = address(storage.data());
@@ -371,7 +373,7 @@ void setup_attribute_vector(const Vector& vector,
 }
 
 void setup_area_vector(const Vector& vector,
-                       std::array<std::uint8_t, 0x100>& object,
+                       std::array<std::uint8_t, 0x2100>& object,
                        std::array<std::uint8_t, 0x400>& storage) {
   fake.record_base = address(storage.data());
   fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
@@ -398,7 +400,7 @@ void setup_area_vector(const Vector& vector,
 }
 
 void setup_count_vector(const Vector& vector,
-                        std::array<std::uint8_t, 0x100>& object,
+                        std::array<std::uint8_t, 0x2100>& object,
                         std::array<std::uint8_t, 0x400>& storage) {
   fake.record_base = address(storage.data());
   fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
@@ -419,9 +421,40 @@ void setup_count_vector(const Vector& vector,
   (void)storage;
 }
 
+void setup_command_handler_vector(
+    const Vector& vector, std::array<std::uint8_t, 0x2100>& object,
+    std::array<std::uint8_t, 0x400>& storage) {
+  fake.record_base = address(storage.data());
+  fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
+  auto* const command = storage.data() + 0x40;
+  store_u16(command, 0x00, static_cast<std::uint16_t>(vector.setup));
+  store_u16(command, 0x02, static_cast<std::uint16_t>(vector.version));
+  store_u16(command, 0x04, static_cast<std::uint16_t>(vector.version >> 16U));
+  store_u16(command, 0x06, static_cast<std::uint16_t>(vector.mode));
+  store_u16(command, 0x08, static_cast<std::uint16_t>(vector.mode >> 16U));
+  store_u16(command, 0x0a, static_cast<std::uint16_t>(vector.dde_present));
+  store_u16(command, 0x0c,
+            static_cast<std::uint16_t>(vector.dde_present >> 16U));
+  store_u16(command, 0x0e, static_cast<std::uint16_t>(vector.first_result));
+  store_u16(command, 0x10,
+            static_cast<std::uint16_t>(vector.first_result >> 16U));
+  store_u16(command, 0x12, static_cast<std::uint16_t>(vector.second_result));
+  store_u16(command, 0x14,
+            static_cast<std::uint16_t>(vector.second_result >> 16U));
+  store_u32(object.data(), 0x0c, address(command));
+  caocao::native::set_differential_global_value(
+      0x004ac63cU, static_cast<std::uint8_t>(vector.dde_present));
+  caocao::native::fixed_condition_state_4b3d08()[0x10] =
+      static_cast<std::uint8_t>(vector.dde_present >> 8U);
+  caocao::native::write_global_word_4b0772(0);
+  caocao::native::store_u32_4184eb(object.data(), vector.second_result);
+  caocao::native::store_indexed_u32_4184d1(object.data(), 0, vector.second_result);
+  caocao::native::reset_action_command_handler_dependencies();
+}
 std::string snapshot(const Vector& vector) {
   fake = FakeRuntime{};
-  std::array<std::uint8_t, 0x100> object{};
+  caocao::native::write_global_word_4b0772(0);
+  std::array<std::uint8_t, 0x2100> object{};
   std::array<std::uint8_t, 0x400> storage{};
   std::uint32_t returned = 0;
   caocao::native::sequence_runtime_dependencies() = {
@@ -452,7 +485,26 @@ std::string snapshot(const Vector& vector) {
     setup_area_vector(vector, object, storage);
     returned = caocao::native::compare_sequence_area_count_41149d(
         object.data());
-  } else if (vector.address == 0x0044C8E6U) {
+  } else if (vector.address == 0x004116EEU ||
+             vector.address == 0x004117A1U ||
+             vector.address == 0x00411FA5U ||
+             vector.address == 0x00411FDCU ||
+             vector.address == 0x0041431EU ||
+             vector.address == 0x00414361U) {
+    setup_command_handler_vector(vector, object, storage);
+    if (vector.address == 0x004116EEU) {
+      returned = caocao::native::sequence_command_mode_byte_match_4116ee(object.data());
+    } else if (vector.address == 0x004117A1U) {
+      returned = caocao::native::sequence_command_index_predicate_pairs_4117a1(object.data());
+    } else if (vector.address == 0x00411FA5U) {
+      returned = caocao::native::compare_sequence_command_dword_411fa5(object.data());
+    } else if (vector.address == 0x00411FDCU) {
+      returned = caocao::native::validate_sequence_text_operand_411fdc(object.data());
+    } else if (vector.address == 0x0041431EU) {
+      returned = caocao::native::apply_sequence_dialog_word_41431e(object.data());
+    } else {
+      returned = caocao::native::store_sequence_command_dword_414361(object.data());
+    }  } else if (vector.address == 0x0044C8E6U) {
     setup_count_vector(vector, object, storage);
     returned = caocao::native::count_sequence_area_44c8e6(
         nullptr, nullptr, vector.dde_present, vector.first_result,
@@ -493,6 +545,9 @@ std::string snapshot(const Vector& vector) {
          << ";index04=" << hex8(load_u32(object.data(), 0x04))
          << ";offset08=" << hex8(load_u32(object.data(), 0x08))
          << ";clear2c=" << hex8(load_u32(object.data(), 0x2c))
+         << ";field2038=" << hex8(load_u32(object.data(), 0x2038))
+         << ";field203c=" << hex8(load_u32(object.data(), 0x203c))
+         << ";global772=" << hex8(caocao::native::read_global_word_4b0772())
          << ";freed=[";
   for (std::size_t index = 0; index < fake.freed.size(); ++index) {
     if (index != 0) output << ',';

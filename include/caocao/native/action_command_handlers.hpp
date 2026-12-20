@@ -29,6 +29,30 @@ ActionCommandHandlerDependencies&
 action_command_handler_dependencies() noexcept;
 void reset_action_command_handler_dependencies() noexcept;
 
+// Native function 0x004116EE.
+std::uint32_t __cdecl sequence_command_mode_byte_match_4116ee(
+    void* packed_command) noexcept;
+
+// Native function 0x004117A1.
+std::uint32_t __cdecl sequence_command_index_predicate_pairs_4117a1(
+    void* packed_command) noexcept;
+
+// Native function 0x00411FA5.
+std::uint32_t __cdecl compare_sequence_command_dword_411fa5(
+    void* packed_command) noexcept;
+
+// Native function 0x00411FDC.
+std::uint32_t __cdecl validate_sequence_text_operand_411fdc(
+    void* packed_command) noexcept;
+
+// Native function 0x0041431E.
+std::uint32_t __cdecl apply_sequence_dialog_word_41431e(
+    void* packed_command) noexcept;
+
+// Native function 0x00414361.
+std::uint32_t __cdecl store_sequence_command_dword_414361(
+    void* packed_command) noexcept;
+
 // Native function 0x00414EC4.
 std::uint32_t __cdecl parse_condition_byte_04_414ec4(
     void* packed_command) noexcept;

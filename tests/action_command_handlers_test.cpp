@@ -1,5 +1,6 @@
 #include <caocao/native/action_command_handlers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -209,6 +210,70 @@ int main() {
   expect(trace.resets == 0U && trace.stores.empty(),
          "a rejected status reset must have no side effects");
 
+  trace.parsed_value = 0x12000U;
+  trace.mode = 0U;
+  expect(sequence_command_mode_byte_match_4116ee(object.data()) == 0U,
+         "mode byte match should fail outside mode three");
+  trace.mode = 1U;
+  fixed_condition_state_4b3d08()[0x10] = 0x34U;
+  trace.parsed_value = 0x1234U;
+  expect(sequence_command_mode_byte_match_4116ee(object.data()) == 1U,
+         "mode byte match should compare the low parsed byte");
+  fixed_condition_state_4b3d08()[0x10] = 0x35U;
+  expect(sequence_command_mode_byte_match_4116ee(object.data()) == 0U,
+         "mode byte match should reject unequal bytes");
+  trace.parsed_value = 0x18000U;
+  expect(sequence_command_mode_byte_match_4116ee(object.data()) == 5U,
+         "mode byte match should reject the sentinel");
+  expect(trace.parse_selector == 0x48U,
+         "mode byte match should use selector 0x48");
+
+  trace.parsed_value = 0U;
+  expect(sequence_command_index_predicate_pairs_4117a1(object.data()) == 1U,
+         "zero-length index predicate pairs should succeed");
+  trace.parsed_value = 0x18000U;
+  expect(sequence_command_index_predicate_pairs_4117a1(object.data()) == 5U,
+         "index predicate pairs should reject a count sentinel");
+
+  std::array<std::uint8_t, 0x2040> wide_object{};
+  store_u32_4184eb(wide_object.data(), 0x12345678U);
+  trace.parsed_value = 0x12345678U;
+  expect(compare_sequence_command_dword_411fa5(wide_object.data()) == 1U,
+         "sequence dword comparison should match offset 0x2038");
+  trace.parsed_value = 0x12345679U;
+  expect(compare_sequence_command_dword_411fa5(wide_object.data()) == 0U,
+         "sequence dword comparison should reject a different value");
+  trace.parsed_value = 0x80000000U;
+  expect(compare_sequence_command_dword_411fa5(wide_object.data()) == 5U,
+         "sequence dword comparison should reject its sentinel");
+
+  trace.parsed_value = 0x12345678U;
+  expect(validate_sequence_text_operand_411fdc(object.data()) == 1U,
+         "text operand validation should accept a non-sentinel value");
+  expect(trace.parse_selector == 5U,
+         "text operand validation should use selector five");
+  trace.parsed_value = 0x80000000U;
+  expect(validate_sequence_text_operand_411fdc(object.data()) == 5U,
+         "text operand validation should reject its sentinel");
+
+  trace.parsed_value = 0x2345U;
+  set_differential_global_value(0x004ac63cU, 0U);
+  expect(apply_sequence_dialog_word_41431e(object.data()) == 1U,
+         "dialog word command should succeed");
+  expect(read_global_word_4b0772() == 0x2345U,
+         "dialog word command should store the parsed word");
+  trace.parsed_value = 0x18000U;
+  expect(apply_sequence_dialog_word_41431e(object.data()) == 5U,
+         "dialog word command should reject the sentinel");
+
+  trace.parsed_value = 0x3456U;
+  expect(store_sequence_command_dword_414361(wide_object.data()) == 1U,
+         "sequence command dword store should succeed");
+  expect(field_u32_418531(wide_object.data()) == 0x3456U,
+         "sequence command dword store should write offset 0x203c");
+  trace.parsed_value = 0x18000U;
+  expect(store_sequence_command_dword_414361(wide_object.data()) == 5U,
+         "sequence command dword store should reject the sentinel");
   reset_action_command_handler_dependencies();
   std::cout << "action command handlers: ok\n";
   return 0;

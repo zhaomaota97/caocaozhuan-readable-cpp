@@ -167,6 +167,12 @@ address	state	source	behaviour
 0x004108E9	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 and consume one argument
 0x004108FB	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a thiscall
 0x00413EF1	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 2 from a cdecl function
+0x004116EE	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x48, reject its sentinel, require mode three and compare the global condition byte at 0x4B3D18 with the parsed low byte
+0x004117A1	differential-verified	src/native/action_command_handlers.cpp	Parse two counted selector-one index lists and combine the first list's nonzero predicates with the second list's zero predicates using the native two-pass overlap rules
+0x00411FA5	differential-verified	src/native/action_command_handlers.cpp	Parse selector four, reject the 0x80000000 sentinel and compare the resulting dword with the receiver field at offset 0x2038
+0x00411FDC	differential-verified	src/native/action_command_handlers.cpp	Parse selector five through the native zero-terminated string scanner and return status five only for its sentinel
+0x0041431E	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x2E and pass the resulting low word to the native dialog action setter before returning status one
+0x00414361	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x36 and store the resulting low word at receiver offset 0x203C before returning status one
 0x004143A4	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 8 from a cdecl function
 0x0041947E	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a standalone function
 0x0041C3B0	differential-verified	src/native/trivial_calls.cpp	Return unsigned byte 5 from AL while preserving the upper EAX bits

@@ -219,9 +219,18 @@ native snapshots. Output SHA-256 was
 
 The sequence command dispatcher `0x004109EF` adds 109 native snapshots for the
 fixed zero, one and out-of-range results plus every one of the 106 table-backed
-commands from `0x02` through `0x6B`. The combined sequence-runtime suite now
-contains 187 native snapshots. Output SHA-256 is
+commands from `0x02` through `0x6B`. The suite then contained 187 native
+snapshots. Output SHA-256 was
 `189e9fcfcbe83296395c2a7d9540b8e06e74ea138466a09f077f94f510e4da0b`.
+
+Six table-backed sequence handlers are differential-verified next:
+`0x004116EE`, `0x004117A1`, `0x00411FA5`, `0x00411FDC`, `0x0041431E` and
+`0x00414361`. Twenty-one additional snapshots cover mode-byte matching, both
+indexed predicate passes, dword and terminated-text operands, command cursors,
+the global dialog word at `0x004B0772` and receiver fields `+0x2038` and
+`+0x203C`. The combined sequence-runtime suite now contains 208 native
+snapshots. Output SHA-256 is
+`c986af70defd5944da4c34b1ccdeda9c4519c6641e82d0f53506a01dfc667e8f`.
 
 The text-window constructor and destructor are differential-verified with four
 native snapshots. The suite checks the `0x00486458` vtable overwrite, inherited

@@ -1,5 +1,7 @@
 #include <caocao/native/action_command_handlers.hpp>
 
+#include <caocao/native/dialog_text.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_status.hpp>
@@ -70,6 +72,81 @@ action_command_handler_dependencies() noexcept {
 
 void reset_action_command_handler_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+std::uint32_t __cdecl sequence_command_mode_byte_match_4116ee(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 0x48U);
+  if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
+  if (hooks.mode_is_three() == 0U) return 0U;
+  return field_u8_41c330(fixed_condition_state_4b3d08()) ==
+                 static_cast<std::uint8_t>(value)
+             ? 1U
+             : 0U;
+}
+
+std::uint32_t __cdecl sequence_command_index_predicate_pairs_4117a1(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  std::uint32_t result = 1U;
+  auto count = hooks.parse(packed_command, nullptr, 0x35U);
+  if (static_cast<std::uint16_t>(count) == 0x8000U) return 5U;
+  for (std::uint32_t index = 0;
+       index < static_cast<std::uint16_t>(count); ++index) {
+    const auto operand = hooks.parse(packed_command, nullptr, 1U);
+    if (static_cast<std::uint16_t>(operand) == 0x8000U) return 5U;
+    result &= indexed_u32_nonzero_4184b2(
+                  packed_command, static_cast<std::uint16_t>(operand)) != 0U
+                  ? 1U
+                  : 0U;
+  }
+
+  count = hooks.parse(packed_command, nullptr, 0x35U);
+  if (static_cast<std::uint16_t>(count) == 0x8000U) return 5U;
+  for (std::uint32_t index = 0;
+       index < static_cast<std::uint16_t>(count); ++index) {
+    const auto operand = hooks.parse(packed_command, nullptr, 1U);
+    if (static_cast<std::uint16_t>(operand) == 0x8000U) return 5U;
+    result &= indexed_u32_nonzero_4184b2(
+                  packed_command, static_cast<std::uint16_t>(operand)) == 0U
+                  ? 1U
+                  : 0U;
+  }
+  return result;
+}
+
+std::uint32_t __cdecl compare_sequence_command_dword_411fa5(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 4U);
+  if (value == 0x80000000U) return 5U;
+  return value == field_u32_418504(packed_command) ? 1U : 0U;
+}
+
+std::uint32_t __cdecl validate_sequence_text_operand_411fdc(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  return hooks.parse(packed_command, nullptr, 5U) == 0x80000000U ? 5U : 1U;
+}
+
+std::uint32_t __cdecl apply_sequence_dialog_word_41431e(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 0x2EU);
+  if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
+  (void)set_dialog_action_word_42c858(
+      static_cast<std::uint16_t>(value));
+  return 1U;
+}
+
+std::uint32_t __cdecl store_sequence_command_dword_414361(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 0x36U);
+  if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
+  store_u32_418518(packed_command, static_cast<std::uint16_t>(value));
+  return 1U;
 }
 
 std::uint32_t __cdecl parse_condition_byte_04_414ec4(
