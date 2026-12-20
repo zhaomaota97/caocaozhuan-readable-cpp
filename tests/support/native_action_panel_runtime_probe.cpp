@@ -460,6 +460,11 @@ std::int32_t __stdcall set_window_pos(
   return 1;
 }
 
+std::int32_t __stdcall lock_window_update(void* window) noexcept {
+  events += "lw:" + hex32(pointer_value(window)) + "/";
+  return 1;
+}
+
 void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
@@ -501,6 +506,7 @@ void install_hooks() noexcept {
   hooks.show_scroll_bar = &show_scroll_bar;
   hooks.get_window_rect = &get_window_rect;
   hooks.set_window_pos = &set_window_pos;
+  hooks.lock_window_update = &lock_window_update;
 }
 
 std::string run(const Vector& vector) {
@@ -529,6 +535,13 @@ std::string run(const Vector& vector) {
   store(object.data(), 0x20U,
         vector.function == 0x004652b9U ? vector.values[3]
                                         : static_cast<std::uint32_t>(0x99U));
+  if (vector.function == 0x00463e67U) {
+    store(object.data(), 0x20U, vector.previous_item);
+  }
+  if (vector.function == 0x00463f36U ||
+      vector.function == 0x00463f67U) {
+    store(object.data(), 0x24U, vector.previous_item);
+  }
   if (vector.function == 0x00464239U ||
       vector.function == 0x004649afU) {
     store(object.data(), 0x4cU, vector.values[2]);
@@ -567,6 +580,12 @@ std::string run(const Vector& vector) {
             static_cast<std::int32_t>(vector.item_index)));
   } else if (vector.function == 0x0046403fU) {
     caocao::native::notify_action_panel_46403f(object.data(), nullptr);
+  } else if (vector.function == 0x00463e67U) {
+    caocao::native::begin_action_panel_capture_463e67(object.data(), nullptr);
+  } else if (vector.function == 0x00463f36U) {
+    caocao::native::begin_action_panel_update_463f36(object.data(), nullptr);
+  } else if (vector.function == 0x00463f67U) {
+    caocao::native::end_action_panel_update_463f67(object.data(), nullptr);
   } else if (vector.function == 0x00465225U) {
     result = caocao::native::validate_action_panel_capture_465225(
         object.data(), nullptr);
@@ -631,6 +650,10 @@ std::string run(const Vector& vector) {
          << " events=" << events;
   if (vector.function == 0x00464599U) {
     output << " color=" << hex32(load<std::uint32_t>(object.data(), 0x3cU));
+  } else if (vector.function == 0x00463f36U ||
+             vector.function == 0x00463f67U) {
+    output << " update="
+           << hex32(load<std::uint32_t>(object.data(), 0x24U));
   }
   return output.str();
 }

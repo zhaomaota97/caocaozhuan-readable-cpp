@@ -289,6 +289,11 @@ const setWindowPos = new NativeCallback((window, insertAfter, x, y, width,
 }, 'int', ['pointer', 'pointer', 'int', 'int', 'int', 'int', 'uint'],
    'stdcall');
 
+const lockWindowUpdate = new NativeCallback(window => {
+  event('lw:' + hex32(window.toUInt32()) + '/');
+  return 1;
+}, 'int', ['pointer'], 'stdcall');
+
 const drawPanel = new NativeCallback((object, deviceContext) => {
   event("draw:" + objectLabel(object) + ":" +
         hex32(deviceContext.toUInt32()) + "/");
@@ -365,7 +370,7 @@ const itemCount = new NativeCallback(object => {
 keepAlive.push(freeBlock, panelAvailable, currentItem, itemCount, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
                virtual38, virtual40, setTextColor, showScrollBar,
-               getWindowRect, setWindowPos);
+               getWindowRect, setWindowPos, lockWindowUpdate);
 
 Interceptor.replace(address(0x00481020), freeBlock);
 Interceptor.replace(address(0x00463ecd), panelAvailable);
@@ -385,6 +390,7 @@ replaceIat('SetTextColor', setTextColor);
 replaceIat('ShowScrollBar', showScrollBar);
 replaceIat('GetWindowRect', getWindowRect);
 replaceIat('SetWindowPos', setWindowPos);
+replaceIat('LockWindowUpdate', lockWindowUpdate);
 Interceptor.replace(address(0x0040b540), applyPalette);
 Interceptor.replace(address(0x004646af), drawActionRow);
 Interceptor.replace(address(0x0046280a), attachChild);
@@ -407,6 +413,12 @@ const resizePanel = new NativeFunction(
     address(0x004643df), 'int', ['pointer', 'int'], 'thiscall');
 const notifyPanel = new NativeFunction(
     address(0x0046403f), 'void', ['pointer'], 'thiscall');
+const beginCapture = new NativeFunction(
+    address(0x00463e67), 'void', ['pointer'], 'thiscall');
+const beginUpdate = new NativeFunction(
+    address(0x00463f36), 'void', ['pointer'], 'thiscall');
+const endUpdate = new NativeFunction(
+    address(0x00463f67), 'void', ['pointer'], 'thiscall');
 const validateCapture = new NativeFunction(
     address(0x00465225), "uint", ["pointer"], "thiscall");
 const handlePointer = new NativeFunction(
@@ -431,7 +443,8 @@ const layoutRectangle = new NativeFunction(
 const drawRows = new NativeFunction(
     address(0x004649af), "void", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, selectedItem, drawItem,
-               resizePanel, notifyPanel, validateCapture,
+               resizePanel, notifyPanel, beginCapture, beginUpdate, endUpdate,
+               validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
                destroyFixedObjects, attachChildAtOrigin, queryItemCount,
                layoutRectangle, drawRows);
@@ -464,6 +477,12 @@ const rows = vectors.map(vector => {
   object.add(0x1c).writeU32(vector.previous_item);
   object.add(0x20).writeU32(vector.function === 0x004652b9 ?
                                 vector.value3 : 0x99);
+  if (vector.function === 0x00463e67) {
+    object.add(0x20).writeU32(vector.previous_item);
+  }
+  if (vector.function === 0x00463f36 || vector.function === 0x00463f67) {
+    object.add(0x24).writeU32(vector.previous_item);
+  }
   if (vector.function === 0x00464239 || vector.function === 0x004649af) {
     object.add(0x4c).writeU32(vector.value2);
   }
@@ -514,6 +533,12 @@ const rows = vectors.map(vector => {
       result = resizePanel(object, vector.item_index | 0);
     } else if (vector.function === 0x0046403f) {
       notifyPanel(object);
+    } else if (vector.function === 0x00463e67) {
+      beginCapture(object);
+    } else if (vector.function === 0x00463f36) {
+      beginUpdate(object);
+    } else if (vector.function === 0x00463f67) {
+      endUpdate(object);
     } else if (vector.function === 0x00465225) {
       result = validateCapture(object);
     } else if (vector.function === 0x00464e90) {
@@ -560,7 +585,9 @@ const rows = vectors.map(vector => {
       " depth=" + hex32(object.add(0x20).readU32()) +
       " events=" + events +
       (vector.function === 0x00464599 ?
-          ' color=' + hex32(object.add(0x3c).readU32()) : '');
+          ' color=' + hex32(object.add(0x3c).readU32()) :
+       vector.function === 0x00463f36 || vector.function === 0x00463f67 ?
+          ' update=' + hex32(object.add(0x24).readU32()) : '');
 });
 
 send({done: true, rows: rows});
@@ -591,7 +618,7 @@ def run_native(vectors, executable, working_directory):
                    "GetWindowLongA", "GetActiveWindow", "GetParent", "SetFocus",
                    "ChildWindowFromPoint", "IsWindow", "GetClientRect",
                    'SetTextColor', 'ShowScrollBar', 'GetWindowRect',
-                   'SetWindowPos')
+                   'SetWindowPos', 'LockWindowUpdate')
   }
   source = (FRIDA_SOURCE
             .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
@@ -667,6 +694,7 @@ def main():
       "outputSha256": output_digest,
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00464535",
                     "0x00464599", "0x004643DF", "0x0046403F",
+                    "0x00463E67", "0x00463F36", "0x00463F67",
                     "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
                     "0x004651F7", "0x00464994", "0x00464A44",

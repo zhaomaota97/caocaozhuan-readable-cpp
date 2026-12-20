@@ -1429,3 +1429,6 @@ address	state	source	behaviour
 0x00464599	differential-verified	src/native/action_panel_runtime.cpp	Select action-row text and current-row colors from the exact 0x102C selected state and vtable 0x20 value, then draw the row through 0x004646AF
 0x004643DF	differential-verified	src/native/action_panel_runtime.cpp	Hide the horizontal scroll bar, derive the positive-row or full-page vertical delta from action and client heights, then resize the control window by that signed delta
 0x0046403F	differential-verified	src/native/action_panel_runtime.cpp	Send zero-argument message 0x102A to the action control window
+0x00463E67	differential-verified	src/native/action_panel_runtime.cpp	Increment the unsigned capture-depth counter and release mouse capture only when the action control owns it
+0x00463F36	differential-verified	src/native/action_panel_runtime.cpp	Increment the signed window-update nesting counter and lock painting on the dialog window only for the zero-to-one transition
+0x00463F67	differential-verified	src/native/action_panel_runtime.cpp	Decrement the signed window-update nesting counter, clamp non-positive values to zero and unlock painting at that boundary

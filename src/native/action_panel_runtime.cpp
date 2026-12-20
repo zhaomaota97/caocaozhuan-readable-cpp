@@ -23,6 +23,7 @@ constexpr std::size_t kArrayLengthOffset = 0x14U;
 constexpr std::size_t kArrayPointerOffset = 0x18U;
 constexpr std::size_t kPreviousItemOffset = 0x1cU;
 constexpr std::size_t kCaptureDepthOffset = 0x20U;
+constexpr std::size_t kWindowUpdateDepthOffset = 0x24U;
 constexpr std::size_t kSecondaryWindowOffset = 0x48U;
 constexpr std::size_t kCachedHeightOffset = 0x4cU;
 
@@ -265,6 +266,10 @@ std::int32_t __stdcall default_set_window_pos(
                         flags);
 }
 
+std::int32_t __stdcall default_lock_window_update(void* window) noexcept {
+  return ::LockWindowUpdate(static_cast<HWND>(window));
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -306,6 +311,7 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_show_scroll_bar,
     &default_get_window_rect,
     &default_set_window_pos,
+    &default_lock_window_update,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -423,6 +429,45 @@ void __fastcall notify_action_panel_46403f(void* object, void*) noexcept {
   auto& hooks = dependencies;
   (void)hooks.send_message(field_pointer(object, kControlWindowOffset),
                            0x102aU, 0U, 0);
+}
+
+void __fastcall begin_action_panel_capture_463e67(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  const auto depth = static_cast<std::uint32_t>(
+      read_field<std::int32_t>(object, kCaptureDepthOffset) + 1);
+  write_field<std::uint32_t>(object, kCaptureDepthOffset, depth);
+  if (hooks.get_capture() ==
+      field_pointer(object, kControlWindowOffset)) {
+    (void)hooks.release_capture();
+  }
+}
+
+void __fastcall begin_action_panel_update_463f36(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  const auto previous = read_field<std::int32_t>(
+      object, kWindowUpdateDepthOffset);
+  write_field<std::uint32_t>(
+      object, kWindowUpdateDepthOffset,
+      static_cast<std::uint32_t>(previous + 1));
+  if (previous == 0) {
+    (void)hooks.lock_window_update(
+        field_pointer(object, kDialogWindowOffset));
+  }
+}
+
+void __fastcall end_action_panel_update_463f67(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  const auto depth = static_cast<std::int32_t>(
+      read_field<std::uint32_t>(object, kWindowUpdateDepthOffset) - 1U);
+  write_field<std::uint32_t>(
+      object, kWindowUpdateDepthOffset, static_cast<std::uint32_t>(depth));
+  if (depth < 1) {
+    write_field<std::uint32_t>(object, kWindowUpdateDepthOffset, 0U);
+    (void)hooks.lock_window_update(nullptr);
+  }
 }
 
 void __fastcall reset_action_panel_state_464fef(void* object, void*) noexcept {

@@ -2481,7 +2481,7 @@ python tools\run_native_action_panel_message_differential.py `
 The suite passes all 23 snapshots with output SHA-256
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-The action-panel-runtime suite verifies thirteen adjacent functions as a batch.
+The action-panel-runtime suite verifies twenty adjacent functions as a batch.
 `0x00464FEF` covers ordered reset and conditional array release;
 `0x00464E1F` covers previous-item toggling and the exact three-word `0x1030`
 request; `0x00464F8E` covers availability/current-item gates, the draw request
@@ -2510,7 +2510,11 @@ the control window height. Disassembly corrected two Ghidra ambiguities: the
 captured-control function reads the current item through vtable `+0x10`, not by
 calling `0x00464535`, and the pointer function's `and eax,0xFFFF` is compared
 against 32-bit `-1`, so its first guard is unreachable. `0x0046403F` sends the
-zero-argument `0x102A` control notification. Eighty-three snapshots
+zero-argument `0x102A` control notification. `0x00463E67` increments unsigned
+capture depth and releases capture only from the action control. `0x00463F36`
+and `0x00463F67` preserve the signed nested window-update scope, locking only on
+the first entry, clamping non-positive counts to zero and unlocking at that
+boundary. Ninety-three snapshots
 compare every state write, message field, vtable call, capture operation and
 return value. Run it with:
 
@@ -2522,5 +2526,5 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 83 snapshots with output SHA-256
-`fcc15952bfbf3671cf65c04800b3364e18356898659ba0f948aeb66ee511d34c`.
+The suite passes all 93 snapshots with output SHA-256
+`1202eb193cad736a81426a3f62f9c9f04d1e913226a62efc94106cc33b8b54d1`.

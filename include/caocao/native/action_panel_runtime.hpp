@@ -79,6 +79,8 @@ using ActionPanelRuntimeGetWindowRectEntry =
 using ActionPanelRuntimeSetWindowPosEntry = std::int32_t (__stdcall*)(
     void* window, void* insert_after, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept;
+using ActionPanelRuntimeLockWindowEntry =
+    std::int32_t (__stdcall*)(void* window) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -121,6 +123,7 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeShowScrollBarEntry show_scroll_bar;
   ActionPanelRuntimeGetWindowRectEntry get_window_rect;
   ActionPanelRuntimeSetWindowPosEntry set_window_pos;
+  ActionPanelRuntimeLockWindowEntry lock_window_update;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -146,6 +149,18 @@ std::int32_t __fastcall resize_action_panel_4643df(
 // Native function 0x0046403F. Send zero-argument message 0x102A to the action
 // control.
 void __fastcall notify_action_panel_46403f(void* object, void*) noexcept;
+
+// Native function 0x00463E67. Increment the unsigned capture-depth counter and
+// release mouse capture only when the action control currently owns it.
+void __fastcall begin_action_panel_capture_463e67(void* object, void*) noexcept;
+
+// Native function 0x00463F36. Increment the window-update counter and lock
+// painting on the first nesting level using the dialog window at offset 0x0C.
+void __fastcall begin_action_panel_update_463f36(void* object, void*) noexcept;
+
+// Native function 0x00463F67. Decrement the window-update counter, clamp every
+// non-positive result to zero and unlock painting when the count reaches zero.
+void __fastcall end_action_panel_update_463f67(void* object, void*) noexcept;
 
 // Native function 0x00464FEF. Clear the dialog and control handles, byte 0x14,
 // the item array and capture-related state, releasing the array first when set.
