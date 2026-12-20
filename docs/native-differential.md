@@ -1760,6 +1760,24 @@ python tools\run_window_runtime_differential.py `
 This suite passes with output SHA-256
 `415802ee57c51af26eea121e97f35484bada4dee9be36cf6a79beade9b7ee465`.
 
+The action-detail-hover suite verifies `0x0047733C`, `0x00477442` and
+`0x0047748B` with 12 native snapshots. It covers all three detail rows, direct
+child and unrelated cursor windows, every rectangle lookup, no-hit results,
+capture start, row transitions, redraw ordering, capture release versus retain,
+unchanged-row short-circuiting and the native dead comparison produced by
+masking to 16 bits and then comparing with 32-bit `0xFFFFFFFF`. Run it with:
+
+```powershell
+python tools\run_action_detail_hover_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_detail_hover_probe.exe `
+  --output verification\action-detail-hover.json
+```
+
+This suite passes with output SHA-256
+`a1ac8249d5476316c7ab10b041a67b6861c14f9c403ba9e3a164b728e0d87f2e`.
+
 The window-dialog-content suite verifies `0x00471FDE`, `0x00472000` and
 `0x00472281` with 13 native snapshots. It covers the default-color forwarding
 wrapper and its rejected item type in addition to the type gate, handled and
