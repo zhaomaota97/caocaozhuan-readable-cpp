@@ -201,4 +201,33 @@ void __fastcall draw_dialog_window_background_473202(
   current.release_frame();
 }
 
+void __fastcall draw_dialog_window_top_layer_473623(
+    void* object, void*) noexcept {
+  auto& current = dialog_window_dependencies();
+  decrement_nonzero_u8_4735fe(object);
+
+  const std::size_t slot =
+      static_cast<const std::uint8_t*>(object)[kLayerCountOffset];
+  std::uint32_t total = 0;
+  for (std::uint32_t index = 0; index < slot; ++index) {
+    total = add_wrap(total, load_u32(layer_pointer(object, index,
+                                                   kLayerAreaOffset), 0U));
+  }
+
+  current.select_surface(0);
+  current.configure_surface(4U, 0x1FU, 0U);
+  current.retain_frame();
+  const auto bitmap = current.container(
+      reinterpret_cast<void*>(kDialogWindowContainer), nullptr, total, 0U,
+      4U);
+  current.draw_bitmap(
+      signed_bits(load_u32(layer_pointer(object, slot, 0x00U), 0U)),
+      signed_bits(load_u32(layer_pointer(object, slot, 0x18U), 0U)),
+      load_u32(layer_pointer(object, slot, 0x30U), 0U),
+      signed_bits(load_u32(layer_pointer(object, slot, 0x48U), 0U)),
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(bitmap)));
+  current.release_frame();
+}
+
 }  // namespace caocao::native

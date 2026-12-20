@@ -73,6 +73,7 @@
 | `0x00473202` | Draw the dialog-window tile grid and style-specific three-pixel border through the native surface and render-frame sequence | `draw_dialog_window_background_473202` | `differential-verified` |
 | `0x0047349C` | Prepare a capped dialog-window layer stack with native inset geometry, area accumulation and primary-surface resolution | `prepare_dialog_window_47349c` | `differential-verified` |
 | `0x004735BB` | Prepare the fixed dialog-window object and draw its background through the native wrapped geometry and style calls | `draw_dialog_window_4735bb` | `differential-verified` |
+| `0x00473623` | Pop the current dialog layer and draw its stored geometry after compositing the remaining lower-layer area | `draw_dialog_window_top_layer_473623` | `differential-verified` |
 | `0x00462BDE` | Capture the client area into a retry-suspended heap buffer, initialize and attach the bitmap surface, hide the visibility window, restore selection and free the buffer | `begin_visible_window_462bde` | `differential-verified` |
 | `0x00462CF4` | On a nonzero visibility message, show and clear the window, resize to the absolute surface dimensions plus two, then destroy the surface unconditionally | `end_visible_window_462cf4` | `differential-verified` |
 | `0x00462D7C` | Run the first-visible initialization only when the main and visibility windows are valid and the activation count is zero, then increment that count | `retain_window_activation_462d7c` | `differential-verified` |

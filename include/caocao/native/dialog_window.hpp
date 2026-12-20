@@ -51,4 +51,9 @@ void __fastcall draw_dialog_window_background_473202(
     std::uint32_t width, std::uint32_t height, std::uint32_t style,
     std::uint32_t mode) noexcept;
 
+// Native function 0x00473623. Pop the current dialog layer and draw its stored
+// geometry against the area of the remaining lower layers.
+void __fastcall draw_dialog_window_top_layer_473623(
+    void* object, void*) noexcept;
+
 }  // namespace caocao::native

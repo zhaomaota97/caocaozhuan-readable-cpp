@@ -232,6 +232,8 @@ inline std::string run(const Vector& vector) {
     draw_dialog_window_4735bb(
         current.object.data(), nullptr, vector.x, vector.y, vector.width,
         vector.height, vector.style);
+  } else if (vector.operation == 0x473623U) {
+    draw_dialog_window_top_layer_473623(current.object.data(), nullptr);
   } else {
     throw std::runtime_error("unknown dialog window operation");
   }

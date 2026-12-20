@@ -525,6 +525,7 @@ address	state	source	behaviour
 0x00473202	differential-verified	src/native/dialog_window.cpp	Draw the dialog-window tile grid and style-specific three-pixel border through the native surface and render-frame sequence
 0x0047349C	differential-verified	src/native/dialog_window.cpp	Prepare a capped dialog-window layer stack with native inset geometry, area accumulation and primary-surface resolution
 0x004735BB	differential-verified	src/native/dialog_support.cpp	Prepare the fixed dialog-window object and draw its background through the native wrapped geometry and style calls
+0x00473623	differential-verified	src/native/dialog_window.cpp	Pop the current dialog layer and draw its stored geometry after compositing the remaining lower-layer area
 0x00481100	differential-verified	src/native/startup_heap.cpp	Convert the nullable dword-vector append result into the native zero-or-minus-one boolean
 0x0047D1A5	differential-verified	src/native/game_globals.cpp	Read the selected surface width and height from two native renderer arrays
 0x0047D1CA	differential-verified	src/native/game_globals.cpp	Store the selected surface mode and derive its mask with the native five-bit shift count
