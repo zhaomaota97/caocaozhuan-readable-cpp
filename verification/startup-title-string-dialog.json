@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "procedure": "0x0042E4B9",
+  "referenceExeSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "observedExeSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "1264c5007b2b5b1a0c6150c626f192f07f73c0f660017c3ce29e4571876b05fc",
+  "vectorFile": "tests/vectors/startup_title_string_dialog.tsv",
+  "vectorFileSha256": "f7cc4391e7301e3cd005bcc2fe225f381234d33fca266fc2cf282ef449d65165",
+  "snapshots": 9,
+  "outputSha256": "aac87f03ebf950b6732a2d6cddad7ac3f509548b09b9f8078687a89b6bb1cbd3",
+  "status": "passed"
+}

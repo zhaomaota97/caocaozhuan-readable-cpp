@@ -1283,6 +1283,13 @@ display for team groups below four, and preserves the native
 `score + 2 ( +2 )` formatting for other teams. `0x00476A79` redraws controls
 `0x566` through `0x56A` in their exact order and flags.
 
+The title-string dialog `0x0042E4B9` is now differential-verified against the
+original executable across nine native vectors. The suite covers non-scroll
+selection, plain-background cancel behaviour, scrollbar hover and drag with
+full-page text redraw, zero-row clamping, ignored cancel, overflow-free and
+outside scrollbar clicks, and empty-list handling, including the native
+absolute-row return and selected-state writeback.
+
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.
 

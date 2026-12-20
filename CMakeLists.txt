@@ -40,6 +40,7 @@ add_library(caocao_core
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_title_text.cpp
+  src/native/title_string_dialog.cpp
   src/native/startup_title_scene.cpp
   src/native/title_list_row.cpp
   src/native/small_passthrough_wrappers.cpp
@@ -969,6 +970,21 @@ if(BUILD_TESTING)
     tests/support/startup_title_list_row_probe.cpp)
   target_link_libraries(startup_title_list_row_probe PRIVATE caocao_core)
   target_include_directories(startup_title_list_row_probe PRIVATE tests/support)
+
+  add_executable(startup_title_string_dialog_test
+    tests/startup_title_string_dialog_test.cpp)
+  target_link_libraries(startup_title_string_dialog_test PRIVATE caocao_core)
+  target_include_directories(startup_title_string_dialog_test PRIVATE tests)
+  target_compile_definitions(startup_title_string_dialog_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_title_string_dialog
+    COMMAND startup_title_string_dialog_test
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
+  add_executable(startup_title_string_dialog_probe
+    tests/support/startup_title_string_dialog_probe.cpp)
+  target_link_libraries(startup_title_string_dialog_probe PRIVATE caocao_core)
+  target_include_directories(startup_title_string_dialog_probe PRIVATE tests/support)
 
   add_executable(small_passthrough_wrappers_test
     tests/small_passthrough_wrappers_test.cpp)

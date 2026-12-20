@@ -2784,3 +2784,24 @@ python tools\run_startup_title_list_row_differential.py `
 
 The suite passes all twenty-two snapshots with output SHA-256
 `461355668be3ca8b4c87f09930a11f2632f7d58629b47d6686b456c0d676ec5d`.
+
+The title-string dialog suite verifies `0x0042E4B9` inside the original process.
+It replaces every renderer, input, resource, scrollbar, window and lifecycle
+dependency while preserving the native dialog orchestration itself. Nine
+vectors compare non-scroll selection, the plain-background cancel path, an
+initial-selected scroll list with row hover, scrollbar dragging followed by the
+full background/text redraw and a later cancel, zero-row clamping, ignored
+cancel, overflow-free and outside scrollbar clicks, and an empty list. Every
+snapshot compares the ordered dependency trace, absolute return byte, updated
+selected byte and the five scrollbar fields:
+
+```powershell
+python tools\run_startup_title_string_dialog_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\startup_title_string_dialog_probe.exe `
+  --output verification\startup-title-string-dialog.json
+```
+
+The suite passes all nine snapshots with output SHA-256
+`aac87f03ebf950b6732a2d6cddad7ac3f509548b09b9f8078687a89b6bb1cbd3`.

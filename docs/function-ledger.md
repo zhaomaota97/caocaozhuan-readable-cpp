@@ -1971,3 +1971,14 @@ non-zero state aggregation, in-row and flag-forced clicks, disabled rows,
 non-click input, release inside and outside the row, exclusive right/bottom
 edges and signed origins. Output SHA-256 is
 `461355668be3ca8b4c87f09930a11f2632f7d58629b47d6686b456c0d676ec5d`.
+
+The title-string dialog `0x0042E4B9` is differential-verified with nine native
+snapshots. The suite compares string-table scanning, byte-width and row
+clamping, zero-row and empty-list paths, 0x30-aligned dialog geometry, plain
+and captured backgrounds, the five-field scrollbar state, initial thumb
+refresh, manual text layout, hover capture/fill, overflow-free and outside
+scrollbar clicks, scrollbar drag redraw with format `0x0048C834`, ignored
+cancel handling, selected-byte writeback, teardown order and the final absolute
+row return.
+Output SHA-256 is
+`aac87f03ebf950b6732a2d6cddad7ac3f509548b09b9f8078687a89b6bb1cbd3`.
