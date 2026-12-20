@@ -1786,6 +1786,38 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047B2B0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_layout_47b2b0(
             self, nullptr)), self)};
+    case 0x0044F9EF:
+      initialize_nested_global_44f9ef();
+      return {address, kVoid, 0};
+    case 0x004785E5:
+      initialize_layout_global_4785e5();
+      return {address, kVoid, 0};
+    case 0x0041004D: {
+      std::uintptr_t table = 0;
+      std::memcpy(&table, object.data() + 0x1cU, sizeof(table));
+      const auto source = reinterpret_cast<std::uintptr_t>(
+          argument_buffers[0]);
+      std::memcpy(reinterpret_cast<void*>(
+                      table + vector.argument0 * sizeof(std::uint32_t)),
+                  &source, sizeof(source));
+      copy_indexed_table_value_41004d(
+          self, nullptr, vector.argument0, argument_buffers[1],
+          vector.argument2);
+      return {address, kVoid, 0};
+    }
+    case 0x00410077: {
+      std::uintptr_t table = 0;
+      std::memcpy(&table, object.data() + 0x1cU, sizeof(table));
+      const auto destination = reinterpret_cast<std::uintptr_t>(
+          argument_buffers[0]);
+      std::memcpy(reinterpret_cast<void*>(
+                      table + vector.argument0 * sizeof(std::uint32_t)),
+                  &destination, sizeof(destination));
+      copy_to_indexed_table_value_410077(
+          self, nullptr, vector.argument0, argument_buffers[1],
+          vector.argument2);
+      return {address, kVoid, 0};
+    }
     case 0x0042FAB0:
       initialize_rectangle_42fab0(
           self, vector.argument0, vector.argument1, vector.argument2,
@@ -2281,6 +2313,12 @@ int main(int argc, char** argv) {
       exit_registration_value = 0;
     }
     const Row row = invoke(vector, object, argument_pointers);
+    if ((vector.address == 0x0041004DU ||
+         vector.address == 0x00410077U) &&
+        object_pointer_buffer.size() >= sizeof(std::uint32_t)) {
+      std::memset(object_pointer_buffer.data(), 0,
+                  object_pointer_buffer.size());
+    }
     if (vector.address == 0x00462650U) {
       std::memset(object.data(), 0, 8);
     }
@@ -2647,6 +2685,17 @@ int main(int argc, char** argv) {
         vector.address == 0x0041C3F0U || vector.address == 0x00472D40U ||
         vector.address == 0x00472D80U || vector.address == 0x00472E90U ||
         vector.address == 0x0047B3C0U) {
+      std::cout << std::setw(8)
+                << caocao::native::global_object_count_4b68c8();
+    }
+    if (vector.address == 0x004785E5U) {
+      std::size_t byte_count = 0;
+      const auto* const object_bytes =
+          caocao::native::differential_global_object_4b6c78(byte_count);
+      for (std::size_t index = 0; index < byte_count; ++index) {
+        std::cout << std::setw(2)
+                  << static_cast<unsigned>(object_bytes[index]);
+      }
       std::cout << std::setw(8)
                 << caocao::native::global_object_count_4b68c8();
     }

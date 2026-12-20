@@ -1283,3 +1283,7 @@ address	state	source	behaviour
 0x00472E90	differential-verified	src/native/trivial_calls.cpp	Initialize root and +0x0C composite, clear field 0x38 and install vtable 0x00487220
 0x0041C3F0	differential-verified	src/native/trivial_calls.cpp	Initialize native layout state, install vtable 0x00486668 and copy fields 0x28 to 0x2C and 0x30 to 0x34
 0x00407DC4	differential-verified	src/native/trivial_calls.cpp	Store three 0xFF bytes at the indexed destination through 0x00407D78 using the low index byte
+0x0044F9EF	differential-verified	src/native/trivial_calls.cpp	Initialize the fixed 0x004B4250 global through the four-offset identity wrapper 0x00451A07
+0x004785E5	differential-verified	src/native/trivial_calls.cpp	Initialize the fixed 0x004B6C78 global through the verified layout constructor 0x0047B2B0
+0x0041004D	differential-verified	src/native/trivial_calls.cpp	Copy the pointer selected by the table at receiver +0x1C into the supplied destination through 0x004807F0
+0x00410077	differential-verified	src/native/trivial_calls.cpp	Copy the supplied source into the pointer selected by the table at receiver +0x1C through 0x004807F0

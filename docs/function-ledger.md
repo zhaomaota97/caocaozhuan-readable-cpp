@@ -1524,3 +1524,16 @@ installs vtable `0x00486668`, and copies `+0x28` to `+0x2C` and `+0x30` to
 colours to the verified indexed-triplet store. The rebuilt common suite passes
 all 2,328 native/C++ snapshots with output SHA-256
 `13f5d002a252dbab3389adf6c9f752ac45518a3759d7600d1e72be4f64d0e1b2`.
+
+The global-layout and indexed-copy batch verifies four additional functions
+with six native snapshots. `0x0044F9EF` runs the four-offset identity wrapper
+`0x00451A07` on the fixed `0x004B4250` object, while `0x004785E5` runs the
+verified layout constructor `0x0047B2B0` on fixed object `0x004B6C78` and
+preserves its full constructor state plus the global object counter.
+`0x0041004D` reads a source pointer from the table at receiver `+0x1C` and
+copies it into the supplied destination; `0x00410077` performs the reverse
+direction. Both delegate byte movement to the independently verified
+`0x004807F0` overlap-safe primitive. Normal and overlapping copies are covered.
+The rebuilt common suite passes all 2,334 native/C++ snapshots with output
+SHA-256
+`c09246fc72ea80c920a0af65afec465d2a429b63c870a2a12674786a92e320e1`.

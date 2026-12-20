@@ -186,6 +186,26 @@ void* __fastcall initialize_native_layout_41c3f0(void* object, void*) noexcept;
 void __fastcall store_indexed_ffffff_407dc4(
     void* object, void*, std::uint8_t index) noexcept;
 
+// Native function 0x0044F9EF. Initialize the fixed 0x004B4250 global object
+// through the four-offset identity constructor wrapper.
+void initialize_nested_global_44f9ef() noexcept;
+
+// Native function 0x004785E5. Initialize the fixed 0x004B6C78 global object
+// through the verified 0x0047B2B0 layout constructor.
+void initialize_layout_global_4785e5() noexcept;
+
+// Native function 0x0041004D. Copy the table-selected source into the supplied
+// destination with the verified overlap-safe 0x004807F0 primitive.
+void __fastcall copy_indexed_table_value_41004d(
+    void* object, void*, std::uint32_t index, void* destination,
+    std::uint32_t count) noexcept;
+
+// Native function 0x00410077. Copy the supplied source into the table-selected
+// destination with the verified overlap-safe 0x004807F0 primitive.
+void __fastcall copy_to_indexed_table_value_410077(
+    void* object, void*, std::uint32_t index, const void* source,
+    std::uint32_t count) noexcept;
+
 // Native function 0x00472A10. Forward the nested object at receiver + 0x24 to
 // the verified one-word setter 0x00472A30, then clean the single stack argument.
 void __fastcall store_nested_u32_472a10(

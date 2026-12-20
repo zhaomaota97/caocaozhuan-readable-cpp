@@ -2063,43 +2063,43 @@ find-packed-triplet-40d6bf-missing	0x0040D6BF	0x00242221	0	0	0	0	0	0	0	1	28	0x00
 triplet-table-present-40d931	0x0040D931	0	0	0	0	0	0	0	0	0	0
 enable-global-bits-40dba3	0x0040DBA3	0xA1B20500	0	0	0	0	0	0	0	1	0	0x00001234	0x004B0770	0x00000800
 disable-global-bits-40dbc6	0x0040DBC6	0x11220300	0	0	0	0	0	0	0	1	0	0x00001734	0x004B0770	0x00000800
-decode-binary-header-40dcce	0040DCCE	0	0	0	0	0	00000050	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
-decode-binary-body-40ddaf	0040DDAF	0	0	0	0	0	00000050	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
-decrement-key-binding-40d955	0x0040D955	0x00000057								1	0x0000026B	0x00000002																																									
-decrement-key-binding-zero-40d955	0x0040D955	0x00000057								1	0x0000026B	0x00000000																																									
-decrement-key-binding-invalid-40d955	0x0040D955	0x00000056								1	0x0000026B	0x00000002																																									
-set-key-binding-40dafb	0x0040DAFB	0x00000057	0x000000CD																																																		
-set-key-binding-invalid-40dafb	0x0040DAFB	0x00000056	0x00000044																																																		
-get-key-binding-40db3e	0x0040DB3E	0x00000057								1	0x0000026B	0x000000CD																																									
-get-key-binding-invalid-40db3e	0x0040DB3E	0x00000056																																																			
-fill-indexed-triplet-ff-40d4f3	0x0040D4F3	0x00000102																																																			
-text-window-base-40df70	0x0040DF70												0x004B68C8	0x00000028																																							
-key-binding-below-63-40dad3	0x0040DAD3	0x00000057								1	0x0000026B	0x00000062																																									
-key-binding-at-63-40dad3	0x0040DAD3	0x00000057								1	0x0000026B	0x00000063																																									
-key-binding-invalid-below-63-40dad3	0x0040DAD3	0x00000056																																																			
-text-layout-472940	0x00472940												0x004B68C8	0x64																																							
-layout-472b40	0x00472B40												0x004B68C8	0x0A																																							
+decode-binary-header-40dcce	0040DCCE	0	0	0	0	0	00000050	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+decode-binary-body-40ddaf	0040DDAF	0	0	0	0	0	00000050	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+decrement-key-binding-40d955	0x0040D955	0x00000057								1	0x0000026B	0x00000002
+decrement-key-binding-zero-40d955	0x0040D955	0x00000057								1	0x0000026B	0x00000000
+decrement-key-binding-invalid-40d955	0x0040D955	0x00000056								1	0x0000026B	0x00000002
+set-key-binding-40dafb	0x0040DAFB	0x00000057	0x000000CD
+set-key-binding-invalid-40dafb	0x0040DAFB	0x00000056	0x00000044
+get-key-binding-40db3e	0x0040DB3E	0x00000057								1	0x0000026B	0x000000CD
+get-key-binding-invalid-40db3e	0x0040DB3E	0x00000056
+fill-indexed-triplet-ff-40d4f3	0x0040D4F3	0x00000102
+text-window-base-40df70	0x0040DF70												0x004B68C8	0x00000028
+key-binding-below-63-40dad3	0x0040DAD3	0x00000057								1	0x0000026B	0x00000062
+key-binding-at-63-40dad3	0x0040DAD3	0x00000057								1	0x0000026B	0x00000063
+key-binding-invalid-below-63-40dad3	0x0040DAD3	0x00000056
+text-layout-472940	0x00472940												0x004B68C8	0x64
+layout-472b40	0x00472B40												0x004B68C8	0x0A
 text-layout-472d40	0x00472D40												0x004B68C8	0x0B
 text-layout-472d80	0x00472D80												0x004B68C8	0x0C
 native-layout-41c3f0	0x0041C3F0												0x004B68C8	0x0D
 native-object-47b3c0	0x0047B3C0												0x004B68C8	0x0E
-text-composite-472ed0	0x00472ED0												0x004B68C8	0x14																																							
+text-composite-472ed0	0x00472ED0												0x004B68C8	0x14
 composite-472e90	0x00472E90												0x004B68C8	0x15
-text-layout-473060	0x00473060												0x004B68C8	0x1E																																							
-vtable-475600	0x00475600												0x004B68C8	0x28																																							
-layout-475810	0x00475810												0x004B68C8	0x32																																							
-layout-475750	0x00475750												0x004B68C8	0x0064																																							
-layout-475770	0x00475770												0x004B68C8	0x0066																																							
-text-layout-43e410	0x0043E410												0x004B68C8	0x3C																																							
+text-layout-473060	0x00473060												0x004B68C8	0x1E
+vtable-475600	0x00475600												0x004B68C8	0x28
+layout-475810	0x00475810												0x004B68C8	0x32
+layout-475750	0x00475750												0x004B68C8	0x0064
+layout-475770	0x00475770												0x004B68C8	0x0066
+text-layout-43e410	0x0043E410												0x004B68C8	0x3C
 text-composite-43e340	0x0043E340	0	0	0	0	0	0	0	0	0	0	0	0x004B68C8	0x3C
-text-layout-473030	0x00473030												0x004B68C8	0x46																																							
-nested-band-not-three-40c72a-0	0x0040C72A									1	0x00000011	0xAABBCC00																																									
-nested-band-not-three-40c72a-3	0x0040C72A									1	0x00000011	0xAABBCC3F																																									
-nested-band-below-two-40c74c-1	0x0040C74C									1	0x00000011	0xAABBCC11																																									
-nested-band-below-two-40c74c-2	0x0040C74C									1	0x00000011	0xAABBCC12																																									
-nested-early-flag-40c76e-ok	0x0040C76E									1	0x00000011	0xAABBCC11																																									
-nested-early-flag-40c76e-clear	0x0040C76E									1	0x00000011	0xAABBCC10																																									
-nested-early-flag-40c76e-late	0x0040C76E									1	0x00000011	0xAABBCC12																																									
+text-layout-473030	0x00473030												0x004B68C8	0x46
+nested-band-not-three-40c72a-0	0x0040C72A									1	0x00000011	0xAABBCC00
+nested-band-not-three-40c72a-3	0x0040C72A									1	0x00000011	0xAABBCC3F
+nested-band-below-two-40c74c-1	0x0040C74C									1	0x00000011	0xAABBCC11
+nested-band-below-two-40c74c-2	0x0040C74C									1	0x00000011	0xAABBCC12
+nested-early-flag-40c76e-ok	0x0040C76E									1	0x00000011	0xAABBCC11
+nested-early-flag-40c76e-clear	0x0040C76E									1	0x00000011	0xAABBCC10
+nested-early-flag-40c76e-late	0x0040C76E									1	0x00000011	0xAABBCC12
 clear-fixed-u32-4ac538-42b401	0x0042B401	0	0	0
 clear-fixed-u32-4ac640-42b440	0x0042B440	0	0	0
 initialize-fixed-window-47435f	0x0047435F	0	0	0
@@ -2143,23 +2143,23 @@ case-insensitive-locale-equal-481750	0x00481750	0	0	4	0	0	0x20
 strlen-empty-4813c0	0x004813C0	0	0	0			0x10	0	0																																												0:0:00000000
 strlen-three-4813c0	0x004813C0	0	0	0			0x10	0	0																																												0:0:00434241
 strlen-eight-4813c0	0x004813C0	0	0	0			0x10	0	0																																												0:0:44434241|0:4:48474645|0:8:00000000
-memcmp-equal-481280	0x00481280	0	0	0x8			0x10	0x10	0																																												
+memcmp-equal-481280	0x00481280	0	0	0x8			0x10	0x10	0
 memcmp-left-less-481280	0x00481280	0	0	0x8			0x10	0x10	0																																												1:0:06000000
 memcmp-left-greater-481280	0x00481280	0	0	0x4			0x10	0x10	0																																												1:0:04000000
-memcmp-zero-length-481280	0x00481280	0	0	0			0x10	0x10	0																																												
+memcmp-zero-length-481280	0x00481280	0	0	0			0x10	0x10	0
 strncpy-padded-484b60	0x00484B60	0	0	0x8			0x10	0x10	0																																												1:0:00434241
-strncpy-zero-count-484b60	0x00484B60	0	0	0			0x10	0x10	0																																												
-strncpy-four-bytes-484b60	0x00484B60	0	0	0x4			0x10	0x10	0																																												
+strncpy-zero-count-484b60	0x00484B60	0	0	0			0x10	0x10	0
+strncpy-four-bytes-484b60	0x00484B60	0	0	0x4			0x10	0x10	0
 strncpy-empty-source-484b60	0x00484B60	0	0	0x4			0x10	0x10	0																																												1:0:00000000
-memset-zero-size-480b30	0x00480B30	0	0x5A	0			0x10	0	0																																												
-memset-full-480b30	0x00480B30	0	0xC3	0x10			0x10	0	0																																												
-memset-low-byte-480b30	0x00480B30	0	0x15A	0x5			0x10	0	0																																												
-palette-stretch-disabled-pair-480788	0x00480788	0	0	0			0x20						0x004BCC3C	2																																							
-palette-stretch-enabled-pair-pattern-480788	0x00480788	0	0	0			0x20						0x004BCC3C	1																																							
+memset-zero-size-480b30	0x00480B30	0	0x5A	0			0x10	0	0
+memset-full-480b30	0x00480B30	0	0xC3	0x10			0x10	0	0
+memset-low-byte-480b30	0x00480B30	0	0x15A	0x5			0x10	0	0
+palette-stretch-disabled-pair-480788	0x00480788	0	0	0			0x20						0x004BCC3C	2
+palette-stretch-enabled-pair-pattern-480788	0x00480788	0	0	0			0x20						0x004BCC3C	1
 palette-stretch-enabled-pair-zero-480788	0x00480788	0	0	0			0x20						0x004BCC3C	1																																							0:0:00000000|0:4:00000000|0:8:00000000|0:12:00000000|0:16:00000000|0:20:00000000|0:24:00000000|0:28:00000000
 palette-stretch-enabled-pair-max-480788	0x00480788	0	0	0			0x20						0x004BCC3C	1																																							0:0:FFFFFFFF|0:4:FFFFFFFF|0:8:FFFFFFFF|0:12:FFFFFFFF|0:16:FFFFFFFF|0:20:FFFFFFFF|0:24:FFFFFFFF|0:28:FFFFFFFF
-palette-stretch-enabled-single-pattern-480788	0x00480788	0	1	0			0x20						0x004BCC3C	1																																							
-palette-stretch-enabled-single-high-mode-480788	0x00480788	0	0x12345678	0			0x20						0x004BCC3C	1																																							
+palette-stretch-enabled-single-pattern-480788	0x00480788	0	1	0			0x20						0x004BCC3C	1
+palette-stretch-enabled-single-high-mode-480788	0x00480788	0	0x12345678	0			0x20						0x004BCC3C	1
 palette-bitmask-mode0-47d723	0x0047D723	0x8001	0	0
 palette-bitmask-mode4-47d723	0x0047D723	0x00F0	4	0
 palette-bitmask-mode5-47d723	0x0047D723	0x0F0F	5	1
@@ -2327,3 +2327,9 @@ unit-class-index-two-43e515	0x0043E515	0x00000002	0x00000000	0x00000000	0	0	0	0	
 unit-class-last-index-43e515	0x0043E515	0x00000072	0x00000000	0x00000000	0	0	0	0	0	0	0	0	0x004B3C67	0x00000001
 construct-unit-records-43e48f	0x0043E48F	0x0000005A	0x00000000	0x00000000
 destroy-unit-records-43e4be	0x0043E4BE	0x000000A7	0x00000000	0x00000000
+initialize-nested-global-44f9ef	0x0044F9EF
+initialize-layout-global-4785e5	0x004785E5	0	0	0	0	0	0	0	0	0	0	0	0x004B68C8	0x00000020
+copy-indexed-normal-41004d	0x0041004D	0x00000001	0x00000000	0x00000007	0x0000001C	0x00000010	0x00000010	0x00000010	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+copy-indexed-overlap-41004d	0x0041004D	0x00000001	0x00000000	0x00000007	0x0000001C	0x00000010	0x00000010	0x00000010	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0x00000004	0
+copy-to-indexed-normal-410077	0x00410077	0x00000001	0x00000000	0x00000007	0x0000001C	0x00000010	0x00000010	0x00000010	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+copy-to-indexed-overlap-410077	0x00410077	0x00000001	0x00000000	0x00000007	0x0000001C	0x00000010	0x00000010	0x00000010	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0x00000004	0

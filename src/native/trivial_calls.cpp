@@ -5,6 +5,7 @@
 #include <caocao/native/dialog_text.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/memory_copy.hpp>
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -384,6 +385,45 @@ void* __fastcall initialize_native_layout_41c3f0(void* object, void*) noexcept {
 void __fastcall store_indexed_ffffff_407dc4(
     void* object, void*, std::uint8_t index) noexcept {
   store_indexed_triplet_407d78(object, index, 0xffU, 0xffU, 0xffU);
+}
+
+void initialize_nested_global_44f9ef() noexcept {
+  std::size_t byte_count = 0;
+  auto* const object = differential_global_object_4b4250(byte_count);
+  if (object != nullptr) {
+    (void)identity_nested_objects_451a07(object, nullptr);
+  }
+}
+
+void initialize_layout_global_4785e5() noexcept {
+  std::size_t byte_count = 0;
+  auto* const object = differential_global_object_4b6c78(byte_count);
+  if (object != nullptr) {
+    (void)initialize_layout_47b2b0(object, nullptr);
+  }
+}
+
+void __fastcall copy_indexed_table_value_41004d(
+    void* object, void*, std::uint32_t index, void* destination,
+    std::uint32_t count) noexcept {
+  const auto table =
+      static_cast<std::uintptr_t>(load_u32_field(object, 0x1cU));
+  const auto source = static_cast<std::uintptr_t>(load_u32_field(
+      reinterpret_cast<const void*>(table + index * sizeof(std::uint32_t)),
+      0U));
+  (void)move_bytes_4807f0(destination, reinterpret_cast<const void*>(source),
+                          count);
+}
+
+void __fastcall copy_to_indexed_table_value_410077(
+    void* object, void*, std::uint32_t index, const void* source,
+    std::uint32_t count) noexcept {
+  const auto table =
+      static_cast<std::uintptr_t>(load_u32_field(object, 0x1cU));
+  const auto destination = static_cast<std::uintptr_t>(load_u32_field(
+      reinterpret_cast<const void*>(table + index * sizeof(std::uint32_t)),
+      0U));
+  (void)move_bytes_4807f0(reinterpret_cast<void*>(destination), source, count);
 }
 
 void __fastcall store_nested_u32_472a10(

@@ -491,6 +491,10 @@ std::uint8_t* differential_unit_record_4b2c50(
 const std::uint8_t* differential_unit_records_4b2c50(
     std::size_t& byte_count) noexcept;
 void seed_differential_unit_records_4b2c50(std::uint8_t value) noexcept;
+std::uint8_t* differential_global_object_4b4250(
+    std::size_t& byte_count) noexcept;
+std::uint8_t* differential_global_object_4b6c78(
+    std::size_t& byte_count) noexcept;
 void initialize_triangle_table_427b5c() noexcept;
 const TriangleTable& triangle_table_snapshot() noexcept;
 std::uint16_t triangle_table_value_498080(std::size_t index) noexcept;

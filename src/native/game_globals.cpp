@@ -121,6 +121,13 @@ std::array<std::uint8_t,
            kUnitRecordStride4b2c50 * kUnitRecordCount4b2c50>
     unit_records_4b2c50{};
 
+constexpr std::size_t kGlobalObjectSize4b4250 = 0x1b90U;
+constexpr std::size_t kGlobalObjectSize4b6c78 = 0x60U;
+alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b4250>
+    global_object_4b4250{};
+alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b6c78>
+    global_object_4b6c78{};
+
 std::int32_t __stdcall system_parameters_info(
     std::uint32_t action, std::uint32_t parameter, void* data,
     std::uint32_t win_ini) noexcept {
@@ -3663,6 +3670,18 @@ const std::uint8_t* differential_unit_records_4b2c50(
 
 void seed_differential_unit_records_4b2c50(std::uint8_t value) noexcept {
   unit_records_4b2c50.fill(value);
+}
+
+std::uint8_t* differential_global_object_4b4250(
+    std::size_t& byte_count) noexcept {
+  byte_count = global_object_4b4250.size();
+  return global_object_4b4250.data();
+}
+
+std::uint8_t* differential_global_object_4b6c78(
+    std::size_t& byte_count) noexcept {
+  byte_count = global_object_4b6c78.size();
+  return global_object_4b6c78.data();
 }
 
 GlobalStateSnapshot global_state_snapshot() noexcept {

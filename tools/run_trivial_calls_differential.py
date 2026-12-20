@@ -222,6 +222,10 @@ CALL_SPECS = {
     0x0042FA40: (True, 0, 0, V),
     0x00451A07: (True, 0, 0, PTR_OFFSET),
     0x0047B2B0: (True, 0, 0, PTR_OFFSET),
+    0x0044F9EF: (False, 0, 0, V),
+    0x004785E5: (False, 0, 0, V),
+    0x0041004D: (True, 3, 12, V),
+    0x00410077: (True, 3, 12, V),
     0x0042FAB0: (True, 7, 28, V),
     0x0042FA70: (True, 7, 28, PTR_OFFSET),
     0x0040B830: (True, 0, 0, PTR_OFFSET),
@@ -1326,6 +1330,9 @@ function snapshot(vector, invokeFunction = true) {
           .writeU32(vector.argument_edit_value[argument]);
     }
   }
+  if (vector.address === 0x41004D || vector.address === 0x410077) {
+    callArguments[0] = vector.argument0;
+  }
   if (vector.argument1_zero_offset !== 0 &&
       vector.argument1_zero_offset <= vector.argument_buffer_sizes[1]) {
     argumentBuffers[1].add(vector.argument1_zero_offset - 1).writeU8(0);
@@ -1351,6 +1358,10 @@ function snapshot(vector, invokeFunction = true) {
     argumentBuffers[2].writePointer(object);
     argumentBuffers[2].add(4).writeU32(vector.argument3);
     argumentBuffers[2].add(8).writeU32(vector.argument4);
+  }
+  if (vector.address === 0x41004D || vector.address === 0x410077) {
+    objectPointerBuffer.add(vector.argument0 * 4)
+        .writePointer(argumentBuffers[0]);
   }
   const hasIndirectArgument0 = vector.argument0_indirect_target !== 0;
   if (hasIndirectArgument0) {
@@ -1528,6 +1539,11 @@ function snapshot(vector, invokeFunction = true) {
   if (heapRetryGlobal481000 !== null) {
     heapRetryGlobal481000.global.writeByteArray(
         heapRetryGlobal481000.backup);
+  }
+  if (vector.address === 0x41004D || vector.address === 0x410077) {
+    for (let index = 0; index < vector.object_pointer_size; index++) {
+      objectPointerBuffer.add(index).writeU8(0);
+    }
   }
   let indirectArgument0OffsetAfterCall = 0xFFFFFFFF;
   if (hasIndirectArgument0) {
@@ -1833,6 +1849,13 @@ function snapshot(vector, invokeFunction = true) {
       vector.address === 0x41C3F0 || vector.address === 0x472D40 ||
       vector.address === 0x472D80 || vector.address === 0x472E90 ||
       vector.address === 0x47B3C0) {
+    memory += hex8(moduleBase.add(0x4B68C8 - 0x400000).readU32());
+  }
+  if (vector.address === 0x4785E5) {
+    for (let index = 0; index < 0x60; index++) {
+      memory += moduleBase.add(0x4B6C78 - 0x400000 + index).readU8()
+          .toString(16).padStart(2, '0');
+    }
     memory += hex8(moduleBase.add(0x4B68C8 - 0x400000).readU32());
   }
   return hex8(vector.address) + '\t' + spec[3] + '\t' +

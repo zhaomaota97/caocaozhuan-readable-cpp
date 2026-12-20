@@ -63,8 +63,8 @@ python tools/run_trivial_calls_differential.py `
   --output verification\native-trivial-calls.json
 ```
 
-The current trivial-call suite passes all 2,328 snapshots with output SHA-256
-`13f5d002a252dbab3389adf6c9f752ac45518a3759d7600d1e72be4f64d0e1b2`.
+The current trivial-call suite passes all 2,334 snapshots with output SHA-256
+`c09246fc72ea80c920a0af65afec465d2a429b63c870a2a12674786a92e320e1`.
 
 The suite also verifies multi-field initialization through complete object
 snapshots and the native seeded PRNG through consecutive vectors. Consecutive
