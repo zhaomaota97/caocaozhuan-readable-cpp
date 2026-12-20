@@ -40,6 +40,8 @@ struct ActionListRectangle {
 };
 using ActionListClientRectEntry = std::int32_t(__stdcall*)(
     void* window, ActionListRectangle* rectangle) noexcept;
+using ActionListForcedSoundEntry = void(__fastcall*)(
+    void* sound_state, void*, std::int32_t sound) noexcept;
 
 struct ActionListDependencies {
   ActionListPanelVisibleEntry panel_visible;
@@ -59,6 +61,7 @@ struct ActionListDependencies {
   ActionListFreeEntry free_heap_block;
   ActionListLayoutWidthEntry layout_width;
   ActionListClientRectEntry client_rect;
+  ActionListForcedSoundEntry play_forced_sound;
 };
 
 using ActionListRebuildRecordsEntry = std::uint32_t(__cdecl*)() noexcept;
@@ -121,6 +124,12 @@ void __fastcall relayout_action_panel_4640cd(void* object, void*) noexcept;
 // nonnegative selected index, then reconcile the panel control widths.
 void __fastcall update_action_panel_layout_479d12(
     void* object, void*) noexcept;
+
+// Native function 0x0047AE51. When the selector changes, play forced sound one
+// through the fixed native sound state, store the selector at 0x58, send
+// RichEdit message 0x1009 and rebuild the complete action panel layout.
+void __fastcall set_action_panel_selection_47ae51(
+    void* object, void*, std::int32_t selector) noexcept;
 
 // Native function 0x00479728. Validate the action-record index, play the
 // panel-open sound when the panel is hidden, refresh the panel for that action

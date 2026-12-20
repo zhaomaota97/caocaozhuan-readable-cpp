@@ -35,6 +35,8 @@ let updateRelayouts = 0;
 let updateCount = 0;
 let updateSeed = 0;
 let updateReplacementsInstalled = false;
+let forcedSounds = 0;
+let selectionMessageCalls = 0;
 const allocation = Memory.alloc(0x1000);
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
@@ -57,6 +59,10 @@ const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
   if ((message >>> 0) === 0x101e) {
     resizedValues.push([wparam >>> 0, lparam & 0xffff]);
     return 1;
+  }
+  if ((message >>> 0) === 0x1009) {
+    selectionMessageCalls += 1;
+    return current.message_result;
   }
   if ((message >>> 0) === 0x1007) {
     requestValues = [];
@@ -110,11 +116,15 @@ const updateStore = new NativeCallback((object, value, preserve) => {
 const updateRelayout = new NativeCallback(object => {
   updateRelayouts += 1;
 }, "void", ["pointer"], "thiscall");
+const forcedSound = new NativeCallback((state, sound) => {
+  forcedSounds += 1;
+}, "void", ["pointer", "int"], "thiscall");
 keepAlive.push(allocate, freeBlock, sendMessage, widthMethod, getClientRect,
                showWindow, updateRebuildRecords, updateRebuildIdentities,
-               updateInsert, updateStore, updateRelayout);
+               updateInsert, updateStore, updateRelayout, forcedSound);
 Interceptor.replace(address(0x480fe0), allocate);
 Interceptor.replace(address(0x481020), freeBlock);
+Interceptor.replace(address(0x4746ad), forcedSound);
 function replaceIat(name, replacement) {
   const slot = moduleBase.add(imports[name]);
   Memory.protect(slot, Process.pointerSize, "rw-");
@@ -132,7 +142,19 @@ const relayout = new NativeFunction(
     address(0x4640cd), "void", ["pointer"], "thiscall");
 const updatePanel = new NativeFunction(
     address(0x479d12), "void", ["pointer"], "thiscall");
-keepAlive.push(assignArray, insertAction, relayout, updatePanel);
+const setSelection = new NativeFunction(
+    address(0x47ae51), "void", ["pointer", "int"], "thiscall");
+keepAlive.push(assignArray, insertAction, relayout, updatePanel, setSelection);
+
+function installUpdateReplacements() {
+  if (updateReplacementsInstalled) return;
+  Interceptor.replace(address(0x4768c0), updateRebuildRecords);
+  Interceptor.replace(address(0x47980d), updateRebuildIdentities);
+  Interceptor.replace(address(0x463d83), updateInsert);
+  Interceptor.replace(address(0x464d2b), updateStore);
+  Interceptor.replace(address(0x4640cd), updateRelayout);
+  updateReplacementsInstalled = true;
+}
 
 function snapshot(vector) {
   current = vector;
@@ -148,6 +170,8 @@ function snapshot(vector) {
   updateInserts = [];
   updateStores = [];
   updateRelayouts = 0;
+  forcedSounds = 0;
+  selectionMessageCalls = 0;
   const object = Memory.alloc(0x80);
   for (let index = 0; index < 0x80; index += 1) {
     object.add(index).writeU8((index * 7 + 3) & 0xff);
@@ -212,14 +236,7 @@ function snapshot(vector) {
     object.add(0x1c).writeU32(vector.object_window >>> 0);
     object.add(0x54).writeU32(vector.old_present >>> 0);
     object.add(0x58).writeU32(vector.message_result >>> 0);
-    if (!updateReplacementsInstalled) {
-      Interceptor.replace(address(0x4768c0), updateRebuildRecords);
-      Interceptor.replace(address(0x47980d), updateRebuildIdentities);
-      Interceptor.replace(address(0x463d83), updateInsert);
-      Interceptor.replace(address(0x464d2b), updateStore);
-      Interceptor.replace(address(0x4640cd), updateRelayout);
-      updateReplacementsInstalled = true;
-    }
+    installUpdateReplacements();
     updatePanel(object);
     let rebuildText = "";
     for (let index = 0; index < updateRebuilds.length; index += 1) {
@@ -239,6 +256,26 @@ function snapshot(vector) {
     }
     return "name=" + vector.case + " rebuild=" + rebuildText +
         " insert=" + insertText + " store=" + storeText +
+        " relayout=" + updateRelayouts;
+  }
+
+  if (vector.operation === 0x0047AE51) {
+    installUpdateReplacements();
+    updateCount = vector.count >>> 0;
+    updateSeed = vector.seed >>> 0;
+    object.add(0x1c).writeU32(vector.object_window >>> 0);
+    object.add(0x58).writeU32(vector.old_present >>> 0);
+    setSelection(object, vector.message_result | 0);
+    let rebuildText = "";
+    for (let index = 0; index < updateRebuilds.length; index += 1) {
+      if (index) rebuildText += ",";
+      rebuildText += hex8(updateRebuilds[index]);
+    }
+    return "name=" + vector.case + " sound=" + forcedSounds +
+        " message=" + selectionMessageCalls +
+        " selector=" + hex8(object.add(0x58).readU32()) +
+        " rebuild=" + rebuildText +
+        " insert=" + updateInserts.length +
         " relayout=" + updateRelayouts;
   }
 
@@ -385,7 +422,8 @@ def main():
       "vectorCount": len(vectors),
       "outputSha256": output_digest,
       "functions": [
-          "0x00463CFB", "0x00463D83", "0x004640CD", "0x00479D12"
+          "0x00463CFB", "0x00463D83", "0x004640CD", "0x00479D12",
+          "0x0047AE51"
       ],
   }
   if args.output:

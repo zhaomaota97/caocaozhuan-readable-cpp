@@ -50,6 +50,8 @@ struct Trace {
   std::vector<std::uintptr_t> inserted_records;
   std::vector<std::uint32_t> stored_values;
   std::uint32_t relayouts = 0;
+  std::uint32_t forced_sounds = 0;
+  std::uint32_t selection_message_calls = 0;
   std::vector<std::uint32_t> rebuild_selectors;
   std::uint8_t unit_index = 0xffU;
   std::uint8_t configuration = 2U;
@@ -97,6 +99,10 @@ std::intptr_t __stdcall send_message(
   if (message == 0x101eU) {
     trace.resized_indices.push_back(static_cast<std::uint32_t>(wparam));
     trace.resized_widths.push_back(static_cast<std::uint32_t>(lparam));
+    return 1;
+  }
+  if (message == 0x1009U) {
+    ++trace.selection_message_calls;
     return 1;
   }
   if (message == 0x1007U) {
@@ -183,6 +189,10 @@ void __fastcall update_relayout(void*, void*) noexcept {
   ++trace.relayouts;
 }
 
+void __fastcall play_forced_sound(void*, void*, std::int32_t) noexcept {
+  ++trace.forced_sounds;
+}
+
 void reset_trace() {
   trace = {};
   trace.rebuilt_tables[0] = {0xffffffffU};
@@ -209,6 +219,7 @@ void install_trace() {
   hooks.free_heap_block = &free_heap_block;
   hooks.layout_width = &layout_width;
   hooks.client_rect = &client_rect;
+  hooks.play_forced_sound = &play_forced_sound;
   caocao::native::set_send_message_entry(&send_message);
   auto& update = caocao::native::action_list_update_dependencies();
   update.rebuild_records = &update_rebuild_records;
@@ -369,6 +380,39 @@ int main() {
       record_base + 4U * 0x48U, record_base + 7U * 0x48U});
   expect(trace.stored_values == std::vector<std::uint32_t>{selected_value});
   expect(trace.relayouts == 1U);
+
+  reset_trace();
+  constexpr std::uint32_t initial_selector = 1U;
+  constexpr std::uint32_t changed_selector = 2U;
+  constexpr std::uint32_t selection_mode = 0U;
+  std::memcpy(update_object.data() + 0x58, &initial_selector,
+              sizeof(initial_selector));
+  std::memcpy(update_object.data() + 0x54, &selection_mode,
+              sizeof(selection_mode));
+  std::memcpy(update_object.data() + 0x1c, &negative_selection,
+              sizeof(negative_selection));
+  set_table({0U, 2U, 5U});
+  set_action_panel_selection_47ae51(
+      update_object.data(), nullptr,
+      static_cast<std::int32_t>(changed_selector));
+  std::uint32_t stored_selector = 0;
+  std::memcpy(&stored_selector, update_object.data() + 0x58,
+              sizeof(stored_selector));
+  expect(stored_selector == changed_selector);
+  expect(trace.forced_sounds == 1U);
+  expect(trace.selection_message_calls == 1U);
+  expect(trace.update_rebuilds == std::vector<std::uint32_t>{0xffffffffU});
+  expect(trace.inserted_indices == std::vector<std::uint32_t>{0U, 1U, 2U});
+  expect(trace.relayouts == 1U);
+
+  reset_trace();
+  set_action_panel_selection_47ae51(
+      update_object.data(), nullptr,
+      static_cast<std::int32_t>(changed_selector));
+  expect(trace.forced_sounds == 0U);
+  expect(trace.selection_message_calls == 0U);
+  expect(trace.update_rebuilds.empty());
+  expect(trace.relayouts == 0U);
 
   reset_trace();
   trace.visible = 0;

@@ -115,6 +115,12 @@ std::int32_t __stdcall default_client_rect(
       window, reinterpret_cast<RECT*>(rectangle));
 }
 
+void __fastcall default_forced_sound(
+    void* sound_state, void*, std::int32_t sound) noexcept {
+  play_direct_sound_forced_4746ad(
+      static_cast<DirectSoundState*>(sound_state), nullptr, sound);
+}
+
 constexpr ActionListDependencies kDefaultDependencies = {
     &default_panel_visible,
     &default_play_panel_open_sound,
@@ -133,6 +139,7 @@ constexpr ActionListDependencies kDefaultDependencies = {
     &default_free_heap_block,
     &default_layout_width,
     &default_client_rect,
+    &default_forced_sound,
 };
 
 ActionListDependencies dependencies = kDefaultDependencies;
@@ -382,6 +389,25 @@ void __fastcall update_action_panel_layout_479d12(
     hooks.store_selection(object, nullptr, selected, 0U);
   }
   hooks.relayout(object, nullptr);
+}
+
+void __fastcall set_action_panel_selection_47ae51(
+    void* object, void*, std::int32_t selector) noexcept {
+  std::int32_t previous = 0;
+  std::memcpy(&previous, static_cast<const std::uint8_t*>(object) + 0x58U,
+              sizeof(previous));
+  if (previous == selector) return;
+
+  action_list_dependencies().play_forced_sound(
+      fixed_global_sound_state_4b69b0(), nullptr, 1);
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x58U,
+              &selector, sizeof(selector));
+  std::uintptr_t window = 0;
+  std::memcpy(&window, static_cast<const std::uint8_t*>(object) + 0x10U,
+              sizeof(window));
+  (void)get_send_message_entry()(
+      reinterpret_cast<void*>(window), 0x1009U, 0U, 0);
+  update_action_panel_layout_479d12(object, nullptr);
 }
 
 void __cdecl refresh_action_panel_479728(
