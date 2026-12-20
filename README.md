@@ -66,15 +66,27 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,732
+One thousand three hundred four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,731
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 2,394 vectors. The floating-window placement used
+post-call object buffer across 2,403 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The action-availability batch verifies `0x0043C738`. It resolves the unit's
+selected `0x48`-byte action record, returns `100` when the nonzero branch finds
+marker `0x14`, otherwise reads selector four. The zero branch caps selector
+values above `50` to `10`; accepted values are read again and passed to the
+native saturating `60 - value` subtraction. Nine vectors cover marker presence
+and absence, selector passthrough, both sides of the `50/51` boundary, zero and
+fully saturated subtraction, a second selector read with a different value,
+and a `0x100` branch argument that remains nonzero through the 32-bit compare.
+The common scalar suite now passes all 2,403 native/C++ snapshots with output
+SHA-256
+`de63d1b3425f1f8add7a2e7646e9b25e7a05149a798eac4b661b078bc78f529e`.
 
 The action-value batch verifies `0x0043C548`. It reconstructs every native
 action-code branch: the two score-minus-receiver paths, the attack and policy

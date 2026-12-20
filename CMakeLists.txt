@@ -13,6 +13,7 @@ add_library(caocao_core
   src/native/action_candidate_aggregate.cpp
   src/native/action_tile_bonus.cpp
   src/native/action_record_variant.cpp
+  src/native/action_availability.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
   src/native/image_context_wrappers.cpp

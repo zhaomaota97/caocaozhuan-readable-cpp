@@ -1638,3 +1638,16 @@ wraparound, every dispatch class, the default branch and action-code low-byte
 truncation. The rebuilt common suite passes all 2,394 native/C++ snapshots with
 output SHA-256
 `57e08a9ae6c6a1e0f3307dd604b00152c4a9f58eed3a002c12896a15396a2e97`.
+
+The action-availability routine `0x0043C738` is differential-verified. It reads
+the unit's action index through `0x0045F670`, resolves the `0x48`-byte record
+and preserves both branches. A nonzero branch returns `100` when marker `0x14`
+is present, otherwise selector-four value from `0x0041DEF0`. The zero branch
+reads selector four, returns `10` above `50`, and otherwise reads selector four
+a second time before passing `0x3C` and that value to the verified saturating
+subtractor `0x0047FAD0`. Nine vectors cover marker presence and absence,
+selector passthrough, the `50/51` boundary, zero and saturated subtraction,
+different first and second selector reads, and a `0x100` branch argument that
+must still select the nonzero path. The rebuilt common suite passes all 2,403
+native/C++ snapshots with output SHA-256
+`de63d1b3425f1f8add7a2e7646e9b25e7a05149a798eac4b661b078bc78f529e`.

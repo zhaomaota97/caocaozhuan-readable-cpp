@@ -4,6 +4,7 @@
 #include <array>
 #include <caocao/native/action_records.hpp>
 #include <caocao/native/action_search.hpp>
+#include <caocao/native/action_availability.hpp>
 #include <caocao/native/action_stats.hpp>
 #include <caocao/native/character_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -60,6 +61,11 @@ std::uint32_t action_value_score_250_43c548 = 0;
 std::uint32_t action_value_condition_43c548 = 0;
 std::uint32_t action_value_random_200_43c548 = 0;
 std::uint32_t action_value_random_6_43c548 = 0;
+std::string action_availability_events_43c738;
+std::uint32_t action_availability_marker_43c738 = 0;
+std::uint32_t action_availability_selector_calls_43c738 = 0;
+std::uint8_t action_availability_selector_first_43c738 = 0;
+std::uint8_t action_availability_selector_second_43c738 = 0;
 
 void record_action_value_event(const std::string& event) {
   action_value_events_43c548 += event;
@@ -119,6 +125,28 @@ std::uint32_t __cdecl capture_action_value_random_43c548(
   if (limit == 200U) return action_value_random_200_43c548;
   if (limit == 6U) return action_value_random_6_43c548;
   return 0;
+}
+
+std::uint32_t __cdecl capture_action_availability_marker_43c738(
+    const void*, std::int32_t) noexcept {
+  action_availability_events_43c738 += 'm';
+  return action_availability_marker_43c738;
+}
+
+std::uint8_t __cdecl capture_action_availability_selector_43c738(
+    const void*, std::uint32_t) noexcept {
+  action_availability_events_43c738 += 's';
+  return action_availability_selector_calls_43c738++ == 0U
+             ? action_availability_selector_first_43c738
+             : action_availability_selector_second_43c738;
+}
+
+std::uint8_t __cdecl capture_action_availability_subtract_43c738(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  action_availability_events_43c738 += 'u';
+  const auto lhs = static_cast<std::uint8_t>(first);
+  const auto rhs = static_cast<std::uint8_t>(second);
+  return lhs > rhs ? static_cast<std::uint8_t>(lhs - rhs) : 0U;
 }
 
 std::uint32_t __fastcall differential_action_score_hook_4072bd(
@@ -1703,6 +1731,25 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       caocao::native::reset_action_value_dependencies();
       return {address, kU32, result};
     }
+    case 0x0043C738: {
+      action_availability_events_43c738.clear();
+      action_availability_marker_43c738 = vector.argument1;
+      action_availability_selector_calls_43c738 = 0;
+      action_availability_selector_first_43c738 =
+          static_cast<std::uint8_t>(vector.argument2);
+      action_availability_selector_second_43c738 =
+          static_cast<std::uint8_t>(vector.argument3);
+      auto& hooks = caocao::native::action_availability_dependencies();
+      hooks = {
+          &capture_action_availability_marker_43c738,
+          &capture_action_availability_selector_43c738,
+          &capture_action_availability_subtract_43c738,
+      };
+      const auto result = caocao::native::action_availability_value_43c738(
+          self, nullptr, vector.argument0);
+      caocao::native::reset_action_availability_dependencies();
+      return {address, kU8, result};
+    }
     case 0x0043B490: {
       auto* output = static_cast<std::uint16_t*>(argument_buffers[0]);
       return {address, kArgumentPointerOffset, pointer_delta(
@@ -3034,6 +3081,9 @@ int main(int argc, char** argv) {
       }
       std::cout << std::setw(8)
                 << caocao::native::global_object_count_4b68c8();
+    }
+    if (vector.address == 0x0043C738U) {
+      std::cout << action_availability_events_43c738;
     }
     std::cout << '\n';
   }
