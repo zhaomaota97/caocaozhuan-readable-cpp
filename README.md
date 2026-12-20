@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred forty-seven of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,288
+One thousand seven hundred fifty-three of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,282
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -1483,3 +1483,18 @@ the conditional heap-release call. It also caught an argument-order error in
 `0x00472F50`: the native path creates three `0x20`-stride render blocks rather
 than thirty-two. Output SHA-256 is
 `7f1a78b3b1033b1fae5a5611be409f0daf20372bf0eeef37eca296432538d269`.
+
+The fixed confirmation wrappers `0x00474B0F` and `0x00474AF0` are
+differential-verified with eight native snapshots. The suite compares the
+complete six-dword receiver, resource `0x0154`, parent, dialog procedure,
+main-window forwarding, the null-text fallback to `0x0048E848`, and the strict
+result comparison with literal `6`. Output SHA-256 is
+`47e06e082a943d2e3946b6eae204a1dd910c30cc4a230d2d4954dd759ef76c66`.
+
+The program-exit coordinator `0x00474BA7` is differential-verified with six
+native snapshots by replacing only its confirm, hide and teardown dependencies.
+The suite covers global-state short-circuiting, rejection and acceptance, and
+proves that the native branch tests the full EAX result rather than only AL.
+The accepted trace requires hide-before-destroy order and the exact fixed
+confirmation addresses. Output SHA-256 is
+`84d6a7d3e0e6ac4132021efc636221c22445e760642545f8ff06bcd9454928b8`.

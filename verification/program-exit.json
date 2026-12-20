@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "suite": "program-exit",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "f32f0cb5b5596c6e87f65fbd093a46327e73cc11a694919e33b551f90b843dcd",
+  "vectorCount": 6,
+  "outputSha256": "84d6a7d3e0e6ac4132021efc636221c22445e760642545f8ff06bcd9454928b8",
+  "functions": [
+    "0x00474BA7"
+  ],
+  "interceptedDependencies": [
+    "0x00474AF0",
+    "0x0047C0E9",
+    "0x0042B7B7"
+  ]
+}

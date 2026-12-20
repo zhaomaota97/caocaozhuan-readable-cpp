@@ -3290,3 +3290,41 @@ python tools\run_fixed_dialog_differential.py `
 
 The suite passes all six snapshots with output SHA-256
 `29f01ff4b1c9ab7dfcdaa5e4347fc4182602973b3b37b6eb9de7bc23056ec9fd`.
+
+The fixed confirmation pair `0x00474B0F` and `0x00474AF0` executes through the
+real receiver initializer and `DialogBoxParamA` import while replacing only the
+dialog import. Eight snapshots compare the complete six-dword receiver, parent,
+resource `0x0154`, fixed procedure, forwarded main-window handle and the strict
+result comparison with literal `6`. Coverage includes accepted, rejected and
+retry results, a null text field that must retain native address `0x0048E848`,
+an all-zero row and a maximum forwarded row:
+
+```powershell
+python tools\run_exit_confirmation_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\exit_confirmation_probe.exe `
+  --output verification\exit-confirmation.json
+```
+
+The suite passes all eight snapshots with output SHA-256
+`47e06e082a943d2e3946b6eae204a1dd910c30cc4a230d2d4954dd759ef76c66`.
+
+The program-exit coordinator `0x00474BA7` replaces only the three native
+dependency entry points `0x00474AF0`, `0x0047C0E9` and `0x0042B7B7`, then calls
+the real function. Six snapshots compare the global-state gate and the ordered
+dependency trace. Coverage includes zero, negative and high-byte nonzero
+confirmation results, proving that the assembly tests the full EAX register
+rather than only AL, and verifies the fixed argument addresses `0x0048E878`,
+`0x0048E860` and one:
+
+```powershell
+python tools\run_program_exit_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\program_exit_probe.exe `
+  --output verification\program-exit.json
+```
+
+The suite passes all six snapshots with output SHA-256
+`84d6a7d3e0e6ac4132021efc636221c22445e760642545f8ff06bcd9454928b8`.

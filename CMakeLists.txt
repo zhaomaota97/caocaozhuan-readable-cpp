@@ -953,6 +953,30 @@ if(BUILD_TESTING)
     tests/support/fixed_dialog_probe.cpp)
   target_link_libraries(fixed_dialog_probe PRIVATE caocao_core)
 
+  add_executable(exit_confirmation_test
+    tests/exit_confirmation_test.cpp)
+  target_link_libraries(exit_confirmation_test PRIVATE caocao_core)
+  target_compile_definitions(exit_confirmation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME exit_confirmation
+    COMMAND exit_confirmation_test)
+
+  add_executable(exit_confirmation_probe
+    tests/support/exit_confirmation_probe.cpp)
+  target_link_libraries(exit_confirmation_probe PRIVATE caocao_core)
+
+  add_executable(program_exit_test
+    tests/program_exit_test.cpp)
+  target_link_libraries(program_exit_test PRIVATE caocao_core)
+  target_compile_definitions(program_exit_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME program_exit
+    COMMAND program_exit_test)
+
+  add_executable(program_exit_probe
+    tests/support/program_exit_probe.cpp)
+  target_link_libraries(program_exit_probe PRIVATE caocao_core)
+
   add_executable(startup_resource_helpers_test
     tests/startup_resource_helpers_test.cpp)
   target_link_libraries(startup_resource_helpers_test PRIVATE caocao_core)

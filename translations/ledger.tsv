@@ -1,5 +1,8 @@
 address	state	source	behaviour
+0x00474AF0	differential-verified	src/native/fixed_dialog.cpp	Forward the three fixed confirmation arguments to 0x00474B0F with the current main game window and preserve the native 32-bit result
+0x00474B0F	differential-verified	src/native/fixed_dialog.cpp	Initialize the fixed dialog receiver, substitute text address 0x0048E848 for a null second field, open resource 0x0154 through DialogBoxParamA, and return true exactly when the result is 6
 0x00474B78	differential-verified	src/native/fixed_dialog.cpp	Initialize the fixed 24-byte dialog receiver, open resource 0x0153 with the two value fields and final field, and preserve the second value in EDX at dispatch
+0x00474BA7	differential-verified	src/native/fixed_dialog.cpp	When global 0x004B6A6C is zero, request the fixed exit confirmation and on any nonzero 32-bit result hide the auxiliary windows before invoking the fixed runtime teardown
 0x00474BD7	differential-verified	src/native/native_message_dialog.cpp	Format the variadic text into the native 128-byte stack buffer, then show the fixed error caption and 0x2030 MessageBoxA flags for the main game window
 0x00474C11	differential-verified	src/native/native_message_dialog.cpp	Use the same 128-byte variadic formatting path, show the fixed 0x2035 confirmation dialog and return true exactly when MessageBoxA yields 4
 0x0046254D	differential-verified	src/native/native_object_lifecycle.cpp	Insert a twelve-byte window key/holder node into the native linked list, reject duplicate keys, append after the tail, and preserve the native success result even when allocation returns null

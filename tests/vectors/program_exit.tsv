@@ -1,0 +1,7 @@
+case	program_exit_state	confirm_result
+state-nonzero	00000001	00000001
+state-negative	ffffffff	ffffffff
+confirmation-rejected	00000000	00000000
+confirmation-accepted	00000000	00000001
+confirmation-high-byte	00000000	00000100
+confirmation-full-register	00000000	ffffffff

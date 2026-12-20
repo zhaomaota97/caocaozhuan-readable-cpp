@@ -11,4 +11,32 @@ void __cdecl show_fixed_dialog_474b78(
     void* parent, std::uint32_t field_10, std::uint32_t field_14,
     std::uint32_t field_0c) noexcept;
 
+// Native function 0x00474B0F. Initialize the fixed dialog receiver and open
+// resource 0x0154, substituting the default text address when field 14 is null.
+// The native function returns true exactly when the dialog result is 6.
+bool __cdecl confirm_fixed_dialog_474b0f(
+    void* parent, std::uint32_t field_10, std::uint32_t field_14,
+    std::uint32_t field_0c) noexcept;
+
+// Native function 0x00474AF0. Forward the three fixed text/field arguments to
+// 0x00474B0F using the current main game window.
+bool __cdecl show_exit_confirmation_474af0(
+    std::uint32_t field_10, std::uint32_t field_14,
+    std::uint32_t field_0c) noexcept;
+
+struct ProgramExitDependencies {
+  bool(__cdecl* confirm)(std::uint32_t first, std::uint32_t second,
+                         std::uint32_t third) noexcept;
+  void(__cdecl* hide_auxiliary_windows)() noexcept;
+  std::uint32_t(__cdecl* destroy_runtime)() noexcept;
+};
+
+ProgramExitDependencies& program_exit_dependencies() noexcept;
+void reset_program_exit_dependencies() noexcept;
+
+// Native function 0x00474BA7. When the program-exit state is zero, show the
+// fixed exit confirmation; if accepted, hide the auxiliary windows and invoke
+// the fixed runtime teardown path.
+void __cdecl request_program_exit_474ba7() noexcept;
+
 }  // namespace caocao::native
