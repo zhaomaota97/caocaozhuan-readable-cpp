@@ -43,6 +43,16 @@ using ActionPanelRuntimePaletteEntry =
 using ActionPanelRuntimeDrawEntry =
     void (__fastcall*)(void* object, void* unused_edx,
                        void* device_context) noexcept;
+using ActionPanelRuntimeFindChildEntry =
+    void* (__cdecl*)(void* parent) noexcept;
+using ActionPanelRuntimeAttachChildEntry =
+    void (__fastcall*)(void* secondary, void* unused_edx,
+                       void* child) noexcept;
+using ActionPanelRuntimeObjectDestroyEntry =
+    void (__fastcall*)(void* object, void* unused_edx) noexcept;
+using ActionPanelRuntimeRangeDestroyEntry = void (__cdecl*)(
+    void* base, std::uint32_t stride, std::int32_t count,
+    ActionPanelRuntimeObjectDestroyEntry destroy) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -70,6 +80,10 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeVirtualWordReturnEntry secondary_10;
   ActionPanelRuntimePaletteEntry apply_palette;
   ActionPanelRuntimeDrawEntry draw_panel;
+  ActionPanelRuntimeFindChildEntry find_child_at_origin;
+  ActionPanelRuntimeAttachChildEntry attach_child;
+  ActionPanelRuntimeObjectDestroyEntry destroy_action_object;
+  ActionPanelRuntimeRangeDestroyEntry destroy_action_objects;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -119,5 +133,14 @@ std::uint32_t __fastcall dispatch_action_panel_input_465053(
 // then run the native action-panel drawing pass, returning one unconditionally.
 std::uint32_t __fastcall paint_action_panel_4651f7(
     void* object, void*, void* device_context) noexcept;
+
+// Native function 0x00464994. Destroy the four fixed 0x10C-byte action-panel
+// objects at 0x004B6168 through the verified range-destruction primitive.
+void __cdecl destroy_fixed_action_panel_objects_464994() noexcept;
+
+// Native function 0x00464A44. Find the child at the control origin and attach
+// it to the embedded selection object only when it is non-null and not the
+// control window itself.
+void __fastcall attach_action_child_at_origin_464a44(void* object, void*) noexcept;
 
 }  // namespace caocao::native

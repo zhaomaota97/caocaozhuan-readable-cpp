@@ -1,5 +1,6 @@
 #include <caocao/native/action_panel_runtime.hpp>
 
+#include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -171,6 +172,33 @@ void __fastcall default_draw_panel(
       object, nullptr, device_context);
 }
 
+void* __cdecl default_find_child_at_origin(void* parent) noexcept {
+  const POINT origin{0, 0};
+  return ::ChildWindowFromPoint(static_cast<HWND>(parent), origin);
+}
+
+void __fastcall default_attach_child(
+    void* secondary, void*, void* child) noexcept {
+  invoke_thiscall_u32_at(
+      static_cast<std::uintptr_t>(0x0046280AU), secondary,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(child)));
+}
+
+void __fastcall default_destroy_action_object(
+    void* object, void*) noexcept {
+  using Entry = void (__fastcall*)(void*, void*) noexcept;
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040ACBCU))(
+      object, nullptr);
+}
+
+void __cdecl default_destroy_action_objects(
+    void* base, std::uint32_t stride, std::int32_t count,
+    ActionPanelRuntimeObjectDestroyEntry destroy) noexcept {
+  destroy_object_range_reverse_4814e0(
+      base, stride, count,
+      reinterpret_cast<ObjectDestructor>(destroy));
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -197,6 +225,10 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_secondary_10,
     &default_apply_palette,
     &default_draw_panel,
+    &default_find_child_at_origin,
+    &default_attach_child,
+    &default_destroy_action_object,
+    &default_destroy_action_objects,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -439,6 +471,24 @@ std::uint32_t __fastcall paint_action_panel_4651f7(
                       device_context, 1);
   hooks.draw_panel(object, nullptr, device_context);
   return 1U;
+}
+
+void __cdecl destroy_fixed_action_panel_objects_464994() noexcept {
+  auto& hooks = dependencies;
+  hooks.destroy_action_objects(
+      reinterpret_cast<void*>(0x004B6168U), 0x10cU, 4,
+      hooks.destroy_action_object);
+}
+
+void __fastcall attach_action_child_at_origin_464a44(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  void* const control = field_pointer(object, kControlWindowOffset);
+  void* const child = hooks.find_child_at_origin(control);
+  if (child != nullptr && child != control) {
+    hooks.attach_child(static_cast<std::uint8_t*>(object) + 0x40U, nullptr,
+                       child);
+  }
 }
 
 }  // namespace caocao::native

@@ -294,6 +294,35 @@ void __fastcall draw_panel(
             ":" + hex32(pointer_value(device_context)) + "/";
 }
 
+void* __cdecl find_child_at_origin(void* parent) noexcept {
+  events += "child:" + hex32(pointer_value(parent)) + ":" +
+            hex32(current->capture_window) + "/";
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      current->capture_window));
+}
+
+void __fastcall attach_child(
+    void* secondary, void*, void* child) noexcept {
+  const auto is_secondary = object_base != nullptr &&
+                            secondary == object_base + 0x40U;
+  events += std::string("attach:") +
+            (is_secondary ? "secondary" : hex32(pointer_value(secondary))) +
+            ":" + hex32(pointer_value(child)) + "/";
+}
+
+void __fastcall destroy_action_object(void*, void*) noexcept {
+  events += "destroy-object/";
+}
+
+void __cdecl destroy_action_objects(
+    void* base, std::uint32_t stride, std::int32_t count,
+    caocao::native::ActionPanelRuntimeObjectDestroyEntry destroy) noexcept {
+  events += "destroy-range:" + hex32(pointer_value(base)) + ":" +
+            hex32(stride) + ":" +
+            hex32(static_cast<std::uint32_t>(count)) + ":destructor/";
+  (void)destroy;
+}
+
 void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
@@ -321,6 +350,10 @@ void install_hooks() noexcept {
   hooks.secondary_10 = &secondary_10;
   hooks.apply_palette = &apply_palette;
   hooks.draw_panel = &draw_panel;
+  hooks.find_child_at_origin = &find_child_at_origin;
+  hooks.attach_child = &attach_child;
+  hooks.destroy_action_object = &destroy_action_object;
+  hooks.destroy_action_objects = &destroy_action_objects;
 }
 
 std::string run(const Vector& vector) {
@@ -377,6 +410,11 @@ std::string run(const Vector& vector) {
         object.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.capture_window)));
+  } else if (vector.function == 0x00464994U) {
+    caocao::native::destroy_fixed_action_panel_objects_464994();
+  } else if (vector.function == 0x00464a44U) {
+    caocao::native::attach_action_child_at_origin_464a44(
+        object.data(), nullptr);
   } else {
     return "bad-function";
   }

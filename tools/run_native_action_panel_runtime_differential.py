@@ -235,6 +235,27 @@ const drawPanel = new NativeCallback((object, deviceContext) => {
         hex32(deviceContext.toUInt32()) + "/");
 }, "void", ["pointer", "pointer"], "thiscall");
 
+const findChildAtOrigin = new NativeCallback(parent => {
+  event("child:" + hex32(parent.toUInt32()) + ":" +
+        hex32(current.capture_window) + "/");
+  return ptr(current.capture_window);
+}, "pointer", ["pointer"], "stdcall");
+
+const attachChild = new NativeCallback((secondary, child) => {
+  event("attach:" + (secondary.equals(objectBase.add(0x40)) ? "secondary" :
+        hex32(secondary.toUInt32())) + ":" + hex32(child.toUInt32()) + "/");
+}, "void", ["pointer", "pointer"], "thiscall");
+
+const destroyActionObject = new NativeCallback(() => {
+  event("destroy-object/");
+}, "void", ["pointer"], "thiscall");
+
+const destroyActionObjects = new NativeCallback((base, stride, count,
+                                                  destructor) => {
+  event("destroy-range:" + hex32(base.toUInt32()) + ":" + hex32(stride) +
+        ":" + hex32(count >>> 0) + ":destructor/");
+}, "void", ["pointer", "uint", "int", "pointer"], "stdcall");
+
 keepAlive.push(freeBlock, panelAvailable, currentItem, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
                virtual38, virtual40);
@@ -250,8 +271,11 @@ replaceIat("GetWindowLongA", getWindowLong);
 replaceIat("GetActiveWindow", getActiveWindow);
 replaceIat("GetParent", getParent);
 replaceIat("SetFocus", setFocus);
+replaceIat("ChildWindowFromPoint", findChildAtOrigin);
 Interceptor.replace(address(0x0040b540), applyPalette);
 Interceptor.replace(address(0x004649af), drawPanel);
+Interceptor.replace(address(0x0046280a), attachChild);
+Interceptor.replace(address(0x004814e0), destroyActionObjects);
 
 const resetState = new NativeFunction(
     address(0x00464fef), "void", ["pointer"], "thiscall");
@@ -272,8 +296,13 @@ const dispatchInput = new NativeFunction(
     ["pointer", "uint", "pointer", "pointer"], "thiscall");
 const paintPanel = new NativeFunction(
     address(0x004651f7), "uint", ["pointer", "pointer"], "thiscall");
+const destroyFixedObjects = new NativeFunction(
+    address(0x00464994), "void", [], "stdcall");
+const attachChildAtOrigin = new NativeFunction(
+    address(0x00464a44), "void", ["pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, validateCapture,
-               handlePointer, relayPointer, dispatchInput, paintPanel);
+               handlePointer, relayPointer, dispatchInput, paintPanel,
+               destroyFixedObjects, attachChildAtOrigin);
 
 const rows = vectors.map(vector => {
   current = vector;
@@ -337,6 +366,10 @@ const rows = vectors.map(vector => {
                              ptr(vector.array_nonnull));
     } else if (vector.function === 0x004651f7) {
       result = paintPanel(object, ptr(vector.capture_window));
+    } else if (vector.function === 0x00464994) {
+      destroyFixedObjects();
+    } else if (vector.function === 0x00464a44) {
+      attachChildAtOrigin(object);
     } else {
       throw new Error("unknown runtime function");
     }
@@ -380,7 +413,8 @@ def run_native(vectors, executable, working_directory):
   iat = {
       name: find_import_iat(executable, name)
       for name in ("SendMessageA", "GetCapture", "ReleaseCapture", "SetCapture",
-                   "GetWindowLongA", "GetActiveWindow", "GetParent", "SetFocus")
+                   "GetWindowLongA", "GetActiveWindow", "GetParent", "SetFocus",
+                   "ChildWindowFromPoint")
   }
   source = (FRIDA_SOURCE
             .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
@@ -456,7 +490,7 @@ def main():
       "outputSha256": output_digest,
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
-                    "0x004651F7"],
+                    "0x004651F7", "0x00464994", "0x00464A44"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

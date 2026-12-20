@@ -142,9 +142,10 @@ every notification code, notification routing rejection, all three owner-draw
 messages, activation, refresh and message-range boundaries. Output SHA-256 is
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-Eight adjacent action-panel runtime functions are now differential-verified:
+Ten adjacent action-panel runtime functions are now differential-verified:
 `0x00464FEF`, `0x00464E1F`, `0x00464F8E`, `0x00465225`, `0x00464E90`,
-`0x004652B9`, the `0x00465053` input dispatcher and the `0x004651F7` paint entry.
+`0x004652B9`, the `0x00465053` input dispatcher, the `0x004651F7` paint entry,
+the `0x00464994` fixed-object destructor and the `0x00464A44` child attach path.
 They preserve the native reset/free order, previous-item toggle and three-word
 request, first-item draw sequence, captured-control validation and pointer-event
 routing. Machine-code comparison showed that `0x00465225` obtains the current
@@ -154,10 +155,11 @@ item through vtable offset `0x10` rather than calling `0x00464535`, and that the
 window traversal, active-window gating, nested capture entry/exit and pointer
 message forwarding. `0x00465053` adds the panel's complete message-class
 dispatcher, focus branch and vtable fallback. `0x004651F7` verifies the ordered
-palette-then-draw path. Forty-nine snapshots compare all state writes, message
+palette-then-draw path; `0x00464994` verifies fixed-object destruction and
+`0x00464A44` verifies the origin-child attach gates. Fifty-three snapshots compare all state writes, message
 arguments, request fields, vtable calls, capture operations and return values
 with output SHA-256
-`502f5b4a3aecc1782757c495a84b3b9fa0fa5dc509935327892a7a4805c883af`.
+`e88611e42acb55c7d94d0287348043883fc978ea2fbc14ffd3557ef82decb838`.
 
 The action-area batch verifies `0x0045ADE5`. It traverses a byte-coordinate
 rectangle with X varying fastest, asks the verified occupant lookup for each
