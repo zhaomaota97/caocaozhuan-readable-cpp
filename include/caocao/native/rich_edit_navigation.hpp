@@ -24,6 +24,11 @@ struct RichEditNavigationDependencies {
 RichEditNavigationDependencies& rich_edit_navigation_dependencies() noexcept;
 void reset_rich_edit_navigation_dependencies() noexcept;
 
+// Native function 0x004639D7. For every native line, query its metrics, clear
+// bit 0x4000 and set bit 0x8000 in the line flag dword, then submit the changed
+// structure through rich-edit message 0x1204.
+void __fastcall format_rich_edit_lines_4639d7(void* object) noexcept;
+
 // Native function 0x004638F9. Ask the rich-edit control to transform the
 // supplied point, then scan its line metrics and replace the first coordinate
 // with the centre of the matching line. Return -1 when transformed data is

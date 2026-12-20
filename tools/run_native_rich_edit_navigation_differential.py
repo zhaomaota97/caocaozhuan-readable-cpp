@@ -89,10 +89,18 @@ const sendMessageReplacement = new NativeCallback(
       if (message === 0x1203) {
         const height = nextLine < current.lineHeights.length
             ? current.lineHeights[nextLine] : 0;
+        write32(lParam, 20, current.flags);
         events += hex8(wParam.toUInt32()) + ':' +
-                  hex8(lParam.readU32()) + '/';
+                  hex8(lParam.readU32()) + ':' +
+                  hex8(lParam.add(20).readU32()) + '/';
         write32(lParam, 4, height);
         nextLine += 1;
+        return ptr(0);
+      }
+      if (message === 0x1204) {
+        events += hex8(wParam.toUInt32()) + ':' +
+                  hex8(lParam.readU32()) + ':' +
+                  hex8(lParam.add(20).readU32()) + '/';
         return ptr(0);
       }
       events += 'unexpected/';
@@ -131,6 +139,8 @@ fakeVtable.add(0x04).writePointer(baseVtable);
 fakeVtable.add(0x08).writePointer(specialVtable);
 const helper = new NativeFunction(
     address(0x4638f9), 'int', ['pointer', 'pointer'], 'thiscall');
+const formatLines = new NativeFunction(
+    address(0x4639d7), 'void', ['pointer'], 'thiscall');
 const dispatch = new NativeFunction(
     address(0x463811), 'int', ['pointer', 'uint', 'uint', 'uint'], 'thiscall');
 
@@ -151,6 +161,8 @@ function snapshot(vector) {
   let result = 0;
   if (vector.function === 0x4638f9) {
     result = helper(object, point);
+  } else if (vector.function === 0x4639d7) {
+    formatLines(object);
   } else if (vector.function === 0x463811) {
     write32(point, 0, vector.lparam & 0xffff);
     write32(point, 4, (vector.lparam >>> 16) & 0xffff);
@@ -327,7 +339,7 @@ def main():
       'cxxProbeSha256': sha256(probe),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
-      'functions': ['0x00463811', '0x004638F9'],
+      'functions': ['0x00463811', '0x004638F9', '0x004639D7'],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

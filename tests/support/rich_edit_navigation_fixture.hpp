@@ -157,10 +157,17 @@ inline std::intptr_t __stdcall send(
     const auto height = next_line < active_vector->line_heights.size()
                             ? active_vector->line_heights[next_line]
                             : 0;
+    line_data[5] = active_vector->flags;
     events += hex8(static_cast<std::uint32_t>(wparam)) + ':' +
-              hex8(line_data[0]) + '/';
+              hex8(line_data[0]) + ':' + hex8(line_data[5]) + '/';
     line_data[1] = std::bit_cast<std::uint32_t>(height);
     ++next_line;
+    return 0;
+  }
+  if (message == 0x1204U) {
+    auto* const line_data = reinterpret_cast<const std::uint32_t*>(lparam);
+    events += hex8(static_cast<std::uint32_t>(wparam)) + ':' +
+              hex8(line_data[0]) + ':' + hex8(line_data[5]) + '/';
     return 0;
   }
   events += "unexpected/";
@@ -250,6 +257,8 @@ inline std::string run(const Vector& vector) {
   std::int32_t result = 0;
   if (vector.function == 0x004638f9U) {
     result = select_rich_edit_line_4638f9(object.data(), nullptr, &point);
+  } else if (vector.function == 0x004639d7U) {
+    format_rich_edit_lines_4639d7(object.data());
   } else if (vector.function == 0x00463811U) {
     point.first = std::bit_cast<std::int32_t>(vector.lparam & 0xffffU);
     point.second = std::bit_cast<std::int32_t>(

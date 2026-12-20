@@ -22,6 +22,7 @@ constexpr std::size_t kControlWindowOffset = 0x08U;
 constexpr std::uint32_t kTransformPointMessage = 0x1206U;
 constexpr std::uint32_t kGetLineCountMessage = 0x1200U;
 constexpr std::uint32_t kGetLineMessage = 0x1203U;
+constexpr std::uint32_t kSetLineMessage = 0x1204U;
 
 template <typename T>
 T read_field(const void* object, std::size_t offset) noexcept {
@@ -70,6 +71,31 @@ RichEditNavigationDependencies& rich_edit_navigation_dependencies() noexcept {
 
 void reset_rich_edit_navigation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+void __fastcall format_rich_edit_lines_4639d7(void* object) noexcept {
+  auto& hooks = rich_edit_navigation_dependencies();
+  const auto window_word = read_field<std::uintptr_t>(
+      object, kControlWindowOffset);
+  void* const window = reinterpret_cast<void*>(window_word);
+  const auto count = static_cast<std::int32_t>(hooks.send_message(
+      window, kGetLineCountMessage, 0U, 0));
+
+  std::array<std::uint32_t, 6> line_data{};
+  line_data[0] = 4U;
+  for (std::int32_t index = 0; index < count; ++index) {
+    const auto line_index =
+        static_cast<std::uintptr_t>(static_cast<std::uint32_t>(index));
+    (void)hooks.send_message(
+        window, kGetLineMessage, line_index,
+        static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(
+            line_data.data())));
+    line_data[5] = (line_data[5] & 0xffffbfffU) | 0x8000U;
+    (void)hooks.send_message(
+        window, kSetLineMessage, line_index,
+        static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(
+            line_data.data())));
+  }
 }
 
 std::int32_t __fastcall select_rich_edit_line_4638f9(

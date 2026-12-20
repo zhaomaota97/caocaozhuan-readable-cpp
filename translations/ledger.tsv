@@ -1440,3 +1440,4 @@ address	state	source	behaviour
 0x0046305A	differential-verified	src/native/action_panel_runtime.cpp	Hide the child window with command zero for a zero selector and show it with command five for every nonzero 32-bit selector
 0x00463811	differential-verified	src/native/rich_edit_navigation.cpp	Route rich-edit mouse messages through packed-coordinate line selection, left-click sound zero and the original vtable +0x08/+0x04 fallback order
 0x004638F9	differential-verified	src/native/rich_edit_navigation.cpp	Transform and scan native rich-edit line metrics, select the containing line and replace the first coordinate with its signed half-height centre
+0x004639D7	differential-verified	src/native/rich_edit_navigation.cpp	Query every rich-edit line, clear flag bit 0x4000, set flag bit 0x8000 and submit each modified structure through message 0x1204
