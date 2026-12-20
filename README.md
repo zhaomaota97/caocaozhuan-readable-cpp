@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred seventy-four of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,261
+One thousand seven hundred seventy-six of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,259
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -75,6 +75,12 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The variadic window-text formatter `0x00461DDC` and help-dialog resize/show path
+`0x00470E93` are differential-verified together with fifteen native snapshots.
+The suite observes the formatter buffer, every repeated dialog/control lookup,
+all rectangle and base-unit inputs, window movement and sizing calls, field
+query order, fixed-text variadic arguments, object mutation and show command.
 
 The startup lifecycle wrappers are differential-verified through
 `0x004031D9`. Eighteen snapshots check both fixed receivers

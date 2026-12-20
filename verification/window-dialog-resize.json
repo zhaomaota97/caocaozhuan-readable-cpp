@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-dialog-resize",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "e0091f9d94bf488357f182204fae6bd46d27e3fbaaa165844ef7b8ad106c1d0c",
+  "vectorCount": 15,
+  "outputSha256": "cc90b7a63f9068e5d49efd844bab7c3ac8a3c2de4639ffde320558e42ff8be9f",
+  "functions": [
+    "0x00461DDC",
+    "0x00470E93"
+  ]
+}

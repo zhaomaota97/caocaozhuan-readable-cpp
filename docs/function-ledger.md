@@ -2,6 +2,8 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00461DDC` | Format the cdecl variable arguments with `wvsprintfA` into an uninitialized native 256-byte stack buffer, ignore the formatter result, pass the buffer to `SetWindowTextA` and ignore that result | `format_window_text_461ddc` | `differential-verified` |
+| `0x00470E93` | Create resource `0x015B`, repeatedly requery the dialog and controls while applying the recovered control and parent resize deltas, center the parent, format fields `0x00472840`/`0x00473140` into control `0x059D`, and show the requery-owned dialog with command five | `resize_help_dialog_470e93` | `differential-verified` |
 | `0x00470B00` | Recompute packed-width columns and packed-height pages, retain the proportional scroll position, reposition all fifty item slots while updates are locked, and publish the native scroll-info record | `layout_scroll_items_470b00` | `differential-verified` |
 | `0x00470C62` | Clamp a requested scroll position, build the native scroll/client rectangles, call `ScrollWindowEx`, invalidate the end-boundary rows and update the scroll bar | `scroll_items_to_470c62` | `differential-verified` |
 | `0x00470DF3` | Translate native scroll actions zero through seven, including signed low-16-bit action five, then dispatch to `0x00470C62` | `dispatch_scroll_action_470df3` | `differential-verified` |

@@ -154,6 +154,7 @@ add_library(caocao_core
   src/native/window_paint_methods.cpp
   src/native/window_item_layout.cpp
   src/native/window_scroll_layout.cpp
+  src/native/window_dialog_resize.cpp
   src/native/window_paint_runtime.cpp
   src/native/window_paint_tile_resource.cpp
   src/native/window_paint_tiled.cpp
@@ -2246,6 +2247,17 @@ if(BUILD_TESTING)
   add_executable(window_scroll_layout_probe
     tests/support/window_scroll_layout_probe.cpp)
   target_link_libraries(window_scroll_layout_probe PRIVATE caocao_core)
+
+  add_executable(window_dialog_resize_test
+    tests/window_dialog_resize_test.cpp)
+  target_link_libraries(window_dialog_resize_test PRIVATE caocao_core)
+  target_compile_definitions(window_dialog_resize_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_dialog_resize COMMAND window_dialog_resize_test)
+
+  add_executable(window_dialog_resize_probe
+    tests/support/window_dialog_resize_probe.cpp)
+  target_link_libraries(window_dialog_resize_probe PRIVATE caocao_core)
 
   add_executable(window_paint_tiled_test
     tests/window_paint_tiled_test.cpp)
