@@ -616,6 +616,7 @@ CALL_SPECS = {
     0x0043C7D6: (True, 0, 0, V),
     0x0043C975: (True, 0, 0, V),
     0x0045AA5C: (True, 4, 16, V),
+    0x0045ADE5: (True, 7, 28, V),
     0x0043B490: (True, 1, 4, PTR_ARGUMENT0),
     0x0045F830: (True, 1, 4, U32),
     0x0040FC1A: (True, 1, 4, V),
@@ -1184,6 +1185,44 @@ const actionCommandReplacements45AA5C = [
       actionCommandPostCallback45AA5C, 1)],
 ];
 let actionCommandPatchesInstalled45AA5C = false;
+let actionAreaEvents45ADE5 = '';
+let actionAreaScenario45ADE5 = 0;
+const actionAreaOccupantCallback45ADE5 = new NativeCallback(
+    coordinates => {
+      const x = coordinates.readU8();
+      const y = coordinates.add(1).readU8();
+      let unit = 0xFF;
+      switch (actionAreaScenario45ADE5 & 0xFF) {
+        case 0: break;
+        case 1: unit = 1; break;
+        case 2: unit = 5; break;
+        case 3: unit = 2; break;
+        case 4: unit = 3; break;
+        case 5: unit = 4; break;
+        case 6: unit = 0; break;
+        case 7:
+          unit = x === 1 && y === 0 ? 5 : 1 + ((x + y) % 4);
+          break;
+        default: break;
+      }
+      actionAreaEvents45ADE5 += `o=${x},${y},${unit};`;
+      return unit;
+    }, 'uint', ['pointer'], 'mscdecl');
+const actionAreaApplyCallback45ADE5 = new NativeCallback(
+    (receiver, identity, command, value, prepareVisual) => {
+      actionAreaEvents45ADE5 +=
+          `a=${identity},${command & 0xFF},${value & 0xFF},${prepareVisual};`;
+      return 0;
+    }, 'uint', ['pointer', 'uint', 'uint', 'uint', 'uint'], 'mscdecl');
+keepAlive.push(actionAreaOccupantCallback45ADE5,
+               actionAreaApplyCallback45ADE5);
+const actionAreaReplacements45ADE5 = [
+  [0x435884, makeCdeclCallbackWrapper(
+      actionAreaOccupantCallback45ADE5, 1)],
+  [0x45AA5C, makeThiscallCallbackWrapper(
+      actionAreaApplyCallback45ADE5, 4)],
+];
+let actionAreaPatchesInstalled45ADE5 = false;
 
 const relativeJumpOriginals43C548 = new Map();
 function installRelativeJump43C548(target, replacement) {
@@ -1436,6 +1475,22 @@ function snapshot(vector, invokeFunction = true) {
     moduleBase.add(0x4A1B68 - 0x400000 + 5 * 0x48)
         .writeByteArray(new Uint8Array(0x48));
   }
+  if (vector.address === 0x45ADE5) {
+    const records = moduleBase.add(0x4B2C50 - 0x400000);
+    records.writeByteArray(new Uint8Array(0x73 * 0x24));
+    const setRecord = (index, identity, configuration, actionState) => {
+      const record = records.add(index * 0x24);
+      record.writeU32(identity);
+      record.add(0x05).writeU8(actionState);
+      record.add(0x0C).writeU8(configuration);
+    };
+    setRecord(0, 0x100, 2, 4);
+    setRecord(1, 0x101, 2, 0);
+    setRecord(2, 0x102, 2, 1);
+    setRecord(3, 0x103, 2, 2);
+    setRecord(4, 0x104, 2, 3);
+    setRecord(5, 0x105, 1, 0);
+  }
   if (vector.object_edit_enabled !== 0) {
     object.add(vector.object_edit_offset).writeU32(vector.object_edit_value);
   }
@@ -1644,6 +1699,15 @@ function snapshot(vector, invokeFunction = true) {
   if (vector.address === 0x45AA5C) {
     callArguments[0] = vector.argument0 & 0xFFFF;
     callArguments[3] = vector.argument0 >>> 31;
+  }
+  if (vector.address === 0x45ADE5) {
+    callArguments[0] = vector.argument0 & 0xFF;
+    callArguments[1] = (vector.argument0 >>> 8) & 0xFF;
+    callArguments[2] = (vector.argument0 >>> 16) & 0xFF;
+    callArguments[3] = vector.argument0 >>> 24;
+    callArguments[4] = vector.argument1 & 0xFF;
+    callArguments[5] = (vector.argument1 >>> 8) & 0xFF;
+    callArguments[6] = (vector.argument1 >>> 16) & 0xFF;
   }
   if (vector.address === 0x403380) {
     callArguments[3] = vector.callback403380.toUInt32();
@@ -2019,6 +2083,19 @@ function snapshot(vector, invokeFunction = true) {
             moduleBase.add(address - 0x400000), replacement);
       }
       actionCommandPatchesInstalled45AA5C = true;
+    }
+  }
+  if (vector.address === 0x45ADE5) {
+    actionAreaEvents45ADE5 = '';
+    actionAreaScenario45ADE5 = vector.argument2 & 0xFF;
+    if (!actionAreaPatchesInstalled45ADE5) {
+      restoreRelativeJump43C548(
+          moduleBase.add(0x45AA5C - 0x400000));
+      for (const [address, replacement] of actionAreaReplacements45ADE5) {
+        installRelativeJump43C548(
+            moduleBase.add(address - 0x400000), replacement);
+      }
+      actionAreaPatchesInstalled45ADE5 = true;
     }
   }
   let exitRegistrationCounter = null;
@@ -2441,6 +2518,7 @@ function snapshot(vector, invokeFunction = true) {
   if (vector.address === 0x43C7D6) memory += actionAvailabilityEvents43C7D6;
   if (vector.address === 0x43C975) memory += actionAvailabilityEvents43C975;
   if (vector.address === 0x45AA5C) memory += actionCommandEvents45AA5C;
+  if (vector.address === 0x45ADE5) memory += actionAreaEvents45ADE5;
   const renderedValue = spec[3] === 11 ? value : hex8(value);
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
       hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +
@@ -2496,7 +2574,8 @@ setImmediate(() => {
                     vector.address !== 0x43C738 &&
                     vector.address !== 0x43C7D6 &&
                     vector.address !== 0x43C975 &&
-                    vector.address !== 0x45AA5C)) {
+                    vector.address !== 0x45AA5C &&
+                    vector.address !== 0x45ADE5)) {
     send({error: 'action-value vectors must be terminal'});
     return;
   }

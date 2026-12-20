@@ -513,6 +513,7 @@
 | `0x0042B272` | Construct `0x3A` `0x28`-byte secondary class entries in forward order through identity constructor `0x0045F710` | `initialize_secondary_class_entries_42b272` | `differential-verified` |
 | `0x0042B2A1` | Destroy all secondary class entries in reverse order through the empty `0x0042B510` | `destroy_secondary_class_entries_42b2a1` | `differential-verified` |
 | `0x0045AA5C` | Resolve a bounded unit identity, require configuration type two, optionally prepare commands zero through six, write an action slot or mask change or apply an axis score cap, then refresh and publish the selected action index | `apply_action_command_45aa5c` | `differential-verified` |
+| `0x0045ADE5` | Traverse a byte-coordinate rectangle with X varying fastest, resolve each configured occupied unit, match action-state groups zero through six, and apply the command to every match with preparation enabled | `scan_action_command_area_45ade5` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -1698,3 +1699,20 @@ greater-than boundaries on both axes, and an unknown command. Full native/C++
 snapshots compare the complete unit-record region and callback trace. The
 common suite passes all 2,443 snapshots with output SHA-256
 `93fe3332c79540167b165cb505de47bd630aa733a0a6a850ffc1f704c7044a21`.
+
+The action-area routine `0x0045ADE5` is differential-verified. Its outer Y and
+inner X counters are byte-width loops whose zero-extended values are compared
+with the inclusive end coordinates, preserving native wrapping behavior. Each
+cell is passed to the verified occupant lookup `0x00435884`; `0xFF` is skipped,
+and the selected unit record must have configuration type two. Record byte
+`+0x05` is read through `0x0043FC1A`, which maps values above three to zero.
+Groups zero through three require exact equality, group four accepts zero and
+one, group five accepts two and three, group six accepts all configured units,
+and every other group rejects. A match reads the unit identity through
+`0x0045F670` and invokes `0x0045AA5C` with the requested command and value plus
+preparation flag one. Thirteen vectors cover empty X and Y ranges, every cell
+returning the sentinel, configuration rejection, all valid action groups,
+invalid groups, command/value forwarding and a mixed 2x2 pattern that records
+the complete X-inner/Y-outer callback order. The common suite passes all 2,456
+snapshots with output SHA-256
+`7980ac7f15cdbd41d20512410a9847724bca2aaebba97e207a641c75fc473c43`.

@@ -2442,3 +2442,16 @@ action-command-first-axis-greater-45aa5c	0x0045AA5C	0x00020005	0x00000007	0x0000
 action-command-second-axis-less-45aa5c	0x0045AA5C	0x00020005	0x00000008	0x0000000A
 action-command-second-axis-greater-45aa5c	0x0045AA5C	0x00020005	0x00000008	0x0000001E
 action-command-invalid-command-45aa5c	0x0045AA5C	0x00020005	0x00000009	0x00000055
+action-area-empty-x-45ade5	0x0045ADE5	0x00040005	0x00090700	0x00000001
+action-area-empty-y-45ade5	0x0045ADE5	0x04000000	0x00090700	0x00000001
+action-area-sentinel-cells-45ade5	0x0045ADE5	0x01010000	0x00090700	0x00000000
+action-area-configuration-mismatch-45ade5	0x0045ADE5	0x00000000	0x00090706	0x00000002
+action-area-group-zero-match-45ade5	0x0045ADE5	0x00000000	0x00090700	0x00000001
+action-area-group-one-match-45ade5	0x0045ADE5	0x00000000	0x00090701	0x00000003
+action-area-group-two-match-45ade5	0x0045ADE5	0x00000000	0x00090702	0x00000004
+action-area-group-three-match-45ade5	0x0045ADE5	0x00000000	0x00090703	0x00000005
+action-area-group-four-pattern-45ade5	0x0045ADE5	0x01010000	0x00090704	0x00000007
+action-area-group-five-pattern-45ade5	0x0045ADE5	0x01010000	0x00090705	0x00000007
+action-area-group-six-pattern-45ade5	0x0045ADE5	0x01010000	0x005A0806	0x00000007
+action-area-group-seven-pattern-45ade5	0x0045ADE5	0x01010000	0x00090707	0x00000007
+action-area-invalid-group-pattern-45ade5	0x0045ADE5	0x01010000	0x00090780	0x00000007

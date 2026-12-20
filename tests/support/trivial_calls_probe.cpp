@@ -79,6 +79,8 @@ std::uint8_t action_availability_high_43c975 = 0;
 std::uint8_t action_availability_random_mask_43c975 = 0;
 std::uint32_t action_availability_random_calls_43c975 = 0;
 std::string action_command_events_45aa5c;
+std::string action_area_events_45ade5;
+std::uint32_t action_area_scenario_45ade5 = 0;
 
 void record_action_value_event(const std::string& event) {
   action_value_events_43c548 += event;
@@ -258,6 +260,61 @@ void __cdecl capture_action_command_post_45aa5c(
 std::uint32_t __fastcall zero_action_command_score_limit_45aa5c(
     const void*, void*) noexcept {
   return 0;
+}
+
+std::uint8_t __cdecl capture_action_area_occupant_45ade5(
+    const std::uint8_t* coordinates) noexcept {
+  const auto x = coordinates[0];
+  const auto y = coordinates[1];
+  std::uint8_t unit = 0xffU;
+  switch (action_area_scenario_45ade5 & 0xffU) {
+    case 0: break;
+    case 1: unit = 1; break;
+    case 2: unit = 5; break;
+    case 3: unit = 2; break;
+    case 4: unit = 3; break;
+    case 5: unit = 4; break;
+    case 6: unit = 0; break;
+    case 7:
+      unit = x == 1U && y == 0U
+          ? 5U
+          : static_cast<std::uint8_t>(1U + (x + y) % 4U);
+      break;
+    default: break;
+  }
+  action_area_events_45ade5 +=
+      std::string(1, 'o') + '=' + std::to_string(x) + ',' +
+      std::to_string(y) + ',' + std::to_string(unit) + ';';
+  return unit;
+}
+
+void __cdecl capture_action_area_apply_45ade5(
+    std::uint32_t unit_identity, std::uint8_t command, std::uint8_t value,
+    std::int32_t prepare_visual) noexcept {
+  action_area_events_45ade5 +=
+      std::string(1, 'a') + '=' + std::to_string(unit_identity) + ',' +
+      std::to_string(command) + ',' + std::to_string(value) + ',' +
+      std::to_string(prepare_visual) + ';';
+}
+
+void seed_action_area_records_45ade5() {
+  caocao::native::seed_differential_unit_records_4b2c50(0);
+  const auto set_record = [](std::uint32_t index, std::uint32_t identity,
+                             std::uint8_t configuration,
+                             std::uint8_t action_state) {
+    auto* const record =
+        caocao::native::differential_unit_record_4b2c50(index);
+    if (record == nullptr) return;
+    std::memcpy(record, &identity, sizeof(identity));
+    record[0x0c] = configuration;
+    record[0x05] = action_state;
+  };
+  set_record(0, 0x100, 2, 4);
+  set_record(1, 0x101, 2, 0);
+  set_record(2, 0x102, 2, 1);
+  set_record(3, 0x103, 2, 2);
+  set_record(4, 0x104, 2, 3);
+  set_record(5, 0x105, 1, 0);
 }
 
 std::uint32_t __fastcall differential_action_score_hook_4072bd(
@@ -1955,6 +2012,26 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       caocao::native::reset_action_command_dependencies();
       return {address, kVoid, 0};
     }
+    case 0x0045ADE5: {
+      const auto x_begin = static_cast<std::uint8_t>(vector.argument0);
+      const auto y_begin = static_cast<std::uint8_t>(vector.argument0 >> 8);
+      const auto x_end = static_cast<std::uint8_t>(vector.argument0 >> 16);
+      const auto y_end = static_cast<std::uint8_t>(vector.argument0 >> 24);
+      const auto action_group = static_cast<std::uint8_t>(vector.argument1);
+      const auto command = static_cast<std::uint8_t>(vector.argument1 >> 8);
+      const auto value = static_cast<std::uint8_t>(vector.argument1 >> 16);
+      seed_action_area_records_45ade5();
+      action_area_scenario_45ade5 = vector.argument2;
+      action_area_events_45ade5.clear();
+      auto& hooks = caocao::native::action_command_area_dependencies();
+      hooks.occupant = &capture_action_area_occupant_45ade5;
+      hooks.apply = &capture_action_area_apply_45ade5;
+      caocao::native::scan_action_command_area_45ade5(
+          self, x_begin, y_begin, x_end, y_end, action_group,
+          command, value);
+      caocao::native::reset_action_command_area_dependencies();
+      return {address, kVoid, 0};
+    }
     case 0x0043B490: {
       auto* output = static_cast<std::uint16_t*>(argument_buffers[0]);
       return {address, kArgumentPointerOffset, pointer_delta(
@@ -3298,6 +3375,9 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x0045AA5C) {
       std::cout << action_command_events_45aa5c;
+    }
+    if (vector.address == 0x0045ADE5) {
+      std::cout << action_area_events_45ade5;
     }
     std::cout << '\n';
   }

@@ -66,13 +66,13 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred seven of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,728
+One thousand three hundred eight of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,727
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 2,443 vectors. The floating-window placement used
+post-call object buffer across 2,456 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
 
@@ -91,6 +91,20 @@ output SHA-256
 The differential harness now restores a temporary five-byte hook before reusing
 the same native entry point, preventing an earlier action-availability probe
 from contaminating later action-command snapshots.
+
+The action-area batch verifies `0x0045ADE5`. It traverses a byte-coordinate
+rectangle with X varying fastest, asks the verified occupant lookup for each
+cell, skips `0xFF`, and requires configured unit type two. Action state comes
+from record byte `+0x05` through `0x0043FC1A`; groups zero through three require
+equality, group four accepts states zero and one, group five accepts states two
+and three, group six accepts every valid configured unit, and all other groups
+reject. Each match forwards its identity, command and value to `0x0045AA5C`
+with preparation enabled. Thirteen vectors cover empty ranges in both
+dimensions, sentinel occupants, configuration rejection, every valid group,
+invalid groups, command forwarding and a mixed 2x2 traversal whose event trace
+proves X-inner/Y-outer ordering. The common scalar suite now passes all 2,456
+native/C++ snapshots with output SHA-256
+`7980ac7f15cdbd41d20512410a9847724bca2aaebba97e207a641c75fc473c43`.
 
 The action-slot batch verifies `0x0043C975`. It reads both availability branches
 and advances the six unit bytes at offsets `0x18..0x1D`: states below two
