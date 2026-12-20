@@ -37,6 +37,9 @@ let updateSeed = 0;
 let updateReplacementsInstalled = false;
 let forcedSounds = 0;
 let selectionMessageCalls = 0;
+let constructionBaseCalls = 0;
+let constructionCount = 0;
+let constructionValues = [];
 const allocation = Memory.alloc(0x1000);
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
@@ -119,9 +122,22 @@ const updateRelayout = new NativeCallback(object => {
 const forcedSound = new NativeCallback((state, sound) => {
   forcedSounds += 1;
 }, "void", ["pointer", "int"], "thiscall");
+const initializeActionBase = new NativeCallback(object => {
+  constructionBaseCalls += 1;
+  object.add(0x30).writeU8(0x6b);
+  return object;
+}, "pointer", ["pointer"], "thiscall");
+const assignConstructionLayout = new NativeCallback((object, count, values) => {
+  constructionCount = count >>> 0;
+  constructionValues = [];
+  for (let index = 0; index < constructionCount; index += 1) {
+    constructionValues.push(ptr(values).add(index * 4).readU32());
+  }
+}, "void", ["pointer", "uchar", "pointer"], "thiscall");
 keepAlive.push(allocate, freeBlock, sendMessage, widthMethod, getClientRect,
                showWindow, updateRebuildRecords, updateRebuildIdentities,
-               updateInsert, updateStore, updateRelayout, forcedSound);
+               updateInsert, updateStore, updateRelayout, forcedSound,
+               initializeActionBase, assignConstructionLayout);
 Interceptor.replace(address(0x480fe0), allocate);
 Interceptor.replace(address(0x481020), freeBlock);
 Interceptor.replace(address(0x4746ad), forcedSound);
@@ -144,7 +160,10 @@ const updatePanel = new NativeFunction(
     address(0x479d12), "void", ["pointer"], "thiscall");
 const setSelection = new NativeFunction(
     address(0x47ae51), "void", ["pointer", "int"], "thiscall");
-keepAlive.push(assignArray, insertAction, relayout, updatePanel, setSelection);
+const constructPanel = new NativeFunction(
+    address(0x479c45), "pointer", ["pointer"], "thiscall");
+keepAlive.push(assignArray, insertAction, relayout, updatePanel, setSelection,
+               constructPanel);
 
 function installUpdateReplacements() {
   if (updateReplacementsInstalled) return;
@@ -172,6 +191,9 @@ function snapshot(vector) {
   updateRelayouts = 0;
   forcedSounds = 0;
   selectionMessageCalls = 0;
+  constructionBaseCalls = 0;
+  constructionCount = 0;
+  constructionValues = [];
   const object = Memory.alloc(0x80);
   for (let index = 0; index < 0x80; index += 1) {
     object.add(index).writeU8((index * 7 + 3) & 0xff);
@@ -277,6 +299,28 @@ function snapshot(vector) {
         " rebuild=" + rebuildText +
         " insert=" + updateInserts.length +
         " relayout=" + updateRelayouts;
+  }
+
+  if (vector.operation === 0x00479C45) {
+    for (let index = 0; index < 0x80; index += 1) {
+      object.add(index).writeU8(0xa5);
+    }
+    Interceptor.replace(address(0x463bad), initializeActionBase);
+    Interceptor.replace(address(0x463cfb), assignConstructionLayout);
+    const result = constructPanel(object);
+    let values = "";
+    for (let index = 0; index < constructionValues.length; index += 1) {
+      values += hex8(constructionValues[index]);
+    }
+    return "name=" + vector.case + " return=" +
+        (result.equals(object) ? 1 : 0) +
+        " base=" + constructionBaseCalls +
+        " byte30=" + hex2(object.add(0x30).readU8()) +
+        " vtable=" + hex8(object.readU32()) +
+        " mode=" + hex8(object.add(0x54).readU32()) +
+        " selector=" + hex8(object.add(0x58).readU32()) +
+        " selected=" + hex8(object.add(0x1c).readU32()) +
+        " count=" + constructionCount + " values=" + values;
   }
 
   throw new Error("unknown action layout operation");
@@ -423,7 +467,7 @@ def main():
       "outputSha256": output_digest,
       "functions": [
           "0x00463CFB", "0x00463D83", "0x004640CD", "0x00479D12",
-          "0x0047AE51"
+          "0x0047AE51", "0x00479C45"
       ],
   }
   if args.output:

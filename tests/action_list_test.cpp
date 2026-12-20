@@ -52,6 +52,9 @@ struct Trace {
   std::uint32_t relayouts = 0;
   std::uint32_t forced_sounds = 0;
   std::uint32_t selection_message_calls = 0;
+  std::uint32_t construction_base_calls = 0;
+  std::uint32_t construction_count = 0;
+  std::vector<std::uint32_t> construction_values;
   std::vector<std::uint32_t> rebuild_selectors;
   std::uint8_t unit_index = 0xffU;
   std::uint8_t configuration = 2U;
@@ -193,6 +196,19 @@ void __fastcall play_forced_sound(void*, void*, std::int32_t) noexcept {
   ++trace.forced_sounds;
 }
 
+void* __fastcall initialize_action_base(void* object, void*) noexcept {
+  ++trace.construction_base_calls;
+  static_cast<std::uint8_t*>(object)[0x30U] = 0x6bU;
+  return object;
+}
+
+void __fastcall assign_action_construction_layout(
+    void*, void*, std::uint8_t count,
+    const std::uint32_t* values) noexcept {
+  trace.construction_count = count;
+  trace.construction_values.assign(values, values + count);
+}
+
 void reset_trace() {
   trace = {};
   trace.rebuilt_tables[0] = {0xffffffffU};
@@ -227,6 +243,10 @@ void install_trace() {
   update.insert_record = &update_insert_record;
   update.store_selection = &update_store_selection;
   update.relayout = &update_relayout;
+  auto& construction =
+      caocao::native::action_list_construction_dependencies();
+  construction.initialize_base = &initialize_action_base;
+  construction.assign_layout = &assign_action_construction_layout;
 }
 
 }  // namespace
@@ -413,6 +433,33 @@ int main() {
   expect(trace.selection_message_calls == 0U);
   expect(trace.update_rebuilds.empty());
   expect(trace.relayouts == 0U);
+
+  reset_trace();
+  alignas(4) std::array<std::uint8_t, 0x60> constructor_object{};
+  constructor_object.fill(0xa5U);
+  expect(initialize_action_panel_object_479c45(
+             constructor_object.data(), nullptr) == constructor_object.data());
+  expect(trace.construction_base_calls == 1U);
+  expect(constructor_object[0x30U] == 0x6bU);
+  std::uint32_t constructor_vtable = 0;
+  std::uint32_t constructor_mode = 0;
+  std::uint32_t constructor_selector = 0;
+  std::uint32_t constructor_selected = 0xffU;
+  std::memcpy(&constructor_vtable, constructor_object.data(),
+              sizeof(constructor_vtable));
+  std::memcpy(&constructor_mode, constructor_object.data() + 0x54,
+              sizeof(constructor_mode));
+  std::memcpy(&constructor_selector, constructor_object.data() + 0x58,
+              sizeof(constructor_selector));
+  std::memcpy(&constructor_selected, constructor_object.data() + 0x1c,
+              sizeof(constructor_selected));
+  expect(constructor_vtable == 0x00487700U);
+  expect(constructor_mode == 0U);
+  expect(constructor_selector == 1U);
+  expect(constructor_selected == 0U);
+  expect(trace.construction_count == 11U);
+  expect(trace.construction_values == std::vector<std::uint32_t>{
+      0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 9U, 10U});
 
   reset_trace();
   trace.visible = 0;

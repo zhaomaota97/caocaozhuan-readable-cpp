@@ -81,10 +81,23 @@ struct ActionListUpdateDependencies {
   ActionListRelayoutEntry relayout;
 };
 
+using ActionListBaseInitializeEntry = void*(__fastcall*)(void* object, void*) noexcept;
+using ActionListAssignLayoutEntry = void(__fastcall*)(
+    void* object, void*, std::uint8_t count,
+    const std::uint32_t* values) noexcept;
+
+struct ActionListConstructionDependencies {
+  ActionListBaseInitializeEntry initialize_base;
+  ActionListAssignLayoutEntry assign_layout;
+};
+
 ActionListDependencies& action_list_dependencies() noexcept;
 void reset_action_list_dependencies() noexcept;
 ActionListUpdateDependencies& action_list_update_dependencies() noexcept;
 void reset_action_list_update_dependencies() noexcept;
+ActionListConstructionDependencies&
+action_list_construction_dependencies() noexcept;
+void reset_action_list_construction_dependencies() noexcept;
 
 std::uint32_t selected_action_list_index_4b7504() noexcept;
 void set_selected_action_list_index_4b7504(std::uint32_t index) noexcept;
@@ -130,6 +143,12 @@ void __fastcall update_action_panel_layout_479d12(
 // RichEdit message 0x1009 and rebuild the complete action panel layout.
 void __fastcall set_action_panel_selection_47ae51(
     void* object, void*, std::int32_t selector) noexcept;
+
+// Native function 0x00479C45. Construct the native object base, install vtable
+// 0x00487700, initialize both mode fields, assign the eleven-entry default
+// layout array and clear the selected slot last.
+void* __fastcall initialize_action_panel_object_479c45(
+    void* object, void*) noexcept;
 
 // Native function 0x00479728. Validate the action-record index, play the
 // panel-open sound when the panel is hidden, refresh the panel for that action

@@ -49,6 +49,9 @@ struct Trace {
   std::uint32_t relayouts = 0;
   std::uint32_t forced_sounds = 0;
   std::uint32_t selection_message_calls = 0;
+  std::uint32_t construction_base_calls = 0;
+  std::uint32_t construction_count = 0;
+  std::vector<std::uint32_t> construction_values;
 };
 
 Trace trace;
@@ -194,6 +197,19 @@ void __fastcall update_relayout(void*, void*) noexcept {
 
 void __fastcall play_forced_sound(void*, void*, std::int32_t) noexcept {
   ++trace.forced_sounds;
+}
+
+void* __fastcall initialize_action_base(void* object, void*) noexcept {
+  ++trace.construction_base_calls;
+  static_cast<std::uint8_t*>(object)[0x30U] = 0x6bU;
+  return object;
+}
+
+void __fastcall assign_action_construction_layout(
+    void*, void*, std::uint8_t count,
+    const std::uint32_t* values) noexcept {
+  trace.construction_count = count;
+  trace.construction_values.assign(values, values + count);
 }
 
 std::string run(const Vector& vector) {
@@ -342,6 +358,33 @@ std::string run(const Vector& vector) {
     return output;
   }
 
+  if (vector.operation == 0x00479c45U) {
+    object.fill(0xa5U);
+    void* const result =
+        caocao::native::initialize_action_panel_object_479c45(
+            object.data(), nullptr);
+    std::uint32_t vtable = 0;
+    std::uint32_t mode = 0;
+    std::uint32_t selector = 0;
+    std::uint32_t selected = 0;
+    std::memcpy(&vtable, object.data(), sizeof(vtable));
+    std::memcpy(&mode, object.data() + 0x54U, sizeof(mode));
+    std::memcpy(&selector, object.data() + 0x58U, sizeof(selector));
+    std::memcpy(&selected, object.data() + 0x1cU, sizeof(selected));
+    std::string output = std::string{"name="} + vector.name;
+    output += " return=" + std::to_string(result == object.data() ? 1 : 0);
+    output += " base=" + std::to_string(trace.construction_base_calls);
+    output += " byte30=" + hex2(object[0x30U]);
+    output += " vtable=" + hex8(vtable);
+    output += " mode=" + hex8(mode);
+    output += " selector=" + hex8(selector);
+    output += " selected=" + hex8(selected);
+    output += " count=" + std::to_string(trace.construction_count);
+    output += " values=";
+    for (const auto value : trace.construction_values) output += hex8(value);
+    return output;
+  }
+
   throw std::runtime_error("unknown action layout operation");
 }
 
@@ -363,6 +406,10 @@ int main(int argc, char** argv) {
     update.insert_record = &update_insert_record;
     update.store_selection = &update_store_selection;
     update.relayout = &update_relayout;
+    auto& construction =
+        caocao::native::action_list_construction_dependencies();
+    construction.initialize_base = &initialize_action_base;
+    construction.assign_layout = &assign_action_construction_layout;
     const auto previous_message_entry = caocao::native::get_send_message_entry();
     caocao::native::set_send_message_entry(&send_message);
     for (const auto& vector : load_vectors(argv[1])) {

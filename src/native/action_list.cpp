@@ -8,6 +8,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/native_object.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 #include <caocao/native/window_state.hpp>
@@ -15,6 +16,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <array>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -182,6 +184,24 @@ constexpr ActionListUpdateDependencies kDefaultUpdateDependencies = {
 ActionListUpdateDependencies update_dependencies =
     kDefaultUpdateDependencies;
 
+void* __fastcall default_initialize_base(void* object, void*) noexcept {
+  return initialize_native_layout_object_463bad(object);
+}
+
+void __fastcall default_assign_layout(
+    void* object, void*, std::uint8_t count,
+    const std::uint32_t* values) noexcept {
+  assign_action_layout_array_463cfb(object, nullptr, count, values);
+}
+
+constexpr ActionListConstructionDependencies kDefaultConstructionDependencies = {
+    &default_initialize_base,
+    &default_assign_layout,
+};
+
+ActionListConstructionDependencies construction_dependencies =
+    kDefaultConstructionDependencies;
+
 void* secondary_panel_4b7508() noexcept {
   return reinterpret_cast<void*>(
       auxiliary_window_snapshot().secondary_window_4b7508);
@@ -207,6 +227,15 @@ ActionListUpdateDependencies& action_list_update_dependencies() noexcept {
 
 void reset_action_list_update_dependencies() noexcept {
   update_dependencies = kDefaultUpdateDependencies;
+}
+
+ActionListConstructionDependencies&
+action_list_construction_dependencies() noexcept {
+  return construction_dependencies;
+}
+
+void reset_action_list_construction_dependencies() noexcept {
+  construction_dependencies = kDefaultConstructionDependencies;
 }
 
 std::uint32_t selected_action_list_index_4b7504() noexcept {
@@ -408,6 +437,28 @@ void __fastcall set_action_panel_selection_47ae51(
   (void)get_send_message_entry()(
       reinterpret_cast<void*>(window), 0x1009U, 0U, 0);
   update_action_panel_layout_479d12(object, nullptr);
+}
+
+void* __fastcall initialize_action_panel_object_479c45(
+    void* object, void*) noexcept {
+  auto& hooks = action_list_construction_dependencies();
+  (void)hooks.initialize_base(object, nullptr);
+
+  const std::uintptr_t table = 0x00487700U;
+  std::memcpy(object, &table, sizeof(table));
+  const std::uint32_t zero = 0U;
+  const std::uint32_t one = 1U;
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x54U,
+              &zero, sizeof(zero));
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x58U,
+              &one, sizeof(one));
+
+  constexpr std::array<std::uint32_t, 11> layout{
+      0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 9U, 10U};
+  hooks.assign_layout(object, nullptr, 11U, layout.data());
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x1cU,
+              &zero, sizeof(zero));
+  return object;
 }
 
 void __cdecl refresh_action_panel_479728(
