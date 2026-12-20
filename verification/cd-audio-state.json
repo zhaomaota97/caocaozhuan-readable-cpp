@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "cd-audio-state",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "326d9f9b506eb869044d929205b3422c717c1694d0b17494c617d92d77d32e8c",
+  "vectorCount": 6,
+  "outputSha256": "42513d9dda2f2e60b62d03550b797808f5352a4eddf37ecb05d6c175806dd3d7",
+  "functions": [
+    "0x004744D4",
+    "0x0047454C"
+  ]
+}

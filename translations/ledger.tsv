@@ -1,4 +1,6 @@
 address	state	source	behaviour
+0x004744D4	differential-verified	src/native/cd_audio_state.cpp	Call CDAudioStop with the device at holder offset four and parameter zero, clear the remembered track dword at +0x0C and preserve the imported function's full 32-bit result
+0x0047454C	differential-verified	src/native/cd_audio_state.cpp	Read the device at holder offset four, request the four playback-position bytes at +0x1C through +0x1F, return minus one on query failure or the zero-extended minute byte on success
 0x00474AF0	differential-verified	src/native/fixed_dialog.cpp	Forward the three fixed confirmation arguments to 0x00474B0F with the current main game window and preserve the native 32-bit result
 0x00474B0F	differential-verified	src/native/fixed_dialog.cpp	Initialize the fixed dialog receiver, substitute text address 0x0048E848 for a null second field, open resource 0x0154 through DialogBoxParamA, and return true exactly when the result is 6
 0x00474B59	differential-verified	src/native/fixed_dialog.cpp	Forward the three dialog fields to 0x00474B78 using the current main game window as parent and ignoring the callee result

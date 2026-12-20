@@ -2,6 +2,8 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x004744D4` | Read the CD device at holder `+4`, call `CDAudioStop(device, 0)`, clear the track dword at `+0x0C`, and preserve the imported function's full EAX result despite the void Ghidra signature | `stop_cd_audio_4744d4` | `differential-verified` |
+| `0x0047454C` | Read the CD device at holder `+4`, request playback-position bytes at `+0x1C`, `+0x1D`, `+0x1E` and `+0x1F`, then return `0xFFFFFFFF` on failure or the zero-extended minute byte | `get_cd_audio_playing_pos_47454c` | `differential-verified` |
 | `0x00474AF0` | Read the current main game window, forward the three fixed confirmation fields, and preserve the native 32-bit result consumed by `0x00474BA7` and the title action path | `show_exit_confirmation_474af0` | `differential-verified` |
 | `0x00474B0F` | Initialize the fixed 24-byte dialog receiver, replace a null second field with `0x0048E848`, open resource `0x0154` through the native dialog dispatcher, and return true exactly when the result equals `6` | `confirm_fixed_dialog_474b0f` | `differential-verified` |
 | `0x00474B59` | Push the three fixed dialog fields, load the current main game window from `0x004B6A68`, call resource-`0x0153` entry `0x00474B78`, and ignore its return value | `show_main_window_dialog_474b59` | `differential-verified` |

@@ -3330,3 +3330,21 @@ python tools\run_program_exit_differential.py `
 
 The suite passes all six snapshots with output SHA-256
 `84d6a7d3e0e6ac4132021efc636221c22445e760642545f8ff06bcd9454928b8`.
+
+The CD-audio state pair executes `0x004744D4` and `0x0047454C` while replacing
+only the two `koeicda.dll` import slots. Six snapshots compare the complete
+32-byte holder, device offsets, the cleared track field, playback-position
+offsets `+0x1C` through `+0x1F`, imported-call ordering, the preserved full EAX
+result from `CDAudioStop`, and the failure/zero-minute paths from
+`CDAudioGetPlayingPos`:
+
+```powershell
+python tools\run_cd_audio_state_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\cd_audio_state_probe.exe `
+  --output verification\cd-audio-state.json
+```
+
+The suite passes all six snapshots with output SHA-256
+`42513d9dda2f2e60b62d03550b797808f5352a4eddf37ecb05d6c175806dd3d7`.

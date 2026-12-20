@@ -71,6 +71,7 @@ add_library(caocao_core
   src/native/action_panel_refresh.cpp
   src/native/action_panel_redraw.cpp
   src/native/direct_sound.cpp
+  src/native/cd_audio_state.cpp
   src/native/action_equipment_panel.cpp
   src/native/action_detail_panel.cpp
   src/native/complete_action_layout.cpp
@@ -976,6 +977,18 @@ if(BUILD_TESTING)
   add_executable(program_exit_probe
     tests/support/program_exit_probe.cpp)
   target_link_libraries(program_exit_probe PRIVATE caocao_core)
+
+  add_executable(cd_audio_state_test
+    tests/cd_audio_state_test.cpp)
+  target_link_libraries(cd_audio_state_test PRIVATE caocao_core)
+  target_compile_definitions(cd_audio_state_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME cd_audio_state
+    COMMAND cd_audio_state_test)
+
+  add_executable(cd_audio_state_probe
+    tests/support/cd_audio_state_probe.cpp)
+  target_link_libraries(cd_audio_state_probe PRIVATE caocao_core)
 
   add_executable(startup_resource_helpers_test
     tests/startup_resource_helpers_test.cpp)
