@@ -1,0 +1,8 @@
+case	operation	selection	band	enabled_mode	records
+no-config	0x00467676	0x00000000	0	0	00,01,02,03
+all-match-band0	0x00467676	0x00000000	0	1	00,01,02,03
+multiples-band2	0x00467676	0x00000002	2	2	00,01,02,03
+odd-band3	0x00467676	0x00000003	3	3	00,01,02,03
+first128-band1	0x00467676	0x00000001	1	4	00,01,02,03
+wide-selection	0x00467676	0x00000100	0	1	00,01,02,03
+wrapped-condition-address	0x00467676	0xFFFFFFFF	2	1	00,01,02,03

@@ -2163,3 +2163,23 @@ python tools\run_dialog_value_sync_differential.py `
 
 The suite passes all eight snapshots with output SHA-256
 `32c8c4a1a9a5508c4745c67b2b11ec497ae1cbc51cc141ac541bd95e7e8e10e2`.
+
+The action-record count suite verifies `0x00467676`. Native execution replaces
+its condition-band, configuration-clear and record-triple entries while running
+the original loop, pointer arithmetic and comparison in the shipped binary.
+Seven snapshots cover no configured records, every configured record matching,
+sparse configuration, odd and first-128 masks, a wide selection that cannot
+equal a record byte, and `0xFFFFFFFF` condition-address wraparound. The worker
+normalizes only the documented low byte consumed by `0x004065F0`; the original
+instruction leaves unrelated high register bits in that argument. Run it with:
+
+```powershell
+python tools\run_action_record_count_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_record_count_probe.exe `
+  --output verification\native-action-record-count.json
+```
+
+The suite passes all seven snapshots with output SHA-256
+`a8338082909f3dd61cf775ad24a001c268cfae0652d7988a189dc83adb2ae3cb`.
