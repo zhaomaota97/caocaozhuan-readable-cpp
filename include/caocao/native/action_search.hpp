@@ -50,6 +50,11 @@ void reset_action_search_dependencies() noexcept;
 std::uint8_t find_unit_by_record_identity_477adc(
     const std::uint16_t* identifier) noexcept;
 
+// Native function 0x00456079. Scan all 0x73 unit records for an active record
+// whose leading identity field equals the supplied value.
+std::uint8_t* __cdecl find_configured_unit_by_identity_456079(
+    std::uint32_t identity) noexcept;
+
 // Native function 0x0045B2A8. Rebuild the candidate list from one unit's
 // action range and report whether the second unit is present in that list.
 std::uint8_t action_reachability_45b2a8(

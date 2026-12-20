@@ -22,6 +22,7 @@
 #include <caocao/native/session_dialog_layout.hpp>
 #include <caocao/native/text_scanning.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
+#include <caocao/native/tile_lookup.hpp>
 #include <caocao/native/window_placement.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 #include <cstdint>
@@ -44,9 +45,20 @@ constexpr int kArgumentPointerOffset = 6;
 constexpr int kPtrModuleOffset = 7;
 constexpr int kObjectPointerOffset = 8;
 constexpr int kArgument1PointerOffset = 9;
+constexpr int kU64 = 11;
 constexpr std::size_t kObjectSize = 0x4000;
 
 std::uint32_t exit_registration_value = 0;
+std::uint32_t differential_action_score_4072bd = 0;
+
+std::uint32_t __fastcall differential_action_score_hook_4072bd(
+    const void* record, void*, std::uint32_t) noexcept {
+  auto* const bytes = const_cast<std::uint8_t*>(
+      static_cast<const std::uint8_t*>(record));
+  bytes[0x28] = static_cast<std::uint8_t>(differential_action_score_4072bd);
+  bytes[0x29] = static_cast<std::uint8_t>(bytes[0x29] + 1U);
+  return differential_action_score_4072bd;
+}
 
 std::int32_t __cdecl capture_exit_registration(
     std::uint32_t callback) noexcept {
@@ -63,7 +75,7 @@ struct DifferentialListNode {
 struct Row {
   std::uint32_t address{};
   int kind{};
-  std::uint32_t value{};
+  std::uint64_t value{};
 };
 
 struct Vector {
@@ -400,6 +412,30 @@ void seed_record_identity_search_477adc(std::uint32_t scenario) {
   }
 }
 
+void seed_configured_unit_lookup_456079(std::uint32_t identity,
+                                         std::uint32_t scenario) {
+  caocao::native::seed_differential_unit_records_4b2c50(0);
+  const auto set_record = [](std::uint32_t index, std::uint32_t value,
+                             std::uint8_t configured) {
+    auto* const record =
+        caocao::native::differential_unit_record_4b2c50(index);
+    if (record == nullptr) return;
+    std::memcpy(record, &value, sizeof(value));
+    record[0x0C] = configured;
+  };
+  if (scenario == 1U) {
+    set_record(0, identity, 0);
+  } else if (scenario == 2U) {
+    set_record(0, identity, 1);
+  } else if (scenario == 3U) {
+    set_record(0, identity, 0);
+    set_record(1, identity ^ 0x100000U, 1);
+    set_record(2, identity, 1);
+  } else if (scenario == 4U) {
+    set_record(0x72U, identity, 1);
+  }
+}
+
 void seed_condition_action_407907(std::uint32_t scenario) {
   auto& storage = caocao::native::object_table_storage();
   constexpr std::uint32_t condition_offset = 0U;
@@ -477,6 +513,16 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             static_cast<std::int32_t>(vector.argument1))};
     case 0x004072FC: return {address, kU8,
         field_tier_4072fc(self, vector.argument0)};
+    case 0x004072BD:
+    {
+      auto& hooks = action_record_dependencies();
+      const auto original_score = hooks.record_score;
+      hooks.record_score = &differential_action_score_hook_4072bd;
+      differential_action_score_4072bd = vector.argument0;
+      const auto result = action_score_with_floor_4072bd(self, nullptr);
+      hooks.record_score = original_score;
+      return {address, kU8, result};
+    }
     case 0x004834D0: return {address, kU32,
         initialize_code_page_4834d0(
             static_cast<std::int32_t>(vector.argument0))};
@@ -1227,6 +1273,34 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00477ADC: return {address, kU8,
         find_unit_by_record_identity_477adc(
             static_cast<const std::uint16_t*>(self))};
+    case 0x00456079:
+      seed_configured_unit_lookup_456079(vector.argument0,
+                                         vector.argument1);
+    {
+      auto* const result =
+          find_configured_unit_by_identity_456079(vector.argument0);
+      if (result == reinterpret_cast<std::uint8_t*>(
+                        static_cast<std::uintptr_t>(~0U))) {
+        return {address, kPtrModuleOffset, 0xFFFFFFFFU};
+      }
+      auto* const base = differential_unit_record_4b2c50(0);
+      const auto index = static_cast<std::uintptr_t>(result - base) / 0x24U;
+      return {address, kPtrModuleOffset,
+              0x000B2C50U + static_cast<std::uint32_t>(index * 0x24U)};
+    }
+    case 0x0044FA7E: {
+      std::size_t byte_count = 0;
+      auto* const camera = differential_global_object_4b4250(byte_count);
+      if (camera != nullptr && byte_count >= 0x0C) {
+        std::memcpy(camera + 4, &vector.argument1,
+                    sizeof(vector.argument1));
+        std::memcpy(camera + 8, &vector.argument2,
+                    sizeof(vector.argument2));
+      }
+      return {address, kU64,
+          tile_origin_pixels_44fa7e(
+              static_cast<std::uint16_t>(vector.argument0))};
+    }
     case 0x00407907: return {address, kU32,
         evaluate_condition_action_407907(
             self, static_cast<std::uint8_t>(vector.argument0))};
@@ -2505,7 +2579,7 @@ int main(int argc, char** argv) {
               << std::setw(8) << vector.argument0 << '\t'
               << std::setw(8) << vector.argument1 << '\t'
               << std::setw(8) << vector.argument2 << '\t'
-              << std::setw(8) << row.value << '\t';
+              << std::setw(row.kind == kU64 ? 16 : 8) << row.value << '\t';
     for (const std::uint8_t byte : object) {
       std::cout << std::setw(2) << static_cast<unsigned>(byte);
     }

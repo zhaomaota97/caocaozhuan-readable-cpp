@@ -1,6 +1,7 @@
 #include <caocao/native/tile_lookup.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 
 namespace caocao::native {
 namespace {
@@ -79,6 +80,26 @@ std::uint8_t __cdecl action_occupant_at_tile_435884(
   const auto address = hooks.occupant_map_base() + linear_index;
   const auto value = *reinterpret_cast<const std::uint8_t*>(address);
   return value > 0x72U ? 0xFFU : value;
+}
+
+std::uint64_t __cdecl tile_origin_pixels_44fa7e(
+    std::uint16_t coordinates) noexcept {
+  std::size_t byte_count = 0;
+  const auto* const camera = differential_global_object_4b4250(byte_count);
+  if (camera == nullptr || byte_count < 0x0C) return 0U;
+
+  const auto camera_x = static_cast<std::int32_t>(field_u32_451a93(camera));
+  const auto camera_y = static_cast<std::int32_t>(field_u32_451aa4(camera));
+  const auto cell_x = static_cast<std::uint32_t>(coordinates & 0xFFU);
+  const auto cell_y = static_cast<std::uint32_t>(coordinates >> 8U);
+  const auto quotient_x = static_cast<std::int64_t>(camera_x) / 0x30;
+  const auto quotient_y = static_cast<std::int64_t>(camera_y) / 0x30;
+  const auto x = static_cast<std::uint32_t>(
+      (static_cast<std::int64_t>(cell_x) - quotient_x) * 0x30);
+  const auto y = static_cast<std::uint32_t>(
+      (static_cast<std::int64_t>(cell_y) - quotient_y) * 0x30 + 0x38);
+  return static_cast<std::uint64_t>(x) |
+      (static_cast<std::uint64_t>(y) << 32U);
 }
 
 }  // namespace caocao::native

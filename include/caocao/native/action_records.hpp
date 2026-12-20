@@ -66,6 +66,11 @@ std::uint32_t __cdecl action_branch_class_40678e(
 std::uint32_t __fastcall action_record_score_407c0e(
     const void* record, void* unused_edx, std::uint32_t class_code) noexcept;
 
+// Native function 0x004072BD. Read class-eight action score and apply the
+// native minimum of ten, returning only the low byte.
+std::uint8_t __fastcall action_score_with_floor_4072bd(
+    const void* record, void* unused_edx) noexcept;
+
 std::uint32_t __fastcall action_score_limit_500_40721b(
     const void* record, void* unused_edx) noexcept;
 

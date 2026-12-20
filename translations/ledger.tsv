@@ -1295,3 +1295,6 @@ address	state	source	behaviour
 0x0041E68F	differential-verified	src/native/game_globals.cpp	Select native surface index zero and refresh the complete selected surface rectangle through 0x0047D340
 0x00477ADC	differential-verified	src/native/action_search.cpp	In mode 3, scan 0x73 configured unit records and return the first whose first dword equals the low 12 bits of the supplied identifier word
 0x00407907	differential-verified	src/native/game_record.cpp	Evaluate an indexed 0x19-byte condition record across state bands 0 through 3, including the +0x17 tag gate and class-table byte lookup
+0x0044FA7E	differential-verified	src/native/tile_lookup.cpp	Convert the fixed camera coordinates to native tile-origin pixels with signed idiv 0x30 truncation, the 0x38 Y origin and 32-bit wrapping
+0x00456079	differential-verified	src/native/action_search.cpp	Return the first active unit record whose leading identity dword matches, or 0xFFFFFFFF when none of the 0x73 records matches
+0x004072BD	differential-verified	src/native/action_records.cpp	Evaluate the native action score and apply its low-byte floor of ten

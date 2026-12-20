@@ -66,13 +66,13 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand two hundred ninety-six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,739
+One thousand two hundred ninety-nine of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,736
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 2,355 vectors. The floating-window placement used
+post-call object buffer across 2,367 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
 
@@ -116,6 +116,18 @@ mismatch, invalid condition indices, every state band and both class-table
 lookup bands. The common suite now compares all 2,355 native/C++ snapshots with
 output SHA-256
 `c9ddcd8d3c43eb3ac6d3af3ad950ab8b0b980561b68265cb1bdd63098fa9bd5e`.
+
+The coordinate and unit lookup batch adds `0x0044FA7E`, `0x00456079` and
+`0x004072BD`. The first reconstructs the native fixed-object camera-to-tile
+pixel conversion with signed `idiv 0x30` truncation, the `0x38` Y origin and
+32-bit wrapping, returning X and Y in `EAX` and `EDX`. The second scans all
+`0x73` units at `0x004B2C50` for an active record whose leading identity dword
+matches. The third applies the native action-score floor of ten while preserving
+the original low-byte return path. Twelve new vectors cover division boundaries,
+arithmetic wrapping, first/last unit matches, inactive records, and both score
+floor branches. The common suite now compares all 2,367 native/C++ snapshots
+with output SHA-256
+`c967730abfb9976d1d24e7db75bd032d212776bb49ac1d085d1fe74e8eead9a7`.
 
 The text-layout wrapper batch adds eight differential-verified functions and
 ten native snapshots. It covers ordered bit mutation, two fixed text-layout

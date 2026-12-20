@@ -251,6 +251,15 @@ std::uint32_t __fastcall action_record_score_407c0e(
   return total;
 }
 
+std::uint8_t __fastcall action_score_with_floor_4072bd(
+    const void* record, void*) noexcept {
+  auto& hooks = action_record_dependencies();
+  const auto score = hooks.record_score(record, nullptr, 8U) & 0xFFU;
+  if (score < 10U) return 10U;
+  return static_cast<std::uint8_t>(
+      hooks.record_score(record, nullptr, 8U) & 0xFFU);
+}
+
 std::uint32_t __fastcall action_score_limit_500_40721b(
     const void* record, void*) noexcept {
   auto& hooks = action_record_dependencies();

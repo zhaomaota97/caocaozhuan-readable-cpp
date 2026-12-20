@@ -155,6 +155,18 @@ std::uint8_t find_unit_by_record_identity_477adc(
   return 0xFFU;
 }
 
+std::uint8_t* __cdecl find_configured_unit_by_identity_456079(
+    std::uint32_t identity) noexcept {
+  for (std::uint8_t unit = 0; unit < 0x73U; ++unit) {
+    auto* const record = differential_unit_record_4b2c50(unit);
+    if (record != nullptr && field_u32_45f670(record) == identity &&
+        record[0x0C] != 0U) {
+      return record;
+    }
+  }
+  return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(~0U));
+}
+
 std::uint8_t action_reachability_45b2a8(
     std::uint8_t source_unit, std::uint8_t candidate_unit) noexcept {
   auto& hooks = action_search_dependencies();

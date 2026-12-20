@@ -1595,3 +1595,16 @@ snapshots cover the short-circuit, rejection, tag match/mismatch/absence and
 both class-table lookup bands. The rebuilt common suite passes all 2,355
 native/C++ snapshots with output SHA-256
 `c9ddcd8d3c43eb3ac6d3af3ad950ab8b0b980561b68265cb1bdd63098fa9bd5e`.
+
+The coordinate and unit lookup batch verifies `0x0044FA7E`, `0x00456079`
+and `0x004072BD`. `0x0044FA7E` reads camera fields `+4` and `+8` from the
+fixed object at `0x004B4250`, performs signed `idiv 0x30` with truncation
+toward zero, adds `0x38` to Y and preserves 32-bit wraparound; its differential
+probe records X from `EAX` and Y from `EDX`. `0x00456079` scans all `0x73`
+records at `0x004B2C50` with stride `0x24`, requires a nonzero `+0x0C`
+configuration byte and compares the complete leading identity dword, returning
+the first match or `0xFFFFFFFF`. `0x004072BD` calls the recovered score routine
+through both original callback slots, applying the verified low-byte floor of
+ten. The rebuilt common suite passes all 2,367 native/C++ snapshots with output
+SHA-256
+`c967730abfb9976d1d24e7db75bd032d212776bb49ac1d085d1fe74e8eead9a7`.

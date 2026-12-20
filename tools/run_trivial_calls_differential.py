@@ -21,6 +21,7 @@ PTR_MODULE_OFFSET = 7
 PTR_OBJECT_POINTER = 8
 PTR_ARGUMENT1 = 9
 SELECT_PACKED_4183F7 = 10
+U64 = 11
 OBJECT_SIZE = 0x4000
 
 # (thiscall, external argument count, cleanup performed by the callee, result)
@@ -277,6 +278,9 @@ CALL_SPECS = {
     0x0040FD4A: (True, 0, 0, PTR_OBJECT_POINTER),
     0x0041A190: (False, 1, 0, U32),
     0x00477ADC: (True, 1, 0, U8),
+    0x00456079: (False, 1, 4, PTR_MODULE_OFFSET),
+    0x0044FA7E: (False, 1, 0, U64),
+    0x004072BD: (True, 0, 0, U8),
     0x00407907: (True, 1, 4, U32),
     0x0047FD13: (False, 3, 0, V),
     0x0047FCC3: (False, 2, 0, U32),
@@ -879,7 +883,7 @@ function muteNativeAudioImports() {
 
 muteNativeAudioImports();
 
-function makeWrapper(address, thiscall, argc, calleeCleanup) {
+function makeWrapper(address, thiscall, argc, calleeCleanup, resultKind) {
   const trampoline = Memory.alloc(32);
   keepAlive.push(trampoline);
   const code = [0x55, 0x89, 0xE5, 0x51];
@@ -901,16 +905,45 @@ function makeWrapper(address, thiscall, argc, calleeCleanup) {
   trampoline.add(callOffset + 1).writeS32(
       target.sub(trampoline.add(nextOffset)).toInt32());
   const wrapper = new NativeFunction(
-      trampoline, 'uint32',
+      trampoline, resultKind === 11 ? 'uint64' : 'uint32',
       ['pointer', 'uint32', 'uint32', 'uint32', 'uint32', 'uint32', 'uint32',
        'uint32']);
   keepAlive.push(wrapper);
   return wrapper;
 }
 
-for (const [address, spec] of Object.entries(specs)) {
-  spec.push(makeWrapper(Number(address), spec[0], spec[1], spec[2]));
+function makeThiscallCallbackWrapper(callback, externalArguments) {
+  if (externalArguments !== 1) {
+    throw new Error('unsupported thiscall callback arity');
+  }
+  const code = [0x55, 0x89, 0xE5, 0xFF, 0x75, 0x08, 0x51,
+                0xE8, 0, 0, 0, 0, 0x83, 0xC4, 0x08, 0xC9, 0xC2, 0x04, 0x00];
+  const stub = Memory.alloc(code.length);
+  Memory.patchCode(stub, code.length, cursor => cursor.writeByteArray(code));
+  stub.add(8).writeS32(callback.sub(stub.add(12)).toInt32());
+  keepAlive.push(stub);
+  return stub;
 }
+
+for (const [address, spec] of Object.entries(specs)) {
+  spec.push(makeWrapper(Number(address), spec[0], spec[1], spec[2], spec[3]));
+}
+
+let actionScore4072BD = 0;
+const actionScoreWrapperAddress4072BD =
+    moduleBase.add(0x4072BD - 0x400000);
+const actionScoreWrapperOriginal4072BD =
+    actionScoreWrapperAddress4072BD.readByteArray(0x3F);
+const actionScoreCallback4072BD = new NativeCallback(
+    (record, classCode) => {
+      record.add(0x28).writeU8(actionScore4072BD & 0xFF);
+      record.add(0x29).writeU8(record.add(0x29).readU8() + 1);
+      return actionScore4072BD & 0xFF;
+    },
+    'uint', ['pointer', 'uint'], 'mscdecl');
+keepAlive.push(actionScoreCallback4072BD);
+const actionScoreReplacement4072BD =
+    makeThiscallCallbackWrapper(actionScoreCallback4072BD, 1);
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -1499,6 +1532,33 @@ function snapshot(vector, invokeFunction = true) {
       setRecord(0, 0x735, 1);
     }
   }
+  if (vector.address === 0x456079) {
+    const records = moduleBase.add(0x4B2C50 - 0x400000);
+    for (let index = 0; index < 0x73 * 0x24; index++) {
+      records.add(index).writeU8(0);
+    }
+    const setRecord = (index, identity, configured) => {
+      const record = records.add(index * 0x24);
+      record.writeU32(identity);
+      record.add(0x0C).writeU8(configured);
+    };
+    if (vector.argument1 === 1) {
+      setRecord(0, vector.argument0, 0);
+    } else if (vector.argument1 === 2) {
+      setRecord(0, vector.argument0, 1);
+    } else if (vector.argument1 === 3) {
+      setRecord(0, vector.argument0, 0);
+      setRecord(1, vector.argument0 ^ 0x100000, 1);
+      setRecord(2, vector.argument0, 1);
+    } else if (vector.argument1 === 4) {
+      setRecord(0x72, vector.argument0, 1);
+    }
+  }
+  if (vector.address === 0x44FA7E) {
+    const camera = moduleBase.add(0x4B4250 - 0x400000);
+    camera.add(4).writeU32(vector.argument1);
+    camera.add(8).writeU32(vector.argument2);
+  }
   if (vector.address === 0x407907) {
     const conditions = moduleBase.add(0x4A1140 - 0x400000);
     const classes = moduleBase.add(0x4ABFA0 - 0x400000);
@@ -1538,6 +1598,19 @@ function snapshot(vector, invokeFunction = true) {
   }
   let exitRegistrationCounter = null;
   let exitRegistrationHook = null;
+  if (vector.address === 0x4072BD) {
+    actionScore4072BD = vector.argument0 & 0xFF;
+    actionScoreWrapperAddress4072BD.writeByteArray(
+        actionScoreWrapperOriginal4072BD);
+    Memory.protect(actionScoreWrapperAddress4072BD, 0x3F, 'rwx');
+    actionScoreWrapperAddress4072BD.add(0x0F).writeS32(
+        actionScoreReplacement4072BD.sub(
+            actionScoreWrapperAddress4072BD.add(0x13)).toInt32());
+    actionScoreWrapperAddress4072BD.add(0x2C).writeS32(
+        actionScoreReplacement4072BD.sub(
+            actionScoreWrapperAddress4072BD.add(0x30)).toInt32());
+    Interceptor.flush();
+  }
   if (vector.address === 0x43E480) {
     exitRegistrationCounter = Memory.alloc(4);
     exitRegistrationCounter.writeU32(0);
@@ -1655,8 +1728,12 @@ function snapshot(vector, invokeFunction = true) {
     value = ptr(returned >>> 0).sub(argumentBuffers[0]).toInt32() >>> 0;
   }
   if (spec[3] === 7) {
-    value = (returned >>> 0) === 0 ? 0 :
-        ptr(returned >>> 0).sub(moduleBase).toInt32() >>> 0;
+    if (vector.address === 0x456079 && (returned >>> 0) === 0xFFFFFFFF) {
+      value = 0xFFFFFFFF;
+    } else {
+      value = (returned >>> 0) === 0 ? 0 :
+          ptr(returned >>> 0).sub(moduleBase).toInt32() >>> 0;
+    }
   }
   if (spec[3] === 8) {
     value = ptr(returned >>> 0).sub(objectPointerBuffer).toInt32() >>> 0;
@@ -1668,6 +1745,9 @@ function snapshot(vector, invokeFunction = true) {
     value = vector.argument0 === 5 ?
         ptr(returned >>> 0).sub(objectPointerBuffer).toInt32() >>> 0 :
         returned >>> 0;
+  }
+  if (spec[3] === 11) {
+    value = returned.toString(16).padStart(16, '0');
   }
   let memory = '';
   for (let index = 0; index < __OBJECT_SIZE__; index++) {
@@ -1924,9 +2004,10 @@ function snapshot(vector, invokeFunction = true) {
     }
     memory += hex8(moduleBase.add(0x4B68C8 - 0x400000).readU32());
   }
+  const renderedValue = spec[3] === 11 ? value : hex8(value);
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
       hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +
-      hex8(vector.argument2) + '\t' + hex8(value) + '\t' + memory;
+      hex8(vector.argument2) + '\t' + renderedValue + '\t' + memory;
 }
 
 for (const address of [0x4BC014, 0x4BCB88, 0x48ECD4, 0x4BCC48]) {
