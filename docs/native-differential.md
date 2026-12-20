@@ -2395,3 +2395,24 @@ python tools\run_native_format_buffer_differential.py `
 
 The suite passes all seven snapshots with output SHA-256
 `04d21cae87a36811673563a184898991aa830f2acf7a2b8a30c82f8f230b42fc`.
+
+The text-draw suite verifies `0x0047130C`. Native execution calls the shipped
+function directly while replacing only `SetBkMode`, `GetTextColor`,
+`SetTextColor` and `DrawTextExA`, so the original color save/restore, rectangle
+adjustment order, conditional shadow pass and foreground pass remain in place.
+Ten snapshots cover ordinary and missing shadows, explicit and `-1` text
+lengths, empty strings, zero-length drawing, negative coordinates,
+`INT_MIN`/`INT_MAX` rectangle wrapping, non-null draw parameters and extreme
+colors. Each snapshot compares every import call in order, both rectangle
+states and the restored rectangle. Run it with:
+
+```powershell
+python tools\run_native_text_draw_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_text_draw_probe.exe `
+  --output verification\native-text-draw.json
+```
+
+The suite passes all ten snapshots with output SHA-256
+`131f6a335ee71e5c9922194a9cd1fa3ab6c19df9d12756310ae1c448b6fbc110`.

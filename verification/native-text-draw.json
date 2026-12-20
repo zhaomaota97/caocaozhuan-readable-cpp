@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "native-text-draw",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "db8fdd55e496d32be5c7dcca69ef1da057b0f6879671a64e8a7a88f4a3fa369a",
+  "totalVectorCount": 10,
+  "comparableVectorCount": 10,
+  "outputSha256": "131f6a335ee71e5c9922194a9cd1fa3ab6c19df9d12756310ae1c448b6fbc110",
+  "functions": [
+    "0x0047130C"
+  ]
+}

@@ -34,6 +34,10 @@ std::uint32_t __stdcall system_set_text_color(
   return ::SetTextColor(static_cast<HDC>(device_context), color);
 }
 
+std::uint32_t __stdcall system_get_text_color(void* device_context) noexcept {
+  return ::GetTextColor(static_cast<HDC>(device_context));
+}
+
 std::int32_t __stdcall system_text_out(
     void* device_context, std::int32_t x, std::int32_t y,
     const char* text, std::int32_t count) noexcept {
@@ -49,11 +53,23 @@ std::int32_t __stdcall system_get_di_bits(
                      static_cast<BITMAPINFO*>(bitmap_info), usage);
 }
 
+std::int32_t __stdcall system_draw_text_ex(
+    void* device_context, const char* text, std::int32_t count,
+    NativeTextRectangle* rectangle, std::uint32_t flags,
+    void* parameters) noexcept {
+  return ::DrawTextExA(
+      static_cast<HDC>(device_context), const_cast<char*>(text), count,
+      reinterpret_cast<RECT*>(rectangle), flags,
+      static_cast<LPDRAWTEXTPARAMS>(parameters));
+}
+
 PatBltEntry pat_blt_entry = &system_pat_blt;
 SetBkModeEntry set_bk_mode_entry = &system_set_bk_mode;
 SetTextColorEntry set_text_color_entry = &system_set_text_color;
+GetTextColorEntry get_text_color_entry = &system_get_text_color;
 TextOutEntry text_out_entry = &system_text_out;
 GetDIBitsEntry get_di_bits_entry = &system_get_di_bits;
+DrawTextExEntry draw_text_ex_entry = &system_draw_text_ex;
 
 }  // namespace
 
@@ -92,6 +108,14 @@ SetTextColorEntry get_set_text_color_entry() noexcept {
   return set_text_color_entry;
 }
 
+void set_get_text_color_entry(GetTextColorEntry entry) noexcept {
+  get_text_color_entry = entry;
+}
+
+GetTextColorEntry get_get_text_color_entry() noexcept {
+  return get_text_color_entry;
+}
+
 void set_text_out_entry(TextOutEntry entry) noexcept {
   text_out_entry = entry;
 }
@@ -106,6 +130,48 @@ void set_get_di_bits_entry(GetDIBitsEntry entry) noexcept {
 
 GetDIBitsEntry get_get_di_bits_entry() noexcept {
   return get_di_bits_entry;
+}
+
+void set_draw_text_ex_entry(DrawTextExEntry entry) noexcept {
+  draw_text_ex_entry = entry;
+}
+
+DrawTextExEntry get_draw_text_ex_entry() noexcept {
+  return draw_text_ex_entry;
+}
+
+void draw_native_text_47130c(
+    void* device_context, const char* text, std::int32_t count,
+    NativeTextRectangle* rectangle, std::uint32_t flags,
+    std::uint32_t text_color, std::uint32_t shadow_color,
+    void* parameters) noexcept {
+  const auto adjust_rectangle = [rectangle](std::int32_t delta) noexcept {
+    rectangle->top = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(rectangle->top) +
+        static_cast<std::uint32_t>(delta));
+    rectangle->bottom = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(rectangle->bottom) +
+        static_cast<std::uint32_t>(delta));
+    rectangle->right = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(rectangle->right) +
+        static_cast<std::uint32_t>(delta));
+    rectangle->left = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(rectangle->left) +
+        static_cast<std::uint32_t>(delta));
+  };
+  (void)set_bk_mode_entry(device_context, 1);
+  const auto original_color = get_text_color_entry(device_context);
+  if (shadow_color != 0xffffffffU) {
+    adjust_rectangle(1);
+    (void)set_text_color_entry(device_context, shadow_color);
+    (void)draw_text_ex_entry(device_context, text, count, rectangle, flags,
+                             parameters);
+    adjust_rectangle(-1);
+  }
+  (void)set_text_color_entry(device_context, text_color);
+  (void)draw_text_ex_entry(device_context, text, count, rectangle, flags,
+                           parameters);
+  (void)set_text_color_entry(device_context, original_color);
 }
 
 void dispatch_double_byte_glyph_47e698(

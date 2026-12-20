@@ -277,6 +277,14 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME character_glyph COMMAND character_glyph_test)
 
+  add_executable(native_text_draw_test tests/native_text_draw_test.cpp)
+  target_link_libraries(native_text_draw_test PRIVATE caocao_core)
+  add_test(NAME native_text_draw COMMAND native_text_draw_test)
+
+  add_executable(native_text_draw_probe
+    tests/support/native_text_draw_probe.cpp)
+  target_link_libraries(native_text_draw_probe PRIVATE caocao_core)
+
   add_executable(character_glyph_probe
     tests/support/character_glyph_probe.cpp)
   target_link_libraries(character_glyph_probe PRIVATE caocao_core)
