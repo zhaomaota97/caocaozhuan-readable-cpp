@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "startup-attract-loop",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "ca9a415301a0e16320d41c1010d96c1fd21214d5aad1a4b60d1d9382444d4661",
+  "vectorCount": 9,
+  "outputSha256": "71c8dd51ed6390670c2d960453f2e3e20aff17a666153f51f50dad4a5aa68413",
+  "functions": [
+    "0x0042BF8A"
+  ]
+}

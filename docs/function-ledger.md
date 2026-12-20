@@ -1928,3 +1928,14 @@ audio-control arguments. `0x0042B941` preserves the scene-result branch into
 `0x0042BF8A` followed by the unconditional mode-one runtime shutdown. Output
 SHA-256 is
 `a3b4ebcd68b3ab5567b0301862a81d71ad3579788f008fceb8b0504a85423b7b`.
+
+The startup attract loop `0x0042BF8A` and title preparation `0x0042C0A2` are
+differential-verified with thirteen native snapshots. The loop suite covers
+both dialog exits, inactive-loop exit, the start-menu input path, active-window
+publication and the title transition through preparation and presentation.
+The title suite covers the fixed menu/audio teardown order, temporary scene
+context lifetime, LOGO resource and sequence setup, startup and title drawing,
+input flushing, deadline wait, title-scene result preservation and cleanup.
+Output SHA-256 values are
+`71c8dd51ed6390670c2d960453f2e3e20aff17a666153f51f50dad4a5aa68413` and
+`09ae1d990d8d4a1a5611034c7181785a9ce152ffa6504da4164809e76a7e374c`.

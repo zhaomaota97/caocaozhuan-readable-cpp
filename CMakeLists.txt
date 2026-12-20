@@ -38,6 +38,7 @@ add_library(caocao_core
   src/native/fixed_receiver_wrappers.cpp
   src/native/startup_resource_helpers.cpp
   src/native/startup_scene_sequences.cpp
+  src/native/startup_attract_loop.cpp
   src/native/small_passthrough_wrappers.cpp
   src/native/small_forwarder_variants.cpp
   src/native/micro_wrappers.cpp
@@ -900,6 +901,30 @@ if(BUILD_TESTING)
   add_executable(startup_scene_sequences_probe
     tests/support/startup_scene_sequences_probe.cpp)
   target_link_libraries(startup_scene_sequences_probe PRIVATE caocao_core)
+
+  add_executable(startup_attract_loop_test
+    tests/startup_attract_loop_test.cpp)
+  target_link_libraries(startup_attract_loop_test PRIVATE caocao_core)
+  target_compile_definitions(startup_attract_loop_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_attract_loop
+    COMMAND startup_attract_loop_test)
+
+  add_executable(startup_attract_loop_probe
+    tests/support/startup_attract_loop_probe.cpp)
+  target_link_libraries(startup_attract_loop_probe PRIVATE caocao_core)
+
+  add_executable(startup_title_prepare_test
+    tests/startup_title_prepare_test.cpp)
+  target_link_libraries(startup_title_prepare_test PRIVATE caocao_core)
+  target_compile_definitions(startup_title_prepare_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_title_prepare
+    COMMAND startup_title_prepare_test)
+
+  add_executable(startup_title_prepare_probe
+    tests/support/startup_title_prepare_probe.cpp)
+  target_link_libraries(startup_title_prepare_probe PRIVATE caocao_core)
 
   add_executable(small_passthrough_wrappers_test
     tests/small_passthrough_wrappers_test.cpp)

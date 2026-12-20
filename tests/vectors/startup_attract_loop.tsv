@@ -1,0 +1,10 @@
+case	dialog_results	active_results	input_results	title_results	game_window
+dialog-sentinel	ffff	-	-	-	004b6a68
+inactive-after-dialog	0	0	-	-	004b6a68
+zero-dialog-input-04	0	1	04	-	004b6a68
+normal-dialog-input-20	1	1	20	-	004b6a68
+input-08-then-20	2	1,1	08,20	0	004b6a68
+input-08-inactive	2	1,0	08	-	004b6a68
+title-restart-sentinel	0,ffff	1,1	40	1	004b6a68
+title-restart-inactive	1,1	1,0	40	1	004b6a68
+title-restart-input-20	1,1	1,1	40,20	1,0	004b6a68

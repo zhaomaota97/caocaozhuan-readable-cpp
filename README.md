@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred seventy-one of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,364
+One thousand six hundred seventy-three of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,362
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -93,6 +93,16 @@ verified with eight native snapshots. They preserve thiscall receivers, the
 flag-one registry clear, the `+8` subobject pointer and the final nested return
 value. Output SHA-256 is
 `1ea3ce8fb600efdaf327a1513d185c852bd374cf7cbf87706585c63cd3e22d83`.
+
+The startup attract loop `0x0042BF8A` and title preparation `0x0042C0A2` are
+differential-verified together with thirteen native snapshots. The attract
+suite preserves frame ordering, dialog and activation exits, start-menu input
+polling, scene reset and title transition branches. The title suite preserves
+menu and audio teardown, LOGO resource loading and placement, input flushing,
+the deadline wait, title scene invocation, cleanup order and the returned scene
+result. Output SHA-256 values are
+`71c8dd51ed6390670c2d960453f2e3e20aff17a666153f51f50dad4a5aa68413` and
+`09ae1d990d8d4a1a5611034c7181785a9ce152ffa6504da4164809e76a7e374c`.
 
 The scene member lifecycle `0x004011F2` through `0x004016AB` is verified with
 thirteen snapshots. The suite checks the previous +0x294 return value, exact

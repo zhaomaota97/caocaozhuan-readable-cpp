@@ -1,0 +1,5 @@
+case	loop_reads	title_result
+no-wait-deadbeef	0	deadbeef
+one-wait-zero	1	00000000
+one-wait-one	1	00000001
+no-wait-sentinel	0	ffffffff
