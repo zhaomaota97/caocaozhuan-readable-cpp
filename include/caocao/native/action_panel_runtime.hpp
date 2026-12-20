@@ -19,6 +19,8 @@ using ActionPanelRuntimeSetCaptureEntry =
 using ActionPanelRuntimeWindowLongEntry =
     std::int32_t (__stdcall*)(void* window, int index) noexcept;
 using ActionPanelRuntimeWindowEntry = void* (__stdcall*)() noexcept;
+using ActionPanelRuntimeObjectWindowEntry =
+    void* (__stdcall*)(void* object) noexcept;
 using ActionPanelRuntimeParentEntry =
     void* (__stdcall*)(void* window) noexcept;
 using ActionPanelRuntimeSetFocusEntry =
@@ -53,6 +55,15 @@ using ActionPanelRuntimeObjectDestroyEntry =
 using ActionPanelRuntimeRangeDestroyEntry = void (__cdecl*)(
     void* base, std::uint32_t stride, std::int32_t count,
     ActionPanelRuntimeObjectDestroyEntry destroy) noexcept;
+using ActionPanelRuntimeWindowPredicateEntry =
+    std::int32_t (__stdcall*)(void* window) noexcept;
+using ActionPanelRuntimeGetClientRectEntry =
+    std::int32_t (__stdcall*)(void* window, void* rectangle) noexcept;
+using ActionPanelRuntimeLayoutEntry = void (__fastcall*)(
+    void* object, void* unused_edx, std::uint32_t first,
+    std::uint32_t second) noexcept;
+using ActionPanelRuntimeLayoutEndEntry = void (__fastcall*)(
+    void* object, void* unused_edx, std::uint32_t argument) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -84,6 +95,11 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeAttachChildEntry attach_child;
   ActionPanelRuntimeObjectDestroyEntry destroy_action_object;
   ActionPanelRuntimeRangeDestroyEntry destroy_action_objects;
+  ActionPanelRuntimeObjectWindowEntry get_secondary_window;
+  ActionPanelRuntimeWindowPredicateEntry is_window;
+  ActionPanelRuntimeGetClientRectEntry get_client_rect;
+  ActionPanelRuntimeLayoutEntry begin_suppressed_layout;
+  ActionPanelRuntimeLayoutEndEntry end_suppressed_layout;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -147,5 +163,11 @@ void __fastcall attach_action_child_at_origin_464a44(void* object, void*) noexce
 // result is non-zero, query the control count with message 0x1027.
 std::intptr_t __fastcall query_action_panel_item_count_46400e(
     void* object, void*) noexcept;
+
+// Native function 0x00464239. Query the control rectangle, apply the special
+// fixed-height or suppressed-layout branches, and update the cached height only
+// when message 0x100E returns non-zero.
+std::intptr_t __fastcall layout_action_panel_rectangle_464239(
+    void* object, void*, void* rectangle) noexcept;
 
 }  // namespace caocao::native

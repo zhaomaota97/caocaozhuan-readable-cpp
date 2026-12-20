@@ -2481,7 +2481,7 @@ python tools\run_native_action_panel_message_differential.py `
 The suite passes all 23 snapshots with output SHA-256
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-The action-panel-runtime suite verifies eleven adjacent functions as a batch.
+The action-panel-runtime suite verifies twelve adjacent functions as a batch.
 `0x00464FEF` covers ordered reset and conditional array release;
 `0x00464E1F` covers previous-item toggling and the exact three-word `0x1030`
 request; `0x00464F8E` covers availability/current-item gates, the draw request
@@ -2495,11 +2495,13 @@ resize, timer, close, command, pointer, focus and activation message classes,
 including the exact close-value range and secondary-object request; `0x004651F7`
 verifies the shared-palette then panel-draw order; `0x00464994` covers the four
 fixed action-panel objects, `0x00464A44` covers the origin-child attach gate and
-`0x0046400E` covers the conditional control-count query. Disassembly corrected two
+`0x0046400E` covers the conditional control-count query; `0x00464239` covers the
+rectangle branches, repeated secondary-window lookup and cached-height update.
+Disassembly corrected two
 Ghidra ambiguities: the
 captured-control function reads the current item through vtable `+0x10`, not by
 calling `0x00464535`, and the pointer function's `and eax,0xFFFF` is compared
-against 32-bit `-1`, so its first guard is unreachable. Fifty-six snapshots
+against 32-bit `-1`, so its first guard is unreachable. Sixty-one snapshots
 compare every state write, message field, vtable call, capture operation and
 return value. Run it with:
 
@@ -2511,5 +2513,5 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 56 snapshots with output SHA-256
-`1f140c0720cb433ad7a5472b7d000241bb4e71cece78d470b9ebe6aa9a1ae9e2`.
+The suite passes all 61 snapshots with output SHA-256
+`b75f23d799fde3000df8a982ae9f348ea19a7cd9571428cbacd12c01b29cd880`.

@@ -150,6 +150,20 @@ const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
     event("m2c:" + hex32(window.toUInt32()) + ":" +
           hex32(wparam.toUInt32()) + ":" + hex32(lparam.toUInt32()) + ":" +
           hex32(current.query_result) + "/");
+  } else if (message === 0x100e) {
+    const rectangle = lparam;
+    if (!rectangle.isNull()) {
+      rectangle.add(4).writeS32(0x10);
+      rectangle.add(8).writeS32(0x640);
+      rectangle.add(12).writeS32(0x50);
+      event("m100e:" + hex32(window.toUInt32()) + ":" +
+            hex32(wparam.toUInt32()) + ":" +
+            hex32(rectangle.readU32()) + ":" +
+            hex32(rectangle.add(4).readU32()) + ":" +
+            hex32(rectangle.add(8).readU32()) + ":" +
+            hex32(rectangle.add(12).readU32()) + ":" +
+            hex32(current.value1) + "/");
+    }
   } else {
     event("sm:" + hex32(window.toUInt32()) + ":" + hex32(message) + ":" +
           hex32(wparam.toUInt32()) + ":" + hex32(lparam.toUInt32()) + "/");
@@ -157,7 +171,8 @@ const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
   if (message === 0x102c || message === 0x1004) {
     return current.query_result | 0;
   }
-  return message === 0x1027 ? current.value0 | 0 : 0;
+  if (message === 0x1027) return current.value0 | 0;
+  return message === 0x100e ? current.value1 | 0 : 0;
 }, "int", ["pointer", "uint", "pointer", "pointer"], "stdcall");
 
 const virtual30 = new NativeCallback((object, argument) => {
@@ -259,6 +274,41 @@ const destroyActionObjects = new NativeCallback((base, stride, count,
         ":" + hex32(count >>> 0) + ":destructor/");
 }, "void", ["pointer", "uint", "int", "pointer"], "stdcall");
 
+const getSecondaryWindow = new NativeCallback(object => {
+  event("gsw:" + (object.equals(objectBase.add(0x40)) ? "secondary" :
+        hex32(object.toUInt32())) + ":" +
+        hex32(current.capture_window) + "/");
+  return ptr(current.capture_window);
+}, "pointer", ["pointer"], "thiscall");
+
+const isWindow = new NativeCallback(window => {
+  event("iw:" + hex32(window.toUInt32()) + ":" +
+        hex32(current.availability) + "/");
+  return current.availability | 0;
+}, "int", ["pointer"], "stdcall");
+
+const getClientRect = new NativeCallback((window, rectangle) => {
+  rectangle.writeS32(0x100);
+  rectangle.add(4).writeU32((current.value3 >>> 16) & 0xffff);
+  rectangle.add(8).writeS32(0x500);
+  rectangle.add(12).writeU32(current.value3 & 0xffff);
+  event("gcr:" + hex32(window.toUInt32()) + ":" +
+        hex32(rectangle.readU32()) + ":" +
+        hex32(rectangle.add(4).readU32()) + ":" +
+        hex32(rectangle.add(8).readU32()) + ":" +
+        hex32(rectangle.add(12).readU32()) + "/");
+  return 1;
+}, "int", ["pointer", "pointer"], "stdcall");
+
+const beginSuppressedLayout = new NativeCallback((object, first, second) => {
+  event("begin:" + objectLabel(object) + ":" + hex32(first) + ":" +
+        hex32(second) + "/");
+}, "void", ["pointer", "uint", "uint"], "thiscall");
+
+const endSuppressedLayout = new NativeCallback((object, argument) => {
+  event("end:" + objectLabel(object) + ":" + hex32(argument) + "/");
+}, "void", ["pointer", "uint"], "thiscall");
+
 keepAlive.push(freeBlock, panelAvailable, currentItem, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
                virtual38, virtual40);
@@ -275,10 +325,15 @@ replaceIat("GetActiveWindow", getActiveWindow);
 replaceIat("GetParent", getParent);
 replaceIat("SetFocus", setFocus);
 replaceIat("ChildWindowFromPoint", findChildAtOrigin);
+replaceIat("IsWindow", isWindow);
+replaceIat("GetClientRect", getClientRect);
 Interceptor.replace(address(0x0040b540), applyPalette);
 Interceptor.replace(address(0x004649af), drawPanel);
 Interceptor.replace(address(0x0046280a), attachChild);
 Interceptor.replace(address(0x004814e0), destroyActionObjects);
+Interceptor.replace(address(0x00463d83), beginSuppressedLayout);
+Interceptor.replace(address(0x00463dfa), endSuppressedLayout);
+Interceptor.replace(address(0x0044f7b0), getSecondaryWindow);
 
 const resetState = new NativeFunction(
     address(0x00464fef), "void", ["pointer"], "thiscall");
@@ -305,9 +360,12 @@ const attachChildAtOrigin = new NativeFunction(
     address(0x00464a44), "void", ["pointer"], "thiscall");
 const queryItemCount = new NativeFunction(
     address(0x0046400e), "int", ["pointer"], "thiscall");
+const layoutRectangle = new NativeFunction(
+    address(0x00464239), "int", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
-               destroyFixedObjects, attachChildAtOrigin, queryItemCount);
+               destroyFixedObjects, attachChildAtOrigin, queryItemCount,
+               layoutRectangle);
 
 const rows = vectors.map(vector => {
   current = vector;
@@ -319,6 +377,11 @@ const rows = vectors.map(vector => {
   values.add(4).writeU32(vector.value1);
   values.add(8).writeU32(vector.value2);
   values.add(12).writeU32(vector.value3);
+  const rectangle = Memory.alloc(16);
+  rectangle.writeU32(0xaaaaaaaa);
+  rectangle.add(4).writeU32(0xbbbbbbbb);
+  rectangle.add(8).writeU32(0xcccccccc);
+  rectangle.add(12).writeU32(0xdddddddd);
   objectBase = object;
   arrayBase = values;
   object.add(0x0c).writeU32(0x1000);
@@ -328,6 +391,9 @@ const rows = vectors.map(vector => {
   object.add(0x1c).writeU32(vector.previous_item);
   object.add(0x20).writeU32(vector.function === 0x004652b9 ?
                                 vector.value3 : 0x99);
+  if (vector.function === 0x00464239) {
+    object.add(0x4c).writeU32(vector.value2);
+  }
 
   const vtable = Memory.alloc(0x54);
   vtable.writeByteArray(new Array(0x54).fill(0));
@@ -377,6 +443,12 @@ const rows = vectors.map(vector => {
       attachChildAtOrigin(object);
     } else if (vector.function === 0x0046400e) {
       result = queryItemCount(object);
+    } else if (vector.function === 0x00464239) {
+      result = layoutRectangle(object, rectangle);
+      event("rect:" + hex32(rectangle.readU32()) + ":" +
+            hex32(rectangle.add(4).readU32()) + ":" +
+            hex32(rectangle.add(8).readU32()) + ":" +
+            hex32(rectangle.add(12).readU32()) + "/");
     } else {
       throw new Error("unknown runtime function");
     }
@@ -421,7 +493,7 @@ def run_native(vectors, executable, working_directory):
       name: find_import_iat(executable, name)
       for name in ("SendMessageA", "GetCapture", "ReleaseCapture", "SetCapture",
                    "GetWindowLongA", "GetActiveWindow", "GetParent", "SetFocus",
-                   "ChildWindowFromPoint")
+                   "ChildWindowFromPoint", "IsWindow", "GetClientRect")
   }
   source = (FRIDA_SOURCE
             .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
@@ -498,7 +570,7 @@ def main():
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
                     "0x004651F7", "0x00464994", "0x00464A44",
-                    "0x0046400E"],
+                    "0x0046400E", "0x00464239"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

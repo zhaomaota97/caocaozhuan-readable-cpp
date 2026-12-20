@@ -199,6 +199,20 @@ std::intptr_t __stdcall send_message(
               hex32(static_cast<std::uint32_t>(wparam)) + ":" +
               hex32(static_cast<std::uint32_t>(lparam)) + ":" +
               hex32(current->query_result) + "/";
+  } else if (message == 0x100eU) {
+    auto* const rectangle = reinterpret_cast<std::int32_t*>(lparam);
+    if (rectangle != nullptr) {
+      rectangle[1] = 0x10;
+      rectangle[2] = 0x640;
+      rectangle[3] = 0x50;
+      events += "m100e:" + hex32(pointer_value(window)) + ":" +
+                hex32(static_cast<std::uint32_t>(wparam)) + ":" +
+                hex32(static_cast<std::uint32_t>(rectangle[0])) + ":" +
+                hex32(static_cast<std::uint32_t>(rectangle[1])) + ":" +
+                hex32(static_cast<std::uint32_t>(rectangle[2])) + ":" +
+                hex32(static_cast<std::uint32_t>(rectangle[3])) + ":" +
+                hex32(current->values[1]) + "/";
+    }
   } else {
     events += "sm:" + hex32(pointer_value(window)) + ":" +
               hex32(message) + ":" +
@@ -208,7 +222,8 @@ std::intptr_t __stdcall send_message(
   if (message == 0x102cU || message == 0x1004U) {
     return current->query_result;
   }
-  return message == 0x1027U ? current->values[0] : 0;
+  if (message == 0x1027U) return current->values[0];
+  return message == 0x100eU ? current->values[1] : 0;
 }
 
 std::uint32_t virtual_20(void* object, std::uint32_t argument) noexcept {
@@ -326,6 +341,48 @@ void __cdecl destroy_action_objects(
   (void)destroy;
 }
 
+void* __stdcall get_secondary_window(void* object) noexcept {
+  const auto value = current->capture_window;
+  events += std::string("gsw:secondary:") + hex32(value) + "/";
+  (void)object;
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
+}
+
+std::int32_t __stdcall is_window(void* window) noexcept {
+  events += "iw:" + hex32(pointer_value(window)) + ":" +
+            hex32(current->availability) + "/";
+  return static_cast<std::int32_t>(current->availability);
+}
+
+std::int32_t __stdcall get_client_rect(
+    void* window, void* rectangle) noexcept {
+  auto* const rect = static_cast<std::int32_t*>(rectangle);
+  rect[0] = 0x100;
+  rect[1] = static_cast<std::int32_t>(current->values[3] >> 16U);
+  rect[2] = 0x500;
+  rect[3] = static_cast<std::int32_t>(current->values[3] & 0xffffU);
+  events += "gcr:" + hex32(pointer_value(window)) + ":" +
+            hex32(static_cast<std::uint32_t>(rect[0])) + ":" +
+            hex32(static_cast<std::uint32_t>(rect[1])) + ":" +
+            hex32(static_cast<std::uint32_t>(rect[2])) + ":" +
+            hex32(static_cast<std::uint32_t>(rect[3])) + "/";
+  return 1;
+}
+
+void __fastcall begin_suppressed_layout(
+    void* object, void*, std::uint32_t first, std::uint32_t second) noexcept {
+  events += std::string("begin:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(first) + ":" + hex32(second) + "/";
+}
+
+void __fastcall end_suppressed_layout(
+    void* object, void*, std::uint32_t argument) noexcept {
+  events += std::string("end:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(argument) + "/";
+}
+
 void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
@@ -357,12 +414,22 @@ void install_hooks() noexcept {
   hooks.attach_child = &attach_child;
   hooks.destroy_action_object = &destroy_action_object;
   hooks.destroy_action_objects = &destroy_action_objects;
+  hooks.get_secondary_window = &get_secondary_window;
+  hooks.is_window = &is_window;
+  hooks.get_client_rect = &get_client_rect;
+  hooks.begin_suppressed_layout = &begin_suppressed_layout;
+  hooks.end_suppressed_layout = &end_suppressed_layout;
 }
 
 std::string run(const Vector& vector) {
   current = const_cast<Vector*>(&vector);
   events.clear();
   std::array<std::uint8_t, 0x60> object{};
+  std::array<std::int32_t, 4> rectangle = {
+      static_cast<std::int32_t>(0xaaaaaaaaU),
+      static_cast<std::int32_t>(0xbbbbbbbbU),
+      static_cast<std::int32_t>(0xccccccccU),
+      static_cast<std::int32_t>(0xddddddddU)};
   std::array<std::uint32_t, 4> values = vector.values;
   object_base = object.data();
   array_base = reinterpret_cast<std::uint8_t*>(values.data());
@@ -377,6 +444,9 @@ std::string run(const Vector& vector) {
   store(object.data(), 0x20U,
         vector.function == 0x004652b9U ? vector.values[3]
                                         : static_cast<std::uint32_t>(0x99U));
+  if (vector.function == 0x00464239U) {
+    store(object.data(), 0x4cU, vector.values[2]);
+  }
 
   std::uint32_t result = 0;
   if (vector.function == 0x00464fefU) {
@@ -422,6 +492,14 @@ std::string run(const Vector& vector) {
     result = static_cast<std::uint32_t>(
         caocao::native::query_action_panel_item_count_46400e(
             object.data(), nullptr));
+  } else if (vector.function == 0x00464239U) {
+    result = static_cast<std::uint32_t>(
+        caocao::native::layout_action_panel_rectangle_464239(
+            object.data(), nullptr, rectangle.data()));
+    events += "rect:" + hex32(static_cast<std::uint32_t>(rectangle[0])) +
+              ":" + hex32(static_cast<std::uint32_t>(rectangle[1])) + ":" +
+              hex32(static_cast<std::uint32_t>(rectangle[2])) + ":" +
+              hex32(static_cast<std::uint32_t>(rectangle[3])) + "/";
   } else {
     return "bad-function";
   }

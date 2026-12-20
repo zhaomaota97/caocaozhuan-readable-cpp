@@ -22,6 +22,8 @@ constexpr std::size_t kArrayLengthOffset = 0x14U;
 constexpr std::size_t kArrayPointerOffset = 0x18U;
 constexpr std::size_t kPreviousItemOffset = 0x1cU;
 constexpr std::size_t kCaptureDepthOffset = 0x20U;
+constexpr std::size_t kSecondaryWindowOffset = 0x48U;
+constexpr std::size_t kCachedHeightOffset = 0x4cU;
 
 template <typename T>
 T read_field(const void* object, std::size_t offset) noexcept {
@@ -199,6 +201,35 @@ void __cdecl default_destroy_action_objects(
       reinterpret_cast<ObjectDestructor>(destroy));
 }
 
+void* __stdcall default_get_secondary_window(void* object) noexcept {
+  return field_pointer(object, kSecondaryWindowOffset);
+}
+
+std::int32_t __stdcall default_is_window(void* window) noexcept {
+  return ::IsWindow(static_cast<HWND>(window));
+}
+
+std::int32_t __stdcall default_get_client_rect(
+    void* window, void* rectangle) noexcept {
+  return ::GetClientRect(static_cast<HWND>(window),
+                         static_cast<RECT*>(rectangle));
+}
+
+void __fastcall default_begin_suppressed_layout(
+    void* object, void*, std::uint32_t first, std::uint32_t second) noexcept {
+  using Entry = void (__fastcall*)(void*, void*, std::uint32_t,
+                                  std::uint32_t) noexcept;
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463D83U))(
+      object, nullptr, first, second);
+}
+
+void __fastcall default_end_suppressed_layout(
+    void* object, void*, std::uint32_t argument) noexcept {
+  using Entry = void (__fastcall*)(void*, void*, std::uint32_t) noexcept;
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463DFAU))(
+      object, nullptr, argument);
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -229,6 +260,11 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_attach_child,
     &default_destroy_action_object,
     &default_destroy_action_objects,
+    &default_get_secondary_window,
+    &default_is_window,
+    &default_get_client_rect,
+    &default_begin_suppressed_layout,
+    &default_end_suppressed_layout,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -497,6 +533,59 @@ std::intptr_t __fastcall query_action_panel_item_count_46400e(
   void* const control = field_pointer(object, kControlWindowOffset);
   if (hooks.send_message(control, 0x1004U, 0, 0) == 0) return 0;
   return hooks.send_message(control, 0x1027U, 0, 0);
+}
+
+std::intptr_t __fastcall layout_action_panel_rectangle_464239(
+    void* object, void*, void* rectangle) noexcept {
+  auto& hooks = dependencies;
+  void* const control = field_pointer(object, kControlWindowOffset);
+  const auto first_result = hooks.send_message(control, 0x1004U, 0, 0);
+  std::uint32_t count = 0;
+
+  if (first_result == 0) {
+    const auto height =
+        read_field<std::int32_t>(object, kCachedHeightOffset);
+    if (height > 0) {
+      void* const secondary = hooks.get_secondary_window(object);
+      if (hooks.is_window(secondary) == 0) {
+        (void)hooks.get_client_rect(hooks.get_secondary_window(object),
+                                    rectangle);
+        write_field<std::int32_t>(
+            rectangle, 0x0cU,
+            read_field<std::int32_t>(rectangle, 0x04U));
+      } else {
+        (void)hooks.get_client_rect(secondary, rectangle);
+        write_field<std::int32_t>(
+            rectangle, 0x04U,
+            read_field<std::int32_t>(rectangle, 0x0cU));
+      }
+      write_field<std::int32_t>(
+          rectangle, 0x0cU,
+          read_field<std::int32_t>(rectangle, 0x0cU) + height);
+      return 1;
+    }
+    hooks.begin_suppressed_layout(object, nullptr, 0U, 0U);
+  } else {
+    count = static_cast<std::uint32_t>(
+        query_action_panel_item_count_46400e(object, nullptr));
+  }
+
+  if (rectangle != nullptr) {
+    write_field<std::int32_t>(rectangle, 0U, 0);
+  }
+  const auto result = hooks.send_message(
+      control, 0x100eU, static_cast<std::uintptr_t>(count),
+      reinterpret_cast<std::intptr_t>(rectangle));
+  if (result != 0 && rectangle != nullptr) {
+    write_field<std::int32_t>(
+        object, kCachedHeightOffset,
+        read_field<std::int32_t>(rectangle, 0x0cU) -
+            read_field<std::int32_t>(rectangle, 0x04U));
+  }
+  if (first_result == 0) {
+    hooks.end_suppressed_layout(object, nullptr, 0U);
+  }
+  return result;
 }
 
 }  // namespace caocao::native
