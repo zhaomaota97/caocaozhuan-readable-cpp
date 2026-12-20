@@ -2081,6 +2081,7 @@ layout-475810	0x00475810												0x004B68C8	0x32
 layout-475750	0x00475750												0x004B68C8	0x0064																																							
 layout-475770	0x00475770												0x004B68C8	0x0066																																							
 text-layout-43e410	0x0043E410												0x004B68C8	0x3C																																							
+text-composite-43e340	0x0043E340	0	0	0	0	0	0	0	0	0	0	0	0x004B68C8	0x3C
 text-layout-473030	0x00473030												0x004B68C8	0x46																																							
 nested-band-not-three-40c72a-0	0x0040C72A									1	0x00000011	0xAABBCC00																																									
 nested-band-not-three-40c72a-3	0x0040C72A									1	0x00000011	0xAABBCC3F																																									

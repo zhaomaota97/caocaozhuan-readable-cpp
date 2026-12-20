@@ -53,6 +53,13 @@ const unitActionCases = [
   [0x0200, 0x17, 0x00], [0xFFFF, 0x34, 0x00],
   [0xFF04, 0x2B, 0x02],
 ];
+const recordActionCases = [
+  [0x000, 0x0FFF, 0x03, 0x00], [0x000, 0x0FFF, 0x03, 0x02],
+  [0x000, 0x0FFF, 0x03, 0x03], [0x000, 0x0FFF, 0x03, 0xFF],
+  [0x001, 0x0FFF, 0x0D, 0x02], [0x002, 0x0FFF, 0x33, 0x02],
+  [0x003, 0x0065, 0x00, 0x02], [0x004, 0x0095, 0x00, 0x00],
+  [0x005, 0x00A2, 0x00, 0x02], [0x1FF, 0x0FFF, 0x34, 0x02],
+];
 const tintInput = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
                    15, 16, 255];
 const tintBlock = Memory.alloc(18);
@@ -407,6 +414,8 @@ const closeHandle = new NativeFunction(
     address(0x4192C5), 'uint', ['pointer'], 'thiscall');
 const unitActionCode = new NativeFunction(
     address(0x406947), 'uint', ['pointer'], 'thiscall');
+const recordActionCode = new NativeFunction(
+    address(0x43FC48), 'uint', ['pointer', 'uint'], 'thiscall');
 const tintSessionImage = new NativeFunction(
     address(0x430480), 'void', ['pointer', 'int', 'int', 'uint8'], 'mscdecl');
 const initializeSessionImages = new NativeFunction(
@@ -429,7 +438,8 @@ const comparatorFunctions = [
 keepAlive.push(construct, initializeRender, clearImages, destroySession,
                sortSessionBytes, orderSession, refreshSession,
                actionIconCode, destroyHandle, releaseHandle, closeHandle,
-               unitActionCode, tintSessionImage, initializeSessionImages,
+               unitActionCode, recordActionCode, tintSessionImage,
+               initializeSessionImages,
                ...comparatorFunctions);
 
 function renderSnapshot() {
@@ -569,6 +579,27 @@ function unitActionSnapshot(actionCase) {
   return 'name=unit-action-' + word.toString(16).padStart(4, '0') + '-' +
       type.toString(16).padStart(2, '0') + '-' +
       actionByte.toString(16).padStart(2, '0') + ' result=' + hex8(result);
+}
+
+function recordActionSnapshot(actionCase) {
+  const recordIndex = actionCase[0] >>> 0;
+  const word = actionCase[1] & 0xFFFF;
+  const type = actionCase[2] & 0xFF;
+  const adjustment = actionCase[3] & 0xFF;
+  const record = address(0x4A1B68 + recordIndex * 0x48);
+  fill(record, 0x48);
+  record.writeU16(word);
+  record.add(0x2B).writeU8(type);
+  const block = Memory.alloc(8);
+  fill(block, 8);
+  block.writeU32(recordIndex);
+  block.add(5).writeU8(adjustment);
+  const result = recordActionCode(block, 0) & 0xFF;
+  return "name=record-action-" +
+      recordIndex.toString(16).padStart(3, '0') + '-' +
+      word.toString(16).padStart(4, '0') + '-' +
+      type.toString(16).padStart(2, '0') + '-' +
+      adjustment.toString(16).padStart(2, '0') + ' result=' + hex8(result);
 }
 
 function prepareColorTables() {
@@ -731,7 +762,8 @@ Interceptor.attach(address(0x483BC0), {
         handleSnapshot('destroy-success', destroyHandle, 0x12345678, 1),
         handleSnapshot('release-success-high', releaseHandle, 0xFFFFFFFF, 1),
         handleSnapshot('close-success', closeHandle, 0x01020304, 1),
-      ]).concat(unitActionCases.map(unitActionSnapshot)).concat([
+      ]).concat(unitActionCases.map(unitActionSnapshot))
+        .concat(recordActionCases.map(recordActionSnapshot)).concat([
         tintSnapshot('tint-5x3-shade6', tintInput, 5, 3, 6),
         tintSnapshot('tint-3x2-shade32', tintInput, 3, 2, 0x20),
         tintSnapshot('tint-6x3-shadeff', tintInput, 6, 3, 0xFF),
@@ -878,7 +910,7 @@ def main():
             '0x0045DD81', '0x0045DDD0', '0x0045DE14', '0x0045DE58',
             '0x00407872', '0x0045F7D0', '0x00406A75', '0x004032D0',
             '0x00418F49', '0x004192C5',
-            '0x00406947', '0x00430480', '0x0045C119',
+            '0x00406947', '0x0043FC48', '0x00430480', '0x0045C119',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} dialog constructor snapshots match')

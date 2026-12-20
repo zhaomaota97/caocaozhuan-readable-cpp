@@ -73,6 +73,8 @@ std::int8_t __cdecl action_icon_code_406a75(
     std::uint32_t action_index) noexcept;
 std::uint8_t __fastcall unit_action_icon_406947(
     const void* unit, void*) noexcept;
+std::uint8_t __fastcall record_action_icon_43fc48(
+    const std::uint32_t* record, void*, std::uint32_t ignored) noexcept;
 void __cdecl tint_session_image_430480(
     std::uint8_t* pixels, int width, int height,
     std::uint8_t shade) noexcept;

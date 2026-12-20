@@ -478,6 +478,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(initialize_text_window_base_40df70(self)), self)};
     case 0x0043E410: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_text_layout_object_43e410(self)), self)};
+    case 0x0043E340: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_text_composite_43e340(self)), self)};
     case 0x00472940: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_text_layout_object_472940(self)), self)};
     case 0x00472B40: return {address, kPtrOffset, pointer_delta(

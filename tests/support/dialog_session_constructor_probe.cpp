@@ -2,6 +2,7 @@
 
 #include <caocao/native/session_initialization.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstring>
 #include <iomanip>
@@ -51,6 +52,26 @@ constexpr std::array<UnitActionCase, 25> unit_action_cases = {{
     {0x0065U, 0x00U, 0xffU}, {0x00a5U, 0x00U, 0x00U},
     {0x0200U, 0x17U, 0x00U}, {0xffffU, 0x34U, 0x00U},
     {0xff04U, 0x2bU, 0x02U},
+}};
+
+struct RecordActionCase {
+  std::uint32_t record_index;
+  std::uint16_t word;
+  std::uint8_t type;
+  std::uint8_t adjustment;
+};
+
+constexpr std::array<RecordActionCase, 10> record_action_cases = {{
+    {0U, 0x0fffU, 0x03U, 0x00U},
+    {0U, 0x0fffU, 0x03U, 0x02U},
+    {0U, 0x0fffU, 0x03U, 0x03U},
+    {0U, 0x0fffU, 0x03U, 0xffU},
+    {1U, 0x0fffU, 0x0dU, 0x02U},
+    {2U, 0x0fffU, 0x33U, 0x02U},
+    {3U, 0x0065U, 0x00U, 0x02U},
+    {4U, 0x0095U, 0x00U, 0x00U},
+    {5U, 0x00a2U, 0x00U, 0x02U},
+    {0x1ffU, 0x0fffU, 0x34U, 0x02U},
 }};
 
 struct SessionImageCase {
@@ -150,6 +171,29 @@ std::string unit_action_snapshot(const UnitActionCase& action_case) {
          << " result="
          << caocao::test_support::dialog_constructor_hex8(result);
   return output.str();
+}
+
+std::string record_action_snapshot(const RecordActionCase& c) {
+  std::array<std::uint8_t, 8> object{};
+  object.fill(0xa5U);
+  const auto offset = c.record_index * 0x48U;
+  std::fill_n(action_icon_records.begin() + offset, 0x48U, 0U);
+  action_icon_records[offset] = static_cast<std::uint8_t>(c.word);
+  action_icon_records[offset + 1U] =
+      static_cast<std::uint8_t>(c.word >> 8U);
+  action_icon_records[offset + 0x2bU] = c.type;
+  std::memcpy(object.data(), &c.record_index, sizeof(c.record_index));
+  object[5U] = c.adjustment;
+  const auto result = caocao::native::record_action_icon_43fc48(
+      reinterpret_cast<const std::uint32_t*>(object.data()), nullptr, 0U);
+  std::ostringstream out;
+  out << "name=record-action-" << std::hex << std::setfill('0');
+  out << std::setw(3) << c.record_index << '-' << std::setw(4) << c.word;
+  out << '-' << std::setw(2) << static_cast<std::uint32_t>(c.type);
+  out << '-' << std::setw(2) << static_cast<std::uint32_t>(c.adjustment);
+  out << " result=";
+  out << caocao::test_support::dialog_constructor_hex8(result);
+  return out.str();
 }
 
 void prepare_color_tables() {
@@ -591,6 +635,9 @@ int main(int argc, char** argv) {
             << '\n';
   for (const auto& action_case : unit_action_cases) {
     std::cout << unit_action_snapshot(action_case) << '\n';
+  }
+  for (const auto& action_case : record_action_cases) {
+    std::cout << record_action_snapshot(action_case) << '\n';
   }
   constexpr std::array<std::uint8_t, 18> tint_input = {
       0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U,

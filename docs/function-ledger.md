@@ -122,6 +122,7 @@
 | `0x0045C01B` | Release the four global-memory image holders at offsets `0x38`, `0x4C`, `0x60` and `0x74` in native order | `clear_command_images_45c01b` | `differential-verified` |
 | `0x0045F680` | Clear the four command-image holders and free the session object only when flag bit zero is set, returning the original object | `destroy_game_session_45f680` | `differential-verified` |
 | `0x00406947` | Resolve a unit action icon from its low 12-bit action index and fall back to the exact 53-entry type table or `0x45` | `unit_action_icon_406947` | `differential-verified` |
+| `0x0043FC48` | Select the action record by the receiver's first dword, resolve its icon, then apply the native low-icon or high-icon image-index adjustment with a byte return | `record_action_icon_43fc48` | `differential-verified` |
 | `0x00430480` | Subtract the native shade from every nonzero indexed pixel and remap it through the 4096-byte RGB table | `tint_session_image_430480` | `differential-verified` |
 | `0x0045C119` | Load and optionally tint movement images, initialize the session ordering tables, action markers and the 512-entry unit-word table | `initialize_session_images_45c119` | `differential-verified` |
 | `0x0045D350` | Map a selected session item to its seven-column grid X coordinate with native unsigned modulo semantics | `session_item_column_45d350` | `differential-verified` |
@@ -405,6 +406,7 @@
 | `0x00463BAD` | Construct main/subobjects and initialize native layout fields | `initialize_native_layout_object_463bad` | `differential-verified` |
 | `0x0040E250` | Install the text-layout vtable and paired default fields | `initialize_text_layout_object_40e250` | `differential-verified` |
 | `0x0040E210` | Run the text-layout constructor and install the text-base vtable | `initialize_text_base_object_40e210` | `differential-verified` |
+| `0x0043E340` | Construct the text composite, initialize the `+0x24` text-layout subobject and install vtable `0x00486710` | `initialize_text_composite_43e340` | `differential-verified` |
 | `0x0046F9BA` | Update the floating-window object and place it from cursor and desktop metrics | `place_floating_window` | `differential-verified` |
 | `0x0041F707` | Query MCI status for item 4 when a device is present and report stopped for status `0x20E` or `0x211` | `mci_playback_state_41f707` | `differential-verified` |
 | `0x0041F76B` | Pause MCI playback with command `0x809` when a device is present | `pause_mci_playback_41f76b` | `differential-verified` |
@@ -1406,9 +1408,9 @@ post-call record state. The three action-stat call sites are replaced only for t
 comparator test because their original functions are already independently
 differential-verified.
 
-The session-image extension verifies `0x00406947`, `0x00430480` and
-`0x0045C119`. Twenty-five unit-action cases cover direct action mappings,
-fallback table entries and the `0x35` type boundary. Five tint rows cover
+The session-image extension verifies `0x00406947`, `0x0043FC48`, `0x00430480`
+and `0x0045C119`. Twenty-five unit-action cases cover action mappings and fallback boundaries;
+ten record-action rows cover both image-index branches and the byte adjustment clamp. Five tint rows cover
 shade clipping, zero pixels and empty dimensions. Five complete session rows
 compare image-decode indices, ordered callback traces, copied and tinted image
 buffers, object state after pointer normalization, mode changes and the exact
@@ -1434,3 +1436,8 @@ outside its explicit word and dword writes. The forward, reverse and cleanup
 helpers compare exact callback offsets and complete output buffers. The fixed
 initializer and destroyer separately compare the `0x2000`-byte record region,
 the sentinel object at index `0x80`, and the registered callback address.
+
+The composite-constructor extension verifies `0x0043E340` with one complete
+object snapshot. It compares the inherited text-composite initialization, the
+`+0x24` text-layout subobject, the final `0x00486710` vtable and the native live
+object counter. The trivial-call suite now contains 2,301 snapshots.

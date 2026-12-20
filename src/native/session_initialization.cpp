@@ -253,6 +253,20 @@ std::uint8_t __fastcall unit_action_icon_406947(
   return type < fallback_icons.size() ? fallback_icons[type] : 0x45U;
 }
 
+std::uint8_t __fastcall record_action_icon_43fc48(
+    const std::uint32_t* record, void*, std::uint32_t) noexcept {
+  const auto selected = static_cast<const std::uint8_t*>(
+      current_dependencies.select_action_record(record[0]));
+  const auto icon = unit_action_icon_406947(selected, nullptr);
+  if (icon >= 0x22U) return static_cast<std::uint8_t>(icon + 0x44U);
+
+  const auto adjustment =
+      reinterpret_cast<const std::uint8_t*>(record)[5];
+  const auto bounded_adjustment =
+      static_cast<std::uint8_t>(adjustment <= 2U ? adjustment : 2U);
+  return static_cast<std::uint8_t>(icon * 3U + bounded_adjustment);
+}
+
 void __cdecl tint_session_image_430480(
     std::uint8_t* pixels, int width, int height,
     std::uint8_t shade) noexcept {

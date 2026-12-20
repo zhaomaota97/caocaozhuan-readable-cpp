@@ -28,6 +28,7 @@ void* initialize_layout_object_475750(void* object) noexcept;
 void* initialize_layout_object_475770(void* object) noexcept;
 void* initialize_layout_object_475810(void* object) noexcept;
 void* initialize_text_layout_object_43e410(void* object) noexcept;
+void* initialize_text_composite_43e340(void* object) noexcept;
 void* initialize_text_layout_object_473030(void* object) noexcept;
 
 void set_differential_native_object_value(std::uint32_t address,

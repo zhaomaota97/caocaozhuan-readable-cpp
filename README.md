@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand two hundred twenty-five of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,810
+One thousand two hundred forty-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,788
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -166,11 +166,11 @@ destination extents, exact background/foreground ordering, draw flags, mask
 flags, and the native early-return behavior that leaves the list undisposed
 when either repaired handle remains null.
 
-The session-image initialization suite adds three differential-verified
-functions: unit action-icon selection `0x00406947`, shaded palette remapping
-`0x00430480`, and `0x0045C119`, which loads the native movement image set,
+The session-image initialization suite adds four differential-verified
+functions: unit action-icon selection `0x00406947`, indexed record-image mapping
+`0x0043FC48`, shaded palette remapping `0x00430480`, and `0x0045C119`, which loads the native movement image set,
 tints the drawable prefix, initializes ordering tables, action markers and the
-512-entry unit-word table. The extended constructor suite now compares 113
+512-entry unit-word table. The extended constructor suite now compares 123
 native snapshots.
 
 The session-dialog-layout suite adds four differential-verified functions that
@@ -615,6 +615,11 @@ mode-three flag clear, the complete `0x00486628` control-window constructor,
 five- and seven-argument constructor forwarding, and the two offset identity
 calls with the final `0x0000FFFF` dword store. The suite now contains 2,300
 differential snapshots.
+
+The composite-constructor follow-up adds `0x0043E340` with one full-object
+native snapshot. It verifies the existing text-composite initialization, the
+second text-layout subobject at offset `0x24`, vtable `0x00486710` and the live
+object counter. The suite now contains 2,301 differential snapshots.
 
 `0x00413EE2` adds two low- and high-depth snapshots for the native palette
 cleanup wrapper. It verifies the release-first order, the mode-one fade call and

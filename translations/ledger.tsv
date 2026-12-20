@@ -38,6 +38,7 @@ address	state	source	behaviour
 0x0040DDAF	differential-verified	src/native/game_record.cpp	Decode a ten-byte name and fixed body fields into a zero-terminated object record
 0x0040DF70	differential-verified	src/native/native_object.cpp	Construct the text-window base object and install its vtable at offset zero
 0x0043E410	differential-verified	src/native/native_object.cpp	Construct the text-layout object, replace its vtable and clear the field at 0x50
+0x0043E340	differential-verified	src/native/native_object.cpp	Construct the text composite, initialize its 0x24-offset text-layout subobject and install vtable 0x00486710
 0x00472940	differential-verified	src/native/native_object.cpp	Construct the text-layout object and replace its vtable at offset zero
 0x00472B40	differential-verified	src/native/native_object.cpp	Construct the native layout object and replace its vtable at offset zero
 0x00472ED0	differential-verified	src/native/native_object.cpp	Construct the text composite object and replace its vtable at offset zero
@@ -370,6 +371,7 @@ address	state	source	behaviour
 0x00409C11	differential-verified	src/native/scalar_fields.cpp	Return the wrapped absolute value of the nested signed 32-bit field at offset 0x08
 0x0042697E	differential-verified	src/native/scalar_fields.cpp	Round a 32-bit value up to the next positive divisor multiple with x86 wraparound
 0x0043FC1A	differential-verified	src/native/scalar_fields.cpp	Return object byte 0x05 only when it is at most three, otherwise return zero
+0x0043FC48	differential-verified	src/native/session_initialization.cpp	Resolve the indexed action record icon, multiply icons below 0x22 by three plus the clamped object-byte adjustment, or add 0x44 to higher icons
 0x0044171E	differential-verified	src/native/scalar_fields.cpp	Classify low argument bytes 0x27 through 0x39 as three and all others as two
 0x0044A842	differential-verified	src/native/window_placement.cpp	Copy rectangle left, right, top and bottom into pane fields 0x50C, 0x514, 0x510 and 0x518
 0x0045C0EE	differential-verified	src/native/scalar_fields.cpp	Return one when unsigned field 0x108 reaches floor of twice field 0x10C divided by three
