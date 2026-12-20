@@ -258,6 +258,7 @@
 | `0x0043BC4B` | Resolve the target unit from its action record, combine chance-scaled attack and defense bands, apply source-class and target-class multipliers, marker `0x3D` and source-selected marker `0x2D`, optional probability and jitter, then repeat the target-capacity read when clamping | `combat_score_43bc4b` | `differential-verified` |
 | `0x0047C0E9` | Hide the auxiliary window and show the secondary window while sending the native close command to the popup window when each is visible | `hide_auxiliary_windows_47c0e9` | `differential-verified` |
 | `0x0047257E` | Invalidate and update the supplied window, then repeat in order for fixed windows `0x004B6014`, `0x004B6018` and `0x004B5FDC` only when it is the game window | `repaint_window_47257e` | `differential-verified` |
+| `0x0047252B` | Reparent fixed child window `0x004B6020` to the caller, select surface `0x15` and mode `7`, plot pixel `(0,0)`, reparent the child to the game window and select surface zero | `reparent_child_window_47252b` | `differential-verified` |
 | `0x0047C156` | Test the converted cursor against the main window and visible popup or secondary window using inclusive native rectangle bounds | `cursor_inside_game_windows_47c156` | `differential-verified` |
 | `0x0047E698` | Normalize a character to its low 16-bit high-byte and low-byte pair and dispatch it to the glyph bitmap builder | `dispatch_double_byte_glyph_47e698` | `differential-verified` |
 | `0x0047E6B9` | Render a two-byte glyph through the native main DC, extract its 16-row mono bitmap and copy the metric-selected words into the caller buffer | `build_double_byte_glyph_47e6b9` | `differential-verified` |
@@ -1272,14 +1273,16 @@ and the ordered selected-surface and game-window resize calls. Boundary cases
 cover first, middle and sixteenth slots, negative dimensions and the exact
 `0 -> 0x8000`, non-zero `-> 1` window-flag conversion.
 
-The window-state suite passes nine native differential vectors for
-`0x0047C0E9` and `0x0047257E`. It replaces the visibility, show, send,
-invalidate and update APIs with ordered callbacks and verifies every visibility
-gate, all hidden and visible combinations, both hide calls and the popup
-command `WM_COMMAND 0x0111`, identifier `0x9CBD`, parameter zero. It also
-verifies the repaint routine's direct branch, game-window order across
+The window-state suite passes eleven native differential vectors for
+`0x0047C0E9`, `0x0047257E` and `0x0047252B`. It replaces the visibility, show,
+send, invalidate, update and parent APIs with ordered callbacks and verifies
+every visibility gate, all hidden and visible combinations, both hide calls and
+the popup command `WM_COMMAND 0x0111`, identifier `0x9CBD`, parameter zero. It
+also verifies the repaint routine's direct branch, game-window order across
 `0x004B6014`, `0x004B6018` and `0x004B5FDC`, null-handle calls and ignored
-high-bit update return.
+high-bit update return. The reparent row verifies the exact parent/child pairs,
+surface `0x15`, mode `7`, pixel `(0,0)`, restoration to the game window and
+selection of surface zero, including a null child handle.
 
 The cursor-position suite passes four native differential vectors for
 `0x4261DD`. It compares the returned tracker offset, both returned coordinates,

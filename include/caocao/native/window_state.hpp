@@ -30,6 +30,12 @@ using GetWindowRectangleEntry = std::int32_t(__stdcall*)(
     void* window, void* rectangle) noexcept;
 using InvalidateRectEntry = std::int32_t(__stdcall*)(
     void* window, const void* rectangle, std::int32_t erase) noexcept;
+using ReparentSetParentEntry = void*(__stdcall*)(
+    void* child, void* parent) noexcept;
+using ReparentSurfaceEntry = void(__cdecl*)(std::int32_t value) noexcept;
+using ReparentSurfaceModeEntry = void(__cdecl*)(std::uint32_t value) noexcept;
+using ReparentPixelEntry = void(__cdecl*)(
+    std::int32_t x, std::int32_t y) noexcept;
 
 struct NativeWindowPoint {
   std::int32_t x;
@@ -54,6 +60,13 @@ struct AuxiliaryWindowSnapshot {
 
 struct CursorTrackerSnapshot {
   std::array<std::uint8_t, 0x28> bytes_497fb0;
+};
+
+struct WindowReparentDependencies {
+  ReparentSetParentEntry set_parent;
+  ReparentSurfaceEntry select_surface;
+  ReparentSurfaceModeEntry set_surface_mode;
+  ReparentPixelEntry plot_pixel;
 };
 
 void set_is_window_visible_entry(IsWindowVisibleEntry entry) noexcept;
@@ -90,6 +103,8 @@ void set_get_window_rectangle_entry(GetWindowRectangleEntry entry) noexcept;
 GetWindowRectangleEntry get_get_window_rectangle_entry() noexcept;
 void set_cursor_position_entry_4261dd(CursorPositionEntry entry) noexcept;
 CursorPositionEntry get_cursor_position_entry_4261dd() noexcept;
+WindowReparentDependencies& window_reparent_dependencies() noexcept;
+void reset_window_reparent_dependencies() noexcept;
 
 void set_auxiliary_window_handle_4b5fdc(std::uintptr_t handle) noexcept;
 void set_popup_window_handle_4b5fd8(std::uintptr_t handle) noexcept;
@@ -102,9 +117,16 @@ void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept;
 std::uintptr_t game_window_handle_4b6a68() noexcept;
 void set_program_instance_handle_4b6a60(std::uintptr_t handle) noexcept;
 std::uintptr_t program_instance_handle_4b6a60() noexcept;
+void set_child_window_handle_4b6020(std::uintptr_t handle) noexcept;
+std::uintptr_t child_window_handle_4b6020() noexcept;
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept;
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept;
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept;
+
+// Native function 0x0047252B. Reparent the fixed child window 0x004B6020 to
+// the caller window, select surface 0x15 and mode 7, plot pixel (0,0), restore
+// the child to the game window and select surface zero.
+void __cdecl reparent_child_window_47252b(void* parent) noexcept;
 
 // Native function 0x0047257E. Invalidate and update the supplied window. When
 // it is the game window, also invalidate and update fixed windows 0x004B6014,

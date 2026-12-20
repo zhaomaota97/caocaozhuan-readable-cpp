@@ -642,12 +642,14 @@ python tools\run_renderer_registration_differential.py `
   --output verification\renderer-registration.json
 ```
 
-The window-state suite isolates `0x0047C0E9` and `0x0047257E` with nine vectors.
-It replaces `IsWindowVisible`, `ShowWindow`, `SendMessageA`, `InvalidateRect`
-and `UpdateWindow` with ordered callbacks and compares all fixed handle globals
+The window-state suite isolates `0x0047C0E9`, `0x0047257E` and `0x0047252B` with
+eleven vectors. It replaces `IsWindowVisible`, `ShowWindow`, `SendMessageA`,
+`InvalidateRect`, `UpdateWindow`, `SetParent`, surface selection, mode selection
+and pixel plotting with ordered callbacks and compares all fixed handle globals
 and every event. It covers the native popup command and non-zero visibility,
-plus the repaint routine's direct branch, game-window four-window sequence,
-null-associated-window calls and ignored high-bit update result:
+the repaint routine's direct branch, game-window four-window sequence,
+null-associated-window calls, ignored high-bit update result, and the complete
+child-window reparent/draw/restore sequence including a null child handle:
 
 ```powershell
 python tools\run_window_state_differential.py `
@@ -657,8 +659,8 @@ python tools\run_window_state_differential.py `
   --output verification\window-state.json
 ```
 
-The suite passes all nine snapshots with output SHA-256
-`4aa990051e05f5a643384c3637afd92aa249957f94ed4ebb8908c1edd84b5ae3`.
+The suite passes all eleven snapshots with output SHA-256
+`eaa0c3b034e37e1b12235ee684fea54cab373e149302846a2eac6a61cee89d72`.
 
 The cursor-position suite isolates `0x004261DD` with four vectors. It replaces
 `GetActiveWindow`, `GetCursorPos` and `ScreenToClient`, calls the original

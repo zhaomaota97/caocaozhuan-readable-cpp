@@ -129,12 +129,36 @@ inline std::int32_t __stdcall update(void* window) noexcept {
   return active_vector->update_result;
 }
 
+inline void* __stdcall set_parent(void* child, void* parent) noexcept {
+  events += "parent:" + hex8(pointer_word(child)) + ':' +
+            hex8(pointer_word(parent)) + '/';
+  return nullptr;
+}
+
+inline void __cdecl select_surface(std::int32_t value) noexcept {
+  events += "surface:" + hex8(static_cast<std::uint32_t>(value)) + '/';
+}
+
+inline void __cdecl set_surface_mode(std::uint32_t value) noexcept {
+  events += "mode:" + hex8(value) + '/';
+}
+
+inline void __cdecl plot_pixel(std::int32_t x, std::int32_t y) noexcept {
+  events += "pixel:" + hex8(static_cast<std::uint32_t>(x)) + ':' +
+            hex8(static_cast<std::uint32_t>(y)) + '/';
+}
+
 inline void install_callbacks() noexcept {
   set_is_window_visible_entry(&is_visible);
   set_show_window_entry(&show);
   set_send_message_entry(&send);
   set_window_state_invalidate_rect_entry(&invalidate);
   set_repaint_window_entry(&update);
+  auto& reparent = window_reparent_dependencies();
+  reparent.set_parent = &set_parent;
+  reparent.select_surface = &select_surface;
+  reparent.set_surface_mode = &set_surface_mode;
+  reparent.plot_pixel = &plot_pixel;
 }
 
 }  // namespace detail
@@ -149,10 +173,14 @@ inline std::string run(const Vector& vector) {
   set_repaint_window_handle_4b6014(vector.repaint_4b6014);
   set_repaint_window_handle_4b6018(vector.repaint_4b6018);
   set_game_window_handle_4b6a68(vector.game_4b6a68);
+  set_child_window_handle_4b6020(vector.auxiliary_4b5fdc);
   if (vector.function == 0x47c0e9U) {
     hide_auxiliary_windows_47c0e9();
   } else if (vector.function == 0x47257eU) {
     repaint_window_47257e(reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(vector.target)));
+  } else if (vector.function == 0x47252bU) {
+    reparent_child_window_47252b(reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(vector.target)));
   } else {
     throw std::runtime_error("unknown window-state function");

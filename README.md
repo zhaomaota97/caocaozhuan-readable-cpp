@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred twenty-seven of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,308
+One thousand seven hundred twenty-eight of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,307
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -979,13 +979,14 @@ old index, advanced surface count, selected slot, all sixteen width and window
 array entries, both child-call arguments and their exact order. The flag matrix
 verifies the native `0 -> 0x8000` and non-zero `-> 1` mapping.
 
-The window-state suite adds nine snapshots for `0x0047C0E9` and `0x0047257E`.
-The rich-edit-navigation suite adds twenty-eight snapshots for `0x00463811`,
-`0x004638F9`, `0x004639D7` and `0x00463A66`.
-It replaces the visibility, show, send, invalidate and update APIs with ordered
-callbacks and checks all hidden and visible combinations, the exact popup-close
-command, and the repaint routine's four-window game-window sequence, null-handle
-behavior and ignored high-bit update result.
+The window-state suite adds eleven snapshots for `0x0047C0E9`, `0x0047257E` and
+`0x0047252B`. It replaces the visibility, show, send, invalidate, update and
+parent APIs plus surface selection, mode selection and pixel plotting with
+ordered callbacks. It checks all hidden and visible combinations, the exact
+popup-close command, the repaint routine's four-window game-window sequence,
+null-handle behavior, ignored high-bit update result, and the complete child
+reparent/draw/restore sequence. The rich-edit-navigation suite adds twenty-eight
+snapshots for `0x00463811`, `0x004638F9`, `0x004639D7` and `0x00463A66`.
 
 The cursor-position suite adds four snapshots for `0x004261DD`. It verifies the
 active-window client-point refresh, inactive-window saved-point branch,

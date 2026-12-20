@@ -115,8 +115,28 @@ const updateWindowReplacement = new NativeCallback(window => {
   return currentVector.updateResult | 0;
 }, 'int', ['pointer'], 'stdcall');
 
+const setParentReplacement = new NativeCallback((child, parent) => {
+  events += 'parent:' + hex8(child.toUInt32()) + ':' +
+            hex8(parent.toUInt32()) + '/';
+  return ptr(0);
+}, 'pointer', ['pointer', 'pointer'], 'stdcall');
+
+const selectSurfaceReplacement = new NativeCallback(value => {
+  events += 'surface:' + hex8(value) + '/';
+}, 'void', ['int'], 'mscdecl');
+
+const setSurfaceModeReplacement = new NativeCallback(value => {
+  events += 'mode:' + hex8(value) + '/';
+}, 'void', ['uint'], 'mscdecl');
+
+const plotPixelReplacement = new NativeCallback((x, y) => {
+  events += 'pixel:' + hex8(x) + ':' + hex8(y) + '/';
+}, 'void', ['int', 'int'], 'mscdecl');
+
 keepAlive.push(isVisibleReplacement, showReplacement, sendMessageReplacement,
-               invalidateRectReplacement, updateWindowReplacement);
+               invalidateRectReplacement, updateWindowReplacement,
+               setParentReplacement, selectSurfaceReplacement,
+               setSurfaceModeReplacement, plotPixelReplacement);
 
 function replaceIat(name, replacement) {
   const slot = moduleBase.add(iat[name]);
@@ -130,12 +150,19 @@ replaceIat('ShowWindow', showReplacement);
 replaceIat('SendMessageA', sendMessageReplacement);
 replaceIat('InvalidateRect', invalidateRectReplacement);
 replaceIat('UpdateWindow', updateWindowReplacement);
+replaceIat('SetParent', setParentReplacement);
+
+Interceptor.replace(address(0x47cae3), selectSurfaceReplacement);
+Interceptor.replace(address(0x47d1ca), setSurfaceModeReplacement);
+Interceptor.replace(address(0x47d3eb), plotPixelReplacement);
 
 const hideAuxiliaryWindows = new NativeFunction(
     address(0x47c0e9), 'void', [], 'mscdecl');
 const repaintWindow = new NativeFunction(
     address(0x47257e), 'void', ['pointer'], 'mscdecl');
-keepAlive.push(hideAuxiliaryWindows, repaintWindow);
+const reparentWindow = new NativeFunction(
+    address(0x47252b), 'void', ['pointer'], 'mscdecl');
+keepAlive.push(hideAuxiliaryWindows, repaintWindow, reparentWindow);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -146,10 +173,13 @@ function snapshot(vector) {
   setWord(0x4b6014, vector.repaint1);
   setWord(0x4b6018, vector.repaint2);
   setWord(0x4b6a68, vector.game);
+  setWord(0x4b6020, vector.aux1);
   if (vector.function === 0x47c0e9) {
     hideAuxiliaryWindows();
   } else if (vector.function === 0x47257e) {
     repaintWindow(ptr(vector.target));
+  } else if (vector.function === 0x47252b) {
+    reparentWindow(ptr(vector.target));
   } else {
     throw new Error('unknown window-state function');
   }
@@ -245,7 +275,7 @@ def run_native(vectors, executable, working_directory):
             finished.set()
 
     import_names = ('IsWindowVisible', 'ShowWindow', 'SendMessageA',
-                    'InvalidateRect', 'UpdateWindow')
+                    'InvalidateRect', 'UpdateWindow', 'SetParent')
     iat = {name: find_import_iat(executable, name) for name in import_names}
     source = (FRIDA_SOURCE
               .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))

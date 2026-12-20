@@ -93,6 +93,20 @@ int main() {
         "inv:00000000:00000000:00000001:00000000/"
         "upd:00000000:00000001/"))
       return 18;
+
+    const auto reparent = find("reparent-distinct-child");
+    if (reparent == vectors.end() || !has(run(*reparent),
+        "parent:55555555:77777777/surface:00000015/mode:00000007/"
+        "pixel:00000000:00000000/parent:55555555:44444444/"
+        "surface:00000000/"))
+      return 19;
+
+    const auto reparent_null = find("reparent-null-child");
+    if (reparent_null == vectors.end() || !has(run(*reparent_null),
+        "parent:00000000:77777777/surface:00000015/mode:00000007/"
+        "pixel:00000000:00000000/parent:00000000:44444444/"
+        "surface:00000000/"))
+      return 20;
   } catch (const std::exception&) {
     return 40;
   }

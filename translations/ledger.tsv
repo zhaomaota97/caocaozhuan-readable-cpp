@@ -941,6 +941,7 @@ address	state	source	behaviour
 0x0047C0E9	differential-verified	src/native/window_state.cpp	Hide the auxiliary window and show the secondary window while sending the native close command to the popup window when each is visible
 0x0047257E	differential-verified	src/native/window_state.cpp	Invalidate and update the supplied window, then repeat for fixed windows 0x004B6014, 0x004B6018 and 0x004B5FDC only when it is the game window
 0x0047C156	differential-verified	src/native/window_state.cpp	Test the converted cursor against the main window and visible popup or secondary window using inclusive native rectangle bounds
+0x0047252B	differential-verified	src/native/window_state.cpp	Reparent fixed child window 0x004B6020 to the caller, select surface 0x15 and mode 7, plot pixel (0,0), reparent the child to the game window and select surface zero
 0x0047CA88	differential-verified	src/native/game_globals.cpp	Register a native surface slot, resize the selected surface and its window, then advance the surface count
 0x0047CB16	differential-verified	src/native/game_globals.cpp	Rebuild every native surface, install retained bitmaps and palettes, then create the main compatible DC, one-bit DIB, font and text metrics
 0x0047CF49	differential-verified	src/native/game_globals.cpp	Initialize the complete surface arrays, clear input and draw state, refresh every surface and show the first native window

@@ -1,5 +1,7 @@
 #include <caocao/native/window_state.hpp>
 
+#include <caocao/native/game_globals.hpp>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -19,6 +21,7 @@ std::uintptr_t repaint_window_4b6014 = 0;
 std::uintptr_t repaint_window_4b6018 = 0;
 std::uintptr_t game_window_4b6a68 = 0;
 std::uintptr_t program_instance_4b6a60 = 0;
+std::uintptr_t child_window_4b6020 = 0;
 std::array<std::uint8_t, 0x28> cursor_tracker_497fb0{};
 
 std::int32_t __stdcall system_is_window_visible(void* window) noexcept {
@@ -103,6 +106,30 @@ std::int32_t __stdcall system_invalidate_rect(
   return ::InvalidateRect(static_cast<HWND>(window),
                           static_cast<const RECT*>(rectangle), erase);
 }
+
+void* __stdcall system_set_parent(void* child, void* parent) noexcept {
+  return ::SetParent(static_cast<HWND>(child), static_cast<HWND>(parent));
+}
+
+void __cdecl system_select_reparent_surface(std::int32_t value) noexcept {
+  select_surface_draw_base_47cae3(value);
+}
+
+void __cdecl system_set_reparent_surface_mode(std::uint32_t value) noexcept {
+  set_selected_surface_mode_47d1ca(value);
+}
+
+void __cdecl system_plot_reparent_pixel(
+    std::int32_t x, std::int32_t y) noexcept {
+  plot_surface_pixel_47d3eb(x, y);
+}
+
+WindowReparentDependencies reparent_dependencies{
+    &system_set_parent,
+    &system_select_reparent_surface,
+    &system_set_reparent_surface_mode,
+    &system_plot_reparent_pixel,
+};
 
 IsWindowVisibleEntry is_window_visible_entry = &system_is_window_visible;
 ShowWindowEntry show_window_entry = &system_show_window;
@@ -261,6 +288,19 @@ CursorPositionEntry get_cursor_position_entry_4261dd() noexcept {
   return cursor_position_entry_4261dd;
 }
 
+WindowReparentDependencies& window_reparent_dependencies() noexcept {
+  return reparent_dependencies;
+}
+
+void reset_window_reparent_dependencies() noexcept {
+  reparent_dependencies = {
+      &system_set_parent,
+      &system_select_reparent_surface,
+      &system_set_reparent_surface_mode,
+      &system_plot_reparent_pixel,
+  };
+}
+
 void set_auxiliary_window_handle_4b5fdc(std::uintptr_t handle) noexcept {
   auxiliary_window_4b5fdc = handle;
 }
@@ -305,6 +345,14 @@ std::uintptr_t program_instance_handle_4b6a60() noexcept {
   return program_instance_4b6a60;
 }
 
+void set_child_window_handle_4b6020(std::uintptr_t handle) noexcept {
+  child_window_4b6020 = handle;
+}
+
+std::uintptr_t child_window_handle_4b6020() noexcept {
+  return child_window_4b6020;
+}
+
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept {
   return {auxiliary_window_4b5fdc, popup_window_4b5fd8,
           secondary_window_4b7508};
@@ -316,6 +364,19 @@ CursorTrackerSnapshot cursor_tracker_snapshot() noexcept {
 
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept {
   cursor_tracker_497fb0 = state.bytes_497fb0;
+}
+
+void __cdecl reparent_child_window_47252b(void* parent) noexcept {
+  auto& hooks = window_reparent_dependencies();
+  auto* const child =
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(child_window_4b6020));
+  (void)hooks.set_parent(child, parent);
+  hooks.select_surface(0x15);
+  hooks.set_surface_mode(7U);
+  hooks.plot_pixel(0, 0);
+  (void)hooks.set_parent(child, reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(game_window_4b6a68)));
+  hooks.select_surface(0);
 }
 
 void repaint_window_47257e(void* window) noexcept {
