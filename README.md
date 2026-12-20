@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred thirty of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,705
+One thousand three hundred thirty-two of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,703
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -75,6 +75,17 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,487 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The action-unit panel is differential-verified through `0x004783C1`. Control
+`0x5A6` gates the complete refresh; the five selector values are read and
+installed in the native interleaved order; the low-12-bit identifier selects a
+fixed 200-byte `IMSG.E5` unit-description record beginning at record 450; and
+the final deployment/retreat text exactly preserves the configuration test,
+record offsets `0x27` and `0x29`, GBK bytes and native `SetDlgItemTextA` order.
+Twelve snapshots cover the missing-control gate, zero and maximum bytes, every
+selector boundary, the `0xAD/0xAE` description cutoff, hidden counts and count
+byte extrema. Output SHA-256 is
+`93cf41e0f8bb4a4ccf5dd5a2f6efeb6550f54d7734cfe75e7ecf6a96f7ce39f2`.
 
 The action-command batch verifies `0x0045AA5C`. It rejects identities above
 `0x200`, resolves the unit through the native record scan, and requires
