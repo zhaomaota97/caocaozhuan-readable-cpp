@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_panel_runtime.hpp>
 #include <caocao/native/window_transition.hpp>
+#include <caocao/native/window_module_state.hpp>
 
 #include <array>
 #include <cstddef>
@@ -74,6 +75,20 @@ struct Vector {
   std::uint32_t erase_background_result = 0;
   std::uint32_t draw_flags = 0;
   std::int32_t selector = 0;
+  std::uint32_t child_field = 0;
+  std::int32_t child_x = 0;
+  std::int32_t child_y = 0;
+  std::int32_t child_width = 0;
+  std::int32_t child_height = 0;
+  std::uint32_t create_window_result = 0;
+  std::uint32_t child_window_result = 0;
+  std::uint32_t action_window_result = 0;
+  std::uint32_t program_instance = 0;
+  std::uint32_t auxiliary_window = 0;
+  std::uint32_t repaint_window_6014 = 0;
+  std::uint32_t repaint_window_6018 = 0;
+  caocao::native::WindowModuleMetrics module_metrics{};
+  std::uint32_t load_surface_result = 1;
 };
 
 struct Context {
@@ -464,6 +479,96 @@ inline void __fastcall record_attach_toolbar(
           reinterpret_cast<std::uintptr_t>(window))) + ';';
 }
 
+inline void* __stdcall record_create_window_ex(
+    std::uint32_t extended_style, const void* class_name,
+    const void* window_name, std::uint32_t style, std::int32_t x,
+    std::int32_t y, std::int32_t width, std::int32_t height, void* parent,
+    void* menu, void* instance, void* parameter) noexcept {
+  context().trace += "createwindowex=" + hex32(extended_style) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(class_name))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window_name))) + ':' +
+      hex32(style) + ':' + hex32(static_cast<std::uint32_t>(x)) + ':' +
+      hex32(static_cast<std::uint32_t>(y)) + ':' +
+      hex32(static_cast<std::uint32_t>(width)) + ':' +
+      hex32(static_cast<std::uint32_t>(height)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(parent))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(menu))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(instance))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(parameter))) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      context().vector->create_window_result));
+}
+
+inline void* __stdcall record_set_parent(void* child, void* parent) noexcept {
+  context().trace += "setparent=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(child))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(parent))) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x61616161U));
+}
+
+inline std::int32_t __stdcall record_move_window(
+    void* window, std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height, std::int32_t repaint) noexcept {
+  context().trace += "move=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex32(static_cast<std::uint32_t>(x)) + ':' +
+      hex32(static_cast<std::uint32_t>(y)) + ':' +
+      hex32(static_cast<std::uint32_t>(width)) + ':' +
+      hex32(static_cast<std::uint32_t>(height)) + ':' +
+      hex32(static_cast<std::uint32_t>(repaint)) + ';';
+  return 1;
+}
+
+inline std::uint32_t __fastcall record_load_surface_resource(
+    void* surface, void*, void* instance, std::uint32_t resource_id) noexcept {
+  context().trace += "loadsurface=" + hex32(method_offset(surface)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(instance))) + ':' +
+      hex32(resource_id) + ';';
+  return context().vector->load_surface_result;
+}
+
+inline void* __fastcall record_create_text_window(
+    void* object, void*, void* parent, void* companion,
+    std::uint32_t field_value, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::int32_t selector) noexcept {
+  context().trace += "child=" + hex32(method_offset(object)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(parent))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(companion))) + ':' +
+      hex32(field_value) + ':' + hex32(static_cast<std::uint32_t>(x)) + ':' +
+      hex32(static_cast<std::uint32_t>(y)) + ':' +
+      hex32(static_cast<std::uint32_t>(width)) + ':' +
+      hex32(static_cast<std::uint32_t>(height)) + ':' +
+      hex32(static_cast<std::uint32_t>(selector)) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      context().vector->child_window_result));
+}
+
+inline void* __fastcall record_create_action_window(
+    void* object, void*, void* parent, std::uint32_t bitmap_id,
+    std::int32_t x, std::int32_t y, std::int32_t visible) noexcept {
+  context().trace += "action=" + hex32(method_offset(object)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(parent))) + ':' +
+      hex32(bitmap_id) + ':' + hex32(static_cast<std::uint32_t>(x)) + ':' +
+      hex32(static_cast<std::uint32_t>(y)) + ':' +
+      hex32(static_cast<std::uint32_t>(visible)) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      context().vector->action_window_result));
+}
+
 inline std::int32_t __stdcall record_is_window_enabled(
     void* window) noexcept {
   context().trace += "enabled=" +
@@ -617,7 +722,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() < 9U || fields.size() > 55U) {
+    if (fields.size() < 9U || fields.size() > 78U) {
       throw std::runtime_error("malformed window transition vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -692,9 +797,56 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.erase_background_result = optional_unsigned(52, 0U);
     vector.draw_flags = optional_unsigned(53, 0U);
     vector.selector = optional_signed(54);
+    vector.child_field = optional_unsigned(55, 0U);
+    vector.child_x = optional_signed(56);
+    vector.child_y = optional_signed(57);
+    vector.child_width = optional_signed(58);
+    vector.child_height = optional_signed(59);
+    vector.create_window_result = optional_unsigned(60, 0U);
+    vector.child_window_result = optional_unsigned(61, 0U);
+    vector.action_window_result = optional_unsigned(62, 0U);
+    vector.program_instance = optional_unsigned(63, 0U);
+    vector.auxiliary_window = optional_unsigned(64, 0U);
+    vector.repaint_window_6014 = optional_unsigned(65, 0U);
+    vector.repaint_window_6018 = optional_unsigned(66, 0U);
+    vector.module_metrics.value_486828 = optional_unsigned(67, 0U);
+    vector.module_metrics.value_48682c = optional_unsigned(68, 0U);
+    vector.module_metrics.value_486900 = optional_unsigned(69, 0U);
+    vector.module_metrics.value_486904 = optional_unsigned(70, 0U);
+    vector.module_metrics.value_486908 = optional_unsigned(71, 0U);
+    vector.module_metrics.value_48690c = optional_unsigned(72, 0U);
+    vector.module_metrics.value_486910 = optional_unsigned(73, 0U);
+    vector.module_metrics.value_486914 = optional_unsigned(74, 0U);
+    vector.module_metrics.value_486918 = optional_unsigned(75, 0U);
+    vector.module_metrics.value_48691c = optional_unsigned(76, 0U);
+    vector.load_surface_result = optional_unsigned(77, 1U);
     vectors.push_back(vector);
   }
   return vectors;
+}
+
+inline void run_window_module_operation(
+    const Vector& vector, void* object) {
+  using namespace caocao::native;
+  void* result = nullptr;
+  const auto parent = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(vector.window_handle));
+  if (vector.operation == 0x462a32U) {
+    result = create_text_window_462a32(
+        object, nullptr, parent,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.visible_handle)),
+        vector.child_field, vector.child_x, vector.child_y,
+        vector.child_width, vector.child_height, vector.selector);
+  } else if (vector.operation == 0x462f79U) {
+    result = create_action_window_462f79(
+        object, nullptr, parent, vector.child_field,
+        vector.child_x, vector.child_y, vector.selector);
+  } else if (vector.operation == 0x475d21U) {
+    result = construct_session_window_475d21(object, nullptr, parent);
+  } else {
+    result = construct_title_window_476063(object, nullptr, parent);
+  }
 }
 
 inline std::string run(const Vector& vector) {
@@ -742,6 +894,11 @@ inline std::string run(const Vector& vector) {
   current.vector = &vector;
   current.object = object.data();
   current.trace.clear();
+  set_program_instance_handle_4b6a60(vector.program_instance);
+  set_auxiliary_window_handle_4b5fdc(vector.auxiliary_window);
+  set_repaint_window_handle_4b6014(vector.repaint_window_6014);
+  set_repaint_window_handle_4b6018(vector.repaint_window_6018);
+  set_window_module_metrics(vector.module_metrics);
   reset_window_transition_dependencies();
   window_transition_dependencies() = {
       &record_is_window,
@@ -786,6 +943,12 @@ inline std::string run(const Vector& vector) {
       &record_dispatch_window_message,
       &record_create_toolbar,
       &record_attach_toolbar,
+      &record_create_window_ex,
+      &record_set_parent,
+      &record_move_window,
+      &record_load_surface_resource,
+      &record_create_text_window,
+      &record_create_action_window,
       &record_is_window_enabled,
       &record_image_list_size,
       &record_image_list_icon,
@@ -888,6 +1051,11 @@ inline std::string run(const Vector& vector) {
         object.data(), rectangle.data(),
         static_cast<std::int32_t>(vector.window_enabled_result),
         vector.draw_flags);
+  } else if (vector.operation == 0x462a32U ||
+             vector.operation == 0x462f79U ||
+             vector.operation == 0x475d21U ||
+             vector.operation == 0x476063U) {
+    run_window_module_operation(vector, object.data());
   } else {
     throw std::runtime_error("unknown window transition operation");
   }

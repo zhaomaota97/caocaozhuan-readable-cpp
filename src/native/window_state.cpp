@@ -24,6 +24,7 @@ std::uint32_t program_exit_state_4b6a6c_storage = 0;
 std::uintptr_t program_instance_4b6a60 = 0;
 std::uintptr_t child_window_4b6020 = 0;
 std::array<std::uint8_t, 0x28> cursor_tracker_497fb0{};
+WindowModuleMetrics window_module_metrics_storage{};
 
 std::int32_t __stdcall system_is_window_visible(void* window) noexcept {
   return ::IsWindowVisible(static_cast<HWND>(window));
@@ -304,6 +305,18 @@ void reset_window_reparent_dependencies() noexcept {
 
 void set_auxiliary_window_handle_4b5fdc(std::uintptr_t handle) noexcept {
   auxiliary_window_4b5fdc = handle;
+}
+
+std::uintptr_t auxiliary_window_handle_4b5fdc() noexcept {
+  return auxiliary_window_4b5fdc;
+}
+
+WindowModuleMetrics window_module_metrics() noexcept {
+  return window_module_metrics_storage;
+}
+
+void set_window_module_metrics(const WindowModuleMetrics& metrics) noexcept {
+  window_module_metrics_storage = metrics;
 }
 
 void set_popup_window_handle_4b5fd8(std::uintptr_t handle) noexcept {

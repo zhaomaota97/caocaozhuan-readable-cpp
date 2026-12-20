@@ -1692,15 +1692,16 @@ python tools\run_palette_transition_differential.py `
 This suite passes with output SHA-256
 `3dae93fb16d46cf398857957607141a809c711b81e739cc93cf13a62a66a0b3e`.
 
-The window-transition suite verifies `0x00462BDE`, `0x00462B2C`, `0x00462CF4`,
-`0x00462E1A`, `0x00462D7C`, `0x00462DC9`, `0x0046308D`, `0x00463111`,
-`0x00463183`, `0x004632B1`, `0x0046337D`, `0x004633CF`, `0x0046341D`,
-`0x00463442`, `0x0046359E`, `0x00472403`, `0x00475E67`, `0x00475EFA`,
-`0x00475F45` and `0x00475FC7` with 72 native snapshots. Windows, device contexts,
+The window-transition suite verifies `0x00462A32`, `0x00462BDE`, `0x00462B2C`,
+`0x00462CF4`, `0x00462E1A`, `0x00462D7C`, `0x00462DC9`, `0x00462F79`,
+`0x0046308D`, `0x00463111`, `0x00463183`, `0x004632B1`, `0x0046337D`,
+`0x004633CF`, `0x0046341D`, `0x00463442`, `0x0046359E`, `0x00472403`,
+`0x00475D21`, `0x00475E67`, `0x00475EFA`, `0x00475F45`, `0x00475FC7` and
+`0x00476063` with 80 native snapshots. Windows, device contexts,
 rectangle updates,
 image-list measurement and rendering, compatible-DC selection, `BitBlt`,
 painting and heap allocation, surface capture/configuration and the bitmap
-boundaries are deterministic callbacks while all twenty reconstructed control
+boundaries are deterministic callbacks while all twenty-four reconstructed control
 functions execute normally. Cases cover image-list geometry and 32-bit size
 wraparound, missing lists, visible and invisible invalidation gates, direct and
 three-operation blend rendering, paint and virtual-message branches, and the
@@ -1730,8 +1731,12 @@ python tools\run_window_transition_differential.py `
   --output verification\window-transition.json
 ```
 
-This suite passes with output SHA-256
-`b4df4daf6bcfdf872664a3c3ee2f21075a509a1ea590e0a41aa184adabaf8d1a`.
+Eight added constructor cases compare exact child creation, title and class
+addresses, styles, wrapped `+2` text dimensions, failed creation, companion
+parenting and activation, bitmap dimensions, both plus-`0x0C` surface paths,
+toolbar reuse, all child offsets and measured geometry, and the title-only
+`+0x38` store. This suite passes with output SHA-256
+`9978741863bd0f0b1eb54e11473b61324279f6787600dd502c355d754cc681cd`.
 
 The window-dialog-content suite verifies `0x00471FDE`, `0x00472000` and
 `0x00472281` with 13 native snapshots. It covers the default-color forwarding

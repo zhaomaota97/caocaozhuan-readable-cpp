@@ -86,6 +86,27 @@ using WindowTransitionCreateToolbarEntry = void* (__stdcall*)(
     std::int32_t button_width, std::int32_t button_height,
     std::int32_t bitmap_width, std::int32_t bitmap_height,
     std::uint32_t structure_size) noexcept;
+using WindowTransitionCreateWindowExEntry = void* (__stdcall*)(
+    std::uint32_t extended_style, const void* class_name,
+    const void* window_name, std::uint32_t style, std::int32_t x,
+    std::int32_t y, std::int32_t width, std::int32_t height, void* parent,
+    void* menu, void* instance, void* parameter) noexcept;
+using WindowTransitionSetParentEntry = void* (__stdcall*)(
+    void* child, void* parent) noexcept;
+using WindowTransitionMoveWindowEntry = std::int32_t (__stdcall*)(
+    void* window, std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height, std::int32_t repaint) noexcept;
+using WindowTransitionLoadSurfaceResourceEntry = std::uint32_t (__fastcall*)(
+    void* surface, void* unused_edx, void* instance,
+    std::uint32_t resource_id) noexcept;
+using WindowTransitionCreateTextWindowEntry = void* (__fastcall*)(
+    void* object, void* unused_edx, void* parent, void* companion,
+    std::uint32_t field_value, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::int32_t selector) noexcept;
+using WindowTransitionCreateActionWindowEntry = void* (__fastcall*)(
+    void* object, void* unused_edx, void* parent, std::uint32_t bitmap_id,
+    std::int32_t x, std::int32_t y, std::int32_t visible) noexcept;
 using WindowTransitionIsWindowEnabledEntry = std::int32_t (__stdcall*)(
     void* window) noexcept;
 using WindowTransitionImageListIconEntry = void* (__fastcall*)(
@@ -158,6 +179,12 @@ struct WindowTransitionDependencies {
   WindowTransitionDispatchEntry dispatch_window_message;
   WindowTransitionCreateToolbarEntry create_toolbar;
   WindowTransitionAttachToolbarEntry attach_toolbar_46280a;
+  WindowTransitionCreateWindowExEntry create_window_ex;
+  WindowTransitionSetParentEntry set_parent;
+  WindowTransitionMoveWindowEntry move_window;
+  WindowTransitionLoadSurfaceResourceEntry load_surface_resource_40971d;
+  WindowTransitionCreateTextWindowEntry create_text_window_462a32;
+  WindowTransitionCreateActionWindowEntry create_action_window_462f79;
   WindowTransitionIsWindowEnabledEntry is_window_enabled;
   WindowTransitionImageListSizeEntry image_list_size_40b7eb;
   WindowTransitionImageListIconEntry image_list_icon_40b80c;
@@ -235,6 +262,30 @@ void* create_toolbar_46359e(
     std::int32_t button_width, std::int32_t button_height,
     std::int32_t bitmap_width, std::int32_t bitmap_height,
     std::uint32_t structure_size) noexcept;
+
+// Native function 0x00462A32. Create the fixed child-window class, attach it,
+// and when the companion is valid reparent and size it before activating the
+// selected content.
+void* __fastcall create_text_window_462a32(
+    void* object, void* unused_edx, void* parent, void* companion,
+    std::uint32_t field_value, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::int32_t selector) noexcept;
+
+// Native function 0x00462F79. Load the fixed bitmap resource, create the
+// fixed action-window class at its surface dimensions, attach it, initialize
+// the nested surface through the empty or window-DC branch, and set visibility.
+void* __fastcall create_action_window_462f79(
+    void* object, void* unused_edx, void* parent, std::uint32_t bitmap_id,
+    std::int32_t x, std::int32_t y, std::int32_t visible) noexcept;
+
+// Native functions 0x00475D21 and 0x00476063. Construct the fixed window
+// module used by the title and session screens while preserving window reuse,
+// toolbar creation, child-window order and the initial module fields.
+void* __fastcall construct_session_window_475d21(
+    void* object, void* unused_edx, void* parent) noexcept;
+void* __fastcall construct_title_window_476063(
+    void* object, void* unused_edx, void* parent) noexcept;
 
 // Native function 0x00472403. Center the selected image-list icon horizontally
 // in a rectangle and vertically between its top and bottom edges. Draw the

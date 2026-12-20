@@ -5,6 +5,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
+#include <caocao/native/window_module_state.hpp>
 #include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/win32_image_wrappers.hpp>
@@ -239,6 +240,53 @@ void* __stdcall default_create_toolbar(
       button_height, bitmap_width, bitmap_height, structure_size));
 }
 
+void* __stdcall default_create_window_ex(
+    std::uint32_t extended_style, const void* class_name,
+    const void* window_name, std::uint32_t style, std::int32_t x,
+    std::int32_t y, std::int32_t width, std::int32_t height, void* parent,
+    void* menu, void* instance, void* parameter) noexcept {
+  return static_cast<void*>(::CreateWindowExA(
+      extended_style, static_cast<LPCSTR>(class_name),
+      static_cast<LPCSTR>(window_name), style, x, y, width, height,
+      static_cast<HWND>(parent), static_cast<HMENU>(menu),
+      static_cast<HINSTANCE>(instance), parameter));
+}
+
+void* __stdcall default_set_parent(void* child, void* parent) noexcept {
+  return static_cast<void*>(::SetParent(static_cast<HWND>(child),
+                                        static_cast<HWND>(parent)));
+}
+
+std::int32_t __stdcall default_move_window(
+    void* window, std::int32_t x, std::int32_t y, std::int32_t width,
+    std::int32_t height, std::int32_t repaint) noexcept {
+  return ::MoveWindow(static_cast<HWND>(window), x, y, width, height,
+                      repaint);
+}
+
+std::uint32_t __fastcall default_load_surface_resource_40971d(
+    void* surface, void*, void* instance, std::uint32_t resource_id) noexcept {
+  return load_bitmap_resource_40971d(surface, instance, resource_id) ? 1U
+                                                                   : 0U;
+}
+
+void* __fastcall default_create_text_window_462a32(
+    void* object, void*, void* parent, void* companion,
+    std::uint32_t field_value, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::int32_t selector) noexcept {
+  return create_text_window_462a32(object, nullptr, parent, companion,
+                                   field_value, x, y, width, height,
+                                   selector);
+}
+
+void* __fastcall default_create_action_window_462f79(
+    void* object, void*, void* parent, std::uint32_t bitmap_id,
+    std::int32_t x, std::int32_t y, std::int32_t visible) noexcept {
+  return create_action_window_462f79(object, nullptr, parent, bitmap_id, x, y,
+                                     visible);
+}
+
 std::int32_t __stdcall default_is_window_enabled(void* window) noexcept {
   return ::IsWindowEnabled(static_cast<HWND>(window));
 }
@@ -353,6 +401,12 @@ WindowTransitionDependencies dependencies{
     &default_dispatch_window_message,
     &default_create_toolbar,
     &default_attach_toolbar_46280a,
+    &default_create_window_ex,
+    &default_set_parent,
+    &default_move_window,
+    &default_load_surface_resource_40971d,
+    &default_create_text_window_462a32,
+    &default_create_action_window_462f79,
     &default_is_window_enabled,
     &default_image_list_size_40b7eb,
     &default_image_list_icon_40b80c,
@@ -406,7 +460,7 @@ void* transition_window_object_4b6a98() noexcept {
 }
 
 void reset_window_transition_dependencies() noexcept {
-  dependencies = {
+  dependencies = WindowTransitionDependencies{
       &default_is_window,
       &default_lock_window_update,
       &retain_window_activation_462d7c,
@@ -436,6 +490,36 @@ void reset_window_transition_dependencies() noexcept {
       &default_surface_height_409c11,
       &default_surface_width_409bf2,
       &default_destroy_surface_409caa,
+      &default_image_list_height_40b7bc,
+      &default_image_list_width_40b78d,
+      &default_render_image_list_40a1c2,
+      &default_create_compatible_dc,
+      &default_object_field_472840,
+      &default_select_object,
+      &default_bit_blt,
+      &default_delete_compatible_dc,
+      &default_begin_paint,
+      &default_end_paint,
+      &default_dispatch_window_message,
+      &default_create_toolbar,
+      &default_attach_toolbar_46280a,
+      &default_create_window_ex,
+      &default_set_parent,
+      &default_move_window,
+      &default_load_surface_resource_40971d,
+      &default_create_text_window_462a32,
+      &default_create_action_window_462f79,
+      &default_is_window_enabled,
+      &default_image_list_size_40b7eb,
+      &default_image_list_icon_40b80c,
+      &default_image_list_draw_40b75f,
+      &default_draw_state,
+      &default_destroy_icon,
+      &default_get_sys_color,
+      &default_create_solid_brush,
+      &default_fill_rect,
+      &default_delete_object,
+      &default_erase_background_47109e,
   };
 }
 
@@ -608,6 +692,149 @@ void* create_toolbar_46359e(
   store_u32(subobject(object, 0x14U),
             static_cast<std::uint32_t>(button_count));
   return created;
+}
+
+void* __fastcall create_text_window_462a32(
+    void* object, void*, void* parent, void* companion,
+    std::uint32_t field_value, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::int32_t selector) noexcept {
+  void* const created = dependencies.create_window_ex(
+      0U, reinterpret_cast<const void*>(0x0048e6b4U),
+      reinterpret_cast<const void*>(0x004b6908U), 0x5000100eU, x, y,
+      std::bit_cast<std::int32_t>(
+          static_cast<std::uint32_t>(width) + 2U),
+      std::bit_cast<std::int32_t>(
+          static_cast<std::uint32_t>(height) + 2U),
+      parent, nullptr,
+      reinterpret_cast<void*>(program_instance_handle_4b6a60()), nullptr);
+  store_u32(subobject(object, kWindowHandleOffset),
+            static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+                created)));
+  store_u32(subobject(object, 0x10U), field_value);
+  if (created == nullptr) return created;
+
+  dependencies.attach_toolbar_46280a(object, nullptr, created);
+  if (dependencies.is_window(companion) == 0) return created;
+  store_u32(subobject(object, 0x0cU),
+            static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+                companion)));
+  (void)dependencies.set_parent(companion, created);
+  (void)dependencies.move_window(companion, 0, 0, width, height, 0);
+  activate_window_content_462b2c(object, nullptr, selector);
+  return created;
+}
+
+void* __fastcall create_action_window_462f79(
+    void* object, void*, void* parent, std::uint32_t bitmap_id,
+    std::int32_t x, std::int32_t y, std::int32_t visible) noexcept {
+  const auto instance = reinterpret_cast<void*>(
+      program_instance_handle_4b6a60());
+  (void)dependencies.load_surface_resource_40971d(
+      subobject(object, 0x10U), nullptr, instance, bitmap_id);
+  const auto height = dependencies.surface_height_409c11(
+      subobject(object, 0x10U));
+  const auto width = dependencies.surface_width_409bf2(
+      subobject(object, 0x10U));
+  void* const created = dependencies.create_window_ex(
+      0U, reinterpret_cast<const void*>(0x0048e6bcU),
+      reinterpret_cast<const void*>(0x004b690cU), 0x4000000eU, x, y,
+      std::bit_cast<std::int32_t>(width),
+      std::bit_cast<std::int32_t>(height), parent, nullptr, instance,
+      nullptr);
+  store_u32(subobject(object, kWindowHandleOffset),
+            static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+                created)));
+  if (created == nullptr) return created;
+
+  dependencies.attach_toolbar_46280a(object, nullptr, created);
+  if (load_u32(subobject(object, 0x0cU)) == 0U) {
+    (void)dependencies.refresh_surface_40a51c(subobject(object, 0x10U));
+  } else {
+    void* const device_context = dependencies.get_device_context(created);
+    (void)dependencies.initialize_surface_409b08(
+        subobject(object, 0x10U), device_context);
+    (void)dependencies.release_device_context(created, device_context);
+  }
+  set_action_window_visible_46305a(object, nullptr, visible);
+  return created;
+}
+
+void* __fastcall construct_session_window_475d21(
+    void* object, void*, void* parent) noexcept {
+  if (dependencies.is_window(object_window(object)) != 0) {
+    return object_window(object);
+  }
+
+  const auto instance = reinterpret_cast<void*>(
+      program_instance_handle_4b6a60());
+  (void)create_toolbar_46359e(
+      object, nullptr, parent, 0x50000100U, 0x71U, 0x0dU, instance, 0x6aU,
+      reinterpret_cast<void*>(0x0048e9b0U), 10, 0x18, 0x1c, 0, 0, 0x14U);
+  void* const toolbar = object_window(object);
+  if (toolbar != nullptr) {
+    const auto metrics = window_module_metrics();
+    (void)dependencies.create_text_window_462a32(
+        subobject(object, 0x18U), nullptr, toolbar,
+        reinterpret_cast<void*>(repaint_window_handle_4b6014()), 0x12U,
+        0x10e, 2, std::bit_cast<std::int32_t>(metrics.value_486908),
+        std::bit_cast<std::int32_t>(metrics.value_48690c), 0);
+    (void)dependencies.create_text_window_462a32(
+        subobject(object, 0x4cU), nullptr, toolbar,
+        reinterpret_cast<void*>(repaint_window_handle_4b6018()), 0x13U,
+        0x1bf, 2, std::bit_cast<std::int32_t>(metrics.value_486918),
+        std::bit_cast<std::int32_t>(metrics.value_48691c), 0);
+    (void)dependencies.create_text_window_462a32(
+        subobject(object, 0x80U), nullptr, toolbar,
+        reinterpret_cast<void*>(auxiliary_window_handle_4b5fdc()), 4U,
+        0x156, 0x19, 200, 8, 0);
+    (void)dependencies.create_action_window_462f79(
+        subobject(object, 0xb4U), nullptr, toolbar, 0x15eU, 0x142, 0x16,
+        0);
+    (void)dependencies.create_action_window_462f79(
+        subobject(object, 0xe0U), nullptr, toolbar, 0x15fU, 0x222, 0x16,
+        0);
+  }
+  store_u32(subobject(object, 0x10cU), 0U);
+  return object_window(object);
+}
+
+void* __fastcall construct_title_window_476063(
+    void* object, void*, void* parent) noexcept {
+  if (dependencies.is_window(object_window(object)) != 0) {
+    return object_window(object);
+  }
+
+  const auto instance = reinterpret_cast<void*>(
+      program_instance_handle_4b6a60());
+  (void)create_toolbar_46359e(
+      object, nullptr, parent, 0x50000100U, 0x71U, 0x0dU, instance,
+      0x12eU, reinterpret_cast<void*>(0x0048ea78U), 0x0f, 0x18, 0x18, 0,
+      0, 0x14U);
+  void* const toolbar = object_window(object);
+  if (toolbar != nullptr) {
+    store_u32_46367b(object, 0x38U);
+    const auto metrics = window_module_metrics();
+    (void)dependencies.create_text_window_462a32(
+        subobject(object, 0x18U), nullptr, toolbar,
+        reinterpret_cast<void*>(auxiliary_window_handle_4b5fdc()), 4U,
+        0x196, 1, std::bit_cast<std::int32_t>(metrics.value_486828),
+        std::bit_cast<std::int32_t>(metrics.value_48682c), 0);
+    (void)dependencies.create_text_window_462a32(
+        subobject(object, 0x4cU), nullptr, toolbar,
+        reinterpret_cast<void*>(repaint_window_handle_4b6014()), 0x12U,
+        std::bit_cast<std::int32_t>(metrics.value_486900),
+        std::bit_cast<std::int32_t>(metrics.value_486904),
+        std::bit_cast<std::int32_t>(metrics.value_486908),
+        std::bit_cast<std::int32_t>(metrics.value_48690c), 0);
+    (void)dependencies.create_text_window_462a32(
+        subobject(object, 0x80U), nullptr, toolbar,
+        reinterpret_cast<void*>(repaint_window_handle_4b6018()), 0x13U,
+        std::bit_cast<std::int32_t>(metrics.value_486910),
+        std::bit_cast<std::int32_t>(metrics.value_486914), 0x80,
+        std::bit_cast<std::int32_t>(metrics.value_48691c), 0);
+  }
+  return object_window(object);
 }
 
 void __cdecl draw_window_image_472403(

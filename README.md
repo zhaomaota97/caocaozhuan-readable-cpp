@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eight hundred one of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,234
+One thousand eight hundred five of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,230
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -674,8 +674,8 @@ short-circuiting, direct image rendering, the native three-operation
 compatible-DC blend, `WM_PAINT`, the virtual-message fallback, enabled and
 disabled list-image centering, left/right mirroring, high-bit flag masking and
 the native disabled-render width/height quirk. The window-transition suite
-passes all 72 native/C++ snapshots with output SHA-256
-`b4df4daf6bcfdf872664a3c3ee2f21075a509a1ea590e0a41aa184adabaf8d1a`.
+passes all 80 native/C++ snapshots with output SHA-256
+`9978741863bd0f0b1eb54e11473b61324279f6787600dd502c355d754cc681cd`.
 
 The visible-content transition path `0x00462B2C`, `0x00462E1A`,
 `0x00475E67` and `0x00475FC7` is now differential-verified. The tests cover
@@ -684,6 +684,14 @@ surface measurement, retry-suspended capture allocation, native surface resize
 through `0x0040995F`, surface publication and cleanup, the complete five-window
 lock scope, the unconditional `+0x10C` selector store, and all three exact
 surface selectors.
+
+The text and action window constructors `0x00462A32` and `0x00462F79`, together
+with the session and title toolbar constructors `0x00475D21` and `0x00476063`,
+are now differential-verified. Eight snapshots cover exact `CreateWindowExA`
+arguments and wrapped sizing, failed creation, companion attachment and
+activation, bitmap-backed surface initialization through both plus-`0x0C`
+branches, toolbar reuse, every child-module offset and measured geometry, and
+the title-only fixed `0x38` store on success.
 
 The window-dialog content batch `0x00471FDE`, `0x00472000` and `0x00472281` is
 now differential-verified across 13 native snapshots. The tests cover the

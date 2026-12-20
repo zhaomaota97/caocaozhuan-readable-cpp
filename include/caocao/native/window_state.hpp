@@ -3,6 +3,8 @@
 #include <array>
 #include <cstdint>
 
+#include <caocao/native/window_module_state.hpp>
+
 namespace caocao::native {
 
 using IsWindowVisibleEntry = std::int32_t(__stdcall*)(void*) noexcept;
@@ -106,19 +108,12 @@ CursorPositionEntry get_cursor_position_entry_4261dd() noexcept;
 WindowReparentDependencies& window_reparent_dependencies() noexcept;
 void reset_window_reparent_dependencies() noexcept;
 
-void set_auxiliary_window_handle_4b5fdc(std::uintptr_t handle) noexcept;
 void set_popup_window_handle_4b5fd8(std::uintptr_t handle) noexcept;
 void set_secondary_window_handle_4b7508(std::uintptr_t handle) noexcept;
-void set_repaint_window_handle_4b6014(std::uintptr_t handle) noexcept;
-std::uintptr_t repaint_window_handle_4b6014() noexcept;
-void set_repaint_window_handle_4b6018(std::uintptr_t handle) noexcept;
-std::uintptr_t repaint_window_handle_4b6018() noexcept;
 void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept;
 std::uintptr_t game_window_handle_4b6a68() noexcept;
 void set_program_exit_state_4b6a6c(std::uint32_t value) noexcept;
 std::uint32_t program_exit_state_4b6a6c() noexcept;
-void set_program_instance_handle_4b6a60(std::uintptr_t handle) noexcept;
-std::uintptr_t program_instance_handle_4b6a60() noexcept;
 void set_child_window_handle_4b6020(std::uintptr_t handle) noexcept;
 std::uintptr_t child_window_handle_4b6020() noexcept;
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept;

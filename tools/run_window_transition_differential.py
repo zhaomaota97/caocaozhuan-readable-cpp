@@ -273,6 +273,37 @@ const attachToolbar = new NativeCallback((object, window) => {
   trace += 'attach=' + hex32(methodOffset(object)) + ':' +
       hex32(window.toUInt32()) + ';';
 }, 'void', ['pointer', 'pointer'], 'thiscall');
+const createWindowEx = new NativeCallback(
+    (extendedStyle, className, windowName, style, x, y, width, height, parent,
+     menu, instance, parameter) => {
+      trace += 'createwindowex=' + hex32(extendedStyle) + ':' +
+          hex32(className.toUInt32()) + ':' + hex32(windowName.toUInt32()) +
+          ':' + hex32(style) + ':' + hex32(x) + ':' + hex32(y) + ':' +
+          hex32(width) + ':' + hex32(height) + ':' + hex32(parent.toUInt32()) +
+          ':' + hex32(menu.toUInt32()) + ':' + hex32(instance.toUInt32()) +
+          ':' + hex32(parameter.toUInt32()) + ';';
+      return ptr(currentVector.create_window_result >>> 0);
+    }, 'pointer', ['uint', 'pointer', 'pointer', 'uint', 'int', 'int', 'int',
+                    'int', 'pointer', 'pointer', 'pointer', 'pointer'],
+    'stdcall');
+const setParent = new NativeCallback((child, parent) => {
+  trace += 'setparent=' + hex32(child.toUInt32()) + ':' +
+      hex32(parent.toUInt32()) + ';';
+  return ptr(0x61616161);
+}, 'pointer', ['pointer', 'pointer'], 'stdcall');
+const moveWindow = new NativeCallback(
+    (window, x, y, width, height, repaint) => {
+      trace += 'move=' + hex32(window.toUInt32()) + ':' + hex32(x) + ':' +
+          hex32(y) + ':' + hex32(width) + ':' + hex32(height) + ':' +
+          hex32(repaint) + ';';
+      return 1;
+    }, 'int', ['pointer', 'int', 'int', 'int', 'int', 'int'], 'stdcall');
+const loadSurfaceResource = new NativeCallback(
+    (surface, instance, resourceId) => {
+      trace += 'loadsurface=' + hex32(methodOffset(surface)) + ':' +
+          hex32(instance.toUInt32()) + ':' + hex32(resourceId) + ';';
+      return currentVector.load_surface_result >>> 0;
+    }, 'uint', ['pointer', 'pointer', 'uint'], 'thiscall');
 const isWindowEnabled = new NativeCallback(window => {
   trace += 'enabled=' + hex32(window.toUInt32()) + ';';
   return currentVector.window_enabled_result ? 1 : 0;
@@ -377,6 +408,9 @@ replaceIat('DeleteDC', deleteCompatibleDc);
 replaceIat('BeginPaint', beginPaint);
 replaceIat('EndPaint', endPaint);
 replaceIat('CreateToolbarEx', createToolbar);
+replaceIat('CreateWindowExA', createWindowEx);
+replaceIat('SetParent', setParent);
+replaceIat('MoveWindow', moveWindow);
 replaceIat('IsWindowEnabled', isWindowEnabled);
 replaceIat('DrawStateA', drawState);
 replaceIat('DestroyIcon', destroyIcon);
@@ -393,6 +427,7 @@ Interceptor.replace(address(0x40979d), initializeSurfacePayload);
 Interceptor.replace(address(0x40995f), resizeSurface);
 Interceptor.replace(address(0x409b08), initializeSurface);
 Interceptor.replace(address(0x40a51c), refreshSurface);
+Interceptor.replace(address(0x40971d), loadSurfaceResource);
 Interceptor.replace(address(0x409c11), surfaceHeight);
 Interceptor.replace(address(0x409bf2), surfaceWidth);
 Interceptor.replace(address(0x40b7bc), imageListHeight);
@@ -451,17 +486,59 @@ const setContentVisible = new NativeFunction(
     address(0x475e67), 'void', ['pointer', 'int'], 'thiscall');
 const refreshSelectedSurface = new NativeFunction(
     address(0x475fc7), 'void', ['pointer', 'int'], 'thiscall');
+const createTextWindow = new NativeFunction(
+    address(0x462a32), 'pointer',
+    ['pointer', 'pointer', 'pointer', 'uint', 'int', 'int', 'int', 'int',
+     'int'], 'thiscall');
+const createActionWindow = new NativeFunction(
+    address(0x462f79), 'pointer',
+    ['pointer', 'pointer', 'uint', 'int', 'int', 'int'], 'thiscall');
+const constructSessionWindow = new NativeFunction(
+    address(0x475d21), 'pointer', ['pointer', 'pointer'], 'thiscall');
+const constructTitleWindow = new NativeFunction(
+    address(0x476063), 'pointer', ['pointer', 'pointer'], 'thiscall');
+const childWindowMock = new NativeCallback(
+    (object, parent, companion, field, x, y, width, height, selector) => {
+      trace += 'child=' + hex32(methodOffset(object)) + ':' +
+          hex32(parent.toUInt32()) + ':' + hex32(companion.toUInt32()) + ':' +
+          hex32(field) + ':' + hex32(x) + ':' + hex32(y) + ':' +
+          hex32(width) + ':' + hex32(height) + ':' + hex32(selector) + ';';
+      return ptr(currentVector.child_window_result >>> 0);
+    }, 'pointer', ['pointer', 'pointer', 'pointer', 'uint', 'int', 'int',
+                    'int', 'int', 'int'], 'thiscall');
+const actionWindowMock = new NativeCallback(
+    (object, parent, bitmapId, x, y, visible) => {
+      trace += 'action=' + hex32(methodOffset(object)) + ':' +
+          hex32(parent.toUInt32()) + ':' + hex32(bitmapId) + ':' + hex32(x) +
+          ':' + hex32(y) + ':' + hex32(visible) + ';';
+      return ptr(currentVector.action_window_result >>> 0);
+    }, 'pointer', ['pointer', 'pointer', 'uint', 'int', 'int', 'int'],
+    'thiscall');
 keepAlive.push(releaseObject, flushObject, retainActivation, releaseActivation,
                retainSurface, releaseSurface, beginVisible, endVisible,
                setImageList, setImage, moveImage, createToolbarObject, renderImage,
                handleToolbarMessage, handleWindowMessage, drawWindowImage,
                activateContent, refreshContentSurface, setContentVisible,
-               refreshSelectedSurface);
+               refreshSelectedSurface, createTextWindow, createActionWindow,
+               constructSessionWindow, constructTitleWindow, childWindowMock,
+               actionWindowMock);
 
 function snapshot(vector) {
   currentVector = vector;
   trace = '';
   currentObject = Memory.alloc(0x110);
+  address(0x4b6a60).writeU32(vector.program_instance >>> 0);
+  address(0x4b5fdc).writeU32(vector.auxiliary_window >>> 0);
+  address(0x4b6014).writeU32(vector.repaint_window_6014 >>> 0);
+  address(0x4b6018).writeU32(vector.repaint_window_6018 >>> 0);
+  for (const [target, value] of [
+    [0x486828, vector.value_486828], [0x48682c, vector.value_48682c],
+    [0x486900, vector.value_486900], [0x486904, vector.value_486904],
+    [0x486908, vector.value_486908], [0x48690c, vector.value_48690c],
+    [0x486910, vector.value_486910], [0x486914, vector.value_486914],
+    [0x486918, vector.value_486918], [0x48691c, vector.value_48691c]]) {
+    address(target).writeU32(value >>> 0);
+  }
   for (let index = 0; index < 0x110; index += 1) {
     currentObject.add(index).writeU8(
         (vector.object_seed + index * 11 + 5) & 0xff);
@@ -562,6 +639,35 @@ function snapshot(vector) {
     drawWindowImage(
         ptr(vector.renderer_index >>> 0), currentObject, rectangle,
         vector.window_enabled_result | 0, vector.draw_flags >>> 0);
+  } else if (vector.operation === 0x462a32) {
+    createTextWindow(
+        currentObject, ptr(vector.window_handle >>> 0),
+        ptr(vector.visible_handle >>> 0), vector.child_field >>> 0,
+        vector.child_x | 0, vector.child_y | 0, vector.child_width | 0,
+        vector.child_height | 0, vector.selector | 0);
+  } else if (vector.operation === 0x462f79) {
+    createActionWindow(
+        currentObject, ptr(vector.window_handle >>> 0),
+        vector.child_field >>> 0, vector.child_x | 0, vector.child_y | 0,
+        vector.selector | 0);
+  } else if (vector.operation === 0x475d21 ||
+             vector.operation === 0x476063) {
+    Interceptor.replace(address(0x462a32), childWindowMock);
+    try {
+      Interceptor.replace(address(0x462f79), actionWindowMock);
+      try {
+        if (vector.operation === 0x475d21) {
+          constructSessionWindow(
+              currentObject, ptr(vector.window_handle >>> 0));
+        } else {
+          constructTitleWindow(currentObject, ptr(vector.window_handle >>> 0));
+        }
+      } finally {
+        Interceptor.revert(address(0x462f79));
+      }
+    } finally {
+      Interceptor.revert(address(0x462a32));
+    }
   } else {
     throw new Error('unknown window transition operation');
   }
@@ -594,7 +700,14 @@ FIELDS = ('operation', 'window_valid', 'visible_valid', 'window_handle',
           'window_enabled_result', 'image_list_icon_result',
           'draw_state_result', 'destroy_icon_result', 'system_color',
           'solid_brush_result', 'fill_rect_result', 'delete_object_result',
-          'erase_background_result', 'draw_flags', 'selector')
+          'erase_background_result', 'draw_flags', 'selector',
+          'child_field', 'child_x', 'child_y', 'child_width',
+          'child_height', 'create_window_result', 'child_window_result',
+          'action_window_result', 'program_instance', 'auxiliary_window',
+          'repaint_window_6014', 'repaint_window_6018', 'value_486828',
+          'value_48682c', 'value_486900', 'value_486904', 'value_486908',
+          'value_48690c', 'value_486910', 'value_486914', 'value_486918',
+          'value_48691c', 'load_surface_result')
 
 
 def sha256(path):
@@ -641,7 +754,7 @@ def find_import_iat(executable, imported_name):
   raise RuntimeError(imported_name + ' import is absent')
 
 
-def run_native(vectors, executable, working_directory):
+def run_native_batch(vectors, executable, working_directory):
   finished = threading.Event()
   payloads = []
   errors = []
@@ -666,8 +779,9 @@ def run_native(vectors, executable, working_directory):
            'ReleaseDC', 'InvalidateRect', 'UpdateWindow', 'GetClientRect',
            'SendMessageA', 'ShowWindow', 'SetWindowPos', 'CreateCompatibleDC',
            'SelectObject', 'BitBlt', 'DeleteDC', 'BeginPaint', 'EndPaint',
-           'CreateToolbarEx', 'IsWindowEnabled', 'DrawStateA', 'DestroyIcon',
-           'GetSysColor', 'CreateSolidBrush', 'FillRect', 'DeleteObject')
+           'CreateToolbarEx', 'CreateWindowExA', 'SetParent', 'MoveWindow',
+           'IsWindowEnabled', 'DrawStateA', 'DestroyIcon', 'GetSysColor',
+           'CreateSolidBrush', 'FillRect', 'DeleteObject')
   iat = {name: find_import_iat(executable, name) for name in names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -694,6 +808,22 @@ def run_native(vectors, executable, working_directory):
       pass
     if session is not None:
       session.detach()
+
+
+def run_native(vectors, executable, working_directory):
+  rows = []
+  batch = []
+  for vector in vectors:
+    if vector['operation'] in (0x475D21, 0x476063):
+      if batch:
+        rows.extend(run_native_batch(batch, executable, working_directory))
+        batch = []
+      rows.extend(run_native_batch([vector], executable, working_directory))
+    else:
+      batch.append(vector)
+  if batch:
+    rows.extend(run_native_batch(batch, executable, working_directory))
+  return rows
 
 
 def main():
@@ -746,7 +876,8 @@ def main():
         'cxxProbeSha256': sha256(probe),
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
-        'functions': ['0x00462D7C', '0x00462DC9', '0x0046308D',
+        'functions': ['0x00462A32', '0x00462F79', '0x00475D21',
+                      '0x00476063', '0x00462D7C', '0x00462DC9', '0x0046308D',
                       '0x00463111', '0x00475EFA', '0x00475F45',
                       '0x00462BDE', '0x00462CF4', '0x0046337D',
                       '0x004633CF', '0x0046341D', '0x00463183',
