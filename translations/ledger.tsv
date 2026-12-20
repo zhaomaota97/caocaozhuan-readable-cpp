@@ -1250,3 +1250,21 @@ address	state	source	behaviour
 0x0042F810	differential-verified	src/native/exact_helpers.cpp	Forward five arguments to the six-field initializer and return the object
 0x0042FA70	differential-verified	src/native/scalar_fields.cpp	Forward seven arguments to the rectangle initializer and return the object
 0x004430B0	differential-verified	src/native/exact_helpers.cpp	Store the low-word sentinel after identity calls on offsets six and nine
+0x0042B0AF	differential-verified	src/native/object_table_lifecycles.cpp	Construct the 0x200 action records and register fixed exit destructor 0x0042B0F0
+0x0042B0BE	differential-verified	src/native/object_table_lifecycles.cpp	Construct 0x200 0x48-byte records at 0x004A1B68 through 0x0042B4B0
+0x0042B0F0	differential-verified	src/native/object_table_lifecycles.cpp	Destroy 0x200 0x48-byte records at 0x004A1B68 in reverse order through 0x0042B4D0
+0x0042B10B	differential-verified	src/native/object_table_lifecycles.cpp	Construct the 0x68 condition entries and register fixed exit destructor 0x0042B149
+0x0042B11A	differential-verified	src/native/object_table_lifecycles.cpp	Construct 0x68 0x19-byte records at 0x004A1140 through 0x0042B4F0
+0x0042B149	differential-verified	src/native/object_table_lifecycles.cpp	Destroy 0x68 0x19-byte records at 0x004A1140 in reverse order through 0x0042B510
+0x0042B161	differential-verified	src/native/object_table_lifecycles.cpp	Construct the 0x44 action-state records and register fixed exit destructor 0x0042B19F
+0x0042B170	differential-verified	src/native/object_table_lifecycles.cpp	Construct 0x44 0x46-byte records at 0x004AF4C0 through 0x0042B4F0
+0x0042B19F	differential-verified	src/native/object_table_lifecycles.cpp	Destroy 0x44 0x46-byte records at 0x004AF4C0 in reverse order through 0x0042B510
+0x0042B1B7	differential-verified	src/native/object_table_lifecycles.cpp	Construct the 0x35 class entries and register fixed exit destructor 0x0042B1F5
+0x0042B1C6	differential-verified	src/native/object_table_lifecycles.cpp	Construct 0x35 0x1B-byte records at 0x004ABFA0 through identity constructor 0x0045F710
+0x0042B1F5	differential-verified	src/native/object_table_lifecycles.cpp	Destroy 0x35 0x1B-byte records at 0x004ABFA0 in reverse order through 0x0042B510
+0x0042B20D	differential-verified	src/native/object_table_lifecycles.cpp	Construct the 0x1B class-action records and register fixed exit destructor 0x0042B24B
+0x0042B21C	differential-verified	src/native/object_table_lifecycles.cpp	Construct 0x1B 0x3C-byte records at 0x004AE4E0 through identity constructor 0x0045F710
+0x0042B24B	differential-verified	src/native/object_table_lifecycles.cpp	Destroy 0x1B 0x3C-byte records at 0x004AE4E0 in reverse order through 0x0042B510
+0x0042B263	differential-verified	src/native/object_table_lifecycles.cpp	Construct the 0x3A secondary class entries and register fixed exit destructor 0x0042B2A1
+0x0042B272	differential-verified	src/native/object_table_lifecycles.cpp	Construct 0x3A 0x28-byte records at 0x004AEB68 through identity constructor 0x0045F710
+0x0042B2A1	differential-verified	src/native/object_table_lifecycles.cpp	Destroy 0x3A 0x28-byte records at 0x004AEB68 in reverse order through 0x0042B510

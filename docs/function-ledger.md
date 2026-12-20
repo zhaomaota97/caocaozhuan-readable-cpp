@@ -486,6 +486,24 @@
 | `0x0042F810` | Forward five arguments to the verified six-field initializer `0x0042F840` and return the receiver | `initialize_six_fields_42f810` | `differential-verified` |
 | `0x0042FA70` | Forward seven arguments to the verified rectangle initializer `0x0042FAB0` and return the receiver | `initialize_rectangle_42fa70` | `differential-verified` |
 | `0x004430B0` | Invoke the identity helper on receiver offsets `0x06` and `0x09`, store dword `0x0000FFFF` at offset zero and return the receiver | `initialize_identity_object_4430b0` | `differential-verified` |
+| `0x0042B0AF` | Construct all `0x200` `0x48`-byte action records at `0x004A1B68`, then register fixed destructor `0x0042B0F0` | `initialize_and_register_action_records_42b0af` | `differential-verified` |
+| `0x0042B0BE` | Construct `0x200` `0x48`-byte action records in forward order through `0x0042B4B0`, using `0x0042B4D0` for partial-range exception cleanup | `initialize_action_records_42b0be` | `differential-verified` |
+| `0x0042B0F0` | Destroy all action records in reverse order through `0x0042B4D0`, which forwards to the empty `0x0042B510` | `destroy_action_records_42b0f0` | `differential-verified` |
+| `0x0042B10B` | Construct all `0x68` condition entries at `0x004A1140`, then register fixed destructor `0x0042B149` | `initialize_and_register_condition_entries_42b10b` | `differential-verified` |
+| `0x0042B11A` | Construct `0x68` `0x19`-byte condition entries in forward order through `0x0042B4F0` | `initialize_condition_entries_42b11a` | `differential-verified` |
+| `0x0042B149` | Destroy all condition entries in reverse order through the empty `0x0042B510` | `destroy_condition_entries_42b149` | `differential-verified` |
+| `0x0042B161` | Construct all `0x44` action-state records at `0x004AF4C0`, then register fixed destructor `0x0042B19F` | `initialize_and_register_action_states_42b161` | `differential-verified` |
+| `0x0042B170` | Construct `0x44` `0x46`-byte action-state records in forward order through `0x0042B4F0` | `initialize_action_states_42b170` | `differential-verified` |
+| `0x0042B19F` | Destroy all action-state records in reverse order through the empty `0x0042B510` | `destroy_action_states_42b19f` | `differential-verified` |
+| `0x0042B1B7` | Construct all `0x35` class entries at `0x004ABFA0`, then register fixed destructor `0x0042B1F5` | `initialize_and_register_class_entries_42b1b7` | `differential-verified` |
+| `0x0042B1C6` | Construct `0x35` `0x1B`-byte class entries in forward order through identity constructor `0x0045F710` | `initialize_class_entries_42b1c6` | `differential-verified` |
+| `0x0042B1F5` | Destroy all class entries in reverse order through the empty `0x0042B510` | `destroy_class_entries_42b1f5` | `differential-verified` |
+| `0x0042B20D` | Construct all `0x1B` class-action records at `0x004AE4E0`, then register fixed destructor `0x0042B24B` | `initialize_and_register_class_actions_42b20d` | `differential-verified` |
+| `0x0042B21C` | Construct `0x1B` `0x3C`-byte class-action records in forward order through identity constructor `0x0045F710` | `initialize_class_actions_42b21c` | `differential-verified` |
+| `0x0042B24B` | Destroy all class-action records in reverse order through the empty `0x0042B510` | `destroy_class_actions_42b24b` | `differential-verified` |
+| `0x0042B263` | Construct all `0x3A` secondary class entries at `0x004AEB68`, then register fixed destructor `0x0042B2A1` | `initialize_and_register_secondary_class_entries_42b263` | `differential-verified` |
+| `0x0042B272` | Construct `0x3A` `0x28`-byte secondary class entries in forward order through identity constructor `0x0045F710` | `initialize_secondary_class_entries_42b272` | `differential-verified` |
+| `0x0042B2A1` | Destroy all secondary class entries in reverse order through the empty `0x0042B510` | `destroy_secondary_class_entries_42b2a1` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -1462,3 +1480,17 @@ process vector because it registers an exit callback and therefore depends on
 native CRT initialization order. Its snapshot compares the complete record
 region and records the exact `0x0043E4BE` callback address passed to the
 registration entry.
+
+The object-table lifecycle suite adds eighteen differential-verified functions
+with eighteen native snapshots. It models the contiguous writable region from
+`0x004A1140` through `0x004B0757` and compares its complete `0xF618`-byte hash
+before and after every call. The vectors cover all six constructor ranges at
+strides `0x48`, `0x19`, `0x46`, `0x1B`, `0x3C`, and `0x28`, all reverse-range
+destructors, the nested `0x0042B4D0` to `0x0042B510` destructor path, and the
+six `initialize-and-register` entries. Callback traces preserve the native
+constructor and destructor address plus every object offset, while the
+registration trace preserves the exact fixed exit callback accepted by
+`0x00481100`. The action-record initializer passes `0x0042B4D0` as its fifth
+callback so a partially constructed `0x200`-record range is cleaned through
+the same path as the native exception unwind; every other range passes the
+empty `0x0042B510` cleanup callback.

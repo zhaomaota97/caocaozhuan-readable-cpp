@@ -1232,6 +1232,28 @@ python tools\run_static_lifecycle_sequences_differential.py `
 This suite passes with output SHA-256
 `73ac70cdc6afca14aecb1bdb6131293b0d1282d1011d56dced784b980e6a396e`.
 
+The object-table lifecycle suite isolates the six `0x0042B0AF` through
+`0x0042B2A1` initialization/cleanup groups with eighteen native snapshots. It
+seeds the complete `0xF618`-byte global object region identically in both
+processes, hooks all five range constructor/destructor callbacks, and replaces
+the exit-registration vector. Every row compares the full-region FNV-1a hash
+before and after execution plus the exact callback address and object offset
+sequence. Coverage includes all `0x200`, `0x68`, `0x44`, `0x35`, `0x1B`, and
+`0x3A` records, reverse destruction, the nested `0x0042B4D0` to `0x0042B510`
+call, identity constructors that preserve every byte, and the six fixed exit
+registration addresses:
+
+```powershell
+python tools\run_object_table_lifecycles_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\object_table_lifecycles_probe.exe `
+  --output verification\native-object-table-lifecycles.json
+```
+
+This suite passes with output SHA-256
+`8ae76411b55c0baedb61c75c337e1db585d4aa84eb8c955107750968753b50c0`.
+
 The action-area-fill suite isolates `0x00438178` with nine native snapshots. It
 replaces the tile code and occupant lookups, block buffer, map width, unit
 record and chance access, unit-coordinate accessor, coordinate comparison,

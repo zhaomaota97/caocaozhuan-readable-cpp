@@ -59,6 +59,7 @@ add_library(caocao_core
   src/native/mouse_input.cpp
   src/native/native_object.cpp
   src/native/object_lifecycle.cpp
+  src/native/object_table_lifecycles.cpp
   src/native/palette_blend.cpp
   src/native/palette_loading.cpp
   src/native/palette_transition.cpp
@@ -726,6 +727,16 @@ if(BUILD_TESTING)
   target_link_libraries(static_lifecycle_sequences_test PRIVATE caocao_core)
   add_test(NAME static_lifecycle_sequences
     COMMAND static_lifecycle_sequences_test)
+
+  add_executable(object_table_lifecycles_test
+    tests/object_table_lifecycles_test.cpp)
+  target_link_libraries(object_table_lifecycles_test PRIVATE caocao_core)
+  add_test(NAME object_table_lifecycles
+    COMMAND object_table_lifecycles_test)
+
+  add_executable(object_table_lifecycles_probe
+    tests/support/object_table_lifecycles_probe.cpp)
+  target_link_libraries(object_table_lifecycles_probe PRIVATE caocao_core)
 
   add_executable(native_forwarders_test
     tests/native_forwarders_test.cpp)
