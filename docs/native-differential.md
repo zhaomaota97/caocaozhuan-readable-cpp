@@ -2144,3 +2144,22 @@ python tools\run_action_window_exit_differential.py `
 
 The suite passes both snapshots with output SHA-256
 `d8fa94297b1ee80193ad4288ff93de8d249d496623ceb15977db1b7e3a54fcea`.
+
+The dialog-value synchronization suite verifies `0x00468E1A`, `0x00468E67` and
+`0x0046A72E`. Native execution replaces only the six dialog, window-text and
+capture imports under test, preserving each native function's original ABI.
+Eight snapshots cover equal and unequal integers with both translation outcomes,
+equal text, equal-length different text, different-length text, a matching
+capture owner and a nonmatching owner. They also compare the `0x2C` increment
+and its 32-bit wraparound. Run it with:
+
+```powershell
+python tools\run_dialog_value_sync_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\dialog_value_sync_probe.exe `
+  --output verification\native-dialog-value-sync.json
+```
+
+The suite passes all eight snapshots with output SHA-256
+`32c8c4a1a9a5508c4745c67b2b11ec497ae1cbc51cc141ac541bd95e7e8e10e2`.

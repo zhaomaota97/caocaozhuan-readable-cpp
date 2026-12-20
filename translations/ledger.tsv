@@ -43,6 +43,9 @@ address	state	source	behaviour
 0x0040E090	differential-verified	src/native/exact_helpers.cpp	Probe the object extent with native arguments zero, zero and four
 0x0040DBED	differential-verified	src/native/scalar_fields.cpp	Add a value to field 0x0C with signed overflow wrapping and saturate to 999999
 0x0040DC23	differential-verified	src/native/scalar_fields.cpp	Subtract a value from field 0x0C with unsigned saturation at zero and store the clamped result
+0x00468E1A	differential-verified	src/native/dialog_value_sync.cpp	Read and compare a dialog integer; return one when equal and translation succeeded, otherwise write the expected value with SetDlgItemInt
+0x00468E67	differential-verified	src/native/dialog_value_sync.cpp	Read up to 0x40 window-text bytes and update only when the returned length or exact content differs
+0x0046A72E	differential-verified	src/native/dialog_value_sync.cpp	Increment object dword 0x2C with 32-bit wrapping and release capture only when held by the window at object offset 0x04
 0x0040D6BF	differential-verified	src/native/scalar_fields.cpp	Split a packed value into three bytes and return the matching three-byte table index
 0x0040D931	differential-verified	src/native/scalar_fields.cpp	Return zero only when all 200 three-byte table entries have a first byte other than 0xFF
 0x0040DBA3	differential-verified	src/native/scalar_fields.cpp	OR a two-byte object field and mask into the global word at 0x004B0770

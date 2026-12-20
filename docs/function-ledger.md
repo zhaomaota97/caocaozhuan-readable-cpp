@@ -440,6 +440,9 @@
 | `0x004756A0` | Destroy windows objects at `0x68` and `0x18`, then the `0xC`-offset subobject | `destroy_text_composite_object_4756a0` | `differential-verified` |
 | `0x004785D6` | Initialize the fixed `0x004B6C78` action-window object, then register the `0x00478606` exit callback | `initialize_action_window_4785d6` | `differential-verified` |
 | `0x00478606` | Destroy the fixed `0x004B6C78` action-window object through the restored `0x00475790` chain | `destroy_action_window_478606` | `differential-verified` |
+| `0x00468E1A` | Read and compare a dialog integer; return one when equal and translation succeeded, otherwise write the expected value with `SetDlgItemInt` | `sync_dialog_uint_468e1a` | `differential-verified` |
+| `0x00468E67` | Read up to `0x40` window-text bytes and update only when the returned length or exact content differs | `sync_window_text_468e67` | `differential-verified` |
+| `0x0046A72E` | Increment object dword `0x2C` with 32-bit wrapping and release capture only when held by the window at object offset `0x04` | `increment_and_release_capture_46a72e` | `differential-verified` |
 | `0x0040E250` | Install the text-layout vtable and paired default fields | `initialize_text_layout_object_40e250` | `differential-verified` |
 | `0x0040E210` | Run the text-layout constructor and install the text-base vtable | `initialize_text_base_object_40e210` | `differential-verified` |
 | `0x0043E340` | Construct the text composite, initialize the `+0x24` text-layout subobject and install vtable `0x00486710` | `initialize_text_composite_43e340` | `differential-verified` |

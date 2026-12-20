@@ -1,0 +1,9 @@
+case	operation	current_value	expected	signed_mode	translated	set_result	current_text	new_text	captured	object4	object2c	window_text_result
+uint-equal-translated	0x00468E1A	0x00000007	0x00000007	0	1	1		match	0x61000000	0	0	0
+uint-equal-untranslated	0x00468E1A	0x00000007	0x00000007	1	0	0	same	same	0x61000000	0	0	4
+uint-different	0x00468E1A	0xFFFFFFFF	0x00000001	0	1	1	same	same	0x61000000	0	0	4
+text-equal	0x00468E67	0	0	0	1	1	same	same	0x61000000	0	0	4
+text-same-length-different	0x00468E67	0	0	0	1	0	same	diff	0x61000000	0	0	4
+text-length-different	0x00468E67	0	0	0	1	1	longer	short	0x61000000	0	0	6
+capture-match	0x0046A72E	0	0	0	1	1	same	same	0x61000000	0x61000000	0xFFFFFFFF	0
+capture-miss	0x0046A72E	0	0	0	1	1	same	same	0x62000000	0x61000000	0x00000001	0

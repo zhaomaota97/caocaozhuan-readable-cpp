@@ -17,6 +17,7 @@ add_library(caocao_core
   src/native/action_list.cpp
   src/native/action_dialog_lifecycle.cpp
   src/native/action_window_exit.cpp
+  src/native/dialog_value_sync.cpp
   src/native/action_tile_bonus.cpp
   src/native/action_record_variant.cpp
   src/native/action_availability.cpp
@@ -1043,6 +1044,14 @@ if(BUILD_TESTING)
   add_executable(action_window_exit_probe
     tests/support/action_window_exit_probe.cpp)
   target_link_libraries(action_window_exit_probe PRIVATE caocao_core)
+
+  add_executable(dialog_value_sync_test tests/dialog_value_sync_test.cpp)
+  target_link_libraries(dialog_value_sync_test PRIVATE caocao_core)
+  add_test(NAME dialog_value_sync COMMAND dialog_value_sync_test)
+
+  add_executable(dialog_value_sync_probe
+    tests/support/dialog_value_sync_probe.cpp)
+  target_link_libraries(dialog_value_sync_probe PRIVATE caocao_core)
 
   add_executable(direct_sound_test tests/direct_sound_test.cpp)
   target_link_libraries(direct_sound_test PRIVATE caocao_core)
