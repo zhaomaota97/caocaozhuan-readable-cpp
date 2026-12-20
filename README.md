@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred eighty-five of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,250
+One thousand seven hundred eighty-six of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,249
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -92,7 +92,7 @@ installation, wrapping record addressing, zero-extended field reads and the
 complete five-argument panel-population call order.
 
 The item-state painter `0x0047018C` extends the window-item layout suite to
-forty-seven native snapshots. It verifies the unconditional state draw, dialog
+one hundred seventeen native snapshots. It verifies the unconditional state draw, dialog
 item 0x565 branch, complete 0x20-byte render-block initialization, client
 rectangle query and mode-five styled-text call.
 
@@ -115,6 +115,12 @@ early-state record-byte rejection, category-table masking, bounded quantity
 formatting and all zero, `0xFF` and numeric quantity branches. The native
 differential executes the shipped formatter through its real cdecl wrapper and
 checks the exact formatter pointer arguments and output buffers.
+
+The quantity-label selector `0x004621BB` executes as its real native target.
+The vectors cover every category from `0x00` through `0x3A`, both out-of-range
+categories, the early and late quantity bytes, selector masking, wrapped
+negative record indexes, null output, and the zero, `0xFF` and positive number
+format paths.
 
 The startup lifecycle wrappers are differential-verified through
 `0x004031D9`. Eighteen snapshots check both fixed receivers

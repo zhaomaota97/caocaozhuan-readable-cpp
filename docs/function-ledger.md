@@ -2106,5 +2106,9 @@ snapshots. The suite covers missing index `0xFF`, early-state record rejection,
 masked category selection, the bounded quantity buffer and the one-argument
 zero-quantity plus `0xFF` and numeric two-argument format paths. The visible
 item-detail refresh now reaches this formatter through its real cdecl address.
-The combined window-item layout suite passes 47 snapshots with output SHA-256
-`40195cb8ccf6b534f8e023f23001adfbef001c5824df6f5de502ddbabd4f999f`.
+The quantity selector `0x004621BB` is differential-verified with seventy
+native vectors. It covers the complete assembly category switch through
+`0x3A`, both unlisted categories, early/late byte selection, selector masking,
+wrapped negative indexes, null output and every quantity text/number branch.
+The combined window-item layout suite passes 117 snapshots with output SHA-256
+`73afb10b22fd6a8a77f39c6b9e636147d51b691d73947fe30f859a49ecf25383`.

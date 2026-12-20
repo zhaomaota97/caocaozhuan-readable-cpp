@@ -7,7 +7,7 @@ int main() {
   using namespace window_item_layout_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/window_item_layout.tsv");
-  if (vectors.size() != 47U) return 10;
+  if (vectors.size() != 117U) return 10;
   const auto find = [&](const char* name) {
     return std::find_if(vectors.begin(), vectors.end(),
                         [name](const auto& vector) {
@@ -141,9 +141,11 @@ int main() {
           "resource=00000008;format=0048e79c:0000002a:004a11bd;"
           "dlg_text=000003f8:11111111:F0048e79c:0000002a:004a11bd;"
           "early=004a11bd:00000000;byte=004a11bd:0000007b;"
-          "quantity=00000005:00000005;state=004a11bd:00000000;"
-          "category=00000000;format2=0048e668:CAT00:Q000005;"
-          "dlg_text=000005af:11111111:F2:0048e668:CAT00:Q000005;"
+          "early=004a11bd:00000000;field15=004a11bd:00000005;"
+          "state=004a11bd:00000000;copy=0048e690;"
+          "state=004a11bd:00000000;category=00000000;"
+          "format1=TABLE:CAT00;"
+          "dlg_text=000005af:11111111:F1:TABLE:CAT00;"
           "record_byte=004a11bd:0000007b;"
           "global_u32=00492e14:00abcdef;"
           "move_image=00abcdef:0000007b;") == std::string::npos) {
@@ -178,10 +180,11 @@ int main() {
   const auto label_late_state = find("label-late-state");
   if (label_late_state == vectors.end() ||
       run(*label_late_state).find(
-          "text=F2:0048e668:CAT22:Q000009 events=early=004a11bd:00000000;"
-          "byte=004a11bd:00000020;quantity=00000005:00000009;"
-          "state=004a11bd:00000122;category=00000022;"
-          "format2=0048e668:CAT22:Q000009;") ==
+          "text=F2:0048e668:CAT22:000009 events=early=004a11bd:00000000;"
+          "byte=004a11bd:00000020;early=004a11bd:00000000;"
+          "field15=004a11bd:00000009;state=004a11bd:00000122;"
+          "number=0048e694:00000009;state=004a11bd:00000122;"
+          "category=00000022;format2=0048e668:CAT22:000009;") ==
           std::string::npos) {
     return 31;
   }
@@ -189,28 +192,138 @@ int main() {
   if (label_quantity_zero == vectors.end() ||
       run(*label_quantity_zero).find(
           "text=F1:TABLE:CAT03 events=early=004a11bd:00000001;"
-          "quantity=00000005:00000000;state=004a11bd:00000003;"
-          "category=00000003;format1=TABLE:CAT03;") ==
+          "early=004a11bd:00000001;field16=004a11bd:00000000;"
+          "state=004a11bd:00000003;copy=0048e690;"
+          "state=004a11bd:00000003;category=00000003;"
+          "format1=TABLE:CAT03;") ==
           std::string::npos) {
     return 32;
   }
   const auto label_quantity_ff = find("label-quantity-ff");
   if (label_quantity_ff == vectors.end() ||
       run(*label_quantity_ff).find(
-          "text=F2:0048e660:CAT06:Q0000ff events=early=004a11bd:00000001;"
-          "quantity=00000005:000000ff;state=004a11bd:00000006;"
-          "category=00000006;format2=0048e660:CAT06:Q0000ff;") ==
+          "text=F2:0048e660:CAT06:48e6a4 events=early=004a11bd:00000001;"
+          "early=004a11bd:00000001;field16=004a11bd:000000ff;"
+          "state=004a11bd:00000006;copy=0048e6a4;"
+          "state=004a11bd:00000006;category=00000006;"
+          "format2=0048e660:CAT06:48e6a4;") ==
           std::string::npos) {
     return 33;
   }
   const auto label_quantity_number = find("label-quantity-number");
   if (label_quantity_number == vectors.end() ||
       run(*label_quantity_number).find(
-          "text=F2:0048e668:CAT15:Q000007 events=early=004a11bd:00000001;"
-          "quantity=00000005:00000007;state=004a11bd:00000015;"
-          "category=00000015;format2=0048e668:CAT15:Q000007;") ==
+          "text=F2:0048e668:CAT15:000007 events=early=004a11bd:00000001;"
+          "early=004a11bd:00000001;field16=004a11bd:00000007;"
+          "state=004a11bd:00000015;number=0048e694:00000007;"
+          "state=004a11bd:00000015;category=00000015;"
+          "format2=0048e668:CAT15:000007;") ==
           std::string::npos) {
     return 34;
+  }
+  const auto quantity_category_00 = find("quantity-category-00");
+  if (quantity_category_00 == vectors.end() ||
+      run(*quantity_category_00).find(
+          "result=00000000 text=48e690 events=early=004a11bd:00000001;"
+          "field16=004a11bd:00000007;state=004a11bd:00000000;"
+          "copy=0048e690;") == std::string::npos) {
+    return 35;
+  }
+  const auto quantity_category_06 = find("quantity-category-06");
+  if (quantity_category_06 == vectors.end() ||
+      run(*quantity_category_06).find(
+          "result=00000007 text=000007 events=early=004a11bd:00000001;"
+          "field16=004a11bd:00000007;state=004a11bd:00000006;"
+          "number=0048e6a8:00000007;") == std::string::npos) {
+    return 36;
+  }
+  const auto quantity_category_15 = find("quantity-category-15");
+  if (quantity_category_15 == vectors.end() ||
+      run(*quantity_category_15).find(
+          "result=00000007 text=000007 events=early=004a11bd:00000001;"
+          "field16=004a11bd:00000007;state=004a11bd:00000015;"
+          "number=0048e694:00000007;") == std::string::npos) {
+    return 37;
+  }
+  const auto quantity_category_29 = find("quantity-category-29");
+  if (quantity_category_29 == vectors.end() ||
+      run(*quantity_category_29).find(
+          "result=00000007 text=000007 events=early=004a11bd:00000001;"
+          "field16=004a11bd:00000007;state=004a11bd:00000029;"
+          "number=0048e69c:00000007;") == std::string::npos) {
+    return 38;
+  }
+  const auto quantity_category_3a = find("quantity-category-3a");
+  if (quantity_category_3a == vectors.end() ||
+      run(*quantity_category_3a).find(
+          "result=00000000 text=48e690 events=early=004a11bd:00000001;"
+          "field16=004a11bd:00000007;state=004a11bd:0000003a;"
+          "copy=0048e690;") == std::string::npos) {
+    return 39;
+  }
+  const auto quantity_category_3b = find("quantity-category-3b");
+  if (quantity_category_3b == vectors.end() ||
+      run(*quantity_category_3b).find(
+          "result=00000007 text=############################### events="
+          "early=004a11bd:00000001;field16=004a11bd:00000007;"
+          "state=004a11bd:0000003b;") == std::string::npos) {
+    return 40;
+  }
+  const auto quantity_field_late = find("quantity-field-late");
+  if (quantity_field_late == vectors.end() ||
+      run(*quantity_field_late).find(
+          "result=00000009 text=000009 events=early=004a11bd:00000000;"
+          "field15=004a11bd:00000009;state=004a11bd:00000015;"
+          "number=0048e694:00000009;") == std::string::npos) {
+    return 41;
+  }
+  const auto quantity_category_mask = find("quantity-category-mask");
+  if (quantity_category_mask == vectors.end() ||
+      run(*quantity_category_mask).find(
+          "result=00000007 text=000007 events=early=004a11bd:00000001;"
+          "field16=004a11bd:00000007;state=004a11bd:00000115;"
+          "number=0048e694:00000007;") == std::string::npos) {
+    return 42;
+  }
+  const auto quantity_zero = find("quantity-zero-category-06");
+  if (quantity_zero == vectors.end() ||
+      run(*quantity_zero).find(
+          "result=00000000 text=48e6ac events=early=004a11bd:00000001;"
+          "field16=004a11bd:00000000;state=004a11bd:00000006;"
+          "copy=0048e6ac;") == std::string::npos) {
+    return 43;
+  }
+  const auto quantity_ff = find("quantity-ff-category-06");
+  if (quantity_ff == vectors.end() ||
+      run(*quantity_ff).find(
+          "result=000000ff text=48e6a4 events=early=004a11bd:00000001;"
+          "field16=004a11bd:000000ff;state=004a11bd:00000006;"
+          "copy=0048e6a4;") == std::string::npos) {
+    return 44;
+  }
+  const auto quantity_null_empty = find("quantity-null-empty");
+  if (quantity_null_empty == vectors.end() ||
+      run(*quantity_null_empty).find(
+          "result=00000000 text=<null> events=early=004a11bd:00000001;"
+          "field16=004a11bd:00000007;state=004a11bd:00000000;") ==
+          std::string::npos) {
+    return 45;
+  }
+  const auto quantity_null_number = find("quantity-null-number");
+  if (quantity_null_number == vectors.end() ||
+      run(*quantity_null_number).find(
+          "result=00000007 text=<null> events=early=004a11bd:00000001;"
+          "field16=004a11bd:00000007;state=004a11bd:00000015;") ==
+          std::string::npos) {
+    return 46;
+  }
+  const auto quantity_negative_index = find("quantity-negative-index");
+  if (quantity_negative_index == vectors.end() ||
+      run(*quantity_negative_index).find(
+          "result=00000007 text=000007 events=early=004a1127:00000001;"
+          "field16=004a1127:00000007;state=004a1127:00000015;"
+          "number=0048e694:00000007;") == std::string::npos) {
+    return 47;
   }
   return 0;
 }

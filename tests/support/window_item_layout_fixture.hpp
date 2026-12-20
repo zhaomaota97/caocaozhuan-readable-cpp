@@ -406,6 +406,38 @@ inline std::int32_t __cdecl item_label_format_two(
   return 1;
 }
 
+inline char* __cdecl item_quantity_copy(
+    char* output, const char* source) noexcept {
+  const auto word = hex32(pointer_word(source));
+  events += "copy=" + word + ';';
+  std::snprintf(output, 8, "%06x", pointer_word(source) & 0xffffffU);
+  return output;
+}
+
+inline std::uint8_t __fastcall item_quantity_field_15(
+    const void* record, void*) noexcept {
+  const auto value = static_cast<std::uint8_t>(active->auxiliary);
+  events += "field15=" + hex32(pointer_word(record)) + ':' +
+            hex32(value) + ';';
+  return value;
+}
+
+inline std::uint8_t __fastcall item_quantity_field_16(
+    const void* record, void*) noexcept {
+  const auto value = static_cast<std::uint8_t>(active->auxiliary);
+  events += "field16=" + hex32(pointer_word(record)) + ':' +
+            hex32(value) + ';';
+  return value;
+}
+
+inline std::int32_t __cdecl item_quantity_format_number(
+    char* output, const char* format, std::uint32_t value) noexcept {
+  const auto word = hex32(pointer_word(format));
+  events += "number=" + word + ':' + hex32(value) + ';';
+  std::snprintf(output, 8, "%06x", value & 0xffffffU);
+  return 1;
+}
+
 }  // namespace detail
 
 inline std::string run(const Vector& vector) {
@@ -445,11 +477,19 @@ inline std::string run(const Vector& vector) {
   label_hooks.copy_text = &detail::item_label_copy;
   label_hooks.early_state = &detail::item_label_early;
   label_hooks.record_byte = &detail::item_label_byte;
-  label_hooks.format_quantity = &detail::item_label_quantity;
+  label_hooks.format_quantity = &format_item_quantity_4621bb;
   label_hooks.select_state = &detail::item_label_state;
   label_hooks.category_text = &detail::item_label_category;
   label_hooks.format_one = &detail::item_label_format_one;
   label_hooks.format_two = &detail::item_label_format_two;
+
+  auto& quantity_hooks = item_quantity_dependencies();
+  quantity_hooks.copy_text = &detail::item_quantity_copy;
+  quantity_hooks.early_state = &detail::item_label_early;
+  quantity_hooks.field_15 = &detail::item_quantity_field_15;
+  quantity_hooks.field_16 = &detail::item_quantity_field_16;
+  quantity_hooks.select_state = &detail::item_label_state;
+  quantity_hooks.format_number = &detail::item_quantity_format_number;
 
   std::array<std::uint8_t, 0x100> receiver{};
   receiver.fill(0xa5);
@@ -527,12 +567,22 @@ inline std::string run(const Vector& vector) {
     text.fill('#');
     format_item_label_461ef3(text.data(), vector.x);
     state = " text=" + std::string(text.data());
+  } else if (vector.operation == 0x4621BBU) {
+    std::array<char, 0x20> text{};
+    text.fill('#');
+    text.back() = '\0';
+    char* const output = vector.resource_result == 0U ? nullptr : text.data();
+    result = static_cast<std::int32_t>(format_item_quantity_4621bb(
+        vector.x, output));
+    state = output == nullptr ? " text=<null>"
+                              : " text=" + std::string(text.data());
   } else {
     throw std::runtime_error("unknown item layout operation");
   }
 
   reset_window_item_layout_dependencies();
   reset_item_label_dependencies();
+  reset_item_quantity_dependencies();
   return "name=" + vector.name + " result=" + hex_signed(result) + state +
          " events=" + detail::events;
 }

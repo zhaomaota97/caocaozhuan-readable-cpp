@@ -3389,6 +3389,13 @@ python tools\run_window_item_layout_differential.py `
   --output verification\window-item-layout.json
 ```
 
-The combined window-item layout suite passes all 47 snapshots with output
+The adjacent quantity selector `0x004621BB` executes through its real cdecl
+address and is reached by the real item-label formatter. Seventy vectors cover
+every category from `0x00` through `0x3A`, both out-of-range categories, the
+early and late quantity byte selection, selector masking, wrapped negative
+record indexes, null caller buffers, and all empty, `0xFF`, zero, suffix-number
+and plain-number output paths.
+
+The combined window-item layout suite passes all 117 snapshots with output
 SHA-256
-`40195cb8ccf6b534f8e023f23001adfbef001c5824df6f5de502ddbabd4f999f`.
+`73afb10b22fd6a8a77f39c6b9e636147d51b691d73947fe30f859a49ecf25383`.
