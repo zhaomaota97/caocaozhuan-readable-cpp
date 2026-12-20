@@ -141,9 +141,9 @@ std::uint8_t __fastcall default_action_icon(
   return unit_action_icon_406947(record, nullptr);
 }
 
-std::uint8_t __cdecl default_find_unit(
-    const std::uint16_t* record) noexcept {
-  return find_unit_by_record_identity_477adc(record);
+std::uint8_t __fastcall default_find_unit(
+    const std::uint16_t* record, void*) noexcept {
+  return find_unit_by_record_identity_477adc(record, nullptr);
 }
 
 bool __cdecl default_mode_is_three() noexcept {
@@ -415,7 +415,7 @@ void __fastcall refresh_action_terrain_panel_477b62(
   (void)hooks.identify_unit(action_record, nullptr);
   std::uint32_t action_image = hooks.action_icon(action_record, nullptr);
   const auto unit_index = hooks.find_unit(
-      static_cast<const std::uint16_t*>(action_record));
+      static_cast<const std::uint16_t*>(action_record), nullptr);
   if (action_image < 0x22U) {
     if (!hooks.mode_is_three() || unit_index > 0x72U) {
       action_image *= 3U;

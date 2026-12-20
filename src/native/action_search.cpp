@@ -140,8 +140,8 @@ void reset_action_search_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t find_unit_by_record_identity_477adc(
-    const std::uint16_t* identifier) noexcept {
+std::uint8_t __fastcall find_unit_by_record_identity_477adc(
+    const std::uint16_t* identifier, void*) noexcept {
   if (!global_byte_4ac63c_equals_3_40b922()) return 0xFFU;
   const auto wanted = record_word_mask_0fff(
       reinterpret_cast<const std::uint8_t*>(identifier));

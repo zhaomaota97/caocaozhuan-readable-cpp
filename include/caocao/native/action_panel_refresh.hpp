@@ -17,8 +17,8 @@ using ActionPanelSetDlgItemTextEntry = std::int32_t (__stdcall*)(
 using ActionPanelSetDlgItemIntEntry = std::uint32_t (__stdcall*)(
     void* dialog, std::int32_t id, std::uint32_t value,
     std::int32_t signed_value) noexcept;
-using ActionPanelFindUnitEntry = std::uint8_t (__cdecl*)(
-    const std::uint16_t* action_identifier) noexcept;
+using ActionPanelFindUnitEntry = std::uint8_t (__fastcall*)(
+    const std::uint16_t* action_identifier, void* unused_edx) noexcept;
 using ActionPanelCopyNondigitsEntry = std::uint8_t* (__cdecl*)(
     void* action_record) noexcept;
 using ActionPanelConstTextEntry = const char* (__cdecl*)(

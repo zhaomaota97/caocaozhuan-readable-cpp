@@ -20,8 +20,8 @@ using ActionListRebuildEntry = std::uint32_t(__cdecl*)(
     std::uint32_t selector) noexcept;
 using ActionListFindEntry = std::uint16_t(__cdecl*)(
     std::uint32_t identity) noexcept;
-using ActionListFindUnitEntry = std::uint8_t(__cdecl*)(
-    const std::uint16_t* action_identifier) noexcept;
+using ActionListFindUnitEntry = std::uint8_t(__fastcall*)(
+    const std::uint16_t* action_identifier, void* unused_edx) noexcept;
 using ActionListUnitByteEntry = std::uint8_t(__fastcall*)(
     const void* unit_record, void* unused_edx) noexcept;
 using ActionListUnitFilterEntry = std::uint32_t(__fastcall*)(

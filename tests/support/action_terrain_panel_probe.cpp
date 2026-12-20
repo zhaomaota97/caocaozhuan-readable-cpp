@@ -153,7 +153,7 @@ std::uint8_t __fastcall icon(const void*, void*) noexcept {
   return static_cast<std::uint8_t>(current->icon);
 }
 
-std::uint8_t __cdecl find_unit(const std::uint16_t*) noexcept {
+std::uint8_t __fastcall find_unit(const std::uint16_t*, void*) noexcept {
   event("s=" + std::to_string(current->unit));
   return static_cast<std::uint8_t>(current->unit);
 }

@@ -137,7 +137,7 @@ std::uint32_t __stdcall set_item_int(
   return 1;
 }
 
-std::uint8_t __cdecl find_unit(const std::uint16_t*) noexcept {
+std::uint8_t __fastcall find_unit(const std::uint16_t*, void*) noexcept {
   event("f=" + std::to_string(current->unit_index));
   return static_cast<std::uint8_t>(current->unit_index);
 }

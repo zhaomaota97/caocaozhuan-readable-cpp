@@ -95,7 +95,7 @@ std::uint8_t __fastcall icon(const void*, void*) noexcept {
   return action_icon;
 }
 
-std::uint8_t __cdecl find_unit(const std::uint16_t*) noexcept {
+std::uint8_t __fastcall find_unit(const std::uint16_t*, void*) noexcept {
   event("s=" + std::to_string(found_unit));
   return found_unit;
 }

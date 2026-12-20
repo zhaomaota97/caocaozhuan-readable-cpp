@@ -1694,7 +1694,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             vector.argument0) ? 1U : 0U};
     case 0x00477ADC: return {address, kU8,
         find_unit_by_record_identity_477adc(
-            static_cast<const std::uint16_t*>(self))};
+            static_cast<const std::uint16_t*>(self), nullptr)};
     case 0x00456079:
       seed_configured_unit_lookup_456079(vector.argument0,
                                          vector.argument1);

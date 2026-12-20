@@ -31,8 +31,8 @@ using ActionTerrainIdentityEntry = std::uint16_t (__fastcall*)(
     const void* record, void* unused_edx) noexcept;
 using ActionTerrainActionIconEntry = std::uint8_t (__fastcall*)(
     const void* record, void* unused_edx) noexcept;
-using ActionTerrainFindUnitEntry = std::uint8_t (__cdecl*)(
-    const std::uint16_t* record) noexcept;
+using ActionTerrainFindUnitEntry = std::uint8_t (__fastcall*)(
+    const std::uint16_t* record, void* unused_edx) noexcept;
 using ActionTerrainModeEntry = bool (__cdecl*)() noexcept;
 using ActionTerrainUnitStateEntry = std::uint8_t (__fastcall*)(
     const void* unit, void* unused_edx) noexcept;

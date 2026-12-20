@@ -76,9 +76,9 @@ std::uint16_t __cdecl default_find(
   return find_dword_table_index_479694(identity);
 }
 
-std::uint8_t __cdecl default_find_unit(
-    const std::uint16_t* action_identifier) noexcept {
-  return find_unit_by_record_identity_477adc(action_identifier);
+std::uint8_t __fastcall default_find_unit(
+    const std::uint16_t* action_identifier, void*) noexcept {
+  return find_unit_by_record_identity_477adc(action_identifier, nullptr);
 }
 
 std::uint8_t __fastcall default_unit_configuration(
@@ -621,7 +621,7 @@ void __cdecl toggle_action_selection_479a01(
 
   if (hooks.mode_is_three() != 0U) {
     auto identifier = static_cast<std::uint16_t>(action_index);
-    const auto unit_index = hooks.find_unit(&identifier);
+    const auto unit_index = hooks.find_unit(&identifier, nullptr);
     if (unit_index > 0x72U) return;
 
     auto* const unit_record = differential_unit_record_4b2c50(unit_index);

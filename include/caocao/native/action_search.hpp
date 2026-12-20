@@ -47,8 +47,8 @@ void reset_action_search_dependencies() noexcept;
 // Native function 0x00477ADC. In mode 3, scan the fixed 0x73 unit records
 // and return the first configured record whose first dword equals the low
 // 12 bits of the supplied identifier word.
-std::uint8_t find_unit_by_record_identity_477adc(
-    const std::uint16_t* identifier) noexcept;
+std::uint8_t __fastcall find_unit_by_record_identity_477adc(
+    const std::uint16_t* identifier, void* unused_edx) noexcept;
 
 // Native function 0x00456079. Scan all 0x73 unit records for an active record
 // whose leading identity field equals the supplied value.

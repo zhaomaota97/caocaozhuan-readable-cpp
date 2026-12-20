@@ -129,7 +129,7 @@ std::uint32_t __cdecl rebuild_table(std::uint32_t selector) noexcept {
   return 2U;
 }
 
-std::uint8_t __cdecl find_unit(const std::uint16_t*) noexcept {
+std::uint8_t __fastcall find_unit(const std::uint16_t*, void*) noexcept {
   event("g=" + std::to_string(trace.vector->unit_index));
   return static_cast<std::uint8_t>(trace.vector->unit_index);
 }

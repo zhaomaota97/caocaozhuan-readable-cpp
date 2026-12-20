@@ -177,6 +177,11 @@ std::uint32_t __fastcall default_global_level(
   return field_u32_40e1d0(object);
 }
 
+std::uint8_t __fastcall default_find_unit(
+    const std::uint16_t* action_identifier, void*) noexcept {
+  return find_unit_by_record_identity_477adc(action_identifier, nullptr);
+}
+
 constexpr ActionPanelRefreshDependencies kDefaultDependencies = {
     &default_get_dlg_item,
     &default_enable_window,
@@ -184,7 +189,7 @@ constexpr ActionPanelRefreshDependencies kDefaultDependencies = {
     &default_set_window_text,
     &default_set_dlg_item_text,
     &default_set_dlg_item_int,
-    &find_unit_by_record_identity_477adc,
+    &default_find_unit,
     &copy_nondigits_407757,
     &default_constant_text,
     &default_class_name,
@@ -243,7 +248,7 @@ void __fastcall refresh_action_panel_478688(
       action_identity_table_word_at_index(next_index) < 0x200U ? 1 : 0);
 
   const auto unit_index = hooks.find_unit(
-      static_cast<const std::uint16_t*>(action_record));
+      static_cast<const std::uint16_t*>(action_record), nullptr);
   (void)hooks.set_window_text(
       control(hooks, dialog, 0x3EB),
       hooks.constant_text(kHeaderTextAddress));
@@ -276,7 +281,7 @@ void __fastcall refresh_action_panel_478688(
           reinterpret_cast<std::uint8_t*>(level_text.data()), 10U)));
 
   const auto action_unit = hooks.find_unit(
-      static_cast<const std::uint16_t*>(action_record));
+      static_cast<const std::uint16_t*>(action_record), nullptr);
   hooks.set_status_text(control(hooks, dialog, 0x5A3), action_unit);
 
   const auto* const source = hooks.container_probe();
