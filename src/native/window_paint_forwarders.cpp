@@ -30,10 +30,20 @@ void __cdecl default_draw_border(
       device_context, window, color, mode, rectangle);
 }
 
+void __cdecl unavailable_styled_border(
+    void*, void*, std::uint32_t, std::uint32_t, std::int32_t,
+    std::int32_t*) noexcept {}
+
+void __cdecl unavailable_owner_draw_border(
+    void*, void*, std::uint32_t, std::uint32_t, std::int32_t, void*,
+    std::int32_t*) noexcept {}
+
 constexpr WindowPaintForwarderDependencies kDefaultDependencies{
     &system_get_system_color,
     &default_draw_background,
     &default_draw_border,
+    &unavailable_styled_border,
+    &unavailable_owner_draw_border,
 };
 
 WindowPaintForwarderDependencies dependencies = kDefaultDependencies;
@@ -62,6 +72,25 @@ void __cdecl draw_window_border_default_47128b(
     std::int32_t* rectangle) noexcept {
   const auto color = dependencies.get_system_color(0x0f);
   dependencies.draw_border(device_context, window, color, mode, rectangle);
+}
+
+void __cdecl draw_window_styled_border_default_47158b(
+    void* device_context, void* window, std::int32_t mode,
+    std::int32_t* rectangle) noexcept {
+  const auto secondary_color = dependencies.get_system_color(8);
+  const auto primary_color = dependencies.get_system_color(0x0f);
+  dependencies.draw_styled_border(
+      device_context, window, primary_color, secondary_color, mode, rectangle);
+}
+
+void __cdecl draw_window_owner_draw_default_471981(
+    void* device_context, void* window, std::int32_t mode, void* parameters,
+    std::int32_t* rectangle) noexcept {
+  const auto secondary_color = dependencies.get_system_color(8);
+  const auto primary_color = dependencies.get_system_color(0x0f);
+  dependencies.draw_owner_draw_border(
+      device_context, window, primary_color, secondary_color, mode, parameters,
+      rectangle);
 }
 
 }  // namespace caocao::native

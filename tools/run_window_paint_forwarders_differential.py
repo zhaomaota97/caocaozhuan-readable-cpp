@@ -40,8 +40,10 @@ function replaceIat(name, replacement) {
 }
 
 const getSystemColor = new NativeCallback(index => {
-  trace += "sys=" + hex32(index) + ":" + hex32(currentVector.system_color) + ";";
-  return currentVector.system_color >>> 0;
+  const value = index === 8 ? currentVector.secondary_system_color
+                            : currentVector.system_color;
+  trace += "sys=" + hex32(index) + ":" + hex32(value) + ";";
+  return value >>> 0;
 }, "uint", ["int"], "stdcall");
 
 const drawBackground = new NativeCallback(
@@ -61,10 +63,32 @@ const drawBorder = new NativeCallback(
           hex32(mode) + ":" + rectangleText(rectangle) + ";";
     }, "void", ["pointer", "pointer", "uint", "int", "pointer"], "mscdecl");
 
-keepAlive.push(getSystemColor, drawBackground, drawBorder);
+const drawStyledBorder = new NativeCallback(
+    (dc, window, primaryColor, secondaryColor, mode, rectangle) => {
+      trace += "styled=" + hex32(dc.toUInt32()) + ":" +
+          hex32(window.toUInt32()) + ":" + hex32(primaryColor) + ":" +
+          hex32(secondaryColor) + ":" + hex32(mode) + ":" +
+          rectangleText(rectangle) + ";";
+    }, "void",
+    ["pointer", "pointer", "uint", "uint", "int", "pointer"], "mscdecl");
+
+const drawOwnerDrawBorder = new NativeCallback(
+    (dc, window, primaryColor, secondaryColor, mode, parameters, rectangle) => {
+      trace += "owner=" + hex32(dc.toUInt32()) + ":" +
+          hex32(window.toUInt32()) + ":" + hex32(primaryColor) + ":" +
+          hex32(secondaryColor) + ":" + hex32(mode) + ":" +
+          pointText(parameters) + ":" + rectangleText(rectangle) + ";";
+    }, "void",
+    ["pointer", "pointer", "uint", "uint", "int", "pointer", "pointer"],
+    "mscdecl");
+
+keepAlive.push(getSystemColor, drawBackground, drawBorder, drawStyledBorder,
+               drawOwnerDrawBorder);
 replaceIat("GetSysColor", getSystemColor);
 Interceptor.replace(address(0x4710c8), drawBackground);
 Interceptor.replace(address(0x4712b1), drawBorder);
+Interceptor.replace(address(0x4715ba), drawStyledBorder);
+Interceptor.replace(address(0x4719b4), drawOwnerDrawBorder);
 
 const drawDefaultBackground = new NativeFunction(
     address(0x47109e), "void",
@@ -72,7 +96,14 @@ const drawDefaultBackground = new NativeFunction(
 const drawDefaultBorder = new NativeFunction(
     address(0x47128b), "void",
     ["pointer", "pointer", "int", "pointer"], "mscdecl");
-keepAlive.push(drawDefaultBackground, drawDefaultBorder);
+const drawStyledDefaultBorder = new NativeFunction(
+    address(0x47158b), "void",
+    ["pointer", "pointer", "int", "pointer"], "mscdecl");
+const drawOwnerDrawDefaultBorder = new NativeFunction(
+    address(0x471981), "void",
+    ["pointer", "pointer", "int", "pointer", "pointer"], "mscdecl");
+keepAlive.push(drawDefaultBackground, drawDefaultBorder,
+               drawStyledDefaultBorder, drawOwnerDrawDefaultBorder);
 
 const rows = vectors.map(vector => {
   currentVector = vector;
@@ -95,6 +126,11 @@ const rows = vectors.map(vector => {
                           pointPointer);
   } else if (vector.operation === 0x47128b) {
     drawDefaultBorder(dc, window, vector.mode | 0, rectanglePointer);
+  } else if (vector.operation === 0x47158b) {
+    drawStyledDefaultBorder(dc, window, vector.mode | 0, rectanglePointer);
+  } else if (vector.operation === 0x471981) {
+    drawOwnerDrawDefaultBorder(dc, window, vector.mode | 0, pointPointer,
+                               rectanglePointer);
   } else {
     throw new Error("unknown operation: " + vector.operation);
   }
@@ -142,6 +178,7 @@ def load_vectors(path):
       "mode": int(row["mode"], 16),
       "color": number("color", row),
       "system_color": number("system_color", row),
+      "secondary_system_color": number("secondary_system_color", row),
   } for row in rows]
 
 
@@ -252,7 +289,8 @@ def main():
         "cxxProbeSha256": sha256(probe),
         "vectorCount": len(vectors),
         "outputSha256": output_digest,
-        "functions": ["0x0047109E", "0x0047128B"],
+        "functions": ["0x0047109E", "0x0047128B", "0x0047158B",
+                      "0x00471981"],
     }, indent=2) + "\n", encoding="utf-8")
   print(f"PASS: {len(vectors)} window-paint snapshots match")
   print("output sha256: " + output_digest)

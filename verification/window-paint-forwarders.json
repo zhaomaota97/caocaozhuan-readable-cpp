@@ -3,11 +3,13 @@
   "suite": "window-paint-forwarders",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "3be8526c8d019aa5c7ebbc5aed30af18386038ef92e1fac0ba3b1dd595d2fa30",
-  "vectorCount": 4,
-  "outputSha256": "e8caa704488c5bdc03232b0c18c9578c15728abb935ce30c7c422fc9a5f9f779",
+  "cxxProbeSha256": "13fa5a2779451cbaf36c30d6526ce9868180ea57b9e6c51a319013ef3d61fbcd",
+  "vectorCount": 7,
+  "outputSha256": "32038873f75abb7696b47cbce9cef3005c092fc6d3cc6522e0e9e68d057a2fb0",
   "functions": [
     "0x0047109E",
-    "0x0047128B"
+    "0x0047128B",
+    "0x0047158B",
+    "0x00471981"
   ]
 }
