@@ -1638,3 +1638,12 @@ address	state	source	behaviour
 0x0040EDC0	differential-verified	src/native/text_layout_cursor.cpp	Dispatch one byte through the ten native text-parser states, command setters and two-byte accumulator, then render and advance the cursor with the original wrapping rules
 0x0040F279	differential-verified	src/native/text_layout_cursor.cpp	Dilate a packed 8- or 16-pixel glyph horizontally, vertically and in both scan directions to build the native shadow bitmap
 0x0040F548	differential-verified	src/native/text_layout_cursor.cpp	Copy or build a glyph, expand scanlines, draw the optional shadow, then perform the native scaled, primary and tail-color surface passes
+0x00411D63	differential-verified	src/native/action_command_handlers.cpp	Call fixed state 0x004B3D08 through 0x0044C658, copy indirect table entry five through 0x0041004D and return whether it equals one
+0x00411D8E	differential-verified	src/native/action_command_handlers.cpp	Call fixed state 0x004B3D08 through 0x0044C74D, copy indirect table entry six through 0x0041004D and return whether it equals one
+0x004121ED	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x1B, reject its 0x8000 sentinel and forward the low word to scenario routine 0x0042F754
+0x004172BB	differential-verified	src/native/action_command_handlers.cpp	Parse selector two, reject its 0x8000 sentinel, accept indices below 0x200 and release the fixed 0x004B2B98 entry through 0x00433070
+0x00413BD1	differential-verified	src/native/action_command_handlers.cpp	Parse a string pointer, reject sentinel 0x80000000 and copy through 0x004179A5 into the fixed 0x00496CA0 text buffer
+0x00413C0E	differential-verified	src/native/action_command_handlers.cpp	Parse a string pointer, reject sentinel 0x80000000 and apply it to fixed state 0x004B3D08 through 0x0044BD27 only in mode three
+0x004175E8	differential-verified	src/native/action_command_handlers.cpp	Finalize the fixed 0x004B3C80 command state through 0x004498E0 and return one
+0x004176A8	differential-verified	src/native/action_command_handlers.cpp	Restore the fixed 0x004B3C80 command state through 0x00448FF5 and return one
+0x004176BC	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x26, reject its 0x8000 sentinel and release the low-word fixed 0x004B3C80 entry through 0x004490DA

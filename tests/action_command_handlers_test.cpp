@@ -44,6 +44,15 @@ struct Trace {
   std::vector<std::string> dialog_texts;
   std::uint32_t rectangle_result = 0;
   std::vector<std::array<std::uint32_t, 5>> rectangles;
+  std::size_t call_44c658 = 0;
+  std::size_t call_44c74d = 0;
+  std::size_t finalize_4b3c80 = 0;
+  std::size_t restore_4b3c80 = 0;
+  std::vector<std::uint32_t> scenario_modes;
+  std::vector<std::uint32_t> indexed_releases_4b2b98;
+  std::vector<std::uint32_t> fixed_releases_4b3c80;
+  std::vector<std::string> fixed_applied_texts;
+  std::vector<std::string> fixed_copied_texts;
 };
 
 Trace trace;
@@ -136,6 +145,33 @@ std::uint32_t __cdecl rectangle_entry(
   return trace.rectangle_result;
 }
 
+void __cdecl call_44c658_entry() noexcept { ++trace.call_44c658; }
+void __cdecl call_44c74d_entry() noexcept { ++trace.call_44c74d; }
+void __cdecl finalize_4b3c80_entry() noexcept { ++trace.finalize_4b3c80; }
+void __cdecl restore_4b3c80_entry() noexcept { ++trace.restore_4b3c80; }
+
+void __cdecl scenario_mode_entry(std::uint32_t value) noexcept {
+  trace.scenario_modes.push_back(value);
+}
+
+void __cdecl indexed_release_entry(std::uint32_t value) noexcept {
+  trace.indexed_releases_4b2b98.push_back(value);
+}
+
+void __cdecl fixed_release_entry(std::uint32_t value) noexcept {
+  trace.fixed_releases_4b3c80.push_back(value);
+}
+
+void __cdecl fixed_text_entry(const char* text) noexcept {
+  trace.fixed_applied_texts.emplace_back(text);
+}
+
+std::uint8_t* __cdecl fixed_copy_entry(const std::uint8_t* source) noexcept {
+  trace.fixed_copied_texts.emplace_back(
+      reinterpret_cast<const char*>(source));
+  return const_cast<std::uint8_t*>(source);
+}
+
 void install_trace() {
   trace = {};
   auto& hooks = caocao::native::action_command_handler_dependencies();
@@ -155,6 +191,16 @@ void install_trace() {
   hooks.transform_notice_text = &notice_text_entry;
   hooks.transform_dialog_text = &dialog_text_entry;
   hooks.target_rectangle_matches = &rectangle_entry;
+  hooks.call_fixed_4b3d08_44c658 = &call_44c658_entry;
+  hooks.call_fixed_4b3d08_44c74d = &call_44c74d_entry;
+  hooks.clear_fixed_4b3d08_44bac2 = &call_44c74d_entry;
+  hooks.apply_fixed_4b3d08_text_44bd27 = &fixed_text_entry;
+  hooks.set_scenario_mode_42f754 = &scenario_mode_entry;
+  hooks.release_fixed_4b2b98_433070 = &indexed_release_entry;
+  hooks.release_fixed_4b3c80_4490da = &fixed_release_entry;
+  hooks.finalize_fixed_4b3c80_4498e0 = &finalize_4b3c80_entry;
+  hooks.restore_fixed_4b3c80_448ff5 = &restore_4b3c80_entry;
+  hooks.copy_text_to_fixed_496ca0 = &fixed_copy_entry;
 }
 
 }  // namespace
@@ -566,6 +612,97 @@ int main() {
   trace.parsed_values = {0x0200U, 0x80000000U};
   trace.parsed_index = 0;
   check(sequence_action_rectangle_match_411c36(object.data()) == 5U);
+
+  std::array<std::uint32_t, 7> command_lookup{};
+  std::uint32_t command_lookup_value = 1U;
+  command_lookup[5] = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(&command_lookup_value));
+  command_lookup[6] = command_lookup[5];
+  const auto command_lookup_address = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(command_lookup.data()));
+  std::memcpy(wide_object.data() + 0x1c, &command_lookup_address,
+              sizeof(command_lookup_address));
+  check(call_fixed_state_and_compare_five_411d63(wide_object.data()) == 1U);
+  check(trace.call_44c658 == 1U);
+  command_lookup_value = 0U;
+  check(call_fixed_state_and_compare_five_411d63(wide_object.data()) == 0U);
+  check(trace.call_44c658 == 2U);
+  command_lookup_value = 1U;
+  check(call_fixed_state_and_compare_six_411d8e(wide_object.data()) == 1U);
+  check(trace.call_44c74d == 1U);
+
+  std::array<std::uint8_t, 8> fixed_source{{'T', 'X', 0, 0, 0, 0, 0, 0}};
+  trace.parsed_values = {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(fixed_source.data()))};
+  trace.parsed_index = 0;
+  trace.fixed_copied_texts.clear();
+  check(copy_sequence_text_to_fixed_413bd1(object.data()) == 1U);
+  check(trace.parse_selector == 5U);
+  check(trace.fixed_copied_texts == std::vector<std::string>{"TX"});
+  trace.parsed_values = {0x80000000U};
+  trace.parsed_index = 0;
+  check(copy_sequence_text_to_fixed_413bd1(object.data()) == 5U);
+  check(trace.fixed_copied_texts.size() == 1U);
+
+  trace.parsed_values = {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(fixed_source.data()))};
+  trace.parsed_index = 0;
+  trace.mode = 0U;
+  trace.fixed_applied_texts.clear();
+  check(apply_fixed_state_text_in_mode_three_413c0e(object.data()) == 1U);
+  check(trace.fixed_applied_texts.empty());
+  trace.parsed_values = {static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(fixed_source.data()))};
+  trace.parsed_index = 0;
+  trace.mode = 1U;
+  check(apply_fixed_state_text_in_mode_three_413c0e(object.data()) == 1U);
+  check(trace.fixed_applied_texts == std::vector<std::string>{"TX"});
+  trace.parsed_values = {0x80000000U};
+  trace.parsed_index = 0;
+  check(apply_fixed_state_text_in_mode_three_413c0e(object.data()) == 5U);
+
+  trace.parsed_values = {0x10002U};
+  trace.parsed_index = 0;
+  trace.scenario_modes.clear();
+  check(set_scenario_mode_4121ed(object.data()) == 1U);
+  check(trace.parse_selector == 0x1bU);
+  check(trace.scenario_modes == std::vector<std::uint32_t>{2U});
+  trace.parsed_values = {0x18000U};
+  trace.parsed_index = 0;
+  check(set_scenario_mode_4121ed(object.data()) == 5U);
+  check(trace.scenario_modes.size() == 1U);
+
+  trace.parsed_values = {0x1ffU};
+  trace.parsed_index = 0;
+  trace.indexed_releases_4b2b98.clear();
+  check(release_indexed_fixed_entries_4172bb(object.data()) == 1U);
+  check(trace.indexed_releases_4b2b98 ==
+        std::vector<std::uint32_t>{0x1ffU});
+  trace.parsed_values = {0x200U};
+  trace.parsed_index = 0;
+  check(release_indexed_fixed_entries_4172bb(object.data()) == 0U);
+  check(trace.indexed_releases_4b2b98.size() == 1U);
+  trace.parsed_values = {0x18000U};
+  trace.parsed_index = 0;
+  check(release_indexed_fixed_entries_4172bb(object.data()) == 5U);
+
+  trace.parsed_values = {0x12345678U};
+  trace.parsed_index = 0;
+  trace.fixed_releases_4b3c80.clear();
+  check(release_fixed_entry_4176bc(object.data()) == 1U);
+  check(trace.parse_selector == 0x26U);
+  check(trace.fixed_releases_4b3c80 ==
+        std::vector<std::uint32_t>{0x5678U});
+  trace.parsed_values = {0x18000U};
+  trace.parsed_index = 0;
+  check(release_fixed_entry_4176bc(object.data()) == 5U);
+  check(trace.fixed_releases_4b3c80.size() == 1U);
+
+  trace.finalize_4b3c80 = 0U;
+  trace.restore_4b3c80 = 0U;
+  check(finalize_fixed_command_state_4175e8() == 1U);
+  check(restore_fixed_command_state_4176a8() == 1U);
+  check(trace.finalize_4b3c80 == 1U && trace.restore_4b3c80 == 1U);
 
   std::array<std::uint8_t, 8> message{{'A', 'B', 0, 0, 0, 0, 0, 0}};
   const std::array<std::uint8_t, 8> line_marker{{'A', 0x01, 0x0a, 0x26, 'B', 0, 0, 0}};

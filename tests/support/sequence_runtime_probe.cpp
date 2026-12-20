@@ -57,6 +57,16 @@ struct FakeRuntime {
   std::vector<std::string> dialog_calls;
   std::uint32_t rectangle_result = 0;
   std::vector<std::array<std::uint32_t, 5>> rectangle_calls;
+  std::size_t call_44c658 = 0;
+  std::size_t call_44c74d = 0;
+  std::size_t clear_44bac2 = 0;
+  std::size_t finalize_4498e0 = 0;
+  std::size_t restore_448ff5 = 0;
+  std::vector<std::uint32_t> scenario_modes;
+  std::vector<std::uint32_t> indexed_releases;
+  std::vector<std::uint32_t> fixed_releases;
+  std::vector<std::string> fixed_applied_texts;
+  std::vector<std::string> fixed_copied_texts;
   std::uint8_t mode = 0;
 };
 
@@ -160,6 +170,34 @@ std::uint32_t __cdecl rectangle_match(
   return fake.rectangle_result;
 }
 
+void __cdecl call_44c658() noexcept { ++fake.call_44c658; }
+void __cdecl call_44c74d() noexcept { ++fake.call_44c74d; }
+void __cdecl clear_44bac2() noexcept { ++fake.clear_44bac2; }
+void __cdecl finalize_4498e0() noexcept { ++fake.finalize_4498e0; }
+void __cdecl restore_448ff5() noexcept { ++fake.restore_448ff5; }
+
+void __cdecl scenario_mode(std::uint32_t value) noexcept {
+  fake.scenario_modes.push_back(value);
+}
+
+void __cdecl indexed_release(std::uint32_t value) noexcept {
+  fake.indexed_releases.push_back(value);
+}
+
+void __cdecl fixed_release(std::uint32_t value) noexcept {
+  fake.fixed_releases.push_back(value);
+}
+
+void __cdecl fixed_apply_text(const char* text) noexcept {
+  fake.fixed_applied_texts.emplace_back(text);
+}
+
+std::uint8_t* __cdecl fixed_copy_text(const std::uint8_t* source) noexcept {
+  fake.fixed_copied_texts.emplace_back(
+      reinterpret_cast<const char*>(source));
+  return const_cast<std::uint8_t*>(source);
+}
+
 void install_handler_probe_dependencies() {
   caocao::native::reset_action_command_handler_dependencies();
   auto& hooks = caocao::native::action_command_handler_dependencies();
@@ -172,6 +210,16 @@ void install_handler_probe_dependencies() {
   hooks.transform_notice_text = &notice_text;
   hooks.transform_dialog_text = &dialog_text;
   hooks.target_rectangle_matches = &rectangle_match;
+  hooks.call_fixed_4b3d08_44c658 = &call_44c658;
+  hooks.call_fixed_4b3d08_44c74d = &call_44c74d;
+  hooks.clear_fixed_4b3d08_44bac2 = &clear_44bac2;
+  hooks.apply_fixed_4b3d08_text_44bd27 = &fixed_apply_text;
+  hooks.set_scenario_mode_42f754 = &scenario_mode;
+  hooks.release_fixed_4b2b98_433070 = &indexed_release;
+  hooks.release_fixed_4b3c80_4490da = &fixed_release;
+  hooks.finalize_fixed_4b3c80_4498e0 = &finalize_4498e0;
+  hooks.restore_fixed_4b3c80_448ff5 = &restore_448ff5;
+  hooks.copy_text_to_fixed_496ca0 = &fixed_copy_text;
 }
 
 std::uint32_t __cdecl selected_command(void*) noexcept {
@@ -560,7 +608,13 @@ void setup_action_handler_vector(
       vector.setup != 0U ? vector.setup : 2U);
   store_u16(command, 0x00, first_selector);
   store_u16(command, 0x02, static_cast<std::uint16_t>(vector.version));
-  if (vector.address == 0x00411A54U) {
+  if (vector.address == 0x00411D63U ||
+      vector.address == 0x00411D8EU) {
+    store_u32(object.data(), 0x1c, address(storage.data() + 0x200));
+    store_u32(storage.data(), 0x200 + first_selector * 4U,
+              address(storage.data() + 0x300));
+    store_u32(storage.data(), 0x300, vector.second_result);
+  } else if (vector.address == 0x00411A54U) {
     store_u16(command, 0x04, 2);
     store_u16(command, 0x06, static_cast<std::uint16_t>(vector.mode));
     store_u16(command, 0x08, 0x26);
@@ -763,6 +817,13 @@ std::string snapshot(const Vector& vector) {
   } else if (vector.address == 0x00411A54U ||
              vector.address == 0x00411B50U ||
              vector.address == 0x00411C36U ||
+             vector.address == 0x00411D63U ||
+             vector.address == 0x00411D8EU ||
+             vector.address == 0x004121EDU ||
+             vector.address == 0x004172BBU ||
+             vector.address == 0x004176BCU ||
+             vector.address == 0x00413BD1U ||
+             vector.address == 0x00413C0EU ||
              vector.address == 0x00411748U ||
              vector.address == 0x004134C9U ||
              vector.address == 0x00413567U ||
@@ -780,6 +841,25 @@ std::string snapshot(const Vector& vector) {
           object.data());
     } else if (vector.address == 0x00411C36U) {
       returned = caocao::native::sequence_action_rectangle_match_411c36(
+          object.data());
+    } else if (vector.address == 0x00411D63U) {
+      returned = caocao::native::call_fixed_state_and_compare_five_411d63(
+          object.data());
+    } else if (vector.address == 0x00411D8EU) {
+      returned = caocao::native::call_fixed_state_and_compare_six_411d8e(
+          object.data());
+    } else if (vector.address == 0x004121EDU) {
+      returned = caocao::native::set_scenario_mode_4121ed(object.data());
+    } else if (vector.address == 0x004172BBU) {
+      returned = caocao::native::release_indexed_fixed_entries_4172bb(
+          object.data());
+    } else if (vector.address == 0x004176BCU) {
+      returned = caocao::native::release_fixed_entry_4176bc(object.data());
+    } else if (vector.address == 0x00413BD1U) {
+      returned = caocao::native::copy_sequence_text_to_fixed_413bd1(
+          object.data());
+    } else if (vector.address == 0x00413C0EU) {
+      returned = caocao::native::apply_fixed_state_text_in_mode_three_413c0e(
           object.data());
     } else if (vector.address == 0x00411748U) {
       returned = caocao::native::compare_sequence_runtime_word_411748(
@@ -809,6 +889,10 @@ std::string snapshot(const Vector& vector) {
     }
   } else if (vector.address == 0x00413652U) {
     returned = caocao::native::reset_status_objects_command_413652();
+  } else if (vector.address == 0x004175E8U) {
+    returned = caocao::native::finalize_fixed_command_state_4175e8();
+  } else if (vector.address == 0x004176A8U) {
+    returned = caocao::native::restore_fixed_command_state_4176a8();
   } else {
     setup_compare_vector(vector, object, storage);
     returned = caocao::native::compare_sequence_dword_411652(object.data());
@@ -900,6 +984,35 @@ std::string snapshot(const Vector& vector) {
     }
   }
   output << "]R=" << fake.resets;
+  output << ";stateCalls=" << fake.call_44c658 << ':' << fake.call_44c74d
+         << ':' << fake.clear_44bac2 << ':' << fake.finalize_4498e0
+         << ':' << fake.restore_448ff5;
+  output << ";modes=[";
+  for (std::size_t index = 0; index < fake.scenario_modes.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.scenario_modes[index]);
+  }
+  output << "];indexedReleases=[";
+  for (std::size_t index = 0; index < fake.indexed_releases.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.indexed_releases[index]);
+  }
+  output << "];fixedReleases=[";
+  for (std::size_t index = 0; index < fake.fixed_releases.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.fixed_releases[index]);
+  }
+  output << "];fixedApply=[";
+  for (std::size_t index = 0; index < fake.fixed_applied_texts.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex_bytes(fake.fixed_applied_texts[index]);
+  }
+  output << "];fixedCopy=[";
+  for (std::size_t index = 0; index < fake.fixed_copied_texts.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex_bytes(fake.fixed_copied_texts[index]);
+  }
+  output << ']';
   return output.str();
 }
 

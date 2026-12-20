@@ -155,6 +155,12 @@ function runVector() {
     noticeCalls: [],
     dialogCalls: [],
     rectangleCalls: [],
+    stateCalls: [0, 0, 0, 0, 0],
+    scenarioModes: [],
+    indexedReleases: [],
+    fixedReleases: [],
+    fixedApply: [],
+    fixedCopy: [],
   };
 
   const freeCallback = new NativeCallback(block => {
@@ -228,6 +234,37 @@ function runVector() {
         return (vector.secondResult >>> 8) & 0xFF;
       }, 'uint32', ['uint32', 'uint8', 'uint8', 'uint8', 'uint8'],
       'mscdecl');
+  const stateCall44C658 = new NativeCallback(self => {
+    state.stateCalls[0] += 1;
+  }, 'void', ['pointer'], 'thiscall');
+  const stateCall44C74D = new NativeCallback(self => {
+    state.stateCalls[1] += 1;
+  }, 'void', ['pointer'], 'thiscall');
+  const stateCall44BAC2 = new NativeCallback(self => {
+    state.stateCalls[2] += 1;
+  }, 'void', ['pointer'], 'thiscall');
+  const finalize4498E0 = new NativeCallback(self => {
+    state.stateCalls[3] += 1;
+  }, 'void', ['pointer'], 'thiscall');
+  const restore448FF5 = new NativeCallback(self => {
+    state.stateCalls[4] += 1;
+  }, 'void', ['pointer'], 'thiscall');
+  const scenarioModeCallback = new NativeCallback(value => {
+    state.scenarioModes.push(value >>> 0);
+  }, 'void', ['uint32'], 'mscdecl');
+  const indexedReleaseCallback = new NativeCallback((self, value) => {
+    state.indexedReleases.push(value >>> 0);
+  }, 'void', ['pointer', 'uint32'], 'thiscall');
+  const fixedReleaseCallback = new NativeCallback((self, value) => {
+    state.fixedReleases.push(value >>> 0);
+  }, 'void', ['pointer', 'uint32'], 'thiscall');
+  const fixedApplyCallback = new NativeCallback((self, text) => {
+    state.fixedApply.push(readHexBytes(text));
+  }, 'void', ['pointer', 'pointer'], 'thiscall');
+  const fixedCopyCallback = new NativeCallback((self, output, source) => {
+    state.fixedCopy.push(readHexBytes(source));
+    return output;
+  }, 'pointer', ['pointer', 'pointer', 'pointer'], 'thiscall');
   const occupantCallback = new NativeCallback(coordinates => {
     const x = coordinates.readU8();
     const y = coordinates.add(1).readU8();
@@ -244,7 +281,11 @@ function runVector() {
                  occupantCallback, searchCallback, targetCallback,
                  statusConfigureCallback, resetStatusCallback,
                  runtimeTextCallback, displayTextCallback,
-                 noticeTextCallback, dialogTextCallback, rectangleCallback);
+                 noticeTextCallback, dialogTextCallback, rectangleCallback,
+                 stateCall44C658, stateCall44C74D, stateCall44BAC2,
+                 finalize4498E0, restore448FF5, scenarioModeCallback,
+                 indexedReleaseCallback, fixedReleaseCallback,
+                 fixedApplyCallback, fixedCopyCallback);
 
   Interceptor.replace(moduleBase.add(0x81020), freeCallback);
   Interceptor.replace(moduleBase.add(0x7C74E), ddeCallback);
@@ -280,6 +321,33 @@ function runVector() {
   }
   if (vector.address === 0x411C36) {
     Interceptor.replace(moduleBase.add(0x5B4A5), rectangleCallback);
+  }
+  if (vector.address === 0x411D63) {
+    Interceptor.replace(moduleBase.add(0x4C658), stateCall44C658);
+  }
+  if (vector.address === 0x411D8E) {
+    Interceptor.replace(moduleBase.add(0x4C74D), stateCall44C74D);
+  }
+  if (vector.address === 0x413BD1) {
+    Interceptor.replace(moduleBase.add(0x179A5), fixedCopyCallback);
+  }
+  if (vector.address === 0x413C0E) {
+    Interceptor.replace(moduleBase.add(0x4BD27), fixedApplyCallback);
+  }
+  if (vector.address === 0x4121ED) {
+    Interceptor.replace(moduleBase.add(0x2F754), scenarioModeCallback);
+  }
+  if (vector.address === 0x4172BB) {
+    Interceptor.replace(moduleBase.add(0x33070), indexedReleaseCallback);
+  }
+  if (vector.address === 0x4176BC) {
+    Interceptor.replace(moduleBase.add(0x490DA), fixedReleaseCallback);
+  }
+  if (vector.address === 0x4175E8) {
+    Interceptor.replace(moduleBase.add(0x498E0), finalize4498E0);
+  }
+  if (vector.address === 0x4176A8) {
+    Interceptor.replace(moduleBase.add(0x48FF5), restore448FF5);
   }
   moduleBase.add(0x92F88).writePointer(
       vector.ddePresent ? ptr('0x12345678') : ptr(0));
@@ -467,6 +535,13 @@ function runVector() {
   } else if (vector.address === 0x411A54 ||
              vector.address === 0x411B50 ||
              vector.address === 0x411C36 ||
+             vector.address === 0x411D63 ||
+             vector.address === 0x411D8E ||
+             vector.address === 0x4121ED ||
+             vector.address === 0x4172BB ||
+             vector.address === 0x4176BC ||
+             vector.address === 0x413BD1 ||
+             vector.address === 0x413C0E ||
              vector.address === 0x411748 ||
              vector.address === 0x4134C9 ||
              vector.address === 0x413567 ||
@@ -521,6 +596,14 @@ function runVector() {
         moduleBase.add(0xA1B68 + actionUnit * 0x48 + 0x2A)
             .writeU8(vector.ddePresent & 0xFF);
       }
+    } else if (vector.address === 0x411D63 ||
+               vector.address === 0x411D8E ||
+               vector.address === 0x4121ED ||
+               vector.address === 0x4172BB ||
+               vector.address === 0x4176BC ||
+               vector.address === 0x413BD1 ||
+               vector.address === 0x413C0E) {
+      record.add(0x42).writeU16(vector.version & 0xFFFF);
     } else {
       record.add(0x40).writeU16(vector.setup);
       record.add(0x42).writeU8(vector.version & 0xFF);
@@ -533,11 +616,24 @@ function runVector() {
         vector.address === 0x411C36 ?
             (vector.secondResult & 0xFF) : (vector.firstResult & 0xFF));
     object.add(0x0C).writeU32(recordBase + 0x40);
+    if (vector.address === 0x411D63 || vector.address === 0x411D8E) {
+      const lookup = Memory.alloc(0x20);
+      lookup.writeByteArray(new Uint8Array(0x20));
+      const lookupValue = Memory.alloc(4);
+      lookupValue.writeU32(vector.secondResult);
+      lookup.add((vector.setup === 0 ? 2 : vector.setup) * 4)
+          .writePointer(lookupValue);
+      object.add(0x1C).writePointer(lookup);
+    }
     returned = invokeCdecl1(
         object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
   } else if (vector.address === 0x413652) {
     returned = invokeCdecl1(
         object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else if (vector.address === 0x4175E8 ||
+             vector.address === 0x4176A8) {
+    returned = invokeFastcall(
+        object, moduleBase.add(vector.address - 0x400000)) >>> 0;
   } else if (vector.address === 0x44C8E6) {
     moduleBase.add(0xB2C50).writeByteArray(new Uint8Array(0x73 * 0x24));
     for (let index = 0; index < 7; index++) {
@@ -662,6 +758,14 @@ function runVector() {
     handlerText += state.rectangleCalls[index].map(hex8).join(':');
   }
   handlerText += ']R=' + state.resets;
+  handlerText += ';stateCalls=' + state.stateCalls.join(':');
+  handlerText += ';modes=[' + state.scenarioModes.map(hex8).join(',') + ']';
+  handlerText += ';indexedReleases=[' +
+      state.indexedReleases.map(hex8).join(',') + ']';
+  handlerText += ';fixedReleases=[' +
+      state.fixedReleases.map(hex8).join(',') + ']';
+  handlerText += ';fixedApply=[' + state.fixedApply.join(',') + ']';
+  handlerText += ';fixedCopy=[' + state.fixedCopy.join(',') + ']';
   return vector.caseName + '\t' + hex8(vector.address) + '\t' +
       hex8(returned) + '\treturn=' + hex8(returned) +
       ';flag=' + hex8(object.add(0x34).readU32()) +
@@ -828,7 +932,10 @@ def main():
             '0x004109EF', '0x004112E9', '0x0041149D', '0x00411652',
             '0x004116EE', '0x00411748', '0x004117A1', '0x004118D4', '0x004119E7',
             '0x00411A54', '0x00411B50', '0x00411FA5', '0x00411FDC',
-            '0x00411C36', '0x004134C9', '0x00413567', '0x00413652',
+            '0x00411C36', '0x00411D63', '0x00411D8E', '0x004121ED',
+            '0x004134C9', '0x00413567', '0x00413652', '0x00413BD1',
+            '0x00413C0E', '0x004172BB', '0x004175E8', '0x004176A8',
+            '0x004176BC',
             '0x00413A05', '0x00413A5A', '0x00413AB4', '0x00413B07',
             '0x00415CBF',
             '0x004142B2', '0x0041431E', '0x00414361', '0x0044C8E6'

@@ -32,6 +32,13 @@ using ActionCommandTextTransformEntry = void(__cdecl*)(const char* text) noexcep
 using ActionCommandTargetRectangleEntry = std::uint32_t(__cdecl*)(
     std::uint32_t selector, std::uint8_t first_x, std::uint8_t first_y,
     std::uint8_t second_x, std::uint8_t second_y) noexcept;
+using ActionCommandSequenceCallEntry = void(__cdecl*)() noexcept;
+using ActionCommandSequenceWordCallEntry = void(__cdecl*)(
+    std::uint32_t value) noexcept;
+using ActionCommandSequenceTextCallEntry = void(__cdecl*)(
+    const char* text) noexcept;
+using ActionCommandFixedSequenceTextEntry = std::uint8_t*(__cdecl*)(
+    const std::uint8_t* source) noexcept;
 
 struct ActionCommandHandlerDependencies {
   ActionCommandParserEntry parse;
@@ -51,6 +58,16 @@ struct ActionCommandHandlerDependencies {
   ActionCommandTextTransformEntry transform_notice_text;
   ActionCommandTextTransformEntry transform_dialog_text;
   ActionCommandTargetRectangleEntry target_rectangle_matches;
+  ActionCommandSequenceCallEntry call_fixed_4b3d08_44c658;
+  ActionCommandSequenceCallEntry call_fixed_4b3d08_44c74d;
+  ActionCommandSequenceCallEntry clear_fixed_4b3d08_44bac2;
+  ActionCommandSequenceTextCallEntry apply_fixed_4b3d08_text_44bd27;
+  ActionCommandSequenceWordCallEntry set_scenario_mode_42f754;
+  ActionCommandSequenceWordCallEntry release_fixed_4b2b98_433070;
+  ActionCommandSequenceWordCallEntry release_fixed_4b3c80_4490da;
+  ActionCommandSequenceCallEntry finalize_fixed_4b3c80_4498e0;
+  ActionCommandSequenceCallEntry restore_fixed_4b3c80_448ff5;
+  ActionCommandFixedSequenceTextEntry copy_text_to_fixed_496ca0;
 };
 
 ActionCommandHandlerDependencies&
@@ -84,6 +101,36 @@ std::uint32_t __cdecl sequence_action_target_match_411b50(
 // Native function 0x00411C36.
 std::uint32_t __cdecl sequence_action_rectangle_match_411c36(
     void* packed_command) noexcept;
+
+// Native functions 0x00411D63 and 0x00411D8E.
+std::uint32_t __cdecl call_fixed_state_and_compare_five_411d63(
+    void* packed_command) noexcept;
+std::uint32_t __cdecl call_fixed_state_and_compare_six_411d8e(
+    void* packed_command) noexcept;
+
+// Native function 0x00413BD1.
+std::uint32_t __cdecl copy_sequence_text_to_fixed_413bd1(
+    void* packed_command) noexcept;
+
+// Native function 0x00413C0E.
+std::uint32_t __cdecl apply_fixed_state_text_in_mode_three_413c0e(
+    void* packed_command) noexcept;
+
+// Native function 0x004121ED.
+std::uint32_t __cdecl set_scenario_mode_4121ed(
+    void* packed_command) noexcept;
+
+// Native function 0x004172BB.
+std::uint32_t __cdecl release_indexed_fixed_entries_4172bb(
+    void* packed_command) noexcept;
+
+// Native function 0x004176BC.
+std::uint32_t __cdecl release_fixed_entry_4176bc(
+    void* packed_command) noexcept;
+
+// Native functions 0x004175E8 and 0x004176A8.
+std::uint32_t __cdecl finalize_fixed_command_state_4175e8() noexcept;
+std::uint32_t __cdecl restore_fixed_command_state_4176a8() noexcept;
 
 // Native function 0x00411748.
 std::uint32_t __cdecl compare_sequence_runtime_word_411748(

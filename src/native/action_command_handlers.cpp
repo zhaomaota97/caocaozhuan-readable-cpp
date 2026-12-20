@@ -122,6 +122,83 @@ std::uint32_t __cdecl default_target_rectangle_matches(
       nullptr, selector, first_x, first_y, second_x, second_y);
 }
 
+void __cdecl default_call_fixed_4b3d08_44c658() noexcept {
+  using RawEntry = void(__fastcall*)(void*, void*);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044C658U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
+      nullptr);
+}
+
+void __cdecl default_call_fixed_4b3d08_44c74d() noexcept {
+  using RawEntry = void(__fastcall*)(void*, void*);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044C74DU))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
+      nullptr);
+}
+
+void __cdecl default_clear_fixed_4b3d08_44bac2() noexcept {
+  using RawEntry = void(__fastcall*)(void*, void*);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044BAC2U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
+      nullptr);
+}
+
+void __cdecl default_apply_fixed_4b3d08_text_44bd27(
+    const char* text) noexcept {
+  using RawEntry = void(__fastcall*)(void*, void*, const char*);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044BD27U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
+      nullptr, text);
+}
+
+void __cdecl default_set_scenario_mode_42f754(std::uint32_t value) noexcept {
+  using RawEntry = void(__cdecl*)(std::uint32_t);
+  reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0042F754U))(value);
+}
+
+void __cdecl default_release_fixed_4b2b98_433070(
+    std::uint32_t value) noexcept {
+  using RawEntry = void(__fastcall*)(void*, void*, std::uint32_t);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00433070U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B2B98U)),
+      nullptr, value);
+}
+
+void __cdecl default_release_fixed_4b3c80_4490da(
+    std::uint32_t value) noexcept {
+  using RawEntry = void(__fastcall*)(void*, void*, std::uint32_t);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x004490DAU))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3C80U)),
+      nullptr, value);
+}
+
+void __cdecl default_finalize_fixed_4b3c80_4498e0() noexcept {
+  using RawEntry = void(__fastcall*)(void*, void*);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x004498E0U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3C80U)),
+      nullptr);
+}
+
+void __cdecl default_restore_fixed_4b3c80_448ff5() noexcept {
+  using RawEntry = void(__fastcall*)(void*, void*);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00448FF5U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3C80U)),
+      nullptr);
+}
+
+std::uint8_t* __cdecl default_copy_text_to_fixed_496ca0(
+    const std::uint8_t* source) noexcept {
+  using RawEntry = std::uint8_t*(__fastcall*)(
+      void*, void*, std::uint8_t*, const std::uint8_t*);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x004179A5U))(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x00492F90U)),
+      nullptr,
+      reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(0x00496CA0U)),
+      source);
+}
+
 constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_parse,
     &default_mode_is_three,
@@ -140,6 +217,16 @@ constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_transform_notice_text,
     &default_transform_dialog_text,
     &default_target_rectangle_matches,
+    &default_call_fixed_4b3d08_44c658,
+    &default_call_fixed_4b3d08_44c74d,
+    &default_clear_fixed_4b3d08_44bac2,
+    &default_apply_fixed_4b3d08_text_44bd27,
+    &default_set_scenario_mode_42f754,
+    &default_release_fixed_4b2b98_433070,
+    &default_release_fixed_4b3c80_4490da,
+    &default_finalize_fixed_4b3c80_4498e0,
+    &default_restore_fixed_4b3c80_448ff5,
+    &default_copy_text_to_fixed_496ca0,
 };
 
 ActionCommandHandlerDependencies dependencies = kDefaultDependencies;
@@ -482,6 +569,91 @@ std::uint32_t __cdecl compare_unit_configuration_byte_415cbf(
   const bool requested =
       static_cast<std::uint16_t>(non_matching_result) != 0U;
   return matches == requested ? 1U : 0U;
+}
+
+std::uint32_t __cdecl call_fixed_state_and_compare_five_411d63(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  hooks.call_fixed_4b3d08_44c658();
+  std::uint32_t value = 0;
+  copy_indexed_table_value_41004d(
+      packed_command, nullptr, 5U, &value, sizeof(value));
+  return value == 1U ? 1U : 0U;
+}
+
+std::uint32_t __cdecl call_fixed_state_and_compare_six_411d8e(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  hooks.call_fixed_4b3d08_44c74d();
+  std::uint32_t value = 0;
+  copy_indexed_table_value_41004d(
+      packed_command, nullptr, 6U, &value, sizeof(value));
+  return value == 1U ? 1U : 0U;
+}
+
+std::uint32_t __cdecl copy_sequence_text_to_fixed_413bd1(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto source = hooks.parse(packed_command, nullptr, 5U);
+  if (source == 0x80000000U) return 5U;
+  (void)hooks.copy_text_to_fixed_496ca0(
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(source)));
+  return 1U;
+}
+
+std::uint32_t __cdecl apply_fixed_state_text_in_mode_three_413c0e(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto source = hooks.parse(packed_command, nullptr, 5U);
+  if (source == 0x80000000U) return 5U;
+  if (hooks.mode_is_three() != 0U) {
+    hooks.apply_fixed_4b3d08_text_44bd27(
+        reinterpret_cast<const char*>(
+            static_cast<std::uintptr_t>(source)));
+  }
+  return 1U;
+}
+
+std::uint32_t __cdecl set_scenario_mode_4121ed(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 0x1bU);
+  if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
+  hooks.set_scenario_mode_42f754(
+      static_cast<std::uint16_t>(value));
+  return 1U;
+}
+
+std::uint32_t __cdecl release_indexed_fixed_entries_4172bb(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 2U);
+  const auto index = static_cast<std::uint16_t>(value);
+  if (index == 0x8000U) return 5U;
+  if (index >= 0x200U) return 0U;
+  hooks.release_fixed_4b2b98_433070(index);
+  return 1U;
+}
+
+std::uint32_t __cdecl release_fixed_entry_4176bc(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto value = hooks.parse(packed_command, nullptr, 0x26U);
+  if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
+  hooks.release_fixed_4b3c80_4490da(
+      static_cast<std::uint16_t>(value));
+  return 1U;
+}
+
+std::uint32_t __cdecl finalize_fixed_command_state_4175e8() noexcept {
+  action_command_handler_dependencies().finalize_fixed_4b3c80_4498e0();
+  return 1U;
+}
+
+std::uint32_t __cdecl restore_fixed_command_state_4176a8() noexcept {
+  action_command_handler_dependencies().restore_fixed_4b3c80_448ff5();
+  return 1U;
 }
 
 std::uint32_t __cdecl parse_condition_byte_04_414ec4(
