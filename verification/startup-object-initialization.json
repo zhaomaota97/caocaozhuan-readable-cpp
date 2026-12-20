@@ -3,14 +3,15 @@
   "suite": "startup-object-initialization",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "e732ea679ca64602dd7aac64eed5a6b870f7d5912122a75970237e8eabea6f77",
-  "vectorCount": 31,
-  "outputSha256": "e521b4543b4b94926ba402285f833dff6e96e5b6e16af52d2f516df45e8164cd",
+  "cxxProbeSha256": "4f2171b2889c6635880b8312a116f0197eb759bc5064d99921a72b0ee45b0c18",
+  "vectorCount": 39,
+  "outputSha256": "883920d30a8738f99097b7d129ebf0906278c77e12066f298aa12b5be5cae4a4",
   "functions": [
     "0x00401000",
     "0x00401386",
     "0x004017AF",
     "0x004018BD",
+    "0x004019A4",
     "0x004033B0",
     "0x00401265",
     "0x00403510"

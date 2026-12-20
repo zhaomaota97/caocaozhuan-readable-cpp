@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "startup_object_initialization.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x00401000, 0x00401386, 0x004017AF, 0x004018BD, 0x004033B0,
-              0x00401265, 0x00403510)
+PROCEDURES = (0x00401000, 0x00401386, 0x004017AF, 0x004018BD, 0x004019A4,
+              0x004033B0, 0x00401265, 0x00403510)
 BUFFER_SIZE = 0xFE0
 ARGUMENT_SIZE = 0x40000
 
@@ -72,6 +72,9 @@ const functions = {
       address(0x4017af), "void", ["pointer"], "fastcall"),
   0x4018bd: new NativeFunction(
       address(0x4018bd), "void", ["pointer"], "fastcall"),
+  0x4019a4: new NativeFunction(
+      address(0x4019a4), "uint",
+      ["pointer", "uint", "pointer"], "thiscall"),
   0x4033b0: new NativeFunction(
       address(0x4033b0), "pointer", ["pointer"], "fastcall"),
   0x401265: new NativeFunction(
@@ -84,13 +87,20 @@ keepAlive.push(...Object.values(functions));
 let registrationTrace = "";
 let registrationRetryResult = 0;
 let registrationAllocationResult = 0;
+let registrationAllocationResults = [];
+let registrationAllocationIndex = 0;
 const swapRetry = new NativeCallback(value => {
   registrationTrace += "swap-" + value + ";";
   return registrationRetryResult >>> 0;
 }, "uint", ["uint"], "mscdecl");
 const allocate = new NativeCallback(size => {
   registrationTrace += "allocate-" + size + ";";
-  return registrationAllocationResult >>> 0;
+  if (registrationAllocationResults.length === 0)
+    return registrationAllocationResult >>> 0;
+  const index = Math.min(
+      registrationAllocationIndex, registrationAllocationResults.length - 1);
+  registrationAllocationIndex += 1;
+  return registrationAllocationResults[index] >>> 0;
 }, "uint", ["uint"], "mscdecl");
 keepAlive.push(swapRetry, allocate);
 Interceptor.replace(address(0x480ff0), swapRetry);
@@ -132,9 +142,10 @@ function applyPatch(buffer, patch) {
     if (fields.length !== 3) continue;
     const offset = parseInt(fields[0], 16);
     const length = parseInt(fields[1], 16);
-    const value = parseInt(fields[2], 16) >>> 0;
+    const value = fields[2];
     for (let index = 0; index < length; index += 1)
-      buffer.add(offset + index).writeU8((value >>> (index * 8)) & 0xff);
+      buffer.add(offset + index).writeU8(
+          parseInt(value.slice(index * 2, index * 2 + 2), 16));
   }
 }
 
@@ -163,6 +174,8 @@ function snapshot(vector) {
   if (vector.operation === 0x401386) {
     const fields = vector.argument.split(":").map(value => parseInt(value, 16));
     registrationTrace = "";
+    registrationAllocationResults = [];
+    registrationAllocationIndex = 0;
     registrationRetryResult = fields[1];
     registrationAllocationResult = fields[2];
     resultValue = functions[vector.operation](buffer, fields[0]) >>> 0;
@@ -173,6 +186,16 @@ function snapshot(vector) {
   } else if (vector.operation === 0x4018bd) {
     functions[vector.operation](buffer);
     resultValue = 0;
+  } else if (vector.operation === 0x4019a4) {
+    const fields = vector.parameter.split(":");
+    registrationTrace = "";
+    registrationRetryResult = parseInt(fields[1], 16);
+    registrationAllocationResults = fields[2]
+        ? fields[2].split(",").map(value => parseInt(value, 16)) : [];
+    registrationAllocationIndex = 0;
+    resultValue = functions[vector.operation](
+        buffer, parseInt(fields[0], 16), buffer.add(0xe00)) & 0xff;
+    traceSuffix = " trace=" + registrationTrace;
   } else if (vector.operation === 0x401000) {
     const argument = Memory.alloc(argumentSize);
     argument.writeByteArray(makeArgument(vector.argument));
@@ -220,6 +243,7 @@ def load_vectors(path):
           "operation": int(row["operation"], 16),
           "seed": row["seed"],
           "argument": row.get("argument", ""),
+          "parameter": row.get("parameter", ""),
       })
   return vectors
 

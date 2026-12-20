@@ -5,6 +5,7 @@
 #include <caocao/native/startup_object_initialization.hpp>
 #include <caocao/native/scene_record_sort.hpp>
 #include <caocao/native/scene_record_collisions.hpp>
+#include <caocao/native/scene_record_addition.hpp>
 
 #include <array>
 #include <cstdint>
@@ -26,6 +27,7 @@ struct Vector {
   std::uint32_t operation;
   std::string seed;
   std::string argument;
+  std::string parameter;
 };
 
 using Buffer = std::array<std::uint8_t, kBufferSize>;
@@ -34,6 +36,8 @@ using Argument = std::array<std::uint8_t, kArgumentSize>;
 inline std::string allocation_callback_trace;
 inline std::uint32_t allocation_retry_result = 0;
 inline std::uint32_t allocation_result = 0;
+inline std::vector<std::uint32_t> allocation_results;
+inline std::size_t allocation_call_index = 0;
 
 inline std::uint32_t __cdecl fixture_swap_retry(
     std::uint32_t value) noexcept {
@@ -43,7 +47,11 @@ inline std::uint32_t __cdecl fixture_swap_retry(
 
 inline std::uint32_t __cdecl fixture_allocate(std::uint32_t size) noexcept {
   allocation_callback_trace += "allocate-" + std::to_string(size) + ';';
-  return allocation_result;
+  if (allocation_results.empty()) return allocation_result;
+  const auto index = allocation_call_index < allocation_results.size()
+      ? allocation_call_index : allocation_results.size() - 1U;
+  ++allocation_call_index;
+  return allocation_results[index];
 }
 
 inline std::uint32_t parse_hex(const std::string& text) {
@@ -61,11 +69,16 @@ inline std::vector<Vector> load_vectors(const char* path) {
     const auto first = line.find('\t');
     const auto second = line.find('\t', first + 1);
     const auto third = line.find('\t', second + 1);
+    const auto fourth = third == std::string::npos
+        ? std::string::npos : line.find('\t', third + 1);
     vectors.push_back({line.substr(0, first), parse_hex(
         line.substr(first + 1, second - first - 1)),
         line.substr(second + 1, third == std::string::npos
             ? std::string::npos : third - second - 1),
-        third == std::string::npos ? std::string{} : line.substr(third + 1)});
+        third == std::string::npos ? std::string{} : line.substr(
+            third + 1, fourth == std::string::npos
+                ? std::string::npos : fourth - third - 1),
+        fourth == std::string::npos ? std::string{} : line.substr(fourth + 1)});
   }
   return vectors;
 }
@@ -92,14 +105,38 @@ inline void apply_buffer_patch(Buffer& buffer, const std::string& patch) {
       const auto offset = parse_hex(token.substr(0, first));
       const auto length = parse_hex(
           token.substr(first + 1, second - first - 1));
-      const auto value = parse_hex(token.substr(second + 1));
+      const auto value = token.substr(second + 1);
       for (std::uint32_t index = 0; index < length; ++index) {
-        buffer[offset + index] = static_cast<std::uint8_t>(value >> (index * 8U));
+        buffer[offset + index] = static_cast<std::uint8_t>(parse_hex(
+            value.substr(index * 2U, 2U)));
       }
     }
     if (end == std::string::npos) break;
     start = end + 1;
   }
+}
+
+inline std::vector<std::string> split_fields(
+    const std::string& text, char separator) {
+  std::vector<std::string> fields;
+  std::size_t start = 0;
+  while (start <= text.size()) {
+    const auto end = text.find(separator, start);
+    fields.push_back(text.substr(
+        start, end == std::string::npos ? std::string::npos : end - start));
+    if (end == std::string::npos) break;
+    start = end + 1;
+  }
+  return fields;
+}
+
+inline std::vector<std::uint32_t> parse_u32_list(const std::string& text) {
+  std::vector<std::uint32_t> values;
+  if (text.empty()) return values;
+  for (const auto& field : split_fields(text, ',')) {
+    values.push_back(parse_hex(field));
+  }
+  return values;
 }
 
 inline std::uint32_t load_u32(const Buffer& buffer, std::size_t offset) {
@@ -189,6 +226,8 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
       const auto first = vector.argument.find(':');
       const auto second = vector.argument.find(':', first + 1);
       allocation_callback_trace.clear();
+      allocation_results.clear();
+      allocation_call_index = 0;
       allocation_retry_result = parse_hex(
           vector.argument.substr(first + 1, second - first - 1));
       allocation_result = parse_hex(vector.argument.substr(second + 1));
@@ -212,6 +251,21 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
       numeric_result = 0U;
       has_numeric_result = true;
       break;
+    case 0x004019A4U: {
+      const auto fields = split_fields(vector.parameter, ':');
+      allocation_callback_trace.clear();
+      allocation_call_index = 0;
+      allocation_retry_result = parse_hex(fields[1]);
+      allocation_results = parse_u32_list(fields[2]);
+      const caocao::native::StartupAllocationRegistrationDependencies deps{
+          &fixture_swap_retry, &fixture_allocate};
+      numeric_result = caocao::native::add_scene_records_4019a4(
+          buffer.data(), static_cast<std::uint8_t>(parse_hex(fields[0])),
+          reinterpret_cast<const std::int32_t*>(buffer.data() + 0xe00), deps);
+      has_numeric_result = true;
+      trace_suffix = " trace=" + allocation_callback_trace;
+      break;
+    }
     default:
       return {};
   }
