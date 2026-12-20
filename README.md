@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred thirty-four of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,701
+One thousand three hundred thirty-five of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,700
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -850,6 +850,14 @@ the native oracle exactly. The synthetic no-result state is recorded separately:
 the original attempts its literal out-of-image read at `0x004F6CEC` and raises
 an access violation, while the readable implementation retains the same
 `0xFFFFFFFF` refresh-guard semantics without reading unmapped memory.
+
+The action-panel redraw helper `0x0047963C` is differential-verified across
+normal, high-bit and null dialog identities. It resolves controls `0x560`,
+`0x564` and `0x565` in native order and invalidates each with a null update
+rectangle, null region and `RDW_INVALIDATE`. The production default for
+`0x00479728` now invokes this helper instead of returning a no-op. Output
+SHA-256 is
+`2d8e5c6aaa25ba043fb32b095de6a3e04e49bc8a7da7090e5f2f74e12115d5c1`.
 
 The action-status-text routine `0x00478A0F` is now differential-verified against
 the original executable. Its twelve snapshots compare the complete GBK output

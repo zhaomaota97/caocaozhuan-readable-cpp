@@ -38,6 +38,7 @@ add_library(caocao_core
   src/native/combat_score.cpp
   src/native/action_priority.cpp
   src/native/action_panel_refresh.cpp
+  src/native/action_panel_redraw.cpp
   src/native/action_equipment_panel.cpp
   src/native/action_detail_panel.cpp
   src/native/complete_action_layout.cpp
@@ -1001,6 +1002,15 @@ if(BUILD_TESTING)
   add_executable(complete_action_layout_probe
     tests/support/complete_action_layout_probe.cpp)
   target_link_libraries(complete_action_layout_probe PRIVATE caocao_core)
+
+  add_executable(action_panel_redraw_test
+    tests/action_panel_redraw_test.cpp)
+  target_link_libraries(action_panel_redraw_test PRIVATE caocao_core)
+  add_test(NAME action_panel_redraw COMMAND action_panel_redraw_test)
+
+  add_executable(action_panel_redraw_probe
+    tests/support/action_panel_redraw_probe.cpp)
+  target_link_libraries(action_panel_redraw_probe PRIVATE caocao_core)
 
   add_executable(tile_lookup_probe tests/support/tile_lookup_probe.cpp)
   target_link_libraries(tile_lookup_probe PRIVATE caocao_core)

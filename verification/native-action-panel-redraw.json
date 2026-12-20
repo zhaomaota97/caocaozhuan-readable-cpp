@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-panel-redraw",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "52cea86d1bc3452ef531c51a685fa7c31dabbb6872bc46a53da922442d741ec7",
+  "vectorCount": 3,
+  "outputSha256": "2d8e5c6aaa25ba043fb32b095de6a3e04e49bc8a7da7090e5f2f74e12115d5c1",
+  "functions": [
+    "0x0047963C"
+  ]
+}

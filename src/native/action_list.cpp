@@ -1,6 +1,7 @@
 #include <caocao/native/action_list.hpp>
 
 #include <caocao/native/action_search.hpp>
+#include <caocao/native/action_panel_redraw.hpp>
 #include <caocao/native/action_panel_refresh.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -27,7 +28,9 @@ void __cdecl default_refresh_panel(
       differential_action_record_4a1b68(action_index), nullptr, panel);
 }
 
-void __cdecl default_redraw_panel(void*) noexcept {}
+void __cdecl default_redraw_panel(void* panel) noexcept {
+  redraw_action_panel_controls_47963c(panel);
+}
 
 std::int32_t __stdcall default_show_window(
     void* panel, std::int32_t command) noexcept {

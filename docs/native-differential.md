@@ -2030,3 +2030,20 @@ python tools\run_complete_action_layout_differential.py `
 
 The suite passes all 8 snapshots with output SHA-256
 `6ea449eec53213079b5fcd5910147959e2df94bbd693ce968d8a140907f11b04`.
+
+The action-panel-redraw suite verifies `0x0047963C`. Native execution replaces
+only `GetDlgItem` and `RedrawWindow`, then records the exact control lookup and
+invalidation sequence. Three snapshots cover normal, high-bit and null dialog
+identities. Each invocation resolves controls `0x560`, `0x564` and `0x565` in
+order and passes a null update rectangle, null region and `RDW_INVALIDATE`.
+The three snapshots match with output SHA-256
+`2d8e5c6aaa25ba043fb32b095de6a3e04e49bc8a7da7090e5f2f74e12115d5c1`.
+Run it with:
+
+```powershell
+python tools\run_action_panel_redraw_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_panel_redraw_probe.exe `
+  --output verification\native-action-panel-redraw.json
+```

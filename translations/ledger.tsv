@@ -1328,6 +1328,7 @@ address	state	source	behaviour
 0x00415B0F	differential-verified	src/native/action_command_handlers.cpp	Parse selector four as a dword, reject sentinel 0x80000000, or pass the value to the native optional delay and return one
 0x00415C67	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x37, reject a low-word sentinel 0x8000, reset native status objects, truncate the value into fixed-state byte 0x07 and return nine
 0x0047993A	differential-verified	src/native/action_list.cpp	Send WM_COMMAND 0x111 with wparam one and lparam zero to the secondary action-panel window
+0x0047963C	differential-verified	src/native/action_panel_redraw.cpp	Resolve controls 0x560, 0x564 and 0x565 in order and invalidate each with a null update rectangle, null region and RDW_INVALIDATE
 0x00479728	differential-verified	src/native/action_list.cpp	Reject action indices at or above 0x200, otherwise play the hidden-panel sound, refresh the 0x48-byte record, redraw the three child controls, restore the panel and select primary surface zero
 0x00479795	differential-verified	src/native/action_list.cpp	In mode three rebuild action identities with selector one and retry selector zero on absence, publish the selected table index and refresh the raw indexed entry
 0x00479A01	differential-verified	src/native/action_list.cpp	Process a visible secondary-panel activation, remove selected mode-three kind-three identities, repair the selected index and refresh only when the current table entry matches

@@ -1,0 +1,4 @@
+case	dialog
+normal	00600000
+high-pointer	F0000000
+zero-pointer	00000000
