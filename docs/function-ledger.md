@@ -2118,3 +2118,14 @@ and addition. The trace compares every row ordinal and item index, scroll reset,
 client-in-parent query, parent lookup and final `MoveWindow` arguments.
 The combined window-item layout suite passes 132 snapshots with output SHA-256
 `21cd99cd1e9137990ca81387acde0d9e9f2cf0fdcbaafb4925bff350f489efa9`.
+
+The CD-audio state chain adds three differential-verified functions.
+`0x004743E1` preserves initialization failure, drive-count storage, fixed-name
+open retries and the assembly-exact `retry == 1` condition. `0x00474458`
+preserves sign-extended drive-letter rejection, same-track short-circuiting,
+stop-before-play ordering and publication of the remembered track only after
+successful playback. `0x004745B1` preserves the exclusive `0x16` cutoff,
+low-byte configuration storage, status-word read and the `0x2000` playback gate
+while discarding the nested play result. Thirty-one native snapshots compare the
+full holder buffer, ordered dependency trace and all return values. Output
+SHA-256 is `85036b2287f9226feb0bdc996a45e1ed169d74037a8bdcf61d954873eeca4da6`.

@@ -3407,3 +3407,25 @@ and 32-bit wrapping in multiplication, subtraction and addition.
 The combined window-item layout suite passes all 132 snapshots with output
 SHA-256
 `21cd99cd1e9137990ca81387acde0d9e9f2cf0fdcbaafb4925bff350f489efa9`.
+
+The CD-audio state chain now executes the real `Ekd5.exe` functions
+`0x004743E1`, `0x00474458`, `0x004745B1`, `0x004744D4` and `0x0047454C`.
+Thirty-one snapshots replace only the eight imported `koeicda.dll` entry points
+and the three native dependencies used by the state selector. The differential
+trace compares the complete holder buffer, every returned value and the ordered
+call trace. It covers initialization failure and success, zero and nonzero open
+handles, declined and repeated `SOUSOU` retries, the exact prompt result of one,
+positive and high-bit drive letters, unchanged and changed playing tracks,
+stop-before-play order, failed playback, maximum track values, status bit
+`0x2000`, and the exclusive track `0x16` cutoff:
+
+```powershell
+python tools\run_cd_audio_state_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\cd_audio_state_probe.exe `
+  --output verification\cd-audio-state.json
+```
+
+The suite passes all thirty-one snapshots with output SHA-256
+`85036b2287f9226feb0bdc996a45e1ed169d74037a8bdcf61d954873eeca4da6`.

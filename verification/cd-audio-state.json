@@ -3,11 +3,14 @@
   "suite": "cd-audio-state",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "326d9f9b506eb869044d929205b3422c717c1694d0b17494c617d92d77d32e8c",
-  "vectorCount": 6,
-  "outputSha256": "42513d9dda2f2e60b62d03550b797808f5352a4eddf37ecb05d6c175806dd3d7",
+  "cxxProbeSha256": "9aef8b1a229c81f6939b9400aa5bd78e93f89ac35f0a49da81afa49b9ae67810",
+  "vectorCount": 31,
+  "outputSha256": "85036b2287f9226feb0bdc996a45e1ed169d74037a8bdcf61d954873eeca4da6",
   "functions": [
+    "0x004743E1",
+    "0x00474458",
     "0x004744D4",
-    "0x0047454C"
+    "0x0047454C",
+    "0x004745B1"
   ]
 }
