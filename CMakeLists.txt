@@ -1505,6 +1505,11 @@ if(BUILD_TESTING)
   add_executable(trivial_calls_probe tests/support/trivial_calls_probe.cpp)
   target_link_libraries(trivial_calls_probe PRIVATE caocao_core)
 
+  add_executable(sequence_word_reader_test
+    tests/sequence_word_reader_test.cpp)
+  target_link_libraries(sequence_word_reader_test PRIVATE caocao_core)
+  add_test(NAME sequence_word_reader COMMAND sequence_word_reader_test)
+
   add_executable(exact_helpers_test tests/exact_helpers_test.cpp)
   target_link_libraries(exact_helpers_test PRIVATE caocao_core)
   add_test(NAME exact_helpers COMMAND exact_helpers_test)

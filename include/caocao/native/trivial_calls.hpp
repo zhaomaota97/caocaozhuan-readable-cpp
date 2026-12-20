@@ -115,6 +115,12 @@ void* __fastcall initialize_stride_blocks_40ac82(
 // indexed word at object offsets 0x20 and 0x04.
 void __fastcall reset_nested_u32_cursor_40fb78(void* object, void*) noexcept;
 
+// Native function 0x0040FBA9. Skip the sequence header, consume the requested
+// words (with an optional extra word per entry) and accumulate each value into
+// both object cursor fields.
+void __fastcall read_sequence_words_40fba9(
+    void* object, void*, std::int32_t word_count) noexcept;
+
 // Native function 0x0040FCE2. Consume two bytes and return the first in the
 // low byte and the second in the high byte of a zero-extended word.
 std::uint16_t __fastcall consume_packed_word_40fce2(

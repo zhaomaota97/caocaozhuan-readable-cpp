@@ -235,6 +235,7 @@ CALL_SPECS = {
     0x004096F2: (True, 0, 0, U32),
     0x0040AC82: (True, 2, 8, PTR_OFFSET),
     0x0040FB78: (True, 0, 0, V),
+    0x0040FBA9: (True, 1, 4, V),
     0x00418AE0: (True, 0, 0, PTR_OFFSET),
     0x004430B0: (True, 0, 0, PTR_OFFSET),
     0x00432AA1: (True, 1, 4, U8),
@@ -1625,6 +1626,10 @@ function snapshot(vector, invokeFunction = true) {
   if (vector.object_edit2_enabled !== 0) {
     object.add(vector.object_edit2_offset).writeU32(vector.object_edit2_value);
   }
+  if (vector.address === 0x40FBA9) {
+    object.add(0x04).writeU32(0);
+    object.add(0x30).writeU32(0);
+  }
   if (vector.address === 0x472B60) {
     const vtable = Memory.alloc(0x40);
     const stub = Memory.alloc(Process.pageSize);
@@ -1814,7 +1819,7 @@ function snapshot(vector, invokeFunction = true) {
       objectPointerPattern.push((index * 11 + 5) & 0xFF);
     objectPointerBuffer = Memory.alloc(vector.object_pointer_size);
     objectPointerBuffer.writeByteArray(objectPointerPattern);
-    if ([0x4150E7, 0x414EC4, 0x414F03, 0x415B0F, 0x415C67]
+    if ([0x4150E7, 0x414EC4, 0x414F03, 0x415B0F, 0x415C67, 0x40FBA9]
         .includes(vector.address) && vector.object_bytes) {
       if ((vector.object_bytes.length & 1) !== 0)
         throw new Error('invalid object byte string');
@@ -2422,7 +2427,7 @@ function snapshot(vector, invokeFunction = true) {
       object.add(vector.object_pointer_offset + index).writeU8(
           ((vector.object_pointer_offset + index) * 7 + 3) & 0xFF);
     }
-    if (vector.address === 0x40FB78) {
+    if (vector.address === 0x40FB78 || vector.address === 0x40FBA9) {
       const secondaryPointerAfter = object.add(0x0C).readU32();
       if (secondaryPointerAfter >= pointerBefore &&
           secondaryPointerAfter - pointerBefore < vector.object_pointer_size) {
@@ -2568,7 +2573,7 @@ function snapshot(vector, invokeFunction = true) {
   if (objectPointerBuffer !== null) {
     memory += pointerPreserved;
     memory += hex8(pointerOffsetAfterCall);
-    if (vector.address === 0x40FB78)
+    if (vector.address === 0x40FB78 || vector.address === 0x40FBA9)
       memory += hex8(secondaryPointerOffsetAfterCall);
   }
   if (objectPointerBuffer !== null) {

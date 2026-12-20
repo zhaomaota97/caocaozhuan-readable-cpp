@@ -895,7 +895,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
   const auto address = vector.address;
   if (address != 0x004150E7U && address != 0x00414EC4U &&
       address != 0x00414F03U && address != 0x00415B0FU &&
-      address != 0x00415C67U) {
+      address != 0x00415C67U && address != 0x0040FBA9U) {
     apply_object_bytes(vector.object_bytes, object.data());
   }
   void* self = object.data();
@@ -2694,6 +2694,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040FB78:
       reset_nested_u32_cursor_40fb78(self, nullptr);
       return {address, kVoid, 0};
+    case 0x0040FBA9:
+      read_sequence_words_40fba9(
+          self, nullptr, static_cast<std::int32_t>(vector.argument0));
+      return {address, kVoid, 0};
     case 0x00418AE0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_control_window_418ae0(
             self)), self)};
@@ -2959,6 +2963,10 @@ int main(int argc, char** argv) {
       std::memcpy(object.data() + vector.object_edit2_offset,
                   &vector.object_edit2_value, sizeof(vector.object_edit2_value));
     }
+    if (vector.address == 0x0040FBA9U) {
+      std::memset(object.data() + 0x04U, 0, sizeof(std::uint32_t));
+      std::memset(object.data() + 0x30U, 0, sizeof(std::uint32_t));
+    }
     if (vector.global_edit_address != 0) {
       caocao::native::set_differential_global_value(
           vector.global_edit_address, vector.global_edit_value);
@@ -2975,7 +2983,8 @@ int main(int argc, char** argv) {
         vector.address == 0x00414EC4U ||
         vector.address == 0x00414F03U ||
         vector.address == 0x00415B0FU ||
-        vector.address == 0x00415C67U) {
+        vector.address == 0x00415C67U ||
+        vector.address == 0x0040FBA9U) {
       apply_object_bytes(vector.object_bytes, object_pointer_buffer.data());
     }
     if (vector.object_pointer_edit_enabled != 0) {
@@ -3291,7 +3300,8 @@ int main(int argc, char** argv) {
                                        7U + 3U) &
                                       0xffU);
       }
-      if (vector.address == 0x0040FB78U) {
+      if (vector.address == 0x0040FB78U ||
+          vector.address == 0x0040FBA9U) {
         std::uintptr_t secondary_pointer = 0;
         std::memcpy(&secondary_pointer, object.data() + 0x0cU,
                     sizeof(secondary_pointer));
@@ -3454,7 +3464,8 @@ int main(int argc, char** argv) {
     if (has_injected_pointer) {
       std::cout << std::setw(2) << static_cast<unsigned>(pointer_preserved);
       std::cout << std::setw(8) << pointer_offset_after_call;
-      if (vector.address == 0x0040FB78U) {
+      if (vector.address == 0x0040FB78U ||
+          vector.address == 0x0040FBA9U) {
         std::cout << std::setw(8) << secondary_pointer_offset_after_call;
       }
     }

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "sequence-word-reader",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "d84cb08b7f1c533f08fe301a608c00d41abe7f7c669a48db033d161f1859cfcf",
+  "vectorCount": 6,
+  "outputSha256": "55b8fa9b99eb1f07001671d1bd5fe2f0465841f93a91bb4bf98f022bd843da5c",
+  "functions": [
+    "0x0040FBA9"
+  ]
+}

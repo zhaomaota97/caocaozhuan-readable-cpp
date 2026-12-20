@@ -262,6 +262,19 @@ void __fastcall reset_nested_u32_cursor_40fb78(
                   load_u32_field(object, 0x20U) + result);
 }
 
+void __fastcall read_sequence_words_40fba9(
+    void* object, void*, std::int32_t word_count) noexcept {
+  reset_nested_u32_cursor_40fb78(object, nullptr);
+  (void)consume_packed_word_40fce2(object, nullptr);
+  for (std::int32_t index = 0; index < word_count; ++index) {
+    if (load_u32_field(object, 0x34U) != 0U) {
+      (void)consume_packed_word_40fce2(object, nullptr);
+    }
+    add_to_u32_pair_40fc3b(
+        object, consume_packed_word_40fce2(object, nullptr));
+  }
+}
+
 std::uint16_t __fastcall consume_packed_word_40fce2(
     void* object, void*) noexcept {
   const auto low = static_cast<std::uint16_t>(
