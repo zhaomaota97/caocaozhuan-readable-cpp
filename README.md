@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred thirty-three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,702
+One thousand three hundred thirty-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,701
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -99,6 +99,14 @@ cover the missing-control gate, equipment boundaries, rating extremes, movement
 and class byte limits, both action-image branches, unit `0x72/0x73` and the
 maximum resource indexes. Output SHA-256 is
 `8032b42c5437ee3b70054f9e41205e99a32d718df6287fefe13a3aae5b51247b`.
+
+The action-panel source layout is now differential-verified through
+`0x00460863`. It attaches the fixed `0x004B5FD0` source window to control
+`0x434`, obtains the target rectangle before positioning, preserves the native
+signed 32-bit centering arithmetic and `+2` window extents, then moves the child
+to the origin and shows it. Eight snapshots cover normal, negative, one-pixel,
+wide, tall, maximum-byte, high-bit-wrap and zero rectangles. Output SHA-256 is
+`6ea449eec53213079b5fcd5910147959e2df94bbd693ce968d8a140907f11b04`.
 
 The action-command batch verifies `0x0045AA5C`. It rejects identities above
 `0x200`, resolves the unit through the native record scan, and requires

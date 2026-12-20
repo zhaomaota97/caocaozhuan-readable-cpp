@@ -13,6 +13,7 @@
 #include <caocao/native/action_summary_panel.hpp>
 #include <caocao/native/action_terrain_panel.hpp>
 #include <caocao/native/action_unit_panel.hpp>
+#include <caocao/native/complete_action_layout.hpp>
 #include <caocao/native/dialog_support.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -145,7 +146,9 @@ std::uint32_t __cdecl default_decode(
       width, const_cast<std::uint8_t*>(source));
 }
 
-void __cdecl default_complete_layout() noexcept {}
+void __cdecl default_complete_layout() noexcept {
+  complete_action_layout_460863();
+}
 void __fastcall default_refresh_summary(
     void* action_record, void*, void* dialog) noexcept {
   refresh_action_summary_panel_476987(action_record, nullptr, dialog);

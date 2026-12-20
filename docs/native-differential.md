@@ -2012,3 +2012,21 @@ python tools\run_action_terrain_panel_differential.py `
 
 The suite passes all 12 snapshots with output SHA-256
 `8032b42c5437ee3b70054f9e41205e99a32d718df6287fefe13a3aae5b51247b`.
+
+The complete-action-layout suite verifies `0x00460863`. Native execution keeps
+the real fixed source-window and control identities while replacing only the
+Win32 boundaries and target rectangle. Eight vectors compare attach order,
+client-rectangle lookup, signed 32-bit centering, two-pixel extents, origin
+move and show command across normal, negative, odd, dimension-wrap and zero
+cases. Run it with:
+
+```powershell
+python tools\run_complete_action_layout_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\complete_action_layout_probe.exe `
+  --output verification\native-complete-action-layout.json
+```
+
+The suite passes all 8 snapshots with output SHA-256
+`6ea449eec53213079b5fcd5910147959e2df94bbd693ce968d8a140907f11b04`.
