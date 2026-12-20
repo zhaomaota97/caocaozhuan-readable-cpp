@@ -38,6 +38,9 @@ release-seven-memory-maximum	0x0042B57D	0xffffffff
 release-renderer-zero	0x0042B540	0x00000000
 release-renderer-pattern	0x0042B540	0x12345678
 release-renderer-maximum	0x0042B540	0xffffffff
+select-scene-zero	0x0042B7C6	0x00000000
+select-scene-pattern	0x0042B7C6	0x12345678
+select-scene-maximum	0x0042B7C6	0xffffffff
 destroy-runtime-zero	0x0042B5F0	0x00000000
 destroy-runtime-pattern	0x0042B5F0	0x12345678
 destroy-runtime-maximum	0x0042B5F0	0xffffffff

@@ -193,6 +193,42 @@ std::uint32_t __cdecl exit_game_adapter(std::uint32_t value) noexcept {
       static_cast<std::uintptr_t>(0x00481630U))(value);
 }
 
+std::uint32_t __cdecl compact_fixed_476870_adapter() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x00476870U))();
+}
+
+std::uint32_t __cdecl compact_fixed_476882_adapter() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x00476882U))();
+}
+
+std::uint32_t __cdecl pump_mouse_42c600_adapter() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0042C600U))();
+}
+
+std::uint32_t __cdecl configure_fixed_mci_41f862_adapter(
+    std::uint32_t first, std::uint32_t second, std::uint32_t third,
+    std::uint32_t fourth, std::uint32_t fifth) noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)(
+      std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
+      std::uint32_t);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0041F862U))(
+          first, second, third, fourth, fifth);
+}
+
+std::uint32_t __cdecl initialize_scene_431290_adapter(
+    std::uint32_t value) noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)(std::uint32_t);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x00431290U))(value);
+}
+
 constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &unavailable_method,
     &unavailable_method,
@@ -237,6 +273,12 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &kill_timer_adapter,
     &destroy_window_adapter,
     &exit_game_adapter,
+    &compact_fixed_476870_adapter,
+    &compact_fixed_476882_adapter,
+    &pump_mouse_42c600_adapter,
+    &configure_fixed_mci_41f862_adapter,
+    &initialize_scene_431290_adapter,
+    &destroy_game_runtime_42b5f0,
 };
 
 FixedReceiverWrapperDependencies dependencies = kDefaultDependencies;
@@ -387,6 +429,23 @@ std::uint32_t __cdecl destroy_game_runtime_42b5f0(
   result = hooks.destroy_window(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)));
   return hooks.exit_game_481630(0U);
+}
+
+std::uint32_t __cdecl select_startup_scene_42b7c6(
+    std::uint32_t mode) noexcept {
+  auto& hooks = fixed_receiver_wrapper_dependencies();
+
+  auto result = hooks.compact_fixed_476870();
+  result = hooks.compact_fixed_476882();
+  result = hooks.stop_fixed_sound_4b69b0_474652(
+      fixed_receiver(0x004B69B0U), nullptr);
+  result = hooks.close_fixed_4b69b8_474619(
+      fixed_receiver(0x004B69B8U), nullptr);
+  result = hooks.pump_mouse_42c600();
+  result = hooks.finish_palette_and_input_41e68f();
+  result = hooks.configure_fixed_mci_41f862(2U, 0U, 0U, 0U, 0U);
+  result = hooks.initialize_scene_431290(mode & 0xFFU);
+  return hooks.destroy_runtime_42b5f0(0U);
 }
 
 }  // namespace caocao::native

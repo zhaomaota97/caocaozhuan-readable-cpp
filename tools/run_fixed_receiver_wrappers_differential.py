@@ -17,6 +17,7 @@ PROCEDURES = (
     0x00474380, 0x004743BF,
     0x00479155, 0x0042B7B7,
     0x0042B5CD, 0x0042B57D, 0x0042B540, 0x0042B5F0,
+    0x0042B7C6,
 )
 
 FRIDA_SOURCE = r"""
@@ -202,6 +203,9 @@ function makeNamedNoArgReplacement(event, result) {
 }
 
 const shutdownNoArgReplacements = [
+  [0x476870, "call=00476870;", false],
+  [0x476882, "call=00476882;", false],
+  [0x42c600, "call=0042c600;", false],
   [0x41e5c2, "call=0041e5c2;", false],
   [0x40b922, "call=0040b922;", true],
   [0x4764b8, "call=004764b8;", false],
@@ -233,6 +237,26 @@ Interceptor.replace(address(0x41f80d), closeVideoReplacement);
 const exitGameReplacement = makeNamedValueReplacement(
     "call=00481630:argument=", true);
 Interceptor.replace(address(0x481630), exitGameReplacement);
+const initializeSceneEntry = new NativeCallback(value => {
+  events += "call=00431290:argument=" + hex32(u32(value) & 0xff) + ";";
+  return current.calleeResult;
+}, "uint", ["pointer"], "mscdecl");
+const initializeSceneReplacement = makeCdeclReplacement(
+    initializeSceneEntry, 1);
+Interceptor.replace(address(0x431290), initializeSceneReplacement);
+
+const configureMciEntry = new NativeCallback(
+    (first, second, third, fourth, fifth) => {
+      events += "call=0041f862:first=" + hex32(u32(first)) +
+          ":second=" + hex32(u32(second)) +
+          ":third=" + hex32(u32(third)) +
+          ":fourth=" + hex32(u32(fourth)) +
+          ":fifth=" + hex32(u32(fifth)) + ";";
+      return current.calleeResult;
+    }, "uint",
+    ["pointer", "pointer", "pointer", "pointer", "pointer"], "mscdecl");
+const configureMciReplacement = makeCdeclReplacement(configureMciEntry, 5);
+Interceptor.replace(address(0x41f862), configureMciReplacement);
 
 const killTimerEntry = new NativeCallback((window, timerId) => {
   events += "call=kill-timer:window=" + hex32(u32(window)) +
@@ -259,13 +283,17 @@ for (const operation of [
 }
 functions[0x42b540] = new NativeFunction(
     address(0x42b540), "uint", ["uint"], "mscdecl");
+functions[0x42b7c6] = new NativeFunction(
+    address(0x42b7c6), "uint", ["uint"], "mscdecl");
 keepAlive.push(...Object.values(functions), ...fixedCallbacks, releaseEntry,
               messageEntry, messageReplacement, finishEntry, finishReplacement,
               releaseSurfacesEntry, releaseSurfacesReplacement, finalizeEntry,
               exitEntry, exitReplacement, shutdownMethodValueCallbacks,
               shutdownMethodCallbacks, shutdownNoArgReplacements,
               updateMenuReplacement, closeVideoReplacement, exitGameReplacement,
-              killTimerEntry, destroyWindowEntry);
+              initializeSceneEntry, initializeSceneReplacement,
+              configureMciEntry,
+              configureMciReplacement, killTimerEntry, destroyWindowEntry);
 
 let restoredRuntimeShutdown = false;
 address(0x4b6a68).writeU32(0x60000000);
@@ -296,6 +324,7 @@ function snapshot(vector) {
   if (vector.operation === 0x42b5f0)
     directRuntimeArgument.writeU32(vector.calleeResult);
   const result = (vector.operation === 0x42b540 ||
+                  vector.operation === 0x42b7c6 ||
                   vector.operation === 0x42b5f0
       ? (vector.operation === 0x42b5f0
           ? callRuntimeShutdown()

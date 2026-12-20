@@ -53,10 +53,21 @@ int main() {
   using namespace fixed_receiver_wrappers_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/fixed_receiver_wrappers.tsv");
-  if (vectors.size() != 42U) return 10;
+  if (vectors.size() != 45U) return 10;
   for (const auto& vector : vectors) {
     std::string event;
-    if (vector.operation == 0x0042B5F0U) {
+    if (vector.operation == 0x0042B7C6U) {
+      event =
+          "call=00476870;call=00476882;"
+          "method=00474652:object=004b69b0;"
+          "method=00474619:object=004b69b8;"
+          "call=0042c600;call=0041e68f;"
+          "call=0041f862:first=00000002:second=00000000:"
+          "third=00000000:fourth=00000000:fifth=00000000;"
+          "call=00431290:argument=" +
+          hex32(vector.callee_result & 0xFFU) +
+          ";call=0042b5f0:argument=00000000;";
+    } else if (vector.operation == 0x0042B5F0U) {
       event =
           "method=00475e67:object=004b6a98:value=00000000;"
           "method=00476176:object=004b6bc0:value=00000000;"

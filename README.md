@@ -106,13 +106,14 @@ native sequence oracle. The expanded suite checks all 23 hardcoded startup and
 shutdown call orders against the binary. Output SHA-256 is
 `0c42661035eb77334f16de6c163bdb0a67544f4a38aa74e1a10c04a1b4358c03`.
 
-Fourteen fixed-receiver wrappers are now differential-verified independently
-from their callees. Forty-two snapshots check exact receiver/callee pairs,
+Fifteen fixed-receiver wrappers are now differential-verified independently
+from their callees. Forty-five snapshots check exact receiver/callee pairs,
 the constant-one cdecl call at `0x0042B7B7`, the ten-holder ordered teardown
-through `0x0042B5CD`, `0x0042B57D`, `0x0042B540` and `0x0042B5F0`, the full
-runtime shutdown branch, Win32 timer/window arguments and preservation of each
-callee's 32-bit return value. Output SHA-256 is
-`40838a2c9b47e014e60c0efc685fb34f32b4f4af3604b568cfd96535bca34eca`.
+through `0x0042B5CD`, `0x0042B57D`, `0x0042B540`, `0x0042B5F0` and
+`0x0042B7C6`, the full runtime shutdown branch, startup-scene low-byte
+semantics, Win32 timer/window arguments and preservation of each callee's
+32-bit return value. Output SHA-256 is
+`310bc4a3a56172660c29631d60f69e681523609c9e9d18a21d89cd9c7229ac9c`.
 
 Eleven small passthrough functions are differential-verified with 33 native
 snapshots. The suite covers fixed string pointers, CRT exit argument triples,

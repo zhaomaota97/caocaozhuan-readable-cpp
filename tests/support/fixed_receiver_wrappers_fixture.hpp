@@ -275,6 +275,42 @@ inline std::uint32_t __cdecl exit_game(std::uint32_t value) noexcept {
   return context().vector->callee_result;
 }
 
+inline std::uint32_t __cdecl compact_fixed_476870() noexcept {
+  context().events += "call=00476870;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl compact_fixed_476882() noexcept {
+  context().events += "call=00476882;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl pump_mouse_42c600() noexcept {
+  context().events += "call=0042c600;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl configure_fixed_mci_41f862(
+    std::uint32_t first, std::uint32_t second, std::uint32_t third,
+    std::uint32_t fourth, std::uint32_t fifth) noexcept {
+  context().events += "call=0041f862:first=" + hex32(first) +
+      ":second=" + hex32(second) + ":third=" + hex32(third) +
+      ":fourth=" + hex32(fourth) + ":fifth=" + hex32(fifth) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl initialize_scene_431290(
+    std::uint32_t value) noexcept {
+  context().events += "call=00431290:argument=" + hex32(value) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl destroy_runtime_42b5f0(
+    std::uint32_t value) noexcept {
+  context().events += "call=0042b5f0:argument=" + hex32(value) + ";";
+  return context().vector->callee_result;
+}
+
 inline void install_dependencies() {
   caocao::native::fixed_receiver_wrapper_dependencies() = {
       &initialize_492f90,
@@ -320,6 +356,12 @@ inline void install_dependencies() {
       &kill_timer,
       &destroy_window,
       &exit_game,
+      &compact_fixed_476870,
+      &compact_fixed_476882,
+      &pump_mouse_42c600,
+      &configure_fixed_mci_41f862,
+      &initialize_scene_431290,
+      &destroy_runtime_42b5f0,
   };
 }
 
@@ -350,6 +392,9 @@ inline std::string run(const Vector& vector) {
     case 0x0042B5F0U:
       set_game_window_handle_4b6a68(0x60000000U);
       result = destroy_game_runtime_42b5f0(vector.callee_result);
+      break;
+    case 0x0042B7C6U:
+      result = select_startup_scene_42b7c6(vector.callee_result);
       break;
     default:
       reset_fixed_receiver_wrapper_dependencies();

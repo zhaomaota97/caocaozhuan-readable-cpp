@@ -20,6 +20,9 @@ using FixedReceiverKillTimerEntry = std::uint32_t(__stdcall*)(
     void* window, std::uint32_t timer_id) noexcept;
 using FixedReceiverDestroyWindowEntry = std::uint32_t(__stdcall*)(
     void* window) noexcept;
+using FixedReceiverFiveValueEntry = std::uint32_t(__cdecl*)(
+    std::uint32_t first, std::uint32_t second, std::uint32_t third,
+    std::uint32_t fourth, std::uint32_t fifth) noexcept;
 
 struct FixedReceiverWrapperDependencies {
   FixedReceiverMethodEntry initialize_492f90_418a30;
@@ -65,6 +68,12 @@ struct FixedReceiverWrapperDependencies {
   FixedReceiverKillTimerEntry kill_timer;
   FixedReceiverDestroyWindowEntry destroy_window;
   FixedReceiverValueEntry exit_game_481630;
+  FixedReceiverNoArgEntry compact_fixed_476870;
+  FixedReceiverNoArgEntry compact_fixed_476882;
+  FixedReceiverNoArgEntry pump_mouse_42c600;
+  FixedReceiverFiveValueEntry configure_fixed_mci_41f862;
+  FixedReceiverValueEntry initialize_scene_431290;
+  FixedReceiverValueEntry destroy_runtime_42b5f0;
 };
 
 FixedReceiverWrapperDependencies&
@@ -114,6 +123,11 @@ std::uint32_t __cdecl release_renderer_state_42b540(
 // Native function 0x0042B5F0. Tear down the game runtime and preserve the mode
 // argument's full-dword branch semantics.
 std::uint32_t __cdecl destroy_game_runtime_42b5f0(
+    std::uint32_t mode) noexcept;
+
+// Native function 0x0042B7C6. Select the startup scene mode and tear down the
+// runtime after the fixed input, sound and rendering sequences.
+std::uint32_t __cdecl select_startup_scene_42b7c6(
     std::uint32_t mode) noexcept;
 
 }  // namespace caocao::native
