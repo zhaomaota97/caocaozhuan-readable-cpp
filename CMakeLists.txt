@@ -35,6 +35,7 @@ add_library(caocao_core
   src/native/action_candidate_lookup.cpp
   src/native/fixed_exit_registrations.cpp
   src/native/static_lifecycle_sequences.cpp
+  src/native/fixed_receiver_wrappers.cpp
   src/native/native_forwarders.cpp
   src/native/cursor_lifecycle.cpp
   src/native/action_neighbor_relation.cpp
@@ -825,6 +826,18 @@ if(BUILD_TESTING)
   target_link_libraries(static_lifecycle_sequences_test PRIVATE caocao_core)
   add_test(NAME static_lifecycle_sequences
     COMMAND static_lifecycle_sequences_test)
+
+  add_executable(fixed_receiver_wrappers_test
+    tests/fixed_receiver_wrappers_test.cpp)
+  target_link_libraries(fixed_receiver_wrappers_test PRIVATE caocao_core)
+  target_compile_definitions(fixed_receiver_wrappers_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME fixed_receiver_wrappers
+    COMMAND fixed_receiver_wrappers_test)
+
+  add_executable(fixed_receiver_wrappers_probe
+    tests/support/fixed_receiver_wrappers_probe.cpp)
+  target_link_libraries(fixed_receiver_wrappers_probe PRIVATE caocao_core)
 
   add_executable(object_table_lifecycles_test
     tests/object_table_lifecycles_test.cpp)

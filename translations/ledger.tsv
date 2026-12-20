@@ -1534,3 +1534,13 @@ address	state	source	behaviour
 0x0044F9E0	differential-verified	src/native/static_lifecycle_sequences.cpp	Invoke the 0x0044F9EF fixed-state lifecycle step followed by the verified exit registration at 0x0044F9FE in native order
 0x0045E65B	differential-verified	src/native/static_lifecycle_sequences.cpp	Invoke the 0x0045E66A fixed-state lifecycle step followed by the verified exit registration at 0x0045E679 in native order
 0x00476E44	differential-verified	src/native/static_lifecycle_sequences.cpp	Invoke the 0x00476E53 fixed-state lifecycle step followed by the verified exit registration at 0x00476E76 in native order
+0x004109BF	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x00418A30 with the fixed 0x00492F90 receiver and preserve the 32-bit callee result
+0x004109E0	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x00418A10 with the fixed 0x00492F90 receiver and preserve the 32-bit callee result
+0x00449A9F	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x0044F8A0 with the fixed 0x004B3D08 receiver and preserve the 32-bit callee result
+0x00449C9F	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x0044A2FC with the fixed 0x004B3D08 receiver and preserve the 32-bit callee result
+0x0045E66A	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x0045F6B0 with the fixed 0x004B5E98 receiver and preserve the 32-bit callee result
+0x0045E68B	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x0045F720 with the fixed 0x004B5E98 receiver and preserve the 32-bit callee result
+0x00474380	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x004743CE with the fixed 0x004B69B8 receiver and preserve the 32-bit callee result
+0x004743BF	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x0047463F with the fixed 0x004B69B0 receiver and preserve the 32-bit callee result
+0x00479155	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x0040E1F0 with the fixed 0x004B6CC8 receiver and preserve the 32-bit callee result
+0x0042B7B7	differential-verified	src/native/fixed_receiver_wrappers.cpp	Invoke 0x0042B5F0 with the fixed cdecl argument one and preserve the 32-bit callee result
