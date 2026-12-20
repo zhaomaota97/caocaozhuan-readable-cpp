@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-lifecycle-members",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "0e569d4874841bbedcac556b463b6088adaa44c06be9dfcfa3b624125e384204",
+  "vectorCount": 13,
+  "outputSha256": "826a541a9a5fa307b1d7696c00338194025f6725117d6e838fc1b958c65dcfd8",
+  "functions": [
+    "0x004011F2",
+    "0x00401425",
+    "0x004016AB"
+  ]
+}

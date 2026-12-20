@@ -126,6 +126,7 @@ add_library(caocao_core
   src/native/startup_lifecycle_wrappers.cpp
   src/native/startup_object_initialization.cpp
   src/native/startup_object_destruction.cpp
+  src/native/scene_lifecycle_members.cpp
   src/native/window_control_helpers.cpp
   src/native/window_frame.cpp
   src/native/window_scrollbar.cpp
@@ -1140,6 +1141,18 @@ if(BUILD_TESTING)
   add_executable(startup_object_destruction_probe
     tests/support/startup_object_destruction_probe.cpp)
   target_link_libraries(startup_object_destruction_probe PRIVATE caocao_core)
+
+  add_executable(scene_lifecycle_members_test
+    tests/scene_lifecycle_members_test.cpp)
+  target_link_libraries(scene_lifecycle_members_test PRIVATE caocao_core)
+  target_compile_definitions(scene_lifecycle_members_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME scene_lifecycle_members
+    COMMAND scene_lifecycle_members_test)
+
+  add_executable(scene_lifecycle_members_probe
+    tests/support/scene_lifecycle_members_probe.cpp)
+  target_link_libraries(scene_lifecycle_members_probe PRIVATE caocao_core)
 
   add_executable(action_list_test tests/action_list_test.cpp)
   target_link_libraries(action_list_test PRIVATE caocao_core)
