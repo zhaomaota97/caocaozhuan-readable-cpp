@@ -83,6 +83,8 @@ using ActionPanelRuntimeLockWindowEntry =
     std::int32_t (__stdcall*)(void* window) noexcept;
 using ActionPanelRuntimeOwnerLookupEntry =
     void* (__cdecl*)(void* window) noexcept;
+using ActionPanelRuntimeShowWindowEntry = std::int32_t (__stdcall*)(
+    void* window, std::int32_t command) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -127,6 +129,7 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeSetWindowPosEntry set_window_pos;
   ActionPanelRuntimeLockWindowEntry lock_window_update;
   ActionPanelRuntimeOwnerLookupEntry find_dialog_owner;
+  ActionPanelRuntimeShowWindowEntry show_window;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -163,6 +166,11 @@ std::uint32_t __fastcall action_panel_available_463ecd(
 // attach routine with the receiver as the secondary object.
 void __fastcall attach_action_window_child_463636(
     void* object, void*, void* child) noexcept;
+
+// Native function 0x0046305A. Hide the child window for a zero selector and
+// show it with SW_SHOW for every nonzero selector, observing the full dword.
+void __fastcall set_action_window_visible_46305a(
+    void* object, void*, std::int32_t visible) noexcept;
 
 // Native function 0x00463E67. Increment the unsigned capture-depth counter and
 // release mouse capture only when the action control currently owns it.

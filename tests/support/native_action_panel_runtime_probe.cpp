@@ -475,6 +475,13 @@ std::int32_t __stdcall lock_window_update(void* window) noexcept {
   return 1;
 }
 
+std::int32_t __stdcall show_window(
+    void* window, std::int32_t command) noexcept {
+  events += "swin:" + hex32(pointer_value(window)) + ":" +
+            hex32(static_cast<std::uint32_t>(command)) + "/";
+  return 1;
+}
+
 void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
@@ -518,6 +525,7 @@ void install_hooks() noexcept {
   hooks.get_window_rect = &get_window_rect;
   hooks.set_window_pos = &set_window_pos;
   hooks.lock_window_update = &lock_window_update;
+  hooks.show_window = &show_window;
 }
 
 std::string run(const Vector& vector) {
@@ -546,6 +554,9 @@ std::string run(const Vector& vector) {
   store(object.data(), 0x20U,
         vector.function == 0x004652b9U ? vector.values[3]
                                         : static_cast<std::uint32_t>(0x99U));
+  if (vector.function == 0x0046305aU) {
+    store(object.data(), 0x08U, vector.capture_window);
+  }
   if (vector.function == 0x00463e67U) {
     store(object.data(), 0x20U, vector.previous_item);
   }
@@ -602,6 +613,10 @@ std::string run(const Vector& vector) {
         object.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.values[0])));
+  } else if (vector.function == 0x0046305aU) {
+    caocao::native::set_action_window_visible_46305a(
+        object.data(), nullptr,
+        static_cast<std::int32_t>(vector.item_index));
   } else if (vector.function == 0x00463e67U) {
     caocao::native::begin_action_panel_capture_463e67(object.data(), nullptr);
   } else if (vector.function == 0x00463f36U) {

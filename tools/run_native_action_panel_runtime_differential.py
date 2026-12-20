@@ -137,6 +137,12 @@ const findDialogOwner = new NativeCallback(window => {
   return ptr(current.value2);
 }, 'pointer', ['pointer'], 'mscdecl');
 
+const showWindow = new NativeCallback((window, command) => {
+  event('swin:' + hex32(window.toUInt32()) + ':' +
+        hex32(command >>> 0) + '/');
+  return 1;
+}, 'int', ['pointer', 'int'], 'stdcall');
+
 const setFocus = new NativeCallback(window => {
   event("sf:" + hex32(window.toUInt32()) + "/");
   return window;
@@ -378,7 +384,7 @@ keepAlive.push(freeBlock, panelAvailable, currentItem, itemCount, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
                virtual38, virtual40, setTextColor, showScrollBar,
                getWindowRect, setWindowPos, lockWindowUpdate,
-               findDialogOwner);
+               findDialogOwner, showWindow);
 
 Interceptor.replace(address(0x00481020), freeBlock);
 Interceptor.replace(address(0x00463ecd), panelAvailable);
@@ -400,6 +406,7 @@ replaceIat('ShowScrollBar', showScrollBar);
 replaceIat('GetWindowRect', getWindowRect);
 replaceIat('SetWindowPos', setWindowPos);
 replaceIat('LockWindowUpdate', lockWindowUpdate);
+replaceIat('ShowWindow', showWindow);
 Interceptor.replace(address(0x0040b540), applyPalette);
 Interceptor.replace(address(0x004646af), drawActionRow);
 Interceptor.replace(address(0x0046280a), attachChild);
@@ -426,6 +433,8 @@ const panelAvailableAt = new NativeFunction(
     address(0x00463ecd), 'uint', ['pointer'], 'thiscall');
 const attachWindowChild = new NativeFunction(
     address(0x00463636), 'void', ['pointer', 'pointer'], 'thiscall');
+const setWindowVisible = new NativeFunction(
+    address(0x0046305a), 'void', ['pointer', 'int'], 'thiscall');
 const beginCapture = new NativeFunction(
     address(0x00463e67), 'void', ['pointer'], 'thiscall');
 const beginUpdate = new NativeFunction(
@@ -457,7 +466,8 @@ const drawRows = new NativeFunction(
     address(0x004649af), "void", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, selectedItem, drawItem,
                resizePanel, notifyPanel, panelAvailableAt, attachWindowChild,
-               beginCapture, beginUpdate, endUpdate, validateCapture,
+               setWindowVisible, beginCapture, beginUpdate, endUpdate,
+               validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
                destroyFixedObjects, attachChildAtOrigin, queryItemCount,
                layoutRectangle, drawRows);
@@ -490,6 +500,9 @@ const rows = vectors.map(vector => {
   object.add(0x1c).writeU32(vector.previous_item);
   object.add(0x20).writeU32(vector.function === 0x004652b9 ?
                                 vector.value3 : 0x99);
+  if (vector.function === 0x0046305a) {
+    object.add(0x08).writeU32(vector.capture_window);
+  }
   if (vector.function === 0x00463e67) {
     object.add(0x20).writeU32(vector.previous_item);
   }
@@ -559,6 +572,8 @@ const rows = vectors.map(vector => {
       }
     } else if (vector.function === 0x00463636) {
       attachWindowChild(object, ptr(vector.value0));
+    } else if (vector.function === 0x0046305a) {
+      setWindowVisible(object, vector.item_index | 0);
     } else if (vector.function === 0x00463e67) {
       beginCapture(object);
     } else if (vector.function === 0x00463f36) {
@@ -644,7 +659,7 @@ def run_native(vectors, executable, working_directory):
                    "GetWindowLongA", "GetActiveWindow", "GetParent", "SetFocus",
                    "ChildWindowFromPoint", "IsWindow", "GetClientRect",
                    'SetTextColor', 'ShowScrollBar', 'GetWindowRect',
-                   'SetWindowPos', 'LockWindowUpdate')
+                   'SetWindowPos', 'LockWindowUpdate', 'ShowWindow')
   }
   source = (FRIDA_SOURCE
             .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
@@ -722,6 +737,7 @@ def main():
                     "0x00464599", "0x004643DF", "0x0046403F",
                     "0x00463ECD", "0x00463E67", "0x00463F36",
                     "0x00463F67", "0x00463636",
+                    "0x0046305A",
                     "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
                     "0x004651F7", "0x00464994", "0x00464A44",

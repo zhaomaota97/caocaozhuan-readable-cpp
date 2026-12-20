@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand four hundred thirty-five of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,600
+One thousand four hundred thirty-six of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,599
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -142,8 +142,8 @@ every notification code, notification routing rejection, all three owner-draw
 messages, activation, refresh and message-range boundaries. Output SHA-256 is
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-Twenty-two adjacent action-panel runtime functions are now differential-verified:
-`0x00464FEF`, `0x00464E1F`, `0x00464535`, `0x00464599`, `0x004643DF`, `0x0046403F`, `0x00463ECD`, `0x00463E67`, `0x00463F36`, `0x00463F67`, `0x00463636`, `0x00464F8E`, `0x00465225`, `0x00464E90`,
+Twenty-three adjacent action-panel runtime functions are now differential-verified:
+`0x00464FEF`, `0x00464E1F`, `0x00464535`, `0x00464599`, `0x004643DF`, `0x0046403F`, `0x00463ECD`, `0x00463E67`, `0x00463F36`, `0x00463F67`, `0x00463636`, `0x0046305A`, `0x00464F8E`, `0x00465225`, `0x00464E90`,
 `0x004652B9`, the `0x00465053` input dispatcher, the `0x004651F7` paint entry,
 the `0x00464994` fixed-object destructor, the `0x00464A44` child attach path and
 the `0x0046400E` conditional count query, plus the `0x00464239` rectangle layout
@@ -177,10 +177,12 @@ the action control. `0x00463F36` and `0x00463F67` preserve the signed nested
 window-update scope, including first-entry lock, zero clamping and final unlock.
 `0x00463636` now forwards child attachment through the readable object path
 instead of a residual native call at the wrapper entry.
-One hundred snapshots compare all state writes, message
+`0x0046305A` now maps the full 32-bit visibility selector to the native hide or
+show command without assuming a Boolean parameter.
+One hundred four snapshots compare all state writes, message
 arguments, request fields, vtable calls, capture operations and return values
 with output SHA-256
-`04e0134c4cb2ea38b7694ca36849e411fa448815730e8f9be281ab566f41f597`.
+`74fca587dae1e1c143c50df0db00a034ad705bb23cac4ff97eec6223cf7a5957`.
 
 The action-area batch verifies `0x0045ADE5`. It traverses a byte-coordinate
 rectangle with X varying fastest, asks the verified occupant lookup for each

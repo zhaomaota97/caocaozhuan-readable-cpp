@@ -274,6 +274,11 @@ void* __cdecl default_find_dialog_owner(void* window) noexcept {
       window);
 }
 
+std::int32_t __stdcall default_show_window(
+    void* window, std::int32_t command) noexcept {
+  return ::ShowWindow(static_cast<HWND>(window), command);
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -317,6 +322,7 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_set_window_pos,
     &default_lock_window_update,
     &default_find_dialog_owner,
+    &default_show_window,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -456,6 +462,12 @@ std::uint32_t __fastcall action_panel_available_463ecd(
 void __fastcall attach_action_window_child_463636(
     void* object, void*, void* child) noexcept {
   dependencies.attach_child(object, nullptr, child);
+}
+
+void __fastcall set_action_window_visible_46305a(
+    void* object, void*, std::int32_t visible) noexcept {
+  dependencies.show_window(
+      field_pointer(object, 0x08U), visible == 0 ? 0 : 5);
 }
 
 void __fastcall begin_action_panel_capture_463e67(
