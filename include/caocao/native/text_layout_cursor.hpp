@@ -5,10 +5,25 @@
 
 namespace caocao::native {
 
+// Three bytes at offsets 0x00..0x02 of the native text-layout object. The
+// color setters configure the selected secondary surface after storing them.
+struct TextSurfaceColorState {
+  std::uint8_t surface_state{0};
+  std::uint8_t color{0};
+  std::uint8_t tail_color{0};
+};
+
 // State used by the native text layout routines around Ekd5.exe 0x0040EB54.
 // Offsets are intentionally documented because native differential traces will
 // eventually compare this object byte-for-byte with the original process.
+#pragma pack(push, 1)
 struct TextLayoutCursor {
+  // +0x00..+0x02. Also stores the renderer flags tested by 0x0040EDC0: 0x20
+  // selects vertical advance, 0x40 doubles horizontal advance and 0xC0 adds
+  // sixteen pixels to the vertical advance.
+  TextSurfaceColorState surface;
+  // +0x03, padding not named by the recovered instructions.
+  std::uint8_t reserved_03{0};
   // +0x04
   std::uint32_t cursor_x{0};
   // +0x08
@@ -27,19 +42,37 @@ struct TextLayoutCursor {
   std::uint32_t shadow_index{0};
   // +0x24
   std::uint8_t line_height{0};
+  // +0x25, high byte retained while decoding a two-byte character.
+  std::uint8_t pending_character{0};
+  // +0x26..+0x33, unmodified by the text-layout routines reconstructed here.
+  std::array<std::uint8_t, 0x0E> reserved_26_33{};
   // +0x34, non-zero enables the shadow pass in native text drawing.
   std::uint32_t shadow_enabled{0};
   // +0x38, passed through to the native glyph renderer.
   std::uint32_t render_mode{0};
+  // +0x3C, command-parser state used by 0x0040EDC0.
+  std::uint32_t parser_state{0};
+  // +0x40..+0x49.
+  std::array<std::uint8_t, 0x0A> tail{};
+};
+#pragma pack(pop)
+
+static_assert(sizeof(TextLayoutCursor) == 0x4A);
+
+using TextCharacterRenderEntry = std::uint32_t(__fastcall* )(
+    void* receiver, void*, std::uint32_t cursor_x,
+    std::uint32_t cursor_y, std::uint32_t character,
+    std::uint32_t render_mode) noexcept;
+using TextParserNoticeEntry = void(__cdecl*)(std::uint32_t value) noexcept;
+
+struct TextCharacterParserDependencies {
+  TextCharacterRenderEntry render_character_40f548;
+  TextParserNoticeEntry notice_w_42c540;
 };
 
-// Three bytes copied into the selected secondary surface by the native color
-// setters around 0x0040EC84.
-struct TextSurfaceColorState {
-  std::uint8_t surface_state{0};
-  std::uint8_t color{0};
-  std::uint8_t tail_color{0};
-};
+TextCharacterParserDependencies&
+text_character_parser_dependencies() noexcept;
+void reset_text_character_parser_dependencies() noexcept;
 
 // Native function 0x0040EAB7. Initializes the native text-layout object while
 // preserving the fields not named by the original instruction sequence.
@@ -49,8 +82,7 @@ void initialize_fixed_text_layout_40e48a() noexcept;
 std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept;
 void set_differential_fixed_text_layout_value(
     std::uint32_t address, std::uint32_t value) noexcept;
-// Mutable view of the fields after the four-byte vtable slot in the fixed
-// native text-layout object at 0x00492F38.
+// Mutable view of the complete fixed native text-layout object at 0x00492F38.
 TextLayoutCursor& fixed_text_layout_cursor_492f38() noexcept;
 
 // Native functions 0x0040EC84, 0x0040ECBC and 0x0040ED36. Each stores one
@@ -113,5 +145,12 @@ void set_text_right_limit(TextLayoutCursor& cursor,
 
 // Native function 0x0040EDAB.
 void reset_text_right_limit(TextLayoutCursor& cursor) noexcept;
+
+// Native function 0x0040EDC0. Parse one byte through the command state at
+// +0x3C and the two-byte character accumulator at +0x25. The second native
+// stack argument is the render mode copied from +0x38 at function entry.
+std::uint32_t process_text_character_40edc0(
+    TextLayoutCursor& cursor, std::uint8_t character,
+    std::uint32_t render_mode) noexcept;
 
 }  // namespace caocao::native

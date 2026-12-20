@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred one of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,434
+One thousand six hundred two of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,433
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -163,6 +163,16 @@ native snapshots. The suite checks the `0x00486458` vtable overwrite, inherited
 base ordering, the exact `receiver + 0x2C` member receiver, destruction order
 and the final base-result preservation. Output SHA-256 is
 `56e698fb26c6ce97af6ff1e3c0a556fb1b3d6b2862da3a8c60035fc6048dfee1`.
+
+The native text-character dispatcher `0x0040EDC0` is differential-verified with
+43 snapshots. The suite covers all ten parser states, command transitions,
+single- and double-byte accumulation, horizontal and vertical advances,
+automatic and punctuation-specific wrapping, player color and shadow setters,
+surface-state updates and the `0x0042C540` notification. The comparison
+intercepts the still-untranslated glyph renderer at `0x0040F548`, so it proves
+the dispatcher and cursor semantics independently of glyph rasterization.
+Output SHA-256 is
+`9428a7a28bd9b05b3e3538d7e9872efad07c1d17ebbe1502ab091c32bc1e806a`.
 
 The action-unit panel is differential-verified through `0x004783C1`. Control
 `0x5A6` gates the complete refresh; the five selector values are read and

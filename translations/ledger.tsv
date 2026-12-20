@@ -1600,3 +1600,4 @@ address	state	source	behaviour
 0x0040FA1A	differential-verified	src/native/tile_text_helpers.cpp	Wrap the byte-at-a-time text append loop in the render-frame begin and end updates and preserve the final result
 0x0040DEC0	differential-verified	src/native/text_window_lifecycle.cpp	Construct the inherited text-window base and receiver plus 0x2C member then install vtable 0x00486458 and return the receiver
 0x0040DF20	differential-verified	src/native/text_window_lifecycle.cpp	Destroy receiver plus 0x2C and then the text-window base while preserving the final base-destructor result
+0x0040EDC0	differential-verified	src/native/text_layout_cursor.cpp	Dispatch one byte through the ten native text-parser states, command setters and two-byte accumulator, then render and advance the cursor with the original wrapping rules

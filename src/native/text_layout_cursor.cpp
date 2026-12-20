@@ -19,6 +19,22 @@ void store_u32_le(std::uint8_t* bytes, std::size_t offset,
 alignas(TextLayoutCursor)
 std::array<std::uint8_t, 0x4A> fixed_text_layout_state_492f38{};
 
+std::uint32_t __fastcall unavailable_character_render(
+    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
+    std::uint32_t) noexcept {
+  return 0;
+}
+
+void __cdecl unavailable_parser_notice(std::uint32_t) noexcept {}
+
+constexpr TextCharacterParserDependencies kDefaultParserDependencies = {
+    &unavailable_character_render,
+    &unavailable_parser_notice,
+};
+
+TextCharacterParserDependencies parser_dependencies =
+    kDefaultParserDependencies;
+
 // Precondition retained from the native object: right >= left, so the
 // inclusive width is non-zero. A malformed range makes the original loop
 // non-terminating; callers must not manufacture that invalid state.
@@ -66,7 +82,16 @@ std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept {
 
 TextLayoutCursor& fixed_text_layout_cursor_492f38() noexcept {
   return *reinterpret_cast<TextLayoutCursor*>(
-      fixed_text_layout_state_492f38.data() + sizeof(std::uint32_t));
+      fixed_text_layout_state_492f38.data());
+}
+
+TextCharacterParserDependencies&
+text_character_parser_dependencies() noexcept {
+  return parser_dependencies;
+}
+
+void reset_text_character_parser_dependencies() noexcept {
+  parser_dependencies = kDefaultParserDependencies;
 }
 
 void set_differential_fixed_text_layout_value(
@@ -190,6 +215,135 @@ void set_text_right_limit(TextLayoutCursor& cursor,
 
 void reset_text_right_limit(TextLayoutCursor& cursor) noexcept {
   cursor.right = 0x9FU;
+}
+
+std::uint32_t process_text_character_40edc0(
+    TextLayoutCursor& cursor, std::uint8_t character,
+    std::uint32_t render_mode) noexcept {
+  std::uint32_t result = 0;
+  switch (cursor.parser_state) {
+    case 1:
+      switch (character) {
+        case 0x3DU: cursor.parser_state = 2; break;
+        case 0x42U: cursor.parser_state = 8; break;
+        case 0x43U: cursor.parser_state = 4; break;
+        case 0x46U: cursor.parser_state = 9; break;
+        case 0x47U: cursor.parser_state = 10; break;
+        case 0x4DU: cursor.parser_state = 6; break;
+        case 0x52U: cursor.parser_state = 5; break;
+        case 0x57U:
+          text_character_parser_dependencies().notice_w_42c540(1U);
+          cursor.parser_state = 0;
+          break;
+        default: break;
+      }
+      return 0;
+
+    case 2:
+      move_text_y(cursor,
+                  static_cast<std::uint32_t>(character) * 8U - 0x100U);
+      cursor.parser_state = 3;
+      return 0;
+
+    case 3:
+      move_text_x(cursor, static_cast<std::uint32_t>(character) - 0x20U);
+      break;
+
+    case 4:
+    case 8:
+    case 9: {
+      std::uint8_t value = 0;
+      if (ascii_digit_40fac0(character) != 0U) {
+        value = static_cast<std::uint8_t>(character - 0x30U);
+      } else {
+        value = static_cast<std::uint8_t>(
+            uppercase_ascii_40fb00(character) - 0x37U);
+      }
+      if (cursor.parser_state == 4U) {
+        set_text_surface_color_40ec84(cursor.surface, value);
+      } else if (cursor.parser_state == 8U) {
+        set_text_surface_tail_color_40ecbc(cursor.surface, value);
+      } else {
+        set_text_shadow_index(cursor, value);
+      }
+      break;
+    }
+
+    case 5:
+      move_text_line_start_x(
+          cursor, static_cast<std::uint32_t>(character) - 0x20U);
+      break;
+
+    case 6:
+      set_text_surface_state_40ed36(
+          cursor.surface, static_cast<std::uint8_t>(character - 0x30U));
+      break;
+
+    case 10:
+      set_text_shadow_enabled(
+          cursor, static_cast<std::uint32_t>(character) - 0x30U);
+      break;
+
+    default: {
+      std::uint32_t character_code = 0;
+      if (cursor.pending_character != 0U) {
+        character_code =
+            static_cast<std::uint32_t>(cursor.pending_character) * 0x100U +
+            character;
+        cursor.pending_character = 0;
+      } else {
+        if (render_mode != 2U && character >= 0x80U &&
+            character <= 0xFEU) {
+          cursor.pending_character = character;
+          return 0;
+        }
+        if (character == 0x1BU) {
+          cursor.parser_state = 1;
+          return 0;
+        }
+        if (character < 0x20U) {
+          if (character == 0x0AU) {
+            advance_text_line(cursor);
+          } else if (character == 0x0DU) {
+            cursor.cursor_x = cursor.line_start_x;
+          }
+          return 0;
+        }
+        character_code = character;
+      }
+
+      const bool narrow = character_code < 0x200U;
+      const std::uint32_t maximum_x =
+          narrow ? cursor.right : cursor.right - 1U;
+      if (cursor.cursor_x > maximum_x &&
+          (cursor.right == 0x9FU || character_code < 0x2122U ||
+           character_code > 0x2125U)) {
+        advance_text_line(cursor);
+      }
+
+      result = text_character_parser_dependencies().render_character_40f548(
+          &cursor, nullptr, cursor.cursor_x, cursor.cursor_y,
+          character_code, render_mode);
+
+      if ((cursor.surface.surface_state & 0x20U) != 0U) {
+        std::uint32_t advance = cursor.line_height;
+        if ((cursor.surface.surface_state & 0xC0U) != 0U) advance += 0x10U;
+        cursor.cursor_y += advance;
+        if (cursor.cursor_y > cursor.bottom) cursor.cursor_y = 0;
+      } else if (render_mode == 1U) {
+        cursor.cursor_x += 4U;
+      } else {
+        const std::uint32_t width =
+            (narrow ? 1U : 2U) *
+            ((cursor.surface.surface_state & 0x40U) != 0U ? 2U : 1U);
+        cursor.cursor_x += width;
+      }
+      return result;
+    }
+  }
+
+  cursor.parser_state = 0;
+  return 0;
 }
 
 }  // namespace caocao::native
