@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "direct-sound",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "25ab98bca3fc54f6409502ce59ea040a6c4f49fd20d4758e59368c5377df860c",
+  "vectorCount": 20,
+  "outputSha256": "04b68224146b931bfcc76e498022a3a6db89195caf92d2ac75742f542a466006",
+  "functions": [
+    "0x00474652",
+    "0x0047467A",
+    "0x00474777"
+  ]
+}

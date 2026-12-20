@@ -1129,6 +1129,9 @@ address	state	source	behaviour
 0x00473010	differential-verified	src/native/native_forwarders.cpp	Initialize the game object through 0x00473030 then install vtable 0x00487288
 0x004730B0	differential-verified	src/native/native_forwarders.cpp	Initialize the game object through 0x00473030 then install vtable 0x004873A0
 0x0047462C	differential-verified	src/native/native_forwarders.cpp	Forward the holder through ECX to the CD audio state query and preserve its effective return value
+0x00474652	differential-verified	src/native/direct_sound.cpp	Stop the current direct sound with a null name and zero flags, then reset the current-sound dword to -1 and the auxiliary dword to zero
+0x0047467A	differential-verified	src/native/direct_sound.cpp	Map a nonzero restart flag to direct-sound mode 0xFFFF and zero to conditional mode one, then forward through 0x00474777
+0x00474777	differential-verified	src/native/direct_sound.cpp	Require global word 0x4B0770 bit 0x1000 and an idle sound object, select SE, SE_M or SE_E names by index, prefix the current directory, and preserve every direct-sound mode, state write and six-tick retry wait
 0x0041EFAF	differential-verified	src/native/cursor_lifecycle.cpp	Destroy the primary surface cursor table through fixed holder 0x00497AA0 and preserve the effective loop-completion result
 0x00425BA0	differential-verified	src/native/cursor_lifecycle.cpp	Destroy the secondary surface cursor table through fixed holder 0x00497FB0 and preserve the effective loop-completion result
 0x00425BAF	differential-verified	src/native/cursor_lifecycle.cpp	Forward the current holder to the 24-entry cursor destruction loop and preserve its effective result

@@ -3,6 +3,7 @@
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_panel_redraw.hpp>
 #include <caocao/native/action_panel_refresh.hpp>
+#include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
@@ -20,7 +21,11 @@ std::int32_t __stdcall default_panel_visible(void* panel) noexcept {
   return get_is_window_visible_entry()(panel);
 }
 
-void __cdecl default_play_panel_open_sound() noexcept {}
+void __cdecl default_play_panel_open_sound() noexcept {
+  auto* const state = reinterpret_cast<DirectSoundState*>(
+      fixed_global_sound_state_4b69b0());
+  play_sound_reset_47467a(state, 0, 1);
+}
 
 void __cdecl default_refresh_panel(
     std::uint32_t action_index, void* panel) noexcept {

@@ -83,8 +83,8 @@ std::uint16_t global_497ae0 = 0U;
 std::uint32_t global_492e20 = 0x00492e20U;
 std::uint32_t global_492e08 = 0x00492e08U;
 std::uint32_t global_4ae4bc = 0x004ae4bcU;
-std::uint32_t global_4b69b0 = 0x004b69b0U;
-std::uint32_t global_4b69b4 = 0x000069b4U;
+alignas(8) std::array<std::uint32_t, 2> fixed_sound_state_4b69b0{
+    0x004b69b0U, 0x000069b4U};
 alignas(4) std::array<std::uint8_t, 0x30> global_state_4b0770_bytes{
     0, 0, 0x72, 0x07, 0};
 std::uint8_t global_4ae4b8 = 0x5aU;
@@ -879,8 +879,12 @@ void write_global_word_4b0772(std::uint16_t value) noexcept {
 }
 
 void initialize_global_pair_4b69b0() noexcept {
-  global_4b69b0 = 0xffffffffU;
-  global_4b69b4 = 0;
+  fixed_sound_state_4b69b0[0] = 0xffffffffU;
+  fixed_sound_state_4b69b0[1] = 0;
+}
+
+std::uint32_t* fixed_global_sound_state_4b69b0() noexcept {
+  return fixed_sound_state_4b69b0.data();
 }
 
 void clear_global_byte_4ae4b8_42b302() noexcept { global_4ae4b8 = 0; }
@@ -3761,7 +3765,8 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
   return {static_cast<std::uint32_t>(global_4bc014), global_4bcb88, global_48ecd4, global_4bcc48,
           global_4abf98, global_4abf9c, global_4af4bc, global_498074, global_4ae4c0,
           global_497ae0, global_492e20, global_492e08, global_4ae4bc,
-          global_4b69b0, global_4b69b4, read_global_4b0770(),
+          fixed_sound_state_4b69b0[0], fixed_sound_state_4b69b0[1],
+          read_global_4b0770(),
           read_global_word_4b0772(),
           global_4ae4b8, global_4aab90, global_4aeb48, global_4aab78,
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,

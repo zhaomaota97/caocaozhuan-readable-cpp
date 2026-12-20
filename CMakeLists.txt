@@ -39,6 +39,7 @@ add_library(caocao_core
   src/native/action_priority.cpp
   src/native/action_panel_refresh.cpp
   src/native/action_panel_redraw.cpp
+  src/native/direct_sound.cpp
   src/native/action_equipment_panel.cpp
   src/native/action_detail_panel.cpp
   src/native/complete_action_layout.cpp
@@ -1011,6 +1012,15 @@ if(BUILD_TESTING)
   add_executable(action_panel_redraw_probe
     tests/support/action_panel_redraw_probe.cpp)
   target_link_libraries(action_panel_redraw_probe PRIVATE caocao_core)
+
+  add_executable(direct_sound_test tests/direct_sound_test.cpp)
+  target_link_libraries(direct_sound_test PRIVATE caocao_core)
+  target_compile_definitions(direct_sound_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME direct_sound COMMAND direct_sound_test)
+
+  add_executable(direct_sound_probe tests/support/direct_sound_probe.cpp)
+  target_link_libraries(direct_sound_probe PRIVATE caocao_core)
 
   add_executable(tile_lookup_probe tests/support/tile_lookup_probe.cpp)
   target_link_libraries(tile_lookup_probe PRIVATE caocao_core)

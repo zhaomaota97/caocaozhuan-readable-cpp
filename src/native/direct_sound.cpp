@@ -1,0 +1,159 @@
+#include <caocao/native/direct_sound.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/mouse_input.hpp>
+
+#include <array>
+#include <cstdint>
+#include <string>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::uint32_t kSoundEnabledMask = 0x1000U;
+constexpr std::uint32_t kSndAsync = 0x1U;
+constexpr std::uint32_t kSndNoDefault = 0x2U;
+constexpr std::uint32_t kSndLoop = 0x8U;
+constexpr std::uint32_t kSndNoStop = 0x10U;
+constexpr std::uint32_t kBaseFlags = kSndAsync | kSndNoDefault;
+constexpr std::uint32_t kRetryTicks = 6U;
+
+std::int32_t __stdcall default_play_sound(
+    const char* sound, std::uint32_t flags) noexcept {
+  return ::sndPlaySoundA(sound, flags);
+}
+
+std::uint32_t __stdcall default_get_current_directory(
+    std::uint32_t size, char* buffer) noexcept {
+  return ::GetCurrentDirectoryA(size, buffer);
+}
+
+void __cdecl default_wait(std::uint32_t ticks) noexcept {
+  wait_for_optional_delay_42c522(static_cast<std::int32_t>(ticks));
+}
+
+constexpr DirectSoundDependencies kDefaultDependencies = {
+    &default_play_sound,
+    &default_get_current_directory,
+    &default_wait,
+    &read_global_4b0770,
+};
+
+DirectSoundDependencies dependencies = kDefaultDependencies;
+
+char digit_byte(std::int32_t value) noexcept {
+  return static_cast<char>(
+      static_cast<unsigned char>(value + static_cast<std::int32_t>('0')));
+}
+
+bool make_sound_file_name(std::int32_t sound, std::string& name) {
+  if (sound < 200) {
+    if (sound < 100) {
+      if (sound > 42) return false;
+      name = "SE00.WAV";
+      name[2] = digit_byte(sound / 10);
+      name[3] = digit_byte(sound % 10);
+      return true;
+    }
+    if (sound > 136) return false;
+    const auto adjusted = sound - 100;
+    name = "SE_M_00.WAV";
+    name[5] = digit_byte(adjusted / 10);
+    name[6] = digit_byte(adjusted % 10);
+    return true;
+  }
+
+  if (sound > 208) return false;
+  const auto adjusted = sound - 200;
+  name = "SE_E_00.WAV";
+  name[5] = digit_byte(adjusted / 10);
+  name[6] = digit_byte(adjusted % 10);
+  return true;
+}
+
+std::string make_sound_path(const std::string& file_name) {
+  std::array<char, 0x104> current_directory{};
+  (void)direct_sound_dependencies().get_current_directory(
+      0x104U, current_directory.data());
+  std::string path(current_directory.data());
+  path.push_back('\\');
+  path += file_name;
+  return path;
+}
+
+}  // namespace
+
+DirectSoundDependencies& direct_sound_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_direct_sound_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+void __fastcall stop_direct_sound_474652(DirectSoundState* state) noexcept {
+  (void)direct_sound_dependencies().play_sound(nullptr, 0U);
+  state->current_sound = -1;
+  state->auxiliary = 0U;
+}
+
+void __fastcall play_sound_reset_47467a(
+    DirectSoundState* state, std::int32_t sound,
+    std::int32_t restart) noexcept {
+  const auto mode = restart != 0 ? 0xffff : 1;
+  (void)play_direct_sound_474777(state, sound, mode, 0);
+}
+
+std::int32_t __fastcall play_direct_sound_474777(
+    DirectSoundState* state, std::int32_t sound, std::int32_t mode,
+    std::int32_t force) noexcept {
+  auto& hooks = direct_sound_dependencies();
+  if ((hooks.enabled_word() & kSoundEnabledMask) == 0U ||
+      state->auxiliary != 0U) {
+    return 0;
+  }
+
+  std::string file_name;
+  if (!make_sound_file_name(sound, file_name)) return 0;
+  const auto path = make_sound_path(file_name);
+
+  if (mode == 1) {
+    if (state->current_sound == sound || force != 0) {
+      (void)hooks.play_sound(path.c_str(), kBaseFlags | kSndNoStop);
+      return 1;
+    }
+    stop_direct_sound_474652(state);
+    state->current_sound = sound;
+    return hooks.play_sound(path.c_str(), kBaseFlags);
+  }
+
+  if (mode == 0xffff) {
+    stop_direct_sound_474652(state);
+    state->current_sound = sound;
+    return hooks.play_sound(path.c_str(), kBaseFlags);
+  }
+
+  stop_direct_sound_474652(state);
+  if (mode == 0) {
+    state->current_sound = sound;
+    return hooks.play_sound(path.c_str(), kBaseFlags | kSndLoop);
+  }
+
+  state->current_sound = sound;
+  std::int32_t completed = 0;
+  do {
+    const auto result = hooks.play_sound(
+        path.c_str(), kBaseFlags | kSndNoStop);
+    if (result != 0) ++completed;
+    hooks.wait(kRetryTicks);
+  } while (completed < mode);
+  state->current_sound = -1;
+  return 1;
+}
+
+}  // namespace caocao::native

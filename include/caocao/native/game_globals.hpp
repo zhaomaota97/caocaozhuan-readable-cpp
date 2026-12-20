@@ -323,6 +323,7 @@ std::uint8_t* global_state_4b0770() noexcept;
 std::uint16_t read_global_word_4b0772() noexcept;
 void write_global_word_4b0772(std::uint16_t value) noexcept;
 void initialize_global_pair_4b69b0() noexcept;
+std::uint32_t* fixed_global_sound_state_4b69b0() noexcept;
 void clear_global_byte_4ae4b8_42b302() noexcept;
 void clear_global_byte_4aab90_42b31b() noexcept;
 void clear_global_byte_4aeb48_42b334() noexcept;

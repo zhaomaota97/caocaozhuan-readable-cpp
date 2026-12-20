@@ -2047,3 +2047,21 @@ python tools\run_action_panel_redraw_differential.py `
   --cxx-probe build-win32\Debug\action_panel_redraw_probe.exe `
   --output verification\native-action-panel-redraw.json
 ```
+
+The direct-sound suite verifies `0x00474652`, `0x0047467A` and `0x00474777`.
+Native execution replaces `sndPlaySoundA`, `GetCurrentDirectoryA` and the
+six-tick wait entry, while all remaining WINMM and KOEI audio imports stay muted.
+Twenty vectors compare the stopped-object reset, restart-mode mapping, enable
+and idle gates, filename templates and boundary indices, mode one, `0xFFFF`,
+loop, repeated and failure paths, exact playback flags, current-directory prefix
+and final object state. The snapshots match with output SHA-256
+`04b68224146b931bfcc76e498022a3a6db89195caf92d2ac75742f542a466006`.
+Run it with:
+
+```powershell
+python tools\run_direct_sound_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\direct_sound_probe.exe `
+  --output verification\native-direct-sound.json
+```
