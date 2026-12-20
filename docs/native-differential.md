@@ -2921,3 +2921,22 @@ python tools\run_scene_object_table_lifecycle_differential.py `
 
 The suite passes all ten snapshots with output SHA-256
 `5af411c42fc8460f268d8fdb8649e04a482790f4b8a1142915f5638675887360`.
+
+The scene lifecycle reset suite executes the original `0x004025AE` and
+`0x0040269B` bodies while replacing only thread waiting and object release.
+Seven vectors compare the complete `0x80`-byte receiver, nested `0x140`-byte
+object table, and the exact wait/release trace. Coverage includes zero and
+nonzero wait flags, empty and populated nested tables, the wrapper state
+exchange, both cleared ranges, owned-handle state, and restoration of both
+position fields:
+
+```powershell
+python tools\run_scene_lifecycle_reset_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_lifecycle_reset_probe.exe `
+  --output verification\scene-lifecycle-reset.json
+```
+
+The suite passes all seven snapshots with output SHA-256
+`b1916fb1069d1c37e5215f9a564c580106b95ed550d53e7f20cd6f130fd49362`.

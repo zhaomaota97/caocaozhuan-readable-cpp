@@ -1381,3 +1381,9 @@ The scene-object table lifecycle functions `0x00403470`, `0x004034B0` and
 object, receiver return identity, 80 ordered release addresses and the exact
 delete-flag masking in ten native snapshots. Output SHA-256 is
 `5af411c42fc8460f268d8fdb8649e04a482790f4b8a1142915f5638675887360`.
+
+The scene lifecycle reset functions `0x004025AE` and `0x0040269B` are also
+differential-verified with seven native snapshots. Coverage includes optional
+thread waiting, nested table destruction, owned-handle release, state exchange,
+all cleared ranges and the restored `-1000` position pair. Output SHA-256 is
+`b1916fb1069d1c37e5215f9a564c580106b95ed550d53e7f20cd6f130fd49362`.
