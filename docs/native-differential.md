@@ -2980,3 +2980,21 @@ python tools\run_scene_thread_start_differential.py `
 
 The suite passes all five snapshots with output SHA-256
 `a5fff8a5aaea1a636ed15780091fc9fdd758dcef77287c64d0de7871768e391d`.
+
+The ATL destructor wrapper suite executes the original `0x00472EF0`,
+`0x00472F10` and `0x00475880` bodies while replacing only their leaf
+destructors. Six vectors compare the complete `0x80`-byte receiver and ordered
+dependency trace. Coverage includes zero-initialized and patterned receivers,
+the `0x00472EF0` forward to `0x00472F10`, the lambda member offset `+0xC` and
+the ATL window-module offset `+0x20`:
+
+```powershell
+python tools\run_atl_destructor_wrappers_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\atl_destructor_wrappers_probe.exe `
+  --output verification\atl-destructor-wrappers.json
+```
+
+The suite passes all six snapshots with output SHA-256
+`17d8eb6fb546562d4a784b77eec26b82a6bc0314a07471a9ab9c23796b64c3da`.

@@ -1707,3 +1707,6 @@ address	state	source	behaviour
 0x00402805	differential-verified	src/native/scene_lifecycle_reset.cpp	Read the 0x14-byte scene header through 0x00419184 at receiver +8 into receiver +0x1C, divide the wrapped duration at +0x20 by 50 only when exactly 0x14 bytes are returned, and return one on that exact-length path
 0x00402F21	differential-verified	src/native/scene_lifecycle_reset.cpp	Compute the wrapped scene file size from the four bytes at +0x1C and the two width-times-height products at +0x24/+0x28
 0x00402F7F	differential-verified	src/native/scene_thread_start.cpp	Reset the scene object, store two state dwords, close and reopen the file through +8, exchange state to one and create the fixed 0x00402574 worker with the object as its parameter, setting priority two only when creation returns a non-null handle
+0x00472EF0	differential-verified	src/native/atl_destructor_wrappers.cpp	Forward the receiver unchanged to the native lambda destructor at 0x00472F10
+0x00472F10	differential-verified	src/native/atl_destructor_wrappers.cpp	Call 0x0040DF90 with the receiver plus 0xC and ignore its return value
+0x00475880	differential-verified	src/native/atl_destructor_wrappers.cpp	Call 0x0040E1F0 with the receiver plus 0x20 to destroy the ATL window-module subobject

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "atl-destructor-wrappers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3013153682da96e02ef2c503ca35e394804b7520bfd2060e1f9c808694006e3b",
+  "vectorCount": 6,
+  "outputSha256": "17d8eb6fb546562d4a784b77eec26b82a6bc0314a07471a9ab9c23796b64c3da",
+  "functions": [
+    "0x00472EF0",
+    "0x00472F10",
+    "0x00475880"
+  ]
+}

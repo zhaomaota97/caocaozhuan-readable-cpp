@@ -660,6 +660,9 @@
 | `0x0042BC5F` | Present scene-one LOGO resource 12 in sequence 3,2, draw the full `0x280x1E0` image and queue scene one after prepare and finish calls | `present_scene_logo_42bc5f` | `differential-verified` |
 | `0x0042BD60` | Present title LOGO resource zero plus three icon slots, draw the title and icon-query-selected slots at `x = 0xBC + index * 100` | `present_startup_title_42bd60` | `differential-verified` |
 | `0x0042B95E` | Execute the fixed startup sequence through buffer allocation, scene-one logo, startup audio and title, preserving the wrapped window height and returning one | `initialize_startup_scene_42b95e` | `differential-verified` |
+| `0x00472EF0` | Forward the receiver unchanged to the native lambda destructor at `0x00472F10` | `destroy_lambda_472ef0` | `differential-verified` |
+| `0x00472F10` | Call `0x0040DF90` with the receiver plus `0xC` and ignore its return value | `destroy_lambda_members_472f10` | `differential-verified` |
+| `0x00475880` | Call `0x0040E1F0` with the receiver plus `0x20` to destroy the ATL window-module subobject | `destroy_atl_window_module_475880` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
