@@ -2610,3 +2610,24 @@ python tools\run_action_dialog_commands_differential.py `
 
 The suite passes all seven snapshots with output SHA-256
 `f5177b74389a7a1ef2130e8261fa1a767ac558bc3f873fce2574f9c9c85e866c`.
+
+The action-dialog-runtime suite verifies `0x004663F9`, `0x004659F9`,
+`0x004670B5` and `0x004676EF`. Native execution calls the shipped routines
+while replacing only their isolated Win32, record, virtual-method, drawing and
+column-refresh boundaries. Twelve snapshots cover matching and rejected panel
+paint windows; negative, equal, greater and unsigned high-bit action-limit
+comparisons; selected, unavailable, red-highlight and nonmatching-status draw
+rows; and image-list installation followed by column refresh. The traces
+compare API arguments, rectangle delivery, dependency order, complete return
+values and both object and draw-item state. Run it with:
+
+```powershell
+python tools\run_action_dialog_runtime_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_runtime_probe.exe `
+  --output verification\action-dialog-runtime.json
+```
+
+The suite passes all twelve snapshots with output SHA-256
+`9f3a195bfd602665d33a19effc78bf870dc081e13c18f45885179407cc3efdee`.

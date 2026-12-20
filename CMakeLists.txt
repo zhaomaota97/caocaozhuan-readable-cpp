@@ -14,6 +14,7 @@ add_library(caocao_core
   src/native/action_command_dispatch.cpp
   src/native/action_command_handlers.cpp
   src/native/action_dialog_commands.cpp
+  src/native/action_dialog_runtime.cpp
   src/native/action_commands.cpp
   src/native/action_list.cpp
   src/native/action_panel_message.cpp
@@ -1007,9 +1008,21 @@ if(BUILD_TESTING)
   add_test(NAME action_dialog_commands
     COMMAND action_dialog_commands_test)
 
+  add_executable(action_dialog_runtime_test
+    tests/action_dialog_runtime_test.cpp)
+  target_link_libraries(action_dialog_runtime_test PRIVATE caocao_core)
+  target_compile_definitions(action_dialog_runtime_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_runtime
+    COMMAND action_dialog_runtime_test)
+
   add_executable(action_dialog_commands_probe
     tests/support/action_dialog_commands_probe.cpp)
   target_link_libraries(action_dialog_commands_probe PRIVATE caocao_core)
+
+  add_executable(action_dialog_runtime_probe
+    tests/support/action_dialog_runtime_probe.cpp)
+  target_link_libraries(action_dialog_runtime_probe PRIVATE caocao_core)
 
   add_executable(action_list_test tests/action_list_test.cpp)
   target_link_libraries(action_list_test PRIVATE caocao_core)
