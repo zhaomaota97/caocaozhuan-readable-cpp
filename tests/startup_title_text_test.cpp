@@ -26,7 +26,7 @@ int main() {
       'e', '_', 't', 'e', 'x', 't', '.', 't', 's', 'v', '\0'};
   vector_path += vector_suffix;
   const auto vectors = load_vectors(vector_path.c_str());
-  if (vectors.size() != 12U) return 11;
+  if (vectors.size() != 16U) return 11;
   for (const auto& vector : vectors) {
     if (run(vector).empty()) return 12;
   }

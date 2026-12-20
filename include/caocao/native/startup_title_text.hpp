@@ -21,4 +21,9 @@ void __cdecl format_fullwidth_decimal_42f114(
 void __cdecl format_title_text_42f190(
     const std::uint32_t* arguments) noexcept;
 
+// Native function 0x0042F422. Forward the address of its first stack argument
+// to the title formatter, preserving the native variadic argument block.
+void __cdecl forward_title_format_42f422(
+    std::uint32_t first_argument, ...) noexcept;
+
 }  // namespace caocao::native

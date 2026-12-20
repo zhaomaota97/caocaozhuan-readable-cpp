@@ -99,4 +99,9 @@ void __cdecl format_title_text_42f190(
   *output = '\0';
 }
 
+void __cdecl forward_title_format_42f422(
+    std::uint32_t first_argument, ...) noexcept {
+  format_title_text_42f190(&first_argument);
+}
+
 }  // namespace caocao::native

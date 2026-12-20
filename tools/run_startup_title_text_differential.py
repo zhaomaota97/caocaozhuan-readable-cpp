@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'startup_title_text.tsv'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
-PROCEDURES = (0x0042F114, 0x0042F190)
+PROCEDURES = (0x0042F114, 0x0042F190, 0x0042F422)
 
 FRIDA_SOURCE = r'''
 const vectors = __VECTORS__;
@@ -37,6 +37,8 @@ const fullwidth = new NativeFunction(
     address(0x42f114), 'void', ['pointer', 'uint'], 'mscdecl');
 const formatter = new NativeFunction(
     address(0x42f190), 'void', ['pointer'], 'mscdecl');
+const forwarder = new NativeFunction(
+    address(0x42f422), 'void', ['uint', 'uint', 'uint', 'uint'], 'mscdecl');
 
 function snapshot(vector) {
   if (vector.operation === 0x42f114) {
@@ -48,6 +50,17 @@ function snapshot(vector) {
 
   const format = allocateBytes(vector.format);
   const text = allocateBytes(vector.text);
+  if (vector.operation === 0x42f422) {
+    const stackArguments = [pointerToU32(format)];
+    if (vector.usesText) stackArguments.push(pointerToU32(text));
+    for (const value of vector.values) stackArguments.push(value);
+    while (stackArguments.length < 4) stackArguments.push(0);
+    titleBuffer.writeByteArray(new Uint8Array(0x200));
+    forwarder(stackArguments[0], stackArguments[1],
+              stackArguments[2], stackArguments[3]);
+    return hexBytes(titleBuffer, 0x200);
+  }
+
   const argBlock = Memory.alloc((vector.values.length + 2) * 4);
   argBlock.writeU32(pointerToU32(format));
   let argumentIndex = 1;

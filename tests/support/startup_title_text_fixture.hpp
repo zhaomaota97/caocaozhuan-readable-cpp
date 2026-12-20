@@ -117,7 +117,8 @@ inline std::string run(const Vector& vector) {
     return hex_bytes(output.data(), output.size());
   }
 
-  if (vector.operation != 0x0042F190U) return {};
+  if (vector.operation != 0x0042F190U &&
+      vector.operation != 0x0042F422U) return {};
 
   auto format = vector.format;
   format.push_back(0);
@@ -135,7 +136,12 @@ inline std::string run(const Vector& vector) {
 
   auto* output = title_text_buffer_4b1a18();
   std::fill_n(output, kTitleTextBufferSize, '\0');
-  format_title_text_42f190(arguments.data());
+  if (vector.operation == 0x0042F422U) {
+    forward_title_format_42f422(
+        arguments[0], arguments[1], arguments[2], arguments[3]);
+  } else {
+    format_title_text_42f190(arguments.data());
+  }
   return hex_bytes(output, kTitleTextBufferSize);
 }
 

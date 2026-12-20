@@ -1940,12 +1940,12 @@ Output SHA-256 values are
 `71c8dd51ed6390670c2d960453f2e3e20aff17a666153f51f50dad4a5aa68413` and
 `09ae1d990d8d4a1a5611034c7181785a9ce152ffa6504da4164809e76a7e374c`.
 
-The title text formatter pair `0x0042F114` and `0x0042F190` is
-differential-verified with twelve snapshots. The suite compares the complete
+The title text path `0x0042F114`, `0x0042F190` and `0x0042F422` is
+differential-verified with sixteen snapshots. The suite compares the complete
 0x200-byte fixed title buffer after ASCII and two-byte literals, exact and
-padded `%s`, `%u` and `%w` conversions, and invalid-width fallback. Output
-SHA-256 is
-`e0fb44566bf225b1939f2b10bf0a47515f1f4ff2a87f83432f5c2ce62695a4bb`.
+padded `%s`, `%u` and `%w` conversions, invalid-width fallback and the native
+variadic stack-address forwarder. Output SHA-256 is
+`7766975b620767d2988e49bb07c8b40e08614bd37cddd65621e2b15719b45504`.
 
 The title menu path adds differential verification for `0x0042F433`, together
 with the existing action pair `0x0042F699` and `0x0042F754`, across twenty
