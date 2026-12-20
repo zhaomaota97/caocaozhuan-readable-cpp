@@ -5,7 +5,7 @@
 int main() {
   const auto vectors = window_runtime_test_support::load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/window_runtime.tsv");
-  if (vectors.size() != 14U) return 10;
+  if (vectors.size() != 20U) return 10;
   for (const auto& vector : vectors) {
     const auto output = window_runtime_test_support::run(vector);
     if (output.find("name=" + vector.name) == std::string::npos ||

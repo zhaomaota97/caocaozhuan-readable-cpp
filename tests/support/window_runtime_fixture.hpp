@@ -1,6 +1,7 @@
 #pragma once
 
 #include <caocao/native/native_object_wrappers.hpp>
+#include <caocao/native/window_initialization.hpp>
 #include <caocao/native/window_runtime.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/window_transition.hpp>
@@ -70,6 +71,15 @@ inline std::string object_label(void* object) {
   if (value == reinterpret_cast<std::uintptr_t>(
                    caocao::native::fixed_medium_surface_storage_4b6bc0())) {
     return "004B6BC0";
+  }
+  if (object == caocao::native::fixed_action_color_storage_4b6cd8()) {
+    return "004B6CD8";
+  }
+  if (object == caocao::native::fixed_action_color_storage_4b6a78()) {
+    return "004B6A78";
+  }
+  if (object == caocao::native::fixed_action_color_storage_4b74f0()) {
+    return "004B74F0";
   }
   return hex32(static_cast<std::uint32_t>(value));
 }
@@ -153,6 +163,32 @@ inline void __cdecl enable_menu(std::uint32_t value) noexcept {
   context().trace += "menu=" + hex32(value) + ";";
 }
 
+inline void __stdcall init_common_controls() noexcept {
+  context().trace += "common-controls;";
+}
+
+inline void* __stdcall get_dlg_item(
+    void* parent, std::uint32_t id) noexcept {
+  context().trace += "getdlg=" + hex32(pointer_value(parent)) + ":" +
+      hex32(id) + ";";
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      0x22220000U + (id & 0xFFFFU)));
+}
+
+inline void* __fastcall initialize_window_image(
+    void* object, void*) noexcept {
+  context().trace += "init-image=" + object_label(object) + ";";
+  return object;
+}
+
+inline void __fastcall destroy_window_image(void* object, void*) noexcept {
+  context().trace += "destroy-image=" + object_label(object) + ";";
+}
+
+inline bool __cdecl initialize_session_construct(void* parent) noexcept {
+  return caocao::native::construct_session_window_476203(parent);
+}
+
 inline void install_dependencies() {
   caocao::native::window_runtime_dependencies() = {
       &is_window,
@@ -166,6 +202,15 @@ inline void install_dependencies() {
       &send_message,
       &destroy_action,
       &enable_menu,
+  };
+  caocao::native::window_initialization_dependencies() = {
+      &init_common_controls,
+      &get_dlg_item,
+      &send_message,
+      &initialize_session_construct,
+      &enable_menu,
+      &initialize_window_image,
+      &destroy_window_image,
   };
 }
 
@@ -229,6 +274,23 @@ inline std::string run(const Vector& vector) {
       break;
     case 0x004764B8U:
       reset_session_window_4764b8();
+      break;
+    case 0x00476894U:
+      result = static_cast<std::uint32_t>(initialize_session_window_476894(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.first))));
+      break;
+    case 0x00476930U:
+      configure_window_control_476930(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+              vector.window_handle)),
+          vector.first, vector.second, static_cast<std::int32_t>(
+              vector.object_seed));
+      break;
+    case 0x00476E53U:
+      initialize_fixed_window_images_476e53();
+      break;
+    case 0x00476E88U:
+      destroy_fixed_window_images_476e88();
       break;
     default:
       return "unknown-operation";

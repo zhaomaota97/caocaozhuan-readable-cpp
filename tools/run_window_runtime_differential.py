@@ -50,6 +50,9 @@ function objectLabel(object) {
   }
   if (value === address(0x4b6a98).toUInt32()) return '004B6A98';
   if (value === address(0x4b6bc0).toUInt32()) return '004B6BC0';
+  if (value === address(0x4b6cd8).toUInt32()) return '004B6CD8';
+  if (value === address(0x4b6a78).toUInt32()) return '004B6A78';
+  if (value === address(0x4b74f0).toUInt32()) return '004B74F0';
   return hex32(value);
 }
 
@@ -142,10 +145,26 @@ const destroyAction = new NativeCallback(object => {
 const enableMenu = new NativeCallback(value => {
   trace += 'menu=' + hex32(value) + ';';
 }, 'void', ['uint'], 'mscdecl');
+const initCommonControls = new NativeCallback(() => {
+  trace += 'common-controls;';
+}, 'void', [], 'stdcall');
+const getDlgItem = new NativeCallback((parent, id) => {
+  const item = id & 0xffff;
+  trace += 'getdlg=' + hex32(parent.toUInt32()) + ':' + hex32(id) + ';';
+  return ptr((0x22220000 + item) >>> 0);
+}, 'pointer', ['pointer', 'uint'], 'stdcall');
+const initializeWindowImage = new NativeCallback(object => {
+  trace += 'init-image=' + objectLabel(object) + ';';
+  return object;
+}, 'pointer', ['pointer'], 'thiscall');
+const destroyWindowImage = new NativeCallback(object => {
+  trace += 'destroy-image=' + objectLabel(object) + ';';
+}, 'void', ['pointer'], 'thiscall');
 
 keepAlive.push(isWindow, lockWindow, showWindow, destroyWindow, sendMessage,
                renderImage, activateContent, constructTitle,
-               constructSession, destroyAction, enableMenu);
+               constructSession, destroyAction, enableMenu, initCommonControls,
+               getDlgItem, initializeWindowImage, destroyWindowImage);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -181,6 +200,18 @@ function snapshot(vector) {
     new NativeFunction(address(0x47645e), 'void', [], 'mscdecl')();
   } else if (vector.operation === 0x4764b8) {
     new NativeFunction(address(0x4764b8), 'void', [], 'mscdecl')();
+  } else if (vector.operation === 0x476894) {
+    result = new NativeFunction(address(0x476894), 'int', ['pointer'],
+                                'mscdecl')(ptr(vector.first >>> 0)) >>> 0;
+  } else if (vector.operation === 0x476930) {
+    new NativeFunction(address(0x476930), 'void',
+                       ['pointer', 'uint', 'uint', 'int'], 'mscdecl')(
+        ptr(vector.window_handle >>> 0), vector.first >>> 0,
+        vector.second >>> 0, vector.object_seed | 0);
+  } else if (vector.operation === 0x476e53) {
+    new NativeFunction(address(0x476e53), 'void', [], 'mscdecl')();
+  } else if (vector.operation === 0x476e88) {
+    new NativeFunction(address(0x476e88), 'void', [], 'mscdecl')();
   } else {
     throw new Error('unknown window runtime operation');
   }
@@ -199,12 +230,16 @@ replaceIat('LockWindowUpdate', lockWindow);
 replaceIat('ShowWindow', showWindow);
 replaceIat('DestroyWindow', destroyWindow);
 replaceIat('SendMessageA', sendMessage);
+replaceIat('CommonControls', initCommonControls);
+replaceIat('GetDlgItem', getDlgItem);
 Interceptor.replace(address(0x463183), renderImage);
 Interceptor.replace(address(0x462b2c), activateContent);
 Interceptor.replace(address(0x476063), constructTitle);
 Interceptor.replace(address(0x475d21), constructSession);
 Interceptor.replace(address(0x46364f), destroyAction);
 Interceptor.replace(address(0x4759bc), enableMenu);
+Interceptor.replace(address(0x463322), initializeWindowImage);
+Interceptor.replace(address(0x40e1f0), destroyWindowImage);
 
 try {
   send({rows: vectors.map(snapshot), done: true});
@@ -250,6 +285,19 @@ def find_import_iat(executable, imported_name):
         return imported.address - image.OPTIONAL_HEADER.ImageBase
   raise RuntimeError(imported_name + ' import is absent')
 
+def find_ordinal_iat(executable, module_name, ordinal):
+  image = pefile.PE(str(executable), fast_load=True)
+  image.parse_data_directories(
+      directories=[pefile.DIRECTORY_ENTRY[
+          'IMAGE_DIRECTORY_ENTRY_IMPORT']])
+  for module in image.DIRECTORY_ENTRY_IMPORT:
+    if module.dll.decode('ascii').lower() != module_name.lower():
+      continue
+    for imported in module.imports:
+      if imported.name is None and imported.ordinal == ordinal:
+        return imported.address - image.OPTIONAL_HEADER.ImageBase
+  raise RuntimeError(f'{module_name} ordinal {ordinal} import is absent')
+
 def run_native(vectors, executable, working_directory):
   finished = threading.Event()
   payloads = []
@@ -266,8 +314,10 @@ def run_native(vectors, executable, working_directory):
         payloads.append(payload)
       finished.set()
   names = ('IsWindow', 'LockWindowUpdate', 'ShowWindow', 'DestroyWindow',
-           'SendMessageA')
+           'SendMessageA', 'GetDlgItem')
   iat = {name: find_import_iat(executable, name) for name in names}
+  iat['CommonControls'] = find_ordinal_iat(
+      executable, 'COMCTL32.dll', 17)
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
             .replace('__IAT__', json.dumps(iat, separators=(',', ':'))))
@@ -338,7 +388,9 @@ def main():
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
         'functions': ['0x00476029', '0x00476176', '0x004761D9',
-                      '0x00476203', '0x0047645E', '0x004764B8'],
+                      '0x00476203', '0x0047645E', '0x004764B8',
+                      '0x00476894', '0x00476930', '0x00476E53',
+                      '0x00476E88'],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window runtime snapshots match')
   print('output sha256: ' + output_digest)

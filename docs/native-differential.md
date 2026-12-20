@@ -1739,11 +1739,15 @@ toolbar reuse, all child offsets and measured geometry, and the title-only
 `9978741863bd0f0b1eb54e11473b61324279f6787600dd502c355d754cc681cd`.
 
 The window-runtime suite verifies `0x00476029`, `0x00476176`, `0x004761D9`,
-`0x00476203`, `0x0047645E` and `0x004764B8` with 14 native snapshots. It covers
-both action-module offsets and aliases, invalid-window short-circuiting, the
+`0x00476203`, `0x0047645E`, `0x004764B8`, `0x00476894`, `0x00476930`,
+`0x00476E53` and `0x00476E88` with 20 native snapshots. It covers both
+action-module offsets and aliases, invalid-window short-circuiting, the
 complete lock/activate/unlock order, fixed title and session construction,
 successful and failed publication, hide/destroy/reconstruct ordering,
-message-five arguments, SW_SHOW restoration and menu reset. Run it with:
+message-five arguments, SW_SHOW restoration, menu reset, common-control and
+session initialization success/failure, high-bit masking and unsigned
+left-shift semantics for control messages, and forward initialization followed
+by reverse destruction of the three fixed color objects. Run it with:
 
 ```powershell
 python tools\run_window_runtime_differential.py `
@@ -1754,7 +1758,7 @@ python tools\run_window_runtime_differential.py `
 ```
 
 This suite passes with output SHA-256
-`03eb86ac59ff0d8dd356592fd542fb20e0109ccace8840cbb8a7d7b244d934f2`.
+`415802ee57c51af26eea121e97f35484bada4dee9be36cf6a79beade9b7ee465`.
 
 The window-dialog-content suite verifies `0x00471FDE`, `0x00472000` and
 `0x00472281` with 13 native snapshots. It covers the default-color forwarding

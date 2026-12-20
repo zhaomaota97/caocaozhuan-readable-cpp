@@ -141,6 +141,7 @@ add_library(caocao_core
   src/native/wrapper_helpers.cpp
   src/native/window_placement.cpp
   src/native/window_layout.cpp
+  src/native/window_initialization.cpp
   src/native/window_state.cpp
   src/native/window_transition.cpp
   src/native/window_runtime.cpp
