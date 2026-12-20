@@ -2635,3 +2635,24 @@ python tools\run_action_dialog_runtime_differential.py `
 
 The suite passes all twenty-two snapshots with output SHA-256
 `cfc42beceff36fac0a5cf4c055ec358852391ecefe587d07442f976bbfc13e90`.
+
+The action-dialog-predicates suite verifies `0x004653A9` and `0x00467146`.
+Native execution keeps both shipped comparison and condition paths in place
+while replacing only action-record lookup and the condition-state callback.
+Eleven snapshots cover direct signed differences, negative and high-bit
+wrap-around, both action-state byte comparators, unknown comparison modes,
+negative eligibility and short-circuiting, a nonzero record dword, both
+condition-state outcomes, and the final condition-table byte index. The traces
+compare lookup order, exact condition addresses, return values, record contents
+and the complete action-state table. Run it with:
+
+```powershell
+python tools\run_action_dialog_predicates_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_predicates_probe.exe `
+  --output verification\action-dialog-predicates.json
+```
+
+The suite passes all eleven snapshots with output SHA-256
+`25044e874ad37afd2d7b44db8b5eb6736452985a17b465db1e4e2e30c8fce4d0`.
