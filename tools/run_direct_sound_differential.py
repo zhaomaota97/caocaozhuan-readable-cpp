@@ -97,7 +97,23 @@ const playSoundReset = new NativeFunction(
     address(0x47467A), 'void', ['pointer', 'int', 'int'], 'thiscall');
 const playDirect = new NativeFunction(
     address(0x474777), 'int', ['pointer', 'int', 'int', 'int'], 'thiscall');
-keepAlive.push(stopSound, playSoundReset, playDirect);
+const stopSoundWrapper = new NativeFunction(
+    address(0x47463F), 'void', ['pointer'], 'thiscall');
+const playForced = new NativeFunction(
+    address(0x4746AD), 'void', ['pointer', 'int'], 'thiscall');
+const startLoop = new NativeFunction(
+    address(0x4746CA), 'int', ['pointer', 'int'], 'thiscall');
+const playMode = new NativeFunction(
+    address(0x4746FF), 'void', ['pointer', 'int', 'int'], 'thiscall');
+const stopActive = new NativeFunction(
+    address(0x47471E), 'void', ['pointer'], 'thiscall');
+const resumeSound = new NativeFunction(
+    address(0x47473C), 'int', ['pointer'], 'thiscall');
+const playSelector = new NativeFunction(
+    address(0x474A07), 'void', ['pointer', 'int', 'int'], 'thiscall');
+keepAlive.push(stopSound, playSoundReset, playDirect, stopSoundWrapper,
+               playForced, startLoop, playMode, stopActive, resumeSound,
+               playSelector);
 
 const state = Memory.alloc(8);
 function snapshot(vector) {
@@ -114,6 +130,20 @@ function snapshot(vector) {
   } else if (vector.operation === 2) {
     result = hex8(playDirect(state, vector.sound, vector.mode,
                              vector.force));
+  } else if (vector.operation === 3) {
+    stopSoundWrapper(state);
+  } else if (vector.operation === 4) {
+    playForced(state, vector.sound);
+  } else if (vector.operation === 5) {
+    result = hex8(startLoop(state, vector.sound));
+  } else if (vector.operation === 6) {
+    playMode(state, vector.sound, vector.mode);
+  } else if (vector.operation === 7) {
+    stopActive(state);
+  } else if (vector.operation === 8) {
+    result = hex8(resumeSound(state));
+  } else if (vector.operation === 9) {
+    playSelector(state, vector.sound, vector.mode);
   } else {
     throw new Error('unsupported direct-sound operation');
   }
@@ -267,7 +297,11 @@ def main():
       'cxxProbeSha256': sha256(probe),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
-      'functions': ['0x00474652', '0x0047467A', '0x00474777'],
+      'functions': [
+          '0x0047463F', '0x00474652', '0x0047467A', '0x004746AD',
+          '0x004746CA', '0x004746FF', '0x0047471E', '0x0047473C',
+          '0x00474777', '0x00474A07',
+      ],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

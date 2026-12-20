@@ -1383,12 +1383,14 @@ action records before copying their non-digit bytes, including the unsigned
 effective returns, exact dependency order, record-address arithmetic,
 constructor self arguments and preserved object tails.
 
-The direct-sound batch verifies `0x00474652`, `0x0047467A` and `0x00474777`
-across twenty native snapshots. The translated path preserves the stopped-object
-reset, restart wrapper, `0x1000` enable bit, idle-state gate, all three filename
-templates and boundaries, current-directory prefix, exact playback flags,
-conditional/reset/loop/repeated modes and six-tick retry order. The action-panel
-open-sound default now enters this path and plays `SE00.WAV`.
+The direct-sound batch verifies ten functions from `0x0047463F` through
+`0x00474A07` across thirty-three native snapshots. The translated path preserves
+the stopped-object reset, restart and mode wrappers, active-flag stop,
+remembered-loop restart, selector dispatch, `0x1000` enable bit, idle-state
+gate, all three filename templates and boundaries, current-directory prefix,
+exact playback flags, conditional/reset/loop/repeated modes and six-tick retry
+order. The action-panel open-sound default now enters this path and plays
+`SE00.WAV`.
 
 Four cursor-lifecycle functions are differential-verified with six native
 snapshots. `0x00425FA8` destroys exactly 24 handles from the fixed table at

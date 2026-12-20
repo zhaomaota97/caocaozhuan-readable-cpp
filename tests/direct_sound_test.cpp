@@ -130,6 +130,52 @@ int main() {
         !has(run(*wrapper_mid), "state=0000007b:00000000")) {
       return 22;
     }
+
+    const auto wrapper_stop = find("wrapper-stop");
+    if (wrapper_stop == vectors.end() ||
+        !has(run(*wrapper_stop), "events=S=0:00000000/") ||
+        !has(run(*wrapper_stop), "state=ffffffff:00000000")) {
+      return 23;
+    }
+
+    const auto forced_wrapper = find("forced-wrapper");
+    if (forced_wrapper == vectors.end() ||
+        !has(run(*forced_wrapper), "S=CWD\\SE07.WAV:00000013/") ||
+        has(run(*forced_wrapper), "S=0:00000000/")) {
+      return 24;
+    }
+
+    const auto start_loop = find("start-loop");
+    if (start_loop == vectors.end() ||
+        !has(run(*start_loop), "S=CWD\\SE10.WAV:0000000b/") ||
+        !has(run(*start_loop), "state=0000000a:00000001")) {
+      return 25;
+    }
+
+    const auto stop_active = find("stop-active");
+    const auto stop_inactive = find("stop-inactive");
+    if (stop_active == vectors.end() || stop_inactive == vectors.end() ||
+        !has(run(*stop_active), "events=S=0:00000000/") ||
+        has(run(*stop_inactive), "events=S=") ||
+        !has(run(*stop_active), "state=00000005:00000001")) {
+      return 26;
+    }
+
+    const auto resume_active = find("resume-active");
+    if (resume_active == vectors.end() ||
+        !has(run(*resume_active), "S=CWD\\SE07.WAV:0000000b/") ||
+        !has(run(*resume_active), "state=00000007:00000001")) {
+      return 27;
+    }
+
+    const auto selector_stop_only = find("selector-stop-only");
+    const auto selector_explicit = find("selector-explicit-three");
+    if (selector_stop_only == vectors.end() || selector_explicit == vectors.end() ||
+        !has(run(*selector_stop_only), "events=S=0:00000000/") ||
+        !has(run(*selector_stop_only), "state=ffffffff:00000000") ||
+        count_text(run(*selector_explicit), "S=CWD\\SE10.WAV:00000013/") != 3) {
+      return 28;
+    }
   } catch (const std::exception&) {
     return 40;
   }

@@ -137,6 +137,24 @@ inline std::string run(const Vector& vector) {
     result = hex8(static_cast<std::uint32_t>(
         play_direct_sound_474777(
             &state, vector.sound, vector.mode, vector.force)));
+  } else if (vector.operation == 3U) {
+    stop_direct_sound_47463f(&state);
+  } else if (vector.operation == 4U) {
+    play_direct_sound_forced_4746ad(&state, nullptr, vector.sound);
+  } else if (vector.operation == 5U) {
+    result = hex8(static_cast<std::uint32_t>(
+        start_looping_direct_sound_4746ca(&state, nullptr, vector.sound)));
+  } else if (vector.operation == 6U) {
+    play_direct_sound_mode_4746ff(
+        &state, nullptr, vector.sound, vector.mode);
+  } else if (vector.operation == 7U) {
+    stop_active_direct_sound_47471e(&state);
+  } else if (vector.operation == 8U) {
+    result = hex8(static_cast<std::uint32_t>(
+        resume_direct_sound_47473c(&state)));
+  } else if (vector.operation == 9U) {
+    play_direct_sound_selector_474a07(
+        &state, nullptr, vector.sound, vector.mode);
   } else {
     throw std::runtime_error("unsupported direct-sound operation");
   }

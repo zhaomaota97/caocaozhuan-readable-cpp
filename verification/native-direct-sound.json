@@ -3,12 +3,19 @@
   "suite": "direct-sound",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "25ab98bca3fc54f6409502ce59ea040a6c4f49fd20d4758e59368c5377df860c",
-  "vectorCount": 20,
-  "outputSha256": "04b68224146b931bfcc76e498022a3a6db89195caf92d2ac75742f542a466006",
+  "cxxProbeSha256": "86f88bd1542429afceeedf917323b2620c07d5ebde1647dfe08281dd0efc83ee",
+  "vectorCount": 33,
+  "outputSha256": "8f560e87382a32129d79adae832d0bb7b5413b431c87a98d600999dc7298369d",
   "functions": [
+    "0x0047463F",
     "0x00474652",
     "0x0047467A",
-    "0x00474777"
+    "0x004746AD",
+    "0x004746CA",
+    "0x004746FF",
+    "0x0047471E",
+    "0x0047473C",
+    "0x00474777",
+    "0x00474A07"
   ]
 }

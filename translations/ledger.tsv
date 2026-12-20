@@ -1131,7 +1131,14 @@ address	state	source	behaviour
 0x0047462C	differential-verified	src/native/native_forwarders.cpp	Forward the holder through ECX to the CD audio state query and preserve its effective return value
 0x00474652	differential-verified	src/native/direct_sound.cpp	Stop the current direct sound with a null name and zero flags, then reset the current-sound dword to -1 and the auxiliary dword to zero
 0x0047467A	differential-verified	src/native/direct_sound.cpp	Map a nonzero restart flag to direct-sound mode 0xFFFF and zero to conditional mode one, then forward through 0x00474777
+0x0047463F	differential-verified	src/native/direct_sound.cpp	Forward the sound state directly to the 0x00474652 stop-and-reset routine
+0x004746AD	differential-verified	src/native/direct_sound.cpp	Invoke direct-sound mode one with force enabled and discard the returned playback result
+0x004746CA	differential-verified	src/native/direct_sound.cpp	Start direct-sound mode zero and mark the object auxiliary dword active only when playback succeeds
+0x004746FF	differential-verified	src/native/direct_sound.cpp	Forward the requested sound and explicit mode to 0x00474777 with force zero and discard the result
 0x00474777	differential-verified	src/native/direct_sound.cpp	Require global word 0x4B0770 bit 0x1000 and an idle sound object, select SE, SE_M or SE_E names by index, prefix the current directory, and preserve every direct-sound mode, state write and six-tick retry wait
+0x0047471E	differential-verified	src/native/direct_sound.cpp	Stop the platform direct sound with a null name and zero flags only when the auxiliary active dword is nonzero, leaving both state dwords unchanged
+0x0047473C	differential-verified	src/native/direct_sound.cpp	Return one when inactive or holding -1; otherwise clear the active dword and restart the remembered sound through the mode-zero loop starter
+0x00474A07	differential-verified	src/native/direct_sound.cpp	Select stop then loop for mode zero, stop-reset for 0xFF, restart mode one, or an explicit direct-sound mode for every other selector
 0x0041EFAF	differential-verified	src/native/cursor_lifecycle.cpp	Destroy the primary surface cursor table through fixed holder 0x00497AA0 and preserve the effective loop-completion result
 0x00425BA0	differential-verified	src/native/cursor_lifecycle.cpp	Destroy the secondary surface cursor table through fixed holder 0x00497FB0 and preserve the effective loop-completion result
 0x00425BAF	differential-verified	src/native/cursor_lifecycle.cpp	Forward the current holder to the 24-entry cursor destruction loop and preserve its effective result

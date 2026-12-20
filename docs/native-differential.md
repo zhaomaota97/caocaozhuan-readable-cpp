@@ -2048,14 +2048,16 @@ python tools\run_action_panel_redraw_differential.py `
   --output verification\native-action-panel-redraw.json
 ```
 
-The direct-sound suite verifies `0x00474652`, `0x0047467A` and `0x00474777`.
-Native execution replaces `sndPlaySoundA`, `GetCurrentDirectoryA` and the
-six-tick wait entry, while all remaining WINMM and KOEI audio imports stay muted.
-Twenty vectors compare the stopped-object reset, restart-mode mapping, enable
-and idle gates, filename templates and boundary indices, mode one, `0xFFFF`,
-loop, repeated and failure paths, exact playback flags, current-directory prefix
-and final object state. The snapshots match with output SHA-256
-`04b68224146b931bfcc76e498022a3a6db89195caf92d2ac75742f542a466006`.
+The direct-sound suite verifies ten functions from `0x0047463F` through
+`0x00474A07`. Native execution replaces `sndPlaySoundA`, `GetCurrentDirectoryA`
+and the six-tick wait entry, while all remaining WINMM and KOEI audio imports
+stay muted. Thirty-three vectors compare the stopped-object reset, restart-mode
+mapping, enable and idle gates, filename templates and boundary indices, mode
+one, `0xFFFF`, loop, repeated and failure paths, active-flag stop, remembered
+restart and selector dispatch. They also compare exact playback flags,
+current-directory prefix and final object state. The snapshots match with output
+SHA-256
+`8f560e87382a32129d79adae832d0bb7b5413b431c87a98d600999dc7298369d`.
 Run it with:
 
 ```powershell

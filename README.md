@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred thirty-eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,697
+One thousand three hundred forty-five of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,690
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -859,14 +859,15 @@ rectangle, null region and `RDW_INVALIDATE`. The production default for
 SHA-256 is
 `2d8e5c6aaa25ba043fb32b095de6a3e04e49bc8a7da7090e5f2f74e12115d5c1`.
 
-The direct-sound path now verifies `0x00474652`, `0x0047467A` and
-`0x00474777`. Twenty native snapshots cover the `0x1000` enable bit, idle-state
+The direct-sound path now verifies ten functions from `0x0047463F` through
+`0x00474A07`. Thirty-three native snapshots cover the `0x1000` enable bit, idle-state
 gate, all `SE00/SE_M_00/SE_E_00` index ranges and boundaries, conditional and
 forced playback, loop mode, repeated playback with six-tick waits, failures and
-the native signed negative-index behavior. Action-panel open sound is connected
-to this verified path and plays `SE00.WAV` through the current-directory-prefixed
+the native signed negative-index behavior, plus active-flag stop, remembered
+restart and selector dispatch. Action-panel open sound is connected to this
+verified path and plays `SE00.WAV` through the current-directory-prefixed
 filename. Output SHA-256 is
-`04b68224146b931bfcc76e498022a3a6db89195caf92d2ac75742f542a466006`.
+`8f560e87382a32129d79adae832d0bb7b5413b431c87a98d600999dc7298369d`.
 
 The action-status-text routine `0x00478A0F` is now differential-verified against
 the original executable. Its twelve snapshots compare the complete GBK output
