@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "startup_object_initialization.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x00401000, 0x00401386, 0x004017AF, 0x004033B0,
+PROCEDURES = (0x00401000, 0x00401386, 0x004017AF, 0x004018BD, 0x004033B0,
               0x00401265, 0x00403510)
 BUFFER_SIZE = 0xFE0
 ARGUMENT_SIZE = 0x40000
@@ -70,6 +70,8 @@ const functions = {
       address(0x401386), "uint", ["pointer", "uint"], "thiscall"),
   0x4017af: new NativeFunction(
       address(0x4017af), "void", ["pointer"], "fastcall"),
+  0x4018bd: new NativeFunction(
+      address(0x4018bd), "void", ["pointer"], "fastcall"),
   0x4033b0: new NativeFunction(
       address(0x4033b0), "pointer", ["pointer"], "fastcall"),
   0x401265: new NativeFunction(
@@ -123,6 +125,19 @@ function makeArgument(argument) {
   return bytes;
 }
 
+function applyPatch(buffer, patch) {
+  if (!patch) return;
+  for (const token of patch.split(";")) {
+    const fields = token.split(":");
+    if (fields.length !== 3) continue;
+    const offset = parseInt(fields[0], 16);
+    const length = parseInt(fields[1], 16);
+    const value = parseInt(fields[2], 16) >>> 0;
+    for (let index = 0; index < length; index += 1)
+      buffer.add(offset + index).writeU8((value >>> (index * 8)) & 0xff);
+  }
+}
+
 function normalizePointerSlots(buffer, base) {
   const tables = [0x014, 0x0b4, 0x154, 0x1f4];
   const written = new Uint8Array(bufferSize / 4);
@@ -141,6 +156,8 @@ function normalizePointerSlots(buffer, base) {
 function snapshot(vector) {
   const buffer = Memory.alloc(bufferSize);
   buffer.writeByteArray(makeSeed(vector.seed));
+  if (vector.operation !== 0x401000 && vector.operation !== 0x401386)
+    applyPatch(buffer, vector.argument);
   let resultValue;
   let traceSuffix = "";
   if (vector.operation === 0x401386) {
@@ -151,6 +168,9 @@ function snapshot(vector) {
     resultValue = functions[vector.operation](buffer, fields[0]) >>> 0;
     traceSuffix = " trace=" + registrationTrace;
   } else if (vector.operation === 0x4017af) {
+    functions[vector.operation](buffer);
+    resultValue = 0;
+  } else if (vector.operation === 0x4018bd) {
     functions[vector.operation](buffer);
     resultValue = 0;
   } else if (vector.operation === 0x401000) {

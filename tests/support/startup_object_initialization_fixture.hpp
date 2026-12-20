@@ -4,6 +4,7 @@
 #include <caocao/native/startup_allocation_registration.hpp>
 #include <caocao/native/startup_object_initialization.hpp>
 #include <caocao/native/scene_record_sort.hpp>
+#include <caocao/native/scene_record_collisions.hpp>
 
 #include <array>
 #include <cstdint>
@@ -79,6 +80,28 @@ inline void seed_buffer(Buffer& buffer, const std::string& seed) {
   buffer.fill(static_cast<std::uint8_t>(parse_hex(seed)));
 }
 
+inline void apply_buffer_patch(Buffer& buffer, const std::string& patch) {
+  std::size_t start = 0;
+  while (start < patch.size()) {
+    const auto end = patch.find(';', start);
+    const auto token = patch.substr(
+        start, end == std::string::npos ? std::string::npos : end - start);
+    const auto first = token.find(':');
+    const auto second = token.find(':', first + 1);
+    if (first != std::string::npos && second != std::string::npos) {
+      const auto offset = parse_hex(token.substr(0, first));
+      const auto length = parse_hex(
+          token.substr(first + 1, second - first - 1));
+      const auto value = parse_hex(token.substr(second + 1));
+      for (std::uint32_t index = 0; index < length; ++index) {
+        buffer[offset + index] = static_cast<std::uint8_t>(value >> (index * 8U));
+      }
+    }
+    if (end == std::string::npos) break;
+    start = end + 1;
+  }
+}
+
 inline std::uint32_t load_u32(const Buffer& buffer, std::size_t offset) {
   std::uint32_t value = 0;
   std::memcpy(&value, buffer.data() + offset, sizeof(value));
@@ -128,6 +151,10 @@ inline std::string encode(const Buffer& buffer) {
 
 inline std::string run(const Vector& vector, Buffer& buffer) {
   seed_buffer(buffer, vector.seed);
+  if (!vector.argument.empty() && vector.operation != 0x00401000U &&
+      vector.operation != 0x00401386U) {
+    apply_buffer_patch(buffer, vector.argument);
+  }
   auto argument = std::make_unique<Argument>();
   if (vector.operation == 0x00401000U) {
     seed_argument(*argument, vector.argument);
@@ -176,6 +203,12 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
     }
     case 0x004017AFU:
       caocao::native::sort_scene_records_4017af(buffer.data(), nullptr);
+      numeric_result = 0U;
+      has_numeric_result = true;
+      break;
+    case 0x004018BDU:
+      caocao::native::mark_scene_record_collisions_4018bd(
+          buffer.data(), nullptr);
       numeric_result = 0U;
       has_numeric_result = true;
       break;

@@ -18,7 +18,7 @@ int main() {
   using namespace startup_object_initialization_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/startup_object_initialization.tsv");
-  if (vectors.size() != 25U) return 10;
+  if (vectors.size() != 31U) return 10;
   for (const auto& vector : vectors) {
     Buffer buffer{};
     const auto row = run(vector, buffer);
@@ -67,6 +67,20 @@ int main() {
     } else if (vector.operation == 0x004017AFU) {
       if (vector.name == "scene-sort-empty" &&
           load<std::uint8_t>(buffer, 0x2a4) != 0U) return 27;
+    } else if (vector.operation == 0x004018BDU) {
+      const auto count = load<std::uint8_t>(buffer, 0x2a4);
+      if (vector.name == "scene-collision-positive" &&
+          (count != 1U || load<std::uint32_t>(buffer, 0xa5c) != 1U)) return 28;
+      if ((vector.name == "scene-collision-zero-width" ||
+           vector.name == "scene-collision-negative-width") &&
+          (load<std::uint32_t>(buffer, 0xa5c) != 0U ||
+           load<std::uint32_t>(buffer, 0xa60) != 0U)) return 29;
+      if (vector.name == "scene-collision-overflow" &&
+          (load<std::uint32_t>(buffer, 0xa5c) != 0U ||
+           load<std::uint32_t>(buffer, 0xa60) != 0U)) return 30;
+      if (vector.name == "scene-collision-full" &&
+          (load<std::uint32_t>(buffer, 0xa5c) != 1U ||
+           load<std::uint32_t>(buffer, 0xa5c + 0x73U * 4U) != 1U)) return 31;
     } else {
       return 17;
     }

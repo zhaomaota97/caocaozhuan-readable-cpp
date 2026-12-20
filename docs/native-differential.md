@@ -2806,15 +2806,18 @@ python tools\run_startup_title_string_dialog_differential.py `
 The suite passes all nine snapshots with output SHA-256
 `aac87f03ebf950b6732a2d6cddad7ac3f509548b09b9f8078687a89b6bb1cbd3`.
 
-The startup-object suite verifies `0x00401000`, `0x00401386` and `0x004017AF`
-together with the three concrete object initializers. Twenty-five vectors
+The startup-object suite verifies `0x00401000`, `0x00401386`, `0x004017AF` and
+`0x004018BD` together with the three concrete object initializers. Thirty-one vectors
 compare the full 0xFE0-byte receiver, returned allocation values and ordered
 retry/allocation callbacks. Coverage includes empty, mixed, signed-stride,
 fully populated and preinitialized pointer tables, successful and failed
 registrations, the `0x75`-entry boundary, retry restoration, and the native
-insertion sort over adjacent eight-byte scene records. The sort vectors cover
-stable primary keys, cross-field tie breaking and signed values. Pointer values
+insertion sort over adjacent eight-byte scene records, and collision marking
+over counted scene records with signed X/Y bounds. The vectors cover stable
+primary keys, cross-field tie breaking, signed values, positive, zero and
+negative sprite dimensions, the full `0x74`-record collision boundary and
+wrapped 32-bit bounds. Pointer values
 are normalized once per written slot so overlapping tables remain comparable
 across process address spaces without hiding the native `+0x294` cursor-alias
 behaviour. Output SHA-256 is
-`7af124ce6634ecf59d419f0bd6e05b970fcba38d14e4f05466bea735541ca414`.
+`e521b4543b4b94926ba402285f833dff6e96e5b6e16af52d2f516df45e8164cd`.
