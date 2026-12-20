@@ -1,0 +1,272 @@
+#include <caocao/native/sequence_runtime.hpp>
+
+#include <array>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace {
+
+struct Vector {
+  std::string case_name;
+  std::uint32_t address = 0;
+  std::uint32_t setup = 0;
+  std::uint32_t version = 0;
+  std::uint32_t mode = 0;
+  std::uint32_t dde_present = 0;
+  std::uint32_t first_result = 0;
+  std::uint32_t second_result = 0;
+};
+
+struct FakeRuntime {
+  std::uint32_t record_base = 0;
+  std::uint32_t record_end = 0;
+  std::vector<std::uint32_t> freed;
+  std::vector<std::string> dde_payloads;
+  std::vector<std::uint32_t> virtual_8_results;
+  std::size_t virtual_8_index = 0;
+  std::uint32_t virtual_c_result = 0;
+  std::uint32_t dde_present = 0;
+};
+
+FakeRuntime fake;
+
+void __cdecl free_block(std::uint32_t block) noexcept {
+  fake.freed.push_back(block);
+}
+
+std::uint32_t __fastcall virtual_8(void*, void*) noexcept {
+  if (fake.virtual_8_index >= fake.virtual_8_results.size()) {
+    std::exit(20);
+  }
+  return fake.virtual_8_results[fake.virtual_8_index++];
+}
+
+std::uint32_t __fastcall virtual_c(void*, void*) noexcept {
+  return fake.virtual_c_result;
+}
+
+std::uint32_t __cdecl dde_available() noexcept {
+  return fake.dde_present;
+}
+
+void __cdecl dde_send(const char* payload) noexcept {
+  fake.dde_payloads.emplace_back(payload);
+}
+
+std::vector<Vector> load_vectors(const char* path) {
+  std::ifstream stream(path);
+  if (!stream) std::exit(1);
+  std::vector<Vector> result;
+  std::string line;
+  std::getline(stream, line);
+  while (std::getline(stream, line)) {
+    if (line.empty()) continue;
+    std::istringstream fields(line);
+    std::vector<std::string> values;
+    std::string value;
+    while (std::getline(fields, value, '\t')) values.push_back(value);
+    if (values.size() != 8U) std::exit(2);
+    Vector vector;
+    vector.case_name = values[0];
+    vector.address = static_cast<std::uint32_t>(std::stoul(values[1], nullptr, 0));
+    vector.setup = static_cast<std::uint32_t>(std::stoul(values[2], nullptr, 0));
+    vector.version = static_cast<std::uint32_t>(std::stoul(values[3], nullptr, 0));
+    vector.mode = static_cast<std::uint32_t>(std::stoul(values[4], nullptr, 0));
+    vector.dde_present =
+        static_cast<std::uint32_t>(std::stoul(values[5], nullptr, 0));
+    vector.first_result =
+        static_cast<std::uint32_t>(std::stoul(values[6], nullptr, 0));
+    vector.second_result =
+        static_cast<std::uint32_t>(std::stoul(values[7], nullptr, 0));
+    result.push_back(vector);
+  }
+  return result;
+}
+
+void store_u16(void* object, std::size_t offset, std::uint16_t value) {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+void store_u32(void* object, std::size_t offset, std::uint32_t value) {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+std::uint32_t load_u32(const void* object, std::size_t offset) {
+  std::uint32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+std::uint32_t address(const void* value) {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(value));
+}
+
+std::string hex8(std::uint32_t value) {
+  std::ostringstream output;
+  output << std::hex << std::setfill('0') << std::setw(8) << value;
+  return output.str();
+}
+
+std::string offset_text(std::uint32_t value) {
+  if (value == 0U) return "null";
+  if (value >= fake.record_base && value < fake.record_end) {
+    return hex8(value - fake.record_base);
+  }
+  return "other";
+}
+
+void write_magic(std::array<std::uint8_t, 0x400>& record,
+                 std::uint32_t version, std::uint32_t mode) {
+  record[0] = 'E';
+  record[1] = 'E';
+  record[2] = 'X';
+  record[3] = 0;
+  record[4] = static_cast<std::uint8_t>(version);
+  record[5] = static_cast<std::uint8_t>(mode);
+}
+
+void append_record(std::array<std::uint8_t, 0x400>& record,
+                   std::size_t offset, std::uint16_t type,
+                   const char* payload, std::uint16_t length) {
+  store_u16(record.data(), offset, type);
+  store_u16(record.data(), offset + 2, length);
+  if (length != 0U) std::memcpy(record.data() + offset + 4, payload, length);
+}
+
+void setup_load_vector(const Vector& vector,
+                       std::array<std::uint8_t, 0x100>& object,
+                       std::array<std::uint8_t, 0x400>& record) {
+  fake.record_base = address(record.data());
+  fake.record_end = fake.record_base + static_cast<std::uint32_t>(record.size());
+  fake.dde_present = vector.dde_present;
+  store_u32(object.data(), 0x20, fake.record_base + 0x300U);
+
+  switch (vector.setup) {
+    case 0:
+      break;
+    case 1:
+      write_magic(record, 0, 0);
+      store_u32(record.data(), 0x10, 17);
+      store_u32(object.data(), 0x08, 3);
+      break;
+    case 2:
+      write_magic(record, 1, 1);
+      append_record(record, 0x06, 1, "RUN", 4);
+      append_record(record, 0x0e, 0, nullptr, 0);
+      store_u32(record.data(), 0x12, 9);
+      break;
+    case 3:
+      write_magic(record, 1, 1);
+      append_record(record, 0x06, 1, "RUN", 4);
+      append_record(record, 0x0e, 0, nullptr, 0);
+      store_u32(record.data(), 0x12, 9);
+      break;
+    case 4:
+      write_magic(record, 1, 3);
+      break;
+    case 5:
+      write_magic(record, 2, 0);
+      break;
+    case 6:
+      write_magic(record, 0, 1);
+      append_record(record, 0x06, 7, "XYZ", 3);
+      append_record(record, 0x0d, 1, "FIRE", 5);
+      append_record(record, 0x16, 0, nullptr, 0);
+      store_u32(record.data(), 0x1a, 4);
+      break;
+    default:
+      std::exit(3);
+  }
+}
+
+void setup_reload_vector(const Vector& vector,
+                         std::array<std::uint8_t, 0x100>& object,
+                         std::array<std::uint8_t, 0x400>& sequence) {
+  fake.record_base = address(sequence.data());
+  fake.record_end = fake.record_base + static_cast<std::uint32_t>(sequence.size());
+  fake.virtual_c_result = vector.setup == 1 ? 1U : 0U;
+  store_u32(object.data(), 0x00, 0x00486590U);
+  store_u32(object.data(), 0x10, vector.setup <= 1 ? 0x12345678U : 0xffffU);
+  switch (vector.setup) {
+    case 2:
+      store_u32(object.data(), 0x28, 0);
+      break;
+    case 3:
+      store_u32(object.data(), 0x28, 1);
+      store_u32(object.data(), 0x2c, 1);
+      break;
+    default:
+      if (vector.setup >= 4) {
+        store_u32(object.data(), 0x20, address(sequence.data()));
+        store_u32(object.data(), 0x28, 1);
+        store_u32(sequence.data(), 0x00, 0x20);
+        store_u16(sequence.data(), 0x20,
+                  vector.setup == 7 ? 0U : 1U);
+        store_u16(sequence.data(), 0x40, 0);
+        store_u16(sequence.data(), 0x42, 7);
+        fake.virtual_8_results = {vector.first_result, vector.second_result};
+      }
+      break;
+  }
+}
+
+std::string snapshot(const Vector& vector) {
+  fake = FakeRuntime{};
+  std::array<std::uint8_t, 0x100> object{};
+  std::array<std::uint8_t, 0x400> storage{};
+  std::uint32_t returned = 0;
+  caocao::native::sequence_runtime_dependencies() = {
+      &free_block, &virtual_8, &virtual_c, &dde_available, &dde_send};
+  if (vector.address == 0x00410273U) {
+    setup_load_vector(vector, object, storage);
+    returned = caocao::native::load_sequence_record_410273(
+        object.data(), nullptr, storage.data());
+  } else {
+    setup_reload_vector(vector, object, storage);
+    returned = caocao::native::reload_sequence_entries_4100a1(
+        object.data(), nullptr);
+  }
+
+  std::ostringstream output;
+  output << vector.case_name << '\t' << hex8(vector.address) << '\t'
+         << hex8(returned) << "\treturn=" << hex8(returned)
+         << ";flag=" << hex8(load_u32(object.data(), 0x34))
+         << ";store=" << offset_text(load_u32(object.data(), 0x20))
+         << ";span=" << hex8(load_u32(object.data(), 0x30))
+         << ";ready=" << hex8(load_u32(object.data(), 0x28))
+         << ";count=" << hex8(load_u32(object.data(), 0x24))
+         << ";cursor=" << offset_text(load_u32(object.data(), 0x0c))
+         << ";freed=[";
+  for (std::size_t index = 0; index < fake.freed.size(); ++index) {
+    if (index != 0) output << ',';
+    output << offset_text(fake.freed[index]);
+  }
+  output << "];dde=[";
+  for (std::size_t index = 0; index < fake.dde_payloads.size(); ++index) {
+    if (index != 0) output << ',';
+    output << '"' << fake.dde_payloads[index] << '"';
+  }
+  output << "];virtual_calls=" << fake.virtual_8_index;
+  return output.str();
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (argc != 2) return 1;
+  for (const auto& vector : load_vectors(argv[1])) {
+    std::cout << snapshot(vector) << '\n';
+  }
+  caocao::native::reset_sequence_runtime_dependencies();
+  return 0;
+}

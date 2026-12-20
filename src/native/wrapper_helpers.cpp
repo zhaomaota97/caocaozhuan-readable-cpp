@@ -56,6 +56,16 @@ __declspec(naked) void call_thiscall_noargs_raw(void*, void*) {
   }
 }
 
+__declspec(naked) std::uint32_t __stdcall call_thiscall_noargs_return_raw(
+    void*, void*) {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    mov ecx, dword ptr [esp + 8]
+    call eax
+    ret 8
+  }
+}
+
 __declspec(naked) void call_thiscall_u32x3_raw(
     void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) {
   __asm {
@@ -416,6 +426,23 @@ void dispatch_vtable_noargs_at(
 #else
   const auto method = reinterpret_cast<void (*)(void*)>(method_address);
   method(object);
+#endif
+}
+
+std::uint32_t dispatch_vtable_u32_noargs_return_at(
+    void* object, std::size_t method_offset) noexcept {
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + method_offset),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  return call_thiscall_noargs_return_raw(
+      reinterpret_cast<void*>(method_address), object);
+#else
+  const auto method = reinterpret_cast<std::uint32_t (*)(void*)>(
+      method_address);
+  return method(object);
 #endif
 }
 

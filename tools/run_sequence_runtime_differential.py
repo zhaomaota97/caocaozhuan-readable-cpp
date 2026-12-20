@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'sequence_runtime.tsv'
+REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
+
+FRIDA_SOURCE = r'''
+const moduleBase = Process.getModuleByName('Ekd5.exe').base;
+const vector = __VECTOR__;
+const keepAlive = [];
+
+const cmodule = new CModule(`
+#include <stdint.h>
+uint32_t invoke_fastcall(void* self, void* target) {
+  uint32_t result;
+  __asm__ __volatile__(
+      "movl %[self], %%ecx\n\t"
+      "call *%[target]\n\t"
+      : "=a"(result)
+      : [self] "r"(self), [target] "r"(target)
+      : "ecx", "edx", "memory");
+  return result;
+}
+
+uint32_t invoke_thiscall1(void* self, void* argument, void* target) {
+  uint32_t result;
+  __asm__ __volatile__(
+      "pushl %[argument]\n\t"
+      "movl %[self], %%ecx\n\t"
+      "call *%[target]\n\t"
+      : "=a"(result)
+      : [self] "r"(self), [argument] "r"(argument), [target] "r"(target)
+      : "ecx", "edx", "memory");
+  return result;
+}
+`);
+keepAlive.push(cmodule);
+const invokeFastcall = new NativeFunction(
+    cmodule.invoke_fastcall, 'uint32', ['pointer', 'pointer']);
+const invokeThiscall1 = new NativeFunction(
+    cmodule.invoke_thiscall1, 'uint32',
+    ['pointer', 'pointer', 'pointer']);
+keepAlive.push(invokeFastcall, invokeThiscall1);
+
+function hex8(value) {
+  return (value >>> 0).toString(16).padStart(8, '0');
+}
+
+function writeRecord(record, offset, type, payload, length) {
+  record.add(offset).writeU16(type);
+  record.add(offset + 2).writeU16(length);
+  if (length !== 0) record.add(offset + 4).writeAnsiString(payload);
+}
+
+function writeMagic(record) {
+  record.writeByteArray([0x45, 0x45, 0x58, 0x00, vector.version & 0xFF,
+                         vector.mode & 0xFF]);
+}
+
+function runVector() {
+  const object = Memory.alloc(0x100);
+  object.writeByteArray(new Uint8Array(0x100));
+  const record = Memory.alloc(0x400);
+  record.writeByteArray(new Uint8Array(0x400));
+  const recordBase = record.toUInt32();
+  const recordEnd = recordBase + 0x400;
+  const state = {
+    freed: [],
+    dde: [],
+    virtualIndex: 0,
+    virtualResults: [vector.firstResult, vector.secondResult],
+    virtualCResult: vector.setup === 1 ? 1 : 0,
+  };
+
+  const freeCallback = new NativeCallback(block => {
+    const value = block >>> 0;
+    state.freed.push(value >= recordBase && value < recordEnd ?
+        value - recordBase : 0xFFFFFFFF);
+  }, 'void', ['uint32'], 'mscdecl');
+  const virtual8Callback = new NativeCallback(() => {
+    if (state.virtualIndex >= state.virtualResults.length) {
+      throw new Error('unexpected virtual call');
+    }
+    return state.virtualResults[state.virtualIndex++];
+  }, 'uint32', [], 'mscdecl');
+  const virtualCCallback = new NativeCallback(
+      () => state.virtualCResult, 'uint32', [], 'mscdecl');
+  const ddeCallback = new NativeCallback(
+      (payload, length, conversation, item, format, type, timeout, result) => {
+        state.dde.push(payload.readAnsiString());
+        return NULL;
+      }, 'pointer',
+      ['pointer', 'uint32', 'pointer', 'pointer', 'uint32', 'uint32',
+       'uint32', 'pointer'], 'mscdecl');
+  keepAlive.push(freeCallback, virtual8Callback, virtualCCallback,
+                 ddeCallback);
+
+  Interceptor.replace(moduleBase.add(0x81020), freeCallback);
+  Interceptor.replace(moduleBase.add(0x7C74E), ddeCallback);
+  moduleBase.add(0x92F88).writePointer(
+      vector.ddePresent ? ptr('0x12345678') : ptr(0));
+
+  let returned = 0;
+  if (vector.address === 0x410273) {
+    object.add(0x20).writeU32(recordBase + 0x300);
+    if (vector.setup === 1) {
+      writeMagic(record);
+      record.add(0x10).writeU32(17);
+      object.add(0x08).writeU32(3);
+    } else if (vector.setup === 2 || vector.setup === 3) {
+      writeMagic(record);
+      writeRecord(record, 0x06, 1, 'RUN', 4);
+      writeRecord(record, 0x0E, 0, '', 0);
+      record.add(0x12).writeU32(9);
+    } else if (vector.setup === 4) {
+      writeMagic(record);
+    } else if (vector.setup === 5) {
+      writeMagic(record);
+    } else if (vector.setup === 6) {
+      writeMagic(record);
+      writeRecord(record, 0x06, 7, 'XYZ', 3);
+      writeRecord(record, 0x0D, 1, 'FIRE', 5);
+      writeRecord(record, 0x16, 0, '', 0);
+      record.add(0x1A).writeU32(4);
+    }
+    returned = invokeThiscall1(
+        object, record, moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else {
+    const table = Memory.alloc(0x10);
+    table.writeByteArray(new Uint8Array(0x10));
+    table.add(0x08).writePointer(virtual8Callback);
+    table.add(0x0C).writePointer(virtualCCallback);
+    object.writePointer(table);
+    let storage = record;
+    if (vector.setup <= 1) {
+      object.add(0x10).writeU32(0x12345678);
+    } else {
+      object.add(0x10).writeU16(0xFFFF);
+    }
+    if (vector.setup === 2) {
+      object.add(0x28).writeU32(0);
+    } else if (vector.setup === 3) {
+      object.add(0x28).writeU32(1);
+      object.add(0x2C).writeU32(1);
+    } else if (vector.setup >= 4) {
+      object.add(0x20).writeU32(recordBase);
+      object.add(0x28).writeU32(1);
+      record.add(0x00).writeU32(0x20);
+      record.add(0x20).writeU16(vector.setup === 7 ? 0 : 1);
+      record.add(0x40).writeU16(0);
+      record.add(0x42).writeU16(7);
+    }
+    returned = invokeFastcall(
+        object, moduleBase.add(vector.address - 0x400000)) >>> 0;
+  }
+
+  const offsetText = value => {
+    const address = value >>> 0;
+    if (address === 0) return 'null';
+    if (address >= recordBase && address < recordEnd)
+      return hex8(address - recordBase);
+    return 'other';
+  };
+  let freedText = '';
+  for (let index = 0; index < state.freed.length; index++) {
+    if (index !== 0) freedText += ',';
+    freedText += state.freed[index] === 0xFFFFFFFF ? 'other' :
+        hex8(state.freed[index]);
+  }
+  let ddeText = '';
+  for (let index = 0; index < state.dde.length; index++) {
+    if (index !== 0) ddeText += ',';
+    ddeText += '"' + state.dde[index] + '"';
+  }
+  return vector.caseName + '\t' + hex8(vector.address) + '\t' +
+      hex8(returned) + '\treturn=' + hex8(returned) +
+      ';flag=' + hex8(object.add(0x34).readU32()) +
+      ';store=' + offsetText(object.add(0x20).readU32()) +
+      ';span=' + hex8(object.add(0x30).readU32()) +
+      ';ready=' + hex8(object.add(0x28).readU32()) +
+      ';count=' + hex8(object.add(0x24).readU32()) +
+      ';cursor=' + offsetText(object.add(0x0C).readU32()) +
+      ';freed=[' + freedText + '];dde=[' + ddeText + ']' +
+      ';virtual_calls=' + state.virtualIndex;
+}
+
+setImmediate(() => {
+  try {
+    send({row: runVector()});
+  } catch (error) {
+    send({error: error.stack || error.toString()});
+  }
+});
+'''
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def reference_digest():
+    data = json.loads(REFERENCE_MODULES.read_text(encoding='utf-8'))
+    return next(module['sha256'] for module in data['modules']
+                if module['file'] == 'Ekd5.exe')
+
+
+def load_vectors(path):
+    vectors = []
+    with path.open(newline='', encoding='utf-8') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            vectors.append({
+                'caseName': row['case'],
+                'address': int(row['address'], 0),
+                'setup': int(row['setup'], 0),
+                'version': int(row['version'], 0),
+                'mode': int(row['mode'], 0),
+                'ddePresent': int(row['dde_present'], 0),
+                'firstResult': int(row['first_result'], 0),
+                'secondResult': int(row['second_result'], 0),
+            })
+    return vectors
+
+
+def run_cxx(probe, vectors_path):
+    completed = subprocess.run(
+        [str(probe), str(vectors_path)], check=True, capture_output=True,
+        text=True, encoding='utf-8')
+    return completed.stdout.splitlines()
+
+
+def run_native(vector, executable, working_directory):
+    import frida
+
+    rows = []
+    errors = []
+    finished = threading.Event()
+
+    def on_message(message, _data):
+        if message.get('type') == 'error':
+            errors.append(message.get('stack') or message.get('description'))
+            finished.set()
+            return
+        payload = message.get('payload', {})
+        if 'error' in payload:
+            errors.append(payload['error'])
+            finished.set()
+        elif 'row' in payload:
+            rows.append(payload['row'])
+            finished.set()
+
+    source = FRIDA_SOURCE.replace(
+        '__VECTOR__', json.dumps(vector, separators=(',', ':')))
+    device = frida.get_local_device()
+    pid = device.spawn([str(executable)], cwd=str(working_directory),
+                       stdio='pipe')
+    session = None
+    try:
+        session = device.attach(pid)
+        script = session.create_script(source)
+        script.on('message', on_message)
+        script.load()
+        if not finished.wait(120):
+            raise RuntimeError('native differential worker timed out')
+        if errors:
+            raise RuntimeError(errors[0])
+        return rows
+    finally:
+        if session is not None:
+            session.detach()
+        device.kill(pid)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--exe', type=Path, required=True)
+    parser.add_argument('--working-directory', type=Path)
+    parser.add_argument('--cxx-probe', type=Path, required=True)
+    parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+    parser.add_argument('--suite', default='sequence-runtime')
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+
+    executable = args.exe.resolve()
+    working_directory = (args.working_directory or executable.parent).resolve()
+    probe = args.cxx_probe.resolve()
+    vectors_path = args.vectors.resolve()
+    vectors = load_vectors(vectors_path)
+    actual_digest = sha256(executable)
+    if actual_digest != reference_digest():
+        raise ValueError('Ekd5.exe digest does not match the reference manifest')
+
+    cxx_rows = run_cxx(probe, vectors_path)
+    native_rows = []
+    for vector in vectors:
+        try:
+            native_rows.extend(run_native(vector, executable, working_directory))
+        except RuntimeError as error:
+            raise RuntimeError(vector['caseName'] + ': ' + str(error)) from error
+    if cxx_rows != native_rows:
+        for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):
+            if expected != actual:
+                print('mismatch at vector ' + str(index))
+                print('C++:    ' + expected)
+                print('native: ' + actual)
+                break
+        if len(cxx_rows) != len(native_rows):
+            print('row count mismatch: C++=' + str(len(cxx_rows)) +
+                  ' native=' + str(len(native_rows)))
+        return 1
+
+    output_digest = hashlib.sha256(
+        ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
+    report = {
+        'schemaVersion': 1,
+        'suite': args.suite,
+        'nativeImage': 'Ekd5.exe',
+        'nativeImageSha256': actual_digest,
+        'cxxProbeSha256': sha256(probe),
+        'vectorCount': len(vectors),
+        'outputSha256': output_digest,
+        'functions': ['0x004100A1', '0x00410273'],
+    }
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, indent=2) + '\n',
+                               encoding='utf-8')
+    print('PASS: ' + str(len(vectors)) + ' native/C++ snapshots match')
+    print('output sha256: ' + output_digest)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

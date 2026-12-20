@@ -1,0 +1,206 @@
+#include <caocao/native/sequence_runtime.hpp>
+
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_heap.hpp>
+#include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
+
+#include <array>
+#include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <ddeml.h>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::array<std::uint8_t, 4> kSequenceMagic = {'E', 'E', 'X', 0};
+constexpr std::uint32_t kSequenceHeaderSize = 6U;
+constexpr std::uint32_t kEmptySequenceSize = 0x10U;
+constexpr std::uint32_t kDdeExecutionType = 0x4050U;
+
+void* current_dde_conversation = nullptr;
+
+std::uint16_t load_u16(const void* address) noexcept {
+  std::uint16_t value = 0;
+  std::memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+void store_u16(void* object, std::size_t offset, std::uint16_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+void store_u32(void* object, std::size_t offset, std::uint32_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+void store_pointer(void* object, std::size_t offset,
+                   const void* value) noexcept {
+  const auto address = reinterpret_cast<std::uintptr_t>(value);
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &address,
+              sizeof(address));
+}
+
+void __cdecl default_free_block(std::uint32_t block) noexcept {
+  free_heap_block_481020(block);
+}
+
+std::uint32_t __fastcall default_virtual_8(void* object, void*) noexcept {
+  return dispatch_vtable_u32_noargs_return_at(object, 0x08U);
+}
+
+std::uint32_t __fastcall default_virtual_c(void* object, void*) noexcept {
+  return dispatch_vtable_u32_noargs_return_at(object, 0x0cU);
+}
+
+std::uint32_t __cdecl default_dde_available() noexcept {
+  return current_dde_conversation == nullptr ? 0U : 1U;
+}
+
+void __cdecl default_dde_send(const char* payload) noexcept {
+  (void)DdeClientTransaction(
+      reinterpret_cast<LPBYTE>(const_cast<char*>(payload)),
+      static_cast<DWORD>(lstrlenA(payload) + 1),
+      static_cast<HCONV>(current_dde_conversation), nullptr, 0,
+      kDdeExecutionType, 0xffffffffU, nullptr);
+}
+
+SequenceRuntimeDependencies dependencies = {
+    &default_free_block,
+    &default_virtual_8,
+    &default_virtual_c,
+    &default_dde_available,
+    &default_dde_send,
+};
+
+}  // namespace
+
+SequenceRuntimeDependencies& sequence_runtime_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_sequence_runtime_dependencies() noexcept {
+  dependencies = {
+      &default_free_block,
+      &default_virtual_8,
+      &default_virtual_c,
+      &default_dde_available,
+      &default_dde_send,
+  };
+}
+
+void set_sequence_dde_conversation(void* conversation) noexcept {
+  current_dde_conversation = conversation;
+}
+
+void* sequence_dde_conversation() noexcept {
+  return current_dde_conversation;
+}
+
+std::uint32_t __fastcall reload_sequence_entries_4100a1(
+    void* object, void*) noexcept {
+  if (static_cast<std::uint16_t>(load_u32(object, 0x10U)) != 0xffffU) {
+    if (dependencies.invoke_virtual_c(object, nullptr) != 0U) return 0U;
+    store_u16(object, 0x10U, 0xffffU);
+    return 1U;
+  }
+
+  if (field_u32_410950(object) == 0U) return 0U;
+  if (field_u32_410970(object) != 0U) return 0U;
+
+  reset_nested_u32_cursor_40fb78(object, nullptr);
+  const auto count = static_cast<std::uint32_t>(
+      consume_packed_word_40fce2(object, nullptr));
+  store_u32(object, 0x24U, count);
+
+  std::array<std::uint32_t, 5> result{};
+  (void)initialize_fields_410910(result.data());
+  for (std::uint32_t index = 0; index < count; ++index) {
+    read_sequence_words_40fba9(object, nullptr,
+                               static_cast<std::int32_t>(index));
+    if (load_u32(object, 0x34U) != 0U) {
+      (void)consume_packed_word_40fce2(object, nullptr);
+    }
+    (void)consume_packed_word_40fce2(object, nullptr);
+
+    bool all_states_are_one = true;
+    std::uint32_t state = 0;
+    do {
+      state = dependencies.invoke_virtual_8(object, nullptr);
+      if (state == 0U || state == 1U) {
+        all_states_are_one = all_states_are_one && state == 1U;
+      }
+    } while (state != 3U);
+
+    if (all_states_are_one) {
+      copy_u32_5_to_40fc66(object, result.data());
+    }
+  }
+
+  if (static_cast<std::int32_t>(result[0]) < 0 ||
+      static_cast<std::int32_t>(result[1]) < 0) {
+    return 0U;
+  }
+  copy_u32_5_from_40fc1a(object, result.data());
+  return 1U;
+}
+
+std::uint32_t __fastcall load_sequence_record_410273(
+    void* object, void*, const std::uint8_t* record) noexcept {
+  const auto old_store = load_u32(object, 0x20U);
+  if (old_store != 0U) dependencies.free_block(old_store);
+  store_u32(object, 0x34U, 0U);
+
+  if (std::memcmp(record, kSequenceMagic.data(), kSequenceMagic.size()) != 0) {
+    return 0U;
+  }
+
+  const auto version = static_cast<std::uint32_t>(record[4]);
+  const auto mode = static_cast<std::uint32_t>(record[5]);
+  if (version > 1U) return 0U;
+  if (version == 1U && mode > 2U) return 0U;
+
+  store_u32(object, 0x30U, kSequenceHeaderSize);
+  if (version < 2U && mode == 0U) {
+    store_u32(object, 0x30U, kEmptySequenceSize);
+  } else {
+    auto* cursor = const_cast<std::uint8_t*>(record + kSequenceHeaderSize);
+    for (;;) {
+      const auto notification = load_u16(cursor);
+      auto* payload = cursor + 4U;
+      cursor = payload + load_u16(cursor + 2U);
+      if (notification == 0U) break;
+      if (notification == 1U) {
+        if (dependencies.dde_available() != 0U) {
+          dependencies.dde_send(reinterpret_cast<const char*>(payload));
+        }
+        store_u32(object, 0x34U, 1U);
+      }
+    }
+    store_u32(object, 0x30U,
+              static_cast<std::uint32_t>(cursor - record));
+  }
+
+  store_pointer(object, 0x20U, record);
+  const auto nested = nested_indexed_u32_40fb50(object);
+  store_pointer(object, 0x0cU,
+                record + nested + load_u32(object, 0x08U));
+  store_u32(object, 0x28U, 1U);
+  return 1U;
+}
+
+}  // namespace caocao::native

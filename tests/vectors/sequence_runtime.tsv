@@ -1,0 +1,16 @@
+case	address	setup	version	mode	dde_present	first_result	second_result
+reload_closed_branch	0x004100A1	0	0	0	0	0	0
+reload_closed_failure	0x004100A1	1	0	0	0	1	0
+reload_missing_start	0x004100A1	2	0	0	0	0	0
+reload_busy_sequence	0x004100A1	3	0	0	0	0	0
+reload_success_1_then_3	0x004100A1	4	0	0	0	1	3
+reload_success_3	0x004100A1	5	0	0	0	3	0
+reload_failed_state	0x004100A1	6	0	0	0	0	3
+reload_empty_sequence	0x004100A1	7	0	0	0	3	0
+load_invalid_magic	0x00410273	0	0	0	0	0	0
+load_empty_sequence	0x00410273	1	0	0	0	0	0
+load_notification_dde	0x00410273	2	1	1	1	0	0
+load_notification_no_dde	0x00410273	3	1	1	0	0	0
+load_reject_mode	0x00410273	4	1	3	0	0	0
+load_reject_version	0x00410273	5	2	0	0	0	0
+load_multiple_notifications	0x00410273	6	0	1	1	0	0

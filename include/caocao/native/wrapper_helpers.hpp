@@ -86,6 +86,8 @@ std::uint32_t dispatch_vtable_14_u32_4640cd(
 void dispatch_vtable_18_pointer(void* object, void* argument) noexcept;
 void dispatch_vtable_noargs_at(
     void* object, std::size_t method_offset) noexcept;
+std::uint32_t dispatch_vtable_u32_noargs_return_at(
+    void* object, std::size_t method_offset) noexcept;
 void dispatch_vtable_pointer_at(
     void* object, std::size_t method_offset, void* argument) noexcept;
 void dispatch_vtable_u32_at(

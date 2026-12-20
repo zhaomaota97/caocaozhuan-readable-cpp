@@ -1,0 +1,246 @@
+#include <caocao/native/sequence_runtime.hpp>
+
+#include <array>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+namespace {
+
+using Dependencies = caocao::native::SequenceRuntimeDependencies;
+
+struct FakeRuntime {
+  std::vector<std::uint32_t> freed;
+  std::vector<std::string> dde_payloads;
+  std::vector<std::uint32_t> virtual_8_results;
+  std::size_t virtual_8_index = 0;
+  std::uint32_t virtual_c_result = 0;
+  std::uint32_t dde_present = 0;
+};
+
+FakeRuntime fake;
+
+void __cdecl free_block(std::uint32_t block) noexcept {
+  fake.freed.push_back(block);
+}
+
+std::uint32_t __fastcall virtual_8(void*, void*) noexcept {
+  if (fake.virtual_8_index >= fake.virtual_8_results.size()) {
+    std::exit(100);
+  }
+  return fake.virtual_8_results[fake.virtual_8_index++];
+}
+
+std::uint32_t __fastcall virtual_c(void*, void*) noexcept {
+  return fake.virtual_c_result;
+}
+
+std::uint32_t __cdecl dde_available() noexcept {
+  return fake.dde_present;
+}
+
+void __cdecl dde_send(const char* payload) noexcept {
+  fake.dde_payloads.emplace_back(payload);
+}
+
+void reset_fake() {
+  fake = FakeRuntime{};
+  caocao::native::sequence_runtime_dependencies() = {
+      &free_block, &virtual_8, &virtual_c, &dde_available, &dde_send};
+}
+
+void store_u16(void* object, std::size_t offset, std::uint16_t value) {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+void store_u32(void* object, std::size_t offset, std::uint32_t value) {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+std::uint16_t load_u16(const void* object, std::size_t offset) {
+  std::uint16_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+std::uint32_t load_u32(const void* object, std::size_t offset) {
+  std::uint32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+std::uint32_t address(const void* value) {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(value));
+}
+
+void check(bool condition, int failure) {
+  if (!condition) std::exit(failure);
+}
+
+void write_magic(std::array<std::uint8_t, 0x100>& record,
+                 std::uint8_t version, std::uint8_t mode) {
+  record[0] = 'E';
+  record[1] = 'E';
+  record[2] = 'X';
+  record[3] = 0;
+  record[4] = version;
+  record[5] = mode;
+}
+
+}  // namespace
+
+int main() {
+  {
+    reset_fake();
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x40> record{};
+    store_u32(object.data(), 0x20, address(record.data()));
+    store_u32(object.data(), 0x34, 7);
+    check(caocao::native::load_sequence_record_410273(
+              object.data(), nullptr, record.data()) == 0U,
+          1);
+    check(fake.freed == std::vector<std::uint32_t>({address(record.data())}),
+          2);
+    check(load_u32(object.data(), 0x20) == address(record.data()), 3);
+    check(load_u32(object.data(), 0x34) == 0U, 4);
+  }
+  {
+    reset_fake();
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x100> record{};
+    write_magic(record, 0, 0);
+    store_u32(record.data(), 0x10, 17);
+    store_u32(object.data(), 0x08, 3);
+    check(caocao::native::load_sequence_record_410273(
+              object.data(), nullptr, record.data()) == 1U,
+          5);
+    check(load_u32(object.data(), 0x20) == address(record.data()), 6);
+    check(load_u32(object.data(), 0x30) == 0x10U, 7);
+    check(load_u32(object.data(), 0x28) == 1U, 8);
+    check(load_u32(object.data(), 0x34) == 0U, 9);
+    check(load_u32(object.data(), 0x0c) == address(record.data() + 0x14), 10);
+  }
+  {
+    reset_fake();
+    fake.dde_present = 1;
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x100> record{};
+    write_magic(record, 1, 1);
+    store_u16(record.data(), 0x06, 1);
+    store_u16(record.data(), 0x08, 4);
+    std::memcpy(record.data() + 0x0a, "RUN", 4);
+    store_u16(record.data(), 0x0e, 0);
+    store_u16(record.data(), 0x10, 0);
+    store_u32(record.data(), 0x12, 9);
+    check(caocao::native::load_sequence_record_410273(
+              object.data(), nullptr, record.data()) == 1U,
+          11);
+    check(load_u32(object.data(), 0x30) == 0x12U, 12);
+    check(load_u32(object.data(), 0x34) == 1U, 13);
+    check(fake.dde_payloads == std::vector<std::string>({"RUN"}), 14);
+    check(load_u32(object.data(), 0x0c) == address(record.data() + 9), 15);
+  }
+  {
+    reset_fake();
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x100> record{};
+    write_magic(record, 1, 1);
+    store_u16(record.data(), 0x06, 1);
+    store_u16(record.data(), 0x08, 2);
+    std::memcpy(record.data() + 0x0a, "A", 2);
+    store_u16(record.data(), 0x0c, 0);
+    store_u16(record.data(), 0x0e, 0);
+    check(caocao::native::load_sequence_record_410273(
+              object.data(), nullptr, record.data()) == 1U,
+          16);
+    check(load_u32(object.data(), 0x34) == 1U, 17);
+    check(fake.dde_payloads.empty(), 18);
+  }
+  {
+    reset_fake();
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x100> record{};
+    store_u32(object.data(), 0x20, 0x11223344U);
+    write_magic(record, 1, 3);
+    check(caocao::native::load_sequence_record_410273(
+              object.data(), nullptr, record.data()) == 0U,
+          19);
+    check(fake.freed == std::vector<std::uint32_t>({0x11223344U}), 20);
+  }
+  {
+    reset_fake();
+    fake.virtual_c_result = 0;
+    std::array<std::uint8_t, 0x80> object{};
+    store_u32(object.data(), 0x10, 0x12345678U);
+    check(caocao::native::reload_sequence_entries_4100a1(
+              object.data(), nullptr) == 1U,
+          21);
+    check(load_u16(object.data(), 0x10) == 0xffffU, 22);
+  }
+  {
+    reset_fake();
+    fake.virtual_c_result = 1;
+    std::array<std::uint8_t, 0x80> object{};
+    store_u32(object.data(), 0x10, 0x12345678U);
+    check(caocao::native::reload_sequence_entries_4100a1(
+              object.data(), nullptr) == 0U,
+          23);
+    check(load_u32(object.data(), 0x10) == 0x12345678U, 24);
+  }
+  {
+    reset_fake();
+    std::array<std::uint8_t, 0x80> object{};
+    store_u32(object.data(), 0x10, 0xffffU);
+    check(caocao::native::reload_sequence_entries_4100a1(
+              object.data(), nullptr) == 0U,
+          25);
+    store_u32(object.data(), 0x28, 1);
+    store_u32(object.data(), 0x2c, 1);
+    check(caocao::native::reload_sequence_entries_4100a1(
+              object.data(), nullptr) == 0U,
+          26);
+  }
+  {
+    reset_fake();
+    fake.virtual_8_results = {1, 3};
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x200> sequence{};
+    store_u32(object.data(), 0x10, 0xffffU);
+    store_u32(object.data(), 0x20, address(sequence.data()));
+    store_u32(object.data(), 0x28, 1);
+    store_u32(sequence.data(), 0x00, 0x20);
+    store_u16(sequence.data(), 0x20, 1);
+    store_u16(sequence.data(), 0x40, 0);
+    store_u16(sequence.data(), 0x42, 7);
+    check(caocao::native::reload_sequence_entries_4100a1(
+              object.data(), nullptr) == 1U,
+          27);
+    check(load_u32(object.data(), 0x24) == 1U, 28);
+    check(load_u32(object.data(), 0x04) == 0U, 29);
+    check(fake.virtual_8_index == 2U, 30);
+  }
+  {
+    reset_fake();
+    fake.virtual_8_results = {0, 3};
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x200> sequence{};
+    store_u32(object.data(), 0x10, 0xffffU);
+    store_u32(object.data(), 0x20, address(sequence.data()));
+    store_u32(object.data(), 0x28, 1);
+    store_u32(sequence.data(), 0x00, 0x20);
+    store_u16(sequence.data(), 0x20, 1);
+    store_u16(sequence.data(), 0x40, 0);
+    store_u16(sequence.data(), 0x42, 7);
+    check(caocao::native::reload_sequence_entries_4100a1(
+              object.data(), nullptr) == 0U,
+          31);
+  }
+  caocao::native::reset_sequence_runtime_dependencies();
+  return 0;
+}

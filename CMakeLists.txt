@@ -109,6 +109,7 @@ add_library(caocao_core
   src/native/rich_edit_navigation.cpp
   src/native/runtime_primitives.cpp
   src/native/scalar_fields.cpp
+  src/native/sequence_runtime.cpp
   src/native/sequence_storage.cpp
   src/native/selector_lifecycle.cpp
   src/native/session_dialog_layout.cpp
@@ -1518,6 +1519,14 @@ if(BUILD_TESTING)
   add_executable(sequence_storage_probe
     tests/support/sequence_storage_probe.cpp)
   target_link_libraries(sequence_storage_probe PRIVATE caocao_core)
+
+  add_executable(sequence_runtime_test tests/sequence_runtime_test.cpp)
+  target_link_libraries(sequence_runtime_test PRIVATE caocao_core)
+  add_test(NAME sequence_runtime COMMAND sequence_runtime_test)
+
+  add_executable(sequence_runtime_probe
+    tests/support/sequence_runtime_probe.cpp)
+  target_link_libraries(sequence_runtime_probe PRIVATE caocao_core)
 
   add_executable(exact_helpers_test tests/exact_helpers_test.cpp)
   target_link_libraries(exact_helpers_test PRIVATE caocao_core)
