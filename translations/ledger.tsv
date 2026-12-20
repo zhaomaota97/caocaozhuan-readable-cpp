@@ -49,6 +49,9 @@ address	state	source	behaviour
 0x0046250E	differential-verified	src/native/native_object_lifecycle.cpp	Run the base-class ownership cleanup with the same unlink and free semantics
 0x00462696	differential-verified	src/native/native_object_lifecycle.cpp	Remove the first linked-list node with a matching key, clear its next pointer and destroy it
 0x004628BE	differential-verified	src/native/native_object_lifecycle.cpp	Unregister the window-procedure holder, restore the previous WNDPROC and clear the old-procedure field
+0x00462904	differential-verified	src/native/dialog_owner_chain.cpp	Read the global window-tracker map, look up the requested window through the verified 0x00462650 linked-list boundary, leave the output at zero when absent, and return the stored tracker value otherwise
+0x0046E7E6	differential-verified	src/native/dialog_owner_chain.cpp	Resolve the tracker object, call virtual slot three through its first vtable word, keep the object only when the returned class string equals the exact 0x00486A98 owner pointer, and return null otherwise
+0x0047774E	differential-verified	src/native/dialog_owner_chain.cpp	Walk parent windows only while GetWindowLongA(-16) contains 0x40000000, query the verified dialog-owner boundary for the terminal window, and return one exactly when the owner is null
 0x0046279F	differential-verified	src/native/native_object_lifecycle.cpp	Install the base vtable, release the window registration, decrement the object count and destroy the global map at zero
 0x004727C0	differential-verified	src/native/native_object_lifecycle.cpp	Run 0x004624CF cleanup and optionally free the heap object while returning the original pointer
 0x004727F0	differential-verified	src/native/native_object_lifecycle.cpp	Run 0x0046250E cleanup and optionally free the heap object while returning the original pointer

@@ -1600,3 +1600,10 @@ proves that the native branch tests the full EAX result rather than only AL.
 The accepted trace requires hide-before-destroy order and the exact fixed
 confirmation addresses. Output SHA-256 is
 `84d6a7d3e0e6ac4132021efc636221c22445e760642545f8ff06bcd9454928b8`.
+
+The dialog-owner chain `0x00462904`, `0x0046E7E6` and `0x0047774E` is now
+differential-verified with ten native snapshots. It preserves the global
+tracker lookup, virtual owner-class comparison against the exact `0x00486A98`
+pointer, the signed `GetWindowLongA(-16)` parent-style test, and the native
+one-for-null-owner result. Output SHA-256 is
+`222aeeea7a6e689a551a4c266731be0b8e24cc1101ad96452f1e1892886478ac`.

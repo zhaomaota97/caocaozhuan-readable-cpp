@@ -3500,3 +3500,22 @@ python tools\run_menu_state_differential.py `
 
 The expanded suite passes all thirty-three traces with output SHA-256
 `0006eb6a23099ad4e5fb9e75fa94aec90ac1d7872227dcad73f94b6943bf52a6`.
+
+The dialog-owner chain executes `0x00462904`, `0x0046E7E6` and `0x0047774E`
+through their shipped addresses. Ten snapshots compare tracker resolution,
+the exact `0x00486A98` owner-class pointer, correct and incorrect virtual class
+results, missing keys, direct and parent-window ownership, and the null-parent
+terminal path. The already verified `0x00462650` linked-list lookup is replaced
+at its native boundary, while the owner lookup itself still runs the real
+window-style and parent imports:
+
+```powershell
+python tools\run_dialog_owner_chain_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\dialog_owner_chain_probe.exe `
+  --output verification\dialog-owner-chain.json
+```
+
+The suite passes all ten snapshots with output SHA-256
+`222aeeea7a6e689a551a4c266731be0b8e24cc1101ad96452f1e1892886478ac`.

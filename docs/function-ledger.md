@@ -2150,3 +2150,14 @@ low-byte configuration storage, status-word read and the `0x2000` playback gate
 while discarding the nested play result. Thirty-one native snapshots compare the
 full holder buffer, ordered dependency trace and all return values. Output
 SHA-256 is `85036b2287f9226feb0bdc996a45e1ed169d74037a8bdcf61d954873eeca4da6`.
+
+The dialog-owner chain adds three differential-verified functions.
+`0x00462904` reads the global tracker map and returns the verified linked-list
+value or zero. `0x0046E7E6` calls virtual slot three through the tracked
+object's first vtable word and retains it only for the exact `0x00486A98`
+class-string pointer. `0x0047774E` walks only through parents whose
+`GetWindowLongA(-16)` result contains `0x40000000`, then returns one exactly
+when the terminal window has no dialog owner. Ten native snapshots cover direct
+and parent ownership, missing keys, correct and incorrect class names, empty
+maps and a null parent. Output SHA-256 is
+`222aeeea7a6e689a551a4c266731be0b8e24cc1101ad96452f1e1892886478ac`.
