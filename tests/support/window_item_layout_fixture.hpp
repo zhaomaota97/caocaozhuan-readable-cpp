@@ -1,0 +1,235 @@
+#pragma once
+
+#include <caocao/native/window_item_layout.hpp>
+
+#include <array>
+#include <bit>
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace window_item_layout_test_support {
+
+using namespace caocao::native;
+
+struct Vector {
+  std::string name;
+  std::uint32_t operation = 0;
+  std::uint32_t window = 0;
+  std::uint32_t cell_window = 0;
+  std::int32_t auxiliary = 0;
+  std::int32_t x = 0;
+  std::int32_t y = 0;
+  NativeLayoutRectangle window_rectangle{};
+  NativeLayoutRectangle client_rectangle{};
+  std::int32_t cell_width = 0;
+  std::int32_t cell_height = 0;
+  std::int32_t mode = 0;
+  NativeLayoutRectangle target{};
+  std::uint32_t resource_result = 0;
+  std::int32_t is_window_result = 0;
+  std::int32_t set_position_result = 0;
+};
+
+inline std::uint32_t parse_word(const std::string& text) {
+  return static_cast<std::uint32_t>(std::stoul(text, nullptr, 16));
+}
+
+inline std::int32_t parse_signed(const std::string& text) {
+  return std::bit_cast<std::int32_t>(parse_word(text));
+}
+
+inline std::vector<Vector> load_vectors(const std::string& path) {
+  std::ifstream stream(path);
+  if (!stream) throw std::runtime_error("cannot open item layout vectors");
+  std::string line;
+  if (!std::getline(stream, line)) {
+    throw std::runtime_error("item layout vector file is empty");
+  }
+  std::vector<Vector> vectors;
+  while (std::getline(stream, line)) {
+    if (line.empty()) continue;
+    std::vector<std::string> fields;
+    std::size_t start = 0;
+    while (true) {
+      const auto tab = line.find('\t', start);
+      fields.push_back(line.substr(start, tab == std::string::npos
+                                              ? std::string::npos
+                                              : tab - start));
+      if (tab == std::string::npos) break;
+      start = tab + 1;
+    }
+    if (fields.size() != 25U) {
+      throw std::runtime_error("item layout vector has " +
+                               std::to_string(fields.size()) +
+                               " columns, expected 25");
+    }
+    Vector vector;
+    vector.name = fields[0];
+    vector.operation = parse_word(fields[1]);
+    vector.window = parse_word(fields[2]);
+    vector.cell_window = parse_word(fields[3]);
+    vector.auxiliary = parse_signed(fields[4]);
+    vector.x = parse_signed(fields[5]);
+    vector.y = parse_signed(fields[6]);
+    vector.window_rectangle = {
+        parse_signed(fields[7]), parse_signed(fields[8]),
+        parse_signed(fields[9]), parse_signed(fields[10])};
+    vector.client_rectangle = {
+        parse_signed(fields[11]), parse_signed(fields[12]),
+        parse_signed(fields[13]), parse_signed(fields[14])};
+    vector.cell_width = parse_signed(fields[15]);
+    vector.cell_height = parse_signed(fields[16]);
+    vector.mode = parse_signed(fields[17]);
+    vector.target = {
+        parse_signed(fields[18]), parse_signed(fields[19]),
+        parse_signed(fields[20]), parse_signed(fields[21])};
+    vector.resource_result = parse_word(fields[22]);
+    vector.is_window_result = parse_signed(fields[23]);
+    vector.set_position_result = parse_signed(fields[24]);
+    vectors.push_back(std::move(vector));
+  }
+  if (vectors.empty()) throw std::runtime_error("item layout vectors empty");
+  return vectors;
+}
+
+inline std::string hex32(std::uint32_t value) {
+  std::ostringstream output;
+  output << std::hex << std::setfill('0') << std::setw(8) << value;
+  return output.str();
+}
+
+inline std::string hex_signed(std::int32_t value) {
+  return hex32(std::bit_cast<std::uint32_t>(value));
+}
+
+inline std::string rectangle_text(const NativeLayoutRectangle& rectangle) {
+  return hex_signed(rectangle.left) + ':' + hex_signed(rectangle.top) + ':' +
+         hex_signed(rectangle.right) + ':' + hex_signed(rectangle.bottom);
+}
+
+namespace detail {
+
+inline const Vector* active = nullptr;
+inline std::string events;
+
+inline std::uint32_t pointer_word(const void* pointer) {
+  return static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(pointer));
+}
+
+inline std::int32_t __stdcall is_window(void* window) noexcept {
+  events += "is_window=" + hex32(pointer_word(window)) + ':' +
+            hex_signed(active->is_window_result) + ';';
+  return active->is_window_result;
+}
+
+inline std::int32_t __stdcall get_window_rectangle(
+    void* window, NativeLayoutRectangle* rectangle) noexcept {
+  if (pointer_word(window) == active->cell_window) {
+    *rectangle = {0, 0, active->cell_width, active->cell_height};
+  } else {
+    *rectangle = active->window_rectangle;
+  }
+  events += "get_window_rect=" + hex32(pointer_word(window)) + ':' +
+            rectangle_text(*rectangle) + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall get_client_rectangle(
+    void* window, NativeLayoutRectangle* rectangle) noexcept {
+  *rectangle = active->client_rectangle;
+  events += "get_client_rect=" + hex32(pointer_word(window)) + ':' +
+            rectangle_text(*rectangle) + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall set_window_position(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept {
+  events += "set_window_pos=" + hex32(pointer_word(window)) + ':' +
+            hex32(pointer_word(insert_after)) + ':' + hex_signed(x) + ':' +
+            hex_signed(y) + ':' + hex_signed(width) + ':' +
+            hex_signed(height) + ':' + hex32(flags) + ':' +
+            hex_signed(active->set_position_result) + ';';
+  return active->set_position_result;
+}
+
+inline std::uint32_t __cdecl query_resource(
+    std::uint32_t identifier) noexcept {
+  events += "resource=" + hex32(identifier) + ';';
+  return active->resource_result;
+}
+
+inline NativeLayoutSize* __fastcall measure_item(
+    void* receiver, void*, NativeLayoutSize* size) noexcept {
+  events += "measure;";
+  return measure_item_470431(receiver, nullptr, size);
+}
+
+}  // namespace detail
+
+inline std::string run(const Vector& vector) {
+  detail::active = &vector;
+  detail::events.clear();
+  auto& hooks = window_item_layout_dependencies();
+  hooks.is_window = &detail::is_window;
+  hooks.get_window_rectangle = &detail::get_window_rectangle;
+  hooks.get_client_rectangle = &detail::get_client_rectangle;
+  hooks.set_window_position = &detail::set_window_position;
+  hooks.query_resource = &detail::query_resource;
+  hooks.measure_item = &detail::measure_item;
+
+  std::array<std::uint8_t, 0x100> receiver{};
+  receiver.fill(0xa5);
+  const auto window = vector.window;
+  const auto cell_window = vector.cell_window;
+  const auto auxiliary = vector.auxiliary;
+  const auto x = vector.x;
+  const auto y = vector.y;
+  std::memcpy(receiver.data() + 0x04, &window, sizeof(window));
+  std::memcpy(receiver.data() + 0x20, &cell_window, sizeof(cell_window));
+  std::memcpy(receiver.data() + 0x10, &auxiliary, sizeof(auxiliary));
+  std::memcpy(receiver.data() + 0x18, &x, sizeof(x));
+  std::memcpy(receiver.data() + 0x1c, &y, sizeof(y));
+
+  auto target = vector.target;
+  std::int32_t result = 0;
+  std::string state;
+  if (vector.operation == 0x4703f5U) {
+    move_item_4703f5(receiver.data(), nullptr, vector.x, vector.y);
+    std::int32_t stored_x = 0;
+    std::int32_t stored_y = 0;
+    std::memcpy(&stored_x, receiver.data() + 0x18, sizeof(stored_x));
+    std::memcpy(&stored_y, receiver.data() + 0x1c, sizeof(stored_y));
+    state = " state=" + hex_signed(stored_x) + ':' + hex_signed(stored_y);
+  } else if (vector.operation == 0x470431U) {
+    NativeLayoutSize size{};
+    const auto* const returned =
+        measure_item_470431(receiver.data(), nullptr, &size);
+    result = returned == &size ? 1 : 0;
+    state = " size=" + hex_signed(size.width) + ':' +
+            hex_signed(size.height);
+  } else if (vector.operation == 0x470664U) {
+    result = item_visible_470664(receiver.data(), nullptr);
+    state = " state=0";
+  } else if (vector.operation == 0x4708f1U) {
+    result = align_item_rectangle_4708f1(
+        receiver.data(), nullptr, vector.mode, &target);
+    state = " rect=" + rectangle_text(target);
+  } else {
+    throw std::runtime_error("unknown item layout operation");
+  }
+
+  reset_window_item_layout_dependencies();
+  return "name=" + vector.name + " result=" + hex_signed(result) + state +
+         " events=" + detail::events;
+}
+
+}  // namespace window_item_layout_test_support

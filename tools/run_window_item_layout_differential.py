@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+import threading
+from pathlib import Path
+
+import frida
+import pefile
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'window_item_layout.tsv'
+REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
+
+FRIDA_SOURCE = r'''
+const vectors = __VECTORS__;
+const iat = __IAT__;
+const keepAlive = [];
+const moduleBase = Process.getModuleByName('Ekd5.exe').base;
+let currentVector = null;
+let trace = '';
+
+function address(rva) { return moduleBase.add(rva - 0x400000); }
+function hex32(value) { return (value >>> 0).toString(16).padStart(8, '0'); }
+function pointerHex(pointer) { return hex32(pointer.toUInt32()); }
+function rectangleText(pointer) {
+  return [0, 4, 8, 12].map(offset => hex32(pointer.add(offset).readS32()))
+      .join(':');
+}
+function replaceIat(name, replacement) {
+  const slot = moduleBase.add(iat[name]);
+  Memory.protect(slot, Process.pointerSize, 'rw-');
+  slot.writePointer(replacement);
+}
+
+const isWindow = new NativeCallback(window => {
+  const result = currentVector.is_window_result | 0;
+  trace += 'is_window=' + pointerHex(window) + ':' + hex32(result) + ';';
+  return result;
+}, 'int', ['pointer'], 'stdcall');
+
+const getWindowRect = new NativeCallback((window, rectangle) => {
+  const isCell = window.toUInt32() === (currentVector.cell_window >>> 0);
+  const left = isCell ? 0 : currentVector.window_left | 0;
+  const top = isCell ? 0 : currentVector.window_top | 0;
+  const right = isCell ? currentVector.cell_width | 0 :
+      currentVector.window_right | 0;
+  const bottom = isCell ? currentVector.cell_height | 0 :
+      currentVector.window_bottom | 0;
+  rectangle.writeS32(left);
+  rectangle.add(4).writeS32(top);
+  rectangle.add(8).writeS32(right);
+  rectangle.add(12).writeS32(bottom);
+  trace += 'get_window_rect=' + pointerHex(window) + ':' +
+      rectangleText(rectangle) + ';';
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+
+const getClientRect = new NativeCallback((window, rectangle) => {
+  rectangle.writeS32(currentVector.client_left | 0);
+  rectangle.add(4).writeS32(currentVector.client_top | 0);
+  rectangle.add(8).writeS32(currentVector.client_right | 0);
+  rectangle.add(12).writeS32(currentVector.client_bottom | 0);
+  trace += 'get_client_rect=' + pointerHex(window) + ':' +
+      rectangleText(rectangle) + ';';
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+
+const setWindowPos = new NativeCallback(
+    (window, insertAfter, x, y, width, height, flags) => {
+  const result = currentVector.set_position_result | 0;
+  trace += 'set_window_pos=' + pointerHex(window) + ':' +
+      pointerHex(insertAfter) + ':' + hex32(x) + ':' + hex32(y) + ':' +
+      hex32(width) + ':' + hex32(height) + ':' + hex32(flags) + ':' +
+      hex32(result) + ';';
+  return result;
+}, 'int', ['pointer', 'pointer', 'int', 'int', 'int', 'int', 'uint'],
+   'stdcall');
+
+const queryResource = new NativeCallback(identifier => {
+  trace += 'resource=' + hex32(identifier) + ';';
+  return currentVector.resource_result >>> 0;
+}, 'uint', ['uint'], 'mscdecl');
+
+keepAlive.push(isWindow, getWindowRect, getClientRect, setWindowPos,
+               queryResource);
+replaceIat('IsWindow', isWindow);
+replaceIat('GetWindowRect', getWindowRect);
+replaceIat('GetClientRect', getClientRect);
+replaceIat('SetWindowPos', setWindowPos);
+Interceptor.replace(address(0x41a284), queryResource);
+
+Interceptor.attach(address(0x470431), {
+  onEnter() {
+    if (currentVector.operation === 0x4708f1) trace += 'measure;';
+  }
+});
+
+function makeWrapper(rva, argc, calleeCleanup, returnType = 'uint32') {
+  const trampoline = Memory.alloc(32);
+  const code = [0x55, 0x89, 0xE5, 0x51];
+  for (let index = argc - 1; index >= 0; index -= 1) {
+    code.push(0xFF, 0x75, 0x0C + index * 4);
+  }
+  code.push(0x8B, 0x4D, 0x08);
+  const callOffset = code.length;
+  code.push(0xE8, 0, 0, 0, 0);
+  const nextOffset = code.length;
+  const wrapperCleanup = argc * 4 - calleeCleanup;
+  if (wrapperCleanup !== 0) {
+    if (wrapperCleanup > 0x7f) throw new Error('wrapper cleanup too large');
+    code.push(0x83, 0xC4, wrapperCleanup);
+  }
+  code.push(0x59, 0xC9, 0xC3);
+  Memory.patchCode(trampoline, code.length, cursor => cursor.writeByteArray(code));
+  trampoline.add(callOffset + 1).writeS32(
+      address(rva).sub(trampoline.add(nextOffset)).toInt32());
+  const wrapper = new NativeFunction(
+      trampoline, returnType,
+      ['pointer', 'uint32', 'uint32', 'uint32', 'uint32']);
+  keepAlive.push(trampoline, wrapper);
+  return wrapper;
+}
+
+const moveItem = makeWrapper(0x4703f5, 2, 8);
+const measureItem = makeWrapper(0x470431, 1, 4, 'pointer');
+const alignItem = makeWrapper(0x4708f1, 2, 8);
+const itemVisible = new NativeFunction(
+    address(0x470664), 'uint32', ['pointer'], 'fastcall');
+keepAlive.push(itemVisible);
+
+const rows = vectors.map(vector => {
+  currentVector = vector;
+  trace = '';
+  const receiver = Memory.alloc(0x100);
+  receiver.writeByteArray(Array(0x100).fill(0xa5));
+  receiver.add(4).writeU32(vector.window >>> 0);
+  receiver.add(0x20).writeU32(vector.cell_window >>> 0);
+  receiver.add(0x10).writeS32(vector.auxiliary | 0);
+  receiver.add(0x18).writeS32(vector.x | 0);
+  receiver.add(0x1c).writeS32(vector.y | 0);
+  const target = Memory.alloc(16);
+  target.writeS32(vector.target_left | 0);
+  target.add(4).writeS32(vector.target_top | 0);
+  target.add(8).writeS32(vector.target_right | 0);
+  target.add(12).writeS32(vector.target_bottom | 0);
+  keepAlive.push(receiver, target);
+
+  let result = 0;
+  let state = '';
+  if (vector.operation === 0x4703f5) {
+    moveItem(receiver, vector.x | 0, vector.y | 0, 0, 0);
+    state = ' state=' + hex32(receiver.add(0x18).readU32()) + ':' +
+        hex32(receiver.add(0x1c).readU32());
+  } else if (vector.operation === 0x470431) {
+    const size = Memory.alloc(8);
+    keepAlive.push(size);
+    const returned = measureItem(receiver, size.toUInt32(), 0, 0, 0);
+    result = returned.equals(size) ? 1 : 0;
+    state = ' size=' + hex32(size.readU32()) + ':' +
+        hex32(size.add(4).readU32());
+  } else if (vector.operation === 0x470664) {
+    result = itemVisible(receiver);
+    state = ' state=0';
+  } else if (vector.operation === 0x4708f1) {
+    result = alignItem(receiver, vector.mode | 0, target.toUInt32(), 0, 0);
+    state = ' rect=' + rectangleText(target);
+  } else {
+    throw new Error('unknown item layout operation: ' + vector.operation);
+  }
+  return 'name=' + vector.case + ' result=' + hex32(result) + state +
+      ' events=' + trace;
+});
+
+send({done: true, rows: rows});
+'''
+
+
+def sha256(path):
+  return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_reference_digest():
+  data = json.loads(REFERENCE_MODULES.read_text(encoding='utf-8'))
+  for module in data['modules']:
+    if module['file'] == 'Ekd5.exe':
+      return module['sha256']
+  raise RuntimeError('Ekd5.exe is absent from the reference manifest')
+
+
+def load_vectors(path):
+  with Path(path).open(newline='', encoding='utf-8') as stream:
+    rows = list(csv.DictReader(stream, delimiter='\t'))
+  if not rows:
+    raise ValueError('item layout vector file is empty')
+
+  def word(name, row):
+    return int(row[name], 16)
+
+  return [{
+      'case': row['case'],
+      'operation': word('operation', row),
+      'window': word('window', row),
+      'cell_window': word('cell_window', row),
+      'auxiliary': word('auxiliary', row),
+      'x': word('x', row),
+      'y': word('y', row),
+      'window_left': word('window_left', row),
+      'window_top': word('window_top', row),
+      'window_right': word('window_right', row),
+      'window_bottom': word('window_bottom', row),
+      'client_left': word('client_left', row),
+      'client_top': word('client_top', row),
+      'client_right': word('client_right', row),
+      'client_bottom': word('client_bottom', row),
+      'cell_width': word('cell_width', row),
+      'cell_height': word('cell_height', row),
+      'mode': word('mode', row),
+      'target_left': word('target_left', row),
+      'target_top': word('target_top', row),
+      'target_right': word('target_right', row),
+      'target_bottom': word('target_bottom', row),
+      'resource_result': word('resource_result', row),
+      'is_window_result': word('is_window_result', row),
+      'set_position_result': word('set_position_result', row),
+  } for row in rows]
+
+
+def find_import_iat(executable, imported_name):
+  image = pefile.PE(str(executable), fast_load=True)
+  image.parse_data_directories(
+      directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
+  for module in image.DIRECTORY_ENTRY_IMPORT:
+    for imported in module.imports:
+      if imported.name == imported_name.encode('ascii'):
+        return imported.address - image.OPTIONAL_HEADER.ImageBase
+  raise RuntimeError(imported_name + ' import is absent')
+
+
+def run_native(vectors, executable, working_directory):
+  finished = threading.Event()
+  payloads = []
+  errors = []
+
+  def on_message(message, _data):
+    if message.get('type') == 'error':
+      errors.append(message.get('stack') or
+                    message.get('description', 'native worker failed'))
+      finished.set()
+    elif message.get('type') == 'send':
+      payload = message.get('payload', {})
+      if 'error' in payload:
+        errors.append(payload['error'])
+      else:
+        payloads.append(payload)
+      finished.set()
+
+  import_names = ('IsWindow', 'GetWindowRect', 'GetClientRect', 'SetWindowPos')
+  iat = {name: find_import_iat(executable, name) for name in import_names}
+  source = (FRIDA_SOURCE
+            .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
+            .replace('__IAT__', json.dumps(iat, separators=(',', ':'))))
+  device = frida.get_local_device()
+  pid = device.spawn([str(executable)], cwd=str(working_directory), stdio='pipe')
+  session = None
+  try:
+    session = device.attach(pid)
+    script = session.create_script(source)
+    script.on('message', on_message)
+    script.load()
+    if not finished.wait(30):
+      raise RuntimeError('item layout worker produced no snapshot')
+    if errors:
+      raise RuntimeError(errors[0])
+    return payloads[0]['rows']
+  finally:
+    try:
+      device.kill(pid)
+    except frida.ProcessNotFoundError:
+      pass
+    if session is not None:
+      session.detach()
+
+
+def main():
+  parser = argparse.ArgumentParser()
+  parser.add_argument('--exe', type=Path, required=True)
+  parser.add_argument('--working-directory', type=Path)
+  parser.add_argument('--cxx-probe', type=Path, required=True)
+  parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+  parser.add_argument('--case')
+  parser.add_argument('--output', type=Path)
+  args = parser.parse_args()
+
+  executable = args.exe.resolve()
+  working_directory = (args.working_directory or executable.parent).resolve()
+  probe = args.cxx_probe.resolve()
+  vectors = load_vectors(args.vectors.resolve())
+  if args.case:
+    vectors = [vector for vector in vectors if vector['case'] == args.case]
+    if not vectors:
+      raise ValueError('differential case was not found: ' + args.case)
+  digest = sha256(executable)
+  if digest != load_reference_digest():
+    raise ValueError('Ekd5.exe digest does not match the reference manifest')
+
+  native_rows = run_native(vectors, executable, working_directory)
+  command = [str(probe), str(args.vectors.resolve())]
+  if args.case:
+    command.append(args.case)
+  completed = subprocess.run(
+      command, check=True, capture_output=True, text=True, encoding='utf-8')
+  cxx_rows = completed.stdout.splitlines()
+  if cxx_rows != native_rows:
+    for index in range(min(len(cxx_rows), len(native_rows))):
+      if cxx_rows[index] != native_rows[index]:
+        print(f'mismatch at row {index}: C++={cxx_rows[index]!r} '
+              f'native={native_rows[index]!r}')
+        break
+    if len(cxx_rows) != len(native_rows):
+      print(f'row count mismatch: C++={len(cxx_rows)} '
+            f'native={len(native_rows)}')
+    return 1
+
+  output_digest = hashlib.sha256(
+      ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
+  if args.output:
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps({
+        'schemaVersion': 1,
+        'suite': 'window-item-layout',
+        'nativeImage': 'Ekd5.exe',
+        'nativeImageSha256': digest,
+        'cxxProbeSha256': sha256(probe),
+        'vectorCount': len(vectors),
+        'outputSha256': output_digest,
+        'functions': [
+            '0x004703F5', '0x00470431', '0x00470664', '0x004708F1'
+        ],
+    }, indent=2) + '\n', encoding='utf-8')
+  print(f'PASS: {len(vectors)} window-item-layout snapshots match')
+  print('output sha256: ' + output_digest)
+  return 0
+
+
+if __name__ == '__main__':
+  raise SystemExit(main())

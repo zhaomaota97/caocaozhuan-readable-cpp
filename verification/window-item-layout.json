@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-item-layout",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6dd0ab4d1b81de0563fb648383eb43be565e441d5c3a3f2ae555927c954126c2",
+  "vectorCount": 20,
+  "outputSha256": "b9e61e9caafb7ff448f92947adc3252898d56d34f479c4f09e273da1769437cd",
+  "functions": [
+    "0x004703F5",
+    "0x00470431",
+    "0x00470664",
+    "0x004708F1"
+  ]
+}

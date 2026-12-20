@@ -1,0 +1,200 @@
+#include <caocao/native/window_item_layout.hpp>
+
+#include <caocao/native/resource_bridge_wrappers.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+#include <cstring>
+
+namespace caocao::native {
+namespace {
+
+std::int32_t __stdcall system_is_window(void* window) noexcept {
+  return ::IsWindow(static_cast<HWND>(window));
+}
+
+std::int32_t __stdcall system_get_window_rectangle(
+    void* window, NativeLayoutRectangle* rectangle) noexcept {
+  return ::GetWindowRect(static_cast<HWND>(window),
+                         reinterpret_cast<RECT*>(rectangle));
+}
+
+std::int32_t __stdcall system_get_client_rectangle(
+    void* window, NativeLayoutRectangle* rectangle) noexcept {
+  return ::GetClientRect(static_cast<HWND>(window),
+                         reinterpret_cast<RECT*>(rectangle));
+}
+
+std::int32_t __stdcall system_set_window_position(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height,
+    std::uint32_t flags) noexcept {
+  return ::SetWindowPos(static_cast<HWND>(window),
+                        static_cast<HWND>(insert_after), x, y, width, height,
+                        flags);
+}
+
+std::uint32_t __cdecl system_query_resource(
+    std::uint32_t identifier) noexcept {
+  return resource_bridge_dependencies().query_41a284(identifier);
+}
+
+NativeLayoutSize* __fastcall system_measure_item(
+    void* receiver, void*, NativeLayoutSize* size) noexcept {
+  return measure_item_470431(receiver, nullptr, size);
+}
+
+const WindowItemLayoutDependencies kDefaultDependencies{
+    &system_is_window,
+    &system_get_window_rectangle,
+    &system_get_client_rectangle,
+    &system_set_window_position,
+    &system_query_resource,
+    &system_measure_item,
+};
+
+WindowItemLayoutDependencies dependencies = kDefaultDependencies;
+
+std::int32_t read_i32(const void* receiver, std::uintptr_t offset) noexcept {
+  std::int32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(receiver) + offset,
+              sizeof(value));
+  return value;
+}
+
+void* read_pointer(const void* receiver, std::uintptr_t offset) noexcept {
+  void* value = nullptr;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(receiver) + offset,
+              sizeof(value));
+  return value;
+}
+
+void write_i32(void* receiver, std::uintptr_t offset,
+               std::int32_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(receiver) + offset, &value,
+              sizeof(value));
+}
+
+std::int32_t subtract_i32(std::int32_t left, std::int32_t right) noexcept {
+  return static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(left) - static_cast<std::uint32_t>(right));
+}
+
+std::int32_t add_i32(std::int32_t left, std::int32_t right) noexcept {
+  return static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(left) + static_cast<std::uint32_t>(right));
+}
+
+}  // namespace
+
+WindowItemLayoutDependencies& window_item_layout_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_window_item_layout_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+void __fastcall move_item_4703f5(
+    void* receiver, void*, std::int32_t x, std::int32_t y) noexcept {
+  write_i32(receiver, 0x18U, x);
+  write_i32(receiver, 0x1cU, y);
+  (void)dependencies.set_window_position(
+      read_pointer(receiver, 0x04U), nullptr, x, y, 0, 0, 5U);
+}
+
+NativeLayoutSize* __fastcall measure_item_470431(
+    void* receiver, void*, NativeLayoutSize* size) noexcept {
+  size->width = 0;
+  size->height = 0;
+  const auto window = read_pointer(receiver, 0x04U);
+  if (dependencies.is_window(window) != 0) {
+    NativeLayoutRectangle rectangle{};
+    (void)dependencies.get_window_rectangle(window, &rectangle);
+    size->width = subtract_i32(rectangle.right, rectangle.left);
+    size->height = subtract_i32(rectangle.bottom, rectangle.top);
+  }
+  return size;
+}
+
+std::uint8_t __fastcall item_visible_470664(void* receiver, void*) noexcept {
+  const auto identifier = add_i32(read_i32(receiver, 0x10U), 3);
+  return static_cast<std::uint8_t>(dependencies.query_resource(
+      static_cast<std::uint32_t>(identifier)));
+}
+
+std::int32_t __fastcall align_item_rectangle_4708f1(
+    void* receiver, void*, std::int32_t mode,
+    NativeLayoutRectangle* target) noexcept {
+  NativeLayoutRectangle window_rectangle{};
+  NativeLayoutRectangle client_rectangle{};
+  const auto window = read_pointer(receiver, 0x04U);
+  (void)dependencies.get_window_rectangle(window, &window_rectangle);
+  (void)dependencies.get_client_rectangle(window, &client_rectangle);
+
+  const auto border_width = subtract_i32(
+      subtract_i32(window_rectangle.right, window_rectangle.left),
+      subtract_i32(client_rectangle.right, client_rectangle.left));
+  const auto border_height = subtract_i32(
+      subtract_i32(window_rectangle.bottom, window_rectangle.top),
+      subtract_i32(client_rectangle.bottom, client_rectangle.top));
+
+  NativeLayoutSize measured{};
+  const auto* const size = dependencies.measure_item(
+      static_cast<std::uint8_t*>(receiver) + 0x1cU, nullptr, &measured);
+  const auto item_width = size->width;
+  const auto item_height = size->height;
+  if (item_width == 0 || item_height == 0) return 0;
+
+  const auto available_width =
+      subtract_i32(subtract_i32(target->right, target->left), border_width);
+  const auto available_height =
+      subtract_i32(subtract_i32(target->bottom, target->top), border_height);
+  auto remainder_width = available_width % item_width;
+  auto remainder_height = available_height % item_height;
+  if (available_width / item_width == 0) {
+    remainder_width = subtract_i32(remainder_width, item_width);
+  }
+  if (available_height / item_height == 0) {
+    remainder_height = subtract_i32(remainder_height, item_height);
+  }
+
+  switch (mode) {
+    case 1:
+      target->left = add_i32(target->left, remainder_width);
+      break;
+    case 2:
+      target->right = subtract_i32(target->right, remainder_width);
+      break;
+    case 3:
+      target->top = add_i32(target->top, remainder_height);
+      break;
+    case 4:
+      target->top = add_i32(target->top, remainder_height);
+      target->left = add_i32(target->left, remainder_width);
+      break;
+    case 5:
+      target->top = add_i32(target->top, remainder_height);
+      target->right = subtract_i32(target->right, remainder_width);
+      break;
+    case 6:
+      target->bottom = subtract_i32(target->bottom, remainder_height);
+      break;
+    case 7:
+      target->left = add_i32(target->left, remainder_width);
+      target->bottom = subtract_i32(target->bottom, remainder_height);
+      break;
+    case 8:
+      target->right = subtract_i32(target->right, remainder_width);
+      target->bottom = subtract_i32(target->bottom, remainder_height);
+      break;
+    default:
+      return 0;
+  }
+  return 1;
+}
+
+}  // namespace caocao::native

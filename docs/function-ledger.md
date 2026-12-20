@@ -2,6 +2,10 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x004703F5` | Store the signed origin at receiver `0x18`/`0x1C`, then call `SetWindowPos` with no insert-after handle, zero size and flags `5` | `move_item_4703f5` | `differential-verified` |
+| `0x00470431` | Return zero dimensions for an invalid window; otherwise wrap-subtract the signed window rectangle edges, write width and height to the caller buffer and return that buffer | `measure_item_470431` | `differential-verified` |
+| `0x00470664` | Query resource `receiver[0x10] + 3` with wrapping arithmetic and return only the zero-extended low byte of the native result | `item_visible_470664` | `differential-verified` |
+| `0x004708F1` | Remove non-client borders from the target rectangle, apply signed native quotient/remainder correction against the measured item size, align modes one through eight in assembly order and reject zero dimensions or unsupported modes | `align_item_rectangle_4708f1` | `differential-verified` |
 | `0x004705D4` | Pass receiver offset `0x18`, mode one, the device context and window to native border renderer `0x0047128B` in the assembly-proven argument order | `draw_receiver_border_4705d4` | `differential-verified` |
 | `0x004705FA` | Initialize a zero point, translate it through `ClientToScreen` and the parent handle at receiver offset `0x04` via `ScreenToClient`, add receiver offsets `0x18`/`0x1C` with wrapping 32-bit arithmetic, then call styled-border renderer `0x0047158B` with mode one | `draw_parent_relative_border_4705fa` | `differential-verified` |
 | `0x0046E377` | Install vtable `0x004865E0`, recursively destroy the child at `+0x0C` through `0x0046E77E`, then call the base destructor at `0x0046279F` | `cleanup_draw_state_46e377` | `differential-verified` |
