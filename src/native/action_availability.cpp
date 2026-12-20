@@ -167,4 +167,35 @@ void __fastcall add_available_actions_43c7d6(
   }
 }
 
+void __fastcall cycle_unit_action_slots_43c975(
+    const void* unit_record, void*) noexcept {
+  auto& hooks = action_availability_dispatch_dependencies();
+  if (hooks.configuration_type(unit_record, nullptr) != 2U) return;
+
+  const auto low_availability =
+      hooks.availability(unit_record, nullptr, 0U);
+  const auto high_availability =
+      hooks.availability(unit_record, nullptr, 1U);
+  auto* const bytes =
+      const_cast<std::uint8_t*>(static_cast<const std::uint8_t*>(unit_record));
+
+  for (std::uint32_t slot = 0; slot < 6U; ++slot) {
+    const auto state = bytes[0x18U + slot];
+    if (state < 5U) {
+      if (state < 2U) {
+        bytes[0x18U + slot] = static_cast<std::uint8_t>(state + 1U);
+      } else if (state == 4U && hooks.random_below(low_availability) != 0U) {
+        hooks.update_action(&update_context, field_u32_45f670(unit_record),
+                            static_cast<std::uint8_t>(slot), 3U, 1);
+      } else if (state == 2U &&
+                 hooks.random_below(high_availability) != 0U) {
+        hooks.update_action(&update_context, field_u32_45f670(unit_record),
+                            static_cast<std::uint8_t>(slot), 3U, 1);
+      }
+    } else {
+      bytes[0x18U + slot] = static_cast<std::uint8_t>(state - 1U);
+    }
+  }
+}
+
 }  // namespace caocao::native

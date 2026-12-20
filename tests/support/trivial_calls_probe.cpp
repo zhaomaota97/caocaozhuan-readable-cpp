@@ -71,6 +71,11 @@ std::uint32_t action_availability_special_43c7d6 = 0;
 std::uint8_t action_availability_value_43c7d6 = 0;
 std::uint8_t action_availability_random_mask_43c7d6 = 0;
 std::uint32_t action_availability_random_calls_43c7d6 = 0;
+std::string action_availability_events_43c975;
+std::uint8_t action_availability_low_43c975 = 0;
+std::uint8_t action_availability_high_43c975 = 0;
+std::uint8_t action_availability_random_mask_43c975 = 0;
+std::uint32_t action_availability_random_calls_43c975 = 0;
 
 void record_action_value_event(const std::string& event) {
   action_value_events_43c548 += event;
@@ -195,6 +200,32 @@ void __cdecl capture_action_availability_update_43c7d6(
       std::string(1, 'o') + '=' + std::to_string(unit_identity) + ',' +
       std::to_string(group) +
       ',' + std::to_string(code) + ',' + std::to_string(enabled) + ';';
+}
+
+std::uint8_t __fastcall capture_action_availability_value_43c975(
+    const void*, void*, std::uint32_t branch) noexcept {
+  action_availability_events_43c975 +=
+      std::string(1, 'a') + '=' + std::to_string(branch) + ';';
+  return branch == 0U ? action_availability_low_43c975
+                      : action_availability_high_43c975;
+}
+
+std::uint8_t __cdecl capture_action_availability_random_43c975(
+    std::uint32_t threshold) noexcept {
+  action_availability_events_43c975 +=
+      std::string(1, 'r') + '=' + std::to_string(threshold) + ';';
+  const auto call = action_availability_random_calls_43c975++;
+  return static_cast<std::uint8_t>(
+      (action_availability_random_mask_43c975 >> call) & 1U);
+}
+
+void __cdecl capture_action_availability_update_43c975(
+    void*, std::uint32_t unit_identity, std::uint8_t group,
+    std::uint8_t code, std::int32_t enabled) noexcept {
+  action_availability_events_43c975 +=
+      std::string(1, 'o') + '=' + std::to_string(unit_identity) + ',' +
+      std::to_string(group) + ',' + std::to_string(code) + ',' +
+      std::to_string(enabled) + ';';
 }
 
 std::uint32_t __fastcall differential_action_score_hook_4072bd(
@@ -1823,6 +1854,32 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       caocao::native::reset_action_availability_dispatch_dependencies();
       return {address, kVoid, 0};
     }
+    case 0x0043C975: {
+      auto* const bytes = static_cast<std::uint8_t*>(self);
+      std::memcpy(bytes, &vector.argument0, sizeof(vector.argument0));
+      bytes[0x0c] = static_cast<std::uint8_t>(vector.argument2 >> 24);
+      for (std::uint32_t slot = 0; slot < 6U; ++slot) {
+        bytes[0x18U + slot] = static_cast<std::uint8_t>(
+            (vector.argument1 >> (slot * 4U)) & 0x0FU);
+      }
+
+      action_availability_events_43c975.clear();
+      action_availability_low_43c975 =
+          static_cast<std::uint8_t>(vector.argument2);
+      action_availability_high_43c975 =
+          static_cast<std::uint8_t>(vector.argument2 >> 8);
+      action_availability_random_mask_43c975 =
+          static_cast<std::uint8_t>(vector.argument2 >> 16);
+      action_availability_random_calls_43c975 = 0;
+
+      auto& hooks = caocao::native::action_availability_dispatch_dependencies();
+      hooks.availability = &capture_action_availability_value_43c975;
+      hooks.random_below = &capture_action_availability_random_43c975;
+      hooks.update_action = &capture_action_availability_update_43c975;
+      caocao::native::cycle_unit_action_slots_43c975(self, nullptr);
+      caocao::native::reset_action_availability_dispatch_dependencies();
+      return {address, kVoid, 0};
+    }
     case 0x0043B490: {
       auto* output = static_cast<std::uint16_t*>(argument_buffers[0]);
       return {address, kArgumentPointerOffset, pointer_delta(
@@ -3160,6 +3217,9 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x0043C7D6U) {
       std::cout << action_availability_events_43c7d6;
+    }
+    if (vector.address == 0x0043C975U) {
+      std::cout << action_availability_events_43c975;
     }
     std::cout << '\n';
   }

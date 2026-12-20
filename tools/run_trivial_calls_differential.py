@@ -614,6 +614,7 @@ CALL_SPECS = {
     0x0043C548: (True, 3, 12, U32),
     0x0043C738: (True, 1, 4, U8),
     0x0043C7D6: (True, 0, 0, V),
+    0x0043C975: (True, 0, 0, V),
     0x0043B490: (True, 1, 4, PTR_ARGUMENT0),
     0x0045F830: (True, 1, 4, U32),
     0x0040FC1A: (True, 1, 4, V),
@@ -1111,6 +1112,45 @@ const actionAvailabilityReplacements43C7D6 = [
 ];
 let actionAvailabilityPatchesInstalled43C7D6 = false;
 
+let actionAvailabilityEvents43C975 = '';
+const actionAvailabilityInput43C975 = {
+  low: 0,
+  high: 0,
+  randomMask: 0,
+  randomCalls: 0,
+};
+const actionAvailabilityValueCallback43C975 = new NativeCallback(
+    (_, branch) => {
+      actionAvailabilityEvents43C975 += `a=${branch};`;
+      return branch === 0 ? actionAvailabilityInput43C975.low
+                          : actionAvailabilityInput43C975.high;
+    }, 'uint', ['pointer', 'uint'], 'mscdecl');
+const actionAvailabilityRandomCallback43C975 = new NativeCallback(
+    threshold => {
+      actionAvailabilityEvents43C975 += `r=${threshold};`;
+      const call = actionAvailabilityInput43C975.randomCalls++;
+      return (actionAvailabilityInput43C975.randomMask >> call) & 1;
+    }, 'uint', ['uint'], 'mscdecl');
+const actionAvailabilityUpdateCallback43C975 = new NativeCallback(
+    (_, unit, group, code, enabled) => {
+      actionAvailabilityEvents43C975 +=
+          `o=${unit},${group},${code},${enabled};`;
+      return 0;
+    }, 'uint', ['pointer', 'uint', 'uint', 'uint', 'uint'], 'mscdecl');
+keepAlive.push(
+    actionAvailabilityValueCallback43C975,
+    actionAvailabilityRandomCallback43C975,
+    actionAvailabilityUpdateCallback43C975);
+const actionAvailabilityReplacements43C975 = [
+  [0x43C738, makeThiscallCallbackWrapper(
+      actionAvailabilityValueCallback43C975, 1)],
+  [0x47FB32, makeCdeclCallbackWrapper(
+      actionAvailabilityRandomCallback43C975, 1)],
+  [0x45AA5C, makeThiscallCallbackWrapper(
+      actionAvailabilityUpdateCallback43C975, 4)],
+];
+let actionAvailabilityPatchesInstalled43C975 = false;
+
 function installRelativeJump43C548(target, replacement) {
   const displacement = replacement.sub(target.add(5));
   const signedDisplacement = displacement.toInt32();
@@ -1323,6 +1363,14 @@ function snapshot(vector, invokeFunction = true) {
     object.add(0).writeU32(vector.argument0);
     object.add(0x0C).writeU8(vector.argument1 & 0xFF);
     object.add(0x1E).writeU8((vector.argument1 >>> 8) & 0xFF);
+  }
+  if (vector.address === 0x43C975) {
+    object.add(0).writeU32(vector.argument0);
+    object.add(0x0C).writeU8(vector.argument2 >>> 24);
+    for (let slot = 0; slot < 6; slot++) {
+      object.add(0x18 + slot).writeU8(
+          (vector.argument1 >>> (slot * 4)) & 0x0F);
+    }
   }
   if (vector.object_edit_enabled !== 0) {
     object.add(vector.object_edit_offset).writeU32(vector.object_edit_value);
@@ -1876,6 +1924,23 @@ function snapshot(vector, invokeFunction = true) {
       actionAvailabilityPatchesInstalled43C7D6 = true;
     }
   }
+  if (vector.address === 0x43C975) {
+    actionAvailabilityEvents43C975 = '';
+    actionAvailabilityInput43C975.low = vector.argument2 & 0xFF;
+    actionAvailabilityInput43C975.high =
+        (vector.argument2 >>> 8) & 0xFF;
+    actionAvailabilityInput43C975.randomMask =
+        (vector.argument2 >>> 16) & 0xFF;
+    actionAvailabilityInput43C975.randomCalls = 0;
+    if (!actionAvailabilityPatchesInstalled43C975) {
+      for (const [address, replacement] of
+           actionAvailabilityReplacements43C975) {
+        installRelativeJump43C548(
+            moduleBase.add(address - 0x400000), replacement);
+      }
+      actionAvailabilityPatchesInstalled43C975 = true;
+    }
+  }
   let exitRegistrationCounter = null;
   let exitRegistrationHook = null;
   if (vector.address === 0x4072BD) {
@@ -2294,6 +2359,7 @@ function snapshot(vector, invokeFunction = true) {
   }
   if (vector.address === 0x43C738) memory += actionAvailabilityEvents43C738;
   if (vector.address === 0x43C7D6) memory += actionAvailabilityEvents43C7D6;
+  if (vector.address === 0x43C975) memory += actionAvailabilityEvents43C975;
   const renderedValue = spec[3] === 11 ? value : hex8(value);
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
       hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +
@@ -2347,7 +2413,8 @@ setImmediate(() => {
       vectors.slice(firstActionValueIndex).some(
           vector => vector.address !== 0x43C548 &&
                     vector.address !== 0x43C738 &&
-                    vector.address !== 0x43C7D6)) {
+                    vector.address !== 0x43C7D6 &&
+                    vector.address !== 0x43C975)) {
     send({error: 'action-value vectors must be terminal'});
     return;
   }

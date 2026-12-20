@@ -1666,3 +1666,16 @@ zero and present results, all command masks, accepted and rejected probability
 rolls, availability `100`, and one- versus two-subtraction thresholds. The
 rebuilt common suite passes all 2,417 native/C++ snapshots with output SHA-256
 `d8612ba1eb5a0591a0b66c6e99fc5690dd47970ff00506b97016fcd79f245eaa`.
+
+The action-slot routine `0x0043C975` is differential-verified. After the
+configuration-type check it reads availability with branches zero and one, then
+processes the six slot bytes at unit offsets `0x18..0x1D` in ascending order.
+States zero and one increment; state two emits command three in its group only
+when the high-availability roll succeeds; state three is unchanged; state four
+uses the low-availability roll; and every state at least five decrements. Nine
+vectors cover configuration rejection, uniform states zero through four,
+accepted and rejected rolls, a mixed sequence that interleaves the high and low
+rolls, and descending wraparound states. Full-object snapshots verify every slot
+byte as well as call order. The rebuilt common suite passes all 2,426 native/C++
+snapshots with output SHA-256
+`304f995085405c1d9b0126530c7743f6c0794580f908c5d7bff5941e27862755`.

@@ -61,4 +61,11 @@ std::uint8_t __fastcall action_availability_value_43c738(
 void __fastcall add_available_actions_43c7d6(
     const void* unit_record, void* unused_edx) noexcept;
 
+// Native function 0x0043C975. Advance the six action-slot bytes at unit
+// offsets 0x18..0x1D. Slots below two advance to the next state; state four is
+// reset through the low-availability command roll, state two through the
+// high-availability roll, and states five and above decrement.
+void __fastcall cycle_unit_action_slots_43c975(
+    const void* unit_record, void* unused_edx) noexcept;
+
 }  // namespace caocao::native

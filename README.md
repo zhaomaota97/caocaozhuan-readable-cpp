@@ -66,15 +66,25 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred five of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,730
+One thousand three hundred six of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,729
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 2,417 vectors. The floating-window placement used
+post-call object buffer across 2,426 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The action-slot batch verifies `0x0043C975`. It reads both availability branches
+and advances the six unit bytes at offsets `0x18..0x1D`: states below two
+increment, state two consults high availability, state four consults low
+availability, states five and above decrement, and state three remains
+unchanged. Nine vectors cover configuration rejection, zero/one/two/four slot
+states, accepted and rejected rolls, a mixed interleaved order, and descending
+wraparound states. The common scalar suite now passes all 2,426 native/C++
+snapshots with output SHA-256
+`304f995085405c1d9b0126530c7743f6c0794580f908c5d7bff5941e27862755`.
 
 The action-dispatch batch verifies `0x0043C7D6`. It rejects units whose
 configuration type is not `2`; resolves a present special action into command
