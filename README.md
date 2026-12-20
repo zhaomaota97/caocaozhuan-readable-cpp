@@ -857,10 +857,12 @@ for the status-mask order, all five stat labels, neutral values, the disabled
 unit, the `Normal` fallback and the action-complete suffix.
 
 The action-panel refresh routine `0x00478688` is connected to
-`0x00479728` and differential-verified across ten native snapshots. The suite
+`0x00479728` and differential-verified across eleven native snapshots. The suite
 covers action-list control enablement, unit and team lookup, class and level
 text, the real status-line builder, two container reads, action-image surface
-setup and the ordered five-panel refresh sequence.
+setup and the ordered five-panel refresh sequence. The production defaults now
+resolve the real source dimensions and all five nested panel handles and expose
+the complete 53-entry class table through the `0x34` boundary.
 
 The action-equipment panel path is differential-verified across nine native
 snapshots. `0x00478615` gates refresh on control `0x521`, and `0x004658C0`

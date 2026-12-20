@@ -9,3 +9,4 @@ selected-zero-valid	0	456	123	234	345	123	0	0	0C	FA	0001	00C0	0040	Kl	selected-z
 selected-510	1FE	123	234	345	456	123	0	0	0D	FB	0010	00B0	0030	Mn	selected-510
 identity-high	1	200	234	345	456	F123	0	1	0E	fC	0100	00A0	0020	Op	identity-high
 long-name	2	123	234	345	456	0345	0	2	0F	fD	0200	0090	0010	ABCDEFGHIJKLMNOP	found-enemy-b
+class-last	1	123	234	345	456	123	0	1	34	fE	0400	0080	0008	Qr	class-last

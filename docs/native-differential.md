@@ -1936,10 +1936,10 @@ The suite passes all 12 snapshots with output SHA-256
 
 The action-panel suite verifies `0x00478688`. The native worker executes the
 real unit lookup and status-text routines while replacing only the Win32,
-container, surface and five separately tracked nested-panel boundaries. Ten
+container, surface and five separately tracked nested-panel boundaries. Eleven
 vectors compare the ordered control lookup, enable, text and visibility calls;
 the action table slot used by control `0x404`; found and absent units; all four
-team groups; the 52-entry native class table; signed level formatting; the
+team groups; the 53-entry native class table including index `0x34`; signed level formatting; the
 action-image width flow; both container reads; surface configuration; and the
 final identity-controlled `0x52B`/`0x432` branch. Run it with:
 
@@ -1951,8 +1951,8 @@ python tools\run_action_panel_refresh_differential.py `
   --output verification\native-action-panel-refresh.json
 ```
 
-The suite passes all 10 snapshots with output SHA-256
-`21d64be3bfa46c7874fc5b9a316aed07f7281c339ddc8af7707668f777b291c2`.
+The suite passes all 11 snapshots with output SHA-256
+`2a4119b4e04e5834abfe07c6a46c176cbbbd4659993270d804c62039791a0c36`.
 
 The action-equipment panel suite verifies `0x00478615`, `0x004658C0` and the
 in-chain helper `0x00409580`. It executes both real native entry points and

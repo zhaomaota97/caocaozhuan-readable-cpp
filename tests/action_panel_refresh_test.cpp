@@ -161,7 +161,8 @@ void install() {
   hooks.refresh_terrain_panel = &nested;
 }
 
-void seed(std::uint32_t selected, std::uint16_t identity) {
+void seed(std::uint32_t selected, std::uint16_t identity,
+          std::uint8_t class_index = 6U) {
   events.clear();
   set_selected_action_list_index_4b7504(selected);
   for (std::uint32_t index = 0; index < 0x200U; ++index) {
@@ -184,7 +185,7 @@ void seed(std::uint32_t selected, std::uint16_t identity) {
   record[1] = static_cast<std::uint8_t>(identity >> 8U);
   record[8] = 'N';
   record[9] = 'm';
-  record[0x2B] = 6U;
+  record[0x2B] = class_index;
   record[0x2C] = 0xFEU;
   refresh_action_panel_478688(record.data(), nullptr,
                               reinterpret_cast<void*>(0x00600000U));
@@ -214,6 +215,9 @@ int main() {
   expect(events.find("s=1015:0") != std::string::npos);
   expect(events.find("s=1323:0") != std::string::npos);
   expect(events.find("s=1074:0") != std::string::npos);
+
+  seed(0U, 0U, 52U);
+  expect(events.find("w=1016:\xB0\xD9\xD0\xD5") != std::string::npos);
 
   reset_action_panel_refresh_dependencies();
   std::cout << "O\n";

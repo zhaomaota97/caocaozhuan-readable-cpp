@@ -35,7 +35,7 @@ constexpr char kAllyText[] = "[ \xD3\xD1\xBE\xFC ]";
 constexpr char kEnemyText[] = "[ \xB5\xD0\xBE\xFC ]";
 constexpr char kEmptyText[] = "";
 
-constexpr std::array<const char*, 52> kClassNames = {
+constexpr std::array<const char*, 53> kClassNames = {
     "\xC8\xBA\xD0\xDB",             "\xD3\xA2\xD0\xDB",
     "\xB0\xD4\xCD\xF5",             "\xC7\xE1\xB2\xBD\xB1\xF8",
     "\xD6\xD8\xB2\xBD\xB1\xF8",     "\xBD\xFC\xCE\xC0\xB1\xF8",
@@ -62,6 +62,7 @@ constexpr std::array<const char*, 52> kClassNames = {
     "\xCF\xC9\xC8\xCB",             "\xEA\xA2\xD6\xD8\xB6\xD3",
     "\xC1\xB8\xB2\xDD\xB6\xD3",     "\xC4\xBE\xC8\xCB",
     "\xCD\xC1\xC5\xBC",             "\xBB\xCA\xB5\xDB",
+    "\xB0\xD9\xD0\xD5",
 };
 
 constexpr std::uint32_t kHeaderTextAddress = 0x004B7540U;
@@ -118,13 +119,14 @@ const char* __cdecl default_class_name(
                                           : kEmptyText;
 }
 
-void* __cdecl default_window_handle(std::uint32_t) noexcept {
-  return nullptr;
+void* __cdecl default_window_handle(std::uint32_t native_address) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      *reinterpret_cast<const volatile std::uint32_t*>(native_address)));
 }
 
 std::uint32_t __cdecl default_global_value(
-    std::uint32_t) noexcept {
-  return 0U;
+    std::uint32_t native_address) noexcept {
+  return *reinterpret_cast<const volatile std::uint32_t*>(native_address);
 }
 
 const std::uint8_t* __cdecl default_container_probe() noexcept {
