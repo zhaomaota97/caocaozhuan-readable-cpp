@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "tile-text-helpers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "97d1782f0f34d04611b870786c87c82c7840dbe95eaae08eed2fc067a1c9fb6c",
+  "vectorCount": 11,
+  "outputSha256": "0f749f493e3751230a5b4051d0002dc53085cc99d622a82e1f3588f550375666",
+  "functions": [
+    "0x0040F501",
+    "0x0040F9CF",
+    "0x0040FA1A"
+  ]
+}
