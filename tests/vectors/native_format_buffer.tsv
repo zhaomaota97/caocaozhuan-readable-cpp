@@ -1,0 +1,8 @@
+case	format	string0	argument1	argument2	argument3
+literal	ABC	0	0	0	0
+percent	%%	0	0	0	0
+character	%c	0	5a	0	0
+widths	%3u/%3u	0	1	2	0
+string-hex	%s:%#x:%%	1	ab	0	0
+star-width	%*d	0	4	2a	0
+signed	%d	0	ffffffff	0	0

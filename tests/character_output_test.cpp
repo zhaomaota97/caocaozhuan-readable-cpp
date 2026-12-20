@@ -1,7 +1,9 @@
 #include <caocao/native/character_output.hpp>
 
+#include <array>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <vector>
 
 namespace {
@@ -177,5 +179,17 @@ int main() {
       append_character, star_message, arguments) == 2);
   const std::vector<std::uint8_t> star_output{' ', ' ', '4', '2'};
   expect(output == star_output);
+
+  std::array<char, 64> buffer{};
+  buffer.fill(static_cast<char>(0xa5));
+  format_into_buffer_480422(buffer.data(), "%3u/%3u", 1U, 2U);
+  expect(std::strcmp(buffer.data(), "  1/  2") == 0);
+
+  buffer.fill(static_cast<char>(0xa5));
+  format_into_buffer_480422(
+      buffer.data(), "%s:%#x:%%", field_text, 0xabU);
+  expect(std::strcmp(buffer.data(), "ABC:0xab:%") == 0);
+  expect(buffer[10] == '\0');
+  expect(static_cast<unsigned char>(buffer[11]) == 0xa5U);
   return 0;
 }

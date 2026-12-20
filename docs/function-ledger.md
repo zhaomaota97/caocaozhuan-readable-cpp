@@ -325,6 +325,7 @@
 | `0x0047C5A9` | Preserve the native no-op member entry without mutating the thread object | `empty_thiscall_47c5a9` | `differential-verified` |
 | `0x00480061` | Format and truncate a string field with native width and alignment rules | `write_string_field_480061` | `differential-verified` |
 | `0x00480138` | Dispatch native `%` message formatting to numeric and string field helpers | `format_message_480138` | `differential-verified` |
+| `0x00480422` | Format C ABI dword arguments into a caller buffer through the native formatter, advance the global write cursor and append a zero byte | `format_into_buffer_480422` | `differential-verified` |
 | `0x004819E0` | Move overlapping bytes and return the destination | `move_bytes_4819e0` | `differential-verified` |
 | `0x00481720` | Invoke each non-null function pointer in the unsigned half-open callback range | `invoke_startup_callback_range_481720` | `differential-verified` |
 | `0x00481600` | Invoke the optional startup callback followed by the native initializer tables | `invoke_startup_initializers_481600` | `differential-verified` |

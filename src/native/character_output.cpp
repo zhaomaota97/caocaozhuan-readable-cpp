@@ -3,6 +3,8 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_scanning.hpp>
 
+#include <cstdarg>
+
 namespace caocao::native {
 
 std::int32_t repeat_character_47feb5(CharacterSink sink, std::int32_t count,
@@ -220,6 +222,30 @@ std::int32_t format_message_480138(CharacterSink sink, const char* format,
     }
   }
   return static_cast<std::int32_t>(emitted);
+}
+
+namespace {
+
+std::uint8_t* format_output_cursor_4bcbb8 = nullptr;
+
+void write_format_output_48040c(std::uint8_t value) noexcept {
+  *format_output_cursor_4bcbb8++ = value;
+}
+
+}  // namespace
+
+void format_into_buffer_480422(
+    char* output, const char* format, ...) noexcept {
+  format_output_cursor_4bcbb8 =
+      reinterpret_cast<std::uint8_t*>(output);
+  va_list arguments;
+  va_start(arguments, format);
+  (void)format_message_480138(
+      &write_format_output_48040c,
+      format,
+      reinterpret_cast<const std::uint32_t*>(arguments));
+  va_end(arguments);
+  *format_output_cursor_4bcbb8 = 0;
 }
 
 }  // namespace caocao::native

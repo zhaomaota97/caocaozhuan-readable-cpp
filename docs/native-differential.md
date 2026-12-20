@@ -2376,3 +2376,22 @@ python tools\run_native_action_initialization_differential.py `
 
 The suite passes all eleven snapshots with output SHA-256
 `5b04c0ee7356666aaf80a02aebf73b42d2ab44aa78c6bfd6c0e9b7cc1e51e00a`.
+
+The format-buffer suite verifies `0x00480422`. Native execution calls the
+shipped variadic function directly, so the original stack-argument pointer,
+global output cursor callback, `0x00480138` dispatcher, cursor advancement and
+trailing zero write remain in place. Seven snapshots cover literals, escaped
+percent, character, fixed width, string plus alternate hexadecimal, star width
+and signed decimal formatting. Every snapshot compares the first 64 bytes of a
+buffer prefilled with `0xA5`. Run it with:
+
+```powershell
+python tools\run_native_format_buffer_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_format_buffer_probe.exe `
+  --output verification\native-format-buffer.json
+```
+
+The suite passes all seven snapshots with output SHA-256
+`04d21cae87a36811673563a184898991aa830f2acf7a2b8a30c82f8f230b42fc`.
