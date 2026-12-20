@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand four hundred thirteen of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,622
+One thousand four hundred seventeen of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,618
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -141,6 +141,16 @@ snapshots cover both paint branches, all initialization child-handle branches,
 every notification code, notification routing rejection, all three owner-draw
 messages, activation, refresh and message-range boundaries. Output SHA-256 is
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
+
+Four adjacent action-panel runtime functions are now differential-verified:
+`0x00464FEF`, `0x00464E1F`, `0x00464F8E` and `0x00465225`. They preserve the
+native reset/free order, previous-item toggle and three-word request, first-item
+draw sequence, and captured-control validation. Machine-code comparison also
+showed that `0x00465225` obtains the current item through vtable offset `0x10`
+rather than calling `0x00464535`. Fourteen snapshots compare all state writes,
+message arguments, request fields, vtable calls, capture operations and return
+values with output SHA-256
+`27032a70398f5951f88a5df7d63e22fddaef51a1aa7762fe7d9ddee02d385ac6`.
 
 The action-area batch verifies `0x0045ADE5`. It traverses a byte-coordinate
 rectangle with X varying fastest, asks the verified occupant lookup for each

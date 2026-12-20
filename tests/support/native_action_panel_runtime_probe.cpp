@@ -1,0 +1,240 @@
+#include <caocao/native/action_panel_runtime.hpp>
+
+#include <array>
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace {
+
+struct Vector {
+  std::string name;
+  std::uint32_t function = 0;
+  std::uint32_t availability = 0;
+  std::uint32_t current_item = 0;
+  std::uint32_t capture_window = 0;
+  std::uint32_t previous_item = 0;
+  std::uint32_t array_nonnull = 0;
+  std::uint32_t item_index = 0;
+  std::array<std::uint32_t, 4> values{};
+  std::uint32_t query_result = 0;
+};
+
+Vector* current = nullptr;
+std::uint8_t* object_base = nullptr;
+std::uint8_t* array_base = nullptr;
+std::string events;
+
+std::uint32_t number(const std::string& text) {
+  return static_cast<std::uint32_t>(std::stoull(text, nullptr, 16));
+}
+
+std::string hex32(std::uint32_t value) {
+  std::ostringstream stream;
+  stream << std::hex << std::nouppercase << std::setfill('0')
+         << std::setw(8) << value;
+  return stream.str();
+}
+
+std::uint32_t pointer_value(const void* pointer) {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pointer));
+}
+
+template <typename T>
+void store(std::uint8_t* object, std::size_t offset, T value) {
+  std::memcpy(object + offset, &value, sizeof(value));
+}
+
+template <typename T>
+T load(const std::uint8_t* object, std::size_t offset) {
+  T value{};
+  std::memcpy(&value, object + offset, sizeof(value));
+  return value;
+}
+
+std::vector<Vector> load_vectors(const char* path) {
+  std::ifstream stream(path);
+  if (!stream) throw std::runtime_error("cannot open runtime vectors");
+  std::string line;
+  std::getline(stream, line);
+  std::vector<Vector> result;
+  while (std::getline(stream, line)) {
+    if (line.empty()) continue;
+    std::istringstream row(line);
+    std::vector<std::string> fields;
+    std::string field;
+    while (std::getline(row, field, static_cast<char>(9))) {
+      fields.push_back(field);
+    }
+    if (fields.size() != 13U) throw std::runtime_error("bad runtime vector");
+    Vector vector;
+    vector.name = fields[0];
+    vector.function = number(fields[1]);
+    vector.availability = number(fields[2]);
+    vector.current_item = number(fields[3]);
+    vector.capture_window = number(fields[4]);
+    vector.previous_item = number(fields[5]);
+    vector.array_nonnull = number(fields[6]);
+    vector.item_index = number(fields[7]);
+    vector.values = {number(fields[8]), number(fields[9]),
+                     number(fields[10]), number(fields[11])};
+    vector.query_result = number(fields[12]);
+    result.push_back(vector);
+  }
+  return result;
+}
+
+void __cdecl free_block(void* block) noexcept {
+  events += std::string("free:") +
+            (block == array_base ? "array/" : hex32(pointer_value(block)) + "/");
+}
+
+std::uint32_t __fastcall panel_available(void*, void*) noexcept {
+  events += "a:" + hex32(current->availability) + "/";
+  return current->availability;
+}
+
+std::uint32_t __fastcall current_item(void*, void*) noexcept {
+  events += "c:" + hex32(current->current_item) + "/";
+  return current->current_item;
+}
+
+void* __stdcall get_capture() noexcept {
+  events += "gc:" + hex32(current->capture_window) + "/";
+  return reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(current->capture_window));
+}
+
+std::int32_t __stdcall release_capture() noexcept {
+  events += "rc/";
+  return 1;
+}
+
+void* __stdcall set_capture(void* window) noexcept {
+  events += "sc:" + hex32(pointer_value(window)) + "/";
+  return window;
+}
+
+std::uint32_t virtual_10(void* object) noexcept {
+  events += std::string("v10:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(current->current_item) + "/";
+  return current->current_item;
+}
+
+std::intptr_t __stdcall send_message(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  if (message == 0x1030U) {
+    const auto* request = reinterpret_cast<const std::uint32_t*>(wparam);
+    events += "m30:" + hex32(pointer_value(window)) + ":" +
+              hex32(request[1]) + ":" + hex32(request[2]) + "/";
+  } else if (message == 0x102bU) {
+    const auto* request = reinterpret_cast<const std::uint32_t*>(lparam);
+    events += "m2b:" + hex32(pointer_value(window)) + ":" +
+              hex32(static_cast<std::uint32_t>(wparam)) + ":" +
+              hex32(request[3]) + ":" + hex32(request[4]) + "/";
+  } else if (message == 0x102cU) {
+    events += "m2c:" + hex32(pointer_value(window)) + ":" +
+              hex32(static_cast<std::uint32_t>(wparam)) + ":" +
+              hex32(static_cast<std::uint32_t>(lparam)) + ":" +
+              hex32(current->query_result) + "/";
+  }
+  return message == 0x102cU ? current->query_result : 0;
+}
+
+void virtual_30(void* object, std::uint32_t argument) noexcept {
+  events += std::string("v30:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(argument) + "/";
+}
+
+void virtual_38(void* object, std::uint32_t argument) noexcept {
+  events += std::string("v38:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(argument) + "/";
+}
+
+void virtual_40(void* object) noexcept {
+  events += std::string("v40:") +
+            (object == object_base ? "object/" : hex32(pointer_value(object)) +
+                                                   "/");
+}
+
+void install_hooks() noexcept {
+  auto& hooks = caocao::native::action_panel_runtime_dependencies();
+  hooks.free_block = &free_block;
+  hooks.send_message = &send_message;
+  hooks.panel_available = &panel_available;
+  hooks.current_item = &current_item;
+  hooks.get_capture = &get_capture;
+  hooks.release_capture = &release_capture;
+  hooks.set_capture = &set_capture;
+  hooks.virtual_10 = &virtual_10;
+  hooks.virtual_30 = &virtual_30;
+  hooks.virtual_38 = &virtual_38;
+  hooks.virtual_40 = &virtual_40;
+}
+
+std::string run(const Vector& vector) {
+  current = const_cast<Vector*>(&vector);
+  events.clear();
+  std::array<std::uint8_t, 0x60> object{};
+  std::array<std::uint32_t, 4> values = vector.values;
+  object_base = object.data();
+  array_base = reinterpret_cast<std::uint8_t*>(values.data());
+  store(object.data(), 0x0cU, static_cast<std::uint32_t>(0x1000U));
+  store(object.data(), 0x10U, static_cast<std::uint32_t>(0x2000U));
+  store(object.data(), 0x14U, static_cast<std::uint8_t>(0x55U));
+  store(object.data(), 0x18U,
+        vector.array_nonnull != 0U
+            ? pointer_value(values.data())
+            : static_cast<std::uint32_t>(0U));
+  store(object.data(), 0x1cU, vector.previous_item);
+  store(object.data(), 0x20U, static_cast<std::uint32_t>(0x99U));
+
+  std::uint32_t result = 0;
+  if (vector.function == 0x00464fefU) {
+    caocao::native::reset_action_panel_state_464fef(object.data(), nullptr);
+  } else if (vector.function == 0x00464e1fU) {
+    caocao::native::update_action_panel_item_464e1f(
+        object.data(), nullptr, static_cast<std::int32_t>(vector.item_index));
+  } else if (vector.function == 0x00464f8eU) {
+    caocao::native::select_action_panel_current_item_464f8e(
+        object.data(), nullptr);
+  } else if (vector.function == 0x00465225U) {
+    result = caocao::native::validate_action_panel_capture_465225(
+        object.data(), nullptr);
+  } else {
+    return "bad-function";
+  }
+
+  std::ostringstream output;
+  output << "name=" << vector.name << " ret=" << hex32(result)
+         << " dialog=" << hex32(load<std::uint32_t>(object.data(), 0x0cU))
+         << " control=" << hex32(load<std::uint32_t>(object.data(), 0x10U))
+         << " len=" << hex32(load<std::uint8_t>(object.data(), 0x14U))
+         << " array="
+         << (load<std::uint32_t>(object.data(), 0x18U) == 0U ? "0" : "array")
+         << " prev=" << hex32(load<std::uint32_t>(object.data(), 0x1cU))
+         << " depth=" << hex32(load<std::uint32_t>(object.data(), 0x20U))
+         << " events=" << events;
+  return output.str();
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (argc != 2) return 1;
+  install_hooks();
+  for (const auto& vector : load_vectors(argv[1])) {
+    std::cout << run(vector) << '\n';
+  }
+  return 0;
+}

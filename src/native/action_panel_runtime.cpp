@@ -1,0 +1,205 @@
+#include <caocao/native/action_panel_runtime.hpp>
+
+#include <caocao/native/wrapper_helpers.hpp>
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::size_t kDialogWindowOffset = 0x0cU;
+constexpr std::size_t kControlWindowOffset = 0x10U;
+constexpr std::size_t kArrayLengthOffset = 0x14U;
+constexpr std::size_t kArrayPointerOffset = 0x18U;
+constexpr std::size_t kPreviousItemOffset = 0x1cU;
+constexpr std::size_t kCaptureDepthOffset = 0x20U;
+
+template <typename T>
+T read_field(const void* object, std::size_t offset) noexcept {
+  T value{};
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+template <typename T>
+void write_field(void* object, std::size_t offset, T value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
+}
+
+void* field_pointer(const void* object, std::size_t offset) noexcept {
+  return reinterpret_cast<void*>(read_field<std::uintptr_t>(object, offset));
+}
+
+void __cdecl default_free_block(void* block) noexcept {
+  using Entry = void (__cdecl*)(void*) noexcept;
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00481020U))(block);
+}
+
+std::intptr_t __stdcall default_send_message(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  return ::SendMessageA(static_cast<HWND>(window), message, wparam, lparam);
+}
+
+std::uint32_t __fastcall default_panel_available(void* object, void*) noexcept {
+  using Entry = std::uint32_t (__fastcall*)(void*, void*) noexcept;
+  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463ECDU))(
+      object, nullptr);
+}
+
+std::uint32_t __fastcall default_current_item(void* object, void*) noexcept {
+  using Entry = std::uint32_t (__fastcall*)(void*, void*) noexcept;
+  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00464535U))(
+      object, nullptr);
+}
+
+void* __stdcall default_get_capture() noexcept {
+  return ::GetCapture();
+}
+
+std::int32_t __stdcall default_release_capture() noexcept {
+  return ::ReleaseCapture();
+}
+
+void* __stdcall default_set_capture(void* window) noexcept {
+  return ::SetCapture(static_cast<HWND>(window));
+}
+
+std::uint32_t default_virtual_10(void* object) noexcept {
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + 0x10U),
+              sizeof(method_address));
+  using Entry = std::uint32_t (__fastcall*)(void*, void*) noexcept;
+  return reinterpret_cast<Entry>(method_address)(object, nullptr);
+}
+
+void default_virtual_30(void* object, std::uint32_t argument) noexcept {
+  dispatch_vtable_u32_at(object, 0x30U, argument);
+}
+
+void default_virtual_38(void* object, std::uint32_t argument) noexcept {
+  dispatch_vtable_u32_at(object, 0x38U, argument);
+}
+
+void default_virtual_40(void* object) noexcept {
+  dispatch_vtable_noargs_at(object, 0x40U);
+}
+
+constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
+    &default_free_block,
+    &default_send_message,
+    &default_panel_available,
+    &default_current_item,
+    &default_get_capture,
+    &default_release_capture,
+    &default_set_capture,
+    &default_virtual_10,
+    &default_virtual_30,
+    &default_virtual_38,
+    &default_virtual_40,
+};
+
+ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
+
+}  // namespace
+
+ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_action_panel_runtime_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+void __fastcall reset_action_panel_state_464fef(void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  write_field<std::uintptr_t>(object, kDialogWindowOffset, 0U);
+  write_field<std::uintptr_t>(object, kControlWindowOffset, 0U);
+  write_field<std::uint8_t>(object, kArrayLengthOffset, 0U);
+  void* const array = field_pointer(object, kArrayPointerOffset);
+  if (array != nullptr) hooks.free_block(array);
+  write_field<std::uintptr_t>(object, kArrayPointerOffset, 0U);
+  write_field<std::uint32_t>(object, kPreviousItemOffset, 0xffffffffU);
+  write_field<std::uint32_t>(object, kCaptureDepthOffset, 0U);
+}
+
+void __fastcall update_action_panel_item_464e1f(
+    void* object, void*, std::int32_t item_index) noexcept {
+  auto& hooks = dependencies;
+  const auto previous_was_selected = static_cast<std::uint32_t>(
+      read_field<std::int32_t>(object, kPreviousItemOffset) == item_index);
+  const auto* const array = reinterpret_cast<const std::uint32_t*>(
+      field_pointer(object, kArrayPointerOffset));
+  const auto item_value = array[static_cast<std::uint32_t>(item_index)];
+
+  struct Request {
+    void* object;
+    std::uint32_t selected;
+    std::uint32_t item_value;
+  } request{object, previous_was_selected, item_value};
+
+  (void)hooks.send_message(field_pointer(object, kControlWindowOffset),
+                           0x1030U,
+                           reinterpret_cast<std::uintptr_t>(&request),
+                           0x0046cfc3);
+  write_field<std::uint32_t>(
+      object, kPreviousItemOffset,
+      previous_was_selected != 0U ? 0xffffffffU
+                                  : static_cast<std::uint32_t>(item_index));
+}
+
+void __fastcall select_action_panel_current_item_464f8e(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  if (hooks.panel_available(object, nullptr) == 0U) return;
+  const auto item = hooks.current_item(object, nullptr);
+  if (static_cast<std::int32_t>(item) < 0) return;
+
+  std::array<std::uint8_t, 0x14> request{};
+  write_field<std::uint32_t>(request.data(), 0x0cU, 0U);
+  write_field<std::uint32_t>(request.data(), 0x10U, 3U);
+  (void)hooks.send_message(field_pointer(object, kControlWindowOffset),
+                           0x102bU, static_cast<std::uintptr_t>(item),
+                           reinterpret_cast<std::uintptr_t>(request.data()));
+  hooks.virtual_30(object, 0xffffffffU);
+}
+
+std::uint32_t __fastcall validate_action_panel_capture_465225(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  void* const control = field_pointer(object, kControlWindowOffset);
+  if (hooks.get_capture() != control) return 0U;
+
+  const auto item = hooks.virtual_10(object);
+  if (static_cast<std::int32_t>(item) < 0) {
+    (void)hooks.release_capture();
+    hooks.virtual_40(object);
+    return 0U;
+  }
+
+  const auto state = hooks.send_message(
+      control, 0x102cU, static_cast<std::uintptr_t>(item), 2);
+  if (state != 2) {
+    std::array<std::uint8_t, 0x14> request{};
+    write_field<std::uint32_t>(request.data(), 0x0cU, 3U);
+    write_field<std::uint32_t>(request.data(), 0x10U, 3U);
+    (void)hooks.send_message(control, 0x102bU,
+                             static_cast<std::uintptr_t>(item),
+                             reinterpret_cast<std::uintptr_t>(request.data()));
+  }
+  return 1U;
+}
+
+}  // namespace caocao::native

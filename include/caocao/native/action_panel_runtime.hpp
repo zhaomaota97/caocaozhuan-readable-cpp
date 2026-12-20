@@ -1,0 +1,62 @@
+#pragma once
+
+#include <cstdint>
+
+namespace caocao::native {
+
+using ActionPanelRuntimeFreeEntry = void (__cdecl*)(void* block) noexcept;
+using ActionPanelRuntimeSendMessageEntry = std::intptr_t (__stdcall*)(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept;
+using ActionPanelRuntimeAvailabilityEntry =
+    std::uint32_t (__fastcall*)(void* object, void* unused_edx) noexcept;
+using ActionPanelRuntimeCurrentItemEntry =
+    std::uint32_t (__fastcall*)(void* object, void* unused_edx) noexcept;
+using ActionPanelRuntimeCaptureEntry = void* (__stdcall*)() noexcept;
+using ActionPanelRuntimeReleaseCaptureEntry = std::int32_t (__stdcall*)() noexcept;
+using ActionPanelRuntimeSetCaptureEntry =
+    void* (__stdcall*)(void* window) noexcept;
+using ActionPanelRuntimeVirtualWordEntry =
+    void (*)(void* object, std::uint32_t argument) noexcept;
+using ActionPanelRuntimeVirtualNoArgsEntry =
+    void (*)(void* object) noexcept;
+using ActionPanelRuntimeVirtualReturnEntry =
+    std::uint32_t (*)(void* object) noexcept;
+
+struct ActionPanelRuntimeDependencies {
+  ActionPanelRuntimeFreeEntry free_block;
+  ActionPanelRuntimeSendMessageEntry send_message;
+  ActionPanelRuntimeAvailabilityEntry panel_available;
+  ActionPanelRuntimeCurrentItemEntry current_item;
+  ActionPanelRuntimeCaptureEntry get_capture;
+  ActionPanelRuntimeReleaseCaptureEntry release_capture;
+  ActionPanelRuntimeSetCaptureEntry set_capture;
+  ActionPanelRuntimeVirtualReturnEntry virtual_10;
+  ActionPanelRuntimeVirtualWordEntry virtual_30;
+  ActionPanelRuntimeVirtualWordEntry virtual_38;
+  ActionPanelRuntimeVirtualNoArgsEntry virtual_40;
+};
+
+ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
+void reset_action_panel_runtime_dependencies() noexcept;
+
+// Native function 0x00464FEF. Clear the dialog and control handles, byte 0x14,
+// the item array and capture-related state, releasing the array first when set.
+void __fastcall reset_action_panel_state_464fef(void* object, void*) noexcept;
+
+// Native function 0x00464E1F. Toggle the selected item, publish the item object
+// through message 0x1030, then store the item or -1 as the previous selection.
+void __fastcall update_action_panel_item_464e1f(
+    void* object, void*, std::int32_t item_index) noexcept;
+
+// Native function 0x00464F8E. If the panel is available and has an item, send
+// the draw request and forward the terminal selection value 0xFFFFFFFF.
+void __fastcall select_action_panel_current_item_464f8e(
+    void* object, void*) noexcept;
+
+// Native function 0x00465225. Validate a captured action control and redraw its
+// current item when the native query result is not the selected state.
+std::uint32_t __fastcall validate_action_panel_capture_465225(
+    void* object, void*) noexcept;
+
+}  // namespace caocao::native

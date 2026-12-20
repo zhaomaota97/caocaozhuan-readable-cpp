@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+import threading
+from pathlib import Path
+
+import frida
+import pefile
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "native_action_panel_runtime.tsv"
+REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
+
+
+def sha256(path):
+  return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_reference_digest():
+  data = json.loads(REFERENCE_MODULES.read_text(encoding="utf-8"))
+  for module in data["modules"]:
+    if module["file"] == "Ekd5.exe":
+      return module["sha256"]
+  raise RuntimeError("Ekd5.exe is absent from the reference manifest")
+
+
+def load_vectors(path):
+  with Path(path).open(newline="", encoding="utf-8") as stream:
+    rows = list(csv.DictReader(stream, delimiter="\t"))
+  if not rows:
+    raise ValueError("action-panel runtime vector file is empty")
+  fields = [
+      "function", "availability", "current_item", "capture_window",
+      "previous_item", "array_nonnull", "item_index", "value0", "value1",
+      "value2", "value3", "query_result",
+  ]
+  return [{"name": row["case"], **{
+      field: int(row[field], 16) for field in fields
+  }} for row in rows]
+
+
+def find_import_iat(executable, imported_name):
+  image = pefile.PE(str(executable), fast_load=True)
+  image.parse_data_directories(
+      directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
+  for module in image.DIRECTORY_ENTRY_IMPORT:
+    for imported in module.imports:
+      if imported.name == imported_name.encode("ascii"):
+        return imported.address - image.OPTIONAL_HEADER.ImageBase
+  raise RuntimeError(imported_name + " import is absent")
+
+
+FRIDA_SOURCE = r"""
+const vectors = __VECTORS__;
+const iat = __IAT__;
+const keepAlive = [];
+const moduleBase = Process.getModuleByName("Ekd5.exe").base;
+let current = null;
+let events = "";
+let objectBase = null;
+let arrayBase = null;
+
+function address(rva) { return moduleBase.add(rva - 0x400000); }
+function hex32(value) {
+  return (value >>> 0).toString(16).padStart(8, "0");
+}
+function objectLabel(pointer) {
+  return pointer.equals(objectBase) ? "object" : hex32(pointer.toUInt32());
+}
+function replaceIat(name, replacement) {
+  const slot = moduleBase.add(iat[name]);
+  Memory.protect(slot, Process.pointerSize, "rw-");
+  slot.writePointer(replacement);
+}
+function event(value) { events += value; }
+
+const freeBlock = new NativeCallback(block => {
+  event("free:" + (block.equals(arrayBase) ? "array" :
+      hex32(block.toUInt32())) + "/");
+}, "void", ["pointer"], "mscdecl");
+
+const panelAvailable = new NativeCallback(object => {
+  event("a:" + hex32(current.availability) + "/");
+  return current.availability >>> 0;
+}, "uint", ["pointer"], "thiscall");
+
+const currentItem = new NativeCallback(object => {
+  event("c:" + hex32(current.current_item) + "/");
+  return current.current_item >>> 0;
+}, "uint", ["pointer"], "thiscall");
+
+const getCapture = new NativeCallback(() => {
+  event("gc:" + hex32(current.capture_window) + "/");
+  return ptr(current.capture_window);
+}, "pointer", [], "stdcall");
+
+const releaseCapture = new NativeCallback(() => {
+  event("rc/");
+  return 1;
+}, "int", [], "stdcall");
+
+const setCapture = new NativeCallback(window => {
+  event("sc:" + hex32(window.toUInt32()) + "/");
+  return window;
+}, "pointer", ["pointer"], "stdcall");
+
+const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
+  if (message === 0x1030) {
+    event("m30:" + hex32(window.toUInt32()) + ":" +
+          hex32(wparam.add(4).readU32()) + ":" +
+          hex32(wparam.add(8).readU32()) + "/");
+  } else if (message === 0x102b) {
+    event("m2b:" + hex32(window.toUInt32()) + ":" +
+          hex32(wparam.toUInt32()) + ":" +
+          hex32(lparam.add(12).readU32()) + ":" +
+          hex32(lparam.add(16).readU32()) + "/");
+  } else if (message === 0x102c) {
+    event("m2c:" + hex32(window.toUInt32()) + ":" +
+          hex32(wparam.toUInt32()) + ":" + hex32(lparam.toUInt32()) + ":" +
+          hex32(current.query_result) + "/");
+  }
+  return message === 0x102c ? current.query_result | 0 : 0;
+}, "int", ["pointer", "uint", "pointer", "pointer"], "stdcall");
+
+const virtual30 = new NativeCallback((object, argument) => {
+  event("v30:" + objectLabel(object) + ":" + hex32(argument) + "/");
+}, "void", ["pointer", "uint"], "thiscall");
+
+const virtual10 = new NativeCallback(object => {
+  event("v10:" + objectLabel(object) + ":" +
+        hex32(current.current_item) + "/");
+  return current.current_item >>> 0;
+}, "uint", ["pointer"], "thiscall");
+
+const virtual38 = new NativeCallback((object, argument) => {
+  event("v38:" + objectLabel(object) + ":" + hex32(argument) + "/");
+}, "void", ["pointer", "uint"], "thiscall");
+
+const virtual40 = new NativeCallback(object => {
+  event("v40:" + objectLabel(object) + "/");
+}, "void", ["pointer"], "thiscall");
+
+keepAlive.push(freeBlock, panelAvailable, currentItem, getCapture,
+               releaseCapture, setCapture, sendMessage, virtual10, virtual30,
+               virtual38, virtual40);
+
+Interceptor.replace(address(0x00481020), freeBlock);
+Interceptor.replace(address(0x00463ecd), panelAvailable);
+Interceptor.replace(address(0x00464535), currentItem);
+replaceIat("SendMessageA", sendMessage);
+replaceIat("GetCapture", getCapture);
+replaceIat("ReleaseCapture", releaseCapture);
+replaceIat("SetCapture", setCapture);
+
+const resetState = new NativeFunction(
+    address(0x00464fef), "void", ["pointer"], "thiscall");
+const updateItem = new NativeFunction(
+    address(0x00464e1f), "void", ["pointer", "int"], "thiscall");
+const selectCurrent = new NativeFunction(
+    address(0x00464f8e), "void", ["pointer"], "thiscall");
+const validateCapture = new NativeFunction(
+    address(0x00465225), "uint", ["pointer"], "thiscall");
+keepAlive.push(resetState, updateItem, selectCurrent, validateCapture);
+
+const rows = vectors.map(vector => {
+  current = vector;
+  events = "";
+  const object = Memory.alloc(0x60);
+  object.writeByteArray(new Array(0x60).fill(0));
+  const values = Memory.alloc(16);
+  values.writeU32(vector.value0);
+  values.add(4).writeU32(vector.value1);
+  values.add(8).writeU32(vector.value2);
+  values.add(12).writeU32(vector.value3);
+  objectBase = object;
+  arrayBase = values;
+  object.add(0x0c).writeU32(0x1000);
+  object.add(0x10).writeU32(0x2000);
+  object.add(0x14).writeU8(0x55);
+  object.add(0x18).writePointer(vector.array_nonnull ? values : ptr(0));
+  object.add(0x1c).writeU32(vector.previous_item);
+  object.add(0x20).writeU32(0x99);
+
+  const vtable = Memory.alloc(0x48);
+  vtable.writeByteArray(new Array(0x48).fill(0));
+  vtable.add(0x10).writePointer(virtual10);
+  vtable.add(0x30).writePointer(virtual30);
+  vtable.add(0x38).writePointer(virtual38);
+  vtable.add(0x40).writePointer(virtual40);
+  object.writePointer(vtable);
+
+  let result = 0;
+  try {
+    if (vector.function === 0x00464fef) {
+      resetState(object);
+    } else if (vector.function === 0x00464e1f) {
+      updateItem(object, vector.item_index | 0);
+    } else if (vector.function === 0x00464f8e) {
+      selectCurrent(object);
+    } else if (vector.function === 0x00465225) {
+      result = validateCapture(object);
+    } else {
+      throw new Error("unknown runtime function");
+    }
+  } catch (error) {
+    throw new Error(vector.name + ": events=" + events + " stack=" +
+                    error.stack);
+  }
+
+  return "name=" + vector.name + " ret=" + hex32(result) +
+      " dialog=" + hex32(object.add(0x0c).readU32()) +
+      " control=" + hex32(object.add(0x10).readU32()) +
+      " len=" + hex32(object.add(0x14).readU8()) +
+      " array=" + (object.add(0x18).readPointer().isNull() ? "0" : "array") +
+      " prev=" + hex32(object.add(0x1c).readU32()) +
+      " depth=" + hex32(object.add(0x20).readU32()) +
+      " events=" + events;
+});
+
+send({done: true, rows: rows});
+"""
+
+
+def run_native(vectors, executable, working_directory):
+  finished = threading.Event()
+  result_rows = []
+  errors = []
+
+  def on_message(message, _data):
+    if message.get("type") == "error":
+      errors.append(message.get("stack") or
+                    message.get("description", "native worker failed"))
+      finished.set()
+    elif message.get("type") == "send":
+      payload = message.get("payload", {})
+      if payload.get("done"):
+        result_rows.extend(payload.get("rows", []))
+      else:
+        errors.append(str(payload))
+      finished.set()
+
+  iat = {
+      name: find_import_iat(executable, name)
+      for name in ("SendMessageA", "GetCapture", "ReleaseCapture", "SetCapture")
+  }
+  source = (FRIDA_SOURCE
+            .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
+            .replace("__IAT__", json.dumps(iat, separators=(",", ":"))))
+  device = frida.get_local_device()
+  pid = device.spawn([str(executable)], cwd=str(working_directory),
+                     stdio="pipe")
+  session = None
+  try:
+    session = device.attach(pid)
+    script = session.create_script(source)
+    script.on("message", on_message)
+    script.load()
+    if not finished.wait(30):
+      raise RuntimeError("action-panel runtime worker produced no snapshot")
+    if errors:
+      raise RuntimeError(errors[0])
+    return result_rows
+  finally:
+    if session is not None:
+      session.detach()
+    try:
+      device.kill(pid)
+    except frida.ProcessNotFoundError:
+      pass
+
+
+def main():
+  parser = argparse.ArgumentParser()
+  parser.add_argument("--exe", type=Path, required=True)
+  parser.add_argument("--working-directory", type=Path)
+  parser.add_argument("--cxx-probe", type=Path, required=True)
+  parser.add_argument("--vectors", type=Path, default=DEFAULT_VECTORS)
+  parser.add_argument("--output", type=Path)
+  args = parser.parse_args()
+
+  executable = args.exe.resolve()
+  working_directory = (args.working_directory or executable.parent).resolve()
+  probe = args.cxx_probe.resolve()
+  vector_path = args.vectors.resolve()
+  vectors = load_vectors(vector_path)
+  digest = sha256(executable)
+  if digest != load_reference_digest():
+    raise ValueError("Ekd5.exe digest does not match the reference manifest")
+
+  native_rows = run_native(vectors, executable, working_directory)
+  completed = subprocess.run(
+      [str(probe), str(vector_path)], check=True, capture_output=True,
+      text=True, encoding="utf-8")
+  cxx_rows = completed.stdout.splitlines()
+  if cxx_rows != native_rows:
+    for index, (actual, expected) in enumerate(zip(cxx_rows, native_rows)):
+      if actual != expected:
+        print("mismatch at vector " + str(index))
+        print("C++:    " + actual)
+        print("native: " + expected)
+        break
+    if len(cxx_rows) != len(native_rows):
+      print("row count mismatch: C++=" + str(len(cxx_rows)) +
+            " native=" + str(len(native_rows)))
+    return 1
+
+  output_digest = hashlib.sha256(
+      ("\n".join(cxx_rows) + "\n").encode("utf-8")).hexdigest()
+  report = {
+      "schemaVersion": 1,
+      "suite": "native-action-panel-runtime",
+      "nativeImage": "Ekd5.exe",
+      "nativeImageSha256": digest,
+      "cxxProbeSha256": sha256(probe),
+      "totalVectorCount": len(vectors),
+      "comparableVectorCount": len(vectors),
+      "outputSha256": output_digest,
+      "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225"],
+  }
+  if args.output:
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2) + "\n",
+                           encoding="utf-8")
+  print("PASS: " + str(len(vectors)) + " action-panel runtime snapshots match")
+  print("output sha256: " + output_digest)
+  return 0
+
+
+if __name__ == "__main__":
+  raise SystemExit(main())

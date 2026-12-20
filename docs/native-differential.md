@@ -2479,3 +2479,25 @@ python tools\run_native_action_panel_message_differential.py `
 
 The suite passes all 23 snapshots with output SHA-256
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
+
+The action-panel-runtime suite verifies four adjacent functions as a batch.
+`0x00464FEF` covers ordered reset and conditional array release;
+`0x00464E1F` covers previous-item toggling and the exact three-word `0x1030`
+request; `0x00464F8E` covers availability/current-item gates, the draw request
+and terminal vtable `+0x30` call; `0x00465225` covers capture ownership,
+negative-item cleanup and conditional redraw. Disassembly corrected a Ghidra
+ambiguity: the captured-control function reads the current item through vtable
+`+0x10`, not by calling `0x00464535`. Fourteen snapshots compare every state
+write, message field, vtable call, capture operation and return value. Run it
+with:
+
+```powershell
+python tools\run_native_action_panel_runtime_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_action_panel_runtime_probe.exe `
+  --output verification\native-action-panel-runtime.json
+```
+
+The suite passes all 14 snapshots with output SHA-256
+`27032a70398f5951f88a5df7d63e22fddaef51a1aa7762fe7d9ddee02d385ac6`.

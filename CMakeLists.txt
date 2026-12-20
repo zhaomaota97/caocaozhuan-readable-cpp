@@ -16,6 +16,7 @@ add_library(caocao_core
   src/native/action_commands.cpp
   src/native/action_list.cpp
   src/native/action_panel_message.cpp
+  src/native/action_panel_runtime.cpp
   src/native/action_dialog_lifecycle.cpp
   src/native/action_window_exit.cpp
   src/native/dialog_value_sync.cpp
@@ -312,6 +313,10 @@ if(BUILD_TESTING)
   add_executable(native_action_panel_message_probe
     tests/support/native_action_panel_message_probe.cpp)
   target_link_libraries(native_action_panel_message_probe PRIVATE caocao_core)
+
+  add_executable(native_action_panel_runtime_probe
+    tests/support/native_action_panel_runtime_probe.cpp)
+  target_link_libraries(native_action_panel_runtime_probe PRIVATE caocao_core)
 
   add_executable(character_glyph_probe
     tests/support/character_glyph_probe.cpp)
