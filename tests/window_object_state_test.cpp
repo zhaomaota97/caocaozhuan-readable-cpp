@@ -64,6 +64,27 @@ int main() {
     if (height == vectors.end() || !has(run(*height), "ret=10203040")) {
       return 21;
     }
+
+    const auto draw_frame = find("draw-frame");
+    if (draw_frame == vectors.end() || !has(run(*draw_frame),
+        "select=00000009;fill=0000000a:00000014:0000001e:00000028:"
+        "00000000:00000012;select=00000000;")) {
+      return 22;
+    }
+
+    const auto capture_inside = find("capture-inside");
+    if (capture_inside == vectors.end() || !has(run(*capture_inside),
+        "capture=dddddddd;")) {
+      return 23;
+    }
+
+    for (const char* name : {"capture-left-out", "capture-right-out",
+                             "capture-top-out", "capture-bottom-out"}) {
+      const auto outside = find(name);
+      if (outside == vectors.end() || has(run(*outside), "capture=")) {
+        return 24;
+      }
+    }
   } catch (const std::exception&) {
     return 40;
   }

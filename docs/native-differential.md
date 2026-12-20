@@ -2680,15 +2680,16 @@ The suite passes all eight snapshots with output SHA-256
 
 The window-object-state suite verifies `0x00460B9E`, `0x00460D59`,
 `0x00461C20`, `0x00461C40`, `0x00461C70`, `0x00461C90`, `0x00455F7C` and
-`0x00455FA3`. The first three are newly registered by this suite; the remaining
-five are already-verified dependencies retained as regression snapshots. Native
-execution keeps the fixed `0x004B5FF0` window handle,
+`0x00455FA3`, `0x00460C6C` and `0x00460CB1`. Five are newly registered by this
+suite; the other five are already-verified dependencies retained as regression
+snapshots. Native execution keeps the fixed `0x004B5FF0` window handle,
 the repeated `0x004B3D08 + 0x50C` condition reads, packed dimensions at
 `+0x508`, the `0x004B4250` six-pixel extents and signed division semantics.
-Eleven snapshots cover both hide-marker branches, normal and one-cell maps,
+Seventeen snapshots cover both hide-marker branches, normal and one-cell maps,
 negative derived extents, full distance initialization, flag reset, both
-condition offsets and both geometry getters. Object bytes and every observable
-Win32 callback are compared exactly. Run it with:
+condition offsets, both geometry getters, the frame draw sequence, the capture
+success path and all four inclusive-boundary failures. Object bytes and every
+observable Win32 callback are compared exactly. Run it with:
 
 ```powershell
 python tools\run_window_object_state_differential.py `
@@ -2698,5 +2699,5 @@ python tools\run_window_object_state_differential.py `
   --output verification\window-object-state.json
 ```
 
-The suite passes all eleven snapshots with output SHA-256
-`66200902498d04dbce7f7529bd5e7b9975c4d4ff7e6c6d9698c25715a7cebfbe`.
+The suite passes all seventeen snapshots with output SHA-256
+`f396569e30234126594e16b2f0be38aae4257853575d3c97cc8e24250607c4f5`.

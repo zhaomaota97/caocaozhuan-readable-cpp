@@ -31,6 +31,12 @@ struct Vector {
   std::uint32_t rect_bottom;
   std::uint32_t main_window;
   std::uint32_t show_result;
+  std::uint32_t packed_point;
+  std::uint32_t frame_x;
+  std::uint32_t frame_y;
+  std::uint32_t frame_width;
+  std::uint32_t frame_height;
+  std::uint32_t capture_result;
 };
 
 struct Context {
@@ -100,6 +106,32 @@ inline std::uint8_t* __fastcall global_object(std::uint32_t address) noexcept {
   return nullptr;
 }
 
+inline void __cdecl select_surface(std::int32_t surface_index) noexcept {
+  auto& current = context();
+  current.trace += "select=" + hex32(static_cast<std::uint32_t>(surface_index)) +
+      ';';
+}
+
+inline void __cdecl fill_rectangle(
+    std::int32_t left, std::int32_t top, std::int32_t width,
+    std::int32_t height, std::int32_t mode,
+    std::uint32_t color) noexcept {
+  auto& current = context();
+  current.trace += "fill=" + hex32(static_cast<std::uint32_t>(left)) + ':' +
+      hex32(static_cast<std::uint32_t>(top)) + ':' +
+      hex32(static_cast<std::uint32_t>(width)) + ':' +
+      hex32(static_cast<std::uint32_t>(height)) + ':' +
+      hex32(static_cast<std::uint32_t>(mode)) + ':' + hex32(color) + ';';
+}
+
+inline void* __stdcall set_capture(void* window) noexcept {
+  auto& current = context();
+  current.trace += "capture=" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      current.vector->capture_result));
+}
+
 inline std::vector<Vector> load_vectors(const char* path) {
   std::ifstream stream(path);
   if (!stream) throw std::runtime_error("failed to open object state vectors");
@@ -111,7 +143,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() != 14U) {
+    if (fields.size() != 20U) {
       throw std::runtime_error("malformed object state vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -132,6 +164,12 @@ inline std::vector<Vector> load_vectors(const char* path) {
     vector.rect_bottom = number(11);
     vector.main_window = number(12);
     vector.show_result = number(13);
+    vector.packed_point = number(14);
+    vector.frame_x = number(15);
+    vector.frame_y = number(16);
+    vector.frame_width = number(17);
+    vector.frame_height = number(18);
+    vector.capture_result = number(19);
     vectors.push_back(vector);
   }
   return vectors;
@@ -150,10 +188,10 @@ inline std::string run(const Vector& vector) {
   store(current.object.data(), 0x08, vector.object_marker);
   store(current.object.data(), 0x34, vector.map_width);
   store(current.object.data(), 0x38, vector.map_height);
-  store(current.condition.data(), 0x00, vector.rect_left);
-  store(current.condition.data(), 0x04, vector.rect_top);
-  store(current.condition.data(), 0x08, vector.rect_right);
-  store(current.condition.data(), 0x0c, vector.rect_bottom);
+  store(current.condition.data(), 0x50c, vector.rect_left);
+  store(current.condition.data(), 0x510, vector.rect_top);
+  store(current.condition.data(), 0x514, vector.rect_right);
+  store(current.condition.data(), 0x518, vector.rect_bottom);
   current.condition[0x508] = static_cast<std::uint8_t>(vector.packed_column);
   current.condition[0x509] = static_cast<std::uint8_t>(vector.packed_row);
   store(current.geometry.data(), 0x34, vector.map_width);
@@ -163,6 +201,15 @@ inline std::string run(const Vector& vector) {
       &show_window,
       &global_object,
       static_cast<std::uintptr_t>(vector.main_window),
+  };
+  caocao::native::window_object_control_dependencies() = {
+      &select_surface,
+      &fill_rectangle,
+      &set_capture,
+      static_cast<std::int32_t>(vector.frame_x),
+      static_cast<std::int32_t>(vector.frame_y),
+      static_cast<std::int32_t>(vector.frame_width),
+      static_cast<std::int32_t>(vector.frame_height),
   };
 
   std::uint32_t result = 0;
@@ -189,6 +236,17 @@ inline std::string run(const Vector& vector) {
       pointer_result = pointer == current.object.data() ? "self" : "other";
       break;
     }
+    case 0x00460c6cU:
+      caocao::native::draw_window_object_frame_460c6c(
+          current.object.data(), nullptr);
+      break;
+    case 0x00460cb1U:
+      caocao::native::capture_window_object_at_point_460cb1(
+          current.object.data(), nullptr,
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+              vector.main_window)),
+          vector.packed_point);
+      break;
     case 0x00461c70U: {
       const auto pointer = caocao::native::pointer_offset_461c70(
           current.condition.data());
@@ -214,6 +272,7 @@ inline std::string run(const Vector& vector) {
   }
 
   caocao::native::reset_window_object_state_dependencies();
+  caocao::native::reset_window_object_control_dependencies();
   std::string output = "name=" + vector.name + " ret=";
   if (!pointer_result.empty()) {
     output += pointer_result;

@@ -1474,3 +1474,5 @@ address	state	source	behaviour
 0x00460B9E	differential-verified	src/native/window_object_state.cpp	Hide the fixed main window through the imported ShowWindow boundary and set the object's +0x08 marker only when it is zero
 0x00460D59	differential-verified	src/native/window_object_state.cpp	Clear transient coordinates, reload eight condition dwords from the repeated +0x50C accessor, recompute the rectangle deltas, read packed map dimensions from +0x508 and derive six-pixel extents with signed division
 0x00461C20	differential-verified	src/native/window_object_state.cpp	Set the object dword at +0x04 to one, reset its distance fields and return the original object
+0x00460C6C	differential-verified	src/native/window_object_state.cpp	Select surface nine, fill the fixed 0x00486870 frame in mode zero with color 0x12 and restore surface zero in native call order
+0x00460CB1	differential-verified	src/native/window_object_state.cpp	Reset the object distance state, split the packed point into low and high words and set capture plus the stored point only when both signed coordinates lie inclusively inside the native rectangle

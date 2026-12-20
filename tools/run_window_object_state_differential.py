@@ -17,6 +17,7 @@ REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
 FRIDA_SOURCE = r'''
 const vectors = __VECTORS__;
 const showWindowIat = __SHOW_WINDOW_IAT__;
+const setCaptureIat = __SET_CAPTURE_IAT__;
 const keepAlive = [];
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 let current = null;
@@ -87,6 +88,28 @@ const showSlot = moduleBase.add(showWindowIat);
 Memory.protect(showSlot, Process.pointerSize, 'rw-');
 showSlot.writePointer(showWindow);
 
+const captureWindow = new NativeCallback((window) => {
+  trace += 'capture=' + hex32(window.toUInt32()) + ';';
+  return ptr(current.capture_result >>> 0);
+}, 'pointer', ['pointer'], 'stdcall');
+keepAlive.push(captureWindow);
+const captureSlot = moduleBase.add(setCaptureIat);
+Memory.protect(captureSlot, Process.pointerSize, 'rw-');
+captureSlot.writePointer(captureWindow);
+
+const selectSurface = new NativeCallback((surfaceIndex) => {
+  trace += 'select=' + hex32(surfaceIndex >>> 0) + ';';
+}, 'void', ['int'], 'mscdecl');
+const fillRectangle = new NativeCallback(
+    (left, top, width, height, mode, color) => {
+      trace += 'fill=' + hex32(left >>> 0) + ':' + hex32(top >>> 0) + ':' +
+          hex32(width >>> 0) + ':' + hex32(height >>> 0) + ':' +
+          hex32(mode >>> 0) + ':' + hex32(color >>> 0) + ';';
+    }, 'void', ['int', 'int', 'int', 'int', 'int', 'uint'], 'mscdecl');
+keepAlive.push(selectSurface, fillRectangle);
+Interceptor.replace(address(0x47cae3), selectSurface);
+Interceptor.replace(address(0x41e6a3), fillRectangle);
+
 const hide = new NativeFunction(address(0x460b9e), 'void', ['pointer'],
                                 'thiscall');
 const resetDistance = new NativeFunction(address(0x460d59), 'void',
@@ -103,8 +126,13 @@ const word34 = new NativeFunction(address(0x455f7c), 'uint', ['pointer'],
                                   'thiscall');
 const word38 = new NativeFunction(address(0x455fa3), 'uint', ['pointer'],
                                   'thiscall');
+const drawFrame = new NativeFunction(address(0x460c6c), 'void', ['pointer'],
+                                     'thiscall');
+const captureAtPoint = new NativeFunction(
+    address(0x460cb1), 'void', ['pointer', 'pointer', 'uint'], 'thiscall');
 keepAlive.push(hide, resetDistance, initializeDistance, resetFlags,
-               condition508, condition50c, word34, word38);
+               condition508, condition50c, word34, word38, drawFrame,
+               captureAtPoint);
 
 function snapshot(vector) {
   current = vector;
@@ -124,15 +152,19 @@ function snapshot(vector) {
   object.add(0x08).writeU32(vector.object_marker >>> 0);
   object.add(0x34).writeU32(vector.map_width >>> 0);
   object.add(0x38).writeU32(vector.map_height >>> 0);
-  condition.add(0x00).writeU32(vector.rect_left >>> 0);
-  condition.add(0x04).writeU32(vector.rect_top >>> 0);
-  condition.add(0x08).writeU32(vector.rect_right >>> 0);
-  condition.add(0x0c).writeU32(vector.rect_bottom >>> 0);
+  condition.add(0x50c).writeU32(vector.rect_left >>> 0);
+  condition.add(0x510).writeU32(vector.rect_top >>> 0);
+  condition.add(0x514).writeU32(vector.rect_right >>> 0);
+  condition.add(0x518).writeU32(vector.rect_bottom >>> 0);
   condition.add(0x508).writeU8(vector.packed_column & 0xff);
   condition.add(0x509).writeU8(vector.packed_row & 0xff);
   geometry.add(0x34).writeU32(vector.map_width >>> 0);
   geometry.add(0x38).writeU32(vector.map_height >>> 0);
   address(0x4b5ff0).writePointer(ptr(vector.main_window >>> 0));
+  address(0x486870).writeU32(vector.frame_x >>> 0);
+  address(0x486874).writeU32(vector.frame_y >>> 0);
+  address(0x486878).writeU32(vector.frame_width >>> 0);
+  address(0x48687c).writeU32(vector.frame_height >>> 0);
 
   let result = 0;
   let pointerResult = '';
@@ -146,6 +178,11 @@ function snapshot(vector) {
   } else if (vector.operation === 0x461c40) {
     const returned = resetFlags(object);
     pointerResult = returned.equals(object) ? 'self' : hex32(returned.toUInt32());
+  } else if (vector.operation === 0x460c6c) {
+    drawFrame(object);
+  } else if (vector.operation === 0x460cb1) {
+    captureAtPoint(object, ptr(vector.main_window >>> 0),
+                   vector.packed_point >>> 0);
   } else if (vector.operation === 0x461c70) {
     const returned = condition508(0x4b3d08);
     pointerResult = returned.equals(address(0x4b3d08).add(0x508)) ?
@@ -175,7 +212,9 @@ try {
 
 FIELDS = ('operation', 'object_seed', 'object_marker', 'packed_column',
           'packed_row', 'map_width', 'map_height', 'rect_left', 'rect_top',
-          'rect_right', 'rect_bottom', 'main_window', 'show_result')
+          'rect_right', 'rect_bottom', 'main_window', 'show_result',
+          'packed_point', 'frame_x', 'frame_y', 'frame_width',
+          'frame_height', 'capture_result')
 
 
 def sha256(path):
@@ -230,7 +269,9 @@ def run_native(vectors, executable, working_directory):
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
             .replace('__SHOW_WINDOW_IAT__', str(
-                find_import_iat(executable, 'ShowWindow'))))
+                find_import_iat(executable, 'ShowWindow')))
+            .replace('__SET_CAPTURE_IAT__', str(
+                find_import_iat(executable, 'SetCapture'))))
   device = frida.get_local_device()
   pid = device.spawn([str(executable)], cwd=str(working_directory),
                      stdio='pipe')
@@ -299,7 +340,8 @@ def main():
         'outputSha256': output_digest,
         'functions': ['0x00460B9E', '0x00460D59', '0x00461C20',
                       '0x00461C40', '0x00461C70', '0x00461C90',
-                      '0x00455F7C', '0x00455FA3'],
+                      '0x00455F7C', '0x00455FA3', '0x00460C6C',
+                      '0x00460CB1'],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window object state snapshots match')
   print('output sha256: ' + output_digest)
