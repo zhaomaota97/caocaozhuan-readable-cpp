@@ -3519,3 +3519,22 @@ python tools\run_dialog_owner_chain_differential.py `
 
 The suite passes all ten snapshots with output SHA-256
 `222aeeea7a6e689a551a4c266731be0b8e24cc1101ad96452f1e1892886478ac`.
+
+The styled-text renderer `0x0046146F` executes through its shipped address with
+sixteen vectors. The suite replaces only its Win32, formatter, image-resolution
+and surface boundaries and compares the filled rectangle, ordered dependency
+trace, two texture draws, all three `DrawTextA` rectangles and colours, font
+creation, clipping restoration and surface-destruction marker. Vectors cover
+modes one through nine, explicit and null text, zero and negative proportions,
+zero split targets, maximum mode-five text and generic render-block fallback:
+
+```powershell
+python tools\run_styled_text_renderer_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\styled_text_renderer_probe.exe `
+  --output verification\styled-text-renderer.json
+```
+
+The suite passes all sixteen snapshots with output SHA-256
+`2ecc7785b943d07e72a283555f9c456534e3b805d47353a8f8a20a4f17c8ff7d`.

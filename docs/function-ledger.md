@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x0046146F` | Fill with system colour `15`, establish proportional texture bands through `0x0047FA40` in mode-selected order, format null text by mode, create the fixed GB2312 nine-point font, render through three clipped colour regions, then restore GDI state and destroy the temporary surface | `render_styled_text_46146f` | `differential-verified` |
 | `0x0046D207` | Read the tracked handle at receiver `+4`, unlink it from the fixed `0x004B68E8` tracker map and clear the receiver field | `release_tracked_handle_46d207` | `differential-verified` |
 | `0x0046E9DB` | Destroy the child at receiver `+0x0C` through `0x0046E77E`, then release and clear the tracked handle through `0x0046D207` | `destroy_window_chain_46e9db` | `differential-verified` |
 | `0x00470036` | Hide fixed windows `0x004B5FF8` and `0x004B5FFC`, reparent each to a freshly loaded `0x004B6A68` main window, then destroy the receiver window chain through `0x0046E9DB` | `detach_window_pair_470036` | `differential-verified` |
@@ -2161,3 +2162,12 @@ when the terminal window has no dialog owner. Ten native snapshots cover direct
 and parent ownership, missing keys, correct and incorrect class names, empty
 maps and a null parent. Output SHA-256 is
 `222aeeea7a6e689a551a4c266731be0b8e24cc1101ad96452f1e1892886478ac`.
+
+The styled-text renderer `0x0046146F` is differential-verified with sixteen
+native snapshots. The suite compares mode one through nine texture and colour
+selection, default render-block fields, proportional upper and primary bands,
+null-text formatting in modes five, eight, nine and the generic path, the fixed
+GB2312 nine-point font, all three clipped `DrawTextA` passes, restored clipping,
+font and background mode, deletion order and the final surface-destruction
+marker. Output SHA-256 is
+`2ecc7785b943d07e72a283555f9c456534e3b805d47353a8f8a20a4f17c8ff7d`.

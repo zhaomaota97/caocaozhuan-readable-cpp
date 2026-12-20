@@ -77,6 +77,7 @@ add_library(caocao_core
   src/native/action_detail_hover.cpp
   src/native/action_detail_row.cpp
   src/native/dialog_owner_chain.cpp
+  src/native/styled_text_renderer.cpp
   src/native/action_equipment_panel.cpp
   src/native/complete_action_layout.cpp
   src/native/action_terrain_panel.cpp
@@ -1793,6 +1794,17 @@ if(BUILD_TESTING)
   add_executable(dialog_owner_chain_probe
     tests/support/dialog_owner_chain_probe.cpp)
   target_link_libraries(dialog_owner_chain_probe PRIVATE caocao_core)
+
+  add_executable(styled_text_renderer_test
+    tests/styled_text_renderer_test.cpp)
+  target_link_libraries(styled_text_renderer_test PRIVATE caocao_core)
+  target_compile_definitions(styled_text_renderer_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME styled_text_renderer COMMAND styled_text_renderer_test)
+
+  add_executable(styled_text_renderer_probe
+    tests/support/styled_text_renderer_probe.cpp)
+  target_link_libraries(styled_text_renderer_probe PRIVATE caocao_core)
 
   add_executable(action_unit_panel_test
     tests/action_unit_panel_test.cpp)

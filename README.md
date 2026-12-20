@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eight hundred eleven of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,224
+One thousand eight hundred twenty-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,211
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -1607,3 +1607,10 @@ tracker lookup, virtual owner-class comparison against the exact `0x00486A98`
 pointer, the signed `GetWindowLongA(-16)` parent-style test, and the native
 one-for-null-owner result. Output SHA-256 is
 `222aeeea7a6e689a551a4c266731be0b8e24cc1101ad96452f1e1892886478ac`.
+
+The styled-text renderer `0x0046146F` is now differential-verified with sixteen
+native snapshots. It preserves the mode-selected texture and colour presets,
+proportional clipping bands, null-text formatting order for modes five, eight,
+nine and the generic path, the fixed GB2312 nine-point font, three clipped text
+passes, and the complete restoration and destruction sequence. Output SHA-256
+is `2ecc7785b943d07e72a283555f9c456534e3b805d47353a8f8a20a4f17c8ff7d`.
