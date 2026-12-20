@@ -236,6 +236,12 @@ std::int32_t __stdcall default_is_window_enabled(void* window) noexcept {
   return ::IsWindowEnabled(static_cast<HWND>(window));
 }
 
+void __fastcall default_image_list_size_40b7eb(
+    void* holder, void*, std::int32_t* width,
+    std::int32_t* height) noexcept {
+  image_list_size_40b7eb(holder, nullptr, width, height);
+}
+
 void* __fastcall default_image_list_icon_40b80c(
     void* holder, void*) noexcept {
   return image_list_icon_40b80c(holder);
@@ -340,6 +346,7 @@ WindowTransitionDependencies dependencies{
     &default_create_toolbar,
     &default_attach_toolbar_46280a,
     &default_is_window_enabled,
+    &default_image_list_size_40b7eb,
     &default_image_list_icon_40b80c,
     &default_image_list_draw_40b75f,
     &default_draw_state,
@@ -592,6 +599,55 @@ void* create_toolbar_46359e(
   store_u32(subobject(object, 0x14U),
             static_cast<std::uint32_t>(button_count));
   return created;
+}
+
+void __cdecl draw_window_image_472403(
+    void* device_context, void* holder, const std::int32_t* rectangle,
+    std::int32_t enabled, std::uint32_t flags) noexcept {
+  std::int32_t width = 0;
+  std::int32_t height = 0;
+  dependencies.image_list_size_40b7eb(
+      holder, nullptr, &width, &height);
+
+  const auto add = [](std::int32_t left, std::int32_t right) {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(left) +
+        static_cast<std::uint32_t>(right));
+  };
+  const auto subtract = [](std::int32_t left, std::int32_t right) {
+    return std::bit_cast<std::int32_t>(
+        static_cast<std::uint32_t>(left) -
+        static_cast<std::uint32_t>(right));
+  };
+
+  const auto y = subtract(add(rectangle[3], rectangle[1]), height) / 2;
+  const auto extent_offset = subtract(
+      subtract(rectangle[3], rectangle[1]), height) / 2;
+  const auto right_x = add(add(rectangle[0], extent_offset), 1);
+  const auto left_x = subtract(
+      subtract(subtract(rectangle[2], extent_offset), width), 1);
+  const bool mirror = (flags & 0xffU & 2U) != 0U;
+
+  if (enabled != 0) {
+    dependencies.image_list_draw_40b75f(
+        holder, nullptr, device_context, right_x, y);
+    if (mirror) {
+      dependencies.image_list_draw_40b75f(
+          holder, nullptr, device_context, left_x, y);
+    }
+    return;
+  }
+
+  void* const icon = dependencies.image_list_icon_40b80c(holder, nullptr);
+  (void)dependencies.draw_state(
+      device_context, nullptr, nullptr, icon, 0U, right_x, y, width, width,
+      0x23U);
+  if (mirror) {
+    (void)dependencies.draw_state(
+        device_context, nullptr, nullptr, icon, 0U, left_x, y, height,
+        height, 0x23U);
+  }
+  (void)dependencies.destroy_icon(icon);
 }
 
 std::uint32_t handle_toolbar_window_message_463442(

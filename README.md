@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred twenty-eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,307
+One thousand seven hundred twenty-nine of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,306
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -593,12 +593,14 @@ cases. The common scalar suite now passes all 2,488 native/C++ snapshots with
 output SHA-256
 `8c8009a9a98302aba4e85028bc05fc67ad1002af68a12066414f36aa1a3d8006`.
 
-The fixed-window image drawing pair `0x00463183` and `0x004632B1` is now
-differential-verified. The suite covers invisible short-circuiting, direct image
-rendering, the native three-operation compatible-DC blend, `WM_PAINT`, and the
-virtual-message fallback with its returned value. The window-transition suite
-passes all 41 native/C++ snapshots with output SHA-256
-`9e0298cd9059ea8d58a98a87228dae80fe76a5b8bc4db477e148a651653852a7`.
+The fixed-window image drawing functions `0x00463183`, `0x004632B1` and
+`0x00472403` are now differential-verified. The suite covers invisible
+short-circuiting, direct image rendering, the native three-operation
+compatible-DC blend, `WM_PAINT`, the virtual-message fallback, enabled and
+disabled list-image centering, left/right mirroring, high-bit flag masking and
+the native disabled-render width/height quirk. The window-transition suite
+passes all 55 native/C++ snapshots with output SHA-256
+`dd4aab55284023efff090aaa5edfe7174265af4414cababdd3efd85494717f0a`.
 
 The action-availability batch verifies `0x0043C738`. It resolves the unit's
 selected `0x48`-byte action record, returns `100` when the nonzero branch finds

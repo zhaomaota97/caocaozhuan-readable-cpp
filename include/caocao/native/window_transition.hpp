@@ -87,6 +87,9 @@ using WindowTransitionIsWindowEnabledEntry = std::int32_t (__stdcall*)(
     void* window) noexcept;
 using WindowTransitionImageListIconEntry = void* (__fastcall*)(
     void* holder, void* unused_edx) noexcept;
+using WindowTransitionImageListSizeEntry = void (__fastcall*)(
+    void* holder, void* unused_edx, std::int32_t* width,
+    std::int32_t* height) noexcept;
 using WindowTransitionImageListDrawEntry = void (__fastcall*)(
     void* holder, void* unused_edx, void* device_context,
     std::int32_t x, std::int32_t y) noexcept;
@@ -152,6 +155,7 @@ struct WindowTransitionDependencies {
   WindowTransitionCreateToolbarEntry create_toolbar;
   WindowTransitionAttachToolbarEntry attach_toolbar_46280a;
   WindowTransitionIsWindowEnabledEntry is_window_enabled;
+  WindowTransitionImageListSizeEntry image_list_size_40b7eb;
   WindowTransitionImageListIconEntry image_list_icon_40b80c;
   WindowTransitionImageListDrawEntry image_list_draw_40b75f;
   WindowTransitionDrawStateEntry draw_state;
@@ -227,6 +231,16 @@ void* create_toolbar_46359e(
     std::int32_t button_width, std::int32_t button_height,
     std::int32_t bitmap_width, std::int32_t bitmap_height,
     std::uint32_t structure_size) noexcept;
+
+// Native function 0x00472403. Center the selected image-list icon horizontally
+// in a rectangle and vertically between its top and bottom edges. Draw the
+// enabled image through 0x0040B75F, or render a disabled icon through DrawStateA
+// and destroy it afterwards. Flag bit one mirrors the image at the left edge;
+// the original disabled path deliberately uses the queried width for the first
+// square draw and the queried height for the mirrored square draw.
+void __cdecl draw_window_image_472403(
+    void* device_context, void* holder, const std::int32_t* rectangle,
+    std::int32_t enabled, std::uint32_t flags) noexcept;
 
 // Native function 0x00463442. Invalidate on WM_SETREDRAW, paint the enabled
 // image list or disabled icon through DrawStateA on WM_PAINT, and clear the

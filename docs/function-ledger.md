@@ -680,6 +680,7 @@
 | `0x00473110` | Run `0x0046E377` on the receiver, release it through `0x00481020` only when bit zero of the flags argument is set, and return the receiver | `destroy_draw_state_473110` | `differential-verified` |
 | `0x004728C0` | Construct the text-base object at `+0xC`, the text-layout object at `+0x6A0` and the text object at `+0x778`, clear the receiver dword and byte `+8`, and return the receiver | `construct_nested_window_4728c0` | `differential-verified` |
 | `0x004729C0` | Destroy the window-image object at `+0x2028` through `0x0040E1F0`, then destroy the text-window base at offset zero through `0x0040DF90` | `destroy_window_base_4729c0` | `differential-verified` |
+| `0x00472403` | Measure the image-list icon, center it vertically and at either the right or mirrored left rectangle edge, draw enabled images through `0x0040B75F` or disabled icons through `DrawStateA`, preserve the native width-for-first and height-for-mirrored disabled draw quirk, and destroy the disabled icon | `draw_window_image_472403` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,

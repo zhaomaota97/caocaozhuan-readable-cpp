@@ -1675,7 +1675,7 @@ This suite passes with output SHA-256
 The window-transition suite verifies `0x00462BDE`, `0x00462CF4`, `0x00462D7C`,
 `0x00462DC9`, `0x0046308D`, `0x00463111`, `0x00463183`, `0x004632B1`,
 `0x0046337D`, `0x004633CF`, `0x0046341D`, `0x00463442`, `0x0046359E`,
-`0x00475EFA` and `0x00475F45` with 51 native snapshots. Windows, device contexts,
+`0x00472403`, `0x00475EFA` and `0x00475F45` with 55 native snapshots. Windows, device contexts,
 rectangle updates,
 image-list measurement and rendering, compatible-DC selection, `BitBlt`,
 painting and heap allocation, surface capture/configuration and the bitmap
@@ -1695,7 +1695,11 @@ deactivation, negative count clamping, first surface initialization with the
 complete GDI call order, locked and invalid acquisitions, exact-zero surface
 rebuilding and all
 five-method release/flush orderings. Every row compares the complete ordered
-call trace and full post-call object CRC. Run it with:
+call trace and full post-call object CRC. The adjacent image renderer
+`0x00472403` additionally checks enabled and disabled branches, right-edge and
+mirrored-left placement, low-byte flag masking with high-bit input, and the
+native disabled-path width/height quirk while preserving icon destruction. Run
+it with:
 
 ```powershell
 python tools\run_window_transition_differential.py `
@@ -1706,7 +1710,7 @@ python tools\run_window_transition_differential.py `
 ```
 
 This suite passes with output SHA-256
-`030f76577133befb4c5d1f47ba6ca444bc606afb458552a4c18fab41b7e467a0`.
+`dd4aab55284023efff090aaa5edfe7174265af4414cababdd3efd85494717f0a`.
 
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,

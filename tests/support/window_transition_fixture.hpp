@@ -69,6 +69,7 @@ struct Vector {
   std::uint32_t fill_rect_result = 0;
   std::uint32_t delete_object_result = 0;
   std::uint32_t erase_background_result = 0;
+  std::uint32_t draw_flags = 0;
 };
 
 struct Context {
@@ -441,6 +442,17 @@ inline std::int32_t __stdcall record_is_window_enabled(
   return context().vector->window_enabled_result != 0 ? 1 : 0;
 }
 
+inline void __fastcall record_image_list_size(
+    void* holder, void*, std::int32_t* width,
+    std::int32_t* height) noexcept {
+  *width = static_cast<std::int32_t>(context().vector->image_list_width);
+  *height = static_cast<std::int32_t>(
+      context().vector->image_list_height);
+  context().trace += "ilsize=" + hex32(method_offset(holder)) + ':' +
+      hex32(context().vector->image_list_width) + ':' +
+      hex32(context().vector->image_list_height) + ';';
+}
+
 inline void* __fastcall record_image_list_icon(
     void* holder, void*) noexcept {
   context().trace += "icon=" + hex32(method_offset(holder)) + ';';
@@ -575,7 +587,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() < 9U || fields.size() > 53U) {
+    if (fields.size() < 9U || fields.size() > 54U) {
       throw std::runtime_error("malformed window transition vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -648,6 +660,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.fill_rect_result = optional_unsigned(50, 0U);
     vector.delete_object_result = optional_unsigned(51, 0U);
     vector.erase_background_result = optional_unsigned(52, 0U);
+    vector.draw_flags = optional_unsigned(53, 0U);
     vectors.push_back(vector);
   }
   return vectors;
@@ -739,6 +752,7 @@ inline std::string run(const Vector& vector) {
       &record_create_toolbar,
       &record_attach_toolbar,
       &record_is_window_enabled,
+      &record_image_list_size,
       &record_image_list_icon,
       &record_image_list_draw,
       &record_draw_state,
@@ -816,6 +830,16 @@ inline std::string run(const Vector& vector) {
     return "name=" + vector.name + " trace=" + current.trace +
            " result=" + hex32(result) + " object=" +
            hex32(crc32(object.data(), object.size()));
+  } else if (vector.operation == 0x472403U) {
+    const std::array<std::int32_t, 4> rectangle{
+        vector.client_left, vector.client_top, vector.client_right,
+        vector.client_bottom};
+    draw_window_image_472403(
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.renderer_index)),
+        object.data(), rectangle.data(),
+        static_cast<std::int32_t>(vector.window_enabled_result),
+        vector.draw_flags);
   } else {
     throw std::runtime_error("unknown window transition operation");
   }

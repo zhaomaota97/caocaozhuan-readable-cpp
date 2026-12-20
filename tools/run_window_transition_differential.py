@@ -189,6 +189,13 @@ const imageListWidth = new NativeCallback(holder => {
       hex32(currentVector.image_list_width) + ';';
   return currentVector.image_list_width | 0;
 }, 'int', ['pointer'], 'thiscall');
+const imageListSize = new NativeCallback((holder, width, height) => {
+  width.writeS32(currentVector.image_list_width | 0);
+  height.writeS32(currentVector.image_list_height | 0);
+  trace += 'ilsize=' + hex32(methodOffset(holder)) + ':' +
+      hex32(currentVector.image_list_width) + ':' +
+      hex32(currentVector.image_list_height) + ';';
+}, 'void', ['pointer', 'pointer', 'pointer'], 'thiscall');
 const imageListRender = new NativeCallback(
     (surfaceObject, deviceContext, x, y, maskFlag, drawFlags) => {
       trace += 'render=' + hex32(methodOffset(surfaceObject)) + ':' +
@@ -339,7 +346,8 @@ keepAlive.push(isWindow, isWindowVisible, lockWindow, getDeviceContext,
                 deleteCompatibleDc, beginPaint, endPaint,
                 dispatchWindowMessage, destroySurface, initializeSurface,
                 refreshSurface, createToolbar, attachToolbar, isWindowEnabled,
-                imageListIcon, imageListDraw, drawState, destroyIcon,
+                imageListSize, imageListIcon, imageListDraw, drawState,
+                destroyIcon,
                 getSysColor, createSolidBrush, fillRect, deleteObject,
                 eraseBackground);
 muteNativeAudioImports();
@@ -380,6 +388,7 @@ Interceptor.replace(address(0x409c11), surfaceHeight);
 Interceptor.replace(address(0x409bf2), surfaceWidth);
 Interceptor.replace(address(0x40b7bc), imageListHeight);
 Interceptor.replace(address(0x40b78d), imageListWidth);
+Interceptor.replace(address(0x40b7eb), imageListSize);
 Interceptor.replace(address(0x40a1c2), imageListRender);
 Interceptor.replace(address(0x472840), objectField472840);
 Interceptor.replace(address(0x409caa), destroySurface);
@@ -422,10 +431,13 @@ const renderImage = new NativeFunction(
 const handleWindowMessage = new NativeFunction(
     address(0x4632b1), 'uint', ['pointer', 'int', 'pointer', 'uint'],
     'thiscall');
+const drawWindowImage = new NativeFunction(
+    address(0x472403), 'void',
+    ['pointer', 'pointer', 'pointer', 'int', 'uint'], 'mscdecl');
 keepAlive.push(releaseObject, flushObject, retainActivation, releaseActivation,
                retainSurface, releaseSurface, beginVisible, endVisible,
                setImageList, setImage, moveImage, createToolbarObject, renderImage,
-               handleToolbarMessage, handleWindowMessage);
+               handleToolbarMessage, handleWindowMessage, drawWindowImage);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -511,6 +523,15 @@ function snapshot(vector) {
     currentObject.writeU32(previousVtable);
     return 'name=' + vector.case + ' trace=' + trace + ' result=' +
         hex32(result) + ' object=' + hex32(crc32(currentObject, 0x10c));
+  } else if (vector.operation === 0x472403) {
+    const rectangle = Memory.alloc(16);
+    rectangle.writeS32(vector.client_left | 0);
+    rectangle.add(4).writeS32(vector.client_top | 0);
+    rectangle.add(8).writeS32(vector.client_right | 0);
+    rectangle.add(12).writeS32(vector.client_bottom | 0);
+    drawWindowImage(
+        ptr(vector.renderer_index >>> 0), currentObject, rectangle,
+        vector.window_enabled_result | 0, vector.draw_flags >>> 0);
   } else {
     throw new Error('unknown window transition operation');
   }
@@ -543,7 +564,7 @@ FIELDS = ('operation', 'window_valid', 'visible_valid', 'window_handle',
           'window_enabled_result', 'image_list_icon_result',
           'draw_state_result', 'destroy_icon_result', 'system_color',
           'solid_brush_result', 'fill_rect_result', 'delete_object_result',
-          'erase_background_result')
+          'erase_background_result', 'draw_flags')
 
 
 def sha256(path):
@@ -699,7 +720,8 @@ def main():
                       '0x00463111', '0x00475EFA', '0x00475F45',
                       '0x00462BDE', '0x00462CF4', '0x0046337D',
                       '0x004633CF', '0x0046341D', '0x00463183',
-                      '0x004632B1', '0x00463442', '0x0046359E'],
+                      '0x004632B1', '0x00463442', '0x0046359E',
+                      '0x00472403'],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window transition snapshots match')
   print('output sha256: ' + output_digest)
