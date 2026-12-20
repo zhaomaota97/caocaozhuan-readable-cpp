@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_records.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -83,8 +84,7 @@ std::uint8_t __fastcall action_record_score_40727b(
 void __fastcall action_record_apply_score_cap_500_43f6cd(
     std::uint32_t* object, void*, std::uint32_t limit) noexcept {
   auto& hooks = action_record_operation_dependencies();
-  const auto record = reinterpret_cast<const void*>(
-      0x004A1B68U + static_cast<std::uintptr_t>(object[0]) * 0x48U);
+  const auto* const record = differential_action_record_4a1b68(object[0]);
   const auto score = hooks.score_limit_500(record, nullptr);
   object[4] = score < limit ? score : limit;
 }
@@ -92,8 +92,7 @@ void __fastcall action_record_apply_score_cap_500_43f6cd(
 void __fastcall action_record_apply_score_cap_43f70e(
     std::uint32_t* object, void*, std::uint32_t limit) noexcept {
   auto& hooks = action_record_operation_dependencies();
-  const auto record = reinterpret_cast<const void*>(
-      0x004A1B68U + static_cast<std::uintptr_t>(object[0]) * 0x48U);
+  const auto* const record = differential_action_record_4a1b68(object[0]);
   const auto score = hooks.score_limit(record, nullptr);
   object[5] = score < limit ? score : limit;
 }

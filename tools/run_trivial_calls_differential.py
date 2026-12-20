@@ -615,6 +615,7 @@ CALL_SPECS = {
     0x0043C738: (True, 1, 4, U8),
     0x0043C7D6: (True, 0, 0, V),
     0x0043C975: (True, 0, 0, V),
+    0x0045AA5C: (True, 4, 16, V),
     0x0043B490: (True, 1, 4, PTR_ARGUMENT0),
     0x0045F830: (True, 1, 4, U32),
     0x0040FC1A: (True, 1, 4, V),
@@ -1151,7 +1152,44 @@ const actionAvailabilityReplacements43C975 = [
 ];
 let actionAvailabilityPatchesInstalled43C975 = false;
 
+let actionCommandEvents45AA5C = '';
+const actionCommandPrepareCallback45AA5C = new NativeCallback(
+    (unit, command, value) => {
+      actionCommandEvents45AA5C +=
+          `p=${unit & 0xFF},${command & 0xFF},${value & 0xFF};`;
+      return 0;
+    }, 'uint', ['uint', 'uint', 'uint'], 'mscdecl');
+const actionCommandRefreshCallback45AA5C = new NativeCallback(
+    record => {
+      const offset = record.sub(
+          moduleBase.add(0x4B2C50 - 0x400000)).toUInt32();
+      actionCommandEvents45AA5C += `f=${Math.floor(offset / 0x24)};`;
+      return 0;
+    }, 'uint', ['pointer'], 'mscdecl');
+const actionCommandPostCallback45AA5C = new NativeCallback(
+    actionIndex => {
+      actionCommandEvents45AA5C += `q=${actionIndex};`;
+      return 0;
+    }, 'uint', ['uint'], 'mscdecl');
+keepAlive.push(
+    actionCommandPrepareCallback45AA5C,
+    actionCommandRefreshCallback45AA5C,
+    actionCommandPostCallback45AA5C);
+const actionCommandReplacements45AA5C = [
+  [0x43E69F, makeCdeclCallbackWrapper(
+      actionCommandPrepareCallback45AA5C, 3)],
+  [0x43FCC9, makeThiscallCallbackWrapper(
+      actionCommandRefreshCallback45AA5C, 0)],
+  [0x479A01, makeCdeclCallbackWrapper(
+      actionCommandPostCallback45AA5C, 1)],
+];
+let actionCommandPatchesInstalled45AA5C = false;
+
+const relativeJumpOriginals43C548 = new Map();
 function installRelativeJump43C548(target, replacement) {
+  const key = target.toString();
+  if (!relativeJumpOriginals43C548.has(key))
+    relativeJumpOriginals43C548.set(key, target.readByteArray(5));
   const displacement = replacement.sub(target.add(5));
   const signedDisplacement = displacement.toInt32();
   if (!target.add(5).add(signedDisplacement).equals(replacement))
@@ -1160,6 +1198,14 @@ function installRelativeJump43C548(target, replacement) {
     0xE9, 0, 0, 0, 0,
   ]));
   target.add(1).writeS32(signedDisplacement);
+}
+
+function restoreRelativeJump43C548(target) {
+  const key = target.toString();
+  const original = relativeJumpOriginals43C548.get(key);
+  if (original === undefined) return;
+  Memory.patchCode(target, 5, cursor => cursor.writeByteArray(original));
+  relativeJumpOriginals43C548.delete(key);
 }
 
 function hex8(value) {
@@ -1372,6 +1418,24 @@ function snapshot(vector, invokeFunction = true) {
           (vector.argument1 >>> (slot * 4)) & 0x0F);
     }
   }
+  if (vector.address === 0x45AA5C) {
+    const unitIdentity = vector.argument0 & 0xFFFF;
+    const records = moduleBase.add(0x4B2C50 - 0x400000);
+    records.writeByteArray(new Uint8Array(0x73 * 0x24));
+    if (unitIdentity !== 0x777) {
+      const record = records.add(3 * 0x24);
+      record.writeU32(unitIdentity);
+      record.add(0x0C).writeU8((vector.argument0 >>> 16) & 0xFF);
+      for (let slot = 0; slot < 6; slot++) {
+        record.add(0x18 + slot).writeU8(0x11 + slot);
+      }
+      record.add(0x10).writeU32(20);
+      record.add(0x14).writeU32(30);
+      record.add(0x1E).writeU8(0x30);
+    }
+    moduleBase.add(0x4A1B68 - 0x400000 + 5 * 0x48)
+        .writeByteArray(new Uint8Array(0x48));
+  }
   if (vector.object_edit_enabled !== 0) {
     object.add(vector.object_edit_offset).writeU32(vector.object_edit_value);
   }
@@ -1577,6 +1641,10 @@ function snapshot(vector, invokeFunction = true) {
   const callArguments = [vector.argument0, vector.argument1, vector.argument2,
                          vector.argument3, vector.argument4, vector.argument5,
                          vector.argument6];
+  if (vector.address === 0x45AA5C) {
+    callArguments[0] = vector.argument0 & 0xFFFF;
+    callArguments[3] = vector.argument0 >>> 31;
+  }
   if (vector.address === 0x403380) {
     callArguments[3] = vector.callback403380.toUInt32();
   }
@@ -1939,6 +2007,18 @@ function snapshot(vector, invokeFunction = true) {
             moduleBase.add(address - 0x400000), replacement);
       }
       actionAvailabilityPatchesInstalled43C975 = true;
+    }
+  }
+  if (vector.address === 0x45AA5C) {
+    actionCommandEvents45AA5C = '';
+    restoreRelativeJump43C548(
+        moduleBase.add(0x45AA5C - 0x400000));
+    if (!actionCommandPatchesInstalled45AA5C) {
+      for (const [address, replacement] of actionCommandReplacements45AA5C) {
+        installRelativeJump43C548(
+            moduleBase.add(address - 0x400000), replacement);
+      }
+      actionCommandPatchesInstalled45AA5C = true;
     }
   }
   let exitRegistrationCounter = null;
@@ -2360,6 +2440,7 @@ function snapshot(vector, invokeFunction = true) {
   if (vector.address === 0x43C738) memory += actionAvailabilityEvents43C738;
   if (vector.address === 0x43C7D6) memory += actionAvailabilityEvents43C7D6;
   if (vector.address === 0x43C975) memory += actionAvailabilityEvents43C975;
+  if (vector.address === 0x45AA5C) memory += actionCommandEvents45AA5C;
   const renderedValue = spec[3] === 11 ? value : hex8(value);
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
       hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +
@@ -2414,7 +2495,8 @@ setImmediate(() => {
           vector => vector.address !== 0x43C548 &&
                     vector.address !== 0x43C738 &&
                     vector.address !== 0x43C7D6 &&
-                    vector.address !== 0x43C975)) {
+                    vector.address !== 0x43C975 &&
+                    vector.address !== 0x45AA5C)) {
     send({error: 'action-value vectors must be terminal'});
     return;
   }

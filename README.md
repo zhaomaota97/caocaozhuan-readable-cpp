@@ -66,15 +66,31 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,729
+One thousand three hundred seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,728
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 2,426 vectors. The floating-window placement used
+post-call object buffer across 2,443 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The action-command batch verifies `0x0045AA5C`. It rejects identities above
+`0x200`, resolves the unit through the native record scan, and requires
+configuration type two. Commands zero through five write the six action slots;
+command six sets or clears mask bits according to bit `0x80`; and commands seven
+and eight derive their unsigned requested limit from the selected axis before
+applying the native score cap at `+0x10` or `+0x14`. Optional visual preparation,
+post-mutation refresh and selected-action publication preserve their native
+order. Seventeen vectors cover every early return, every command, mask changes,
+both less-than and greater-than axis boundaries, preparation, and an unknown
+command. The common scalar suite now passes all 2,443 native/C++ snapshots with
+output SHA-256
+`93fe3332c79540167b165cb505de47bd630aa733a0a6a850ffc1f704c7044a21`.
+The differential harness now restores a temporary five-byte hook before reusing
+the same native entry point, preventing an earlier action-availability probe
+from contaminating later action-command snapshots.
 
 The action-slot batch verifies `0x0043C975`. It reads both availability branches
 and advances the six unit bytes at offsets `0x18..0x1D`: states below two

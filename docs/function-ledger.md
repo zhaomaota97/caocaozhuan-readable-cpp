@@ -512,6 +512,7 @@
 | `0x0042B263` | Construct all `0x3A` secondary class entries at `0x004AEB68`, then register fixed destructor `0x0042B2A1` | `initialize_and_register_secondary_class_entries_42b263` | `differential-verified` |
 | `0x0042B272` | Construct `0x3A` `0x28`-byte secondary class entries in forward order through identity constructor `0x0045F710` | `initialize_secondary_class_entries_42b272` | `differential-verified` |
 | `0x0042B2A1` | Destroy all secondary class entries in reverse order through the empty `0x0042B510` | `destroy_secondary_class_entries_42b2a1` | `differential-verified` |
+| `0x0045AA5C` | Resolve a bounded unit identity, require configuration type two, optionally prepare commands zero through six, write an action slot or mask change or apply an axis score cap, then refresh and publish the selected action index | `apply_action_command_45aa5c` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
@@ -1679,3 +1680,21 @@ rolls, and descending wraparound states. Full-object snapshots verify every slot
 byte as well as call order. The rebuilt common suite passes all 2,426 native/C++
 snapshots with output SHA-256
 `304f995085405c1d9b0126530c7743f6c0794580f908c5d7bff5941e27862755`.
+
+The action-command routine `0x0045AA5C` is differential-verified. Identities
+above `0x200` return immediately; otherwise the routine resolves the unit index
+through `0x0043E4D6`, rejects the `0xFF` sentinel, and requires configuration
+byte `+0x0C` to be two. With preparation requested, commands zero through six
+reach the prepare callback before mutation. Commands zero through five store
+the supplied byte into unit slots `+0x18..+0x1D`; command six sets mask bits
+when bit `0x80` is clear and clears them otherwise; commands seven and eight
+subtract the requested byte from the selected axis value with signed ordering
+and a minimum of one, then apply that unsigned limit through `0x0043F6CD` or
+`0x0043F70E`. The routine always refreshes the resolved record and publishes
+the result of `0x0045F670` through `0x00479A01` after reaching the mutation
+path. Seventeen vectors cover the identity and configuration guards, missing
+unit, all six slots, preparation order, set and clear masks, both less-than and
+greater-than boundaries on both axes, and an unknown command. Full native/C++
+snapshots compare the complete unit-record region and callback trace. The
+common suite passes all 2,443 snapshots with output SHA-256
+`93fe3332c79540167b165cb505de47bd630aa733a0a6a850ffc1f704c7044a21`.

@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <array>
 #include <caocao/native/action_records.hpp>
+#include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_availability.hpp>
+#include <caocao/native/action_commands.hpp>
 #include <caocao/native/action_stats.hpp>
 #include <caocao/native/character_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -76,6 +78,7 @@ std::uint8_t action_availability_low_43c975 = 0;
 std::uint8_t action_availability_high_43c975 = 0;
 std::uint8_t action_availability_random_mask_43c975 = 0;
 std::uint32_t action_availability_random_calls_43c975 = 0;
+std::string action_command_events_45aa5c;
 
 void record_action_value_event(const std::string& event) {
   action_value_events_43c548 += event;
@@ -226,6 +229,35 @@ void __cdecl capture_action_availability_update_43c975(
       std::string(1, 'o') + '=' + std::to_string(unit_identity) + ',' +
       std::to_string(group) + ',' + std::to_string(code) + ',' +
       std::to_string(enabled) + ';';
+}
+
+void __cdecl capture_action_command_prepare_45aa5c(
+    std::uint8_t unit_index, std::uint8_t command,
+    std::uint8_t value) noexcept {
+  action_command_events_45aa5c +=
+      std::string(1, 'p') + '=' + std::to_string(unit_index) + ',' +
+      std::to_string(command) + ',' + std::to_string(value) + ';';
+}
+
+void __fastcall capture_action_command_refresh_45aa5c(
+    const void* record, void*) noexcept {
+  const auto* const first =
+      caocao::native::differential_unit_record_4b2c50(0);
+  const auto offset = reinterpret_cast<std::uintptr_t>(record) -
+      reinterpret_cast<std::uintptr_t>(first);
+  action_command_events_45aa5c +=
+      std::string(1, 'f') + '=' + std::to_string(offset / 0x24U) + ';';
+}
+
+void __cdecl capture_action_command_post_45aa5c(
+    std::uint32_t action_index) noexcept {
+  action_command_events_45aa5c +=
+      std::string(1, 'q') + '=' + std::to_string(action_index) + ';';
+}
+
+std::uint32_t __fastcall zero_action_command_score_limit_45aa5c(
+    const void*, void*) noexcept {
+  return 0;
 }
 
 std::uint32_t __fastcall differential_action_score_hook_4072bd(
@@ -1880,6 +1912,49 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       caocao::native::reset_action_availability_dispatch_dependencies();
       return {address, kVoid, 0};
     }
+    case 0x0045AA5C: {
+      const auto unit_identity = vector.argument0 & 0xffffU;
+      const auto configuration =
+          static_cast<std::uint8_t>(vector.argument0 >> 16);
+      const auto prepare_visual = vector.argument0 >> 31;
+
+      caocao::native::seed_differential_unit_records_4b2c50(0);
+      auto* const record =
+          caocao::native::differential_unit_record_4b2c50(3);
+      if (record != nullptr && unit_identity != 0x777U) {
+        std::memcpy(record, &unit_identity, sizeof(unit_identity));
+        record[0x0c] = configuration;
+        for (std::uint32_t slot = 0; slot < 6U; ++slot) {
+          record[0x18U + slot] = static_cast<std::uint8_t>(0x11U + slot);
+        }
+        constexpr std::uint32_t first_axis = 20;
+        constexpr std::uint32_t second_axis = 30;
+        std::memcpy(record + 0x10, &first_axis, sizeof(first_axis));
+        std::memcpy(record + 0x14, &second_axis, sizeof(second_axis));
+        record[0x1e] = 0x30U;
+      }
+      auto* const action_record =
+          caocao::native::differential_action_record_4a1b68(5);
+      if (action_record != nullptr) {
+        std::memset(action_record, 0, 0x48);
+      }
+
+      action_command_events_45aa5c.clear();
+      auto& hooks = caocao::native::action_command_dependencies();
+      hooks.prepare = &capture_action_command_prepare_45aa5c;
+      hooks.refresh = &capture_action_command_refresh_45aa5c;
+      hooks.post_update = &capture_action_command_post_45aa5c;
+      auto& record_hooks =
+          caocao::native::action_record_operation_dependencies();
+      record_hooks.score_limit_500 = &zero_action_command_score_limit_45aa5c;
+      record_hooks.score_limit = &zero_action_command_score_limit_45aa5c;
+      caocao::native::apply_action_command_45aa5c(
+          unit_identity, static_cast<std::uint8_t>(vector.argument1),
+          static_cast<std::uint8_t>(vector.argument2), prepare_visual);
+      caocao::native::reset_action_record_operation_dependencies();
+      caocao::native::reset_action_command_dependencies();
+      return {address, kVoid, 0};
+    }
     case 0x0043B490: {
       auto* output = static_cast<std::uint16_t*>(argument_buffers[0]);
       return {address, kArgumentPointerOffset, pointer_delta(
@@ -3220,6 +3295,9 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x0043C975U) {
       std::cout << action_availability_events_43c975;
+    }
+    if (vector.address == 0x0045AA5C) {
+      std::cout << action_command_events_45aa5c;
     }
     std::cout << '\n';
   }
