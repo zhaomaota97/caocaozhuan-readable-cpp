@@ -1733,6 +1733,26 @@ python tools\run_window_dialog_content_differential.py `
 This suite passes with output SHA-256
 `830f762d79c1cb5ac8ba27bedbbe1ba355f5b13585be8fb11c1de9d585e62b8d`.
 
+The window-paint-forwarder suite verifies `0x0047109E` and `0x0047128B` with
+four native snapshots. It compares the requested system color `0x0F`, complete
+argument forwarding and ordering for both the background and border paths,
+signed rectangle values, valid and null rectangle/point arguments, exact
+device-context and window values, and the discarded dependency results. The
+underlying renderers `0x004710C8` and `0x004712B1` are deterministic dependency
+boundaries here and remain independently tracked for their own reconstruction.
+Run it with:
+
+```powershell
+python tools\run_window_paint_forwarders_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_paint_forwarders_probe.exe `
+  --output verification\window-paint-forwarders.json
+```
+
+This suite passes with output SHA-256
+`e8caa704488c5bdc03232b0c18c9578c15728abb935ce30c7c422fc9a5f9f779`.
+
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,

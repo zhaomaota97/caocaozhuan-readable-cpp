@@ -139,6 +139,7 @@ add_library(caocao_core
   src/native/window_state.cpp
   src/native/window_transition.cpp
   src/native/window_dialog_content.cpp
+  src/native/window_paint_forwarders.cpp
   src/native/window_child_handlers.cpp
   src/native/window_object_state.cpp
   src/native/native_window_procedures.cpp
@@ -2026,6 +2027,18 @@ if(BUILD_TESTING)
   add_executable(window_dialog_content_probe
     tests/support/window_dialog_content_probe.cpp)
   target_link_libraries(window_dialog_content_probe PRIVATE caocao_core)
+
+  add_executable(window_paint_forwarders_test
+    tests/window_paint_forwarders_test.cpp)
+  target_link_libraries(window_paint_forwarders_test PRIVATE caocao_core)
+  target_compile_definitions(window_paint_forwarders_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_paint_forwarders
+    COMMAND window_paint_forwarders_test)
+
+  add_executable(window_paint_forwarders_probe
+    tests/support/window_paint_forwarders_probe.cpp)
+  target_link_libraries(window_paint_forwarders_probe PRIVATE caocao_core)
 
   add_executable(bitmap_surface_test tests/bitmap_surface_test.cpp)
   target_link_libraries(bitmap_surface_test PRIVATE caocao_core)
