@@ -1268,3 +1268,10 @@ address	state	source	behaviour
 0x0042B263	differential-verified	src/native/object_table_lifecycles.cpp	Construct the 0x3A secondary class entries and register fixed exit destructor 0x0042B2A1
 0x0042B272	differential-verified	src/native/object_table_lifecycles.cpp	Construct 0x3A 0x28-byte records at 0x004AEB68 through identity constructor 0x0045F710
 0x0042B2A1	differential-verified	src/native/object_table_lifecycles.cpp	Destroy 0x3A 0x28-byte records at 0x004AEB68 in reverse order through 0x0042B510
+0x0040FD1A	differential-verified	src/native/trivial_calls.cpp	Consume two packed words and combine the first as low 16 bits and the second as high 16 bits
+0x0040FDDA	differential-verified	src/native/trivial_calls.cpp	Read adjacent-word indices 1 and 0 and combine them as high and low 16-bit halves
+0x00418C00	differential-verified	src/native/trivial_calls.cpp	Read and discard the adjacent byte pair at index zero
+0x0042FA20	differential-verified	src/native/trivial_calls.cpp	Destroy twelve 0x18-byte nested records beginning at offset 0x08 in reverse order
+0x0042FA40	differential-verified	src/native/trivial_calls.cpp	Initialize the embedded rectangle with seven zero arguments
+0x00451A07	differential-verified	src/native/trivial_calls.cpp	Invoke the identity constructor at offsets 0x44, 0x46, 0x54 and 0x1B86 and return the object
+0x0047B2B0	differential-verified	src/native/trivial_calls.cpp	Run the layout constructor and install vtable 0x00487678

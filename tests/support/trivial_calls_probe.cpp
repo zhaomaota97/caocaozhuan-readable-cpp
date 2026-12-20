@@ -1113,6 +1113,13 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040FD9B: return {address, kU16,
         read_packed_adjacent_bytes_40fd9b(self, nullptr,
                                           vector.argument0)};
+    case 0x0040FD1A: return {address, kU32,
+        consume_two_packed_words_40fd1a(self, nullptr)};
+    case 0x0040FDDA: return {address, kU32,
+        read_two_packed_words_40fdda(self, nullptr)};
+    case 0x00418C00:
+      discard_packed_word_418c00(self, nullptr);
+      return {address, kVoid, 0};
     case 0x0040BE60: {
       const auto entry = record_table_entry_40be60(vector.argument0);
       return {address, kPtrModuleOffset,
@@ -1742,6 +1749,18 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00474A70: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_window_state_474a70(self)),
         self)};
+    case 0x0042FA20:
+      destroy_nested_records_42fa20(self, nullptr);
+      return {address, kVoid, 0};
+    case 0x0042FA40:
+      initialize_zero_rectangle_42fa40(self, nullptr);
+      return {address, kVoid, 0};
+    case 0x00451A07: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(identity_nested_objects_451a07(
+            self, nullptr)), self)};
+    case 0x0047B2B0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(initialize_layout_47b2b0(
+            self, nullptr)), self)};
     case 0x0042FAB0:
       initialize_rectangle_42fab0(
           self, vector.argument0, vector.argument1, vector.argument2,

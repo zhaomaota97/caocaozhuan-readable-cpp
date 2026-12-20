@@ -1494,3 +1494,16 @@ registration trace preserves the exact fixed exit callback accepted by
 callback so a partially constructed `0x200`-record range is cleaned through
 the same path as the native exception unwind; every other range passes the
 empty `0x0042B510` cleanup callback.
+
+The small shared-wrapper batch verifies seven additional functions with seven
+dedicated native snapshots in the common trivial-call suite. `0x0040FD1A`
+preserves the two-call consumption order and low/high 16-bit composition;
+`0x0040FDDA` preserves reversed index-one/index-zero packing; and `0x00418C00`
+discards the index-zero adjacent-byte result. `0x0042FA20` preserves the
+`+0x08` base, `0x18` stride, `12`-record reverse destructor and callback
+`0x0042B510`. `0x0042FA40` forwards seven zero arguments to `0x0042FA70`.
+`0x00451A07` calls the identity function at offsets `0x44`, `0x46`, `0x54` and
+`0x1B86` and returns its receiver. `0x0047B2B0` runs the verified layout
+constructor and writes vtable `0x00487678`. The rebuilt common suite passes
+all 2,318 native/C++ snapshots with output SHA-256
+`bbd9c2b4de05fcb6b09a39cc6083ef6131b21adc7cbf56b2aeaee9044e146ecd`.

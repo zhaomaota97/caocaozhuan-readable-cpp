@@ -125,6 +125,36 @@ std::uint16_t __fastcall consume_packed_word_40fce2(
 std::uint16_t __fastcall read_packed_adjacent_bytes_40fd9b(
     const void* object, void*, std::uint32_t index) noexcept;
 
+// Native function 0x0040FD1A. Consume two packed words and combine the first
+// result as the low half and the second as the high half.
+std::uint32_t __fastcall consume_two_packed_words_40fd1a(
+    void* object, void*) noexcept;
+
+// Native function 0x0040FDDA. Read words at indices 1 and 0 and combine them
+// as high and low halves respectively.
+std::uint32_t __fastcall read_two_packed_words_40fdda(
+    const void* object, void*) noexcept;
+
+// Native function 0x00418C00. Read the index-zero byte pair and discard it.
+void __fastcall discard_packed_word_418c00(
+    const void* object, void*) noexcept;
+
+// Native function 0x0042FA20. Destroy twelve 0x18-byte records beginning at
+// object offset 0x08 in reverse order.
+void __fastcall destroy_nested_records_42fa20(void* object, void*) noexcept;
+
+// Native function 0x0042FA40. Initialize the embedded rectangle with seven
+// zero-valued constructor arguments.
+void __fastcall initialize_zero_rectangle_42fa40(void* object, void*) noexcept;
+
+// Native function 0x00451A07. Invoke the identity constructor at four fixed
+// nested offsets and return the original object.
+void* __fastcall identity_nested_objects_451a07(void* object, void*) noexcept;
+
+// Native function 0x0047B2B0. Run the layout constructor and install vtable
+// 0x00487678 at the object root.
+void* __fastcall initialize_layout_47b2b0(void* object, void*) noexcept;
+
 // Native function 0x00472A10. Forward the nested object at receiver + 0x24 to
 // the verified one-word setter 0x00472A30, then clean the single stack argument.
 void __fastcall store_nested_u32_472a10(

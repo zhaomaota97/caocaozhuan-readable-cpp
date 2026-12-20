@@ -3,7 +3,10 @@
 #include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/dialog_session.hpp>
 #include <caocao/native/dialog_text.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object.hpp>
+#include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstring>
@@ -24,6 +27,10 @@ void store_u32_field(void* object, std::size_t offset,
                      std::uint32_t value) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
               sizeof(value));
+}
+
+void __fastcall empty_object_destructor(void* object) noexcept {
+  empty_thiscall_42b510(object);
 }
 
 }  // namespace
@@ -271,6 +278,54 @@ std::uint16_t __fastcall read_packed_adjacent_bytes_40fd9b(
       byte_from_object_pointer_40fd82(object, index));
   return static_cast<std::uint16_t>(low |
                                     static_cast<std::uint16_t>(high << 8U));
+}
+
+std::uint32_t __fastcall consume_two_packed_words_40fd1a(
+    void* object, void*) noexcept {
+  const auto low = static_cast<std::uint32_t>(
+      consume_packed_word_40fce2(object, nullptr));
+  const auto high = static_cast<std::uint32_t>(
+      consume_packed_word_40fce2(object, nullptr));
+  return low | (high << 16U);
+}
+
+std::uint32_t __fastcall read_two_packed_words_40fdda(
+    const void* object, void*) noexcept {
+  const auto high = static_cast<std::uint32_t>(
+      read_packed_adjacent_bytes_40fd9b(object, nullptr, 1U));
+  const auto low = static_cast<std::uint32_t>(
+      read_packed_adjacent_bytes_40fd9b(object, nullptr, 0U));
+  return low | (high << 16U);
+}
+
+void __fastcall discard_packed_word_418c00(
+    const void* object, void*) noexcept {
+  (void)read_packed_adjacent_bytes_40fd9b(object, nullptr, 0U);
+}
+
+void __fastcall destroy_nested_records_42fa20(void* object, void*) noexcept {
+  destroy_object_range_reverse_4814e0(
+      static_cast<std::uint8_t*>(object) + 0x08U, 0x18U, 0x0c,
+      &empty_object_destructor);
+}
+
+void __fastcall initialize_zero_rectangle_42fa40(void* object, void*) noexcept {
+  (void)initialize_rectangle_42fa70(object, 0U, 0U, 0U, 0U, 0U, 0U, 0U);
+}
+
+void* __fastcall identity_nested_objects_451a07(void* object, void*) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(object);
+  (void)pointer_self_45f710(bytes + 0x44U);
+  (void)pointer_self_45f710(bytes + 0x46U);
+  (void)pointer_self_45f710(bytes + 0x54U);
+  (void)pointer_self_45f710(bytes + 0x1b86U);
+  return object;
+}
+
+void* __fastcall initialize_layout_47b2b0(void* object, void*) noexcept {
+  (void)initialize_layout_object_472b40(object);
+  store_u32_field(object, 0U, 0x00487678U);
+  return object;
 }
 
 void __fastcall store_nested_u32_472a10(
