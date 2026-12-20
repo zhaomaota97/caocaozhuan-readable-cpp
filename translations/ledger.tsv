@@ -1471,3 +1471,6 @@ address	state	source	behaviour
 0x00462A0C	differential-verified	src/native/window_child_handlers.cpp	Paint the attached window at +0x08 through the five-argument native child painter with the supplied DC, two null rectangles and flags one
 0x00462AF9	differential-verified	src/native/window_child_handlers.cpp	Hide the child window at +0x0C, clear its parent and then clear the stored child handle
 0x00462F3D	differential-verified	src/native/window_child_handlers.cpp	Detach the child first for message two, then dispatch the message through virtual slot +0x04 and return the virtual result
+0x00460B9E	differential-verified	src/native/window_object_state.cpp	Hide the fixed main window through the imported ShowWindow boundary and set the object's +0x08 marker only when it is zero
+0x00460D59	differential-verified	src/native/window_object_state.cpp	Clear transient coordinates, reload eight condition dwords from the repeated +0x50C accessor, recompute the rectangle deltas, read packed map dimensions from +0x508 and derive six-pixel extents with signed division
+0x00461C20	differential-verified	src/native/window_object_state.cpp	Set the object dword at +0x04 to one, reset its distance fields and return the original object
