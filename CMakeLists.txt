@@ -1213,6 +1213,18 @@ if(BUILD_TESTING)
   add_executable(window_scrollbar_probe tests/support/window_scrollbar_probe.cpp)
   target_link_libraries(window_scrollbar_probe PRIVATE caocao_core)
 
+  add_executable(window_scrollbar_primitive_test
+    tests/window_scrollbar_primitive_test.cpp)
+  target_link_libraries(window_scrollbar_primitive_test PRIVATE caocao_core)
+  target_compile_definitions(window_scrollbar_primitive_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_scrollbar_primitive
+    COMMAND window_scrollbar_primitive_test)
+
+  add_executable(window_scrollbar_primitive_probe
+    tests/support/window_scrollbar_primitive_probe.cpp)
+  target_link_libraries(window_scrollbar_primitive_probe PRIVATE caocao_core)
+
   add_executable(import_thunks_test tests/import_thunks_test.cpp)
   target_link_libraries(import_thunks_test PRIVATE caocao_core)
   add_test(NAME import_thunks COMMAND import_thunks_test)

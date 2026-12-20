@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand two hundred twenty-three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,812
+One thousand two hundred twenty-five of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,810
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -267,6 +267,10 @@ The window-scrollbar suite adds `0x0047371D` with eleven native snapshots. It
 covers the outer hit rectangle, local interaction priority, top and bottom
 arrows, page steps, drag entry, range clamping, cursor-show timing, wait order,
 thumb storage and the final native return value.
+The scrollbar-primitive suite adds `0x00425BC2` and `0x00425C0D` with six
+native snapshots. It verifies the ordered message pump and cursor-position
+refresh, the fixed game-window handle argument, all tested interaction return
+values and preservation of the remaining tracker bytes.
 
 The action-priority suite adds `0x0043BFAA` with 32 snapshots covering the
 direct-action gate, relation rejection, validation, early action-point returns,

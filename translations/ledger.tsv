@@ -245,6 +245,8 @@ address	state	source	behaviour
 0x00425B50	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x0D
 0x00425C26	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x18
 0x00425C37	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x1C
+0x00425BC2	differential-verified	src/native/window_scrollbar.cpp	Pump one message and refresh the shared cursor tracker from the active game window
+0x00425C0D	differential-verified	src/native/window_scrollbar.cpp	Return the shared tracker interaction code for the active game window
 0x004262D2	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x0C
 0x0042A950	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x02
 0x0042A990	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x00
