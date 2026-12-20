@@ -249,6 +249,67 @@ inline void __fastcall render_styled_text(
             hex32(mode) + ';';
 }
 
+inline void __fastcall set_activation(
+    void* receiver, std::int32_t value) noexcept {
+  events += "activate=" + hex_signed(value) + ';';
+  set_item_activation_47024b(receiver, value);
+}
+
+inline std::uint32_t __fastcall read_state(void*, void*) noexcept {
+  const auto value = static_cast<std::uint32_t>(active->auxiliary);
+  events += "read_state=" + hex32(value) + ';';
+  return value;
+}
+
+inline void __cdecl notify_40bef7(
+    void* window, std::uint32_t field, std::uint8_t first,
+    std::uint8_t second) noexcept {
+  events += "notify=" + hex32(pointer_word(window)) + ':' + hex32(field) +
+            ':' + hex32(first) + ':' + hex32(second) + ';';
+}
+
+inline std::uint32_t __fastcall dispatch_base(
+    void*, void*, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  events += "base_dispatch=1:" + hex32(message) + ':' + hex32(wparam) + ':' +
+            hex32(lparam) + ';';
+  return std::bit_cast<std::uint32_t>(active->is_window_result);
+}
+
+inline void* __stdcall get_capture() noexcept {
+  const auto value = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(active->cell_window));
+  events += "get_capture=" + hex32(active->cell_window) + ';';
+  return value;
+}
+
+inline void* __stdcall set_capture(void* window) noexcept {
+  events += "set_capture=" + hex32(pointer_word(window)) + ';';
+  return window;
+}
+
+inline std::int32_t __stdcall release_capture() noexcept {
+  events += "release_capture;";
+  return 1;
+}
+
+inline std::int32_t __stdcall client_to_screen(
+    void* window, NativeLayoutPoint* point) noexcept {
+  events += "client_to_screen=" + hex32(pointer_word(window)) + ':' +
+            hex_signed(point->x) + ':' + hex_signed(point->y) + ';';
+  point->x += active->client_rectangle.left;
+  point->y += active->client_rectangle.top;
+  return 1;
+}
+
+inline std::int32_t __stdcall point_in_rectangle(
+    const NativeLayoutRectangle* rectangle,
+    const NativeLayoutPoint* point) noexcept {
+  events += "point_in_rect=" + rectangle_text(*rectangle) + ':' +
+            hex_signed(point->x) + ':' + hex_signed(point->y) + ';';
+  return active->set_position_result;
+}
+
 }  // namespace detail
 
 inline std::string run(const Vector& vector) {
@@ -270,6 +331,15 @@ inline std::string run(const Vector& vector) {
   hooks.draw_item_state = &detail::draw_item_state;
   hooks.initialize_render_block = &detail::initialize_render_block;
   hooks.render_styled_text = &detail::render_styled_text;
+  hooks.set_activation = &detail::set_activation;
+  hooks.read_state = &detail::read_state;
+  hooks.notify_40bef7 = &detail::notify_40bef7;
+  hooks.dispatch_base = &detail::dispatch_base;
+  hooks.get_capture = &detail::get_capture;
+  hooks.set_capture = &detail::set_capture;
+  hooks.release_capture = &detail::release_capture;
+  hooks.client_to_screen = &detail::client_to_screen;
+  hooks.point_in_rectangle = &detail::point_in_rectangle;
 
   std::array<std::uint8_t, 0x100> receiver{};
   receiver.fill(0xa5);
@@ -287,6 +357,12 @@ inline std::string run(const Vector& vector) {
   receiver[0x28] = static_cast<std::uint8_t>(x);
   receiver[0x29] = static_cast<std::uint8_t>(
       vector.operation == 0x47018CU ? auxiliary : y);
+  if (vector.operation == 0x47026DU) {
+    const auto field_10 = static_cast<std::uint32_t>(vector.target.right);
+    const auto field_14 = static_cast<std::uint32_t>(auxiliary);
+    std::memcpy(receiver.data() + 0x10, &field_10, sizeof(field_10));
+    std::memcpy(receiver.data() + 0x14, &field_14, sizeof(field_14));
+  }
 
   auto target = vector.target;
   std::int32_t result = 0;
@@ -324,6 +400,13 @@ inline std::string run(const Vector& vector) {
         receiver.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(x)),
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(y)));
+  } else if (vector.operation == 0x47026DU) {
+    result = static_cast<std::int32_t>(dispatch_item_mouse_message_47026d(
+        receiver.data(), nullptr, static_cast<std::uint32_t>(vector.mode),
+        static_cast<std::uint32_t>(y), static_cast<std::uint32_t>(x)));
+    std::int32_t activation = 0;
+    std::memcpy(&activation, receiver.data() + 0x14, sizeof(activation));
+    state = " state=" + hex_signed(activation);
   } else {
     throw std::runtime_error("unknown item layout operation");
   }

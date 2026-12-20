@@ -160,9 +160,61 @@ const renderStyledText = new NativeCallback(
 }, 'void',
    ['pointer', 'pointer', 'pointer', 'pointer', 'uint32'], 'thiscall');
 
+const readState = new NativeCallback(object => {
+  const value = currentVector.auxiliary >>> 0;
+  trace += 'read_state=' + hex32(value) + ';';
+  return value;
+}, 'uint32', ['pointer'], 'thiscall');
+
+const notify40Bef7 = new NativeCallback(
+    (window, field, first, second) => {
+  trace += 'notify=' + pointerHex(window) + ':' + hex32(field) + ':' +
+      hex32(first & 0xff) + ':' + hex32(second & 0xff) + ';';
+}, 'void', ['pointer', 'uint32', 'uint8', 'uint8'], 'mscdecl');
+
+const dispatchBase = new NativeCallback(
+    (object, message, wparam, lparam) => {
+  trace += 'base_dispatch=1:' + hex32(message) + ':' + hex32(wparam) + ':' +
+      hex32(lparam) + ';';
+  return currentVector.is_window_result >>> 0;
+}, 'uint32', ['pointer', 'uint32', 'uint32', 'uint32'], 'thiscall');
+
+const getCapture = new NativeCallback(() => {
+  trace += 'get_capture=' + hex32(currentVector.cell_window) + ';';
+  return ptr(currentVector.cell_window >>> 0);
+}, 'pointer', [], 'stdcall');
+
+const setCapture = new NativeCallback(window => {
+  trace += 'set_capture=' + pointerHex(window) + ';';
+  return window;
+}, 'pointer', ['pointer'], 'stdcall');
+
+const releaseCapture = new NativeCallback(() => {
+  trace += 'release_capture;';
+  return 1;
+}, 'int', [], 'stdcall');
+
+const clientToScreen = new NativeCallback((window, point) => {
+  const x = point.readS32();
+  const y = point.add(4).readS32();
+  trace += 'client_to_screen=' + pointerHex(window) + ':' + hex32(x) + ':' +
+      hex32(y) + ';';
+  point.writeS32(x + (currentVector.client_left | 0));
+  point.add(4).writeS32(y + (currentVector.client_top | 0));
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+
+const pointInRectangle = new NativeCallback((rectangle, x, y) => {
+  trace += 'point_in_rect=' + rectangleText(rectangle) + ':' + hex32(x) + ':' +
+      hex32(y) + ';';
+  return currentVector.set_position_result | 0;
+}, 'int', ['pointer', 'int', 'int'], 'stdcall');
+
 keepAlive.push(installWindowTracker, readRecordByte, readGlobalU32,
                moveWindowImage, populatePanel, drawItemState,
-               initializeRenderBlock, renderStyledText);
+               initializeRenderBlock, renderStyledText, readState,
+               notify40Bef7, dispatchBase, getCapture, setCapture,
+               releaseCapture, clientToScreen, pointInRectangle);
 Interceptor.replace(address(0x46280a), installWindowTracker);
 Interceptor.replace(address(0x472c70), readRecordByte);
 Interceptor.replace(address(0x45f670), readGlobalU32);
@@ -171,6 +223,22 @@ Interceptor.replace(address(0x40c843), populatePanel);
 Interceptor.replace(address(0x40e340), drawItemState);
 Interceptor.replace(address(0x4613f3), initializeRenderBlock);
 Interceptor.replace(address(0x46146f), renderStyledText);
+Interceptor.replace(address(0x472840), readState);
+Interceptor.replace(address(0x40bef7), notify40Bef7);
+replaceIat('GetCapture', getCapture);
+replaceIat('SetCapture', setCapture);
+replaceIat('ReleaseCapture', releaseCapture);
+replaceIat('ClientToScreen', clientToScreen);
+replaceIat('PtInRect', pointInRectangle);
+
+Interceptor.attach(address(0x47024b), {
+  onEnter(args) {
+    if (currentVector.operation === 0x47026d) {
+      const value = this.context.esp.add(4).readU32();
+      trace += 'activate=' + hex32(value) + ';';
+    }
+  }
+});
 
 Interceptor.attach(address(0x470431), {
   onEnter() {
@@ -208,6 +276,7 @@ const moveItem = makeWrapper(0x4703f5, 2, 8);
 const measureItem = makeWrapper(0x470431, 1, 4, 'pointer');
 const alignItem = makeWrapper(0x4708f1, 2, 8);
 const setActivation = makeWrapper(0x47024b, 1, 4);
+const dispatchMouseMessage = makeWrapper(0x47026d, 3, 12);
 const populateItem = makeWrapper(0x470103, 0, 0);
 const paintItem = makeWrapper(0x47018c, 2, 8);
 const itemVisible = new NativeFunction(
@@ -219,6 +288,10 @@ const rows = vectors.map(vector => {
   trace = '';
   const receiver = Memory.alloc(0x100);
   receiver.writeByteArray(Array(0x100).fill(0xa5));
+  const vtable = Memory.alloc(8);
+  vtable.writePointer(ptr(0));
+  vtable.add(4).writePointer(dispatchBase);
+  receiver.writePointer(vtable);
   receiver.add(4).writeU32(vector.window >>> 0);
   receiver.add(0x20).writeU32(vector.cell_window >>> 0);
   receiver.add(0x10).writeS32(vector.auxiliary | 0);
@@ -228,12 +301,16 @@ const rows = vectors.map(vector => {
   receiver.add(0x28).writeU8(vector.x & 0xff);
   const byte29 = vector.operation === 0x47018c ? vector.auxiliary : vector.y;
   receiver.add(0x29).writeU8(byte29 & 0xff);
+  if (vector.operation === 0x47026d) {
+    receiver.add(0x10).writeS32(vector.target_right | 0);
+    receiver.add(0x14).writeS32(vector.auxiliary | 0);
+  }
   const target = Memory.alloc(16);
   target.writeS32(vector.target_left | 0);
   target.add(4).writeS32(vector.target_top | 0);
   target.add(8).writeS32(vector.target_right | 0);
   target.add(12).writeS32(vector.target_bottom | 0);
-  keepAlive.push(receiver, target);
+  keepAlive.push(receiver, vtable, target);
 
   let result = 0;
   let state = '';
@@ -261,6 +338,10 @@ const rows = vectors.map(vector => {
     populateItem(receiver, 0, 0, 0, 0);
   } else if (vector.operation === 0x47018c) {
     paintItem(receiver, vector.x | 0, vector.y | 0, 0, 0);
+  } else if (vector.operation === 0x47026d) {
+    result = dispatchMouseMessage(
+        receiver, vector.mode | 0, vector.y | 0, vector.x | 0, 0);
+    state = ' state=' + hex32(receiver.add(0x14).readU32());
   } else {
     throw new Error('unknown item layout operation: ' + vector.operation);
   }
@@ -352,7 +433,8 @@ def run_native(vectors, executable, working_directory):
       finished.set()
 
   import_names = ('IsWindow', 'GetWindowRect', 'GetClientRect', 'SetWindowPos',
-                  'GetDlgItem')
+                  'GetDlgItem', 'GetCapture', 'SetCapture', 'ReleaseCapture',
+                  'ClientToScreen', 'PtInRect')
   iat = {name: find_import_iat(executable, name) for name in import_names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -432,8 +514,8 @@ def main():
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
         'functions': [
-            '0x00470103', '0x0047018C', '0x0047024B', '0x004703F5',
-            '0x00470431', '0x00470664', '0x004708F1'
+            '0x00470103', '0x0047018C', '0x0047024B', '0x0047026D',
+            '0x004703F5', '0x00470431', '0x00470664', '0x004708F1'
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window-item-layout snapshots match')

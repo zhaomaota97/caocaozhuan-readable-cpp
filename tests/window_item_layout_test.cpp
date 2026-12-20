@@ -7,7 +7,7 @@ int main() {
   using namespace window_item_layout_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/window_item_layout.tsv");
-  if (vectors.size() != 29U) return 10;
+  if (vectors.size() != 39U) return 10;
   const auto find = [&](const char* name) {
     return std::find_if(vectors.begin(), vectors.end(),
                         [name](const auto& vector) {
@@ -94,6 +94,45 @@ int main() {
           "events=draw_state=44444444:66666666;"
           "dlg_item=00000565:33333333;") == std::string::npos) {
     return 22;
+  }
+  const auto mouse_move = find("mouse-move-inside");
+  if (mouse_move == vectors.end() ||
+      run(*mouse_move).find(
+          "result=aabbccdd state=00000001 events=get_capture=11111111;"
+          "client_to_screen=11111111:00000020:00000010;"
+          "get_window_rect=11111111:00000000:00000000:00000032:00000032;"
+          "point_in_rect=00000000:00000000:00000032:00000032:"
+          "0000002a:00000024;activate=00000001;resource=0000007a;"
+          "base_dispatch=1:00000200:00000000:00100020;") ==
+          std::string::npos) {
+    return 23;
+  }
+  const auto mouse_down = find("mouse-down-left");
+  if (mouse_down == vectors.end() ||
+      run(*mouse_down).find(
+          "result=11223344 state=00000001 events=get_capture=33333333;"
+          "set_capture=22222222;activate=00000001;resource=00000045;"
+          "base_dispatch=1:00000201:00000000:00000000;") ==
+          std::string::npos) {
+    return 24;
+  }
+  const auto mouse_up = find("mouse-up-left-armed");
+  if (mouse_up == vectors.end() ||
+      run(*mouse_up).find(
+          "result=33445566 state=00000000 events=get_capture=55555555;"
+          "read_state=00000001;activate=00000000;resource=00000067;"
+          "notify=55555555:00000064:00000001:00000000;"
+          "release_capture;base_dispatch=1:00000202:00000000:00000000;") ==
+          std::string::npos) {
+    return 25;
+  }
+  const auto parent_change = find("parent-notify-different");
+  if (parent_change == vectors.end() ||
+      run(*parent_change).find(
+          "result=66778899 state=00000000 events=activate=00000000;"
+          "resource=00000003;base_dispatch=1:00000215:00000000:00005555;") ==
+          std::string::npos) {
+    return 26;
   }
   return 0;
 }

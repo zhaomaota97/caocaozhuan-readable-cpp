@@ -16,6 +16,11 @@ struct NativeLayoutSize {
   std::int32_t height;
 };
 
+struct NativeLayoutPoint {
+  std::int32_t x;
+  std::int32_t y;
+};
+
 using WindowLayoutIsWindowEntry = std::int32_t (__stdcall*)(void* window) noexcept;
 using WindowLayoutRectangleEntry = std::int32_t (__stdcall*)(
     void* window, NativeLayoutRectangle* rectangle) noexcept;
@@ -51,6 +56,24 @@ using WindowLayoutRenderStyledEntry = void (__fastcall*)(
     void* block, void* unused_edx, void* device_context,
     NativeLayoutRectangle* rectangle, void* text,
     std::uint32_t mode) noexcept;
+using WindowLayoutActivationEntry = void (__fastcall*)(
+    void* receiver, std::int32_t value) noexcept;
+using WindowLayoutReadStateEntry = std::uint32_t (__fastcall*)(
+    void* receiver, void* unused_edx) noexcept;
+using WindowLayoutNotifyEntry = void (__cdecl*)(
+    void* window, std::uint32_t field, std::uint8_t first,
+    std::uint8_t second) noexcept;
+using WindowLayoutDispatchBaseEntry = std::uint32_t (__fastcall*)(
+    void* receiver, void* unused_edx, std::uint32_t message,
+    std::uint32_t wparam, std::uint32_t lparam) noexcept;
+using WindowLayoutGetCaptureEntry = void* (__stdcall*)() noexcept;
+using WindowLayoutSetCaptureEntry = void* (__stdcall*)(void* window) noexcept;
+using WindowLayoutReleaseCaptureEntry = std::int32_t (__stdcall*)() noexcept;
+using WindowLayoutClientToScreenEntry = std::int32_t (__stdcall*)(
+    void* window, NativeLayoutPoint* point) noexcept;
+using WindowLayoutPointInRectEntry = std::int32_t (__stdcall*)(
+    const NativeLayoutRectangle* rectangle,
+    const NativeLayoutPoint* point) noexcept;
 
 struct WindowItemLayoutDependencies {
   WindowLayoutIsWindowEntry is_window;
@@ -68,6 +91,15 @@ struct WindowItemLayoutDependencies {
   WindowLayoutDrawStateEntry draw_item_state;
   WindowLayoutInitializeRenderBlockEntry initialize_render_block;
   WindowLayoutRenderStyledEntry render_styled_text;
+  WindowLayoutActivationEntry set_activation;
+  WindowLayoutReadStateEntry read_state;
+  WindowLayoutNotifyEntry notify_40bef7;
+  WindowLayoutDispatchBaseEntry dispatch_base;
+  WindowLayoutGetCaptureEntry get_capture;
+  WindowLayoutSetCaptureEntry set_capture;
+  WindowLayoutReleaseCaptureEntry release_capture;
+  WindowLayoutClientToScreenEntry client_to_screen;
+  WindowLayoutPointInRectEntry point_in_rectangle;
 };
 
 WindowItemLayoutDependencies& window_item_layout_dependencies() noexcept;
@@ -116,5 +148,12 @@ void __fastcall refresh_item_product_panel_470103(
 void __fastcall paint_item_state_47018c(
     void* receiver, void* unused_edx, void* device_context,
     void* window) noexcept;
+
+// Native function 0x0047026D. Apply the item mouse-capture state machine for
+// messages 0x0200, 0x0201, 0x0202, 0x0204, 0x0205 and 0x0215, then dispatch
+// every message through virtual slot [receiver vtable + 4] in native order.
+std::uint32_t __fastcall dispatch_item_mouse_message_47026d(
+    void* receiver, void* unused_edx, std::uint32_t message,
+    std::uint32_t wparam, std::uint32_t lparam) noexcept;
 
 }  // namespace caocao::native

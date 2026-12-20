@@ -104,6 +104,52 @@ void __fastcall unimplemented_render_styled_text_46146f(
     void*, void*, void*, NativeLayoutRectangle*, void*,
     std::uint32_t) noexcept {}
 
+void __fastcall system_set_activation(
+    void* receiver, std::int32_t value) noexcept {
+  set_item_activation_47024b(receiver, value);
+}
+
+std::uint32_t __fastcall system_read_state(void* receiver, void*) noexcept {
+  return field_u32_472840(receiver);
+}
+
+void __cdecl unimplemented_notify_40bef7(
+    void*, std::uint32_t, std::uint8_t, std::uint8_t) noexcept {}
+
+std::uint32_t __fastcall system_dispatch_base(
+    void* receiver, void*, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  auto const* const vtable = *reinterpret_cast<void* const* const*>(receiver);
+  const auto dispatch = reinterpret_cast<WindowLayoutDispatchBaseEntry>(
+      vtable[1]);
+  return dispatch(receiver, nullptr, message, wparam, lparam);
+}
+
+void* __stdcall system_get_capture() noexcept {
+  return ::GetCapture();
+}
+
+void* __stdcall system_set_capture(void* window) noexcept {
+  return ::SetCapture(static_cast<HWND>(window));
+}
+
+std::int32_t __stdcall system_release_capture() noexcept {
+  return ::ReleaseCapture();
+}
+
+std::int32_t __stdcall system_client_to_screen(
+    void* window, NativeLayoutPoint* point) noexcept {
+  return ::ClientToScreen(static_cast<HWND>(window),
+                          reinterpret_cast<POINT*>(point));
+}
+
+std::int32_t __stdcall system_point_in_rectangle(
+    const NativeLayoutRectangle* rectangle,
+    const NativeLayoutPoint* point) noexcept {
+  return ::PtInRect(reinterpret_cast<const RECT*>(rectangle),
+                    *reinterpret_cast<const POINT*>(point));
+}
+
 const WindowItemLayoutDependencies kDefaultDependencies{
     &system_is_window,
     &system_get_window_rectangle,
@@ -120,6 +166,15 @@ const WindowItemLayoutDependencies kDefaultDependencies{
     &system_draw_item_state,
     &system_initialize_render_block,
     &unimplemented_render_styled_text_46146f,
+    &system_set_activation,
+    &system_read_state,
+    &unimplemented_notify_40bef7,
+    &system_dispatch_base,
+    &system_get_capture,
+    &system_set_capture,
+    &system_release_capture,
+    &system_client_to_screen,
+    &system_point_in_rectangle,
 };
 
 WindowItemLayoutDependencies dependencies = kDefaultDependencies;
@@ -318,6 +373,58 @@ void __fastcall paint_item_state_47018c(
   (void)dependencies.get_client_rectangle(window, &rectangle);
   dependencies.render_styled_text(
       render_block, nullptr, device_context, &rectangle, nullptr, 5U);
+}
+
+std::uint32_t __fastcall dispatch_item_mouse_message_47026d(
+    void* receiver, void*, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  (void)wparam;
+  const auto window = read_pointer(receiver, 0x04U);
+  switch (message) {
+    case 0x0200U:
+      if (dependencies.get_capture() == window) {
+        NativeLayoutPoint point{
+            static_cast<std::int32_t>(lparam & 0xffffU),
+            static_cast<std::int32_t>((lparam >> 16U) & 0xffffU)};
+        (void)dependencies.client_to_screen(window, &point);
+        NativeLayoutRectangle rectangle{};
+        (void)dependencies.get_window_rectangle(window, &rectangle);
+        dependencies.set_activation(
+            receiver,
+            dependencies.point_in_rectangle(&rectangle, &point) != 0 ? 1 : 0);
+      }
+      break;
+    case 0x0201U:
+    case 0x0204U:
+      if (dependencies.get_capture() != window) {
+        (void)dependencies.set_capture(window);
+        dependencies.set_activation(receiver, 1);
+      }
+      break;
+    case 0x0202U:
+    case 0x0205U:
+      if (dependencies.get_capture() == window) {
+        if (dependencies.read_state(receiver, nullptr) != 0U) {
+          dependencies.set_activation(receiver, 0);
+          dependencies.notify_40bef7(
+              window, static_cast<std::uint32_t>(
+                          read_i32(receiver, 0x10U)),
+              1U, 0U);
+        }
+        (void)dependencies.release_capture();
+      }
+      break;
+    case 0x0215U:
+      if (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)) !=
+          lparam) {
+        dependencies.set_activation(receiver, 0);
+      }
+      break;
+    default:
+      break;
+  }
+  return dependencies.dispatch_base(
+      receiver, nullptr, message, wparam, lparam);
 }
 
 }  // namespace caocao::native
