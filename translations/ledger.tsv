@@ -1303,3 +1303,4 @@ address	state	source	behaviour
 0x00453840	differential-verified	src/native/grid_tables.cpp	Bounds-check byte coordinates against the map dimensions and set the addressed byte in the 0x004AF4A8 container
 0x0043C548	differential-verified	src/native/action_stats.cpp	Evaluate the selected action record's action-value branches, class-specific random bonus, condition byte and score ceiling with native unsigned wrapping and receiver-offset clipping
 0x0043C738	differential-verified	src/native/action_availability.cpp	Convert the selected action record into a branch-specific availability value using marker 0x14, selector four, the 50-point cap and saturating 60-minus-value arithmetic
+0x0043C7D6	differential-verified	src/native/action_availability.cpp	Add action commands for configuration type 2 with special-action short-circuiting, availability value one, mask bits 2/4/8/0x10, probability gates and the native repeated threshold subtraction

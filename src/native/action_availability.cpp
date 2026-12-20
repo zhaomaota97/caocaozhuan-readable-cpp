@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/record_validation.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -34,6 +35,54 @@ constexpr ActionAvailabilityDependencies kDefaultDependencies = {
 
 ActionAvailabilityDependencies dependencies = kDefaultDependencies;
 
+std::uint8_t __fastcall default_configuration_type(
+    const void* unit_record, void*) noexcept {
+  return configuration_byte_0c(static_cast<const std::uint8_t*>(unit_record));
+}
+
+std::uint8_t __fastcall default_test_mask(
+    const void* unit_record, void*, std::uint32_t mask) noexcept {
+  return test_record_bits_1e(static_cast<const std::uint8_t*>(unit_record),
+                             mask);
+}
+
+std::uint32_t __fastcall default_special_action(
+    const void*, void*) noexcept {
+  return 0;
+}
+
+std::uint8_t __fastcall default_availability(
+    const void* unit_record, void*, std::uint32_t branch) noexcept {
+  return action_availability_value_43c738(unit_record, nullptr, branch);
+}
+
+std::uint8_t __cdecl default_random_below(std::uint32_t threshold) noexcept {
+  return random_less_than_47fb32(threshold);
+}
+
+std::uint8_t __cdecl default_dispatch_saturating_subtract(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  return byte_saturating_subtract_47fad0(first, second);
+}
+
+void __cdecl default_update_action(void*, std::uint32_t, std::uint8_t,
+                                   std::uint8_t, std::int32_t) noexcept {}
+
+constexpr ActionAvailabilityDispatchDependencies
+    kDefaultDispatchDependencies = {
+        &default_configuration_type,
+        &default_test_mask,
+        &default_special_action,
+        &default_availability,
+        &default_random_below,
+        &default_dispatch_saturating_subtract,
+        &default_update_action,
+};
+
+ActionAvailabilityDispatchDependencies dispatch_dependencies =
+    kDefaultDispatchDependencies;
+std::uint8_t update_context = 0;
+
 }  // namespace
 
 ActionAvailabilityDependencies& action_availability_dependencies() noexcept {
@@ -42,6 +91,15 @@ ActionAvailabilityDependencies& action_availability_dependencies() noexcept {
 
 void reset_action_availability_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+ActionAvailabilityDispatchDependencies&
+action_availability_dispatch_dependencies() noexcept {
+  return dispatch_dependencies;
+}
+
+void reset_action_availability_dispatch_dependencies() noexcept {
+  dispatch_dependencies = kDefaultDispatchDependencies;
 }
 
 std::uint8_t __fastcall action_availability_value_43c738(
@@ -59,6 +117,54 @@ std::uint8_t __fastcall action_availability_value_43c738(
   if (selector > 0x32U) return 0x0aU;
   selector = hooks.selector_value(action_record, 0U);
   return hooks.saturating_subtract(0x3cU, selector);
+}
+
+void __fastcall add_available_actions_43c7d6(
+    const void* unit_record, void*) noexcept {
+  auto& hooks = action_availability_dispatch_dependencies();
+  if (hooks.configuration_type(unit_record, nullptr) != 2U) return;
+
+  const auto* const bytes = static_cast<const std::uint8_t*>(unit_record);
+  if (bytes[0x1e] != 0U &&
+      hooks.special_action(unit_record, nullptr) != 0U) {
+    hooks.update_action(&update_context, field_u32_45f670(unit_record), 6U,
+                        0x9eU, 1);
+    return;
+  }
+
+  const auto availability = hooks.availability(unit_record, nullptr, 1U);
+  if (hooks.test_mask(unit_record, nullptr, 2U) != 0U &&
+      hooks.random_below(availability) != 0U) {
+    hooks.update_action(&update_context, field_u32_45f670(unit_record), 6U,
+                        0x82U, 1);
+  }
+  if (hooks.test_mask(unit_record, nullptr, 4U) != 0U &&
+      hooks.random_below(availability) != 0U) {
+    hooks.update_action(&update_context, field_u32_45f670(unit_record), 6U,
+                        0x84U, 1);
+  }
+  if (hooks.test_mask(unit_record, nullptr, 8U) != 0U) {
+    auto should_add = availability == 0x64U;
+    if (!should_add) {
+      auto threshold =
+          hooks.saturating_subtract(availability, 0x0fU);
+      if (threshold < 10U) {
+        threshold = 10U;
+      } else {
+        threshold = hooks.saturating_subtract(availability, 0x0fU);
+      }
+      should_add = hooks.random_below(threshold) != 0U;
+    }
+    if (should_add) {
+      hooks.update_action(&update_context, field_u32_45f670(unit_record), 6U,
+                          0x88U, 1);
+    }
+  }
+  if (hooks.test_mask(unit_record, nullptr, 0x10U) != 0U &&
+      hooks.random_below(availability) != 0U) {
+    hooks.update_action(&update_context, field_u32_45f670(unit_record), 6U,
+                        0x90U, 1);
+  }
 }
 
 }  // namespace caocao::native

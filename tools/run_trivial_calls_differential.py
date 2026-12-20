@@ -613,6 +613,7 @@ CALL_SPECS = {
     0x0040E030: (True, 2, 8, PTR_ARGUMENT0),
     0x0043C548: (True, 3, 12, U32),
     0x0043C738: (True, 1, 4, U8),
+    0x0043C7D6: (True, 0, 0, V),
     0x0043B490: (True, 1, 4, PTR_ARGUMENT0),
     0x0045F830: (True, 1, 4, U32),
     0x0040FC1A: (True, 1, 4, V),
@@ -1053,6 +1054,63 @@ const actionAvailabilityReplacements43C738 = [
 ];
 let actionAvailabilityPatchesInstalled43C738 = false;
 
+let actionAvailabilityEvents43C7D6 = '';
+const actionAvailabilityInput43C7D6 = {
+  special: 0,
+  value: 0,
+  randomMask: 0,
+  randomCalls: 0,
+};
+const actionAvailabilitySpecialCallback43C7D6 = new NativeCallback(
+    () => {
+      actionAvailabilityEvents43C7D6 +=
+          `s=${actionAvailabilityInput43C7D6.special};`;
+      return actionAvailabilityInput43C7D6.special >>> 0;
+    }, 'uint', ['pointer'], 'mscdecl');
+const actionAvailabilityValueCallback43C7D6 = new NativeCallback(
+    (_, branch) => {
+      actionAvailabilityEvents43C7D6 += `a=${branch};`;
+      return actionAvailabilityInput43C7D6.value >>> 0;
+    }, 'uint', ['pointer', 'uint'], 'mscdecl');
+const actionAvailabilityRandomCallback43C7D6 = new NativeCallback(
+    threshold => {
+      actionAvailabilityEvents43C7D6 += `r=${threshold};`;
+      const call = actionAvailabilityInput43C7D6.randomCalls++;
+      return (actionAvailabilityInput43C7D6.randomMask >> call) & 1;
+    }, 'uint', ['uint'], 'mscdecl');
+const actionAvailabilitySubtractCallback43C7D6 = new NativeCallback(
+    (first, second) => {
+      actionAvailabilityEvents43C7D6 += `u=${first},${second};`;
+      const lhs = first & 0xFF;
+      const rhs = second & 0xFF;
+      return lhs > rhs ? (lhs - rhs) >>> 0 : 0;
+    }, 'uint', ['uint', 'uint'], 'mscdecl');
+const actionAvailabilityUpdateCallback43C7D6 = new NativeCallback(
+    (_, unit, group, code, enabled) => {
+      actionAvailabilityEvents43C7D6 +=
+          `o=${unit},${group},${code},${enabled};`;
+      return 0;
+    }, 'uint', ['pointer', 'uint', 'uint', 'uint', 'uint'], 'mscdecl');
+keepAlive.push(
+    actionAvailabilitySpecialCallback43C7D6,
+    actionAvailabilityValueCallback43C7D6,
+    actionAvailabilityRandomCallback43C7D6,
+    actionAvailabilitySubtractCallback43C7D6,
+    actionAvailabilityUpdateCallback43C7D6);
+const actionAvailabilityReplacements43C7D6 = [
+  [0x43D108, makeThiscallCallbackWrapper(
+      actionAvailabilitySpecialCallback43C7D6, 0)],
+  [0x43C738, makeThiscallCallbackWrapper(
+      actionAvailabilityValueCallback43C7D6, 1)],
+  [0x47FB32, makeCdeclCallbackWrapper(
+      actionAvailabilityRandomCallback43C7D6, 1)],
+  [0x47FAD0, makeCdeclCallbackWrapper(
+      actionAvailabilitySubtractCallback43C7D6, 2)],
+  [0x45AA5C, makeThiscallCallbackWrapper(
+      actionAvailabilityUpdateCallback43C7D6, 4)],
+];
+let actionAvailabilityPatchesInstalled43C7D6 = false;
+
 function installRelativeJump43C548(target, replacement) {
   const displacement = replacement.sub(target.add(5));
   const signedDisplacement = displacement.toInt32();
@@ -1260,6 +1318,11 @@ function snapshot(vector, invokeFunction = true) {
   object.writeByteArray(pattern);
   if (vector.address === 0x40B890 || vector.address === 0x4096F2) {
     object.writeByteArray(new Uint8Array(__OBJECT_SIZE__));
+  }
+  if (vector.address === 0x43C7D6) {
+    object.add(0).writeU32(vector.argument0);
+    object.add(0x0C).writeU8(vector.argument1 & 0xFF);
+    object.add(0x1E).writeU8((vector.argument1 >>> 8) & 0xFF);
   }
   if (vector.object_edit_enabled !== 0) {
     object.add(vector.object_edit_offset).writeU32(vector.object_edit_value);
@@ -1795,6 +1858,24 @@ function snapshot(vector, invokeFunction = true) {
       actionAvailabilityPatchesInstalled43C738 = true;
     }
   }
+  if (vector.address === 0x43C7D6) {
+    actionAvailabilityEvents43C7D6 = '';
+    actionAvailabilityInput43C7D6.special =
+        vector.argument1 >>> 16;
+    actionAvailabilityInput43C7D6.value =
+        vector.argument2 & 0xFF;
+    actionAvailabilityInput43C7D6.randomMask =
+        (vector.argument2 >>> 8) & 0xFF;
+    actionAvailabilityInput43C7D6.randomCalls = 0;
+    if (!actionAvailabilityPatchesInstalled43C7D6) {
+      for (const [address, replacement] of
+           actionAvailabilityReplacements43C7D6) {
+        installRelativeJump43C548(
+            moduleBase.add(address - 0x400000), replacement);
+      }
+      actionAvailabilityPatchesInstalled43C7D6 = true;
+    }
+  }
   let exitRegistrationCounter = null;
   let exitRegistrationHook = null;
   if (vector.address === 0x4072BD) {
@@ -2212,6 +2293,7 @@ function snapshot(vector, invokeFunction = true) {
     memory += hex8(moduleBase.add(0x4B68C8 - 0x400000).readU32());
   }
   if (vector.address === 0x43C738) memory += actionAvailabilityEvents43C738;
+  if (vector.address === 0x43C7D6) memory += actionAvailabilityEvents43C7D6;
   const renderedValue = spec[3] === 11 ? value : hex8(value);
   return hex8(vector.address) + '\t' + spec[3] + '\t' +
       hex8(vector.argument0) + '\t' + hex8(vector.argument1) + '\t' +
@@ -2264,7 +2346,8 @@ setImmediate(() => {
   if (firstActionValueIndex >= 0 &&
       vectors.slice(firstActionValueIndex).some(
           vector => vector.address !== 0x43C548 &&
-                    vector.address !== 0x43C738)) {
+                    vector.address !== 0x43C738 &&
+                    vector.address !== 0x43C7D6)) {
     send({error: 'action-value vectors must be terminal'});
     return;
   }

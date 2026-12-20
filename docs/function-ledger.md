@@ -1651,3 +1651,18 @@ different first and second selector reads, and a `0x100` branch argument that
 must still select the nonzero path. The rebuilt common suite passes all 2,403
 native/C++ snapshots with output SHA-256
 `de63d1b3425f1f8add7a2e7646e9b25e7a05149a798eac4b661b078bc78f529e`.
+
+The action-dispatch routine `0x0043C7D6` is differential-verified. It requires
+configuration type `2`, then preserves the native special-action short circuit:
+when unit byte `+0x1E` is nonzero and `0x0043D108` returns nonzero, it emits
+command `0x9E` and returns without querying availability. Otherwise it resolves
+action availability with branch one and evaluates mask bits `2`, `4`, `8` and
+`0x10`, emitting commands `0x82`, `0x84`, `0x88` and `0x90` with the native
+probability checks. The command-`0x88` path calls the verified saturating
+subtractor with `(availability, 15)`, clamps a result below ten to a threshold
+of ten, and calls the subtractor a second time when the first result is at least
+ten. Fourteen vectors cover configuration rejection, special-action disabled,
+zero and present results, all command masks, accepted and rejected probability
+rolls, availability `100`, and one- versus two-subtraction thresholds. The
+rebuilt common suite passes all 2,417 native/C++ snapshots with output SHA-256
+`d8612ba1eb5a0591a0b66c6e99fc5690dd47970ff00506b97016fcd79f245eaa`.

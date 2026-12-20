@@ -66,15 +66,28 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred four of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,731
+One thousand three hundred five of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,730
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 2,403 vectors. The floating-window placement used
+post-call object buffer across 2,417 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The action-dispatch batch verifies `0x0043C7D6`. It rejects units whose
+configuration type is not `2`; resolves a present special action into command
+`0x9E` and returns immediately; otherwise evaluates action availability with
+the native nonzero branch and gates commands `0x82`, `0x84`, `0x88` and `0x90`
+through unit mask bits `2`, `4`, `8` and `0x10`. The command-`0x88` path
+preserves the native probability adjustment, including its repeated saturating
+subtraction when the first difference reaches ten. Fourteen vectors cover the
+configuration rejection, disabled and zero special probes, special
+short-circuiting, every command mask, accepted and rejected probability rolls,
+and one- versus two-subtraction paths. The common scalar suite now passes all
+2,417 native/C++ snapshots with output SHA-256
+`d8612ba1eb5a0591a0b66c6e99fc5690dd47970ff00506b97016fcd79f245eaa`.
 
 The action-availability batch verifies `0x0043C738`. It resolves the unit's
 selected `0x48`-byte action record, returns `100` when the nonzero branch finds
