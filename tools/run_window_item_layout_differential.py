@@ -29,6 +29,13 @@ function rectangleText(pointer) {
   return [0, 4, 8, 12].map(offset => hex32(pointer.add(offset).readS32()))
       .join(':');
 }
+function bytesText(pointer, count) {
+  let result = '';
+  for (let index = 0; index < count; index += 1) {
+    result += hex32(pointer.add(index).readU8());
+  }
+  return result;
+}
 function replaceIat(name, replacement) {
   const slot = moduleBase.add(iat[name]);
   Memory.protect(slot, Process.pointerSize, 'rw-');
@@ -128,13 +135,42 @@ const populatePanel = new NativeCallback(
 }, 'void',
    ['pointer', 'pointer', 'uint32', 'uint32', 'uint32'], 'thiscall');
 
+const drawItemState = new NativeCallback(
+    (object, deviceContext, window) => {
+  trace += 'draw_state=' + pointerHex(deviceContext) + ':' +
+      pointerHex(window) + ';';
+}, 'void', ['pointer', 'pointer', 'pointer'], 'thiscall');
+
+const initializeRenderBlock = new NativeCallback(
+    (block, first, second, third, count) => {
+  trace += 'init_block=' + hex32(first) + ':' + hex32(second) + ':' +
+      hex32(third) + ':' + hex32(count) + ';';
+  for (let index = 0; index < 0x20; index += 1) {
+    block.add(index).writeU8(0x40 + index);
+  }
+  return block;
+}, 'pointer',
+   ['pointer', 'uint32', 'uint32', 'uint32', 'uint32'], 'thiscall');
+
+const renderStyledText = new NativeCallback(
+    (block, deviceContext, rectangle, text, mode) => {
+  trace += 'render_styled=' + bytesText(block, 0x20) + ':' +
+      pointerHex(deviceContext) + ':' + rectangleText(rectangle) + ':' +
+      pointerHex(text) + ':' + hex32(mode) + ';';
+}, 'void',
+   ['pointer', 'pointer', 'pointer', 'pointer', 'uint32'], 'thiscall');
+
 keepAlive.push(installWindowTracker, readRecordByte, readGlobalU32,
-               moveWindowImage, populatePanel);
+               moveWindowImage, populatePanel, drawItemState,
+               initializeRenderBlock, renderStyledText);
 Interceptor.replace(address(0x46280a), installWindowTracker);
 Interceptor.replace(address(0x472c70), readRecordByte);
 Interceptor.replace(address(0x45f670), readGlobalU32);
 Interceptor.replace(address(0x46341d), moveWindowImage);
 Interceptor.replace(address(0x40c843), populatePanel);
+Interceptor.replace(address(0x40e340), drawItemState);
+Interceptor.replace(address(0x4613f3), initializeRenderBlock);
+Interceptor.replace(address(0x46146f), renderStyledText);
 
 Interceptor.attach(address(0x470431), {
   onEnter() {
@@ -173,6 +209,7 @@ const measureItem = makeWrapper(0x470431, 1, 4, 'pointer');
 const alignItem = makeWrapper(0x4708f1, 2, 8);
 const setActivation = makeWrapper(0x47024b, 1, 4);
 const populateItem = makeWrapper(0x470103, 0, 0);
+const paintItem = makeWrapper(0x47018c, 2, 8);
 const itemVisible = new NativeFunction(
     address(0x470664), 'uint32', ['pointer'], 'fastcall');
 keepAlive.push(itemVisible);
@@ -189,7 +226,8 @@ const rows = vectors.map(vector => {
   receiver.add(0x1c).writeS32(vector.y | 0);
   receiver.add(0x24).writeS32(vector.auxiliary | 0);
   receiver.add(0x28).writeU8(vector.x & 0xff);
-  receiver.add(0x29).writeU8(vector.y & 0xff);
+  const byte29 = vector.operation === 0x47018c ? vector.auxiliary : vector.y;
+  receiver.add(0x29).writeU8(byte29 & 0xff);
   const target = Memory.alloc(16);
   target.writeS32(vector.target_left | 0);
   target.add(4).writeS32(vector.target_top | 0);
@@ -221,6 +259,8 @@ const rows = vectors.map(vector => {
     state = ' rect=' + rectangleText(target);
   } else if (vector.operation === 0x470103) {
     populateItem(receiver, 0, 0, 0, 0);
+  } else if (vector.operation === 0x47018c) {
+    paintItem(receiver, vector.x | 0, vector.y | 0, 0, 0);
   } else {
     throw new Error('unknown item layout operation: ' + vector.operation);
   }
@@ -392,8 +432,8 @@ def main():
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
         'functions': [
-            '0x00470103', '0x0047024B', '0x004703F5', '0x00470431',
-            '0x00470664', '0x004708F1'
+            '0x00470103', '0x0047018C', '0x0047024B', '0x004703F5',
+            '0x00470431', '0x00470664', '0x004708F1'
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window-item-layout snapshots match')

@@ -113,6 +113,14 @@ inline std::string rectangle_text(const NativeLayoutRectangle& rectangle) {
          hex_signed(rectangle.right) + ':' + hex_signed(rectangle.bottom);
 }
 
+inline std::string bytes_text(const std::uint8_t* bytes, std::size_t count) {
+  std::string result;
+  for (std::size_t index = 0; index < count; ++index) {
+    result += hex32(bytes[index]);
+  }
+  return result;
+}
+
 namespace detail {
 
 inline const Vector* active = nullptr;
@@ -213,6 +221,34 @@ inline void __fastcall populate_panel(
             hex32(offset_28) + ':' + hex32(offset_29) + ';';
 }
 
+inline void __fastcall draw_item_state(
+    void*, void*, void* device_context, void* window) noexcept {
+  events += "draw_state=" + hex32(pointer_word(device_context)) + ':' +
+            hex32(pointer_word(window)) + ';';
+}
+
+inline void* __fastcall initialize_render_block(
+    void* block, void*, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t count) noexcept {
+  events += "init_block=" + hex32(first) + ':' + hex32(second) + ':' +
+            hex32(third) + ':' + hex32(count) + ';';
+  auto* const bytes = static_cast<std::uint8_t*>(block);
+  for (std::size_t index = 0; index < 0x20U; ++index) {
+    bytes[index] = static_cast<std::uint8_t>(0x40U + index);
+  }
+  return block;
+}
+
+inline void __fastcall render_styled_text(
+    void* block, void*, void* device_context, NativeLayoutRectangle* rectangle,
+    void* text, std::uint32_t mode) noexcept {
+  events += "render_styled=" +
+            bytes_text(static_cast<const std::uint8_t*>(block), 0x20U) + ':' +
+            hex32(pointer_word(device_context)) + ':' +
+            rectangle_text(*rectangle) + ':' + hex32(pointer_word(text)) + ':' +
+            hex32(mode) + ';';
+}
+
 }  // namespace detail
 
 inline std::string run(const Vector& vector) {
@@ -231,6 +267,9 @@ inline std::string run(const Vector& vector) {
   hooks.read_global_u32 = &detail::read_global_u32;
   hooks.move_window_image = &detail::move_window_image;
   hooks.populate_panel = &detail::populate_panel;
+  hooks.draw_item_state = &detail::draw_item_state;
+  hooks.initialize_render_block = &detail::initialize_render_block;
+  hooks.render_styled_text = &detail::render_styled_text;
 
   std::array<std::uint8_t, 0x100> receiver{};
   receiver.fill(0xa5);
@@ -246,7 +285,8 @@ inline std::string run(const Vector& vector) {
   std::memcpy(receiver.data() + 0x1c, &y, sizeof(y));
   std::memcpy(receiver.data() + 0x24, &auxiliary, sizeof(auxiliary));
   receiver[0x28] = static_cast<std::uint8_t>(x);
-  receiver[0x29] = static_cast<std::uint8_t>(y);
+  receiver[0x29] = static_cast<std::uint8_t>(
+      vector.operation == 0x47018CU ? auxiliary : y);
 
   auto target = vector.target;
   std::int32_t result = 0;
@@ -279,6 +319,11 @@ inline std::string run(const Vector& vector) {
     state = " rect=" + rectangle_text(target);
   } else if (vector.operation == 0x470103U) {
     refresh_item_product_panel_470103(receiver.data(), nullptr);
+  } else if (vector.operation == 0x47018CU) {
+    paint_item_state_47018c(
+        receiver.data(), nullptr,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(x)),
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(y)));
   } else {
     throw std::runtime_error("unknown item layout operation");
   }

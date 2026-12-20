@@ -1,5 +1,7 @@
 #include <caocao/native/window_item_layout.hpp>
 
+#include <caocao/native/dialog_session.hpp>
+#include <caocao/native/draw_state_wrappers.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/resource_bridge_wrappers.hpp>
@@ -82,6 +84,26 @@ void __fastcall unimplemented_populate_panel_40c843(
     void*, void*, void*, std::uint32_t, std::uint32_t,
     std::uint32_t) noexcept {}
 
+void __fastcall system_draw_item_state(
+    void* receiver, void*, void* device_context, void* window) noexcept {
+  (void)draw_state_7158b_40e340(
+      receiver, nullptr,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          device_context)),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)));
+}
+
+void* __fastcall system_initialize_render_block(
+    void* block, void*, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third, std::uint32_t count) noexcept {
+  return initialize_render_block_4613f3(
+      block, nullptr, first, second, third, count);
+}
+
+void __fastcall unimplemented_render_styled_text_46146f(
+    void*, void*, void*, NativeLayoutRectangle*, void*,
+    std::uint32_t) noexcept {}
+
 const WindowItemLayoutDependencies kDefaultDependencies{
     &system_is_window,
     &system_get_window_rectangle,
@@ -95,6 +117,9 @@ const WindowItemLayoutDependencies kDefaultDependencies{
     &system_read_global_u32,
     &system_move_window_image,
     &unimplemented_populate_panel_40c843,
+    &system_draw_item_state,
+    &system_initialize_render_block,
+    &unimplemented_render_styled_text_46146f,
 };
 
 WindowItemLayoutDependencies dependencies = kDefaultDependencies;
@@ -274,6 +299,25 @@ void __fastcall refresh_item_product_panel_470103(
       record, nullptr, parent, index,
       static_cast<std::uint32_t>(read_u8(receiver, 0x28U)),
       static_cast<std::uint32_t>(read_u8(receiver, 0x29U)));
+}
+
+void __fastcall paint_item_state_47018c(
+    void* receiver, void*, void* device_context, void* window) noexcept {
+  dependencies.draw_item_state(
+      receiver, nullptr, device_context, window);
+  void* const dialog_item = dependencies.get_dialog_item(
+      read_pointer(receiver, 0x04U), 0x565U);
+  if (window != dialog_item) return;
+
+  std::uint8_t render_block[0x20]{};
+  (void)dependencies.initialize_render_block(
+      render_block, nullptr,
+      static_cast<std::uint32_t>(read_u8(receiver, 0x29U)),
+      100U, 100U, 0x26U);
+  NativeLayoutRectangle rectangle{};
+  (void)dependencies.get_client_rectangle(window, &rectangle);
+  dependencies.render_styled_text(
+      render_block, nullptr, device_context, &rectangle, nullptr, 5U);
 }
 
 }  // namespace caocao::native

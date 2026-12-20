@@ -40,6 +40,17 @@ using WindowLayoutMoveImageEntry = void (__fastcall*)(
 using WindowLayoutPopulatePanelEntry = void (__fastcall*)(
     void* record, void* unused_edx, void* parent, std::uint32_t index,
     std::uint32_t offset_28, std::uint32_t offset_29) noexcept;
+using WindowLayoutDrawStateEntry = void (__fastcall*)(
+    void* receiver, void* unused_edx, void* device_context,
+    void* window) noexcept;
+using WindowLayoutInitializeRenderBlockEntry = void* (__fastcall*)(
+    void* block, void* unused_edx, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third,
+    std::uint32_t count) noexcept;
+using WindowLayoutRenderStyledEntry = void (__fastcall*)(
+    void* block, void* unused_edx, void* device_context,
+    NativeLayoutRectangle* rectangle, void* text,
+    std::uint32_t mode) noexcept;
 
 struct WindowItemLayoutDependencies {
   WindowLayoutIsWindowEntry is_window;
@@ -54,6 +65,9 @@ struct WindowItemLayoutDependencies {
   WindowLayoutReadU32Entry read_global_u32;
   WindowLayoutMoveImageEntry move_window_image;
   WindowLayoutPopulatePanelEntry populate_panel;
+  WindowLayoutDrawStateEntry draw_item_state;
+  WindowLayoutInitializeRenderBlockEntry initialize_render_block;
+  WindowLayoutRenderStyledEntry render_styled_text;
 };
 
 WindowItemLayoutDependencies& window_item_layout_dependencies() noexcept;
@@ -94,5 +108,13 @@ std::int32_t __fastcall align_item_rectangle_4708f1(
 // populate the product panel with the parent, full index and two byte fields.
 void __fastcall refresh_item_product_panel_470103(
     void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x0047018C. Draw the item state, resolve dialog item 0x565
+// and, only when the supplied window is that item, initialize a 0x20-byte
+// render block with receiver byte 0x29 and constants 100/100/0x26, query the
+// window client rectangle and render mode five over it.
+void __fastcall paint_item_state_47018c(
+    void* receiver, void* unused_edx, void* device_context,
+    void* window) noexcept;
 
 }  // namespace caocao::native
