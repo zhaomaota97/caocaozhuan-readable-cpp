@@ -437,6 +437,18 @@ if(BUILD_TESTING)
     tests/support/text_character_parser_probe.cpp)
   target_link_libraries(text_character_parser_probe PRIVATE caocao_core)
 
+  add_executable(text_glyph_render_test
+    tests/text_glyph_render_test.cpp)
+  target_link_libraries(text_glyph_render_test PRIVATE caocao_core)
+  target_compile_definitions(text_glyph_render_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME text_glyph_render
+           COMMAND text_glyph_render_test)
+
+  add_executable(text_glyph_render_probe
+    tests/support/text_glyph_render_probe.cpp)
+  target_link_libraries(text_glyph_render_probe PRIVATE caocao_core)
+
   add_executable(game_record_test tests/game_record_test.cpp)
   target_link_libraries(game_record_test PRIVATE caocao_core)
   add_test(NAME game_record COMMAND game_record_test)

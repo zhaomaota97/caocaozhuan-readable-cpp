@@ -1,7 +1,10 @@
 #include <caocao/native/text_layout_cursor.hpp>
 
+#include <caocao/native/character_glyph.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/memory_copy.hpp>
+#include <caocao/native/pixel_operations.hpp>
 
 #include <cstddef>
 #include <cstring>
@@ -34,6 +37,38 @@ constexpr TextCharacterParserDependencies kDefaultParserDependencies = {
 
 TextCharacterParserDependencies parser_dependencies =
     kDefaultParserDependencies;
+
+constexpr std::array<std::uint8_t, 0xA0> digit_glyphs_48b2a8{
+    0x00, 0x3C, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66,
+    0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x3C, 0x00,
+    0x00, 0x18, 0x18, 0x38, 0x58, 0x18, 0x18, 0x18,
+    0x18, 0x18, 0x18, 0x18, 0x18, 0x18, 0x3C, 0x00,
+    0x00, 0x18, 0x24, 0x66, 0x66, 0x66, 0x06, 0x0C,
+    0x08, 0x10, 0x20, 0x20, 0x60, 0x62, 0x7E, 0x00,
+    0x00, 0x18, 0x24, 0x66, 0x66, 0x66, 0x04, 0x18,
+    0x04, 0x06, 0x66, 0x66, 0x66, 0x24, 0x18, 0x00,
+    0x00, 0x0C, 0x1C, 0x1C, 0x1C, 0x2C, 0x2C, 0x2C,
+    0x4C, 0x4C, 0x4C, 0x7E, 0x0C, 0x0C, 0x0C, 0x00,
+    0x00, 0x7C, 0x60, 0x60, 0x60, 0x60, 0x78, 0x64,
+    0x46, 0x06, 0x06, 0x66, 0x66, 0x24, 0x18, 0x00,
+    0x00, 0x18, 0x24, 0x66, 0x66, 0x60, 0x78, 0x64,
+    0x66, 0x66, 0x66, 0x66, 0x66, 0x24, 0x18, 0x00,
+    0x00, 0x7E, 0x66, 0x66, 0x06, 0x04, 0x04, 0x08,
+    0x08, 0x08, 0x18, 0x18, 0x18, 0x18, 0x18, 0x00,
+    0x00, 0x18, 0x24, 0x66, 0x66, 0x66, 0x66, 0x3C,
+    0x66, 0x66, 0x66, 0x66, 0x66, 0x24, 0x18, 0x00,
+    0x00, 0x18, 0x24, 0x66, 0x66, 0x66, 0x66, 0x66,
+    0x26, 0x1E, 0x06, 0x66, 0x66, 0x24, 0x18, 0x00,
+};
+
+constexpr TextGlyphRenderDependencies kDefaultGlyphDependencies = {
+    &build_single_byte_glyph_47e79b,
+    &dispatch_double_byte_glyph_47e698,
+    &configure_selected_secondary_surface_47d239,
+    &draw_surface_masked_bitmap_47e382,
+};
+
+TextGlyphRenderDependencies glyph_dependencies = kDefaultGlyphDependencies;
 
 // Precondition retained from the native object: right >= left, so the
 // inclusive width is non-zero. A malformed range makes the original loop
@@ -92,6 +127,14 @@ text_character_parser_dependencies() noexcept {
 
 void reset_text_character_parser_dependencies() noexcept {
   parser_dependencies = kDefaultParserDependencies;
+}
+
+TextGlyphRenderDependencies& text_glyph_render_dependencies() noexcept {
+  return glyph_dependencies;
+}
+
+void reset_text_glyph_render_dependencies() noexcept {
+  glyph_dependencies = kDefaultGlyphDependencies;
 }
 
 void set_differential_fixed_text_layout_value(
@@ -343,6 +386,152 @@ std::uint32_t process_text_character_40edc0(
   }
 
   cursor.parser_state = 0;
+  return 0;
+}
+
+void dilate_text_glyph_40f279(
+    const void* source, void* destination,
+    std::uint32_t glyph_width) noexcept {
+  copy_bytes_47fcfd(source, destination, glyph_width * 16U);
+  auto* bytes = static_cast<std::uint8_t*>(destination);
+
+  if (glyph_width == 1U) {
+    for (std::uint32_t index = 0; index < 16U; ++index) {
+      const std::uint32_t value = bytes[index];
+      const std::uint32_t expanded =
+          ((value << 1U) | (value >> 7U)) & 0xfeU;
+      bytes[index] = static_cast<std::uint8_t>(value | expanded);
+    }
+    for (std::uint32_t index = 0; index < 16U; ++index) {
+      const std::uint32_t value = bytes[index];
+      const std::uint32_t expanded =
+          ((value >> 1U) | (value << 7U)) & 0x7fU;
+      bytes[index] = static_cast<std::uint8_t>(value | expanded);
+    }
+    for (std::uint32_t index = 0; index < 15U; ++index) {
+      bytes[index] = static_cast<std::uint8_t>(
+          bytes[index] | bytes[index + 1U]);
+    }
+    for (std::uint32_t remaining = 15U; remaining != 0U; --remaining) {
+      const std::uint32_t index = remaining;
+      bytes[index] = static_cast<std::uint8_t>(
+          bytes[index] | bytes[index - 1U]);
+    }
+    return;
+  }
+
+  const auto load_word = [bytes](std::uint32_t index) noexcept {
+    std::uint16_t value = 0;
+    std::memcpy(&value, bytes + index * 2U, sizeof(value));
+    return value;
+  };
+  const auto store_word = [bytes](std::uint32_t index,
+                                  std::uint16_t value) noexcept {
+    std::memcpy(bytes + index * 2U, &value, sizeof(value));
+  };
+
+  for (std::uint32_t index = 0; index < 16U; ++index) {
+    const std::uint32_t value = load_word(index);
+    const std::uint32_t expanded =
+        ((value << 1U) | (value >> 15U)) & 0xfffeU;
+    store_word(index, static_cast<std::uint16_t>(value | expanded));
+  }
+  for (std::uint32_t index = 0; index < 16U; ++index) {
+    const std::uint32_t value = load_word(index);
+    const std::uint32_t expanded =
+        ((value >> 1U) | (value << 15U)) & 0xfffeU;
+    store_word(index, static_cast<std::uint16_t>(value | expanded));
+  }
+  for (std::uint32_t index = 0; index < 15U; ++index) {
+    store_word(index, static_cast<std::uint16_t>(
+                          load_word(index) | load_word(index + 1U)));
+  }
+  for (std::uint32_t remaining = 15U; remaining != 0U; --remaining) {
+    const std::uint32_t index = remaining;
+    store_word(index, static_cast<std::uint16_t>(
+                          load_word(index) | load_word(index - 1U)));
+  }
+}
+
+std::uint32_t __fastcall render_text_glyph_40f548(
+    TextLayoutCursor& cursor, void*, std::uint32_t x, std::uint32_t y,
+    std::uint32_t character, std::uint32_t render_mode) noexcept {
+  const auto dependencies = text_glyph_render_dependencies();
+  std::array<std::uint8_t, 0x80> glyph{};
+  bool expand_scanlines = true;
+  std::uint32_t glyph_width = 1;
+
+  if (character >= 0x30U && character <= 0x39U) {
+    const auto offset = static_cast<std::size_t>(
+        (character - 0x30U) * 0x10U);
+    copy_bytes_47fcfd(digit_glyphs_48b2a8.data() + offset,
+                      glyph.data(), 0x10U);
+    expand_scanlines = false;
+  } else if ((cursor.surface.surface_state & 0x20U) != 0U) {
+    glyph_width = 2;
+  } else if (character < 0x200U) {
+    dependencies.build_single_byte_47e79b(character, glyph.data());
+  } else {
+    glyph_width = 2;
+    dependencies.build_double_byte_47e698(character, glyph.data());
+  }
+
+  if (expand_scanlines) {
+    expand_bitmap_scanlines_40f941(
+        glyph.data(), static_cast<std::int32_t>(glyph_width));
+  }
+
+  if (cursor.shadow_enabled != 0U) {
+    std::array<std::uint8_t, 0x80> shadow{};
+    dilate_text_glyph_40f279(glyph.data(), shadow.data(), glyph_width);
+    dependencies.configure_47d239(4U, cursor.shadow_index, 0U);
+    dependencies.draw_47e382(
+        x << 3U, y, glyph_width << 3U, 0x10U, shadow.data());
+  }
+
+  if (cursor.surface.tail_color == 0U) {
+    if (render_mode != 0U) {
+      std::array<std::uint8_t, 0x80> scaled{};
+      for (std::uint32_t row = 0; row < 0x20U; ++row) {
+        for (std::uint32_t column = 0; column < 2U; ++column) {
+          std::uint8_t value = 0;
+          for (std::int32_t bit = 7; bit >= 0; --bit) {
+            if ((bit & 3) == 3) value = 0;
+            const auto source_byte =
+                glyph[(row >> 1U) * 2U + column];
+            if (((source_byte >> bit) & 1U) != 0U) {
+              value = static_cast<std::uint8_t>(
+                  value | (3U << ((bit & 3) * 2)));
+            }
+            if ((bit & 3) == 0) {
+              const std::uint32_t destination =
+                  row * 4U + column * 2U + (bit < 4 ? 1U : 0U);
+              scaled[destination] = value;
+            }
+          }
+        }
+      }
+      dependencies.configure_47d239(0U, cursor.surface.color, 0U);
+      dependencies.draw_47e382(x << 3U, y, 0x20U, 0x20U, scaled.data());
+    }
+    dependencies.configure_47d239(0U, cursor.surface.color, 0U);
+    dependencies.draw_47e382(
+        x << 3U, y, glyph_width << 3U, 0x10U, glyph.data());
+    if (render_mode == 0U) {
+      dependencies.configure_47d239(0U, cursor.surface.color, 0U);
+      dependencies.draw_47e382(
+          x << 3U, y, glyph_width << 3U, 0x10U, glyph.data());
+    }
+  } else {
+    dependencies.configure_47d239(
+        0U, cursor.surface.color, cursor.surface.tail_color);
+    dependencies.draw_47e382(
+        x << 3U, y, glyph_width << 3U, 0x10U, glyph.data());
+  }
+
+  dependencies.configure_47d239(
+      cursor.surface.surface_state, cursor.surface.color,
+      cursor.surface.tail_color);
   return 0;
 }
 

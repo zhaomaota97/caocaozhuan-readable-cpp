@@ -1601,3 +1601,5 @@ address	state	source	behaviour
 0x0040DEC0	differential-verified	src/native/text_window_lifecycle.cpp	Construct the inherited text-window base and receiver plus 0x2C member then install vtable 0x00486458 and return the receiver
 0x0040DF20	differential-verified	src/native/text_window_lifecycle.cpp	Destroy receiver plus 0x2C and then the text-window base while preserving the final base-destructor result
 0x0040EDC0	differential-verified	src/native/text_layout_cursor.cpp	Dispatch one byte through the ten native text-parser states, command setters and two-byte accumulator, then render and advance the cursor with the original wrapping rules
+0x0040F279	differential-verified	src/native/text_layout_cursor.cpp	Dilate a packed 8- or 16-pixel glyph horizontally, vertically and in both scan directions to build the native shadow bitmap
+0x0040F548	differential-verified	src/native/text_layout_cursor.cpp	Copy or build a glyph, expand scanlines, draw the optional shadow, then perform the native scaled, primary and tail-color surface passes

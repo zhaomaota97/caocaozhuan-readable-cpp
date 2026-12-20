@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred two of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,433
+One thousand six hundred four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,431
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -173,6 +173,15 @@ intercepts the still-untranslated glyph renderer at `0x0040F548`, so it proves
 the dispatcher and cursor semantics independently of glyph rasterization.
 Output SHA-256 is
 `9428a7a28bd9b05b3e3538d7e9872efad07c1d17ebbe1502ab091c32bc1e806a`.
+
+The text-glyph renderer and its shadow dilator are differential-verified as
+`0x0040F548` and `0x0040F279` with eight snapshots. The suite covers digit-table
+copying, single- and double-byte build routing, scanline expansion, both shadow
+widths, the 32-by-32 render-mode path, primary redraw ordering, tail-color
+configuration and final surface restoration. Glyph builders are intercepted at
+`0x0047E79B` and `0x0047E698` with identical deterministic bitmaps; configuration
+and masked drawing are captured at `0x0047D239` and `0x0047E382`. Output SHA-256
+is `15fc18e005a1e816e294bc3139f3e31dd38541d5f7b25b2f720d1559f47dce4f`.
 
 The action-unit panel is differential-verified through `0x004783C1`. Control
 `0x5A6` gates the complete refresh; the five selector values are read and

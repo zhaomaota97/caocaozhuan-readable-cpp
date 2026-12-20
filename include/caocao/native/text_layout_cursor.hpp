@@ -70,9 +70,27 @@ struct TextCharacterParserDependencies {
   TextParserNoticeEntry notice_w_42c540;
 };
 
+using GlyphBitmapBuildEntry = void(__cdecl*)(
+    std::uint32_t character, void* output) noexcept;
+using TextGlyphConfigureEntry = void(__cdecl*)(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept;
+using TextGlyphDrawEntry = void(__cdecl*)(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap) noexcept;
+
+struct TextGlyphRenderDependencies {
+  GlyphBitmapBuildEntry build_single_byte_47e79b;
+  GlyphBitmapBuildEntry build_double_byte_47e698;
+  TextGlyphConfigureEntry configure_47d239;
+  TextGlyphDrawEntry draw_47e382;
+};
+
 TextCharacterParserDependencies&
 text_character_parser_dependencies() noexcept;
 void reset_text_character_parser_dependencies() noexcept;
+TextGlyphRenderDependencies& text_glyph_render_dependencies() noexcept;
+void reset_text_glyph_render_dependencies() noexcept;
 
 // Native function 0x0040EAB7. Initializes the native text-layout object while
 // preserving the fields not named by the original instruction sequence.
@@ -152,5 +170,18 @@ void reset_text_right_limit(TextLayoutCursor& cursor) noexcept;
 std::uint32_t process_text_character_40edc0(
     TextLayoutCursor& cursor, std::uint8_t character,
     std::uint32_t render_mode) noexcept;
+
+// Native function 0x0040F279. Copy a packed glyph and dilate it in both axes
+// with the native word/byte passes used to build the shadow bitmap.
+void dilate_text_glyph_40f279(
+    const void* source, void* destination,
+    std::uint32_t glyph_width) noexcept;
+
+// Native function 0x0040F548. Build or copy the selected glyph, optionally
+// dilate and draw its shadow, then perform the native primary and tail-color
+// passes. The return value is always zero.
+std::uint32_t __fastcall render_text_glyph_40f548(
+    TextLayoutCursor& cursor, void*, std::uint32_t x, std::uint32_t y,
+    std::uint32_t character, std::uint32_t render_mode) noexcept;
 
 }  // namespace caocao::native
