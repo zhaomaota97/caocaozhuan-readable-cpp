@@ -219,6 +219,11 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x470664U) {
     result = item_visible_470664(receiver.data(), nullptr);
     state = " state=0";
+  } else if (vector.operation == 0x47024bU) {
+    set_item_activation_47024b(receiver.data(), vector.x);
+    std::int32_t activation = 0;
+    std::memcpy(&activation, receiver.data() + 0x14, sizeof(activation));
+    state = " state=" + hex_signed(activation);
   } else if (vector.operation == 0x4708f1U) {
     result = align_item_rectangle_4708f1(
         receiver.data(), nullptr, vector.mode, &target);

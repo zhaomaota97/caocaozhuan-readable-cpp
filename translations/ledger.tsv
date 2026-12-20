@@ -1778,3 +1778,4 @@ address	state	source	behaviour
 0x0046D207	differential-verified	src/native/window_teardown_chain.cpp	Read the tracked handle at receiver +4, unlink it from the fixed 0x004B68E8 tracker map and clear the receiver field
 0x0046E9DB	differential-verified	src/native/window_teardown_chain.cpp	Destroy the child at receiver +0x0C through 0x0046E77E, then release and clear the tracked handle through 0x0046D207
 0x00470036	differential-verified	src/native/window_teardown_chain.cpp	Hide fixed windows 0x004B5FF8 and 0x004B5FFC, reparent each to a freshly loaded 0x004B6A68 main window, then destroy the receiver window chain through 0x0046E9DB
+0x0047024B	differential-verified	src/native/window_item_layout.cpp	Query item visibility through 0x00470664 and store the stack argument at receiver +0x14 only when the zero-extended resource result byte is nonzero

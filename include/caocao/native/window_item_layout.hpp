@@ -56,6 +56,11 @@ NativeLayoutSize* __fastcall measure_item_470431(
 std::uint8_t __fastcall item_visible_470664(
     void* receiver, void* unused_edx) noexcept;
 
+// Native function 0x0047024B. Store the stack value at receiver +0x14 only
+// when the item-visible query returns a nonzero byte.
+void __fastcall set_item_activation_47024b(
+    void* receiver, std::int32_t value) noexcept;
+
 // Native function 0x004708F1. Subtract the non-client window border from the
 // target rectangle, use signed native quotient/remainder arithmetic against
 // the measured item size, and align one of the eight supported edges.

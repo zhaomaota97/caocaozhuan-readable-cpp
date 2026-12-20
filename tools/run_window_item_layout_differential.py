@@ -127,6 +127,7 @@ function makeWrapper(rva, argc, calleeCleanup, returnType = 'uint32') {
 const moveItem = makeWrapper(0x4703f5, 2, 8);
 const measureItem = makeWrapper(0x470431, 1, 4, 'pointer');
 const alignItem = makeWrapper(0x4708f1, 2, 8);
+const setActivation = makeWrapper(0x47024b, 1, 4);
 const itemVisible = new NativeFunction(
     address(0x470664), 'uint32', ['pointer'], 'fastcall');
 keepAlive.push(itemVisible);
@@ -164,6 +165,9 @@ const rows = vectors.map(vector => {
   } else if (vector.operation === 0x470664) {
     result = itemVisible(receiver);
     state = ' state=0';
+  } else if (vector.operation === 0x47024b) {
+    setActivation(receiver, vector.x | 0, 0, 0, 0);
+    state = ' state=' + hex32(receiver.add(0x14).readU32());
   } else if (vector.operation === 0x4708f1) {
     result = alignItem(receiver, vector.mode | 0, target.toUInt32(), 0, 0);
     state = ' rect=' + rectangleText(target);
@@ -337,7 +341,8 @@ def main():
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
         'functions': [
-            '0x004703F5', '0x00470431', '0x00470664', '0x004708F1'
+            '0x0047024B', '0x004703F5', '0x00470431', '0x00470664',
+            '0x004708F1'
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window-item-layout snapshots match')

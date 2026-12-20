@@ -126,6 +126,13 @@ std::uint8_t __fastcall item_visible_470664(void* receiver, void*) noexcept {
       static_cast<std::uint32_t>(identifier)));
 }
 
+void __fastcall set_item_activation_47024b(
+    void* receiver, std::int32_t value) noexcept {
+  if (item_visible_470664(receiver, nullptr) != 0) {
+    write_i32(receiver, 0x14U, value);
+  }
+}
+
 std::int32_t __fastcall align_item_rectangle_4708f1(
     void* receiver, void*, std::int32_t mode,
     NativeLayoutRectangle* target) noexcept {

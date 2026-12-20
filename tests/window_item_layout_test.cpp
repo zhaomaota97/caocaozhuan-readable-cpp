@@ -7,7 +7,7 @@ int main() {
   using namespace window_item_layout_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/window_item_layout.tsv");
-  if (vectors.size() != 20U) return 10;
+  if (vectors.size() != 24U) return 10;
   const auto find = [&](const char* name) {
     return std::find_if(vectors.begin(), vectors.end(),
                         [name](const auto& vector) {
@@ -40,6 +40,16 @@ int main() {
       run(*zero_quotient).find("rect=ffffffd8:00000000:0000000a:00000064") ==
           std::string::npos) {
     return 15;
+  }
+  const auto activation = find("activation-visible");
+  if (activation == vectors.end() ||
+      run(*activation).find("state=deadbeef") == std::string::npos) {
+    return 16;
+  }
+  const auto activation_hidden = find("activation-hidden");
+  if (activation_hidden == vectors.end() ||
+      run(*activation_hidden).find("state=a5a5a5a5") == std::string::npos) {
+    return 17;
   }
   return 0;
 }
