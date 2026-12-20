@@ -2,6 +2,8 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x004705D4` | Pass receiver offset `0x18`, mode one, the device context and window to native border renderer `0x0047128B` in the assembly-proven argument order | `draw_receiver_border_4705d4` | `differential-verified` |
+| `0x004705FA` | Initialize a zero point, translate it through `ClientToScreen` and the parent handle at receiver offset `0x04` via `ScreenToClient`, add receiver offsets `0x18`/`0x1C` with wrapping 32-bit arithmetic, then call styled-border renderer `0x0047158B` with mode one | `draw_parent_relative_border_4705fa` | `differential-verified` |
 | `0x0046E377` | Install vtable `0x004865E0`, recursively destroy the child at `+0x0C` through `0x0046E77E`, then call the base destructor at `0x0046279F` | `cleanup_draw_state_46e377` | `differential-verified` |
 | `0x0046E77E` | Recursively destroy the non-null child at `+0x0C`, free it through `0x00473110` with flag one, clear `+0x0C`, run `0x0046E749`, then clear `+0x10` | `destroy_child_draw_state_46e77e` | `differential-verified` |
 | `0x0046E749` | If `+0x14` is nonzero, call `EnableWindow` on the handle at `+8` with false and clear `+0x14`, then unregister through `0x004628BE` | `disable_and_unregister_46e749` | `differential-verified` |

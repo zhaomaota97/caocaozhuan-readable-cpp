@@ -1,4 +1,6 @@
 address	state	source	behaviour
+0x004705D4	differential-verified	src/native/window_paint_methods.cpp	Pass receiver offset 0x18, mode one, the device context and window to native border renderer 0x0047128B in the assembly-proven argument order and ignore its void result
+0x004705FA	differential-verified	src/native/window_paint_methods.cpp	Initialize a zero POINT, call ClientToScreen with the second method argument, call ScreenToClient with receiver offset 0x04, add receiver offsets 0x18 and 0x1C with wrapping 32-bit arithmetic, then call native styled-border renderer 0x0047158B with mode one and ignore the point-conversion results
 0x0046E377	differential-verified	src/native/draw_state_lifecycle.cpp	Install vtable 0x004865E0, recursively destroy the child at +0x0C through 0x0046E77E, then call the base destructor at 0x0046279F
 0x0046E77E	differential-verified	src/native/draw_state_lifecycle.cpp	Recursively destroy the non-null child at +0x0C, free it through 0x00473110 with flag one, clear +0x0C, disable and unregister this object through 0x0046E749, then clear +0x10
 0x0046E749	differential-verified	src/native/draw_state_lifecycle.cpp	When +0x14 is nonzero, call EnableWindow on the handle at +8 with false and clear +0x14, then unregister the object through 0x004628BE

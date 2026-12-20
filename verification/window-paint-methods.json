@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-paint-methods",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "a4e0ddf736fd66950d529da76e8be97bbf59ce5f7754c3ec9fa8ade4cf56987e",
+  "vectorCount": 4,
+  "outputSha256": "072a952b060154e3bc8c09563ca07c09d38c2d7980bb82462b30d3946cc0c05a",
+  "functions": [
+    "0x004705D4",
+    "0x004705FA"
+  ]
+}

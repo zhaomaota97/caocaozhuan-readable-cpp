@@ -151,6 +151,7 @@ add_library(caocao_core
   src/native/window_control_text.cpp
   src/native/window_static_control.cpp
   src/native/window_button_paint.cpp
+  src/native/window_paint_methods.cpp
   src/native/window_paint_runtime.cpp
   src/native/window_paint_tile_resource.cpp
   src/native/window_paint_tiled.cpp
@@ -2210,6 +2211,17 @@ if(BUILD_TESTING)
   add_executable(window_button_paint_probe
     tests/support/window_button_paint_probe.cpp)
   target_link_libraries(window_button_paint_probe PRIVATE caocao_core)
+
+  add_executable(window_paint_methods_test
+    tests/window_paint_methods_test.cpp)
+  target_link_libraries(window_paint_methods_test PRIVATE caocao_core)
+  target_compile_definitions(window_paint_methods_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_paint_methods COMMAND window_paint_methods_test)
+
+  add_executable(window_paint_methods_probe
+    tests/support/window_paint_methods_probe.cpp)
+  target_link_libraries(window_paint_methods_probe PRIVATE caocao_core)
 
   add_executable(window_paint_tiled_test
     tests/window_paint_tiled_test.cpp)
