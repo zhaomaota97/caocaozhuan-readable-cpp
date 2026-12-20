@@ -49,11 +49,22 @@ function snapshot(vector) {
   currentVector = vector;
   events = '';
   moduleBase.add(0x4b6a60 - 0x400000).writePointer(pointer(vector.instance));
-  const entry = new NativeFunction(
-      address(0x474B78), 'void', ['pointer', 'uint', 'uint', 'uint'],
-      'mscdecl');
-  keepAlive.push(entry);
-  entry(pointer(vector.parent), vector.field10, vector.field14, vector.field0c);
+  moduleBase.add(0x4b6a68 - 0x400000).writePointer(pointer(vector.parent));
+  if (vector.operation === 0x474B78) {
+    const entry = new NativeFunction(
+        address(0x474B78), 'void', ['pointer', 'uint', 'uint', 'uint'],
+        'mscdecl');
+    keepAlive.push(entry);
+    entry(pointer(vector.parent), vector.field10, vector.field14,
+          vector.field0c);
+  } else if (vector.operation === 0x474B59) {
+    const entry = new NativeFunction(
+        address(0x474B59), 'void', ['uint', 'uint', 'uint'], 'mscdecl');
+    keepAlive.push(entry);
+    entry(vector.field10, vector.field14, vector.field0c);
+  } else {
+    throw new Error('unknown fixed dialog operation');
+  }
   return 'name=' + vector.case + ' result=00000000 events=' + events;
 }
 
@@ -83,6 +94,7 @@ def load_vectors(path):
     for row in csv.DictReader(stream, delimiter='\t'):
       result.append({
           'case': row['case'],
+          'operation': int(row['operation'], 16),
           'parent': int(row['parent'], 16),
           'field10': int(row['field_10'], 16),
           'field14': int(row['field_14'], 16),
@@ -191,7 +203,7 @@ def main():
       'cxxProbeSha256': sha256(probe),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
-      'functions': ['0x00474B78'],
+      'functions': ['0x00474B59', '0x00474B78'],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

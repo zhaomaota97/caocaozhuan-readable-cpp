@@ -11,6 +11,12 @@ void __cdecl show_fixed_dialog_474b78(
     void* parent, std::uint32_t field_10, std::uint32_t field_14,
     std::uint32_t field_0c) noexcept;
 
+// Native function 0x00474B59. Forward the three fixed dialog fields to
+// 0x00474B78 with the current main game window as the parent.
+void __cdecl show_main_window_dialog_474b59(
+    std::uint32_t field_10, std::uint32_t field_14,
+    std::uint32_t field_0c) noexcept;
+
 // Native function 0x00474B0F. Initialize the fixed dialog receiver and open
 // resource 0x0154, substituting the default text address when field 14 is null.
 // The native function returns true exactly when the dialog result is 6.

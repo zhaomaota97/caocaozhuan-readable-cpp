@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred fifty-three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,282
+One thousand seven hundred fifty-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,281
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -1427,11 +1427,12 @@ preserves the native confirmation comparison with literal `4` rather than the
 Windows `IDYES` constant. Output SHA-256 is
 `047f77b994f97bde18c518387118e39e964bd0826a83c43e6686a67ebd204ac7`.
 
-The fixed-dialog entry `0x00474B78` is differential-verified with six native
-snapshots. It compares the complete stack receiver, resource `0x0153`, parent,
-instance and fixed procedure through the real dialog initialization path.
-Output SHA-256 is
-`29f01ff4b1c9ab7dfcdaa5e4347fc4182602973b3b37b6eb9de7bc23056ec9fd`.
+The fixed-dialog entries `0x00474B78` and `0x00474B59` are differential-verified
+with nine native snapshots. They compare the complete stack receiver, resource
+`0x0153`, effective parent, instance and fixed procedure through the real dialog
+initialization path, including replacement of the caller parent with the current
+main game window. Output SHA-256 is
+`0bbbf8dfeb8187d4d7e6c5dc6a36ffd7145e7c2b2c7613549d75ba34d6b39331`.
 
 The scene-object table lifecycle functions `0x00403470`, `0x004034B0` and
 `0x004032F0` are differential-verified. The suite compares the full `0x140`-byte

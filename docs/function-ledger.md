@@ -4,6 +4,7 @@
 | --- | --- | --- | --- |
 | `0x00474AF0` | Read the current main game window, forward the three fixed confirmation fields, and preserve the native 32-bit result consumed by `0x00474BA7` and the title action path | `show_exit_confirmation_474af0` | `differential-verified` |
 | `0x00474B0F` | Initialize the fixed 24-byte dialog receiver, replace a null second field with `0x0048E848`, open resource `0x0154` through the native dialog dispatcher, and return true exactly when the result equals `6` | `confirm_fixed_dialog_474b0f` | `differential-verified` |
+| `0x00474B59` | Push the three fixed dialog fields, load the current main game window from `0x004B6A68`, call resource-`0x0153` entry `0x00474B78`, and ignore its return value | `show_main_window_dialog_474b59` | `differential-verified` |
 | `0x00474B78` | Initialize a 24-byte fixed dialog receiver, then open resource `0x0153` with parent, two value fields and final field while preserving the native dispatch EDX value | `show_fixed_dialog_474b78` | `differential-verified` |
 | `0x00474BA7` | Return immediately when global `0x004B6A6C` is nonzero; otherwise request fixed confirmation values `0x0048E878`, `0x0048E860` and one, then on any nonzero full EAX result call auxiliary-window hiding before fixed runtime teardown | `request_program_exit_474ba7` | `differential-verified` |
 | `0x00474BD7` | Format the variadic text into a 128-byte stack buffer, then show the fixed error caption with flags `0x2030` for the main game window | `show_native_error_message_474bd7` | `differential-verified` |

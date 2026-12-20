@@ -3274,10 +3274,12 @@ python tools\run_native_message_dialog_differential.py `
 The suite passes all fourteen snapshots with output SHA-256
 `047f77b994f97bde18c518387118e39e964bd0826a83c43e6686a67ebd204ac7`.
 
-The fixed-dialog entry `0x00474B78` executes through its real initializer and
-`DialogBoxParamA` path. Six snapshots compare the complete 24-byte stack
-receiver, dialog instance, resource `0x0153`, parent, fixed dialog procedure and
-return values. Coverage includes zero, maximum, single-bit and alternating
+The fixed-dialog pair `0x00474B78` and `0x00474B59` executes through the real
+initializer and `DialogBoxParamA` path. Nine snapshots compare the complete
+24-byte stack receiver, dialog instance, resource `0x0153`, parent, fixed dialog
+procedure and return values. The wrapper rows verify that the current main
+window at `0x004B6A68` replaces the caller parent and that its result is
+discarded. Coverage includes zero, maximum, single-bit and alternating
 arguments:
 
 ```powershell
@@ -3288,8 +3290,8 @@ python tools\run_fixed_dialog_differential.py `
   --output verification\fixed-dialog.json
 ```
 
-The suite passes all six snapshots with output SHA-256
-`29f01ff4b1c9ab7dfcdaa5e4347fc4182602973b3b37b6eb9de7bc23056ec9fd`.
+The suite passes all nine snapshots with output SHA-256
+`0bbbf8dfeb8187d4d7e6c5dc6a36ffd7145e7c2b2c7613549d75ba34d6b39331`.
 
 The fixed confirmation pair `0x00474B0F` and `0x00474AF0` executes through the
 real receiver initializer and `DialogBoxParamA` import while replacing only the

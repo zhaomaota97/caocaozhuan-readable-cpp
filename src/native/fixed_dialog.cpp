@@ -38,6 +38,14 @@ void __cdecl show_fixed_dialog_474b78(
       field_10, field_14, 0x0153U, field_0c);
 }
 
+void __cdecl show_main_window_dialog_474b59(
+    std::uint32_t field_10, std::uint32_t field_14,
+    std::uint32_t field_0c) noexcept {
+  show_fixed_dialog_474b78(
+      reinterpret_cast<void*>(game_window_handle_4b6a68()), field_10, field_14,
+      field_0c);
+}
+
 bool __cdecl confirm_fixed_dialog_474b0f(
     void* parent, std::uint32_t field_10, std::uint32_t field_14,
     std::uint32_t field_0c) noexcept {

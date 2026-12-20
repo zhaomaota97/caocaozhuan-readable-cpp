@@ -36,5 +36,12 @@ int main() {
           std::string::npos) {
     return 13;
   }
+  const auto main_window = find("main-window-normal");
+  if (main_window == vectors.end() ||
+      run(*main_window).find(
+          "instance=40000000 template=00000153 parent=60000000 "
+          "procedure=0046d0f8;") == std::string::npos) {
+    return 14;
+  }
   return 0;
 }

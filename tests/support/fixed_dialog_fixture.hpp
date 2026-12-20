@@ -2,6 +2,7 @@
 
 #include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/fixed_dialog.hpp>
+#include <caocao/native/window_state.hpp>
 
 #include <cstdint>
 #include <fstream>
@@ -15,6 +16,7 @@ namespace fixed_dialog_test_support {
 
 struct Vector {
   std::string name;
+  std::uint32_t operation = 0;
   std::uint32_t parent = 0;
   std::uint32_t field_10 = 0;
   std::uint32_t field_14 = 0;
@@ -49,13 +51,13 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
       if (tab == std::string::npos) break;
       start = tab + 1;
     }
-    if (fields.size() != 7U) {
+    if (fields.size() != 8U) {
       throw std::runtime_error("malformed fixed dialog vector");
     }
     vectors.push_back({
         fields[0], parse_word(fields[1]), parse_word(fields[2]),
         parse_word(fields[3]), parse_word(fields[4]), parse_word(fields[5]),
-        parse_pointer(fields[6]),
+        parse_word(fields[6]), parse_pointer(fields[7]),
     });
   }
   return vectors;
@@ -101,11 +103,20 @@ inline std::string run(const Vector& vector) {
   set_dialog_instance(reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(vector.instance)));
   set_dialog_box_param_a_entry(&detail::dialog_box);
-  show_fixed_dialog_474b78(
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.parent)),
-      vector.field_10, vector.field_14, vector.field_0c);
+  set_game_window_handle_4b6a68(vector.parent);
+  if (vector.operation == 0x00474B78U) {
+    show_fixed_dialog_474b78(
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.parent)),
+        vector.field_10, vector.field_14, vector.field_0c);
+  } else if (vector.operation == 0x00474B59U) {
+    show_main_window_dialog_474b59(
+        vector.field_10, vector.field_14, vector.field_0c);
+  } else {
+    throw std::runtime_error("unknown fixed dialog operation");
+  }
   set_dialog_box_param_a_entry(nullptr);
   set_dialog_instance(nullptr);
+  set_game_window_handle_4b6a68(0U);
   return "name=" + vector.name + " result=00000000 events=" +
          detail::events;
 }
