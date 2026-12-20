@@ -1345,3 +1345,7 @@ address	state	source	behaviour
 0x00479A01	differential-verified	src/native/action_list.cpp	Process a visible secondary-panel activation, remove selected mode-three kind-three identities, repair the selected index and refresh only when the current table entry matches
 0x00479954	differential-verified	src/native/action_list.cpp	Fill all 512 action-list dwords with 0x0000FFFF, install one identity and terminator, reset selection and refresh the identity
 0x004799B0	differential-verified	src/native/action_list.cpp	Find an action below 0x200 in the current table, replace the list when absent or refresh the table entry when present
+0x00479B59	differential-verified	src/native/action_dialog_lifecycle.cpp	Reset the selected action index, reuse or create dialog resource 0xA6, hide it and report whether a nonzero dialog exists
+0x00479BBD	differential-verified	src/native/action_dialog_lifecycle.cpp	Prepare the secondary action dialog only after 0x00479B59 succeeds and preserve the boolean result
+0x00479BD9	differential-verified	src/native/action_dialog_lifecycle.cpp	Hide the secondary action dialog then invoke the fixed session-close sequence 0x0047645E
+0x00479BF1	differential-verified	src/native/action_dialog_lifecycle.cpp	Hide popup, auxiliary and secondary windows in order, set three 0x0048BAE0 dwords to 0xFFFF and reset game status

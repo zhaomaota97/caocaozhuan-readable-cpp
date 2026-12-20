@@ -489,6 +489,10 @@ std::uint8_t text_conversion_byte_4bcde8(std::size_t index) noexcept;
 std::uint8_t text_case_mapping_byte_4bcef0(std::size_t index) noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
+std::array<std::uint32_t, 3> menu_reset_values_48bae0() noexcept;
+void set_menu_reset_values_48bae0(
+    std::uint32_t value_48bae0, std::uint32_t value_48bae4,
+    std::uint32_t value_48bae8) noexcept;
 std::uint8_t* differential_unit_record_4b2c50(
     std::uint32_t index) noexcept;
 std::uint8_t* differential_action_record_4a1b68(

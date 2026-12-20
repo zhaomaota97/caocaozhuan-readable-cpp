@@ -15,6 +15,7 @@ add_library(caocao_core
   src/native/action_command_handlers.cpp
   src/native/action_commands.cpp
   src/native/action_list.cpp
+  src/native/action_dialog_lifecycle.cpp
   src/native/action_tile_bonus.cpp
   src/native/action_record_variant.cpp
   src/native/action_availability.cpp
@@ -1012,6 +1013,16 @@ if(BUILD_TESTING)
   add_executable(action_panel_redraw_probe
     tests/support/action_panel_redraw_probe.cpp)
   target_link_libraries(action_panel_redraw_probe PRIVATE caocao_core)
+
+  add_executable(action_dialog_lifecycle_test
+    tests/action_dialog_lifecycle_test.cpp)
+  target_link_libraries(action_dialog_lifecycle_test PRIVATE caocao_core)
+  add_test(NAME action_dialog_lifecycle
+    COMMAND action_dialog_lifecycle_test)
+
+  add_executable(action_dialog_lifecycle_probe
+    tests/support/action_dialog_lifecycle_probe.cpp)
+  target_link_libraries(action_dialog_lifecycle_probe PRIVATE caocao_core)
 
   add_executable(direct_sound_test tests/direct_sound_test.cpp)
   target_link_libraries(direct_sound_test PRIVATE caocao_core)

@@ -114,6 +114,7 @@ std::uint32_t global_4bc030 = 0;
 std::uint16_t global_49ceb4 = 0;
 std::uint16_t global_49ceb6 = 0;
 std::uint32_t global_48baec = 0;
+std::array<std::uint32_t, 3> menu_reset_values_storage_48bae0{};
 
 constexpr std::uint32_t kUnitRecordBase4b2c50 = 0x004b2c50U;
 constexpr std::uint32_t kUnitRecordStride4b2c50 = 0x24U;
@@ -3710,6 +3711,17 @@ void set_differential_global_value(std::uint32_t address,
       break;
     default: break;
   }
+}
+
+std::array<std::uint32_t, 3> menu_reset_values_48bae0() noexcept {
+  return menu_reset_values_storage_48bae0;
+}
+
+void set_menu_reset_values_48bae0(
+    std::uint32_t value_48bae0, std::uint32_t value_48bae4,
+    std::uint32_t value_48bae8) noexcept {
+  menu_reset_values_storage_48bae0 = {
+      value_48bae0, value_48bae4, value_48bae8};
 }
 
 std::uint8_t* differential_unit_record_4b2c50(

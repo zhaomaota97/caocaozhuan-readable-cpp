@@ -2088,3 +2088,23 @@ python tools\run_trivial_calls_differential.py `
 
 The suite passes all 7 snapshots with output SHA-256
 `7ddea584079052316b5388aae736702f60b849a9782cb1101d5bbd8a1cef1055`.
+
+The action-dialog lifecycle suite verifies `0x00479B59`, `0x00479BBD`,
+`0x00479BD9` and `0x00479BF1`. The worker replaces only `IsWindow`,
+`CreateDialogParamA`, `ShowWindow`, the preparation boundary `0x004607FF`,
+the session-close boundary `0x0047645E` and the separately verified status
+reset `0x00426C32`. Eight snapshots compare the exact call order and pointer
+arguments for reused and newly created dialogs, creation failure, the guarded
+prepare path, close order, all three hidden windows and menu reset dwords. Run
+it with:
+
+```powershell
+python tools\run_action_dialog_lifecycle_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_dialog_lifecycle_probe.exe `
+  --output verification\native-action-dialog-lifecycle.json
+```
+
+The suite passes all 8 snapshots with output SHA-256
+`f206cfd041483a8afca1858406702da7b6f6fa2922be803fbe6cdb6d439ccb53`.
