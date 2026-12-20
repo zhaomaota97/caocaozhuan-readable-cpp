@@ -1382,8 +1382,9 @@ object, receiver return identity, 80 ordered release addresses and the exact
 delete-flag masking in ten native snapshots. Output SHA-256 is
 `5af411c42fc8460f268d8fdb8649e04a482790f4b8a1142915f5638675887360`.
 
-The scene lifecycle reset functions `0x004025AE` and `0x0040269B` are also
-differential-verified with seven native snapshots. Coverage includes optional
-thread waiting, nested table destruction, owned-handle release, state exchange,
+The scene lifecycle reset functions `0x0040284F`, `0x004025AE` and
+`0x0040269B` are also differential-verified with nine native snapshots.
+Coverage includes null and active thread waiting, message pumping, the 50 ms
+poll interval, nested table destruction, owned-handle release, state exchange,
 all cleared ranges and the restored `-1000` position pair. Output SHA-256 is
-`b1916fb1069d1c37e5215f9a564c580106b95ed550d53e7f20cd6f130fd49362`.
+`db677fb5655c2aad47c7b0c880110209d5eac89c19e3c7800a96beb9797c218d`.

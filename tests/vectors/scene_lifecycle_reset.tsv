@@ -1,4 +1,6 @@
 case	operation	seed	wait	table
+wait-direct-null	0x0040284F	00	00	null
+wait-direct-exit	0x0040284F	pattern	00	null
 reset-no-wait-empty	0x004025AE	pattern	00	null
 reset-wait-empty	0x004025AE	pattern	01	null
 reset-no-wait-table	0x004025AE	pattern	00	pattern

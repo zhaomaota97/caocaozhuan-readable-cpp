@@ -116,9 +116,21 @@ inline void build_nested(Object& object, Nested& nested,
   store_u32(object, 0xcU, table == "pattern" ? pointer_value(nested.data()) : 0U);
 }
 
-inline std::uint32_t __fastcall wait_for_thread(void*, void*) noexcept {
-  context().trace += "wait;";
-  return 0x103U;
+inline void __cdecl pump_messages() noexcept {
+  context().trace += "pump;";
+}
+
+inline void __stdcall sleep_50(std::uint32_t milliseconds) noexcept {
+  context().trace += "sleep=" + std::to_string(milliseconds) + ";";
+}
+
+inline int __stdcall get_thread_exit_code(
+    void* thread, std::uint32_t* exit_code) noexcept {
+  context().trace += "exit=" +
+      hex32(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          thread))) + ";";
+  *exit_code = 0x102U;
+  return 1;
 }
 
 inline void __cdecl release_object(void* pointer) noexcept {
@@ -169,10 +181,14 @@ inline std::string run(const Vector& vector) {
   current.object = &object;
   current.nested = &nested;
   current.trace.clear();
-  scene_lifecycle_reset_dependencies() = {&wait_for_thread};
+  scene_lifecycle_reset_dependencies() = {
+      &pump_messages, &sleep_50, &get_thread_exit_code};
   scene_object_table_lifecycle_dependencies() = {&release_object};
 
-  if (vector.operation == 0x004025AEU) {
+  std::string result = "void";
+  if (vector.operation == 0x0040284FU) {
+    result = hex32(wait_for_scene_thread_40284f(object.data(), nullptr));
+  } else if (vector.operation == 0x004025AEU) {
     reset_scene_lifecycle_4025ae(object.data(), nullptr, vector.wait);
   } else if (vector.operation == 0x0040269BU) {
     terminate_scene_lifecycle_40269b(object.data(), nullptr);
@@ -182,7 +198,9 @@ inline std::string run(const Vector& vector) {
   reset_scene_object_table_lifecycle_dependencies();
   std::string output = "name=";
   output += vector.name;
-  output += " result=void object=";
+  output += " result=";
+  output += result;
+  output += " object=";
   output += encode(object);
   output += " nested=";
   output += encode(nested);

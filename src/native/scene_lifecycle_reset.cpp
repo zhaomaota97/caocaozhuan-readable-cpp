@@ -11,12 +11,12 @@
 namespace caocao::native {
 namespace {
 
-std::uint32_t __fastcall unavailable_wait(void*, void*) noexcept {
-  return 0U;
-}
+void __cdecl unavailable_pump() noexcept {}
+void __stdcall unavailable_sleep(std::uint32_t) noexcept {}
+int __stdcall unavailable_exit_code(void*, std::uint32_t*) noexcept { return 0; }
 
 constexpr SceneLifecycleResetDependencies kDefaultDependencies = {
-    &unavailable_wait};
+    &unavailable_pump, &unavailable_sleep, &unavailable_exit_code};
 SceneLifecycleResetDependencies dependencies = kDefaultDependencies;
 
 void* load_pointer(const void* object, std::size_t offset) noexcept {
@@ -42,10 +42,28 @@ void reset_scene_lifecycle_reset_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+std::uint32_t __fastcall wait_for_scene_thread_40284f(void* object, void*) noexcept {
+  std::uint32_t handle = 0;
+  std::memcpy(&handle, static_cast<std::uint8_t*>(object) + 4U,
+              sizeof(handle));
+  if (handle == 0U) return 0U;
+  std::uint32_t exit_code = 0x103U;
+  auto& hooks = scene_lifecycle_reset_dependencies();
+  while (exit_code == 0x103U) {
+    hooks.pump_messages();
+    hooks.sleep(0x32U);
+    (void)hooks.get_thread_exit_code(
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(handle)),
+        &exit_code);
+  }
+  store_u32(object, 4U, 0U);
+  return exit_code;
+}
+
 void __fastcall reset_scene_lifecycle_4025ae(
     void* object, void*, std::uint32_t wait_for_thread) noexcept {
   if (wait_for_thread != 0U) {
-    (void)scene_lifecycle_reset_dependencies().wait_for_thread(object, nullptr);
+    (void)wait_for_scene_thread_40284f(object, nullptr);
   }
   auto* const bytes = static_cast<std::uint8_t*>(object);
   std::memset(bytes + 0x1cU, 0, 0x14U);

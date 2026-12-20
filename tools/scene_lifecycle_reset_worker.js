@@ -13,10 +13,17 @@ function hex32(value) {
 }
 function parseHex(text) { return parseInt(text, 16) >>> 0; }
 
-const waitForThread = new NativeCallback(() => {
-  trace += "wait;";
-  return 0x103;
-}, "uint", ["pointer", "pointer"], "fastcall");
+const pumpMessages = new NativeCallback(() => {
+  trace += "pump;";
+}, "void", [], "mscdecl");
+const sleep50 = new NativeCallback((milliseconds) => {
+  trace += "sleep=" + (milliseconds >>> 0) + ";";
+}, "void", ["uint"], "stdcall");
+const getThreadExitCode = new NativeCallback((thread, exitCode) => {
+  trace += "exit=" + hex32(thread.toUInt32()) + ";";
+  exitCode.writeU32(0x102);
+  return 1;
+}, "int", ["pointer", "pointer"], "stdcall");
 const releaseObject = new NativeCallback((pointer) => {
   const value = pointer.toUInt32();
   const nestedBase = nested.toUInt32();
@@ -28,15 +35,19 @@ const releaseObject = new NativeCallback((pointer) => {
   else
     trace += "null;";
 }, "void", ["pointer"], "mscdecl");
-keepAlive.push(waitForThread, releaseObject);
-Interceptor.replace(address(0x40284f), waitForThread);
+keepAlive.push(pumpMessages, sleep50, getThreadExitCode, releaseObject);
+Interceptor.replace(address(0x47eac4), pumpMessages);
+Interceptor.replace(address(0x486144).readPointer(), sleep50);
+Interceptor.replace(address(0x486148).readPointer(), getThreadExitCode);
 Interceptor.replace(address(0x481020), releaseObject);
 
 const reset = new NativeFunction(
     address(0x4025ae), "void", ["pointer", "pointer", "uint"], "fastcall");
 const terminate = new NativeFunction(
     address(0x40269b), "void", ["pointer", "pointer"], "fastcall");
-keepAlive.push(reset, terminate);
+const waitThread = new NativeFunction(
+    address(0x40284f), "uint", ["pointer", "pointer"], "fastcall");
+keepAlive.push(reset, terminate, waitThread);
 
 function seedObject(vector) {
   if (vector.seed === "pattern") {
@@ -92,12 +103,15 @@ function snapshot(vector) {
   seedObject(vector);
   buildNested(vector);
   trace = "";
-  if (vector.operation === 0x4025ae)
+  let result = "void";
+  if (vector.operation === 0x40284f)
+    result = hex32(waitThread(object, ptr(0)));
+  else if (vector.operation === 0x4025ae)
     reset(object, ptr(0), vector.wait >>> 0);
   else if (vector.operation === 0x40269b)
     terminate(object, ptr(0));
   normalizeNested();
-  return "name=" + vector.name + " result=void object=" +
+  return "name=" + vector.name + " result=" + result + " object=" +
       encode(object, objectSize) + " nested=" +
       encode(nested, nestedSize) + " trace=" + trace;
 }

@@ -4,16 +4,26 @@
 
 namespace caocao::native {
 
-using SceneThreadWaitEntry = std::uint32_t(__fastcall*)(
-    void* object, void* unused_edx) noexcept;
+using SceneMessagePumpEntry = void(__cdecl*)() noexcept;
+using SceneSleepEntry = void(__stdcall*)(std::uint32_t milliseconds) noexcept;
+using SceneThreadExitCodeEntry = int(__stdcall*)(
+    void* thread, std::uint32_t* exit_code) noexcept;
 
 struct SceneLifecycleResetDependencies {
-  SceneThreadWaitEntry wait_for_thread;
+  SceneMessagePumpEntry pump_messages;
+  SceneSleepEntry sleep;
+  SceneThreadExitCodeEntry get_thread_exit_code;
 };
 
 SceneLifecycleResetDependencies&
 scene_lifecycle_reset_dependencies() noexcept;
 void reset_scene_lifecycle_reset_dependencies() noexcept;
+
+// Native function 0x0040284F. Poll an owned thread while its exit code is
+// STILL_ACTIVE (0x103), pumping messages and sleeping 50 ms per iteration,
+// then clear the owned handle and return the final exit code.
+std::uint32_t __fastcall wait_for_scene_thread_40284f(
+    void* object, void* unused_edx) noexcept;
 
 // Native function 0x004025AE. Optionally wait for the owned thread, clear the
 // two five-dword ranges and state fields, release the nested object table,

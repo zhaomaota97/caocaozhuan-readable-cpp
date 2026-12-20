@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "scene_lifecycle_reset.tsv"
 WORKER = ROOT / "tools" / "scene_lifecycle_reset_worker.js"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x004025AE, 0x0040269B)
+PROCEDURES = (0x0040284F, 0x004025AE, 0x0040269B)
 
 
 def sha256(path):
