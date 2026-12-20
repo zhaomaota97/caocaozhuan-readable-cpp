@@ -13,6 +13,7 @@
 | `0x0040205E` | Stop fixed sound object `0x004B69B0`, then restart it with flag one at the zero-extended scene byte `+0x10` plus `0x64` | `update_scene_sound_40205e` | `differential-verified` |
 | `0x0040208B` | Select surface state zero, establish the move-all dword from layer zero, the selected descriptor flag or changed descriptor X/Y, frame once, process records in descending byte order, draw only when capture-only is zero, filter by collision unless moving all, apply wrapped descriptor-relative positions when moving all, release the frame and return the move-all dword | `present_scene_layer_40208b` | `differential-verified` |
 | `0x00402221` | Capture one record selected by the low-byte index from its translated X/Y tail, scene width/height and indexed allocation pointer | `capture_scene_record_402221` | `differential-verified` |
+| `0x0040227F` | Resolve the low-byte layer descriptor, optional overlay below index `0x28`, primary/secondary image tables, record position and pixel allocation, then select combined layered drawing, blended drawing or plain framed two-pass drawing with exact byte masks and argument order | `render_scene_record_40227f` | `differential-verified` |
 | `0x004096A0` | Query `GetDeviceCaps` capability 12 and create/delete a temporary `DISPLAY` DC only when the caller supplied no DC, without adding a failure check | `display_bit_depth_4096a0` | `differential-verified` |
 | `0x0040971D` | Destroy the prior surface, load resource type `2` by the low `16` bits of the identifier, lock the data into both pointer fields, then add the fixed header and format-selected palette size to the bits pointer | `load_bitmap_resource_40971d` | `differential-verified` |
 | `0x0040979D` | Destroy the prior surface, allocate and initialize the native `0x428`-byte eight-bit DIB header and 256-entry palette, copy source rows, and clear both allocations on failure | `initialize_raw_surface_40979d` | `differential-verified` |
@@ -2013,3 +2014,11 @@ translated position, scene dimensions and allocation pointer for capture.
 Thirteen native snapshots compare the complete scene buffer, return dword and
 ordered dependency trace with output SHA-256
 `e780dc2837cd8c4ef680dcf7b4c7bec39a66f2d8d60de01e7d80c5a13fa32b0a`.
+
+The scene record renderer `0x0040227F` is differential-verified with six native
+snapshots. The suite compares the complete scene buffer and ordered dependency
+trace for the combined layered path, blended selector path, blended overlay path
+and plain framed two-pass path. It also covers the exclusive `0x28` overlay-table
+cutoff, low-byte layer and record indexes, signed dimensions/positions and the
+native `0xFF` variant byte. Output SHA-256 is
+`6e64e520c103b8f0b045c66c79d6975396819ee89d1db5958647e6701eda71b8`.

@@ -2884,3 +2884,21 @@ python tools\run_scene_layer_presentation_differential.py `
 
 The suite passes all thirteen snapshots with output SHA-256
 `e780dc2837cd8c4ef680dcf7b4c7bec39a66f2d8d60de01e7d80c5a13fa32b0a`.
+
+The scene-record renderer suite executes the original `0x0040227F` body while
+replacing frame, surface-state, bitmap, blended-bitmap and combined-bitmap
+dependencies. Six vectors compare the complete `0xFE0`-byte scene buffer and
+ordered dependency trace. Coverage includes plain framed two-pass drawing,
+selector and overlay blend paths, combined layered drawing, the exclusive
+`0x28` overlay cutoff, low-byte index masking and signed geometry:
+
+```powershell
+python tools\run_scene_record_presentation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_record_presentation_probe.exe `
+  --output verification\scene-record-presentation.json
+```
+
+The suite passes all six snapshots with output SHA-256
+`6e64e520c103b8f0b045c66c79d6975396819ee89d1db5958647e6701eda71b8`.

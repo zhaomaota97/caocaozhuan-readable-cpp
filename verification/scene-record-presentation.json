@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-record-presentation",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8c0ea00e68e7d23e60e563ca61d320839bf42e75b27d89719b3b681428c28602",
+  "vectorCount": 6,
+  "outputSha256": "6e64e520c103b8f0b045c66c79d6975396819ee89d1db5958647e6701eda71b8",
+  "functions": [
+    "0x0040227F"
+  ]
+}
