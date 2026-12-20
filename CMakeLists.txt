@@ -1120,6 +1120,12 @@ if(BUILD_TESTING)
     tests/support/small_passthrough_wrappers_probe.cpp)
   target_link_libraries(small_passthrough_wrappers_probe PRIVATE caocao_core)
 
+  add_executable(audio_wrapper_wiring_test
+    tests/audio_wrapper_wiring_test.cpp)
+  target_link_libraries(audio_wrapper_wiring_test PRIVATE caocao_core)
+  add_test(NAME audio_wrapper_wiring
+    COMMAND audio_wrapper_wiring_test)
+
   add_executable(small_forwarder_variants_test
     tests/small_forwarder_variants_test.cpp)
   target_link_libraries(small_forwarder_variants_test PRIVATE caocao_core)

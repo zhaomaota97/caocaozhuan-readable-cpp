@@ -3348,3 +3348,10 @@ python tools\run_cd_audio_state_differential.py `
 
 The suite passes all six snapshots with output SHA-256
 `42513d9dda2f2e60b62d03550b797808f5352a4eddf37ecb05d6c175806dd3d7`.
+
+The default CD-audio wrapper chain is also covered by
+`audio_wrapper_wiring_test`. It verifies that `0x00474619` reaches
+`0x004744D4`, that the `0x004743CE` default reaches
+`0x0047443F` and then the real stop/terminate sequence, and that the fixed
+`0x004B69B8` initializer dependency resolves to `0x004743CE` instead of the
+placeholder used by earlier drafts.

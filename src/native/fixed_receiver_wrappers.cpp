@@ -1,8 +1,10 @@
 #include <caocao/native/fixed_receiver_wrappers.hpp>
 
 #include <caocao/native/direct_sound.hpp>
+#include <caocao/native/micro_wrappers.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/small_passthrough_wrappers.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <cstdint>
@@ -141,20 +143,6 @@ std::uint32_t __cdecl hide_child_windows_adapter() noexcept {
       static_cast<std::uintptr_t>(0x004607FFU))();
 }
 
-std::uint32_t __fastcall close_fixed_4b69b8_adapter(
-    void* receiver, void*) noexcept {
-  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00474619U))(receiver, nullptr);
-}
-
-std::uint32_t __fastcall close_cd_fixed_4b69b8_adapter(
-    void* receiver, void*) noexcept {
-  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0047443FU))(receiver, nullptr);
-}
-
 std::uint32_t __fastcall stop_fixed_sound_adapter(
     void* receiver, void*) noexcept {
   using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
@@ -234,7 +222,7 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &unavailable_method,
     &unavailable_method,
     &unavailable_method,
-    &unavailable_method,
+    &initialize_4743ce,
     &stop_direct_sound_adapter,
     &destroy_native_subobject_adapter,
     &destroy_game_runtime_42b5f0,
@@ -263,8 +251,8 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &close_fixed_dialogs_adapter,
     &restore_window_layout_adapter,
     &hide_child_windows_adapter,
-    &close_fixed_4b69b8_adapter,
-    &close_cd_fixed_4b69b8_adapter,
+    &destroy_474619,
+    &terminate_cd_audio_47443f,
     &stop_fixed_sound_adapter,
     &close_fixed_video_adapter,
     &restore_logo_adapter,

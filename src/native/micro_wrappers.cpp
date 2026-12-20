@@ -1,7 +1,14 @@
 #include <caocao/native/micro_wrappers.hpp>
 
+#include <caocao/native/cd_audio_state.hpp>
+
 #include <cstdint>
 #include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 namespace caocao::native {
 namespace {
@@ -25,10 +32,6 @@ std::uint32_t __stdcall unavailable_end_dialog(void*, std::uint32_t) noexcept {
   return 0;
 }
 
-std::uint32_t __stdcall unavailable_no_arg() noexcept {
-  return 0;
-}
-
 std::uint32_t __cdecl unavailable_unwind(std::uint32_t,
                                          std::uint32_t) noexcept {
   return 0;
@@ -37,6 +40,20 @@ std::uint32_t __cdecl unavailable_unwind(std::uint32_t,
 std::uint32_t __cdecl unavailable_register(
     void*, std::uint32_t, std::uint32_t, void*) noexcept {
   return 0;
+}
+
+std::uint32_t __stdcall system_terminate_cd_audio() noexcept {
+  const HMODULE module = ::GetModuleHandleA("koeicda.dll");
+  if (module == nullptr) return 0U;
+  using Entry = std::uint32_t(__cdecl*)();
+  const auto entry = reinterpret_cast<Entry>(
+      ::GetProcAddress(module, "CDAudioTerminate"));
+  return entry == nullptr ? 0U : entry();
+}
+
+std::uint32_t __fastcall stop_cd_audio_adapter(
+    void* receiver, void*) noexcept {
+  return stop_cd_audio_4744d4(receiver);
 }
 
 constexpr MicroWrapperDependencies kDefaultDependencies = {
@@ -49,8 +66,8 @@ constexpr MicroWrapperDependencies kDefaultDependencies = {
     &unavailable_method2,
     &unavailable_unwind,
     &unavailable_method1,
-    &unavailable_method,
-    &unavailable_no_arg,
+    &stop_cd_audio_adapter,
+    &system_terminate_cd_audio,
 };
 
 MicroWrapperDependencies dependencies = kDefaultDependencies;
