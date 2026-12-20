@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-paint-tiled",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "37415e7a7cfbd2d2b66af5ece87a3e841b2869f514e5bd0b764cf6aceda03641",
+  "vectorCount": 6,
+  "outputSha256": "a420a38d5aab7568d75347152bceffc8a59f3850727b1b5dbbef346db96e15e1",
+  "functions": [
+    "0x0040AD27"
+  ]
+}

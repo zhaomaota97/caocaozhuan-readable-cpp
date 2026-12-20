@@ -2,6 +2,7 @@
 
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/window_paint_tiled.hpp>
 
 #include <array>
 #include <cstddef>
@@ -22,7 +23,7 @@ constexpr std::uint32_t kBorderRegistration = 0x0047126dU;
 constexpr std::int32_t kSystemFaceColor = 0x0f;
 
 struct alignas(4) PaintResourceStorage {
-  std::array<std::byte, 0x30> bytes{};
+  std::array<std::byte, 0x40> bytes{};
 };
 
 PaintResourceStorage palette_storage{};
@@ -75,9 +76,11 @@ std::int32_t __cdecl default_register_exit(
 }
 
 std::uint32_t __cdecl default_draw_tiled_background(
-    void*, void*, std::uint32_t, const std::int32_t*, const std::int32_t*,
-    std::int32_t) noexcept {
-  return 0;
+    void* resource, void* device_context, std::uint32_t color,
+    const std::int32_t* rectangle, const std::int32_t* point,
+    std::int32_t mode) noexcept {
+  return draw_tiled_background_40ad27(
+      resource, device_context, color, rectangle, point, mode);
 }
 
 std::uint32_t __stdcall default_get_system_color(

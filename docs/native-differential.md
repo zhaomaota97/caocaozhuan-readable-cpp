@@ -1774,6 +1774,26 @@ python tools\run_window_paint_runtime_differential.py `
 This suite passes with output SHA-256
 `ed72d0ceeba9ae5b559a1bca3812578dfe07a11836f5c6a811567da89ffee1e6`.
 
+The tiled window-paint suite verifies `0x0040AD27` with six native snapshots.
+It covers selector rejection, compatible-DC reuse and creation failure,
+resource-preparation failure, existing-DC preservation, signed negative
+rectangle origins, positive modulo-`0x30` source offsets, null and explicit
+points, one- and two-dimensional tile traversal, bounded edge blits, exact
+`SelectObject` and `BitBlt` arguments, the fixed `0x00CC0020` raster operation
+and the native return value. Resource preparation remains a deterministic
+thiscall boundary for its independently tracked reconstruction. Run it with:
+
+```powershell
+python tools\run_window_paint_tiled_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_paint_tiled_probe.exe `
+  --output verification\window-paint-tiled.json
+```
+
+This suite passes with output SHA-256
+`a420a38d5aab7568d75347152bceffc8a59f3850727b1b5dbbef346db96e15e1`.
+
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,
