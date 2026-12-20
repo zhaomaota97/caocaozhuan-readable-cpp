@@ -1914,3 +1914,13 @@ color-object update. Ten native snapshots cover gate failure, all-missing,
 all-present, each mixed and per-row missing case, zero/max values and the last
 valid unit indexes. Output SHA-256 is
 `9229b5cc671d0878be4980352c6863eae8792b631cfe3af793ab4c9e4ba57b8d`.
+
+The startup resource helpers are differential-verified with thirteen native
+snapshots. `0x0042BAC8` and `0x0042BBC0` preserve the fixed ten-holder
+allocation order, sizes, modes and failure-message pointers. `0x0042BC2B`
+preserves the MMAP, FACE and IMSG binding receivers and resource names.
+`0x0042BF1E` and `0x0042BF54` preserve the status bit `0x0200` gate and exact
+audio-control arguments. `0x0042B941` preserves the scene-result branch into
+`0x0042BF8A` followed by the unconditional mode-one runtime shutdown. Output
+SHA-256 is
+`a3b4ebcd68b3ab5567b0301862a81d71ad3579788f008fceb8b0504a85423b7b`.
