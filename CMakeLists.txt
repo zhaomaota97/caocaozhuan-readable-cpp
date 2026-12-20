@@ -110,6 +110,7 @@ add_library(caocao_core
   src/native/window_layout.cpp
   src/native/window_state.cpp
   src/native/window_transition.cpp
+  src/native/window_control_helpers.cpp
   src/native/window_frame.cpp
   src/native/window_scrollbar.cpp
 )
@@ -238,6 +239,15 @@ if(BUILD_TESTING)
 
   add_executable(window_state_probe tests/support/window_state_probe.cpp)
   target_link_libraries(window_state_probe PRIVATE caocao_core)
+
+  add_executable(window_control_helpers_test
+    tests/window_control_helpers_test.cpp)
+  target_link_libraries(window_control_helpers_test PRIVATE caocao_core)
+  add_test(NAME window_control_helpers COMMAND window_control_helpers_test)
+
+  add_executable(window_control_helpers_probe
+    tests/support/window_control_helpers_probe.cpp)
+  target_link_libraries(window_control_helpers_probe PRIVATE caocao_core)
 
   add_executable(cursor_position_test tests/cursor_position_test.cpp)
   target_link_libraries(cursor_position_test PRIVATE caocao_core)

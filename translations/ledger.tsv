@@ -1398,3 +1398,9 @@ address	state	source	behaviour
 0x00475928	differential-verified	src/native/native_object_wrappers.cpp	Initialize the fixed medium object at 0x004B6BC0 then register exit callback 0x00475958 through 0x00475946
 0x004768C0	differential-verified	src/native/game_lookup_tables.cpp	Clear the 512-entry action table to 0xFFFFFFFF through byte-wise memset and collect the ascending indices of the 0xAE action records whose byte 0x2A is clear
 0x0047ADE4	differential-verified	src/native/action_list.cpp	For a nonnegative action index query the item identity, select its low 12 bits, optionally refresh the fixed unit-status object in begin-then-load order, and always activate secondary window 0x004B7508
+0x0041B8AF	differential-verified	src/native/window_control_helpers.cpp	Send WM_QUERYENDSESSION with zero wparam and lparam and return true only when the native SendMessageA result is exactly one
+0x0041B8CF	differential-verified	src/native/window_control_helpers.cpp	Send WM_ENDSESSION with wparam normalized to zero or one from the full 32-bit signed ending argument
+0x0041C290	differential-verified	src/native/window_control_helpers.cpp	Pass the embedded object address at receiver offset 0x0C to the verified vtable destructor 0x00475830
+0x0041C3C0	differential-verified	src/native/window_control_helpers.cpp	Send message 0x1004 with zero wparam and lparam to the window pointer stored at receiver offset 0x10
+0x0041C430	differential-verified	src/native/window_control_helpers.cpp	Send message 0x101D and the unmodified 32-bit wparam to the window pointer stored at receiver offset 0x10
+0x0041C4B0	differential-verified	src/native/window_control_helpers.cpp	Call EndDialog with the receiver's window pointer at offset 0x04 and result -1

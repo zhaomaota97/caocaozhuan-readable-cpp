@@ -1939,6 +1939,24 @@ python tools\run_action_list_differential.py `
 The suite passes all five snapshots with output SHA-256
 `311db35d5a208d28ea6831103bf39083f1977afd3f2c7a38c7d0e4f3dd89b283`.
 
+The window-control-helper suite verifies `0x0041B8AF`, `0x0041B8CF`,
+`0x0041C290`, `0x0041C3C0`, `0x0041C430` and `0x0041C4B0`. Native execution
+replaces only `SendMessageA`, `EndDialog` and the verified vtable-destructor
+boundary, preserving each original call site, receiver offset and return
+path. Eleven vectors compare exact message arguments, the embedded object's
+normalized `+0x0C` offset and the dialog result:
+
+```powershell
+python tools\run_window_control_helpers_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\window_control_helpers_probe.exe `
+  --output verification\native-window-control-helpers.json
+```
+
+The suite passes all eleven snapshots with output SHA-256
+`b580618ef832dc586c7a3da59e2335d4fafa0c076daa5d6b7ae8ebc186e3c320`.
+
 The action-status-text suite verifies `0x00478A0F`. It executes the real native
 routine, replaces only the `SetWindowTextA` boundary, and compares the complete
 GBK output byte-for-byte. Twelve vectors cover the disabled `0xFF` unit,

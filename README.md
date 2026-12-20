@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred ninety-nine of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,636
+One thousand four hundred five of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,630
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -860,6 +860,13 @@ begin-then-load unit-status notification before activating
 mask truncation, zero identity, a zero mask and the maximum positive index.
 Output SHA-256 is
 `311db35d5a208d28ea6831103bf39083f1977afd3f2c7a38c7d0e4f3dd89b283`.
+
+The window-control helper batch adds six differential-verified functions. It
+preserves exact `WM_QUERYENDSESSION` and `WM_ENDSESSION` arguments, return
+normalization, the `+0x0C` embedded-destructor target, both `+0x10` window
+messages, and the `+0x04` dialog termination result. Eleven native snapshots
+cover all branches and message arguments. Output SHA-256 is
+`b580618ef832dc586c7a3da59e2335d4fafa0c076daa5d6b7ae8ebc186e3c320`.
 
 The action-panel redraw helper `0x0047963C` is differential-verified across
 normal, high-bit and null dialog identities. It resolves controls `0x560`,
