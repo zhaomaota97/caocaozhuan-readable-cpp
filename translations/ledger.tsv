@@ -1224,3 +1224,7 @@ address	state	source	behaviour
 0x00426BA3	differential-verified	src/native/menu_state.cpp	Read the selected word 4B0772 and apply it through the checked menu-state update path
 0x004759BC	differential-verified	src/native/menu_state.cpp	Update the fixed command window, top-level menu, submenu entries and checked state in native order before drawing and repainting the game window
 0x00475B17	differential-verified	src/native/menu_state.cpp	Send the twelve command IDs with the low 16-bit parameter and, outside mode three, send four zero-valued disable commands
+0x0040B890	differential-verified	src/native/trivial_calls.cpp	Forward the fixed ECX surface receiver to destructor 0x00409CAA with no external arguments and preserve the native thiscall contract
+0x004143AE	differential-verified	src/native/trivial_calls.cpp	Write action word zero through 0x0042C858 and return the fixed native status seven
+0x00472A10	differential-verified	src/native/trivial_calls.cpp	Forward the nested receiver at offset 0x24 to the verified 0x00472A30 one-word setter and clean one stack argument
+0x00472FF0	differential-verified	src/native/trivial_calls.cpp	Initialize the receiver as a 0x26-entry render block through 0x004613F3 with zero first three fields and preserve the returned receiver pointer

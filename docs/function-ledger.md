@@ -460,6 +460,10 @@
 | `0x00437E2E` | Greedily search the four cardinal neighbors from the second coordinate toward the first, preserving native cost and budget comparisons, destination stop, final-area adjustment and reversed direction output | `action_search_path_437e2e` | `differential-verified` |
 | `0x00438178` | Recursively add block-map weight, reject ineligible units, occupied non-source cells, classes `0x0F`/`0x10` and amounts below nine, and preserve native recursion order | `action_fill_block_area_438178` | `differential-verified` |
 | `0x0043F7CF` | Select a movement-cost byte from the unit class row by low-byte action index, reject classes `0x1B` and above, and apply marker `0x22` replacement | `action_movement_cost_43f7cf` | `differential-verified` |
+| `0x0040B890` | Forward the fixed ECX surface receiver to destructor `0x00409CAA` with no external arguments and preserve the native thiscall contract | `destroy_surface_40b890` | `differential-verified` |
+| `0x004143AE` | Write action word zero through `0x0042C858` and return the fixed native status seven | `select_zero_action_and_return_seven_4143ae` | `differential-verified` |
+| `0x00472A10` | Forward the nested receiver at offset `0x24` to the verified `0x00472A30` one-word setter and clean one stack argument | `store_nested_u32_472a10` | `differential-verified` |
+| `0x00472FF0` | Initialize the receiver as a `0x26`-entry render block through `0x004613F3` with zero first three fields and preserve the returned receiver pointer | `initialize_render_block_472ff0` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,

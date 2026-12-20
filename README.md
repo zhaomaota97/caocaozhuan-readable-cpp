@@ -587,6 +587,12 @@ byte-only comparator arguments, exact call ordering, every mode dispatch,
 high-byte masking, comparator subtraction direction, active-mode refresh
 through `0x0045F7D0` and post-call records.
 
+The trivial-call batch adds `0x0040B890`, `0x004143AE`, `0x00472A10` and
+`0x00472FF0` with seven native snapshots. It compares the empty surface cleanup,
+the zero action-word write and fixed return seven, nested receiver forwarding at
+offset `0x24`, and render-block initialization with a `0x26` count and preserved
+receiver pointer.
+
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.
 

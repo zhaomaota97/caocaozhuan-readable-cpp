@@ -1,6 +1,10 @@
 #include <caocao/native/trivial_calls.hpp>
 
+#include <caocao/native/bitmap_surface.hpp>
+#include <caocao/native/dialog_session.hpp>
+#include <caocao/native/dialog_text.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 namespace caocao::native {
 
@@ -165,6 +169,10 @@ std::uint32_t constant_4108fb(const void* object) noexcept {
 
 std::uint32_t constant_413ef1() noexcept { return 2; }
 std::uint32_t constant_4143a4() noexcept { return 8; }
+std::uint32_t select_zero_action_and_return_seven_4143ae() noexcept {
+  (void)set_dialog_action_word_42c858(0);
+  return 7;
+}
 std::uint32_t constant_41947e() noexcept { return 1; }
 std::uint8_t constant_41c3b0() noexcept { return 5; }
 
@@ -188,6 +196,20 @@ std::uint32_t ignored_return_47f96c(std::uint32_t argument0,
   (void)argument0;
   (void)argument1;
   return 0;
+}
+
+void __fastcall destroy_surface_40b890(void* surface, void*) noexcept {
+  destroy_surface_409caa(surface);
+}
+
+void __fastcall store_nested_u32_472a10(
+    void* object, void*, std::uint32_t value) noexcept {
+  store_u32_472a30(static_cast<std::uint8_t*>(object) + 0x24U, value);
+}
+
+void* __fastcall initialize_render_block_472ff0(void* object, void*) noexcept {
+  return initialize_render_block_4613f3(
+      object, nullptr, 0U, 0U, 0U, 0x26U);
 }
 
 }  // namespace caocao::native

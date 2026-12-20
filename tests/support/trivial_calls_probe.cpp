@@ -368,6 +368,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
   const auto address = vector.address;
   void* self = object.data();
   using namespace caocao::native;
+  if (address == 0x004143AEU) {
+    set_differential_global_value(0x004b0772U, vector.argument0 & 0xffffU);
+    set_differential_global_value(0x004ac63cU, vector.argument1 & 0xffU);
+  }
   switch (address) {
     case 0x00427B5C:
       initialize_triangle_table_427b5c();
@@ -534,6 +538,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x004108FB: return {address, kU32, constant_4108fb(self)};
     case 0x00413EF1: return {address, kU32, constant_413ef1()};
     case 0x004143A4: return {address, kU32, constant_4143a4()};
+    case 0x004143AE: return {address, kU32,
+        select_zero_action_and_return_seven_4143ae()};
     case 0x0041947E: return {address, kU32, constant_41947e()};
     case 0x0041C3B0: return {address, kU8, constant_41c3b0()};
     case 0x004758A0: return {address, kU32, ignored_return_4758a0(
@@ -565,6 +571,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       return {address, kVoid, 0};
     case 0x0040B8B0: return {address, kU8, first_byte_40b8b0(
         static_cast<const std::uint8_t*>(self))};
+    case 0x0040B890:
+      object.fill(0);
+      destroy_surface_40b890(self, nullptr);
+      return {address, kVoid, 0};
     case 0x0040E230: return {address, kU32, constant_pointer_40e230(self)};
     case 0x0040E2B0: return {address, kU32, constant_pointer_40e2b0(self)};
     case 0x0040E450: return {address, kU32, constant_pointer_40e450(self)};
@@ -825,8 +835,14 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00472880: store_u32_472880(self, vector.argument0); return {address, kVoid, 0};
     case 0x004728A0: store_u32_4728a0(self, vector.argument0); return {address, kVoid, 0};
     case 0x00472A30: store_u32_472a30(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00472A10:
+      store_nested_u32_472a10(self, nullptr, vector.argument0);
+      return {address, kVoid, 0};
     case 0x00472DC0: return {address, kU32, nonnegative_472dc0(vector.argument0)};
     case 0x00472FD0: store_u32_472fd0(self, vector.argument0); return {address, kVoid, 0};
+    case 0x00472FF0: return {address, kPtrOffset, pointer_delta(
+        reinterpret_cast<std::uintptr_t>(
+            initialize_render_block_472ff0(self, nullptr)), self)};
     case 0x004730F0: store_u32_4730f0(self, vector.argument0); return {address, kVoid, 0};
     case 0x0043327A: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_eight_records_43327a(self)), self)};

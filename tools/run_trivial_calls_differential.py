@@ -52,6 +52,7 @@ CALL_SPECS = {
     0x004108FB: (True, 0, 0, U32),
     0x00413EF1: (False, 0, 0, U32),
     0x004143A4: (False, 0, 0, U32),
+    0x004143AE: (False, 0, 0, U32),
     0x0041947E: (False, 0, 0, U32),
     0x0041C3B0: (False, 0, 0, U8),
     0x004758A0: (True, 3, 12, U32),
@@ -309,6 +310,7 @@ CALL_SPECS = {
     0x00427E77: (False, 0, 0, V),
     0x00427C37: (False, 0, 0, V),
     0x0040B8B0: (True, 0, 0, U8),
+    0x0040B890: (True, 0, 0, V),
     0x0040E230: (True, 0, 0, U32),
     0x0040E2B0: (True, 0, 0, U32),
     0x0040E450: (True, 0, 0, U32),
@@ -442,8 +444,10 @@ CALL_SPECS = {
     0x00472880: (True, 1, 4, V),
     0x004728A0: (True, 1, 4, V),
     0x00472A30: (True, 1, 4, V),
+    0x00472A10: (True, 1, 4, V),
     0x00472DC0: (True, 1, 4, U32),
     0x00472FD0: (True, 1, 4, V),
+    0x00472FF0: (True, 0, 0, PTR_OFFSET),
     0x004730F0: (True, 1, 4, V),
     0x00474AC0: (True, 0, 0, PTR_OFFSET),
     0x0047C567: (True, 1, 4, V),
@@ -998,7 +1002,8 @@ function seedGameStatus(vector) {
   moduleBase.add(0x49CEE4 - 0x400000).writeU16(0x1234);
 }
 
-function seedWrapperGlobalState(address) {
+function seedWrapperGlobalState(vector) {
+  const address = vector.address;
   const ranges = {
     0x42B401: [0x4AC538, 4],
     0x42B440: [0x4AC640, 4],
@@ -1012,10 +1017,17 @@ function seedWrapperGlobalState(address) {
     0x449CD2: [0x4B3D08, 0x02],
   };
   const range = ranges[address];
-  if (!range) return;
-  for (let index = 0; index < range[1]; index++) {
-    moduleBase.add(range[0] - 0x400000 + index)
-        .writeU8((index * 13 + 0x41) & 0xFF);
+  if (range) {
+    for (let index = 0; index < range[1]; index++) {
+      moduleBase.add(range[0] - 0x400000 + index)
+          .writeU8((index * 13 + 0x41) & 0xFF);
+    }
+  }
+  if (address === 0x4143AE) {
+    moduleBase.add(0x4B0772 - 0x400000)
+        .writeU16(vector.argument0 & 0xFFFF);
+    moduleBase.add(0x4AC63C - 0x400000)
+        .writeU8(vector.argument1 & 0xFF);
   }
 }
 
@@ -1037,7 +1049,7 @@ function snapshot(vector, invokeFunction = true) {
   const spec = specs[vector.address];
   if (!spec) throw new Error('missing native wrapper');
   seedGameStatus(vector);
-  seedWrapperGlobalState(vector.address);
+  seedWrapperGlobalState(vector);
   if (!paletteGroupInitialized && vector.case.startsWith('palette-')) {
     for (let address = 0x4BD060; address < 0x4BD120; address += 4) {
       moduleBase.add(address - 0x400000).writeU32(0);
@@ -1049,6 +1061,9 @@ function snapshot(vector, invokeFunction = true) {
   const pattern = [];
   for (let index = 0; index < __OBJECT_SIZE__; index++) pattern.push((index * 7 + 3) & 0xFF);
   object.writeByteArray(pattern);
+  if (vector.address === 0x40B890) {
+    object.writeByteArray(new Uint8Array(__OBJECT_SIZE__));
+  }
   if (vector.object_edit_enabled !== 0) {
     object.add(vector.object_edit_offset).writeU32(vector.object_edit_value);
   }

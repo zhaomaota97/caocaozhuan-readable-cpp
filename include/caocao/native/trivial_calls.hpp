@@ -83,6 +83,7 @@ std::uint32_t constant_4108e9(const void* object,
 std::uint32_t constant_4108fb(const void* object) noexcept;
 std::uint32_t constant_413ef1() noexcept;
 std::uint32_t constant_4143a4() noexcept;
+std::uint32_t select_zero_action_and_return_seven_4143ae() noexcept;
 std::uint32_t constant_41947e() noexcept;
 std::uint8_t constant_41c3b0() noexcept;
 std::uint32_t ignored_return_4758a0(const void* object, std::uint32_t argument0,
@@ -93,5 +94,19 @@ std::uint32_t constant_480612() noexcept;
 std::uint32_t constant_48061d() noexcept;
 std::uint32_t ignored_return_47f96c(std::uint32_t argument0,
                                      std::uint32_t argument1) noexcept;
+
+// Native function 0x0040B890. Forward the fixed ECX receiver to the bitmap
+// surface destructor 0x00409CAA without changing its stack or result contract.
+void __fastcall destroy_surface_40b890(void* surface, void*) noexcept;
+
+// Native function 0x00472A10. Forward the nested object at receiver + 0x24 to
+// the verified one-word setter 0x00472A30, then clean the single stack argument.
+void __fastcall store_nested_u32_472a10(
+    void* object, void*, std::uint32_t value) noexcept;
+
+// Native function 0x00472FF0. Initialize the receiver as a 0x26-entry render
+// block with zero first, second and third arguments; preserve the returned
+// receiver pointer from 0x004613F3.
+void* __fastcall initialize_render_block_472ff0(void* object, void*) noexcept;
 
 }  // namespace caocao::native
