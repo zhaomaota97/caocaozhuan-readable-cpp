@@ -67,6 +67,25 @@ uint32_t invoke_cdecl1(uint32_t argument, void* target) {
       : "ecx", "edx", "memory");
   return result;
 }
+
+uint32_t invoke_thiscall6(void* self, uint32_t a, uint32_t b, uint32_t c,
+                          uint32_t d, uint32_t e, uint32_t f, void* target) {
+  uint32_t result;
+  __asm__ __volatile__(
+      "pushl %[f]\n\t"
+      "pushl %[e]\n\t"
+      "pushl %[d]\n\t"
+      "pushl %[c]\n\t"
+      "pushl %[b]\n\t"
+      "pushl %[a]\n\t"
+      "movl %[self], %%ecx\n\t"
+      "call *%[target]\n\t"
+      : "=a"(result)
+      : [self] "m"(self), [a] "m"(a), [b] "m"(b), [c] "m"(c),
+        [d] "m"(d), [e] "m"(e), [f] "m"(f), [target] "m"(target)
+      : "ecx", "edx", "memory");
+  return result;
+}
 `);
 keepAlive.push(cmodule);
 const invokeFastcall = new NativeFunction(
@@ -79,8 +98,12 @@ const invokeThiscall2 = new NativeFunction(
     ['pointer', 'uint32', 'uint32', 'pointer']);
 const invokeCdecl1 = new NativeFunction(
     cmodule.invoke_cdecl1, 'uint32', ['uint32', 'pointer']);
+const invokeThiscall6 = new NativeFunction(
+    cmodule.invoke_thiscall6, 'uint32',
+    ['pointer', 'uint32', 'uint32', 'uint32', 'uint32', 'uint32',
+     'uint32', 'pointer']);
 keepAlive.push(invokeFastcall, invokeThiscall1, invokeThiscall2,
-               invokeCdecl1);
+               invokeCdecl1, invokeThiscall6);
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -112,6 +135,7 @@ function runVector() {
                      vector.ddePresent],
     virtual10Result: vector.mode,
     virtualCResult: vector.setup === 1 ? 1 : 0,
+    areaCalls: [],
   };
 
   const freeCallback = new NativeCallback(block => {
@@ -136,11 +160,37 @@ function runVector() {
       }, 'pointer',
       ['pointer', 'uint32', 'pointer', 'pointer', 'uint32', 'uint32',
        'uint32', 'pointer'], 'mscdecl');
+  const areaCounterCallback = new NativeCallback(
+      (selector, filter, xBegin, yBegin, xEnd, yEnd) => {
+        state.areaCalls.push([selector & 0xFF, filter & 0xFF,
+                              xBegin & 0xFF, yBegin & 0xFF,
+                              xEnd & 0xFF, yEnd & 0xFF]);
+        return vector.ddePresent;
+      }, 'uint8', ['uint32', 'uint32', 'uint32', 'uint32', 'uint32',
+                   'uint32'], 'mscdecl');
+  const occupantCallback = new NativeCallback(coordinates => {
+    const x = coordinates.readU8();
+    const y = coordinates.add(1).readU8();
+    if (y >= 3 || x >= 4) return 0xFF;
+    const table = [
+      0xFF, 0xFF, 0xFF, 0xFF,
+      0xFF, 0x01, 0x02, 0xFF,
+      0xFF, 0x03, 0x06, 0xFF,
+    ];
+    return table[x + y * 4];
+  }, 'uint8', ['pointer'], 'mscdecl');
   keepAlive.push(freeCallback, virtual8Callback, virtualCCallback,
-                 virtual10Callback, ddeCallback);
+                 virtual10Callback, ddeCallback, areaCounterCallback,
+                 occupantCallback);
 
   Interceptor.replace(moduleBase.add(0x81020), freeCallback);
   Interceptor.replace(moduleBase.add(0x7C74E), ddeCallback);
+  if (vector.address === 0x41149D) {
+    Interceptor.replace(moduleBase.add(0x4C8E6), areaCounterCallback);
+  }
+  if (vector.address === 0x44C8E6) {
+    Interceptor.replace(moduleBase.add(0x35884), occupantCallback);
+  }
   moduleBase.add(0x92F88).writePointer(
       vector.ddePresent ? ptr('0x12345678') : ptr(0));
 
@@ -251,6 +301,39 @@ function runVector() {
     object.add(0x0C).writeU32(recordBase + 0x40);
     returned = invokeCdecl1(
         object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else if (vector.address === 0x41149D) {
+    record.add(0x40).writeU16(3);
+    record.add(0x42).writeU16(
+        vector.setup === 1 ? 2 : vector.firstResult);
+    record.add(0x44).writeU16(vector.setup === 2 ? 5 : 4);
+    record.add(0x46).writeU32(vector.version);
+    record.add(0x4A).writeU16(vector.setup === 3 ? 0x25 : 0x24);
+    record.add(0x4C).writeU16(vector.mode & 0xFFFF);
+    record.add(0x4E).writeU16(vector.setup === 4 ? 0x3E : 0x3F);
+    record.add(0x50).writeU16(vector.secondResult);
+    record.add(0x52).writeU16(vector.setup === 5 ? 5 : 4);
+    record.add(0x54).writeU32(1);
+    record.add(0x58).writeU16(vector.setup === 6 ? 5 : 4);
+    record.add(0x5A).writeU32(2);
+    record.add(0x5E).writeU16(vector.setup === 7 ? 5 : 4);
+    record.add(0x60).writeU32(3);
+    record.add(0x64).writeU16(vector.setup === 8 ? 5 : 4);
+    record.add(0x66).writeU32(4);
+    object.add(0x0C).writeU32(recordBase + 0x40);
+    returned = invokeCdecl1(
+        object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else if (vector.address === 0x44C8E6) {
+    moduleBase.add(0xB2C50).writeByteArray(new Uint8Array(0x73 * 0x24));
+    for (let index = 0; index < 7; index++) {
+      const unit = moduleBase.add(0xB2C50 + index * 0x24);
+      unit.add(0x05).writeU8(index === 4 ? 4 : index);
+      unit.add(0x0C).writeU8(index === 5 ? 1 : 2);
+    }
+    returned = invokeThiscall6(
+        ptr('0x4B3D08'), vector.ddePresent, vector.firstResult,
+        vector.version & 0xFFFF, (vector.version >>> 16) & 0xFFFF,
+        vector.mode & 0xFFFF, (vector.mode >>> 16) & 0xFFFF,
+        moduleBase.add(vector.address - 0x400000)) >>> 0;
   } else {
     const table = Memory.alloc(0x14);
     table.writeByteArray(new Uint8Array(0x14));
@@ -305,6 +388,11 @@ function runVector() {
     if (index !== 0) ddeText += ',';
     ddeText += '"' + state.dde[index] + '"';
   }
+  let areaText = '';
+  for (let index = 0; index < state.areaCalls.length; index++) {
+    if (index !== 0) areaText += ',';
+    areaText += state.areaCalls[index].map(hex8).join(':');
+  }
   return vector.caseName + '\t' + hex8(vector.address) + '\t' +
       hex8(returned) + '\treturn=' + hex8(returned) +
       ';flag=' + hex8(object.add(0x34).readU32()) +
@@ -319,7 +407,7 @@ function runVector() {
       ';offset08=' + hex8(object.add(0x08).readU32()) +
       ';clear2c=' + hex8(object.add(0x2C).readU32()) +
       ';freed=[' + freedText + '];dde=[' + ddeText + ']' +
-      ';virtual_calls=' + state.virtualIndex;
+      ';virtual_calls=' + state.virtualIndex + ';area=[' + areaText + ']';
 }
 
 setImmediate(() => {
@@ -462,7 +550,7 @@ def main():
         'outputSha256': output_digest,
         'functions': [
             '0x004100A1', '0x00410273', '0x004105A8', '0x0041084E',
-            '0x004112E9', '0x00411652'
+            '0x004112E9', '0x0041149D', '0x00411652', '0x0044C8E6'
         ],
     }
     if args.output:

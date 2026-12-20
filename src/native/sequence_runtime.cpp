@@ -3,8 +3,10 @@
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
+#include <caocao/native/tile_lookup.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -73,6 +75,14 @@ std::uint32_t __fastcall default_virtual_10(void* object, void*) noexcept {
   return dispatch_vtable_u32_noargs_return_at(object, 0x10U);
 }
 
+std::uint8_t __cdecl default_count_area(
+    std::uint32_t selector, std::uint32_t filter,
+    std::uint32_t x_begin, std::uint32_t y_begin,
+    std::uint32_t x_end, std::uint32_t y_end) noexcept {
+  return count_sequence_area_44c8e6(
+      nullptr, nullptr, selector, filter, x_begin, y_begin, x_end, y_end);
+}
+
 std::uint32_t __cdecl default_dde_available() noexcept {
   return current_dde_conversation == nullptr ? 0U : 1U;
 }
@@ -90,6 +100,7 @@ SequenceRuntimeDependencies dependencies = {
     &default_virtual_8,
     &default_virtual_10,
     &default_virtual_c,
+    &default_count_area,
     &default_dde_available,
     &default_dde_send,
 };
@@ -106,6 +117,7 @@ void reset_sequence_runtime_dependencies() noexcept {
       &default_virtual_8,
       &default_virtual_10,
       &default_virtual_c,
+      &default_count_area,
       &default_dde_available,
       &default_dde_send,
   };
@@ -419,6 +431,97 @@ std::uint32_t __cdecl compare_sequence_unit_attribute_4112e9(
   if (comparison == 0U) return value >= right ? 1U : 0U;
   if (comparison == 1U) return value < right ? 1U : 0U;
   return value == right ? 1U : 0U;
+}
+
+std::uint8_t __fastcall count_sequence_area_44c8e6(
+    void*, void*, std::uint32_t selector, std::uint32_t filter,
+    std::uint32_t x_begin, std::uint32_t y_begin,
+    std::uint32_t x_end, std::uint32_t y_end) noexcept {
+  const auto is_match = [selector](std::uint8_t unit_class) noexcept {
+    switch (selector & 0xffU) {
+      case 0:
+      case 1:
+      case 2:
+      case 3:
+        return static_cast<std::uint8_t>(selector & 0xffU) == unit_class;
+      case 4: return unit_class == 0U || unit_class == 1U;
+      case 5: return unit_class == 2U || unit_class == 3U;
+      case 6: return true;
+      default: return false;
+    }
+  };
+  const auto count_unit = [&is_match](std::uint8_t unit) noexcept {
+    if (unit == 0xffU) return std::uint8_t{0};
+    const auto* const record = differential_unit_record_4b2c50(unit);
+    if (record == nullptr || configuration_byte_0c(record) != 2U) {
+      return std::uint8_t{0};
+    }
+    return static_cast<std::uint8_t>(
+        is_match(byte_if_at_most_three_43fc1a(record)));
+  };
+
+  std::uint8_t count = 0;
+  if ((filter & 0xffU) == 1U) {
+    auto y = static_cast<std::uint8_t>(y_begin);
+    for (;;) {
+      auto x = static_cast<std::uint8_t>(x_begin);
+      for (;;) {
+        const std::uint8_t coordinates[2] = {x, y};
+        count = static_cast<std::uint8_t>(
+            count + count_unit(action_occupant_at_tile_435884(coordinates)));
+        if (x == static_cast<std::uint8_t>(x_end)) break;
+        ++x;
+      }
+      if (y == static_cast<std::uint8_t>(y_end)) break;
+      ++y;
+    }
+  } else {
+    for (std::uint8_t unit = 0; unit < 0x73U; ++unit) {
+      count = static_cast<std::uint8_t>(count + count_unit(unit));
+    }
+  }
+  return count;
+}
+
+std::uint32_t __cdecl compare_sequence_area_count_41149d(
+    void* const packed_command) noexcept {
+  auto selector = static_cast<std::uint16_t>(
+      select_packed_value_4183f7(packed_command, nullptr, 3U));
+  if (selector == 0x8000U) return 5U;
+
+  const auto right = select_packed_value_4183f7(
+      packed_command, nullptr, 4U);
+  if (right == 0x80000000U) return 5U;
+
+  const auto comparison = static_cast<std::uint16_t>(
+      select_packed_value_4183f7(packed_command, nullptr, 0x24U));
+  if (comparison == 0x8000U) return 5U;
+
+  auto filter = static_cast<std::uint16_t>(
+      select_packed_value_4183f7(packed_command, nullptr, 0x3fU));
+  if (filter == 0x8000U) return 5U;
+
+  const auto x_begin = select_packed_value_4183f7(
+      packed_command, nullptr, 4U);
+  if (x_begin == 0x80000000U) return 5U;
+  const auto y_begin = select_packed_value_4183f7(
+      packed_command, nullptr, 4U);
+  if (y_begin == 0x80000000U) return 5U;
+  const auto x_end = select_packed_value_4183f7(
+      packed_command, nullptr, 4U);
+  if (x_end == 0x80000000U) return 5U;
+  const auto y_end = select_packed_value_4183f7(
+      packed_command, nullptr, 4U);
+  if (y_end == 0x80000000U) return 5U;
+
+  if (selector == 0xffffU) selector = 6U;
+  if (filter == 0xffffU) filter = 0U;
+  const auto count = dependencies.count_area(
+      selector, filter, x_begin, y_begin, x_end, y_end);
+
+  if (comparison == 0U) return count >= right ? 1U : 0U;
+  if (comparison == 1U) return count < right ? 1U : 0U;
+  return count == right ? 1U : 0U;
 }
 
 }  // namespace caocao::native

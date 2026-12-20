@@ -1,5 +1,6 @@
 #include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/tile_lookup.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -36,9 +37,18 @@ struct FakeRuntime {
   std::uint32_t virtual_10_result = 0;
   std::uint32_t virtual_c_result = 0;
   std::uint32_t dde_present = 0;
+  std::uint8_t area_count_result = 0;
+  std::vector<std::array<std::uint32_t, 6>> area_calls;
 };
 
 FakeRuntime fake;
+std::array<std::uint8_t, 12> fake_occupants{};
+
+std::uint8_t __cdecl fake_map_width() noexcept { return 4; }
+std::uint8_t __cdecl fake_map_height() noexcept { return 3; }
+std::uintptr_t __cdecl fake_map_base() noexcept {
+  return reinterpret_cast<std::uintptr_t>(fake_occupants.data());
+}
 
 void __cdecl free_block(std::uint32_t block) noexcept {
   fake.freed.push_back(block);
@@ -61,6 +71,16 @@ std::uint32_t __fastcall virtual_10(void*, void*) noexcept {
 
 std::uint32_t __cdecl dde_available() noexcept {
   return fake.dde_present;
+}
+
+std::uint8_t __cdecl count_area(
+    std::uint32_t selector, std::uint32_t filter,
+    std::uint32_t x_begin, std::uint32_t y_begin,
+    std::uint32_t x_end, std::uint32_t y_end) noexcept {
+  fake.area_calls.push_back(
+      {selector & 0xffU, filter & 0xffU, x_begin & 0xffU, y_begin & 0xffU,
+       x_end & 0xffU, y_end & 0xffU});
+  return fake.area_count_result;
 }
 
 void __cdecl dde_send(const char* payload) noexcept {
@@ -341,14 +361,63 @@ void setup_attribute_vector(const Vector& vector,
   }
 }
 
+void setup_area_vector(const Vector& vector,
+                       std::array<std::uint8_t, 0x100>& object,
+                       std::array<std::uint8_t, 0x400>& storage) {
+  fake.record_base = address(storage.data());
+  fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
+  fake.area_count_result = static_cast<std::uint8_t>(vector.dde_present);
+  store_u32(object.data(), 0x0c, address(storage.data() + 0x40));
+  store_u16(storage.data(), 0x40, vector.setup == 1 ? 3U : 3U);
+  store_u16(storage.data(), 0x42, static_cast<std::uint16_t>(
+      vector.setup == 1 ? 2U : vector.first_result));
+  store_u16(storage.data(), 0x44, vector.setup == 2 ? 5U : 4U);
+  store_u32(storage.data(), 0x46, vector.version);
+  store_u16(storage.data(), 0x4a, vector.setup == 3 ? 0x25U : 0x24U);
+  store_u16(storage.data(), 0x4c, static_cast<std::uint16_t>(vector.mode));
+  store_u16(storage.data(), 0x4e, vector.setup == 4 ? 0x3eU : 0x3fU);
+  store_u16(storage.data(), 0x50,
+            static_cast<std::uint16_t>(vector.second_result));
+  store_u16(storage.data(), 0x52, vector.setup == 5 ? 5U : 4U);
+  store_u32(storage.data(), 0x54, 1);
+  store_u16(storage.data(), 0x58, vector.setup == 6 ? 5U : 4U);
+  store_u32(storage.data(), 0x5a, 2);
+  store_u16(storage.data(), 0x5e, vector.setup == 7 ? 5U : 4U);
+  store_u32(storage.data(), 0x60, 3);
+  store_u16(storage.data(), 0x64, vector.setup == 8 ? 5U : 4U);
+  store_u32(storage.data(), 0x66, 4);
+}
+
+void setup_count_vector(const Vector& vector,
+                        std::array<std::uint8_t, 0x100>& object,
+                        std::array<std::uint8_t, 0x400>& storage) {
+  fake.record_base = address(storage.data());
+  fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
+  caocao::native::seed_differential_unit_records_4b2c50(0);
+  for (std::uint32_t index = 0; index < 7; ++index) {
+    auto* const record = caocao::native::differential_unit_record_4b2c50(index);
+    record[0x05] = index == 4 ? 4 : static_cast<std::uint8_t>(index);
+    record[0x0c] = index == 5 ? 1 : 2;
+  }
+  fake_occupants.fill(0xff);
+  fake_occupants[1 + 4] = 1;
+  fake_occupants[2 + 4] = 2;
+  fake_occupants[1 + 8] = 3;
+  fake_occupants[2 + 8] = 6;
+  caocao::native::tile_lookup_dependencies() = {
+      &fake_map_width, &fake_map_height, &fake_map_base, &fake_map_base};
+  (void)object;
+  (void)storage;
+}
+
 std::string snapshot(const Vector& vector) {
   fake = FakeRuntime{};
   std::array<std::uint8_t, 0x100> object{};
   std::array<std::uint8_t, 0x400> storage{};
   std::uint32_t returned = 0;
   caocao::native::sequence_runtime_dependencies() = {
-      &free_block, &virtual_8, &virtual_10, &virtual_c, &dde_available,
-      &dde_send};
+      &free_block, &virtual_8, &virtual_10, &virtual_c, &count_area,
+      &dde_available, &dde_send};
   if (vector.address == 0x00410273U) {
     setup_load_vector(vector, object, storage);
     returned = caocao::native::load_sequence_record_410273(
@@ -370,6 +439,16 @@ std::string snapshot(const Vector& vector) {
     setup_attribute_vector(vector, object, storage);
     returned = caocao::native::compare_sequence_unit_attribute_4112e9(
         object.data());
+  } else if (vector.address == 0x0041149DU) {
+    setup_area_vector(vector, object, storage);
+    returned = caocao::native::compare_sequence_area_count_41149d(
+        object.data());
+  } else if (vector.address == 0x0044C8E6U) {
+    setup_count_vector(vector, object, storage);
+    returned = caocao::native::count_sequence_area_44c8e6(
+        nullptr, nullptr, vector.dde_present, vector.first_result,
+        vector.version & 0xffffU, vector.version >> 16U,
+        vector.mode & 0xffffU, vector.mode >> 16U);
   } else {
     setup_compare_vector(vector, object, storage);
     returned = caocao::native::compare_sequence_dword_411652(object.data());
@@ -399,7 +478,15 @@ std::string snapshot(const Vector& vector) {
     if (index != 0) output << ',';
     output << '"' << fake.dde_payloads[index] << '"';
   }
-  output << "];virtual_calls=" << fake.virtual_8_index;
+  output << "];virtual_calls=" << fake.virtual_8_index << ";area=[";
+  for (std::size_t index = 0; index < fake.area_calls.size(); ++index) {
+    if (index != 0) output << ',';
+    for (std::size_t argument = 0; argument < 6; ++argument) {
+      if (argument != 0) output << ':';
+      output << hex8(fake.area_calls[index][argument]);
+    }
+  }
+  output << ']';
   return output.str();
 }
 
@@ -410,6 +497,7 @@ int main(int argc, char** argv) {
   for (const auto& vector : load_vectors(argv[1])) {
     std::cout << snapshot(vector) << '\n';
   }
+  caocao::native::reset_tile_lookup_dependencies();
   caocao::native::reset_sequence_runtime_dependencies();
   return 0;
 }

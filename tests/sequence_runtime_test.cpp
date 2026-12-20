@@ -21,6 +21,8 @@ struct FakeRuntime {
   std::uint32_t virtual_10_result = 0;
   std::uint32_t virtual_c_result = 0;
   std::uint32_t dde_present = 0;
+  std::uint8_t area_count_result = 0;
+  std::vector<std::array<std::uint32_t, 6>> area_calls;
 };
 
 FakeRuntime fake;
@@ -48,6 +50,16 @@ std::uint32_t __cdecl dde_available() noexcept {
   return fake.dde_present;
 }
 
+std::uint8_t __cdecl count_area(
+    std::uint32_t selector, std::uint32_t filter,
+    std::uint32_t x_begin, std::uint32_t y_begin,
+    std::uint32_t x_end, std::uint32_t y_end) noexcept {
+  fake.area_calls.push_back(
+      {selector & 0xffU, filter & 0xffU, x_begin & 0xffU, y_begin & 0xffU,
+       x_end & 0xffU, y_end & 0xffU});
+  return fake.area_count_result;
+}
+
 void __cdecl dde_send(const char* payload) noexcept {
   fake.dde_payloads.emplace_back(payload);
 }
@@ -55,8 +67,8 @@ void __cdecl dde_send(const char* payload) noexcept {
 void reset_fake() {
   fake = FakeRuntime{};
   caocao::native::sequence_runtime_dependencies() = {
-      &free_block, &virtual_8, &virtual_10, &virtual_c, &dde_available,
-      &dde_send};
+      &free_block, &virtual_8, &virtual_10, &virtual_c, &count_area,
+      &dde_available, &dde_send};
 }
 
 void store_u16(void* object, std::size_t offset, std::uint16_t value) {
@@ -113,6 +125,29 @@ void prepare_attribute_command(std::uint8_t* command, std::uint16_t index,
   store_u32(command, 0x0a, right);
   store_u16(command, 0x0e, 0x24);
   store_u16(command, 0x10, comparison);
+}
+
+void prepare_area_command(std::uint8_t* command, std::uint16_t selector,
+                          std::uint32_t right, std::uint16_t comparison,
+                          std::uint16_t filter, std::uint8_t x_begin,
+                          std::uint8_t y_begin, std::uint8_t x_end,
+                          std::uint8_t y_end) {
+  store_u16(command, 0x00, 3);
+  store_u16(command, 0x02, selector);
+  store_u16(command, 0x04, 4);
+  store_u32(command, 0x06, right);
+  store_u16(command, 0x0a, 0x24);
+  store_u16(command, 0x0c, comparison);
+  store_u16(command, 0x0e, 0x3f);
+  store_u16(command, 0x10, filter);
+  store_u16(command, 0x12, 4);
+  store_u32(command, 0x14, x_begin);
+  store_u16(command, 0x18, 4);
+  store_u32(command, 0x1a, y_begin);
+  store_u16(command, 0x1e, 4);
+  store_u32(command, 0x20, x_end);
+  store_u16(command, 0x24, 4);
+  store_u32(command, 0x26, y_end);
 }
 
 void clear_attribute_records() {
@@ -416,6 +451,57 @@ int main() {
     check(caocao::native::compare_sequence_unit_attribute_4112e9(
               object.data()) == 5U,
           45);
+  }
+  {
+    reset_fake();
+    fake.area_count_result = 10;
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x40> command{};
+    prepare_area_command(command.data(), 2, 10, 2, 1, 1, 2, 3, 4);
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_area_count_41149d(
+              object.data()) == 1U,
+          46);
+    check(fake.area_calls.size() == 1U, 47);
+    check(fake.area_calls[0] ==
+              std::array<std::uint32_t, 6>{2, 1, 1, 2, 3, 4},
+          48);
+    check(load_u32(object.data(), 0x0c) == address(command.data() + 0x2a), 49);
+  }
+  {
+    reset_fake();
+    fake.area_count_result = 10;
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x40> command{};
+    prepare_area_command(command.data(), 0xffff, 11, 1, 0xffff, 1, 2, 3, 4);
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_area_count_41149d(
+              object.data()) == 1U,
+          50);
+    check(fake.area_calls[0] ==
+              std::array<std::uint32_t, 6>{6, 0, 1, 2, 3, 4},
+          51);
+  }
+  {
+    reset_fake();
+    fake.area_count_result = 10;
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x40> command{};
+    prepare_area_command(command.data(), 2, 9, 0, 1, 1, 2, 3, 4);
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_area_count_41149d(
+              object.data()) == 1U,
+          52);
+    prepare_area_command(command.data(), 2, 10, 1, 1, 1, 2, 3, 4);
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_area_count_41149d(
+              object.data()) == 0U,
+          53);
+    store_u16(command.data(), 0x00, 5);
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_area_count_41149d(
+              object.data()) == 5U,
+          54);
   }
   caocao::native::reset_sequence_runtime_dependencies();
   return 0;

@@ -7,12 +7,17 @@ namespace caocao::native {
 using SequenceVirtualMethod = std::uint32_t (__fastcall*)(void*, void*) noexcept;
 using SequenceDdeAvailability = std::uint32_t (__cdecl*)() noexcept;
 using SequenceDdeSend = void (__cdecl*)(const char*) noexcept;
+using SequenceAreaCounter = std::uint8_t (__cdecl*)(
+    std::uint32_t selector, std::uint32_t filter,
+    std::uint32_t x_begin, std::uint32_t y_begin,
+    std::uint32_t x_end, std::uint32_t y_end) noexcept;
 
 struct SequenceRuntimeDependencies {
   void (__cdecl* free_block)(std::uint32_t) noexcept;
   SequenceVirtualMethod invoke_virtual_8;
   SequenceVirtualMethod invoke_virtual_10;
   SequenceVirtualMethod invoke_virtual_c;
+  SequenceAreaCounter count_area;
   SequenceDdeAvailability dde_available;
   SequenceDdeSend dde_send;
 };
@@ -51,6 +56,18 @@ std::uint32_t __cdecl compare_sequence_dword_411652(
 // Native function 0x004112E9. Resolve a unit or action index and compare one
 // selected action attribute against the requested dword with unsigned modes.
 std::uint32_t __cdecl compare_sequence_unit_attribute_4112e9(
+    void* packed_command) noexcept;
+
+// Native function 0x0044C8E6. Count configured units in the selected area or
+// across the fixed unit table that satisfy the requested class predicate.
+std::uint8_t __fastcall count_sequence_area_44c8e6(
+    void* sender, void*, std::uint32_t selector, std::uint32_t filter,
+    std::uint32_t x_begin, std::uint32_t y_begin,
+    std::uint32_t x_end, std::uint32_t y_end) noexcept;
+
+// Native function 0x0041149D. Parse the area and comparison operands, count
+// matching units and compare the count using the selected unsigned mode.
+std::uint32_t __cdecl compare_sequence_area_count_41149d(
     void* packed_command) noexcept;
 
 // The original process keeps its DDE conversation in global 0x00492F88.

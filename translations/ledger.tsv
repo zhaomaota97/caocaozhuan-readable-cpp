@@ -1305,7 +1305,9 @@ address	state	source	behaviour
 0x004105A8	differential-verified	src/native/sequence_runtime.cpp	Advance one sequence frame through the virtual state machine while preserving delayed entries, terminal state and path-selection semantics
 0x0041084E	differential-verified	src/native/sequence_runtime.cpp	Read the next packed sequence word or forward into the frame decoder while applying the delayed-entry clear contract
 0x004112E9	differential-verified	src/native/sequence_runtime.cpp	Resolve an action or configured unit index, read the selected action attribute or unit value and compare it with the requested dword using unsigned greater-or-equal, less-than or equality modes
+0x0041149D	differential-verified	src/native/sequence_runtime.cpp	Parse the area, predicate and comparison operands, normalize sentinel selectors, count matching units and compare the byte count with the requested dword
 0x00411652	differential-verified	src/native/sequence_runtime.cpp	Parse a comparison marker and signed dword, then compare it using the native less-than, greater-or-equal or equality mode against the global condition byte plus one
+0x0044C8E6	differential-verified	src/native/sequence_runtime.cpp	Count configured units selected by the fixed unit table or a byte-wrapping inclusive rectangle and match their class against the native selector predicates
 0x0040FCE2	differential-verified	src/native/trivial_calls.cpp	Consume two bytes and return their low-byte-first packed word
 0x0040FD9B	differential-verified	src/native/trivial_calls.cpp	Read two adjacent bytes and return their high-byte-first packed word
 0x00416DFA	differential-verified	src/native/trivial_calls.cpp	Clear global 4B3D10 in mode byte three and always return one
