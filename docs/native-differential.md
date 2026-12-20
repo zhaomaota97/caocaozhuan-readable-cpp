@@ -1916,6 +1916,29 @@ The suite passes 17 comparable snapshots plus one expected native access fault
 with output SHA-256
 `082e55e812f81d8ce570e7338dc7899e683be8ada5566b75f99aca10db011961`.
 
+The action-list-selection suite verifies `0x0047ADE4`. Native execution replaces
+the item-query, identity-selection, unit lookup, unit-status begin/load and
+`SetActiveWindow` boundaries while preserving the original signed-index branch,
+low-12-bit read, full-dword mode check and fixed global addresses. Five vectors
+compare the ordered query, identity, status and activation calls together with
+the selected index and action-table dwords. They cover a negative index, mode
+off, a nonzero upper word at object offset `0x54`, low-bit truncation, zero
+identity and the maximum positive index:
+
+```powershell
+python tools\run_action_list_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_list_probe.exe `
+  --vectors tests\vectors\action_list_selection.tsv `
+  --suite action-list-selection `
+  --function 0x0047ADE4 `
+  --output verification\native-action-list-selection.json
+```
+
+The suite passes all five snapshots with output SHA-256
+`311db35d5a208d28ea6831103bf39083f1977afd3f2c7a38c7d0e4f3dd89b283`.
+
 The action-status-text suite verifies `0x00478A0F`. It executes the real native
 routine, replaces only the `SetWindowTextA` boundary, and compares the complete
 GBK output byte-for-byte. Twelve vectors cover the disabled `0xFF` unit,

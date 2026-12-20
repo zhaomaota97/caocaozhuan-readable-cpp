@@ -140,6 +140,40 @@ Interceptor.replace(address(0x418C90), makeThiscallCallbackWrapper(configuration
 Interceptor.replace(address(0x406710), makeThiscallCallbackWrapper(belowLimit, 0));
 Interceptor.replace(address(0x40B922), makeCdeclCallbackWrapper(modeThree, 0));
 
+const selectionWord = Memory.alloc(2);
+const selectionQuery = new NativeCallback((object, actionIndex) => {
+  selectionWord.writeU16(current.selection_word & 0xFFFF);
+  event('q=' + hex8(actionIndex >>> 0) + ':' +
+        hex8(current.selection_word & 0x0FFF));
+  return selectionWord;
+}, 'pointer', ['pointer', 'int'], 'mscdecl');
+const beginSelectionStatus = new NativeCallback(object => {
+  event('b=' + hex8(object.toUInt32()));
+}, 'void', ['pointer'], 'mscdecl');
+const loadSelectionStatus = new NativeCallback((object, unitIndex) => {
+  event('l=' + hex8(object.toUInt32()) + ':' + (unitIndex & 0xFF));
+}, 'void', ['pointer', 'int'], 'mscdecl');
+const selectionActiveWindow = new NativeCallback(window => {
+  event('a=' + hex8(window.toUInt32()));
+  return window;
+}, 'pointer', ['pointer'], 'stdcall');
+keepAlive.push(selectionQuery, beginSelectionStatus, loadSelectionStatus,
+               selectionActiveWindow);
+Interceptor.replace(address(0x463F9C),
+                    makeThiscallCallbackWrapper(selectionQuery, 1));
+Interceptor.replace(address(0x453E32),
+                    makeThiscallCallbackWrapper(beginSelectionStatus, 0));
+Interceptor.replace(address(0x455298),
+                    makeThiscallCallbackWrapper(loadSelectionStatus, 1));
+replaceIat('SetActiveWindow', selectionActiveWindow);
+Interceptor.attach(address(0x479795), {
+  onEnter(args) {
+    if (current.address === 0x0047ADE4) {
+      event('s=' + hex8(args[0].toUInt32()));
+    }
+  }
+});
+
 const callCommand = new NativeFunction(address(0x47993A), 'void', [],
                                       'mscdecl');
 const callRefresh = new NativeFunction(address(0x479728), 'void', ['uint'],
@@ -152,8 +186,10 @@ const callReplace = new NativeFunction(address(0x479954), 'void', ['uint'],
                                       'mscdecl');
 const callEnsure = new NativeFunction(address(0x4799B0), 'void', ['uint'],
                                      'mscdecl');
+const callSelectAtIndex = new NativeFunction(
+    address(0x47ADE4), 'void', ['pointer', 'int'], 'thiscall');
 keepAlive.push(callCommand, callRefresh, callSelect, callToggle,
-               callReplace, callEnsure);
+               callReplace, callEnsure, callSelectAtIndex);
 
 function setInitialTable(values) {
   const table = address(0x4B6CF0);
@@ -184,6 +220,13 @@ function snapshot(vector) {
     case 0x00479A01: callToggle(vector.argument0); break;
     case 0x00479954: callReplace(vector.argument0); break;
     case 0x004799B0: callEnsure(vector.argument0); break;
+    case 0x0047ADE4: {
+      const selectionObject = Memory.alloc(0x60);
+      selectionObject.writeByteArray(new Array(0x60).fill(0));
+      selectionObject.add(0x54).writeU32(vector.selection_mode);
+      callSelectAtIndex(selectionObject, vector.argument0 | 0);
+      break;
+    }
     default: throw new Error('unknown action-list address');
   }
   return 'name=' + vector.case + ' result=00000000 selected=' +
@@ -217,6 +260,9 @@ def load_vectors(path):
     vector['rebuild0'] = [vector['rebuild0_0'], vector['rebuild0_1']]
     vector['table'] = [vector['table0'], vector['table1'],
                        vector['table2'], vector['table3']]
+    vector['selection_mode'] = int(row.get('selection_mode', '0'), 16)
+    vector['selection_word'] = int(row.get('selection_word', '0'), 16)
+    vector['selection_unit'] = int(row.get('selection_unit', '0'), 16)
     vectors.append(vector)
   return vectors
 
@@ -260,7 +306,8 @@ def run_native(vectors, executable, working_directory):
         finished.set()
 
   iat = {name: find_import_iat(executable, name)
-         for name in ('IsWindowVisible', 'ShowWindow', 'SendMessageA')}
+         for name in ('IsWindowVisible', 'ShowWindow', 'SendMessageA',
+                      'SetActiveWindow')}
   source = FRIDA_SOURCE.replace(
       '__VECTORS__', json.dumps(vectors, separators=(',', ':'))).replace(
           '__IAT__', json.dumps(iat, separators=(',', ':')))
@@ -307,6 +354,8 @@ def main():
   parser.add_argument('--cxx-probe', type=Path, required=True)
   parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
   parser.add_argument('--case')
+  parser.add_argument('--suite', default='action-list')
+  parser.add_argument('--function', action='append')
   parser.add_argument('--output', type=Path)
   args = parser.parse_args()
 
@@ -360,9 +409,12 @@ def main():
 
   output_digest = hashlib.sha256(
       ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
+  functions = args.function or [
+      '0x0047993A', '0x00479728', '0x00479795', '0x00479A01',
+      '0x00479954', '0x004799B0']
   report = {
       'schemaVersion': 1,
-      'suite': 'action-list',
+      'suite': args.suite,
       'nativeImage': 'Ekd5.exe',
       'nativeImageSha256': digest,
       'cxxProbeSha256': sha256(probe),
@@ -370,14 +422,13 @@ def main():
       'comparableVectorCount': len(vectors),
       'expectedNativeFaults': native_faults,
       'outputSha256': output_digest,
-      'functions': ['0x0047993A', '0x00479728', '0x00479795',
-                    '0x00479A01', '0x00479954', '0x004799B0'],
+      'functions': functions,
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + '\n',
                            encoding='utf-8')
-  print('PASS: ' + str(len(vectors)) + ' action-list snapshots match' +
+  print('PASS: ' + str(len(vectors)) + ' ' + args.suite + ' snapshots match' +
         (', ' + str(len(native_faults)) + ' expected native fault' if
          native_faults else ''))
   print('output sha256: ' + output_digest)

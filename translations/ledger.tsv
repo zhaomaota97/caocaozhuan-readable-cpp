@@ -1397,3 +1397,4 @@ address	state	source	behaviour
 0x004758E9	differential-verified	src/native/native_object_wrappers.cpp	Initialize the fixed composite at 0x004B6A98 then register exit callback 0x00475919 through 0x00475907
 0x00475928	differential-verified	src/native/native_object_wrappers.cpp	Initialize the fixed medium object at 0x004B6BC0 then register exit callback 0x00475958 through 0x00475946
 0x004768C0	differential-verified	src/native/game_lookup_tables.cpp	Clear the 512-entry action table to 0xFFFFFFFF through byte-wise memset and collect the ascending indices of the 0xAE action records whose byte 0x2A is clear
+0x0047ADE4	differential-verified	src/native/action_list.cpp	For a nonnegative action index query the item identity, select its low 12 bits, optionally refresh the fixed unit-status object in begin-then-load order, and always activate secondary window 0x004B7508

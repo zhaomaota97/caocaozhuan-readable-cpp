@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <string>
 #include <vector>
 
 namespace {
@@ -69,6 +70,13 @@ struct Trace {
   std::uint32_t below_limit = 1U;
   std::uint8_t mode = 1U;
   std::array<std::vector<std::uint32_t>, 2> rebuilt_tables;
+  std::uint16_t selection_word = 0;
+  std::string selection_events;
+  std::uint32_t selection_query_index = 0xffffffffU;
+  bool selection_pointer_match = false;
+  std::uint8_t selection_unit_index = 0xffU;
+  std::vector<std::uint32_t> selected_identities;
+  std::vector<void*> active_windows;
 };
 
 Trace trace;
@@ -172,6 +180,44 @@ std::uint32_t __fastcall unit_below_limit(const void*, void*) noexcept {
   return trace.below_limit;
 }
 std::uint8_t __cdecl mode_is_three() noexcept { return trace.mode; }
+
+std::uint32_t __fastcall selection_query(
+    void*, void*, std::int32_t action_index) noexcept {
+  trace.selection_query_index = static_cast<std::uint32_t>(action_index);
+  trace.selection_events += "q/";
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      &trace.selection_word));
+}
+
+void __cdecl selection_identity(std::uint32_t identity) noexcept {
+  trace.selection_events += "s=" + std::to_string(identity) + '/';
+  trace.selected_identities.push_back(identity);
+}
+
+std::uint8_t __fastcall selection_find_unit(
+    const std::uint16_t* identifier, void*) noexcept {
+  trace.selection_pointer_match = identifier == &trace.selection_word;
+  trace.selection_events += "g/";
+  return trace.selection_unit_index;
+}
+
+void __fastcall selection_begin_status(void* object, void*) noexcept {
+  trace.selection_events +=
+      "b=" + std::to_string(reinterpret_cast<std::uintptr_t>(object)) + '/';
+}
+
+void __fastcall selection_load_status(
+    void* object, void*, std::uint8_t unit_index) noexcept {
+  trace.selection_events +=
+      "l=" + std::to_string(reinterpret_cast<std::uintptr_t>(object)) + ':' +
+      std::to_string(unit_index) + '/';
+}
+
+void* __stdcall selection_set_active_window(void* window) noexcept {
+  trace.selection_events += "a/";
+  trace.active_windows.push_back(window);
+  return window;
+}
 
 std::uint32_t __cdecl update_rebuild_records() noexcept {
   trace.update_rebuilds.push_back(0xffffffffU);
@@ -305,6 +351,15 @@ void install_trace() {
   dialog.dispatch_message = &dispatch_dialog_message;
   dialog.end_dialog = &end_dialog;
   dialog.set_selection = &set_dialog_selection;
+  auto& selection =
+      caocao::native::action_list_selection_dependencies();
+  selection.query_identity = &selection_query;
+  selection.select_identity = &selection_identity;
+  selection.find_unit = &selection_find_unit;
+  selection.begin_unit_status = &selection_begin_status;
+  selection.load_unit_status = &selection_load_status;
+  caocao::native::set_set_active_window_entry(
+      &selection_set_active_window);
 }
 
 }  // namespace
@@ -312,6 +367,7 @@ void install_trace() {
 int main() {
   using namespace caocao::native;
   constexpr std::uintptr_t panel = 0x00610000U;
+  const auto previous_set_active_window = get_set_active_window_entry();
   set_secondary_window_handle_4b7508(panel);
   install_trace();
 
@@ -335,6 +391,47 @@ int main() {
   expect(trace.identity_request[0] == 4U);
   expect(trace.identity_request[1] == 0x10203040U);
   expect(trace.identity_request[2] == 0U);
+
+  reset_trace();
+  alignas(4) std::array<std::uint8_t, 0x60> selection_object{};
+  std::uint32_t action_selection_mode = 1U;
+  std::memcpy(selection_object.data() + 0x54, &action_selection_mode,
+              sizeof(action_selection_mode));
+  trace.selection_word = 0xabcdU;
+  trace.selection_unit_index = 0x27U;
+  select_action_at_index_47ade4(
+      selection_object.data(), nullptr, -1);
+  expect(trace.selection_events.empty());
+  expect(trace.active_windows.empty());
+
+  reset_trace();
+  action_selection_mode = 0U;
+  std::memcpy(selection_object.data() + 0x54, &action_selection_mode,
+              sizeof(action_selection_mode));
+  trace.selection_word = 0x1234U;
+  select_action_at_index_47ade4(
+      selection_object.data(), nullptr, 0x10203040);
+  expect(trace.selection_events == "q/s=564/a/");
+  expect(trace.selection_query_index == 0x10203040U);
+  expect(trace.selected_identities == std::vector<std::uint32_t>{0x234U});
+  expect(trace.active_windows == std::vector<void*>{
+      reinterpret_cast<void*>(panel)});
+  expect(trace.selection_events.find("g/") == std::string::npos);
+
+  reset_trace();
+  action_selection_mode = 0x00010000U;
+  std::memcpy(selection_object.data() + 0x54, &action_selection_mode,
+              sizeof(action_selection_mode));
+  trace.selection_word = 0xffffU;
+  trace.selection_unit_index = 0x5aU;
+  select_action_at_index_47ade4(
+      selection_object.data(), nullptr, 7);
+  const auto status_object = std::to_string(0x004b4250U);
+  expect(trace.selection_events ==
+         "q/s=4095/g/b=" + status_object + "/l=" + status_object + ":90/a/");
+  expect(trace.selection_pointer_match);
+  expect(trace.active_windows == std::vector<void*>{
+      reinterpret_cast<void*>(panel)});
 
   reset_trace();
   alignas(4) std::array<std::uint8_t, 0x40> layout_object{};
@@ -702,6 +799,8 @@ int main() {
 
   reset_action_list_dependencies();
   reset_action_list_dialog_dependencies();
+  reset_action_list_selection_dependencies();
+  set_set_active_window_entry(previous_set_active_window);
   caocao::native::set_send_message_entry(nullptr);
   std::cout.put('O');
   std::cout.put('\n');

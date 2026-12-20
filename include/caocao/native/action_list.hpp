@@ -112,6 +112,26 @@ struct ActionListDialogDependencies {
   ActionListDialogSelectionEntry set_selection;
 };
 
+using ActionSelectionQueryEntry = std::uint32_t(__fastcall*)(
+    void* object, void* unused_edx, std::int32_t action_index) noexcept;
+using ActionSelectionIdentityEntry = void(__cdecl*)(
+    std::uint32_t identity) noexcept;
+using ActionSelectionFindUnitEntry = std::uint8_t(__fastcall*)(
+    const std::uint16_t* action_identifier, void* unused_edx) noexcept;
+using ActionSelectionUnitEntry = void(__fastcall*)(
+    void* status_object, void* unused_edx) noexcept;
+using ActionSelectionLoadUnitEntry = void(__fastcall*)(
+    void* status_object, void* unused_edx,
+    std::uint8_t unit_index) noexcept;
+
+struct ActionListSelectionDependencies {
+  ActionSelectionQueryEntry query_identity;
+  ActionSelectionIdentityEntry select_identity;
+  ActionSelectionFindUnitEntry find_unit;
+  ActionSelectionUnitEntry begin_unit_status;
+  ActionSelectionLoadUnitEntry load_unit_status;
+};
+
 ActionListDependencies& action_list_dependencies() noexcept;
 void reset_action_list_dependencies() noexcept;
 ActionListUpdateDependencies& action_list_update_dependencies() noexcept;
@@ -121,6 +141,8 @@ action_list_construction_dependencies() noexcept;
 void reset_action_list_construction_dependencies() noexcept;
 ActionListDialogDependencies& action_list_dialog_dependencies() noexcept;
 void reset_action_list_dialog_dependencies() noexcept;
+ActionListSelectionDependencies& action_list_selection_dependencies() noexcept;
+void reset_action_list_selection_dependencies() noexcept;
 void* action_panel_dialog_global_4b7510() noexcept;
 void set_action_panel_dialog_global_4b7510(void* object) noexcept;
 
@@ -199,6 +221,13 @@ void __cdecl refresh_action_panel_479728(std::uint32_t action_index) noexcept;
 // Publish the selected index and refresh the raw indexed table entry. The raw
 // entry is intentionally read for index 0xFFFF as well.
 void __cdecl select_action_identity_479795(std::uint32_t identity) noexcept;
+
+// Native function 0x0047ADE4. For a nonnegative list index, query the UI
+// item's action identifier, select it using the native low-12-bit mask, and
+// optionally notify the fixed unit-status object with the matching unit index.
+// The fixed secondary window is activated after every nonnegative path.
+void __fastcall select_action_at_index_47ade4(
+    void* object, void* unused_edx, std::int32_t action_index) noexcept;
 
 // Native function 0x00479A01. Process a secondary-panel record activation:
 // remove an already selected identity from the mode-three list, repair the

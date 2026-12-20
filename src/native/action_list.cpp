@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <cstring>
 #include <array>
+#include <cstdlib>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -125,6 +126,16 @@ void __fastcall default_forced_sound(
       static_cast<DirectSoundState*>(sound_state), nullptr, sound);
 }
 
+[[noreturn]] void __fastcall default_unbound_unit_status_begin(
+    void*, void*) noexcept {
+  std::abort();
+}
+
+[[noreturn]] void __fastcall default_unbound_unit_status_load(
+    void*, void*, std::uint8_t) noexcept {
+  std::abort();
+}
+
 constexpr ActionListDependencies kDefaultDependencies = {
     &default_panel_visible,
     &default_play_panel_open_sound,
@@ -147,6 +158,17 @@ constexpr ActionListDependencies kDefaultDependencies = {
 };
 
 ActionListDependencies dependencies = kDefaultDependencies;
+
+constexpr ActionListSelectionDependencies kDefaultSelectionDependencies = {
+    &query_action_identity_463f9c,
+    &select_action_identity_479795,
+    &default_find_unit,
+    &default_unbound_unit_status_begin,
+    &default_unbound_unit_status_load,
+};
+
+ActionListSelectionDependencies selection_dependencies =
+    kDefaultSelectionDependencies;
 std::uint32_t selected_action_index = 0;
 
 std::uint32_t __cdecl default_rebuild_records() noexcept {
@@ -296,6 +318,15 @@ ActionListDialogDependencies& action_list_dialog_dependencies() noexcept {
 
 void reset_action_list_dialog_dependencies() noexcept {
   dialog_dependencies = kDefaultDialogDependencies;
+}
+
+ActionListSelectionDependencies&
+action_list_selection_dependencies() noexcept {
+  return selection_dependencies;
+}
+
+void reset_action_list_selection_dependencies() noexcept {
+  selection_dependencies = kDefaultSelectionDependencies;
 }
 
 void* action_panel_dialog_global_4b7510() noexcept {
@@ -609,6 +640,33 @@ void __cdecl select_action_identity_479795(
 
   redraw_action_panel_with_479728(
       action_identity_table_word_at_index(selected_action_index));
+}
+
+void __fastcall select_action_at_index_47ade4(
+    void* object, void*, std::int32_t action_index) noexcept {
+  if (action_index < 0) return;
+
+  auto& hooks = action_list_selection_dependencies();
+  const auto raw_identifier = hooks.query_identity(
+      object, nullptr, action_index);
+  auto* const identifier = reinterpret_cast<const std::uint16_t*>(
+      static_cast<std::uintptr_t>(raw_identifier));
+  hooks.select_identity(static_cast<std::uint32_t>(*identifier) & 0x0fffU);
+
+  std::int32_t selection_mode = 0;
+  std::memcpy(&selection_mode,
+              static_cast<const std::uint8_t*>(object) + 0x54U,
+              sizeof(selection_mode));
+  if (selection_mode != 0) {
+    const auto unit_index = hooks.find_unit(identifier, nullptr);
+    auto* const status_object = reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(0x004b4250U));
+    hooks.begin_unit_status(status_object, nullptr);
+    hooks.load_unit_status(status_object, nullptr, unit_index);
+  }
+
+  (void)get_set_active_window_entry()(reinterpret_cast<void*>(
+      auxiliary_window_snapshot().secondary_window_4b7508));
 }
 
 void __cdecl toggle_action_selection_479a01(

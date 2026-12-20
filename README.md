@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand three hundred eighty-eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,647
+One thousand three hundred ninety-nine of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,636
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -850,6 +850,16 @@ the native oracle exactly. The synthetic no-result state is recorded separately:
 the original attempts its literal out-of-image read at `0x004F6CEC` and raises
 an access violation, while the readable implementation retains the same
 `0xFFFFFFFF` refresh-guard semantics without reading unmapped memory.
+
+`0x0047ADE4` is now differential-verified across five additional native
+snapshots. It rejects negative indices before every other action, queries the
+UI item identifier through message `0x1005`, selects only its low `0x0FFF` bits,
+checks the full dword at object offset `0x54`, and performs the fixed
+begin-then-load unit-status notification before activating
+`0x004B7508`. The vectors cover mode-off, both low and high dword mode bits,
+mask truncation, zero identity, a zero mask and the maximum positive index.
+Output SHA-256 is
+`311db35d5a208d28ea6831103bf39083f1977afd3f2c7a38c7d0e4f3dd89b283`.
 
 The action-panel redraw helper `0x0047963C` is differential-verified across
 normal, high-bit and null dialog identities. It resolves controls `0x560`,

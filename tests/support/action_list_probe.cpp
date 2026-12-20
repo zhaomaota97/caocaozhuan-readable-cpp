@@ -1,9 +1,11 @@
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -29,6 +31,9 @@ struct Vector {
   std::array<std::uint32_t, 2> rebuild0{};
   std::uint32_t unit_index = 0;
   std::array<std::uint32_t, 4> table{};
+  std::uint32_t selection_mode = 0;
+  std::uint16_t selection_word = 0;
+  std::uint8_t selection_unit = 0;
 };
 
 std::uint32_t number(const std::string& text) {
@@ -46,7 +51,9 @@ std::vector<Vector> load_vectors(const char* path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() != 17U) throw std::runtime_error("bad action-list row");
+    if (fields.size() < 17U || fields.size() > 20U) {
+      throw std::runtime_error("bad action-list row");
+    }
     Vector vector;
     vector.name = fields[0];
     vector.address = number(fields[1]);
@@ -61,6 +68,13 @@ std::vector<Vector> load_vectors(const char* path) {
     vector.unit_index = number(fields[12]);
     vector.table = {number(fields[13]), number(fields[14]),
                     number(fields[15]), number(fields[16])};
+    if (fields.size() > 17U) vector.selection_mode = number(fields[17]);
+    if (fields.size() > 18U) {
+      vector.selection_word = static_cast<std::uint16_t>(number(fields[18]));
+    }
+    if (fields.size() > 19U) {
+      vector.selection_unit = static_cast<std::uint8_t>(number(fields[19]));
+    }
     vectors.push_back(vector);
   }
   return vectors;
@@ -148,6 +162,44 @@ std::uint8_t __cdecl mode_is_three() noexcept {
   return trace.vector->mode == 3U ? 1U : 0U;
 }
 
+std::uint32_t __fastcall query_selection_identity(
+    void*, void*, std::int32_t action_index) noexcept {
+  event("q=" + hex8(static_cast<std::uint32_t>(action_index)) + ':' +
+        hex8(trace.vector->selection_word & 0x0fffU));
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      &trace.vector->selection_word));
+}
+
+void __cdecl select_selection_identity(std::uint32_t identity) noexcept {
+  if (trace.vector->address != 0x0047ade4U) return;
+  event("s=" + hex8(identity));
+  caocao::native::select_action_identity_479795(identity);
+}
+
+std::uint8_t __fastcall find_selection_unit(
+    const std::uint16_t*, void*) noexcept {
+  event("g=" + std::to_string(trace.vector->selection_unit));
+  return trace.vector->selection_unit;
+}
+
+void __fastcall begin_selection_status(void* object, void*) noexcept {
+  event("b=" + hex8(static_cast<std::uint32_t>(
+                        reinterpret_cast<std::uintptr_t>(object))));
+}
+
+void __fastcall load_selection_status(
+    void* object, void*, std::uint8_t unit_index) noexcept {
+  event("l=" + hex8(static_cast<std::uint32_t>(
+                        reinterpret_cast<std::uintptr_t>(object))) + ':' +
+        std::to_string(unit_index));
+}
+
+void* __stdcall selection_active_window(void* window) noexcept {
+  event("a=" + hex8(static_cast<std::uint32_t>(
+                        reinterpret_cast<std::uintptr_t>(window))));
+  return window;
+}
+
 void install_hooks() {
   auto& hooks = caocao::native::action_list_dependencies();
   hooks.panel_visible = &panel_visible;
@@ -162,6 +214,12 @@ void install_hooks() {
   hooks.unit_configuration = &unit_configuration;
   hooks.unit_below_identity_limit = &unit_below_limit;
   hooks.mode_is_three = &mode_is_three;
+  auto& selection = caocao::native::action_list_selection_dependencies();
+  selection.query_identity = &query_selection_identity;
+  selection.select_identity = &select_selection_identity;
+  selection.find_unit = &find_selection_unit;
+  selection.begin_unit_status = &begin_selection_status;
+  selection.load_unit_status = &load_selection_status;
 }
 
 std::string run(const Vector& vector) {
@@ -190,6 +248,14 @@ std::string run(const Vector& vector) {
     case 0x004799B0U:
       caocao::native::ensure_action_index_selected_4799b0(vector.argument0);
       break;
+    case 0x0047ADE4U: {
+      alignas(4) std::array<std::uint8_t, 0x60> object{};
+      std::memcpy(object.data() + 0x54U, &vector.selection_mode,
+                  sizeof(vector.selection_mode));
+      caocao::native::select_action_at_index_47ade4(
+          object.data(), nullptr, static_cast<std::int32_t>(vector.argument0));
+      break;
+    }
     default:
       throw std::runtime_error("unknown action-list address");
   }
@@ -209,11 +275,16 @@ std::string run(const Vector& vector) {
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
   try {
+    const auto previous_active_window =
+        caocao::native::get_set_active_window_entry();
+    caocao::native::set_set_active_window_entry(&selection_active_window);
     install_hooks();
     for (const auto& vector : load_vectors(argv[1])) {
       std::cout << run(vector) << '\n';
     }
     caocao::native::reset_action_list_dependencies();
+    caocao::native::reset_action_list_selection_dependencies();
+    caocao::native::set_set_active_window_entry(previous_active_window);
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;
