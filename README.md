@@ -66,13 +66,13 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand two hundred forty-eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,787
+One thousand two hundred fifty-one of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,784
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
-post-call object buffer across 2,309 vectors. The floating-window placement used
+post-call object buffer across 2,311 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
 
@@ -627,6 +627,14 @@ than assuming an identity mapping: `0` returns `1`, `1` and `3` return `2`, and
 all other bytes return `0`. Cases cover `0x00` through `0xFF` boundaries, unit
 index `2`, and the final valid index `0x72`. The trivial-call suite now contains
 2,309 differential snapshots.
+
+The unit-record lifecycle entries add `0x0043E48F`, `0x0043E4BE` and
+`0x0043E480`. The common suite grows to 2,311 snapshots and compares the full
+`0x102C`-byte record region after forward construction and reverse destruction.
+The combined initializer is checked in the separate
+`verification/native-unit-record-initializer.json` clean-process suite, where
+its complete record region and exact exit-callback registration address are
+compared without depending on the host CRT's initialization order.
 
 `0x00413EE2` adds two low- and high-depth snapshots for the native palette
 cleanup wrapper. It verifies the release-first order, the mode-one fade call and

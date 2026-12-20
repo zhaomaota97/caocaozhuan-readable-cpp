@@ -5,6 +5,7 @@
 #include <caocao/native/action_records.hpp>
 #include <caocao/native/character_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/fixed_exit_registrations.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
@@ -42,6 +43,14 @@ constexpr int kPtrModuleOffset = 7;
 constexpr int kObjectPointerOffset = 8;
 constexpr int kArgument1PointerOffset = 9;
 constexpr std::size_t kObjectSize = 0x4000;
+
+std::uint32_t exit_registration_value = 0;
+
+std::int32_t __cdecl capture_exit_registration(
+    std::uintptr_t callback) noexcept {
+  exit_registration_value = static_cast<std::uint32_t>(callback);
+  return 0x13579BDF;
+}
 
 struct DifferentialListNode {
   std::uintptr_t next;
@@ -616,6 +625,15 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x004327A0: return {address, kU8, field_u8_4327a0(self)};
     case 0x004327C0: return {address, kU8, field_u8_4327c0(self)};
     case 0x0043E320: return {address, kU8, field_u8_43e320(self)};
+    case 0x0043E480:
+      initialize_unit_records_43e480();
+      return {address, kVoid, 0};
+    case 0x0043E48F:
+      construct_unit_records_43e48f();
+      return {address, kVoid, 0};
+    case 0x0043E4BE:
+      destroy_unit_records_43e4be();
+      return {address, kVoid, 0};
     case 0x0043E515: return {address, kU32,
         unit_class_code_43e515(vector.argument0)};
     case 0x0044F7B0: return {address, kU32, field_u32_44f7b0(self)};
@@ -2207,6 +2225,17 @@ int main(int argc, char** argv) {
       caocao::native::set_differential_global_value(
           0x004ac63cU, vector.argument0);
     }
+    if (vector.address == 0x0043E480U ||
+        vector.address == 0x0043E48FU ||
+        vector.address == 0x0043E4BEU) {
+      caocao::native::seed_differential_unit_records_4b2c50(
+          static_cast<std::uint8_t>(vector.argument0));
+    }
+    if (vector.address == 0x0043E480U) {
+      caocao::native::fixed_exit_registration_entry() =
+          &capture_exit_registration;
+      exit_registration_value = 0;
+    }
     const Row row = invoke(vector, object, argument_pointers);
     if (vector.address == 0x00462650U) {
       std::memset(object.data(), 0, 8);
@@ -2400,6 +2429,21 @@ int main(int argc, char** argv) {
       for (const std::uint8_t value : wrapper.state_4b3d08) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);
       }
+    }
+    if (vector.address == 0x0043E480U ||
+        vector.address == 0x0043E48FU ||
+        vector.address == 0x0043E4BEU) {
+      std::size_t unit_record_bytes = 0;
+      const auto* const unit_records =
+          caocao::native::differential_unit_records_4b2c50(
+              unit_record_bytes);
+      for (std::size_t index = 0; index < unit_record_bytes; ++index) {
+        std::cout << std::setw(2)
+                  << static_cast<unsigned>(unit_records[index]);
+      }
+    }
+    if (vector.address == 0x0043E480U) {
+      std::cout << std::setw(8) << exit_registration_value;
     }
     if (vector.address == 0x00480580U) {
       std::cout << std::setw(8) << callback_count_480580;

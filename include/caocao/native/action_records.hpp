@@ -50,6 +50,10 @@ std::uint32_t __fastcall selected_action_record_byte_43e3f0(
 std::uint32_t __cdecl unit_index_by_field_43e4d6(
     std::uint32_t value) noexcept;
 
+void construct_unit_records_43e48f() noexcept;
+void destroy_unit_records_43e4be() noexcept;
+void initialize_unit_records_43e480() noexcept;
+
 std::uint32_t __cdecl unit_class_code_43e515(
     std::uint32_t unit_index) noexcept;
 

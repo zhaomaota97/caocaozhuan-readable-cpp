@@ -1,8 +1,10 @@
 #include <caocao/native/action_records.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/fixed_exit_registrations.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstdint>
@@ -36,6 +38,12 @@ const void* condition_entry(std::uint32_t index) noexcept {
   return address_pointer(
       kConditionEntryBase + index * kConditionEntryStride);
 }
+
+void* __fastcall construct_unit_record_4430b0(void* object) noexcept {
+  return initialize_identity_object_4430b0(object);
+}
+
+void __fastcall destroy_unit_record_42b510(void*) noexcept {}
 
 std::uint32_t load_u32(const void* object, std::uint32_t offset) noexcept {
   const auto* const bytes = static_cast<const std::uint8_t*>(object);
@@ -143,6 +151,25 @@ std::uint32_t __cdecl unit_index_by_field_43e4d6(
     }
   }
   return 0xFFU;
+}
+
+void construct_unit_records_43e48f() noexcept {
+  construct_object_range_forward_481440(
+      differential_unit_record_4b2c50(0U), kUnitRecordStride,
+      static_cast<std::int32_t>(kUnitRecordCount),
+      &construct_unit_record_4430b0, &destroy_unit_record_42b510);
+}
+
+void destroy_unit_records_43e4be() noexcept {
+  destroy_object_range_reverse_4814e0(
+      differential_unit_record_4b2c50(0U), kUnitRecordStride,
+      static_cast<std::int32_t>(kUnitRecordCount),
+      &destroy_unit_record_42b510);
+}
+
+void initialize_unit_records_43e480() noexcept {
+  construct_unit_records_43e48f();
+  register_exit_callback_0043E4AC();
 }
 
 std::uint32_t __cdecl unit_class_code_43e515(

@@ -3654,6 +3654,16 @@ std::uint8_t* differential_unit_record_4b2c50(
       : nullptr;
 }
 
+const std::uint8_t* differential_unit_records_4b2c50(
+    std::size_t& byte_count) noexcept {
+  byte_count = unit_records_4b2c50.size();
+  return unit_records_4b2c50.data();
+}
+
+void seed_differential_unit_records_4b2c50(std::uint8_t value) noexcept {
+  unit_records_4b2c50.fill(value);
+}
+
 GlobalStateSnapshot global_state_snapshot() noexcept {
   return {static_cast<std::uint32_t>(global_4bc014), global_4bcb88, global_48ecd4, global_4bcc48,
           global_4abf98, global_4abf9c, global_4af4bc, global_498074, global_4ae4c0,

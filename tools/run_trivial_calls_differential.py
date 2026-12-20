@@ -358,6 +358,9 @@ CALL_SPECS = {
     0x004327A0: (True, 0, 0, U8),
     0x004327C0: (True, 0, 0, U8),
     0x0043E320: (True, 0, 0, U8),
+    0x0043E480: (False, 0, 0, V),
+    0x0043E48F: (False, 0, 0, V),
+    0x0043E4BE: (False, 0, 0, V),
     0x0043E515: (False, 1, 0, U32),
     0x0044F7B0: (True, 0, 0, U32),
     0x0044F9A0: (True, 0, 0, U8),
@@ -1441,11 +1444,32 @@ function snapshot(vector, invokeFunction = true) {
     moduleBase.add(0x4AC63C - 0x400000)
         .writeU8(vector.argument0 & 0xFF);
   }
+  if ([0x43E480, 0x43E48F, 0x43E4BE].includes(vector.address)) {
+    const unitRecords = new Uint8Array(0x102C);
+    unitRecords.fill(vector.argument0 & 0xFF);
+    moduleBase.add(0x4B2C50 - 0x400000).writeByteArray(unitRecords);
+  }
+  let exitRegistrationCounter = null;
+  let exitRegistrationHook = null;
+  if (vector.address === 0x43E480) {
+    exitRegistrationCounter = Memory.alloc(4);
+    exitRegistrationCounter.writeU32(0);
+    exitRegistrationHook = new NativeCallback(argument => {
+      exitRegistrationCounter.writeU32(argument >>> 0);
+      return 1;
+    }, 'int', ['uint'], 'mscdecl');
+    keepAlive.push(exitRegistrationHook);
+    Interceptor.replace(moduleBase.add(0x481080 - 0x400000),
+                        exitRegistrationHook);
+  }
   const returned = invokeFunction
       ? spec[4](object, callArguments[0], callArguments[1],
                 callArguments[2], callArguments[3],
                 callArguments[4], callArguments[5], callArguments[6])
       : 0;
+  if (exitRegistrationHook !== null) {
+    Interceptor.revert(moduleBase.add(0x481080 - 0x400000));
+  }
   if (vector.address === 0x462650) {
     object.writeU64(0);
     object.add(4).writeU32(0);
@@ -1616,6 +1640,15 @@ function snapshot(vector, invokeFunction = true) {
             .toString(16).padStart(2, '0');
       }
     }
+  }
+  if ([0x43E480, 0x43E48F, 0x43E4BE].includes(vector.address)) {
+    for (let index = 0; index < 0x102C; index++) {
+      memory += moduleBase.add(0x4B2C50 - 0x400000 + index).readU8()
+          .toString(16).padStart(2, '0');
+    }
+  }
+  if (exitRegistrationCounter !== null) {
+    memory += hex8(exitRegistrationCounter.readU32());
   }
   if (vector.address === 0x480580) {
     memory += hex8(vector.callbackCounter.readU32());

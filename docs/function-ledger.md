@@ -448,6 +448,9 @@
 | `0x00435884` | Read the separate native occupant table and convert values above `0x72` to the empty-cell sentinel | `action_occupant_at_tile_435884` | `differential-verified` |
 | `0x00435BF2` | Build a bounded candidate coordinate, apply the native relationship filter and append the occupant byte | `action_add_direction_candidate_435bf2` | `differential-verified` |
 | `0x0043E3F0` | Select the 0x48-byte action record from the caller's 32-bit index and return its offset 0x2C byte while retaining the selection pointer bits in upper EAX | `selected_action_record_byte_43e3f0` | `differential-verified` |
+| `0x0043E480` | Construct all `0x73` native unit records and then register `0x0043E4BE` as their exit destructor | `initialize_unit_records_43e480` | `differential-verified` |
+| `0x0043E48F` | Construct `0x73` records at stride `0x24` in forward order through `0x004430B0` with the empty `0x0042B510` destructor | `construct_unit_records_43e48f` | `differential-verified` |
+| `0x0043E4BE` | Destroy all `0x73` unit records in reverse order with the empty `0x0042B510` destructor | `destroy_unit_records_43e4be` | `differential-verified` |
 | `0x0043E4D6` | Scan all 0x73 unit records for the first matching 32-bit field, return the index and matched high EAX bits, or return 0xFF when absent | `unit_index_by_field_43e4d6` | `differential-verified` |
 | `0x0043E515` | Read unit record offset `0x0F` and map byte `0` to `1`, bytes `1` or `3` to `2`, and every other byte to `0` | `unit_class_code_43e515` | `differential-verified` |
 | `0x004391DC` | Walk the primary action list, expand or range-score every candidate with the native preferred-candidate bonus, and retain the best low-byte score together with its candidate and action globals | `action_candidate_aggregate_4391dc` | `differential-verified` |
@@ -1449,3 +1452,13 @@ vectors cover bytes `0`, `1`, `2`, `3`, `0x7F` and `0xFF` at record offset
 an explicit writable unit-record store, and the native assembly jump table is
 the authority for the non-identity mapping `0 -> 1`, `1 or 3 -> 2`, and all
 other bytes to `0`. The trivial-call suite now contains 2,309 snapshots.
+
+The unit-record lifecycle group verifies `0x0043E48F` and `0x0043E4BE` in the
+common 2,311-snapshot suite. Each vector seeds all `0x102C` bytes with a known
+pattern and compares the complete record region after execution, proving the
+forward constructor covers all `0x73` records and the reverse destructor leaves
+every byte unchanged. The combined `0x0043E480` entry has a separate clean
+process vector because it registers an exit callback and therefore depends on
+native CRT initialization order. Its snapshot compares the complete record
+region and records the exact `0x0043E4BE` callback address passed to the
+registration entry.
