@@ -2480,7 +2480,7 @@ python tools\run_native_action_panel_message_differential.py `
 The suite passes all 23 snapshots with output SHA-256
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-The action-panel-runtime suite verifies six adjacent functions as a batch.
+The action-panel-runtime suite verifies seven adjacent functions as a batch.
 `0x00464FEF` covers ordered reset and conditional array release;
 `0x00464E1F` covers previous-item toggling and the exact three-word `0x1030`
 request; `0x00464F8E` covers availability/current-item gates, the draw request
@@ -2489,11 +2489,13 @@ negative-item cleanup and conditional redraw; `0x00464E90` covers pointer-window
 routing, current-item selection, the `0x102C`/`0x102B` sequence, capture setup
 and the `0x205` cleanup path; `0x004652B9` covers top-level window traversal,
 active-window gating, nested capture entry/exit, double-click action routing,
-mouse activation and unchanged message forwarding. Disassembly corrected two
+mouse activation and unchanged message forwarding; `0x00465053` covers the
+resize, timer, close, command, pointer, focus and activation message classes,
+including the exact close-value range and secondary-object request. Disassembly corrected two
 Ghidra ambiguities: the
 captured-control function reads the current item through vtable `+0x10`, not by
 calling `0x00464535`, and the pointer function's `and eax,0xFFFF` is compared
-against 32-bit `-1`, so its first guard is unreachable. Thirty snapshots
+against 32-bit `-1`, so its first guard is unreachable. Forty-six snapshots
 compare every state write, message field, vtable call, capture operation and
 return value. Run it with:
 
@@ -2505,5 +2507,5 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 30 snapshots with output SHA-256
-`8a77b7756ced97a242593e2e1b5e5c9a7b7d550a31cc705e8eb6f8bec5b865a0`.
+The suite passes all 46 snapshots with output SHA-256
+`b8484705de0f3320bac6f897870a5b59cfca25ef062164398b680d196c4672cb`.

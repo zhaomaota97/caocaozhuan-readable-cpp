@@ -142,9 +142,9 @@ every notification code, notification routing rejection, all three owner-draw
 messages, activation, refresh and message-range boundaries. Output SHA-256 is
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-Six adjacent action-panel runtime functions are now differential-verified:
-`0x00464FEF`, `0x00464E1F`, `0x00464F8E`, `0x00465225`, `0x00464E90` and
-`0x004652B9`.
+Seven adjacent action-panel runtime functions are now differential-verified:
+`0x00464FEF`, `0x00464E1F`, `0x00464F8E`, `0x00465225`, `0x00464E90`,
+`0x004652B9` and the `0x00465053` input dispatcher.
 They preserve the native reset/free order, previous-item toggle and three-word
 request, first-item draw sequence, captured-control validation and pointer-event
 routing. Machine-code comparison showed that `0x00465225` obtains the current
@@ -152,10 +152,11 @@ item through vtable offset `0x10` rather than calling `0x00464535`, and that the
 `0x00464E90` key guard masks to 16 bits but compares against the full 32-bit
 `-1`, making that first return path unreachable. `0x004652B9` adds top-level
 window traversal, active-window gating, nested capture entry/exit and pointer
-message forwarding. Thirty snapshots compare all state writes, message
+message forwarding. `0x00465053` adds the panel's complete message-class
+dispatcher, focus branch and vtable fallback. Forty-six snapshots compare all state writes, message
 arguments, request fields, vtable calls, capture operations and return values
 with output SHA-256
-`8a77b7756ced97a242593e2e1b5e5c9a7b7d550a31cc705e8eb6f8bec5b865a0`.
+`b8484705de0f3320bac6f897870a5b59cfca25ef062164398b680d196c4672cb`.
 
 The action-area batch verifies `0x0045ADE5`. It traverses a byte-coordinate
 rectangle with X varying fastest, asks the verified occupant lookup for each

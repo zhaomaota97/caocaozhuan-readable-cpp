@@ -21,10 +21,18 @@ using ActionPanelRuntimeWindowLongEntry =
 using ActionPanelRuntimeWindowEntry = void* (__stdcall*)() noexcept;
 using ActionPanelRuntimeParentEntry =
     void* (__stdcall*)(void* window) noexcept;
+using ActionPanelRuntimeSetFocusEntry =
+    void* (__stdcall*)(void* window) noexcept;
 using ActionPanelRuntimeVirtualWordEntry =
     void (*)(void* object, std::uint32_t argument) noexcept;
 using ActionPanelRuntimeVirtualWordReturnEntry =
     std::uint32_t (*)(void* object, std::uint32_t argument) noexcept;
+using ActionPanelRuntimeVirtualWords3Entry =
+    void (*)(void* object, std::uint32_t first, std::uint32_t second,
+             std::uint32_t third) noexcept;
+using ActionPanelRuntimeVirtualWords3ReturnEntry =
+    std::uint32_t (*)(void* object, std::uint32_t first, std::uint32_t second,
+                      std::uint32_t third) noexcept;
 using ActionPanelRuntimeVirtualNoArgsEntry =
     void (*)(void* object) noexcept;
 using ActionPanelRuntimeVirtualReturnEntry =
@@ -41,12 +49,19 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeWindowLongEntry get_window_long;
   ActionPanelRuntimeWindowEntry get_active_window;
   ActionPanelRuntimeParentEntry get_parent;
+  ActionPanelRuntimeSetFocusEntry set_focus;
+  ActionPanelRuntimeVirtualWords3ReturnEntry virtual_04;
+  ActionPanelRuntimeVirtualWordReturnEntry virtual_08;
   ActionPanelRuntimeVirtualReturnEntry virtual_10;
   ActionPanelRuntimeVirtualWordReturnEntry virtual_20;
   ActionPanelRuntimeVirtualWordEntry virtual_30;
   ActionPanelRuntimeVirtualWordEntry virtual_34;
   ActionPanelRuntimeVirtualWordEntry virtual_38;
   ActionPanelRuntimeVirtualNoArgsEntry virtual_40;
+  ActionPanelRuntimeVirtualWords3ReturnEntry virtual_48;
+  ActionPanelRuntimeVirtualWords3ReturnEntry virtual_4c;
+  ActionPanelRuntimeVirtualWords3Entry virtual_50;
+  ActionPanelRuntimeVirtualWordReturnEntry secondary_10;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -84,5 +99,12 @@ std::uint32_t __fastcall handle_action_panel_pointer_464e90(
 void __fastcall relay_action_panel_pointer_4652b9(
     void* object, void*, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
+
+// Native function 0x00465053. Dispatch the action panel's resize, close,
+// keyboard, command, pointer and activation messages through their native
+// virtual methods, with exact fallback and focus behavior.
+std::uint32_t __fastcall dispatch_action_panel_input_465053(
+    void* object, void*, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept;
 
 }  // namespace caocao::native

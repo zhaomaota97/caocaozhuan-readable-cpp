@@ -91,6 +91,12 @@ void dispatch_vtable_pointer_at(
 void dispatch_vtable_u32_at(
     void* object, std::size_t method_offset,
     std::uint32_t argument) noexcept;
+std::uint32_t dispatch_vtable_u32_return_at(
+    void* object, std::size_t method_offset,
+    std::uint32_t argument) noexcept;
+std::uint32_t dispatch_vtable_u32x3_return_at(
+    void* object, std::size_t method_offset, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept;
 void invoke_thiscall_u32_at(
     std::uintptr_t method_address, void* object,
     std::uint32_t argument) noexcept;

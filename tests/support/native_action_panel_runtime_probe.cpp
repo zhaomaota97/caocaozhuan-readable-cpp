@@ -42,6 +42,14 @@ std::string hex32(std::uint32_t value) {
   return stream.str();
 }
 
+std::string value_label(std::uint32_t value) {
+  return array_base != nullptr &&
+                 value == static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(array_base))
+             ? "array"
+             : hex32(value);
+}
+
 std::uint32_t pointer_value(const void* pointer) {
   return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pointer));
 }
@@ -143,6 +151,30 @@ void* __stdcall get_parent(void* window) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(parent));
 }
 
+void* __stdcall set_focus(void* window) noexcept {
+  events += "sf:" + hex32(pointer_value(window)) + "/";
+  return window;
+}
+
+std::uint32_t virtual_04(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  events += std::string("v04:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(first) + ":" + hex32(second) + ":" +
+            value_label(third) +
+            ":" + hex32(current->query_result) + "/";
+  return current->query_result;
+}
+
+std::uint32_t virtual_08(
+    void* object, std::uint32_t argument) noexcept {
+  events += std::string("v08:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(argument) + ":" + hex32(current->query_result) + "/";
+  return current->query_result;
+}
+
 std::uint32_t virtual_10(void* object) noexcept {
   events += std::string("v10:") +
             (object == object_base ? "object" : hex32(pointer_value(object))) +
@@ -207,6 +239,47 @@ void virtual_40(void* object) noexcept {
                                                    "/");
 }
 
+std::uint32_t virtual_48(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  events += std::string("v48:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(first) + ":" + hex32(second & 0xffffU) + ":" +
+            hex32(third) +
+            ":" + hex32(current->query_result) + "/";
+  return current->query_result;
+}
+
+std::uint32_t virtual_4c(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  events += std::string("v4c:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(first) + ":" + hex32(second & 0xffffU) + ":" +
+            hex32(third) +
+            ":" + hex32(current->query_result) + "/";
+  return current->query_result;
+}
+
+void virtual_50(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  events += std::string("v50:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(first) + ":" + hex32(second) + ":" +
+            hex32(third) + "/";
+}
+
+std::uint32_t secondary_10(
+    void* object, std::uint32_t argument) noexcept {
+  const auto is_secondary = object_base != nullptr && object == object_base;
+  events += std::string("s10:") +
+            (is_secondary ? "secondary" : hex32(pointer_value(object))) +
+            ":" + value_label(argument) + ":" +
+            hex32(current->query_result) + "/";
+  return current->query_result;
+}
+
 void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
@@ -219,12 +292,19 @@ void install_hooks() noexcept {
   hooks.get_window_long = &get_window_long;
   hooks.get_active_window = &get_active_window;
   hooks.get_parent = &get_parent;
+  hooks.set_focus = &set_focus;
+  hooks.virtual_04 = &virtual_04;
+  hooks.virtual_08 = &virtual_08;
   hooks.virtual_10 = &virtual_10;
   hooks.virtual_20 = &virtual_20;
   hooks.virtual_30 = &virtual_30;
   hooks.virtual_34 = &virtual_34;
   hooks.virtual_38 = &virtual_38;
   hooks.virtual_40 = &virtual_40;
+  hooks.virtual_48 = &virtual_48;
+  hooks.virtual_4c = &virtual_4c;
+  hooks.virtual_50 = &virtual_50;
+  hooks.secondary_10 = &secondary_10;
 }
 
 std::string run(const Vector& vector) {
@@ -269,6 +349,13 @@ std::string run(const Vector& vector) {
         object.data(), nullptr, vector.item_index,
         static_cast<std::uintptr_t>(vector.previous_item),
         static_cast<std::intptr_t>(vector.array_nonnull));
+  } else if (vector.function == 0x00465053U) {
+    const auto lparam = vector.array_nonnull == 1U
+                            ? pointer_value(values.data())
+                            : vector.array_nonnull;
+    result = caocao::native::dispatch_action_panel_input_465053(
+        object.data(), nullptr, vector.item_index, vector.previous_item,
+        lparam);
   } else {
     return "bad-function";
   }

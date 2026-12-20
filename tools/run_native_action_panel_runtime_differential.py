@@ -70,6 +70,10 @@ function hex32(value) {
 function objectLabel(pointer) {
   return pointer.equals(objectBase) ? "object" : hex32(pointer.toUInt32());
 }
+function valueLabel(value) {
+  return arrayBase !== null && value === arrayBase.toUInt32() ? "array" :
+      hex32(value);
+}
 function replaceIat(name, replacement) {
   const slot = moduleBase.add(iat[name]);
   Memory.protect(slot, Process.pointerSize, "rw-");
@@ -127,6 +131,11 @@ const getParent = new NativeCallback(window => {
   return ptr(parent);
 }, "pointer", ["pointer"], "stdcall");
 
+const setFocus = new NativeCallback(window => {
+  event("sf:" + hex32(window.toUInt32()) + "/");
+  return window;
+}, "pointer", ["pointer"], "stdcall");
+
 const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
   if (message === 0x1030) {
     event("m30:" + hex32(window.toUInt32()) + ":" +
@@ -158,6 +167,19 @@ const virtual10 = new NativeCallback(object => {
   return current.current_item >>> 0;
 }, "uint", ["pointer"], "thiscall");
 
+const virtual04 = new NativeCallback((object, first, second, third) => {
+  event("v04:" + objectLabel(object) + ":" + hex32(first) + ":" +
+        hex32(second) + ":" + valueLabel(third) + ":" +
+        hex32(current.query_result) + "/");
+  return current.query_result >>> 0;
+}, "uint", ["pointer", "uint", "uint", "uint"], "thiscall");
+
+const virtual08 = new NativeCallback((object, argument) => {
+  event("v08:" + objectLabel(object) + ":" + hex32(argument) + ":" +
+        hex32(current.query_result) + "/");
+  return current.query_result >>> 0;
+}, "uint", ["pointer", "uint"], "thiscall");
+
 const virtual20 = new NativeCallback((object, argument) => {
   event("v20:" + objectLabel(object) + ":" + hex32(argument) + ":" +
         hex32(current.query_result) + "/");
@@ -176,6 +198,32 @@ const virtual40 = new NativeCallback(object => {
   event("v40:" + objectLabel(object) + "/");
 }, "void", ["pointer"], "thiscall");
 
+const virtual48 = new NativeCallback((object, first, second, third) => {
+  event("v48:" + objectLabel(object) + ":" + hex32(first) + ":" +
+        hex32(second & 0xffff) + ":" + hex32(third) + ":" +
+        hex32(current.query_result) + "/");
+  return current.query_result >>> 0;
+}, "uint", ["pointer", "uint", "uint", "uint"], "thiscall");
+
+const virtual4c = new NativeCallback((object, first, second, third) => {
+  event("v4c:" + objectLabel(object) + ":" + hex32(first) + ":" +
+        hex32(second & 0xffff) + ":" + hex32(third) + ":" +
+        hex32(current.query_result) + "/");
+  return current.query_result >>> 0;
+}, "uint", ["pointer", "uint", "uint", "uint"], "thiscall");
+
+const virtual50 = new NativeCallback((object, first, second, third) => {
+  event("v50:" + objectLabel(object) + ":" + hex32(first) + ":" +
+        hex32(second) + ":" + hex32(third) + "/");
+}, "void", ["pointer", "uint", "uint", "uint"], "thiscall");
+
+const secondary10 = new NativeCallback((object, argument) => {
+  event("s10:" + (object.equals(objectBase.add(0x40)) ? "secondary" :
+        hex32(object.toUInt32())) + ":" + valueLabel(argument) + ":" +
+        hex32(current.query_result) + "/");
+  return current.query_result >>> 0;
+}, "uint", ["pointer", "uint"], "thiscall");
+
 keepAlive.push(freeBlock, panelAvailable, currentItem, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
                virtual38, virtual40);
@@ -190,6 +238,7 @@ replaceIat("SetCapture", setCapture);
 replaceIat("GetWindowLongA", getWindowLong);
 replaceIat("GetActiveWindow", getActiveWindow);
 replaceIat("GetParent", getParent);
+replaceIat("SetFocus", setFocus);
 
 const resetState = new NativeFunction(
     address(0x00464fef), "void", ["pointer"], "thiscall");
@@ -205,8 +254,11 @@ const handlePointer = new NativeFunction(
 const relayPointer = new NativeFunction(
     address(0x004652b9), "void",
     ["pointer", "uint", "pointer", "pointer"], "thiscall");
+const dispatchInput = new NativeFunction(
+    address(0x00465053), "uint",
+    ["pointer", "uint", "pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, validateCapture,
-               handlePointer, relayPointer);
+               handlePointer, relayPointer, dispatchInput);
 
 const rows = vectors.map(vector => {
   current = vector;
@@ -228,15 +280,24 @@ const rows = vectors.map(vector => {
   object.add(0x20).writeU32(vector.function === 0x004652b9 ?
                                 vector.value3 : 0x99);
 
-  const vtable = Memory.alloc(0x48);
-  vtable.writeByteArray(new Array(0x48).fill(0));
+  const vtable = Memory.alloc(0x54);
+  vtable.writeByteArray(new Array(0x54).fill(0));
+  vtable.add(0x04).writePointer(virtual04);
+  vtable.add(0x08).writePointer(virtual08);
   vtable.add(0x10).writePointer(virtual10);
   vtable.add(0x20).writePointer(virtual20);
   vtable.add(0x30).writePointer(virtual30);
   vtable.add(0x34).writePointer(virtual34);
   vtable.add(0x38).writePointer(virtual38);
   vtable.add(0x40).writePointer(virtual40);
+  vtable.add(0x48).writePointer(virtual48);
+  vtable.add(0x4c).writePointer(virtual4c);
+  vtable.add(0x50).writePointer(virtual50);
   object.writePointer(vtable);
+  const secondaryVtable = Memory.alloc(0x14);
+  secondaryVtable.writeByteArray(new Array(0x14).fill(0));
+  secondaryVtable.add(0x10).writePointer(secondary10);
+  object.add(0x40).writePointer(secondaryVtable);
 
   let result = 0;
   try {
@@ -254,6 +315,11 @@ const rows = vectors.map(vector => {
     } else if (vector.function === 0x004652b9) {
       relayPointer(object, vector.item_index, ptr(vector.previous_item),
                    ptr(vector.array_nonnull));
+    } else if (vector.function === 0x00465053) {
+      result = dispatchInput(object, vector.item_index,
+                             ptr(vector.previous_item),
+                             vector.array_nonnull === 1 ? values :
+                             ptr(vector.array_nonnull));
     } else {
       throw new Error("unknown runtime function");
     }
@@ -297,7 +363,7 @@ def run_native(vectors, executable, working_directory):
   iat = {
       name: find_import_iat(executable, name)
       for name in ("SendMessageA", "GetCapture", "ReleaseCapture", "SetCapture",
-                   "GetWindowLongA", "GetActiveWindow", "GetParent")
+                   "GetWindowLongA", "GetActiveWindow", "GetParent", "SetFocus")
   }
   source = (FRIDA_SOURCE
             .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
@@ -372,7 +438,7 @@ def main():
       "comparableVectorCount": len(vectors),
       "outputSha256": output_digest,
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225",
-                    "0x00464E90", "0x004652B9"],
+                    "0x00464E90", "0x004652B9", "0x00465053"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

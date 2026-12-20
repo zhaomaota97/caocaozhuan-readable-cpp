@@ -97,6 +97,21 @@ void* __stdcall default_get_parent(void* window) noexcept {
   return ::GetParent(static_cast<HWND>(window));
 }
 
+void* __stdcall default_set_focus(void* window) noexcept {
+  return ::SetFocus(static_cast<HWND>(window));
+}
+
+std::uint32_t default_virtual_04(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  return dispatch_vtable_u32x3_return_at(object, 0x04U, first, second, third);
+}
+
+std::uint32_t default_virtual_08(
+    void* object, std::uint32_t argument) noexcept {
+  return dispatch_vtable_u32_return_at(object, 0x08U, argument);
+}
+
 std::uint32_t default_virtual_20(void* object, std::uint32_t argument) noexcept {
   return dispatch_vtable_20_u32(object, argument);
 }
@@ -117,6 +132,31 @@ void default_virtual_40(void* object) noexcept {
   dispatch_vtable_noargs_at(object, 0x40U);
 }
 
+std::uint32_t default_virtual_48(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  return dispatch_vtable_u32x3_return_at(object, 0x48U, first, second, third);
+}
+
+std::uint32_t default_virtual_4c(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  return dispatch_vtable_u32x3_return_at(object, 0x4cU, first, second, third);
+}
+
+void default_virtual_50(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  (void)dispatch_vtable_u32x3_return_at(object, 0x50U, first, second, third);
+}
+
+std::uint32_t default_secondary_10(
+    void* object, std::uint32_t argument) noexcept {
+  auto* const secondary =
+      static_cast<std::uint8_t*>(object) + 0x40U;
+  return dispatch_vtable_u32_return_at(secondary, 0x10U, argument);
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -128,12 +168,19 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_get_window_long,
     &default_get_active_window,
     &default_get_parent,
+    &default_set_focus,
+    &default_virtual_04,
+    &default_virtual_08,
     &default_virtual_10,
     &default_virtual_20,
     &default_virtual_30,
     &default_virtual_34,
     &default_virtual_38,
     &default_virtual_40,
+    &default_virtual_48,
+    &default_virtual_4c,
+    &default_virtual_50,
+    &default_secondary_10,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -311,6 +358,62 @@ void __fastcall relay_action_panel_pointer_4652b9(
     write_field<std::uint32_t>(object, kCaptureDepthOffset, 0U);
     hooks.virtual_40(object);
   }
+}
+
+std::uint32_t __fastcall dispatch_action_panel_input_465053(
+    void* object, void*, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  auto& hooks = dependencies;
+  std::uint32_t result = 0;
+
+  if (message <= 0x20U) {
+    if (message == 0x20U) {
+      result = hooks.virtual_48(object, wparam, lparam & 0xffffU,
+                                lparam >> 16U);
+    } else if (message == 0x14U) {
+      result = hooks.virtual_08(object, wparam);
+    }
+  } else if (message <= 0x4eU) {
+    if (message == 0x4eU) {
+      const auto* const fields =
+          reinterpret_cast<const std::uint32_t*>(
+              static_cast<std::uintptr_t>(lparam));
+      const auto value = fields[2];
+      if (value == 0xfffffeccU ||
+          (value > 0xfffffecdU && value <= 0xfffffecfU)) {
+        return 1U;
+      }
+    } else if (message == 0x2bU) {
+      const auto* const fields =
+          reinterpret_cast<const std::uint32_t*>(
+              static_cast<std::uintptr_t>(lparam));
+      if (fields[0] == 100U) {
+        result = hooks.secondary_10(object, lparam);
+      }
+    }
+  } else {
+    switch (message - 0x200U) {
+      case 0:
+        result = hooks.virtual_4c(object, wparam, lparam & 0xffffU,
+                                  lparam >> 16U);
+        break;
+      case 1:
+      case 4:
+        if (hooks.panel_available(object, nullptr) != 0U) {
+          (void)hooks.set_focus(field_pointer(object, kControlWindowOffset));
+        }
+        return 0U;
+      case 2:
+      case 5:
+        hooks.virtual_50(object, message, wparam, lparam);
+        break;
+      default:
+        break;
+    }
+  }
+
+  if (result != 0U) return 1U;
+  return hooks.virtual_04(object, message, wparam, lparam);
 }
 
 }  // namespace caocao::native
