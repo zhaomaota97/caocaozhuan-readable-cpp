@@ -31,6 +31,11 @@ std::uint32_t __fastcall wait_for_scene_thread_40284f(
 std::uint32_t __fastcall restore_scene_header_402805(
     void* object, void* unused_edx) noexcept;
 
+// Native function 0x00402F21. Compute the wrapped scene file size from the
+// four header bytes at +0x1C and the width-times-height product at +0x24/+0x28.
+std::uint32_t __fastcall scene_file_size_402f21(
+    const void* object, void* unused_edx) noexcept;
+
 // Native function 0x004025AE. Optionally wait for the owned thread, clear the
 // two five-dword ranges and state fields, release the nested object table,
 // close the owned handle and reset both cached positions to -1000.

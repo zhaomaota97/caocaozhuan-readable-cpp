@@ -1,5 +1,6 @@
 #include <caocao/native/scene_lifecycle_reset.hpp>
 
+#include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/scene_object_table_lifecycle.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
@@ -75,6 +76,19 @@ std::uint32_t __fastcall restore_scene_header_402805(
     std::memcpy(bytes + 0x20U, &duration, sizeof(duration));
   }
   return count == 0x14U ? 1U : 0U;
+}
+
+std::uint32_t __fastcall scene_file_size_402f21(
+    const void* object, void*) noexcept {
+  const auto* const bytes = static_cast<const std::uint8_t*>(object);
+  const auto first = static_cast<std::uint32_t>(bytes[0x1cU]);
+  const auto second = static_cast<std::uint32_t>(bytes[0x1dU]);
+  const auto product = product_fields_4036c0(object);
+  const auto third = static_cast<std::uint32_t>(bytes[0x1eU]);
+  const auto second_product = product_fields_4036c0(object);
+  return first * 0x14U + 0x14U + second * product +
+         third * second_product +
+         static_cast<std::uint32_t>(bytes[0x1fU]) * 0x300U;
 }
 
 void __fastcall reset_scene_lifecycle_4025ae(

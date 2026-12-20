@@ -42,7 +42,9 @@ const wrapper = new NativeFunction(
     ["pointer", "uint", "uint", "uint"], "thiscall");
 const restoreHeader = new NativeFunction(
     address(0x402805), "uint", ["pointer"], "thiscall");
-keepAlive.push(wrapper, restoreHeader);
+const sceneFileSize = new NativeFunction(
+    address(0x402f21), "uint", ["pointer"], "thiscall");
+keepAlive.push(wrapper, restoreHeader, sceneFileSize);
 
 function seedObject(vector) {
   if (vector.seed === "pattern") {
@@ -54,6 +56,10 @@ function seedObject(vector) {
       object.add(index).writeU8(value);
   }
   object.add(0x20).writeU32(vector.duration >>> 0);
+  if (vector.operation === 0x402f21) {
+    object.add(0x24).writeU32(vector.firstResult >>> 0);
+    object.add(0x28).writeU32(vector.secondResult >>> 0);
+  }
 }
 
 function encode() {
@@ -75,6 +81,8 @@ function snapshot(vector) {
         vector.firstResult >>> 0, vector.secondResult >>> 0) >>> 0;
   else if (vector.operation === 0x402805)
     result = restoreHeader(object) >>> 0;
+  else if (vector.operation === 0x402f21)
+    result = sceneFileSize(object) >>> 0;
   return "name=" + vector.name + " result=" + hex32(result) +
       " object=" + encode() + " events=" + trace;
 }

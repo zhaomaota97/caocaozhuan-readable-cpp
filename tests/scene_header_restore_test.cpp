@@ -6,7 +6,7 @@ int main() {
   using namespace scene_header_restore_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/scene_header_restore.tsv");
-  if (vectors.size() != 8U) return 10;
+  if (vectors.size() != 11U) return 10;
   for (const auto& vector : vectors) {
     const auto row = run(vector);
     if (row.find(" object=") == std::string::npos) return 11;

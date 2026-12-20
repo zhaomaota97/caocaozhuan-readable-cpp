@@ -124,6 +124,13 @@ inline std::string run(const Vector& vector) {
   current.trace.clear();
   seed_object(object, vector.seed, vector.duration);
 
+  if (vector.operation == 0x00402F21U) {
+    std::memcpy(object.data() + 0x24U, &vector.first_result,
+                sizeof(vector.first_result));
+    std::memcpy(object.data() + 0x28U, &vector.second_result,
+                sizeof(vector.second_result));
+  }
+
   auto& dependencies = caocao::native::small_forwarder_variant_dependencies();
   dependencies.call_4191af = &call_4191af;
   dependencies.call_419102 = &call_419102;
@@ -135,6 +142,9 @@ inline std::string run(const Vector& vector) {
         vector.first_result, vector.second_result);
   } else if (vector.operation == 0x00402805U) {
     result = caocao::native::restore_scene_header_402805(
+        object.data(), nullptr);
+  } else if (vector.operation == 0x00402F21U) {
+    result = caocao::native::scene_file_size_402f21(
         object.data(), nullptr);
   } else {
     caocao::native::reset_small_forwarder_variant_dependencies();
