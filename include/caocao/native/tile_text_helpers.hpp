@@ -47,4 +47,10 @@ std::uint32_t __cdecl append_text_bytes_40f9cf(
 std::uint32_t __cdecl process_text_bytes_40fa1a(
     void* object, const std::uint8_t* text) noexcept;
 
+// Native function 0x0040FA39. Measure the byte string, center it within the
+// unsigned requested width when possible, move the text cursor by the padding
+// and process the text inside one render frame.
+void __cdecl center_and_process_text_40fa39(
+    void* object, std::uint32_t width, const std::uint8_t* text) noexcept;
+
 }  // namespace caocao::native

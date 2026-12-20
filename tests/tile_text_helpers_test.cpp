@@ -38,9 +38,23 @@ std::string expected_output(const Vector& vector) {
       break;
     case 0x0040FA1AU:
       events = "begin;append:object=" + hex32(vector.receiver) +
-          ":text=" + hex32(vector.arguments[0]) + ";end;";
+          ":text=" + hex32(vector.arguments[0]) + ";end;order=010203;";
       result = vector.end_result;
       break;
+    case 0x0040FA39U: {
+      const auto length = static_cast<std::uint32_t>(vector.text.size());
+      const auto width = vector.arguments[0];
+      const auto padding = width > length ? (width - length) >> 1U : 0U;
+      std::uint32_t cursor_x = vector.arguments[1] + padding;
+      const auto line_width =
+          vector.arguments[3] - vector.arguments[2] + 1U;
+      while (cursor_x >= line_width) cursor_x -= line_width;
+      cursor_x += vector.arguments[2];
+      events = std::string("begin;append:object=00000001:text=00000001;") +
+          "end;order=010203;cursor=" + hex32(cursor_x);
+      result = 0;
+      break;
+    }
     default:
       return {};
   }
@@ -54,7 +68,7 @@ int main() {
   using namespace tile_text_helpers_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/tile_text_helpers.tsv");
-  if (vectors.size() != 11U) return 10;
+  if (vectors.size() != 18U) return 10;
   for (const auto& vector : vectors) {
     const auto expected = expected_output(vector);
     if (expected.empty()) return 11;

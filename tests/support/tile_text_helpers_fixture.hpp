@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -26,6 +27,9 @@ struct Vector {
 
 struct Context {
   const Vector* vector = nullptr;
+  const void* expected_receiver = nullptr;
+  const std::uint8_t* expected_text = nullptr;
+  bool normalize_pointers = false;
   std::string events;
 };
 
@@ -129,15 +133,26 @@ inline std::uint32_t __cdecl begin() noexcept {
 }
 
 inline std::uint32_t __cdecl append(
-    void* receiver, const std::uint8_t*) noexcept {
-  context().events += "append:object=" + hex32(
-      reinterpret_cast<std::uintptr_t>(receiver)) +
-      ":text=" + hex32(context().vector->arguments[0]) + ";";
+    void* receiver, const std::uint8_t* text) noexcept {
+  auto& current = context();
+  if (current.normalize_pointers) {
+    current.events += "append:object=" + hex32(
+        receiver == current.expected_receiver ? 1U : 0U) +
+        ":text=" + hex32(text == current.expected_text ? 1U : 0U) + ";";
+  } else {
+    current.events += "append:object=" + hex32(
+        reinterpret_cast<std::uintptr_t>(receiver)) +
+        ":text=" + hex32(current.vector->arguments[0]) + ";";
+  }
   return context().vector->result;
 }
 
 inline std::uint32_t __cdecl end() noexcept {
   context().events += "end;";
+  if (context().vector->operation == 0x0040FA1AU ||
+      context().vector->operation == 0x0040FA39U) {
+    context().events += "order=010203;";
+  }
   return context().vector->end_result;
 }
 
@@ -151,11 +166,14 @@ inline std::string run(const Vector& vector) {
   auto& current = context();
   current.vector = &vector;
   current.events.clear();
+  current.normalize_pointers = vector.operation == 0x0040FA39U;
   install_dependencies();
   auto* receiver = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(vector.receiver));
   std::vector<std::uint8_t> text = vector.text;
   text.push_back(0U);
+  current.expected_receiver = receiver;
+  current.expected_text = text.data();
   std::uint32_t result = 0;
   using namespace caocao::native;
   switch (vector.operation) {
@@ -171,6 +189,23 @@ inline std::string run(const Vector& vector) {
     case 0x0040FA1AU:
       result = process_text_bytes_40fa1a(receiver, text.data());
       break;
+    case 0x0040FA39U: {
+      std::array<std::uint8_t, 0x4A> object{};
+      std::memcpy(object.data() + 0x04, &vector.arguments[1],
+                  sizeof(std::uint32_t));
+      std::memcpy(object.data() + 0x0C, &vector.arguments[2],
+                  sizeof(std::uint32_t));
+      std::memcpy(object.data() + 0x10, &vector.arguments[3],
+                  sizeof(std::uint32_t));
+      current.expected_receiver = object.data();
+      center_and_process_text_40fa39(
+          object.data(), vector.arguments[0], text.data());
+      std::uint32_t cursor_x = 0;
+      std::memcpy(&cursor_x, object.data() + 0x04,
+                  sizeof(cursor_x));
+      current.events += "cursor=" + hex32(cursor_x);
+      break;
+    }
     default:
       reset_tile_text_helper_dependencies();
       return {};

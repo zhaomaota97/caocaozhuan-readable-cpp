@@ -1,5 +1,8 @@
 #include <caocao/native/tile_text_helpers.hpp>
 
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/text_layout_cursor.hpp>
+
 #include <cstdint>
 
 namespace caocao::native {
@@ -80,6 +83,20 @@ std::uint32_t __cdecl process_text_bytes_40fa1a(
   (void)current.begin_41e5db();
   (void)current.append_40f9cf(object, text);
   return current.end_41e5f6();
+}
+
+void __cdecl center_and_process_text_40fa39(
+    void* object, std::uint32_t width, const std::uint8_t* text) noexcept {
+  const auto length = string_length_47fc5a(
+      reinterpret_cast<const char*>(text));
+  const std::uint32_t padding =
+      width > length ? (width - length) >> 1U : 0U;
+  auto& cursor = *static_cast<TextLayoutCursor*>(object);
+  move_text_x(cursor, cursor.cursor_x + padding);
+  auto& current = tile_text_helper_dependencies();
+  (void)current.begin_41e5db();
+  (void)current.append_40f9cf(object, text);
+  (void)current.end_41e5f6();
 }
 
 }  // namespace caocao::native

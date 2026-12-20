@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "tile_text_helpers.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x0040F501, 0x0040F9CF, 0x0040FA1A)
+PROCEDURES = (0x0040F501, 0x0040F9CF, 0x0040FA1A, 0x0040FA39)
 
 FRIDA_SOURCE = r"""
 const vectors = __VECTORS__;
@@ -56,13 +56,22 @@ function muteNativeAudioImports() {
   }
 }
 
-function makeCaptureStub(capture, argumentCount, cleanBytes, resultOffset) {
+function makeCaptureStub(capture, argumentCount, cleanBytes, resultOffset,
+                         order = null, tag = 0) {
   const code = [];
   const relocations = [];
   for (let index = 0; index < argumentCount; index += 1) {
     code.push(0x8b, 0x44, 0x24, 4 + index * 4, 0xa3, 0, 0, 0, 0);
     relocations.push({offset: code.length - 4,
                       pointer: capture.add(index * 4)});
+  }
+  if (order !== null) {
+    code.push(0xa1, 0, 0, 0, 0);
+    relocations.push({offset: code.length - 4, pointer: order});
+    code.push(0xc6, 0x80, 0, 0, 0, 0, tag);
+    relocations.push({offset: code.length - 5, pointer: order.add(4)});
+    code.push(0xff, 0x05, 0, 0, 0, 0);
+    relocations.push({offset: code.length - 4, pointer: order});
   }
   code.push(0xa1, 0, 0, 0, 0);
   relocations.push({offset: code.length - 4,
@@ -126,15 +135,21 @@ const drawCapture = Memory.alloc(40);
 const beginCapture = Memory.alloc(40);
 const appendCapture = Memory.alloc(40);
 const endCapture = Memory.alloc(40);
+const textOrder = Memory.alloc(32);
 const walkState = Memory.alloc(256);
 const captures = [configureCapture, drawCapture, beginCapture,
-                  appendCapture, endCapture, walkState];
+                  appendCapture, endCapture, textOrder, walkState];
 keepAlive.push(...captures);
 patchCall(0x40f51c, makeCaptureStub(configureCapture, 3, -1, 12));
 patchCall(0x40f53e, makeCaptureStub(drawCapture, 5, -1, 20));
-patchCall(0x40fa1d, makeCaptureStub(beginCapture, 0, -1, 0));
-patchCall(0x40fa2a, makeCaptureStub(appendCapture, 2, -1, 8));
-patchCall(0x40fa32, makeCaptureStub(endCapture, 0, -1, 0));
+patchCall(0x40fa1d, makeCaptureStub(beginCapture, 0, -1, 0, textOrder, 1));
+patchCall(0x40fa2a,
+    makeCaptureStub(appendCapture, 2, -1, 8, textOrder, 2));
+patchCall(0x40fa32, makeCaptureStub(endCapture, 0, -1, 0, textOrder, 3));
+patchCall(0x40fa82, makeCaptureStub(beginCapture, 0, -1, 0, textOrder, 1));
+patchCall(0x40fa8f,
+    makeCaptureStub(appendCapture, 2, -1, 8, textOrder, 2));
+patchCall(0x40fa97, makeCaptureStub(endCapture, 0, -1, 0, textOrder, 3));
 patchCall(0x40fa01, makeTextWalkStub(walkState));
 Interceptor.flush();
 
@@ -145,11 +160,20 @@ const functions = {
       ["pointer", "pointer"], "mscdecl"),
   0x40fa1a: new NativeFunction(address(0x40fa1a), "uint",
       ["pointer", "pointer"], "mscdecl"),
+  0x40fa39: new NativeFunction(address(0x40fa39), "void",
+      ["pointer", "uint", "pointer"], "mscdecl"),
 };
 keepAlive.push(...Object.values(functions));
 
 function clearAll() {
   for (const capture of captures) capture.writeByteArray(new Uint8Array(32));
+}
+function textOrderSnapshot() {
+  const count = textOrder.readU32();
+  let value = "";
+  for (let index = 0; index < count; index += 1)
+    value += textOrder.add(4 + index).readU8().toString(16).padStart(2, "0");
+  return value;
 }
 function textBuffer(vector) {
   const bytes = [];
@@ -197,14 +221,32 @@ function snapshot(vector) {
           ":second=" + hex32(walkState.add(160 + index * 4).readU32()) +
           ";";
     }
-  } else {
+  } else if (vector.operation === 0x40fa1a) {
     beginCapture.writeU32(vector.beginResult);
     appendCapture.add(8).writeU32(vector.result);
     endCapture.writeU32(vector.endResult);
     result = functions[vector.operation](receiver, text) >>> 0;
     currentVector.events =
         "begin;append:object=" + hex32(appendCapture.readU32()) +
-        ":text=" + hex32(vector.argument0) + ";end;";
+        ":text=" + hex32(vector.argument0) + ";end;order=" +
+        textOrderSnapshot() + ";";
+  } else {
+    const object = Memory.alloc(0x4a);
+    object.writeByteArray(new Uint8Array(0x4a));
+    object.add(4).writeU32(vector.arguments[1]);
+    object.add(12).writeU32(vector.arguments[2]);
+    object.add(16).writeU32(vector.arguments[3]);
+    beginCapture.writeU32(vector.beginResult);
+    appendCapture.add(8).writeU32(vector.result);
+    endCapture.writeU32(vector.endResult);
+    functions[vector.operation](object, vector.arguments[0], text);
+    const objectMatch = appendCapture.readPointer().equals(object) ? 1 : 0;
+    const textMatch = appendCapture.add(4).readPointer().equals(text) ? 1 : 0;
+    result = 0;
+    currentVector.events =
+        "begin;append:object=" + hex32(objectMatch) +
+        ":text=" + hex32(textMatch) + ";end;order=" +
+        textOrderSnapshot() + ";cursor=" + hex32(object.add(4).readU32());
   }
   return "name=" + vector.name + " result=" + hex32(result) +
       " events=" + currentVector.events;
