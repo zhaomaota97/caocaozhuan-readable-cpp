@@ -31,6 +31,7 @@ std::uint8_t* object_base = nullptr;
 std::uint8_t* array_base = nullptr;
 std::uint8_t* effect_base = nullptr;
 std::string events;
+bool cursor_message_sent = false;
 
 std::uint32_t number(const std::string& text) {
   return static_cast<std::uint32_t>(std::stoull(text, nullptr, 16));
@@ -225,6 +226,15 @@ std::intptr_t __stdcall send_message(
               hex32(current->query_result) + "/";
     return current->query_result;
   }
+  if (message == 0x1012U) {
+    cursor_message_sent = true;
+    const auto* point = reinterpret_cast<const std::int32_t*>(lparam);
+    events += std::string("m1012:") + hex32(pointer_value(window)) + ":" +
+              hex32(static_cast<std::uint32_t>(point[0])) + ":" +
+              hex32(static_cast<std::uint32_t>(point[1])) + ":" +
+              hex32(current->query_result) + "/";
+    return current->query_result;
+  }
   if (message == 0x1030U) {
     const auto* request = reinterpret_cast<const std::uint32_t*>(wparam);
     events += "m30:" + hex32(pointer_value(window)) + ":" +
@@ -278,6 +288,34 @@ std::intptr_t __stdcall send_message(
 std::int32_t __stdcall update_window(void* window) noexcept {
   events += std::string("uw:") + hex32(pointer_value(window)) + "/";
   return static_cast<std::int32_t>(current->query_result);
+}
+
+std::int32_t __stdcall get_cursor_position(void* point) noexcept {
+  auto* const coordinates = static_cast<std::int32_t*>(point);
+  coordinates[0] = static_cast<std::int32_t>(current->values[0]);
+  coordinates[1] = static_cast<std::int32_t>(current->values[1]);
+  events += std::string("gcp:") + hex32(current->values[0]) + ":" +
+            hex32(current->values[1]) + "/";
+  return 1;
+}
+
+void* __stdcall window_from_point(std::int32_t x, std::int32_t y) noexcept {
+  events += std::string("wfp:") + hex32(static_cast<std::uint32_t>(x)) +
+            ":" + hex32(static_cast<std::uint32_t>(y)) + ":" +
+            hex32(current->capture_window) + "/";
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      current->capture_window));
+}
+
+std::int32_t __stdcall screen_to_client(
+    void* window, void* point) noexcept {
+  auto* const coordinates = static_cast<std::int32_t*>(point);
+  coordinates[0] = static_cast<std::int32_t>(current->values[2]);
+  coordinates[1] = static_cast<std::int32_t>(current->values[3]);
+  events += std::string("s2c:") + hex32(pointer_value(window)) + ":" +
+            hex32(current->values[2]) + ":" + hex32(current->values[3]) +
+            ":" + hex32(current->availability) + "/";
+  return static_cast<std::int32_t>(current->availability);
 }
 
 std::uint32_t virtual_20(void* object, std::uint32_t argument) noexcept {
@@ -529,6 +567,9 @@ void install_hooks() noexcept {
   hooks.free_block = &free_block;
   hooks.send_message = &send_message;
   hooks.update_window = &update_window;
+  hooks.get_cursor_position = &get_cursor_position;
+  hooks.window_from_point = &window_from_point;
+  hooks.screen_to_client = &screen_to_client;
   hooks.panel_available = &panel_available;
   hooks.current_item = &current_item;
   hooks.item_count = &item_count;
@@ -577,6 +618,7 @@ void install_hooks() noexcept {
 std::string run(const Vector& vector) {
   current = const_cast<Vector*>(&vector);
   events.clear();
+  cursor_message_sent = false;
   std::array<std::uint8_t, 0x60> object{};
   std::array<std::int32_t, 4> rectangle = {
       static_cast<std::int32_t>(0xaaaaaaaaU),
@@ -731,6 +773,9 @@ std::string run(const Vector& vector) {
     result = static_cast<std::uint32_t>(
         caocao::native::delete_action_item_by_value_463dfa(
             object.data(), nullptr, vector.item_index));
+  } else if (vector.function == 0x004644a6U) {
+    result = caocao::native::handle_action_panel_cursor_4644a6(
+        object.data(), nullptr);
   } else if (vector.function == 0x00464239U) {
     result = static_cast<std::uint32_t>(
         caocao::native::layout_action_panel_rectangle_464239(
@@ -749,7 +794,9 @@ std::string run(const Vector& vector) {
   }
 
   std::ostringstream output;
-  output << "name=" << vector.name << " ret=" << hex32(result)
+  output << "name=" << vector.name << " ret="
+         << (cursor_message_sent ? std::string("uninitialized")
+                                 : hex32(result))
          << " dialog=" << hex32(load<std::uint32_t>(object.data(), 0x0cU))
          << " control="
          << (effect_base != nullptr &&
@@ -769,6 +816,8 @@ std::string run(const Vector& vector) {
              vector.function == 0x00463f67U) {
     output << " update="
            << hex32(load<std::uint32_t>(object.data(), 0x24U));
+  } else if (vector.function == 0x004644a6U) {
+    output << " cache=" << hex32(load<std::uint32_t>(object.data(), 0x4cU));
   }
   return output.str();
 }

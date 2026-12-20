@@ -63,6 +63,22 @@ std::int32_t __stdcall default_update_window(void* window) noexcept {
   return ::UpdateWindow(static_cast<HWND>(window));
 }
 
+std::int32_t __stdcall default_get_cursor_position(void* point) noexcept {
+  return ::GetCursorPos(static_cast<POINT*>(point));
+}
+
+void* __stdcall default_window_from_point(
+    std::int32_t x, std::int32_t y) noexcept {
+  const POINT point{x, y};
+  return ::WindowFromPoint(point);
+}
+
+std::int32_t __stdcall default_screen_to_client(
+    void* window, void* point) noexcept {
+  return ::ScreenToClient(static_cast<HWND>(window),
+                          static_cast<POINT*>(point));
+}
+
 std::uint32_t __fastcall default_panel_available(void* object, void*) noexcept {
   return action_panel_available_463ecd(object, nullptr);
 }
@@ -307,6 +323,9 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
     &default_update_window,
+    &default_get_cursor_position,
+    &default_window_from_point,
+    &default_screen_to_client,
     &default_panel_available,
     &default_current_item,
     &default_item_count,
@@ -400,6 +419,32 @@ bool __fastcall delete_action_item_by_value_463dfa(
   (void)hooks.send_message(window, 0x102aU, index, 0);
   end_action_panel_update_463f67(object, nullptr);
   return true;
+}
+
+std::uint32_t __fastcall handle_action_panel_cursor_4644a6(
+    void* object, void*) noexcept {
+  auto& hooks = dependencies;
+  std::array<std::int32_t, 2> point{};
+  (void)hooks.get_cursor_position(point.data());
+  void* const window = field_pointer(object, kControlWindowOffset);
+  if (hooks.window_from_point(point[0], point[1]) != window) {
+    return 0xffffffffU;
+  }
+  if (hooks.screen_to_client(window, point.data()) == 0) {
+    return 0xffffffffU;
+  }
+  std::array<std::int32_t, 4> rectangle{};
+  (void)layout_action_panel_rectangle_464239(object, nullptr,
+                                             rectangle.data());
+  if (point[1] < rectangle[1]) return 0xffffffffU;
+  const auto message_result = hooks.send_message(
+      window, 0x1012U, 0,
+      static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(
+          point.data())));
+  // The shipped function overwrites EAX from an uninitialized stack local on
+  // this path. Keep the control result as a deterministic stand-in; callers
+  // cannot observe a stable native success value.
+  return static_cast<std::uint32_t>(message_result);
 }
 
 std::uint32_t __fastcall find_action_panel_selected_item_464535(

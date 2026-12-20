@@ -10,6 +10,12 @@ using ActionPanelRuntimeSendMessageEntry = std::intptr_t (__stdcall*)(
     std::intptr_t lparam) noexcept;
 using ActionPanelRuntimeUpdateWindowEntry =
     std::int32_t (__stdcall*)(void* window) noexcept;
+using ActionPanelRuntimeCursorPositionEntry =
+    std::int32_t (__stdcall*)(void* point) noexcept;
+using ActionPanelRuntimeWindowFromPointEntry = void* (__stdcall*)(
+    std::int32_t x, std::int32_t y) noexcept;
+using ActionPanelRuntimeScreenToClientEntry =
+    std::int32_t (__stdcall*)(void* window, void* point) noexcept;
 using ActionPanelRuntimeAvailabilityEntry =
     std::uint32_t (__fastcall*)(void* object, void* unused_edx) noexcept;
 using ActionPanelRuntimeCurrentItemEntry =
@@ -98,6 +104,9 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
   ActionPanelRuntimeSendMessageEntry send_message;
   ActionPanelRuntimeUpdateWindowEntry update_window;
+  ActionPanelRuntimeCursorPositionEntry get_cursor_position;
+  ActionPanelRuntimeWindowFromPointEntry window_from_point;
+  ActionPanelRuntimeScreenToClientEntry screen_to_client;
   ActionPanelRuntimeAvailabilityEntry panel_available;
   ActionPanelRuntimeCurrentItemEntry current_item;
   ActionPanelRuntimeItemCountEntry item_count;
@@ -162,6 +171,13 @@ bool __fastcall redraw_action_item_by_value_464060(
 // report whether the item existed.
 bool __fastcall delete_action_item_by_value_463dfa(
     void* object, void*, std::uint32_t value) noexcept;
+
+// Native function 0x004644A6. Resolve the current cursor through the action
+// control, reject points above the laid-out rectangle, and send the remaining
+// client position through message 0x1012. The native success path returns an
+// uninitialized stack local; only its 0xFFFFFFFF failure paths are stable.
+std::uint32_t __fastcall handle_action_panel_cursor_4644a6(
+    void* object, void*) noexcept;
 
 // Native function 0x00464535. Re-query the control result before each item
 // probe, stop only when message 0x102C returns exactly two, query the count once

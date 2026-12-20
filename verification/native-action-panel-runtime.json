@@ -3,10 +3,10 @@
   "suite": "native-action-panel-runtime",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "6d8ff535d59e18180087d2d4a31e216b3f8a7f2f25f9955a7ded3584ccbf55e0",
-  "totalVectorCount": 122,
-  "comparableVectorCount": 122,
-  "outputSha256": "1033eff2d4eecf4e9ec28f6d678fbec54551a5bb6bb21b1e52ac3eb81558209c",
+  "cxxProbeSha256": "49a5aa44c3b2293c71c6faf5c0fab5979d288f322882ec7fcd56e4145e5f6bae",
+  "totalVectorCount": 128,
+  "comparableVectorCount": 128,
+  "outputSha256": "616056a290070df190cc91e475ce3348df02b59b023e489e5f1ade952de0a5bd",
   "functions": [
     "0x00464FEF",
     "0x00464E1F",
@@ -33,6 +33,7 @@
     "0x004649AF",
     "0x00463FDA",
     "0x00464060",
-    "0x00463DFA"
+    "0x00463DFA",
+    "0x004644A6"
   ]
 }

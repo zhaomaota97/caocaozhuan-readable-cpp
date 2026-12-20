@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand four hundred forty-six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,589
+One thousand four hundred forty-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,588
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -142,13 +142,14 @@ every notification code, notification routing rejection, all three owner-draw
 messages, activation, refresh and message-range boundaries. Output SHA-256 is
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-Twenty-eight adjacent action-panel runtime functions are now differential-verified:
+Twenty-nine adjacent action-panel runtime functions are now differential-verified:
 `0x00464FEF`, `0x00464E1F`, `0x00464535`, `0x00464599`, `0x004643DF`, `0x0046403F`, `0x00463ECD`, `0x00463E67`, `0x00463F36`, `0x00463F67`, `0x00463636`, `0x0046364F`, `0x00463691`, `0x0046305A`, `0x00464F8E`, `0x00465225`, `0x00464E90`,
 `0x004652B9`, the `0x00465053` input dispatcher, the `0x004651F7` paint entry,
 the `0x00464994` fixed-object destructor, the `0x00464A44` child attach path and
 the `0x0046400E` conditional count query, the `0x00464239` rectangle layout
 path, the `0x004649AF` action-row loop, plus item lookup, single-item redraw and
-deletion by item data through `0x00463FDA`, `0x00464060` and `0x00463DFA`.
+deletion by item data through `0x00463FDA`, `0x00464060` and `0x00463DFA`, plus
+cursor-to-row resolution through `0x004644A6`.
 They preserve the native reset/free order, previous-item toggle and three-word
 request, first-item draw sequence, captured-control validation and pointer-event
 routing. Machine-code comparison showed that `0x00465225` obtains the current
@@ -166,7 +167,10 @@ verifies the visible-row interval and signed parity color selection. `0x00463FDA
 preserves the native `0x100D` request shape and raw message result;
 `0x00464060` verifies the found/missing split, `0x1015` single-item update and
 `UpdateWindow`; `0x00463DFA` verifies the `0x1008`/`0x102A` deletion sequence
-inside the native window-update scope. `0x00464535`
+inside the native window-update scope. `0x004644A6` verifies cursor lookup,
+`WindowFromPoint`, `ScreenToClient`, the rectangle-top rejection and the final
+`0x1012` point request; its native success return is an uninitialized stack
+local and is normalized separately from deterministic failure sentinels. `0x00464535`
 re-queries the control result before every `0x102C` item probe and once after the
 loop, with the final 32-bit equality producing the `-1` sentinel. `0x00464599`
 selects the row text and fill colors from the exact selected state and vtable
@@ -190,10 +194,10 @@ vtable `+0x04` fallback. Its command branch now calls the verified readable
 repaint routine `0x0047257E`.
 `0x0046305A` now maps the full 32-bit visibility selector to the native hide or
 show command without assuming a Boolean parameter.
-One hundred twenty-two snapshots compare all state writes, message
+One hundred twenty-eight snapshots compare all state writes, message
 arguments, request fields, vtable calls, capture operations and return values
 with output SHA-256
-`1033eff2d4eecf4e9ec28f6d678fbec54551a5bb6bb21b1e52ac3eb81558209c`.
+`616056a290070df190cc91e475ce3348df02b59b023e489e5f1ade952de0a5bd`.
 
 The action-area batch verifies `0x0045ADE5`. It traverses a byte-coordinate
 rectangle with X varying fastest, asks the verified occupant lookup for each

@@ -2486,7 +2486,7 @@ python tools\run_native_action_panel_message_differential.py `
 The suite passes all 23 snapshots with output SHA-256
 `eed6c86b95cbd93f7fe6e728cc04ddc0eb37ebdedb4a25efc037c3e0d0d7875b`.
 
-The action-panel-runtime suite verifies twenty-eight adjacent functions as a batch.
+The action-panel-runtime suite verifies twenty-nine adjacent functions as a batch.
 `0x00464FEF` covers ordered reset and conditional array release;
 `0x00464E1F` covers previous-item toggling and the exact three-word `0x1030`
 request; `0x00464F8E` covers availability/current-item gates, the draw request
@@ -2506,7 +2506,13 @@ rectangle branches, repeated secondary-window lookup and cached-height update.
 selection. `0x00463FDA` covers the native 12-byte `0x100D` item-data request and
 raw return value; `0x00464060` covers the found/missing split, `0x1015`
 single-item update and `UpdateWindow`; `0x00463DFA` covers the `0x1008` deletion,
-`0x102A` notification and surrounding window-update scope. `0x00464535` re-queries the control result before every item probe
+`0x102A` notification and surrounding window-update scope. `0x004644A6`
+covers cursor acquisition, `WindowFromPoint` ownership, `ScreenToClient`, the
+laid-out-top rejection, the final `0x1012` point request and cached-height
+updates. Repeated native runs proved that its success path returns a different
+uninitialized stack value each time, so the probe marks only that path as
+`ret=uninitialized` while comparing every side effect and preserving the stable
+`0xFFFFFFFF` failures. `0x00464535` re-queries the control result before every item probe
 and once after the loop, stops only on a `0x102C` result of exactly two, and
 returns `-1` only when the final WPARAM equals the newly queried count.
 `0x00464599` selects selected/unselected text and row colors from the exact
@@ -2535,7 +2541,7 @@ records, direct-sound index zero on the first match, command repaint order and
 unhandled fallback. Its repaint dependency now uses the separately verified
 readable routine `0x0047257E`.
 `0x0046305A` preserves the full-dword zero/nonzero visibility mapping to
-commands zero and five. One hundred twenty-two snapshots
+commands zero and five. One hundred twenty-eight snapshots
 compare every state write, message field, vtable call, capture operation and
 return value. Run it with:
 
@@ -2547,8 +2553,8 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 122 snapshots with output SHA-256
-`1033eff2d4eecf4e9ec28f6d678fbec54551a5bb6bb21b1e52ac3eb81558209c`.
+The suite passes all 128 snapshots with output SHA-256
+`616056a290070df190cc91e475ce3348df02b59b023e489e5f1ade952de0a5bd`.
 
 The rich-edit-navigation suite verifies `0x00463811`, `0x004638F9`,
 `0x004639D7` and `0x00463A66`. Native execution keeps the shipped message
