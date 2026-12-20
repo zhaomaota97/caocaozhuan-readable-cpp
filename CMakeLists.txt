@@ -43,6 +43,7 @@ add_library(caocao_core
   src/native/resource_record_loaders.cpp
   src/native/draw_state_wrappers.cpp
   src/native/tile_text_helpers.cpp
+  src/native/text_window_lifecycle.cpp
   src/native/native_forwarders.cpp
   src/native/cursor_lifecycle.cpp
   src/native/action_neighbor_relation.cpp
@@ -929,6 +930,18 @@ if(BUILD_TESTING)
   add_executable(tile_text_helpers_probe
     tests/support/tile_text_helpers_probe.cpp)
   target_link_libraries(tile_text_helpers_probe PRIVATE caocao_core)
+
+  add_executable(text_window_lifecycle_test
+    tests/text_window_lifecycle_test.cpp)
+  target_link_libraries(text_window_lifecycle_test PRIVATE caocao_core)
+  target_compile_definitions(text_window_lifecycle_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME text_window_lifecycle
+    COMMAND text_window_lifecycle_test)
+
+  add_executable(text_window_lifecycle_probe
+    tests/support/text_window_lifecycle_probe.cpp)
+  target_link_libraries(text_window_lifecycle_probe PRIVATE caocao_core)
 
   add_executable(object_table_lifecycles_test
     tests/object_table_lifecycles_test.cpp)
