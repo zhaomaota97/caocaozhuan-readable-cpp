@@ -1,6 +1,7 @@
 #include <caocao/native/action_records.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -28,7 +29,7 @@ const void* action_record(std::int32_t selection) noexcept {
 }
 
 const void* unit_record(std::uint32_t index) noexcept {
-  return address_pointer(kUnitRecordBase + index * kUnitRecordStride);
+  return differential_unit_record_4b2c50(index);
 }
 
 const void* condition_entry(std::uint32_t index) noexcept {
@@ -142,6 +143,17 @@ std::uint32_t __cdecl unit_index_by_field_43e4d6(
     }
   }
   return 0xFFU;
+}
+
+std::uint32_t __cdecl unit_class_code_43e515(
+    std::uint32_t unit_index) noexcept {
+  const auto value = field_u8_43e320(unit_record(unit_index));
+  switch (value) {
+    case 0U: return 1U;
+    case 1U:
+    case 3U: return 2U;
+    default: return 0U;
+  }
 }
 
 std::uint32_t __cdecl action_condition_class_40681a(

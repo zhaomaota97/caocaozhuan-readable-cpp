@@ -114,6 +114,13 @@ std::uint16_t global_49ceb4 = 0;
 std::uint16_t global_49ceb6 = 0;
 std::uint32_t global_48baec = 0;
 
+constexpr std::uint32_t kUnitRecordBase4b2c50 = 0x004b2c50U;
+constexpr std::uint32_t kUnitRecordStride4b2c50 = 0x24U;
+constexpr std::size_t kUnitRecordCount4b2c50 = 0x73U;
+std::array<std::uint8_t,
+           kUnitRecordStride4b2c50 * kUnitRecordCount4b2c50>
+    unit_records_4b2c50{};
+
 std::int32_t __stdcall system_parameters_info(
     std::uint32_t action, std::uint32_t parameter, void* data,
     std::uint32_t win_ini) noexcept {
@@ -3495,6 +3502,14 @@ std::uint8_t text_case_mapping_byte_4bcef0(std::size_t index) noexcept {
 
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
+  if (address >= kUnitRecordBase4b2c50 &&
+      address - kUnitRecordBase4b2c50 <=
+          unit_records_4b2c50.size() - sizeof(value)) {
+    const auto offset = static_cast<std::size_t>(
+        address - kUnitRecordBase4b2c50);
+    std::memcpy(unit_records_4b2c50.data() + offset, &value, sizeof(value));
+    return;
+  }
   if (address == 0x0048baecU) {
     global_48baec = value;
     return;
@@ -3628,6 +3643,15 @@ void set_differential_global_value(std::uint32_t address,
       break;
     default: break;
   }
+}
+
+std::uint8_t* differential_unit_record_4b2c50(
+    std::uint32_t index) noexcept {
+  const auto offset = static_cast<std::size_t>(
+      index * kUnitRecordStride4b2c50);
+  return offset < unit_records_4b2c50.size()
+      ? unit_records_4b2c50.data() + offset
+      : nullptr;
 }
 
 GlobalStateSnapshot global_state_snapshot() noexcept {

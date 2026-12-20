@@ -486,6 +486,8 @@ std::uint8_t text_conversion_byte_4bcde8(std::size_t index) noexcept;
 std::uint8_t text_case_mapping_byte_4bcef0(std::size_t index) noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
+std::uint8_t* differential_unit_record_4b2c50(
+    std::uint32_t index) noexcept;
 void initialize_triangle_table_427b5c() noexcept;
 const TriangleTable& triangle_table_snapshot() noexcept;
 std::uint16_t triangle_table_value_498080(std::size_t index) noexcept;

@@ -449,6 +449,7 @@
 | `0x00435BF2` | Build a bounded candidate coordinate, apply the native relationship filter and append the occupant byte | `action_add_direction_candidate_435bf2` | `differential-verified` |
 | `0x0043E3F0` | Select the 0x48-byte action record from the caller's 32-bit index and return its offset 0x2C byte while retaining the selection pointer bits in upper EAX | `selected_action_record_byte_43e3f0` | `differential-verified` |
 | `0x0043E4D6` | Scan all 0x73 unit records for the first matching 32-bit field, return the index and matched high EAX bits, or return 0xFF when absent | `unit_index_by_field_43e4d6` | `differential-verified` |
+| `0x0043E515` | Read unit record offset `0x0F` and map byte `0` to `1`, bytes `1` or `3` to `2`, and every other byte to `0` | `unit_class_code_43e515` | `differential-verified` |
 | `0x004391DC` | Walk the primary action list, expand or range-score every candidate with the native preferred-candidate bonus, and retain the best low-byte score together with its candidate and action globals | `action_candidate_aggregate_4391dc` | `differential-verified` |
 | `0x0043A4BF` | Award eight for map action codes `0x12` through `0x16`; otherwise read the chance statistic twice only when its first byte exceeds ten and return the second byte minus ten | `action_tile_bonus_43a4bf` | `differential-verified` |
 | `0x0041DF70` | Select the `0x48`-byte action record from the unit record's first dword and return the action record byte at offset `0x2B` | `action_record_class_41df70` | `differential-verified` |
@@ -1441,3 +1442,10 @@ The composite-constructor extension verifies `0x0043E340` with one complete
 object snapshot. It compares the inherited text-composite initialization, the
 `+0x24` text-layout subobject, the final `0x00486710` vtable and the native live
 object counter. The trivial-call suite now contains 2,301 snapshots.
+
+The unit-class mapping verifies `0x0043E515` with eight native snapshots. The
+vectors cover bytes `0`, `1`, `2`, `3`, `0x7F` and `0xFF` at record offset
+`0x0F`, plus unit indices `2` and the final valid index `0x72`. Both probes use
+an explicit writable unit-record store, and the native assembly jump table is
+the authority for the non-identity mapping `0 -> 1`, `1 or 3 -> 2`, and all
+other bytes to `0`. The trivial-call suite now contains 2,309 snapshots.

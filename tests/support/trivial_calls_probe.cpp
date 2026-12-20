@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <caocao/native/action_records.hpp>
 #include <caocao/native/character_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -615,6 +616,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x004327A0: return {address, kU8, field_u8_4327a0(self)};
     case 0x004327C0: return {address, kU8, field_u8_4327c0(self)};
     case 0x0043E320: return {address, kU8, field_u8_43e320(self)};
+    case 0x0043E515: return {address, kU32,
+        unit_class_code_43e515(vector.argument0)};
     case 0x0044F7B0: return {address, kU32, field_u32_44f7b0(self)};
     case 0x0044F9A0: return {address, kU8, field_u8_44f9a0(self)};
     case 0x0044F9C0: return {address, kU8, field_u8_44f9c0(self)};
