@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "suite": "startup-lifecycle-wrappers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "27c81166f4009381a3acc3d7ec4491df5545e00969184170873c396934036986",
+  "vectorCount": 18,
+  "outputSha256": "a8ff6a210345d6a852d3f1b69c3990313f62026dc243abacc585bf41057d4c41",
+  "functions": [
+    "0x0040316A",
+    "0x00403179",
+    "0x0040319A",
+    "0x004031A9",
+    "0x004031B8",
+    "0x004031D9"
+  ]
+}

@@ -1510,3 +1510,9 @@ address	state	source	behaviour
 0x004519E6	differential-verified	src/native/window_startup_forwarders.cpp	Forward all five cdecl arguments unchanged to the verified 0x0047E251 surface capture routine
 0x0045F850	differential-verified	src/native/window_startup_forwarders.cpp	Reset the fixed 0x004B5F80 window object and then register the fixed 0x0045F880 exit callback in native order
 0x0045F85F	differential-verified	src/native/window_startup_forwarders.cpp	Initialize the fixed 0x004B5F80 window object through the verified 0x00461C20 reset routine
+0x0040316A	differential-verified	src/native/startup_lifecycle_wrappers.cpp	Initialize the fixed 0x004917B0 scene through 0x00401265, register the verified 0x0040319A exit callback through 0x00403188 and return the registration result
+0x00403179	differential-verified	src/native/startup_lifecycle_wrappers.cpp	Invoke the 0x00401265 thiscall initializer with the fixed 0x004917B0 receiver and preserve its 32-bit return value
+0x0040319A	differential-verified	src/native/startup_lifecycle_wrappers.cpp	Invoke the 0x0040133E thiscall destructor with the fixed 0x004917B0 receiver and preserve its 32-bit return value
+0x004031A9	differential-verified	src/native/startup_lifecycle_wrappers.cpp	Initialize the fixed 0x00492788 registry through 0x00403510, register the verified 0x004031D9 exit callback through 0x004031C7 and return the registration result
+0x004031B8	differential-verified	src/native/startup_lifecycle_wrappers.cpp	Invoke the 0x00403510 thiscall initializer with the fixed 0x00492788 receiver and preserve its 32-bit return value
+0x004031D9	differential-verified	src/native/startup_lifecycle_wrappers.cpp	Invoke the 0x00403650 thiscall destructor with the fixed 0x00492788 receiver and preserve its 32-bit return value
