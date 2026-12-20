@@ -339,4 +339,31 @@ std::uint32_t __fastcall read_sequence_state_41084e(
   return result;
 }
 
+std::uint32_t __cdecl compare_sequence_dword_411652(
+    void* const packed_command) noexcept {
+  const auto right = select_packed_value_4183f7(
+      packed_command, nullptr, 4U);
+  if (right == 0x80000000U) return 5U;
+
+  const auto comparison = static_cast<std::uint16_t>(
+      select_packed_value_4183f7(packed_command, nullptr, 0x24U));
+  if (comparison == 0x8000U) return 5U;
+
+  const auto left = static_cast<std::uint32_t>(
+      fixed_condition_state_4b3d08()[0x02]) + 1U;
+  if (comparison == 0U) {
+    return static_cast<std::int32_t>(left) >=
+                   static_cast<std::int32_t>(right)
+               ? 1U
+               : 0U;
+  }
+  if (comparison == 1U) {
+    return static_cast<std::int32_t>(left) <
+                   static_cast<std::int32_t>(right)
+               ? 1U
+               : 0U;
+  }
+  return left == right ? 1U : 0U;
+}
+
 }  // namespace caocao::native

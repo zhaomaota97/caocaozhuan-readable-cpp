@@ -3,13 +3,14 @@
   "suite": "sequence-runtime",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "3ec3e5ec7d1fb5505e024fbb8b6c165220b7a3e99403e5b573b98be92f487cda",
-  "vectorCount": 28,
-  "outputSha256": "0e6633763cb3347f199202c61574ef4927d2e4c631350869632320adc7ca7a69",
+  "cxxProbeSha256": "7d0e3032fa555dc6c7c40ca8e22a9471a53b5489b5e08fff01829733c552c1b5",
+  "vectorCount": 38,
+  "outputSha256": "49a9e4e76a1c3d30779d03734d46eb05a28472ad49bb2503bb24c0f0375a4298",
   "functions": [
     "0x004100A1",
     "0x00410273",
     "0x004105A8",
-    "0x0041084E"
+    "0x0041084E",
+    "0x00411652"
   ]
 }

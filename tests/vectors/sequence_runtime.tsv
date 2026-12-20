@@ -27,3 +27,13 @@ advance_state5_returns1	0x004105A8	0	0	0	0	5	0
 read_state_disabled	0x0041084E	0	0	0	0	0	0
 read_state_consumes_word	0x0041084E	1	0	0	0	0	0
 read_state_terminal_forward	0x0041084E	2	0	1	0	8	0
+compare_equal	0x00411652	0	6	2	0	6	0
+compare_mode0_ge	0x00411652	0	5	0	0	6	0
+compare_mode0_less	0x00411652	0	9	0	0	6	0
+compare_mode1_less	0x00411652	0	7	1	0	6	0
+compare_mode1_equal	0x00411652	0	6	1	0	6	0
+compare_unknown_mode_equal	0x00411652	0	6	7	0	6	0
+compare_first_reject	0x00411652	1	6	0	0	6	0
+compare_second_reject	0x00411652	2	6	0	0	6	0
+compare_signed_ge_negative	0x00411652	0	4294967295	0	0	255	0
+compare_signed_lt_negative	0x00411652	0	4294967295	1	0	255	0

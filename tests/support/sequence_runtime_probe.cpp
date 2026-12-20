@@ -1,4 +1,5 @@
 #include <caocao/native/sequence_runtime.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
 #include <cstdint>
@@ -259,6 +260,20 @@ void setup_state_vector(const Vector& vector,
   }
 }
 
+void setup_compare_vector(const Vector& vector,
+                          std::array<std::uint8_t, 0x100>& object,
+                          std::array<std::uint8_t, 0x400>& storage) {
+  fake.record_base = address(storage.data());
+  fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
+  store_u32(object.data(), 0x0c, address(storage.data() + 0x40));
+  store_u16(storage.data(), 0x40, vector.setup == 1 ? 5U : 4U);
+  store_u32(storage.data(), 0x42, vector.version);
+  store_u16(storage.data(), 0x46, vector.setup == 2 ? 0x25U : 0x24U);
+  store_u16(storage.data(), 0x48, static_cast<std::uint16_t>(vector.mode));
+  caocao::native::fixed_condition_state_4b3d08()[0x02] =
+      static_cast<std::uint8_t>(vector.first_result);
+}
+
 std::string snapshot(const Vector& vector) {
   fake = FakeRuntime{};
   std::array<std::uint8_t, 0x100> object{};
@@ -279,11 +294,14 @@ std::string snapshot(const Vector& vector) {
     setup_state_vector(vector, object, storage);
     returned = caocao::native::advance_sequence_frame_4105a8(
         object.data(), nullptr, static_cast<std::int32_t>(vector.version));
-  } else {
+  } else if (vector.address == 0x0041084EU) {
     setup_state_vector(vector, object, storage);
     returned = caocao::native::read_sequence_state_41084e(
         object.data(), nullptr, vector.mode,
         static_cast<std::int32_t>(vector.version));
+  } else {
+    setup_compare_vector(vector, object, storage);
+    returned = caocao::native::compare_sequence_dword_411652(object.data());
   }
 
   std::ostringstream output;

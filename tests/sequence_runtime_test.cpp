@@ -1,4 +1,5 @@
 #include <caocao/native/sequence_runtime.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
 #include <cstdint>
@@ -246,6 +247,61 @@ int main() {
     check(caocao::native::reload_sequence_entries_4100a1(
               object.data(), nullptr) == 0U,
           31);
+  }
+  {
+    reset_fake();
+    caocao::native::fixed_condition_state_4b3d08()[0x02] = 5U;
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x40> command{};
+    store_u32(object.data(), 0x0c, address(command.data()));
+    store_u16(command.data(), 0x00, 4);
+    store_u32(command.data(), 0x02, 6);
+    store_u16(command.data(), 0x06, 0x24);
+    store_u16(command.data(), 0x08, 2);
+    check(caocao::native::compare_sequence_dword_411652(
+              object.data()) == 1U,
+          32);
+    check(load_u32(object.data(), 0x0c) == address(command.data() + 0x0a), 33);
+  }
+  {
+    reset_fake();
+    caocao::native::fixed_condition_state_4b3d08()[0x02] = 5U;
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x40> command{};
+    store_u32(object.data(), 0x0c, address(command.data()));
+    store_u16(command.data(), 0x00, 4);
+    store_u32(command.data(), 0x02, 7);
+    store_u16(command.data(), 0x06, 0x24);
+    store_u16(command.data(), 0x08, 1);
+    check(caocao::native::compare_sequence_dword_411652(
+              object.data()) == 1U,
+          34);
+  }
+  {
+    reset_fake();
+    caocao::native::fixed_condition_state_4b3d08()[0x02] = 0xffU;
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x40> command{};
+    store_u32(object.data(), 0x0c, address(command.data()));
+    store_u16(command.data(), 0x00, 4);
+    store_u32(command.data(), 0x02, 0xffffffffU);
+    store_u16(command.data(), 0x06, 0x24);
+    store_u16(command.data(), 0x08, 1);
+    check(caocao::native::compare_sequence_dword_411652(
+              object.data()) == 0U,
+          35);
+  }
+  {
+    reset_fake();
+    caocao::native::fixed_condition_state_4b3d08()[0x02] = 6U;
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x40> command{};
+    store_u32(object.data(), 0x0c, address(command.data()));
+    store_u16(command.data(), 0x00, 5);
+    check(caocao::native::compare_sequence_dword_411652(
+              object.data()) == 5U,
+          36);
+    check(load_u32(object.data(), 0x0c) == address(command.data() + 2), 37);
   }
   caocao::native::reset_sequence_runtime_dependencies();
   return 0;

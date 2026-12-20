@@ -43,6 +43,11 @@ std::uint32_t __fastcall read_sequence_state_41084e(
     void* object, void*, std::uint32_t terminal_scan,
     std::int32_t entry_index) noexcept;
 
+// Native function 0x00411652. Parse a selector word and a signed comparison
+// dword, then compare it with global condition byte 0x004B3D0A plus one.
+std::uint32_t __cdecl compare_sequence_dword_411652(
+    void* packed_command) noexcept;
+
 // The original process keeps its DDE conversation in global 0x00492F88.
 void set_sequence_dde_conversation(void* conversation) noexcept;
 void* sequence_dde_conversation() noexcept;

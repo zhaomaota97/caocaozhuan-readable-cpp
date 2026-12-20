@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand six hundred fourteen of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,421
+One thousand six hundred fifteen of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,420
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -203,6 +203,13 @@ transitions, delayed-entry preservation and clearing, nested path selection,
 terminal and exhausted entry handling, packed-word consumption and cursor
 updates. Output SHA-256 is
 `0e6633763cb3347f199202c61574ef4927d2e4c631350869632320adc7ca7a69`.
+
+The sequence dword comparison `0x00411652` is differential-verified across ten
+additional snapshots, including both signed comparison modes, equality, unknown
+mode fallback, both selector rejection paths and the global-byte increment.
+The combined sequence-runtime suite now contains thirty-eight native snapshots.
+Output SHA-256 is
+`49a9e4e76a1c3d30779d03734d46eb05a28472ad49bb2503bb24c0f0375a4298`.
 
 The text-window constructor and destructor are differential-verified with four
 native snapshots. The suite checks the `0x00486458` vtable overwrite, inherited

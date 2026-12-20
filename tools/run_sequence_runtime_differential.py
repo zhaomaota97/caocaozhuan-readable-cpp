@@ -55,6 +55,18 @@ uint32_t invoke_thiscall2(void* self, uint32_t first, uint32_t second,
       : "ecx", "edx", "memory");
   return result;
 }
+
+uint32_t invoke_cdecl1(uint32_t argument, void* target) {
+  uint32_t result;
+  __asm__ __volatile__(
+      "pushl %[argument]\n\t"
+      "call *%[target]\n\t"
+      "addl $4, %%esp\n\t"
+      : "=a"(result)
+      : [argument] "r"(argument), [target] "r"(target)
+      : "ecx", "edx", "memory");
+  return result;
+}
 `);
 keepAlive.push(cmodule);
 const invokeFastcall = new NativeFunction(
@@ -65,7 +77,10 @@ const invokeThiscall1 = new NativeFunction(
 const invokeThiscall2 = new NativeFunction(
     cmodule.invoke_thiscall2, 'uint32',
     ['pointer', 'uint32', 'uint32', 'pointer']);
-keepAlive.push(invokeFastcall, invokeThiscall1, invokeThiscall2);
+const invokeCdecl1 = new NativeFunction(
+    cmodule.invoke_cdecl1, 'uint32', ['uint32', 'pointer']);
+keepAlive.push(invokeFastcall, invokeThiscall1, invokeThiscall2,
+               invokeCdecl1);
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -182,6 +197,15 @@ function runVector() {
     }
     returned = invokeFastcall(
         object, moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else if (vector.address === 0x411652) {
+    moduleBase.add(0xB3D0A).writeU8(vector.firstResult & 0xFF);
+    object.add(0x0C).writeU32(recordBase + 0x40);
+    record.add(0x40).writeU16(vector.setup === 1 ? 5 : 4);
+    record.add(0x42).writeU32(vector.version);
+    record.add(0x46).writeU16(vector.setup === 2 ? 0x25 : 0x24);
+    record.add(0x48).writeU16(vector.mode & 0xFFFF);
+    returned = invokeCdecl1(
+        object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
   } else {
     const table = Memory.alloc(0x14);
     table.writeByteArray(new Uint8Array(0x14));
@@ -392,7 +416,8 @@ def main():
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
         'functions': [
-            '0x004100A1', '0x00410273', '0x004105A8', '0x0041084E'
+            '0x004100A1', '0x00410273', '0x004105A8', '0x0041084E',
+            '0x00411652'
         ],
     }
     if args.output:
