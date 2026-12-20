@@ -1373,3 +1373,7 @@ address	state	source	behaviour
 0x00479BF1	differential-verified	src/native/action_dialog_lifecycle.cpp	Hide popup, auxiliary and secondary windows in order, set three 0x0048BAE0 dwords to 0xFFFF and reset game status
 0x00465392	differential-verified	src/native/rich_edit_message_helpers.cpp	Play sound zero through the forced direct-sound wrapper using the fixed native sound state at 0x004B69B0
 0x00465453	differential-verified	src/native/rich_edit_message_helpers.cpp	Map a dword choice in the array at object offset 0x18 through RichEdit message 0x1011 and add the native per-choice bias
+0x0047B2D0	differential-verified	src/native/native_object_wrappers.cpp	Initialize the base object, clear seven dwords at offset 0x18, install vtable 0x004876D0 and clear offsets 0x0C and 0x14
+0x0047B350	differential-verified	src/native/native_object_wrappers.cpp	Initialize the base object, clear seven dwords at offset 0x10, install vtable 0x004876E0 and clear offset 0x0C
+0x0047B120	differential-verified	src/native/native_object_wrappers.cpp	Destroy the surface at offset 0x18 through 0x0040B890 then forward the base object to 0x0046279F
+0x0047B170	differential-verified	src/native/native_object_wrappers.cpp	Destroy the surface at offset 0x10 through 0x0040B890 then forward the base object to 0x0046279F

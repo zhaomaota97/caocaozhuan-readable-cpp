@@ -80,6 +80,7 @@ add_library(caocao_core
   src/native/mouse_input.cpp
   src/native/native_object.cpp
   src/native/native_object_lifecycle.cpp
+  src/native/native_object_wrappers.cpp
   src/native/object_lifecycle.cpp
   src/native/object_table_lifecycles.cpp
   src/native/palette_blend.cpp
@@ -1039,6 +1040,16 @@ if(BUILD_TESTING)
   add_executable(native_object_lifecycle_probe
     tests/support/native_object_lifecycle_probe.cpp)
   target_link_libraries(native_object_lifecycle_probe PRIVATE caocao_core)
+
+  add_executable(native_object_wrappers_test
+    tests/native_object_wrappers_test.cpp)
+  target_link_libraries(native_object_wrappers_test PRIVATE caocao_core)
+  add_test(NAME native_object_wrappers
+    COMMAND native_object_wrappers_test)
+
+  add_executable(native_object_wrappers_probe
+    tests/support/native_object_wrappers_probe.cpp)
+  target_link_libraries(native_object_wrappers_probe PRIVATE caocao_core)
 
   add_executable(action_window_exit_test tests/action_window_exit_test.cpp)
   target_link_libraries(action_window_exit_test PRIVATE caocao_core)

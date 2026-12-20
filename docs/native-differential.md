@@ -2222,3 +2222,21 @@ python tools\run_rich_edit_message_helpers_differential.py `
 
 The suite passes all five snapshots with output SHA-256
 `ca35315623266b5c9ca47bcfb43b87aaad46d61d9813c9cfa13f0f9a62b40309`.
+
+The native-object wrapper suite verifies `0x0047B120`, `0x0047B170`,
+`0x0047B2D0` and `0x0047B350`. Constructor snapshots compare all `0x40` object
+bytes and the global live-object count, including `0xFFFFFFFF + 1` wraparound.
+Destructor snapshots replace only the verified `0x0040B890` surface-destructor
+and `0x0046279F` base-destructor boundaries while preserving the original call
+order. They verify receivers at offsets `0x18` and `0x10`. Run it with:
+
+```powershell
+python tools\run_native_object_wrappers_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_object_wrappers_probe.exe `
+  --output verification\native-object-wrappers.json
+```
+
+The suite passes all four snapshots with output SHA-256
+`87a749045fa69a8ab0b93b40411c3fb0f28a8674a9e734d3fcfa82ea57317d1d`.
