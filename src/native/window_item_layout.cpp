@@ -3,6 +3,7 @@
 #include <caocao/native/dialog_session.hpp>
 #include <caocao/native/draw_state_wrappers.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/item_label.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/resource_bridge_wrappers.hpp>
 #include <caocao/native/window_transition.hpp>
@@ -166,11 +167,6 @@ std::int32_t __cdecl system_format_text(
   return ::wsprintfA(output, format, first, second);
 }
 
-void __cdecl unimplemented_format_item_name_461ef3(
-    char* text, std::int32_t) noexcept {
-  if (text != nullptr) text[0] = '\0';
-}
-
 const WindowItemLayoutDependencies kDefaultDependencies{
     &system_is_window,
     &system_get_window_rectangle,
@@ -199,7 +195,7 @@ const WindowItemLayoutDependencies kDefaultDependencies{
     &system_set_dialog_item_text,
     &system_enable_window,
     &system_format_text,
-    &unimplemented_format_item_name_461ef3,
+    &format_item_label_461ef3,
 };
 
 WindowItemLayoutDependencies dependencies = kDefaultDependencies;

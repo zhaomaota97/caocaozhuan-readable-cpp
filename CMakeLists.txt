@@ -153,6 +153,7 @@ add_library(caocao_core
   src/native/window_button_paint.cpp
   src/native/window_paint_methods.cpp
   src/native/window_item_layout.cpp
+  src/native/item_label.cpp
   src/native/window_scroll_layout.cpp
   src/native/window_dialog_resize.cpp
   src/native/window_teardown_chain.cpp

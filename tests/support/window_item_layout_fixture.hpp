@@ -1,6 +1,7 @@
 #pragma once
 
 #include <caocao/native/window_item_layout.hpp>
+#include <caocao/native/item_label.hpp>
 
 #include <array>
 #include <bit>
@@ -342,6 +343,69 @@ inline void __cdecl format_item_name(
                 static_cast<std::uint32_t>(item_index));
 }
 
+inline char* __cdecl item_label_copy(
+    char* output, const char* source) noexcept {
+  const auto word = hex32(pointer_word(source));
+  events += "copy=" + word + ';';
+  std::snprintf(output, 32, "MISSING:%s", word.c_str());
+  return output;
+}
+
+inline std::uint32_t __fastcall item_label_early(
+    const void* record, void*) noexcept {
+  const auto value = static_cast<std::uint32_t>(active->y);
+  events += "early=" + hex32(pointer_word(record)) + ':' + hex32(value) + ';';
+  return value;
+}
+
+inline std::uint8_t __fastcall item_label_byte(
+    const void* record, void*) noexcept {
+  const auto value = static_cast<std::uint8_t>(active->mode);
+  events += "byte=" + hex32(pointer_word(record)) + ':' + hex32(value) + ';';
+  return value;
+}
+
+inline std::uint32_t __cdecl item_label_quantity(
+    std::int32_t item_index, char* output) noexcept {
+  const auto value = active->auxiliary;
+  events += "quantity=" + hex_signed(item_index) + ':' + hex32(value) + ';';
+  std::snprintf(output, 8, "Q%06x", value & 0xffffffU);
+  return value;
+}
+
+inline std::int32_t __fastcall item_label_state(
+    const void* record, void*) noexcept {
+  const auto value = active->target.left;
+  events += "state=" + hex32(pointer_word(record)) + ':' +
+            hex_signed(value) + ';';
+  return value;
+}
+
+inline const char* __stdcall item_label_category(
+    std::uint32_t selector) noexcept {
+  static char text[16]{};
+  events += "category=" + hex32(selector) + ';';
+  std::snprintf(text, sizeof(text), "CAT%02x", selector & 0xffU);
+  return text;
+}
+
+inline std::int32_t __cdecl item_label_format_one(
+    char* output, const char* category) noexcept {
+  events += std::string("format1=TABLE:") + category + ';';
+  std::snprintf(output, 32, "F1:TABLE:%s", category);
+  return 1;
+}
+
+inline std::int32_t __cdecl item_label_format_two(
+    char* output, const char* format, const char* category,
+    const char* quantity) noexcept {
+  events += "format2=" + hex32(pointer_word(format)) + ':' + category + ':' +
+            quantity + ';';
+  std::snprintf(output, 32, "F2:%08x:%s:%s", pointer_word(format), category,
+                quantity);
+  return 1;
+}
+
 }  // namespace detail
 
 inline std::string run(const Vector& vector) {
@@ -375,7 +439,17 @@ inline std::string run(const Vector& vector) {
   hooks.set_dialog_item_text = &detail::set_dialog_item_text;
   hooks.enable_window = &detail::enable_window;
   hooks.format_text = &detail::format_text;
-  hooks.format_item_name = &detail::format_item_name;
+  hooks.format_item_name = &format_item_label_461ef3;
+
+  auto& label_hooks = item_label_dependencies();
+  label_hooks.copy_text = &detail::item_label_copy;
+  label_hooks.early_state = &detail::item_label_early;
+  label_hooks.record_byte = &detail::item_label_byte;
+  label_hooks.format_quantity = &detail::item_label_quantity;
+  label_hooks.select_state = &detail::item_label_state;
+  label_hooks.category_text = &detail::item_label_category;
+  label_hooks.format_one = &detail::item_label_format_one;
+  label_hooks.format_two = &detail::item_label_format_two;
 
   std::array<std::uint8_t, 0x100> receiver{};
   receiver.fill(0xa5);
@@ -448,11 +522,17 @@ inline std::string run(const Vector& vector) {
     state = " state=" + hex_signed(activation);
   } else if (vector.operation == 0x470493U) {
     refresh_item_details_470493(receiver.data(), nullptr);
+  } else if (vector.operation == 0x461EF3U) {
+    std::array<char, 0x20> text{};
+    text.fill('#');
+    format_item_label_461ef3(text.data(), vector.x);
+    state = " text=" + std::string(text.data());
   } else {
     throw std::runtime_error("unknown item layout operation");
   }
 
   reset_window_item_layout_dependencies();
+  reset_item_label_dependencies();
   return "name=" + vector.name + " result=" + hex_signed(result) + state +
          " events=" + detail::events;
 }

@@ -21,6 +21,7 @@ const keepAlive = [];
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
 let currentVector = null;
 let trace = '';
+let itemLabelFormatArity = 0;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function hex32(value) { return (value >>> 0).toString(16).padStart(8, '0'); }
@@ -223,6 +224,21 @@ const enableWindow = new NativeCallback((window, enabled) => {
 
 const formatText = new NativeCallback((output, format, first, second) => {
   const formatWord = format.toUInt32() >>> 0;
+  if (itemLabelFormatArity !== 0 || currentVector.operation === 0x461ef3) {
+    if (itemLabelFormatArity === 1) {
+      const category = format.readUtf8String();
+      trace += 'format1=TABLE:' + category + ';';
+      output.writeUtf8String('F1:TABLE:' + category);
+    } else {
+      const category = ptr(first).readUtf8String();
+      const quantity = ptr(second).readUtf8String();
+      trace += 'format2=' + hex32(formatWord) + ':' + category + ':' +
+          quantity + ';';
+      output.writeUtf8String('F2:' + hex32(formatWord) + ':' + category +
+          ':' + quantity);
+    }
+    return 1;
+  }
   trace += 'format=' + hex32(formatWord) + ':' + hex32(first) + ':' +
       hex32(second) + ';';
   output.writeUtf8String('F' + hex32(formatWord) + ':' + hex32(first) + ':' +
@@ -230,17 +246,48 @@ const formatText = new NativeCallback((output, format, first, second) => {
   return 28;
 }, 'int', ['pointer', 'pointer', 'uint32', 'uint32'], 'mscdecl');
 
-const formatItemName = new NativeCallback((text, itemIndex) => {
-  trace += 'item_name=' + hex32(itemIndex) + ';';
-  text.writeUtf8String('N:' + hex32(itemIndex));
-}, 'void', ['pointer', 'int'], 'mscdecl');
+const copyItemLabel = new NativeCallback((output, source) => {
+  const word = hex32(source.toUInt32());
+  trace += 'copy=' + word + ';';
+  output.writeUtf8String('MISSING:' + word);
+  return output;
+}, 'pointer', ['pointer', 'pointer'], 'mscdecl');
+
+const itemLabelEarly = new NativeCallback(record => {
+  const value = currentVector.y >>> 0;
+  trace += 'early=' + pointerHex(record) + ':' + hex32(value) + ';';
+  return value;
+}, 'uint32', ['pointer'], 'thiscall');
+
+const itemLabelByte = new NativeCallback(record => {
+  const value = currentVector.mode & 0xff;
+  trace += 'byte=' + pointerHex(record) + ':' + hex32(value) + ';';
+  return value;
+}, 'uint8', ['pointer'], 'thiscall');
+
+const itemLabelQuantity = new NativeCallback((itemIndex, output) => {
+  const value = currentVector.auxiliary >>> 0;
+  itemLabelFormatArity = value === 0 ? 1 : 2;
+  trace += 'quantity=' + hex32(itemIndex) + ':' + hex32(value) + ';';
+  output.writeUtf8String('Q' + hex32(value).slice(2));
+  return value;
+}, 'uint32', ['int', 'pointer'], 'mscdecl');
+
+const itemLabelState = new NativeCallback(record => {
+  const value = currentVector.target_left | 0;
+  trace += 'state=' + pointerHex(record) + ':' + hex32(value) + ';';
+  trace += 'category=' + hex32(value & 0xff) + ';';
+  return value;
+}, 'int', ['pointer'], 'thiscall');
 
 keepAlive.push(installWindowTracker, readRecordByte, readGlobalU32,
                moveWindowImage, populatePanel, drawItemState,
                initializeRenderBlock, renderStyledText, readState,
                notify40Bef7, dispatchBase, getCapture, setCapture,
                releaseCapture, clientToScreen, pointInRectangle,
-               setDialogItemText, enableWindow, formatText, formatItemName);
+               setDialogItemText, enableWindow, formatText,
+               copyItemLabel, itemLabelEarly, itemLabelByte, itemLabelQuantity,
+               itemLabelState);
 Interceptor.replace(address(0x46280a), installWindowTracker);
 Interceptor.replace(address(0x472c70), readRecordByte);
 Interceptor.replace(address(0x45f670), readGlobalU32);
@@ -251,7 +298,11 @@ Interceptor.replace(address(0x4613f3), initializeRenderBlock);
 Interceptor.replace(address(0x46146f), renderStyledText);
 Interceptor.replace(address(0x472840), readState);
 Interceptor.replace(address(0x40bef7), notify40Bef7);
-Interceptor.replace(address(0x461ef3), formatItemName);
+Interceptor.replace(address(0x47fc7d), copyItemLabel);
+Interceptor.replace(address(0x40c76e), itemLabelEarly);
+Interceptor.replace(address(0x409540), itemLabelByte);
+Interceptor.replace(address(0x4621bb), itemLabelQuantity);
+Interceptor.replace(address(0x40c812), itemLabelState);
 replaceIat('GetCapture', getCapture);
 replaceIat('SetCapture', setCapture);
 replaceIat('ReleaseCapture', releaseCapture);
@@ -308,6 +359,7 @@ const alignItem = makeWrapper(0x4708f1, 2, 8);
 const setActivation = makeWrapper(0x47024b, 1, 4);
 const dispatchMouseMessage = makeWrapper(0x47026d, 3, 12);
 const refreshItemDetails = makeWrapper(0x470493, 0, 0);
+const formatItemLabel = makeWrapper(0x461ef3, 2, 0);
 const populateItem = makeWrapper(0x470103, 0, 0);
 const paintItem = makeWrapper(0x47018c, 2, 8);
 const itemVisible = new NativeFunction(
@@ -317,6 +369,7 @@ keepAlive.push(itemVisible);
 const rows = vectors.map(vector => {
   currentVector = vector;
   trace = '';
+  itemLabelFormatArity = 0;
   const receiver = Memory.alloc(0x100);
   receiver.writeByteArray(Array(0x100).fill(0xa5));
   const vtable = Memory.alloc(8);
@@ -375,7 +428,31 @@ const rows = vectors.map(vector => {
         receiver, vector.mode | 0, vector.y | 0, vector.x | 0, 0);
     state = ' state=' + hex32(receiver.add(0x14).readU32());
   } else if (vector.operation === 0x470493) {
+    const category = Memory.allocUtf8String(
+        'CAT' + hex32(vector.target_left & 0xff).slice(6));
+    const tableSlot = moduleBase.add(
+        0x8bc50 + ((vector.target_left & 0xff) * 4));
+    Memory.protect(tableSlot, 4, 'rw-');
+    tableSlot.writePointer(category);
+    keepAlive.push(category);
     refreshItemDetails(receiver, 0, 0, 0, 0);
+  } else if (vector.operation === 0x461ef3) {
+    const category = Memory.allocUtf8String(
+        'CAT' + hex32(vector.target_left & 0xff).slice(6));
+    const tableSlot = moduleBase.add(
+        0x8bc50 + ((vector.target_left & 0xff) * 4));
+    Memory.protect(tableSlot, 4, 'rw-');
+    tableSlot.writePointer(category);
+    const output = Memory.alloc(0x20);
+    output.writeByteArray(Array(0x20).fill(0x23));
+    try {
+      formatItemLabel(ptr(0), output.toUInt32(), vector.x | 0, 0, 0);
+    } catch (error) {
+      throw new Error('label ' + vector.case + ' trace=' + trace +
+                      ' error=' + error.message);
+    }
+    state = ' text=' + output.readUtf8String();
+    keepAlive.push(category, output);
   } else {
     throw new Error('unknown item layout operation: ' + vector.operation);
   }
@@ -528,8 +605,13 @@ def main():
   if cxx_rows != native_rows:
     for index in range(min(len(cxx_rows), len(native_rows))):
       if cxx_rows[index] != native_rows[index]:
-        print(f'mismatch at row {index}: C++={cxx_rows[index]!r} '
-              f'native={native_rows[index]!r}')
+        cxx = cxx_rows[index]
+        native = native_rows[index]
+        difference = next(
+            (offset for offset, (left, right) in enumerate(zip(cxx, native))
+             if left != right), min(len(cxx), len(native)))
+        print(f'mismatch at row {index}, character {difference}, lengths '
+              f'{len(cxx)}/{len(native)}: C++={cxx!a} native={native!a}')
         break
     if len(cxx_rows) != len(native_rows):
       print(f'row count mismatch: C++={len(cxx_rows)} '
@@ -549,7 +631,7 @@ def main():
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
         'functions': [
-            '0x00470103', '0x0047018C', '0x0047024B', '0x0047026D',
+            '0x00461EF3', '0x00470103', '0x0047018C', '0x0047024B', '0x0047026D',
             '0x004703F5', '0x00470431', '0x00470493', '0x00470664',
             '0x004708F1'
         ],

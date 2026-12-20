@@ -2100,3 +2100,11 @@ and plain framed two-pass path. It also covers the exclusive `0x28` overlay-tabl
 cutoff, low-byte layer and record indexes, signed dimensions/positions and the
 native `0xFF` variant byte. Output SHA-256 is
 `6e64e520c103b8f0b045c66c79d6975396819ee89d1db5958647e6701eda71b8`.
+
+The item-label formatter `0x00461EF3` is differential-verified with six native
+snapshots. The suite covers missing index `0xFF`, early-state record rejection,
+masked category selection, the bounded quantity buffer and the one-argument
+zero-quantity plus `0xFF` and numeric two-argument format paths. The visible
+item-detail refresh now reaches this formatter through its real cdecl address.
+The combined window-item layout suite passes 47 snapshots with output SHA-256
+`40195cb8ccf6b534f8e023f23001adfbef001c5824df6f5de502ddbabd4f999f`.

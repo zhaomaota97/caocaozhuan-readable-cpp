@@ -3373,3 +3373,22 @@ python tools\run_draw_state_lifecycle_differential.py `
 
 The suite passes all eleven snapshots with output SHA-256
 `69a9e792c886d1aadaca7e51e0b3be1e2476b9b8e1ae8dc99cc4b7a423bfa9ae`.
+
+The item-label formatter `0x00461EF3` executes as the real cdecl target through
+the shipped `Ekd5.exe`. Six added snapshots replace only its quantity, state,
+record and import dependencies. They compare the missing-index and early-state
+rejections, masked category-table lookup, bounded quantity buffer, one-argument
+zero-quantity format, `0xFF` suffix format and numeric quantity format. The
+visible item-detail branch now runs this formatter instead of a stub:
+
+```powershell
+python tools\run_window_item_layout_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_item_layout_probe.exe `
+  --output verification\window-item-layout.json
+```
+
+The combined window-item layout suite passes all 47 snapshots with output
+SHA-256
+`40195cb8ccf6b534f8e023f23001adfbef001c5824df6f5de502ddbabd4f999f`.
