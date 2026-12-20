@@ -189,6 +189,59 @@ const imageListWidth = new NativeCallback(holder => {
       hex32(currentVector.image_list_width) + ';';
   return currentVector.image_list_width | 0;
 }, 'int', ['pointer'], 'thiscall');
+const imageListRender = new NativeCallback(
+    (surfaceObject, deviceContext, x, y, maskFlag, drawFlags) => {
+      trace += 'render=' + hex32(methodOffset(surfaceObject)) + ':' +
+          hex32(deviceContext.toUInt32()) + ':' + hex32(x) + ':' + hex32(y) +
+          ':' + hex32(maskFlag) + ':' + hex32(drawFlags) + ';';
+      return 1;
+    }, 'int', ['pointer', 'pointer', 'int', 'int', 'uint', 'uint'], 'thiscall');
+const createCompatibleDc = new NativeCallback(deviceContext => {
+  trace += 'compatdc=' + hex32(deviceContext.toUInt32()) + ';';
+  return ptr(currentVector.compatible_dc >>> 0);
+}, 'pointer', ['pointer'], 'stdcall');
+const objectField472840 = new NativeCallback(object => {
+  trace += 'field472840=' + hex32(methodOffset(object)) + ';';
+  return currentVector.object_field_472840 >>> 0;
+}, 'uint', ['pointer'], 'thiscall');
+const selectObject = new NativeCallback((deviceContext, object) => {
+  trace += 'select=' + hex32(deviceContext.toUInt32()) + ':' +
+      hex32(object.toUInt32()) + ';';
+  return ptr(0x77777777);
+}, 'pointer', ['pointer', 'pointer'], 'stdcall');
+const bitBlt = new NativeCallback(
+    (destination, x, y, width, height, source, sourceX, sourceY, operation) => {
+      trace += 'bitblt=' + hex32(destination.toUInt32()) + ':' + hex32(x) +
+          ':' + hex32(y) + ':' + hex32(width) + ':' + hex32(height) + ':' +
+          hex32(source.toUInt32()) + ':' + hex32(sourceX) + ':' +
+          hex32(sourceY) + ':' + hex32(operation) + ';';
+      return 1;
+    }, 'int', ['pointer', 'int', 'int', 'int', 'int', 'pointer', 'int',
+               'int', 'uint'], 'stdcall');
+const deleteCompatibleDc = new NativeCallback(deviceContext => {
+  trace += 'deletedc=' + hex32(deviceContext.toUInt32()) + ';';
+  return 1;
+}, 'int', ['pointer'], 'stdcall');
+const beginPaint = new NativeCallback((window, paint) => {
+  const deviceContext = currentVector.paint_dc >>> 0;
+  paint.writePointer(ptr(deviceContext));
+  trace += 'beginpaint=' + hex32(window.toUInt32()) + ':' +
+      hex32(deviceContext) + ';';
+  return ptr(deviceContext);
+}, 'pointer', ['pointer', 'pointer'], 'stdcall');
+const endPaint = new NativeCallback((window, paint) => {
+  trace += 'endpaint=' + hex32(window.toUInt32()) + ':' +
+      hex32(paint.readU32()) + ';';
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+const dispatchWindowMessage = new NativeCallback((object, message, deviceContext,
+                                                   parameter) => {
+  trace += 'dispatch=' + hex32(methodOffset(object)) + ':' + hex32(message) +
+      ':' + hex32(deviceContext.toUInt32()) + ':' + hex32(parameter) + ';';
+  return currentVector.dispatch_result >>> 0;
+}, 'uint', ['pointer', 'int', 'pointer', 'uint'], 'thiscall');
+const dispatchVtable = Memory.alloc(8);
+dispatchVtable.add(4).writePointer(dispatchWindowMessage);
 const destroySurface = new NativeCallback(surfaceObject => {
   trace += 'destroy=' + hex32(methodOffset(surfaceObject)) + ';';
 }, 'void', ['pointer'], 'thiscall');
@@ -207,8 +260,11 @@ keepAlive.push(isWindow, isWindowVisible, lockWindow, getDeviceContext,
                getClientRect, sendMessage, showWindow, setWindowPos,
                swapHeapRetry, allocateHeap, freeHeap, selectSurface,
                captureSurface, initializeSurfacePayload, surfaceHeight,
-                surfaceWidth, imageListHeight, imageListWidth, destroySurface,
-                initializeSurface, refreshSurface);
+                surfaceWidth, imageListHeight, imageListWidth, imageListRender,
+                createCompatibleDc, objectField472840, selectObject, bitBlt,
+                deleteCompatibleDc, beginPaint, endPaint,
+                dispatchWindowMessage, destroySurface, initializeSurface,
+                refreshSurface);
 muteNativeAudioImports();
 replaceIat('IsWindow', isWindow);
 replaceIat('IsWindowVisible', isWindowVisible);
@@ -221,6 +277,12 @@ replaceIat('GetClientRect', getClientRect);
 replaceIat('SendMessageA', sendMessage);
 replaceIat('ShowWindow', showWindow);
 replaceIat('SetWindowPos', setWindowPos);
+replaceIat('CreateCompatibleDC', createCompatibleDc);
+replaceIat('SelectObject', selectObject);
+replaceIat('BitBlt', bitBlt);
+replaceIat('DeleteDC', deleteCompatibleDc);
+replaceIat('BeginPaint', beginPaint);
+replaceIat('EndPaint', endPaint);
 Interceptor.replace(address(0x480ff0), swapHeapRetry);
 Interceptor.replace(address(0x480fe0), allocateHeap);
 Interceptor.replace(address(0x481020), freeHeap);
@@ -233,6 +295,8 @@ Interceptor.replace(address(0x409c11), surfaceHeight);
 Interceptor.replace(address(0x409bf2), surfaceWidth);
 Interceptor.replace(address(0x40b7bc), imageListHeight);
 Interceptor.replace(address(0x40b78d), imageListWidth);
+Interceptor.replace(address(0x40a1c2), imageListRender);
+Interceptor.replace(address(0x472840), objectField472840);
 Interceptor.replace(address(0x409caa), destroySurface);
 
 const releaseObject = new NativeFunction(
@@ -257,9 +321,15 @@ const setImage = new NativeFunction(
     address(0x4633cf), 'void', ['pointer', 'uint'], 'thiscall');
 const moveImage = new NativeFunction(
     address(0x46341d), 'void', ['pointer', 'uint', 'uint'], 'thiscall');
+const renderImage = new NativeFunction(
+    address(0x463183), 'void', ['pointer', 'int'], 'thiscall');
+const handleWindowMessage = new NativeFunction(
+    address(0x4632b1), 'uint', ['pointer', 'int', 'pointer', 'uint'],
+    'thiscall');
 keepAlive.push(releaseObject, flushObject, retainActivation, releaseActivation,
                retainSurface, releaseSurface, beginVisible, endVisible,
-               setImageList, setImage, moveImage);
+               setImageList, setImage, moveImage, renderImage,
+               handleWindowMessage);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -312,6 +382,17 @@ function snapshot(vector) {
   } else if (vector.operation === 0x46341d) {
     moveImage(currentObject, vector.visible_handle >>> 0,
               vector.renderer_index >>> 0);
+  } else if (vector.operation === 0x463183) {
+    renderImage(currentObject, vector.image_mode | 0);
+  } else if (vector.operation === 0x4632b1) {
+    const previousVtable = currentObject.readU32();
+    currentObject.writePointer(dispatchVtable);
+    const result = handleWindowMessage(
+        currentObject, vector.window_message | 0,
+        ptr(vector.renderer_index >>> 0), vector.window_message_parameter >>> 0);
+    currentObject.writeU32(previousVtable);
+    return 'name=' + vector.case + ' trace=' + trace + ' result=' +
+        hex32(result) + ' object=' + hex32(crc32(currentObject, 0x10c));
   } else {
     throw new Error('unknown window transition operation');
   }
@@ -332,7 +413,9 @@ FIELDS = ('operation', 'window_valid', 'visible_valid', 'window_handle',
           'client_bottom', 'heap_retry_previous', 'allocation_result',
           'payload_result', 'bitmap_result', 'message_173_result',
           'surface_height', 'surface_width', 'renderer_index',
-          'image_list_height', 'image_list_width')
+          'image_list_height', 'image_list_width', 'image_mode',
+          'window_message', 'window_message_parameter', 'paint_dc',
+          'object_field_472840', 'compatible_dc', 'dispatch_result')
 
 
 def sha256(path):
@@ -402,7 +485,8 @@ def run_native(vectors, executable, working_directory):
 
   names = ('IsWindow', 'IsWindowVisible', 'LockWindowUpdate', 'GetDC',
            'ReleaseDC', 'InvalidateRect', 'UpdateWindow', 'GetClientRect',
-           'SendMessageA', 'ShowWindow', 'SetWindowPos')
+           'SendMessageA', 'ShowWindow', 'SetWindowPos', 'CreateCompatibleDC',
+           'SelectObject', 'BitBlt', 'DeleteDC', 'BeginPaint', 'EndPaint')
   iat = {name: find_import_iat(executable, name) for name in names}
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
@@ -484,7 +568,8 @@ def main():
         'functions': ['0x00462D7C', '0x00462DC9', '0x0046308D',
                       '0x00463111', '0x00475EFA', '0x00475F45',
                       '0x00462BDE', '0x00462CF4', '0x0046337D',
-                      '0x004633CF', '0x0046341D'],
+                      '0x004633CF', '0x0046341D', '0x00463183',
+                      '0x004632B1'],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} window transition snapshots match')
   print('output sha256: ' + output_digest)

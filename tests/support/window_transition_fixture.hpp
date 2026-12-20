@@ -39,6 +39,13 @@ struct Vector {
   std::uint32_t renderer_index = 0;
   std::uint32_t image_list_height = 0;
   std::uint32_t image_list_width = 0;
+  std::int32_t image_mode = 0;
+  std::int32_t window_message = 0;
+  std::uint32_t window_message_parameter = 0;
+  std::uint32_t paint_dc = 0;
+  std::uint32_t object_field_472840 = 0;
+  std::uint32_t compatible_dc = 0;
+  std::uint32_t dispatch_result = 0;
 };
 
 struct Context {
@@ -271,6 +278,104 @@ inline std::int32_t __fastcall record_image_list_width(
   return static_cast<std::int32_t>(context().vector->image_list_width);
 }
 
+inline std::int32_t __fastcall record_image_list_render(
+    void* surface, void*, void* device_context, std::int32_t x, std::int32_t y,
+    std::uint32_t mask_flag, std::uint32_t draw_flags) noexcept {
+  context().trace += "render=" + hex32(method_offset(surface)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ':' +
+      hex32(static_cast<std::uint32_t>(x)) + ':' +
+      hex32(static_cast<std::uint32_t>(y)) + ':' + hex32(mask_flag) + ':' +
+      hex32(draw_flags) + ';';
+  return 1;
+}
+
+inline void* __stdcall record_create_compatible_dc(
+    void* device_context) noexcept {
+  context().trace += "compatdc=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      context().vector->compatible_dc));
+}
+
+inline std::uint32_t __fastcall record_object_field_472840(
+    void* object, void*) noexcept {
+  context().trace += "field472840=" + hex32(method_offset(object)) + ';';
+  return context().vector->object_field_472840;
+}
+
+inline void* __stdcall record_select_object(
+    void* device_context, void* object) noexcept {
+  context().trace += "select=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(object))) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x77777777U));
+}
+
+inline std::int32_t __stdcall record_bit_blt(
+    void* destination, std::int32_t destination_x, std::int32_t destination_y,
+    std::int32_t width, std::int32_t height, void* source,
+    std::int32_t source_x, std::int32_t source_y,
+    std::uint32_t raster_operation) noexcept {
+  context().trace += "bitblt=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(destination))) + ':' +
+      hex32(static_cast<std::uint32_t>(destination_x)) + ':' +
+      hex32(static_cast<std::uint32_t>(destination_y)) + ':' +
+      hex32(static_cast<std::uint32_t>(width)) + ':' +
+      hex32(static_cast<std::uint32_t>(height)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(source))) + ':' +
+      hex32(static_cast<std::uint32_t>(source_x)) + ':' +
+      hex32(static_cast<std::uint32_t>(source_y)) + ':' +
+      hex32(raster_operation) + ';';
+  return 1;
+}
+
+inline std::int32_t __stdcall record_delete_compatible_dc(
+    void* device_context) noexcept {
+  context().trace += "deletedc=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ';';
+  return 1;
+}
+
+inline void* __stdcall record_begin_paint(
+    void* window, void* paint) noexcept {
+  const auto value = context().vector->paint_dc;
+  std::memcpy(paint, &value, sizeof(value));
+  context().trace += "beginpaint=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex32(value) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
+}
+
+inline std::int32_t __stdcall record_end_paint(
+    void* window, const void* paint) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, paint, sizeof(value));
+  context().trace += "endpaint=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(window))) + ':' +
+      hex32(value) + ';';
+  return 1;
+}
+
+inline std::uint32_t __fastcall record_dispatch_window_message(
+    void* object, void*, std::int32_t message, void* device_context,
+    std::uint32_t parameter) noexcept {
+  context().trace += "dispatch=" + hex32(method_offset(object)) + ':' +
+      hex32(static_cast<std::uint32_t>(message)) + ':' +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context))) + ':' +
+      hex32(parameter) + ';';
+  return context().vector->dispatch_result;
+}
+
 inline void __cdecl record_begin_visible(void*) noexcept {
   context().trace += "begin462bde;";
 }
@@ -310,7 +415,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     std::vector<std::string> fields;
     std::string field;
     while (std::getline(row, field, '\t')) fields.push_back(field);
-    if (fields.size() < 9U || fields.size() > 23U) {
+    if (fields.size() < 9U || fields.size() > 30U) {
       throw std::runtime_error("malformed window transition vector row");
     }
     const auto number = [&fields](std::size_t index) {
@@ -353,6 +458,13 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.renderer_index = optional_unsigned(20, 0U);
     vector.image_list_height = optional_unsigned(21, 0U);
     vector.image_list_width = optional_unsigned(22, 0U);
+    vector.image_mode = optional_signed(23);
+    vector.window_message = optional_signed(24);
+    vector.window_message_parameter = optional_unsigned(25, 0U);
+    vector.paint_dc = optional_unsigned(26, 0U);
+    vector.object_field_472840 = optional_unsigned(27, 0U);
+    vector.compatible_dc = optional_unsigned(28, 0U);
+    vector.dispatch_result = optional_unsigned(29, 0U);
     vectors.push_back(vector);
   }
   return vectors;
@@ -432,6 +544,15 @@ inline std::string run(const Vector& vector) {
       &record_destroy_surface,
       &record_image_list_height,
       &record_image_list_width,
+      &record_image_list_render,
+      &record_create_compatible_dc,
+      &record_object_field_472840,
+      &record_select_object,
+      &record_bit_blt,
+      &record_delete_compatible_dc,
+      &record_begin_paint,
+      &record_end_paint,
+      &record_dispatch_window_message,
   };
 
   if (vector.operation == 0x475efaU) {
@@ -458,6 +579,17 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x46341dU) {
     move_window_image_46341d(object.data(), nullptr, vector.visible_handle,
                              vector.renderer_index);
+  } else if (vector.operation == 0x463183U) {
+    render_window_image_463183(object.data(), vector.image_mode);
+  } else if (vector.operation == 0x4632b1U) {
+    const auto result = handle_window_message_4632b1(
+        object.data(), vector.window_message,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            vector.renderer_index)),
+        vector.window_message_parameter);
+    return "name=" + vector.name + " trace=" + current.trace +
+           " result=" + hex32(result) + " object=" +
+           hex32(crc32(object.data(), object.size()));
   } else {
     throw std::runtime_error("unknown window transition operation");
   }

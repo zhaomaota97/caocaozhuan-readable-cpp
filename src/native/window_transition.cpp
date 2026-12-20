@@ -4,7 +4,10 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
+#include <caocao/native/bitmap_surface.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/win32_image_wrappers.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <bit>
 #include <cstddef>
@@ -142,6 +145,60 @@ std::int32_t __fastcall default_image_list_width_40b78d(
   return image_list_width_40b78d(holder);
 }
 
+std::int32_t __fastcall default_render_image_list_40a1c2(
+    void* surface, void*, void* device_context, std::int32_t x, std::int32_t y,
+    std::uint32_t mask_flag, std::uint32_t draw_flags) noexcept {
+  return render_surface_image_list_40a1c2(
+      surface, device_context, x, y, mask_flag, draw_flags);
+}
+
+void* __stdcall default_create_compatible_dc(void* device_context) noexcept {
+  return get_create_compatible_device_context_entry()(device_context);
+}
+
+std::uint32_t __fastcall default_object_field_472840(
+    void* object, void*) noexcept {
+  return field_u32_472840(object);
+}
+
+void* __stdcall default_select_object(
+    void* device_context, void* object) noexcept {
+  return get_select_object_entry()(device_context, object);
+}
+
+std::int32_t __stdcall default_bit_blt(
+    void* destination, std::int32_t destination_x, std::int32_t destination_y,
+    std::int32_t width, std::int32_t height, void* source,
+    std::int32_t source_x, std::int32_t source_y,
+    std::uint32_t raster_operation) noexcept {
+  return get_bitblt_entry()(destination, destination_x, destination_y, width,
+                            height, source, source_x, source_y,
+                            raster_operation);
+}
+
+std::int32_t __stdcall default_delete_compatible_dc(
+    void* device_context) noexcept {
+  return get_delete_device_context_entry()(device_context);
+}
+
+void* __stdcall default_begin_paint(void* window, void* paint) noexcept {
+  return get_begin_paint_entry()(window, paint);
+}
+
+std::int32_t __stdcall default_end_paint(
+    void* window, const void* paint) noexcept {
+  return get_end_paint_entry()(window, paint);
+}
+
+std::uint32_t __fastcall default_dispatch_window_message(
+    void* object, void*, std::int32_t message, void* device_context,
+    std::uint32_t parameter) noexcept {
+  return dispatch_vtable_u32x3_return_at(
+      object, 0x04U, static_cast<std::uint32_t>(message),
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(device_context)), parameter);
+}
+
 void __cdecl default_release_string_object_462d7c(void*) noexcept {
 }
 
@@ -194,6 +251,15 @@ WindowTransitionDependencies dependencies{
     &default_destroy_surface_409caa,
     &default_image_list_height_40b7bc,
     &default_image_list_width_40b78d,
+    &default_render_image_list_40a1c2,
+    &default_create_compatible_dc,
+    &default_object_field_472840,
+    &default_select_object,
+    &default_bit_blt,
+    &default_delete_compatible_dc,
+    &default_begin_paint,
+    &default_end_paint,
+    &default_dispatch_window_message,
 };
 
 alignas(8) std::uint8_t transition_window_storage_4b6a98[0x10c]{};
@@ -407,6 +473,52 @@ void move_window_image_46341d(
     std::uint32_t image) noexcept {
   set_window_image_list_46337d(object, nullptr, image_list);
   set_window_image_4633cf(object, nullptr, image);
+}
+
+void render_window_image_463183(void* object, std::int32_t mode) noexcept {
+  void* const window = object_window(object);
+  if (dependencies.is_window_visible(window) == 0) return;
+  void* const device_context = dependencies.get_device_context(window);
+  void* const surface = subobject(object, 0x10U);
+  if (mode == 0) {
+    (void)dependencies.render_image_list_40a1c2(
+        surface, nullptr, device_context, 0, 0, 0, 1);
+  } else {
+    void* const compatible =
+        dependencies.create_compatible_dc(device_context);
+    (void)dependencies.select_object(
+        compatible, reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+            dependencies.object_field_472840(surface, nullptr))));
+    for (const std::uint32_t operation : {0x00550009U, 0x008800C6U,
+                                          0x00550009U}) {
+      const auto height = dependencies.surface_height_409c11(surface);
+      const auto width = dependencies.surface_width_409bf2(surface);
+      (void)dependencies.bit_blt(
+          device_context, 0, 0, std::bit_cast<std::int32_t>(width),
+          std::bit_cast<std::int32_t>(height), compatible, 0, 0, operation);
+    }
+    (void)dependencies.delete_compatible_dc(compatible);
+  }
+  (void)dependencies.release_device_context(window, device_context);
+}
+
+std::uint32_t handle_window_message_4632b1(
+    void* object, std::int32_t message, void* device_context,
+    std::uint32_t parameter) noexcept {
+  if (message != 0x0f) {
+    return dependencies.dispatch_window_message(
+        object, nullptr, message, device_context, parameter);
+  }
+
+  void* const window = object_window(object);
+  std::array<std::uint8_t, 0x40> paint{};
+  (void)dependencies.begin_paint(window, paint.data());
+  void* paint_dc = nullptr;
+  std::memcpy(&paint_dc, paint.data(), sizeof(paint_dc));
+  (void)dependencies.render_image_list_40a1c2(
+      subobject(object, 0x10U), nullptr, paint_dc, 0, 0, 0, 1);
+  (void)dependencies.end_paint(window, paint.data());
+  return 0;
 }
 
 void release_transition_object_475efa(void* object) noexcept {

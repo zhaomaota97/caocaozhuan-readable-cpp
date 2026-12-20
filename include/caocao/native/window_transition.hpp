@@ -50,6 +50,30 @@ using WindowTransitionSurfaceRefreshEntry = void* (__cdecl*)(
     void* object) noexcept;
 using WindowTransitionImageListMeasureEntry =
     std::int32_t (__fastcall*)(void* holder, void* unused_edx) noexcept;
+using WindowTransitionImageListRenderEntry = std::int32_t (__fastcall*)(
+    void* surface, void* unused_edx, void* device_context, std::int32_t x,
+    std::int32_t y, std::uint32_t mask_flag,
+    std::uint32_t draw_flags) noexcept;
+using WindowTransitionCreateCompatibleDcEntry = void* (__stdcall*)(
+    void* device_context) noexcept;
+using WindowTransitionObjectFieldEntry = std::uint32_t (__fastcall*)(
+    void* object, void* unused_edx) noexcept;
+using WindowTransitionSelectObjectEntry = void* (__stdcall*)(
+    void* device_context, void* object) noexcept;
+using WindowTransitionBitBltEntry = std::int32_t (__stdcall*)(
+    void* destination, std::int32_t destination_x, std::int32_t destination_y,
+    std::int32_t width, std::int32_t height, void* source,
+    std::int32_t source_x, std::int32_t source_y,
+    std::uint32_t raster_operation) noexcept;
+using WindowTransitionDeleteDeviceContextEntry = std::int32_t (__stdcall*)(
+    void* device_context) noexcept;
+using WindowTransitionBeginPaintEntry = void* (__stdcall*)(
+    void* window, void* paint) noexcept;
+using WindowTransitionEndPaintEntry = std::int32_t (__stdcall*)(
+    void* window, const void* paint) noexcept;
+using WindowTransitionDispatchEntry = std::uint32_t (__fastcall*)(
+    void* object, void* unused_edx, std::int32_t message,
+    void* device_context, std::uint32_t parameter) noexcept;
 
 struct WindowTransitionDependencies {
   WindowTransitionIsWindowEntry is_window;
@@ -82,6 +106,15 @@ struct WindowTransitionDependencies {
   WindowTransitionSurfaceDestroyEntry destroy_surface_409caa;
   WindowTransitionImageListMeasureEntry image_list_height_40b7bc;
   WindowTransitionImageListMeasureEntry image_list_width_40b78d;
+  WindowTransitionImageListRenderEntry render_image_list_40a1c2;
+  WindowTransitionCreateCompatibleDcEntry create_compatible_dc;
+  WindowTransitionObjectFieldEntry object_field_472840;
+  WindowTransitionSelectObjectEntry select_object;
+  WindowTransitionBitBltEntry bit_blt;
+  WindowTransitionDeleteDeviceContextEntry delete_compatible_dc;
+  WindowTransitionBeginPaintEntry begin_paint;
+  WindowTransitionEndPaintEntry end_paint;
+  WindowTransitionDispatchEntry dispatch_window_message;
 };
 
 WindowTransitionDependencies& window_transition_dependencies() noexcept;
@@ -136,6 +169,17 @@ void set_window_image_4633cf(
 void move_window_image_46341d(
     void* object, void*, std::uint32_t image_list,
     std::uint32_t image) noexcept;
+
+// Native function 0x0046337D's sibling drawing selector 0x00463183. Draw the
+// attached surface directly for selector zero, or perform the native
+// compatible-DC blend sequence for every nonzero selector.
+void render_window_image_463183(void* object, std::int32_t mode) noexcept;
+
+// Native function 0x004632B1. Handle paint message 0x0F through the attached
+// surface, otherwise forward all three arguments to virtual method +0x04.
+std::uint32_t handle_window_message_4632b1(
+    void* object, std::int32_t message, void* device_context,
+    std::uint32_t parameter) noexcept;
 
 // Native function 0x00475EFA. Invoke three 0x00462D7C releases followed by
 // two 0x0046308D releases on fixed subobjects of the supplied window object.
