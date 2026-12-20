@@ -102,6 +102,8 @@ CALL_SPECS = {
     0x0041A028: (True, 1, 4, U32),
     0x0041A058: (True, 1, 4, V),
     0x0041A07F: (True, 1, 4, V),
+    0x0041A0C0: (True, 0, 0, V),
+    0x0041A0F3: (True, 0, 0, V),
     0x0040E1A0: (True, 1, 4, V),
     0x0040DBED: (True, 1, 4, V),
     0x0040DC23: (True, 1, 4, V),
@@ -206,6 +208,7 @@ CALL_SPECS = {
     0x00403600: (True, 0, 0, PTR_OFFSET),
     0x004077D0: (True, 0, 0, U32),
     0x00407D78: (True, 4, 16, V),
+    0x00407DC4: (True, 1, 4, V),
     0x0040D4A7: (True, 4, 16, V),
     0x0040D4F3: (True, 1, 4, V),
     0x0045D2BD: (True, 1, 4, U8),
@@ -689,6 +692,10 @@ CALL_SPECS = {
     0x0043E410: (True, 0, 0, PTR_OFFSET),
     0x00472940: (True, 0, 0, PTR_OFFSET),
     0x00472B40: (True, 0, 0, PTR_OFFSET),
+    0x00472D40: (True, 0, 0, PTR_OFFSET),
+    0x00472D80: (True, 0, 0, PTR_OFFSET),
+    0x0041C3F0: (True, 0, 0, PTR_OFFSET),
+    0x0047B3C0: (True, 0, 0, PTR_OFFSET),
     0x00472B60: (True, 1, 4, V),
     0x00403380: (False, 4, 0, V),
     0x00481600: (False, 0, 0, V),
@@ -704,6 +711,7 @@ CALL_SPECS = {
     0x0046CFC3: (False, 3, 0, U32),
     0x004031E8: (True, 1, 0, U32),
     0x00472ED0: (True, 0, 0, PTR_OFFSET),
+    0x00472E90: (True, 0, 0, PTR_OFFSET),
     0x00473030: (True, 0, 0, PTR_OFFSET),
     0x00473060: (True, 0, 0, PTR_OFFSET),
     0x00475600: (True, 0, 0, PTR_OFFSET),
@@ -1821,7 +1829,10 @@ function snapshot(vector, invokeFunction = true) {
       vector.address === 0x473030 || vector.address === 0x473060 ||
       vector.address === 0x475600 || vector.address === 0x475810 ||
       vector.address === 0x475750 || vector.address === 0x475770 ||
-      vector.address === 0x40E0B0) {
+      vector.address === 0x40E0B0 ||
+      vector.address === 0x41C3F0 || vector.address === 0x472D40 ||
+      vector.address === 0x472D80 || vector.address === 0x472E90 ||
+      vector.address === 0x47B3C0) {
     memory += hex8(moduleBase.add(0x4B68C8 - 0x400000).readU32());
   }
   return hex8(vector.address) + '\t' + spec[3] + '\t' +

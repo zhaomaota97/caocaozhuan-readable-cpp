@@ -328,6 +328,64 @@ void* __fastcall initialize_layout_47b2b0(void* object, void*) noexcept {
   return object;
 }
 
+void __fastcall set_low_four_bits_41a0c0(void* object, void*) noexcept {
+  for (std::uint32_t bit = 0; bit < 4U; ++bit) {
+    set_object_bit_41a07f(object, bit);
+  }
+}
+
+void __fastcall clear_low_four_bits_41a0f3(void* object, void*) noexcept {
+  for (std::uint32_t bit = 0; bit < 4U; ++bit) {
+    clear_object_bit_41a058(object, bit);
+  }
+}
+
+void* __fastcall initialize_text_layout_472d40(void* object, void*) noexcept {
+  (void)initialize_text_layout_object_40e250(object);
+  store_u32_field(object, 0x00U, 0x00487140U);
+  store_u32_field(object, 0x2cU, 0x01000015U);
+  store_u32_field(object, 0x34U, 0U);
+  return object;
+}
+
+void* __fastcall initialize_text_layout_472d80(void* object, void*) noexcept {
+  (void)initialize_text_layout_object_40e250(object);
+  store_u32_field(object, 0x00U, 0x00487198U);
+  store_u32_field(object, 0x2cU, 0x01000015U);
+  store_u32_field(object, 0x34U, 0U);
+  return object;
+}
+
+void* __fastcall initialize_native_object_47b3c0(void* object, void*) noexcept {
+  (void)initialize_native_object_462765(object);
+  store_u32_field(object, 0x00U, 0x004876f0U);
+  store_u32_field(object, 0x0cU, 0U);
+  store_u32_field(object, 0x10U, 0U);
+  return object;
+}
+
+void* __fastcall initialize_composite_472e90(void* object, void*) noexcept {
+  (void)initialize_vtable_40e3a0(object);
+  (void)initialize_text_composite_472ed0(
+      static_cast<std::uint8_t*>(object) + 0x0cU);
+  store_u32_field(object, 0x38U, 0U);
+  store_u32_field(object, 0x00U, 0x00487220U);
+  return object;
+}
+
+void* __fastcall initialize_native_layout_41c3f0(void* object, void*) noexcept {
+  (void)initialize_native_layout_object_463bad(object);
+  store_u32_field(object, 0x00U, 0x00486668U);
+  store_u32_field(object, 0x2cU, load_u32_field(object, 0x28U));
+  store_u32_field(object, 0x34U, load_u32_field(object, 0x30U));
+  return object;
+}
+
+void __fastcall store_indexed_ffffff_407dc4(
+    void* object, void*, std::uint8_t index) noexcept {
+  store_indexed_triplet_407d78(object, index, 0xffU, 0xffU, 0xffU);
+}
+
 void __fastcall store_nested_u32_472a10(
     void* object, void*, std::uint32_t value) noexcept {
   store_u32_472a30(static_cast<std::uint8_t*>(object) + 0x24U, value);

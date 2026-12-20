@@ -1275,3 +1275,11 @@ address	state	source	behaviour
 0x0042FA40	differential-verified	src/native/trivial_calls.cpp	Initialize the embedded rectangle with seven zero arguments
 0x00451A07	differential-verified	src/native/trivial_calls.cpp	Invoke the identity constructor at offsets 0x44, 0x46, 0x54 and 0x1B86 and return the object
 0x0047B2B0	differential-verified	src/native/trivial_calls.cpp	Run the layout constructor and install vtable 0x00487678
+0x0041A0C0	differential-verified	src/native/trivial_calls.cpp	Set object byte 0x10 bits 0 through 3 in ascending order through 0x0041A07F
+0x0041A0F3	differential-verified	src/native/trivial_calls.cpp	Clear object byte 0x10 bits 0 through 3 in ascending order through 0x0041A058
+0x00472D40	differential-verified	src/native/trivial_calls.cpp	Initialize text-layout state, install vtable 0x00487140 and write fixed fields 0x2C and 0x34
+0x00472D80	differential-verified	src/native/trivial_calls.cpp	Initialize text-layout state, install vtable 0x00487198 and write fixed fields 0x2C and 0x34
+0x0047B3C0	differential-verified	src/native/trivial_calls.cpp	Initialize native object state, install vtable 0x004876F0 and clear fields 0x0C and 0x10
+0x00472E90	differential-verified	src/native/trivial_calls.cpp	Initialize root and +0x0C composite, clear field 0x38 and install vtable 0x00487220
+0x0041C3F0	differential-verified	src/native/trivial_calls.cpp	Initialize native layout state, install vtable 0x00486668 and copy fields 0x28 to 0x2C and 0x30 to 0x34
+0x00407DC4	differential-verified	src/native/trivial_calls.cpp	Store three 0xFF bytes at the indexed destination through 0x00407D78 using the low index byte

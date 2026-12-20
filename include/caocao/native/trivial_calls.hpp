@@ -155,6 +155,37 @@ void* __fastcall identity_nested_objects_451a07(void* object, void*) noexcept;
 // 0x00487678 at the object root.
 void* __fastcall initialize_layout_47b2b0(void* object, void*) noexcept;
 
+// Native function 0x0041A0C0. Set bits 0 through 3 at object byte 0x10.
+void __fastcall set_low_four_bits_41a0c0(void* object, void*) noexcept;
+
+// Native function 0x0041A0F3. Clear bits 0 through 3 at object byte 0x10.
+void __fastcall clear_low_four_bits_41a0f3(void* object, void*) noexcept;
+
+// Native function 0x00472D40. Construct text-layout state and apply the
+// 0x00487140 vtable plus two fixed fields.
+void* __fastcall initialize_text_layout_472d40(void* object, void*) noexcept;
+
+// Native function 0x00472D80. Construct text-layout state and apply the
+// 0x00487198 vtable plus two fixed fields.
+void* __fastcall initialize_text_layout_472d80(void* object, void*) noexcept;
+
+// Native function 0x0047B3C0. Construct the native base object, install vtable
+// 0x004876F0 and clear fields 0x0C and 0x10.
+void* __fastcall initialize_native_object_47b3c0(void* object, void*) noexcept;
+
+// Native function 0x00472E90. Construct the root and +0x0C text composite,
+// clear field 0x38 and install vtable 0x00487220.
+void* __fastcall initialize_composite_472e90(void* object, void*) noexcept;
+
+// Native function 0x0041C3F0. Construct native layout state, install vtable
+// 0x00486668 and copy two layout words to their secondary fields.
+void* __fastcall initialize_native_layout_41c3f0(void* object, void*) noexcept;
+
+// Native function 0x00407DC4. Store three 0xFF bytes at the selected
+// three-byte record.
+void __fastcall store_indexed_ffffff_407dc4(
+    void* object, void*, std::uint8_t index) noexcept;
+
 // Native function 0x00472A10. Forward the nested object at receiver + 0x24 to
 // the verified one-word setter 0x00472A30, then clean the single stack argument.
 void __fastcall store_nested_u32_472a10(

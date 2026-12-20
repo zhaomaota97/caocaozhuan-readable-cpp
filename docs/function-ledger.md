@@ -1507,3 +1507,20 @@ discards the index-zero adjacent-byte result. `0x0042FA20` preserves the
 constructor and writes vtable `0x00487678`. The rebuilt common suite passes
 all 2,318 native/C++ snapshots with output SHA-256
 `bbd9c2b4de05fcb6b09a39cc6083ef6131b21adc7cbf56b2aeaee9044e146ecd`.
+
+The text-layout wrapper batch verifies eight additional functions with ten
+dedicated native snapshots in the common trivial-call suite. `0x0041A0C0`
+sets bits zero through three of object byte `0x10` in ascending order through
+`0x0041A07F`; `0x0041A0F3` clears the same four bits in ascending order through
+`0x0041A058`. `0x00472D40` and `0x00472D80` both initialize the verified
+text-layout state at `0x0040E250`, then install vtables `0x00487140` and
+`0x00487198` respectively with fixed fields `+0x2C=0x01000015` and `+0x34=0`.
+`0x0047B3C0` initializes the native base at `0x00462765`, installs vtable
+`0x004876F0`, and clears fields `+0x0C` and `+0x10`. `0x00472E90` constructs
+the root and `+0x0C` text composite, clears `+0x38`, and installs vtable
+`0x00487220`. `0x0041C3F0` initializes native layout state at `0x00463BAD`,
+installs vtable `0x00486668`, and copies `+0x28` to `+0x2C` and `+0x30` to
+`+0x34`. `0x00407DC4` forwards the low byte of its index plus three `0xFF`
+colours to the verified indexed-triplet store. The rebuilt common suite passes
+all 2,328 native/C++ snapshots with output SHA-256
+`13f5d002a252dbab3389adf6c9f752ac45518a3759d7600d1e72be4f64d0e1b2`.
