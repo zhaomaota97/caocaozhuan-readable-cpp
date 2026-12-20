@@ -158,6 +158,7 @@ add_library(caocao_core
   src/native/scene_lifecycle_reset.cpp
   src/native/scene_thread_start.cpp
   src/native/atl_destructor_wrappers.cpp
+  src/native/action_window_constructors.cpp
   src/native/startup_object_destruction.cpp
   src/native/scene_lifecycle_members.cpp
   src/native/window_control_helpers.cpp
@@ -1515,6 +1516,18 @@ if(BUILD_TESTING)
   add_executable(atl_destructor_wrappers_probe
     tests/support/atl_destructor_wrappers_probe.cpp)
   target_link_libraries(atl_destructor_wrappers_probe PRIVATE caocao_core)
+
+  add_executable(action_window_constructors_test
+    tests/action_window_constructors_test.cpp)
+  target_link_libraries(action_window_constructors_test PRIVATE caocao_core)
+  target_compile_definitions(action_window_constructors_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_window_constructors
+    COMMAND action_window_constructors_test)
+
+  add_executable(action_window_constructors_probe
+    tests/support/action_window_constructors_probe.cpp)
+  target_link_libraries(action_window_constructors_probe PRIVATE caocao_core)
 
   add_executable(startup_object_destruction_test
     tests/startup_object_destruction_test.cpp)

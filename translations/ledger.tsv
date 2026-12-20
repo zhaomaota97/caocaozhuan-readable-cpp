@@ -1710,3 +1710,5 @@ address	state	source	behaviour
 0x00472EF0	differential-verified	src/native/atl_destructor_wrappers.cpp	Forward the receiver unchanged to the native lambda destructor at 0x00472F10
 0x00472F10	differential-verified	src/native/atl_destructor_wrappers.cpp	Call 0x0040DF90 with the receiver plus 0xC and ignore its return value
 0x00475880	differential-verified	src/native/atl_destructor_wrappers.cpp	Call 0x0040E1F0 with the receiver plus 0x20 to destroy the ATL window-module subobject
+0x00473080	differential-verified	src/native/action_window_constructors.cpp	Query the control with message 0x1004, pass its low-byte result and the caller action-record pointer through the native nine-dword message 0x1007 request, and discard the insertion result
+0x00475850	differential-verified	src/native/action_window_constructors.cpp	Initialize the base vtable object, construct the nested window-image object at +0x20, install vtable 0x004875E0 and return the receiver

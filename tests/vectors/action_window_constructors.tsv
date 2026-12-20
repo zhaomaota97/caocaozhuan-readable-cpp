@@ -1,0 +1,7 @@
+case	operation	seed	result	action_record
+dispatch-zero	0x00473080	00	0x0000002a	0x004c1234
+dispatch-pattern	0x00473080	pattern	0x00000000	0x004c5678
+dispatch-max	0x00473080	00	0xffffffff	0x7fffffff
+window-module-zero	0x00475850	00	0x00000000	0x00000000
+window-module-pattern	0x00475850	pattern	0x00000000	0x00000000
+window-module-ff	0x00475850	ff	0xffffffff	0xffffffff

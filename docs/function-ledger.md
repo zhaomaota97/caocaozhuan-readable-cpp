@@ -663,6 +663,8 @@
 | `0x00472EF0` | Forward the receiver unchanged to the native lambda destructor at `0x00472F10` | `destroy_lambda_472ef0` | `differential-verified` |
 | `0x00472F10` | Call `0x0040DF90` with the receiver plus `0xC` and ignore its return value | `destroy_lambda_members_472f10` | `differential-verified` |
 | `0x00475880` | Call `0x0040E1F0` with the receiver plus `0x20` to destroy the ATL window-module subobject | `destroy_atl_window_module_475880` | `differential-verified` |
+| `0x00473080` | Query the control with message `0x1004`, pass its low-byte result and the caller's action-record pointer through the native nine-dword message `0x1007` request, and discard the insertion result | `dispatch_window_action_473080` | `differential-verified` |
+| `0x00475850` | Initialize the base vtable object, construct the nested window-image object at `+0x20`, install vtable `0x004875E0` and return the receiver | `initialize_window_module_475850` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,
