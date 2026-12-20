@@ -2,6 +2,9 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00470B00` | Recompute packed-width columns and packed-height pages, retain the proportional scroll position, reposition all fifty item slots while updates are locked, and publish the native scroll-info record | `layout_scroll_items_470b00` | `differential-verified` |
+| `0x00470C62` | Clamp a requested scroll position, build the native scroll/client rectangles, call `ScrollWindowEx`, invalidate the end-boundary rows and update the scroll bar | `scroll_items_to_470c62` | `differential-verified` |
+| `0x00470DF3` | Translate native scroll actions zero through seven, including signed low-16-bit action five, then dispatch to `0x00470C62` | `dispatch_scroll_action_470df3` | `differential-verified` |
 | `0x004703F5` | Store the signed origin at receiver `0x18`/`0x1C`, then call `SetWindowPos` with no insert-after handle, zero size and flags `5` | `move_item_4703f5` | `differential-verified` |
 | `0x00470431` | Return zero dimensions for an invalid window; otherwise wrap-subtract the signed window rectangle edges, write width and height to the caller buffer and return that buffer | `measure_item_470431` | `differential-verified` |
 | `0x00470664` | Query resource `receiver[0x10] + 3` with wrapping arithmetic and return only the zero-extended low byte of the native result | `item_visible_470664` | `differential-verified` |
