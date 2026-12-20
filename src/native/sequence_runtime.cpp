@@ -1,6 +1,8 @@
 #include <caocao/native/sequence_runtime.hpp>
 
+#include <caocao/native/action_search.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/trivial_calls.hpp>
@@ -364,6 +366,59 @@ std::uint32_t __cdecl compare_sequence_dword_411652(
                : 0U;
   }
   return left == right ? 1U : 0U;
+}
+
+std::uint32_t __cdecl compare_sequence_unit_attribute_4112e9(
+    void* const packed_command) noexcept {
+  auto index = static_cast<std::uint16_t>(
+      select_packed_value_4183f7(packed_command, nullptr, 2U));
+  if (index == 0x8000U) return 5U;
+
+  const auto attribute = static_cast<std::uint16_t>(
+      select_packed_value_4183f7(packed_command, nullptr, 0x23U));
+  if (attribute == 0x8000U) return 5U;
+
+  const auto right = select_packed_value_4183f7(
+      packed_command, nullptr, 4U);
+  if (right == 0x80000000U) return 5U;
+
+  const auto comparison = static_cast<std::uint16_t>(
+      select_packed_value_4183f7(packed_command, nullptr, 0x24U));
+  if (comparison == 0x8000U) return 5U;
+
+  if (global_byte_4ac63c_equals_3_40b922() && index >= 0x400U &&
+      index <= 0x402U) {
+    std::size_t global_size = 0;
+    auto* const identity_holder = differential_global_object_4b5df0(
+        global_size);
+    if (identity_holder != nullptr && global_size >= sizeof(std::uint32_t)) {
+      index = static_cast<std::uint16_t>(
+          validate_configured_unit_identity_45602b(
+              identity_holder, nullptr));
+    }
+  }
+
+  if (index == 0xffffU || index > 0x200U) return 0U;
+
+  std::uint32_t value = 0;
+  if (attribute <= 6U) {
+    auto* const record = differential_action_record_4a1b68(index);
+    if (record == nullptr) return 0U;
+    value = selector_byte_or_word_406d87(record, attribute);
+  } else {
+    auto* const action = differential_action_record_4a1b68(index);
+    if (action == nullptr) return 0U;
+    const auto unit = find_unit_by_record_identity_477adc(
+        reinterpret_cast<const std::uint16_t*>(action), nullptr);
+    if (unit == 0xffU) return 0U;
+    const auto* const record = differential_unit_record_4b2c50(unit);
+    if (record == nullptr) return 0U;
+    value = field_u32_472c90(record);
+  }
+
+  if (comparison == 0U) return value >= right ? 1U : 0U;
+  if (comparison == 1U) return value < right ? 1U : 0U;
+  return value == right ? 1U : 0U;
 }
 
 }  // namespace caocao::native

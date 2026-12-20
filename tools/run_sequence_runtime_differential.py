@@ -206,6 +206,51 @@ function runVector() {
     record.add(0x48).writeU16(vector.mode & 0xFFFF);
     returned = invokeCdecl1(
         object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else if (vector.address === 0x4112E9) {
+    moduleBase.add(0xA1B68).writeByteArray(new Uint8Array(0x203 * 0x48));
+    moduleBase.add(0xB2C50).writeByteArray(new Uint8Array(0x73 * 0x24));
+    moduleBase.add(0xB5DF0).writeByteArray(new Uint8Array(8));
+    moduleBase.add(0xAC63C).writeU8(vector.ddePresent & 0xFF);
+
+    let attributeIndex = vector.setup === 3 ? 0xFFFF : 0;
+    if (vector.setup === 1 || vector.setup === 2) attributeIndex = 4;
+    if (vector.setup === 8 || vector.setup === 9) attributeIndex = 0x400;
+    record.add(0x40).writeU16(vector.setup === 4 ? 3 : 2);
+    record.add(0x42).writeU16(attributeIndex);
+    record.add(0x44).writeU16(vector.setup === 5 ? 0x22 : 0x23);
+    record.add(0x46).writeU16(vector.firstResult);
+    record.add(0x48).writeU16(vector.setup === 6 ? 5 : 4);
+    record.add(0x4A).writeU32(vector.version);
+    record.add(0x4E).writeU16(vector.setup === 7 ? 0x25 : 0x24);
+    record.add(0x50).writeU16(vector.mode & 0xFFFF);
+
+    if (vector.setup <= 1) {
+      const action = moduleBase.add(0xA1B68 + attributeIndex * 0x48);
+      const actual = vector.firstResult === 6 ? 7 :
+          vector.firstResult === 5 ? 10 : 5;
+      if (vector.firstResult <= 4)
+        action.add(0x15 + vector.firstResult).writeU8(actual);
+      else if (vector.firstResult === 5) action.add(0x1C).writeU32(actual);
+      else if (vector.firstResult === 6) action.add(0x20).writeU8(actual);
+      else action.add(0).writeU32(vector.secondResult);
+    }
+    if (vector.setup === 1) {
+      const unit = moduleBase.add(0xB2C50);
+      unit.add(0x0C).writeU8(2);
+      unit.add(0x00).writeU32(vector.secondResult);
+      unit.add(0x10).writeU32(20);
+    }
+    if (vector.setup === 8 || vector.setup === 9) {
+      moduleBase.add(0xB5DF0).writeU32(vector.setup === 8 ? 5 : 6);
+      moduleBase.add(0xA1B68 + 5 * 0x48).add(0x1C).writeU32(10);
+      const unit = moduleBase.add(0xB2C50 + 5 * 0x24);
+      unit.add(0x0C).writeU8(2);
+      unit.add(0x00).writeU32(5);
+      unit.add(0x10).writeU32(1);
+    }
+    object.add(0x0C).writeU32(recordBase + 0x40);
+    returned = invokeCdecl1(
+        object.toUInt32(), moduleBase.add(vector.address - 0x400000)) >>> 0;
   } else {
     const table = Memory.alloc(0x14);
     table.writeByteArray(new Uint8Array(0x14));
@@ -417,7 +462,7 @@ def main():
         'outputSha256': output_digest,
         'functions': [
             '0x004100A1', '0x00410273', '0x004105A8', '0x0041084E',
-            '0x00411652'
+            '0x004112E9', '0x00411652'
         ],
     }
     if args.output:

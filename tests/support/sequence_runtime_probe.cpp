@@ -1,4 +1,5 @@
 #include <caocao/native/sequence_runtime.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -274,6 +275,72 @@ void setup_compare_vector(const Vector& vector,
       static_cast<std::uint8_t>(vector.first_result);
 }
 
+void clear_attribute_records() {
+  for (std::uint32_t index = 0; index <= 0x202U; ++index) {
+    auto* const action =
+        caocao::native::differential_action_record_4a1b68(index);
+    if (action != nullptr) std::memset(action, 0, 0x48);
+  }
+  caocao::native::seed_differential_unit_records_4b2c50(0);
+  std::size_t identity_size = 0;
+  auto* const identity = caocao::native::differential_global_object_4b5df0(
+      identity_size);
+  std::memset(identity, 0, identity_size);
+}
+
+void setup_attribute_vector(const Vector& vector,
+                            std::array<std::uint8_t, 0x100>& object,
+                            std::array<std::uint8_t, 0x400>& storage) {
+  clear_attribute_records();
+  fake.record_base = address(storage.data());
+  fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
+  store_u32(object.data(), 0x0c, address(storage.data() + 0x40));
+
+  auto index = static_cast<std::uint16_t>(vector.setup == 3 ? 0xffffU : 0U);
+  if (vector.setup == 1 || vector.setup == 2) index = 4;
+  if (vector.setup == 8 || vector.setup == 9) index = 0x400;
+  const auto attribute = static_cast<std::uint16_t>(vector.first_result);
+  store_u16(storage.data(), 0x40, vector.setup == 4 ? 3U : 2U);
+  store_u16(storage.data(), 0x42, index);
+  store_u16(storage.data(), 0x44, vector.setup == 5 ? 0x22U : 0x23U);
+  store_u16(storage.data(), 0x46, attribute);
+  store_u16(storage.data(), 0x48, vector.setup == 6 ? 5U : 4U);
+  store_u32(storage.data(), 0x4a, vector.version);
+  store_u16(storage.data(), 0x4e, vector.setup == 7 ? 0x25U : 0x24U);
+  store_u16(storage.data(), 0x50, static_cast<std::uint16_t>(vector.mode));
+  caocao::native::set_differential_global_value(
+      0x004ac63cU, vector.dde_present);
+
+  if (vector.setup <= 1) {
+    auto* const action = caocao::native::differential_action_record_4a1b68(
+        index);
+    const auto actual = attribute == 6U ? 7U : attribute == 5U ? 10U : 5U;
+    if (attribute <= 4U) action[0x15 + attribute] =
+        static_cast<std::uint8_t>(actual);
+    else if (attribute == 5U) store_u32(action, 0x1c, actual);
+    else if (attribute == 6U) action[0x20] = static_cast<std::uint8_t>(actual);
+    else store_u32(action, 0, vector.second_result);
+  }
+  if (vector.setup == 1) {
+    auto* const unit = caocao::native::differential_unit_record_4b2c50(0U);
+    unit[0x0c] = 2;
+    store_u32(unit, 0x00, vector.second_result);
+    store_u32(unit, 0x10, 20);
+  }
+  if (vector.setup == 8 || vector.setup == 9) {
+    std::size_t identity_size = 0;
+    auto* const identity =
+        caocao::native::differential_global_object_4b5df0(identity_size);
+    store_u32(identity, 0x00, vector.setup == 8 ? 5U : 6U);
+    auto* const action = caocao::native::differential_action_record_4a1b68(5U);
+    store_u32(action, 0x1c, 10);
+    auto* const unit = caocao::native::differential_unit_record_4b2c50(5U);
+    unit[0x0c] = 2;
+    store_u32(unit, 0x00, 5);
+    store_u32(unit, 0x10, 1);
+  }
+}
+
 std::string snapshot(const Vector& vector) {
   fake = FakeRuntime{};
   std::array<std::uint8_t, 0x100> object{};
@@ -299,6 +366,10 @@ std::string snapshot(const Vector& vector) {
     returned = caocao::native::read_sequence_state_41084e(
         object.data(), nullptr, vector.mode,
         static_cast<std::int32_t>(vector.version));
+  } else if (vector.address == 0x004112E9U) {
+    setup_attribute_vector(vector, object, storage);
+    returned = caocao::native::compare_sequence_unit_attribute_4112e9(
+        object.data());
   } else {
     setup_compare_vector(vector, object, storage);
     returned = caocao::native::compare_sequence_dword_411652(object.data());

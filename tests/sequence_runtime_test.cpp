@@ -1,4 +1,5 @@
 #include <caocao/native/sequence_runtime.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -98,6 +99,34 @@ void write_magic(std::array<std::uint8_t, 0x100>& record,
   record[3] = 0;
   record[4] = version;
   record[5] = mode;
+}
+
+void prepare_attribute_command(std::uint8_t* command, std::uint16_t index,
+                               std::uint16_t attribute,
+                               std::uint32_t right,
+                               std::uint16_t comparison) {
+  store_u16(command, 0x00, 2);
+  store_u16(command, 0x02, index);
+  store_u16(command, 0x04, 0x23);
+  store_u16(command, 0x06, attribute);
+  store_u16(command, 0x08, 4);
+  store_u32(command, 0x0a, right);
+  store_u16(command, 0x0e, 0x24);
+  store_u16(command, 0x10, comparison);
+}
+
+void clear_attribute_records() {
+  for (std::uint32_t index = 0; index <= 0x202U; ++index) {
+    auto* const action =
+        caocao::native::differential_action_record_4a1b68(index);
+    if (action != nullptr) std::memset(action, 0, 0x48);
+  }
+  caocao::native::seed_differential_unit_records_4b2c50(0);
+  caocao::native::set_differential_global_value(0x004ac63cU, 3);
+  std::size_t identity_size = 0;
+  auto* const identity = caocao::native::differential_global_object_4b5df0(
+      identity_size);
+  std::memset(identity, 0, identity_size);
 }
 
 }  // namespace
@@ -302,6 +331,91 @@ int main() {
               object.data()) == 5U,
           36);
     check(load_u32(object.data(), 0x0c) == address(command.data() + 2), 37);
+  }
+  {
+    reset_fake();
+    clear_attribute_records();
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x20> command{};
+    prepare_attribute_command(command.data(), 0, 5, 10, 0);
+    store_u32(caocao::native::differential_action_record_4a1b68(0U), 0x1c,
+              10);
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+              object.data()) == 1U,
+          38);
+    check(load_u32(object.data(), 0x0c) == address(command.data() + 0x12), 39);
+  }
+  {
+    reset_fake();
+    clear_attribute_records();
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x20> command{};
+    prepare_attribute_command(command.data(), 0, 5, 11, 0);
+    store_u32(caocao::native::differential_action_record_4a1b68(0U), 0x1c,
+              10);
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+              object.data()) == 0U,
+          40);
+  }
+  {
+    reset_fake();
+    clear_attribute_records();
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x20> command{};
+    prepare_attribute_command(command.data(), 0, 6, 8, 1);
+    caocao::native::differential_action_record_4a1b68(0U)[0x20] = 7;
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+              object.data()) == 1U,
+          41);
+  }
+  {
+    reset_fake();
+    clear_attribute_records();
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x20> command{};
+    prepare_attribute_command(command.data(), 4, 7, 20, 0);
+    auto* const action = caocao::native::differential_action_record_4a1b68(4U);
+    store_u32(action, 0x00, 0x735);
+    auto* const unit = caocao::native::differential_unit_record_4b2c50(0U);
+    unit[0x0c] = 2;
+    store_u32(unit, 0x00, 0x735);
+    store_u32(unit, 0x10, 20);
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+              object.data()) == 1U,
+          42);
+  }
+  {
+    reset_fake();
+    clear_attribute_records();
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x20> command{};
+    prepare_attribute_command(command.data(), 4, 7, 20, 1);
+    caocao::native::differential_action_record_4a1b68(4U)[0] = 0x35;
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+              object.data()) == 0U,
+          43);
+  }
+  {
+    reset_fake();
+    clear_attribute_records();
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x20> command{};
+    prepare_attribute_command(command.data(), 0xffff, 0, 0, 0);
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+              object.data()) == 0U,
+          44);
+    prepare_attribute_command(command.data(), 0, 5, 0, 0);
+    command.at(0x00) = 3;
+    store_u32(object.data(), 0x0c, address(command.data()));
+    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+              object.data()) == 5U,
+          45);
   }
   caocao::native::reset_sequence_runtime_dependencies();
   return 0;

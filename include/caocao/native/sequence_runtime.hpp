@@ -48,6 +48,11 @@ std::uint32_t __fastcall read_sequence_state_41084e(
 std::uint32_t __cdecl compare_sequence_dword_411652(
     void* packed_command) noexcept;
 
+// Native function 0x004112E9. Resolve a unit or action index and compare one
+// selected action attribute against the requested dword with unsigned modes.
+std::uint32_t __cdecl compare_sequence_unit_attribute_4112e9(
+    void* packed_command) noexcept;
+
 // The original process keeps its DDE conversation in global 0x00492F88.
 void set_sequence_dde_conversation(void* conversation) noexcept;
 void* sequence_dde_conversation() noexcept;
