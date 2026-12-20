@@ -54,6 +54,7 @@ add_library(caocao_core
   src/native/action_summary_panel.cpp
   src/native/action_search.cpp
   src/native/action_status_text.cpp
+  src/native/action_row_render.cpp
   src/native/action_text_render.cpp
   src/native/action_stats.cpp
   src/native/exact_helpers.cpp
@@ -290,9 +291,17 @@ if(BUILD_TESTING)
   target_link_libraries(action_text_render_test PRIVATE caocao_core)
   add_test(NAME action_text_render COMMAND action_text_render_test)
 
+  add_executable(action_row_render_test tests/action_row_render_test.cpp)
+  target_link_libraries(action_row_render_test PRIVATE caocao_core)
+  add_test(NAME action_row_render COMMAND action_row_render_test)
+
   add_executable(native_action_text_render_probe
     tests/support/native_action_text_render_probe.cpp)
   target_link_libraries(native_action_text_render_probe PRIVATE caocao_core)
+
+  add_executable(native_action_row_render_probe
+    tests/support/native_action_row_render_probe.cpp)
+  target_link_libraries(native_action_row_render_probe PRIVATE caocao_core)
 
   add_executable(character_glyph_probe
     tests/support/character_glyph_probe.cpp)

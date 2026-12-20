@@ -400,6 +400,23 @@ std::uint32_t dispatch_vtable_14_u32_4640cd(
 #endif
 }
 
+void dispatch_vtable_18_pointer(void* object, void* argument) noexcept {
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + 0x18U),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  call_thiscall_u32_raw(
+      reinterpret_cast<void*>(method_address), object,
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(argument)));
+#else
+  const auto method = reinterpret_cast<void (*)(void*, void*)>(method_address);
+  method(object, argument);
+#endif
+}
+
 std::uint32_t dispatch_vtable_20_u32(
     void* object, std::uint32_t argument) noexcept {
   const auto table_address = *static_cast<const std::uintptr_t*>(object);

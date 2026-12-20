@@ -2438,3 +2438,23 @@ python tools\run_native_action_text_render_differential.py `
 
 The suite passes all twelve snapshots with output SHA-256
 `8f158c05800c23b67980092ac599176652cb6030e9d25853a0f5725d8b4f4a8e`.
+
+The action-row-render suite verifies `0x0047A64F`. Native execution calls the
+shipped row renderer with the original action-record, unit, class-table and
+drawing boundaries, replacing only the already isolated dependencies. Six
+snapshots cover all eleven columns, selected and unselected status colors,
+missing-unit fallbacks, `Exp == 0xFF`, class identity cutoffs, signed row
+coordinates that wrap, and DC text-color restoration. Each snapshot compares
+the complete generated text sequence, style flags, colors, rectangles,
+lookup order and restored state. Run it with:
+
+```powershell
+python tools\run_native_action_row_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\native_action_row_render_probe.exe `
+  --output verification\native-action-row-render.json
+```
+
+The suite passes all six snapshots with output SHA-256
+`0622bb9f43ec8b22056cc548722a90516c83267dcb6133f6c43be948ea30a66d`.

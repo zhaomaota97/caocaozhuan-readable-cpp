@@ -124,6 +124,14 @@ The differential harness now restores a temporary five-byte hook before reusing
 the same native entry point, preventing an earlier action-availability probe
 from contaminating later action-command snapshots.
 
+The action-row renderer `0x0047A64F` is now differential-verified against the
+shipped implementation. It generates all eleven configured native columns,
+preserves the special missing-unit and `Exp == 0xFF` branches, applies the
+record/class/status colors and advances each row rectangle before invoking the
+verified shadowed-text path. Six snapshots compare the full text, style, color,
+rectangle and restoration trace with output SHA-256
+`0622bb9f43ec8b22056cc548722a90516c83267dcb6133f6c43be948ea30a66d`.
+
 The action-area batch verifies `0x0045ADE5`. It traverses a byte-coordinate
 rectangle with X varying fastest, asks the verified occupant lookup for each
 cell, skips `0xFF`, and requires configured unit type two. Action state comes

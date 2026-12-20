@@ -96,6 +96,14 @@ __declspec(naked) void record_vtable_10() {
   }
 }
 
+__declspec(naked) void record_vtable_18() {
+  __asm {
+    mov eax, dword ptr [esp + 4]
+    mov dword ptr [ecx + 0x44], eax
+    ret 4
+  }
+}
+
 __declspec(naked) void record_decrement_callback() {
   __asm {
     inc dword ptr [decrement_callback_count]
@@ -174,6 +182,13 @@ void record_vtable_04_args3(
 void record_vtable_10(void* object) noexcept {
   constexpr std::uint32_t value = 0x11223344U;
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x3c, &value,
+              sizeof(value));
+}
+
+void record_vtable_18(void* object, void* argument) noexcept {
+  const auto value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(argument));
+  std::memcpy(static_cast<std::uint8_t*>(object) + 0x44, &value,
               sizeof(value));
 }
 
@@ -377,6 +392,13 @@ int main() {
   dispatch_vtable_10_46dbfc(object.data());
   expect_equal(load_u32(object, 0x38), 1U);
   expect_equal(load_u32(object, 0x3c), 0x11223344U);
+
+  const auto method18 = reinterpret_cast<std::uintptr_t>(&record_vtable_18);
+  std::memcpy(vtable.data() + 0x18, &method18, sizeof(method18));
+  void* const argument = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(0xaabbccddU));
+  dispatch_vtable_18_pointer(object.data(), argument);
+  expect_equal(load_u32(object, 0x44), 0xaabbccddU);
 
   const auto forward_special_method = reinterpret_cast<std::uintptr_t>(
       &record_forward_special);
