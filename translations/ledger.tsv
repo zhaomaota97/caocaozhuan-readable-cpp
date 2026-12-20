@@ -1,4 +1,7 @@
 address	state	source	behaviour
+0x0046E377	differential-verified	src/native/draw_state_lifecycle.cpp	Install vtable 0x004865E0, recursively destroy the child at +0x0C through 0x0046E77E, then call the base destructor at 0x0046279F
+0x0046E77E	differential-verified	src/native/draw_state_lifecycle.cpp	Recursively destroy the non-null child at +0x0C, free it through 0x00473110 with flag one, clear +0x0C, disable and unregister this object through 0x0046E749, then clear +0x10
+0x0046E749	differential-verified	src/native/draw_state_lifecycle.cpp	When +0x14 is nonzero, call EnableWindow on the handle at +8 with false and clear +0x14, then unregister the object through 0x004628BE
 0x004744D4	differential-verified	src/native/cd_audio_state.cpp	Call CDAudioStop with the device at holder offset four and parameter zero, clear the remembered track dword at +0x0C and preserve the imported function's full 32-bit result
 0x0047454C	differential-verified	src/native/cd_audio_state.cpp	Read the device at holder offset four, request the four playback-position bytes at +0x1C through +0x1F, return minus one on query failure or the zero-extended minute byte on success
 0x00474AF0	differential-verified	src/native/fixed_dialog.cpp	Forward the three fixed confirmation arguments to 0x00474B0F with the current main game window and preserve the native 32-bit result

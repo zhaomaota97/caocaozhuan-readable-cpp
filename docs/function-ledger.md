@@ -2,6 +2,9 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x0046E377` | Install vtable `0x004865E0`, recursively destroy the child at `+0x0C` through `0x0046E77E`, then call the base destructor at `0x0046279F` | `cleanup_draw_state_46e377` | `differential-verified` |
+| `0x0046E77E` | Recursively destroy the non-null child at `+0x0C`, free it through `0x00473110` with flag one, clear `+0x0C`, run `0x0046E749`, then clear `+0x10` | `destroy_child_draw_state_46e77e` | `differential-verified` |
+| `0x0046E749` | If `+0x14` is nonzero, call `EnableWindow` on the handle at `+8` with false and clear `+0x14`, then unregister through `0x004628BE` | `disable_and_unregister_46e749` | `differential-verified` |
 | `0x004744D4` | Read the CD device at holder `+4`, call `CDAudioStop(device, 0)`, clear the track dword at `+0x0C`, and preserve the imported function's full EAX result despite the void Ghidra signature | `stop_cd_audio_4744d4` | `differential-verified` |
 | `0x0047454C` | Read the CD device at holder `+4`, request playback-position bytes at `+0x1C`, `+0x1D`, `+0x1E` and `+0x1F`, then return `0xFFFFFFFF` on failure or the zero-extended minute byte | `get_cd_audio_playing_pos_47454c` | `differential-verified` |
 | `0x00474AF0` | Read the current main game window, forward the three fixed confirmation fields, and preserve the native 32-bit result consumed by `0x00474BA7` and the title action path | `show_exit_confirmation_474af0` | `differential-verified` |

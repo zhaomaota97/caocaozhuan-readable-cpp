@@ -1,6 +1,8 @@
 #include <caocao/native/small_passthrough_wrappers.hpp>
 
 #include <caocao/native/cd_audio_state.hpp>
+#include <caocao/native/composite_constructors.hpp>
+#include <caocao/native/draw_state_wrappers.hpp>
 #include <caocao/native/micro_wrappers.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -42,15 +44,21 @@ std::uint32_t __fastcall stop_cd_audio_adapter(
   return stop_cd_audio_4744d4(receiver);
 }
 
+std::uint32_t __fastcall destroy_window_image_range_adapter(
+    void* receiver, void*) noexcept {
+  destroy_window_image_range_4726a0(receiver, nullptr);
+  return 0U;
+}
+
 constexpr SmallPassthroughWrapperDependencies kDefaultDependencies = {
     &unavailable_no_arg,
     &unavailable_pointer,
     &unavailable_pointer,
     &unavailable_exit,
-    &unavailable_method,
+    &cleanup_subobject_40e460,
     &unavailable_method,
     &destroy_windows_object_adapter,
-    &unavailable_method,
+    &destroy_window_image_range_adapter,
     &terminate_cd_audio_adapter,
     &stop_cd_audio_adapter,
 };

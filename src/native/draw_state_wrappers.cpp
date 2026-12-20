@@ -1,5 +1,7 @@
 #include <caocao/native/draw_state_wrappers.hpp>
 
+#include <caocao/native/draw_state_lifecycle.hpp>
+
 #include <cstdint>
 
 namespace caocao::native {
@@ -32,7 +34,7 @@ constexpr DrawStateWrapperDependencies kDefaultDependencies = {
     &unavailable_draw4,
     &unavailable_draw5,
     &unavailable_triplet,
-    &unavailable_cleanup,
+    &cleanup_draw_state_46e377,
 };
 
 DrawStateWrapperDependencies dependencies = kDefaultDependencies;

@@ -1,5 +1,7 @@
 #include <caocao/native/scene_object_table_lifecycle.hpp>
 
+#include <caocao/native/startup_heap.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -11,10 +13,13 @@ constexpr std::size_t kEntryCount = 0x28U;
 constexpr std::size_t kSecondTableOffset = 0xa0U;
 constexpr std::size_t kTableBytes = 0x140U;
 
-void __cdecl unavailable_release(void*) noexcept {}
+void __cdecl release_scene_object_adapter(void* object) noexcept {
+  free_heap_block_481020(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object)));
+}
 
 constexpr SceneObjectTableLifecycleDependencies kDefaultDependencies = {
-    &unavailable_release};
+    &release_scene_object_adapter};
 SceneObjectTableLifecycleDependencies dependencies = kDefaultDependencies;
 
 std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {

@@ -72,6 +72,7 @@ add_library(caocao_core
   src/native/action_panel_redraw.cpp
   src/native/direct_sound.cpp
   src/native/cd_audio_state.cpp
+  src/native/draw_state_lifecycle.cpp
   src/native/action_equipment_panel.cpp
   src/native/action_detail_panel.cpp
   src/native/complete_action_layout.cpp
@@ -989,6 +990,18 @@ if(BUILD_TESTING)
   add_executable(cd_audio_state_probe
     tests/support/cd_audio_state_probe.cpp)
   target_link_libraries(cd_audio_state_probe PRIVATE caocao_core)
+
+  add_executable(draw_state_lifecycle_test
+    tests/draw_state_lifecycle_test.cpp)
+  target_link_libraries(draw_state_lifecycle_test PRIVATE caocao_core)
+  target_compile_definitions(draw_state_lifecycle_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME draw_state_lifecycle
+    COMMAND draw_state_lifecycle_test)
+
+  add_executable(draw_state_lifecycle_probe
+    tests/support/draw_state_lifecycle_probe.cpp)
+  target_link_libraries(draw_state_lifecycle_probe PRIVATE caocao_core)
 
   add_executable(startup_resource_helpers_test
     tests/startup_resource_helpers_test.cpp)

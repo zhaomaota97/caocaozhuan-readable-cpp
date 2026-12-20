@@ -3355,3 +3355,21 @@ The default CD-audio wrapper chain is also covered by
 `0x0047443F` and then the real stop/terminate sequence, and that the fixed
 `0x004B69B8` initializer dependency resolves to `0x004743CE` instead of the
 placeholder used by earlier drafts.
+
+The draw-state lifecycle trio `0x0046E377`, `0x0046E77E` and `0x0046E749`
+executes through real recursive child destruction while replacing only
+`0x00473110`, `0x004628BE`, `0x0046279F` and `EnableWindow`. Eleven snapshots
+compare three nested object buffers, zero and two-child chains, active/inactive
+windows, high-bit flags, ordered recursive frees, unregister calls and base
+destruction:
+
+```powershell
+python tools\run_draw_state_lifecycle_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\draw_state_lifecycle_probe.exe `
+  --output verification\draw-state-lifecycle.json
+```
+
+The suite passes all eleven snapshots with output SHA-256
+`69a9e792c886d1aadaca7e51e0b3be1e2476b9b8e1ae8dc99cc4b7a423bfa9ae`.

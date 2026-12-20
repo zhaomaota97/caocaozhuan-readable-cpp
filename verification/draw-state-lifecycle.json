@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "draw-state-lifecycle",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "78830fac5acd8c96beeacead3fd623ce57f19709002780517915e2a395313037",
+  "vectorCount": 11,
+  "outputSha256": "69a9e792c886d1aadaca7e51e0b3be1e2476b9b8e1ae8dc99cc4b7a423bfa9ae",
+  "functions": [
+    "0x0046E377",
+    "0x0046E77E",
+    "0x0046E749"
+  ]
+}

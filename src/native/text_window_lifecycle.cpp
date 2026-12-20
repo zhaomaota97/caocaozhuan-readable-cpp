@@ -1,20 +1,41 @@
 #include <caocao/native/text_window_lifecycle.hpp>
 
+#include <caocao/native/native_object.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/small_passthrough_wrappers.hpp>
+
 #include <cstdint>
 #include <cstring>
 
 namespace caocao::native {
 namespace {
 
-std::uint32_t __fastcall unavailable_method(void*, void*) noexcept {
-  return 0;
+std::uint32_t __fastcall construct_base_adapter(void* receiver, void*) noexcept {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      initialize_text_window_base_40df70(receiver)));
+}
+
+std::uint32_t __fastcall construct_member_adapter(
+    void* receiver, void*) noexcept {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      initialize_window_image_object_463322(receiver)));
+}
+
+std::uint32_t __fastcall destroy_member_adapter(void* receiver, void*) noexcept {
+  destroy_subobject_40e1f0(receiver);
+  return 0U;
+}
+
+std::uint32_t __fastcall destroy_base_adapter(
+    void* receiver, void* edx) noexcept {
+  return destroy_40df90(receiver, edx);
 }
 
 constexpr TextWindowLifecycleDependencies kDefaultDependencies = {
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_method,
+    &construct_base_adapter,
+    &construct_member_adapter,
+    &destroy_member_adapter,
+    &destroy_base_adapter,
 };
 
 TextWindowLifecycleDependencies dependencies = kDefaultDependencies;
