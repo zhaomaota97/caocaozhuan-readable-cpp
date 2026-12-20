@@ -2589,3 +2589,24 @@ python tools\run_native_rich_edit_navigation_differential.py `
 
 The suite passes all twenty-eight snapshots with output SHA-256
 `21a608c06eac3192d5feb071b60b7ebdf7d7ec6e6ea8aff0a44984dd8bef5e05`.
+
+The action-dialog-commands suite verifies `0x00467721`, `0x00467EF5` and
+`0x00466340`. Native execution keeps the shipped negative-index branches,
+action-record lookup, fixed click sound, availability call and `EndDialog`
+calls in place while replacing only those isolated dependency boundaries.
+Seven snapshots cover the negative and successful image draw paths, the
+negative and byte-valued dialog close paths, and the negative, unavailable and
+available identity-close paths. The probes compare draw parameters and widths,
+sound and lookup order, the dialog handle, the complete 32-bit end result and
+the preserved receiver object. Run it with:
+
+```powershell
+python tools\run_action_dialog_commands_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_commands_probe.exe `
+  --output verification\action-dialog-commands.json
+```
+
+The suite passes all seven snapshots with output SHA-256
+`f5177b74389a7a1ef2130e8261fa1a767ac558bc3f873fce2574f9c9c85e866c`.
