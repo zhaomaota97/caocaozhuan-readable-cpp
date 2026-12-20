@@ -819,6 +819,11 @@ the original attempts its literal out-of-image read at `0x004F6CEC` and raises
 an access violation, while the readable implementation retains the same
 `0xFFFFFFFF` refresh-guard semantics without reading unmapped memory.
 
+The action-status-text routine `0x00478A0F` is now differential-verified against
+the original executable. Its twelve snapshots compare the complete GBK output
+for the status-mask order, all five stat labels, neutral values, the disabled
+unit, the `Normal` fallback and the action-complete suffix.
+
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.
 

@@ -1,0 +1,13 @@
+case	unit_index	flags_1e	status_0d	attack	spirit	defense	burst	morale
+disabled	ff	0	0	0	0	0	0	0
+empty	0	0	0	0	0	0	0	0
+confused	0	08	0	0	0	0	0	0
+paralyzed	0	02	0	0	0	0	0	0
+poisoned	0	10	0	0	0	0	0	0
+sealed	0	04	0	0	0	0	0	0
+all-statuses	0	1e	0	0	0	0	0	0
+stats-low	0	0	0	2	2	2	2	2
+stats-high	0	0	0	4	4	4	4	4
+stats-neutral	0	0	0	3	3	3	3	3
+action-complete	0	0	02	0	0	0	0	0
+combined	0	1e	02	2	3	4	2	4

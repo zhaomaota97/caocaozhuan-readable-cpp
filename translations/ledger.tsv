@@ -1100,6 +1100,7 @@ address	state	source	behaviour
 0x00475946	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00475958 through 0x00481100 and preserve its return value
 0x00476E76	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00476E88 through 0x00481100 and preserve its return value
 0x004785F4	differential-verified	src/native/fixed_exit_registrations.cpp	Register the fixed native exit callback 0x00478606 through 0x00481100 and preserve its return value
+0x00478A0F	differential-verified	src/native/action_status_text.cpp	Build the selected unit status line from native GBK status and stat literals, preserving mask order, neutral values, Normal fallback and action-complete suffix
 0x0040B583	differential-verified	src/native/static_lifecycle_sequences.cpp	Clear the fixed palette state at 0x00492E08 and then register its 0x0040B5A1 cleanup callback in the native order
 0x00419570	differential-verified	src/native/static_lifecycle_sequences.cpp	Initialize the fixed zero state at 0x00496F38 and then register its 0x0041958E cleanup callback in the native order
 0x0041EF40	differential-verified	src/native/static_lifecycle_sequences.cpp	Initialize the fixed string state at 0x00497A78 and then register its 0x0041EF5E cleanup callback in the native order

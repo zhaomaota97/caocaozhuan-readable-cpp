@@ -1915,3 +1915,21 @@ python tools\run_action_list_differential.py `
 The suite passes 17 comparable snapshots plus one expected native access fault
 with output SHA-256
 `082e55e812f81d8ce570e7338dc7899e683be8ada5566b75f99aca10db011961`.
+
+The action-status-text suite verifies `0x00478A0F`. It executes the real native
+routine, replaces only the `SetWindowTextA` boundary, and compares the complete
+GBK output byte-for-byte. Twelve vectors cover the disabled `0xFF` unit,
+neutral and non-neutral stats, every status mask in native order, all masks
+combined, low/high/normal stat values, the action-complete bit and a combined
+case. Run it with:
+
+```powershell
+python tools\run_action_status_text_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_status_text_probe.exe `
+  --output verification\native-action-status-text.json
+```
+
+The suite passes all 12 snapshots with output SHA-256
+`25ce7fa582ac08ca21da2580967cbb7304a1b35231347b483ecf3d54dcd10f3c`.

@@ -38,6 +38,7 @@ add_library(caocao_core
   src/native/combat_score.cpp
   src/native/action_priority.cpp
   src/native/action_search.cpp
+  src/native/action_status_text.cpp
   src/native/action_stats.cpp
   src/native/exact_helpers.cpp
   src/native/character_output.cpp
@@ -923,6 +924,14 @@ if(BUILD_TESTING)
 
   add_executable(action_list_probe tests/support/action_list_probe.cpp)
   target_link_libraries(action_list_probe PRIVATE caocao_core)
+
+  add_executable(action_status_text_test tests/action_status_text_test.cpp)
+  target_link_libraries(action_status_text_test PRIVATE caocao_core)
+  add_test(NAME action_status_text COMMAND action_status_text_test)
+
+  add_executable(action_status_text_probe
+    tests/support/action_status_text_probe.cpp)
+  target_link_libraries(action_status_text_probe PRIVATE caocao_core)
 
   add_executable(tile_lookup_probe tests/support/tile_lookup_probe.cpp)
   target_link_libraries(tile_lookup_probe PRIVATE caocao_core)
