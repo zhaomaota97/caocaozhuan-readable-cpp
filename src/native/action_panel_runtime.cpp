@@ -246,6 +246,25 @@ std::uint32_t __stdcall default_set_text_color(
   return ::SetTextColor(static_cast<HDC>(device_context), color);
 }
 
+std::int32_t __stdcall default_show_scroll_bar(
+    void* window, int bar, std::int32_t show) noexcept {
+  return ::ShowScrollBar(static_cast<HWND>(window), bar, show);
+}
+
+std::int32_t __stdcall default_get_window_rect(
+    void* window, void* rectangle) noexcept {
+  return ::GetWindowRect(static_cast<HWND>(window),
+                         static_cast<RECT*>(rectangle));
+}
+
+std::int32_t __stdcall default_set_window_pos(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept {
+  return ::SetWindowPos(static_cast<HWND>(window),
+                        static_cast<HWND>(insert_after), x, y, width, height,
+                        flags);
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -284,6 +303,9 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_end_suppressed_layout,
     &default_draw_action_row,
     &default_set_text_color,
+    &default_show_scroll_bar,
+    &default_get_window_rect,
+    &default_set_window_pos,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -348,6 +370,53 @@ void __fastcall draw_action_panel_item_464599(
 
   hooks.draw_action_row(object, nullptr, device_context, item_index,
                         read_field<std::uint32_t>(object, 0x3cU));
+}
+
+std::int32_t __fastcall resize_action_panel_4643df(
+    void* object, void*, std::int32_t rows) noexcept {
+  auto& hooks = dependencies;
+  void* const control = field_pointer(object, kControlWindowOffset);
+  (void)hooks.show_scroll_bar(control, 0, 0);
+
+  std::array<std::uint8_t, 0x10> client{};
+  (void)hooks.get_client_rect(control, client.data());
+  std::int32_t delta = 0;
+
+  std::array<std::uint8_t, 0x10> layout{};
+  if (layout_action_panel_rectangle_464239(object, nullptr,
+                                           layout.data()) == 0) {
+    return delta;
+  }
+
+  const std::int32_t row_height =
+      read_field<std::int32_t>(layout.data(), 0x0cU) -
+      read_field<std::int32_t>(layout.data(), 0x04U);
+  const std::int32_t client_height =
+      read_field<std::int32_t>(client.data(), 0x0cU) -
+      read_field<std::int32_t>(client.data(), 0x04U);
+  const std::int32_t uncovered =
+      client_height - read_field<std::int32_t>(layout.data(), 0x04U);
+
+  if (rows < 1) {
+    delta = (uncovered / row_height) * row_height - uncovered;
+  } else {
+    delta = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(rows) *
+            static_cast<std::uint32_t>(row_height) -
+        static_cast<std::uint32_t>(uncovered));
+  }
+
+  (void)hooks.get_window_rect(control, client.data());
+  const std::int32_t width =
+      read_field<std::int32_t>(client.data(), 0x08U) -
+      read_field<std::int32_t>(client.data(), 0x00U);
+  const std::int32_t height = static_cast<std::int32_t>(
+      static_cast<std::uint32_t>(
+          read_field<std::int32_t>(client.data(), 0x0cU) -
+          read_field<std::int32_t>(client.data(), 0x04U)) +
+      static_cast<std::uint32_t>(delta));
+  (void)hooks.set_window_pos(control, nullptr, 0, 0, width, height, 0x000eU);
+  return delta;
 }
 
 void __fastcall reset_action_panel_state_464fef(void* object, void*) noexcept {

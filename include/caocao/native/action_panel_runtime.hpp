@@ -72,6 +72,13 @@ using ActionPanelRuntimeDrawRowEntry = void (__fastcall*)(
 using ActionPanelRuntimeSetTextColorEntry =
     std::uint32_t (__stdcall*)(void* device_context,
                                std::uint32_t color) noexcept;
+using ActionPanelRuntimeShowScrollBarEntry =
+    std::int32_t (__stdcall*)(void* window, int bar, std::int32_t show) noexcept;
+using ActionPanelRuntimeGetWindowRectEntry =
+    std::int32_t (__stdcall*)(void* window, void* rectangle) noexcept;
+using ActionPanelRuntimeSetWindowPosEntry = std::int32_t (__stdcall*)(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -111,6 +118,9 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeLayoutEndEntry end_suppressed_layout;
   ActionPanelRuntimeDrawRowEntry draw_action_row;
   ActionPanelRuntimeSetTextColorEntry set_text_color;
+  ActionPanelRuntimeShowScrollBarEntry show_scroll_bar;
+  ActionPanelRuntimeGetWindowRectEntry get_window_rect;
+  ActionPanelRuntimeSetWindowPosEntry set_window_pos;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -126,6 +136,12 @@ std::uint32_t __fastcall find_action_panel_selected_item_464535(
 // the exact 0x102C state and vtable +0x20 result, then draw the row.
 void __fastcall draw_action_panel_item_464599(
     void* object, void*, void* item) noexcept;
+
+// Native function 0x004643DF. Hide the horizontal scroll bar, calculate the
+// positive-row or full-page vertical delta from the action and client heights,
+// then grow or shrink the control window by that delta.
+std::int32_t __fastcall resize_action_panel_4643df(
+    void* object, void*, std::int32_t rows) noexcept;
 
 // Native function 0x00464FEF. Clear the dialog and control handles, byte 0x14,
 // the item array and capture-related state, releasing the array first when set.

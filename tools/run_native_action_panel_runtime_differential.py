@@ -261,6 +261,34 @@ const setTextColor = new NativeCallback((deviceContext, color) => {
   return color;
 }, 'uint', ['pointer', 'uint'], 'stdcall');
 
+const showScrollBar = new NativeCallback((window, bar, show) => {
+  event('ss:' + hex32(window.toUInt32()) + ':' + hex32(bar >>> 0) + ':' +
+        hex32(show >>> 0) + '/');
+  return 1;
+}, 'int', ['pointer', 'int', 'int'], 'stdcall');
+
+const getWindowRect = new NativeCallback((window, rectangle) => {
+  rectangle.writeS32(0x200);
+  rectangle.add(4).writeS32(0x300);
+  rectangle.add(8).writeS32(0x900);
+  rectangle.add(12).writeS32(0x700);
+  event('gwr:' + hex32(window.toUInt32()) + ':' +
+        hex32(rectangle.readU32()) + ':' + hex32(rectangle.add(4).readU32()) +
+        ':' + hex32(rectangle.add(8).readU32()) + ':' +
+        hex32(rectangle.add(12).readU32()) + '/');
+  return 1;
+}, 'int', ['pointer', 'pointer'], 'stdcall');
+
+const setWindowPos = new NativeCallback((window, insertAfter, x, y, width,
+                                          height, flags) => {
+  event('sw:' + hex32(window.toUInt32()) + ':' +
+        hex32(insertAfter.toUInt32()) + ':' + hex32(x >>> 0) + ':' +
+        hex32(y >>> 0) + ':' + hex32(width >>> 0) + ':' +
+        hex32(height >>> 0) + ':' + hex32(flags >>> 0) + '/');
+  return 1;
+}, 'int', ['pointer', 'pointer', 'int', 'int', 'int', 'int', 'uint'],
+   'stdcall');
+
 const drawPanel = new NativeCallback((object, deviceContext) => {
   event("draw:" + objectLabel(object) + ":" +
         hex32(deviceContext.toUInt32()) + "/");
@@ -336,7 +364,8 @@ const itemCount = new NativeCallback(object => {
 
 keepAlive.push(freeBlock, panelAvailable, currentItem, itemCount, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
-               virtual38, virtual40, setTextColor);
+               virtual38, virtual40, setTextColor, showScrollBar,
+               getWindowRect, setWindowPos);
 
 Interceptor.replace(address(0x00481020), freeBlock);
 Interceptor.replace(address(0x00463ecd), panelAvailable);
@@ -353,6 +382,9 @@ replaceIat("ChildWindowFromPoint", findChildAtOrigin);
 replaceIat("IsWindow", isWindow);
 replaceIat("GetClientRect", getClientRect);
 replaceIat('SetTextColor', setTextColor);
+replaceIat('ShowScrollBar', showScrollBar);
+replaceIat('GetWindowRect', getWindowRect);
+replaceIat('SetWindowPos', setWindowPos);
 Interceptor.replace(address(0x0040b540), applyPalette);
 Interceptor.replace(address(0x004646af), drawActionRow);
 Interceptor.replace(address(0x0046280a), attachChild);
@@ -371,6 +403,8 @@ const selectedItem = new NativeFunction(
     address(0x00464535), 'uint', ['pointer'], 'thiscall');
 const drawItem = new NativeFunction(
     address(0x00464599), 'void', ['pointer', 'pointer'], 'thiscall');
+const resizePanel = new NativeFunction(
+    address(0x004643df), 'int', ['pointer', 'int'], 'thiscall');
 const validateCapture = new NativeFunction(
     address(0x00465225), "uint", ["pointer"], "thiscall");
 const handlePointer = new NativeFunction(
@@ -395,7 +429,7 @@ const layoutRectangle = new NativeFunction(
 const drawRows = new NativeFunction(
     address(0x004649af), "void", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, selectedItem, drawItem,
-               validateCapture,
+               resizePanel, validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
                destroyFixedObjects, attachChildAtOrigin, queryItemCount,
                layoutRectangle, drawRows);
@@ -474,6 +508,8 @@ const rows = vectors.map(vector => {
       result = selectedItem(object);
     } else if (vector.function === 0x00464599) {
       drawItem(object, item);
+    } else if (vector.function === 0x004643df) {
+      result = resizePanel(object, vector.item_index | 0);
     } else if (vector.function === 0x00465225) {
       result = validateCapture(object);
     } else if (vector.function === 0x00464e90) {
@@ -550,7 +586,8 @@ def run_native(vectors, executable, working_directory):
       for name in ("SendMessageA", "GetCapture", "ReleaseCapture", "SetCapture",
                    "GetWindowLongA", "GetActiveWindow", "GetParent", "SetFocus",
                    "ChildWindowFromPoint", "IsWindow", "GetClientRect",
-                   'SetTextColor')
+                   'SetTextColor', 'ShowScrollBar', 'GetWindowRect',
+                   'SetWindowPos')
   }
   source = (FRIDA_SOURCE
             .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
@@ -625,7 +662,7 @@ def main():
       "comparableVectorCount": len(vectors),
       "outputSha256": output_digest,
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00464535",
-                    "0x00464599", "0x00465225",
+                    "0x00464599", "0x004643DF", "0x00465225",
                     "0x00464E90", "0x004652B9", "0x00465053",
                     "0x004651F7", "0x00464994", "0x00464A44",
                     "0x0046400E", "0x00464239", "0x004649AF"],

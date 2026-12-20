@@ -2503,11 +2503,13 @@ and once after the loop, stops only on a `0x102C` result of exactly two, and
 returns `-1` only when the final WPARAM equals the newly queried count.
 `0x00464599` selects selected/unselected text and row colors from the exact
 `0x102C` result and vtable `+0x20` value, including the odd/even unselected color
-table, and is now the default `+0x2C` dispatch target. Disassembly corrected two
-Ghidra ambiguities: the
+table, and is now the default `+0x2C` dispatch target. `0x004643DF` hides the
+horizontal scroll bar, uses native signed division for
+full-page alignment or a direct positive-row height, and applies that delta to
+the control window height. Disassembly corrected two Ghidra ambiguities: the
 captured-control function reads the current item through vtable `+0x10`, not by
 calling `0x00464535`, and the pointer function's `and eax,0xFFFF` is compared
-against 32-bit `-1`, so its first guard is unreachable. Seventy-seven snapshots
+against 32-bit `-1`, so its first guard is unreachable. Eighty-two snapshots
 compare every state write, message field, vtable call, capture operation and
 return value. Run it with:
 
@@ -2519,5 +2521,5 @@ python tools\run_native_action_panel_runtime_differential.py `
   --output verification\native-action-panel-runtime.json
 ```
 
-The suite passes all 77 snapshots with output SHA-256
-`a4dfff17752ac8f3630dbd59e401579b844e243ae89d35bc9156ede634d64b72`.
+The suite passes all 82 snapshots with output SHA-256
+`fe146fbcdfbb6fa57882f2c89a54d9b3cbd7050fbdc18aaef8dbf602713af392`.

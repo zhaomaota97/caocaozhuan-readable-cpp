@@ -422,6 +422,44 @@ std::uint32_t __stdcall set_text_color(
   return color;
 }
 
+std::int32_t __stdcall show_scroll_bar(
+    void* window, int bar, std::int32_t show) noexcept {
+  events += "ss:" + hex32(pointer_value(window)) + ":" +
+            hex32(static_cast<std::uint32_t>(bar)) + ":" +
+            hex32(static_cast<std::uint32_t>(show)) + "/";
+  return 1;
+}
+
+std::int32_t __stdcall get_window_rect(
+    void* window, void* rectangle) noexcept {
+  auto* const rect = static_cast<std::int32_t*>(rectangle);
+  rect[0] = 0x200;
+  rect[1] = 0x300;
+  rect[2] = 0x900;
+  rect[3] = 0x700;
+  events += "gwr:" + hex32(pointer_value(window));
+  events += ':';
+  events += hex32(static_cast<std::uint32_t>(rect[0]));
+  events += ':';
+  events += hex32(static_cast<std::uint32_t>(rect[1]));
+  events += ':';
+  events += hex32(static_cast<std::uint32_t>(rect[2]));
+  events += ':';
+  events += hex32(static_cast<std::uint32_t>(rect[3]));
+  events += '/';
+  return 1;
+}
+
+std::int32_t __stdcall set_window_pos(
+    void* window, void* insert_after, std::int32_t x, std::int32_t y,
+    std::int32_t width, std::int32_t height, std::uint32_t flags) noexcept {
+  events += "sw:" + hex32(pointer_value(window)) + ":" +
+            hex32(pointer_value(insert_after)) + ":" + hex32(x) + ":" +
+            hex32(y) + ":" + hex32(width) + ":" + hex32(height) + ":" +
+            hex32(flags) + "/";
+  return 1;
+}
+
 void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
@@ -460,6 +498,9 @@ void install_hooks() noexcept {
   hooks.end_suppressed_layout = &end_suppressed_layout;
   hooks.draw_action_row = &draw_action_row;
   hooks.set_text_color = &set_text_color;
+  hooks.show_scroll_bar = &show_scroll_bar;
+  hooks.get_window_rect = &get_window_rect;
+  hooks.set_window_pos = &set_window_pos;
 }
 
 std::string run(const Vector& vector) {
@@ -519,6 +560,11 @@ std::string run(const Vector& vector) {
   } else if (vector.function == 0x00464599U) {
     caocao::native::draw_action_panel_item_464599(object.data(), nullptr,
                                                   item.data());
+  } else if (vector.function == 0x004643dfU) {
+    result = static_cast<std::uint32_t>(
+        caocao::native::resize_action_panel_4643df(
+            object.data(), nullptr,
+            static_cast<std::int32_t>(vector.item_index)));
   } else if (vector.function == 0x00465225U) {
     result = caocao::native::validate_action_panel_capture_465225(
         object.data(), nullptr);
