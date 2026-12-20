@@ -1712,6 +1712,26 @@ python tools\run_window_transition_differential.py `
 This suite passes with output SHA-256
 `dd4aab55284023efff090aaa5edfe7174265af4414cababdd3efd85494717f0a`.
 
+The window-dialog-content suite verifies `0x00472000` and `0x00472281` with 11
+native snapshots. It covers the type gate, handled and fallback backgrounds,
+the `0x1305`/`0x130A`/`0x1302` message order, text and image rectangles,
+predicate and alternate highlight colors, enabled and disabled images, signed
+and wrapping text metrics, both header-column records, the global header text,
+valid and invalid child windows, dialog-unit insets and `SetWindowPos` argument
+order. Every row compares the return value and complete ordered dependency
+trace. Run it with:
+
+```powershell
+python tools\run_window_dialog_content_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_dialog_content_probe.exe `
+  --output verification\window-dialog-content.json
+```
+
+This suite passes with output SHA-256
+`3e3209efb23e17e425972e44b8db3f527e8be6c0f79947dd1af23372b7c48003`.
+
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,

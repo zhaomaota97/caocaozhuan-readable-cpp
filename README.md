@@ -602,6 +602,13 @@ the native disabled-render width/height quirk. The window-transition suite
 passes all 55 native/C++ snapshots with output SHA-256
 `dd4aab55284023efff090aaa5edfe7174265af4414cababdd3efd85494717f0a`.
 
+The window-dialog content pair `0x00472000` and `0x00472281` is now
+differential-verified across 11 native snapshots. The tests cover owner-draw
+type gating, background fallback, text and image message ordering, predicate
+highlighting, signed and wrapped metrics, both two-column header records,
+global text publication and dialog-unit child layout. The suite output SHA-256
+is `3e3209efb23e17e425972e44b8db3f527e8be6c0f79947dd1af23372b7c48003`.
+
 The action-availability batch verifies `0x0043C738`. It resolves the unit's
 selected `0x48`-byte action record, returns `100` when the nonzero branch finds
 marker `0x14`, otherwise reads selector four. The zero branch caps selector
