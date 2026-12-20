@@ -5,6 +5,8 @@
 namespace caocao::native {
 
 std::uint32_t global_object_count_4b68c8() noexcept;
+void set_native_object_count_4b68c8(std::uint32_t value) noexcept;
+void decrement_native_object_count_4b68c8() noexcept;
 
 void* initialize_native_object_462765(void* object) noexcept;
 std::uint32_t lookup_linked_list_value_462650(

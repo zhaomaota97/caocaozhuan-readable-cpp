@@ -425,6 +425,19 @@
 | `0x0040E290` | Construct a native base object and install the text-object vtable | `initialize_text_object_40e290` | `differential-verified` |
 | `0x00472820` | Construct a native subobject and install its vtable | `initialize_native_subobject_472820` | `differential-verified` |
 | `0x00463BAD` | Construct main/subobjects and initialize native layout fields | `initialize_native_layout_object_463bad` | `differential-verified` |
+| `0x004624CF` | Destroy the owned pointer at offset zero through `0x004727C0`, leaving the owner field unchanged | `destroy_owned_object_4624cf` | `differential-verified` |
+| `0x0046250E` | Run the base-class ownership cleanup with the same unlink and free semantics | `destroy_owned_object_46250e` | `differential-verified` |
+| `0x00462696` | Remove the first linked-list node whose key at offset four matches, clear the detached node's next pointer and destroy it | `unlink_window_tracker_462696` | `differential-verified` |
+| `0x004628BE` | Unregister a window-procedure holder from the global map, restore the previous `WNDPROC` with `SetWindowLongA(-4)` and clear the old-procedure field | `destroy_base_object_helper_4628be` | `differential-verified` |
+| `0x0046279F` | Install the base vtable, release the window registration, decrement the object count and destroy the global map when the count reaches zero | `destroy_base_object_46279f` | `differential-verified` |
+| `0x004727C0` | Run `0x004624CF` member cleanup and optionally free the object, returning the original pointer | `destroy_heap_object_4727c0` | `differential-verified` |
+| `0x004727F0` | Run `0x0046250E` member cleanup and optionally free the object, returning the original pointer | `destroy_base_heap_object_4727f0` | `differential-verified` |
+| `0x0040E1F0` | Forward a composite subobject to the base destructor | `destroy_subobject_40e1f0` | `differential-verified` |
+| `0x00463C83` | Destroy the allocation at offset `0x18`, the `0x40`-offset subobject and finally the base object | `destroy_layout_object_463c83` | `differential-verified` |
+| `0x00475830` | Forward the object to the `0x00463C83` layout destructor | `destroy_vtable_object_475830` | `differential-verified` |
+| `0x00475790` | Forward the object through the `0x00475830` windows-object destructor | `destroy_windows_object_475790` | `differential-verified` |
+| `0x0040E120` | Destroy the text subobject at `0x6A8`, then the windows-object chain at `0x14` | `destroy_text_window_object_40e120` | `differential-verified` |
+| `0x004756A0` | Destroy windows objects at `0x68` and `0x18`, then the `0xC`-offset subobject | `destroy_text_composite_object_4756a0` | `differential-verified` |
 | `0x0040E250` | Install the text-layout vtable and paired default fields | `initialize_text_layout_object_40e250` | `differential-verified` |
 | `0x0040E210` | Run the text-layout constructor and install the text-base vtable | `initialize_text_base_object_40e210` | `differential-verified` |
 | `0x0043E340` | Construct the text composite, initialize the `+0x24` text-layout subobject and install vtable `0x00486710` | `initialize_text_composite_43e340` | `differential-verified` |

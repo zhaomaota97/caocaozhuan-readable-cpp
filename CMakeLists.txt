@@ -74,6 +74,7 @@ add_library(caocao_core
   src/native/menu_state.cpp
   src/native/mouse_input.cpp
   src/native/native_object.cpp
+  src/native/native_object_lifecycle.cpp
   src/native/object_lifecycle.cpp
   src/native/object_table_lifecycles.cpp
   src/native/palette_blend.cpp
@@ -1023,6 +1024,16 @@ if(BUILD_TESTING)
   add_executable(action_dialog_lifecycle_probe
     tests/support/action_dialog_lifecycle_probe.cpp)
   target_link_libraries(action_dialog_lifecycle_probe PRIVATE caocao_core)
+
+  add_executable(native_object_lifecycle_test
+    tests/native_object_lifecycle_test.cpp)
+  target_link_libraries(native_object_lifecycle_test PRIVATE caocao_core)
+  add_test(NAME native_object_lifecycle
+    COMMAND native_object_lifecycle_test)
+
+  add_executable(native_object_lifecycle_probe
+    tests/support/native_object_lifecycle_probe.cpp)
+  target_link_libraries(native_object_lifecycle_probe PRIVATE caocao_core)
 
   add_executable(direct_sound_test tests/direct_sound_test.cpp)
   target_link_libraries(direct_sound_test PRIVATE caocao_core)

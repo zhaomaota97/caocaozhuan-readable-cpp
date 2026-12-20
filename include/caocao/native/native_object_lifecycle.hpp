@@ -1,0 +1,94 @@
+#pragma once
+
+#include <cstdint>
+
+namespace caocao::native {
+
+using NativeObjectFreeEntry =
+    void (__cdecl*)(std::uint32_t block) noexcept;
+using NativeObjectOneArgEntry =
+    void (__fastcall*)(void* object) noexcept;
+using NativeObjectHeapDestructorEntry =
+    void* (__fastcall*)(void* object, std::uint32_t flags) noexcept;
+using NativeObjectUnlinkEntry =
+    std::uint32_t (__stdcall*)(void* map, std::uint32_t key) noexcept;
+
+struct NativeObjectLifecycleDependencies {
+  NativeObjectFreeEntry free_heap_block_481020;
+  NativeObjectUnlinkEntry unlink_window_tracker_462696;
+  NativeObjectHeapDestructorEntry destroy_heap_object_4727c0;
+  NativeObjectHeapDestructorEntry destroy_base_heap_object_4727f0;
+  NativeObjectOneArgEntry destroy_owned_object_4624cf;
+  NativeObjectOneArgEntry destroy_owned_object_46250e;
+  NativeObjectOneArgEntry destroy_base_object_helper_4628be;
+  NativeObjectOneArgEntry destroy_base_object_46279f;
+  NativeObjectOneArgEntry destroy_subobject_40e1f0;
+  NativeObjectOneArgEntry destroy_layout_object_463c83;
+  NativeObjectOneArgEntry destroy_vtable_object_475830;
+  NativeObjectOneArgEntry destroy_windows_object_475790;
+};
+
+NativeObjectLifecycleDependencies&
+native_object_lifecycle_dependencies() noexcept;
+void reset_native_object_lifecycle_dependencies() noexcept;
+
+std::uint32_t native_window_tracker_map_4b68cc() noexcept;
+void set_native_window_tracker_map_4b68cc(std::uint32_t value) noexcept;
+
+// Native function 0x004624CF. Destroy the owned pointer stored at offset zero
+// through 0x004727C0, preserving the caller's pointer field.
+void __fastcall destroy_owned_object_4624cf(void* object) noexcept;
+
+// Native function 0x0046250E. The base-class ownership helper has the same
+// unlink/free semantics as 0x004624CF but is used by 0x004727F0.
+void __fastcall destroy_owned_object_46250e(void* object) noexcept;
+
+// Native function 0x00462696. Remove the first linked-list node whose key at
+// offset four matches, clear the detached node's next pointer, destroy it and
+// return one; return zero when no node matches.
+std::uint32_t __fastcall unlink_window_tracker_462696(
+    void* map, std::uint32_t key) noexcept;
+
+// Native function 0x004628BE. Unregister a window-procedure holder from the
+// global map, restore its previous WNDPROC through SetWindowLongA(-4), and
+// clear the old-procedure field.
+void __fastcall destroy_base_object_helper_4628be(void* object) noexcept;
+
+// Native function 0x0046279F. Install the base vtable, release the window-map
+// registration, decrement the native object count and destroy the global map
+// when the count reaches zero.
+void __fastcall destroy_base_object_46279f(void* object) noexcept;
+
+// Native function 0x004727C0. Run the 0x004624CF member cleanup and optionally
+// free the object, returning the original pointer.
+void* __fastcall destroy_heap_object_4727c0(
+    void* object, std::uint32_t flags) noexcept;
+
+// Native function 0x004727F0. Run the 0x0046250E member cleanup and optionally
+// free the object, returning the original pointer.
+void* __fastcall destroy_base_heap_object_4727f0(
+    void* object, std::uint32_t flags) noexcept;
+
+// Native function 0x0040E1F0. Alias the base destructor for a 0x40-offset
+// composite subobject.
+void __fastcall destroy_subobject_40e1f0(void* object) noexcept;
+
+// Native function 0x00463C83. Destroy the layout object's allocation at offset
+// 0x18, then its 0x40-offset subobject and finally its base object.
+void __fastcall destroy_layout_object_463c83(void* object) noexcept;
+
+// Native function 0x00475830. Forward the object to 0x00463C83.
+void __fastcall destroy_vtable_object_475830(void* object) noexcept;
+
+// Native function 0x00475790. Forward the object through 0x00475830.
+void __fastcall destroy_windows_object_475790(void* object) noexcept;
+
+// Native function 0x0040E120. Destroy the text subobject at 0x6A8, then the
+// windows-object chain at 0x14.
+void __fastcall destroy_text_window_object_40e120(void* object) noexcept;
+
+// Native function 0x004756A0. Destroy windows objects at 0x68 and 0x18, then
+// the 0xC-offset subobject.
+void __fastcall destroy_text_composite_object_4756a0(void* object) noexcept;
+
+}  // namespace caocao::native

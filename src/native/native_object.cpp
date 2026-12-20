@@ -59,6 +59,14 @@ std::uint32_t global_object_count_4b68c8() noexcept {
   return object_count_4b68c8;
 }
 
+void set_native_object_count_4b68c8(std::uint32_t value) noexcept {
+  object_count_4b68c8 = value;
+}
+
+void decrement_native_object_count_4b68c8() noexcept {
+  --object_count_4b68c8;
+}
+
 void* initialize_native_object_462765(void* object) noexcept {
   store_u32(object, 0, kBaseVtable);
   ++object_count_4b68c8;

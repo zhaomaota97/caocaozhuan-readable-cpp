@@ -15,6 +15,19 @@ address	state	source	behaviour
 0x00426C32	differential-verified	src/native/game_status.cpp	Reset both status byte tables, all fixed status objects and the selected-word sentinel
 0x00462650	differential-verified	src/native/native_object.cpp	Search a native linked list by key and copy the matched value to the output pointer
 0x00462765	differential-verified	src/native/native_object.cpp	Install the base vtable, increment the live-object count and clear two fields
+0x004624CF	differential-verified	src/native/native_object_lifecycle.cpp	Destroy the owned pointer at offset zero through 0x004727C0 and preserve the owner field
+0x0046250E	differential-verified	src/native/native_object_lifecycle.cpp	Run the base-class ownership cleanup with the same unlink and free semantics
+0x00462696	differential-verified	src/native/native_object_lifecycle.cpp	Remove the first linked-list node with a matching key, clear its next pointer and destroy it
+0x004628BE	differential-verified	src/native/native_object_lifecycle.cpp	Unregister the window-procedure holder, restore the previous WNDPROC and clear the old-procedure field
+0x0046279F	differential-verified	src/native/native_object_lifecycle.cpp	Install the base vtable, release the window registration, decrement the object count and destroy the global map at zero
+0x004727C0	differential-verified	src/native/native_object_lifecycle.cpp	Run 0x004624CF cleanup and optionally free the heap object while returning the original pointer
+0x004727F0	differential-verified	src/native/native_object_lifecycle.cpp	Run 0x0046250E cleanup and optionally free the heap object while returning the original pointer
+0x0040E1F0	differential-verified	src/native/native_object_lifecycle.cpp	Forward a composite subobject to the base destructor
+0x00463C83	differential-verified	src/native/native_object_lifecycle.cpp	Destroy the layout allocation, 0x40-offset subobject and base object in native order
+0x00475830	differential-verified	src/native/native_object_lifecycle.cpp	Forward the object through the 0x00463C83 layout destructor
+0x00475790	differential-verified	src/native/native_object_lifecycle.cpp	Forward the object through the 0x00475830 windows-object destructor
+0x0040E120	differential-verified	src/native/native_object_lifecycle.cpp	Destroy the 0x6A8 text subobject then the 0x14 windows-object chain
+0x004756A0	differential-verified	src/native/native_object_lifecycle.cpp	Destroy windows objects at 0x68 and 0x18 then the 0x0C subobject in native order
 0x0040E290	differential-verified	src/native/native_object.cpp	Construct the native base object and install the text-object vtable
 0x00472820	differential-verified	src/native/native_object.cpp	Construct a base object then install the native subobject vtable
 0x00463BAD	differential-verified	src/native/native_object.cpp	Construct the main and 0x40-offset subobjects and initialize layout fields
