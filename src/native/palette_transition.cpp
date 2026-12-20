@@ -169,4 +169,9 @@ void release_and_fade_loaded_palette_41e5c2() noexcept {
   fade_loaded_palette_41e231(1);
 }
 
+std::uint32_t release_and_fade_and_return_one_413ee2() noexcept {
+  release_and_fade_loaded_palette_41e5c2();
+  return 1U;
+}
+
 }  // namespace caocao::native

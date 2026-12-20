@@ -166,6 +166,8 @@ inline std::string run(const Vector& vector) {
     restore_loaded_palette_41e405();
   } else if (vector.operation == 0x41e5c2U) {
     release_and_fade_loaded_palette_41e5c2();
+  } else if (vector.operation == 0x413ee2U) {
+    (void)release_and_fade_and_return_one_413ee2();
   } else {
     throw std::runtime_error("unknown palette transition operation");
   }

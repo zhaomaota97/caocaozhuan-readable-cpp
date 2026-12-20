@@ -46,5 +46,6 @@ void restore_loaded_palette_41e405() noexcept;
 // Native function 0x0041E5C2. Release the fixed native window objects before
 // fading the loaded palette through 0041E231(1).
 void release_and_fade_loaded_palette_41e5c2() noexcept;
+std::uint32_t release_and_fade_and_return_one_413ee2() noexcept;
 
 }  // namespace caocao::native

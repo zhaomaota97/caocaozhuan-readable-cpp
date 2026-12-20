@@ -1233,3 +1233,4 @@ address	state	source	behaviour
 0x0042979E	differential-verified	src/native/menu_state.cpp	Forward no-argument menu refresh to the verified 426BA3 selected-state path
 0x0041EF70	differential-verified	src/native/mci_audio.cpp	Invoke the fixed-object AVI MCI initialization wrapper 41F05F and discard its result
 0x0042B4A0	differential-verified	src/native/wrapper_helpers.cpp	Release the fixed 4AE4BC owned handle through the verified 418F49 close path
+0x00413EE2	differential-verified	src/native/palette_transition.cpp	Release fixed window objects, fade the loaded palette with mode one and return one

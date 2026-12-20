@@ -6,5 +6,7 @@ fade-24-bit	41E231	00000001	18	53
 fade-negative-nonzero	41E231	FFFFFFFF	08	64
 restore-eight-bit	41E405	00000000	08	75
 restore-24-bit	41E405	00000000	18	86
+release-and-fade-return-one	413EE2	00000000	08	97
+release-and-fade-return-one-24-bit	413EE2	00000000	18	A8
 release-and-fade	41E5C2	00000000	08	97
 release-and-fade-16-bit	41E5C2	00000000	10	A8

@@ -146,7 +146,10 @@ const restoreLoaded = new NativeFunction(
     address(0x41e405), 'void', [], 'mscdecl');
 const releaseAndFade = new NativeFunction(
     address(0x41e5c2), 'void', [], 'mscdecl');
-keepAlive.push(fadeBlack, fadeLoaded, restoreLoaded, releaseAndFade);
+const releaseAndFadeReturnOne = new NativeFunction(
+    address(0x413ee2), 'uint', [], 'mscdecl');
+keepAlive.push(fadeBlack, fadeLoaded, restoreLoaded, releaseAndFade,
+               releaseAndFadeReturnOne);
 
 function snapshot(vector) {
   currentVector = vector;
@@ -163,6 +166,8 @@ function snapshot(vector) {
     restoreLoaded();
   } else if (vector.operation === 0x41e5c2) {
     releaseAndFade();
+  } else if (vector.operation === 0x413ee2) {
+    releaseAndFadeReturnOne();
   } else {
     throw new Error('unknown palette transition operation');
   }
@@ -314,7 +319,7 @@ def main():
         'cxxProbeSha256': sha256(probe),
         'vectorCount': len(vectors),
         'outputSha256': output_digest,
-        'functions': ['0x0041E222', '0x0041E231', '0x0041E405',
+        'functions': ['0x00413EE2', '0x0041E222', '0x0041E231', '0x0041E405',
                       '0x0041E5C2'],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(vectors)} palette transition snapshots match')

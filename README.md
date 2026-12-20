@@ -603,6 +603,10 @@ six native snapshots. It verifies selected-menu forwarding, fixed-object AVI
 device initialization for success and failure, and release of the fixed
 `0x004AE4BC` owned handle.
 
+`0x00413EE2` adds two low- and high-depth snapshots for the native palette
+cleanup wrapper. It verifies the release-first order, the mode-one fade call and
+the fixed return value of one.
+
 Run `tools/run_native_differential.py` with a legally obtained copy of the game
 to reproduce native comparisons; the shipped binary is not stored in Git.
 
