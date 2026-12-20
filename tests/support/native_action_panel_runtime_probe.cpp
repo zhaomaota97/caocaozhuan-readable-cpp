@@ -121,6 +121,28 @@ void* __stdcall set_capture(void* window) noexcept {
   return window;
 }
 
+std::int32_t __stdcall get_window_long(void* window, int index) noexcept {
+  const auto handle = pointer_value(window);
+  const auto style = handle == 0x1000U ? current->values[0] : 0U;
+  events += "gwl:" + hex32(handle) + ":" +
+            hex32(static_cast<std::uint32_t>(index)) + ":" +
+            hex32(style) + "/";
+  return static_cast<std::int32_t>(style);
+}
+
+void* __stdcall get_active_window() noexcept {
+  events += "ga:" + hex32(current->values[2]) + "/";
+  return reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(current->values[2]));
+}
+
+void* __stdcall get_parent(void* window) noexcept {
+  const auto handle = pointer_value(window);
+  const auto parent = handle == 0x1000U ? current->values[1] : 0U;
+  events += "gp:" + hex32(handle) + ":" + hex32(parent) + "/";
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(parent));
+}
+
 std::uint32_t virtual_10(void* object) noexcept {
   events += std::string("v10:") +
             (object == object_base ? "object" : hex32(pointer_value(object))) +
@@ -145,12 +167,30 @@ std::intptr_t __stdcall send_message(
               hex32(static_cast<std::uint32_t>(wparam)) + ":" +
               hex32(static_cast<std::uint32_t>(lparam)) + ":" +
               hex32(current->query_result) + "/";
+  } else {
+    events += "sm:" + hex32(pointer_value(window)) + ":" +
+              hex32(message) + ":" +
+              hex32(static_cast<std::uint32_t>(wparam)) + ":" +
+              hex32(static_cast<std::uint32_t>(lparam)) + "/";
   }
   return message == 0x102cU ? current->query_result : 0;
 }
 
+std::uint32_t virtual_20(void* object, std::uint32_t argument) noexcept {
+  events += std::string("v20:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(argument) + ":" + hex32(current->query_result) + "/";
+  return current->query_result;
+}
+
 void virtual_30(void* object, std::uint32_t argument) noexcept {
   events += std::string("v30:") +
+            (object == object_base ? "object" : hex32(pointer_value(object))) +
+            ":" + hex32(argument) + "/";
+}
+
+void virtual_34(void* object, std::uint32_t argument) noexcept {
+  events += std::string("v34:") +
             (object == object_base ? "object" : hex32(pointer_value(object))) +
             ":" + hex32(argument) + "/";
 }
@@ -176,8 +216,13 @@ void install_hooks() noexcept {
   hooks.get_capture = &get_capture;
   hooks.release_capture = &release_capture;
   hooks.set_capture = &set_capture;
+  hooks.get_window_long = &get_window_long;
+  hooks.get_active_window = &get_active_window;
+  hooks.get_parent = &get_parent;
   hooks.virtual_10 = &virtual_10;
+  hooks.virtual_20 = &virtual_20;
   hooks.virtual_30 = &virtual_30;
+  hooks.virtual_34 = &virtual_34;
   hooks.virtual_38 = &virtual_38;
   hooks.virtual_40 = &virtual_40;
 }
@@ -197,7 +242,9 @@ std::string run(const Vector& vector) {
             ? pointer_value(values.data())
             : static_cast<std::uint32_t>(0U));
   store(object.data(), 0x1cU, vector.previous_item);
-  store(object.data(), 0x20U, static_cast<std::uint32_t>(0x99U));
+  store(object.data(), 0x20U,
+        vector.function == 0x004652b9U ? vector.values[3]
+                                        : static_cast<std::uint32_t>(0x99U));
 
   std::uint32_t result = 0;
   if (vector.function == 0x00464fefU) {
@@ -217,6 +264,11 @@ std::string run(const Vector& vector) {
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.capture_window)),
         vector.item_index, static_cast<std::uint16_t>(vector.previous_item));
+  } else if (vector.function == 0x004652b9U) {
+    caocao::native::relay_action_panel_pointer_4652b9(
+        object.data(), nullptr, vector.item_index,
+        static_cast<std::uintptr_t>(vector.previous_item),
+        static_cast<std::intptr_t>(vector.array_nonnull));
   } else {
     return "bad-function";
   }

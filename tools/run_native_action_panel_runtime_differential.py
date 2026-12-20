@@ -107,6 +107,26 @@ const setCapture = new NativeCallback(window => {
   return window;
 }, "pointer", ["pointer"], "stdcall");
 
+const getWindowLong = new NativeCallback((window, index) => {
+  const handle = window.toUInt32();
+  const style = handle === 0x1000 ? current.value0 : 0;
+  event("gwl:" + hex32(handle) + ":" + hex32(index >>> 0) + ":" +
+        hex32(style) + "/");
+  return style | 0;
+}, "int", ["pointer", "int"], "stdcall");
+
+const getActiveWindow = new NativeCallback(() => {
+  event("ga:" + hex32(current.value2) + "/");
+  return ptr(current.value2);
+}, "pointer", [], "stdcall");
+
+const getParent = new NativeCallback(window => {
+  const handle = window.toUInt32();
+  const parent = handle === 0x1000 ? current.value1 : 0;
+  event("gp:" + hex32(handle) + ":" + hex32(parent) + "/");
+  return ptr(parent);
+}, "pointer", ["pointer"], "stdcall");
+
 const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
   if (message === 0x1030) {
     event("m30:" + hex32(window.toUInt32()) + ":" +
@@ -121,6 +141,9 @@ const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
     event("m2c:" + hex32(window.toUInt32()) + ":" +
           hex32(wparam.toUInt32()) + ":" + hex32(lparam.toUInt32()) + ":" +
           hex32(current.query_result) + "/");
+  } else {
+    event("sm:" + hex32(window.toUInt32()) + ":" + hex32(message) + ":" +
+          hex32(wparam.toUInt32()) + ":" + hex32(lparam.toUInt32()) + "/");
   }
   return message === 0x102c ? current.query_result | 0 : 0;
 }, "int", ["pointer", "uint", "pointer", "pointer"], "stdcall");
@@ -135,8 +158,18 @@ const virtual10 = new NativeCallback(object => {
   return current.current_item >>> 0;
 }, "uint", ["pointer"], "thiscall");
 
+const virtual20 = new NativeCallback((object, argument) => {
+  event("v20:" + objectLabel(object) + ":" + hex32(argument) + ":" +
+        hex32(current.query_result) + "/");
+  return current.query_result >>> 0;
+}, "uint", ["pointer", "uint"], "thiscall");
+
 const virtual38 = new NativeCallback((object, argument) => {
   event("v38:" + objectLabel(object) + ":" + hex32(argument) + "/");
+}, "void", ["pointer", "uint"], "thiscall");
+
+const virtual34 = new NativeCallback((object, argument) => {
+  event("v34:" + objectLabel(object) + ":" + hex32(argument) + "/");
 }, "void", ["pointer", "uint"], "thiscall");
 
 const virtual40 = new NativeCallback(object => {
@@ -154,6 +187,9 @@ replaceIat("SendMessageA", sendMessage);
 replaceIat("GetCapture", getCapture);
 replaceIat("ReleaseCapture", releaseCapture);
 replaceIat("SetCapture", setCapture);
+replaceIat("GetWindowLongA", getWindowLong);
+replaceIat("GetActiveWindow", getActiveWindow);
+replaceIat("GetParent", getParent);
 
 const resetState = new NativeFunction(
     address(0x00464fef), "void", ["pointer"], "thiscall");
@@ -166,8 +202,11 @@ const validateCapture = new NativeFunction(
 const handlePointer = new NativeFunction(
     address(0x00464e90), "uint",
     ["pointer", "pointer", "uint", "uint16"], "thiscall");
+const relayPointer = new NativeFunction(
+    address(0x004652b9), "void",
+    ["pointer", "uint", "pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, validateCapture,
-               handlePointer);
+               handlePointer, relayPointer);
 
 const rows = vectors.map(vector => {
   current = vector;
@@ -186,12 +225,15 @@ const rows = vectors.map(vector => {
   object.add(0x14).writeU8(0x55);
   object.add(0x18).writePointer(vector.array_nonnull ? values : ptr(0));
   object.add(0x1c).writeU32(vector.previous_item);
-  object.add(0x20).writeU32(0x99);
+  object.add(0x20).writeU32(vector.function === 0x004652b9 ?
+                                vector.value3 : 0x99);
 
   const vtable = Memory.alloc(0x48);
   vtable.writeByteArray(new Array(0x48).fill(0));
   vtable.add(0x10).writePointer(virtual10);
+  vtable.add(0x20).writePointer(virtual20);
   vtable.add(0x30).writePointer(virtual30);
+  vtable.add(0x34).writePointer(virtual34);
   vtable.add(0x38).writePointer(virtual38);
   vtable.add(0x40).writePointer(virtual40);
   object.writePointer(vtable);
@@ -209,6 +251,9 @@ const rows = vectors.map(vector => {
     } else if (vector.function === 0x00464e90) {
       result = handlePointer(object, ptr(vector.capture_window),
                              vector.item_index, vector.previous_item & 0xffff);
+    } else if (vector.function === 0x004652b9) {
+      relayPointer(object, vector.item_index, ptr(vector.previous_item),
+                   ptr(vector.array_nonnull));
     } else {
       throw new Error("unknown runtime function");
     }
@@ -251,7 +296,8 @@ def run_native(vectors, executable, working_directory):
 
   iat = {
       name: find_import_iat(executable, name)
-      for name in ("SendMessageA", "GetCapture", "ReleaseCapture", "SetCapture")
+      for name in ("SendMessageA", "GetCapture", "ReleaseCapture", "SetCapture",
+                   "GetWindowLongA", "GetActiveWindow", "GetParent")
   }
   source = (FRIDA_SOURCE
             .replace("__VECTORS__", json.dumps(vectors, separators=(",", ":")))
@@ -326,7 +372,7 @@ def main():
       "comparableVectorCount": len(vectors),
       "outputSha256": output_digest,
       "functions": ["0x00464FEF", "0x00464E1F", "0x00464F8E", "0x00465225",
-                    "0x00464E90"],
+                    "0x00464E90", "0x004652B9"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

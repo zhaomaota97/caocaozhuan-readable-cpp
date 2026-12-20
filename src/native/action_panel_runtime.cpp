@@ -85,8 +85,28 @@ std::uint32_t default_virtual_10(void* object) noexcept {
   return reinterpret_cast<Entry>(method_address)(object, nullptr);
 }
 
+std::int32_t __stdcall default_get_window_long(void* window, int index) noexcept {
+  return ::GetWindowLongA(static_cast<HWND>(window), index);
+}
+
+void* __stdcall default_get_active_window() noexcept {
+  return ::GetActiveWindow();
+}
+
+void* __stdcall default_get_parent(void* window) noexcept {
+  return ::GetParent(static_cast<HWND>(window));
+}
+
+std::uint32_t default_virtual_20(void* object, std::uint32_t argument) noexcept {
+  return dispatch_vtable_20_u32(object, argument);
+}
+
 void default_virtual_30(void* object, std::uint32_t argument) noexcept {
   dispatch_vtable_u32_at(object, 0x30U, argument);
+}
+
+void default_virtual_34(void* object, std::uint32_t argument) noexcept {
+  dispatch_vtable_u32_at(object, 0x34U, argument);
 }
 
 void default_virtual_38(void* object, std::uint32_t argument) noexcept {
@@ -105,8 +125,13 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_get_capture,
     &default_release_capture,
     &default_set_capture,
+    &default_get_window_long,
+    &default_get_active_window,
+    &default_get_parent,
     &default_virtual_10,
+    &default_virtual_20,
     &default_virtual_30,
+    &default_virtual_34,
     &default_virtual_38,
     &default_virtual_40,
 };
@@ -244,6 +269,48 @@ std::uint32_t __fastcall handle_action_panel_pointer_464e90(
   }
   (void)hooks.set_capture(control);
   return 1U;
+}
+
+void __fastcall relay_action_panel_pointer_4652b9(
+    void* object, void*, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  auto& hooks = dependencies;
+  void* top_level = field_pointer(object, kDialogWindowOffset);
+  while ((static_cast<std::uint32_t>(
+              hooks.get_window_long(top_level, -0x10)) &
+          0x40000000U) == 0x40000000U) {
+    top_level = hooks.get_parent(top_level);
+  }
+
+  if (hooks.get_active_window() != top_level ||
+      hooks.panel_available(object, nullptr) == 0U) {
+    (void)hooks.send_message(top_level, message, wparam, lparam);
+    return;
+  }
+
+  const auto item = hooks.virtual_10(object);
+  write_field<std::uint32_t>(
+      object, kCaptureDepthOffset,
+      read_field<std::uint32_t>(object, kCaptureDepthOffset) + 1U);
+  if (hooks.get_capture() == field_pointer(object, kControlWindowOffset)) {
+    (void)hooks.release_capture();
+  }
+
+  if (message == 0x202U) {
+    if (hooks.virtual_20(object, item) != 0U) {
+      hooks.virtual_34(object, item);
+    }
+  } else if (message == 0x205U) {
+    hooks.virtual_38(object, item);
+  }
+
+  std::uint32_t depth =
+      read_field<std::uint32_t>(object, kCaptureDepthOffset) - 1U;
+  write_field<std::uint32_t>(object, kCaptureDepthOffset, depth);
+  if (static_cast<std::int32_t>(depth) < 1) {
+    write_field<std::uint32_t>(object, kCaptureDepthOffset, 0U);
+    hooks.virtual_40(object);
+  }
 }
 
 }  // namespace caocao::native

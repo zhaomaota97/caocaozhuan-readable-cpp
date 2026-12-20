@@ -16,8 +16,15 @@ using ActionPanelRuntimeCaptureEntry = void* (__stdcall*)() noexcept;
 using ActionPanelRuntimeReleaseCaptureEntry = std::int32_t (__stdcall*)() noexcept;
 using ActionPanelRuntimeSetCaptureEntry =
     void* (__stdcall*)(void* window) noexcept;
+using ActionPanelRuntimeWindowLongEntry =
+    std::int32_t (__stdcall*)(void* window, int index) noexcept;
+using ActionPanelRuntimeWindowEntry = void* (__stdcall*)() noexcept;
+using ActionPanelRuntimeParentEntry =
+    void* (__stdcall*)(void* window) noexcept;
 using ActionPanelRuntimeVirtualWordEntry =
     void (*)(void* object, std::uint32_t argument) noexcept;
+using ActionPanelRuntimeVirtualWordReturnEntry =
+    std::uint32_t (*)(void* object, std::uint32_t argument) noexcept;
 using ActionPanelRuntimeVirtualNoArgsEntry =
     void (*)(void* object) noexcept;
 using ActionPanelRuntimeVirtualReturnEntry =
@@ -31,8 +38,13 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeCaptureEntry get_capture;
   ActionPanelRuntimeReleaseCaptureEntry release_capture;
   ActionPanelRuntimeSetCaptureEntry set_capture;
+  ActionPanelRuntimeWindowLongEntry get_window_long;
+  ActionPanelRuntimeWindowEntry get_active_window;
+  ActionPanelRuntimeParentEntry get_parent;
   ActionPanelRuntimeVirtualReturnEntry virtual_10;
+  ActionPanelRuntimeVirtualWordReturnEntry virtual_20;
   ActionPanelRuntimeVirtualWordEntry virtual_30;
+  ActionPanelRuntimeVirtualWordEntry virtual_34;
   ActionPanelRuntimeVirtualWordEntry virtual_38;
   ActionPanelRuntimeVirtualNoArgsEntry virtual_40;
 };
@@ -65,5 +77,12 @@ std::uint32_t __fastcall validate_action_panel_capture_465225(
 std::uint32_t __fastcall handle_action_panel_pointer_464e90(
     void* object, void*, void* pointer_window, std::uint32_t key_flags,
     std::uint16_t area_code) noexcept;
+
+// Native function 0x004652B9. Walk the dialog to its top-level window, handle
+// active-panel down/activate messages around a capture-depth guard, and forward
+// every other message to the top-level window.
+void __fastcall relay_action_panel_pointer_4652b9(
+    void* object, void*, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept;
 
 }  // namespace caocao::native
