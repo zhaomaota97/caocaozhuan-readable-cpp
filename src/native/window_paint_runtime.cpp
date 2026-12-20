@@ -23,7 +23,7 @@ constexpr std::uint32_t kBorderRegistration = 0x0047126dU;
 constexpr std::int32_t kSystemFaceColor = 0x0f;
 
 struct alignas(4) PaintResourceStorage {
-  std::array<std::byte, 0x40> bytes{};
+  std::array<std::byte, 0x540> bytes{};
 };
 
 PaintResourceStorage palette_storage{};

@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand seven hundred thirty-seven of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,298
+One thousand seven hundred thirty-eight of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,297
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -628,6 +628,13 @@ creation failure, tile-resource preparation failure, existing-DC reuse,
 one- and two-dimensional tiling, signed negative coordinates and modulo
 offsets, null point handling, exact `BitBlt` arguments and the fixed
 `SRCCOPY` operation.
+
+The tiled-resource cache builder `0x0040A83B` is now differential-verified
+across twelve native snapshots. Coverage includes every cache-invalidation
+condition, exact selector and lookup arguments, surface initialization and
+palette-shading failures, compatible-bitmap creation and reuse, 216-byte
+descriptor refresh, background fill, complete 48-pixel tile traversal,
+nonpositive geometry, ignored dependency results and ordered cleanup.
 
 The action-availability batch verifies `0x0043C738`. It resolves the unit's
 selected `0x48`-byte action record, returns `100` when the nonzero branch finds

@@ -1,6 +1,7 @@
 #include <caocao/native/window_paint_tiled.hpp>
 
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/window_paint_tile_resource.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -24,8 +25,10 @@ std::uint32_t selector_state = 0;
 void* compatible_dc = nullptr;
 
 std::int32_t __cdecl default_prepare_resource(
-    void*, void*, std::uint32_t, std::int32_t) noexcept {
-  return 0;
+    void* resource, void* device_context, std::uint32_t color,
+    std::int32_t mode) noexcept {
+  return prepare_tile_resource_40a83b(
+      resource, device_context, color, mode);
 }
 
 void* __stdcall default_create_compatible_dc(

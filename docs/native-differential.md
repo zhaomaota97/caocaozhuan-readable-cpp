@@ -1794,6 +1794,26 @@ python tools\run_window_paint_tiled_differential.py `
 This suite passes with output SHA-256
 `a420a38d5aab7568d75347152bceffc8a59f3850727b1b5dbbef346db96e15e1`.
 
+The tile-resource suite verifies `0x0040A83B` with twelve native snapshots.
+It covers all five cache-invalidation predicates, the exact selector-derived
+lookup call, surface initialization and palette-shading failures, compatible
+bitmap creation and reuse, 216-byte descriptor refresh, solid background fill,
+the complete `0x30`-aligned render grid, nonpositive geometry, ignored
+dependency return values and ordered surface cleanup. The deeper surface,
+palette and image-list routines are deterministic boundaries with independent
+verification records. Run it with:
+
+```powershell
+python tools\run_window_paint_tile_resource_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_paint_tile_resource_probe.exe `
+  --output verification\window-paint-tile-resource.json
+```
+
+This suite passes with output SHA-256
+`cec15d70460a07d9e1ddde28f2c2bc883ff8e00cd43438c84366df3f54f06f0d`.
+
 The bitmap-surface suite verifies `0x004096A0`, `0x0040971D`, `0x0040979D`,
 `0x0040995F`, `0x004099F5`, `0x00409B08`, `0x0040A51C`, `0x00409B6D`,
 `0x0040A363`, `0x0040A4A2`, `0x0040A4F0`, `0x00409CAA`, `0x00409D6E`,

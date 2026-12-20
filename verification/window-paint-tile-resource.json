@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-paint-tile-resource",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "c487991927cd4d6dc4013e1ca69fa540bd2aa3ab222038f9fb4d6a12afce56d5",
+  "vectorCount": 12,
+  "outputSha256": "cec15d70460a07d9e1ddde28f2c2bc883ff8e00cd43438c84366df3f54f06f0d",
+  "functions": [
+    "0x0040A83B"
+  ]
+}
