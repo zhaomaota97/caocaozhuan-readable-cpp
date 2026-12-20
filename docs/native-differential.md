@@ -3538,3 +3538,26 @@ python tools\run_styled_text_renderer_differential.py `
 
 The suite passes all sixteen snapshots with output SHA-256
 `2ecc7785b943d07e72a283555f9c456534e3b805d47353a8f8a20a4f17c8ff7d`.
+
+The window-hover renderer pair `0x004775C6` and `0x00477697` executes through
+its shipped addresses with eleven vectors. The suite replaces the Win32 control
+id, client rectangle and system colour imports, the selected/default paint
+boundaries and the final styled-text call while leaving the record triple reader,
+render-block initializer and field initializer at their real native addresses.
+It proves the actual four-stack-argument convention of `0x004775C6`, including
+the unused leading argument, rather than the misleading three-argument reading:
+
+```powershell
+python tools\run_window_hover_renderer_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_hover_renderer_probe.exe `
+  --output verification\window-hover-renderer.json
+```
+
+Vectors cover all three selected-control IDs, matching low-byte and mismatching
+hover indexes, both record controls, unmatched controls, visible and negative
+client rectangles, system colours 13/14, selected-record table indexing and the
+complete render-block mutation. The suite passes all eleven snapshots with
+output SHA-256
+`747910e6e8e59220d64776186466817aca1695a29811bd2a6a87cbd92ea1083e`.

@@ -2,6 +2,8 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x004775C6` | Compare the control ID with `0x56F`/`0x572`/`0x575`, select the matching system-color two-color draw when the low hover byte equals its index, or draw the mode-one border and resolve the global `0x48`-byte selected record for `0x00477697`; preserve the unused first stack argument | `render_window_hover_4775c6` | `differential-verified` |
+| `0x00477697` | Read record bytes `+0x30` and `+0x33`, match controls `0x58E`/`0x58F`, initialize a `0x26` render block, query the client rectangle, install colour/`100`/`100`, and render mode five with null text | `render_hover_record_477697` | `differential-verified` |
 | `0x0046146F` | Fill with system colour `15`, establish proportional texture bands through `0x0047FA40` in mode-selected order, format null text by mode, create the fixed GB2312 nine-point font, render through three clipped colour regions, then restore GDI state and destroy the temporary surface | `render_styled_text_46146f` | `differential-verified` |
 | `0x0046D207` | Read the tracked handle at receiver `+4`, unlink it from the fixed `0x004B68E8` tracker map and clear the receiver field | `release_tracked_handle_46d207` | `differential-verified` |
 | `0x0046E9DB` | Destroy the child at receiver `+0x0C` through `0x0046E77E`, then release and clear the tracked handle through `0x0046D207` | `destroy_window_chain_46e9db` | `differential-verified` |
@@ -2171,3 +2173,13 @@ GB2312 nine-point font, all three clipped `DrawTextA` passes, restored clipping,
 font and background mode, deletion order and the final surface-destruction
 marker. Output SHA-256 is
 `2ecc7785b943d07e72a283555f9c456534e3b805d47353a8f8a20a4f17c8ff7d`.
+
+The window-hover renderer pair `0x004775C6` and `0x00477697` is
+differential-verified with eleven native snapshots. The suite preserves the
+actual four-stack-argument convention of `0x004775C6` including its unused
+leading argument, the selected and default border branches, system colours 13
+and 14, controls `0x56F`/`0x572`/`0x575` and `0x58E`/`0x58F`, low-byte hover
+matching, global record selection through the `0x4B6CF0` index table, `0x48`
+record stride, the complete `0x26` render block and client rectangle. Output
+SHA-256 is
+`747910e6e8e59220d64776186466817aca1695a29811bd2a6a87cbd92ea1083e`.

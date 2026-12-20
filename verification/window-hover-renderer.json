@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-hover-renderer",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "bd3cccc8495096fde65acd11263e9d4c16159c35808b22db575e12a58791a0ef",
+  "vectorCount": 11,
+  "outputSha256": "747910e6e8e59220d64776186466817aca1695a29811bd2a6a87cbd92ea1083e",
+  "functions": [
+    "0x004775C6",
+    "0x00477697"
+  ]
+}
