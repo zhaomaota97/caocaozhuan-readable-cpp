@@ -1301,3 +1301,4 @@ address	state	source	behaviour
 0x0044FA1F	differential-verified	src/native/tile_lookup.cpp	Subtract signed camera fields divided by 0x30 from a packed byte coordinate and write the wrapped byte pair through the caller output pointer
 0x0045602B	differential-verified	src/native/action_search.cpp	Resolve a holder identity, require configuration kind 2 and a nonzero +0x10 value, and return the identity or 0x0000FFFF
 0x00453840	differential-verified	src/native/grid_tables.cpp	Bounds-check byte coordinates against the map dimensions and set the addressed byte in the 0x004AF4A8 container
+0x0043C548	differential-verified	src/native/action_stats.cpp	Evaluate the selected action record's action-value branches, class-specific random bonus, condition byte and score ceiling with native unsigned wrapping and receiver-offset clipping

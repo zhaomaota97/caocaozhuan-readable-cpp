@@ -4,6 +4,7 @@
 #include <array>
 #include <caocao/native/action_records.hpp>
 #include <caocao/native/action_search.hpp>
+#include <caocao/native/action_stats.hpp>
 #include <caocao/native/character_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/fixed_exit_registrations.hpp>
@@ -32,6 +33,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -51,6 +53,73 @@ constexpr std::size_t kObjectSize = 0x4000;
 
 std::uint32_t exit_registration_value = 0;
 std::uint32_t differential_action_score_4072bd = 0;
+std::string action_value_events_43c548;
+std::uint32_t action_value_attack_stat_43c548 = 0;
+std::uint32_t action_value_score_500_43c548 = 0;
+std::uint32_t action_value_score_250_43c548 = 0;
+std::uint32_t action_value_condition_43c548 = 0;
+std::uint32_t action_value_random_200_43c548 = 0;
+std::uint32_t action_value_random_6_43c548 = 0;
+
+void record_action_value_event(const std::string& event) {
+  action_value_events_43c548 += event;
+}
+
+std::string action_value_hex(std::uint32_t value) {
+  std::ostringstream stream;
+  stream << std::hex << std::setfill('0') << std::setw(8) << value;
+  return stream.str();
+}
+
+std::uint32_t __cdecl capture_action_value_attack_43c548(
+    const void* unit_record, void*) noexcept {
+  const auto* const first =
+      caocao::native::differential_unit_record_4b2c50(0);
+  const auto offset = reinterpret_cast<std::uintptr_t>(unit_record) -
+      reinterpret_cast<std::uintptr_t>(first);
+  record_action_value_event(
+      std::string(1, 'a') +
+      action_value_hex(static_cast<std::uint32_t>(offset / 0x24U)));
+  return action_value_attack_stat_43c548;
+}
+
+std::uint32_t __cdecl capture_action_value_quality_43c548(
+    const void*, void*) noexcept {
+  record_action_value_event(std::string(1, 'q'));
+  return 200U;
+}
+
+std::uint32_t __cdecl capture_action_value_score_500_43c548(
+    const void* record, void*) noexcept {
+  const auto* const first =
+      caocao::native::differential_action_record_4a1b68(0);
+  const auto offset = reinterpret_cast<std::uintptr_t>(record) -
+      reinterpret_cast<std::uintptr_t>(first);
+  record_action_value_event(
+      std::string(1, 'b') +
+      action_value_hex(static_cast<std::uint32_t>(offset)));
+  return action_value_score_500_43c548;
+}
+
+std::uint32_t __cdecl capture_action_value_score_250_43c548(
+    const void*, void*) noexcept {
+  record_action_value_event(std::string(1, 'w'));
+  return action_value_score_250_43c548;
+}
+
+std::uint8_t __cdecl capture_action_value_condition_43c548(
+    const void*, void*) noexcept {
+  record_action_value_event(std::string(1, 'c'));
+  return static_cast<std::uint8_t>(action_value_condition_43c548);
+}
+
+std::uint32_t __cdecl capture_action_value_random_43c548(
+    std::uint32_t limit) noexcept {
+  record_action_value_event(std::string(1, 'r') + std::to_string(limit));
+  if (limit == 200U) return action_value_random_200_43c548;
+  if (limit == 6U) return action_value_random_6_43c548;
+  return 0;
+}
 
 std::uint32_t __fastcall differential_action_score_hook_4072bd(
     const void* record, void*, std::uint32_t) noexcept {
@@ -139,6 +208,10 @@ std::string optional_text(const std::vector<std::string>& fields,
 void apply_argument_buffer_edits(
     const std::string& specification,
     std::array<std::vector<std::uint8_t>, 7>& buffers) {
+  if (specification.empty() ||
+      (specification.size() == 1 && specification.front() == '0')) {
+    return;
+  }
   std::size_t item_begin = 0;
   while (item_begin < specification.size()) {
     const auto item_end = specification.find('|', item_begin);
@@ -1606,6 +1679,30 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         second_range_is_enabled_420b42(vector.argument0)};
     case 0x00449BAC: return {address, kU8,
         third_range_is_enabled_449bac(vector.argument0)};
+    case 0x0043C548: {
+      std::memset(object.data(), 0, sizeof(std::uint32_t));
+      action_value_events_43c548.clear();
+      action_value_attack_stat_43c548 = vector.argument6 % 401U;
+      action_value_score_500_43c548 = vector.argument5;
+      action_value_score_250_43c548 = vector.argument3;
+      action_value_condition_43c548 = vector.argument5 & 0xFFU;
+      action_value_random_200_43c548 = vector.argument3;
+      action_value_random_6_43c548 = vector.argument4 % 6U;
+      auto& hooks = caocao::native::action_value_dependencies();
+      hooks = {
+          &capture_action_value_attack_43c548,
+          &capture_action_value_quality_43c548,
+          &capture_action_value_score_500_43c548,
+          &capture_action_value_score_250_43c548,
+          &capture_action_value_condition_43c548,
+          &capture_action_value_random_43c548,
+      };
+      const auto result = caocao::native::action_value_43c548(
+          self, nullptr, static_cast<std::uint8_t>(vector.argument0),
+          vector.argument1, static_cast<std::int32_t>(vector.argument2));
+      caocao::native::reset_action_value_dependencies();
+      return {address, kU32, result};
+    }
     case 0x0043B490: {
       auto* output = static_cast<std::uint16_t*>(argument_buffers[0]);
       return {address, kArgumentPointerOffset, pointer_delta(

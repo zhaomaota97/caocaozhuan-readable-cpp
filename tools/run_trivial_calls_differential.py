@@ -611,6 +611,7 @@ CALL_SPECS = {
     0x0047FAE7: (False, 0, 0, U32),
     0x0040FD82: (True, 1, 4, U8),
     0x0040E030: (True, 2, 8, PTR_ARGUMENT0),
+    0x0043C548: (True, 3, 12, U32),
     0x0043B490: (True, 1, 4, PTR_ARGUMENT0),
     0x0045F830: (True, 1, 4, U32),
     0x0040FC1A: (True, 1, 4, V),
@@ -916,14 +917,36 @@ function makeWrapper(address, thiscall, argc, calleeCleanup, resultKind) {
 }
 
 function makeThiscallCallbackWrapper(callback, externalArguments) {
-  if (externalArguments !== 1) {
+  if (externalArguments < 0 || externalArguments > 0x1F) {
     throw new Error('unsupported thiscall callback arity');
   }
-  const code = [0x55, 0x89, 0xE5, 0xFF, 0x75, 0x08, 0x51,
-                0xE8, 0, 0, 0, 0, 0x83, 0xC4, 0x08, 0xC9, 0xC2, 0x04, 0x00];
+  const code = [0x55, 0x89, 0xE5];
+  for (let index = externalArguments - 1; index >= 0; index--) {
+    code.push(0xFF, 0x75, 0x08 + index * 4);
+  }
+  code.push(0x51, 0xB8, 0, 0, 0, 0, 0xFF, 0xD0,
+            0x83, 0xC4, (externalArguments + 1) * 4, 0xC9);
+  if (externalArguments === 0) code.push(0xC3);
+  else code.push(0xC2, 0, 0);
   const stub = Memory.alloc(code.length);
   Memory.patchCode(stub, code.length, cursor => cursor.writeByteArray(code));
-  stub.add(8).writeS32(callback.sub(stub.add(12)).toInt32());
+  stub.add(5 + externalArguments * 3).writePointer(callback);
+  if (externalArguments !== 0)
+    stub.add(code.length - 2).writeU16(externalArguments * 4);
+  keepAlive.push(stub);
+  return stub;
+}
+
+function makeCdeclCallbackWrapper(callback, argumentCount) {
+  const code = [0x55, 0x89, 0xE5];
+  for (let index = argumentCount - 1; index >= 0; index--) {
+    code.push(0xFF, 0x75, 0x08 + index * 4);
+  }
+  code.push(0xB8, 0, 0, 0, 0, 0xFF, 0xD0);
+  code.push(0x83, 0xC4, argumentCount * 4, 0xC9, 0xC3);
+  const stub = Memory.alloc(code.length);
+  Memory.patchCode(stub, code.length, cursor => cursor.writeByteArray(code));
+  stub.add(3 + argumentCount * 3 + 1).writePointer(callback);
   keepAlive.push(stub);
   return stub;
 }
@@ -947,6 +970,48 @@ const actionScoreCallback4072BD = new NativeCallback(
 keepAlive.push(actionScoreCallback4072BD);
 const actionScoreReplacement4072BD =
     makeThiscallCallbackWrapper(actionScoreCallback4072BD, 1);
+
+const actionValueInput43C548 = Memory.alloc(0x18);
+function makeConstantReaderWrapper43C548(scratch) {
+  const code = [0xA1, 0, 0, 0, 0, 0xC3];
+  const stub = Memory.alloc(code.length);
+  Memory.patchCode(stub, code.length, cursor => cursor.writeByteArray(code));
+  stub.add(1).writePointer(scratch);
+  keepAlive.push(stub);
+  return stub;
+}
+function makeRandomReaderWrapper43C548(random200, random6) {
+  const code = [
+    0x8B, 0x44, 0x24, 0x04,
+    0x3D, 0xC8, 0x00, 0x00, 0x00,
+    0x74, 0x08,
+    0x83, 0xF8, 0x06,
+    0x74, 0x09,
+    0x31, 0xC0,
+    0xC3,
+    0xA1, 0, 0, 0, 0,
+    0xC3,
+    0xA1, 0, 0, 0, 0,
+    0xC3,
+  ];
+  const stub = Memory.alloc(code.length);
+  Memory.patchCode(stub, code.length, cursor => cursor.writeByteArray(code));
+  stub.add(20).writePointer(random200);
+  stub.add(26).writePointer(random6);
+  keepAlive.push(stub);
+  return stub;
+}
+const actionValueReplacements43C548 = [
+  [0x43F5E3, makeConstantReaderWrapper43C548(actionValueInput43C548.add(0))],
+  [0x43F67F, makeConstantReaderWrapper43C548(actionValueInput43C548.add(4))],
+  [0x40721B, makeConstantReaderWrapper43C548(actionValueInput43C548.add(8))],
+  [0x40724A, makeConstantReaderWrapper43C548(actionValueInput43C548.add(12))],
+  [0x425AD0, makeConstantReaderWrapper43C548(actionValueInput43C548.add(16))],
+  [0x47FB13, makeRandomReaderWrapper43C548(
+      actionValueInput43C548.add(20),
+      actionValueInput43C548.add(24))],
+];
+let actionValuePatchesInstalled43C548 = false;
 
 function hex8(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -1378,7 +1443,8 @@ function snapshot(vector, invokeFunction = true) {
       vector.argument1_zero_offset <= vector.argument_buffer_sizes[1]) {
     argumentBuffers[1].add(vector.argument1_zero_offset - 1).writeU8(0);
   }
-  if (vector.argument_buffer_edits) {
+  if (vector.argument_buffer_edits &&
+      vector.argument_buffer_edits !== '0') {
     for (const edit of vector.argument_buffer_edits.split('|')) {
       const parts = edit.split(':');
       const argument = parseInt(parts[0], 10);
@@ -1643,6 +1709,30 @@ function snapshot(vector, invokeFunction = true) {
     container.add(0x0C).writePointer(target);
     container.add(0x10).writeU8(4);
     gridLookupPatch = {target, container, containerBackup};
+  }
+  if (vector.address === 0x43C548) {
+    object.writeU32(0);
+    actionValueInput43C548.add(0).writeU32(vector.argument6 % 401);
+    actionValueInput43C548.add(4).writeU32(200);
+    actionValueInput43C548.add(8).writeU32(vector.argument5);
+    actionValueInput43C548.add(12).writeU32(vector.argument3);
+    actionValueInput43C548.add(16).writeU32(vector.argument5 & 0xFF);
+    actionValueInput43C548.add(20).writeU32(vector.argument3);
+    actionValueInput43C548.add(24).writeU32(vector.argument4 % 6);
+    if (!actionValuePatchesInstalled43C548) {
+      for (const [address, replacement] of actionValueReplacements43C548) {
+        const target = moduleBase.add(address - 0x400000);
+        const displacement = replacement.sub(target.add(5));
+        const signedDisplacement = displacement.toInt32();
+        if (!target.add(5).add(signedDisplacement).equals(replacement))
+          throw new Error('action-value hook jump out of range');
+        Memory.patchCode(target, 5, cursor => cursor.writeByteArray([
+          0xE9, 0, 0, 0, 0,
+        ]));
+        target.add(1).writeS32(signedDisplacement);
+      }
+      actionValuePatchesInstalled43C548 = true;
+    }
   }
   let exitRegistrationCounter = null;
   let exitRegistrationHook = null;
@@ -2107,6 +2197,14 @@ function emitRows(rows) {
 }
 
 setImmediate(() => {
+  const firstActionValueIndex = vectors.findIndex(
+      vector => vector.address === 0x43C548);
+  if (firstActionValueIndex >= 0 &&
+      vectors.slice(firstActionValueIndex).some(
+          vector => vector.address !== 0x43C548)) {
+    send({error: 'action-value vectors must be terminal'});
+    return;
+  }
   const deferred = vectors.some(vector =>
       vector.address === 0x4834D0 || vector.address === 0x4837D0 ||
       vector.address === 0x4839B0);

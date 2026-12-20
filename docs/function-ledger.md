@@ -1623,3 +1623,18 @@ record rejection and inactive-record skipping, valid width and height, X/Y
 rejection, corners and high-byte argument truncation. The rebuilt common suite
 passes all 2,382 native/C++ snapshots with output SHA-256
 `cfbed098befa3234bb867d9b4c1ef32ffcec36d6c962b0810f52d9b4d0e8d598`.
+
+The action-value routine `0x0043C548` is now differential-verified. It selects
+the receiver's `0x48`-byte action record from the first dword, dispatches on the
+low action-code byte, and preserves each native value path: score ceiling minus
+receiver `+0x10`, attack stat divided by ten plus `0x28`, attack stat halved
+plus `0x46`, or condition byte `+0x0E`. The attack and policy paths apply the
+own-quality versus random-200 check and add random six plus five when accepted.
+The final ceiling uses `0x0040724A` and receiver `+0x14` for codes `0x2C` and
+`0x2D`, otherwise `0x0040721B` and receiver `+0x10`, with native unsigned
+comparison and wrapping subtraction. Twelve vectors cover accepted and rejected
+random rolls, explicit final-adjustment suppression, ceiling clipping and
+wraparound, every dispatch class, the default branch and action-code low-byte
+truncation. The rebuilt common suite passes all 2,394 native/C++ snapshots with
+output SHA-256
+`57e08a9ae6c6a1e0f3307dd604b00152c4a9f58eed3a002c12896a15396a2e97`.
