@@ -87,6 +87,10 @@ using ActionPanelRuntimeShowWindowEntry = std::int32_t (__stdcall*)(
     void* window, std::int32_t command) noexcept;
 using ActionPanelRuntimeDestroyWindowEntry =
     std::int32_t (__stdcall*)(void* window) noexcept;
+using ActionPanelRuntimeRepaintWindowEntry = void (__cdecl*)(
+    void* window, std::uint32_t context) noexcept;
+using ActionPanelRuntimeDirectSoundEntry = void (__fastcall*)(
+    void* state, void* unused_edx, std::uint32_t sound) noexcept;
 
 struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeFreeEntry free_block;
@@ -133,6 +137,8 @@ struct ActionPanelRuntimeDependencies {
   ActionPanelRuntimeOwnerLookupEntry find_dialog_owner;
   ActionPanelRuntimeShowWindowEntry show_window;
   ActionPanelRuntimeDestroyWindowEntry destroy_window;
+  ActionPanelRuntimeRepaintWindowEntry repaint_window;
+  ActionPanelRuntimeDirectSoundEntry play_direct_sound;
 };
 
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
@@ -173,6 +179,12 @@ void __fastcall attach_action_window_child_463636(
 // Native function 0x0046364F. Destroy the child window at offset 0x08, ignore
 // the DestroyWindow result, then clear the dialog and control handles.
 void __fastcall destroy_action_window_46364f(void* object, void*) noexcept;
+
+// Native function 0x00463691. Handle action-window sizing, click-record
+// probing and command repaint before falling back to vtable offset 0x04.
+std::uint32_t __fastcall route_action_window_message_463691(
+    void* object, void*, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept;
 
 // Native function 0x0046305A. Hide the child window for a zero selector and
 // show it with SW_SHOW for every nonzero selector, observing the full dword.

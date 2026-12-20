@@ -29,6 +29,7 @@ struct Vector {
 Vector* current = nullptr;
 std::uint8_t* object_base = nullptr;
 std::uint8_t* array_base = nullptr;
+std::uint8_t* effect_base = nullptr;
 std::string events;
 
 std::uint32_t number(const std::string& text) {
@@ -153,7 +154,10 @@ void* __stdcall get_active_window() noexcept {
 
 void* __stdcall get_parent(void* window) noexcept {
   const auto handle = pointer_value(window);
-  const auto parent = handle == 0x1000U ? current->values[1] : 0U;
+  const auto parent =
+      handle == 0x1000U || handle == current->capture_window
+          ? current->values[2]
+          : 0U;
   events += "gp:" + hex32(handle) + ":" + hex32(parent) + "/";
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(parent));
 }
@@ -242,6 +246,15 @@ std::intptr_t __stdcall send_message(
                 hex32(static_cast<std::uint32_t>(rectangle[3])) + ":" +
                 hex32(current->values[1]) + "/";
     }
+  } else if (message == 0x40bU) {
+    const std::uint32_t result =
+        static_cast<std::uint32_t>(wparam) == current->values[3]
+            ? current->query_result
+            : 0U;
+    events += "m40b:" + hex32(pointer_value(window)) + ":" +
+              hex32(static_cast<std::uint32_t>(wparam)) + ":" +
+              hex32(result) + "/";
+    return result;
   } else {
     events += "sm:" + hex32(pointer_value(window)) + ":" +
               hex32(message) + ":" +
@@ -487,6 +500,18 @@ std::int32_t __stdcall destroy_window(void* window) noexcept {
   return static_cast<std::int32_t>(current->query_result);
 }
 
+void __cdecl repaint_window(
+    void* window, std::uint32_t context) noexcept {
+  events += "rep:" + hex32(pointer_value(window)) + ":" +
+            hex32(context) + "/";
+}
+
+void __fastcall play_direct_sound(
+    void* state, void*, std::uint32_t sound) noexcept {
+  events += "snd:" + hex32(pointer_value(state)) + ":" +
+            hex32(sound) + "/";
+}
+
 void install_hooks() noexcept {
   auto& hooks = caocao::native::action_panel_runtime_dependencies();
   hooks.free_block = &free_block;
@@ -532,6 +557,8 @@ void install_hooks() noexcept {
   hooks.lock_window_update = &lock_window_update;
   hooks.show_window = &show_window;
   hooks.destroy_window = &destroy_window;
+  hooks.repaint_window = &repaint_window;
+  hooks.play_direct_sound = &play_direct_sound;
 }
 
 std::string run(const Vector& vector) {
@@ -544,11 +571,13 @@ std::string run(const Vector& vector) {
       static_cast<std::int32_t>(0xccccccccU),
       static_cast<std::int32_t>(0xddddddddU)};
   std::array<std::uint32_t, 4> values = vector.values;
+  std::array<std::uint8_t, 0x28> effects{};
   std::array<std::uint8_t, 0x1c> item{};
   store(item.data(), 0x08U, vector.item_index);
   store(item.data(), 0x18U, vector.capture_window);
   object_base = object.data();
   array_base = reinterpret_cast<std::uint8_t*>(values.data());
+  effect_base = effects.data();
   store(object.data(), 0x0cU, static_cast<std::uint32_t>(0x1000U));
   store(object.data(), 0x10U, static_cast<std::uint32_t>(0x2000U));
   store(object.data(), 0x14U, static_cast<std::uint8_t>(0x55U));
@@ -561,8 +590,15 @@ std::string run(const Vector& vector) {
         vector.function == 0x004652b9U ? vector.values[3]
                                         : static_cast<std::uint32_t>(0x99U));
   if (vector.function == 0x0046305aU ||
-      vector.function == 0x0046364fU) {
+      vector.function == 0x0046364fU ||
+      vector.function == 0x00463691U) {
     store(object.data(), 0x08U, vector.capture_window);
+  }
+  if (vector.function == 0x00463691U) {
+    store(object.data(), 0x10U, pointer_value(effects.data()));
+    store(object.data(), 0x14U, vector.previous_item);
+    store(effects.data(), 0x04U, vector.values[2]);
+    store(effects.data(), 0x18U, vector.values[3]);
   }
   if (vector.function == 0x00463e67U) {
     store(object.data(), 0x20U, vector.previous_item);
@@ -622,6 +658,10 @@ std::string run(const Vector& vector) {
             vector.values[0])));
   } else if (vector.function == 0x0046364fU) {
     caocao::native::destroy_action_window_46364f(object.data(), nullptr);
+  } else if (vector.function == 0x00463691U) {
+    result = caocao::native::route_action_window_message_463691(
+        object.data(), nullptr, vector.item_index, vector.values[0],
+        vector.values[1]);
   } else if (vector.function == 0x0046305aU) {
     caocao::native::set_action_window_visible_46305a(
         object.data(), nullptr,
@@ -687,7 +727,12 @@ std::string run(const Vector& vector) {
   std::ostringstream output;
   output << "name=" << vector.name << " ret=" << hex32(result)
          << " dialog=" << hex32(load<std::uint32_t>(object.data(), 0x0cU))
-         << " control=" << hex32(load<std::uint32_t>(object.data(), 0x10U))
+         << " control="
+         << (effect_base != nullptr &&
+                     load<std::uint32_t>(object.data(), 0x10U) ==
+                         pointer_value(effect_base)
+                 ? "effects"
+                 : hex32(load<std::uint32_t>(object.data(), 0x10U)))
          << " len=" << hex32(load<std::uint8_t>(object.data(), 0x14U))
          << " array="
          << (load<std::uint32_t>(object.data(), 0x18U) == 0U ? "0" : "array")

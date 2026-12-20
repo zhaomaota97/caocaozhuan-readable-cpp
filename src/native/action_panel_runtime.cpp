@@ -1,5 +1,6 @@
 #include <caocao/native/action_panel_runtime.hpp>
 
+#include <caocao/native/direct_sound.hpp>
 #include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/window_control_helpers.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -19,6 +20,7 @@ namespace {
 
 constexpr std::size_t kDialogWindowOffset = 0x0cU;
 constexpr std::size_t kControlWindowOffset = 0x10U;
+constexpr std::size_t kActionRecordArrayOffset = 0x10U;
 constexpr std::size_t kArrayLengthOffset = 0x14U;
 constexpr std::size_t kArrayPointerOffset = 0x18U;
 constexpr std::size_t kPreviousItemOffset = 0x1cU;
@@ -283,6 +285,20 @@ std::int32_t __stdcall default_destroy_window(void* window) noexcept {
   return ::DestroyWindow(static_cast<HWND>(window));
 }
 
+void __cdecl default_repaint_action_window(
+    void* window, std::uint32_t context) noexcept {
+  using Entry = void (__cdecl*)(void*, std::uint32_t) noexcept;
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0047257EU))(
+      window, context);
+}
+
+void __fastcall default_play_action_direct_sound(
+    void* state, void*, std::uint32_t sound) noexcept {
+  play_direct_sound_forced_4746ad(
+      static_cast<DirectSoundState*>(state), nullptr,
+      static_cast<std::int32_t>(sound));
+}
+
 constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_free_block,
     &default_send_message,
@@ -328,6 +344,8 @@ constexpr ActionPanelRuntimeDependencies kDefaultDependencies = {
     &default_find_dialog_owner,
     &default_show_window,
     &default_destroy_window,
+    &default_repaint_action_window,
+    &default_play_action_direct_sound,
 };
 
 ActionPanelRuntimeDependencies dependencies = kDefaultDependencies;
@@ -473,6 +491,60 @@ void __fastcall destroy_action_window_46364f(void* object, void*) noexcept {
   (void)dependencies.destroy_window(field_pointer(object, 0x08U));
   write_field<std::uint32_t>(object, kDialogWindowOffset, 0U);
   write_field<std::uint32_t>(object, kControlWindowOffset, 0U);
+}
+
+std::uint32_t __fastcall route_action_window_message_463691(
+    void* object, void*, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  auto& hooks = dependencies;
+  void* const window = field_pointer(object, 0x08U);
+
+  if (message == 5U) {
+    const std::int32_t dialog_height =
+        read_field<std::int32_t>(object, kDialogWindowOffset);
+    if (dialog_height > 0) {
+      std::array<std::uint8_t, 0x10> client{};
+      (void)hooks.get_client_rect(hooks.get_parent(window), client.data());
+      const auto width = static_cast<std::uint32_t>(
+          read_field<std::int32_t>(client.data(), 0x08U)) -
+          static_cast<std::uint32_t>(
+              read_field<std::int32_t>(client.data(), 0x00U));
+      const auto requested_width = lparam & 0xffffU;
+      const auto requested_height = lparam >> 16U;
+      const auto expected_height =
+          static_cast<std::uint32_t>(dialog_height) - 2U;
+      if (requested_width != width ||
+          requested_height != expected_height) {
+        (void)hooks.set_window_pos(
+            window, nullptr, 0, 0, static_cast<std::int32_t>(width),
+            dialog_height, 6U);
+      }
+      return 0U;
+    }
+  } else if (message == 0x201U) {
+    const std::uint32_t result =
+        hooks.virtual_04(object, message, wparam, lparam);
+    const std::int32_t count = read_field<std::int32_t>(
+        object, kArrayLengthOffset);
+    const auto* records = static_cast<const std::uint8_t*>(
+        field_pointer(object, kActionRecordArrayOffset));
+    for (std::int32_t index = 0; index < count; ++index) {
+      const std::uint32_t control = read_field<std::uint32_t>(
+          records, static_cast<std::size_t>(index) * 0x14U + 4U);
+      if (control != 0U &&
+          hooks.send_message(window, 0x40bU, control, 0) != 0) {
+        hooks.play_direct_sound(
+            reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004b69b0U)),
+            nullptr, 0U);
+        break;
+      }
+    }
+    return result;
+  } else if (message == 0x311U) {
+    hooks.repaint_window(window, wparam);
+  }
+
+  return hooks.virtual_04(object, message, wparam, lparam);
 }
 
 void __fastcall set_action_window_visible_46305a(

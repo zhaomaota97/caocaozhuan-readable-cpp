@@ -62,6 +62,7 @@ let current = null;
 let events = "";
 let objectBase = null;
 let arrayBase = null;
+let effectBase = null;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function hex32(value) {
@@ -126,7 +127,8 @@ const getActiveWindow = new NativeCallback(() => {
 
 const getParent = new NativeCallback(window => {
   const handle = window.toUInt32();
-  const parent = handle === 0x1000 ? current.value1 : 0;
+  const parent = handle === 0x1000 || handle === current.capture_window ?
+      current.value2 : 0;
   event("gp:" + hex32(handle) + ":" + hex32(parent) + "/");
   return ptr(parent);
 }, "pointer", ["pointer"], "stdcall");
@@ -147,6 +149,14 @@ const destroyWindow = new NativeCallback(window => {
   event('dwin:' + hex32(window.toUInt32()) + '/');
   return current.query_result | 0;
 }, 'int', ['pointer'], 'stdcall');
+
+const repaintWindow = new NativeCallback((window, context) => {
+  event('rep:' + hex32(window.toUInt32()) + ':' + hex32(context >>> 0) + '/');
+}, 'void', ['pointer', 'uint'], 'mscdecl');
+
+const playActionSound = new NativeCallback((state, sound) => {
+  event('snd:' + hex32(state.toUInt32()) + ':' + hex32(sound >>> 0) + '/');
+}, 'void', ['pointer', 'uint'], 'thiscall');
 
 const setFocus = new NativeCallback(window => {
   event("sf:" + hex32(window.toUInt32()) + "/");
@@ -188,6 +198,12 @@ const sendMessage = new NativeCallback((window, message, wparam, lparam) => {
             hex32(rectangle.add(12).readU32()) + ":" +
             hex32(current.value1) + "/");
     }
+  } else if (message === 0x40b) {
+    const result = wparam.toUInt32() === current.value3 ?
+        current.query_result >>> 0 : 0;
+    event("m40b:" + hex32(window.toUInt32()) + ":" +
+          hex32(wparam.toUInt32()) + ":" + hex32(result) + "/");
+    return result;
   } else {
     event("sm:" + hex32(window.toUInt32()) + ":" + hex32(message) + ":" +
           hex32(wparam.toUInt32()) + ":" + hex32(lparam.toUInt32()) + "/");
@@ -389,7 +405,8 @@ keepAlive.push(freeBlock, panelAvailable, currentItem, itemCount, getCapture,
                releaseCapture, setCapture, sendMessage, virtual10, virtual30,
                virtual38, virtual40, setTextColor, showScrollBar,
                getWindowRect, setWindowPos, lockWindowUpdate,
-               findDialogOwner, showWindow, destroyWindow);
+               findDialogOwner, showWindow, destroyWindow, repaintWindow,
+               playActionSound);
 
 Interceptor.replace(address(0x00481020), freeBlock);
 Interceptor.replace(address(0x00463ecd), panelAvailable);
@@ -420,6 +437,8 @@ Interceptor.replace(address(0x004814e0), destroyActionObjects);
 Interceptor.replace(address(0x00463d83), beginSuppressedLayout);
 Interceptor.replace(address(0x00463dfa), endSuppressedLayout);
 Interceptor.replace(address(0x0044f7b0), getSecondaryWindow);
+Interceptor.replace(address(0x0047257e), repaintWindow);
+Interceptor.replace(address(0x004746ad), playActionSound);
 
 const resetState = new NativeFunction(
     address(0x00464fef), "void", ["pointer"], "thiscall");
@@ -441,6 +460,9 @@ const attachWindowChild = new NativeFunction(
     address(0x00463636), 'void', ['pointer', 'pointer'], 'thiscall');
 const destroyWindowAt = new NativeFunction(
     address(0x0046364f), 'void', ['pointer'], 'thiscall');
+const routeWindowMessage = new NativeFunction(
+    address(0x00463691), 'uint',
+    ['pointer', 'uint', 'uint', 'uint'], 'thiscall');
 const setWindowVisible = new NativeFunction(
     address(0x0046305a), 'void', ['pointer', 'int'], 'thiscall');
 const beginCapture = new NativeFunction(
@@ -474,8 +496,8 @@ const drawRows = new NativeFunction(
     address(0x004649af), "void", ["pointer", "pointer"], "thiscall");
 keepAlive.push(resetState, updateItem, selectCurrent, selectedItem, drawItem,
                resizePanel, notifyPanel, panelAvailableAt, attachWindowChild,
-               destroyWindowAt, setWindowVisible, beginCapture, beginUpdate,
-               endUpdate,
+               destroyWindowAt, routeWindowMessage, setWindowVisible,
+               beginCapture, beginUpdate, endUpdate,
                validateCapture,
                handlePointer, relayPointer, dispatchInput, paintPanel,
                destroyFixedObjects, attachChildAtOrigin, queryItemCount,
@@ -500,8 +522,11 @@ const rows = vectors.map(vector => {
   item.writeByteArray(new Array(0x1c).fill(0));
   item.add(0x08).writeU32(vector.item_index);
   item.add(0x18).writeU32(vector.capture_window);
+  const effects = Memory.alloc(0x28);
+  effects.writeByteArray(new Array(0x28).fill(0));
   objectBase = object;
   arrayBase = values;
+  effectBase = effects;
   object.add(0x0c).writeU32(0x1000);
   object.add(0x10).writeU32(0x2000);
   object.add(0x14).writeU8(0x55);
@@ -509,8 +534,15 @@ const rows = vectors.map(vector => {
   object.add(0x1c).writeU32(vector.previous_item);
   object.add(0x20).writeU32(vector.function === 0x004652b9 ?
                                 vector.value3 : 0x99);
-  if (vector.function === 0x0046305a || vector.function === 0x0046364f) {
+  if (vector.function === 0x0046305a || vector.function === 0x0046364f ||
+      vector.function === 0x00463691) {
     object.add(0x08).writeU32(vector.capture_window);
+  }
+  if (vector.function === 0x00463691) {
+    object.add(0x10).writePointer(effects);
+    object.add(0x14).writeU32(vector.previous_item);
+    effects.add(0x04).writeU32(vector.value2);
+    effects.add(0x18).writeU32(vector.value3);
   }
   if (vector.function === 0x00463e67) {
     object.add(0x20).writeU32(vector.previous_item);
@@ -583,6 +615,9 @@ const rows = vectors.map(vector => {
       attachWindowChild(object, ptr(vector.value0));
     } else if (vector.function === 0x0046364f) {
       destroyWindowAt(object);
+    } else if (vector.function === 0x00463691) {
+      result = routeWindowMessage(object, vector.item_index,
+                                  vector.value0, vector.value1);
     } else if (vector.function === 0x0046305a) {
       setWindowVisible(object, vector.item_index | 0);
     } else if (vector.function === 0x00463e67) {
@@ -630,7 +665,9 @@ const rows = vectors.map(vector => {
 
   return "name=" + vector.name + " ret=" + hex32(result) +
       " dialog=" + hex32(object.add(0x0c).readU32()) +
-      " control=" + hex32(object.add(0x10).readU32()) +
+      " control=" + (effectBase !== null &&
+          object.add(0x10).readPointer().equals(effectBase) ? "effects" :
+          hex32(object.add(0x10).readU32())) +
       " len=" + hex32(object.add(0x14).readU8()) +
       " array=" + (object.add(0x18).readPointer().isNull() ? "0" : "array") +
       " prev=" + hex32(object.add(0x1c).readU32()) +
