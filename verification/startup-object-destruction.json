@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "startup-object-destruction",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3f26b33612a30cf4b692a68d404c9b4dff117772c989ce3cb9c8f397508afb8b",
+  "vectorCount": 8,
+  "outputSha256": "1ea3ce8fb600efdaf327a1513d185c852bd374cf7cbf87706585c63cd3e22d83",
+  "functions": [
+    "0x0040133E",
+    "0x00403650"
+  ]
+}

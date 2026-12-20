@@ -125,6 +125,7 @@ add_library(caocao_core
   src/native/window_startup_forwarders.cpp
   src/native/startup_lifecycle_wrappers.cpp
   src/native/startup_object_initialization.cpp
+  src/native/startup_object_destruction.cpp
   src/native/window_control_helpers.cpp
   src/native/window_frame.cpp
   src/native/window_scrollbar.cpp
@@ -1127,6 +1128,18 @@ if(BUILD_TESTING)
   add_executable(startup_object_initialization_probe
     tests/support/startup_object_initialization_probe.cpp)
   target_link_libraries(startup_object_initialization_probe PRIVATE caocao_core)
+
+  add_executable(startup_object_destruction_test
+    tests/startup_object_destruction_test.cpp)
+  target_link_libraries(startup_object_destruction_test PRIVATE caocao_core)
+  target_compile_definitions(startup_object_destruction_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_object_destruction
+    COMMAND startup_object_destruction_test)
+
+  add_executable(startup_object_destruction_probe
+    tests/support/startup_object_destruction_probe.cpp)
+  target_link_libraries(startup_object_destruction_probe PRIVATE caocao_core)
 
   add_executable(action_list_test tests/action_list_test.cpp)
   target_link_libraries(action_list_test PRIVATE caocao_core)

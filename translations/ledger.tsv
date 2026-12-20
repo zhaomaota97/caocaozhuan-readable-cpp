@@ -1519,3 +1519,5 @@ address	state	source	behaviour
 0x00401265	differential-verified	src/native/startup_object_initialization.cpp	Initialize the complete scene object through 0x004033B0, clear its five bounded member regions through the verified memset routine and return the receiver
 0x004033B0	differential-verified	src/native/startup_object_initialization.cpp	Initialize the first render block through 0x00403420, clear three 0xA0-byte arrays and the dword at +0x294, then return the receiver
 0x00403510	differential-verified	src/native/startup_object_initialization.cpp	Initialize the fixed registry object through the verified 0x00403320, 0x00403420 and 0x00403600 routines and clear every remaining native member
+0x0040133E	differential-verified	src/native/startup_object_destruction.cpp	Invoke the 0x004016AB scene member destructor and then the verified 0x0042B510 Win module release with thiscall receiver handling while preserving the final EAX
+0x00403650	differential-verified	src/native/startup_object_destruction.cpp	Clear the registry through 0x004025AE with flag one, invoke 0x00418F49 with the subobject at +8 and preserve the final EAX
