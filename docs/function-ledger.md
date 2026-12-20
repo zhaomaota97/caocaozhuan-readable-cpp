@@ -665,6 +665,13 @@
 | `0x00475880` | Call `0x0040E1F0` with the receiver plus `0x20` to destroy the ATL window-module subobject | `destroy_atl_window_module_475880` | `differential-verified` |
 | `0x00473080` | Query the control with message `0x1004`, pass its low-byte result and the caller's action-record pointer through the native nine-dword message `0x1007` request, and discard the insertion result | `dispatch_window_action_473080` | `differential-verified` |
 | `0x00475850` | Initialize the base vtable object, construct the nested window-image object at `+0x20`, install vtable `0x004875E0` and return the receiver | `initialize_window_module_475850` | `differential-verified` |
+| `0x00472960` | Construct the text-window base object, construct the window-image object at `+0x2028`, install vtable `0x00486FE8` and return the receiver | `construct_text_window_472960` | `differential-verified` |
+| `0x00472A50` | Construct the text composite object and nested layout at `+0x24`, install vtable `0x00487010` and return the receiver | `construct_text_layout_composite_472a50` | `differential-verified` |
+| `0x00472AB0` | Construct the nested layout and render block at `+0x54`, install vtable `0x00487038`, clear `+0x50` and copy the paired fields from `+0x28/+0x30` to `+0x2C/+0x34` | `construct_layout_render_composite_472ab0` | `differential-verified` |
+| `0x00472CB0` | Construct the text layout and nested objects at `+0x5C`, `+0xDB4` and `+0xE8C`, install vtable `0x004870E8` and clear `+0x50/+0x54` | `construct_nested_text_layout_472cb0` | `differential-verified` |
+| `0x00472F50` | Construct three render blocks at `+0x30` with stride `0x20` and three window-image objects at `+0x90` with stride `0x14`, install vtable `0x00487278` and initialize the scalar tail | `construct_render_table_472f50` | `differential-verified` |
+| `0x00472B80` | Destroy the windows object at `+0x24` through `0x00475790`, then clean the receiver subobject through `0x0040E460` | `destroy_layout_windows_472b80` | `differential-verified` |
+| `0x00472DE0` | Destroy the text object at `+0xE8C`, windows objects at `+0xDB4` and `+0x5C`, then the layout base object in exact native order | `destroy_nested_text_layout_472de0` | `differential-verified` |
 
 The action-candidate-aggregate function `0x004391DC` adds one
 differential-verified function. It preserves the initial `0xFF` global reset,

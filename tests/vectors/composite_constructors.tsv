@@ -1,0 +1,15 @@
+case	operation	seed
+text-window-zero	0x00472960	00
+text-window-pattern	0x00472960	pattern
+text-layout-composite-zero	0x00472A50	00
+text-layout-composite-pattern	0x00472A50	pattern
+layout-render-composite-zero	0x00472AB0	00
+layout-render-composite-pattern	0x00472AB0	pattern
+nested-text-layout-zero	0x00472CB0	00
+nested-text-layout-pattern	0x00472CB0	pattern
+render-table-zero	0x00472F50	00
+render-table-pattern	0x00472F50	pattern
+layout-windows-zero	0x00472B80	00
+layout-windows-pattern	0x00472B80	pattern
+nested-text-destroy-zero	0x00472DE0	00
+nested-text-destroy-pattern	0x00472DE0	pattern

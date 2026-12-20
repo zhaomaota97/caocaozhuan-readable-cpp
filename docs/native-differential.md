@@ -3017,3 +3017,22 @@ python tools\run_action_window_constructors_differential.py `
 
 The suite passes all six snapshots with output SHA-256
 `7a3832cdecdb4c19fae0d7a0caa0f5a8f5ea567be09744c3a93a65fbbd6dab41`.
+
+The composite constructor and destructor suite covers `0x00472960`,
+`0x00472A50`, `0x00472AB0`, `0x00472CB0`, `0x00472F50`, `0x00472B80` and
+`0x00472DE0` with fourteen snapshots. It compares the complete `0x2400`-byte
+receiver, native object-count delta, return identity and ordered offsets for
+all nested construction and destruction calls. The suite caught and corrected
+the `0x00403380` argument order: `0x00472F50` constructs three render blocks
+with stride `0x20`, not thirty-two blocks:
+
+```powershell
+python tools\run_composite_constructors_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\composite_constructors_probe.exe `
+  --output verification\composite-constructors.json
+```
+
+The suite passes all fourteen snapshots with output SHA-256
+`1fa1a24dc0bae948e2a62b0044a2905bb28ddb075821a01cf4b12b62a72b1a7c`.

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "suite": "composite-constructors",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4a01b6e9c26c28720b5f8279793e2770d4394d68226fba2b85f7bfac48d1a7ca",
+  "vectorCount": 14,
+  "outputSha256": "1fa1a24dc0bae948e2a62b0044a2905bb28ddb075821a01cf4b12b62a72b1a7c",
+  "functions": [
+    "0x00472960",
+    "0x00472A50",
+    "0x00472AB0",
+    "0x00472CB0",
+    "0x00472F50",
+    "0x00472B80",
+    "0x00472DE0"
+  ]
+}
