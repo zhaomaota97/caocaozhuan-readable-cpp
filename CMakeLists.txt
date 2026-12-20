@@ -40,6 +40,7 @@ add_library(caocao_core
   src/native/small_forwarder_variants.cpp
   src/native/micro_wrappers.cpp
   src/native/resource_bridge_wrappers.cpp
+  src/native/resource_record_loaders.cpp
   src/native/native_forwarders.cpp
   src/native/cursor_lifecycle.cpp
   src/native/action_neighbor_relation.cpp
@@ -890,6 +891,18 @@ if(BUILD_TESTING)
   add_executable(resource_bridge_wrappers_probe
     tests/support/resource_bridge_wrappers_probe.cpp)
   target_link_libraries(resource_bridge_wrappers_probe PRIVATE caocao_core)
+
+  add_executable(resource_record_loaders_test
+    tests/resource_record_loaders_test.cpp)
+  target_link_libraries(resource_record_loaders_test PRIVATE caocao_core)
+  target_compile_definitions(resource_record_loaders_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME resource_record_loaders
+    COMMAND resource_record_loaders_test)
+
+  add_executable(resource_record_loaders_probe
+    tests/support/resource_record_loaders_probe.cpp)
+  target_link_libraries(resource_record_loaders_probe PRIVATE caocao_core)
 
   add_executable(object_table_lifecycles_test
     tests/object_table_lifecycles_test.cpp)

@@ -1584,3 +1584,9 @@ address	state	source	behaviour
 0x0040B669	differential-verified	src/native/resource_bridge_wrappers.cpp	Initialize the fixed item-icon resource 0x00492E18 from string 0x0048B1C8
 0x0040B6B5	differential-verified	src/native/resource_bridge_wrappers.cpp	Initialize the fixed item sub-icon resource 0x00492E14 from string 0x0048B1D8
 0x0040B701	differential-verified	src/native/resource_bridge_wrappers.cpp	Initialize the fixed command-icon resource 0x00492E1C from string 0x0048B1E8
+0x0040BF56	differential-verified	src/native/resource_record_loaders.cpp	Copy one 200-byte record at index times 200 from 0x004AE4BC and write a trailing zero byte
+0x0040BF82	differential-verified	src/native/resource_record_loaders.cpp	Load record 0x96 plus an unsigned index below 0x44
+0x0040BFA4	differential-verified	src/native/resource_record_loaders.cpp	Load record 0xFA plus an unsigned index through 0x3A
+0x0040BFC6	differential-verified	src/native/resource_record_loaders.cpp	Load record 0x15E plus an unsigned index below 0x35
+0x0040BFE8	differential-verified	src/native/resource_record_loaders.cpp	Load record 0x1C2 plus an unsigned index below 0xAE
+0x0040C00D	differential-verified	src/native/resource_record_loaders.cpp	Load record 0x28A plus an unsigned index below 0x1A
