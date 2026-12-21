@@ -2,6 +2,7 @@
 
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/sequence_object_lifecycle.hpp>
+#include <caocao/native/sequence_participant_stat.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/status_flag_helpers.hpp>
 #include <caocao/native/startup_notice_control.hpp>
@@ -398,6 +399,25 @@ inline std::string run(const Vector& vector) {
       current.field_20 = vector.memory_value;
       destroy_sequence_storage_418b40(object.data(), nullptr);
       extra = " vtable=" + hex32(load_u32(object.data(), 0U));
+      break;
+    }
+    case 0x0041885AU: {
+      auto& candidates = sequence_candidate_indices_48b350();
+      auto& records = sequence_action_records_4a1b68();
+      candidates.fill(0xFFFFU);
+      records.fill(0U);
+      const std::array<std::uint32_t, 4> packed = {
+          vector.receiver, vector.argument1,
+          vector.argument2, vector.memory_value};
+      const auto count = static_cast<std::uint8_t>(vector.argument0);
+      for (std::uint8_t index = 0; index < count; ++index) {
+        const auto id = static_cast<std::uint8_t>(
+            packed[index / 4U] >> ((index % 4U) * 8U));
+        candidates[index] = id;
+        records[static_cast<std::size_t>(id) * 0x48U + 0x2CU] =
+            static_cast<std::uint8_t>(vector.callee_result + index * 0x31U);
+      }
+      result = calculate_trimmed_participant_stat_41885a(nullptr, nullptr);
       break;
     }
     case 0x00418545U:

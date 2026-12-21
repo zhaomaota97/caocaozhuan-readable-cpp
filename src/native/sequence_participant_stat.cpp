@@ -1,0 +1,65 @@
+#include <caocao/native/sequence_participant_stat.hpp>
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+
+namespace caocao::native {
+namespace {
+
+std::array<std::uint32_t, 0x100> candidate_indices{};
+std::array<std::uint8_t, 0x200 * 0x48> action_records{};
+
+}  // namespace
+
+std::array<std::uint32_t, 0x100>&
+sequence_candidate_indices_48b350() noexcept {
+  return candidate_indices;
+}
+
+std::array<std::uint8_t, 0x200 * 0x48>&
+sequence_action_records_4a1b68() noexcept {
+  return action_records;
+}
+
+std::uint32_t __fastcall calculate_trimmed_participant_stat_41885a(
+    void* unused_receiver, void* unused_edx) noexcept {
+  (void)unused_receiver;
+  (void)unused_edx;
+
+  std::uint8_t count = 0;
+  while (candidate_indices[count] != 0xFFFFU) {
+    ++count;
+  }
+
+  const std::uint8_t trim = static_cast<std::uint8_t>(count / 4U);
+  std::array<std::uint8_t, 0x10> statistics{};
+  for (std::uint8_t index = 0; index < count; ++index) {
+    const auto record_index = candidate_indices[index];
+    statistics[index] =
+        action_records[record_index * 0x48U + 0x2CU];
+  }
+
+  for (std::uint8_t outer = 0; outer < count; ++outer) {
+    std::uint8_t inner = 0;
+    while (inner < static_cast<std::uint8_t>(count - 1U)) {
+      if (statistics[inner] < statistics[inner + 1U]) {
+        const auto temporary = statistics[inner];
+        statistics[inner] = statistics[inner + 1U];
+        statistics[inner + 1U] = temporary;
+      }
+      ++inner;
+    }
+  }
+
+  std::uint32_t sum = 0;
+  std::uint8_t index = trim;
+  const auto end = static_cast<std::uint8_t>(count - trim);
+  while (index < end) {
+    sum += statistics[index];
+    ++index;
+  }
+  return sum / static_cast<std::uint8_t>(count - trim * 2U);
+}
+
+}  // namespace caocao::native

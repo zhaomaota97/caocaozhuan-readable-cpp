@@ -60,6 +60,7 @@ add_library(caocao_core
   src/native/small_forwarder_variants.cpp
   src/native/status_flag_helpers.cpp
   src/native/sequence_object_lifecycle.cpp
+  src/native/sequence_participant_stat.cpp
   src/native/micro_wrappers.cpp
   src/native/resource_bridge_wrappers.cpp
   src/native/resource_record_loaders.cpp
@@ -1512,6 +1513,14 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME sequence_object_lifecycle
     COMMAND sequence_object_lifecycle_test)
+
+  add_executable(sequence_participant_stat_test
+    tests/sequence_participant_stat_test.cpp)
+  target_link_libraries(sequence_participant_stat_test PRIVATE caocao_core)
+  target_compile_definitions(sequence_participant_stat_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME sequence_participant_stat
+    COMMAND sequence_participant_stat_test)
 
   add_executable(small_forwarder_variants_probe
     tests/support/small_forwarder_variants_probe.cpp)

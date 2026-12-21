@@ -16,6 +16,7 @@ PROCEDURES = (
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
     0x00418194, 0x004181DD, 0x00418238,
     0x00418A30, 0x00418B40,
+    0x0041885A,
     0x00418545, 0x00419301, 0x004193A5, 0x00419102,
     0x004191AF, 0x0041923C, 0x0041929A,
 )
@@ -272,7 +273,7 @@ const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
-  0x418a30, 0x418b40,
+  0x418a30, 0x418b40, 0x41885a,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
 ]);
@@ -281,7 +282,7 @@ for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
-  0x418a30, 0x418b40,
+  0x418a30, 0x418b40, 0x41885a,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
 ]) {
@@ -390,6 +391,24 @@ function snapshot(vector) {
     functions[vector.operation](object);
     result = 0;
     extra = " vtable=" + hex32(object.readU32());
+  } else if (vector.operation === 0x41885a) {
+    const candidates = address(0x48b350);
+    const records = address(0x4a1b68);
+    for (let index = 0; index < 0x100; index += 1) {
+      candidates.add(index * 4).writeU32(0xffff);
+    }
+    records.writeByteArray(new Array(0x9000).fill(0));
+    const packed = [vector.receiver, vector.argument1,
+                    vector.argument2, vector.memoryValue];
+    const count = vector.argument0 & 0xff;
+    for (let index = 0; index < count; index += 1) {
+      const id = (packed[Math.floor(index / 4)] >>>
+                  ((index % 4) * 8)) & 0xff;
+      candidates.add(index * 4).writeU32(id);
+      records.add(id * 0x48 + 0x2c).writeU8(
+          (vector.calleeResult + index * 0x31) & 0xff);
+    }
+    result = functions[vector.operation](receiver) >>> 0;
   } else if (vector.operation === 0x418545) {
     functions[vector.operation](receiver, vector.argument0 >>> 0);
     result = 0;

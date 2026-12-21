@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and twenty-one of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,114
+One thousand nine hundred and twenty-two of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,113
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -162,6 +162,12 @@ control-window base fields, all `0x73` embedded `0x40`-byte record calls in
 forward order, late vtable install and returned receiver. The destructor checks
 the base vtable, signed forward pointer release order, both owned allocations
 and the final destructor receiver at object offset `0x04`.
+
+The sequence participant statistic `0x0041885A` is differential-verified with
+ten native snapshots. It preserves the `0xFFFF` candidate terminator scan,
+record byte `+0x2C` reads through the native action-record layout, descending
+bubble order, one-quarter upper trim, the distinct `count - trim` summation
+bound, and unsigned division by `count - 2 * trim`.
 
 The map reachable-area renderer `0x0044A436` is differential-verified with nine
 native snapshots. It scans all `0x73` unit records, applies the original
