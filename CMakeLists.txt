@@ -126,6 +126,7 @@ add_library(caocao_core
   src/native/input_queue.cpp
   src/native/lzss.cpp
   src/native/map_camera.cpp
+  src/native/map_picture_overlay.cpp
   src/native/mci_audio.cpp
   src/native/memory_copy.cpp
   src/native/menu_state.cpp
@@ -1186,6 +1187,19 @@ if(BUILD_TESTING)
     tests/support/map_initialization_probe.cpp)
   target_link_libraries(map_initialization_probe PRIVATE caocao_core)
   target_include_directories(map_initialization_probe PRIVATE tests/support)
+
+  add_executable(map_picture_overlay_test
+    tests/map_picture_overlay_test.cpp)
+  target_link_libraries(map_picture_overlay_test PRIVATE caocao_core)
+  target_include_directories(map_picture_overlay_test PRIVATE tests)
+  target_compile_definitions(map_picture_overlay_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_picture_overlay COMMAND map_picture_overlay_test)
+
+  add_executable(map_picture_overlay_probe
+    tests/support/map_picture_overlay_probe.cpp)
+  target_link_libraries(map_picture_overlay_probe PRIVATE caocao_core)
+  target_include_directories(map_picture_overlay_probe PRIVATE tests/support)
 
   add_executable(startup_transition_test
     tests/startup_transition_test.cpp)

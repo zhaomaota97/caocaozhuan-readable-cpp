@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-picture-overlay",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "a5ec90a7742cfc38b4e273016d30825f5a9ecf572845bc77b60d21283b647401",
+  "vectorCount": 9,
+  "outputSha256": "6d1a76839597698cf5922a9efa491a9f5ce5f26b08b073ab4b2a69c5cda1fef5",
+  "functions": [
+    "0x0044A2FC",
+    "0x0044A3F6",
+    "0x0044A421"
+  ]
+}
