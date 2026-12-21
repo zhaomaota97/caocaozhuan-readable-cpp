@@ -29,6 +29,7 @@ add_library(caocao_core
   src/native/action_tile_bonus.cpp
   src/native/action_record_variant.cpp
   src/native/action_availability.cpp
+  src/native/action_target_availability.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
   src/native/image_context_wrappers.cpp
@@ -1617,6 +1618,18 @@ if(BUILD_TESTING)
   add_executable(action_class_predicates_probe
     tests/support/action_class_predicates_probe.cpp)
   target_link_libraries(action_class_predicates_probe PRIVATE caocao_core)
+
+  add_executable(action_target_availability_test
+    tests/action_target_availability_test.cpp)
+  target_link_libraries(action_target_availability_test PRIVATE caocao_core)
+  target_compile_definitions(action_target_availability_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_target_availability
+    COMMAND action_target_availability_test)
+
+  add_executable(action_target_availability_probe
+    tests/support/action_target_availability_probe.cpp)
+  target_link_libraries(action_target_availability_probe PRIVATE caocao_core)
 
   add_executable(micro_wrappers_test
     tests/micro_wrappers_test.cpp)

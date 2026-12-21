@@ -4522,3 +4522,23 @@ python tools\run_action_class_predicates_differential.py `
 
 All fifty-three snapshots match with output SHA-256
 `cf22d0c3f531b8770353ef7c981c8335ef1235d5e9186f5e7aad63a959cc8806`.
+
+The target-action availability check `0x004401A8` executes through its shipped
+address with fourteen vectors. The runner replaces the map-container lookup,
+class-byte read, action-code read and movement-cost read with ordered traces.
+The cases distinguish the native `0xFF` branch, which bypasses the class check
+and continues to movement cost, from a non-`0xFF` class index whose record byte
+must be one. They also cover zero-width and 255-width coordinate arithmetic,
+action-code truncation, high register bits in the cost result and every
+short-circuit boundary:
+
+```powershell
+python tools\run_action_target_availability_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_target_availability_probe.exe `
+  --output verification\action-target-availability.json
+```
+
+All fourteen snapshots match with output SHA-256
+`85b64a997872880981c3e3ca77eabb8f46e27d82b722ee70e4e108acfe761d45`.
