@@ -5760,3 +5760,26 @@ python tools\run_trivial_calls_differential.py `
 
 All eight snapshots match with output SHA-256
 `5e7782777846a6ee9ac875867e4f6ec6d5808e6eeb3f7f5f197a9d166006368d`.
+
+The unit-frame rendering pair `0x00432E21` and `0x00432E7D` is verified with
+six native snapshots. The runner invokes both original thiscall entry points,
+records the fixed `0x0048C950` lookup and `0x004AE4C8` container resolution,
+and replaces the draw and capture edges through `0x0047E09B` and
+`0x0047E251`. Coverage includes index zero, the low-byte maximum, a truncated
+high-byte index, both negative sentinel coordinates and receiver offsets across
+the complete `0x4000`-byte object. Each output compares the exact call order,
+coordinates, `0x40` by `0x50` extent, resolved bitmap identity and complete
+post-call buffer; only the stored allocation pointer is normalized to its
+object-relative offset. Audio imports are muted before execution in the
+suspended process:
+
+```powershell
+python tools\\run_unit_frame_rendering_differential.py `
+  --exe C:\\Users\\40902\\Desktop\\caocaozhuan-remake\\Ekd5.exe `
+  --working-directory C:\\Users\\40902\\Desktop\\caocaozhuan-remake `
+  --cxx-probe build-win32\\Release\\unit_frame_rendering_probe.exe `
+  --output verification\\unit-frame-rendering.json
+```
+
+All six snapshots match with output SHA-256
+`6870a2f9efec054b9995eef2a5accd2957eff1c730bcd0cc4c1adbb625078abc`.
