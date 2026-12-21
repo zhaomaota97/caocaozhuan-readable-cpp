@@ -20,6 +20,42 @@ bool contains(const std::string& text, const std::string& token) {
   return text.find(token) != std::string::npos;
 }
 
+struct FindProbe {
+  void* handle = nullptr;
+  std::uint32_t high = 0;
+  std::uint32_t low = 0;
+  std::string path;
+  std::vector<void*> closes;
+};
+
+FindProbe find_probe;
+
+void* __stdcall fake_find_first(
+    const char* path, caocao::native::NativeFindData* data) noexcept {
+  find_probe.path = path;
+  data->file_size_high = find_probe.high;
+  data->file_size_low = find_probe.low;
+  return find_probe.handle;
+}
+
+std::int32_t __stdcall fake_find_close(void* handle) noexcept {
+  find_probe.closes.push_back(handle);
+  return 1;
+}
+
+std::uint32_t query_find_size(
+    void* handle, std::uint32_t high, std::uint32_t low) {
+  caocao::native::reset_file_find_dependencies();
+  find_probe = {};
+  find_probe.handle = handle;
+  find_probe.high = high;
+  find_probe.low = low;
+  auto& dependencies = caocao::native::file_find_dependencies();
+  dependencies.find_first_file = &fake_find_first;
+  dependencies.find_close = &fake_find_close;
+  return caocao::native::query_file_size_419330("FIND.DAT");
+}
+
 }  // namespace
 
 int main() {
@@ -71,5 +107,19 @@ int main() {
   reset_file_path_state();
   (void)build_game_path_418e90("A", "B");
   if (std::string(build_game_path_418e90(nullptr, "C")) != "A\\BC") return 19;
+
+  const auto valid_handle = reinterpret_cast<void*>(0x1234U);
+  if (query_find_size(valid_handle, 0, 0x5678U) != 0x5678U ||
+      find_probe.path != "FIND.DAT" || find_probe.closes.size() != 1U ||
+      find_probe.closes[0] != valid_handle) return 23;
+  if (query_find_size(valid_handle, 1, 0x5678U) != 0U ||
+      find_probe.closes.size() != 0U) return 24;
+  const auto invalid_handle = reinterpret_cast<void*>(0xFFFFFFFFU);
+  if (query_find_size(invalid_handle, 1, 0x5678U) != 0U ||
+      find_probe.closes.size() != 1U ||
+      find_probe.closes[0] != invalid_handle) return 25;
+  if (query_find_size(nullptr, 1, 0x5678U) != 0U ||
+      find_probe.closes.size() != 0U) return 26;
+  reset_file_find_dependencies();
   return 0;
 }

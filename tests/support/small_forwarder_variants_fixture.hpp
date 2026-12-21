@@ -251,6 +251,30 @@ inline void* __stdcall file_open_create_file(
       context().vector->argument1));
 }
 
+inline void* __stdcall file_size_find_first(
+    const char* path, caocao::native::NativeFindData* data) noexcept {
+  const auto scenario = context().vector->receiver;
+  const auto kind = scenario & 0xFFU;
+  const auto handle = kind == 1U ? 0xFFFFFFFFU
+      : kind == 2U ? 0U : context().vector->argument1;
+  const auto high = context().vector->argument2;
+  const auto low = context().vector->callee_result;
+  data->file_size_high = high;
+  data->file_size_low = low;
+  context().events += "find-size:first:path=" + std::string(path) +
+      ":high=" + hex32(high) + ":low=" + hex32(low) +
+      ":result=" + hex32(handle) + ";";
+  return reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(handle));
+}
+
+inline std::int32_t __stdcall file_size_find_close(void* handle) noexcept {
+  context().events += "find-size:close:handle=" + hex32(
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(handle))) + ";";
+  return 1;
+}
+
 inline std::uint32_t scene_persistence_hash = 2166136261U;
 inline std::uint32_t scene_persistence_reads = 0;
 inline std::uint32_t scene_persistence_writes = 0;
@@ -785,6 +809,16 @@ inline std::string run(const Vector& vector) {
           " hash=" + hex32(scene_persistence_hash);
       break;
     }
+    case 0x00419330U: {
+      caocao::native::reset_file_find_dependencies();
+      caocao::native::file_find_dependencies() = {
+          &file_size_find_first,
+          &file_size_find_close,
+      };
+      const auto path = "SIZE-" + hex32(vector.argument0) + ".BIN";
+      result = caocao::native::query_file_size_419330(path.c_str());
+      break;
+    }
     case 0x00418A30U: {
       std::array<std::uint8_t, 0x3D04> object{};
       object.fill(static_cast<std::uint8_t>(vector.memory_value));
@@ -1006,6 +1040,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::reset_sequence_control_flow_dependencies();
   caocao::native::reset_sequence_transition_dependencies();
   caocao::native::reset_file_open_dependencies();
+  caocao::native::reset_file_find_dependencies();
   caocao::native::reset_scene_persistence_dependencies();
   scene_persistence_base = nullptr;
   caocao::native::reset_sequence_candidate_selection_dependencies();

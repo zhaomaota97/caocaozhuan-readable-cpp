@@ -33,6 +33,16 @@ std::uint32_t __stdcall system_get_current_directory(
   return ::GetCurrentDirectoryA(capacity, buffer);
 }
 
+void* __stdcall system_find_first_file(
+    const char* path, NativeFindData* data) noexcept {
+  return ::FindFirstFileA(
+      path, reinterpret_cast<LPWIN32_FIND_DATAA>(data));
+}
+
+std::int32_t __stdcall system_find_close(void* handle) noexcept {
+  return ::FindClose(static_cast<HANDLE>(handle)) != FALSE ? 1 : 0;
+}
+
 void* __stdcall system_create_file(
     const char* path, std::uint32_t desired_access, std::uint32_t share_mode,
     void* security_attributes, std::uint32_t creation_disposition,
@@ -58,6 +68,11 @@ FileOpenDependencies open_dependencies = {
     &build_current_directory_path_418ed4,
     &build_relative_path_418f06,
     &system_create_file,
+};
+
+FileFindDependencies find_dependencies = {
+    &system_find_first_file,
+    &system_find_close,
 };
 
 std::uint32_t desired_access_for_mode(std::uint16_t mode) noexcept {
@@ -157,9 +172,34 @@ void reset_file_open_dependencies() noexcept {
   };
 }
 
+FileFindDependencies& file_find_dependencies() noexcept {
+  return find_dependencies;
+}
+
+void reset_file_find_dependencies() noexcept {
+  find_dependencies = {
+      &system_find_first_file,
+      &system_find_close,
+  };
+}
+
 void reset_file_path_state() noexcept {
   game_path_buffer.fill('\0');
   reset_file_open_dependencies();
+  reset_file_find_dependencies();
+}
+
+std::uint32_t __cdecl query_file_size_419330(const char* path) noexcept {
+  NativeFindData data{};
+  auto& dependencies = file_find_dependencies();
+  const auto handle = dependencies.find_first_file(path, &data);
+  std::uint32_t result = 0;
+  if (handle != invalid_handle()) {
+    if (data.file_size_high != 0) return 0;
+    result = data.file_size_low;
+  }
+  if (handle != nullptr) (void)dependencies.find_close(handle);
+  return result;
 }
 
 std::uint32_t __thiscall NativeFileHandle::open_file_with_retry_418f5c(

@@ -15,8 +15,8 @@ PROCEDURES = (
     0x0041927D, 0x0045B910, 0x0040BED8, 0x0045418F,
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
     0x00418194, 0x004181DD, 0x00418238, 0x004180C1, 0x004182A4,
-    0x00417A54, 0x00417C84, 0x00417ED2, 0x004190BB, 0x00418A30,
-    0x00418B40,
+    0x00417A54, 0x00417C84, 0x00417ED2, 0x004190BB, 0x00419330,
+    0x00418A30, 0x00418B40,
     0x0041856A, 0x0041885A,
     0x00418545, 0x00419301, 0x004193A5, 0x00419102,
     0x004191AF, 0x0041923C, 0x0041929A,
@@ -27,6 +27,7 @@ const vectors = __VECTORS__;
 const directOperations = new Set(vectors.map(vector => vector.operation >>> 0));
 const testsSequenceTransition = directOperations.has(0x417ed2);
 const testsFileOpenCreate = directOperations.has(0x4190bb);
+const testsFileSizeQuery = directOperations.has(0x419330);
 const testsScenePersistence = directOperations.has(0x417a54) ||
     directOperations.has(0x417c84);
 const keepAlive = [];
@@ -438,6 +439,30 @@ if (testsFileOpenCreate) {
   address(0x486118).writePointer(fileOpenCreateFile);
 }
 
+const fileSizeFindFirst = new NativeCallback((path, data) => {
+  const scenario = current.receiver >>> 0;
+  const kind = scenario & 0xff;
+  const handle = kind === 1 ? 0xffffffff : kind === 2 ? 0 : current.argument1;
+  const high = current.argument2 >>> 0;
+  const low = current.calleeResult >>> 0;
+  data.add(0x1c).writeU32(high);
+  data.add(0x20).writeU32(low);
+  eventParts.push("find-size:first:path=" + path.readUtf8String() +
+      ":high=" + hex32(high) + ":low=" + hex32(low) +
+      ":result=" + hex32(handle) + ";");
+  return ptr(handle);
+}, "pointer", ["pointer", "pointer"], "stdcall");
+
+const fileSizeFindClose = new NativeCallback(handle => {
+  eventParts.push("find-size:close:handle=" + hex32(u32(handle)) + ";");
+  return 1;
+}, "int", ["pointer"], "stdcall");
+
+if (testsFileSizeQuery) {
+  address(0x4860fc).writePointer(fileSizeFindFirst);
+  address(0x486100).writePointer(fileSizeFindClose);
+}
+
 const deleteFile = new NativeCallback(path => {
   eventParts.push("delete-file:path=" + path.readUtf8String() + ";");
   return current.calleeResult;
@@ -543,6 +568,7 @@ keepAlive.push(method419102, method4191af, method41923c, method410077,
     transitionOpen418f5c, transitionFileSize4193a5, transitionSwap480ff0,
     transitionAllocate480fe0, transitionRead419184, transitionLoad410273,
     transitionRelease418f49, transitionError474bd7, fileOpenCreateFile,
+    fileSizeFindFirst, fileSizeFindClose,
     scenePersistCreate4190bb, scenePersistPath418ed4,
     scenePersistRead419167, scenePersistWrite41927d,
     scenePersistImport410506, scenePersistExport410470,
@@ -571,7 +597,7 @@ for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545, 0x417ed2,
-  0x4190bb, 0x417a54, 0x417c84,
+  0x4190bb, 0x419330, 0x417a54, 0x417c84,
   0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1, 0x4182a4,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
@@ -590,6 +616,8 @@ for (const operation of [
     types = ["pointer", "pointer"];
   } else if (operation === 0x417a54 || operation === 0x417c84) {
     types = ["pointer", "pointer"];
+  } else if (operation === 0x419330) {
+    types = ["pointer"];
   } else if (operation === 0x418545) {
     types = ["pointer", "uint"];
   } else if (operation === 0x418194) {
@@ -843,6 +871,10 @@ function snapshot(vector) {
         " writes=" + hex32(scenePersistenceWrites) +
         " hash=" + hex32(scenePersistenceHash);
     scenePersistenceBase = null;
+  } else if (vector.operation === 0x419330) {
+    const path = Memory.allocUtf8String(
+        "SIZE-" + hex32(vector.argument0 >>> 0) + ".BIN");
+    result = functions[vector.operation](path) >>> 0;
   } else if (vector.operation === 0x4190bb) {
     const object = Memory.alloc(4);
     object.writeU32(vector.receiver >>> 0);
