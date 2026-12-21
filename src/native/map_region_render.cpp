@@ -1,4 +1,5 @@
 #include <caocao/native/map_region_render.hpp>
+#include <caocao/native/map_region_helpers.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -48,12 +49,6 @@ std::uintptr_t advance(std::uintptr_t address,
       static_cast<std::uint32_t>(offset));
 }
 
-std::uintptr_t lookup_container(
-    std::uintptr_t object, std::uint32_t offset) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
-      reinterpret_cast<void*>(object), offset, 0U, 4U));
-}
-
 std::uintptr_t __fastcall default_lookup_container_47fa40(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
@@ -91,82 +86,18 @@ void __cdecl default_draw_bitmap_451913(
 void __fastcall default_draw_marker_451dbd(
     void* object, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t marker) noexcept {
-  (void)unused_edx;
-  auto* const bytes = static_cast<std::uint8_t*>(object);
-  if (bytes[0x6eU] != marker) {
-    bytes[0x6eU] = marker;
-    std::memset(bytes + 0x126fU, 0, 0x900U);
-    for (std::uint32_t row = 0U; row < 0x30U; ++row) {
-      for (std::uint32_t column = 0U; column < 0x30U; ++column) {
-        if ((row & 1U) == (column & 1U)) {
-          bytes[0x126fU + row * 0x30U + column] = marker;
-        }
-      }
-    }
-  }
-  draw_map_offset_bitmap_451913(
-      x, y, 0x30U, 0x30, bytes + 0x126fU, 4U);
+  draw_map_marker_451dbd(object, unused_edx, x, y, marker);
 }
 
 std::uint32_t __fastcall default_selection_451ecd(
     void* object, void* unused_edx, std::uint32_t x,
     std::uint32_t y) noexcept {
-  (void)unused_edx;
-  const auto* const bytes = static_cast<const std::uint8_t*>(object);
-  const auto selected_x = static_cast<std::int32_t>(bytes[0x54U]);
-  const auto selected_y = static_cast<std::int32_t>(bytes[0x55U]);
-  const auto column = static_cast<std::int32_t>(x / 0x30U);
-  const auto row = static_cast<std::int32_t>(y / 0x30U);
-  switch (bytes[0x61U]) {
-    case 1:
-      return (column == selected_x &&
-              row >= selected_y - 1 && row <= selected_y + 1) ||
-             (row == selected_y &&
-              column >= selected_x - 1 && column <= selected_x + 1);
-    case 2:
-      return row >= selected_y - 1 && row <= selected_y + 1 &&
-             column >= selected_x - 1 && column <= selected_x + 1;
-    case 3:
-      return (column == selected_x &&
-              row >= selected_y - 2 && row <= selected_y + 2) ||
-             (row == selected_y &&
-              column >= selected_x - 2 && column <= selected_x + 2) ||
-             (row >= selected_y - 1 && row <= selected_y + 1 &&
-              column >= selected_x - 1 && column <= selected_x + 1);
-    default:
-      return column == selected_x && row == selected_y;
-  }
-}
-
-std::uint8_t current_condition_mode() noexcept {
-  const auto* const state = fixed_condition_state_4b3d08();
-  return state[5U];
+  return select_map_cursor_451ecd(object, unused_edx, x, y);
 }
 
 void __cdecl default_draw_overlay_452744(
     std::int32_t x, std::int32_t y, std::uint8_t overlay) noexcept {
-  const auto mode = current_condition_mode();
-  std::uint32_t offset = 0U;
-  switch (overlay) {
-    case 0:
-      offset = (static_cast<std::uint32_t>(mode) & 3U) * 0x900U + 0x8bc0U;
-      break;
-    case 1:
-      offset = (static_cast<std::uint32_t>(mode) & 1U) * 0x900U + 0xafc0U;
-      break;
-    case 2:
-      offset = (static_cast<std::uint32_t>(mode) & 1U) * 0x900U + 0x1b5e0U;
-      break;
-    case 3:
-      offset = 0x1ec0U;
-      break;
-    default:
-      return;
-  }
-  const auto bitmap = lookup_container(kTextureContainer, offset);
-  draw_map_offset_bitmap_451913(
-      x, y, 0x30U, 0x30,
-      reinterpret_cast<const std::uint8_t*>(bitmap), 4U);
+  draw_map_overlay_452744(x, y, overlay);
 }
 
 void __cdecl default_draw_unit_43eb1f(

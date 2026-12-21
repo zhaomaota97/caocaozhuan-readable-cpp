@@ -26124,8 +26124,8 @@
         "bytes": 227,
         "calleeCount": 3,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_region_helpers.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00451dbd"
       },
       {
@@ -26151,8 +26151,8 @@
         "bytes": 706,
         "calleeCount": 2,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_region_helpers.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00451ecd"
       },
       {
@@ -26169,8 +26169,8 @@
         "bytes": 324,
         "calleeCount": 3,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_region_helpers.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00452744"
       },
       {

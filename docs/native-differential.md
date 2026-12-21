@@ -5257,3 +5257,22 @@ All twelve snapshots match with output SHA-256
 `4244ef71d06278b791764c6a862cc06b1b2e0b829d8cda17ec45cf61495a4b98`.
 The unit-sprite renderer `0x0043EB1F` remains a separate dependency and is not
 counted as complete by this suite.
+
+The map-region helper group `0x00451DBD`, `0x00451ECD` and `0x00452744` is
+differential-verified with seventeen native snapshots. The runner replaces the
+marker surface configuration and bitmap draw, overlay texture lookup, condition
+mode and offset-bitmap draw. It compares the full marker buffer checksum,
+cursor result and exact lookup/draw trace across changed and unchanged marker
+colors, signed coordinates, all cursor modes and edge cells, every valid overlay
+byte and an invalid overlay byte:
+
+```powershell
+python tools\run_map_region_helpers_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\map_region_helpers_probe.exe `
+  --output verification\map-region-helpers.json
+```
+
+All seventeen snapshots match with output SHA-256
+`aa7e52b7a8fd28a558c27f502d0fe3304ea372939ea9cd47b66037c1d008ab86`.
