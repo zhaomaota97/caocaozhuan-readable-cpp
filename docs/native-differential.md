@@ -4943,6 +4943,27 @@ python tools\run_rich_edit_dual_panel_differential.py `
 All six snapshots match with output SHA-256
 `32809fedf91e4a64fa47d8dea84278c8454f5eb96323dc3d9f1e048c74ac35e7`.
 
+The embedded rich-edit modal initializer `0x0046EEE5` is verified with nine
+native snapshots. The runner supplies the embedded editor at receiver `+0x0C`,
+replaces its virtual slot `+0x24` callback and functions `0x004643DF` and
+`0x004623A6`, and substitutes `GetDlgItem`, `GetWindowRect`, `ScreenToClient`
+and `SetWindowPos`. It compares the exact lookup/initialization/resize order,
+the ten-row argument, signed coordinate conversion and delta addition, control
+flags `0xD`, outer-window flags `0xE`, result propagation and final centering.
+The vectors cover zero and negative deltas, null controls, high-bit handles,
+coordinate overflow and high-entropy return values:
+
+```powershell
+python tools\run_rich_edit_embedded_modal_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\rich_edit_embedded_modal_probe.exe `
+  --output reference\manifests\rich-edit-embedded-modal-differential.json
+```
+
+All nine snapshots match with output SHA-256
+`ea682a06ead701d7051554aed4000772f3dfb6ef468163f510eb1c9b8b672292`.
+
 The dialog drag handler `0x0046E81F` is verified with eight native snapshots. The
 runner replaces `GetCapture`, `ClientToScreen`, `SetWindowPos`, `SendMessageA`,
 `SetCapture`, `LoadCursorA`, `SetCursor` and `ReleaseCapture`, seeds the native

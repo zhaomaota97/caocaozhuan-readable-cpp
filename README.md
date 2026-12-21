@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand of 3,035 native functions have passed differential snapshots
-against the shipped executable. The remaining inventory is 1,035
+Two thousand one of 3,035 native functions have passed differential snapshots
+against the shipped executable. The remaining inventory is 1,034
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -75,6 +75,15 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The embedded rich-edit modal initializer `0x0046EEE5` is differential-verified
+with nine native snapshots. It preserves the exact control `0x5CF`
+initialization, ten-row panel resize, screen-to-client movement of control 2 by
+the signed delta, outer-window extension with flags `0xE`, unchanged position
+origin and Z-order, and final centering over fixed game window `0x004B6A68`.
+Cases cover zero and negative deltas, null handles, high-bit handles,
+coordinate overflow and high-entropy return values. Output SHA-256 is
+`ea682a06ead701d7051554aed4000772f3dfb6ef468163f510eb1c9b8b672292`.
 
 The dialog-tracking pair `0x0046D0F8` and `0x0046D22E` is differential-verified
 with seventeen native snapshots. It covers tracker allocation success, existing
