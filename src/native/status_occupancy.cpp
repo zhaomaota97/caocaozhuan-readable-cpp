@@ -1,6 +1,7 @@
 #include <caocao/native/status_occupancy.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/grid_tables.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -48,6 +49,53 @@ std::uint16_t __cdecl default_validate_footprint_42830a(
       x, y, width, height, direction);
 }
 
+std::uint32_t __cdecl default_place_footprint_4281c7(
+    std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
+    std::uint32_t height, std::uint32_t direction) noexcept {
+  return place_map_footprint_4281c7(
+      x, y, width, height, direction);
+}
+
+std::uint16_t __fastcall default_read_x_42aa20(
+    void* object, void*) noexcept {
+  return field_u16_42aa20(object);
+}
+
+std::uint16_t __fastcall default_read_y_42add0(
+    void* object, void*) noexcept {
+  return field_u16_42add0(object);
+}
+
+std::uint16_t __fastcall default_read_width_42acf0(
+    void* object, void*) noexcept {
+  return field_u16_42acf0(object);
+}
+
+std::uint16_t __fastcall default_read_height_42ad10(
+    void* object, void*) noexcept {
+  return field_u16_42ad10(object);
+}
+
+void __fastcall default_store_slot_42aef0(
+    void* object, void*, std::uint32_t value) noexcept {
+  store_u16_42aef0(object, value);
+}
+
+void __fastcall default_store_offset_42af10(
+    void* object, void*, std::uint32_t value) noexcept {
+  store_u16_42af10(object, value);
+}
+
+std::uint16_t __cdecl default_allocate_bit_4284c5() noexcept {
+  return allocate_first_clear_bit_4284c5();
+}
+
+std::uint16_t __cdecl default_select_direction_42836e(
+    std::uint16_t x, std::uint16_t y, std::uint16_t width,
+    std::uint16_t height) noexcept {
+  return select_status_direction_42836e(x, y, width, height);
+}
+
 constexpr StatusOccupancyDependencies kDefaultDependencies = {
     &default_probe_map_rectangle,
     &default_read_word_42af70,
@@ -55,6 +103,15 @@ constexpr StatusOccupancyDependencies kDefaultDependencies = {
     &default_query_container_47fa40,
     &default_read_map_word_426bb6,
     &default_validate_footprint_42830a,
+    &default_place_footprint_4281c7,
+    &default_read_x_42aa20,
+    &default_read_y_42add0,
+    &default_read_width_42acf0,
+    &default_read_height_42ad10,
+    &default_store_slot_42aef0,
+    &default_store_offset_42af10,
+    &default_allocate_bit_4284c5,
+    &default_select_direction_42836e,
 };
 
 StatusOccupancyDependencies dependencies = kDefaultDependencies;
@@ -120,6 +177,59 @@ std::uint16_t __cdecl select_status_direction_42836e(
     }
   }
   return best_direction;
+}
+
+std::uint32_t __cdecl build_status_path_42869c(
+    void* object, std::uint16_t terminal,
+    std::uint32_t keep) noexcept {
+  auto& access = status_occupancy_dependencies();
+  auto x = access.read_x_42aa20(object, nullptr);
+  auto y = access.read_y_42add0(object, nullptr);
+  const auto slot = access.allocate_bit_4284c5();
+  if (slot == 0xffffU) return 0xffffU;
+
+  access.store_slot_42aef0(object, nullptr, slot);
+  const auto path_offset = static_cast<std::uint16_t>(
+      static_cast<std::uint32_t>(slot) << 10U);
+  access.store_offset_42af10(object, nullptr, path_offset);
+  auto* path = reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(access.query_container_47fa40(
+          reinterpret_cast<void*>(
+              static_cast<std::uintptr_t>(0x004AE4C8U)),
+          nullptr, path_offset, 0U, 4U)));
+  const auto width = access.read_width_42acf0(object, nullptr);
+  const auto height = access.read_height_42ad10(object, nullptr);
+  const auto target = status_record_coordinates_49ced8();
+  set_status_direction_word_498058(
+      access.classify_direction_42855f(
+          x, y, static_cast<std::uint16_t>(target[0]),
+          static_cast<std::uint16_t>(target[1])));
+
+  std::uint16_t count = 0U;
+  for (;;) {
+    const auto direction = access.select_direction_42836e(
+        x, y, width, height);
+    if (direction == 0xffffU) break;
+    set_status_direction_word_498058(direction);
+    *path++ = static_cast<std::uint8_t>(direction);
+    (void)access.place_footprint_4281c7(
+        &x, &y, width, height, direction);
+    ++count;
+  }
+
+  if (terminal == 0xffffU) {
+    const auto requested = static_cast<std::uint16_t>(keep);
+    if (requested != 0U) {
+      const auto retained =
+          count < requested ? count : requested;
+      path -= retained;
+    }
+  } else {
+    *path++ = static_cast<std::uint8_t>(
+        static_cast<std::uint8_t>(terminal) | 0x10U);
+  }
+  *path = 0xefU;
+  return 0U;
 }
 
 std::uint16_t __cdecl check_status_occupancy_4295a6(

@@ -2575,6 +2575,15 @@ if(BUILD_TESTING)
     tests/support/status_direction_selection_probe.cpp)
   target_link_libraries(status_direction_selection_probe PRIVATE caocao_core)
 
+  add_executable(status_path_test tests/status_path_test.cpp)
+  target_link_libraries(status_path_test PRIVATE caocao_core)
+  target_compile_definitions(status_path_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME status_path COMMAND status_path_test)
+
+  add_executable(status_path_probe tests/support/status_path_probe.cpp)
+  target_link_libraries(status_path_probe PRIVATE caocao_core)
+
   add_executable(status_pair_direction_probe
     tests/support/status_pair_direction_probe.cpp)
   target_link_libraries(status_pair_direction_probe PRIVATE caocao_core)
