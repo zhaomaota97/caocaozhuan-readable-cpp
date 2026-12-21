@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-resource-table",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "313881cdf80795b35ac45558d3f96d5823a1c4a7114e22158e3778a4009b5c7d",
+  "vectorFileSha256": "d81e6492a18699efd58eb92b66b9c0f27d51886e7dc73d4755e354db1af4a9e2",
+  "rowCount": 6,
+  "outputSha256": "319ebf9ddfb5df3711a62b08d077ad85f38034b59e2a6c4f59030a03f775ede5",
+  "functions": [
+    "0x004028A6"
+  ]
+}

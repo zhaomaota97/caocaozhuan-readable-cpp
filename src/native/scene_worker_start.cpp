@@ -3,6 +3,7 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/scene_lifecycle_reset.hpp>
 #include <caocao/native/scene_object_table_lifecycle.hpp>
+#include <caocao/native/scene_resource_table.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -24,10 +25,7 @@ constexpr std::uint32_t kSceneTableBytes = 0x140U;
 
 std::uint32_t __fastcall default_populate_resources(
     void* object, void* unused_edx) noexcept {
-  using RawEntry = std::uint32_t(__fastcall*)(void*, void*) noexcept;
-  const auto entry = reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x004028a6U));
-  return entry(object, unused_edx);
+  return populate_scene_resource_table_4028a6(object, unused_edx);
 }
 
 void __stdcall default_exit_thread(std::uint32_t exit_code) noexcept {

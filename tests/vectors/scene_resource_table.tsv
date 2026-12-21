@@ -1,0 +1,7 @@
+case	seed	state	header_rows	primary_count	secondary_count	allocation_fail	short_read	change_state_on_read	heap_previous
+state-not-one	pattern	00000000	01	01	00	FFFFFFFF	FFFFFFFF	00	AABBCCDD
+empty-table	pattern	00000001	03	00	00	FFFFFFFF	FFFFFFFF	00	01020304
+primary-and-secondary	pattern	00000001	02	02	02	FFFFFFFF	FFFFFFFF	00	DEADBEEF
+primary-allocation-fail	pattern	00000001	01	02	01	FFFFFFFF	FFFFFFFF	11111111	55667788
+secondary-short-read	pattern	00000001	01	01	01	FFFFFFFF	01	00	99999999
+state-change-between-slots	pattern	00000001	01	02	00	FFFFFFFF	FFFFFFFF	01	CAFEBABE
