@@ -81,10 +81,10 @@ std::uint8_t __fastcall action_record_special_class_407818(
       mutable_record, nullptr, kClassMarker);
 }
 
-void __fastcall action_record_special_class_discarded_43f917(
+std::uint8_t __fastcall action_record_special_class_discarded_43f917(
     const std::uint32_t* unit_record) noexcept {
   auto& hooks = action_record_state_dependencies();
-  (void)hooks.special_class(selected_action_record(unit_record), nullptr);
+  return hooks.special_class(selected_action_record(unit_record), nullptr);
 }
 
 std::uint8_t __fastcall action_record_state_or_invalidate_43f935(

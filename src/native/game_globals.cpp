@@ -114,6 +114,8 @@ std::uint32_t global_498070 = 0;
 namespace { TriangleTable global_triangle_table_498080{}; }
 std::uint8_t global_4b422c = 0;
 std::uint8_t global_4b422d = 0;
+std::uint8_t global_4b2c28 = 0;
+std::uint8_t global_4b4230 = 0;
 std::uint8_t global_4ac63c = 0;
 std::uint8_t global_4ac63d = 0;
 std::uint8_t global_4bcc3c = 0;
@@ -3738,6 +3740,8 @@ void set_differential_global_value(std::uint32_t address,
       global_4b422d = static_cast<std::uint8_t>(value >> 8U);
       break;
     case 0x004b422dU: global_4b422d = static_cast<std::uint8_t>(value); break;
+    case 0x004b2c28U: global_4b2c28 = static_cast<std::uint8_t>(value); break;
+    case 0x004b4230U: global_4b4230 = static_cast<std::uint8_t>(value); break;
     case 0x004ac63cU: global_4ac63c = static_cast<std::uint8_t>(value); break;
     case 0x004bcc3cU: global_4bcc3c = static_cast<std::uint8_t>(value); break;
     case 0x004bccd0U: global_4bccd0 = value; break;
@@ -3765,6 +3769,22 @@ void set_differential_global_value(std::uint32_t address,
       break;
     default: break;
   }
+}
+
+std::uint8_t global_byte_4b2c28() noexcept {
+  return global_4b2c28;
+}
+
+void set_global_byte_4b2c28(std::uint8_t value) noexcept {
+  global_4b2c28 = value;
+}
+
+std::uint8_t global_byte_4b4230() noexcept {
+  return global_4b4230;
+}
+
+void set_global_byte_4b4230(std::uint8_t value) noexcept {
+  global_4b4230 = value;
 }
 
 void set_map_view_origin_49ceb4_49ceb6(std::uint16_t x,

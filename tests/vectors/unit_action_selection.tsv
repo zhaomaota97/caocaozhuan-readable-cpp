@@ -1,0 +1,13 @@
+case	status	flags	fallback	unit	range_mode	interaction_mode	class_index	range_x	range_y	expand_result	special_class	class_record	map_width	selections	markers	occupants	target_groups
+early-return	00	00	a7	05	01	01	00	03	04	00	42	17	0a	ff:ff	ff	ff	05:01,03:00
+override-cancel	00	04	11	05	01	01	00	03	04	00	42	17	0a	ff:ff	ff	ff	05:01,03:00
+expand-fail	07	00	11	05	01	01	00	03	04	ff	42	17	0a	ff:ff	ff	ff	05:01,03:00
+expand-fail-group	07	00	11	05	01	04	00	03	04	ff	42	17	0a	ff:ff	ff	ff	05:01,03:00
+mode2-success	07	00	11	05	02	02	02	06	07	00	42	17	0a	02:03	00	03	05:01,03:00
+mode3-same-group	07	00	11	05	03	03	04	08	09	00	42	17	0a	04:05	00	03	05:01,03:01
+invalid-cell-then-success	07	00	11	05	01	00	00	03	04	00	42	17	0a	01:02,03:04	ff,00	03	05:01,03:00
+empty-occupant-then-success	07	00	11	05	01	00	00	03	04	00	42	17	0a	01:01,02:02	00,00	ff,03	05:01,03:00
+mode0-group-error-then-success	07	00	11	05	01	00	00	03	04	00	42	17	0a	01:01,02:02	00,00	03,04	05:01,03:01,04:00
+mode4-group-error-then-success	07	00	11	05	01	04	00	03	04	00	42	17	0a	01:01,02:02	00,00	03,04	05:01,03:00,04:01
+range-disabled-cancel	07	00	11	05	ff	02	03	0a	0b	00	42	19	0a	ff:ff	ff	ff	05:01
+mode0-success	07	00	11	05	01	00	00	03	04	00	42	17	0a	05:06	00	07	05:01,07:00

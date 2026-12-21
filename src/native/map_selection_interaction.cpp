@@ -206,6 +206,10 @@ std::uint8_t map_selection_unit_index_4b5dd8() noexcept {
   return selected_unit_index;
 }
 
+void set_map_selection_unit_index_4b5dd8(std::uint8_t value) noexcept {
+  selected_unit_index = value;
+}
+
 void set_map_selection_state_4541a9(
     std::uint8_t flags, std::uint8_t coordinate_x, std::uint8_t coordinate_y,
     std::uint8_t new_edge_state, std::uint8_t unit_index) noexcept {

@@ -5675,3 +5675,24 @@ python tools\run_map_cursor_position_differential.py `
 
 All fourteen snapshots match with output SHA-256
 `54a2556d188c9d9655f25c7142e1d507cc70d13ae1482fef8df8e825f2d1c480`.
+
+The unit action-selection flow `0x0045533D` is verified with twelve native
+snapshots. The runner invokes the shipped thiscall entry while replacing every
+reached dependency edge and records the status/override gate, both pre-gate
+coordinate initializers, range fill, mode and group expansion arguments,
+outline geometry and clearing, map and camera refresh order, mode-specific
+action byte, selection and message-pump sequence, invalid-cell, empty-occupant
+and inverse identity-group retries, exact prompt addresses, cancellation sound
+and wait, selected-unit publication, object cleanup and cursor reset. Audio
+imports are muted before execution in the suspended process:
+
+```powershell
+python tools\run_unit_action_selection_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\unit_action_selection_probe.exe `
+  --output verification\unit-action-selection.json
+```
+
+All twelve snapshots match with output SHA-256
+`ffe704822954763a595258dc8f53309d815accd9f43cb6eb3116ab8dd6c4e015`.

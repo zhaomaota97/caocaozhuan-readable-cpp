@@ -91,6 +91,7 @@ std::uint8_t map_selection_initialization_flags_4b4240() noexcept;
 const std::uint8_t* map_selection_coordinate_4b4244() noexcept;
 std::uint8_t map_selection_edge_state_4b4234() noexcept;
 std::uint8_t map_selection_unit_index_4b5dd8() noexcept;
+void set_map_selection_unit_index_4b5dd8(std::uint8_t value) noexcept;
 void set_map_selection_state_4541a9(
     std::uint8_t initialization_flags, std::uint8_t coordinate_x,
     std::uint8_t coordinate_y, std::uint8_t edge_state,

@@ -31,8 +31,10 @@ std::uint8_t __fastcall action_record_special_class_407818(
     const void* record, void* unused_edx) noexcept;
 
 // Native function 0x0043F917. Resolve the selected action record from the
-// unit's first dword and invoke 0x00407818 while discarding its return byte.
-void __fastcall action_record_special_class_discarded_43f917(
+// unit's first dword and return the byte produced by 0x00407818. The final
+// wrapper name retains the historical Ghidra signature, but the native AL
+// value survives 0x0043F917 and is consumed by 0x0045533D.
+std::uint8_t __fastcall action_record_special_class_discarded_43f917(
     const std::uint32_t* unit_record) noexcept;
 
 // Native function 0x0043F935. Preserve state 0 and 0xFF; for every other
