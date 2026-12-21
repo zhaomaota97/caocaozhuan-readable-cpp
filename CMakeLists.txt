@@ -48,6 +48,7 @@ add_library(caocao_core
   src/native/startup_text_render.cpp
   src/native/startup_transition.cpp
   src/native/startup_notice_control.cpp
+  src/native/startup_progress_bar.cpp
   src/native/startup_window_text.cpp
   src/native/startup_title_text.cpp
   src/native/title_string_dialog.cpp
@@ -1099,6 +1100,19 @@ if(BUILD_TESTING)
     tests/support/startup_window_text_probe.cpp)
   target_link_libraries(startup_window_text_probe PRIVATE caocao_core)
   target_include_directories(startup_window_text_probe PRIVATE tests/support)
+
+  add_executable(startup_progress_bar_test
+    tests/startup_progress_bar_test.cpp)
+  target_link_libraries(startup_progress_bar_test PRIVATE caocao_core)
+  target_include_directories(startup_progress_bar_test PRIVATE tests)
+  target_compile_definitions(startup_progress_bar_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_progress_bar COMMAND startup_progress_bar_test)
+
+  add_executable(startup_progress_bar_probe
+    tests/support/startup_progress_bar_probe.cpp)
+  target_link_libraries(startup_progress_bar_probe PRIVATE caocao_core)
+  target_include_directories(startup_progress_bar_probe PRIVATE tests/support)
 
   add_executable(startup_transition_test
     tests/startup_transition_test.cpp)

@@ -1,0 +1,9 @@
+case	value	editor_mode
+zero	0x00	0
+one	0x01	0
+low-edge	0x0f	0
+high-side-of-low	0x10	0
+mid-edge	0x54	0
+high-edge	0x55	0
+maximum	0xff	0
+editor-return	0x55	1

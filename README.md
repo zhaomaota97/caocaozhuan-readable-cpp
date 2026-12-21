@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eight hundred sixty-one of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,174
+One thousand eight hundred sixty-two of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,173
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -739,6 +739,13 @@ measurement, palette expansion, exact text state/color/tail sequence, direct
 text-format pointer and selectors zero and one. Coverage includes both window
 variants, remainder widths, the format-string canary, negative and high-bit
 dimensions, text longer than the available width and unsigned arithmetic wrap.
+
+The alignment/progress-bar renderer `0x00476715` is now differential-verified
+with eight native snapshots. It preserves the editor-mode early return, native
+width mapping, one-pixel minimum, `0x10` and `0x55` palette thresholds, both
+eight-entry palette expansions, the two seven-pixel-high rectangles and the
+final selector-two window refresh. Boundary vectors cover zero, one, both
+threshold edges, the maximum byte and the editor short-circuit.
 
 The window-dialog content batch `0x00471FDE`, `0x00472000` and `0x00472281` is
 now differential-verified across 13 native snapshots. The tests cover the

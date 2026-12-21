@@ -3945,3 +3945,24 @@ python tools\run_startup_window_text_differential.py `
 
 All ten snapshots match with output SHA-256
 `f3ba58d269b812c68d6c51bfb3fa759db40e78ccd4b52aa04bcb06af4559e107`.
+
+The startup alignment/progress bar `0x00476715` executes through its shipped
+address with eight native snapshots. The runner replaces only the editor
+predicate, surface selection, frame, mode, configuration, palette lookup and
+expansion, rectangle and final window-refresh boundaries. It compares the
+complete ordered trace, both palette thresholds, both rectangle spans, the
+mapped bar width, the 200-pixel end coordinate and the selector-two refresh.
+
+Coverage includes zero, one, the exact `0x0F/0x10` and `0x54/0x55` threshold
+pairs, the maximum byte and editor-mode early return:
+
+```powershell
+python tools\run_startup_progress_bar_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\startup_progress_bar_probe.exe `
+  --output verification\startup-progress-bar.json
+```
+
+All eight snapshots match with output SHA-256
+`9c854b29452384f644602ca7b4507c7a199f7747f05a8bf729ec97a5525b115f`.
