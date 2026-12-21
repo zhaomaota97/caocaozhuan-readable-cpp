@@ -40,6 +40,8 @@ add_library(caocao_core
   src/native/state_stream_persistence.cpp
   src/native/map_selection_clamp.cpp
   src/native/unit_coordinate_label.cpp
+  src/native/save_prompt_sequence.cpp
+  src/native/save_dialog.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
   src/native/image_context_wrappers.cpp
@@ -1758,6 +1760,29 @@ if(BUILD_TESTING)
   add_executable(unit_coordinate_label_probe
     tests/support/unit_coordinate_label_probe.cpp)
   target_link_libraries(unit_coordinate_label_probe PRIVATE caocao_core)
+
+  add_executable(save_prompt_sequence_test
+    tests/save_prompt_sequence_test.cpp)
+  target_link_libraries(save_prompt_sequence_test PRIVATE caocao_core)
+  target_compile_definitions(save_prompt_sequence_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME save_prompt_sequence
+    COMMAND save_prompt_sequence_test)
+
+  add_executable(save_prompt_sequence_probe
+    tests/support/save_prompt_sequence_probe.cpp)
+  target_link_libraries(save_prompt_sequence_probe PRIVATE caocao_core)
+
+  add_executable(save_dialog_test
+    tests/save_dialog_test.cpp)
+  target_link_libraries(save_dialog_test PRIVATE caocao_core)
+  target_compile_definitions(save_dialog_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME save_dialog COMMAND save_dialog_test)
+
+  add_executable(save_dialog_probe
+    tests/support/save_dialog_probe.cpp)
+  target_link_libraries(save_dialog_probe PRIVATE caocao_core)
 
   add_executable(micro_wrappers_test
     tests/micro_wrappers_test.cpp)

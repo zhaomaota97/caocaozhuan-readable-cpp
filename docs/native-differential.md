@@ -4714,3 +4714,35 @@ python tools\run_unit_coordinate_label_differential.py `
 
 All sixteen snapshots match with output SHA-256
 `b6b0e2f6f7c8a894d3db34820846263eda858bb1b200e5dda94a0d154a1ef1c7`.
+
+The save-dialog constructor `0x0041C260` and save-state entry `0x0041A466` are
+verified with ten native snapshots. The constructor is executed through its
+shipped entry before any replacement is installed and compares all `0x280`
+object bytes across four seed patterns. The save entry suite covers the busy
+gate, negative, zero, nine, ten and high-bit dialog results, the fixed mode-1
+argument and destruction after both result branches:
+
+```powershell
+python tools\run_save_dialog_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\save_dialog_probe.exe `
+  --output verification\save-dialog.json
+```
+
+All ten snapshots match with output SHA-256
+`276a4abe207e297e4e79644eeeb951b8e1b4068cc5d6f82e3cc2ba5112f5392e`.
+
+The save-prompt sequence `0x0044ED5B` is verified with four native snapshots.
+The suite compares surface/palette refresh order, fixed mode receiver
+`0x004AC63C`, fixed mode `4`, title mode `1`, text pointer `0x0048E210`, the
+conditional save call and the unconditional final text initialization:
+
+```powershell
+python tools\run_save_prompt_sequence_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\save_prompt_sequence_probe.exe `
+  --output verification\save-prompt-sequence.json
+```
+
+All four snapshots match with output SHA-256
+`ff2fda36601bc06b10ccbea1597ab476840a32c8d20d2ac1144075367bb5c2d1`.

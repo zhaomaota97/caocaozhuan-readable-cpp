@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "save-prompt-sequence",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "31ad8685ec49bde62bffc61db75adb092a8f733ea3008aab3cef87aea4edd9d1",
+  "vectorCount": 4,
+  "outputSha256": "ff2fda36601bc06b10ccbea1597ab476840a32c8d20d2ac1144075367bb5c2d1",
+  "functions": [
+    "0x0044ED5B"
+  ]
+}

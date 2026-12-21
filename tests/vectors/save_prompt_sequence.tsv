@@ -1,0 +1,5 @@
+name	prompt_result
+cancel-zero	00000000
+accept-one	00000001
+accept-high-bit	80000000
+accept-all-ones	FFFFFFFF

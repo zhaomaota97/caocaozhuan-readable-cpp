@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and seventy-six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,059
+One thousand nine hundred and seventy-nine of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,056
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -166,6 +166,15 @@ zero-value early exit, camera subtraction and signed viewport short-circuit orde
 full-width formatting, low-byte color/shadow truncation, text offset `0x38`, and
 the exact configure/move/retain/draw/release/disable sequence. Output SHA-256 is
 `b6b0e2f6f7c8a894d3db34820846263eda858bb1b200e5dda94a0d154a1ef1c7`.
+
+The save path now includes differential verification for the save-dialog object
+constructor `0x0041C260`, save-state dialog entry `0x0041A466`, and prompt
+sequence `0x0044ED5B`. The suites cover the complete constructor buffer, the
+fixed busy gate, signed dialog-result band `0..9`, unconditional embedded-object
+destruction, prompt cancellation/acceptance, fixed mode/text arguments and the
+always-executed palette initialization. Their output SHA-256 values are
+`276a4abe207e297e4e79644eeeb951b8e1b4068cc5d6f82e3cc2ba5112f5392e` and
+`ff2fda36601bc06b10ccbea1597ab476840a32c8d20d2ac1144075367bb5c2d1`.
 
 The status-window setup and cleanup chain `0x00419D22`, `0x00419EC4`,
 `0x00419EED`, `0x00419F22` and `0x00419FE2` is differential-verified with
