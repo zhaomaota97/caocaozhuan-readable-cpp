@@ -1,4 +1,5 @@
 #include <caocao/native/map_camera.hpp>
+#include <caocao/native/map_region_render.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -61,12 +62,8 @@ void store_u8(void* object, std::size_t offset, std::uint8_t value) noexcept {
 void __fastcall default_render_region_45218f(
     void* object, void* unused_edx, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept {
-  (void)object;
-  (void)unused_edx;
-  (void)x;
-  (void)y;
-  (void)width;
-  (void)height;
+  render_map_region_45218f(
+      object, unused_edx, x, y, width, height);
 }
 
 void __cdecl default_retain_frame() noexcept {

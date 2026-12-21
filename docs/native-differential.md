@@ -5234,3 +5234,26 @@ python tools\run_status_region_dialog_differential.py `
 
 All eight snapshots match with output SHA-256
 `096d869f395ef571166211aa970541c6ade17aeec2cb2b968a35fc618dffe603`.
+
+The shared map-region renderer `0x0045218F` executes through its shipped
+address with twelve native snapshots. The runner replaces its fixed-container
+lookup, map width, frame retain/release, message pump, occupancy predicate,
+bitmap and marker calls, cursor selection, overlay dispatch and unit-sprite
+dispatch. It compares the exact lookup offsets, pump order, per-cell arguments,
+bitmap bytes, selection paths and row padding. Coverage includes empty regions,
+clear cells, friendly and enemy marker colors, fixed and layered markers,
+overlay plus fill layers, matching and alternate cursor textures, an occupied
+first cell, two-dimensional padding and signed camera coordinates:
+
+```powershell
+python tools\run_map_region_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\map_region_render_probe.exe `
+  --output verification\map-region-render.json
+```
+
+All twelve snapshots match with output SHA-256
+`4244ef71d06278b791764c6a862cc06b1b2e0b829d8cda17ec45cf61495a4b98`.
+The unit-sprite renderer `0x0043EB1F` remains a separate dependency and is not
+counted as complete by this suite.

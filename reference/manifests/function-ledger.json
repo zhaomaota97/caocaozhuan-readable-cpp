@@ -26160,8 +26160,8 @@
         "bytes": 1461,
         "calleeCount": 10,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_region_render.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045218f"
       },
       {

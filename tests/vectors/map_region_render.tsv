@@ -1,0 +1,13 @@
+case	camera_x	camera_y	region_x	region_y	region_width	region_height	map_width	object_64	object_68	visible_1b85	selection_mode	selection_x	selection_y	marker_6c	layer_6d	occupied_mask	selection_result	fixed_marker_value	marker_layer_value	overlay_layer_value	unit_index	seed
+empty	00000000	00000000	00	00	00	01	04	00000000	00000000	ff	00	00	00	ff	ff	00	00	00	ff	ff	ff	11
+clear-cell	00000000	00000000	00	00	01	01	04	00000000	00000000	ff	00	00	00	ff	ff	00	00	00	ff	ff	ff	23
+visible-marker	00000000	00000000	00	00	01	01	04	00000000	00000000	01	00	00	00	ff	ff	00	00	01	ff	ff	ff	31
+enemy-marker	00000000	00000000	00	00	01	01	04	00000001	00000000	01	00	00	00	ff	ff	00	00	01	02	ff	ff	41
+friendly-marker	00000000	00000000	00	00	01	01	04	00000000	00000001	01	00	00	00	ff	ff	00	00	01	03	ff	ff	53
+overlay-and-fill	00000000	00000000	00	00	01	01	04	00000000	00000000	ff	00	00	00	05	06	00	00	00	ff	02	ff	67
+selected-matching	00000000	00000000	00	00	01	01	04	00000000	00000000	ff	02	00	00	ff	ff	00	01	00	ff	ff	ff	71
+selected-other	00000000	00000000	00	00	01	01	04	00000000	00000000	ff	02	01	01	ff	ff	00	01	00	ff	ff	ff	83
+occupied-first	00000000	00000000	00	00	02	01	04	00000000	00000000	ff	00	00	00	ff	ff	01	00	00	ff	ff	ff	97
+two-by-two-padding	00000000	00000000	00	00	02	02	04	00000000	00000000	ff	00	00	00	ff	ff	02	00	00	ff	ff	03	a1
+signed-camera	ffffffd0	ffffffd0	01	01	01	01	05	00000000	00000000	ff	00	00	00	ff	ff	00	00	00	ff	ff	ff	b3
+unit-and-fill	00000000	00000000	00	00	01	01	04	00000000	00000000	ff	00	00	00	ff	01	00	00	00	ff	ff	2a	c5
