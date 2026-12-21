@@ -267,6 +267,7 @@ add_library(caocao_core
   src/native/scene_thread_start.cpp
   src/native/scene_worker_start.cpp
   src/native/scene_resource_table.cpp
+  src/native/scene_layer_load.cpp
   src/native/atl_destructor_wrappers.cpp
   src/native/action_window_constructors.cpp
   src/native/composite_constructors.cpp
@@ -2568,6 +2569,17 @@ if(BUILD_TESTING)
   add_executable(scene_resource_table_probe
     tests/support/scene_resource_table_probe.cpp)
   target_link_libraries(scene_resource_table_probe PRIVATE caocao_core)
+
+  add_executable(scene_layer_load_test
+    tests/scene_layer_load_test.cpp)
+  target_link_libraries(scene_layer_load_test PRIVATE caocao_core)
+  target_compile_definitions(scene_layer_load_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME scene_layer_load COMMAND scene_layer_load_test)
+
+  add_executable(scene_layer_load_probe
+    tests/support/scene_layer_load_probe.cpp)
+  target_link_libraries(scene_layer_load_probe PRIVATE caocao_core)
 
   add_executable(atl_destructor_wrappers_test
     tests/atl_destructor_wrappers_test.cpp)
