@@ -42,6 +42,11 @@ using MapCameraSelectSurfaceEntry = void(__cdecl*)(std::int32_t) noexcept;
 using MapCameraSetModeEntry = void(__cdecl*)(std::uint32_t) noexcept;
 using MapCameraContainerEntry = void*(__fastcall*)(void*, void*) noexcept;
 using MapCameraSetActiveWindowEntry = void*(__stdcall*)(void*) noexcept;
+using MapCameraSubtractEntry = std::uint8_t(__cdecl*)(
+    std::uint32_t, std::uint32_t) noexcept;
+using MapCameraSubregionEntry = void(__fastcall*)(
+    void*, void*, std::uint8_t, std::uint8_t, std::uint8_t,
+    std::uint8_t) noexcept;
 
 struct MapCameraRegionDependencies {
   MapCameraRegionRenderEntry render_region_45218f;
@@ -102,6 +107,11 @@ struct MapCameraInitializationDependencies {
   MapCameraSetActiveWindowEntry set_active_window;
 };
 
+struct MapCameraCursorDependencies {
+  MapCameraSubtractEntry subtract_47fad0;
+  MapCameraSubregionEntry refresh_subregion_453b48;
+};
+
 MapCameraRegionDependencies& map_camera_region_dependencies() noexcept;
 void reset_map_camera_region_dependencies() noexcept;
 MapCameraMoveDependencies& map_camera_move_dependencies() noexcept;
@@ -118,6 +128,8 @@ void reset_map_camera_reachable_area_dependencies() noexcept;
 MapCameraInitializationDependencies&
 map_camera_initialization_dependencies() noexcept;
 void reset_map_camera_initialization_dependencies() noexcept;
+MapCameraCursorDependencies& map_camera_cursor_dependencies() noexcept;
+void reset_map_camera_cursor_dependencies() noexcept;
 
 // Native function 0x00453B13. Refresh the complete map region from the signed
 // pixel origin stored at object offsets 0x14 and 0x18, truncating each divided
@@ -129,6 +141,13 @@ void __fastcall refresh_map_region_453b13(void* object, void* unused_edx) noexce
 void __fastcall refresh_map_subregion_453b48(
     void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
     std::uint8_t width, std::uint8_t height) noexcept;
+
+// Native function 0x004544D3. Convert a two-byte viewport cell request into
+// camera-relative grid coordinates, reject coordinates outside the viewport,
+// store the accepted tile at object bytes +0x54/+0x55, then refresh a 1x1, 3x3
+// or 5x5 neighbourhood selected by byte +0x61 with saturating inset subtraction.
+void __fastcall resolve_map_cursor_4544d3(
+    void* object, void* unused_edx, const std::uint8_t* position) noexcept;
 
 // Native function 0x00453E32. When the state flag at offset 0x50 is nonzero,
 // clear it and refresh the four byte-sized map extents at offsets 0x44..0x47

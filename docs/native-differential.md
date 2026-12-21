@@ -5572,3 +5572,23 @@ python tools\run_map_marker_entries_differential.py `
 
 All twelve snapshots match with output SHA-256
 `93b405fdf13f7e888556b8cda70f857999e59002fea4fcaeb312cec776d23007`.
+
+The map-cursor resolver `0x004544D3` is verified with fifteen native snapshots.
+The runner executes the shipped thiscall receiver against a sentinel-filled map
+object, replaces `0x0047FAD0` to record both saturating subtractions and
+`0x00453B48` to record the final refresh rectangle, and compares both accepted
+cell bytes and the complete ordered trace. Coverage includes refresh modes zero
+through four plus `0xFF`, negative viewport coordinates, exclusive right and
+bottom bounds, zero and negative extents, positive and negative pixel-origin
+quotient truncation, and negative whole-cell origins:
+
+```powershell
+python tools\run_map_cursor_resolve_differential.py `
+  --exe D:\Game\三国志曹操传\三国志曹操传\Ekd5.exe `
+  --working-directory D:\Game\三国志曹操传\三国志曹操传 `
+  --cxx-probe build-win32\Release\map_cursor_resolve_probe.exe `
+  --output verification\map-cursor-resolve.json
+```
+
+All fifteen snapshots match with output SHA-256
+`a13396278bb915b34b18427aa3932fe30af177da99ed17ff8fdc6d1913865390`.

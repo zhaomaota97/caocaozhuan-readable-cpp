@@ -2209,6 +2209,16 @@ if(BUILD_TESTING)
     tests/support/map_marker_entries_probe.cpp)
   target_link_libraries(map_marker_entries_probe PRIVATE caocao_core)
 
+  add_executable(map_cursor_resolve_test tests/map_cursor_resolve_test.cpp)
+  target_link_libraries(map_cursor_resolve_test PRIVATE caocao_core)
+  target_compile_definitions(map_cursor_resolve_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_cursor_resolve COMMAND map_cursor_resolve_test)
+
+  add_executable(map_cursor_resolve_probe
+    tests/support/map_cursor_resolve_probe.cpp)
+  target_link_libraries(map_cursor_resolve_probe PRIVATE caocao_core)
+
   add_executable(action_restore_sequence_test
     tests/action_restore_sequence_test.cpp)
   target_link_libraries(action_restore_sequence_test PRIVATE caocao_core)

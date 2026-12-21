@@ -142,6 +142,18 @@ void* __stdcall default_set_active_window(void* window) noexcept {
   return get_set_active_window_entry()(window);
 }
 
+std::uint8_t __cdecl default_subtract_47fad0(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  return byte_saturating_subtract_47fad0(first, second);
+}
+
+void __fastcall default_refresh_subregion_453b48(
+    void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
+    std::uint8_t width, std::uint8_t height) noexcept {
+  refresh_map_subregion_453b48(
+      object, unused_edx, x, y, width, height);
+}
+
 constexpr MapCameraRegionDependencies kDefaultRegionDependencies = {
     &default_render_region_45218f,
     &default_retain_frame,
@@ -203,6 +215,11 @@ constexpr MapCameraInitializationDependencies
         &default_set_active_window,
 };
 
+constexpr MapCameraCursorDependencies kDefaultCursorDependencies = {
+    &default_subtract_47fad0,
+    &default_refresh_subregion_453b48,
+};
+
 MapCameraRegionDependencies region_dependencies = kDefaultRegionDependencies;
 MapCameraMoveDependencies move_dependencies = kDefaultMoveDependencies;
 MapCameraSizeDependencies size_dependencies = kDefaultSizeDependencies;
@@ -213,6 +230,8 @@ MapCameraReachableAreaDependencies reachable_area_dependencies =
     kDefaultReachableAreaDependencies;
 MapCameraInitializationDependencies initialization_dependencies =
     kDefaultInitializationDependencies;
+MapCameraCursorDependencies cursor_dependencies =
+    kDefaultCursorDependencies;
 
 }  // namespace
 
@@ -274,6 +293,14 @@ void reset_map_camera_initialization_dependencies() noexcept {
   initialization_dependencies = kDefaultInitializationDependencies;
 }
 
+MapCameraCursorDependencies& map_camera_cursor_dependencies() noexcept {
+  return cursor_dependencies;
+}
+
+void reset_map_camera_cursor_dependencies() noexcept {
+  cursor_dependencies = kDefaultCursorDependencies;
+}
+
 void __fastcall refresh_map_region_453b13(
     void* object, void* unused_edx) noexcept {
   const auto& hooks = map_camera_region_dependencies();
@@ -294,6 +321,50 @@ void __fastcall refresh_map_subregion_453b48(
       object, unused_edx, static_cast<std::uint32_t>(x),
       static_cast<std::uint32_t>(y), static_cast<std::uint32_t>(width),
       static_cast<std::uint32_t>(height));
+}
+
+void __fastcall resolve_map_cursor_4544d3(
+    void* object, void* unused_edx, const std::uint8_t* position) noexcept {
+  const auto origin_x = signed_value(load_u32(object, 0x04U));
+  const auto origin_y = signed_value(load_u32(object, 0x08U));
+  auto local_x = signed_value(
+      static_cast<std::uint32_t>(position[0]) -
+      static_cast<std::uint32_t>(origin_x / 0x30));
+  auto local_y = signed_value(
+      static_cast<std::uint32_t>(position[1]) -
+      static_cast<std::uint32_t>(origin_y / 0x30));
+
+  if (local_x < 0) return;
+  if (local_x >= signed_value(load_u32(object, 0x14U)) / 0x30) return;
+  if (local_y < 0) return;
+  if (local_y >= signed_value(load_u32(object, 0x18U)) / 0x30) return;
+
+  store_u8(object, 0x54U, static_cast<std::uint8_t>(local_x));
+  store_u8(object, 0x55U, static_cast<std::uint8_t>(local_y));
+
+  auto& hooks = map_camera_cursor_dependencies();
+  const auto mode = load_u8(object, 0x61U);
+  std::uint8_t width = 1;
+  std::uint8_t height = 1;
+  if (mode != 0U && mode <= 2U) {
+    local_x = hooks.subtract_47fad0(
+        static_cast<std::uint8_t>(local_x), 1U);
+    local_y = hooks.subtract_47fad0(
+        static_cast<std::uint8_t>(local_y), 1U);
+    width = 3;
+    height = 3;
+  } else if (mode == 3U) {
+    local_x = hooks.subtract_47fad0(
+        static_cast<std::uint8_t>(local_x), 2U);
+    local_y = hooks.subtract_47fad0(
+        static_cast<std::uint8_t>(local_y), 2U);
+    width = 5;
+    height = 5;
+  }
+
+  hooks.refresh_subregion_453b48(
+      object, unused_edx, static_cast<std::uint8_t>(local_x),
+      static_cast<std::uint8_t>(local_y), width, height);
 }
 
 void __fastcall refresh_map_state_453e32(
