@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eighty-two of 2,968 behaviour-bearing native functions have passed
+Two thousand eighty-three of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 886 untranslated functions; no function is marked draft or blocked. The
+is 885 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -161,13 +161,14 @@ the conditional clear/display/set/refresh sequence for records carrying both
 mask bits two and four. Output SHA-256 is
 `527d726e317e835bcc7ba7404301bec6a7a5c07a57916b56da8a67eb6c646566`.
 
-The camera-alignment pair `0x00454F10` and `0x0045503F` is
-differential-verified with fourteen native snapshots. It preserves signed
+The camera-alignment trio `0x00454F10`, `0x0045503F` and `0x00455123` is
+differential-verified with twenty native snapshots. It preserves signed
 truncation by `0x30`, byte narrowing and signed comparison of unit coordinates,
 viewport expansion and contraction, zero and high-byte mode values, half-extent
-saturation, fixed map-dimension clamping, and the native wrapping result for
-negative extents. Output SHA-256 is
-`999e55f84064791771dca179c6e1411378a465e6c3a74c97ac13d6e439ac3e14`.
+saturation, fixed map-dimension clamping, the native wrapping result for
+negative extents, selected-unit lookup, centered camera following, and signed
+walking of both axes until the unit is visible. Output SHA-256 is
+`bfd5fcc63d37b80c882d16d9fc76e3c4609e3ffbbb46a4b722a38c25aaf968b3`.
 
 The camera-origin motion set `0x0045461C`, `0x00454CEF` and `0x0045573C` is
 differential-verified with seventeen native snapshots. It preserves the previous

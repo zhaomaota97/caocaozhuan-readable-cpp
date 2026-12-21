@@ -26,6 +26,8 @@ struct Vector {
   std::uint32_t mode;
   std::uint32_t map_width;
   std::uint32_t map_height;
+  std::uint32_t param1;
+  std::uint32_t param2;
 };
 
 inline std::uint32_t parse_hex(const std::string& value) {
@@ -40,7 +42,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
   while (std::getline(stream, line)) {
     std::istringstream row(line);
     Vector vector{};
-    std::array<std::string, 10> fields{};
+    std::array<std::string, 12> fields{};
     if (!(row >> vector.name >> vector.function)) continue;
     bool valid = true;
     for (auto& field : fields) valid = valid && static_cast<bool>(row >> field);
@@ -55,6 +57,8 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.mode = parse_hex(fields[7]);
     vector.map_width = parse_hex(fields[8]);
     vector.map_height = parse_hex(fields[9]);
+    vector.param1 = parse_hex(fields[10]);
+    vector.param2 = parse_hex(fields[11]);
     result.push_back(vector);
   }
   return result;
@@ -113,11 +117,16 @@ inline std::string run(const Vector& vector) {
   if (vector.function == "align") {
     align_camera_to_unit_454f10(
         object.data(), nullptr, vector.unit_index, vector.mode);
-  } else {
+  } else if (vector.function == "wrap") {
     set_map_origin_45503f(
         object.data(), nullptr,
         static_cast<std::uint8_t>(vector.unit_x),
         static_cast<std::uint8_t>(vector.unit_y));
+  } else {
+    follow_map_unit_455123(
+        object.data(), nullptr,
+        static_cast<std::uint8_t>(vector.param1),
+        static_cast<std::uint8_t>(vector.param2), vector.unit_index);
   }
   reset_map_camera_alignment_dependencies();
   return "name=" + vector.name + " trace=" + current.trace;

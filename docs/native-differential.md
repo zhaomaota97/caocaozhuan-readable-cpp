@@ -5456,13 +5456,15 @@ python tools\run_action_restore_sequence_differential.py `
 All five snapshots match with output SHA-256
 `97736f338e2d522de00cd250db6488da6a9299438dba9be96c759d23e04d0cec`.
 
-The camera-alignment pair `0x00454F10` and `0x0045503F` is verified with
-fourteen native snapshots. The runner replaces `0x00454CEF`, executes the real
-alignment and centering paths against deterministic unit records, and compares
-the ordered resulting origins. Coverage includes unchanged and both movement
-directions, negative signed pixel origins and coordinates, zero and nonzero
-mode branches including a high-byte-only mode, zero and negative extents,
-unaligned extents, and independent width/height clamping:
+The camera-alignment trio `0x00454F10`, `0x0045503F` and `0x00455123` is
+verified with twenty native snapshots. The runner replaces `0x00454CEF`,
+executes the real alignment, centering and follow paths against deterministic
+unit records, and compares the ordered resulting origins. Coverage includes
+unchanged and both movement directions, negative signed pixel origins and
+coordinates, zero and nonzero mode branches including a high-byte-only mode,
+zero and negative extents, unaligned extents, independent width/height
+clamping, centered follow, both follow directions, zero-sized maps and signed
+wrapped coordinate walking:
 
 ```powershell
 python tools\run_map_camera_alignment_differential.py `
@@ -5472,8 +5474,8 @@ python tools\run_map_camera_alignment_differential.py `
   --output verification\map-camera-alignment.json
 ```
 
-All fourteen snapshots match with output SHA-256
-`999e55f84064791771dca179c6e1411378a465e6c3a74c97ac13d6e439ac3e14`.
+All twenty snapshots match with output SHA-256
+`bfd5fcc63d37b80c882d16d9fc76e3c4609e3ffbbb46a4b722a38c25aaf968b3`.
 
 The camera-origin motion set `0x0045461C`, `0x00454CEF` and `0x0045573C` is
 verified with seventeen native snapshots. The runner replaces the region refresh, frame wait

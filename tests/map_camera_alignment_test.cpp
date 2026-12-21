@@ -18,7 +18,7 @@ bool ends_with(const std::string& text, const std::string& suffix) {
 int main() {
   const auto vectors = map_camera_alignment_test_support::load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/map_camera_alignment.tsv");
-  if (vectors.size() != 14U) return 10;
+  if (vectors.size() != 20U) return 10;
 
   const auto unchanged = map_camera_alignment_test_support::run(vectors[0]);
   if (!ends_with(unchanged, "trace=")) return 11;
@@ -37,5 +37,21 @@ int main() {
 
   const auto negative = map_camera_alignment_test_support::run(vectors[12]);
   if (!contains(negative, "origin:x=09:y=08;")) return 16;
+
+  const auto follow_centered =
+      map_camera_alignment_test_support::run(vectors[14]);
+  if (!contains(follow_centered, "origin:x=05:y=04;")) return 17;
+
+  const auto follow_left =
+      map_camera_alignment_test_support::run(vectors[15]);
+  if (!contains(follow_left, "origin:x=01:y=00;")) return 18;
+
+  const auto follow_right =
+      map_camera_alignment_test_support::run(vectors[16]);
+  if (!contains(follow_right, "origin:x=06:y=05;")) return 19;
+
+  const auto follow_negative =
+      map_camera_alignment_test_support::run(vectors[17]);
+  if (!contains(follow_negative, "origin:x=fe:y=fd;")) return 20;
   return 0;
 }

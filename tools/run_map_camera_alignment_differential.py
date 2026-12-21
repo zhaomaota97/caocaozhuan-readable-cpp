@@ -56,7 +56,10 @@ const align = new NativeFunction(
 const setOrigin = new NativeFunction(
     address(0x45503f), "void",
     ["pointer", "uint", "uint"], "thiscall");
-keepAlive.push(align, setOrigin);
+const followUnit = new NativeFunction(
+    address(0x455123), "void",
+    ["pointer", "uint", "uint", "uint"], "thiscall");
+keepAlive.push(align, setOrigin, followUnit);
 Interceptor.flush();
 
 function snapshot(vector) {
@@ -74,8 +77,11 @@ function snapshot(vector) {
   address(0x4b422d).writeU8(vector.map_height & 0xff);
   if (vector.function === "align") {
     align(object, vector.unit_index >>> 0, vector.mode >>> 0);
-  } else {
+  } else if (vector.function === "wrap") {
     setOrigin(object, vector.unit_x & 0xff, vector.unit_y & 0xff);
+  } else {
+    followUnit(object, vector.param1 & 0xff, vector.param2 & 0xff,
+               vector.unit_index >>> 0);
   }
   return "name=" + vector.name + " trace=" + trace;
 }
@@ -111,7 +117,7 @@ def load_vectors(path):
               key: int(row[key], 16) for key in (
                   "object_x", "object_y", "extent_x", "extent_y",
                   "unit_index", "unit_x", "unit_y", "mode",
-                  "map_width", "map_height")
+                  "map_width", "map_height", "param1", "param2")
           },
       })
   if not result:
@@ -202,7 +208,7 @@ def main():
       "cxxProbeSha256": sha256(probe),
       "vectorCount": len(vectors),
       "outputSha256": output_digest,
-      "functions": ["0x00454F10", "0x0045503F"],
+      "functions": ["0x00454F10", "0x0045503F", "0x00455123"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

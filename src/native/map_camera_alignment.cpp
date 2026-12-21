@@ -14,8 +14,16 @@ namespace {
 
 constexpr std::uint32_t kCellPixels = 0x30U;
 
+std::uint8_t* __fastcall default_record_coordinates_403360(
+    void* record, void* unused_edx) noexcept {
+  (void)unused_edx;
+  return reinterpret_cast<std::uint8_t*>(pointer_offset_403360(record));
+}
+
 constexpr MapCameraAlignmentDependencies kDefaultDependencies = {
     &animate_map_origin_454cef,
+    &default_record_coordinates_403360,
+    &byte_saturating_subtract_47fad0,
 };
 
 MapCameraAlignmentDependencies dependencies = kDefaultDependencies;
@@ -124,6 +132,56 @@ void __fastcall set_map_origin_45503f(
 
   dependencies.set_origin_454cef(
       object, nullptr, target_x, target_y);
+}
+
+void __fastcall follow_map_unit_455123(
+    void* object, void* unused_edx, std::uint8_t pixel_x,
+    std::uint8_t pixel_y, std::uint32_t unit_index) noexcept {
+  (void)unused_edx;
+  const auto width_cells = signed_extent_byte(field_u32_455e44(object));
+  const auto height_cells = signed_extent_byte(field_u32_455e6b(object));
+  auto* const record = differential_unit_record_4b2c50(
+      unit_index & 0xFFU);
+  const auto packed = load_u16(
+      dependencies.record_coordinates_403360(record, nullptr), 0U);
+  const auto unit_x = static_cast<std::uint8_t>(packed);
+  const auto unit_y = static_cast<std::uint8_t>(packed >> 8U);
+
+  auto x = dependencies.subtract_47fad0(
+      pixel_x, static_cast<std::uint8_t>(width_cells / 2U));
+  auto y = dependencies.subtract_47fad0(
+      pixel_y, static_cast<std::uint8_t>(height_cells / 2U));
+  const auto dimensions = global_state_snapshot();
+
+  if (static_cast<std::uint32_t>(x) + width_cells >
+      dimensions.value_4b422c) {
+    x = static_cast<std::uint8_t>(
+        static_cast<std::uint32_t>(dimensions.value_4b422c) -
+        static_cast<std::uint32_t>(width_cells));
+  }
+  if (static_cast<std::uint32_t>(y) + height_cells >
+      dimensions.value_4b422d) {
+    y = static_cast<std::uint8_t>(
+        static_cast<std::uint32_t>(dimensions.value_4b422d) -
+        static_cast<std::uint32_t>(height_cells));
+  }
+
+  while (signed_byte(unit_x) - signed_byte(x) < 0) {
+    x = static_cast<std::uint8_t>(x - 1U);
+  }
+  while (signed_byte(unit_x) - signed_byte(x) >=
+         static_cast<std::int32_t>(width_cells)) {
+    x = static_cast<std::uint8_t>(x + 1U);
+  }
+  while (signed_byte(unit_y) - signed_byte(y) < 0) {
+    y = static_cast<std::uint8_t>(y - 1U);
+  }
+  while (signed_byte(unit_y) - signed_byte(y) >=
+         static_cast<std::int32_t>(height_cells)) {
+    y = static_cast<std::uint8_t>(y + 1U);
+  }
+
+  dependencies.set_origin_454cef(object, nullptr, x, y);
 }
 
 }  // namespace caocao::native

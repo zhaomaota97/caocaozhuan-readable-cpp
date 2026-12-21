@@ -3,11 +3,12 @@
   "suite": "map-camera-alignment",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "78c89044a6f496579077d4ec0a2f07eb1695614ec749b9966d3144e682d17fd7",
-  "vectorCount": 14,
-  "outputSha256": "999e55f84064791771dca179c6e1411378a465e6c3a74c97ac13d6e439ac3e14",
+  "cxxProbeSha256": "9942f5849194d87d7bf6ed910fbc77010a41400a5ebd879ec475a88e7be49dd5",
+  "vectorCount": 20,
+  "outputSha256": "bfd5fcc63d37b80c882d16d9fc76e3c4609e3ffbbb46a4b722a38c25aaf968b3",
   "functions": [
     "0x00454F10",
-    "0x0045503F"
+    "0x0045503F",
+    "0x00455123"
   ]
 }
