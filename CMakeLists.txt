@@ -140,6 +140,7 @@ add_library(caocao_core
   src/native/action_gauge.cpp
   src/native/action_gauge_render.cpp
   src/native/action_display_delta.cpp
+  src/native/action_panel_text_render.cpp
   src/native/action_status_render.cpp
   src/native/direct_sound.cpp
   src/native/cd_audio_state.cpp
@@ -2948,6 +2949,18 @@ if(BUILD_TESTING)
   add_executable(action_upgrade_requirement_probe
     tests/support/action_upgrade_requirement_probe.cpp)
   target_link_libraries(action_upgrade_requirement_probe PRIVATE caocao_core)
+
+  add_executable(action_panel_text_render_test
+    tests/action_panel_text_render_test.cpp)
+  target_link_libraries(action_panel_text_render_test PRIVATE caocao_core)
+  target_compile_definitions(action_panel_text_render_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_panel_text_render
+    COMMAND action_panel_text_render_test)
+
+  add_executable(action_panel_text_render_probe
+    tests/support/action_panel_text_render_probe.cpp)
+  target_link_libraries(action_panel_text_render_probe PRIVATE caocao_core)
 
   add_executable(action_panel_refresh_test tests/action_panel_refresh_test.cpp)
   target_link_libraries(action_panel_refresh_test PRIVATE caocao_core)
