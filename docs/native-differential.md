@@ -4883,3 +4883,20 @@ python tools\run_dialog_fragment_render_differential.py `
 
 All eight snapshots match with output SHA-256
 `ad0a19e319d06c72e2cb40feda9701b9aa01e6a599b1772dff452d524b5cf410`.
+
+The dialog format renderer `0x0046DCBB` is verified with seven native snapshots.
+The runner invokes the original variadic function with typed argument layouts and
+replaces only `0x0046D43A`, capturing the exact formatted bytes and hidden
+receiver. The cases cover literals, empty output, signed negative, unsigned large,
+hexadecimal, string and three-argument percent formatting:
+
+```powershell
+python tools\run_dialog_format_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\dialog_format_render_probe.exe `
+  --output reference\manifests\dialog-format-render-differential.json
+```
+
+All seven snapshots match with output SHA-256
+`a11bdfe12420320c7970000bbe034f72dfd0350a29dc5e683158dcd675dc1c26`.
