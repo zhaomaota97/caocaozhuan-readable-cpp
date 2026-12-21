@@ -5439,6 +5439,23 @@ python tools\run_action_commit_sequence_differential.py `
 All twelve snapshots match with output SHA-256
 `a8e24d105d65f6950a64f22c900bd2f1c0a7b24a17268046345b778c1df8e93e`.
 
+The disabled-action restore wrapper `0x0044197B` is verified with five native
+snapshots. The runner replaces `0x0040C00D` and `0x0045965D`, compares the
+ordered load/restore trace, verifies that the fixed receiver is `0x004B5DF0`,
+checks pointer identity between the loaded `0xCC`-byte buffer and the forwarded
+argument, and covers indices `0`, `0x0D`, `0x19`, `0x1A` and `0xFFFFFFFF`:
+
+```powershell
+python tools\run_action_restore_sequence_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_restore_sequence_probe.exe `
+  --output verification\action-restore-sequence.json
+```
+
+All five snapshots match with output SHA-256
+`97736f338e2d522de00cd250db6488da6a9299438dba9be96c759d23e04d0cec`.
+
 The action-panel update sequence `0x00441488` is verified with ten native
 snapshots. The runner replaces all eighteen direct dependencies and compares
 the complete ordered call trace. Coverage includes mode-zero display after one
