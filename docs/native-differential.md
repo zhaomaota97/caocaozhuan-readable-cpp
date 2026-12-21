@@ -4983,6 +4983,25 @@ python tools\run_rich_edit_choice_dialog_differential.py `
 All nine snapshots match with output SHA-256
 `5050e11ee267b2df324a0b930cc63c80bd972dda10658836bc1952b7e56a0e10`.
 
+The rich-edit modal initializer `0x0046F161` is verified with eight native
+snapshots. The runner replaces the fixed-field read, tracker installation,
+two-column layout, action insertion, centering, the embedded virtual slot and
+all eight dialog/window APIs. It compares the exact control lookup order,
+`0x475` value, tracker holder, `0x5B1/0x3EB` child array, `0x130C`, disable and
+show sequence, repeated editor control lookup, action-zero record pointer,
+close-menu mutation, parent lookup and final centering:
+
+```powershell
+python tools\run_rich_edit_modal_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\rich_edit_modal_initialization_probe.exe `
+  --output reference\manifests\rich-edit-modal-initialization-differential.json
+```
+
+All eight snapshots match with output SHA-256
+`8b54dee92b8ebba49100678595bc10f04ec37317539a1ed03b438acff2c5671e`.
+
 The dialog drag handler `0x0046E81F` is verified with eight native snapshots. The
 runner replaces `GetCapture`, `ClientToScreen`, `SetWindowPos`, `SendMessageA`,
 `SetCapture`, `LoadCursorA`, `SetCursor` and `ReleaseCapture`, seeds the native
