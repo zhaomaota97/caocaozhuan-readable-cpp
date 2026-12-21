@@ -3624,3 +3624,23 @@ python tools\run_settings_tab_switch_differential.py `
 
 The suite passes all six snapshots with output SHA-256
 `3e8909926acd00c7e4a7a719cf1415df372670b16249992a0fae38e68a469e82`.
+
+The settings-window initializer `0x00478F7B` executes through its shipped
+`thiscall` address with four vectors. The runner replaces the Win32 dialog
+imports and the already verified text-object, exit-registration, tracker,
+string-copy, tab-selection and panel-refresh boundaries. It compares the full
+ordered event trace, repeated control-parent lookup, instance propagation,
+five copied GBK names, five resource/procedure pairs, returned page handles,
+preserved initialization-flag bits, selected index and final panel refresh.
+Coverage includes cold and warm entry plus zero and nonzero high flag bits:
+
+```powershell
+python tools\run_settings_window_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\settings_window_initialization_probe.exe `
+  --output verification\settings-window-initialization.json
+```
+
+The suite passes all four snapshots with output SHA-256
+`6248fe55604e6c8cddb1af22c891409f8cf90f5696f3cce26a0dcd6d25f6487f`.

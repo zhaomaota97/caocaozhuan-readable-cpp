@@ -2201,3 +2201,26 @@ publishes the normalized index. Coverage includes first selection, same-page
 selection, visible and hidden page changes, `-1` normalization and a hidden
 same-page request. Output SHA-256 is
 `3e8909926acd00c7e4a7a719cf1415df372670b16249992a0fae38e68a469e82`.
+
+## `initialize_settings_window_478f7b`
+
+Native address: `0x00478F7B`
+
+The settings-window initializer is differential-verified with four native
+snapshots. It preserves the shipped `thiscall` receiver and `ret 4` boundary,
+the lazy low-bit initialization of flag `0x004B6BBC`, construction of fixed
+text object `0x004B6CC8`, exit callback `0x00479155`, tracker installation on
+control `0x405` and instance lookup through `GetWindowLongA(window, -6)`.
+
+For each of the five pages it copies the native GBK tab text, sends
+`TCM_INSERTITEM` control message `0x1307` with an insertion flag of one,
+resolves the parent control again and calls `CreateDialogParamA` with resource
+IDs `0x00B2`, `0x00B3`, `0x00C8`, `0x00CD`, `0x011C` and procedures
+`0x00476ADF`, `0x00477794`, `0x00478641`, `0x00478553`, `0x004782E6` in that
+order. It then invokes the verified tab selector with global `0x0048E9A8`,
+sends `TCM_SETCURSEL` message `0x130C` to control `0x405` of fixed dialog
+`0x004B6A90`, and refreshes the action panel. Coverage includes zero and
+nonzero preserved flag bits, first-entry and warm paths, `-1` and normal
+selected pages, all five strings, and the complete ordered dependency trace.
+Output SHA-256 is
+`6248fe55604e6c8cddb1af22c891409f8cf90f5696f3cce26a0dcd6d25f6487f`.
