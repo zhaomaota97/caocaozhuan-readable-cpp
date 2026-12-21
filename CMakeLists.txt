@@ -102,6 +102,7 @@ add_library(caocao_core
   src/native/startup_resource_helpers.cpp
   src/native/startup_runtime_helpers.cpp
   src/native/runtime_bridge_helpers.cpp
+  src/native/event_scene_helpers.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_frame_render.cpp
@@ -1356,6 +1357,20 @@ if(BUILD_TESTING)
     tests/support/runtime_bridge_helpers_probe.cpp)
   target_link_libraries(runtime_bridge_helpers_probe PRIVATE caocao_core)
   target_include_directories(runtime_bridge_helpers_probe PRIVATE tests/support)
+
+  add_executable(event_scene_helpers_test
+    tests/event_scene_helpers_test.cpp)
+  target_link_libraries(event_scene_helpers_test PRIVATE caocao_core)
+  target_include_directories(event_scene_helpers_test PRIVATE tests)
+  target_compile_definitions(event_scene_helpers_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME event_scene_helpers
+    COMMAND event_scene_helpers_test)
+
+  add_executable(event_scene_helpers_probe
+    tests/support/event_scene_helpers_probe.cpp)
+  target_link_libraries(event_scene_helpers_probe PRIVATE caocao_core)
+  target_include_directories(event_scene_helpers_probe PRIVATE tests/support)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)

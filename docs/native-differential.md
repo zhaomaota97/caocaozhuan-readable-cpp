@@ -6288,3 +6288,21 @@ python tools/run_runtime_bridge_helpers_differential.py `
 
 All seven snapshots match with output SHA-256
 `7d6ec108792910d293437eb5295cdea5ac25b695960698039a8a64ca58f38312`.
+
+The conditional event-scene helpers `0x004217FF` and `0x004218A9` are
+differential-verified with twelve native snapshots. The runner executes the
+shipped functions while replacing `wsprintfA`, the fixed palette lookup and the
+scene loader. Vectors cover request-byte truncation, modulo-100 formatting,
+scene-loader results including zero and high-bit patterns, the nonzero render
+gate, and positive, negative and extreme signed centre coordinates:
+
+```powershell
+python tools/run_event_scene_helpers_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/event_scene_helpers_probe.exe `
+  --output verification/event-scene-helpers.json
+```
+
+All twelve snapshots match with output SHA-256
+`02e65f5083860806387efbf0a31a0367c7bbb458019b34b3eca19e41e6646e67`.
