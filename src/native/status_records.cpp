@@ -310,6 +310,12 @@ std::uint32_t initialize_status_record_428c1e(
   return static_cast<std::uint16_t>(status_record_index_42689a(record));
 }
 
+void __cdecl retire_status_record_429d44(void* record) noexcept {
+  store_u16_42af90(record, 4U);
+  clear_global_bit_498070_42852f(field_u16_42afb0(record));
+  store_u16_42aef0(record, 0xffffU);
+}
+
 void choose_free_record_position_428dab(
     std::uint16_t* x, std::uint16_t* y,
     std::uint16_t avoid_occupied) noexcept {

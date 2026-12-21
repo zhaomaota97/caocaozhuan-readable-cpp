@@ -95,6 +95,7 @@ std::uint32_t initialize_status_record_428c1e(
     std::uint16_t field_0a, std::uint16_t field_0c,
     std::uint16_t field_0e, std::uint16_t field_2e,
     std::uint16_t template_index, void* record) noexcept;
+void __cdecl retire_status_record_429d44(void* record) noexcept;
 void choose_free_record_position_428dab(
     std::uint16_t* x, std::uint16_t* y,
     std::uint16_t avoid_occupied) noexcept;

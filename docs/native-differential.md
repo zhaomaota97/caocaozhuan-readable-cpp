@@ -4389,3 +4389,21 @@ python tools\run_status_battle_layout_differential.py `
 
 All eleven snapshots match with output SHA-256
 `1da97a202c9ea0e37e638bb2424560f462c5c81d5f2301a0eda0e17c9331887f`.
+
+The status-record retirement path `0x00429D44` executes through its shipped
+address with ten vectors. The runner seeds the complete `0x40`-byte record and
+global action mask `0x498070`, invokes the original function, and compares every
+record byte plus the final mask. Cases include valid slots zero through `0x1F`,
+out-of-range slots `0x20` and `0xFFFF`, sparse masks, and all-zero/all-one
+states:
+
+```powershell
+python tools\run_status_record_finish_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\status_record_finish_probe.exe `
+  --output verification\status-record-finish.json
+```
+
+All ten snapshots match with output SHA-256
+`f12ba9c4a249c7c66e8dd6b766d63360684d5097dc7bf7cae5dd728306ef3b72`.

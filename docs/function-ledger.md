@@ -2578,6 +2578,22 @@ values. They compare the ordered callback trace, all `0x70` selector bytes and
 complete return state. Output SHA-256 is
 `1da97a202c9ea0e37e638bb2424560f462c5c81d5f2301a0eda0e17c9331887f`.
 
+## `retire_status_record_429d44`
+
+Native address: `0x00429D44`
+
+The status-record retirement path writes status `4` to record offset `0x30`,
+reads the action slot from offset `0x3C`, clears the corresponding bit in the
+global action mask at `0x00498070` when the low 16-bit slot is below 32, and
+finally stores `0xFFFF` in the slot field. The upper half of the slot argument
+is ignored by the native bit-clear helper.
+
+Ten native vectors compare every byte of the `0x40` record and the complete
+global mask. They cover slots zero, one, the middle, the last valid bit,
+out-of-range `32` and `0xFFFF`, sparse and high-bit masks, and all-zero/all-one
+seeds. Output SHA-256 is
+`f12ba9c4a249c7c66e8dd6b766d63360684d5097dc7bf7cae5dd728306ef3b72`.
+
 | `0x00419EED` | Drain one inclusive parent-window message range through `PeekMessageA(PM_REMOVE)` while the native import keeps returning nonzero | `drain_status_window_messages_419eed` | `differential-verified` |
 | `0x00419EC4` | Drain message classes `0x200..0x209`, then `0x100..0x108`, preserving the native two-pass order | `drain_status_window_message_classes_419ec4` | `differential-verified` |
 | `0x00419F22` | Place the indexed 50-by-50 status window around the supplied anchor with the native per-index x offset and ignore selectors above three | `move_status_window_419f22` | `differential-verified` |
@@ -2586,3 +2602,4 @@ complete return state. Output SHA-256 is
 | `0x00429FF6` | Load cursor resource `0x7F02`, save the previous cursor, clear globals `0x00498070`, `0x0049CEE4` and `0x0049CEE0` to `0`, `0xFFFF` and `0x00FF`, execute the five native reset stages and restore the cursor | `reset_runtime_world_429ff6` | `differential-verified` |
 | `0x0042A054` | Clear the status sentinel, unpack 128 fixed records, rebuild active high-nibble records, clear scene mode and restore battle/map windows, or run the inactive mode switch/render path | `finish_status_world_transition_42a054` | `differential-verified` |
 | `0x0042739B` | Clear and rebuild the eight fixed selector entries while scanning map layers and cells, create mode-one unit records and assign `F100..F800` positions and dimensions | `switch_status_mode_42739b` | `differential-verified` |
+| `0x00429D44` | Mark a status record retired, release its action-mask bit when valid, and clear the stored slot | `retire_status_record_429d44` | `differential-verified` |
