@@ -23,6 +23,15 @@ using SmallForwarderDeleteFileEntry = std::uint32_t(__stdcall*)(
     const char* path) noexcept;
 using SmallForwarderGetFileSizeEntry = std::uint32_t(__stdcall*)(
     std::uint32_t handle) noexcept;
+using SmallForwarderReadFileEntry = std::uint32_t(__stdcall*)(
+    std::uint32_t handle, void* buffer, std::uint32_t bytes,
+    std::uint32_t* bytes_read) noexcept;
+using SmallForwarderSetFilePointerEntry = std::uint32_t(__stdcall*)(
+    std::uint32_t handle, std::int32_t distance, std::int32_t* high,
+    std::uint32_t method) noexcept;
+using SmallForwarderWriteFileEntry = std::uint32_t(__stdcall*)(
+    std::uint32_t handle, const void* buffer, std::uint32_t bytes,
+    std::uint32_t* bytes_written) noexcept;
 
 struct SmallForwarderVariantDependencies {
   SmallForwarderEndDialogEntry end_dialog;
@@ -34,6 +43,9 @@ struct SmallForwarderVariantDependencies {
   SmallForwarderMethodEntry call_4192c5;
   SmallForwarderDeleteFileEntry delete_file;
   SmallForwarderGetFileSizeEntry get_file_size;
+  SmallForwarderReadFileEntry read_file;
+  SmallForwarderSetFilePointerEntry set_file_pointer;
+  SmallForwarderWriteFileEntry write_file;
   SmallForwarderCdecl3Entry call_40bef7;
   SmallForwarderMethod2Entry call_4541a9;
   SmallForwarderCdecl2Entry call_435900;
@@ -101,6 +113,25 @@ std::uint32_t __fastcall remove_file_419301(
 // handle and map the Win32 failure sentinel to zero.
 std::uint32_t __fastcall file_size_4193a5(
     void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x00419102. Read through a non-null stored handle, retrying
+// failures while the retry counter is at most five, and return the native
+// output count after the first success.
+std::uint32_t __fastcall read_file_419102(
+    void* receiver, void* unused_edx, void* buffer,
+    std::uint32_t bytes) noexcept;
+
+// Native function 0x004191AF. Normalize seek mode zero, one and two, defaulting
+// every other mode to zero, then seek a non-null stored handle.
+void __fastcall seek_file_4191af(
+    void* receiver, void* unused_edx, std::int32_t distance,
+    std::uint32_t method) noexcept;
+
+// Native function 0x0041923C. Write through a non-null stored handle and map a
+// failed WriteFile call to a zero-byte result.
+std::uint32_t __fastcall write_file_41923c(
+    void* receiver, void* unused_edx, const void* buffer,
+    std::uint32_t bytes) noexcept;
 
 // Native function 0x0040BED8. Prepend global 0x004B6A68 and forward three
 // arguments to 0x0040BEF7.

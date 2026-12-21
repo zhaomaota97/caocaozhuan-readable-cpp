@@ -1491,6 +1491,12 @@ if(BUILD_TESTING)
   add_test(NAME small_forwarder_variants
     COMMAND small_forwarder_variants_test)
 
+  add_executable(file_io_helpers_test tests/file_io_helpers_test.cpp)
+  target_link_libraries(file_io_helpers_test PRIVATE caocao_core)
+  target_compile_definitions(file_io_helpers_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME file_io_helpers COMMAND file_io_helpers_test)
+
   add_executable(small_forwarder_variants_probe
     tests/support/small_forwarder_variants_probe.cpp)
   target_link_libraries(small_forwarder_variants_probe PRIVATE caocao_core)

@@ -26,6 +26,7 @@ struct Vector {
 struct Context {
   const Vector* vector = nullptr;
   std::string events;
+  std::uint32_t attempts = 0;
 };
 
 inline Context& context() {
@@ -154,6 +155,36 @@ inline std::uint32_t __stdcall get_file_size(std::uint32_t handle) noexcept {
   return context().vector->callee_result;
 }
 
+inline std::uint32_t __stdcall read_file(
+    std::uint32_t handle, void*, std::uint32_t bytes,
+    std::uint32_t* bytes_read) noexcept {
+  const auto attempt = context().attempts++;
+  context().events += "read-file:handle=" + hex32(handle) +
+      ":bytes=" + hex32(bytes) + ":attempt=" + hex32(attempt) + ";";
+  const auto success = attempt >= context().vector->argument0;
+  if (success) *bytes_read = context().vector->argument2;
+  return success ? 1U : 0U;
+}
+
+inline std::uint32_t __stdcall set_file_pointer(
+    std::uint32_t handle, std::int32_t distance, std::int32_t*,
+    std::uint32_t method) noexcept {
+  context().events += "set-file-pointer:handle=" + hex32(handle) +
+      ":distance=" + hex32(static_cast<std::uint32_t>(distance)) +
+      ":method=" + hex32(method) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __stdcall write_file(
+    std::uint32_t handle, const void*, std::uint32_t bytes,
+    std::uint32_t* bytes_written) noexcept {
+  *bytes_written = context().vector->argument1;
+  context().events += "write-file:handle=" + hex32(handle) +
+      ":bytes=" + hex32(bytes) + ":written=" +
+      hex32(context().vector->argument1) + ";";
+  return context().vector->callee_result;
+}
+
 inline std::uint32_t __cdecl call_40bef7(
     void* object, std::uint32_t first,
     std::uint32_t second, std::uint32_t third) noexcept {
@@ -203,6 +234,9 @@ inline void install_dependencies() {
       &method_4192c5,
       &delete_file,
       &get_file_size,
+      &read_file,
+      &set_file_pointer,
+      &write_file,
       &call_40bef7,
       &method_4541a9,
       &call_435900,
@@ -215,6 +249,7 @@ inline std::string run(const Vector& vector) {
   auto& current = context();
   current.vector = &vector;
   current.events.clear();
+  current.attempts = 0U;
   install_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = vector.memory_value;
 
@@ -262,6 +297,27 @@ inline std::string run(const Vector& vector) {
     case 0x004193A5U: {
       std::uint32_t handle = vector.memory_value;
       result = file_size_4193a5(&handle, nullptr);
+      break;
+    }
+    case 0x00419102U: {
+      std::uint32_t handle = vector.memory_value;
+      std::array<std::uint8_t, 32> buffer{};
+      result = read_file_419102(
+          &handle, nullptr, buffer.data(), vector.argument1);
+      break;
+    }
+    case 0x004191AFU: {
+      std::uint32_t handle = vector.memory_value;
+      seek_file_4191af(
+          &handle, nullptr, static_cast<std::int32_t>(vector.argument0),
+          vector.argument1);
+      break;
+    }
+    case 0x0041923CU: {
+      std::uint32_t handle = vector.memory_value;
+      std::array<std::uint8_t, 32> buffer{};
+      result = write_file_41923c(
+          &handle, nullptr, buffer.data(), vector.argument0);
       break;
     }
     case 0x0040BED8U:

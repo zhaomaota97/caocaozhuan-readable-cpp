@@ -14,15 +14,18 @@ PROCEDURES = (
     0x0040E2F0, 0x00472E70, 0x00419167, 0x0041921F,
     0x0041927D, 0x0045B910, 0x0040BED8, 0x0045418F,
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
-    0x00418545, 0x00419301, 0x004193A5,
+    0x00418545, 0x00419301, 0x004193A5, 0x00419102,
+    0x004191AF, 0x0041923C,
 )
 
 FRIDA_SOURCE = r"""
 const vectors = __VECTORS__;
+const directOperations = new Set(vectors.map(vector => vector.operation >>> 0));
 const keepAlive = [];
 const moduleBase = Process.getModuleByName("Ekd5.exe").base;
 let current = null;
 let eventParts = [];
+let readAttempt = 0;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function u32(value) {
@@ -100,21 +103,27 @@ const method419102 = new NativeCallback((object, first, second) => {
       ":second=" + hex32(u32(second)) + ";");
   return current.calleeResult;
 }, "uint", ["pointer", "uint", "uint"], "thiscall");
-Interceptor.replace(address(0x419102), method419102);
+if (!directOperations.has(0x419102)) {
+  Interceptor.replace(address(0x419102), method419102);
+}
 
 const method4191af = new NativeCallback((object, first, second) => {
   appendMethod("004191af", object, ":first=" + hex32(u32(first)) +
       ":second=" + hex32(u32(second)) + ";");
   return current.calleeResult;
 }, "uint", ["pointer", "uint", "uint"], "thiscall");
-Interceptor.replace(address(0x4191af), method4191af);
+if (!directOperations.has(0x4191af)) {
+  Interceptor.replace(address(0x4191af), method4191af);
+}
 
 const method41923c = new NativeCallback((object, first, second) => {
   appendMethod("0041923c", object, ":first=" + hex32(u32(first)) +
       ":second=" + hex32(u32(second)) + ";");
   return current.calleeResult;
 }, "uint", ["pointer", "uint", "uint"], "thiscall");
-Interceptor.replace(address(0x41923c), method41923c);
+if (!directOperations.has(0x41923c)) {
+  Interceptor.replace(address(0x41923c), method41923c);
+}
 
 const method410077 = new NativeCallback((object, mode, argumentBuffer, byteCount) => {
   const bytes = u32(byteCount);
@@ -153,6 +162,33 @@ const getFileSize = new NativeCallback(handle => {
 }, "uint", ["uint"], "stdcall");
 address(0x4860ec).writePointer(getFileSize);
 
+const readFile = new NativeCallback((handle, buffer, bytes, bytesRead) => {
+  const attempt = readAttempt++;
+  eventParts.push("read-file:handle=" + hex32(u32(handle)) +
+      ":bytes=" + hex32(u32(bytes)) + ":attempt=" + hex32(attempt) + ";");
+  const success = attempt >= current.argument0;
+  if (success) bytesRead.writeU32(current.argument2 >>> 0);
+  return success ? 1 : 0;
+}, "uint", ["uint", "pointer", "uint", "pointer"], "stdcall");
+address(0x486114).writePointer(readFile);
+
+const setFilePointer = new NativeCallback((handle, distance, high, method) => {
+  eventParts.push("set-file-pointer:handle=" + hex32(u32(handle)) +
+      ":distance=" + hex32(u32(distance)) +
+      ":method=" + hex32(u32(method)) + ";");
+  return current.calleeResult;
+}, "uint", ["uint", "int", "pointer", "uint"], "stdcall");
+address(0x486104).writePointer(setFilePointer);
+
+const writeFile = new NativeCallback((handle, buffer, bytes, bytesWritten) => {
+  bytesWritten.writeU32(current.argument1 >>> 0);
+  eventParts.push("write-file:handle=" + hex32(u32(handle)) +
+      ":bytes=" + hex32(u32(bytes)) + ":written=" +
+      hex32(current.argument1 >>> 0) + ";");
+  return current.calleeResult;
+}, "uint", ["uint", "pointer", "uint", "pointer"], "stdcall");
+address(0x48610c).writePointer(writeFile);
+
 const call40bef7 = new NativeCallback((object, first, second, third) => {
   eventParts.push("call=0040bef7:object=" + hex32(u32(object)) +
       ":first=" + hex32(u32(first)) +
@@ -190,24 +226,29 @@ const method472f50 = new NativeCallback(object => {
 }, "uint", ["pointer"], "thiscall");
 Interceptor.replace(address(0x472f50), method472f50);
 keepAlive.push(method419102, method4191af, method41923c, method410077,
-    method4100a1, method4192c5, deleteFile, getFileSize,
+    method4100a1, method4192c5, deleteFile, getFileSize, readFile,
+    setFilePointer, writeFile,
     call40bef7, call40bef7Replacement, method4541a9, call435900,
     call435900Replacement, method472e90, method472f50);
 Interceptor.flush();
 
 const endDialogFunctions = new Set([0x40e2f0, 0x472e70]);
 const vtableFunctions = new Set([0x472e50, 0x4730d0]);
-const fileHandleFunctions = new Set([0x4193a5]);
+const fileHandleFunctions = new Set([
+  0x4193a5, 0x419102, 0x4191af, 0x41923c,
+]);
 const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
-  0x418174, 0x418545, 0x419301, 0x4193a5,
+  0x418174, 0x418545, 0x419301, 0x4193a5, 0x419102,
+  0x4191af, 0x41923c,
 ]);
 const functions = {};
 for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
-  0x418174, 0x418545, 0x419301, 0x4193a5,
+  0x418174, 0x418545, 0x419301, 0x4193a5, 0x419102,
+  0x4191af, 0x41923c,
 ]) {
   let types = methodFunctions.has(operation)
       ? ["pointer"] : ["uint", "uint", "uint"];
@@ -221,8 +262,13 @@ for (const operation of [
     types = ["pointer", "uint"];
   } else if (operation === 0x419301) {
     types = ["pointer", "pointer"];
+  } else if (operation === 0x419102 || operation === 0x41923c) {
+    types = ["pointer", "pointer", "uint"];
+  } else if (operation === 0x4191af) {
+    types = ["pointer", "int", "uint"];
   }
   if (vtableFunctions.has(operation)) returns = "pointer";
+  if (operation === 0x4191af) returns = "void";
   functions[operation] = new NativeFunction(
       address(operation), returns, types, convention);
 }
@@ -231,6 +277,7 @@ keepAlive.push(...Object.values(functions));
 function snapshot(vector) {
   current = vector;
   eventParts = [];
+  readAttempt = 0;
   address(0x4b6a68).writeU32(vector.memoryValue >>> 0);
   let result = 0;
   let extra = "";
@@ -267,6 +314,18 @@ function snapshot(vector) {
     result = functions[vector.operation](receiver, path) >>> 0;
   } else if (vector.operation === 0x4193a5) {
     result = functions[vector.operation](receiver) >>> 0;
+  } else if (vector.operation === 0x419102) {
+    const buffer = Memory.alloc(Math.max(1, vector.argument1 >>> 0));
+    result = functions[vector.operation](
+        receiver, buffer, vector.argument1 >>> 0) >>> 0;
+  } else if (vector.operation === 0x4191af) {
+    functions[vector.operation](
+        receiver, vector.argument0, vector.argument1 >>> 0);
+    result = 0;
+  } else if (vector.operation === 0x41923c) {
+    const buffer = Memory.alloc(Math.max(1, vector.argument0 >>> 0));
+    result = functions[vector.operation](
+        receiver, buffer, vector.argument0 >>> 0) >>> 0;
   } else if (vector.operation === 0x40bed8) {
     result = functions[vector.operation](
         vector.argument0 >>> 0, vector.argument1 >>> 0,
@@ -374,6 +433,7 @@ def main():
   parser.add_argument("--working-directory", type=Path)
   parser.add_argument("--cxx-probe", type=Path, required=True)
   parser.add_argument("--vectors", type=Path, default=DEFAULT_VECTORS)
+  parser.add_argument("--suite", default="small-forwarder-variants")
   parser.add_argument("--output", type=Path)
   args = parser.parse_args()
 
@@ -406,13 +466,16 @@ def main():
       ("\n".join(cxx_rows) + "\n").encode("utf-8")).hexdigest()
   report = {
       "schemaVersion": 1,
-      "suite": "small-forwarder-variants",
+      "suite": args.suite,
       "nativeImage": "Ekd5.exe",
       "nativeImageSha256": digest,
       "cxxProbeSha256": sha256(probe),
       "vectorCount": len(vectors),
       "outputSha256": output_digest,
-      "functions": [f"0x{operation:08X}" for operation in PROCEDURES],
+      "functions": [
+          f"0x{operation:08X}" for operation in
+          sorted({vector["operation"] for vector in vectors})
+      ],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

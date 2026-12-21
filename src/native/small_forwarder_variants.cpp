@@ -44,6 +44,21 @@ std::uint32_t __stdcall unavailable_get_file_size(std::uint32_t) noexcept {
   return 0;
 }
 
+std::uint32_t __stdcall unavailable_read_file(
+    std::uint32_t, void*, std::uint32_t, std::uint32_t*) noexcept {
+  return 0;
+}
+
+std::uint32_t __stdcall unavailable_set_file_pointer(
+    std::uint32_t, std::int32_t, std::int32_t*, std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __stdcall unavailable_write_file(
+    std::uint32_t, const void*, std::uint32_t, std::uint32_t*) noexcept {
+  return 0;
+}
+
 constexpr SmallForwarderVariantDependencies kDefaultDependencies = {
     &unavailable_end_dialog,
     &unavailable_method2,
@@ -54,6 +69,9 @@ constexpr SmallForwarderVariantDependencies kDefaultDependencies = {
     &unavailable_method,
     &unavailable_delete_file,
     &unavailable_get_file_size,
+    &unavailable_read_file,
+    &unavailable_set_file_pointer,
+    &unavailable_write_file,
     &unavailable_cdecl3,
     &unavailable_method2,
     &unavailable_cdecl2,
@@ -183,6 +201,44 @@ std::uint32_t __fastcall file_size_4193a5(
   if (handle == 0U) return 0U;
   const auto size = small_forwarder_variant_dependencies().get_file_size(handle);
   return size == 0xffffffffU ? 0U : size;
+}
+
+std::uint32_t __fastcall read_file_419102(
+    void* receiver, void*, void* buffer, std::uint32_t bytes) noexcept {
+  const auto handle = load_u32(receiver);
+  if (handle == 0U) return 0U;
+  std::uint32_t retries = 0U;
+  std::uint32_t bytes_read = 0U;
+  for (;;) {
+    if (small_forwarder_variant_dependencies().read_file(
+            handle, buffer, bytes, &bytes_read) != 0U) {
+      return bytes_read;
+    }
+    if (retries > 5U) return 0U;
+    ++retries;
+  }
+}
+
+void __fastcall seek_file_4191af(
+    void* receiver, void*, std::int32_t distance,
+    std::uint32_t method) noexcept {
+  const auto normalized = method <= 2U ? method : 0U;
+  const auto handle = load_u32(receiver);
+  if (handle == 0U) return;
+  (void)small_forwarder_variant_dependencies().set_file_pointer(
+      handle, distance, nullptr, normalized);
+}
+
+std::uint32_t __fastcall write_file_41923c(
+    void* receiver, void*, const void* buffer, std::uint32_t bytes) noexcept {
+  std::uint32_t bytes_written = 0U;
+  const auto handle = load_u32(receiver);
+  if (handle != 0U &&
+      small_forwarder_variant_dependencies().write_file(
+          handle, buffer, bytes, &bytes_written) == 0U) {
+    bytes_written = 0U;
+  }
+  return bytes_written;
 }
 
 std::uint32_t __cdecl forward_40bed8(
