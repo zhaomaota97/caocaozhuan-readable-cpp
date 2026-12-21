@@ -4831,3 +4831,21 @@ python tools\run_dialog_window_activation_differential.py `
 
 All eight snapshots match with output SHA-256
 `0c094126935690ad47af785dfbf419932f5d4ae465d7cf99884323ecb6255f81`.
+
+The dialog control actions `0x0046DB13` and `0x0046DD05` are verified with eight
+native snapshots. The runner replaces the fixed message-forwarding routine, the
+deadline setter and waiter, the sound reset path and the `EndDialog` import, and
+installs a callback in virtual slot `+0x28`. It compares command low-word
+filtering, full argument forwarding, event order, mode-dependent sound selection,
+high-bit values and final dialog result:
+
+```powershell
+python tools\run_dialog_control_actions_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\dialog_control_actions_probe.exe `
+  --output reference\manifests\dialog-control-actions-differential.json
+```
+
+All eight snapshots match with output SHA-256
+`3f3d74cc07c5aef794a932ce71fc6b8044e37b2748c4d215b490355c00464b78`.

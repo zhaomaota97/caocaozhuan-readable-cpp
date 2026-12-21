@@ -1986,3 +1986,5 @@ address	state	source	behaviour
 0x0046F2E7	differential-verified	src/native/dialog_message_forwarders.cpp	On WM_COMMAND end the dialog at receiver +4 with the low wparam word, then always forward the complete message arguments through virtual slot +4 and return its complete result
 0x0046E70C	differential-verified	src/native/dialog_window_activation.cpp	Conditionally enable the supplied window and publish receiver +0x14, then unconditionally attach it through the native window tracker
 0x0046E9F9	differential-verified	src/native/dialog_window_activation.cpp	Require an existing window and tracker object, dispatch virtual slot +0x24 without stack arguments, and return one only when the complete result is exactly one
+0x0046DB13	differential-verified	src/native/dialog_control_actions.cpp	On WM_COMMAND with low wparam word one invoke virtual slot +0x28, then always forward the complete message, wparam and lParam through 0x004758A0 and discard both results
+0x0046DD05	differential-verified	src/native/dialog_control_actions.cpp	Set a two-tick deadline, wait for it, select sound 10 for mode zero or sound 9 otherwise, then end the receiver dialog with result 1
