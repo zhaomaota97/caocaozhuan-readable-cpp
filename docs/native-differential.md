@@ -4072,6 +4072,26 @@ python tools\run_map_state_refresh_differential.py `
 All seven snapshots match with output SHA-256
 `c618f3f0dde0349e68717036ab41a8a66bd392aa6c2303f7797fac64bc08e457`.
 
+The fixed map-region center path `0x0045A0CE` executes through its shipped
+address with ten native snapshots. The runner replaces the fixed-origin setter,
+camera coordinate readers, checkerboard initialization/clear pair, region
+renderer, deadline setter and wait routine. It compares the complete ordered
+trace and the final fixed state bytes. Coverage includes inactive and forced
+entry, dimension clamping, inverted horizontal and vertical regions, centered
+origin values at difference two and three, signed-negative camera division,
+byte-saturating edge subtraction and zero map dimensions.
+
+```powershell
+python tools\run_map_region_center_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_region_center_probe.exe `
+  --output verification\map-region-center.json
+```
+
+All ten snapshots match with output SHA-256
+`c06805dc175ea8a93188fc1990cef801d9f90664c3945bb37f76eb22435ecf60`.
+
 The map-camera movement path `0x00454B7E` executes through its shipped address
 with eight native snapshots. The runner replaces the visibility query, map
 region refresh, visible viewport refresh and render-frame lock pair. It compares

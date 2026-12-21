@@ -449,6 +449,7 @@
 | `0x00453B13` | Refresh the complete map region from signed pixel origins at offsets `0x14` and `0x18`, passing the full truncating signed division results to `0x0045218F` | `refresh_map_region_453b13` | `differential-verified` |
 | `0x00453B48` | Forward byte-sized map origin and extent values to the shared `0x0045218F` renderer while preserving the native undefined high register bytes | `refresh_map_subregion_453b48` | `differential-verified` |
 | `0x00453E32` | When the state flag at offset `0x50` is nonzero, retain the frame, clear that flag, refresh bytes `0x44` through `0x47` and release the frame in native order | `refresh_map_state_453e32` | `differential-verified` |
+| `0x0045A0CE` | Clamp the four fixed-region byte coordinates to the map dimensions, reject inverted regions, derive the centered fixed-map origin with the native odd-rounded half difference, subtract signed camera cells from each edge, then run three checkerboard/render/step paths with two ten-tick waits per iteration and clear checkerboard byte `+0x6C` between renders | `center_fixed_map_region_45a0ce` | `differential-verified` |
 | `0x0047FB13` | Return zero for a limit below two or apply unsigned PRNG modulo | `random_modulo_47fb13` | `differential-verified` |
 | `0x0047FB32` | Compare the PRNG value modulo 100 with a threshold | `random_less_than_47fb32` | `differential-verified` |
 | `0x0047FBF4` | Format an unsigned value into uppercase radix digits | `format_radix_47fbf4` | `differential-verified` |

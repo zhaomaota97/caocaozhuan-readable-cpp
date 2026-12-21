@@ -177,6 +177,7 @@ add_library(caocao_core
   src/native/input_queue.cpp
   src/native/lzss.cpp
   src/native/map_camera.cpp
+  src/native/map_region_center.cpp
   src/native/map_resource_loading.cpp
   src/native/item_card_overlay.cpp
   src/native/map_phase_transition.cpp
@@ -1234,6 +1235,18 @@ if(BUILD_TESTING)
     tests/support/map_state_refresh_probe.cpp)
   target_link_libraries(map_state_refresh_probe PRIVATE caocao_core)
   target_include_directories(map_state_refresh_probe PRIVATE tests/support)
+
+  add_executable(map_region_center_test tests/map_region_center_test.cpp)
+  target_link_libraries(map_region_center_test PRIVATE caocao_core)
+  target_include_directories(map_region_center_test PRIVATE tests)
+  target_compile_definitions(map_region_center_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_region_center COMMAND map_region_center_test)
+
+  add_executable(map_region_center_probe
+    tests/support/map_region_center_probe.cpp)
+  target_link_libraries(map_region_center_probe PRIVATE caocao_core)
+  target_include_directories(map_region_center_probe PRIVATE tests/support)
 
   add_executable(map_camera_move_test tests/map_camera_move_test.cpp)
   target_link_libraries(map_camera_move_test PRIVATE caocao_core)
