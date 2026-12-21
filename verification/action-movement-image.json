@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-movement-image",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "a2db6116cd5bfa5216a11fe13230c327441886d30b0708da0825ad5053f8b80a",
+  "vectorCount": 7,
+  "outputSha256": "f28e22fbd35899805ad0fbc87335e5e29e939fcc9e6f93071029704463fd5aa7",
+  "functions": [
+    "0x0043FE2C"
+  ]
+}

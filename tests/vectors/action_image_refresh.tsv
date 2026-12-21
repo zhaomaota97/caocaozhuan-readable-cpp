@@ -1,0 +1,9 @@
+case	unit_class	initial_bits	reported_state	requested_state
+bypass-equal-zero	00	00	00000000	00000000
+bypass-equal-one	01	ff	00000001	00000001
+bypass-nonboolean	03	08	00000002	00000002
+mismatch-clear	02	ff	00000001	00000000
+mismatch-set	03	f7	00000000	00000001
+mismatch-nonunit-request	7f	55	00000000	00000002
+mismatch-high-request	ff	00	00000001	ffffffff
+mismatch-reported-two	04	08	00000002	00000000

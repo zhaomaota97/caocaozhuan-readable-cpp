@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand forty-two of 2,968 behaviour-bearing native functions have passed
+Two thousand forty-four of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 926 untranslated functions; no function is marked draft or blocked. The
+is 924 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -108,6 +108,20 @@ refresh arguments. Output SHA-256 values are
 `3bfe5897392800f67cae1c1011e137f9db8688b92aeb37c430476ade022c53b7`,
 `fdef2bbe2d9df36abe7ca5d47c4c5267d1a5e3084d1b2f8e7eef1253d8a027b4` and
 `7ea6ebc76bf6ffb4facf063cc59c51a43df735eafe163e5d08b207be5552fd0b`.
+
+The unit-action image refresh `0x0043FD34` is differential-verified with eight
+native snapshots. It preserves the requested/reported state comparison, the
+unit-class image offsets, both 48-by-96 and 48-by-48 row reversals into the fixed
+scratch container, the 0x1200/0x900 byte copies and the final bit-eight update.
+Output SHA-256 is
+`f5dce78d352548464f8934749c6f57f75b6c7d699ddec386d74c849d93d329df`.
+
+The movement-image preparation `0x0043FE2C` is differential-verified with seven
+native snapshots. It preserves resource reset/open/icon/decode/close order, the
+UNIT_MOV.E5 path, action-icon byte, fixed movement destination, the 0x6300-byte
+class image copy, state-bit preservation and the two-path integration with
+`0x0043FD34`. Output SHA-256 is
+`f28e22fbd35899805ad0fbc87335e5e29e939fcc9e6f93071029704463fd5aa7`.
 
 The scene composition renderer `0x00403014` and both unwind continuations
 `0x0040310A`/`0x00403123` are differential-verified with ten regular native

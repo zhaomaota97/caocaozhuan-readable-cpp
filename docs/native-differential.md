@@ -5363,3 +5363,36 @@ The output SHA-256 values are
 `3bfe5897392800f67cae1c1011e137f9db8688b92aeb37c430476ade022c53b7`,
 `fdef2bbe2d9df36abe7ca5d47c4c5267d1a5e3084d1b2f8e7eef1253d8a027b4` and
 `7ea6ebc76bf6ffb4facf063cc59c51a43df735eafe163e5d08b207be5552fd0b`.
+
+The unit-action image refresh `0x0043FD34` is verified with eight snapshots.
+The runner replaces the state predicate, both fixed-container lookups, the row
+reversal, byte copy and final bit operation, then compares every callback in
+native order. The vectors cover equal and unequal boolean states, non-boolean
+arguments, all flag transitions and four unit-class offsets:
+
+```powershell
+python tools\run_action_image_refresh_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_image_refresh_probe.exe `
+  --output verification\action-image-refresh.json
+```
+
+All snapshots match with output SHA-256
+`f5dce78d352548464f8934749c6f57f75b6c7d699ddec386d74c849d93d329df`.
+
+The movement-image preparation `0x0043FE2C` is verified with seven snapshots.
+The runner captures resource reset before icon resolution, the exact
+`UNIT_MOV.E5` open path, fixed-container decode and close, class-image copy,
+state-bit preservation, the nested `0x0043FD34` refresh and final destruction:
+
+```powershell
+python tools\run_action_movement_image_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_movement_image_probe.exe `
+  --output verification\action-movement-image.json
+```
+
+All snapshots match with output SHA-256
+`f28e22fbd35899805ad0fbc87335e5e29e939fcc9e6f93071029704463fd5aa7`.

@@ -52,6 +52,7 @@ add_library(caocao_core
   src/native/action_tile_sound.cpp
   src/native/action_mode_choice.cpp
   src/native/action_map_refresh.cpp
+  src/native/action_image_refresh.cpp
   src/native/popup_window_toggle.cpp
   src/native/configuration_dialog_sequence.cpp
   src/native/battle_phase_process.cpp
@@ -1363,6 +1364,30 @@ if(BUILD_TESTING)
     tests/support/action_map_refresh_probe.cpp)
   target_link_libraries(action_map_refresh_probe PRIVATE caocao_core)
   target_include_directories(action_map_refresh_probe PRIVATE tests/support)
+
+  add_executable(action_image_refresh_test tests/action_image_refresh_test.cpp)
+  target_link_libraries(action_image_refresh_test PRIVATE caocao_core)
+  target_include_directories(action_image_refresh_test PRIVATE tests)
+  target_compile_definitions(action_image_refresh_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_image_refresh COMMAND action_image_refresh_test)
+
+  add_executable(action_image_refresh_probe
+    tests/support/action_image_refresh_probe.cpp)
+  target_link_libraries(action_image_refresh_probe PRIVATE caocao_core)
+  target_include_directories(action_image_refresh_probe PRIVATE tests/support)
+
+  add_executable(action_movement_image_test tests/action_movement_image_test.cpp)
+  target_link_libraries(action_movement_image_test PRIVATE caocao_core)
+  target_include_directories(action_movement_image_test PRIVATE tests)
+  target_compile_definitions(action_movement_image_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_movement_image COMMAND action_movement_image_test)
+
+  add_executable(action_movement_image_probe
+    tests/support/action_movement_image_probe.cpp)
+  target_link_libraries(action_movement_image_probe PRIVATE caocao_core)
+  target_include_directories(action_movement_image_probe PRIVATE tests/support)
 
   add_executable(map_camera_move_test tests/map_camera_move_test.cpp)
   target_link_libraries(map_camera_move_test PRIVATE caocao_core)
