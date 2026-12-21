@@ -1,6 +1,7 @@
 #include <caocao/native/campaign_transition_first_page.hpp>
 
 #include <caocao/native/campaign_transition_tiles.hpp>
+#include <caocao/native/campaign_transition_state.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/simple_dialog_forwarders.hpp>
@@ -24,9 +25,6 @@ constexpr std::uintptr_t kText48cd88 = 0x0048CD88U;
 constexpr std::uintptr_t kText48cdb8 = 0x0048CDB8U;
 constexpr std::uintptr_t kText48cdec = 0x0048CDECU;
 constexpr std::uintptr_t kText48ce24 = 0x0048CE24U;
-
-std::uint16_t coordinate_storage_4b2c18 = 0U;
-std::uint32_t object_storage_4b2c0c = 0U;
 
 std::uintptr_t __fastcall default_initialize_pair(
     void* pair, void*) noexcept {
@@ -67,7 +65,7 @@ void __fastcall default_event(
       action, value, first, second);
 }
 
-constexpr CampaignTransitionFirstPageDependencies kDefaultDependencies = {
+const CampaignTransitionFirstPageDependencies kDefaultDependencies = {
     &default_initialize_pair,
     &default_restore,
     &mark_campaign_transition_tile_433726,
@@ -78,8 +76,8 @@ constexpr CampaignTransitionFirstPageDependencies kDefaultDependencies = {
     &reset_forwarded_object_44049e,
     &default_event,
     &refresh_map_state_453e32,
-    &coordinate_storage_4b2c18,
-    &object_storage_4b2c0c,
+    &campaign_transition_coordinate_4b2c18(),
+    &campaign_transition_object_4b2c0c(),
 };
 
 CampaignTransitionFirstPageDependencies dependencies = kDefaultDependencies;
@@ -104,8 +102,8 @@ campaign_transition_first_page_dependencies() noexcept {
 }
 
 void reset_campaign_transition_first_page_dependencies() noexcept {
-  coordinate_storage_4b2c18 = 0U;
-  object_storage_4b2c0c = 0U;
+  campaign_transition_coordinate_4b2c18() = 0U;
+  campaign_transition_object_4b2c0c() = 0U;
   dependencies = kDefaultDependencies;
 }
 

@@ -3,6 +3,7 @@
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_record_variant.hpp>
 #include <caocao/native/campaign_transition_tiles.hpp>
+#include <caocao/native/campaign_transition_state.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
@@ -41,10 +42,6 @@ constexpr std::uintptr_t kText48d3f8 = 0x0048D3F8U;
 constexpr std::uintptr_t kText48d414 = 0x0048D414U;
 constexpr std::uintptr_t kText48d448 = 0x0048D448U;
 constexpr std::uintptr_t kText48d48c = 0x0048D48CU;
-
-std::uint16_t coordinate_storage_4b2c18 = 0U;
-std::uint32_t object_storage_4b2c0c = 0U;
-std::uint32_t record_storage_4b2c14 = 0U;
 
 std::uintptr_t __fastcall default_initialize_pair(
     void* pair, void*) noexcept {
@@ -186,7 +183,7 @@ std::uint32_t __cdecl default_finalize_dialog() noexcept {
   return open_fixed_dialog_45e69a();
 }
 
-constexpr CampaignTransitionThirdPageDependencies kDefaultDependencies = {
+const CampaignTransitionThirdPageDependencies kDefaultDependencies = {
     &default_initialize_pair,
     &default_restore,
     &mark_campaign_transition_tile_433726,
@@ -213,9 +210,9 @@ constexpr CampaignTransitionThirdPageDependencies kDefaultDependencies = {
     &default_store_dialog_38,
     &default_store_dialog_40,
     &default_finalize_dialog,
-    &coordinate_storage_4b2c18,
-    &object_storage_4b2c0c,
-    &record_storage_4b2c14,
+    &campaign_transition_coordinate_4b2c18(),
+    &campaign_transition_object_4b2c0c(),
+    &campaign_transition_record_4b2c14(),
 };
 
 CampaignTransitionThirdPageDependencies dependencies = kDefaultDependencies;
@@ -267,9 +264,9 @@ campaign_transition_third_page_dependencies() noexcept {
 }
 
 void reset_campaign_transition_third_page_dependencies() noexcept {
-  coordinate_storage_4b2c18 = 0U;
-  object_storage_4b2c0c = 0U;
-  record_storage_4b2c14 = 0U;
+  campaign_transition_coordinate_4b2c18() = 0U;
+  campaign_transition_object_4b2c0c() = 0U;
+  campaign_transition_record_4b2c14() = 0U;
   dependencies = kDefaultDependencies;
 }
 

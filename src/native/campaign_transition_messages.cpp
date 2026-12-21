@@ -1,6 +1,7 @@
 #include <caocao/native/campaign_transition_messages.hpp>
 
 #include <caocao/native/action_restore_sequence.hpp>
+#include <caocao/native/campaign_transition_state.hpp>
 
 #include <cstdint>
 
@@ -21,8 +22,6 @@ constexpr std::uintptr_t kText48cb50 = 0x0048CB50U;
 constexpr std::uintptr_t kText48cb70 = 0x0048CB70U;
 constexpr std::uintptr_t kText48cb94 = 0x0048CB94U;
 constexpr std::uintptr_t kText48cbe0 = 0x0048CBE0U;
-
-std::uint8_t flag_storage_4b2c10 = 0U;
 
 std::uint32_t __fastcall default_restore(
     void*, void*, std::uintptr_t text, std::uint32_t mode) noexcept {
@@ -52,11 +51,11 @@ void __fastcall default_selection(
       action, target, state, first, second, third);
 }
 
-constexpr CampaignTransitionMessageDependencies kDefaultDependencies = {
+const CampaignTransitionMessageDependencies kDefaultDependencies = {
     &default_restore,
     &default_query,
     &default_selection,
-    &flag_storage_4b2c10,
+    &campaign_transition_flag_4b2c10(),
 };
 
 CampaignTransitionMessageDependencies dependencies = kDefaultDependencies;
@@ -81,7 +80,7 @@ campaign_transition_message_dependencies() noexcept {
 }
 
 void reset_campaign_transition_message_dependencies() noexcept {
-  flag_storage_4b2c10 = 0U;
+  campaign_transition_flag_4b2c10() = 0U;
   dependencies = kDefaultDependencies;
 }
 

@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_search.hpp>
+#include <caocao/native/campaign_transition_state.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera.hpp>
@@ -18,13 +19,6 @@ constexpr std::uintptr_t kPrimaryIdentifier4a2468 = 0x004A2468U;
 constexpr std::uintptr_t kScanRecordBase4a1140 = 0x004A1140U;
 constexpr std::uint32_t kUnitRecordStride = 0x24U;
 constexpr std::uint32_t kScanRecordStride = 0x19U;
-
-std::uint16_t coordinate_storage_4b2c18 = 0U;
-std::uint32_t object_storage_4b2c0c = 0U;
-std::uint32_t object_storage_4b2c04 = 0U;
-std::uint32_t record_storage_4b2c14 = 0U;
-std::uint8_t flag_storage_4b2c10 = 0U;
-std::uint32_t flag_storage_4b2c08 = 0U;
 
 std::uint8_t __fastcall default_lookup(
     const std::uint16_t* identifier, void*) noexcept {
@@ -54,18 +48,18 @@ std::uint8_t __fastcall default_record_byte(
   return static_cast<const std::uint8_t*>(record)[0x18U];
 }
 
-constexpr CampaignTransitionInitializationDependencies kDefaultDependencies = {
+const CampaignTransitionInitializationDependencies kDefaultDependencies = {
     &default_lookup,
     &default_coordinates,
     &default_copy_coordinates,
     &default_query_resource,
     &default_record_byte,
-    &coordinate_storage_4b2c18,
-    &object_storage_4b2c0c,
-    &object_storage_4b2c04,
-    &record_storage_4b2c14,
-    &flag_storage_4b2c10,
-    &flag_storage_4b2c08,
+    &campaign_transition_coordinate_4b2c18(),
+    &campaign_transition_object_4b2c0c(),
+    &campaign_transition_object_4b2c04(),
+    &campaign_transition_record_4b2c14(),
+    &campaign_transition_flag_4b2c10(),
+    &campaign_transition_value_4b2c08(),
 };
 
 CampaignTransitionInitializationDependencies dependencies =
@@ -88,12 +82,7 @@ campaign_transition_initialization_dependencies() noexcept {
 }
 
 void reset_campaign_transition_initialization_dependencies() noexcept {
-  coordinate_storage_4b2c18 = 0U;
-  object_storage_4b2c0c = 0U;
-  object_storage_4b2c04 = 0U;
-  record_storage_4b2c14 = 0U;
-  flag_storage_4b2c10 = 0U;
-  flag_storage_4b2c08 = 0U;
+  reset_campaign_transition_state();
   dependencies = kDefaultDependencies;
 }
 

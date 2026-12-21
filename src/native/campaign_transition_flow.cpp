@@ -3,6 +3,7 @@
 #include <caocao/native/action_restore_sequence.hpp>
 #include <caocao/native/campaign_transition_initialization.hpp>
 #include <caocao/native/campaign_transition_messages.hpp>
+#include <caocao/native/campaign_transition_state.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 
 #include <cstdint>
@@ -12,9 +13,6 @@ namespace {
 
 constexpr std::uintptr_t kTransitionReceiver4b5df0 = 0x004B5DF0U;
 constexpr std::uintptr_t kClosingText48c970 = 0x0048C970U;
-
-std::uint8_t flag_storage_4b2c10 = 0U;
-std::uint32_t value_storage_4b2c08 = 0U;
 
 template <std::uintptr_t Address>
 void __cdecl raw_noarg() noexcept {
@@ -42,7 +40,7 @@ std::uint32_t __fastcall default_restore(
   return 0U;
 }
 
-constexpr CampaignTransitionFlowDependencies kDefaultDependencies = {
+const CampaignTransitionFlowDependencies kDefaultDependencies = {
     &default_initialize,
     &prepare_campaign_transition_433404,
     &default_first_page,
@@ -54,8 +52,8 @@ constexpr CampaignTransitionFlowDependencies kDefaultDependencies = {
     &default_conditional_4347ff,
     &default_conditional_434d33,
     &default_restore,
-    &flag_storage_4b2c10,
-    &value_storage_4b2c08,
+    &campaign_transition_flag_4b2c10(),
+    &campaign_transition_value_4b2c08(),
 };
 
 CampaignTransitionFlowDependencies dependencies = kDefaultDependencies;
@@ -68,8 +66,8 @@ campaign_transition_flow_dependencies() noexcept {
 }
 
 void reset_campaign_transition_flow_dependencies() noexcept {
-  flag_storage_4b2c10 = 0U;
-  value_storage_4b2c08 = 0U;
+  campaign_transition_flag_4b2c10() = 0U;
+  campaign_transition_value_4b2c08() = 0U;
   dependencies = kDefaultDependencies;
 }
 

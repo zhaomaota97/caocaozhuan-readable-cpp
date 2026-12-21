@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/campaign_transition_tiles.hpp>
+#include <caocao/native/campaign_transition_state.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
@@ -44,10 +45,6 @@ constexpr std::uintptr_t kText48d888 = 0x0048D888U;
 constexpr std::uintptr_t kText48d8b4 = 0x0048D8B4U;
 constexpr std::uintptr_t kText48d8e4 = 0x0048D8E4U;
 constexpr std::uintptr_t kText48d91c = 0x0048D91CU;
-
-std::uint16_t coordinate_storage_4b2c18 = 0U;
-std::uint32_t object_storage_4b2c04 = 0U;
-std::uint32_t record_storage_4b2c14 = 0U;
 
 std::uintptr_t __fastcall default_initialize_pair(
     void* pair, void*) noexcept {
@@ -115,7 +112,7 @@ std::int32_t __fastcall default_action_restore(
       action, x, y, target);
 }
 
-constexpr CampaignTransitionFourthPageDependencies kDefaultDependencies = {
+const CampaignTransitionFourthPageDependencies kDefaultDependencies = {
     &default_initialize_pair,
     &mark_campaign_transition_tile_433726,
     &clear_campaign_transition_tile_43378d,
@@ -132,9 +129,9 @@ constexpr CampaignTransitionFourthPageDependencies kDefaultDependencies = {
     &default_copy_coordinates,
     &default_action_restore,
     &reset_forwarded_object_44049e,
-    &coordinate_storage_4b2c18,
-    &object_storage_4b2c04,
-    &record_storage_4b2c14,
+    &campaign_transition_coordinate_4b2c18(),
+    &campaign_transition_object_4b2c04(),
+    &campaign_transition_record_4b2c14(),
 };
 
 CampaignTransitionFourthPageDependencies dependencies = kDefaultDependencies;
@@ -165,9 +162,9 @@ campaign_transition_fourth_page_dependencies() noexcept {
 }
 
 void reset_campaign_transition_fourth_page_dependencies() noexcept {
-  coordinate_storage_4b2c18 = 0U;
-  object_storage_4b2c04 = 0U;
-  record_storage_4b2c14 = 0U;
+  campaign_transition_coordinate_4b2c18() = 0U;
+  campaign_transition_object_4b2c04() = 0U;
+  campaign_transition_record_4b2c14() = 0U;
   dependencies = kDefaultDependencies;
 }
 
