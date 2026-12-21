@@ -2311,3 +2311,24 @@ missing-unit branches for each fallback mode, arithmetic wraparound, an invalid
 spacing kind and an invalid comparison mode. Combined with spacing, the suite
 passes all thirty-one snapshots with output SHA-256
 `d19f9eac20dcc725a58658af5c2ee031034b49bf2a3dd27d900872d7a7a00c06`.
+
+## `suspend_resume_47bd26`
+
+Native address: `0x0047BD26`
+
+The suspend wrapper preserves the shipped no-argument cdecl boundary. It pauses
+MCI playback, pauses the CD player through fixed holder `0x004B69B8`, stops the
+active direct sound through fixed state `0x004B69B0`, and then reads and rewrites
+fixed layout object `0x004B4250` fields `0x14` and `0x18` through the native
+getter-before-setter accessors.
+
+## `suspend_resume_47bd9d`
+
+Native address: `0x0047BD9D`
+
+The resume wrapper preserves the shipped no-argument cdecl boundary. It reads
+and rewrites fixed layout fields `0x1C` and `0x20`, then resumes direct sound,
+CD audio and MCI playback in that exact order. Four native snapshots cover
+normal and boundary field values for both wrappers while checking the complete
+ordered dependency trace. Output SHA-256 is
+`bf271e12749305a002de0f5e3b4c136d0c5b2425242a1bb2b11719722260be1b`.

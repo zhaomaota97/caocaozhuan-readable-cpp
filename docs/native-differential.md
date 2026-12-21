@@ -3711,3 +3711,20 @@ python tools\run_settings_sort_differential.py `
 
 The suite passes all thirty-one snapshots with output SHA-256
 `d19f9eac20dcc725a58658af5c2ee031034b49bf2a3dd27d900872d7a7a00c06`.
+
+The suspend and resume wrappers `0x0047BD26` and `0x0047BD9D` execute through
+their shipped no-argument addresses with four vectors. The runner replaces the
+verified MCI, CD-audio, direct-sound and fixed-field accessor boundaries. It
+compares the complete ordered trace and checks both normal and high-bit field
+values for each wrapper:
+
+```powershell
+python tools\run_suspend_resume_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\suspend_resume_probe.exe `
+  --output verification\suspend-resume.json
+```
+
+The suite passes all four snapshots with output SHA-256
+`bf271e12749305a002de0f5e3b4c136d0c5b2425242a1bb2b11719722260be1b`.

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "suspend-resume",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3ebf1c5dda74d953d14cda874a516928eb5fe7f40c87f763fec55bcacfe61647",
+  "vectorCount": 4,
+  "outputSha256": "bf271e12749305a002de0f5e3b4c136d0c5b2425242a1bb2b11719722260be1b",
+  "functions": [
+    "0x0047BD26",
+    "0x0047BD9D"
+  ]
+}

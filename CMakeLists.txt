@@ -86,6 +86,7 @@ add_library(caocao_core
   src/native/settings_summary_window.cpp
   src/native/settings_dialog.cpp
   src/native/settings_sort.cpp
+  src/native/suspend_resume.cpp
   src/native/action_equipment_panel.cpp
   src/native/complete_action_layout.cpp
   src/native/action_terrain_panel.cpp
@@ -1905,6 +1906,19 @@ if(BUILD_TESTING)
   add_executable(settings_sort_probe
     tests/support/settings_sort_probe.cpp)
   target_link_libraries(settings_sort_probe PRIVATE caocao_core)
+
+  add_executable(suspend_resume_test
+    tests/suspend_resume_test.cpp)
+  target_link_libraries(suspend_resume_test PRIVATE caocao_core)
+  target_include_directories(suspend_resume_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+  add_test(NAME suspend_resume COMMAND suspend_resume_test)
+
+  add_executable(suspend_resume_probe
+    tests/support/suspend_resume_probe.cpp)
+  target_link_libraries(suspend_resume_probe PRIVATE caocao_core)
+  target_include_directories(suspend_resume_probe PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
 
   add_executable(action_unit_panel_test
     tests/action_unit_panel_test.cpp)
