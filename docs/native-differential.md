@@ -4425,3 +4425,22 @@ python tools\run_status_record_maintenance_differential.py `
 
 All eight snapshots match with output SHA-256
 `4feca82b5c089b131c85d0792258f5f04b72f763d1ed7e16fafa23cfd8a60495`.
+
+The status occupancy check `0x004295A6` executes through its shipped address
+with thirteen vectors. The runner replaces only the map rectangle probe, seeds
+all 128 fixed status records and both excluded-index globals, then compares the
+low-word result and the complete six-argument probe trace. Cases cover blocked
+terrain, disabled unit checks, center and edge overlaps, adjacent coordinates,
+both exclusion indices, valid/invalid map boundaries and derived probe
+arguments:
+
+```powershell
+python tools\run_status_occupancy_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\status_occupancy_probe.exe `
+  --output verification\status-occupancy.json
+```
+
+All thirteen snapshots match with output SHA-256
+`bb0f0794096abbcd37993c3aa5a91d5ef8bb6382fe428eafff5184e0967077ac`.

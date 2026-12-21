@@ -1,0 +1,14 @@
+name	x	y	width	height	check	probe_mode	active_mode	position_mode	selected	cursor
+clear-empty	0014	0014	0003	0003	1	0	0	0	FFFF	FFFF
+map-blocked	0014	0014	0003	0003	1	1	0	0	FFFF	FFFF
+units-disabled	0014	0014	0003	0003	0	0	1	0	FFFF	FFFF
+center-overlap	0014	0014	0003	0003	1	0	1	0	FFFF	FFFF
+selected-skipped	0014	0014	0003	0003	1	0	2	1	0000	FFFF
+cursor-skipped	0014	0014	0003	0003	1	0	2	1	FFFF	0000
+x-right-adjacent	0016	0014	0003	0003	1	0	2	0	FFFF	FFFF
+x-left-overlap	0013	0014	0003	0003	1	0	2	0	FFFF	FFFF
+y-below-overlap	0014	0013	0003	0003	1	0	2	0	FFFF	FFFF
+y-above-adjacent	0014	0016	0003	0003	1	0	2	0	FFFF	FFFF
+low-map-boundary	0007	0014	0003	0003	1	0	2	3	FFFF	FFFF
+high-map-boundary	005B	0014	0003	0003	1	0	2	4	FFFF	FFFF
+probe-arguments	0015	0016	0004	0005	0	2	0	0	FFFF	FFFF

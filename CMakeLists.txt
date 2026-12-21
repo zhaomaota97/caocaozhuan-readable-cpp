@@ -163,6 +163,7 @@ add_library(caocao_core
   src/native/session_initialization.cpp
   src/native/status_records.cpp
   src/native/status_render.cpp
+  src/native/status_occupancy.cpp
   src/native/status_battle_layout.cpp
   src/native/status_world_transition.cpp
   src/native/status_window_setup.cpp
@@ -2559,6 +2560,10 @@ if(BUILD_TESTING)
   add_executable(status_record_maintenance_probe
     tests/support/status_record_maintenance_probe.cpp)
   target_link_libraries(status_record_maintenance_probe PRIVATE caocao_core)
+
+  add_executable(status_occupancy_probe
+    tests/support/status_occupancy_probe.cpp)
+  target_link_libraries(status_occupancy_probe PRIVATE caocao_core)
 
   add_executable(status_record_lifecycle_probe
     tests/support/status_record_lifecycle_probe.cpp)

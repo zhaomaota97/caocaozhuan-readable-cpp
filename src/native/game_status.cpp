@@ -30,6 +30,7 @@ std::array<std::uint8_t, kObjectStorageCount * kObjectStride>
     objects_49cf68{};
 std::array<std::uint16_t, kObjectCount> selected_object_offsets_49efc0{};
 std::uint16_t selected_word_49cee4 = 0xffffU;
+std::uint16_t cursor_word_498078 = 0xffffU;
 std::uint16_t status_mode_49cee0 = 0x00ffU;
 std::array<std::uint32_t, 2> coordinates_49ced8{};
 StatusWordTable status_words_49f1c0{};
@@ -240,6 +241,14 @@ void set_selected_status_record_word_49cee4(
   selected_word_49cee4 = value;
 }
 
+std::uint16_t status_record_cursor_498078() noexcept {
+  return cursor_word_498078;
+}
+
+void set_status_record_cursor_498078(std::uint16_t value) noexcept {
+  cursor_word_498078 = value;
+}
+
 void set_status_mode_49cee0(std::uint16_t value) noexcept {
   status_mode_49cee0 = value;
 }
@@ -317,6 +326,10 @@ void set_differential_game_status_value(std::uint32_t address,
     std::memcpy(&selected_word_49cee4, &word, sizeof(word));
     return;
   }
+  if (address == 0x00498078U) {
+    cursor_word_498078 = static_cast<std::uint16_t>(value);
+    return;
+  }
   if (overlaps(kStatusWordTableAddress,
                status_words_49f1c0.size() * sizeof(std::uint16_t), address,
                sizeof(value))) {
@@ -338,6 +351,10 @@ void set_differential_game_status_word(std::uint32_t address,
   }
   if (address == kSelectedWordAddress) {
     selected_word_49cee4 = value;
+    return;
+  }
+  if (address == 0x00498078U) {
+    cursor_word_498078 = value;
   }
 }
 

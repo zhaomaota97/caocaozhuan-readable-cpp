@@ -2612,6 +2612,24 @@ stream, an immediately finishing stream, first/last marker boundaries, sparse
 markers, and several masks. Output SHA-256 is
 `4feca82b5c089b131c85d0792258f5f04b72f763d1ed7e16fafa23cfd8a60495`.
 
+## `check_status_occupancy_4295a6`
+
+Native address: `0x004295A6`
+
+The occupancy check first probes the requested target at layer zero for a tile
+whose high byte is `F0`, returning `0xFFFF` on a hit. When unit checking is
+disabled it returns one. Otherwise it scans all 128 fixed status records,
+skipping the record indices in globals `0x0049CEE4` and `0x00498078`, ignoring
+records without marker bit `0x8000`, and rejecting the target when another
+record lies in its inclusive three-by-three area. Candidate records outside the
+native `8..90` coordinate window are ignored.
+
+Thirteen native vectors cover a clear map, blocked map, disabled unit checking,
+center and edge overlaps, adjacent coordinates, both skipped indices, and the
+low/high validity boundaries. A derived map-probe callback verifies all six
+arguments. Output SHA-256 is
+`bb0f0794096abbcd37993c3aa5a91d5ef8bb6382fe428eafff5184e0967077ac`.
+
 | `0x00419EED` | Drain one inclusive parent-window message range through `PeekMessageA(PM_REMOVE)` while the native import keeps returning nonzero | `drain_status_window_messages_419eed` | `differential-verified` |
 | `0x00419EC4` | Drain message classes `0x200..0x209`, then `0x100..0x108`, preserving the native two-pass order | `drain_status_window_message_classes_419ec4` | `differential-verified` |
 | `0x00419F22` | Place the indexed 50-by-50 status window around the supplied anchor with the native per-index x offset and ignore selectors above three | `move_status_window_419f22` | `differential-verified` |
@@ -2622,3 +2640,4 @@ markers, and several masks. Output SHA-256 is
 | `0x0042739B` | Clear and rebuild the eight fixed selector entries while scanning map layers and cells, create mode-one unit records and assign `F100..F800` positions and dimensions | `switch_status_mode_42739b` | `differential-verified` |
 | `0x00429D44` | Mark a status record retired, release its action-mask bit when valid, and clear the stored slot | `retire_status_record_429d44` | `differential-verified` |
 | `0x00429C95` | Scan all 128 marked status records, advance state-two byte streams, and retire completed or non-two entries | `maintain_status_records_429c95` | `differential-verified` |
+| `0x004295A6` | Probe map terrain and reject a three-by-three target area occupied by another marked status record | `check_status_occupancy_4295a6` | `differential-verified` |
