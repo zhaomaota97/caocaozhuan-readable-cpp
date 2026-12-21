@@ -1694,6 +1694,7 @@ address	state	source	behaviour
 0x0045B910	differential-verified	src/native/small_forwarder_variants.cpp	Forward a three-dword stack buffer to 0x00410077 with mode 3 and byte count 0xC
 0x0040BED8	differential-verified	src/native/small_forwarder_variants.cpp	Load global 0x004B6A68 and forward it plus three arguments to 0x0040BEF7, preserving byte-width trailing parameters
 0x0045418F	differential-verified	src/native/small_forwarder_variants.cpp	Forward the thiscall receiver plus fixed stack arguments zero and 0xFF to 0x004541A9
+0x004541A9	differential-verified	src/native/map_selection_interaction.cpp	Preserve the static initialization pair and selected cell, run the cursor-update and occupant loop with edge-delay refresh behavior, and show or reset the action panel from unit configuration, map cell, identity-group and visibility conditions before returning the selected coordinate
 0x00442AE4	differential-verified	src/native/small_forwarder_variants.cpp	Forward receiver +6 and 0xFF to 0x00435900
 0x00472E50	differential-verified	src/native/small_forwarder_variants.cpp	Run 0x00472E90, store vtable 0x004871F0 at the receiver and return the receiver
 0x004730D0	differential-verified	src/native/small_forwarder_variants.cpp	Run 0x00472F50, store vtable 0x00487400 at the receiver and return the receiver
