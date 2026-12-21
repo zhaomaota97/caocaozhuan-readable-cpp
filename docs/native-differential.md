@@ -5090,3 +5090,24 @@ python tools\run_rich_edit_modal_layout_differential.py `
 
 All eight snapshots match with output SHA-256
 `df69dd1f7d20ea8696d695f5ba678032977d2f40be1b9aa8f1cfb90ba7ec5cd5`.
+
+The unit-information preview chain at `0x0046FA85`, `0x0046FC40`,
+`0x0046FD6F` and `0x0046FE96` is verified with eight native snapshots. The
+runner invokes each original function through its native thiscall entry while
+replacing the record selectors, tracker attachment, resource object, both LZSS
+decoders, surface renderer, dialog controls, client-rectangle helper and every
+Win32 geometry mutation. The cases cover both record refresh and standalone
+preview calls, `0xFF` fallback indices, even and odd centering, and signed
+32-bit coordinate overflow. Every call, argument, return path and ordering
+matches:
+
+```powershell
+python tools\run_unit_info_preview_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\unit_info_preview_probe.exe `
+  --output reference\manifests\unit-info-preview-differential.json
+```
+
+All eight snapshots match with output SHA-256
+`231a1ffa38b5acf61f2f8fe0b133a19e62a8711c2779fc56d4f4572e5bb51c36`.

@@ -144,6 +144,7 @@ add_library(caocao_core
   src/native/complete_action_layout.cpp
   src/native/action_terrain_panel.cpp
   src/native/action_unit_panel.cpp
+  src/native/unit_info_preview.cpp
   src/native/action_summary_panel.cpp
   src/native/action_search.cpp
   src/native/action_status_text.cpp
@@ -1829,6 +1830,17 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME rich_edit_modal_layout
     COMMAND rich_edit_modal_layout_test)
+
+  add_executable(unit_info_preview_test
+    tests/unit_info_preview_test.cpp)
+  target_link_libraries(unit_info_preview_test PRIVATE caocao_core)
+  target_compile_definitions(unit_info_preview_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_info_preview COMMAND unit_info_preview_test)
+
+  add_executable(unit_info_preview_probe
+    tests/support/unit_info_preview_probe.cpp)
+  target_link_libraries(unit_info_preview_probe PRIVATE caocao_core)
 
   add_executable(action_class_predicates_test
     tests/action_class_predicates_test.cpp)

@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand four of 3,035 native functions have passed differential snapshots
-against the shipped executable. The remaining inventory is 1,031
+Two thousand eight of 3,035 native functions have passed differential snapshots
+against the shipped executable. The remaining inventory is 1,027
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -103,6 +103,14 @@ newline-delimited extents, signed grow and shrink deltas, style replacement,
 optional captions, mixed child classes, three-button sorting, width
 distribution and default-focus behavior. Output SHA-256 is
 `df69dd1f7d20ea8696d695f5ba678032977d2f40be1b9aa8f1cfb90ba7ec5cd5`.
+
+The unit-information preview chain `0x0046FA85`, `0x0046FC40`, `0x0046FD6F`
+and `0x0046FE96` is differential-verified with eight native snapshots. It
+covers record-backed control text, tracker movement, class and movement fields,
+both resource fallbacks, resource handle close/destroy ordering, surface
+switching, signed 32-bit preview centering and companion-window reparenting.
+Output SHA-256 is
+`231a1ffa38b5acf61f2f8fe0b133a19e62a8711c2779fc56d4f4572e5bb51c36`.
 
 The dialog-tracking pair `0x0046D0F8` and `0x0046D22E` is differential-verified
 with seventeen native snapshots. It covers tracker allocation success, existing
