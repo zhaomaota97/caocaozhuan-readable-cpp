@@ -135,6 +135,8 @@ constexpr std::size_t kUnitRecordCount4b2c50 = 0x73U;
 std::array<std::uint8_t,
            kUnitRecordStride4b2c50 * kUnitRecordCount4b2c50>
     unit_records_4b2c50{};
+std::array<std::uint8_t, kUnitRecordStride4b2c50>
+    boundary_unit_record_4b3c7c{};
 
 constexpr std::size_t kGlobalObjectSize4b4250 = 0x1b90U;
 constexpr std::size_t kGlobalObjectSize4b6c78 = 0x60U;
@@ -3765,6 +3767,9 @@ void set_menu_reset_values_48bae0(
 
 std::uint8_t* differential_unit_record_4b2c50(
     std::uint32_t index) noexcept {
+  if (index == kUnitRecordCount4b2c50) {
+    return boundary_unit_record_4b3c7c.data();
+  }
   const auto offset = static_cast<std::size_t>(
       index * kUnitRecordStride4b2c50);
   return offset < unit_records_4b2c50.size()
@@ -3792,6 +3797,7 @@ const std::uint8_t* differential_unit_records_4b2c50(
 
 void seed_differential_unit_records_4b2c50(std::uint8_t value) noexcept {
   unit_records_4b2c50.fill(value);
+  boundary_unit_record_4b3c7c.fill(value);
 }
 
 std::uint8_t* differential_global_object_4b4250(

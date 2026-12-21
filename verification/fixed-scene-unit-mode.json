@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "fixed-scene-unit-mode",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "dc54c7f5026895055981f85e34b7ebbb029d32326a423a45605e6ae26950e6fd",
+  "vectorCount": 12,
+  "outputSha256": "f228ec74dd0066ed62bd010ba7aa0c45c0cb6a6002decf58ee008efaa27c3df9",
+  "functions": [
+    "0x0044C658"
+  ]
+}

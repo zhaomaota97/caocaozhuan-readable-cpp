@@ -37,7 +37,7 @@ constexpr StartupNoticeControlDependencies kDefaultDependencies = {
 StartupNoticeControlDependencies dependencies = kDefaultDependencies;
 std::array<char, 0x16> action_text{};
 std::array<char, 0x16> notice_text{};
-std::array<std::uint8_t, 0x28> fixed_scene_state{};
+std::array<std::uint8_t, 0x3D08> fixed_scene_state{};
 
 void* native_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address));
@@ -62,7 +62,7 @@ std::array<char, 0x16>& notice_text_buffer_4b0758() noexcept {
   return notice_text;
 }
 
-std::array<std::uint8_t, 0x28>& fixed_scene_state_492f90() noexcept {
+std::array<std::uint8_t, 0x3D08>& fixed_scene_state_492f90() noexcept {
   return fixed_scene_state;
 }
 
