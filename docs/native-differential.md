@@ -3665,3 +3665,28 @@ python tools\run_settings_summary_window_differential.py `
 
 The suite passes all eleven snapshots with output SHA-256
 `dcb313ce622be943d725963a463c635de2d88037d9b170321f3dad5d004bc603`.
+
+The secondary settings dialog `0x00479164` and its status-button renderer
+`0x004794A2` execute through their shipped addresses with twenty-seven vectors.
+The runner replaces the verified settings initialization, tab selection, panel
+refresh/redraw, border renderers, selected-record dependencies and Win32
+show/parent/message/control boundaries. It compares the complete ordered event
+trace and the final selected action-list index. Coverage includes draw-item and
+owner-draw forwarding, destroy reparenting, initialization, both Notify codes,
+valid and invalid tab notifications, command IDs zero through two, previous
+selection including the zero clamp, next selection and the `0x200` rejection,
+`WM_SYSCOMMAND` close/maximize filtering, child reparenting, both colour
+messages, repaint and an unhandled message. The renderer coverage includes all
+three controls, unit bits `0x10` and `0x04`, repeated action-score order, unit
+field replacement, unmatched controls and missing unit `0xFF`:
+
+```powershell
+python tools\run_settings_dialog_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\settings_dialog_probe.exe `
+  --output verification\settings-dialog.json
+```
+
+The suite passes all twenty-seven snapshots with output SHA-256
+`85f6fd35a00e5e01cdda50e9418c2887e9c061ee21721d539964c18e3154b833`.

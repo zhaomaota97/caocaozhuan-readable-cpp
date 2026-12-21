@@ -2250,3 +2250,34 @@ renders null text. Coverage includes all four dispatch outcomes, all five
 controls, every status branch, an unmatched control and a missing unit. Output
 SHA-256 is
 `dcb313ce622be943d725963a463c635de2d88037d9b170321f3dad5d004bc603`.
+
+## `settings_dialog_479164`
+
+Native addresses: `0x00479164`, `0x004794A2`
+
+The secondary settings dialog and its three status-button renderer are
+differential-verified with twenty-seven native snapshots. The procedure
+preserves the shipped stdcall `ret 16` boundary and always returns zero. It
+forwards draw-item and owner-draw messages, hides and unparents popup window
+`0x004B5FD0` on destroy, initializes from the action record selected through
+`0x004B7504` and `0x004B6CF0`, and handles tab Notify code `0xFFFFFDD9` by
+sending `TCM_GETCURSEL` `0x130B` before selecting the returned page.
+
+Command `0x403` decrements the selected index with unsigned saturation,
+refreshes into the current dialog and redraws controls `0x560`, `0x564` and
+`0x565`. Commands one and two hide the dialog. Command `0x404` advances with
+the signed limit `0x200`, rejects a table entry at least `0x200`, and refreshes
+into global window `0x004B7508`. Only `WM_SYSCOMMAND` value `0xF120` sends
+message six with wParam one to windows `0x004B5FD8` and `0x004B6A68`. The
+remaining paths invoke child reparenting, both colour borders, repaint and the
+renderer in their exact native order.
+
+The renderer resolves the unit before reading action scores, preserves the
+repeated score calls, switches modes one and three to two and four from unit
+bits `0x10` and `0x04`, and replaces the first two values from unit fields
+`0x10` and `0x14`. It matches controls `0x560`, `0x564` and `0x565`, initializes
+the `0x26`-byte render block, obtains the client rectangle, configures the
+selected value with the repeated secondary value, and renders modes one, three
+or five. Coverage includes every procedure branch, all three controls, both
+mode switches, an unmatched control and unit index `0xFF`. Output SHA-256 is
+`85f6fd35a00e5e01cdda50e9418c2887e9c061ee21721d539964c18e3154b833`.
