@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and sixty-six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,069
+One thousand nine hundred and sixty-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,068
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -130,6 +130,12 @@ native snapshots. It preserves the complete nonzero predicate test, the fixed
 state receiver and value, the fixed map receiver, call order, and the no-call
 zero-predicate path. Output SHA-256 is
 `a8ccce6208abdc10801a04ca51390b06522f4a7ee949e53cd7c05fdb0a8e38c8`.
+
+The cursor-field refresh `0x00453EA8` is differential-verified with five native
+snapshots. It preserves the fixed tracker poll, ordered reads of fields `+0x18`
+and `+0x1C`, and writes to receiver `+0x1B70/+0x1B74` without disturbing the
+surrounding object region. Output SHA-256 is
+`c0a4df27bffe7cfb54daf63a44367f23f294c77d77a555d2277604f0f6219d58`.
 
 The status-window setup and cleanup chain `0x00419D22`, `0x00419EC4`,
 `0x00419EED`, `0x00419F22` and `0x00419FE2` is differential-verified with

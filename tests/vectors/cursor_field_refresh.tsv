@@ -1,0 +1,6 @@
+name	x	y
+both-zero	00000000	00000000
+small-values	00000001	00000002
+high-bit	80000000	40000000
+wrapped-values	FFFFFFFF	FFFFFFFE
+mixed-values	12345678	ABCDEF01

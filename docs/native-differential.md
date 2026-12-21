@@ -4612,3 +4612,19 @@ python tools\run_editor_condition_refresh_differential.py `
 
 All four snapshots match with output SHA-256
 `a8ccce6208abdc10801a04ca51390b06522f4a7ee949e53cd7c05fdb0a8e38c8`.
+
+The cursor-field refresh `0x00453EA8` executes through its shipped address with
+five vectors. The runner traces the fixed tracker poll and both ordered field
+reads, then compares the 24-byte receiver region around `+0x1B70`. Cases cover
+zero, small, high-bit, wrapped and mixed 32-bit values:
+
+```powershell
+python tools\run_cursor_field_refresh_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\cursor_field_refresh_probe.exe `
+  --output verification\cursor-field-refresh.json
+```
+
+All five snapshots match with output SHA-256
+`c0a4df27bffe7cfb54daf63a44367f23f294c77d77a555d2277604f0f6219d58`.
