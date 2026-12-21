@@ -4502,15 +4502,15 @@ python tools\run_simple_dialog_forwarders_differential.py `
 All ten snapshots match with output SHA-256
 `f2f34db59d95a3ed33c9b995a865fe5afa0ea3d4900c06ac1d360d1c5abdf407`.
 
-The action-class predicates `0x004400A2`, `0x004400E1` and `0x0044015A` execute
-through their shipped addresses with thirty-five vectors. The runner replaces
-the action-class reader, score reader and byte-mask predicate with exact call
-traces, then compares results and side effects. Cases cover high bits in the
-class return, every class byte from zero through nineteen plus `0xFF`, unsigned
-division boundaries at scores zero, four, five, nine, ten and `0xFFFFFFFF`,
-record-index wrapping, and mask outcomes through both zero and high nonzero
-values. The suite also proves that the incoming stack argument to `0x0044015A`
-is not forwarded to `0x0040721B`:
+The action-class predicates `0x0043FF6E`, `0x004400A2`, `0x004400E1` and
+`0x0044015A` execute through their shipped addresses with fifty-three vectors.
+The runner replaces the action-class reader, score reader and byte-mask
+predicate with exact call traces, then compares results and side effects. Cases
+cover high bits in the class return, every relevant class byte through twenty
+plus `0xFF`, unsigned division boundaries at scores zero, four, five, nine, ten
+and `0xFFFFFFFF`, record-index wrapping, and mask outcomes through both zero and
+high nonzero values. The suite also proves that the incoming stack argument to
+`0x0044015A` is not forwarded to `0x0040721B`:
 
 ```powershell
 python tools\run_action_class_predicates_differential.py `
@@ -4520,5 +4520,5 @@ python tools\run_action_class_predicates_differential.py `
   --output verification\action-class-predicates.json
 ```
 
-All thirty-five snapshots match with output SHA-256
-`f837d39048083858e7502d866b26e3305f4d6c9a4acfa62884bf8835c2c3d912`.
+All fifty-three snapshots match with output SHA-256
+`cf22d0c3f531b8770353ef7c981c8335ef1235d5e9186f5e7aad63a959cc8806`.

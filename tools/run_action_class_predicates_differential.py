@@ -116,11 +116,14 @@ Interceptor.replace(address(0x425af0),
 
 const callClassTwoOrFour = new NativeFunction(
     address(0x4400a2), "uint", ["pointer"], "thiscall");
+const callClassPhysicalSet = new NativeFunction(
+    address(0x43ff6e), "uint", ["pointer"], "thiscall");
 const callClassDefaultSet = new NativeFunction(
     address(0x4400e1), "uint", ["pointer"], "thiscall");
 const callFieldFifths = new NativeFunction(
     address(0x44015a), "uint", ["pointer", "uint"], "thiscall");
-keepAlive.push(callClassTwoOrFour, callClassDefaultSet, callFieldFifths);
+keepAlive.push(callClassTwoOrFour, callClassPhysicalSet,
+               callClassDefaultSet, callFieldFifths);
 Interceptor.flush();
 
 function snapshot(vector) {
@@ -136,6 +139,9 @@ function snapshot(vector) {
   switch (vector.operation) {
     case 0x4400a2:
       result = callClassTwoOrFour(object);
+      break;
+    case 0x43ff6e:
+      result = callClassPhysicalSet(object);
       break;
     case 0x4400e1:
       result = callClassDefaultSet(object);
@@ -276,7 +282,8 @@ def main():
         "cxxProbeSha256": hashlib.sha256(probe.read_bytes()).hexdigest(),
         "vectorCount": len(vectors),
         "outputSha256": output_digest,
-        "functions": ["0x004400A2", "0x004400E1", "0x0044015A"],
+        "functions": ["0x0043FF6E", "0x004400A2", "0x004400E1",
+                      "0x0044015A"],
     }, indent=2) + "\n", encoding="utf-8")
   print(f"PASS: {len(vectors)} action class predicate snapshots match")
   print("output sha256: " + output_digest)

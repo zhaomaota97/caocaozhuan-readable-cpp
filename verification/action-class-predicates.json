@@ -3,10 +3,11 @@
   "suite": "action-class-predicates",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "4f790b7304817036dfb3d65200a0b3729f4cb4c43674569aa582584120918194",
-  "vectorCount": 35,
-  "outputSha256": "f837d39048083858e7502d866b26e3305f4d6c9a4acfa62884bf8835c2c3d912",
+  "cxxProbeSha256": "9ca107eed80a4afd189a939c9fc4d8d915d39365e4108fc7f9e99849514d7b2d",
+  "vectorCount": 53,
+  "outputSha256": "cf22d0c3f531b8770353ef7c981c8335ef1235d5e9186f5e7aad63a959cc8806",
   "functions": [
+    "0x0043FF6E",
     "0x004400A2",
     "0x004400E1",
     "0x0044015A"

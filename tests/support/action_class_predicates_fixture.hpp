@@ -129,6 +129,10 @@ inline std::string run(Vector vector) {
       result = action_class_is_two_or_four_4400a2(
           object.data(), nullptr);
       break;
+    case 0x0043FF6EU:
+      result = action_class_is_in_physical_set_43ff6e(
+          object.data(), nullptr);
+      break;
     case 0x004400E1U:
       result = action_class_is_in_default_set_4400e1(
           object.data(), nullptr);

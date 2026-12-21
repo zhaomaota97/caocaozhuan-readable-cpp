@@ -150,6 +150,25 @@ std::uint32_t __fastcall action_class_is_two_or_four_4400a2(
   return action_class == 2U || action_class == 4U ? 1U : 0U;
 }
 
+std::uint32_t __fastcall action_class_is_in_physical_set_43ff6e(
+    const void* object, void* unused_edx) noexcept {
+  const auto action_class = static_cast<std::uint8_t>(
+      action_availability_predicate_dependencies().action_class(
+          object, unused_edx));
+  switch (action_class) {
+    case 0:
+    case 3:
+    case 4:
+    case 11:
+    case 13:
+    case 17:
+    case 20:
+      return 1U;
+    default:
+      return 0U;
+  }
+}
+
 std::uint32_t __fastcall action_class_is_in_default_set_4400e1(
     const void* object, void* unused_edx) noexcept {
   const auto action_class = static_cast<std::uint8_t>(

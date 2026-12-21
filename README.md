@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and sixty of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,075
+One thousand nine hundred and sixty-one of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,074
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -90,12 +90,12 @@ original partial-register packing quirk in `0x004350C0`, and the copied
 two-dword main-window payload. Output SHA-256 is
 `f2f34db59d95a3ed33c9b995a865fe5afa0ea3d4900c06ac1d360d1c5abdf407`.
 
-The action-class predicates `0x004400A2`, `0x004400E1` and `0x0044015A` are
-differential-verified with thirty-five native snapshots. They preserve the
-low-byte class tests, the exact eight-value default class set, unsigned division
-by five, the conditional mask check and the native fact that `0x0044015A` does
-not forward its incoming stack argument. Output SHA-256 is
-`f837d39048083858e7502d866b26e3305f4d6c9a4acfa62884bf8835c2c3d912`.
+The action-class predicates `0x0043FF6E`, `0x004400A2`, `0x004400E1` and
+`0x0044015A` are differential-verified with fifty-three native snapshots. They
+preserve the low-byte class tests, the exact seven-value and eight-value class
+sets, unsigned division by five, the conditional mask check and the native fact
+that `0x0044015A` does not forward its incoming stack argument. Output SHA-256
+is `cf22d0c3f531b8770353ef7c981c8335ef1235d5e9186f5e7aad63a959cc8806`.
 
 The status-window setup and cleanup chain `0x00419D22`, `0x00419EC4`,
 `0x00419EED`, `0x00419F22` and `0x00419FE2` is differential-verified with

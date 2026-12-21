@@ -1959,3 +1959,4 @@ address	state	source	behaviour
 0x004400A2	differential-verified	src/native/action_availability.cpp	Call the action-class reader and return one only when the low result byte is 2 or 4
 0x004400E1	differential-verified	src/native/action_availability.cpp	Call the action-class reader and return one only for low result bytes 0, 1, 7, 9, 10, 14, 15 or 18
 0x0044015A	differential-verified	src/native/action_availability.cpp	Do not forward the incoming stack argument; resolve record 0x004A1B68 plus the wrapping index times 0x48, compare receiver +0x10 with the unsigned score quotient by five, skip the mask call below that threshold, and otherwise return zero only when mask 0x20 is clear
+0x0043FF6E	differential-verified	src/native/action_availability.cpp	Call the action-class reader and return one only for low result bytes 0, 3, 4, 11, 13, 17 or 20

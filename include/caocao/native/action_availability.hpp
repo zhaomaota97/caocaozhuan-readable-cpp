@@ -67,6 +67,11 @@ void reset_action_availability_predicate_dependencies() noexcept;
 std::uint32_t __fastcall action_class_is_two_or_four_4400a2(
     const void* object, void* unused_edx) noexcept;
 
+// Native function 0x0043FF6E. Call the action-class reader and return one
+// only for low result bytes 0, 3, 4, 11, 13, 17 or 20.
+std::uint32_t __fastcall action_class_is_in_physical_set_43ff6e(
+    const void* object, void* unused_edx) noexcept;
+
 // Native function 0x004400E1. Call the action-class reader and return one
 // only for low result bytes 0, 1, 7, 9, 10, 14, 15 or 18.
 std::uint32_t __fastcall action_class_is_in_default_set_4400e1(

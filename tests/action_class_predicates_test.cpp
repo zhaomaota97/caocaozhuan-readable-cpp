@@ -24,6 +24,21 @@ bool class_in_default_set(std::uint8_t value) {
   }
 }
 
+bool class_in_physical_set(std::uint8_t value) {
+  switch (value) {
+    case 0:
+    case 3:
+    case 4:
+    case 11:
+    case 13:
+    case 17:
+    case 20:
+      return true;
+    default:
+      return false;
+  }
+}
+
 std::string expected_output(
     const action_class_predicates_test_support::Vector& vector) {
   const auto object = hex32(vector.receiver);
@@ -35,6 +50,13 @@ std::string expected_output(
       events = "class:object=" + object + ":value=" +
           hex32(vector.class_value) + ";";
       result = value == 2U || value == 4U ? 1U : 0U;
+      break;
+    }
+    case 0x0043FF6EU: {
+      const auto value = static_cast<std::uint8_t>(vector.class_value);
+      events = "class:object=" + object + ":value=" +
+          hex32(vector.class_value) + ";";
+      result = class_in_physical_set(value) ? 1U : 0U;
       break;
     }
     case 0x004400E1U: {
@@ -71,7 +93,7 @@ int main() {
   using namespace action_class_predicates_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/action_class_predicates.tsv");
-  if (vectors.size() != 35U) return 35;
+  if (vectors.size() != 53U) return 53;
   for (std::size_t index = 0; index < vectors.size(); ++index) {
     auto vector = vectors[index];
     vector.receiver = 0x00600000U + static_cast<std::uint32_t>(index);
