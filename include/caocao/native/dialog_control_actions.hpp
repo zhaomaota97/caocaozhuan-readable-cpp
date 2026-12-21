@@ -38,4 +38,10 @@ void __fastcall handle_secondary_dialog_message_46db13(
 void __fastcall close_secondary_dialog_46dd05(
     void* receiver, void* unused_edx) noexcept;
 
+// Native function 0x0046E32E. In zero mode run the two-tick wait and sound-ten
+// reset sequence, then always end the receiver dialog with the quantity byte at
+// receiver +0x40 and discard the EndDialog result.
+void __fastcall confirm_quantity_dialog_46e32e(
+    void* receiver, void* unused_edx) noexcept;
+
 }  // namespace caocao::native

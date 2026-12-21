@@ -24,6 +24,13 @@ std::string expected_output(
         std::string(vector.mode == 0U ? "0000000a" : "00000009") +
         ":restart=00000001;end-dialog:window=" + hex32(vector.window) +
         ":result=00000001;";
+  } else if (vector.operation == 0x0046E32EU) {
+    if (vector.mode == 0U) {
+      events = "deadline:amount=00000002;wait;sound:value=0000000a:"
+          "restart=00000001;";
+    }
+    events += "end-dialog:window=" + hex32(vector.window) + ":result=" +
+        hex32(vector.quantity & 0xffU) + ";";
   } else {
     return {};
   }
@@ -36,7 +43,7 @@ int main() {
   using namespace dialog_control_actions_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/dialog_control_actions.tsv");
-  if (vectors.size() != 8U) return 10;
+  if (vectors.size() != 12U) return 10;
   for (std::size_t index = 0; index < vectors.size(); ++index) {
     const auto expected = expected_output(vectors[index]);
     const auto actual = run(vectors[index]);

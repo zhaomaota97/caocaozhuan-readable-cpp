@@ -133,7 +133,9 @@ const callCommand = new NativeFunction(
     address(0x46db13), "void", ["pointer", "uint", "uint", "uint"], "thiscall");
 const callClose = new NativeFunction(
     address(0x46dd05), "void", ["pointer"], "thiscall");
-keepAlive.push(callCommand, callClose);
+const callConfirm = new NativeFunction(
+    address(0x46e32e), "void", ["pointer"], "thiscall");
+keepAlive.push(callCommand, callClose, callConfirm);
 Interceptor.flush();
 
 function snapshot(vector) {
@@ -147,6 +149,7 @@ function snapshot(vector) {
   object.writePointer(table);
   object.add(0x04).writePointer(ptr(vector.window));
   object.add(0x3c).writeU32(vector.mode >>> 0);
+  object.add(0x40).writeU8(vector.quantity & 0xff);
   receiverObject = object;
   keepAlive.push(object, table);
 
@@ -157,6 +160,9 @@ function snapshot(vector) {
       break;
     case 0x0046dd05:
       callClose(object);
+      break;
+    case 0x0046e32e:
+      callConfirm(object);
       break;
     default:
       throw new Error("unknown operation " + hex32(vector.operation));
@@ -185,6 +191,7 @@ def load_vectors(path):
                 "message": int(row["message"], 16),
                 "wparam": int(row["wparam"], 16),
                 "lparam": int(row["lparam"], 16),
+                "quantity": int(row["quantity"], 16),
             })
     if not result:
         raise ValueError("differential vector file is empty")
@@ -302,7 +309,7 @@ def main():
             "cxxProbeSha256": hashlib.sha256(probe.read_bytes()).hexdigest(),
             "vectorCount": len(vectors),
             "outputSha256": output_digest,
-            "functions": ["0x0046DB13", "0x0046DD05"],
+            "functions": ["0x0046DB13", "0x0046DD05", "0x0046E32E"],
         }, indent=2) + "\n", encoding="utf-8")
     print(f"PASS: {len(vectors)} dialog control snapshots match")
     print("output sha256: " + output_digest)

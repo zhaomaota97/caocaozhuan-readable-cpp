@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and ninety-three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,042
+One thousand nine hundred and ninety-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,041
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -2080,12 +2080,12 @@ dispatch, high-bit pointer values and the strict result comparison against one.
 Output SHA-256 is
 `0c094126935690ad47af785dfbf419932f5d4ae465d7cf99884323ecb6255f81`.
 
-The dialog control actions `0x0046DB13` and `0x0046DD05` are differential-verified
-with eight native snapshots. The suite checks the low-word command predicate,
-virtual slot `+0x28`, complete message forwarding, the two-tick deadline and wait
-ordering, mode-dependent sound selection, high-bit pointers and the final
-`EndDialog` result. Output SHA-256 is
-`3f3d74cc07c5aef794a932ce71fc6b8044e37b2748c4d215b490355c00464b78`.
+The dialog control actions `0x0046DB13`, `0x0046DD05` and `0x0046E32E` are
+differential-verified with twelve native snapshots. The suite checks the low-word
+command predicate, virtual slot `+0x28`, complete message forwarding, the two-tick
+deadline and wait ordering, mode-dependent sound selection, quantity-byte
+`EndDialog` results, high-bit pointers and both close paths. Output SHA-256 is
+`8e24ef33d92ca4bf232f752d754dc27d8450eabb105b56a357e371a41d8be0f1`.
 
 The dialog drag handler `0x0046E81F` is differential-verified with eight native
 snapshots. It covers capture-gated movement, signed packed coordinates,

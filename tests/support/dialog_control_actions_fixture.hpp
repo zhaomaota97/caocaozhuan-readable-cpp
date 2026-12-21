@@ -23,6 +23,7 @@ struct Vector {
   std::uint32_t message;
   std::uint32_t wparam;
   std::uint32_t lparam;
+  std::uint32_t quantity;
 };
 
 inline std::uint32_t parse_hex(const std::string& value) {
@@ -38,15 +39,15 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
   while (std::getline(stream, line)) {
     std::istringstream row(line);
     std::string name, operation, receiver, window, mode;
-    std::string message, wparam, lparam;
+    std::string message, wparam, lparam, quantity;
     if (!(row >> name >> operation >> receiver >> window >> mode >>
-          message >> wparam >> lparam)) {
+          message >> wparam >> lparam >> quantity)) {
       continue;
     }
     result.push_back({
         name, parse_hex(operation), parse_hex(receiver), parse_hex(window),
         parse_hex(mode), parse_hex(message), parse_hex(wparam),
-        parse_hex(lparam)});
+        parse_hex(lparam), parse_hex(quantity)});
   }
   return result;
 }
@@ -143,6 +144,8 @@ inline std::string run(const Vector& vector) {
   const auto window = static_cast<std::uintptr_t>(vector.window);
   std::memcpy(receiver_object.data() + 0x04U, &window, sizeof(window));
   std::memcpy(receiver_object.data() + 0x3cU, &vector.mode, sizeof(vector.mode));
+  const auto quantity = static_cast<std::uint8_t>(vector.quantity);
+  std::memcpy(receiver_object.data() + 0x40U, &quantity, sizeof(quantity));
   current.receiver = receiver_object.data();
 
   std::uint32_t result = 0;
@@ -154,6 +157,9 @@ inline std::string run(const Vector& vector) {
       break;
     case 0x0046DD05U:
       close_secondary_dialog_46dd05(receiver_object.data(), nullptr);
+      break;
+    case 0x0046E32EU:
+      confirm_quantity_dialog_46e32e(receiver_object.data(), nullptr);
       break;
     default:
       break;

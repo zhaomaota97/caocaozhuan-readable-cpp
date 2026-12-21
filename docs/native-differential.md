@@ -4832,12 +4832,13 @@ python tools\run_dialog_window_activation_differential.py `
 All eight snapshots match with output SHA-256
 `0c094126935690ad47af785dfbf419932f5d4ae465d7cf99884323ecb6255f81`.
 
-The dialog control actions `0x0046DB13` and `0x0046DD05` are verified with eight
-native snapshots. The runner replaces the fixed message-forwarding routine, the
-deadline setter and waiter, the sound reset path and the `EndDialog` import, and
-installs a callback in virtual slot `+0x28`. It compares command low-word
-filtering, full argument forwarding, event order, mode-dependent sound selection,
-high-bit values and final dialog result:
+The dialog control actions `0x0046DB13`, `0x0046DD05` and `0x0046E32E` are
+verified with twelve native snapshots. The runner replaces the fixed
+message-forwarding routine, the deadline setter and waiter, the sound reset path
+and the `EndDialog` import, and installs a callback in virtual slot `+0x28`. It
+compares command low-word filtering, full argument forwarding, event order,
+mode-dependent sound selection, both close paths, quantity-byte dialog results
+and high-bit values:
 
 ```powershell
 python tools\run_dialog_control_actions_differential.py `
@@ -4847,8 +4848,8 @@ python tools\run_dialog_control_actions_differential.py `
   --output reference\manifests\dialog-control-actions-differential.json
 ```
 
-All eight snapshots match with output SHA-256
-`3f3d74cc07c5aef794a932ce71fc6b8044e37b2748c4d215b490355c00464b78`.
+All twelve snapshots match with output SHA-256
+`8e24ef33d92ca4bf232f752d754dc27d8450eabb105b56a357e371a41d8be0f1`.
 
 The dialog drag handler `0x0046E81F` is verified with eight native snapshots. The
 runner replaces `GetCapture`, `ClientToScreen`, `SetWindowPos`, `SendMessageA`,

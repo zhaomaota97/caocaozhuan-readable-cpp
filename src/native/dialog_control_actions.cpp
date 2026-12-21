@@ -103,4 +103,18 @@ void __fastcall close_secondary_dialog_46dd05(
       reinterpret_cast<void*>(load_pointer(receiver, kWindowOffset)), 1);
 }
 
+void __fastcall confirm_quantity_dialog_46e32e(
+    void* receiver, void* unused_edx) noexcept {
+  (void)unused_edx;
+  auto& hooks = dependencies;
+  if (load_u32(receiver, kDialogModeOffset) == 0U) {
+    hooks.set_deadline(2U);
+    hooks.wait_for_deadline();
+    hooks.play_sound(10, 1);
+  }
+  (void)hooks.end_dialog(
+      reinterpret_cast<void*>(load_pointer(receiver, kWindowOffset)),
+      static_cast<std::uint8_t>(load_u32(receiver, 0x40U)));
+}
+
 }  // namespace caocao::native
