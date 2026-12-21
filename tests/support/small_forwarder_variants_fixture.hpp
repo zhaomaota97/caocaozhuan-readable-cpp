@@ -4,6 +4,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/file_open.hpp>
+#include <caocao/native/fixed_dialog.hpp>
 #include <caocao/native/scene_persistence.hpp>
 #include <caocao/native/sequence_candidate_selection.hpp>
 #include <caocao/native/sequence_control_flow.hpp>
@@ -13,6 +14,7 @@
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/status_flag_helpers.hpp>
 #include <caocao/native/startup_notice_control.hpp>
+#include <caocao/native/window_state.hpp>
 
 #include <algorithm>
 #include <array>
@@ -273,6 +275,42 @@ inline std::int32_t __stdcall file_size_find_close(void* handle) noexcept {
       static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(handle))) + ";";
   return 1;
+}
+
+inline std::string hex_bytes(const char* text) noexcept {
+  std::string result;
+  constexpr char digits[] = "0123456789abcdef";
+  while (*text != '\0') {
+    const auto value = static_cast<std::uint8_t>(*text++);
+    result.push_back(digits[value >> 4U]);
+    result.push_back(digits[value & 0x0FU]);
+  }
+  return result;
+}
+
+inline int __cdecl format_native_error(
+    char* destination, const char* pattern, const char* message) noexcept {
+  const auto length = std::strlen(message);
+  std::memcpy(destination, message, length + 1U);
+  context().events += "native-error:format:pattern=" + std::string(pattern) +
+      ":message=" + std::string(message) + ":result=" + hex32(
+          static_cast<std::uint32_t>(length)) + ";";
+  return static_cast<int>(length);
+}
+
+inline int __stdcall show_native_error_message(
+    void* parent, const char* text, const char* caption,
+    std::uint32_t flags) noexcept {
+  context().events += "native-error:message:parent=" + hex32(
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(parent))) +
+      ":caption=" + hex_bytes(caption) + ":text=" + std::string(text) +
+      ":flags=" + hex32(flags) + ";";
+  return 1;
+}
+
+inline void __cdecl after_native_error() noexcept {
+  context().events += "native-error:after;";
 }
 
 inline std::uint32_t scene_persistence_hash = 2166136261U;
@@ -819,6 +857,17 @@ inline std::string run(const Vector& vector) {
       result = caocao::native::query_file_size_419330(path.c_str());
       break;
     }
+    case 0x00419529U: {
+      caocao::native::set_game_window_handle_4b6a68(vector.memory_value);
+      caocao::native::native_error_dependencies() = {
+          &format_native_error,
+          &show_native_error_message,
+          &after_native_error,
+      };
+      const auto message = "ERROR-" + hex32(vector.argument0) + ".MSG";
+      caocao::native::show_execution_error_419529(message.c_str());
+      break;
+    }
     case 0x00418A30U: {
       std::array<std::uint8_t, 0x3D04> object{};
       object.fill(static_cast<std::uint8_t>(vector.memory_value));
@@ -1041,6 +1090,8 @@ inline std::string run(const Vector& vector) {
   caocao::native::reset_sequence_transition_dependencies();
   caocao::native::reset_file_open_dependencies();
   caocao::native::reset_file_find_dependencies();
+  caocao::native::reset_native_error_dependencies();
+  caocao::native::set_game_window_handle_4b6a68(0U);
   caocao::native::reset_scene_persistence_dependencies();
   scene_persistence_base = nullptr;
   caocao::native::reset_sequence_candidate_selection_dependencies();

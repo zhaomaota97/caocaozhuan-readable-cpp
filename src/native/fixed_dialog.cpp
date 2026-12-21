@@ -8,6 +8,11 @@
 #include <array>
 #include <cstdint>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 namespace {
 
@@ -16,6 +21,31 @@ namespace {
 constexpr std::uint32_t kDefaultDialogTextAddress = 0x0048E848U;
 constexpr std::uint32_t kExitPromptAddress = 0x0048E878U;
 constexpr std::uint32_t kExitConfirmationAddress = 0x0048E860U;
+constexpr char kExecutionErrorCaption[] = {
+    static_cast<char>(0xA1), static_cast<char>(0xB8),
+    static_cast<char>(0xC8), static_cast<char>(0xFD),
+    static_cast<char>(0xB9), static_cast<char>(0xFA),
+    static_cast<char>(0xD6), static_cast<char>(0xBE),
+    static_cast<char>(0xA1), static_cast<char>(0xA4),
+    static_cast<char>(0xB2), static_cast<char>(0xDC),
+    static_cast<char>(0xB2), static_cast<char>(0xD9),
+    static_cast<char>(0xB4), static_cast<char>(0xAB),
+    static_cast<char>(0xA1), static_cast<char>(0xB9),
+    static_cast<char>(0xD6), static_cast<char>(0xB4),
+    static_cast<char>(0xD0), static_cast<char>(0xD0),
+    static_cast<char>(0xB4), static_cast<char>(0xED),
+    static_cast<char>(0xCE), static_cast<char>(0xF3), 0};
+
+int __cdecl system_format_native_error(
+    char* destination, const char* format, const char* message) noexcept {
+  return ::wsprintfA(destination, format, message);
+}
+
+int __stdcall system_message_box(
+    void* parent, const char* text, const char* caption,
+    std::uint32_t flags) noexcept {
+  return ::MessageBoxA(static_cast<HWND>(parent), text, caption, flags);
+}
 
 constexpr ProgramExitDependencies kDefaultProgramExitDependencies = {
     &show_exit_confirmation_474af0,
@@ -24,6 +54,14 @@ constexpr ProgramExitDependencies kDefaultProgramExitDependencies = {
 };
 
 ProgramExitDependencies program_exit = kDefaultProgramExitDependencies;
+
+constexpr NativeErrorDependencies kDefaultNativeErrorDependencies = {
+    &system_format_native_error,
+    &system_message_box,
+    &request_program_exit_474ba7,
+};
+
+NativeErrorDependencies native_error = kDefaultNativeErrorDependencies;
 
 }  // namespace
 
@@ -81,6 +119,24 @@ void __cdecl request_program_exit_474ba7() noexcept {
   if (!hooks.confirm(kExitPromptAddress, kExitConfirmationAddress, 1U)) return;
   hooks.hide_auxiliary_windows();
   hooks.destroy_runtime();
+}
+
+NativeErrorDependencies& native_error_dependencies() noexcept {
+  return native_error;
+}
+
+void reset_native_error_dependencies() noexcept {
+  native_error = kDefaultNativeErrorDependencies;
+}
+
+void __cdecl show_execution_error_419529(const char* message) noexcept {
+  std::array<char, 128> buffer{};
+  auto& hooks = native_error_dependencies();
+  (void)hooks.format_message(buffer.data(), "%s", message);
+  (void)hooks.message_box(
+      reinterpret_cast<void*>(game_window_handle_4b6a68()),
+      buffer.data(), kExecutionErrorCaption, 0x2030U);
+  hooks.after_message();
 }
 
 }  // namespace caocao::native

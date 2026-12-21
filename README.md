@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and thirty-one of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,104
+One thousand nine hundred and thirty-two of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,103
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -163,6 +163,12 @@ snapshots. It preserves the `FindFirstFileA` result and low size dword, the
 immediate zero return without `FindClose` when the high size dword is nonzero,
 the close of a valid handle, the close of `INVALID_HANDLE_VALUE`, and the skipped
 close for a null handle.
+
+The execution-error message path `0x00419529` is differential-verified with two
+native snapshots. It preserves the `%s` formatting call, the 128-byte stack
+buffer, the exact GBK execution-error caption, the current main-window parent,
+`MessageBoxA` flags `0x2030`, and the subsequent native exit request for both
+populated and null parent handles.
 
 The complete scene-persistence pair `0x00417A54` and `0x00417C84` is
 differential-verified with three native snapshots. The load path preserves the

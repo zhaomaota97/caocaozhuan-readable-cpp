@@ -16,7 +16,7 @@ PROCEDURES = (
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
     0x00418194, 0x004181DD, 0x00418238, 0x004180C1, 0x004182A4,
     0x00417A54, 0x00417C84, 0x00417ED2, 0x004190BB, 0x00419330,
-    0x00418A30, 0x00418B40,
+    0x00419529, 0x00418A30, 0x00418B40,
     0x0041856A, 0x0041885A,
     0x00418545, 0x00419301, 0x004193A5, 0x00419102,
     0x004191AF, 0x0041923C, 0x0041929A,
@@ -28,6 +28,7 @@ const directOperations = new Set(vectors.map(vector => vector.operation >>> 0));
 const testsSequenceTransition = directOperations.has(0x417ed2);
 const testsFileOpenCreate = directOperations.has(0x4190bb);
 const testsFileSizeQuery = directOperations.has(0x419330);
+const testsNativeError = directOperations.has(0x419529);
 const testsScenePersistence = directOperations.has(0x417a54) ||
     directOperations.has(0x417c84);
 const keepAlive = [];
@@ -67,6 +68,15 @@ function scenePersistenceOffset(addressValue) {
   if (scenePersistenceBase === null) return 0x4000;
   const offset = u32(addressValue) - u32(scenePersistenceBase);
   return offset >= 0 && offset < 0x4000 ? offset >>> 0 : 0x4000;
+}
+
+function bytesHex(value) {
+  let result = "";
+  for (let index = 0; ; index += 1) {
+    const byte = value.add(index).readU8();
+    if (byte === 0) return result;
+    result += byte.toString(16).padStart(2, "0");
+  }
 }
 
 function muteNativeAudioImports() {
@@ -463,6 +473,33 @@ if (testsFileSizeQuery) {
   address(0x486100).writePointer(fileSizeFindClose);
 }
 
+const nativeErrorFormat = new NativeCallback((destination, pattern, message) => {
+  const patternText = pattern.readUtf8String();
+  const messageText = message.readUtf8String();
+  destination.writeUtf8String(messageText);
+  eventParts.push("native-error:format:pattern=" + patternText +
+      ":message=" + messageText + ":result=" + hex32(messageText.length) + ";");
+  return messageText.length;
+}, "int", ["pointer", "pointer", "pointer"], "mscdecl");
+
+const nativeErrorMessageBox = new NativeCallback(
+    (parent, text, caption, flags) => {
+  eventParts.push("native-error:message:parent=" + hex32(u32(parent)) +
+      ":caption=" + bytesHex(caption) + ":text=" + text.readUtf8String() +
+      ":flags=" + hex32(u32(flags)) + ";");
+  return 1;
+}, "int", ["pointer", "pointer", "pointer", "uint"], "stdcall");
+
+const nativeErrorAfter = new NativeCallback(() => {
+  eventParts.push("native-error:after;");
+}, "void", [], "mscdecl");
+
+if (testsNativeError) {
+  address(0x4862c0).writePointer(nativeErrorFormat);
+  address(0x4862c4).writePointer(nativeErrorMessageBox);
+  Interceptor.replace(address(0x474ba7), nativeErrorAfter);
+}
+
 const deleteFile = new NativeCallback(path => {
   eventParts.push("delete-file:path=" + path.readUtf8String() + ";");
   return current.calleeResult;
@@ -569,6 +606,7 @@ keepAlive.push(method419102, method4191af, method41923c, method410077,
     transitionAllocate480fe0, transitionRead419184, transitionLoad410273,
     transitionRelease418f49, transitionError474bd7, fileOpenCreateFile,
     fileSizeFindFirst, fileSizeFindClose,
+    nativeErrorFormat, nativeErrorMessageBox, nativeErrorAfter,
     scenePersistCreate4190bb, scenePersistPath418ed4,
     scenePersistRead419167, scenePersistWrite41927d,
     scenePersistImport410506, scenePersistExport410470,
@@ -597,7 +635,7 @@ for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545, 0x417ed2,
-  0x4190bb, 0x419330, 0x417a54, 0x417c84,
+  0x4190bb, 0x419330, 0x419529, 0x417a54, 0x417c84,
   0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1, 0x4182a4,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
@@ -616,7 +654,7 @@ for (const operation of [
     types = ["pointer", "pointer"];
   } else if (operation === 0x417a54 || operation === 0x417c84) {
     types = ["pointer", "pointer"];
-  } else if (operation === 0x419330) {
+  } else if (operation === 0x419330 || operation === 0x419529) {
     types = ["pointer"];
   } else if (operation === 0x418545) {
     types = ["pointer", "uint"];
@@ -875,6 +913,11 @@ function snapshot(vector) {
     const path = Memory.allocUtf8String(
         "SIZE-" + hex32(vector.argument0 >>> 0) + ".BIN");
     result = functions[vector.operation](path) >>> 0;
+  } else if (vector.operation === 0x419529) {
+    const message = Memory.allocUtf8String(
+        "ERROR-" + hex32(vector.argument0 >>> 0) + ".MSG");
+    functions[vector.operation](message);
+    result = 0;
   } else if (vector.operation === 0x4190bb) {
     const object = Memory.alloc(4);
     object.writeU32(vector.receiver >>> 0);
