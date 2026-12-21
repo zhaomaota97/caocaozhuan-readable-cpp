@@ -1,0 +1,13 @@
+name	function	width	height	position
+adjacent-center	45389f	08	08	0303
+adjacent-corner	45389f	08	08	0000
+adjacent-edge	45389f	08	06	0704
+adjacent-high-bits	45389f	08	08	12340303
+diagonal-center	453913	08	08	0404
+diagonal-corner	453913	08	08	0000
+diagonal-edge	453913	07	06	0605
+diagonal-high-bits	453913	08	08	ABCD0404
+entire-small	453978	05	03	0000
+entire-zero-width	453978	00	03	0000
+entire-zero-height	453978	05	00	0000
+entire-wide	453978	08	05	0000

@@ -5513,3 +5513,22 @@ python tools\run_action_panel_update_sequence_differential.py `
 
 All ten snapshots match with output SHA-256
 `6eee49873910cf188fc7b6ff319b37c5e6619b1240e7013971a5954ff1fae690`.
+
+The map-marker patterns `0x0045389F`, `0x00453913` and `0x00453978` are
+verified with twelve native snapshots. The runner replaces the bounds-checked
+marker write with a recording callback and executes the three shipped functions
+directly. It compares the ordered successful marker coordinates and the final
+`0x004359F5` scratch pair across orthogonal and diagonal centers, corners and
+edges, entire-map traversal, zero width and height, and packed arguments with
+nonzero high bytes:
+
+```powershell
+python tools\run_map_marker_patterns_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\map_marker_patterns_probe.exe `
+  --output verification\map-marker-patterns.json
+```
+
+All twelve snapshots match with output SHA-256
+`d69f266bb36ebc34b1eb951ca18497153f496757e9080557a494f04a76a3aa08`.

@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seventy-one of 2,968 behaviour-bearing native functions have passed
+Two thousand seventy-four of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 897 untranslated functions; no function is marked draft or blocked. The
+is 894 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -114,6 +114,14 @@ argument and constant stores, map-width and map-height reads in native order,
 the `0xFF` marker at `+0x1B85`, and signed minimum branches for zero, negative,
 high-bit and boundary origins. Output SHA-256 is
 `67a8a216f22cad7b6eb5b9e5f4f089f4beed83ed69f264bb0ffe94299445b5a2`.
+
+The map-marker patterns `0x0045389F`, `0x00453913` and `0x00453978` are
+differential-verified with twelve native snapshots. The suite covers ordered
+orthogonal and diagonal neighbors, edge rejection, zero dimensions, map-width
+and map-height byte bounds, row-major full-map traversal, and high-word masking
+of the packed coordinate argument. Every successful marker call and the final
+`0x004359F5` scratch pair match the shipped executable. Output SHA-256 is
+`d69f266bb36ebc34b1eb951ca18497153f496757e9080557a494f04a76a3aa08`.
 
 The action commit sequence `0x00441744` is differential-verified with twelve
 native snapshots. It preserves the distinct selected-action sound/alignment path

@@ -26187,8 +26187,8 @@
         "bytes": 95,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/grid_tables.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00453840"
       },
       {
@@ -26196,8 +26196,8 @@
         "bytes": 116,
         "calleeCount": 4,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_marker_patterns.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045389f"
       },
       {
@@ -26205,8 +26205,8 @@
         "bytes": 101,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_marker_patterns.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00453913"
       },
       {
@@ -26214,8 +26214,8 @@
         "bytes": 100,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_marker_patterns.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00453978"
       },
       {

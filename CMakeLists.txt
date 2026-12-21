@@ -30,6 +30,7 @@ add_library(caocao_core
   src/native/map_camera_alignment.cpp
   src/native/map_camera_origin_motion.cpp
   src/native/map_camera_initialization.cpp
+  src/native/map_marker_patterns.cpp
   src/native/action_panel_update_sequence.cpp
   src/native/action_dialog_lifecycle.cpp
   src/native/action_window_exit.cpp
@@ -2175,6 +2176,18 @@ if(BUILD_TESTING)
   add_executable(map_camera_initialization_probe
     tests/support/map_camera_initialization_probe.cpp)
   target_link_libraries(map_camera_initialization_probe PRIVATE caocao_core)
+
+  add_executable(map_marker_patterns_test
+    tests/map_marker_patterns_test.cpp)
+  target_link_libraries(map_marker_patterns_test PRIVATE caocao_core)
+  target_compile_definitions(map_marker_patterns_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_marker_patterns
+    COMMAND map_marker_patterns_test)
+
+  add_executable(map_marker_patterns_probe
+    tests/support/map_marker_patterns_probe.cpp)
+  target_link_libraries(map_marker_patterns_probe PRIVATE caocao_core)
 
   add_executable(action_restore_sequence_test
     tests/action_restore_sequence_test.cpp)

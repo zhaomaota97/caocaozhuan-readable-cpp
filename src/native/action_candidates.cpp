@@ -373,6 +373,10 @@ void reset_neighbor_coordinate_scratch_4359f5() noexcept {
   neighbor_scratch_4b2c3c[1] = 0;
 }
 
+const std::uint8_t* neighbor_coordinate_scratch_4359f5() noexcept {
+  return neighbor_scratch_4b2c3c;
+}
+
 std::uint8_t* __cdecl action_neighbor_coordinates_4359f5(
     const std::uint8_t* position, std::uint32_t direction) noexcept {
   if ((neighbor_init_4b2c48 & 1U) == 0U) {
