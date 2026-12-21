@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00477794` | Dispatch `WM_SETCURSOR` through the global hover lock and dialog-owner predicate, reset the lock on `WM_DESTROY`, initialize controls `0x582`/`0x583`/`0x584` through the three fixed trackers and selected `0x48`-byte record, forward static and button painting, and guard capture tracking plus row activation on mouse messages `0x200`/`0x202`/`0x205` with the native lock increment and restoration order | `action_detail_window_procedure_477794` | `differential-verified` |
 | `0x004775C6` | Compare the control ID with `0x56F`/`0x572`/`0x575`, select the matching system-color two-color draw when the low hover byte equals its index, or draw the mode-one border and resolve the global `0x48`-byte selected record for `0x00477697`; preserve the unused first stack argument | `render_window_hover_4775c6` | `differential-verified` |
 | `0x00477697` | Read record bytes `+0x30` and `+0x33`, match controls `0x58E`/`0x58F`, initialize a `0x26` render block, query the client rectangle, install colour/`100`/`100`, and render mode five with null text | `render_hover_record_477697` | `differential-verified` |
 | `0x0046146F` | Fill with system colour `15`, establish proportional texture bands through `0x0047FA40` in mode-selected order, format null text by mode, create the fixed GB2312 nine-point font, render through three clipped colour regions, then restore GDI state and destroy the temporary surface | `render_styled_text_46146f` | `differential-verified` |

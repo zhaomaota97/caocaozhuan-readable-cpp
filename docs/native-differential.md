@@ -3561,3 +3561,26 @@ client rectangles, system colours 13/14, selected-record table indexing and the
 complete render-block mutation. The suite passes all eleven snapshots with
 output SHA-256
 `747910e6e8e59220d64776186466817aca1695a29811bd2a6a87cbd92ea1083e`.
+
+The action-detail window procedure `0x00477794` executes through its shipped
+stdcall address with seventeen vectors. The suite supplies the dialog-owner
+predicate, capture APIs, dialog item lookup, hover helpers, three fixed tracker
+boundaries, the selected-record refresh boundary, static/hover painters and
+the imported `GetCapture`/`ReleaseCapture`/`GetDlgItem` entries. It compares the
+ordered dependency trace, return value, global lock `0x004B750C`, hover byte
+`0x0048EBA4` and three image-source selections. Coverage includes cursor
+blocking and activation, destruction reset, three-control initialization,
+static and button painting, capture mismatch/block/active mouse-move paths,
+blocked/not-owner/capture-other/active single-click paths and the double-click
+path:
+
+```powershell
+python tools\run_action_detail_window_procedure_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_detail_window_procedure_probe.exe `
+  --output verification\action-detail-window-procedure.json
+```
+
+The suite passes all seventeen snapshots with output SHA-256
+`79ab66f9aa3d5a02c554bc5864cdb20c1b09e1813c95628820aa517d15a2d22f`.
