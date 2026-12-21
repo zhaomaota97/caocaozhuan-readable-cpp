@@ -84,6 +84,7 @@ add_library(caocao_core
   src/native/dialog_drag_actions.cpp
   src/native/dialog_fragment_render.cpp
   src/native/dialog_format_render.cpp
+  src/native/dialog_owner_forwarding.cpp
   src/native/dialog_purchase_message.cpp
   src/native/status_flag_helpers.cpp
   src/native/sequence_object_lifecycle.cpp
@@ -1712,6 +1713,18 @@ if(BUILD_TESTING)
   add_executable(dialog_purchase_message_probe
     tests/support/dialog_purchase_message_probe.cpp)
   target_link_libraries(dialog_purchase_message_probe PRIVATE caocao_core)
+
+  add_executable(dialog_owner_forwarding_test
+    tests/dialog_owner_forwarding_test.cpp)
+  target_link_libraries(dialog_owner_forwarding_test PRIVATE caocao_core)
+  target_compile_definitions(dialog_owner_forwarding_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME dialog_owner_forwarding
+    COMMAND dialog_owner_forwarding_test)
+
+  add_executable(dialog_owner_forwarding_probe
+    tests/support/dialog_owner_forwarding_probe.cpp)
+  target_link_libraries(dialog_owner_forwarding_probe PRIVATE caocao_core)
 
   add_executable(action_class_predicates_test
     tests/action_class_predicates_test.cpp)

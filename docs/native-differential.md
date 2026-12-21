@@ -4851,6 +4851,24 @@ python tools\run_dialog_control_actions_differential.py `
 All twelve snapshots match with output SHA-256
 `8e24ef33d92ca4bf232f752d754dc27d8450eabb105b56a357e371a41d8be0f1`.
 
+The dialog owner message forwarder `0x0046E3C8` is verified with eleven native
+snapshots. The runner replaces `SendMessageA`, `GetActiveWindow`,
+`SetActiveWindow`, the owner lookup and owner-window access, then installs the
+outer virtual method. Cases cover both system-command child notifications,
+primary and secondary command routing, send-then-dispatch messages, same and
+multi-level owner activation, generic dispatch and high-bit arguments:
+
+```powershell
+python tools\run_dialog_owner_forwarding_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\dialog_owner_forwarding_probe.exe `
+  --output reference\manifests\dialog-owner-forwarding-differential.json
+```
+
+All eleven snapshots match with output SHA-256
+`06b309f62d8e0ef3489e06a3cb7d8c14d001db179a1fbfd5bf2d096abec8b919`.
+
 The dialog drag handler `0x0046E81F` is verified with eight native snapshots. The
 runner replaces `GetCapture`, `ClientToScreen`, `SetWindowPos`, `SendMessageA`,
 `SetCapture`, `LoadCursorA`, `SetCursor` and `ReleaseCapture`, seeds the native
