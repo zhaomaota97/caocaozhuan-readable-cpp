@@ -24,6 +24,12 @@ using ActionAvailabilityRandomEntry = std::uint8_t(__cdecl*)(
 using ActionAvailabilityUpdateEntry = void(__cdecl*)(
     void* context, std::uint32_t unit_identity, std::uint8_t group,
     std::uint8_t code, std::int32_t enabled) noexcept;
+using ActionClassPredicateEntry = std::uint32_t(__fastcall*)(
+    const void* object, void* unused_edx) noexcept;
+using ActionScorePredicateEntry = std::uint32_t(__fastcall*)(
+    const void* record, void* unused_edx) noexcept;
+using ActionMaskPredicateEntry = std::uint32_t(__fastcall*)(
+    const void* object, void* unused_edx, std::uint32_t mask) noexcept;
 
 struct ActionAvailabilityDependencies {
   ActionAvailabilityMarkerEntry marker_present;
@@ -41,11 +47,37 @@ struct ActionAvailabilityDispatchDependencies {
   ActionAvailabilityUpdateEntry update_action;
 };
 
+struct ActionAvailabilityPredicateDependencies {
+  ActionClassPredicateEntry action_class;
+  ActionScorePredicateEntry score_value;
+  ActionMaskPredicateEntry record_mask;
+};
+
 ActionAvailabilityDependencies& action_availability_dependencies() noexcept;
 void reset_action_availability_dependencies() noexcept;
 ActionAvailabilityDispatchDependencies&
 action_availability_dispatch_dependencies() noexcept;
 void reset_action_availability_dispatch_dependencies() noexcept;
+ActionAvailabilityPredicateDependencies&
+action_availability_predicate_dependencies() noexcept;
+void reset_action_availability_predicate_dependencies() noexcept;
+
+// Native function 0x004400A2. Call the action-class reader and return one
+// only when its low result byte is 2 or 4.
+std::uint32_t __fastcall action_class_is_two_or_four_4400a2(
+    const void* object, void* unused_edx) noexcept;
+
+// Native function 0x004400E1. Call the action-class reader and return one
+// only for low result bytes 0, 1, 7, 9, 10, 14, 15 or 18.
+std::uint32_t __fastcall action_class_is_in_default_set_4400e1(
+    const void* object, void* unused_edx) noexcept;
+
+// Native function 0x0044015A. The incoming stack word is not forwarded. Compare
+// receiver +0x10 with the unsigned quotient of the selected action record's
+// score by five. A value below the quotient bypasses the second call and
+// returns one; otherwise return zero exactly when mask 0x20 is clear.
+std::uint32_t __fastcall action_field_meets_fifth_44015a(
+    const void* object, void* unused_edx, std::uint32_t argument) noexcept;
 
 // Native function 0x0043C738. Convert the unit's selected action record into
 // its branch-specific availability value. Marker 0x14 makes the nonzero branch

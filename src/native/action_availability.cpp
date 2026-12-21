@@ -1,5 +1,7 @@
 #include <caocao/native/action_availability.hpp>
 
+#include <caocao/native/action_range.hpp>
+#include <caocao/native/action_records.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -7,6 +9,7 @@
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstdint>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
@@ -39,6 +42,32 @@ std::uint8_t __fastcall default_configuration_type(
     const void* unit_record, void*) noexcept {
   return configuration_byte_0c(static_cast<const std::uint8_t*>(unit_record));
 }
+
+constexpr std::uint32_t kActionRecordBase = 0x004A1B68U;
+constexpr std::uint32_t kActionRecordStride = 0x48U;
+
+std::uint32_t __fastcall default_action_class(
+    const void* object, void* unused_edx) noexcept {
+  return action_class_43b470(object, unused_edx);
+}
+
+std::uint32_t __fastcall default_action_score(
+    const void* record, void* unused_edx) noexcept {
+  return action_score_limit_500_40721b(record, unused_edx);
+}
+
+std::uint32_t __fastcall default_action_record_mask(
+    const void* object, void* unused_edx, std::uint32_t mask) noexcept {
+  (void)unused_edx;
+  return byte_mask_is_set_425af0(object, mask);
+}
+
+constexpr ActionAvailabilityPredicateDependencies
+    kDefaultPredicateDependencies = {
+        &default_action_class,
+        &default_action_score,
+        &default_action_record_mask,
+};
 
 std::uint8_t __fastcall default_test_mask(
     const void* unit_record, void*, std::uint32_t mask) noexcept {
@@ -81,6 +110,8 @@ constexpr ActionAvailabilityDispatchDependencies
 
 ActionAvailabilityDispatchDependencies dispatch_dependencies =
     kDefaultDispatchDependencies;
+ActionAvailabilityPredicateDependencies predicate_dependencies =
+    kDefaultPredicateDependencies;
 std::uint8_t update_context = 0;
 
 }  // namespace
@@ -100,6 +131,67 @@ action_availability_dispatch_dependencies() noexcept {
 
 void reset_action_availability_dispatch_dependencies() noexcept {
   dispatch_dependencies = kDefaultDispatchDependencies;
+}
+
+ActionAvailabilityPredicateDependencies&
+action_availability_predicate_dependencies() noexcept {
+  return predicate_dependencies;
+}
+
+void reset_action_availability_predicate_dependencies() noexcept {
+  predicate_dependencies = kDefaultPredicateDependencies;
+}
+
+std::uint32_t __fastcall action_class_is_two_or_four_4400a2(
+    const void* object, void* unused_edx) noexcept {
+  const auto action_class = static_cast<std::uint8_t>(
+      action_availability_predicate_dependencies().action_class(
+          object, unused_edx));
+  return action_class == 2U || action_class == 4U ? 1U : 0U;
+}
+
+std::uint32_t __fastcall action_class_is_in_default_set_4400e1(
+    const void* object, void* unused_edx) noexcept {
+  const auto action_class = static_cast<std::uint8_t>(
+      action_availability_predicate_dependencies().action_class(
+          object, unused_edx));
+  switch (action_class) {
+    case 0:
+    case 1:
+    case 7:
+    case 9:
+    case 10:
+    case 14:
+    case 15:
+    case 18:
+      return 1U;
+    default:
+      return 0U;
+  }
+}
+
+std::uint32_t __fastcall action_field_meets_fifth_44015a(
+    const void* object, void* unused_edx, std::uint32_t argument) noexcept {
+  (void)argument;  // The native call never forwards its incoming stack word.
+  std::uint32_t action_index = 0;
+  std::uint32_t field_10 = 0;
+  std::memcpy(&action_index, object, sizeof(action_index));
+  std::memcpy(&field_10,
+              static_cast<const std::uint8_t*>(object) + 0x10U,
+              sizeof(field_10));
+
+  const auto record_address =
+      kActionRecordBase + action_index * kActionRecordStride;
+  const auto score = action_availability_predicate_dependencies().score_value(
+      reinterpret_cast<const void*>(
+          static_cast<std::uintptr_t>(record_address)),
+      unused_edx);
+  const auto fifth = score / 5U;
+  if (field_10 < fifth) return 1U;
+
+  return action_availability_predicate_dependencies().record_mask(
+             object, unused_edx, 0x20U) == 0U
+             ? 0U : 1U;
 }
 
 std::uint8_t __fastcall action_availability_value_43c738(

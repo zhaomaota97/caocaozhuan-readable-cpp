@@ -1606,6 +1606,18 @@ if(BUILD_TESTING)
     tests/support/simple_dialog_forwarders_probe.cpp)
   target_link_libraries(simple_dialog_forwarders_probe PRIVATE caocao_core)
 
+  add_executable(action_class_predicates_test
+    tests/action_class_predicates_test.cpp)
+  target_link_libraries(action_class_predicates_test PRIVATE caocao_core)
+  target_compile_definitions(action_class_predicates_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_class_predicates
+    COMMAND action_class_predicates_test)
+
+  add_executable(action_class_predicates_probe
+    tests/support/action_class_predicates_probe.cpp)
+  target_link_libraries(action_class_predicates_probe PRIVATE caocao_core)
+
   add_executable(micro_wrappers_test
     tests/micro_wrappers_test.cpp)
   target_link_libraries(micro_wrappers_test PRIVATE caocao_core)
