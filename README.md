@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand one hundred twenty-five of 2,968 behaviour-bearing native functions
+Two thousand one hundred twenty-six of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 843 untranslated functions; no function is marked draft or
+inventory is 842 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -93,6 +93,13 @@ training growth accumulator `0x004089CB` is verified with twelve snapshots over
 the class remainder branches, 15/30-point completed-row subtraction, tier
 averaging, duplicate previous-row accumulation, byte truncation and 32-bit
 wraparound.
+
+The growth-lane selector `0x00407DEC` is differential-verified with thirty-two
+native snapshots. It preserves selector-to-condition mapping, 32-bit index
+wrapping, distinct band and predicate gates, the repeated active-state query on
+derived requests, passive and active tier calculations, explicit-value clamps,
+selector-two's forced `0xFF` lane byte, completion flags computed before that
+override, and the two-stage publication gate.
 
 The SmallMap, ButaiSlct and GoButaiSlct window registrations `0x0045FC90`,
 `0x0045FE3F` and `0x0045FEA8` are differential-verified with six additional

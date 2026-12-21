@@ -6092,3 +6092,25 @@ python tools/run_action_growth_accumulator_differential.py `
 
 All twelve snapshots match with output SHA-256
 `7ae650d1e155d564e41e118617662bcaedb8d89a63ad7e773127e1950a73961f`.
+
+The growth-lane selector `0x00407DEC` replaces the condition band, predicate,
+active-state, three-byte lane store, selected-record word, configuration-clear,
+condition byte and fixed-value publication edges. Thirty-two vectors compare
+the complete ordered call trace and full `0x40`-byte action record. Coverage
+includes all supported and rejected selector widths, band and predicate stops,
+passive and active progress boundaries, the distinct second active query for
+derived requests, explicit-value clamping and `0xFF`, selector-two's forced
+stored value with pre-override completion flags, wide selector truncation,
+32-bit negative-index wrapping, selected-record values above a byte and both
+publication gate failures:
+
+```powershell
+python tools/run_action_growth_selection_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_growth_selection_probe.exe `
+  --output verification/action-growth-selection.json
+```
+
+All thirty-two snapshots match with output SHA-256
+`a738493902e2e7276be264301f29bb32638dbfd2531efd2d1814dd5517254463`.
