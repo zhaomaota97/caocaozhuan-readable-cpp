@@ -6306,3 +6306,22 @@ python tools/run_event_scene_helpers_differential.py `
 
 All twelve snapshots match with output SHA-256
 `02e65f5083860806387efbf0a31a0367c7bbb458019b34b3eca19e41e6646e67`.
+
+The action dispatch helpers `0x0042097A` and `0x00420E25` are
+differential-verified with thirty native snapshots. The runner replaces the
+coordinate tile-code lookup, all four condition predicates, both record-mask
+updates, the record action accessor and the action-list refresh while executing
+the shipped dispatch functions. Vectors cover every five-entry action group,
+unknown and high-bit outer actions, low-byte unit selection, all property
+masks, the no-mutation path and high-bit action-index forwarding:
+
+```powershell
+python tools/run_action_dispatch_helpers_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dispatch_helpers_probe.exe `
+  --output verification/action-dispatch-helpers.json
+```
+
+All thirty snapshots match with output SHA-256
+`bd0e287dc73bcdade6bb6e92cd2566c451a7f0f15efb9d856c5a420e873c428e`.
