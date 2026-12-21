@@ -1971,3 +1971,5 @@ address	state	source	behaviour
 0x0044F384	differential-verified	src/native/record_stream_codecs.cpp	Decode the 16-byte header and 250 five-byte entries into the receiver while preserving all untouched fields, then return the first unread stream byte
 0x00442BF6	differential-verified	src/native/record_stream_codecs.cpp	Encode the fixed 0x26-byte class record fields into a 0x1A-byte little-endian stream, returning the first byte after it
 0x00442E26	differential-verified	src/native/record_stream_codecs.cpp	Decode the 0x1A-byte class stream into the receiver fields with zero-extended dword stores and return the first unread stream byte
+0x0044F5BE	differential-verified	src/native/state_stream_persistence.cpp	Encode the unit record, 0x73 class records and 0x640-byte map block into the 0x5000-byte stream container, write the 0x1703-byte payload at file offset zero and bracket the work with cursor modes 0x0E and zero
+0x0044F6E6	differential-verified	src/native/state_stream_persistence.cpp	Read 0x5000 bytes at file offset zero, decode the unit and 0x73 class records, copy the 0x640-byte map block from the stream and bracket the work with cursor modes 0x0E and zero

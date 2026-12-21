@@ -4662,3 +4662,20 @@ python tools\run_record_stream_codecs_differential.py `
 
 All four snapshots match with output SHA-256
 `b9c3979babd2af0579d2ef5efb3e1ffc74b8c4223d0bab43bcc7af665e4704bd`.
+
+The state-stream persistence pair verifies write entry `0x0044F5BE` and read
+entry `0x0044F6E6`. Four native snapshots compare the exact cursor-mode order,
+file read/write offsets and sizes, the complete `0x1703`-byte encoded payload,
+all `0x520` decoded unit bytes, all 115 decoded `0x24`-byte class records and
+the `0x640` map region. The runner also exposed and locked down the distinct
+`0x0E` cdecl cursor transition before correcting the two entry directions:
+
+```powershell
+python tools\run_state_stream_persistence_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\state_stream_persistence_probe.exe `
+  --output verification\state-stream-persistence.json
+```
+
+All four snapshots match with output SHA-256
+`8ba7a1fca7e629b1646ebcef084bd663a948ab71294f855b3b889596b9310c64`.

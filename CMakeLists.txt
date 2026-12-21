@@ -37,6 +37,7 @@ add_library(caocao_core
   src/native/cursor_field_refresh.cpp
   src/native/object_storage_initialization.cpp
   src/native/record_stream_codecs.cpp
+  src/native/state_stream_persistence.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
   src/native/image_context_wrappers.cpp
@@ -1719,6 +1720,18 @@ if(BUILD_TESTING)
   add_executable(record_stream_codecs_probe
     tests/support/record_stream_codecs_probe.cpp)
   target_link_libraries(record_stream_codecs_probe PRIVATE caocao_core)
+
+  add_executable(state_stream_persistence_test
+    tests/state_stream_persistence_test.cpp)
+  target_link_libraries(state_stream_persistence_test PRIVATE caocao_core)
+  target_compile_definitions(state_stream_persistence_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME state_stream_persistence
+    COMMAND state_stream_persistence_test)
+
+  add_executable(state_stream_persistence_probe
+    tests/support/state_stream_persistence_probe.cpp)
+  target_link_libraries(state_stream_persistence_probe PRIVATE caocao_core)
 
   add_executable(micro_wrappers_test
     tests/micro_wrappers_test.cpp)
