@@ -4280,3 +4280,23 @@ python tools\run_status_record_step_differential.py `
 
 All seven snapshots match with output SHA-256
 `72caceb9ff23b4adf81309c2d17f7755aff6492cfc42bbb3250251226fa14ae5`.
+
+The status-record stream parser at `0x0042A361` executes through its native
+thiscall boundary with ten snapshots. The runner replaces the fixed container
+entry at `0x0047FA40`, byte-table reader `0x00427F04`, byte-table advance
+`0x00427F2E` and movement step `0x0042A4F5`, recording each callback in order.
+It compares complete `0x40`-byte records, normalized return kinds and exact
+container/read/step/advance order across counter promotion, immediate and
+deferred termination, movement and direction commands, unrecognized command
+classes, offset wrapping and truncated offset words:
+
+```powershell
+python tools\run_status_record_stream_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\status_record_stream_probe.exe `
+  --output verification\status-record-stream.json
+```
+
+All ten snapshots match with output SHA-256
+`180ead6100c23809d7413ac455f48b7e133c79688c4b6864febf9c63daa5f990`.

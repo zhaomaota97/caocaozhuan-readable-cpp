@@ -106,6 +106,9 @@ const StatusRecordDependencies kDefaultDependencies = {
     &default_close_resource,
     &default_destroy_resource,
     &default_copy_map_block,
+    &advance_status_record_42a4f5,
+    &lookup_input_byte_427f04,
+    &advance_by_lookup_byte_427f2e,
 };
 
 StatusRecordDependencies dependencies = kDefaultDependencies;
@@ -207,6 +210,45 @@ bool __fastcall advance_status_record_42a4f5(
   store_u16(record, 0x06U, y);
   store_u16(record, 0x2eU, direction);
   return true;
+}
+
+std::uint32_t process_status_stream_42a361(void* record) noexcept {
+  const auto current = load_u16(record, 0x00U);
+  const auto index = load_u16(record, 0x02U);
+  if (current > index) {
+    store_u16(record, 0x02U, static_cast<std::uint16_t>(index + 1U));
+    return static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(record) & 0xffff0000U);
+  }
+
+  store_u16(record, 0x02U, 0U);
+  bool processed = false;
+  if (load_u16(record, 0x3cU) == 0xffffU) return 0xffffU;
+
+  auto* stream = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(
+      dependencies.container_extent_47fa40(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4c8U)),
+          load_u16(record, 0x3eU), 0U, 4U)));
+  for (;;) {
+    std::uint16_t entry_size = 0U;
+    const auto command = dependencies.read_stream_byte_427f04(
+        stream, &entry_size);
+    if (command == 0xefU) return 0xffffU;
+    if (processed) return 0U;
+
+    const auto argument = static_cast<std::uint16_t>(command & 0x0fU);
+    processed = true;
+    if ((command & 0xf0U) == 0U) {
+      dependencies.advance_status_record_42a4f5(record, nullptr, argument);
+    } else if ((command & 0xf0U) == 0x10U) {
+      store_u16(record, 0x2eU, argument);
+    }
+
+    stream = reinterpret_cast<const std::uint8_t*>(
+        dependencies.advance_stream_byte_427f2e(stream));
+    store_u16(record, 0x3eU, static_cast<std::uint16_t>(
+        load_u16(record, 0x3eU) + entry_size));
+  }
 }
 
 std::uint32_t configure_status_record_428b87(

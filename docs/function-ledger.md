@@ -578,6 +578,7 @@
 | `0x0042A5C3` | Unpack eighteen contiguous 16-bit fields into the sparse unit-status offsets and return source `+0x24` | `unpack_unit_status_42a5c3` | `differential-verified` |
 | `0x0042A766` | Pack the eighteen sparse unit-status fields into a contiguous buffer and return destination `+0x24` | `pack_unit_status_42a766` | `differential-verified` |
 | `0x0042A4F5` | Advance the status-record template index, refresh its byte and commit the validated footprint direction and translated coordinates | `advance_status_record_42a4f5` | `differential-verified` |
+| `0x0042A361` | Consume one byte-table command from the fixed stream container and apply a movement step or direction store in native order | `process_status_stream_42a361` | `differential-verified` |
 | `0x00426815` | Initialize all status records and register the fixed reverse-destruction exit callback | `initialize_status_record_objects_and_register_exit_426815` | `differential-verified` |
 | `0x00426824` | Construct the `0x81` status records, including the sentinel, with stride `0x40` | `initialize_status_record_objects_426824` | `differential-verified` |
 | `0x00426856` | Traverse all `0x81` status records backward through the fixed no-op destructor | `destroy_status_record_objects_426856` | `differential-verified` |

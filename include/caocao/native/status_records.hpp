@@ -44,6 +44,12 @@ using StatusRecordFallbackCreateEntry = std::uint32_t (__cdecl*)(
     std::uint16_t, std::uint16_t, std::uint16_t, std::uint16_t,
     std::uint16_t, std::uint16_t, std::uint16_t, std::uint16_t,
     std::uint16_t) noexcept;
+using StatusRecordStreamAdvance = bool (__fastcall*)(
+    void*, void*, std::uint16_t) noexcept;
+using StatusRecordStreamRead = std::uint8_t (__cdecl*)(
+    const std::uint8_t*, std::uint16_t*) noexcept;
+using StatusRecordStreamNext = std::uintptr_t (__cdecl*)(
+    const std::uint8_t*) noexcept;
 
 struct StatusRecordDependencies {
   StatusRecordRenderEntry render_status_map_428b05;
@@ -65,6 +71,9 @@ struct StatusRecordDependencies {
   StatusRecordResourceCloseEntry close_resource_4192c5;
   StatusRecordResourceCloseEntry destroy_resource_4032d0;
   StatusRecordBlockCopyEntry copy_map_block_41ee53;
+  StatusRecordStreamAdvance advance_status_record_42a4f5;
+  StatusRecordStreamRead read_stream_byte_427f04;
+  StatusRecordStreamNext advance_stream_byte_427f2e;
 };
 
 StatusRecordDependencies& status_record_dependencies() noexcept;
@@ -128,4 +137,8 @@ void assign_status_record_template_42a4b0(
 // footprint is clear.
 bool __fastcall advance_status_record_42a4f5(
     void* record, void* unused_edx, std::uint16_t direction) noexcept;
+
+// Native function 0x0042A361. Consume one command byte from the fixed command
+// container, applying either a movement step or a direction store.
+std::uint32_t process_status_stream_42a361(void* record) noexcept;
 }  // namespace caocao::native
