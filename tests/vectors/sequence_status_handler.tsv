@@ -1,0 +1,11 @@
+case	selector_result	receiver
+sentinel-low	00008000	00420000
+sentinel-high	12348000	00420010
+stop-low	000000ff	00420020
+stop-high	abcd00ff	00420030
+track-zero	00000000	00420040
+track-one	00000001	00420050
+track-maximum	0000ffff	00420060
+track-seven-bit	00007fff	00420070
+track-sentinel-plus-one	00008001	00420080
+track-mask-high	12345678	00420090

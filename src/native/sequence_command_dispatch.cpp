@@ -1,5 +1,6 @@
 #include <caocao/native/sequence_command_dispatch.hpp>
 
+#include <caocao/native/sequence_status_handler.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
 #include <algorithm>
@@ -14,6 +15,7 @@ std::uint32_t __cdecl unimplemented_sequence_command(void*) noexcept {
 SequenceCommandDispatchDependencies dependencies = [] {
   SequenceCommandDispatchDependencies result;
   result.handlers.fill(&unimplemented_sequence_command);
+  result.handlers[0x24U - 2U] = &select_sequence_status_41581c;
   return result;
 }();
 
@@ -26,6 +28,7 @@ sequence_command_dispatch_dependencies() noexcept {
 
 void reset_sequence_command_dispatch_dependencies() noexcept {
   dependencies.handlers.fill(&unimplemented_sequence_command);
+  dependencies.handlers[0x24U - 2U] = &select_sequence_status_41581c;
 }
 
 std::uint32_t __cdecl dispatch_sequence_command_4109ef(

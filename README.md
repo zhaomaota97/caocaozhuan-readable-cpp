@@ -775,6 +775,13 @@ commands from `0x02` through `0x6B`. The suite then contained 187 native
 snapshots. Output SHA-256 was
 `189e9fcfcbe83296395c2a7d9540b8e06e74ea138466a09f077f94f510e4da0b`.
 
+Sequence command `0x24`, handler `0x0041581C`, is differential-verified with
+ten dedicated snapshots and is connected to the default command table. The
+suite covers the unsigned low-word masks, `0x8000` unavailability, `0xFF`
+status publication plus CD-audio destruction, and the non-wrapping low-word
+plus-two track calculation, including `0xFFFF + 2 = 0x10001`. Output SHA-256 is
+`df18c5f5a099a0d0e7644c2beb10203606bc2ae3cf2e1cfc6819d3fda83660ee`.
+
 Nine table-backed sequence handlers are differential-verified next:
 `0x004116EE`, `0x004117A1`, `0x004118D4`, `0x004119E7`, `0x00411FA5`,
 `0x00411FDC`, `0x004142B2`, `0x0041431E` and `0x00414361`. Forty-two

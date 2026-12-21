@@ -200,6 +200,7 @@ add_library(caocao_core
   src/native/scalar_fields.cpp
   src/native/sequence_runtime.cpp
   src/native/sequence_command_dispatch.cpp
+  src/native/sequence_status_handler.cpp
   src/native/sequence_storage.cpp
   src/native/selector_lifecycle.cpp
   src/native/session_dialog_layout.cpp
@@ -3021,6 +3022,18 @@ if(BUILD_TESTING)
   add_executable(sequence_runtime_probe
     tests/support/sequence_runtime_probe.cpp)
   target_link_libraries(sequence_runtime_probe PRIVATE caocao_core)
+
+  add_executable(sequence_status_handler_test
+    tests/sequence_status_handler_test.cpp)
+  target_link_libraries(sequence_status_handler_test PRIVATE caocao_core)
+  target_compile_definitions(sequence_status_handler_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME sequence_status_handler
+    COMMAND sequence_status_handler_test)
+
+  add_executable(sequence_status_handler_probe
+    tests/support/sequence_status_handler_probe.cpp)
+  target_link_libraries(sequence_status_handler_probe PRIVATE caocao_core)
 
   add_executable(exact_helpers_test tests/exact_helpers_test.cpp)
   target_link_libraries(exact_helpers_test PRIVATE caocao_core)
