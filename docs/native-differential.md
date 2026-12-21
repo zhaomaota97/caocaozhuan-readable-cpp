@@ -5940,3 +5940,28 @@ python tools/run_campaign_transition_second_page_differential.py `
 
 All six snapshots match with output SHA-256
 `334b2e05df5f71558d6863670222d2904a0b0333a70f9a3196abf229808510e2`.
+
+The third transition page renderer `0x00433BC8` executes at its shipped address
+with six native snapshots. The runner replaces the scratch-pair copy, text
+restore, tile mark/clear, fixed action restore, interface selection,
+deadline/wait, status event, direct sound, score/variant/coordinates, action
+renderer, map mode, outline, map-state and map-region refresh, byte-pair
+dispatch, map initialization, dialog initialization/state and fixed dialog
+finalization edges. It compares nineteen text restores, five selections, seven
+events, two action restores and renders, four map modes, four outlines, five map
+refreshes, ten marker/clear pairs and the complete post-call
+coordinate/object/record state. Test rows cover low-byte X increment, six
+high-byte decrements with `0x00`/`0xFF` wraparound, pair-byte copying into the
+packed coordinate global, zero and high-bit object/record pointers, and the
+native low-word contract for packed outline arguments:
+
+```powershell
+python tools/run_campaign_transition_third_page_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/campaign_transition_third_page_probe.exe `
+  --output verification/campaign-transition-third-page.json
+```
+
+All six snapshots match with output SHA-256
+`ab84da93fbcfda45ebccbce48ccd7c8b553eecb4d02c03d9f99abc2286fab2f4`.

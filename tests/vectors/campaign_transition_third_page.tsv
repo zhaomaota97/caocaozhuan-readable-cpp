@@ -1,0 +1,7 @@
+case	coordinate	object	record	pair	restore_result	score	variant	action_result
+origin	1200	11223344	55667788	3412	01020304	5a	2a	ffffffff
+low-wrap	0000	00000000	deadbeef	00ff	ffffffff	a5	7e	80000000
+high-wrap	ff00	7fffffff	80000000	00ff	80000000	ff	00	00000100
+both-wrap	ffff	deadbeef	00000000	7fff	7fffffff	00	ff	7fffffff
+zero-pointers	1234	00000000	00000000	0000	00000000	01	01	00000000
+high-pointers	abcd	feedface	81234567	abcd	deadbeef	7f	80	deadbeef
