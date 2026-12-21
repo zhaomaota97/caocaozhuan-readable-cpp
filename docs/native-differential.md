@@ -6230,3 +6230,22 @@ python tools/run_weather_resource_text_differential.py `
 
 All eight snapshots match with output SHA-256
 `29f8dec1f6d30a7cbd6e81cb26498291a80b94279c787abcb06838ffd23acf10`.
+
+The weather-selection updater `0x00449F91` is differential-verified with twelve
+native snapshots. The suite replaces temporary-resource init/destroy, random
+selection, weather-table lookup, timer APIs, palette lookup, scene lifecycle,
+record addition, surface selection, and the adjacent `WEATHER.E5` refresh. It
+compares the complete ordered trace and receiver selection across direct values
+zero through five, unchanged weather, random decrement/increment, zero and seven
+wrapping, request-byte truncation, and signed width/height boundary halves:
+
+```powershell
+python tools/run_weather_selection_update_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/weather_selection_update_probe.exe `
+  --output verification/weather-selection-update.json
+```
+
+All twelve snapshots match with output SHA-256
+`bc28a38c0692e2d912807eff2e33674d2061e7e1e4d0b2231a0d6aa4dcf59c09`.

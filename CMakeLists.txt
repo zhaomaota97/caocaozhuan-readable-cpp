@@ -116,6 +116,7 @@ add_library(caocao_core
   src/native/centered_fullscreen_text.cpp
   src/native/notice_record_text.cpp
   src/native/weather_resource_text.cpp
+  src/native/weather_selection_update.cpp
   src/native/startup_title_text.cpp
   src/native/title_string_dialog.cpp
   src/native/startup_title_scene.cpp
@@ -1311,6 +1312,20 @@ if(BUILD_TESTING)
     tests/support/weather_resource_text_probe.cpp)
   target_link_libraries(weather_resource_text_probe PRIVATE caocao_core)
   target_include_directories(weather_resource_text_probe PRIVATE tests/support)
+
+  add_executable(weather_selection_update_test
+    tests/weather_selection_update_test.cpp)
+  target_link_libraries(weather_selection_update_test PRIVATE caocao_core)
+  target_include_directories(weather_selection_update_test PRIVATE tests)
+  target_compile_definitions(weather_selection_update_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME weather_selection_update
+    COMMAND weather_selection_update_test)
+
+  add_executable(weather_selection_update_probe
+    tests/support/weather_selection_update_probe.cpp)
+  target_link_libraries(weather_selection_update_probe PRIVATE caocao_core)
+  target_include_directories(weather_selection_update_probe PRIVATE tests/support)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "weather-selection-update",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "bc3dd5c94b090d90ec87d4eb1c31b78b8c3ac14e681f709ce017bf06b5a8386c",
+  "vectorCount": 12,
+  "outputSha256": "bc28a38c0692e2d912807eff2e33674d2061e7e1e4d0b2231a0d6aa4dcf59c09",
+  "functions": [
+    "0x00449F91"
+  ]
+}
