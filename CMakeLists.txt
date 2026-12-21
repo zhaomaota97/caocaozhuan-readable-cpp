@@ -217,6 +217,7 @@ add_library(caocao_core
   src/native/import_thunks.cpp
   src/native/campaign_transition_overlay.cpp
   src/native/startup_credits_splash.cpp
+  src/native/campaign_transition_flow.cpp
   src/native/input_queue.cpp
   src/native/lzss.cpp
   src/native/map_camera.cpp
@@ -1524,6 +1525,21 @@ if(BUILD_TESTING)
     tests/support/startup_credits_splash_probe.cpp)
   target_link_libraries(startup_credits_splash_probe PRIVATE caocao_core)
   target_include_directories(startup_credits_splash_probe
+    PRIVATE tests/support)
+
+  add_executable(campaign_transition_flow_test
+    tests/campaign_transition_flow_test.cpp)
+  target_link_libraries(campaign_transition_flow_test PRIVATE caocao_core)
+  target_include_directories(campaign_transition_flow_test PRIVATE tests)
+  target_compile_definitions(campaign_transition_flow_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME campaign_transition_flow
+    COMMAND campaign_transition_flow_test)
+
+  add_executable(campaign_transition_flow_probe
+    tests/support/campaign_transition_flow_probe.cpp)
+  target_link_libraries(campaign_transition_flow_probe PRIVATE caocao_core)
+  target_include_directories(campaign_transition_flow_probe
     PRIVATE tests/support)
 
   add_executable(map_picture_overlay_test

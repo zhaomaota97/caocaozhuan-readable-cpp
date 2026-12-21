@@ -5881,3 +5881,20 @@ python tools/run_startup_credits_splash_differential.py `
 
 Both snapshots match with output SHA-256
 `a4b3a264585409a8d2c23d244aa583276411e0dfe886122d8c9132db77c09b05`.
+
+The transition-page orchestrator `0x00433359` executes at its shipped address
+with seven native snapshots. The runner replaces every page, predicate, common
+finish, follow-up and closing-text edge, seeds both native globals, and compares
+the complete ordered call stream. Coverage includes immediate skip, each page
+prefix, all four pages, nonzero high predicate bytes and both follow-up flags:
+
+```powershell
+python tools/run_campaign_transition_flow_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/campaign_transition_flow_probe.exe `
+  --output verification/campaign-transition-flow.json
+```
+
+All seven snapshots match with output SHA-256
+`e8d13fe5b3c8914d4ffb6700499d3e194243ebdfc23ce1f4f6ead86b2bba0bb9`.
