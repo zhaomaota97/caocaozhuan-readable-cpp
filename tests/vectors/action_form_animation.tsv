@@ -1,0 +1,8 @@
+name	mode	coordinate_x	coordinate_y	selected_class	action_icon	origin	relative	bit_initial
+mode0-low	00	12	34	00	05	0000009A00000123	4731	00
+mode1-shrink	01	07	09	03	11	00000060000000F0	1203	00
+mode2-blend	02	02	0A	01	22	0000000100000002	FF00	00
+invalid-mode	FF	0B	0C	04	33	FFFFFFFFFFFFFFFE	0080	A5
+mode1-high-coordinate	01	34	12	FE	44	A1B2C3D412345678	BEEF	10
+mode2-high-class	02	FE	EF	FF	55	0000000000000000	FFFF	20
+mode0-second	00	55	AA	07	66	0000007000000800	3412	30

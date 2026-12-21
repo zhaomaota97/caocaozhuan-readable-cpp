@@ -1,5 +1,6 @@
 #include <caocao/native/action_commit_sequence.hpp>
 
+#include <caocao/native/action_form_animation.hpp>
 #include <caocao/native/action_image_refresh.hpp>
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_map_refresh.hpp>
@@ -40,12 +41,6 @@ void __fastcall unavailable_align(
 
 void __cdecl unavailable_action(std::uint32_t action_index) noexcept {
   (void)action_index;
-}
-
-void __fastcall unavailable_form(
-    void* receiver, void*, std::uint8_t mode) noexcept {
-  (void)receiver;
-  (void)mode;
 }
 
 std::uint32_t __fastcall default_field_20(
@@ -148,7 +143,7 @@ constexpr ActionCommitDependencies kDefaultDependencies = {
     &unavailable_configure,
     &unavailable_align,
     &default_play_sound,
-    &unavailable_form,
+    &animate_action_form_4419b6,
     &default_refresh_map,
     &default_refresh_action_map,
     &default_action_record_is_clear,
