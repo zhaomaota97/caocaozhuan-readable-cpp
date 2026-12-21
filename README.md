@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eight hundred seventy-one of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,164
+One thousand eight hundred seventy-two of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,163
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -81,6 +81,11 @@ native snapshots. It scans all `0x73` unit records, applies the original
 configuration and state-byte filters, preserves the four draw-group colors and
 their call order, and renders the group-zero inner overlay only when both mask
 bits are present.
+
+The full map initialization path `0x0044A88A` is differential-verified with six
+native snapshots. It preserves the signed width/height division and 32-bit
+multiply, complete bitmap draw, nested reachable-area and viewport calls, saved
+viewport reset, frame lock order and final main-window activation.
 
 The action-detail window procedure `0x00477794` is now differential-verified
 with seventeen native snapshots. It preserves the stdcall `ret 16` boundary,

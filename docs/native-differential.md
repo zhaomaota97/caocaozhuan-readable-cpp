@@ -4085,3 +4085,23 @@ python tools\run_map_reachable_area_differential.py `
 
 All nine snapshots match with output SHA-256
 `861b24cb1b4c6d2e442201f47b604ab0c23740d52ab27ec524fd7a65b8bd71c1`.
+
+The full map-initialization path `0x0044A88A` executes through its shipped
+address with six native snapshots. The runner replaces surface state, frame
+locking, the fixed-container lookup, bitmap drawing, nested reachable-area and
+viewport rendering, and `SetActiveWindow`, while retaining the real signed map
+dimension reads and arithmetic. Coverage includes zero and exact-cell extents,
+truncated fractional cells, multiple nonzero map offsets, signed-negative
+dimensions, high-bit 32-bit multiply wrap, the cleared saved-viewport flag and
+the exact final restore/activation order.
+
+```powershell
+python tools\run_map_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_initialization_probe.exe `
+  --output verification\map-initialization.json
+```
+
+All six snapshots match with output SHA-256
+`4f0f2336220f9dace661e0b63fd8c849c4e989b5b313688968b1522b63400077`.

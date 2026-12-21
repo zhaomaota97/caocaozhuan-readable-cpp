@@ -1174,6 +1174,19 @@ if(BUILD_TESTING)
   target_link_libraries(map_reachable_area_probe PRIVATE caocao_core)
   target_include_directories(map_reachable_area_probe PRIVATE tests/support)
 
+  add_executable(map_initialization_test
+    tests/map_initialization_test.cpp)
+  target_link_libraries(map_initialization_test PRIVATE caocao_core)
+  target_include_directories(map_initialization_test PRIVATE tests)
+  target_compile_definitions(map_initialization_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_initialization COMMAND map_initialization_test)
+
+  add_executable(map_initialization_probe
+    tests/support/map_initialization_probe.cpp)
+  target_link_libraries(map_initialization_probe PRIVATE caocao_core)
+  target_include_directories(map_initialization_probe PRIVATE tests/support)
+
   add_executable(startup_transition_test
     tests/startup_transition_test.cpp)
   target_link_libraries(startup_transition_test PRIVATE caocao_core)

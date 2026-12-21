@@ -40,6 +40,8 @@ using MapCameraBorderEntry = void(__cdecl*)(
     std::int32_t) noexcept;
 using MapCameraSelectSurfaceEntry = void(__cdecl*)(std::int32_t) noexcept;
 using MapCameraSetModeEntry = void(__cdecl*)(std::uint32_t) noexcept;
+using MapCameraContainerEntry = void*(__fastcall*)(void*, void*) noexcept;
+using MapCameraSetActiveWindowEntry = void*(__stdcall*)(void*) noexcept;
 
 struct MapCameraRegionDependencies {
   MapCameraRegionRenderEntry render_region_45218f;
@@ -87,6 +89,19 @@ struct MapCameraReachableAreaDependencies {
   MapCameraDrawRectangleEntry draw_rectangle_47dbc3;
 };
 
+struct MapCameraInitializationDependencies {
+  MapCameraSelectSurfaceEntry select_surface_47cae3;
+  MapCameraSetModeEntry set_surface_mode_47d1ca;
+  MapCameraConfigureEntry configure_surface_47d1f1;
+  MapCameraFrameEntry retain_frame_41e5db;
+  MapCameraContainerEntry lookup_container_40e090;
+  MapCameraDrawBitmapEntry draw_bitmap_47e09b;
+  MapCameraRefreshEntry draw_reachable_44a436;
+  MapCameraRefreshEntry refresh_viewport_44a6db;
+  MapCameraFrameEntry release_frame_41e5f6;
+  MapCameraSetActiveWindowEntry set_active_window;
+};
+
 MapCameraRegionDependencies& map_camera_region_dependencies() noexcept;
 void reset_map_camera_region_dependencies() noexcept;
 MapCameraMoveDependencies& map_camera_move_dependencies() noexcept;
@@ -100,6 +115,9 @@ void reset_map_camera_viewport_dependencies() noexcept;
 MapCameraReachableAreaDependencies&
 map_camera_reachable_area_dependencies() noexcept;
 void reset_map_camera_reachable_area_dependencies() noexcept;
+MapCameraInitializationDependencies&
+map_camera_initialization_dependencies() noexcept;
+void reset_map_camera_initialization_dependencies() noexcept;
 
 // Native function 0x00453B13. Refresh the complete map region from the signed
 // pixel origin stored at object offsets 0x14 and 0x18, truncating each divided
@@ -127,6 +145,14 @@ void __fastcall refresh_map_viewport_44a6db(void* state, void* unused_edx) noexc
 // reachable group uses 0xAC. Group zero units carrying both mask bits two and
 // four receive the inner color-0x2E rectangle before surface zero is restored.
 void __fastcall draw_map_reachable_area_44a436(
+    void* state, void* unused_edx) noexcept;
+
+// Native function 0x0044A88A. Read the signed map width and height, select
+// surface three in mode seven, draw the complete map bitmap from the fixed
+// container, render reachable-area rectangles, clear the saved-viewport flag,
+// refresh the viewport, release the frame, restore surface zero and activate
+// the main game window.
+void __fastcall initialize_map_render_44a88a(
     void* state, void* unused_edx) noexcept;
 
 // Native function 0x004611FA. Capture or restore the four one-pixel edges of a

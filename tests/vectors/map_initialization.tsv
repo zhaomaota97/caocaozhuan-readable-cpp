@@ -1,0 +1,7 @@
+case	state_x	state_y	camera_width	camera_height	canvas	active_window	saved_flag
+zero-size	2	3	0	0	50000000	60000000	1
+exact-one-cell	0	0	30	30	50000000	60000000	0
+truncated-cell-extents	0	0	2f	5f	50000000	60000000	1
+two-by-three-cells	7	9	60	90	50000000	60000000	1
+signed-negative-extents	0	0	ffffffff	ffffffa0	50000000	60000000	1
+high-bit-width-wrap	0	0	80000000	80000000	50000000	60000000	1

@@ -130,6 +130,21 @@ void __fastcall default_move_camera_454b7e(
   move_map_camera_454b7e(object, unused_edx, x, y, mode);
 }
 
+void* __fastcall default_lookup_container_40e090(
+    void* object, void*) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      container_initial_probe_40e090(object)));
+}
+
+void __fastcall default_draw_reachable_44a436(
+    void* state, void* unused_edx) noexcept {
+  draw_map_reachable_area_44a436(state, unused_edx);
+}
+
+void* __stdcall default_set_active_window(void* window) noexcept {
+  return get_set_active_window_entry()(window);
+}
+
 constexpr MapCameraRegionDependencies kDefaultRegionDependencies = {
     &default_render_region_45218f,
     &default_retain_frame,
@@ -177,6 +192,20 @@ constexpr MapCameraReachableAreaDependencies
         &draw_surface_rectangle_47dbc3,
 };
 
+constexpr MapCameraInitializationDependencies
+    kDefaultInitializationDependencies = {
+        &select_surface_draw_base_47cae3,
+        &set_selected_surface_mode_47d1ca,
+        &configure_selected_primary_surface_47d1f1,
+        &default_retain_frame,
+        &default_lookup_container_40e090,
+        &draw_surface_bitmap_47e09b,
+        &default_draw_reachable_44a436,
+        &default_refresh_viewport_44a6db,
+        &default_release_frame,
+        &default_set_active_window,
+};
+
 MapCameraRegionDependencies region_dependencies = kDefaultRegionDependencies;
 MapCameraMoveDependencies move_dependencies = kDefaultMoveDependencies;
 MapCameraSizeDependencies size_dependencies = kDefaultSizeDependencies;
@@ -185,6 +214,8 @@ MapCameraViewportDependencies viewport_dependencies =
     kDefaultViewportDependencies;
 MapCameraReachableAreaDependencies reachable_area_dependencies =
     kDefaultReachableAreaDependencies;
+MapCameraInitializationDependencies initialization_dependencies =
+    kDefaultInitializationDependencies;
 
 }  // namespace
 
@@ -235,6 +266,15 @@ map_camera_reachable_area_dependencies() noexcept {
 
 void reset_map_camera_reachable_area_dependencies() noexcept {
   reachable_area_dependencies = kDefaultReachableAreaDependencies;
+}
+
+MapCameraInitializationDependencies&
+map_camera_initialization_dependencies() noexcept {
+  return initialization_dependencies;
+}
+
+void reset_map_camera_initialization_dependencies() noexcept {
+  initialization_dependencies = kDefaultInitializationDependencies;
 }
 
 void __fastcall refresh_map_region_453b13(
@@ -455,6 +495,38 @@ void __fastcall draw_map_reachable_area_44a436(
 
   hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
   hooks.select_surface_47cae3(0);
+}
+
+void __fastcall initialize_map_render_44a88a(
+    void* state, void* unused_edx) noexcept {
+  std::size_t camera_bytes = 0;
+  auto* const camera = differential_global_object_4b4250(camera_bytes);
+  const auto width = wrapping_multiply(
+      signed_value(field_u32_455f7c(camera)) / 0x30, 6);
+  const auto height = wrapping_multiply(
+      signed_value(field_u32_455fa3(camera)) / 0x30, 6);
+  auto& hooks = map_camera_initialization_dependencies();
+  hooks.select_surface_47cae3(3);
+  hooks.set_surface_mode_47d1ca(7U);
+  hooks.configure_surface_47d1f1(0U, 0x12U, 0U);
+  hooks.retain_frame_41e5db();
+  auto* const bitmap = hooks.lookup_container_40e090(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004AF478U)),
+      nullptr);
+  hooks.draw_bitmap_47e09b(
+      static_cast<std::int32_t>(load_u8(state, 0x508U)),
+      static_cast<std::int32_t>(load_u8(state, 0x509U)),
+      static_cast<std::uint32_t>(width), height,
+      static_cast<const std::uint8_t*>(bitmap));
+  hooks.draw_reachable_44a436(state, unused_edx);
+  store_u32(state, 0x51CU, 0U);
+  hooks.refresh_viewport_44a6db(state, unused_edx);
+  hooks.select_surface_47cae3(3);
+  hooks.release_frame_41e5f6();
+  hooks.select_surface_47cae3(0);
+  hooks.configure_surface_47d1f1(4U, 0x12U, 0U);
+  (void)hooks.set_active_window(reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(game_window_handle_4b6a68())));
 }
 
 void __fastcall move_map_camera_454b7e(
