@@ -151,6 +151,7 @@ add_library(caocao_core
   src/native/render_frame_counter.cpp
   src/native/rich_edit_navigation.cpp
   src/native/runtime_primitives.cpp
+  src/native/runtime_world_reset.cpp
   src/native/unit_status_transfer.cpp
   src/native/scalar_fields.cpp
   src/native/sequence_runtime.cpp
@@ -2505,6 +2506,10 @@ if(BUILD_TESTING)
   add_executable(status_window_setup_probe
     tests/support/status_window_setup_probe.cpp)
   target_link_libraries(status_window_setup_probe PRIVATE caocao_core)
+
+  add_executable(runtime_world_reset_probe
+    tests/support/runtime_world_reset_probe.cpp)
+  target_link_libraries(runtime_world_reset_probe PRIVATE caocao_core)
 
   add_executable(status_map_frames_probe
     tests/support/status_map_frames_probe.cpp)

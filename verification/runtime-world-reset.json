@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "runtime-world-reset",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8e955ac805240af0af0488c88ed21c174a28bbf1e4dabf5f9b8965f2f471e9ef",
+  "vectorCount": 6,
+  "outputSha256": "1564058786267f7c83b951c412ca6584057d1a78ab9ef6c26d7efa7cc8710f82",
+  "functions": [
+    "0x00429FF6"
+  ]
+}

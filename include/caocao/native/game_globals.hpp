@@ -320,6 +320,7 @@ std::uint8_t random_less_than_47fb32(std::uint32_t threshold) noexcept;
 void clear_initialization_globals_4297a8() noexcept;
 std::uint16_t selected_status_object_count_498074() noexcept;
 void set_selected_status_object_count_498074(std::uint16_t count) noexcept;
+void set_status_action_mask_498070(std::uint32_t mask) noexcept;
 void clear_global_4abf9c_43327a() noexcept;
 void clear_global_492e20() noexcept;
 void clear_global_492e08() noexcept;

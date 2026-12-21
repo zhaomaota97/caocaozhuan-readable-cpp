@@ -4342,3 +4342,10 @@ dialog-creation, timing and action-table boundaries and compares the complete
 ordered call trace, return values and all `0x40` receiver bytes. All fourteen
 snapshots match with output SHA-256
 `c88e342f7ba2d993fe9d93415f5f1590f69dfe92503458c294dd99321bd2f2f5`.
+
+The runtime world reset `0x00429FF6` executes through its shipped address with
+six vectors. The runner replaces only `LoadCursorA`, `SetCursor` and the five
+verified native dependencies. It compares the loaded cursor handle, both set
+cursor arguments, all callback ordering, and final values of `0x00498070`,
+`0x0049CEE4` and `0x0049CEE0`. All six snapshots match with output SHA-256
+`1564058786267f7c83b951c412ca6584057d1a78ab9ef6c26d7efa7cc8710f82`.

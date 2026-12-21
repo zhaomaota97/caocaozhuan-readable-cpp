@@ -1,0 +1,7 @@
+case	seed_mask	seed_selected	seed_mode	loaded_cursor	saved_cursor	second_cursor_return
+baseline	00000000	0000	0000	11111111	22222222	33333333
+preserve-ffff	ffffffff	ffff	ffff	00000001	00000002	00000003
+all-ones	ffffffff	1234	5678	ffffffff	fffffffe	fffffffd
+separate-cursors	a5a5a5a5	a1b2	c3d4	01020304	05060708	090a0b0c
+zero-return	80000000	7fff	8000	00000000	00000000	ffffffff
+max-distinct	13579bdf	dead	beef	7f020001	40000010	00400000

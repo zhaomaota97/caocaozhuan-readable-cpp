@@ -868,6 +868,10 @@ void set_selected_status_object_count_498074(std::uint16_t count) noexcept {
   global_498074 = count;
 }
 
+void set_status_action_mask_498070(std::uint32_t mask) noexcept {
+  global_498070 = mask;
+}
+
 void clear_global_4abf9c_43327a() noexcept { global_4abf9c = 0; }
 
 void clear_global_492e20() noexcept {
