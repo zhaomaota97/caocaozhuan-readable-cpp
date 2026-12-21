@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eight hundred thirty-two of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,203
+One thousand eight hundred thirty-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,201
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -99,6 +99,11 @@ The settings-window initializer `0x00478F7B` is differential-verified with four
 native snapshots. It preserves the original first-entry callback setup, all
 five page resources and window procedures, tab text insertion, selected-tab
 synchronization and final action-panel refresh.
+
+The summary dialog procedure `0x00476ADF` and selected-button renderer
+`0x00476B85` are differential-verified with eleven native snapshots. They
+preserve the paint/border dispatch, five stat controls, all status modes and
+the exact render-block and client-rectangle sequence.
 
 The CD-audio state chain `0x004743E1`, `0x00474458` and `0x004745B1` is now
 differential-verified with thirty-one native snapshots. The original executable

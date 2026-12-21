@@ -3644,3 +3644,24 @@ python tools\run_settings_window_initialization_differential.py `
 
 The suite passes all four snapshots with output SHA-256
 `6248fe55604e6c8cddb1af22c891409f8cf90f5696f3cce26a0dcd6d25f6487f`.
+
+The summary dialog procedure `0x00476ADF` and selected-button renderer
+`0x00476B85` execute through their shipped addresses with eleven vectors. The
+runner replaces only the already verified summary refresh, border, unit lookup,
+five action value, five unit field, five unit value, render-block and Win32
+control/rectangle boundaries. It compares the complete ordered trace, selected
+record stride, repeated action value order, unit field/value order, control ID,
+mode-dependent zeroing and swap, block arguments, client rectangle and render
+mode. Coverage includes four dialog messages, all five controls, statuses zero
+through four, an unmatched control and unit index `0xFF`:
+
+```powershell
+python tools\run_settings_summary_window_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\settings_summary_window_probe.exe `
+  --output verification\settings-summary-window.json
+```
+
+The suite passes all eleven snapshots with output SHA-256
+`dcb313ce622be943d725963a463c635de2d88037d9b170321f3dad5d004bc603`.

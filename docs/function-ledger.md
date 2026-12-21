@@ -2224,3 +2224,29 @@ nonzero preserved flag bits, first-entry and warm paths, `-1` and normal
 selected pages, all five strings, and the complete ordered dependency trace.
 Output SHA-256 is
 `6248fe55604e6c8cddb1af22c891409f8cf90f5696f3cce26a0dcd6d25f6487f`.
+
+## `settings_summary_window_476adf`
+
+Native addresses: `0x00476ADF`, `0x00476B85`
+
+The summary dialog procedure and its selected-button renderer are
+differential-verified together with eleven native snapshots. The procedure
+preserves its stdcall `ret 16` boundary and exact message dispatch: `WM_PAINT`
+refreshes the action record selected through the `0x4B7504` index and
+`0x4B6CF0` table, `WM_CTLCOLOR` calls the verified default border with mode one,
+`WM_CTLCOLORSTATIC` calls the verified styled border and then the button
+renderer, and all paths return zero.
+
+The renderer resolves the identity-selected unit and reads the native action
+value order `0x00407126`, `0x00407188`, `0x00407157`, `0x004071B9`,
+`0x004071EA`, followed by unit fields `0x0041DF90`, `0x0041DFD0`,
+`0x0041DFB0`, `0x0041DFF0`, `0x0041E010` and unit values `0x0043F4FE`,
+`0x0043F5E3`, `0x0043F595`, `0x0043F631`, `0x0043F67F`. It matches controls
+`0x566` through `0x56A`, chooses render mode eight for status at least four,
+mode six with a zero unit value for status three, and mode seven with the exact
+action/unit value swap below three. It then initializes the `0x26` render block,
+queries the client rectangle, configures the selected pair with limit 400 and
+renders null text. Coverage includes all four dispatch outcomes, all five
+controls, every status branch, an unmatched control and a missing unit. Output
+SHA-256 is
+`dcb313ce622be943d725963a463c635de2d88037d9b170321f3dad5d004bc603`.

@@ -83,6 +83,7 @@ add_library(caocao_core
   src/native/action_window_procedures.cpp
   src/native/settings_tab_switch.cpp
   src/native/settings_window_initialization.cpp
+  src/native/settings_summary_window.cpp
   src/native/action_equipment_panel.cpp
   src/native/complete_action_layout.cpp
   src/native/action_terrain_panel.cpp
@@ -1869,6 +1870,17 @@ if(BUILD_TESTING)
   add_executable(settings_window_initialization_probe
     tests/support/settings_window_initialization_probe.cpp)
   target_link_libraries(settings_window_initialization_probe PRIVATE caocao_core)
+
+  add_executable(settings_summary_window_test
+    tests/settings_summary_window_test.cpp)
+  target_link_libraries(settings_summary_window_test PRIVATE caocao_core)
+  target_compile_definitions(settings_summary_window_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME settings_summary_window COMMAND settings_summary_window_test)
+
+  add_executable(settings_summary_window_probe
+    tests/support/settings_summary_window_probe.cpp)
+  target_link_libraries(settings_summary_window_probe PRIVATE caocao_core)
 
   add_executable(action_unit_panel_test
     tests/action_unit_panel_test.cpp)
