@@ -4764,3 +4764,20 @@ python tools\run_battle_phase_process_differential.py `
 
 All five snapshots match with output SHA-256
 `7b5f824f6c3b8c45c45c038f8702e598c3a004a4625f48d6496c1b0e25126c7e`.
+
+The cursor initialization function `0x00425FE0` is verified with six native
+snapshots. The runner replaces its `ClientToScreen`, `SetCursorPos` and
+`SetCursor` import slots and seeds both the game-window global and fixed cursor
+table. It compares the complete event order, screen-point mutation, final
+0x20-byte receiver and return value across success, failure, signed, high-bit,
+null-cursor and boundary cases:
+
+```powershell
+python tools\run_cursor_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\cursor_initialization_probe.exe `
+  --output verification\cursor-initialization.json
+```
+
+All six snapshots match with output SHA-256
+`82a072655447e5bfd7e2b7fed974bfcef398b503f6700f79ade632a6ffa7c159`.

@@ -43,6 +43,7 @@ add_library(caocao_core
   src/native/save_prompt_sequence.cpp
   src/native/save_dialog.cpp
   src/native/battle_phase_process.cpp
+  src/native/cursor_initialization.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
   src/native/image_context_wrappers.cpp
@@ -1795,6 +1796,17 @@ if(BUILD_TESTING)
   add_executable(battle_phase_process_probe
     tests/support/battle_phase_process_probe.cpp)
   target_link_libraries(battle_phase_process_probe PRIVATE caocao_core)
+
+  add_executable(cursor_initialization_test
+    tests/cursor_initialization_test.cpp)
+  target_link_libraries(cursor_initialization_test PRIVATE caocao_core)
+  target_compile_definitions(cursor_initialization_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME cursor_initialization COMMAND cursor_initialization_test)
+
+  add_executable(cursor_initialization_probe
+    tests/support/cursor_initialization_probe.cpp)
+  target_link_libraries(cursor_initialization_probe PRIVATE caocao_core)
 
   add_executable(micro_wrappers_test
     tests/micro_wrappers_test.cpp)
