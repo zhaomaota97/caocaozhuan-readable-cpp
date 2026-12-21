@@ -269,7 +269,7 @@ inline void __cdecl pump_message() noexcept {
   context().trace += "pump;";
 }
 
-inline std::uint32_t __fastcall map_state(void*, void*) noexcept {
+inline std::int32_t __fastcall map_state(void*, void*) noexcept {
   const auto value = next_or_last(
       context().active->map_states, context().map_state_index);
   context().trace += "map-state:" + std::to_string(value) + ';';

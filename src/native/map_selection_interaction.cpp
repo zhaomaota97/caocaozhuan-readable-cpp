@@ -9,6 +9,7 @@
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_cursor_position.hpp>
+#include <caocao/native/map_interaction_state.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/simple_dialog_forwarders.hpp>
 #include <caocao/native/startup_heap.hpp>
@@ -73,12 +74,9 @@ void __cdecl default_pump_message() noexcept {
   pump_window_message_47eac4();
 }
 
-// 0x00454709 remains a separate native behavior. Its verified implementation
-// will replace this unavailable edge-scroll dependency without changing this
-// caller's control flow.
-std::uint32_t __fastcall unavailable_map_interaction_state(
-    void*, void*) noexcept {
-  return 0U;
+std::int32_t __fastcall default_map_interaction_state(
+    void* object, void* unused_edx) noexcept {
+  return update_map_interaction_state_454709(object, unused_edx);
 }
 
 std::uint32_t __fastcall default_timing_ready(
@@ -152,7 +150,7 @@ constexpr MapSelectionInteractionDependencies kDefaultDependencies = {
     &default_occupant,
     &default_interaction_code,
     &default_pump_message,
-    &unavailable_map_interaction_state,
+    &default_map_interaction_state,
     &default_timing_ready,
     &default_increment_record,
     &default_refresh_map_region,
@@ -198,6 +196,10 @@ const std::uint8_t* map_selection_coordinate_4b4244() noexcept {
 
 std::uint8_t map_selection_edge_state_4b4234() noexcept {
   return edge_state;
+}
+
+void set_map_selection_edge_state_4b4234(std::uint8_t value) noexcept {
+  edge_state = value;
 }
 
 std::uint8_t map_selection_unit_index_4b5dd8() noexcept {

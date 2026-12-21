@@ -22,7 +22,7 @@ using MapSelectionOccupantEntry = std::uint8_t(__cdecl*)(
     const std::uint8_t* coordinate) noexcept;
 using MapSelectionQueryEntry = std::uint32_t(__cdecl*)() noexcept;
 using MapSelectionNoArgEntry = void(__cdecl*)() noexcept;
-using MapSelectionMapStateEntry = std::uint32_t(__fastcall*)(
+using MapSelectionMapStateEntry = std::int32_t(__fastcall*)(
     void* object, void* unused_edx) noexcept;
 using MapSelectionTimingEntry = std::uint32_t(__fastcall*)(
     const void* timing, void* unused_edx) noexcept;
@@ -95,5 +95,6 @@ void set_map_selection_state_4541a9(
     std::uint8_t initialization_flags, std::uint8_t coordinate_x,
     std::uint8_t coordinate_y, std::uint8_t edge_state,
     std::uint8_t unit_index) noexcept;
+void set_map_selection_edge_state_4b4234(std::uint8_t value) noexcept;
 
 }  // namespace caocao::native

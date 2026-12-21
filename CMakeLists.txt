@@ -29,6 +29,7 @@ add_library(caocao_core
   src/native/dialog_display.cpp
   src/native/map_camera_alignment.cpp
   src/native/map_cursor_position.cpp
+  src/native/map_interaction_state.cpp
   src/native/map_selection_interaction.cpp
   src/native/map_camera_origin_motion.cpp
   src/native/map_unit_camera_focus.cpp
@@ -2313,6 +2314,17 @@ if(BUILD_TESTING)
   add_executable(map_cursor_position_probe
     tests/support/map_cursor_position_probe.cpp)
   target_link_libraries(map_cursor_position_probe PRIVATE caocao_core)
+
+  add_executable(map_interaction_state_test
+    tests/map_interaction_state_test.cpp)
+  target_link_libraries(map_interaction_state_test PRIVATE caocao_core)
+  target_compile_definitions(map_interaction_state_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_interaction_state COMMAND map_interaction_state_test)
+
+  add_executable(map_interaction_state_probe
+    tests/support/map_interaction_state_probe.cpp)
+  target_link_libraries(map_interaction_state_probe PRIVATE caocao_core)
 
   add_executable(map_selection_interaction_test
     tests/map_selection_interaction_test.cpp)
