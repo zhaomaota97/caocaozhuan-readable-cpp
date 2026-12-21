@@ -1,6 +1,7 @@
 #include <caocao/native/action_form_animation.hpp>
 
 #include <caocao/native/action_map_refresh.hpp>
+#include <caocao/native/action_form_tile.hpp>
 #include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -27,8 +28,6 @@ namespace {
 
 constexpr std::uintptr_t kAnimationContainer = 0x004AE4C8U;
 constexpr std::uintptr_t kSpriteContainer = 0x004AAB80U;
-constexpr std::uintptr_t kTileContainer = 0x004AE4A8U;
-constexpr std::uintptr_t kCamera = 0x004B4250U;
 constexpr std::uintptr_t kSoundState = 0x004B69B0U;
 constexpr std::uintptr_t kTimingState = 0x004B1B18U;
 constexpr const char* kUnitSpecialResource = "UNIT_SPC.E5";
@@ -104,25 +103,7 @@ void __fastcall default_play_sound(
 }
 
 void __cdecl default_draw_tile(std::int32_t x, std::int32_t y) noexcept {
-  const auto* const camera = reinterpret_cast<const void*>(kCamera);
-  const auto camera_x = static_cast<std::int32_t>(field_u32_451a93(camera));
-  const auto camera_y = static_cast<std::int32_t>(field_u32_451aa4(camera));
-  const auto dimensions = global_state_snapshot();
-  const auto cell_x = static_cast<std::uint32_t>(
-      static_cast<std::int64_t>(x) + camera_x / 0x30);
-  const auto cell_y = static_cast<std::uint32_t>(
-      static_cast<std::int64_t>(y) + camera_y / 0x30);
-  const auto index = cell_x +
-      cell_y * static_cast<std::uint32_t>(dimensions.value_4b422c);
-  const auto pixels = reinterpret_cast<const std::uint8_t*>(
-      static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
-          reinterpret_cast<void*>(kTileContainer),
-          index * 0x900U, 0U, 4U)));
-
-  retain_render_frame_41e5db();
-  draw_map_offset_bitmap_451913(
-      x * 0x30, y * 0x30 + 0x38, 0x30U, 0x30, pixels, 0U);
-  release_render_frame_41e5f6();
+  draw_action_form_tile_4036f9(x, y);
 }
 
 void __cdecl default_render_image(

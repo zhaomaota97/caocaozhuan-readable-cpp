@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-form-tile",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8b10aab3240427f809e259bc245a49891e6b68602667cd435cbc6634179ffc84",
+  "vectorCount": 11,
+  "outputSha256": "5994cdfa1446c15c23017f39b7645d6da28aa738c54eb99054b68bd6ee5a76b9",
+  "functions": [
+    "0x004036F9"
+  ]
+}

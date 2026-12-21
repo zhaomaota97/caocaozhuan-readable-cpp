@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand sixty-four of 2,968 behaviour-bearing native functions have passed
+Two thousand sixty-five of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 904 untranslated functions; no function is marked draft or blocked. The
+is 903 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -85,6 +85,13 @@ portrait geometry, portrait backing-store restoration, three-line unit and
 four-line narrator pagination, and the complete ordered paint, delay and hover
 sequence. Output SHA-256 is
 `96ad64a9f6ae506835b95e48b1d7ed31ed3661939b087b88ba5a9fe8cea0a371`.
+
+The action-form tile renderer `0x004036F9` is differential-verified with eleven
+native snapshots. It covers signed camera origins and tile coordinates,
+truncating division toward zero, 32-bit wrapping index and screen arithmetic,
+map-width bytes zero and `0xFF`, the exact render-frame retain/lookup/draw/release
+order, and the native upper screen inset. Output SHA-256 is
+`5994cdfa1446c15c23017f39b7645d6da28aa738c54eb99054b68bd6ee5a76b9`.
 
 The action commit sequence `0x00441744` is differential-verified with twelve
 native snapshots. It preserves the distinct selected-action sound/alignment path
