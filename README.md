@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eighty-seven of 2,968 behaviour-bearing native functions have passed
+Two thousand eighty-eight of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 881 untranslated functions; no function is marked draft or blocked. The
+is 880 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -94,6 +94,14 @@ identity-group rules and their distinct prompts, final outline/camera/map
 cleanup, cancellation sound and wait, and the cursor/object reset. Output
 SHA-256 is
 `ffe704822954763a595258dc8f53309d815accd9f43cb6eb3116ab8dd6c4e015`.
+
+The configured-unit holder validation `0x004560F0` is differential-verified
+with seven native snapshots. It reads the identity at holder `+4`, resolves the
+first active unit record with that identity, requires configuration kind `2`
+and an unsigned nonzero value at `+0x10`, and returns the identity or
+`0x0000FFFF`. The vectors cover missing, inactive, wrong-kind, zero-value,
+last-record and high-bit-value cases. Output SHA-256 is
+`cffd9e11086ac56cd318b46beba7bb1334b7dfc498118b9354b2e9b896b8c50f`.
 
 The map interaction state `0x00454709` is differential-verified with seventeen
 native snapshots. It covers auxiliary-window and reserved-top cursor overrides,

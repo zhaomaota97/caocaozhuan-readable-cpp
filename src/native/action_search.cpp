@@ -181,6 +181,21 @@ std::uint32_t __fastcall validate_configured_unit_identity_45602b(
   return identity;
 }
 
+std::uint32_t __fastcall validate_configured_unit_holder_4560f0(
+    const void* identity_holder, void*) noexcept {
+  const auto identity = load_u32(
+      static_cast<const std::uint8_t*>(identity_holder) + 4U);
+  auto* const record = find_configured_unit_by_identity_456079(identity);
+  if (record == reinterpret_cast<std::uint8_t*>(
+                    static_cast<std::uintptr_t>(~0U))) {
+    return 0xFFFFU;
+  }
+  if (configuration_byte_0c(record) != 2U || field_u32_472c90(record) == 0U) {
+    return 0xFFFFU;
+  }
+  return identity;
+}
+
 std::uint8_t action_reachability_45b2a8(
     std::uint8_t source_unit, std::uint8_t candidate_unit) noexcept {
   auto& hooks = action_search_dependencies();

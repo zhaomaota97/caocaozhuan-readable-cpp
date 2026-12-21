@@ -5696,3 +5696,23 @@ python tools\run_unit_action_selection_differential.py `
 
 All twelve snapshots match with output SHA-256
 `ffe704822954763a595258dc8f53309d815accd9f43cb6eb3116ab8dd6c4e015`.
+
+The configured-unit holder validation `0x004560F0` is verified with seven
+native snapshots. The runner seeds the fixed unit-record table and compares the
+holder `+4` identity read, active-record search, configuration kind, unsigned
+nonzero `+0x10` gate, missing and inactive records, last-record lookup, and the
+high-bit value branch that distinguishes the native unsigned `jbe` from a
+signed comparison. Audio imports are muted before execution in the suspended
+process:
+
+```powershell
+python tools\run_trivial_calls_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --cxx-probe build-win32\Release\trivial_calls_probe.exe `
+  --vectors tests\vectors\configured_unit_holder_4560f0.tsv `
+  --suite configured-unit-holder-4560f0 `
+  --output verification\configured-unit-holder-4560f0.json
+```
+
+All seven snapshots match with output SHA-256
+`cffd9e11086ac56cd318b46beba7bb1334b7dfc498118b9354b2e9b896b8c50f`.

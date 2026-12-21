@@ -61,6 +61,12 @@ std::uint8_t* __cdecl find_configured_unit_by_identity_456079(
 std::uint32_t __fastcall validate_configured_unit_identity_45602b(
     const void* identity_holder, void*) noexcept;
 
+// Native function 0x004560F0. Resolve the identity dword at holder +4,
+// require the matching configured record to have kind 2 and an unsigned
+// nonzero value at +0x10, and return that identity or 0x0000FFFF.
+std::uint32_t __fastcall validate_configured_unit_holder_4560f0(
+    const void* identity_holder, void*) noexcept;
+
 // Native function 0x0045B2A8. Rebuild the candidate list from one unit's
 // action range and report whether the second unit is present in that list.
 std::uint8_t action_reachability_45b2a8(

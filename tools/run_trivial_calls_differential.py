@@ -283,6 +283,7 @@ CALL_SPECS = {
     0x0044FA7E: (False, 1, 0, U64),
     0x0044FA1F: (False, 2, 8, PTR_ARGUMENT0),
     0x0045602B: (True, 0, 0, U32),
+    0x004560F0: (True, 0, 0, U32),
     0x00453840: (False, 2, 0, V),
     0x004072BD: (True, 0, 0, U8),
     0x00407907: (True, 1, 4, U32),
@@ -2092,8 +2093,9 @@ function snapshot(vector, invokeFunction = true) {
     camera.add(8).writeU32(
         vector.address === 0x44FA7E ? vector.argument2 : vector.argument3);
   }
-  if (vector.address === 0x45602B) {
-    object.writeU32(0x735);
+  if (vector.address === 0x45602B || vector.address === 0x4560F0) {
+    if (vector.address === 0x45602B)
+      object.writeU32(0x735);
     const records = moduleBase.add(0x4B2C50 - 0x400000);
     for (let index = 0; index < 0x73 * 0x24; index++) {
       records.add(index).writeU8(0);
@@ -2116,6 +2118,8 @@ function snapshot(vector, invokeFunction = true) {
       setRecord(2, 0x735, 2, 0x66);
     } else if (vector.argument0 === 6) {
       setRecord(0x72, 0x735, 2, 0x77);
+    } else if (vector.argument0 === 7) {
+      setRecord(0, 0x735, 2, 0x80000000);
     }
   }
   if (vector.address === 0x407907) {

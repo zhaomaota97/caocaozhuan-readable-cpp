@@ -848,6 +848,8 @@ void seed_configured_unit_validation_45602b(std::uint32_t scenario) {
     set_record(2, 0x735U, 2U, 0x66U);
   } else if (scenario == 6U) {
     set_record(0x72U, 0x735U, 2U, 0x77U);
+  } else if (scenario == 7U) {
+    set_record(0, 0x735U, 2U, 0x80000000U);
   } else if (scenario == 2U) {
     set_record(0, 0x735U, 1U, 0x44U);
   }
@@ -2656,6 +2658,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       seed_configured_unit_validation_45602b(vector.argument0);
       return {address, kU32,
               validate_configured_unit_identity_45602b(self, nullptr)};
+    case 0x004560F0:
+      seed_configured_unit_validation_45602b(vector.argument0);
+      return {address, kU32,
+              validate_configured_unit_holder_4560f0(self, nullptr)};
     case 0x00453840: {
       grid_test_width = static_cast<std::uint8_t>(vector.argument2);
       grid_test_height = static_cast<std::uint8_t>(vector.argument2 >> 8U);

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "configured-unit-holder-4560f0",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "d5683f0ed93409c5e57d0e35ea0d8f9b3f126b8b5aac7ab4cb621648081bbac0",
+  "vectorCount": 7,
+  "outputSha256": "cffd9e11086ac56cd318b46beba7bb1334b7dfc498118b9354b2e9b896b8c50f",
+  "functions": [
+    "0x004560F0"
+  ]
+}
