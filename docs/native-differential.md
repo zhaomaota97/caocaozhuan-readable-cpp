@@ -4813,3 +4813,21 @@ python tools\run_dialog_message_forwarders_differential.py `
 
 All ten snapshots match with output SHA-256
 `71c93c3e06fe345d6f0f707c230c827d89fc1615db1da29bb2a7486f8872e246`.
+
+The dialog window activation pair `0x0046E70C` and `0x0046E9F9` is verified with
+eight native snapshots. The runner replaces `IsWindowEnabled`, `EnableWindow` and
+`IsWindow`, intercepts tracker attachment `0x0046280A` and lookup `0x0046D1D5`,
+and installs a callback in virtual slot `+0x24`. It compares the exact event
+order, receiver `+0x14`, pointer normalization, high-bit values and strict
+one-or-zero result mapping:
+
+```powershell
+python tools\run_dialog_window_activation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\dialog_window_activation_probe.exe `
+  --output reference\manifests\dialog-window-activation-differential.json
+```
+
+All eight snapshots match with output SHA-256
+`0c094126935690ad47af785dfbf419932f5d4ae465d7cf99884323ecb6255f81`.

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "dialog-window-activation",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4891d0ff95e170a183d1dbfd7caa164a49d53485f6b654868bca54da3414df3a",
+  "vectorCount": 8,
+  "outputSha256": "0c094126935690ad47af785dfbf419932f5d4ae465d7cf99884323ecb6255f81",
+  "functions": [
+    "0x0046E70C",
+    "0x0046E9F9"
+  ]
+}

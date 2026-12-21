@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and eighty-five of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,050
+One thousand nine hundred and eighty-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,048
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -2071,3 +2071,11 @@ differential-verified with ten native snapshots. The suite checks the single
 virtual dispatch, `WM_COMMAND` end-dialog ordering, full message forwarding
 and retained return values. Output SHA-256 is
 `71c93c3e06fe345d6f0f707c230c827d89fc1615db1da29bb2a7486f8872e246`.
+
+The dialog window activation pair `0x0046E70C` and `0x0046E9F9` is
+differential-verified with eight native snapshots. The suite checks conditional
+`EnableWindow` and receiver `+0x14` publication, unconditional tracker
+attachment, missing-window and missing-tracker exits, virtual slot `+0x24`
+dispatch, high-bit pointer values and the strict result comparison against one.
+Output SHA-256 is
+`0c094126935690ad47af785dfbf419932f5d4ae465d7cf99884323ecb6255f81`.
