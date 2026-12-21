@@ -5551,3 +5551,24 @@ python tools\run_map_outline_differential.py `
 
 All thirty-six snapshots match with output SHA-256
 `517a208df0f275a6a26440ca72449250f7b0d83b0732479a691c1df7fae323db`.
+
+The map-marker entry functions `0x004539DC` and `0x00453A40` are verified with
+twelve native snapshots. The runner executes both shipped thiscall receivers,
+checks the packed X/Y stack argument instead of treating it as a pointer,
+asserts the exact `0x640`-byte zero fill and map-container identity, supplies
+the unit coordinate record through `0x00403360`, and observes the final
+row-major cell write through `0x0047FA40`. Coverage includes selectors above
+and below the `0xFF` cutoff, include-center zero and one, high-byte truncation,
+zero-based unit indices, low-byte unit truncation, edge and out-of-bounds
+coordinates, and the disabled-unit `0xFF` path:
+
+```powershell
+python tools\run_map_marker_entries_differential.py `
+  --exe D:\Game\三国志曹操传\三国志曹操传\Ekd5.exe `
+  --working-directory D:\Game\三国志曹操传\三国志曹操传 `
+  --cxx-probe build-win32\Release\map_marker_entries_probe.exe `
+  --output verification\map-marker-entries.json
+```
+
+All twelve snapshots match with output SHA-256
+`93b405fdf13f7e888556b8cda70f857999e59002fea4fcaeb312cec776d23007`.

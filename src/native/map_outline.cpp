@@ -1,12 +1,33 @@
 #include <caocao/native/map_outline.hpp>
 
+#include <caocao/native/action_candidates.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/grid_tables.hpp>
 #include <caocao/native/map_marker_patterns.hpp>
 
+#include <array>
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
+
+constexpr std::uintptr_t kMapContainer = 0x004AF4A8U;
+
+void default_clear_marker_buffer() noexcept {
+  auto* const buffer = reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(container_initial_probe_40e090(
+          reinterpret_cast<void*>(kMapContainer))));
+  fill_u32_47fd13(buffer, 0x640U, 0U);
+}
+
+constexpr MapMarkerEntryDependencies kDefaultMarkerEntryDependencies = {
+    &default_clear_marker_buffer,
+    &mark_map_outline_452898,
+};
+
+MapMarkerEntryDependencies marker_entry_dependencies =
+    kDefaultMarkerEntryDependencies;
 
 void mark(const MapOutlineState& state, int dx, int dy) noexcept {
   mark_map_cell_453840(
@@ -66,6 +87,14 @@ void mark_case_4(const MapOutlineState& state) noexcept {
 }
 
 }  // namespace
+
+MapMarkerEntryDependencies& map_marker_entry_dependencies() noexcept {
+  return marker_entry_dependencies;
+}
+
+void reset_map_marker_entry_dependencies() noexcept {
+  marker_entry_dependencies = kDefaultMarkerEntryDependencies;
+}
 
 void __fastcall mark_map_outline_452898(
     const MapOutlineState* state, void* unused_edx,
@@ -163,6 +192,38 @@ void __fastcall mark_map_outline_452898(
     default:
       break;
   }
+}
+
+void __fastcall set_map_outline_4539dc(
+    MapOutlineState* state, void* unused_edx, std::uint32_t packed_position,
+    std::uint32_t pattern, std::uint32_t include_center) noexcept {
+  state->pattern = static_cast<std::uint8_t>(pattern);
+  state->x = static_cast<std::uint8_t>(packed_position);
+  state->y = static_cast<std::uint8_t>(packed_position >> 8U);
+  auto& hooks = map_marker_entry_dependencies();
+  hooks.clear_marker_buffer();
+  if (state->pattern != 0xFFU) {
+    hooks.apply_outline_452898(state, unused_edx, include_center);
+  }
+}
+
+void __fastcall mark_unit_outline_453a40(
+    MapOutlineState* state, void* unused_edx, std::uint32_t unit) noexcept {
+  (void)unused_edx;
+  auto& marker_hooks = map_marker_entry_dependencies();
+  marker_hooks.clear_marker_buffer();
+  const auto unit_index = unit & 0xFFU;
+  if (unit_index == 0xFFU) {
+    state->pattern = 0xFFU;
+    return;
+  }
+
+  state->pattern = 0U;
+  std::array<std::uint8_t, 2> coordinates{};
+  (void)copy_record_prefix(
+      coordinates.data(),
+      action_candidate_dependencies().unit_coordinates(unit_index));
+  mark_map_cell_453840(coordinates[0], coordinates[1]);
 }
 
 }  // namespace caocao::native

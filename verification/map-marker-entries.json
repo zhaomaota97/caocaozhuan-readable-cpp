@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-marker-entries",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "b7a68b3d8623b29e44b619350688f9b0bf84eb3369834c612036b8f2e28690f9",
+  "vectorCount": 12,
+  "outputSha256": "93b405fdf13f7e888556b8cda70f857999e59002fea4fcaeb312cec776d23007",
+  "functions": [
+    "0x004539DC",
+    "0x00453A40"
+  ]
+}

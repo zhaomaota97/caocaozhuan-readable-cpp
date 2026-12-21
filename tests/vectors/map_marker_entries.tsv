@@ -1,0 +1,13 @@
+name	function	pattern	include_center	unit	x	y	width	height
+set-pattern00	004539DC	00	00	00	03	04	08	08
+set-pattern01	004539DC	01	01	00	03	04	08	08
+set-pattern01-no-center	004539DC	02	00	00	03	04	08	08
+set-pattern-high	004539DC	10	01	00	FE	FD	FF	FF
+set-pattern-ff	004539DC	FF	01	00	03	04	08	08
+set-pattern-low-ff	004539DC	1FF	01	00	03	04	08	08
+unit-valid	00453A40	00	00	00	02	03	08	08
+unit-edge	00453A40	00	00	01	07	07	08	08
+unit-x-outside	00453A40	00	00	02	08	03	08	08
+unit-y-outside	00453A40	00	00	03	02	08	08	08
+unit-low-byte	00453A40	00	00	100	05	06	08	08
+unit-ff	00453A40	00	00	FF	02	03	08	08

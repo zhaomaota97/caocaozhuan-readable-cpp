@@ -26223,8 +26223,8 @@
         "bytes": 100,
         "calleeCount": 4,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_outline.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_004539dc"
       },
       {
@@ -26232,8 +26232,8 @@
         "bytes": 211,
         "calleeCount": 6,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_outline.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00453a40"
       },
       {
