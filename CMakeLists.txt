@@ -29,6 +29,7 @@ add_library(caocao_core
   src/native/action_tile_bonus.cpp
   src/native/action_record_variant.cpp
   src/native/action_availability.cpp
+  src/native/action_upgrade_requirement.cpp
   src/native/action_target_availability.cpp
   src/native/action_neighbor_occupancy.cpp
   src/native/action_neighbor_decision.cpp
@@ -2935,6 +2936,18 @@ if(BUILD_TESTING)
   add_executable(action_display_delta_probe
     tests/support/action_display_delta_probe.cpp)
   target_link_libraries(action_display_delta_probe PRIVATE caocao_core)
+
+  add_executable(action_upgrade_requirement_test
+    tests/action_upgrade_requirement_test.cpp)
+  target_link_libraries(action_upgrade_requirement_test PRIVATE caocao_core)
+  target_compile_definitions(action_upgrade_requirement_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_upgrade_requirement
+    COMMAND action_upgrade_requirement_test)
+
+  add_executable(action_upgrade_requirement_probe
+    tests/support/action_upgrade_requirement_probe.cpp)
+  target_link_libraries(action_upgrade_requirement_probe PRIVATE caocao_core)
 
   add_executable(action_panel_refresh_test tests/action_panel_refresh_test.cpp)
   target_link_libraries(action_panel_refresh_test PRIVATE caocao_core)

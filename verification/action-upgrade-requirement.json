@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-upgrade-requirement",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "716f0297364d675acccc6f386dfe7d5b66e272ad03aa1d093a5cb89465eb328e",
+  "vectorFileSha256": "5c3555e9dd040b2999b769e2dfdeac342297819e2f65d21d9149a4cc9d7a6b9f",
+  "vectorCount": 24,
+  "outputSha256": "4d2f8407c8dca7a52c51c0cce306be567b170e0198a69b542422089a7e8e5488",
+  "functions": [
+    "0x0041C4E9"
+  ]
+}
