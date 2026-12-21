@@ -1,0 +1,12 @@
+case	mode	levels	rows	columns	tile_pattern	create_pattern
+inactive-single	00	01	01	01	00	00
+active-create-and-place	01	01	01	01	00	00
+active-low-byte-ff	01	01	01	01	05	00
+sentinel-first	01	01	01	01	00	01
+sentinel-second	01	01	01	03	00	02
+all-candidate-codes	00	01	01	08	03	00
+mixed-classifications	01	02	02	04	02	00
+no-iterations	00	00	00	00	00	00
+last-marker-only	00	01	01	01	01	00
+invalid-values	00	01	01	04	04	00
+zero-row-and-column	00	01	00	00	00	00

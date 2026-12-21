@@ -4370,3 +4370,22 @@ python tools\run_status_world_transition_differential.py `
 
 All nine snapshots match with output SHA-256
 `7eb9eeb829065a584ac2f3fcfdd25b75c77297162ffbc889f863e86f88602cb1`.
+
+The status battle-layout switch `0x0042739B` executes through its shipped
+address with eleven vectors. The runner replaces the fixed table clear, map
+container reads, tile lookup, record creation/initialization, coordinate
+transform and all selector stores, then compares the complete ordered callback
+trace and all `0x70` selector bytes. Cases cover empty dimensions, inactive and
+active cells, `0xFF` low bytes, early sentinel termination, every `F100` to
+`F800` slot, mixed slots, the independent `F900` path and invalid tile values:
+
+```powershell
+python tools\run_status_battle_layout_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\status_battle_layout_probe.exe `
+  --output verification\status-battle-layout.json
+```
+
+All eleven snapshots match with output SHA-256
+`1da97a202c9ea0e37e638bb2424560f462c5c81d5f2301a0eda0e17c9331887f`.

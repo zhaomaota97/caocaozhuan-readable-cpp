@@ -18,6 +18,7 @@ void destroy_default_selector_426806() noexcept;
 void initialize_default_selector_and_register_exit_4267d6() noexcept;
 
 SelectorLifecycleSnapshot selector_lifecycle_snapshot() noexcept;
+std::uint8_t* selector_entries_49cef8() noexcept;
 void seed_differential_selector_lifecycle_state(
     std::uint32_t variant) noexcept;
 

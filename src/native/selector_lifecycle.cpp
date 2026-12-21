@@ -64,6 +64,10 @@ SelectorLifecycleSnapshot selector_lifecycle_snapshot() noexcept {
   return {entries_49cef8, object_4a1100};
 }
 
+std::uint8_t* selector_entries_49cef8() noexcept {
+  return entries_49cef8.data();
+}
+
 void seed_differential_selector_lifecycle_state(
     std::uint32_t variant) noexcept {
   for (std::size_t index = 0; index < entries_49cef8.size(); ++index) {

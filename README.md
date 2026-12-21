@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and one of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,134
+One thousand nine hundred and two of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,133
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -93,6 +93,12 @@ The status-world transition `0x0042A054` is differential-verified with nine
 vectors. It preserves the sentinel clear, all 128 unit-status unpack operations,
 the native high-nibble and marker filters, ordered rebuilt-record callbacks,
 scene-mode clearing, palette/map restoration and the inactive-mode reset path.
+
+The status battle-layout switch `0x0042739B` is differential-verified with
+eleven vectors. It preserves the eight-entry selector table clear, layer/row/
+column scan order, mode-one unit creation and initialization, the `F100` to
+`F800` slot classification, coordinate transformation, fixed `0x50` by `0x48`
+dimensions, immediate sentinel termination and the independent `F900` path.
 
 The map reachable-area renderer `0x0044A436` is differential-verified with nine
 native snapshots. It scans all `0x73` unit records, applies the original

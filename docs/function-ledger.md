@@ -2557,6 +2557,27 @@ or all-`0xFF` seeds. They compare the complete ordered call trace, sentinel,
 records, container, text buffers and final mode. Output SHA-256 is
 `7eb9eeb829065a584ac2f3fcfdd25b75c77297162ffbc889f863e86f88602cb1`.
 
+## `switch_status_mode_42739b`
+
+Native address: `0x0042739B`
+
+The status battle-layout switch first clears the fixed `0x70`-byte table at
+`0x0049CEF8`, then walks the native map in layer, row and column order. In mode
+one, every non-`0xFF` low tile byte creates and initializes a `0x3000` unit
+record; reaching record `0x80` terminates immediately. High bytes `0x100` to
+`0x800` map to the first eight 14-byte selector slots, which receive marker
+`0x8000`, native map coordinates, transformed draw position and the fixed
+`0x50` by `0x48` dimensions. The independent `0x900` branch only records the
+last candidate and continues scanning. The table is scanned again at exit for
+the first four marker bits as in the original routine.
+
+Eleven native vectors cover no layer iteration, zero row/column bounds,
+inactive and active cells, `0xFF` low bytes, early sentinel termination,
+individual and mixed classifications, the `0xF900` path and invalid tile
+values. They compare the ordered callback trace, all `0x70` selector bytes and
+complete return state. Output SHA-256 is
+`1da97a202c9ea0e37e638bb2424560f462c5c81d5f2301a0eda0e17c9331887f`.
+
 | `0x00419EED` | Drain one inclusive parent-window message range through `PeekMessageA(PM_REMOVE)` while the native import keeps returning nonzero | `drain_status_window_messages_419eed` | `differential-verified` |
 | `0x00419EC4` | Drain message classes `0x200..0x209`, then `0x100..0x108`, preserving the native two-pass order | `drain_status_window_message_classes_419ec4` | `differential-verified` |
 | `0x00419F22` | Place the indexed 50-by-50 status window around the supplied anchor with the native per-index x offset and ignore selectors above three | `move_status_window_419f22` | `differential-verified` |
@@ -2564,3 +2585,4 @@ records, container, text buffers and final mode. Output SHA-256 is
 
 | `0x00429FF6` | Load cursor resource `0x7F02`, save the previous cursor, clear globals `0x00498070`, `0x0049CEE4` and `0x0049CEE0` to `0`, `0xFFFF` and `0x00FF`, execute the five native reset stages and restore the cursor | `reset_runtime_world_429ff6` | `differential-verified` |
 | `0x0042A054` | Clear the status sentinel, unpack 128 fixed records, rebuild active high-nibble records, clear scene mode and restore battle/map windows, or run the inactive mode switch/render path | `finish_status_world_transition_42a054` | `differential-verified` |
+| `0x0042739B` | Clear and rebuild the eight fixed selector entries while scanning map layers and cells, create mode-one unit records and assign `F100..F800` positions and dimensions | `switch_status_mode_42739b` | `differential-verified` |

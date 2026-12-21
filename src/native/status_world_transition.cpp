@@ -10,6 +10,7 @@
 #include <caocao/native/startup_window_text.hpp>
 #include <caocao/native/status_records.hpp>
 #include <caocao/native/status_render.hpp>
+#include <caocao/native/status_battle_layout.hpp>
 #include <caocao/native/status_window_setup.hpp>
 #include <caocao/native/unit_status_transfer.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -80,8 +81,8 @@ std::uint32_t __cdecl default_create_with_fallback(
       field_2e, field_2c);
 }
 
-void __cdecl default_switch_status_mode(std::uint16_t) noexcept {
-  // Implemented by 0x0042739B in the following recovery step.
+void __cdecl default_switch_status_mode(std::uint16_t mode) noexcept {
+  switch_status_mode_42739b(mode);
 }
 
 void __cdecl default_render_status_map() noexcept {
