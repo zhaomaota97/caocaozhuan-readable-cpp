@@ -1927,3 +1927,11 @@ forwarders with retained register high bytes, the startup refresh/wait sequence,
 and the fixed text-pair loader. The expanded suite now compares 69 complete
 native snapshots. Output SHA-256 is
 `69da43976c1a84787ecf9b4aae8c88f7cda866829037e4d388c20fec030f8f3a`.
+
+The list-control runtime batch adds six differential-verified functions with
+eighteen native snapshots. It preserves the receiver and `+0x24` double paint,
+the fixed `0x3C`-stride action-table lookup with low-byte reduction, global
+tracker lookup and output publication, hide/reparent/window-chain teardown,
+parent activation before window destruction, and image-list reference release
+before action-panel reset. Output SHA-256 is
+`8c35de081b94283704612cd8d12a0ef012507874e6ce30966cdca5d8b40b3ed8`.

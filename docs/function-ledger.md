@@ -2660,3 +2660,9 @@ SHA-256 is
 | `0x00429C95` | Scan all 128 marked status records, advance state-two byte streams, and retire completed or non-two entries | `maintain_status_records_429c95` | `differential-verified` |
 | `0x004295A6` | Probe map terrain and reject a three-by-three target area occupied by another marked status record | `check_status_occupancy_4295a6` | `differential-verified` |
 | `0x00429AF7` | Compare two record coordinates, preserving the native equal-coordinate state read or unequal-coordinate direction classification | `classify_status_pair_direction_429af7` | `differential-verified` |
+| `0x0046EACC` | Paint the receiver and receiver `+0x24` through `0x0040E340` and `0x004663F9` with the same device context and window, preserving the second call result | `paint_list_control_46eacc` | `differential-verified` |
+| `0x0046CD5E` | Select the fixed `0x3C`-stride action row at `0x004AE4E0` by the low byte of the first argument, query `0x004443070` with the low byte of the second, and return the zero-extended low result byte | `list_control_table_byte_46cd5e` | `differential-verified` |
+| `0x0046D1D5` | Return zero for a null global tracker, otherwise query `0x00462650` and return the output value only when the call reports success | `list_control_lookup_46d1d5` | `differential-verified` |
+| `0x0046D96F` | Hide fixed window `0x004B601C`, reparent it to main window `0x004B6A68`, then destroy the receiver window chain through `0x0046E9DB` | `hide_reparent_list_control_46d96f` | `differential-verified` |
+| `0x0046D3F9` | Clear receiver `+0x28`, read the window at `+4`, activate its parent, and destroy the original window | `destroy_list_control_window_46d3f9` | `differential-verified` |
+| `0x0046CBC9` | Decrement the image-list count while positive, destroy the fixed image list and clear the global at zero, then reset the action panel through `0x00464FEF` | `release_list_control_image_list_46cbc9` | `differential-verified` |
