@@ -1,4 +1,5 @@
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/thread_lifecycle.hpp>
 
@@ -157,6 +158,10 @@ class FakeFileHost final : public caocao::native::ThreadStartDataHost {
   std::vector<Event> events;
 };
 
+std::uint32_t __fastcall test_map_resource_lookup(void*, void*) noexcept {
+  return 0x60000000U;
+}
+
 }  // namespace
 
 int main() {
@@ -309,6 +314,23 @@ int main() {
       {3, 0x12345678U, 0}, {8, 0, 0}, {3, 0x12345678U, 0},
       {8, 0, 0}, {3, 0x12345678U, 0}, {8, 0, 0},
       {3, 0x12345678U, 0}}));
+
+  host.events.clear();
+  host.exit_code_sequence.clear();
+  reset_map_resource_filename_48e1f0();
+  set_map_resource_selection_48baec(0xFFFFFFFFU);
+  std::array<std::uint8_t, 0x40> receiver{};
+  std::array<std::uint8_t, 0x40> thread_object{};
+  set_map_resource_44c2e3(host, receiver.data(), thread_object.data(), 42,
+                          &test_map_resource_lookup);
+  check(receiver[0] == 42);
+  check(std::string(map_resource_filename_48e1f0().data()) == "HM42.E5");
+  check(map_resource_selection_48baec() == 42);
+  check(load<std::uint32_t>(thread_object, 0x00) == 0x12345678U);
+  check(load<std::uint32_t>(thread_object, 0x20) == 0x60000000U);
+  check(load<std::uint32_t>(thread_object, 0x08) == 1);
+  check(host.events == std::vector<Event>({
+      {1, 0x47C647U, 4}, {2, 0x12345678U, 1}, {5, 0x12345678U, 0}}));
 
   FakeFileHost file_host;
   object.fill(0);

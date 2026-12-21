@@ -189,8 +189,36 @@ const peekMessageReplacement = new NativeCallback(
       return 0;
     }, "int", ["pointer", "pointer", "uint", "uint", "uint"], "stdcall");
 keepAlive.push(peekMessageReplacement);
+const mapLookupReplacement = new NativeCallback((_object) => {
+  return ptr(currentVector.argument1 >>> 0);
+}, "pointer", ["pointer"], "mscdecl");
+keepAlive.push(mapLookupReplacement);
 
 let hooksInstalled = false;
+
+function makeThiscallCallbackWrapper(callback, externalArguments) {
+  const code = [0x55, 0x89, 0xe5];
+  for (let index = externalArguments - 1; index >= 0; index -= 1) {
+    code.push(0xff, 0x75, 0x08 + index * 4);
+  }
+  code.push(0x51, 0xb8, 0, 0, 0, 0, 0xff, 0xd0,
+            0x83, 0xc4, (externalArguments + 1) * 4, 0xc9);
+  if (externalArguments === 0) {
+    code.push(0xc3);
+  } else {
+    code.push(0xc2, 0, 0);
+  }
+  const stub = Memory.alloc(code.length);
+  Memory.patchCode(stub, code.length, cursor => {
+    cursor.writeByteArray(code);
+  });
+  stub.add(5 + externalArguments * 3).writePointer(callback);
+  if (externalArguments !== 0) {
+    stub.add(code.length - 2).writeU16(externalArguments * 4);
+  }
+  keepAlive.push(stub);
+  return stub;
+}
 
 function installTestHooks() {
   if (hooksInstalled) return;
@@ -221,6 +249,9 @@ function installTestHooks() {
   };
   replaceCode(0x47c626, cleanupWrapperReplacement);
   replaceCode(0x418f5c, openDataReplacement);
+  Interceptor.replace(
+      moduleBase.add(0x40e090 - 0x400000),
+      makeThiscallCallbackWrapper(mapLookupReplacement, 0));
 }
 
 function makeThiscallWrapper(address, stackArguments) {
@@ -257,6 +288,7 @@ function makeThiscallWrapper(address, stackArguments) {
 }
 
 const calls = {
+  0x44c2e3: { fn: makeThiscallWrapper(0x44c2e3, 1), voidResult: true },
   0x44c36b: { fn: makeThiscallWrapper(0x44c36b, 0), voidResult: true },
   0x47c2aa: { fn: makeThiscallWrapper(0x47c2aa, 2), voidResult: true },
   0x47c2ff: { fn: makeThiscallWrapper(0x47c2ff, 1), voidResult: true },
@@ -316,6 +348,8 @@ function invoke(vector, object) {
   let result;
   if (vector.address === 0x47c2aa) {
     result = call.fn(object, vector.argument0, vector.argument1);
+  } else if (vector.address === 0x44c2e3) {
+    result = call.fn(object, vector.argument0);
   } else if (vector.address === 0x47c5b4) {
     result = call.fn(object, vector.argument0, vector.argument1);
   } else if (vector.address === 0x47c647) {
@@ -350,10 +384,27 @@ function snapshot(vector) {
                            vector.address === 0x44c36b;
   currentObject = usesGlobalObject ? globalThreadObject : Memory.alloc(0x40);
   currentObject.writeByteArray(vector.initial);
+  if (vector.address === 0x44c2e3) {
+    globalThreadObject.writeByteArray(new Uint8Array(0x40));
+    const filename = moduleBase.add(0x48e1f0 - 0x400000);
+    const selection = moduleBase.add(0x48baec - 0x400000);
+    Memory.protect(filename, 8, "rw-");
+    Memory.protect(selection, 4, "rw-");
+    filename.writeByteArray(new Uint8Array([
+      0x48, 0x4d, 0x30, 0x30, 0x2e, 0x45, 0x35, 0x00
+    ]));
+    selection.writeU32(0xffffffff);
+  }
   events = [];
   pumpIndex = 0;
   runningPollIndex = 0;
   const result = invoke(vector, currentObject);
+  if (vector.address === 0x44c2e3) {
+    const filename = moduleBase.add(0x48e1f0 - 0x400000);
+    recordEvent(14, currentObject.readU8(), 0, filename.readU32());
+    recordEvent(15, filename.add(4).readU32(),
+                moduleBase.add(0x48baec - 0x400000).readU32(), 0);
+  }
   const objectBytes = new Uint8Array(currentObject.readByteArray(0x40));
   return "name=" + vector.name + " result=" + hex8(result) +
          " object=" + hex8(crc32(objectBytes)) +
@@ -552,6 +603,7 @@ def main():
         "objectBytes": 0x40,
         "outputSha256": output_digest,
         "functions": [
+            "0x0044C2E3",
             "0x0044C36B",
             "0x0047C2AA", "0x0047C2FF", "0x0047C32A", "0x0047C368",
             "0x0047C39A", "0x0047C3CC", "0x0047C434", "0x0047C468",

@@ -1,10 +1,13 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 
 namespace caocao::native {
 
 using ThreadStartRoutine = std::uint32_t(__stdcall*)(void*);
+using MapResourceLookupEntry = std::uint32_t(__fastcall*)(void* object,
+                                                           void* unused_edx);
 
 // Native objects passed to these routines use dword fields at 0x00 (thread
 // handle), 0x04 (thread id), 0x08 (running/suspend state), 0x0C (stop flag),
@@ -65,6 +68,12 @@ std::uint32_t start_thread_after_exit_47c5b4(ThreadLifecycleHost& host,
                                              void* object,
                                              std::uint32_t argument0,
                                              std::uint32_t argument1) noexcept;
+std::array<char, 8>& map_resource_filename_48e1f0() noexcept;
+void reset_map_resource_filename_48e1f0() noexcept;
+void set_map_resource_44c2e3(ThreadLifecycleHost& host,
+                             std::uint8_t* receiver, void* thread_object,
+                             std::uint32_t value,
+                             MapResourceLookupEntry lookup_resource) noexcept;
 void wait_map_resource_thread_44c36b(ThreadLifecycleHost& host,
                                      void* object) noexcept;
 void initialize_thread_manager_47c608(ThreadLifecycleHost& host,

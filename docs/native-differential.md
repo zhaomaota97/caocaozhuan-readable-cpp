@@ -288,17 +288,19 @@ python tools/run_win32_image_wrappers_differential.py `
   --output verification\native-win32-image-wrappers.json
 ```
 
-The thread-lifecycle suite covers `0x0044C36B` and `0x0047C2AA` through
-`0x0047C66B`, a 25-function group. It replaces `CreateThread`,
+The thread-lifecycle suite covers `0x0044C2E3`, `0x0044C36B` and
+`0x0047C2AA` through `0x0047C66B`, a 26-function group. It replaces `CreateThread`,
 `SetThreadPriority`, `GetExitCodeThread`, `SuspendThread`, `ResumeThread`,
 `TerminateThread`, `ExitThread` and `PeekMessageA` with recording callbacks.
-The 53 vectors compare the complete `0x40`-byte thread object, the normalized
+The 54 vectors compare the complete `0x40`-byte thread object, the normalized
 return value, and the ordered API event sequence. Cases cover suspended
 creation, the `0x103` active-exit code, every handle/state gate, stop-flag
 exit, terminate-versus-pump shutdown, wait completion, the vector initializer,
 all three vector-field getters and setters, the no-op member, both direct and
 wrapper running queries, worker restart, cleanup registration, file loading and
-the map-resource wait loop across three active polls followed by exit:
+the `HM00.E5` to `HM42.E5` map-resource selection, fixed resource lookup,
+worker start and selected-value publication, followed by the wait loop across
+three active polls and exit:
 
 ```powershell
 python tools/run_thread_lifecycle_differential.py `

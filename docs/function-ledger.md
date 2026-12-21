@@ -830,15 +830,17 @@ state deltas, all 200 action triplets, both key-binding sentinel checks and the
 full action-record initialization. The authoritative address-level inventory
 remains `translations/ledger.tsv`.
 
-The thread-lifecycle suite covers 24 contiguous entries: 17 implementations in
+The thread-lifecycle suite covers 26 entries: 19 implementations in
 `src/native/thread_lifecycle.cpp`, six existing scalar field helpers and the
-existing no-op member. All 52 native/C++ vectors in
+existing no-op member. All 54 native/C++ vectors in
 `verification/native-thread-lifecycle.json` pass. The suite
 checks suspended creation flags, thread ID and handle writes, priority,
 `0x103` exit-code classification, suspend/resume gates, stop-flag exit,
 terminate-versus-pump decisions, wait completion, the vector-field
 initializer, all three field getters and setters, the no-op member entry,
-worker restart, cleanup registration and resource-file loading.
+worker restart, cleanup registration, resource-file loading, `HMxx.E5`
+filename selection, fixed map-resource lookup, worker start, selected-value
+publication and the elapsed-map-resource wait loop.
 Every row compares the complete `0x40`-byte object, return value
 and ordered Win32 API event sequence, including deterministic message-pump
 callbacks through `PeekMessageA`.

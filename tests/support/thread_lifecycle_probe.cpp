@@ -1,4 +1,5 @@
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/thread_lifecycle.hpp>
 #include <caocao/native/trivial_calls.hpp>
@@ -165,6 +166,12 @@ std::vector<Vector> load_vectors(const char* path) {
 
 std::uint32_t pointer_value(const void* pointer) {
   return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pointer));
+}
+
+std::uint32_t map_resource_lookup_result = 0;
+
+std::uint32_t __fastcall probe_map_resource_lookup(void*, void*) {
+  return map_resource_lookup_result;
 }
 
 class RecordingHost final : public caocao::native::ThreadLifecycleHost {
@@ -373,6 +380,27 @@ std::uint32_t invoke(const Vector& vector,
     case 0x44C36B:
       wait_map_resource_thread_44c36b(host, target);
       return 0;
+    case 0x44C2E3: {
+      reset_map_resource_filename_48e1f0();
+      set_map_resource_selection_48baec(0xFFFFFFFFU);
+      std::array<std::uint8_t, 0x40> thread_object{};
+      map_resource_lookup_result = vector.argument1;
+      set_map_resource_44c2e3(host, static_cast<std::uint8_t*>(target),
+                              thread_object.data(), vector.argument0,
+                              &probe_map_resource_lookup);
+      std::uint32_t filename_first = 0;
+      std::uint32_t filename_last = 0;
+      std::memcpy(&filename_first,
+                  map_resource_filename_48e1f0().data(), 4U);
+      std::memcpy(&filename_last,
+                  map_resource_filename_48e1f0().data() + 4U, 4U);
+      host.events.push_back({
+          14, static_cast<std::uint8_t*>(target)[0],
+          0, filename_first});
+      host.events.push_back({
+          15, filename_last, map_resource_selection_48baec(), 0});
+      return 0;
+    }
     case 0x47C608:
       initialize_thread_manager_47c608(host, target);
       return 0;

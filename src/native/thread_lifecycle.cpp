@@ -2,6 +2,7 @@
 
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/game_globals.hpp>
 
 #include <cstring>
 
@@ -12,6 +13,9 @@ constexpr std::uint32_t kStillActive = 0x103U;
 constexpr std::uint32_t kCreateSuspended = 4U;
 constexpr std::uint32_t kThreadFileBytes = 0x384000U;
 constexpr std::uint32_t kThreadFileEntry = 0x47C647U;
+constexpr std::uintptr_t kMapResourceObject = 0x004AE4A8U;
+std::array<char, 8> map_filename_48e1f0{
+    'H', 'M', '0', '0', '.', 'E', '5', '\0'};
 
 template <typename T>
 T load(const void* object, std::size_t offset) noexcept {
@@ -174,6 +178,33 @@ std::uint32_t start_thread_after_exit_47c5b4(ThreadLifecycleHost& host,
       1);
   resume_thread_object_47c39a(host, object);
   return 1;
+}
+
+std::array<char, 8>& map_resource_filename_48e1f0() noexcept {
+  return map_filename_48e1f0;
+}
+
+void reset_map_resource_filename_48e1f0() noexcept {
+  map_filename_48e1f0 = {'H', 'M', '0', '0', '.', 'E', '5', '\0'};
+}
+
+void set_map_resource_44c2e3(ThreadLifecycleHost& host,
+                             std::uint8_t* receiver, void* thread_object,
+                             std::uint32_t value,
+                             MapResourceLookupEntry lookup_resource) noexcept {
+  const auto number = static_cast<std::uint8_t>(value);
+  receiver[0] = number;
+  auto& filename = map_resource_filename_48e1f0();
+  filename[2] = static_cast<char>(number / 10U + '0');
+  filename[3] = static_cast<char>(number % 10U + '0');
+  const auto resource = lookup_resource(
+      reinterpret_cast<void*>(kMapResourceObject), nullptr);
+  (void)start_thread_after_exit_47c5b4(
+      host, thread_object,
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(filename.data())),
+      resource);
+  set_map_resource_selection_48baec(number);
 }
 
 void wait_map_resource_thread_44c36b(ThreadLifecycleHost& host,
