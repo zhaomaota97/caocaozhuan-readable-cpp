@@ -3,6 +3,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/file_open.hpp>
 #include <caocao/native/sequence_candidate_selection.hpp>
 #include <caocao/native/sequence_control_flow.hpp>
 #include <caocao/native/sequence_object_lifecycle.hpp>
@@ -238,6 +239,16 @@ inline std::uint32_t __fastcall control_commit_417980(void*, void*) noexcept {
 }
 
 inline std::array<std::uint8_t, 0x100> transition_buffer{};
+
+inline void* __stdcall file_open_create_file(
+    const char* path, std::uint32_t access, std::uint32_t share,
+    void*, std::uint32_t disposition, std::uint32_t flags, void*) noexcept {
+  context().events += "file-open-create:create:path=" + std::string(path) +
+      ":access=" + hex32(access) + ":share=" + hex32(share) +
+      ":disposition=" + hex32(disposition) + ":flags=" + hex32(flags) + ";";
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      context().vector->argument1));
+}
 
 inline void transition_event(const std::string& value) {
   context().events += "transition=" + value + ";";
@@ -502,6 +513,8 @@ inline void install_dependencies() {
       &transition_free_block,
       &transition_show_error,
   };
+  auto& file_open = caocao::native::file_open_dependencies();
+  file_open.create_file = &file_open_create_file;
 }
 
 inline std::string run(const Vector& vector) {
@@ -635,6 +648,16 @@ inline std::string run(const Vector& vector) {
     case 0x00417ED2U:
       result = refresh_sequence_record_417ed2();
       break;
+    case 0x004190BBU: {
+      caocao::native::NativeFileHandle handle{
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+              vector.receiver))};
+      const auto filename = "PERSIST-" + hex32(vector.argument0) + ".SAV";
+      result = handle.open_or_create_file_4190bb(filename.c_str());
+      extra = " final=" + hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(handle.handle)));
+      break;
+    }
     case 0x00418A30U: {
       std::array<std::uint8_t, 0x3D04> object{};
       object.fill(static_cast<std::uint8_t>(vector.memory_value));
@@ -855,6 +878,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::reset_sequence_storage_lifecycle_dependencies();
   caocao::native::reset_sequence_control_flow_dependencies();
   caocao::native::reset_sequence_transition_dependencies();
+  caocao::native::reset_file_open_dependencies();
   caocao::native::reset_sequence_candidate_selection_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = 0;
   caocao::native::write_global_4b0770(0U);

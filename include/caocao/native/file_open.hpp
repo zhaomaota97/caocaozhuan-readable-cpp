@@ -68,6 +68,9 @@ struct NativeFileHandle {
 
   std::uint32_t __thiscall open_file_with_retry_418f5c(
       const char* filename, std::uint16_t mode) noexcept;
+
+  std::uint32_t __thiscall open_or_create_file_4190bb(
+      const char* filename) noexcept;
 };
 
 }  // namespace caocao::native

@@ -15,7 +15,7 @@ PROCEDURES = (
     0x0041927D, 0x0045B910, 0x0040BED8, 0x0045418F,
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
     0x00418194, 0x004181DD, 0x00418238, 0x004180C1, 0x004182A4,
-    0x00417ED2, 0x00418A30, 0x00418B40,
+    0x00417ED2, 0x004190BB, 0x00418A30, 0x00418B40,
     0x0041856A, 0x0041885A,
     0x00418545, 0x00419301, 0x004193A5, 0x00419102,
     0x004191AF, 0x0041923C, 0x0041929A,
@@ -25,6 +25,7 @@ FRIDA_SOURCE = r"""
 const vectors = __VECTORS__;
 const directOperations = new Set(vectors.map(vector => vector.operation >>> 0));
 const testsSequenceTransition = directOperations.has(0x417ed2);
+const testsFileOpenCreate = directOperations.has(0x4190bb);
 const keepAlive = [];
 const moduleBase = Process.getModuleByName("Ekd5.exe").base;
 let current = null;
@@ -328,6 +329,19 @@ if (testsSequenceTransition) {
   Interceptor.replace(address(0x474bd7), transitionError474bd7);
 }
 
+const fileOpenCreateFile = new NativeCallback(
+    (path, access, share, security, disposition, flags, template) => {
+  eventParts.push("file-open-create:create:path=" + path.readUtf8String() +
+      ":access=" + hex32(u32(access)) + ":share=" + hex32(u32(share)) +
+      ":disposition=" + hex32(u32(disposition)) +
+      ":flags=" + hex32(u32(flags)) + ";");
+  return ptr(current.argument1 >>> 0);
+}, "pointer", ["pointer", "uint", "uint", "pointer", "uint", "uint",
+               "pointer"], "stdcall");
+if (testsFileOpenCreate) {
+  address(0x486118).writePointer(fileOpenCreateFile);
+}
+
 const deleteFile = new NativeCallback(path => {
   eventParts.push("delete-file:path=" + path.readUtf8String() + ";");
   return current.calleeResult;
@@ -432,7 +446,7 @@ keepAlive.push(method419102, method4191af, method41923c, method410077,
     setFilePointer, writeFile,
     transitionOpen418f5c, transitionFileSize4193a5, transitionSwap480ff0,
     transitionAllocate480fe0, transitionRead419184, transitionLoad410273,
-    transitionRelease418f49, transitionError474bd7,
+    transitionRelease418f49, transitionError474bd7, fileOpenCreateFile,
     call40bef7, call40bef7Replacement, method4541a9, call435900,
     call435900Replacement, sequenceStorageFree,
     sequenceStorageFreeReplacement, sequenceStorageTail,
@@ -447,7 +461,7 @@ const fileHandleFunctions = new Set([
 const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
-  0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
+  0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545, 0x4190bb,
   0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1, 0x4182a4,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
@@ -457,6 +471,7 @@ for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545, 0x417ed2,
+  0x4190bb,
   0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1, 0x4182a4,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
@@ -471,6 +486,8 @@ for (const operation of [
     types = ["pointer", "uint", "uint", "uint"];
   } else if (operation === 0x417ed2) {
     types = [];
+  } else if (operation === 0x4190bb) {
+    types = ["pointer", "pointer"];
   } else if (operation === 0x418545) {
     types = ["pointer", "uint"];
   } else if (operation === 0x418194) {
@@ -707,6 +724,13 @@ function snapshot(vector) {
     result = functions[vector.operation]() >>> 0;
     extra = " names=" + address(0x48b390).readUtf8String() + "/" +
         address(0x48b3a0).readUtf8String();
+  } else if (vector.operation === 0x4190bb) {
+    const object = Memory.alloc(4);
+    object.writeU32(vector.receiver >>> 0);
+    const path = Memory.allocUtf8String(
+        "PERSIST-" + hex32(vector.argument0 >>> 0) + ".SAV");
+    result = functions[vector.operation](object, path) >>> 0;
+    extra = " final=" + hex32(object.readU32());
   } else if (vector.operation === 0x419301) {
     const path = Memory.allocUtf8String(
         "delete-" + hex32(vector.argument0 >>> 0) + ".tmp");

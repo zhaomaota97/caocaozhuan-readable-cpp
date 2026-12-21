@@ -188,12 +188,32 @@ inline std::string run_open(const Vector& vector) {
       " trace=" + current.trace;
 }
 
+inline std::string run_open_or_create(const Vector& vector) {
+  using namespace caocao::native;
+  reset_file_path_state();
+  auto& current = context();
+  current.vector = &vector;
+  current.next_handle = 0;
+  current.trace.clear();
+  auto& dependencies = file_open_dependencies();
+  dependencies.current_directory_path = &fake_current_path;
+  dependencies.create_file = &fake_create_file;
+  NativeFileHandle handle{pointer(vector.initial_handle)};
+  const auto result = handle.open_or_create_file_4190bb(
+      vector.filename.c_str());
+  return "kind=open-or-create name=" + vector.name + " result=" +
+      hex32(result) + " final=" + hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(handle.handle))) +
+      " trace=" + current.trace;
+}
+
 inline std::string run(const Vector& vector) {
   if (vector.kind == "strcat") return run_append(vector);
   if (vector.kind == "join") return run_join(vector);
   if (vector.kind == "cwd") return run_cwd(vector);
   if (vector.kind == "relative") return run_relative(vector);
   if (vector.kind == "open") return run_open(vector);
+  if (vector.kind == "open-or-create") return run_open_or_create(vector);
   throw std::runtime_error("unknown file-open vector kind");
 }
 

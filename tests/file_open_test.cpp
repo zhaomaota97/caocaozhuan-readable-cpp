@@ -1,6 +1,7 @@
 #include "support/file_open_fixture.hpp"
 
 #include <algorithm>
+#include <iostream>
 #include <string>
 
 namespace {
@@ -25,7 +26,7 @@ int main() {
   using namespace file_open_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/file_open.tsv");
-  if (vectors.size() != 22U) return 10;
+  if (vectors.size() != 25U) return 10;
   for (const auto& vector : vectors) {
     const auto output = run(vector);
     if (vector.name == "append-basic" && !contains(output, "result=ABCDEF")) {
@@ -49,6 +50,21 @@ int main() {
          !contains(output, "result=00000001"))) return 17;
     if (vector.name == "open-existing" &&
         count_trace(output, "create:") != 0U) return 18;
+    if (vector.name == "open-or-create-existing" &&
+        (count_trace(output, "create:") != 0U ||
+         !contains(output, "result=00000001 final=00110000"))) return 20;
+    if (vector.name == "open-or-create-success" &&
+        (!contains(output, "create:IMSG.E5:c0000000:00000001:00000004:00000080;") ||
+         !contains(output, "result=00000001 final=00000021"))) {
+      std::cerr << vector.name << ": " << output << '\n';
+      return 21;
+    }
+    if (vector.name == "open-or-create-failure" &&
+        (!contains(output, "create:IMSG.E5:c0000000:00000001:00000004:00000080;") ||
+         !contains(output, "result=00000000 final=ffffffff"))) {
+      std::cerr << vector.name << ": " << output << '\n';
+      return 22;
+    }
   }
 
   using namespace caocao::native;

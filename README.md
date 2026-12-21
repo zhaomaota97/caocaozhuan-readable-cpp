@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and twenty-six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,109
+One thousand nine hundred and twenty-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,108
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -149,6 +149,12 @@ seven-call read retry boundary, first-read and null-handle paths, normalized
 seek modes, invalid-mode fallback, null/full/partial write counts and the
 WriteFile-failure zero result plus the composed seek-then-write call order,
 without mocking the addresses under test.
+
+The save-file creation helper `0x004190BB` is differential-verified with three
+native snapshots. It leaves an existing holder untouched, creates a missing file
+through `CreateFileA` with read-write access, share-read, `OPEN_ALWAYS` and flags
+`0x80`, and preserves the native `0xFFFFFFFF` failure sentinel in the holder
+while returning zero.
 
 The status-flag helpers `0x00418194`, `0x004181DD` and `0x00418238` are
 differential-verified with eleven dedicated native snapshots. They preserve the

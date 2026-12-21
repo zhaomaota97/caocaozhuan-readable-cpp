@@ -16,6 +16,8 @@ constexpr std::uint32_t kCurrentDirectoryCapacity = 0x104U;
 constexpr std::uint32_t kInvalidHandleValue = 0xFFFFFFFFU;
 constexpr std::uint32_t kShareRead = 1U;
 constexpr std::uint32_t kOpenExisting = 3U;
+constexpr std::uint32_t kOpenAlways = 4U;
+constexpr std::uint32_t kReadWriteAccess = 0xC0000000U;
 constexpr std::uint32_t kFlagsAndAttributes = 0x80U;
 constexpr std::uint32_t kLastRetryIndex = 5U;
 
@@ -179,6 +181,16 @@ std::uint32_t __thiscall NativeFileHandle::open_file_with_retry_418f5c(
     }
   }
   return 1U;
+}
+
+std::uint32_t __thiscall NativeFileHandle::open_or_create_file_4190bb(
+    const char* filename) noexcept {
+  if (handle != nullptr) return 1U;
+  auto& dependencies = file_open_dependencies();
+  handle = dependencies.create_file(
+      filename, kReadWriteAccess, kShareRead, nullptr, kOpenAlways,
+      kFlagsAndAttributes, nullptr);
+  return handle == invalid_handle() ? 0U : 1U;
 }
 
 }  // namespace caocao::native
