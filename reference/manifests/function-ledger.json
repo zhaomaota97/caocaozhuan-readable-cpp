@@ -25260,8 +25260,8 @@
         "bytes": 170,
         "calleeCount": 7,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/status_region_dialog.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00449cec"
       },
       {

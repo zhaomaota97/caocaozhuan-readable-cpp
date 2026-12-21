@@ -5215,3 +5215,22 @@ python tools\run_scene_render_loop_differential.py `
 
 All eight snapshots match with output SHA-256
 `f8735f4eee2cfb21f88db56d835a2fd0d2b1a70a223d00c414831ad7d6ee24dc`.
+
+The status-region dialog path `0x00449CEC` executes through its shipped address
+with eight native snapshots. The runner replaces only the editor-mode predicate,
+status UI toggle, title lookup, dialog presenter, render-frame count/release and
+fixed-map center dependencies. It compares the exact ordered trace and final
+frame lock count across inactive editor mode, the stage threshold, normal and
+below-threshold titles, the empty fallback, 249-byte and 250-byte titles, and a
+zero-frame-lock path:
+
+```powershell
+python tools\run_status_region_dialog_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\status_region_dialog_probe.exe `
+  --output verification\status-region-dialog.json
+```
+
+All eight snapshots match with output SHA-256
+`096d869f395ef571166211aa970541c6ade17aeec2cb2b968a35fc618dffe603`.

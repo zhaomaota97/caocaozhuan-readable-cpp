@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "status-region-dialog",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "f96b34d89328f2aa2748a95e56029f006e3f30fd76c1a3bdfbc54e04d5735911",
+  "vectorCount": 8,
+  "outputSha256": "096d869f395ef571166211aa970541c6ade17aeec2cb2b968a35fc618dffe603",
+  "functions": [
+    "0x00449CEC"
+  ]
+}

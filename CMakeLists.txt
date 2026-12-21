@@ -44,6 +44,7 @@ add_library(caocao_core
   src/native/save_dialog.cpp
   src/native/load_state_sequence.cpp
   src/native/status_ui_toggle.cpp
+  src/native/status_region_dialog.cpp
   src/native/popup_window_toggle.cpp
   src/native/configuration_dialog_sequence.cpp
   src/native/battle_phase_process.cpp
@@ -1247,6 +1248,18 @@ if(BUILD_TESTING)
     tests/support/map_region_center_probe.cpp)
   target_link_libraries(map_region_center_probe PRIVATE caocao_core)
   target_include_directories(map_region_center_probe PRIVATE tests/support)
+
+  add_executable(status_region_dialog_test tests/status_region_dialog_test.cpp)
+  target_link_libraries(status_region_dialog_test PRIVATE caocao_core)
+  target_include_directories(status_region_dialog_test PRIVATE tests)
+  target_compile_definitions(status_region_dialog_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME status_region_dialog COMMAND status_region_dialog_test)
+
+  add_executable(status_region_dialog_probe
+    tests/support/status_region_dialog_probe.cpp)
+  target_link_libraries(status_region_dialog_probe PRIVATE caocao_core)
+  target_include_directories(status_region_dialog_probe PRIVATE tests/support)
 
   add_executable(map_camera_move_test tests/map_camera_move_test.cpp)
   target_link_libraries(map_camera_move_test PRIVATE caocao_core)

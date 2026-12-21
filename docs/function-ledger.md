@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00449CEC` | In non-editor modes below stage byte `0x3A`, hide the status UI, read the fixed `0x00496CA0` title, replace an empty or at-least-`0xFA`-byte title with the native fallback bytes, open the dialog with caption `0x0048E138`, release every render-frame lock, center the fixed map region and restore the status UI in native order | `show_status_region_dialog_449cec` | `differential-verified` |
 | `0x0044A2FC` | While enabled at `+0x14`, pump one message, select surface `4`/mode `7`, configure state `0`/color `0x1F`, look up one of four `0xD8`-by-`0x32` minimap pictures from texture container `0x004AEB50` using the wrapping byte-frame stride `0x2A30` and base `0x1C7E0`, draw it at the origin, restore surface zero and advance the two-bit frame byte at `+0x18`; construct and destroy the local resource holder on both branches | `draw_map_picture_overlay_44a2fc` | `differential-verified` |
 | `0x0044A3F6` | Store enable dword `1` at `+0x14`, reset the frame byte at `+0x18`, then hide fixed auxiliary window `0x004B5FDC` | `enable_map_picture_overlay_44a3f6` | `differential-verified` |
 | `0x0044A421` | Clear the overlay enable dword at `+0x14` without changing the frame byte | `clear_u32_44a421` | `differential-verified` |

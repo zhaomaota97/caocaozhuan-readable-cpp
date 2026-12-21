@@ -1,0 +1,9 @@
+case	editor_mode	state_byte	title_mode	lock_count
+editor-inactive	00	00	00	00000000
+stage-threshold	01	3A	00	00000000
+normal	01	00	00	00000002
+below-threshold	01	39	00	00000000
+empty	01	01	01	00000001
+length-249	01	02	02	00000000
+length-250	01	03	03	00000000
+no-frames	01	04	00	00000000
