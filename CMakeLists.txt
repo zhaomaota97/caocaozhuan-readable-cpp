@@ -61,6 +61,7 @@ add_library(caocao_core
   src/native/status_flag_helpers.cpp
   src/native/sequence_object_lifecycle.cpp
   src/native/sequence_candidate_selection.cpp
+  src/native/sequence_control_flow.cpp
   src/native/sequence_participant_stat.cpp
   src/native/micro_wrappers.cpp
   src/native/resource_bridge_wrappers.cpp
@@ -1530,6 +1531,12 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME sequence_candidate_selection
     COMMAND sequence_candidate_selection_test)
+
+  add_executable(sequence_control_flow_test
+    tests/sequence_control_flow_test.cpp)
+  target_link_libraries(sequence_control_flow_test PRIVATE caocao_core)
+  add_test(NAME sequence_control_flow
+    COMMAND sequence_control_flow_test)
 
   add_executable(small_forwarder_variants_probe
     tests/support/small_forwarder_variants_probe.cpp)

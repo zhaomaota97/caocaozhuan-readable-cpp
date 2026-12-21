@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and twenty-three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,112
+One thousand nine hundred and twenty-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,111
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -176,6 +176,12 @@ record scanning, duplicate detection by the low 12 record bits, historical
 capacity growth, the conditional native order dialog, and the published
 candidate terminator. The participant statistic now uses the same action-record
 storage as the rest of the recovered runtime.
+
+The sequence control dispatcher `0x004180C1` is differential-verified with
+eight native snapshots. It preserves the initial reload gate, the distinct
+state-four branches around `0x0041084E`, the final field check through
+`0x00410950`, the last-result return contract, and the exact increment, refresh,
+virtual reset, begin-frame and commit-frame side-effect order.
 
 The map reachable-area renderer `0x0044A436` is differential-verified with nine
 native snapshots. It scans all `0x73` unit records, applies the original

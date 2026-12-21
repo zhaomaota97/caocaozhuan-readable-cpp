@@ -3,6 +3,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/sequence_candidate_selection.hpp>
+#include <caocao/native/sequence_control_flow.hpp>
 #include <caocao/native/sequence_object_lifecycle.hpp>
 #include <caocao/native/sequence_participant_stat.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
@@ -40,6 +41,7 @@ struct Context {
   const void* object_base = nullptr;
   std::uint32_t pointer_array = 0;
   std::uint32_t field_20 = 0;
+  std::size_t sequence_read_index = 0;
 };
 
 inline Context& context() {
@@ -160,6 +162,52 @@ inline std::uint32_t __fastcall method_4100a1(
     void* receiver, void*) noexcept {
   append_method_event("004100a1", receiver);
   return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall control_reload_4100a1(
+    void*, void*) noexcept {
+  context().events += "control=reload;";
+  return context().vector->argument0 & 0xffU;
+}
+
+inline std::uint32_t __fastcall control_read_41084e(
+    void*, void*, std::uint32_t terminal_scan,
+    std::int32_t entry_index) noexcept {
+  context().events += "control=read:terminal=" + hex32(terminal_scan) +
+      ":entry=" + hex32(static_cast<std::uint32_t>(entry_index)) + ";";
+  const auto shift = static_cast<unsigned>(
+      (context().sequence_read_index++ & 3U) * 8U);
+  return (context().vector->argument1 >> shift) & 0xffU;
+}
+
+inline std::uint32_t control_state_410950(const void*) noexcept {
+  context().events += "control=state;";
+  return (context().vector->argument0 >> 8U) & 0xffU;
+}
+
+inline std::uint32_t __cdecl control_refresh_417ed2() noexcept {
+  context().events += "control=refresh;";
+  return 0;
+}
+
+inline void control_increment_418e30(void* object) noexcept {
+  context().events += "control=increment;";
+  auto* const byte = static_cast<std::uint8_t*>(object) + 7U;
+  *byte = static_cast<std::uint8_t>(*byte + 1U);
+}
+
+inline void control_virtual_0(void*) noexcept {
+  context().events += "control=virtual;";
+}
+
+inline std::uint32_t __fastcall control_begin_417966(void*, void*) noexcept {
+  context().events += "control=begin;";
+  return 0;
+}
+
+inline std::uint32_t __fastcall control_commit_417980(void*, void*) noexcept {
+  context().events += "control=commit;";
+  return 0;
 }
 
 inline std::uint32_t __fastcall method_4180c1(
@@ -322,6 +370,16 @@ inline void install_dependencies() {
       &sequence_storage_free_481020,
       &sequence_storage_tail_42b510,
   };
+  caocao::native::sequence_control_flow_dependencies() = {
+      &control_reload_4100a1,
+      &control_read_41084e,
+      &control_state_410950,
+      &control_refresh_417ed2,
+      &control_increment_418e30,
+      &control_virtual_0,
+      &control_begin_417966,
+      &control_commit_417980,
+  };
 }
 
 inline std::string run(const Vector& vector) {
@@ -332,6 +390,7 @@ inline std::string run(const Vector& vector) {
   current.object_base = nullptr;
   current.pointer_array = 0U;
   current.field_20 = 0U;
+  current.sequence_read_index = 0U;
   install_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = vector.memory_value;
   const auto has_status_state =
@@ -341,6 +400,11 @@ inline std::string run(const Vector& vector) {
   if (has_status_state) {
     caocao::native::write_global_4b0770(
         static_cast<std::uint16_t>(vector.memory_value));
+  }
+  if (vector.operation == 0x004180C1U) {
+    caocao::native::write_global_4b0770(0U);
+    caocao::native::global_state_4b0770()[7] =
+        static_cast<std::uint8_t>(vector.argument0 >> 16U);
   }
 
   using namespace caocao::native;
@@ -387,6 +451,13 @@ inline std::string run(const Vector& vector) {
       result = pulse_status_mask_418238(
           receiver, nullptr, vector.argument0, vector.argument1);
       break;
+    case 0x004180C1U: {
+      std::array<std::uint8_t, 0x30> object{};
+      store_u32(object.data(), 0x28U,
+                (vector.argument0 >> 8U) & 0xffU);
+      result = process_sequence_control_4180c1(object.data(), nullptr);
+      break;
+    }
     case 0x00418A30U: {
       std::array<std::uint8_t, 0x3D04> object{};
       object.fill(static_cast<std::uint8_t>(vector.memory_value));
@@ -583,9 +654,13 @@ inline std::string run(const Vector& vector) {
   if (has_status_state) {
     extra += " state=" + hex32(caocao::native::read_global_4b0770());
   }
+  if (vector.operation == 0x004180C1U) {
+    extra += " state=" + hex32(caocao::native::read_global_4b0770());
+  }
   reset_small_forwarder_variant_dependencies();
   caocao::native::reset_status_flag_helper_dependencies();
   caocao::native::reset_sequence_storage_lifecycle_dependencies();
+  caocao::native::reset_sequence_control_flow_dependencies();
   caocao::native::reset_sequence_candidate_selection_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = 0;
   caocao::native::write_global_4b0770(0U);
