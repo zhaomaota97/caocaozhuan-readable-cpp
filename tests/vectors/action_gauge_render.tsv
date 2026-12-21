@@ -1,0 +1,13 @@
+case	operation	mode	x	y	first_value	second_value	label_mode	limit_500	limit_250
+dual-mode-zero	dual	00	40	03	00000020	00000008	00	01f4	00fa
+dual-mode-one	dual	01	40	03	00000020	00000008	01	01f4	00fa
+dual-special-palette	dual	00	40	03	00000020	00000008	03	01f4	00fa
+dual-label-four	dual	01	40	03	00000020	00000008	04	01f4	00fa
+dual-zero-fill	dual	00	40	03	00000000	00000000	00	01f4	00fa
+dual-wrap-x	dual	00	00	03	00000020	00000008	00	01f4	00fa
+single-mode-zero	single	00	40	03	00000020	00000000	00	01f4	00fa
+single-mode-one	single	01	40	03	00000020	00000000	00	01f4	00fa
+single-mode-two-max	single	02	40	03	000000ff	00000000	00	01f4	00fa
+single-mode-two-value	single	02	40	03	00000020	00000000	00	01f4	00fa
+single-mode-two-high-byte	single	02	40	03	000001ff	00000000	00	01f4	00fa
+single-zero-fill	single	01	40	03	00000000	00000000	00	01f4	00fa
