@@ -1,0 +1,7 @@
+case	coordinate	object	record	pair	restore_result	action_result
+origin	1200	11223344	55667788	3412	01020304	ffffffff
+low-wrap	0000	00000000	deadbeef	00ff	ffffffff	80000000
+low-overflow	00ff	7fffffff	80000000	ffff	80000000	00000100
+high-wrap	ff00	deadbeef	00000000	7fff	7fffffff	7fffffff
+both-wrap	ffff	feedface	81234567	abcd	deadbeef	deadbeef
+zero-pointers	1234	00000000	00000000	0000	00000000	00000000

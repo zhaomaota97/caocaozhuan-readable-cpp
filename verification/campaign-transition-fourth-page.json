@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "campaign-transition-fourth-page",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "96bc9ee9f74099c97cc2eb16e9bf3b111fd4a08da1ff4d7cc827d8d79ec97d72",
+  "vectorCount": 6,
+  "outputSha256": "497ea3d6427e6d114a6717e9b05e20661fa5cb954e1dcfb710a1cfaa50f55eb8",
+  "functions": [
+    "0x0043419F"
+  ]
+}

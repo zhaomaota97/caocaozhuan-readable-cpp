@@ -5965,3 +5965,26 @@ python tools/run_campaign_transition_third_page_differential.py `
 
 All six snapshots match with output SHA-256
 `ab84da93fbcfda45ebccbce48ccd7c8b553eecb4d02c03d9f99abc2286fab2f4`.
+
+The fourth transition page renderer `0x0043419F` executes at its shipped address
+with six native snapshots. The runner replaces the scratch-pair thiscall of the
+map subsystem, text restore, tile mark/clear, status event, interface selection,
+deadline/wait, direct sound, hovered-unit panel, map refresh, record coordinate
+copy, fixed action restore, action-object reset and map edges. It compares
+twenty-five text restores, eleven selections, fourteen events, nine marker/clear
+pairs, six four-tick marker moves, the hovered byte pair, the fixed action target
+and the complete post-call coordinate/object/record state. Test rows cover X/Y
+wraparound, single-byte `X + 1` overflow from `0xFF` to zero, high-bit and null
+object/record pointers, the 32-bit-argument/byte-arithmetic split at the native
+action edge, and empty marker states:
+
+```powershell
+python tools/run_campaign_transition_fourth_page_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/campaign_transition_fourth_page_probe.exe `
+  --output verification/campaign-transition-fourth-page.json
+```
+
+All six snapshots match with output SHA-256
+`497ea3d6427e6d114a6717e9b05e20661fa5cb954e1dcfb710a1cfaa50f55eb8`.
