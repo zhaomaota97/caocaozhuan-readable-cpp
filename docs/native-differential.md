@@ -5825,3 +5825,21 @@ python tools/run_action_record_order_differential.py `
 
 All five snapshots match with output SHA-256
 `5ba8caf3239796ec1d60f7a571a5ad29f81828e88ddea91cf7d1f135e52c5543`.
+
+The campaign-transition message predicates `0x004333D2` and `0x00433404` run at
+their shipped addresses with six native snapshots. The runner replaces the
+text-restore, query and six-argument selection edges while comparing every
+argument, the fixed text identity, the `0x004B2C10` branch selection and the
+canonical zero-or-one return value. Coverage includes zero and nonzero low
+query bytes, ignored high bytes and both transition branches:
+
+```powershell
+python tools/run_campaign_transition_messages_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/campaign_transition_messages_probe.exe `
+  --output verification/campaign-transition-messages.json
+```
+
+All six snapshots match with output SHA-256
+`9f172697f21c1dc52b710c0136ce2718af337b7c2772459677016b8c68a6dd06`.

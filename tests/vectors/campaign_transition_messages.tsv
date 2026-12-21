@@ -1,0 +1,7 @@
+name	procedure	flag	query
+query-zero	004333D2	00	00000000
+query-lowbyte	004333D2	00	00000001
+query-highbyte	004333D2	00	12345600
+branch-default-continue	00433404	00	00000000
+branch-default-stop	00433404	00	000000FF
+branch-alternate-lowbyte	00433404	01	12345678

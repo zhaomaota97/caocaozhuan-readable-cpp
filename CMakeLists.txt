@@ -64,6 +64,7 @@ add_library(caocao_core
   src/native/unit_coordinate_label.cpp
   src/native/unit_frame_rendering.cpp
   src/native/unit_frame_movement.cpp
+  src/native/campaign_transition_messages.cpp
   src/native/save_prompt_sequence.cpp
   src/native/save_dialog.cpp
   src/native/load_state_sequence.cpp
@@ -4304,6 +4305,21 @@ if(BUILD_TESTING)
     tests/support/action_record_order_probe.cpp)
   target_link_libraries(action_record_order_probe PRIVATE caocao_core)
   target_include_directories(action_record_order_probe PRIVATE tests/support)
+
+  add_executable(campaign_transition_messages_test
+    tests/campaign_transition_messages_test.cpp)
+  target_link_libraries(campaign_transition_messages_test PRIVATE caocao_core)
+  target_include_directories(campaign_transition_messages_test PRIVATE tests)
+  target_compile_definitions(campaign_transition_messages_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME campaign_transition_messages
+    COMMAND campaign_transition_messages_test)
+
+  add_executable(campaign_transition_messages_probe
+    tests/support/campaign_transition_messages_probe.cpp)
+  target_link_libraries(campaign_transition_messages_probe PRIVATE caocao_core)
+  target_include_directories(campaign_transition_messages_probe
+    PRIVATE tests/support)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # Formatted string arguments are native 32-bit addresses.

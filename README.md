@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand one hundred three of 2,968 behaviour-bearing native functions have
+Two thousand one hundred five of 2,968 behaviour-bearing native functions have
 passed differential snapshots against the shipped executable. The remaining
-inventory is 865 untranslated functions; no function is marked draft or
+inventory is 863 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -2558,3 +2558,10 @@ the unsigned `+0x27` rank comparison, stable ordering when ranks are equal,
 the initialized one-through-twenty-five permutation and the fixed completion
 sentinel clear. Output SHA-256 is
 `5ba8caf3239796ec1d60f7a571a5ad29f81828e88ddea91cf7d1f135e52c5543`.
+
+The campaign-transition message predicates `0x004333D2` and `0x00433404` are
+differential-verified with six native snapshots. The suite covers both
+`0x004B2C10` text branches, zero and nonzero low query bytes, ignored high query
+bytes, every fixed text-restore call and the six-argument transition selection
+call. Output SHA-256 is
+`9f172697f21c1dc52b710c0136ce2718af337b7c2772459677016b8c68a6dd06`.
