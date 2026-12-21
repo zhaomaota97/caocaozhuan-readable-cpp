@@ -1,0 +1,8 @@
+name	match_index	action_index	state	mask	text_seed	coordinate
+full	00	12345678	02	06	41	3412
+last	72	00ABCDEF	02	00	51	78AB
+state-one	33	00000007	01	06	61	2134
+not-found	FF	00000008	02	06	71	5555
+only-two	10	00000042	02	02	81	1234
+only-four	11	00000043	02	04	91	4321
+middle	39	CAFEBABE	02	06	A1	7F80

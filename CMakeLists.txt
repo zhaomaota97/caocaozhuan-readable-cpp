@@ -2138,6 +2138,18 @@ if(BUILD_TESTING)
     tests/support/action_restore_sequence_probe.cpp)
   target_link_libraries(action_restore_sequence_probe PRIVATE caocao_core)
 
+  add_executable(action_unit_restore_test
+    tests/action_unit_restore_test.cpp)
+  target_link_libraries(action_unit_restore_test PRIVATE caocao_core)
+  target_compile_definitions(action_unit_restore_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_unit_restore
+    COMMAND action_unit_restore_test)
+
+  add_executable(action_unit_restore_probe
+    tests/support/action_unit_restore_probe.cpp)
+  target_link_libraries(action_unit_restore_probe PRIVATE caocao_core)
+
   add_executable(map_camera_alignment_test
     tests/map_camera_alignment_test.cpp)
   target_link_libraries(map_camera_alignment_test PRIVATE caocao_core)

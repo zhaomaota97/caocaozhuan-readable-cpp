@@ -1,26 +1,106 @@
 #include <caocao/native/action_restore_sequence.hpp>
 
+#include <caocao/native/action_map_refresh.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/map_camera.hpp>
+#include <caocao/native/map_camera_alignment.hpp>
+#include <caocao/native/mouse_input.hpp>
 #include <caocao/native/resource_record_loaders.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 #include <array>
+#include <cstdint>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
 
 constexpr std::uintptr_t kFixedReceiver = 0x004B5DF0U;
+constexpr std::uintptr_t kMapReceiver = 0x004B4250U;
+constexpr std::uintptr_t kUnitRecords = 0x004B2C50U;
 constexpr std::uint32_t kRecordLimit = 0x1AU;
+constexpr std::uint32_t kUnitCount = 0x73U;
+constexpr std::uint32_t kUnitStride = 0x24U;
 
-std::uint32_t __fastcall unavailable_restore(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {
+std::uint8_t __fastcall default_record_state(
+    const void* record, void*) noexcept {
+  return configuration_byte_0c(
+      static_cast<const std::uint8_t*>(record));
+}
+
+std::uint32_t __fastcall default_record_action_index(
+    const void* record, void*) noexcept {
+  return field_u32_45f670(record);
+}
+
+std::uintptr_t __fastcall default_record_coordinate(
+    const void* record, void*) noexcept {
+  return pointer_offset_403360(record);
+}
+
+std::uint32_t __fastcall default_record_mask(
+    const void* record, void*, std::uint32_t mask) noexcept {
+  return byte_mask_is_set_425af0(record, mask);
+}
+
+void __fastcall default_clear_record_bits(
+    void* record, void*, std::uint32_t mask) noexcept {
+  clear_record_bits_0d(static_cast<std::uint8_t*>(record), mask);
+}
+
+void __fastcall default_set_record_bits(
+    void* record, void*, std::uint32_t mask) noexcept {
+  set_byte_bits_442718(record, mask);
+}
+
+void __fastcall default_refresh_restored_map(
+    const void* object, void*) noexcept {
+  refresh_map_region_453b13(
+      const_cast<void*>(object), nullptr);
+}
+
+std::uint32_t __cdecl default_display_unit_text(
+    const std::uint8_t* text, std::uint32_t action_index,
+    std::uint32_t mode) noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)(
+      const std::uint8_t*, std::uint32_t, std::uint32_t);
+  return reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(0x0042D5F1U))(
+      text, action_index, mode);
+}
+
+std::uint32_t __fastcall default_restore_45965d(
+    void*, void*, std::uint32_t argument,
+    std::uint32_t action_index) noexcept {
+  apply_restored_unit_action_45965d(
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(argument)),
+      action_index);
   return 0U;
 }
 
 constexpr ActionRestoreSequenceDependencies kDefaultDependencies = {
     &load_resource_records_28a_40c00d,
-    &unavailable_restore,
+    &default_restore_45965d,
+};
+
+constexpr ActionRestoreUnitDependencies kDefaultUnitDependencies = {
+    &default_record_action_index,
+    &default_record_state,
+    &default_record_coordinate,
+    &set_map_origin_45503f,
+    &default_record_mask,
+    &default_clear_record_bits,
+    &default_refresh_restored_map,
+    &drain_renderer_messages_before_delay_42c557,
+    &default_display_unit_text,
+    &default_set_record_bits,
+    &refresh_action_map_43fcc9,
 };
 
 ActionRestoreSequenceDependencies dependencies = kDefaultDependencies;
+ActionRestoreUnitDependencies unit_dependencies = kDefaultUnitDependencies;
 
 }  // namespace
 
@@ -31,6 +111,15 @@ action_restore_sequence_dependencies() noexcept {
 
 void reset_action_restore_sequence_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+ActionRestoreUnitDependencies&
+action_restore_unit_dependencies() noexcept {
+  return unit_dependencies;
+}
+
+void reset_action_restore_unit_dependencies() noexcept {
+  unit_dependencies = kDefaultUnitDependencies;
 }
 
 void __cdecl restore_disabled_action_44197b(
@@ -45,6 +134,46 @@ void __cdecl restore_disabled_action_44197b(
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           record.data())),
       action_index);
+}
+
+void __cdecl apply_restored_unit_action_45965d(
+    const std::uint8_t* text, std::uint32_t action_index) noexcept {
+  auto& hooks = action_restore_unit_dependencies();
+  void* found = nullptr;
+  for (std::uint32_t index = 0U; index < kUnitCount; ++index) {
+    auto* const record = reinterpret_cast<void*>(
+        kUnitRecords + static_cast<std::uintptr_t>(index) * kUnitStride);
+    if (hooks.action_index_45f670(record, nullptr) == action_index) {
+      found = record;
+      break;
+    }
+  }
+  if (found == nullptr || hooks.state_418c90(found, nullptr) != 2U) return;
+
+  const auto coordinate_pointer = reinterpret_cast<const void*>(
+      hooks.coordinate_403360(found, nullptr));
+  std::uint16_t packed_coordinate = 0U;
+  std::memcpy(&packed_coordinate, coordinate_pointer,
+              sizeof(packed_coordinate));
+  const auto x = static_cast<std::uint8_t>(packed_coordinate);
+  const auto y = static_cast<std::uint8_t>(packed_coordinate >> 8U);
+  hooks.set_map_origin_45503f(
+      reinterpret_cast<void*>(kMapReceiver), nullptr, x, y);
+
+  if (hooks.mask_425af0(found, nullptr, 2U) != 0U &&
+      hooks.mask_425af0(found, nullptr, 4U) != 0U) {
+    hooks.clear_bits_406690(found, nullptr, 6U);
+    hooks.refresh_map_453b13(
+        reinterpret_cast<void*>(kMapReceiver), nullptr);
+    hooks.wait_42c557();
+    (void)hooks.display_text_42d5f1(text, action_index, 0U);
+    hooks.set_bits_442718(found, nullptr, 6U);
+    hooks.refresh_action_map_43fcc9(found, nullptr);
+    return;
+  }
+
+  hooks.wait_42c557();
+  (void)hooks.display_text_42d5f1(text, action_index, 0U);
 }
 
 }  // namespace caocao::native

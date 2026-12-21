@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-unit-restore",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "99a419e15a16041f37b0f29a69790366f2a2da23a846eb219c20331728154664",
+  "vectorCount": 7,
+  "outputSha256": "527d726e317e835bcc7ba7404301bec6a7a5c07a57916b56da8a67eb6c646566",
+  "functions": [
+    "0x0045965D"
+  ]
+}

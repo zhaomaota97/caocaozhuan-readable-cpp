@@ -4,10 +4,12 @@
 #include <caocao/native/action_image_refresh.hpp>
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_map_refresh.hpp>
+#include <caocao/native/action_restore_sequence.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera.hpp>
+#include <caocao/native/map_camera_alignment.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 
@@ -23,25 +25,6 @@ constexpr std::uintptr_t kActionRecords = 0x004A1B68U;
 constexpr std::uintptr_t kUnitRecords = 0x004B2C50U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 constexpr std::uint32_t kUnitRecordStride = 0x24U;
-
-void __fastcall unavailable_configure(
-    void* map, void*, std::uint8_t x, std::uint8_t y) noexcept {
-  (void)map;
-  (void)x;
-  (void)y;
-}
-
-void __fastcall unavailable_align(
-    void* map, void*, std::uint32_t unit_index,
-    std::uint32_t selection) noexcept {
-  (void)map;
-  (void)unit_index;
-  (void)selection;
-}
-
-void __cdecl unavailable_action(std::uint32_t action_index) noexcept {
-  (void)action_index;
-}
 
 std::uint32_t __fastcall default_field_20(
     const void* object, void*) noexcept {
@@ -138,10 +121,10 @@ void __fastcall default_store_unit_status(
 constexpr ActionCommitDependencies kDefaultDependencies = {
     &default_field_20,
     &default_state_zero,
-    &unavailable_action,
+    &restore_disabled_action_44197b,
     &default_action_index,
-    &unavailable_configure,
-    &unavailable_align,
+    &set_map_origin_45503f,
+    &align_camera_to_unit_454f10,
     &default_play_sound,
     &animate_action_form_4419b6,
     &default_refresh_map,
