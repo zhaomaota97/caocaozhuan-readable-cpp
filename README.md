@@ -1935,3 +1935,11 @@ tracker lookup and output publication, hide/reparent/window-chain teardown,
 parent activation before window destruction, and image-list reference release
 before action-panel reset. Output SHA-256 is
 `8c35de081b94283704612cd8d12a0ef012507874e6ce30966cdca5d8b40b3ed8`.
+
+The list-control procedure batch adds six differential-verified functions with
+twenty-four native snapshots. It preserves table-byte fallback, the incoming
+`EAX`/`ECX` high-byte residuals around virtual slot `+0x54`, `%d`/`--`
+formatting and position mapping, plus four global receiver lifecycles with
+their exact `WM_INITDIALOG`, forwarding, unconditional `WM_DESTROY` dispatch,
+binding and clear order. Output SHA-256 is
+`258fd83af25a5a073a736f45e1124678fe348ef91d2702447d29bffc579c118c`.
