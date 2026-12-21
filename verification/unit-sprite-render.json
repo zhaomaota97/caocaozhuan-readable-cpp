@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "unit-sprite-render",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6c0993d62225303a969759cd55dc2dcde5cc6b8c6516f8c966d450fa7f18e41c",
+  "vectorCount": 41,
+  "outputSha256": "78f2a9d5db1b4232d7a4564e46992726f0f0987727d0b0f221beffc316c7b1dd",
+  "functions": [
+    "0x0043E572",
+    "0x0045137C",
+    "0x0043EB1F"
+  ]
+}

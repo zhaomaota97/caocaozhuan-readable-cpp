@@ -24108,8 +24108,8 @@
         "bytes": 301,
         "calleeCount": 6,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/unit_sprite_render.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0043e572"
       },
       {
@@ -24126,8 +24126,8 @@
         "bytes": 1313,
         "calleeCount": 11,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/unit_sprite_render.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0043eb1f"
       },
       {
@@ -25962,8 +25962,8 @@
         "bytes": 1399,
         "calleeCount": 10,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/unit_sprite_render.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045137c"
       },
       {

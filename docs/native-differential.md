@@ -5255,8 +5255,25 @@ python tools\run_map_region_render_differential.py `
 
 All twelve snapshots match with output SHA-256
 `4244ef71d06278b791764c6a862cc06b1b2e0b829d8cda17ec45cf61495a4b98`.
-The unit-sprite renderer `0x0043EB1F` remains a separate dependency and is not
-counted as complete by this suite.
+
+The unit-sprite chain `0x0043E572`, `0x0045137C` and `0x0043EB1F` is
+differential-verified with forty-one native snapshots. The runner preserves the
+predicate and mask decisions, class and condition-state lookups, fixed-container
+offsets, terrain and action-13 composition, class-one row reversal, tint and
+condition adjustment, every bit-2/4/8 status-icon branch and both condition-mode
+parities. The default map-region renderer now dispatches occupied cells through
+this verified chain rather than a no-op:
+
+```powershell
+python tools\run_unit_sprite_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\unit_sprite_render_probe.exe `
+  --output verification\unit-sprite-render.json
+```
+
+All forty-one snapshots match with output SHA-256
+`78f2a9d5db1b4232d7a4564e46992726f0f0987727d0b0f221beffc316c7b1dd`.
 
 The map-region helper group `0x00451DBD`, `0x00451ECD` and `0x00452744` is
 differential-verified with seventeen native snapshots. The runner replaces the

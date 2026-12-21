@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand thirty-four of 2,968 behaviour-bearing native functions have passed
+Two thousand thirty-seven of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 934 untranslated functions; no function is marked draft or blocked. The
+is 931 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -76,6 +76,14 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The occupied-cell unit-sprite chain `0x0043E572`, `0x0045137C` and `0x0043EB1F`
+is differential-verified with forty-one native snapshots. The map-region renderer
+now calls the reconstructed sprite selector and renderer instead of a no-op.
+Coverage includes terrain overlays, action-13 class variants and row reversal,
+the tint and condition adjustments, every bit-2/4/8 status-icon texture and both
+condition-mode positions. Output SHA-256 is
+`78f2a9d5db1b4232d7a4564e46992726f0f0987727d0b0f221beffc316c7b1dd`.
 
 The scene composition renderer `0x00403014` and both unwind continuations
 `0x0040310A`/`0x00403123` are differential-verified with ten regular native

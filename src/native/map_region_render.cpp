@@ -7,6 +7,7 @@
 #include <caocao/native/item_card_overlay.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/unit_sprite_render.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <bit>
@@ -101,11 +102,8 @@ void __cdecl default_draw_overlay_452744(
 }
 
 void __cdecl default_draw_unit_43eb1f(
-    std::int32_t, std::int32_t, std::uint32_t) noexcept {
-  // Native function 0x0043EB1F is reconstructed as a separate unit-sprite
-  // dependency. The region renderer preserves its exact invocation point and
-  // arguments, while the mandatory cell, overlay and selection paths remain
-  // active in the default runtime.
+    std::int32_t x, std::int32_t y, std::uint32_t unit_index) noexcept {
+  draw_map_unit_43eb1f(x, y, unit_index);
 }
 
 constexpr MapRegionRenderDependencies kDefaultDependencies = {

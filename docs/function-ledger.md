@@ -2,6 +2,9 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x0043E572` | Select a 48-by-48 sprite from fixed container `0x004AAB80` using record mask `0x0D`, predicate `0x0044015A`, native unit-class mapping, record bits `0x1E` and condition-mode parity, then return extent `unitIndex*0x6300 + class*0x900` | `select_unit_sprite_43e572` | `differential-verified` |
+| `0x0045137C` | Copy unit pixels, apply terrain overlays for actions `1`, `2`, `7` and `9/10`, compose raw class-byte action-13 overlays with the reversed-row exception for class one, draw the composed sprite, then draw the centered action-13 status layer | `render_unit_image_45137c` | `differential-verified` |
+| `0x0043EB1F` | Copy the selected unit sprite, apply the mask-2-and-4 tint and mask-`0x10` condition adjustment, delegate terrain composition through `0x0045137C`, and draw the exact bit-2/4/8 status texture and parity-position tree | `draw_map_unit_43eb1f` | `differential-verified` |
 | `0x00451DBD` | When receiver byte `0x6E` changes, store the marker and rebuild the 48-by-48 alternating buffer at `0x126F`, then configure primary surface state `4`, color `0x1F`, tail zero and draw the buffer through `0x0047E09B` | `draw_map_marker_451dbd` | `differential-verified` |
 | `0x00451ECD` | Copy the fixed cursor cell bytes `0x54/0x55`, divide the supplied pixel coordinate into 48-pixel cells, and evaluate cursor mode zero's single cell, mode one's orthogonal arms, mode two's 3-by-3 square or mode three's five-cell axes plus 3-by-3 center | `select_map_cursor_451ecd` | `differential-verified` |
 | `0x00452744` | Select overlay texture offsets `0x8BC0 + (mode&3)*0x900`, `0xAFC0 + (mode&1)*0x900`, `0x1B5E0 + (mode&1)*0x900` or `0x1EC0` for bytes zero through three and draw it as one 48-by-48 state-4 bitmap | `draw_map_overlay_452744` | `differential-verified` |
