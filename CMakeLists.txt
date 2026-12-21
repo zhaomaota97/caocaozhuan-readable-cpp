@@ -32,6 +32,7 @@ add_library(caocao_core
   src/native/action_target_availability.cpp
   src/native/action_neighbor_occupancy.cpp
   src/native/action_neighbor_decision.cpp
+  src/native/bounded_parameters.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
   src/native/image_context_wrappers.cpp
@@ -1656,6 +1657,17 @@ if(BUILD_TESTING)
   add_executable(action_neighbor_decision_probe
     tests/support/action_neighbor_decision_probe.cpp)
   target_link_libraries(action_neighbor_decision_probe PRIVATE caocao_core)
+
+  add_executable(bounded_parameters_test
+    tests/bounded_parameters_test.cpp)
+  target_link_libraries(bounded_parameters_test PRIVATE caocao_core)
+  target_compile_definitions(bounded_parameters_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME bounded_parameters COMMAND bounded_parameters_test)
+
+  add_executable(bounded_parameters_probe
+    tests/support/bounded_parameters_probe.cpp)
+  target_link_libraries(bounded_parameters_probe PRIVATE caocao_core)
 
   add_executable(micro_wrappers_test
     tests/micro_wrappers_test.cpp)

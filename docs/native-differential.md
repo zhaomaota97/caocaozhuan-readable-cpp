@@ -4579,3 +4579,20 @@ python tools\run_action_neighbor_decision_differential.py `
 
 All fourteen snapshots match with output SHA-256
 `5dd2a9b2b3620a6a5565e3c373f7b1e2d3c309ef62bd40304a9d48b717c1031b`.
+
+The bounded-parameter dispatcher `0x00406F54` executes through its shipped
+address with twenty-one vectors. Cases cover selectors hidden above the low
+byte, every selector from zero through seven, values immediately below, at and
+above each limit, and `0xFFFFFFFF` for both unsigned byte and dword clamping.
+Each snapshot compares the complete `0x24`-byte receiver after the call:
+
+```powershell
+python tools\run_bounded_parameters_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\bounded_parameters_probe.exe `
+  --output verification\bounded-parameters.json
+```
+
+All twenty-one snapshots match with output SHA-256
+`7eeb22eb151efea759325d7ef7ccb61151f0d66343da773b97192749705ee150`.
