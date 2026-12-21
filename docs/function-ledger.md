@@ -589,6 +589,7 @@
 | `0x00427FF2` | Rebuild and sort status objects, draw the flagged 50x80 map-tile layer with the native row-advance rule, render the selected status sprites and restore the clip | `draw_status_map_layer_427ff2` | `differential-verified` |
 | `0x00428160` | Reduce the status word table, overwrite all 4000 map flags with 9 and redraw the status map layer | `redraw_status_map_flags_428160` | `differential-verified` |
 | `0x004281B3` | Retain the render frame, redraw the all-9 status map flags and release the render frame | `render_status_map_frame_4281b3` | `differential-verified` |
+| `0x00428857` | Map the selector byte through the complete 256-entry `0x0048B8D0` table, substitute `0x28` for `0xFF`, open `PMAP.E5`, decode the 16-bit-wrapped table value minus `0x28` into the map container data pointer, publish the mapped word at the queried container base, refresh the display, initialize the 80x50 grid and destroy the holder | `load_map_resource_428857` | `differential-verified` |
 | `0x00428B05` | Render the status map frame and return zero | `render_status_map_428b05` | `differential-verified` |
 | `0x00428B11` | Render the status map frame, restore the loaded palette and return zero | `render_status_map_and_restore_palette_428b11` | `differential-verified` |
 | `0x0042896A` | Scan 128 records for the first active identifier match and return its index or `0xFFFF` | `lookup_status_record_42896a` | `differential-verified` |

@@ -4312,3 +4312,23 @@ the post-reset pointers are `0x4E28`, `0x61EC`, `0x61EC`, `0x61EC` rather than
 zero-relative grid offsets. All twelve vectors in the grid-table suite match;
 output SHA-256 is
 `a09fc529da892f07502865396c1958b0b84acf48e0b4a09ed8d7f269a5b17907`.
+
+The map-resource loader `0x00428857` executes through its shipped address with
+all 256 possible selector bytes. The runner replaces the ten calls in the
+recovered function and compares the complete ordered trace, the 16-bit decode
+index after wraparound, the mapped word written at the queried `0x4AEB38`
+container base and preservation of the adjacent container word. This exhaustive
+selector sweep caught a native table tail that the initial transcription had
+truncated by seven `0xFF` entries; the readable implementation now carries the
+complete native 256-byte table:
+
+```powershell
+python tools\run_map_resource_loading_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_resource_loading_probe.exe `
+  --output verification\map-resource-loading.json
+```
+
+All 256 snapshots match with output SHA-256
+`b4c4647c24b9e6f37a89de559b5c9c1c28de30f941eb8c1231485850ce194b62`.

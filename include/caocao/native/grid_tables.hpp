@@ -108,6 +108,7 @@ void transform_map_coordinates_4272c5(
 MapGridSnapshot map_grid_snapshot() noexcept;
 MapGridSnapshot map_grid_flags_snapshot() noexcept;
 MapGridStateSnapshot map_grid_state_snapshot() noexcept;
+std::uint16_t* map_container_data_4aeb38() noexcept;
 
 // Read a word through the native pointer at 0x0049CEA4. The offset is in
 // words from that pointer, matching the pointer arithmetic in the original.

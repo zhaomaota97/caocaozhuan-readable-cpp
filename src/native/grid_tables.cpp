@@ -399,6 +399,10 @@ MapGridStateSnapshot map_grid_state_snapshot() noexcept {
   return snapshot;
 }
 
+std::uint16_t* map_container_data_4aeb38() noexcept {
+  return reinterpret_cast<std::uint16_t*>(map_grid_storage_4aeb38.data());
+}
+
 std::uint16_t map_grid_word_from_current_pointer(
     std::size_t word_offset) noexcept {
   const auto storage_words = map_grid_storage_4aeb38.size() /

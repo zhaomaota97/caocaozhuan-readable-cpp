@@ -129,6 +129,7 @@ add_library(caocao_core
   src/native/input_queue.cpp
   src/native/lzss.cpp
   src/native/map_camera.cpp
+  src/native/map_resource_loading.cpp
   src/native/item_card_overlay.cpp
   src/native/map_phase_transition.cpp
   src/native/map_picture_overlay.cpp
@@ -2428,6 +2429,10 @@ if(BUILD_TESTING)
       tests/support/map_queries_probe.cpp)
     target_link_libraries(map_queries_probe PRIVATE caocao_core)
 
+    add_executable(map_resource_loading_probe
+      tests/support/map_resource_loading_probe.cpp)
+    target_link_libraries(map_resource_loading_probe PRIVATE caocao_core)
+
     add_executable(dialog_entry_probe
       tests/support/dialog_entry_probe.cpp)
     target_link_libraries(dialog_entry_probe PRIVATE caocao_core)
@@ -2475,6 +2480,11 @@ if(BUILD_TESTING)
   add_executable(grid_tables_test tests/grid_tables_test.cpp)
   target_link_libraries(grid_tables_test PRIVATE caocao_core)
   add_test(NAME grid_tables COMMAND grid_tables_test)
+
+  add_executable(map_resource_loading_test
+    tests/map_resource_loading_test.cpp)
+  target_link_libraries(map_resource_loading_test PRIVATE caocao_core)
+  add_test(NAME map_resource_loading COMMAND map_resource_loading_test)
 
   add_executable(map_queries_test tests/map_queries_test.cpp)
   target_link_libraries(map_queries_test PRIVATE caocao_core)

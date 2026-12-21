@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-resource-loading",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "e76dcd9962812c3549ef19e236a71899d7c5e0b2521091c55629561c7894a481",
+  "vectorCount": 256,
+  "outputSha256": "b4c4647c24b9e6f37a89de559b5c9c1c28de30f941eb8c1231485850ce194b62",
+  "functions": [
+    "0x00428857"
+  ]
+}
