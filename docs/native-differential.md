@@ -3584,3 +3584,24 @@ python tools\run_action_detail_window_procedure_differential.py `
 
 The suite passes all seventeen snapshots with output SHA-256
 `79ab66f9aa3d5a02c554bc5864cdb20c1b09e1813c95628820aa517d15a2d22f`.
+
+The adjacent action-window procedures `0x004782E6`, `0x00478553` and
+`0x00478641` execute through their shipped stdcall addresses with thirteen
+vectors. The native runner controls only the selected-record refresh boundaries,
+the Win32 show/parent imports, default/styled border renderers and the fixed
+action-panel message dispatcher. It compares the ordered dependency trace and
+the full procedure return values. Coverage includes terrain initialization and
+destroy, both paint messages, unit initialization and both paint messages,
+unhandled paths, action-panel initialization with lParam replacement by control
+`0x521`, draw-item forwarding, mouse movement and destroy:
+
+```powershell
+python tools\run_action_window_procedures_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_window_procedures_probe.exe `
+  --output verification\action-window-procedures.json
+```
+
+The suite passes all thirteen snapshots with output SHA-256
+`27a452bfae2ee6eef41f3bf356962eb9da3d63acad6d9b8aacf624ff5a98bb92`.

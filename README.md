@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eight hundred twenty-seven of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,208
+One thousand eight hundred thirty of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,205
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -82,6 +82,13 @@ with seventeen native snapshots. It preserves the stdcall `ret 16` boundary,
 tracker initialization paths, selected-record `0x48` stride lookup, static and
 hover painting forwards, capture-driven mouse tracking, guarded click handling
 and the native hover-lock increment/decrement order.
+
+The adjacent terrain, unit and action-panel dialog procedures `0x004782E6`,
+`0x00478553` and `0x00478641` are differential-verified with thirteen native
+snapshots. The tests cover selected-record refresh, companion hiding and
+reparenting, default/styled border forwarding, exact handled-message return
+values, fixed action-panel receiver dispatch, forced `WM_INITDIALOG` control
+`0x521` and propagation of all other dispatch results.
 
 The CD-audio state chain `0x004743E1`, `0x00474458` and `0x004745B1` is now
 differential-verified with thirty-one native snapshots. The original executable

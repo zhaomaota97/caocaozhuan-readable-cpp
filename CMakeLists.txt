@@ -80,6 +80,7 @@ add_library(caocao_core
   src/native/styled_text_renderer.cpp
   src/native/window_hover_renderer.cpp
   src/native/action_detail_window_procedure.cpp
+  src/native/action_window_procedures.cpp
   src/native/action_equipment_panel.cpp
   src/native/complete_action_layout.cpp
   src/native/action_terrain_panel.cpp
@@ -1831,6 +1832,18 @@ if(BUILD_TESTING)
     tests/support/action_detail_window_procedure_probe.cpp)
   target_link_libraries(action_detail_window_procedure_probe PRIVATE
     caocao_core)
+
+  add_executable(action_window_procedures_test
+    tests/action_window_procedures_test.cpp)
+  target_link_libraries(action_window_procedures_test PRIVATE caocao_core)
+  target_compile_definitions(action_window_procedures_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_window_procedures
+    COMMAND action_window_procedures_test)
+
+  add_executable(action_window_procedures_probe
+    tests/support/action_window_procedures_probe.cpp)
+  target_link_libraries(action_window_procedures_probe PRIVATE caocao_core)
 
   add_executable(action_unit_panel_test
     tests/action_unit_panel_test.cpp)
