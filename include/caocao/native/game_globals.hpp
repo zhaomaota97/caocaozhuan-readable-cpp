@@ -239,7 +239,7 @@ struct WindowLayoutRectangle {
 };
 
 struct WindowLayoutSnapshot {
-  std::array<std::uint8_t, 0x44> rectangle_4b4250;
+  std::array<std::uint8_t, 0x54> rectangle_4b4250;
   std::uint32_t width_48e858;
   std::uint32_t height_48e85c;
   std::uint32_t game_window_4b6a68;
@@ -465,6 +465,7 @@ void resize_game_window_47ec82(
     std::uint32_t flags) noexcept;
 void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept;
 WindowLayoutSnapshot window_layout_snapshot() noexcept;
+void* window_layout_object_4b4250() noexcept;
 void set_window_layout_origin_47b739(std::int32_t x,
                                      std::int32_t y) noexcept;
 NativeWindowRectangle* window_frame_bounds_47b75a(

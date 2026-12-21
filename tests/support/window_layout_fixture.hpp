@@ -285,7 +285,7 @@ struct CallbackState {
 
 }  // namespace detail
 
-inline std::string rect_text(const std::array<std::uint8_t, 0x44>& bytes) {
+inline std::string rect_text(const std::array<std::uint8_t, 0x54>& bytes) {
   std::string output;
   for (std::size_t index = 0; index < 15; ++index) {
     std::uint32_t value = 0;

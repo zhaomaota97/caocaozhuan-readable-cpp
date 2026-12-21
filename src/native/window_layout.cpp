@@ -10,7 +10,7 @@ namespace caocao::native {
 
 namespace {
 
-std::array<std::uint8_t, 0x44> window_rectangle_4b4250{};
+std::array<std::uint8_t, 0x54> window_rectangle_4b4250{};
 std::uint32_t window_width_48e858 = 0x280U;
 std::uint32_t window_height_48e85c = 0x1e0U;
 std::uint32_t game_window_4b6a68 = 0;
@@ -83,6 +83,10 @@ WindowLayoutSnapshot window_layout_snapshot() noexcept {
           static_cast<std::uint32_t>(active_window_handle_4b6a8c()),
           {window_rectangle_4b7548.left, window_rectangle_4b7548.top,
            window_rectangle_4b7548.right, window_rectangle_4b7548.bottom}};
+}
+
+void* window_layout_object_4b4250() noexcept {
+  return window_rectangle_4b4250.data();
 }
 
 void set_window_layout_origin_47b739(std::int32_t x,

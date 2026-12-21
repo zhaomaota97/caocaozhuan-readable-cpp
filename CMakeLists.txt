@@ -125,6 +125,7 @@ add_library(caocao_core
   src/native/import_thunks.cpp
   src/native/input_queue.cpp
   src/native/lzss.cpp
+  src/native/map_camera.cpp
   src/native/mci_audio.cpp
   src/native/memory_copy.cpp
   src/native/menu_state.cpp
@@ -1113,6 +1114,17 @@ if(BUILD_TESTING)
     tests/support/startup_progress_bar_probe.cpp)
   target_link_libraries(startup_progress_bar_probe PRIVATE caocao_core)
   target_include_directories(startup_progress_bar_probe PRIVATE tests/support)
+
+  add_executable(map_camera_test tests/map_camera_test.cpp)
+  target_link_libraries(map_camera_test PRIVATE caocao_core)
+  target_include_directories(map_camera_test PRIVATE tests)
+  target_compile_definitions(map_camera_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_camera COMMAND map_camera_test)
+
+  add_executable(map_camera_probe tests/support/map_camera_probe.cpp)
+  target_link_libraries(map_camera_probe PRIVATE caocao_core)
+  target_include_directories(map_camera_probe PRIVATE tests/support)
 
   add_executable(startup_transition_test
     tests/startup_transition_test.cpp)

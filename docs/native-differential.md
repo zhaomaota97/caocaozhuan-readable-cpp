@@ -3966,3 +3966,23 @@ python tools\run_startup_progress_bar_differential.py `
 
 All eight snapshots match with output SHA-256
 `9c854b29452384f644602ca7b4507c7a199f7747f05a8bf729ec97a5525b115f`.
+
+The window-size map path `0x0047BF83` executes through its shipped address with
+ten native snapshots. The runner replaces only `SendMessageA`, the state refresh
+at `0x00453E32`, camera movement at `0x00454B7E`, `InvalidateRect` and
+`UpdateWindow`. It compares the complete ordered trace and every resulting
+layout field. Coverage includes an absent layout object, the state refresh gate,
+horizontal and vertical clamps, zero and high-bit dimensions, signed negative
+grid division, the low-word/high-word split, top trim subtraction, and all
+32-bit wrapping boundaries.
+
+```powershell
+python tools\run_map_camera_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_camera_probe.exe `
+  --output verification\map-camera.json
+```
+
+All ten snapshots match with output SHA-256
+`797580f49333840311e060a4ec22a13d2fd607c626b1775fc730d53c27aeb4b7`.

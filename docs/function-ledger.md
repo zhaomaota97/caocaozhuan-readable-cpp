@@ -415,6 +415,7 @@
 | `0x0047BC88` | Toggle the native bordered and thick-frame style bits, capture the non-iconic window rectangle, then restore the title and repaint | `set_game_window_border_47bc88` | `differential-verified` |
 | `0x0047BD6E` | Copy the native layout width and height from offsets `0x14` and `0x18` to offsets `0x1C` and `0x20` | `preserve_window_layout_extents_47bd6e` | `differential-verified` |
 | `0x0047BDE5` | Choose direct client placement or centered framed placement and populate all ten native placement fields | `choose_window_placement_47bde5` | `differential-verified` |
+| `0x0047BF83` | Forward message five to the active sizing window, refresh map state and apply the native 16-bit client dimensions, horizontal and vertical bounds, signed grid division, camera move, invalidate and update order when the layout object is present | `handle_window_size_message_47bf83` | `differential-verified` |
 | `0x0047FB13` | Return zero for a limit below two or apply unsigned PRNG modulo | `random_modulo_47fb13` | `differential-verified` |
 | `0x0047FB32` | Compare the PRNG value modulo 100 with a threshold | `random_less_than_47fb32` | `differential-verified` |
 | `0x0047FBF4` | Format an unsigned value into uppercase radix digits | `format_radix_47fbf4` | `differential-verified` |
