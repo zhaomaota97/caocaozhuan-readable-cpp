@@ -4542,3 +4542,21 @@ python tools\run_action_target_availability_differential.py `
 
 All fourteen snapshots match with output SHA-256
 `85b64a997872880981c3e3ca77eabb8f46e27d82b722ee70e4e108acfe761d45`.
+
+The neighbor-occupancy check `0x004402FC` executes through its shipped address
+with ten vectors. The runner replaces the class-position, direction-step and
+pair-copy procedures with exact ordered traces and the occupant lookup with a
+full-width returning callback. Cases cover target `0xFF`, all-empty neighbors,
+each of the four match positions, no match, target truncation, an occupant
+result with nonzero high bytes, and a valid `y` coordinate of zero:
+
+```powershell
+python tools\run_action_neighbor_occupancy_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_neighbor_occupancy_probe.exe `
+  --output verification\action-neighbor-occupancy.json
+```
+
+All ten snapshots match with output SHA-256
+`d5abeb619f4202e6bf9eedcc1fbcdca25fbcfeca27c90093f1b602b1db0e8900`.
