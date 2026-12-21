@@ -279,7 +279,8 @@ std::uint8_t count_non_ff_entries_40d6e0(const void* object) noexcept;
 std::uint8_t count_matching_entries_40d73b(
     const void* object, std::uint32_t value) noexcept;
 
-std::uint32_t state_allows_action_403262(const void* object) noexcept;
+std::uint32_t __fastcall state_allows_action_403262(
+    const void* object) noexcept;
 void* initialize_render_state_403420(void* object) noexcept;
 void* initialize_palette_state_403600(void* object) noexcept;
 std::uint32_t class_from_state_4077d0(const void* object) noexcept;

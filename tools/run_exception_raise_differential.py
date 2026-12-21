@@ -52,7 +52,7 @@ if (performNativeCall) {
     onLeave() {
       try {
         const raiseCppException = new NativeFunction(
-            address(0x481030), 'void', ['uint32', 'uint32'], 'mscdecl');
+            address(0x481030), 'void', ['uint32', 'uint32'], 'stdcall');
         raiseCppException(0x12345678, 0x9abcdef0);
         raiseIat.writePointer(raiseTarget);
         send({captured, done: true});

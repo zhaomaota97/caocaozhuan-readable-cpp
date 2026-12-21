@@ -162,9 +162,10 @@ void draw_layered_bitmap_430369(
   dependencies.draw_bitmap(x, y, width, height, destination);
 }
 
-void render_scene_surface_402cb5(
-    void* object, std::int32_t center_x, std::int32_t center_y,
+void __fastcall render_scene_surface_402cb5(
+    void* object, void* unused_edx, std::int32_t center_x, std::int32_t center_y,
     std::uint32_t force_redraw) noexcept {
+  (void)unused_edx;
   auto& hooks = dependencies;
   const auto width = load_i32(object, 0x24);
   const auto height = load_i32(object, 0x28);

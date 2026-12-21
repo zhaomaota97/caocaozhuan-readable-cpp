@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eighteen of 3,035 native functions have passed differential snapshots
-against the shipped executable. The remaining inventory is 1,017
+Two thousand twenty-one of 3,035 native functions have passed differential snapshots
+against the shipped executable. The remaining inventory is 1,014
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -75,6 +75,17 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The scene composition renderer `0x00403014` and both unwind continuations
+`0x0040310A`/`0x00403123` are differential-verified with ten regular native
+snapshots plus two direct handler snapshots. The suite preserves inactive and
+active state dispatch, zero through five layers, first-layer capture-only
+behavior, conditional sound restarts, signed center coordinates, deadline
+updates, exception reset/raise ordering and the exact handler continuation.
+Output SHA-256 is
+`3cc9b332e4d91db1232653edfd69685e20ff8d4045955e2a3d9712d4ee4114bc`.
+The same audit corrected the native `ret 8` convention for `0x00481030` and the
+missing reregister conventions of `0x00402CB5` and `0x00403262`.
 
 The embedded rich-edit modal initializer `0x0046EEE5` is differential-verified
 with nine native snapshots. It preserves the exact control `0x5CF`

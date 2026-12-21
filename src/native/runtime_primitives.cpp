@@ -77,7 +77,7 @@ void* native_memset_480b30(
   return destination;
 }
 
-void raise_cpp_exception_481030(
+void __stdcall raise_cpp_exception_481030(
     std::uint32_t object, std::uint32_t type_info) noexcept {
   ULONG_PTR arguments[3] = {
       0x19930520U, static_cast<ULONG_PTR>(object),

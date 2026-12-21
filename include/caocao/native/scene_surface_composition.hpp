@@ -72,8 +72,8 @@ void draw_layered_bitmap_430369(
 // Native function 0x00402CB5. Center the requested camera rectangle, retain
 // the prior capture only when it moved, allocate the composite destination on
 // demand, and dispatch to the no-layer, shaded or two-layer native renderer.
-void render_scene_surface_402cb5(
-    void* object, std::int32_t center_x, std::int32_t center_y,
+void __fastcall render_scene_surface_402cb5(
+    void* object, void* unused_edx, std::int32_t center_x, std::int32_t center_y,
     std::uint32_t force_redraw) noexcept;
 
 }  // namespace caocao::native

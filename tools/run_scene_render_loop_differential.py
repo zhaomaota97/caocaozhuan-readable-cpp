@@ -158,7 +158,7 @@ const destroyMembers = new NativeCallback((_object, _edx) => {
 
 const raiseException = new NativeCallback((object, typeInfo) => {
   append("raise=" + hex32(object) + ":" + hex32(typeInfo) + ";");
-}, "void", ["uint", "uint"], "mscdecl");
+}, "void", ["uint", "uint"], "stdcall");
 
 keepAlive.push(sortRecords, markCollisions, retainFrame, presentLayer,
                refreshCharacter, captureRecord, renderRecord, cursorInteraction,

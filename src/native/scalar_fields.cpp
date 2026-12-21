@@ -1114,7 +1114,8 @@ std::uint8_t count_matching_entries_40d73b(
   return count;
 }
 
-std::uint32_t state_allows_action_403262(const void* object) noexcept {
+std::uint32_t __fastcall state_allows_action_403262(
+    const void* object) noexcept {
   const auto action = load_u8(object, 0x40);
   const auto disabled = load_u8(object, 0x58);
   return ((disabled == 0 && action != 2) || action == 3) ? 1U : 0U;

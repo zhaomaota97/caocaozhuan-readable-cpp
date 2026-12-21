@@ -360,7 +360,7 @@ inline std::string run(const Vector& vector) {
     hooks.shade_layers = &shade;
     hooks.draw_layers = &layers;
     caocao::native::render_scene_surface_402cb5(
-        current.memory.data(), vector.x, vector.y, vector.force);
+        current.memory.data(), nullptr, vector.x, vector.y, vector.force);
   }
 
   caocao::native::reset_scene_surface_composition_dependencies();

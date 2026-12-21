@@ -256,7 +256,8 @@ inline void __fastcall record_destroy(void*, void*) {
   context().trace += "destroy;";
 }
 
-inline void record_raise(std::uint32_t object, std::uint32_t type_info) {
+inline void __stdcall record_raise(
+    std::uint32_t object, std::uint32_t type_info) {
   context().trace += "raise=" + hex32(object) + ":" + hex32(type_info) + ";";
 }
 

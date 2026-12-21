@@ -23,7 +23,7 @@ using SceneRenderLoopAvailableEntry = std::uint32_t(__fastcall*)(
     const void* scene, void* unused_edx, std::uint32_t index);
 using SceneRenderLoopDeadlineEntry = void(__fastcall*)(
     void* timing, void* unused_edx, std::uint32_t amount);
-using SceneRenderLoopRaiseEntry = void(__cdecl*)(
+using SceneRenderLoopRaiseEntry = void(__stdcall*)(
     std::uint32_t object, std::uint32_t type_info);
 
 struct SceneRenderLoopDependencies {

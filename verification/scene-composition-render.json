@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-composition-render",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "0a8dfd9a522c9a5363c4120fa3450fb46731e3d0b5e5f53ce6ab64ecafe344f8",
+  "vectorFileSha256": "a0dfa9d1880d666acbd693fdbad6abd76bfc1a7114f20212d846858e767a84bd",
+  "rowCount": 12,
+  "outputSha256": "3cc9b332e4d91db1232653edfd69685e20ff8d4045955e2a3d9712d4ee4114bc",
+  "functions": [
+    "0x00403014",
+    "0x0040310A",
+    "0x00403123"
+  ]
+}

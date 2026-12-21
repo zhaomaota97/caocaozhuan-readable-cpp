@@ -28,7 +28,7 @@ void* native_strncpy_484b60(
 void* native_memset_480b30(
     void* destination, std::int32_t value, std::uint32_t size) noexcept;
 
-void raise_cpp_exception_481030(
+void __stdcall raise_cpp_exception_481030(
     std::uint32_t object, std::uint32_t type_info) noexcept;
 
 std::uint32_t is_cpp_exception_record_482430(
