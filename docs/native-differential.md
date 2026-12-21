@@ -4781,3 +4781,19 @@ python tools\run_cursor_initialization_differential.py `
 
 All six snapshots match with output SHA-256
 `82a072655447e5bfd7e2b7fed974bfcef398b503f6700f79ade632a6ffa7c159`.
+
+The cursor resource table `0x00425C60` is verified with six native snapshots.
+The runner replaces `LoadCursorA` through its import slot and seeds the program
+instance and all 24 table entries. It compares every resource identifier,
+instance/null-instance selection, loaded pointer, first-failure short circuit,
+untouched trailing entries and return value:
+
+```powershell
+python tools\run_cursor_resource_loading_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\cursor_resource_loading_probe.exe `
+  --output verification\cursor-resource-loading.json
+```
+
+All six snapshots match with output SHA-256
+`f84a4ac237c7e4100dc6b1335c3acc69d2639d2f084eef72f828ce8f9eab9d6b`.

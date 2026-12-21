@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and eighty-one of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,054
+One thousand nine hundred and eighty-two of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,053
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -2057,3 +2057,10 @@ with six native snapshots. It covers game-window publication, the fixed
 positioning, fixed cursor-table selection, failure paths and signed/high-bit
 coordinates. Output SHA-256 is
 `82a072655447e5bfd7e2b7fed974bfcef398b503f6700f79ade632a6ffa7c159`.
+
+The cursor resource loader `0x00425C60` is now differential-verified with six
+native snapshots. It covers all 24 original cursor identifiers, instance versus
+null-instance loading, ordered publication into the fixed cursor table,
+first-failure short circuiting, trailing-entry preservation and wrapping
+pointer values. Output SHA-256 is
+`f84a4ac237c7e4100dc6b1335c3acc69d2639d2f084eef72f828ce8f9eab9d6b`.
