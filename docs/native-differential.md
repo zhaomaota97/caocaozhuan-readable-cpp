@@ -4869,6 +4869,23 @@ python tools\run_dialog_owner_forwarding_differential.py `
 All eleven snapshots match with output SHA-256
 `06b309f62d8e0ef3489e06a3cb7d8c14d001db179a1fbfd5bf2d096abec8b919`.
 
+The dialog positioning helper `0x0046DB60` is verified with eight native
+snapshots. The runner replaces `GetWindowRect` and `SetWindowPos`, seeds the fixed
+main-window global, and supplies the already verified nested-field boundary.
+Cases cover ordinary centering, child-bottom clamping, negative coordinates,
+truncating division, high-bit coordinates and wrapping numerator arithmetic:
+
+```powershell
+python tools\run_dialog_window_positioning_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\dialog_window_positioning_probe.exe `
+  --output reference\manifests\dialog-window-positioning-differential.json
+```
+
+All eight snapshots match with output SHA-256
+`b3ae194fdd3f168a8accf1f640ce7de9278a3c9748e232961f4fba73beab1154`.
+
 The dialog drag handler `0x0046E81F` is verified with eight native snapshots. The
 runner replaces `GetCapture`, `ClientToScreen`, `SetWindowPos`, `SendMessageA`,
 `SetCapture`, `LoadCursorA`, `SetCursor` and `ReleaseCapture`, seeds the native
