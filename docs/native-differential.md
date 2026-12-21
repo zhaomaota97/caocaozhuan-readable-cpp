@@ -4715,12 +4715,12 @@ python tools\run_unit_coordinate_label_differential.py `
 All sixteen snapshots match with output SHA-256
 `b6b0e2f6f7c8a894d3db34820846263eda858bb1b200e5dda94a0d154a1ef1c7`.
 
-The save-dialog constructor `0x0041C260` and save-state entry `0x0041A466` are
-verified with ten native snapshots. The constructor is executed through its
-shipped entry before any replacement is installed and compares all `0x280`
-object bytes across four seed patterns. The save entry suite covers the busy
-gate, negative, zero, nine, ten and high-bit dialog results, the fixed mode-1
-argument and destruction after both result branches:
+The dialog constructor `0x0041C260`, save entry `0x0041A466` and load entry
+`0x0041A347` are verified with sixteen native snapshots. The constructor is
+executed through its shipped entry before any replacement is installed and
+compares all `0x280` object bytes across four seed patterns. Both entry suites
+cover the busy gate, negative, zero, nine, ten and high-bit dialog results,
+mode arguments 0 and 1, and destruction after both result branches:
 
 ```powershell
 python tools\run_save_dialog_differential.py `
@@ -4729,8 +4729,25 @@ python tools\run_save_dialog_differential.py `
   --output verification\save-dialog.json
 ```
 
-All ten snapshots match with output SHA-256
-`276a4abe207e297e4e79644eeeb951b8e1b4068cc5d6f82e3cc2ba5112f5392e`.
+All sixteen snapshots match with output SHA-256
+`612c4befc55bf11343f0d1c2a86103f0cbe8710af7586b9eeb23e80b900ab70e`.
+
+The load-success continuation `0x0041A3F9` is verified with eleven native
+snapshots. It compares the mode read before the dialog call, the cancellation
+branch with no UI cleanup, the mandatory menu update after success, low-byte
+truncation for selectors `0x102` and `0x103`, the mode-2 fixed status
+clear/fade/close order, the mode-3 fixed receiver and byte value 5, and
+the unmodified return of high-bit and negative dialog results:
+
+```powershell
+python tools\run_load_state_sequence_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\load_state_sequence_probe.exe `
+  --output verification\load-state-sequence.json
+```
+
+All eleven snapshots match with output SHA-256
+`1ae73e430b5e076b809520ff26330ea46ab2572a97d39a33d4a10793f2e6569b`.
 
 The save-prompt sequence `0x0044ED5B` is verified with four native snapshots.
 The suite compares surface/palette refresh order, fixed mode receiver

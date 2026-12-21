@@ -128,7 +128,9 @@ inline std::string run(const Vector& input) {
 
   reset_save_dialog_dependencies();
   save_dialog_dependencies() = dependencies();
-  const auto result = save_state_dialog_41a466();
+  const auto result = input.operation == 0x0041A347U
+      ? load_state_dialog_41a347()
+      : save_state_dialog_41a466();
   reset_save_dialog_dependencies();
   return "name=" + input.name + " events=" + current.events + "result=" +
       hex32(result);

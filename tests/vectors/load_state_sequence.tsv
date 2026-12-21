@@ -1,0 +1,12 @@
+name	mode	load_result
+cancelled-mode2	00000002	00000000
+failed-mode0	00000000	FFFFFFFF
+success-mode0	00000000	00000001
+success-mode1	00000001	00000001
+success-mode2	00000002	00000001
+success-mode3	00000003	00000001
+success-truncated-102	00000102	00000001
+success-truncated-103	0000103	00000001
+success-wrapped-ffff	FFFFFFFF	00000001
+success-mode2-high-bit	00000002	80000000
+success-mode3-negative	00000003	FFFFFFFF

@@ -32,4 +32,8 @@ void* __fastcall initialize_save_dialog_object_41c260(
 // and destroy the local embedded object after either result branch.
 std::uint32_t __cdecl save_state_dialog_41a466() noexcept;
 
+// Native function 0x0041A347. Use the same busy gate and 0x280-byte embedded
+// dialog object as the save entry, but open load-dialog mode 0.
+std::uint32_t __cdecl load_state_dialog_41a347() noexcept;
+
 }  // namespace caocao::native

@@ -85,7 +85,9 @@ const initDialog = new NativeFunction(
     address(0x41c260), "pointer", ["pointer"], "thiscall");
 const saveDialog = new NativeFunction(
     address(0x41a466), "uint", [], "mscdecl");
-keepAlive.push(initDialog, saveDialog);
+const loadDialog = new NativeFunction(
+    address(0x41a347), "uint", [], "mscdecl");
+keepAlive.push(initDialog, saveDialog, loadDialog);
 Interceptor.flush();
 
 const rows = new Array(vectors.length);
@@ -118,6 +120,15 @@ for (let index = 0; index < vectors.length; index += 1) {
   if (vector.operation !== 0x41a466) continue;
   current = Object.assign({}, vector, {events: ""});
   const result = saveDialog();
+  rows[index] = "name=" + vector.name + " events=" + current.events +
+      "result=" + hex32(result);
+}
+
+for (let index = 0; index < vectors.length; index += 1) {
+  const vector = vectors[index];
+  if (vector.operation !== 0x41a347) continue;
+  current = Object.assign({}, vector, {events: ""});
+  const result = loadDialog();
   rows[index] = "name=" + vector.name + " events=" + current.events +
       "result=" + hex32(result);
 }
@@ -242,7 +253,7 @@ def main():
         "cxxProbeSha256": hashlib.sha256(probe.read_bytes()).hexdigest(),
         "vectorCount": len(vectors),
         "outputSha256": output_digest,
-        "functions": ["0x0041C260", "0x0041A466"],
+        "functions": ["0x0041C260", "0x0041A466", "0x0041A347"],
     }, indent=2) + "\n", encoding="utf-8")
   print(f"PASS: {len(vectors)} save dialog snapshots match")
   print(f"output sha256: {output_digest}")

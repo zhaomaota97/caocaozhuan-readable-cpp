@@ -62,7 +62,9 @@ void* __fastcall initialize_save_dialog_object_41c260(
   return object;
 }
 
-std::uint32_t __cdecl save_state_dialog_41a466() noexcept {
+namespace {
+
+std::uint32_t run_state_dialog(std::uint32_t mode) noexcept {
   auto& access = save_dialog_dependencies();
   const auto* const busy_object =
       reinterpret_cast<const void*>(kSaveBusyObject4b6930);
@@ -70,11 +72,21 @@ std::uint32_t __cdecl save_state_dialog_41a466() noexcept {
 
   std::array<std::uint8_t, 0x280> object{};
   access.construct_41c260(object.data());
-  const auto result = access.open_46efdc(object.data(), nullptr, 1U);
+  const auto result = access.open_46efdc(object.data(), nullptr, mode);
   std::uint32_t saved = 0U;
   if (result >= 0 && result < 10) saved = 1U;
   access.destroy_41c290(object.data());
   return saved;
+}
+
+}  // namespace
+
+std::uint32_t __cdecl save_state_dialog_41a466() noexcept {
+  return run_state_dialog(1U);
+}
+
+std::uint32_t __cdecl load_state_dialog_41a347() noexcept {
+  return run_state_dialog(0U);
 }
 
 }  // namespace caocao::native

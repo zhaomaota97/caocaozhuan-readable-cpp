@@ -42,6 +42,7 @@ add_library(caocao_core
   src/native/unit_coordinate_label.cpp
   src/native/save_prompt_sequence.cpp
   src/native/save_dialog.cpp
+  src/native/load_state_sequence.cpp
   src/native/battle_phase_process.cpp
   src/native/cursor_initialization.cpp
   src/native/cursor_resource_loading.cpp
@@ -2013,6 +2014,17 @@ if(BUILD_TESTING)
   add_executable(save_dialog_probe
     tests/support/save_dialog_probe.cpp)
   target_link_libraries(save_dialog_probe PRIVATE caocao_core)
+
+  add_executable(load_state_sequence_test
+    tests/load_state_sequence_test.cpp)
+  target_link_libraries(load_state_sequence_test PRIVATE caocao_core)
+  target_compile_definitions(load_state_sequence_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME load_state_sequence COMMAND load_state_sequence_test)
+
+  add_executable(load_state_sequence_probe
+    tests/support/load_state_sequence_probe.cpp)
+  target_link_libraries(load_state_sequence_probe PRIVATE caocao_core)
 
   add_executable(battle_phase_process_test
     tests/battle_phase_process_test.cpp)
