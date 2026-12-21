@@ -24117,8 +24117,8 @@
         "bytes": 1124,
         "calleeCount": 16,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/unit_effect_dispatch.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0043e69f"
       },
       {

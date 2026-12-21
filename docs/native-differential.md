@@ -5293,3 +5293,24 @@ python tools\run_map_region_helpers_differential.py `
 
 All seventeen snapshots match with output SHA-256
 `aa7e52b7a8fd28a558c27f502d0fe3304ea372939ea9cd47b66037c1d008ab86`.
+
+The unit effect dispatcher `0x0043E69F` executes through its shipped address
+with thirty-one native snapshots. The runner replaces record coordinate
+selection, fixed-camera configuration, tile-origin lookup, all six attribute
+accessors, container lookup, resource loading, scene append/presentation and
+destroy operations, action selection and action toggling. It compares the exact
+ordered trace for every less/equal/greater result, mode-six single bits,
+precedence combinations and the bit-`0x80` override, invalid modes, full dword
+masking, the `0xFF` unit fallback, successful and failed append paths, ignored
+load results, zero-context finalized presentation and final action identity:
+
+```powershell
+python tools\run_unit_effect_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\unit_effect_dispatch_probe.exe `
+  --output verification\unit-effect-dispatch.json
+```
+
+All thirty-one snapshots match with output SHA-256
+`07c67e768343e41d366b3968d23fa739ba8d8f0aa1d77b18292250d0124778a4`.

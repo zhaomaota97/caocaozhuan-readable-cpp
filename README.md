@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand thirty-seven of 2,968 behaviour-bearing native functions have passed
+Two thousand thirty-eight of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 931 untranslated functions; no function is marked draft or blocked. The
+is 930 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -84,6 +84,14 @@ Coverage includes terrain overlays, action-13 class variants and row reversal,
 the tint and condition adjustments, every bit-2/4/8 status-icon texture and both
 condition-mode positions. Output SHA-256 is
 `78f2a9d5db1b4232d7a4564e46992726f0f0987727d0b0f221beffc316c7b1dd`.
+
+The unit effect dispatcher `0x0043E69F` is differential-verified with
+thirty-one native snapshots. It preserves all six attribute comparisons,
+less/equal/greater outcomes, mode-six state precedence and unconditional bit
+`0x80` override, invalid modes, byte masking, the fixed `MEFF.E5` resource
+lookup and limits, conditional single-frame presentation, unconditional scene
+destruction and final action toggle. Output SHA-256 is
+`07c67e768343e41d366b3968d23fa739ba8d8f0aa1d77b18292250d0124778a4`.
 
 The scene composition renderer `0x00403014` and both unwind continuations
 `0x0040310A`/`0x00403123` are differential-verified with ten regular native

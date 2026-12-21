@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x0043E69F` | Configure the fixed camera from the selected unit tile, choose a `MEFF.E5` record by comparing one of six attributes or by the mode-six state-bit precedence with bit `0x80` taking total priority, load that effect into the fixed temporary scene, append one unit, present one zero-context finalized frame only when append succeeds, always destroy the scene, then toggle the record's action identity | `dispatch_unit_effect_43e69f` | `differential-verified` |
 | `0x0043E572` | Select a 48-by-48 sprite from fixed container `0x004AAB80` using record mask `0x0D`, predicate `0x0044015A`, native unit-class mapping, record bits `0x1E` and condition-mode parity, then return extent `unitIndex*0x6300 + class*0x900` | `select_unit_sprite_43e572` | `differential-verified` |
 | `0x0045137C` | Copy unit pixels, apply terrain overlays for actions `1`, `2`, `7` and `9/10`, compose raw class-byte action-13 overlays with the reversed-row exception for class one, draw the composed sprite, then draw the centered action-13 status layer | `render_unit_image_45137c` | `differential-verified` |
 | `0x0043EB1F` | Copy the selected unit sprite, apply the mask-2-and-4 tint and mask-`0x10` condition adjustment, delegate terrain composition through `0x0045137C`, and draw the exact bit-2/4/8 status texture and parity-position tree | `draw_map_unit_43eb1f` | `differential-verified` |
