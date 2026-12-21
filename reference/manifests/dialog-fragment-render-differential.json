@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "dialog-fragment-render",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "ce2d6ad306338d4a3e42ed6c163845a0c5476b57fff086c11124cdf8714ecadd",
+  "vectorCount": 8,
+  "outputSha256": "ad0a19e319d06c72e2cb40feda9701b9aa01e6a599b1772dff452d524b5cf410",
+  "functions": [
+    "0x0046D43A"
+  ]
+}

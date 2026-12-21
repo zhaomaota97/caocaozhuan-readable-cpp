@@ -4866,3 +4866,20 @@ python tools\run_dialog_drag_actions_differential.py `
 
 All eight snapshots match with output SHA-256
 `fc89f9a238da6ddf532f0d98ad0b477e8c22a2a959ff6e96a520138271f6fa89`.
+
+The dialog fragment renderer `0x0046D43A` is verified with eight native
+snapshots. The runner replaces every fixed draw primitive, seeds the native
+window-width global and supplies empty, multiline, double-byte, overlong and
+boundary-width fragment streams. It compares the complete surface/frame/background
+event order, text origin, row pitch, y limit and native byte-count advancement:
+
+```powershell
+python tools\run_dialog_fragment_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\dialog_fragment_render_probe.exe `
+  --output reference\manifests\dialog-fragment-render-differential.json
+```
+
+All eight snapshots match with output SHA-256
+`ad0a19e319d06c72e2cb40feda9701b9aa01e6a599b1772dff452d524b5cf410`.

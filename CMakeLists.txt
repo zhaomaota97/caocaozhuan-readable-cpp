@@ -82,6 +82,7 @@ add_library(caocao_core
   src/native/dialog_window_activation.cpp
   src/native/dialog_control_actions.cpp
   src/native/dialog_drag_actions.cpp
+  src/native/dialog_fragment_render.cpp
   src/native/status_flag_helpers.cpp
   src/native/sequence_object_lifecycle.cpp
   src/native/sequence_candidate_selection.cpp
@@ -1673,6 +1674,18 @@ if(BUILD_TESTING)
   add_executable(dialog_drag_actions_probe
     tests/support/dialog_drag_actions_probe.cpp)
   target_link_libraries(dialog_drag_actions_probe PRIVATE caocao_core)
+
+  add_executable(dialog_fragment_render_test
+    tests/dialog_fragment_render_test.cpp)
+  target_link_libraries(dialog_fragment_render_test PRIVATE caocao_core)
+  target_compile_definitions(dialog_fragment_render_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME dialog_fragment_render
+    COMMAND dialog_fragment_render_test)
+
+  add_executable(dialog_fragment_render_probe
+    tests/support/dialog_fragment_render_probe.cpp)
+  target_link_libraries(dialog_fragment_render_probe PRIVATE caocao_core)
 
   add_executable(action_class_predicates_test
     tests/action_class_predicates_test.cpp)
