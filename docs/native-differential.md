@@ -6194,3 +6194,21 @@ python tools/run_centered_fullscreen_text_differential.py `
 
 All fifteen snapshots match with output SHA-256
 `c419b3f070d181b219104a62aebe814673678229d17f0fe9ebe3851283af79bb`.
+
+The adjacent notice-record formatter `0x00449E52` is differential-verified with
+seven native snapshots. The suite covers selector zero, one, two, the late
+in-range values `0x38` and `0x39`, the excluded boundary `0x3A`, and `0xFF`.
+It compares the strict pre-call branch, loaded record index, fixed destination,
+22-byte overlapping move, source checksum, and untouched versus copied notice
+buffer state:
+
+```powershell
+python tools/run_notice_record_text_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/notice_record_text_probe.exe `
+  --output verification/notice-record-text.json
+```
+
+All seven snapshots match with output SHA-256
+`a1bb1b465c798d636be667ab415a35c8624bf0a15ca521b431e33c2f3524fc70`.

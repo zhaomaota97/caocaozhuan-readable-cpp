@@ -114,6 +114,7 @@ add_library(caocao_core
   src/native/startup_progress_bar.cpp
   src/native/startup_window_text.cpp
   src/native/centered_fullscreen_text.cpp
+  src/native/notice_record_text.cpp
   src/native/startup_title_text.cpp
   src/native/title_string_dialog.cpp
   src/native/startup_title_scene.cpp
@@ -1284,6 +1285,18 @@ if(BUILD_TESTING)
     tests/support/centered_fullscreen_text_probe.cpp)
   target_link_libraries(centered_fullscreen_text_probe PRIVATE caocao_core)
   target_include_directories(centered_fullscreen_text_probe PRIVATE tests/support)
+
+  add_executable(notice_record_text_test tests/notice_record_text_test.cpp)
+  target_link_libraries(notice_record_text_test PRIVATE caocao_core)
+  target_include_directories(notice_record_text_test PRIVATE tests)
+  target_compile_definitions(notice_record_text_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME notice_record_text COMMAND notice_record_text_test)
+
+  add_executable(notice_record_text_probe
+    tests/support/notice_record_text_probe.cpp)
+  target_link_libraries(notice_record_text_probe PRIVATE caocao_core)
+  target_include_directories(notice_record_text_probe PRIVATE tests/support)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)

@@ -1,0 +1,8 @@
+case	selector
+index-zero	0x00
+index-one	0x01
+index-two	0x02
+index-56	0x38
+index-last-allowed	0x39
+index-boundary	0x3A
+index-high	0xFF
