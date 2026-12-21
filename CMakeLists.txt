@@ -49,6 +49,7 @@ add_library(caocao_core
   src/native/startup_transition.cpp
   src/native/startup_notice_control.cpp
   src/native/fixed_scene_unit_mode.cpp
+  src/native/inactive_unit_cleanup.cpp
   src/native/startup_progress_bar.cpp
   src/native/startup_window_text.cpp
   src/native/startup_title_text.cpp
@@ -1108,6 +1109,20 @@ if(BUILD_TESTING)
     tests/support/fixed_scene_unit_mode_probe.cpp)
   target_link_libraries(fixed_scene_unit_mode_probe PRIVATE caocao_core)
   target_include_directories(fixed_scene_unit_mode_probe PRIVATE tests/support)
+
+  add_executable(inactive_unit_cleanup_test
+    tests/inactive_unit_cleanup_test.cpp)
+  target_link_libraries(inactive_unit_cleanup_test PRIVATE caocao_core)
+  target_include_directories(inactive_unit_cleanup_test PRIVATE tests)
+  target_compile_definitions(inactive_unit_cleanup_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME inactive_unit_cleanup
+    COMMAND inactive_unit_cleanup_test)
+
+  add_executable(inactive_unit_cleanup_probe
+    tests/support/inactive_unit_cleanup_probe.cpp)
+  target_link_libraries(inactive_unit_cleanup_probe PRIVATE caocao_core)
+  target_include_directories(inactive_unit_cleanup_probe PRIVATE tests/support)
 
   add_executable(startup_window_text_test
     tests/startup_window_text_test.cpp)

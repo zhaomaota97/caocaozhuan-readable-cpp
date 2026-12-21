@@ -1,0 +1,13 @@
+case	records	expected_events
+no-records	-	-
+record-zero-inactive	00:02:00000000	reset=00:00000000:00000000;
+record-72-inactive	72:02:00000000	reset=72:00000000:00000000;
+nonzero-value-skipped	10:02:00000001	-
+low-byte-value-skipped	05:02:000000FF	-
+high-byte-value-skipped	06:02:00000100	-
+high-bit-value-skipped	07:02:80000000	-
+type-zero-skipped	20:00:00000000	-
+type-one-skipped	21:01:00000000	-
+type-three-skipped	22:03:00000000	-
+mixed-scan-order	72:02:00000000,23:02:00000000,00:02:00000000	reset=00:00000000:00000000;reset=23:00000000:00000000;reset=72:00000000:00000000;
+adjacent-filtering	22:02:00000000,23:03:00000000,24:02:00000000	reset=22:00000000:00000000;reset=24:00000000:00000000;

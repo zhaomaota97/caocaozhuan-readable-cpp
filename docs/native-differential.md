@@ -4211,3 +4211,20 @@ python tools\run_map_window_geometry_differential.py `
 
 All ten snapshots match with output SHA-256
 `fb2935b7dee5d3515c1c287902c83173d0345d5ed7d3cc09a87b19a365d70f4f`.
+
+The inactive-unit cleanup `0x0044CC03` executes through its shipped address
+with twelve native snapshots. The runner seeds all `0x73` fixed unit records and
+replaces only `0x00441744`, comparing the exact ordered reset trace. Coverage
+includes the zero and `0x72` boundaries, mixed record types, nonzero low, high
+and high-bit count fields, shuffled source order and adjacent filtering:
+
+```powershell
+python tools\run_inactive_unit_cleanup_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\inactive_unit_cleanup_probe.exe `
+  --output verification\inactive-unit-cleanup.json
+```
+
+All twelve snapshots match with output SHA-256
+`69b7092cf14113d941d439659ef4ca034b0ea46507f2eb28bbc840a8165720a9`.
