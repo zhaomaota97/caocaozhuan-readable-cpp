@@ -519,6 +519,27 @@ std::uint32_t dispatch_vtable_u32x3_return_at(
 #endif
 }
 
+std::uint32_t dispatch_vtable_u32x4_return_at(
+    void* object, std::size_t method_offset, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third,
+    std::uint32_t fourth) noexcept {
+  const auto table_address = *static_cast<const std::uintptr_t*>(object);
+  std::uintptr_t method_address = 0;
+  std::memcpy(&method_address,
+              reinterpret_cast<const void*>(table_address + method_offset),
+              sizeof(method_address));
+#if defined(_M_IX86)
+  return call_thiscall_u32x4_return_raw(
+      reinterpret_cast<void*>(method_address), object, first, second,
+      third, fourth);
+#else
+  const auto method = reinterpret_cast<std::uint32_t (*)(
+      void*, std::uint32_t, std::uint32_t, std::uint32_t,
+      std::uint32_t)>(method_address);
+  return method(object, first, second, third, fourth);
+#endif
+}
+
 void invoke_thiscall_u32_at(
     std::uintptr_t method_address, void* object,
     std::uint32_t argument) noexcept {

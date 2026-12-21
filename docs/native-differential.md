@@ -4797,3 +4797,19 @@ python tools\run_cursor_resource_loading_differential.py `
 
 All six snapshots match with output SHA-256
 `f84a4ac237c7e4100dc6b1335c3acc69d2639d2f084eef72f828ce8f9eab9d6b`.
+
+The dialog message forwarders `0x0046EA8E`, `0x0046EB6B` and `0x0046F2E7` are
+verified with ten native snapshots. The runner replaces both `GetDlgItem` and
+`EndDialog`, installs callbacks in the two original virtual slots, and compares
+the exact event order, fixed and forwarded parameters, WM_COMMAND end-dialog low-word
+masking, high-bit pointers and complete return values:
+
+```powershell
+python tools\run_dialog_message_forwarders_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\dialog_message_forwarders_probe.exe `
+  --output reference\manifests\dialog-message-forwarders-differential.json
+```
+
+All ten snapshots match with output SHA-256
+`71c93c3e06fe345d6f0f707c230c827d89fc1615db1da29bb2a7486f8872e246`.

@@ -78,6 +78,7 @@ add_library(caocao_core
   src/native/list_control_procedures.cpp
   src/native/dialog_tracking_procedures.cpp
   src/native/simple_dialog_forwarders.cpp
+  src/native/dialog_message_forwarders.cpp
   src/native/status_flag_helpers.cpp
   src/native/sequence_object_lifecycle.cpp
   src/native/sequence_candidate_selection.cpp
@@ -1621,6 +1622,18 @@ if(BUILD_TESTING)
   add_executable(simple_dialog_forwarders_probe
     tests/support/simple_dialog_forwarders_probe.cpp)
   target_link_libraries(simple_dialog_forwarders_probe PRIVATE caocao_core)
+
+  add_executable(dialog_message_forwarders_test
+    tests/dialog_message_forwarders_test.cpp)
+  target_link_libraries(dialog_message_forwarders_test PRIVATE caocao_core)
+  target_compile_definitions(dialog_message_forwarders_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME dialog_message_forwarders
+    COMMAND dialog_message_forwarders_test)
+
+  add_executable(dialog_message_forwarders_probe
+    tests/support/dialog_message_forwarders_probe.cpp)
+  target_link_libraries(dialog_message_forwarders_probe PRIVATE caocao_core)
 
   add_executable(action_class_predicates_test
     tests/action_class_predicates_test.cpp)

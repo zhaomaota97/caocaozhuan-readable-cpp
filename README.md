@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and eighty-two of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,053
+One thousand nine hundred and eighty-five of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,050
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -2064,3 +2064,10 @@ null-instance loading, ordered publication into the fixed cursor table,
 first-failure short circuiting, trailing-entry preservation and wrapping
 pointer values. Output SHA-256 is
 `f84a4ac237c7e4100dc6b1335c3acc69d2639d2f084eef72f828ce8f9eab9d6b`.
+
+The dialog message forwarders `0x0046EA8E`, `0x0046EB6B` and `0x0046F2E7` are
+differential-verified with ten native snapshots. The suite checks the single
+`GetDlgItem` call and fixed `0x521` nested-dialog payload, root and nested
+virtual dispatch, `WM_COMMAND` end-dialog ordering, full message forwarding
+and retained return values. Output SHA-256 is
+`71c93c3e06fe345d6f0f707c230c827d89fc1615db1da29bb2a7486f8872e246`.
