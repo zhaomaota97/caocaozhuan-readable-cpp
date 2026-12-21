@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-unit-camera-focus",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "876028247ac01a10db42ea5e7b5c277a40c04ced42072fbf2b48d142c2779623",
+  "vectorCount": 10,
+  "outputSha256": "d3b7e49ce7ce6e5f855f12db48eb866a38b85e67d22a24b9a0ce50d2d44634f2",
+  "functions": [
+    "0x00455298"
+  ]
+}

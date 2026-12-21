@@ -13,7 +13,7 @@ bool contains(const std::string& text, const std::string& part) {
 int main() {
   const auto vectors = map_camera_origin_motion_test_support::load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/map_camera_origin_motion.tsv");
-  if (vectors.size() != 13U) return 10;
+  if (vectors.size() != 17U) return 10;
 
   const auto zero = map_camera_origin_motion_test_support::run(vectors[0]);
   if (!contains(zero, "refresh:x=10:y=20:w=01:h=01;wait;") ||
@@ -31,5 +31,11 @@ int main() {
 
   const auto one_cell = map_camera_origin_motion_test_support::run(vectors[11]);
   if (!contains(one_cell, "move:x=00:y=00:mode=00;")) return 15;
+
+  const auto recenter = map_camera_origin_motion_test_support::run(vectors[13]);
+  if (!contains(recenter, "animate:x=06:y=02;")) return 16;
+
+  const auto negative = map_camera_origin_motion_test_support::run(vectors[14]);
+  if (!contains(negative, "animate:x=ff:y=ff;")) return 17;
   return 0;
 }

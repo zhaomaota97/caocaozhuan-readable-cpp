@@ -5475,13 +5475,14 @@ python tools\run_map_camera_alignment_differential.py `
 All fourteen snapshots match with output SHA-256
 `999e55f84064791771dca179c6e1411378a465e6c3a74c97ac13d6e439ac3e14`.
 
-The camera-origin motion pair `0x0045461C` and `0x00454CEF` is verified with
-thirteen native snapshots. The runner replaces the region refresh, frame wait
+The camera-origin motion set `0x0045461C`, `0x00454CEF` and `0x0045573C` is
+verified with seventeen native snapshots. The runner replaces the region refresh, frame wait
 and movement dependencies, then compares the complete refresh/wait/move trace
 and both invalidated origin bytes. Coverage includes all state extents, either
 invalid origin byte, unchanged origins, one-axis and two-axis movement, a
 one-cell move, signed pixel-origin conversion and a target carrying unrelated
-high bytes:
+high bytes. The recenter wrapper additionally covers positive, negative,
+sub-cell and high-bit pixel origins at `+0x48`/`+0x4C`:
 
 ```powershell
 python tools\run_map_camera_origin_motion_differential.py `
@@ -5491,8 +5492,27 @@ python tools\run_map_camera_origin_motion_differential.py `
   --output verification\map-camera-origin-motion.json
 ```
 
-All thirteen snapshots match with output SHA-256
-`abdaa2f2c43ffc2939b0e939be8bc3cfbf68eeea94a51d30947c07472ce44515`.
+All seventeen snapshots match with output SHA-256
+`d650cd0796d0bec2cf1d53366d75bcf00168b9ac0ad77c1a43267df7b0f0ce1d`.
+
+The unit map-focus entry `0x00455298` is verified with ten native snapshots.
+The runner executes the shipped thiscall receiver and replaces its initialize,
+state, frame-release, coordinate, copy, origin, cursor and panel dependencies.
+It compares the complete ordered call trace and final frame-lock byte. Coverage
+includes skipped states zero, one and three, active state two with zero, two and
+`0xFF` frame locks, zero and maximum coordinate bytes, and mixed boundary
+coordinates:
+
+```powershell
+python tools\run_map_unit_camera_focus_differential.py `
+  --exe D:\Game\三国志曹操传\三国志曹操传\Ekd5.exe `
+  --working-directory D:\Game\三国志曹操传\三国志曹操传 `
+  --cxx-probe build-win32\Release\map_unit_camera_focus_probe.exe `
+  --output verification\map-unit-camera-focus.json
+```
+
+All ten snapshots match with output SHA-256
+`d3b7e49ce7ce6e5f855f12db48eb866a38b85e67d22a24b9a0ce50d2d44634f2`.
 
 The action-panel update sequence `0x00441488` is verified with ten native
 snapshots. The runner replaces all eighteen direct dependencies and compares

@@ -92,6 +92,14 @@ inline void __fastcall capture_refresh(
       ":w=" + hex8(width) + ":h=" + hex8(height) + ";";
 }
 
+inline void __fastcall capture_animate(
+    void* object, void* unused_edx, std::uint32_t x,
+    std::uint32_t y) noexcept {
+  context().trace += "animate:x=" + hex8(x) + ":y=" + hex8(y) + ";";
+  caocao::native::animate_map_origin_454cef(
+      object, unused_edx, x, y);
+}
+
 inline std::uint32_t __cdecl capture_wait() noexcept {
   context().trace += "wait;";
   return 0U;
@@ -103,6 +111,8 @@ inline std::string run(const Vector& vector) {
   std::array<std::uint8_t, 0x68> object{};
   store_u32(object.data(), 0x04U, vector.object_x);
   store_u32(object.data(), 0x08U, vector.object_y);
+  store_u32(object.data(), 0x48U, vector.target_x);
+  store_u32(object.data(), 0x4CU, vector.target_y);
   object[0x54U] = static_cast<std::uint8_t>(vector.old_x);
   object[0x55U] = static_cast<std::uint8_t>(vector.old_y);
   object[0x61U] = static_cast<std::uint8_t>(vector.state);
@@ -112,8 +122,11 @@ inline std::string run(const Vector& vector) {
   map_camera_origin_motion_dependencies().move_454b7e = &capture_move;
   map_camera_origin_motion_dependencies().refresh_453b48 = &capture_refresh;
   map_camera_origin_motion_dependencies().wait_476882 = &capture_wait;
+  map_camera_origin_motion_dependencies().animate_454cef = &capture_animate;
   if (vector.function == "prepare") {
     prepare_map_origin_motion_45461c(object.data(), nullptr);
+  } else if (vector.function == "recenter") {
+    recenter_map_origin_45573c(object.data(), nullptr);
   } else {
     animate_map_origin_454cef(
         object.data(), nullptr, vector.target_x, vector.target_y);

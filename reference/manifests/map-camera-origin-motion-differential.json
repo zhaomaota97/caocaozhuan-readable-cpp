@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-camera-origin-motion",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6886db663b0455b8959a5bf295f32150c325317f30bb0e12fa31fec211e0be12",
+  "vectorCount": 17,
+  "outputSha256": "d650cd0796d0bec2cf1d53366d75bcf00168b9ac0ad77c1a43267df7b0f0ce1d",
+  "functions": [
+    "0x0045461C",
+    "0x00454CEF",
+    "0x0045573C"
+  ]
+}

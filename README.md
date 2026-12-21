@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seventy-eight of 2,968 behaviour-bearing native functions have passed
+Two thousand eighty of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 890 untranslated functions; no function is marked draft or blocked. The
+is 888 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -169,12 +169,22 @@ saturation, fixed map-dimension clamping, and the native wrapping result for
 negative extents. Output SHA-256 is
 `999e55f84064791771dca179c6e1411378a465e6c3a74c97ac13d6e439ac3e14`.
 
-The camera-origin motion pair `0x0045461C` and `0x00454CEF` is
-differential-verified with thirteen native snapshots. It preserves the previous
+The camera-origin motion set `0x0045461C`, `0x00454CEF` and `0x0045573C` is
+differential-verified with seventeen native snapshots. It preserves the previous
 region invalidation, one/three/five-cell inset extents, `0xFF` refresh skip,
 the unconditional `0x00476882` call, signed pixel-to-cell conversion, and every
-one-to-four-cell movement step toward the requested byte origin. Output SHA-256
-is `abdaa2f2c43ffc2939b0e939be8bc3cfbf68eeea94a51d30947c07472ce44515`.
+one-to-four-cell movement step toward the requested byte origin. The recenter
+wrapper covers positive, negative, sub-cell and high-bit `+0x48`/`+0x4C`
+origins. Output SHA-256 is
+`d650cd0796d0bec2cf1d53366d75bcf00168b9ac0ad77c1a43267df7b0f0ce1d`.
+
+The unit map-focus entry `0x00455298` is differential-verified with ten native
+snapshots. It preserves the configuration-byte-two gate, the global frame-lock
+drain before coordinate lookup, the ordered prepare/center/resolve/panel-reset
+sequence and the exact packed coordinate bytes supplied to each stage. Coverage
+includes states zero through three, zero, two and `0xFF` frame locks, zero and
+maximum coordinate bytes, and mixed boundary coordinates. Output SHA-256 is
+`d3b7e49ce7ce6e5f855f12db48eb866a38b85e67d22a24b9a0ce50d2d44634f2`.
 
 The action-panel update sequence `0x00441488` is differential-verified with ten
 native snapshots. It preserves the two update ticks, mode-zero and mode-one

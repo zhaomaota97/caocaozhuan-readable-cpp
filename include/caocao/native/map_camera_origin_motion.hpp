@@ -11,12 +11,15 @@ using MapCameraMotionRefreshEntry = void(__fastcall*)(
     void*, void*, std::uint8_t, std::uint8_t,
     std::uint8_t, std::uint8_t) noexcept;
 using MapCameraMotionWaitEntry = std::uint32_t(__cdecl*)() noexcept;
+using MapCameraMotionAnimateEntry = void(__fastcall*)(
+    void*, void*, std::uint32_t, std::uint32_t) noexcept;
 
 struct MapCameraOriginMotionDependencies {
   MapCameraMotionPrepareEntry prepare_45461c;
   MapCameraMotionMoveEntry move_454b7e;
   MapCameraMotionRefreshEntry refresh_453b48;
   MapCameraMotionWaitEntry wait_476882;
+  MapCameraMotionAnimateEntry animate_454cef;
 };
 
 MapCameraOriginMotionDependencies&
@@ -36,5 +39,10 @@ void __fastcall prepare_map_origin_motion_45461c(
 void __fastcall animate_map_origin_454cef(
     void* object, void* unused_edx, std::uint32_t target_x,
     std::uint32_t target_y) noexcept;
+
+// Native function 0x0045573C. Divide the signed pixel origin at +0x48/+0x4C
+// by 0x30 toward zero, then animate the map to those native byte cells.
+void __fastcall recenter_map_origin_45573c(
+    void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

@@ -12,3 +12,7 @@ animate-y	animate	00000000	00000000	00	0A	FF	FF	00
 animate-both	animate	00000120	00000120	03	00	FF	FF	00
 animate-one-cell	animate	00000030	00000030	00	00	FF	FF	01
 animate-high-target-byte	animate	00000000	00000000	0123	00	FF	FF	00
+recenter-cells	recenter	00000000	00000000	00000120	00000060	FF	FF	00
+recenter-negative	recenter	00000000	00000000	FFFFFFCF	FFFFFFD0	FF	FF	00
+recenter-subcell	recenter	00000000	00000000	0000002F	00000030	FF	FF	00
+recenter-high-bit	recenter	00000000	00000000	80000030	7FFFFFFF	FF	FF	00

@@ -19,6 +19,7 @@ const vectors = __VECTORS__;
 const keepAlive = [];
 const moduleBase = Process.getModuleByName("Ekd5.exe").base;
 let trace = "";
+let insideRecenter = false;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function u32(value) {
@@ -42,6 +43,16 @@ function makeThiscallCallbackWrapper(callback, stackArgumentCount,
   return stub;
 }
 
+function makeThiscallNativeWrapper(target) {
+  const code = [0x8b, 0x44, 0x24, 0x04, 0x89, 0xc1, 0xe8, 0, 0, 0, 0,
+                0xc2, 0x04, 0x00];
+  const stub = Memory.alloc(32);
+  Memory.patchCode(stub, code.length, cursor => cursor.writeByteArray(code));
+  stub.add(7).writeS32(target.sub(stub.add(11)).toInt32());
+  keepAlive.push(stub);
+  return stub;
+}
+
 const moveCallback = new NativeCallback((object, x, y, mode) => {
   trace += "move:x=" + hex8(x) + ":y=" + hex8(y) +
       ":mode=" + hex8(mode) + ";";
@@ -54,20 +65,28 @@ const waitCallback = new NativeCallback(() => {
   trace += "wait;";
   return 0;
 }, "uint", [], "mscdecl");
-
 keepAlive.push(moveCallback, refreshCallback, waitCallback);
 Interceptor.replace(address(0x454b7e),
                     makeThiscallCallbackWrapper(moveCallback, 3, 3));
 Interceptor.replace(address(0x453b48),
                     makeThiscallCallbackWrapper(refreshCallback, 4, 4));
 Interceptor.replace(address(0x476882), waitCallback);
+Interceptor.attach(address(0x454cef), {
+  onEnter(args) {
+    if (insideRecenter) {
+      trace += "animate:x=" + hex8(args[0]) + ":y=" + hex8(args[1]) + ";";
+    }
+  }
+});
 
 const prepare = new NativeFunction(
     address(0x45461c), "void", ["pointer"], "thiscall");
 const animate = new NativeFunction(
     address(0x454cef), "void",
     ["pointer", "uint", "uint"], "thiscall");
-keepAlive.push(prepare, animate);
+const recenter = new NativeFunction(makeThiscallNativeWrapper(address(0x45573c)),
+                                    "void", ["pointer"], "mscdecl");
+keepAlive.push(prepare, animate, recenter);
 Interceptor.flush();
 
 function snapshot(vector) {
@@ -76,13 +95,26 @@ function snapshot(vector) {
   object.writeByteArray(new Array(0x68).fill(0));
   object.add(0x04).writeU32(vector.object_x >>> 0);
   object.add(0x08).writeU32(vector.object_y >>> 0);
+  object.add(0x48).writeU32(vector.target_x >>> 0);
+  object.add(0x4c).writeU32(vector.target_y >>> 0);
   object.add(0x54).writeU8(vector.old_x & 0xff);
   object.add(0x55).writeU8(vector.old_y & 0xff);
   object.add(0x61).writeU8(vector.state & 0xff);
-  if (vector.function === "prepare") {
-    prepare(object);
-  } else {
-    animate(object, vector.target_x >>> 0, vector.target_y >>> 0);
+  try {
+    if (vector.function === "prepare") {
+      prepare(object);
+    } else if (vector.function === "recenter") {
+      insideRecenter = true;
+      try {
+        recenter(object);
+      } finally {
+        insideRecenter = false;
+      }
+    } else {
+      animate(object, vector.target_x >>> 0, vector.target_y >>> 0);
+    }
+  } catch (error) {
+    throw new Error(vector.name + ": " + error + " trace=" + trace);
   }
   return "name=" + vector.name + " trace=" + trace + " old=" +
       hex8(object.add(0x54).readU8()) + ":" +
@@ -210,7 +242,7 @@ def main():
       "cxxProbeSha256": sha256(probe),
       "vectorCount": len(vectors),
       "outputSha256": output_digest,
-      "functions": ["0x0045461C", "0x00454CEF"],
+      "functions": ["0x0045461C", "0x00454CEF", "0x0045573C"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)
