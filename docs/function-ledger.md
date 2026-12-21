@@ -2281,3 +2281,33 @@ selected value with the repeated secondary value, and renders modes one, three
 or five. Coverage includes every procedure branch, all three controls, both
 mode switches, an unmatched control and unit index `0xFF`. Output SHA-256 is
 `85f6fd35a00e5e01cdda50e9418c2887e9c061ee21721d539964c18e3154b833`.
+
+## `settings_sort_479da1`
+
+Native address: `0x00479DA1`
+
+The settings list-view spacing helper preserves the shipped thiscall `ret 4`
+boundary. It reads the caller table dword at the requested index, selects one of
+eleven fixed item-parameter pointers, sends `LVM_GETITEMSPACING` message
+`0x1011` to the window stored at object offset `0x10`, and adds the mode-specific
+return adjustment. Kinds zero through two and six through ten adjust by `0x0C`;
+kinds three through five adjust by `0x0A`. Kind ten reads the caller parameter
+from global `0x00486B28`. Every out-of-range kind returns zero without sending a
+message.
+
+## `settings_sort_479f91`
+
+Native address: `0x00479F91`
+
+The action-record comparison callback preserves the shipped stack boundary
+`(left, right, mode)` with `ret 0x0C`; ECX is saved by the native frame but does
+not affect the result. It resolves the left unit before the right unit and then
+dispatches all eleven sort modes. The implementation explicitly preserves the
+assembly call order for identity lookup, 8-bit rank and record-byte extraction,
+unit fields `0x10` and `0x14`, and wrapped 32-bit subtraction. Modes four through
+ten use the native 500/250-limited action scores or five unit-stat callbacks
+when either resolved unit index is `0xFF`. Coverage includes all modes, both
+missing-unit branches for each fallback mode, arithmetic wraparound, an invalid
+spacing kind and an invalid comparison mode. Combined with spacing, the suite
+passes all thirty-one snapshots with output SHA-256
+`d19f9eac20dcc725a58658af5c2ee031034b49bf2a3dd27d900872d7a7a00c06`.

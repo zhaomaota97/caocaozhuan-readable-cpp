@@ -3690,3 +3690,24 @@ python tools\run_settings_dialog_differential.py `
 
 The suite passes all twenty-seven snapshots with output SHA-256
 `85f6fd35a00e5e01cdda50e9418c2887e9c061ee21721d539964c18e3154b833`.
+
+The settings list-view spacing helper `0x00479DA1` and action-record comparison
+callback `0x00479F91` execute through their shipped addresses with thirty-one
+vectors. The runner replaces `SendMessageA` and the already verified unit lookup,
+record identity, rank/byte, unit field, action-score and unit-stat boundaries. It
+compares the complete ordered event trace and final signed 32-bit result.
+Coverage includes every spacing kind zero through ten and an invalid kind; every
+comparison mode zero through ten and an invalid mode; both missing-unit fallback
+branches for modes four through ten; rank masking; native call order; and wrapped
+unsigned subtraction:
+
+```powershell
+python tools\run_settings_sort_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\settings_sort_probe.exe `
+  --output verification\settings-sort.json
+```
+
+The suite passes all thirty-one snapshots with output SHA-256
+`d19f9eac20dcc725a58658af5c2ee031034b49bf2a3dd27d900872d7a7a00c06`.
