@@ -96,6 +96,25 @@ int main() {
              "offset=80000000:800000f0:7fffffff:7fffffff:00000040:00000002:000000ad:")) {
       return 18;
     }
+
+    const auto begin = run_begin(*find("full-one-reward"));
+    if (!has(begin, "checkerboard=0000001f;") ||
+        !has(begin, "bfaacabcd7f7d5bd") ||
+        count(begin, "retain;") != 1U || count(begin, "release;") != 1U ||
+        count(begin, "deadline=00000014;") != 1U ||
+        !has(begin, "refresh=00000000:00000000:0000000e:00000001;") ||
+        !has(begin, "refresh=00000000:00000001:0000000e:00000001;") ||
+        has(begin, "forward=") || has(begin, "item=") ||
+        has(begin, "format=") || has(begin, "delay=")) {
+      return 19;
+    }
+
+    const auto begin_odd = run_begin(*find("full-odd-five"));
+    const auto begin_zero = run_begin(*find("full-zero-columns"));
+    if (!has(begin_odd, "refresh=00000002:00000000:00000001:00000003;") ||
+        count(begin_zero, "refresh=") != 2U) {
+      return 20;
+    }
   } catch (const std::exception&) {
     return 40;
   }

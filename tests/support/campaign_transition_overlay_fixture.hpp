@@ -281,4 +281,32 @@ inline std::string run(const Vector& vector) {
       hex32(hash_bytes(slots.data(), slots.size()));
 }
 
+inline std::string run_begin(const Vector& vector) {
+  auto& current = context();
+  current.vector = &vector;
+  current.trace.clear();
+
+  auto layout = caocao::native::window_layout_snapshot();
+  layout.rectangle_4b4250.fill(0U);
+  std::memcpy(layout.rectangle_4b4250.data() + 0x14,
+              &vector.camera_width, sizeof(vector.camera_width));
+  std::memcpy(layout.rectangle_4b4250.data() + 0x18,
+              &vector.camera_height, sizeof(vector.camera_height));
+  caocao::native::set_window_layout_state(layout);
+  caocao::native::set_game_window_handle_4b6a68(0x60000000U);
+  install_dependencies();
+
+  caocao::native::render_battle_begin_overlay_44bac2(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x71000000U)),
+      nullptr);
+  caocao::native::reset_campaign_transition_dependencies();
+
+  const auto camera = caocao::native::window_layout_snapshot().rectangle_4b4250;
+  const auto* const camera_object = static_cast<const std::uint8_t*>(
+      caocao::native::window_layout_object_4b4250());
+  return "name=" + vector.name + " trace=" + current.trace +
+      " camera=" + hex32(hash_bytes(camera.data(), camera.size())) + ':' +
+      hex32(camera_object[0x6D]);
+}
+
 }  // namespace campaign_transition_overlay_test_support

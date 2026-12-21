@@ -37,6 +37,8 @@ constexpr char kUnificationMessage[] = {
     '\xD2', '\xB5', '\0'};
 constexpr char kRewardFormat[] = {
     '\xB3', '\xEA', '\xBD', '\xF0', ' ', ' ', ' ', '%', '5', 'u', '\0'};
+constexpr char kBattleBegin[] = {
+    '\xBF', '\xAA', '\xCA', '\xBC', '\xD7', '\xF7', '\xD5', '\xBD', '\0'};
 
 constexpr std::uint32_t kTimingObject = 0x004B69B8U;
 
@@ -272,6 +274,63 @@ void __fastcall render_campaign_transition_44b5a8(
     hooks.refresh_map_region_453b48(
         camera, nullptr, 0U, static_cast<std::uint8_t>(row - 1U), columns,
         1U);
+  }
+  hooks.refresh_map_453b13(camera, nullptr);
+}
+
+void __fastcall render_battle_begin_overlay_44bac2(void*, void*) noexcept {
+  auto& hooks = dependencies;
+  auto* const camera = window_layout_object_4b4250();
+  const auto columns = static_cast<std::uint8_t>(
+      as_i32(hooks.width_455e44(camera, nullptr)) / 0x30);
+  const auto rows = static_cast<std::uint8_t>(
+      as_i32(hooks.height_455e6b(camera, nullptr)) / 0x30);
+
+  hooks.initialize_checkerboard_451cea(camera, nullptr, 0x1FU);
+
+  for (std::uint8_t index = 0U; index < columns / 2U; ++index) {
+    hooks.pump_messages_47eac4();
+    hooks.refresh_map_region_453b48(camera, nullptr, index, 0U, 1U, rows);
+    hooks.pump_messages_47eac4();
+    hooks.refresh_map_region_453b48(
+        camera, nullptr,
+        static_cast<std::uint8_t>(columns - static_cast<std::uint8_t>(index + 1U)),
+        0U, 1U, rows);
+  }
+  if ((columns & 1U) != 0U) {
+    hooks.pump_messages_47eac4();
+    hooks.refresh_map_region_453b48(
+        camera, nullptr, static_cast<std::uint8_t>(columns / 2U), 0U, 1U,
+        rows);
+  }
+
+  const auto border_width = static_cast<std::uint32_t>(columns) * 0x30U;
+  const auto width = border_width >= 0x2D0U ? 0x40 : 0x30;
+  ItemCardRectangle rectangle;
+  (void)hooks.get_client_rectangle(
+      reinterpret_cast<void*>(game_window_handle_4b6a68()), &rectangle);
+
+  hooks.retain_frame_41e5db();
+  hooks.render_offset_text_41ecf8(
+      rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
+      width, 2U, 0x18U, kBattleBegin, 1U);
+  hooks.render_offset_text_41ecf8(
+      rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
+      width, 1U, 0x15U, kBattleBegin, 1U);
+  hooks.configure_surface_47d239(4U, 0x12U, 0U);
+  hooks.draw_text_41e9b4(
+      reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
+      width, kBattleBegin, 1U, 0U, 0U);
+  hooks.release_frame_41e5f6();
+  hooks.set_deadline_403340(
+      timing_deadline_object_4b1b18(), nullptr, 0x14U);
+  hooks.wait_for_deadline_42c4e0();
+
+  hooks.restore_camera_451dab(camera, nullptr);
+  for (std::uint8_t row = 0U; row < rows; ++row) {
+    hooks.pump_messages_47eac4();
+    hooks.refresh_map_region_453b48(
+        camera, nullptr, 0U, row, columns, 1U);
   }
   hooks.refresh_map_453b13(camera, nullptr);
 }

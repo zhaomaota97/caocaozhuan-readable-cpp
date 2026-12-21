@@ -15,7 +15,7 @@ from run_map_phase_transition_differential import (
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'campaign_transition_overlay.tsv'
 FRIDA_PATH = Path(__file__).with_name('campaign_transition_overlay_native.js')
-PROCEDURE = 0x0044B5A8
+PROCEDURES = (0x0044B5A8, 0x0044BAC2)
 IMPORTS = ('GetClientRect', 'wsprintfA')
 
 
@@ -138,7 +138,7 @@ def main():
       'cxxProbeSha256': sha256(probe),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
-      'functions': [f'0x{PROCEDURE:08X}'],
+      'functions': [f'0x{address:08X}' for address in PROCEDURES],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

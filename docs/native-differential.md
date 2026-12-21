@@ -39,14 +39,17 @@ python tools/run_item_card_overlay_differential.py `
 ```
 
 The campaign-transition suite invokes `0x0044B5A8` through its discarded-ECX,
-three-stack argument boundary. It replaces all nineteen internal call edges and
-the `GetClientRect`/`wsprintfA` imports, then compares checkerboard setup,
-inward left/right column order, the odd center refresh, timing-style forwarding,
-both GBK title branches, `wsprintfA` format/value argument, reward text, item
-card rectangle/receiver/slots, bottom-up row reveal, final map refresh and
-camera/task state. Its eighteen vectors cover zero/negative dimensions, even and
-odd column counts, both border thresholds, multiple reward values, negative
-client coordinates and wrapped rectangle arithmetic:
+three-stack argument boundary and `0x0044BAC2` through its discarded-ECX,
+zero-stack argument boundary. It replaces every internal call edge reached by
+either procedure and the `GetClientRect`/`wsprintfA` imports, then compares
+checkerboard setup, inward left/right column order, odd center refresh,
+timing-style forwarding, both GBK title branches, the fixed “开始作战” title,
+`wsprintfA` format/value argument, reward text, item card
+rectangle/receiver/slots, bottom-up versus top-to-bottom row reveal, final map
+refresh and camera/task state. Its eighteen vectors produce thirty-six matching
+snapshots and cover zero/negative dimensions, even and odd column counts, both
+border thresholds, multiple reward values, negative client coordinates and
+wrapped rectangle arithmetic:
 
 ```powershell
 python tools/run_campaign_transition_overlay_differential.py `

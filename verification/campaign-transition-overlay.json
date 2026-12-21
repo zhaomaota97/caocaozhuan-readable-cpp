@@ -3,10 +3,11 @@
   "suite": "campaign-transition-overlay",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "a5d8b634d4b3d9c6cbd9a78c07a373661fe101dd55890dc6fa254d8d7f673bc1",
+  "cxxProbeSha256": "58c80e9790006dcd925aa9876af4f468a9d4e1d9158f53a183801079b85ae343",
   "vectorCount": 18,
-  "outputSha256": "c4cf55e02fde75f94b860e117f4c2bc932c9e03d9c223c2858749ac7ee20cee5",
+  "outputSha256": "06f42b1c2d2ca1959c7c539388e50831d9a26f012b1ba957e24cadd7f9823875",
   "functions": [
-    "0x0044B5A8"
+    "0x0044B5A8",
+    "0x0044BAC2"
   ]
 }

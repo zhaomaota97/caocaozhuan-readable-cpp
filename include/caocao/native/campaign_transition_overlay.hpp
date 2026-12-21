@@ -71,4 +71,10 @@ void __fastcall render_campaign_transition_44b5a8(
     void* receiver, void* unused_edx, std::uint32_t reward,
     const std::uint8_t* slots, std::int32_t alternate_path) noexcept;
 
+// Native function 0x0044BAC2. Animate the checkerboard inward around the fixed
+// GBK "battle begins" label, wait twenty ticks, then restore the camera and
+// reveal the map one row at a time from top to bottom.
+void __fastcall render_battle_begin_overlay_44bac2(
+    void* receiver, void* unused_edx) noexcept;
+
 }  // namespace caocao::native

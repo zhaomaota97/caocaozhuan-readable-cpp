@@ -76,6 +76,18 @@ function makeFastcallThree(rva) {
                             ['pointer', 'uint32', 'pointer', 'int']);
 }
 
+function makeFastcall0(rva) {
+  const code = [0x55, 0x89, 0xE5, 0x51, 0x8B, 0x4D, 0x08,
+                0xE8, 0, 0, 0, 0, 0x59, 0xC9, 0xC3];
+  const trampoline = Memory.alloc(code.length);
+  Memory.patchCode(trampoline, code.length,
+                   cursor => cursor.writeByteArray(code));
+  const target = address(rva);
+  trampoline.add(8).writeS32(target.sub(trampoline.add(12)).toInt32());
+  keepAlive.push(trampoline);
+  return new NativeFunction(trampoline, 'void', ['pointer']);
+}
+
 const width = new NativeCallback(() => current.camera_width >>> 0,
                                  'uint', ['pointer'], 'mscdecl');
 const height = new NativeCallback(() => current.camera_height >>> 0,
@@ -214,6 +226,7 @@ clientSlot.writePointer(getClientRectangle);
 formatSlot.writePointer(formatReward);
 
 const renderCampaign = makeFastcallThree(0x44B5A8);
+const renderBattleBegin = makeFastcall0(0x44BAC2);
 const camera = address(0x4B4250);
 
 function snapshot(vector) {
@@ -235,8 +248,27 @@ function snapshot(vector) {
       ' slots=' + hex32(hashBytes(slotBytes));
 }
 
+function beginSnapshot(vector) {
+  current = vector;
+  trace = '';
+  camera.writeByteArray(new Uint8Array(0x1B90));
+  camera.add(0x14).writeU32(vector.camera_width >>> 0);
+  camera.add(0x18).writeU32(vector.camera_height >>> 0);
+  address(0x4B6A68).writeU32(0x60000000);
+  renderBattleBegin(ptr('0x71000000'));
+  const cameraBytes = new Uint8Array(camera.readByteArray(0x54));
+  return 'name=' + vector.name + ' trace=' + trace +
+      ' camera=' + hex32(hashBytes(cameraBytes)) + ':' +
+      hex32(camera.add(0x6D).readU8());
+}
+
 try {
-  send({rows: vectors.map(snapshot), done: true});
+  const rows = [];
+  for (const vector of vectors) {
+    rows.push(snapshot(vector));
+    rows.push(beginSnapshot(vector));
+  }
+  send({rows, done: true});
 } catch (error) {
   send({error: error.stack || String(error)});
 }
