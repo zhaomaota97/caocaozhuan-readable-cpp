@@ -6,6 +6,7 @@
 #include <caocao/native/micro_wrappers.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/sequence_runtime.hpp>
+#include <caocao/native/sequence_transition.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
@@ -14,8 +15,7 @@ namespace caocao::native {
 namespace {
 
 std::uint32_t __cdecl default_refresh_transition_417ed2() noexcept {
-  // Recovered once native 0x00417ED2 is translated. The caller ignores EAX.
-  return 0U;
+  return refresh_sequence_record_417ed2();
 }
 
 constexpr SequenceControlFlowDependencies kDefaultDependencies = {

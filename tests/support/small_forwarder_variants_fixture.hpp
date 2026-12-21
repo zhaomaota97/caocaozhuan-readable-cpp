@@ -7,6 +7,7 @@
 #include <caocao/native/sequence_control_flow.hpp>
 #include <caocao/native/sequence_object_lifecycle.hpp>
 #include <caocao/native/sequence_participant_stat.hpp>
+#include <caocao/native/sequence_transition.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/status_flag_helpers.hpp>
 #include <caocao/native/startup_notice_control.hpp>
@@ -236,6 +237,83 @@ inline std::uint32_t __fastcall control_commit_417980(void*, void*) noexcept {
   return 0;
 }
 
+inline std::array<std::uint8_t, 0x100> transition_buffer{};
+
+inline void transition_event(const std::string& value) {
+  context().events += "transition=" + value + ";";
+}
+
+inline std::uint32_t transition_open_file(
+    void* handle, const char* path, std::uint16_t mode) noexcept {
+  *static_cast<std::uint32_t*>(handle) = 0x1234U;
+  transition_event("open:path=" + std::string(path) + ":mode=" +
+                   hex32(mode));
+  return (context().vector->receiver & 0x100U) == 0U ? 1U : 0U;
+}
+
+inline std::uint32_t transition_file_size(void*) noexcept {
+  transition_event("size:value=" + hex32(context().vector->argument0));
+  return context().vector->argument0;
+}
+
+inline std::uint32_t transition_swap_retry(std::uint32_t value) noexcept {
+  const auto returned = value == 0U
+                            ? context().vector->argument2
+                            : 0U;
+  transition_event("swap:input=" + hex32(value) +
+                   ":return=" + hex32(returned));
+  return returned;
+}
+
+inline std::uint32_t transition_allocate(std::uint32_t size) noexcept {
+  const auto succeeds = (context().vector->receiver & 0x200U) == 0U;
+  transition_event("allocate:size=" + hex32(size) + ":result=" +
+                   (succeeds ? "ok" : "fail"));
+  return succeeds
+             ? static_cast<std::uint32_t>(
+                   reinterpret_cast<std::uintptr_t>(transition_buffer.data()))
+             : 0U;
+}
+
+inline std::uint32_t transition_read_file(
+    void*, std::uint32_t offset, void*, std::uint32_t size) noexcept {
+  transition_event("read:offset=" + hex32(offset) + ":size=" +
+                   hex32(size) + ":result=" +
+                   hex32(context().vector->argument1));
+  return context().vector->argument1;
+}
+
+inline std::uint32_t transition_close_handle(void*) noexcept {
+  transition_event("close");
+  return 1;
+}
+
+inline std::uint32_t transition_load_sequence(
+    std::uint8_t*, const std::uint8_t*) noexcept {
+  const auto succeeds = (context().vector->receiver & 0x400U) == 0U;
+  transition_event("load:result=" + hex32(succeeds ? 1U : 0U));
+  return succeeds ? 1U : 0U;
+}
+
+inline std::uint32_t transition_release_handle(void*) noexcept {
+  transition_event("release");
+  return 1;
+}
+
+inline void transition_free_block(std::uint32_t) noexcept {
+  transition_event("free");
+}
+
+inline void transition_show_error(
+    const char* text, const char* filename) noexcept {
+  const auto allocation_error =
+      static_cast<std::uint8_t>(text[0]) == 0xC4U;
+  transition_event(
+      allocation_error
+          ? "error=allocation"
+          : "error=read:path=" + std::string(filename));
+}
+
 inline std::uint32_t __fastcall method_4180c1(
     void* receiver, void*, std::uint32_t argument) noexcept {
   const auto object =
@@ -268,6 +346,10 @@ inline void* __cdecl pass_through_candidate_order(
 
 inline void __cdecl sequence_storage_free_481020(
     std::uint32_t block) noexcept {
+  if (context().vector->operation == 0x00417ED2U) {
+    transition_event("free");
+    return;
+  }
   std::string label = hex32(block);
   if (block == context().pointer_array) label = "array";
   if (block == context().field_20) label = "field20";
@@ -408,6 +490,18 @@ inline void install_dependencies() {
       &control_begin_417966,
       &control_commit_417980,
   };
+  caocao::native::sequence_transition_dependencies() = {
+      &transition_open_file,
+      &transition_file_size,
+      &transition_swap_retry,
+      &transition_allocate,
+      &transition_read_file,
+      &transition_close_handle,
+      &transition_load_sequence,
+      &transition_release_handle,
+      &transition_free_block,
+      &transition_show_error,
+  };
 }
 
 inline std::string run(const Vector& vector) {
@@ -470,6 +564,15 @@ inline std::string run(const Vector& vector) {
       }
     }
   }
+  if (vector.operation == 0x00417ED2U) {
+    caocao::native::write_global_4b0770(0U);
+    caocao::native::global_state_4b0770()[7] =
+        static_cast<std::uint8_t>(vector.receiver);
+    caocao::native::sequence_transition_even_name_48b390() = {
+        'R', '_', 'x', 'x', '.', 'E', 'E', 'X', 0};
+    caocao::native::sequence_transition_odd_name_48b3a0() = {
+        'S', '_', 'x', 'x', '.', 'E', 'E', 'X', 0};
+  }
 
   using namespace caocao::native;
   auto* receiver = reinterpret_cast<void*>(
@@ -529,6 +632,9 @@ inline std::string run(const Vector& vector) {
       result = process_sequence_status_4182a4(object.data(), nullptr);
       break;
     }
+    case 0x00417ED2U:
+      result = refresh_sequence_record_417ed2();
+      break;
     case 0x00418A30U: {
       std::array<std::uint8_t, 0x3D04> object{};
       object.fill(static_cast<std::uint8_t>(vector.memory_value));
@@ -738,10 +844,17 @@ inline std::string run(const Vector& vector) {
         "/" + hex32(static_cast<std::uint32_t>(current.scan_state_counts[2])) +
         "/" + hex32(static_cast<std::uint32_t>(current.scan_state_counts[3]));
   }
+  if (vector.operation == 0x00417ED2U) {
+    extra += " names=";
+    extra += caocao::native::sequence_transition_even_name_48b390().data();
+    extra += "/";
+    extra += caocao::native::sequence_transition_odd_name_48b3a0().data();
+  }
   reset_small_forwarder_variant_dependencies();
   caocao::native::reset_status_flag_helper_dependencies();
   caocao::native::reset_sequence_storage_lifecycle_dependencies();
   caocao::native::reset_sequence_control_flow_dependencies();
+  caocao::native::reset_sequence_transition_dependencies();
   caocao::native::reset_sequence_candidate_selection_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = 0;
   caocao::native::write_global_4b0770(0U);
