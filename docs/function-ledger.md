@@ -2362,3 +2362,23 @@ color `0x12`, direct draw, palette restore and deadline order, followed by the
 native `0x14` or `0x28` delay and fade. Fourteen snapshots check both functions
 with output SHA-256
 `0e148dd05ea4dd2dceb2b7dedf471dae1efe837e3f2768c1cc9385caa0350c1b`.
+
+## `startup_text_render_41e9b4`
+
+Native address: `0x0041E9B4`
+
+The startup text renderer preserves the shipped seven-argument cdecl boundary.
+It falls back to the exact native `_strlen` implementation only when the signed
+length is at most zero, obtains the fixed game window DC and a compatible DC,
+creates the GB2312 font with height `-arg3`, width `arg2`, weight `700`,
+charset `0x86` and output precision four, measures the text and creates a
+one-bit DIB whose width is rounded up to a multiple of 32 with signed wrapping.
+
+The 0x30-byte bitmap-info block is allocated under the native heap-lock
+transition. The implementation preserves all bytes outside the six written RGB
+components, reverses complete rows through `0x0041ED5C`, and draws through
+`0x0047E382`. A nonzero top-left flag always wins; otherwise the vertical center
+is used and a nonzero center flag also centers X. Both failure paths preserve
+their distinct cleanup and error ordering. Fourteen snapshots cover arithmetic,
+failure, cleanup and draw-mode boundaries with output SHA-256
+`c94d7ac1ce32359a60d665c7dba1297efc54f1e20ca4c057e1538a3ce7b91083`.

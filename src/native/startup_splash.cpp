@@ -6,6 +6,7 @@
 #include <caocao/native/palette_transition.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/small_passthrough_wrappers.hpp>
+#include <caocao/native/startup_text_render.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/timing_wait.hpp>
 #include <caocao/native/window_state.hpp>
@@ -86,13 +87,6 @@ void __cdecl default_render_offset(
       text_flag);
 }
 
-// 0x0041E9B4 remains a separately tracked native renderer. Keeping the call
-// behind this dependency preserves the exact 0x0040B940 control flow while the
-// renderer is reconstructed and differentially verified on its own.
-void __cdecl unresolved_draw_text(
-    const std::int32_t*, std::int32_t, std::int32_t, const char*,
-    std::uint32_t, std::uint32_t, std::uint32_t) noexcept {}
-
 void __cdecl default_restore_palette() noexcept {
   restore_loaded_palette_41e405();
 }
@@ -119,13 +113,9 @@ void __cdecl default_configure_surface(
       state, color, tail_color);
 }
 
-void __cdecl unresolved_offset_draw_text(
-    const std::int32_t*, std::int32_t, std::int32_t, const char*,
-    std::uint32_t, std::uint32_t, std::uint32_t) noexcept {}
-
 constexpr OffsetTextRenderDependencies kDefaultOffsetDependencies = {
     &default_configure_surface,
-    &unresolved_offset_draw_text,
+    &draw_splash_text_41e9b4,
 };
 
 constexpr StartupSplashDependencies kDefaultDependencies = {
@@ -139,7 +129,7 @@ constexpr StartupSplashDependencies kDefaultDependencies = {
     &default_get_client_rect,
     &default_refresh_rectangle,
     &default_render_offset,
-    &unresolved_draw_text,
+    &draw_splash_text_41e9b4,
     &default_restore_palette,
     &default_set_deadline,
     &default_delay,

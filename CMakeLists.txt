@@ -42,6 +42,7 @@ add_library(caocao_core
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_splash.cpp
+  src/native/startup_text_render.cpp
   src/native/startup_transition.cpp
   src/native/startup_notice_control.cpp
   src/native/startup_title_text.cpp
@@ -1105,6 +1106,19 @@ if(BUILD_TESTING)
     tests/support/startup_splash_probe.cpp)
   target_link_libraries(startup_splash_probe PRIVATE caocao_core)
   target_include_directories(startup_splash_probe PRIVATE tests/support)
+
+  add_executable(startup_text_render_test
+    tests/startup_text_render_test.cpp)
+  target_link_libraries(startup_text_render_test PRIVATE caocao_core)
+  target_include_directories(startup_text_render_test PRIVATE tests)
+  target_compile_definitions(startup_text_render_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_text_render COMMAND startup_text_render_test)
+
+  add_executable(startup_text_render_probe
+    tests/support/startup_text_render_probe.cpp)
+  target_link_libraries(startup_text_render_probe PRIVATE caocao_core)
+  target_include_directories(startup_text_render_probe PRIVATE tests/support)
 
   add_executable(startup_title_prepare_test
     tests/startup_title_prepare_test.cpp)

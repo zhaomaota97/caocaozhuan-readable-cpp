@@ -3781,3 +3781,31 @@ python tools\run_startup_splash_differential.py `
 
 The suite passes all fourteen snapshots with output SHA-256
 `0e148dd05ea4dd2dceb2b7dedf471dae1efe837e3f2768c1cc9385caa0350c1b`.
+
+The startup text renderer `0x0041E9B4` executes through its shipped address
+with fourteen native snapshots. The runner replaces only the already verified
+string-length, private-heap, row-reversal, masked-surface, error-display and
+Win32 GDI boundaries. It compares the complete ordered trace, every
+`CreateFontA` argument, both heap-lock transitions, the full 0x30-byte
+`BITMAPINFO` allocation before and after rendering, DIB arguments, bitmap
+cleanup, text count and final draw coordinates.
+
+Coverage includes vertical centering, full centering with odd dimensions,
+top-left priority, explicit and fallback string lengths including unsigned
+`0xFFFFFFFF`, allocation and DIB creation failures, one-pixel and zero-rounded
+widths, a negative measured width, wrapped rectangle coordinates, nonzero heap
+retry state and surfaces whose pixel counts are not a multiple of 32. The test
+also proves that only the six RGB bytes are written at palette offsets
+`0x28`..`0x2E`; both reserved bytes retain their allocator prefix exactly as in
+the shipped implementation:
+
+```powershell
+python tools\run_startup_text_render_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\startup_text_render_probe.exe `
+  --output verification\startup-text-render.json
+```
+
+The suite passes all fourteen snapshots with output SHA-256
+`c94d7ac1ce32359a60d665c7dba1297efc54f1e20ca4c057e1538a3ce7b91083`.
