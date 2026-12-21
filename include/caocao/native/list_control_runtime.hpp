@@ -42,6 +42,7 @@ void reset_list_control_runtime_dependencies() noexcept;
 
 void set_list_control_window_4b601c(void* window) noexcept;
 void set_list_control_main_window_4b6a68(void* window) noexcept;
+void* list_control_tracker_4b68e8() noexcept;
 void set_list_control_tracker_4b68e8(void* tracker) noexcept;
 void set_list_control_image_list_4b68d0(void* image_list) noexcept;
 std::int32_t& list_control_image_list_count_4b68d4() noexcept;

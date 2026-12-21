@@ -4461,3 +4461,22 @@ python tools\run_status_pair_direction_differential.py `
 
 All eight snapshots match with output SHA-256
 `5c53a8ab6cf2693d01c38c6702cceb114e1397770bad699def385f42eb4339c1`.
+
+The dialog-tracking pair `0x0046D0F8` and `0x0046D22E` executes through its
+shipped addresses with seventeen vectors. The runner mutes native audio imports,
+replaces tracker allocation, initialization, registration and lookup with trace
+callbacks, and builds a live receiver vtable for all eight dispatch slots. It
+compares lookup hit/miss behavior, holder mutation, exact vtable order, the
+conditional bold update, both reparent paths, the repaint path and every
+preserved result:
+
+```powershell
+python tools\run_dialog_tracking_procedures_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\dialog_tracking_procedures_probe.exe `
+  --output verification\dialog-tracking-procedures.json
+```
+
+All seventeen snapshots match with output SHA-256
+`49ed3bc9b723e6f6591e32585827fd8517df528058637f3e059e833164854cd3`.

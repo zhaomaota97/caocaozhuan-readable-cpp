@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "dialog-tracking-procedures",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4529dd316a9ebc1f304732a257dc67a528062ba9631a3e71c90d3432d2535b12",
+  "vectorCount": 17,
+  "outputSha256": "49ed3bc9b723e6f6591e32585827fd8517df528058637f3e059e833164854cd3",
+  "functions": [
+    "0x0046D0F8",
+    "0x0046D22E"
+  ]
+}

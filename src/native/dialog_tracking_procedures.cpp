@@ -1,0 +1,333 @@
+#include <caocao/native/dialog_tracking_procedures.hpp>
+
+#include <caocao/native/list_control_runtime.hpp>
+#include <caocao/native/native_object.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_heap.hpp>
+#include <caocao/native/window_state.hpp>
+
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::uintptr_t kCharBoldObject = 0x004B69B0U;
+constexpr std::uintptr_t kCharBoldProcedure = 0x004746ADU;
+
+void* default_allocate_receiver_map(std::uint32_t size) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      allocate_heap_block_480fe0(size)));
+}
+
+void* __fastcall default_initialize_receiver_map(void* allocation) noexcept {
+  return clear_first_u32_40b8c0(allocation);
+}
+
+std::uint32_t __fastcall default_register_receiver(
+    void* map, void*, std::uint32_t window, void* holder) noexcept {
+  return register_window_tracker_46254d(map, nullptr, window, holder);
+}
+
+std::uint32_t default_lookup_receiver(
+    const void* head, std::uint32_t key, std::uint32_t* output) noexcept {
+  return lookup_linked_list_value_462650(head, key, output);
+}
+
+void __cdecl default_reparent_47252b(void* parent) noexcept {
+  reparent_child_window_47252b(parent);
+}
+
+void __cdecl default_repaint_47257e(
+    void* window, std::uintptr_t) noexcept {
+  repaint_window_47257e(window);
+}
+
+#if defined(_M_IX86)
+__declspec(naked) void __stdcall default_update_char_bold_746ad(
+    void*, std::uint32_t) noexcept {
+  __asm {
+    push ebp
+    mov ebp, esp
+    push dword ptr [ebp + 12]
+    mov ecx, dword ptr [ebp + 8]
+    mov eax, 0x004746AD
+    call eax
+    pop ebp
+    ret 8
+  }
+}
+
+__declspec(naked) std::uint32_t __stdcall call_vtable_no_args_raw(
+    std::uintptr_t, void*) noexcept {
+  __asm {
+    push ebp
+    mov ebp, esp
+    mov ecx, dword ptr [ebp + 12]
+    mov eax, dword ptr [ebp + 8]
+    call eax
+    pop ebp
+    ret 8
+  }
+}
+
+__declspec(naked) std::uint32_t __stdcall call_vtable_two_args_raw(
+    std::uintptr_t, void*, std::uintptr_t, std::uintptr_t) noexcept {
+  __asm {
+    push ebp
+    mov ebp, esp
+    push dword ptr [ebp + 20]
+    push dword ptr [ebp + 16]
+    mov ecx, dword ptr [ebp + 12]
+    mov eax, dword ptr [ebp + 8]
+    call eax
+    pop ebp
+    ret 16
+  }
+}
+
+__declspec(naked) std::uint32_t __stdcall call_vtable_three_args_raw(
+    std::uintptr_t, void*, std::uint32_t, std::uintptr_t,
+    std::uintptr_t) noexcept {
+  __asm {
+    push ebp
+    mov ebp, esp
+    push dword ptr [ebp + 24]
+    push dword ptr [ebp + 20]
+    push dword ptr [ebp + 16]
+    mov ecx, dword ptr [ebp + 12]
+    mov eax, dword ptr [ebp + 8]
+    call eax
+    pop ebp
+    ret 20
+  }
+}
+#else
+void __stdcall default_update_char_bold_746ad(
+    void* object, std::uint32_t command) noexcept {
+  (void)object;
+  (void)command;
+}
+
+std::uint32_t __stdcall call_vtable_no_args_raw(
+    std::uintptr_t, void*) noexcept {
+  return 0U;
+}
+
+std::uint32_t __stdcall call_vtable_two_args_raw(
+    std::uintptr_t, void*, std::uintptr_t, std::uintptr_t) noexcept {
+  return 0U;
+}
+
+std::uint32_t __stdcall call_vtable_three_args_raw(
+    std::uintptr_t, void*, std::uint32_t, std::uintptr_t,
+    std::uintptr_t) noexcept {
+  return 0U;
+}
+#endif
+
+std::uintptr_t load_vtable_procedure(
+    void* receiver, std::size_t offset) noexcept {
+  std::uintptr_t table = 0;
+  std::memcpy(&table, receiver, sizeof(table));
+  std::uintptr_t procedure = 0;
+  std::memcpy(&procedure,
+              reinterpret_cast<const void*>(table + offset),
+              sizeof(procedure));
+  return procedure;
+}
+
+std::uint32_t __cdecl default_invoke_vtable_no_args(
+    void* receiver, std::size_t offset) noexcept {
+  return call_vtable_no_args_raw(
+      load_vtable_procedure(receiver, offset), receiver);
+}
+
+std::uint32_t __cdecl default_invoke_vtable_two_args(
+    void* receiver, std::size_t offset, std::uintptr_t first,
+    std::uintptr_t second) noexcept {
+  return call_vtable_two_args_raw(
+      load_vtable_procedure(receiver, offset), receiver, first, second);
+}
+
+std::uint32_t __cdecl default_invoke_vtable_three_args(
+    void* receiver, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  return call_vtable_three_args_raw(
+      load_vtable_procedure(receiver, 0U), receiver, message, wparam,
+      lparam);
+}
+
+constexpr DialogTrackingProcedureDependencies kDefaultDependencies = {
+    &default_allocate_receiver_map,
+    &default_initialize_receiver_map,
+    &default_register_receiver,
+    &default_lookup_receiver,
+    &default_reparent_47252b,
+    &default_repaint_47257e,
+    &default_update_char_bold_746ad,
+    &default_invoke_vtable_no_args,
+    &default_invoke_vtable_two_args,
+    &default_invoke_vtable_three_args,
+};
+
+DialogTrackingProcedureDependencies dependencies = kDefaultDependencies;
+
+std::uint32_t load_u32(const void* base, std::size_t offset) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value,
+              static_cast<const std::uint8_t*>(base) + offset,
+              sizeof(value));
+  return value;
+}
+
+void store_u32(void* base, std::size_t offset, std::uint32_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(base) + offset,
+              &value, sizeof(value));
+}
+
+std::uint32_t value(const void* pointer) noexcept {
+  return static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(pointer));
+}
+
+void* pointer(std::uint32_t raw) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(raw));
+}
+
+std::uint32_t call_slot_no_args(
+    void* receiver, std::size_t offset) noexcept {
+  return dialog_tracking_procedure_dependencies().invoke_vtable_no_args(
+      receiver, offset);
+}
+
+std::uint32_t call_slot_two_args(
+    void* receiver, std::size_t offset, std::uintptr_t first,
+    std::uintptr_t second) noexcept {
+  return dialog_tracking_procedure_dependencies().invoke_vtable_two_args(
+      receiver, offset, first, second);
+}
+
+std::uint32_t call_slot_three_args(
+    void* receiver, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  return dialog_tracking_procedure_dependencies().invoke_vtable_three_args(
+      receiver, message, wparam, lparam);
+}
+
+std::uint32_t dispatch_default(
+    void* receiver, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  return call_slot_three_args(receiver, message, wparam, lparam);
+}
+
+std::uint32_t dispatch_after_reparent(
+    void* receiver, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  dialog_tracking_procedure_dependencies().reparent_47252b(
+      pointer(load_u32(receiver, 4U)));
+  return dispatch_default(receiver, message, wparam, lparam);
+}
+
+}  // namespace
+
+DialogTrackingProcedureDependencies&
+dialog_tracking_procedure_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_dialog_tracking_procedure_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+std::uint32_t __stdcall dialog_tracking_window_46d0f8(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  auto& hooks = dialog_tracking_procedure_dependencies();
+  auto* holder = reinterpret_cast<void*>(lparam);
+  auto* tracker = list_control_tracker_4b68e8();
+
+  if (message == 0x110U) {
+    if (tracker == nullptr) {
+      tracker = hooks.allocate_receiver_map(4U);
+      tracker = tracker == nullptr
+                    ? nullptr : hooks.initialize_receiver_map(tracker);
+      set_list_control_tracker_4b68e8(tracker);
+    }
+    (void)hooks.register_receiver(
+        tracker, nullptr, value(window), holder);
+    store_u32(holder, 4U, value(window));
+  }
+
+  tracker = list_control_tracker_4b68e8();
+  if (tracker == nullptr) return 0U;
+
+  std::uint32_t receiver = 0;
+  if (hooks.lookup_receiver(tracker, value(window), &receiver) == 0U) {
+    return 0U;
+  }
+  return dialog_tracking_message_46d22e(
+      pointer(receiver), nullptr, message, wparam, lparam);
+}
+
+std::uint32_t __fastcall dialog_tracking_message_46d22e(
+    void* receiver, void*, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  auto& hooks = dialog_tracking_procedure_dependencies();
+  if (message <= 0x110U) {
+    if (message == 0x110U) {
+      (void)call_slot_no_args(receiver, 0x08U);
+      (void)call_slot_no_args(receiver, 0x0CU);
+      return 0U;
+    }
+    if (message == 2U) {
+      (void)call_slot_no_args(receiver, 0x14U);
+      return 0U;
+    }
+    return dispatch_default(receiver, message, wparam, lparam);
+  }
+
+  if (message <= 0x135U) {
+    if (message == 0x135U) {
+      (void)call_slot_two_args(receiver, 0x20U, wparam, lparam);
+      return 0U;
+    }
+    if (message == 0x111U) {
+      if ((wparam & 0xFFFFU) == 2U) {
+        if (lparam == 0U && load_u32(receiver, 8U) != 0U) {
+          hooks.update_char_bold_746ad(
+              pointer(static_cast<std::uint32_t>(kCharBoldObject)), 1U);
+        }
+        (void)call_slot_no_args(receiver, 0x10U);
+        return 0U;
+      }
+      return dispatch_after_reparent(receiver, message, wparam, lparam);
+    }
+    return dispatch_default(receiver, message, wparam, lparam);
+  }
+
+  if (message <= 0x30FU) {
+    if (message == 0x30FU) {
+      return dispatch_after_reparent(receiver, message, wparam, lparam);
+    }
+    if (message == 0x136U) {
+      (void)call_slot_two_args(receiver, 0x18U, wparam, lparam);
+      return 0U;
+    }
+    if (message == 0x138U) {
+      (void)call_slot_two_args(receiver, 0x1CU, wparam, lparam);
+      return 0U;
+    }
+    return dispatch_default(receiver, message, wparam, lparam);
+  }
+
+  if (message == 0x311U) {
+    hooks.repaint_47257e(pointer(load_u32(receiver, 4U)), wparam);
+    return 0U;
+  }
+  return dispatch_default(receiver, message, wparam, lparam);
+}
+
+}  // namespace caocao::native

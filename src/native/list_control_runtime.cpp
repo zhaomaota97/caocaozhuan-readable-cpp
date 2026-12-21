@@ -138,6 +138,10 @@ void set_list_control_main_window_4b6a68(void* window) noexcept {
   main_window_4b6a68 = window;
 }
 
+void* list_control_tracker_4b68e8() noexcept {
+  return tracker_4b68e8;
+}
+
 void set_list_control_tracker_4b68e8(void* tracker) noexcept {
   tracker_4b68e8 = tracker;
 }
