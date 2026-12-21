@@ -74,6 +74,71 @@ std::string expected_for(
     }
     events += "value:" + hex32(record) + ':' + hex32(vector.action_index) +
               ";refresh:" + hex32(vector.action_index) + ';';
+  } else if (vector.function == 0x00420CB2U) {
+    events = "target:" + hex32(action) + ':' +
+             hex32(vector.unit_index & 0xFFU) + ':' +
+             hex32(vector.target_range) + ';';
+    std::uint32_t direction_index = 0;
+    std::uint32_t enabled = 0;
+    bool has_direction = true;
+    bool reads_branch = false;
+    switch (action) {
+      case 0x17:
+      case 0x18:
+        direction_index = 3U;
+        break;
+      case 0x19:
+      case 0x1A:
+        direction_index = 4U;
+        break;
+      case 0x1B:
+      case 0x1C:
+        reads_branch = true;
+        enabled = 0U;
+        break;
+      case 0x1D:
+      case 0x1E:
+        direction_index = 1U;
+        break;
+      case 0x30:
+        direction_index = 5U;
+        enabled = 1U;
+        break;
+      case 0x31:
+      case 0x32:
+        direction_index = 3U;
+        enabled = 1U;
+        break;
+      case 0x33:
+      case 0x34:
+        direction_index = 4U;
+        enabled = 1U;
+        break;
+      case 0x35:
+      case 0x36:
+        reads_branch = true;
+        enabled = 1U;
+        break;
+      case 0x37:
+      case 0x38:
+        direction_index = 1U;
+        enabled = 1U;
+        break;
+      default:
+        has_direction = false;
+        break;
+    }
+    if (reads_branch) {
+      events += "branch:" + hex32(record) + ':' +
+                hex32(vector.range_branch) + ';';
+      direction_index = vector.range_branch != 0U ? 2U : 0U;
+    }
+    if (has_direction) {
+      events += "direction:" + hex32(record) + ':' +
+                hex32(direction_index) + ':' + hex32(enabled) + ';';
+    }
+    events += "value:" + hex32(record) + ':' + hex32(vector.action_index) +
+              ";refresh:" + hex32(vector.action_index) + ';';
   }
   return "name=" + vector.name + " result=" + hex32(result) + " events=" +
          events;
@@ -84,7 +149,7 @@ int main() {
   using namespace action_dispatch_helpers_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/action_dispatch_helpers.tsv");
-  expect(vectors.size() == 30U, __LINE__);
+  expect(vectors.size() == 51U, __LINE__);
   for (const auto& vector : vectors) {
     const auto actual = run(vector);
     const auto expected = expected_for(vector);

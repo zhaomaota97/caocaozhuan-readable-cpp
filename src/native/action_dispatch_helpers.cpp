@@ -1,6 +1,8 @@
 #include <caocao/native/action_dispatch_helpers.hpp>
 
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/action_range.hpp>
+#include <caocao/native/action_record_state.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -56,6 +58,9 @@ const ActionDispatchHelperDependencies kDefaultDependencies = {
     &default_clear_record_bits,
     &default_record_action_index,
     &toggle_action_selection_479a01,
+    &action_target_range_420bbd,
+    &range_branch_43ffed,
+    &action_set_direction_state_43f98e,
 };
 
 ActionDispatchHelperDependencies dependencies = kDefaultDependencies;
@@ -127,6 +132,59 @@ void __cdecl apply_action_properties_420e25(
     case 0x2F:
     case 0x43:
       hooks.clear_record_bits_418da0(record, nullptr, 0x1EU);
+      break;
+    default:
+      break;
+  }
+  hooks.refresh_action_selection_479a01(
+      hooks.record_action_index_45f670(record, nullptr));
+}
+
+void __cdecl apply_action_direction_420cb2(
+    std::uint32_t action, std::uint32_t unit_index) noexcept {
+  auto& hooks = action_dispatch_helper_dependencies();
+  (void)hooks.target_range_420bbd(
+      static_cast<std::uint8_t>(action), unit_index & 0xFFU);
+  auto* const record = unit_record(unit_index);
+  switch (action & 0xFFU) {
+    case 0x17:
+    case 0x18:
+      hooks.direction_state_43f98e(record, nullptr, 3U, 0U);
+      break;
+    case 0x19:
+    case 0x1A:
+      hooks.direction_state_43f98e(record, nullptr, 4U, 0U);
+      break;
+    case 0x1B:
+    case 0x1C:
+      hooks.direction_state_43f98e(
+          record, nullptr,
+          hooks.range_branch_43ffed(record, nullptr) != 0U ? 2U : 0U, 0U);
+      break;
+    case 0x1D:
+    case 0x1E:
+      hooks.direction_state_43f98e(record, nullptr, 1U, 0U);
+      break;
+    case 0x30:
+      hooks.direction_state_43f98e(record, nullptr, 5U, 1U);
+      break;
+    case 0x31:
+    case 0x32:
+      hooks.direction_state_43f98e(record, nullptr, 3U, 1U);
+      break;
+    case 0x33:
+    case 0x34:
+      hooks.direction_state_43f98e(record, nullptr, 4U, 1U);
+      break;
+    case 0x35:
+    case 0x36:
+      hooks.direction_state_43f98e(
+          record, nullptr,
+          hooks.range_branch_43ffed(record, nullptr) != 0U ? 2U : 0U, 1U);
+      break;
+    case 0x37:
+    case 0x38:
+      hooks.direction_state_43f98e(record, nullptr, 1U, 1U);
       break;
     default:
       break;

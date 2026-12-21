@@ -22,6 +22,8 @@ struct Vector {
   std::uint32_t second_result{0};
   std::uint32_t selection_result{0};
   std::uint32_t action_index{0};
+  std::uint32_t target_range{0};
+  std::uint32_t range_branch{0};
 };
 
 inline std::string field(const std::string& line, std::size_t index) {
@@ -55,7 +57,8 @@ inline std::vector<Vector> load_vectors(const char* path) {
         parse_hex(field(line, 3)), parse_hex(field(line, 4)),
         parse_hex(field(line, 5)), parse_hex(field(line, 6)),
         parse_hex(field(line, 7)), parse_hex(field(line, 8)),
-        parse_hex(field(line, 9))});
+        parse_hex(field(line, 9)), parse_hex(field(line, 10)),
+        parse_hex(field(line, 11))});
   }
   return result;
 }
@@ -136,6 +139,29 @@ inline void __cdecl refresh(std::uint32_t value) noexcept {
   events += "refresh:" + hex32(value) + ';';
 }
 
+inline std::uint8_t __cdecl target_range(
+    std::uint8_t action, std::uint32_t target) noexcept {
+  events += "target:" + hex32(action) + ':' + hex32(target) + ':' +
+            hex32(current->target_range) + ';';
+  return static_cast<std::uint8_t>(current->target_range);
+}
+
+inline std::uint32_t __fastcall branch(
+    const void* record, void*) noexcept {
+  events += "branch:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(record))) + ':' +
+      hex32(current->range_branch) + ';';
+  return current->range_branch;
+}
+
+inline void __fastcall direction(
+    void* record, void*, std::uint8_t index,
+    std::int32_t enabled) noexcept {
+  events += "direction:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(record))) + ':' + hex32(index) + ':' +
+      hex32(static_cast<std::uint32_t>(enabled)) + ';';
+}
+
 inline void install_dependencies() {
   caocao::native::action_dispatch_helper_dependencies() = {
       &coordinates,
@@ -148,6 +174,9 @@ inline void install_dependencies() {
       &clear_bits,
       &action_index,
       &refresh,
+      &target_range,
+      &branch,
+      &direction,
   };
 }
 
@@ -161,6 +190,9 @@ inline std::string run(const Vector& vector) {
         vector.action, vector.unit_index);
   } else if (vector.function == 0x00420E25U) {
     caocao::native::apply_action_properties_420e25(
+        vector.action, vector.unit_index);
+  } else if (vector.function == 0x00420CB2U) {
+    caocao::native::apply_action_direction_420cb2(
         vector.action, vector.unit_index);
   } else {
     events += "invalid;";

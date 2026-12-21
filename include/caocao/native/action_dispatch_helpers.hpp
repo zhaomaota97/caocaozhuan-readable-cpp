@@ -16,6 +16,13 @@ using ActionRecordValueEntry = std::uint32_t (__fastcall*)(
     const void* record, void* unused_edx) noexcept;
 using ActionListRefreshEntry = void (__cdecl*)(
     std::uint32_t action_index) noexcept;
+using ActionTargetRangeEntry = std::uint8_t (__cdecl*)(
+    std::uint8_t action, std::uint32_t target) noexcept;
+using ActionRangeBranchEntry = std::uint32_t (__fastcall*)(
+    const void* record, void* unused_edx) noexcept;
+using ActionDirectionStateEntry = void (__fastcall*)(
+    void* record, void* unused_edx, std::uint8_t index,
+    std::int32_t enabled) noexcept;
 
 struct ActionDispatchHelperDependencies {
   ActionUnitCoordinatesEntry unit_coordinates_403360;
@@ -28,6 +35,9 @@ struct ActionDispatchHelperDependencies {
   ActionRecordUpdateEntry clear_record_bits_418da0;
   ActionRecordValueEntry record_action_index_45f670;
   ActionListRefreshEntry refresh_action_selection_479a01;
+  ActionTargetRangeEntry target_range_420bbd;
+  ActionRangeBranchEntry range_branch_43ffed;
+  ActionDirectionStateEntry direction_state_43f98e;
 };
 
 ActionDispatchHelperDependencies& action_dispatch_helper_dependencies() noexcept;
@@ -45,6 +55,13 @@ std::uint32_t __cdecl action_condition_matches_42097a(
 // action index through the fixed action-list refresh path. All actions outside
 // the listed switch entries skip the record mutation but still refresh.
 void __cdecl apply_action_properties_420e25(
+    std::uint32_t action, std::uint32_t unit_index) noexcept;
+
+// Native function 0x00420CB2. Call the already reconstructed target-range
+// selector, apply the exact direction-state branch for action low bytes 0x17
+// through 0x38, and refresh the selected unit record's action index. The range
+// result is intentionally stored by the original caller but never consumed.
+void __cdecl apply_action_direction_420cb2(
     std::uint32_t action, std::uint32_t unit_index) noexcept;
 
 }  // namespace caocao::native

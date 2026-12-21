@@ -95,10 +95,35 @@ const refreshAction = new NativeCallback(value => {
 Interceptor.replace(address(0x479a01), refreshAction);
 keepAlive.push(refreshAction);
 
+const targetRange = new NativeCallback((action, target) => {
+  events += "target:" + hex32(action) + ":" + hex32(target) + ":" +
+      hex32(current.target_range) + ";";
+  return current.target_range & 0xff;
+}, "uint8", ["uint8", "uint8"], "mscdecl");
+Interceptor.replace(address(0x420bbd), targetRange);
+keepAlive.push(targetRange);
+
+const rangeBranch = new NativeCallback(record => {
+  events += "branch:" + hex32(record) + ":" + hex32(current.range_branch) +
+      ";";
+  return current.range_branch;
+}, "uint", ["pointer"], "thiscall");
+Interceptor.replace(address(0x43ffed), rangeBranch);
+keepAlive.push(rangeBranch);
+
+const directionState = new NativeCallback((record, index, enabled) => {
+  events += "direction:" + hex32(record) + ":" + hex32(index) + ":" +
+      hex32(enabled) + ";";
+}, "void", ["pointer", "uint8", "int"], "thiscall");
+Interceptor.replace(address(0x43f98e), directionState);
+keepAlive.push(directionState);
+
 const conditionMatches = new NativeFunction(
     address(0x42097a), "uint", ["uint", "uint"], "mscdecl");
 const applyProperties = new NativeFunction(
     address(0x420e25), "void", ["uint", "uint"], "mscdecl");
+const applyDirection = new NativeFunction(
+    address(0x420cb2), "void", ["uint", "uint"], "mscdecl");
 
 function snapshot(vector) {
   current = vector;
@@ -108,6 +133,8 @@ function snapshot(vector) {
     result = conditionMatches(vector.action, vector.unit_index);
   } else if (vector.function === 0x00420e25) {
     applyProperties(vector.action, vector.unit_index);
+  } else if (vector.function === 0x00420cb2) {
+    applyDirection(vector.action, vector.unit_index);
   } else {
     events += "invalid;";
   }

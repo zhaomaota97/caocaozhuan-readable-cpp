@@ -6307,13 +6307,15 @@ python tools/run_event_scene_helpers_differential.py `
 All twelve snapshots match with output SHA-256
 `02e65f5083860806387efbf0a31a0367c7bbb458019b34b3eca19e41e6646e67`.
 
-The action dispatch helpers `0x0042097A` and `0x00420E25` are
-differential-verified with thirty native snapshots. The runner replaces the
-coordinate tile-code lookup, all four condition predicates, both record-mask
-updates, the record action accessor and the action-list refresh while executing
-the shipped dispatch functions. Vectors cover every five-entry action group,
-unknown and high-bit outer actions, low-byte unit selection, all property
-masks, the no-mutation path and high-bit action-index forwarding:
+The action dispatch helpers `0x0042097A`, `0x00420CB2` and `0x00420E25` are
+differential-verified with fifty-one native snapshots. The runner replaces the
+coordinate tile-code lookup, all four condition predicates, the target-range
+selector, range branch, direction-state setter, both record-mask updates, the
+record action accessor and the action-list refresh while executing the shipped
+dispatch functions. Vectors cover every five-entry condition group, all
+direction-state branches, unknown and high-bit outer actions, low-byte unit
+selection, every property mask, the no-mutation path and high-bit action-index
+forwarding:
 
 ```powershell
 python tools/run_action_dispatch_helpers_differential.py `
@@ -6323,5 +6325,5 @@ python tools/run_action_dispatch_helpers_differential.py `
   --output verification/action-dispatch-helpers.json
 ```
 
-All thirty snapshots match with output SHA-256
-`bd0e287dc73bcdade6bb6e92cd2566c451a7f0f15efb9d856c5a420e873c428e`.
+All fifty-one snapshots match with output SHA-256
+`6144e7da5197b33641a51240054724602db4b01287f9ea4020a0713c51dc895e`.

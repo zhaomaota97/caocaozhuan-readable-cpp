@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "action_dispatch_helpers.tsv"
 NATIVE_SOURCE = ROOT / "tools" / "action_dispatch_helpers_native.js"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x0042097A, 0x00420E25)
+PROCEDURES = (0x0042097A, 0x00420CB2, 0x00420E25)
 
 
 def sha256(path):
@@ -57,6 +57,8 @@ def load_vectors(path):
                 "second_result": int(row["second_result"], 16),
                 "selection_result": int(row["selection_result"], 16),
                 "action_index": int(row["action_index"], 16),
+                "target_range": int(row["target_range"] or "0", 16),
+                "range_branch": int(row["range_branch"] or "0", 16),
             })
     if not vectors:
         raise ValueError("differential vector file is empty")
