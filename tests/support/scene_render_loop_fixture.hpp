@@ -101,12 +101,13 @@ inline std::vector<Vector> load_vectors(const char* path) {
     if (line.empty()) continue;
     const auto fields = split(line, '\t');
     if (fields.size() < 14U) continue;
+    const auto expected_trace = fields[13] == "-" ? std::string{} : fields[13];
     vectors.push_back({
         fields[0], fields[1], parse_hex(fields[2]), parse_hex(fields[3]),
         parse_hex(fields[4]), parse_hex(fields[5]), parse_hex(fields[6]),
         parse_hex(fields[7]), parse_hex(fields[8]), parse_hex(fields[9]),
         parse_hex(fields[10]), parse_list(fields[11]),
-        parse_list(fields[12]), fields[13]});
+        parse_list(fields[12]), expected_trace});
   }
   return vectors;
 }
