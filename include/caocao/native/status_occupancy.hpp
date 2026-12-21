@@ -12,11 +12,22 @@ using StatusOccupancyWordRead = std::uint16_t (__fastcall*)(
 using StatusOccupancyDirectionClassify = std::uint16_t (__cdecl*)(
     std::uint16_t, std::uint16_t, std::uint16_t,
     std::uint16_t) noexcept;
+using StatusOccupancyContainerQuery = std::uint32_t (__fastcall*)(
+    void*, void*, std::uint32_t, std::uint32_t,
+    std::uint32_t) noexcept;
+using StatusOccupancyMapWordRead = std::uint16_t (__cdecl*)(
+    std::uint32_t) noexcept;
+using StatusOccupancyFootprintValidate = std::uint16_t (__cdecl*)(
+    std::uint16_t*, std::uint16_t*, std::uint32_t,
+    std::uint32_t, std::uint32_t) noexcept;
 
 struct StatusOccupancyDependencies {
   StatusOccupancyMapProbe probe_map_rectangle_4271c7;
   StatusOccupancyWordRead read_word_42af70;
   StatusOccupancyDirectionClassify classify_direction_42855f;
+  StatusOccupancyContainerQuery query_container_47fa40;
+  StatusOccupancyMapWordRead read_map_word_426bb6;
+  StatusOccupancyFootprintValidate validate_footprint_42830a;
 };
 
 StatusOccupancyDependencies& status_occupancy_dependencies() noexcept;
@@ -34,5 +45,12 @@ std::uint16_t __cdecl check_status_occupancy_4295a6(
 // direction classifier and intentionally discard its return value.
 void __cdecl classify_status_pair_direction_429af7(
     void* first, void* second) noexcept;
+
+// Native function 0x0042836E. Consider the four directions relative to the
+// wheel word at 0x00498058 and return the direction whose validated
+// destination has the smallest map cost. Ties keep the first.
+std::uint16_t __cdecl select_status_direction_42836e(
+    std::uint16_t x, std::uint16_t y, std::uint16_t width,
+    std::uint16_t height) noexcept;
 
 }  // namespace caocao::native

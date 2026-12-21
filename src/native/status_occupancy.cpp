@@ -5,6 +5,8 @@
 #include <caocao/native/grid_tables.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
+#include <cstring>
+
 namespace caocao::native {
 namespace {
 
@@ -27,10 +29,32 @@ std::uint16_t __cdecl default_classify_direction_42855f(
       first_x, first_y, second_x, second_y);
 }
 
+std::uint32_t __fastcall default_query_container_47fa40(
+    void* object, void*, std::uint32_t offset,
+    std::uint32_t first_index, std::uint32_t count) noexcept {
+  return container_extent_pointer_47fa40(
+      object, offset, first_index, count);
+}
+
+std::uint16_t __cdecl default_read_map_word_426bb6(
+    std::uint32_t byte_offset) noexcept {
+  return read_map_container_word_426bb6(byte_offset);
+}
+
+std::uint16_t __cdecl default_validate_footprint_42830a(
+    std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
+    std::uint32_t height, std::uint32_t direction) noexcept {
+  return validate_map_footprint_42830a(
+      x, y, width, height, direction);
+}
+
 constexpr StatusOccupancyDependencies kDefaultDependencies = {
     &default_probe_map_rectangle,
     &default_read_word_42af70,
     &default_classify_direction_42855f,
+    &default_query_container_47fa40,
+    &default_read_map_word_426bb6,
+    &default_validate_footprint_42830a,
 };
 
 StatusOccupancyDependencies dependencies = kDefaultDependencies;
@@ -43,6 +67,59 @@ StatusOccupancyDependencies& status_occupancy_dependencies() noexcept {
 
 void reset_status_occupancy_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+std::uint16_t __cdecl select_status_direction_42836e(
+    std::uint16_t x, std::uint16_t y, std::uint16_t width,
+    std::uint16_t height) noexcept {
+  auto& access = status_occupancy_dependencies();
+  const auto container = access.query_container_47fa40(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004AAB68U)),
+      nullptr, 0U, 0U, 4U);
+  const auto columns = access.read_map_word_426bb6(2U);
+  const auto cost_index = static_cast<std::uint32_t>(y) *
+                              static_cast<std::uint32_t>(columns) +
+                          static_cast<std::uint32_t>(x);
+  const auto cost_byte_offset =
+      static_cast<std::uint32_t>(cost_index * 2U);
+  std::uint16_t best_cost = 0U;
+  std::memcpy(&best_cost,
+              reinterpret_cast<const void*>(
+                  static_cast<std::uintptr_t>(container) +
+                  cost_byte_offset),
+              sizeof(best_cost));
+  if (best_cost == 0U) return 0xffffU;
+
+  auto best_direction = static_cast<std::uint16_t>(0xffffU);
+  const auto base_direction = status_direction_word_498058();
+  for (std::uint16_t index = 0U; index < 4U; ++index) {
+    const auto direction = static_cast<std::uint16_t>(
+        (static_cast<std::uint32_t>(base_direction) + index) & 3U);
+    auto candidate_x = x;
+    auto candidate_y = y;
+    if (access.validate_footprint_42830a(
+            &candidate_x, &candidate_y, width, height,
+            direction) == 0xffffU) {
+      continue;
+    }
+    const auto candidate_index =
+        static_cast<std::uint32_t>(candidate_y) *
+            static_cast<std::uint32_t>(columns) +
+        static_cast<std::uint32_t>(candidate_x);
+    const auto candidate_byte_offset =
+        static_cast<std::uint32_t>(candidate_index * 2U);
+    std::uint16_t candidate_cost = 0U;
+    std::memcpy(&candidate_cost,
+                reinterpret_cast<const void*>(
+                    static_cast<std::uintptr_t>(container) +
+                    candidate_byte_offset),
+                sizeof(candidate_cost));
+    if (candidate_cost < best_cost) {
+      best_cost = candidate_cost;
+      best_direction = direction;
+    }
+  }
+  return best_direction;
 }
 
 std::uint16_t __cdecl check_status_occupancy_4295a6(

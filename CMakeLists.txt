@@ -2565,6 +2565,16 @@ if(BUILD_TESTING)
     tests/support/status_occupancy_probe.cpp)
   target_link_libraries(status_occupancy_probe PRIVATE caocao_core)
 
+  add_executable(status_direction_selection_test
+    tests/status_direction_selection_test.cpp)
+  target_link_libraries(status_direction_selection_test PRIVATE caocao_core)
+  add_test(NAME status_direction_selection
+    COMMAND status_direction_selection_test)
+
+  add_executable(status_direction_selection_probe
+    tests/support/status_direction_selection_probe.cpp)
+  target_link_libraries(status_direction_selection_probe PRIVATE caocao_core)
+
   add_executable(status_pair_direction_probe
     tests/support/status_pair_direction_probe.cpp)
   target_link_libraries(status_pair_direction_probe PRIVATE caocao_core)

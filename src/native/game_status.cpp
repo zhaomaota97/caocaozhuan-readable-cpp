@@ -32,6 +32,7 @@ std::array<std::uint16_t, kObjectCount> selected_object_offsets_49efc0{};
 std::uint16_t selected_word_49cee4 = 0xffffU;
 std::uint16_t cursor_word_498078 = 0xffffU;
 std::uint16_t status_mode_49cee0 = 0x00ffU;
+std::uint16_t direction_word_498058 = 0U;
 std::array<std::uint32_t, 2> coordinates_49ced8{};
 StatusWordTable status_words_49f1c0{};
 
@@ -253,6 +254,14 @@ void set_status_mode_49cee0(std::uint16_t value) noexcept {
   status_mode_49cee0 = value;
 }
 
+std::uint16_t status_direction_word_498058() noexcept {
+  return direction_word_498058;
+}
+
+void set_status_direction_word_498058(std::uint16_t value) noexcept {
+  direction_word_498058 = value;
+}
+
 std::uint8_t* status_sentinel_object_49efa8() noexcept {
   return objects_49cf68.data() + kObjectCount * kObjectStride;
 }
@@ -284,6 +293,7 @@ GameStatusSnapshot game_status_snapshot() noexcept {
       selected_object_offsets_49efc0;
   snapshot.selected_word_49cee4 = selected_word_49cee4;
   snapshot.status_mode_49cee0 = status_mode_49cee0;
+  snapshot.direction_word_498058 = direction_word_498058;
   snapshot.coordinate_x_49ced8 =
       static_cast<std::uint16_t>(coordinates_49ced8[0]);
   snapshot.coordinate_y_49cedc =
@@ -330,6 +340,10 @@ void set_differential_game_status_value(std::uint32_t address,
     cursor_word_498078 = static_cast<std::uint16_t>(value);
     return;
   }
+  if (address == 0x00498058U) {
+    direction_word_498058 = static_cast<std::uint16_t>(value);
+    return;
+  }
   if (overlaps(kStatusWordTableAddress,
                status_words_49f1c0.size() * sizeof(std::uint16_t), address,
                sizeof(value))) {
@@ -355,6 +369,10 @@ void set_differential_game_status_word(std::uint32_t address,
   }
   if (address == 0x00498078U) {
     cursor_word_498078 = value;
+    return;
+  }
+  if (address == 0x00498058U) {
+    direction_word_498058 = value;
   }
 }
 
@@ -387,6 +405,7 @@ void seed_differential_game_status_state(std::uint32_t function_address,
   objects_49cf68.fill(0U);
   selected_object_offsets_49efc0.fill(0U);
   selected_word_49cee4 = 0xffffU;
+  direction_word_498058 = 0U;
   coordinates_49ced8.fill(0U);
 
   if (function_address == 0x00427e77U) {
