@@ -1126,6 +1126,18 @@ if(BUILD_TESTING)
   target_link_libraries(map_camera_probe PRIVATE caocao_core)
   target_include_directories(map_camera_probe PRIVATE tests/support)
 
+  add_executable(map_state_refresh_test tests/map_state_refresh_test.cpp)
+  target_link_libraries(map_state_refresh_test PRIVATE caocao_core)
+  target_include_directories(map_state_refresh_test PRIVATE tests)
+  target_compile_definitions(map_state_refresh_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_state_refresh COMMAND map_state_refresh_test)
+
+  add_executable(map_state_refresh_probe
+    tests/support/map_state_refresh_probe.cpp)
+  target_link_libraries(map_state_refresh_probe PRIVATE caocao_core)
+  target_include_directories(map_state_refresh_probe PRIVATE tests/support)
+
   add_executable(startup_transition_test
     tests/startup_transition_test.cpp)
   target_link_libraries(startup_transition_test PRIVATE caocao_core)

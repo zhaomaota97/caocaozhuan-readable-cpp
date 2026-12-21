@@ -1014,6 +1014,9 @@ address	state	source	behaviour
 0x0047BD6E	differential-verified	src/native/window_layout.cpp	Copy the native layout width and height from offsets 0x14 and 0x18 to offsets 0x1C and 0x20
 0x0047BDE5	differential-verified	src/native/window_layout.cpp	Choose direct client placement or centered framed placement and populate all ten native placement fields
 0x0047BF83	differential-verified	src/native/map_camera.cpp	Forward message five to the active sizing window, refresh map state and apply the native 16-bit client dimensions, horizontal and vertical bounds, signed grid division, camera move, invalidate and update order when the layout object is present
+0x00453B13	differential-verified	src/native/map_camera.cpp	Refresh the complete map region from signed pixel origins at offsets 0x14 and 0x18, passing the full truncating signed division results to 0x0045218F
+0x00453B48	differential-verified	src/native/map_camera.cpp	Forward byte-sized map origin and extent values to the shared 0x0045218F renderer while preserving the native undefined high register bytes
+0x00453E32	differential-verified	src/native/map_camera.cpp	When the state flag at offset 0x50 is nonzero, retain the frame, clear that flag, refresh bytes 0x44 through 0x47 and release the frame in native order
 0x0041F707	differential-verified	src/native/mci_audio.cpp	Query MCI status for item 4 when a device is present and report stopped for status 0x20E or 0x211
 0x0041F76B	differential-verified	src/native/mci_audio.cpp	Pause MCI playback with command 0x809 when a device is present
 0x0041F7A1	differential-verified	src/native/mci_audio.cpp	Play MCI command 0x806 with notification enabled and the low 16 bits of the window handle, then apply the native post-play state gate

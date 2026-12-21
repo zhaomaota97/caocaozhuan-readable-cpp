@@ -416,6 +416,9 @@
 | `0x0047BD6E` | Copy the native layout width and height from offsets `0x14` and `0x18` to offsets `0x1C` and `0x20` | `preserve_window_layout_extents_47bd6e` | `differential-verified` |
 | `0x0047BDE5` | Choose direct client placement or centered framed placement and populate all ten native placement fields | `choose_window_placement_47bde5` | `differential-verified` |
 | `0x0047BF83` | Forward message five to the active sizing window, refresh map state and apply the native 16-bit client dimensions, horizontal and vertical bounds, signed grid division, camera move, invalidate and update order when the layout object is present | `handle_window_size_message_47bf83` | `differential-verified` |
+| `0x00453B13` | Refresh the complete map region from signed pixel origins at offsets `0x14` and `0x18`, passing the full truncating signed division results to `0x0045218F` | `refresh_map_region_453b13` | `differential-verified` |
+| `0x00453B48` | Forward byte-sized map origin and extent values to the shared `0x0045218F` renderer while preserving the native undefined high register bytes | `refresh_map_subregion_453b48` | `differential-verified` |
+| `0x00453E32` | When the state flag at offset `0x50` is nonzero, retain the frame, clear that flag, refresh bytes `0x44` through `0x47` and release the frame in native order | `refresh_map_state_453e32` | `differential-verified` |
 | `0x0047FB13` | Return zero for a limit below two or apply unsigned PRNG modulo | `random_modulo_47fb13` | `differential-verified` |
 | `0x0047FB32` | Compare the PRNG value modulo 100 with a threshold | `random_less_than_47fb32` | `differential-verified` |
 | `0x0047FBF4` | Format an unsigned value into uppercase radix digits | `format_radix_47fbf4` | `differential-verified` |

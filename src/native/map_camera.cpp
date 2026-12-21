@@ -58,8 +58,8 @@ void store_u8(void* object, std::size_t offset, std::uint8_t value) noexcept {
 }
 
 void __fastcall default_render_region_45218f(
-    void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
-    std::uint8_t width, std::uint8_t height) noexcept {
+    void* object, void* unused_edx, std::uint32_t x, std::uint32_t y,
+    std::uint32_t width, std::uint32_t height) noexcept {
   (void)object;
   (void)unused_edx;
   (void)x;
@@ -214,20 +214,22 @@ void __fastcall refresh_map_region_453b13(
     void* object, void* unused_edx) noexcept {
   const auto& hooks = map_camera_region_dependencies();
   const auto x = static_cast<std::int32_t>(
-      field_u32_455da8(object));
+      field_u32_455e44(object));
   const auto y = static_cast<std::int32_t>(
-      field_u32_455dcf(object));
+      field_u32_455e6b(object));
   hooks.render_region_45218f(
       object, unused_edx, 0U, 0U,
-      static_cast<std::uint8_t>(x / 0x30),
-      static_cast<std::uint8_t>(y / 0x30));
+      static_cast<std::uint32_t>(x / 0x30),
+      static_cast<std::uint32_t>(y / 0x30));
 }
 
 void __fastcall refresh_map_subregion_453b48(
     void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
     std::uint8_t width, std::uint8_t height) noexcept {
   map_camera_region_dependencies().render_region_45218f(
-      object, unused_edx, x, y, width, height);
+      object, unused_edx, static_cast<std::uint32_t>(x),
+      static_cast<std::uint32_t>(y), static_cast<std::uint32_t>(width),
+      static_cast<std::uint32_t>(height));
 }
 
 void __fastcall refresh_map_state_453e32(

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-state-refresh",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4b12e6a663bffc2429b0fed7deb7601bace649a25e70fcab94e6593f16382a7d",
+  "vectorCount": 7,
+  "outputSha256": "c618f3f0dde0349e68717036ab41a8a66bd392aa6c2303f7797fac64bc08e457",
+  "functions": [
+    "0x00453B13",
+    "0x00453B48",
+    "0x00453E32"
+  ]
+}

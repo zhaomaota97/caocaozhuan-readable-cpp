@@ -3986,3 +3986,24 @@ python tools\run_map_camera_differential.py `
 
 All ten snapshots match with output SHA-256
 `797580f49333840311e060a4ec22a13d2fd607c626b1775fc730d53c27aeb4b7`.
+
+The map-region wrappers and state refresh `0x00453B13`, `0x00453B48` and
+`0x00453E32` execute through their shipped addresses with seven native
+snapshots. The runner replaces `0x0045218F` plus the render-frame lock pair and
+compares the complete ordered trace and final `+0x50` state. Coverage includes
+positive and signed-negative divided pixel origins, high-bit 32-bit inputs,
+byte-argument forwarding, the skipped state path, and state refresh bytes
+including high-bit origins and extents. For `0x00453B48` and the byte arguments
+of `0x00453E32`, only the contract-defined low byte is compared because the
+original leaves the upper 24 register bits undefined.
+
+```powershell
+python tools\run_map_state_refresh_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_state_refresh_probe.exe `
+  --output verification\map-state-refresh.json
+```
+
+All seven snapshots match with output SHA-256
+`c618f3f0dde0349e68717036ab41a8a66bd392aa6c2303f7797fac64bc08e457`.

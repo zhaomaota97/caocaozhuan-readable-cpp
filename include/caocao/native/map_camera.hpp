@@ -4,9 +4,9 @@
 
 namespace caocao::native {
 
-using MapCameraRegionRenderEntry = void(__fastcall*)(void*, void*, std::uint8_t,
-                                                      std::uint8_t, std::uint8_t,
-                                                      std::uint8_t) noexcept;
+using MapCameraRegionRenderEntry = void(__fastcall*)(
+    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
+    std::uint32_t) noexcept;
 using MapCameraFrameEntry = void(__cdecl*)() noexcept;
 using MapCameraRefreshEntry = void(__fastcall*)(void*, void*) noexcept;
 using MapCameraMoveEntry = void(__fastcall*)(

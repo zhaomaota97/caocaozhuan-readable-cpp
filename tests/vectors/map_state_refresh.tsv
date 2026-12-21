@@ -1,0 +1,8 @@
+case	operation	field_14	field_18	field_50	x	y	width	height
+region-positive	0	0x00001230	0x000000f0	0	0	0	0	0
+region-negative	0	0xffffff00	0x00000090	0	0	0	0	0
+region-high	0	0x12345678	0x87654321	0	0	0	0	0
+subregion-byte	1	0	0	0	0xfe	0xff	0x101	0x02
+state-skip	2	0x00000030	0x00000060	0	0	0	0	0
+state-refresh	2	0x00000030	0x00000060	1	1	2	3	4
+state-refresh-high	2	0xffffffff	0x80000000	0x87654321	0xfe	0xff	0x100	0x101
