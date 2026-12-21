@@ -162,6 +162,7 @@ add_library(caocao_core
   src/native/window_placement.cpp
   src/native/window_layout.cpp
   src/native/window_hide_sequence.cpp
+  src/native/file_open.cpp
   src/native/window_initialization.cpp
   src/native/window_state.cpp
   src/native/window_transition.cpp
@@ -1161,6 +1162,17 @@ if(BUILD_TESTING)
     tests/support/window_hide_sequence_probe.cpp)
   target_link_libraries(window_hide_sequence_probe PRIVATE caocao_core)
   target_include_directories(window_hide_sequence_probe PRIVATE tests/support)
+
+  add_executable(file_open_test tests/file_open_test.cpp)
+  target_link_libraries(file_open_test PRIVATE caocao_core)
+  target_include_directories(file_open_test PRIVATE tests)
+  target_compile_definitions(file_open_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME file_open COMMAND file_open_test)
+
+  add_executable(file_open_probe tests/support/file_open_probe.cpp)
+  target_link_libraries(file_open_probe PRIVATE caocao_core)
+  target_include_directories(file_open_probe PRIVATE tests/support)
 
   add_executable(startup_text_render_test
     tests/startup_text_render_test.cpp)

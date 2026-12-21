@@ -3895,3 +3895,29 @@ python tools\run_window_hide_sequence_differential.py `
 
 Both snapshots match with output SHA-256
 `e1228799b7ce8cb9f21d5bed72c8650e8b5973ce9aa31da0ecb99b9d81a4a1ab`.
+
+The file-path and retry-open chain covers `0x004811A0`, `0x00418E90`,
+`0x00418ED4`, `0x00418F06` and `0x00418F5C` with twenty-two native snapshots.
+The runner executes the four helpers at their shipped addresses and replaces
+only the imported current-directory and create-file boundaries. It compares
+complete output strings, returned destination identity, queried directory
+bytes, all create arguments, every path-builder invocation, every handle result,
+the holder's final dword and the native 32-bit return value.
+
+Coverage includes modes zero through six and the default read path, high-word
+truncation, an already-populated holder, success after retry, seven failed
+write-only attempts, read-only fallback after seven failures, both paths
+exhausted and immediate success. The differential caught and corrected the
+requirement that each retry rebuilds its path rather than reusing one computed
+path:
+
+```powershell
+python tools\run_file_open_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\file_open_probe.exe `
+  --output verification\file-open.json
+```
+
+All twenty-two snapshots match with output SHA-256
+`778866f7a92c43ea726b1c0c67f1d0a09dbbce90e5b40bfe1f8b9b015f66c781`.
