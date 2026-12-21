@@ -5654,3 +5654,24 @@ python tools\run_map_cursor_resolve_differential.py `
 
 All fifteen snapshots match with output SHA-256
 `a13396278bb915b34b18427aa3932fe30af177da99ed17ff8fdc6d1913865390`.
+
+The map-cursor position bridge `0x00454003` is verified with fourteen native
+snapshots. The runner executes the shipped thiscall function while recording
+the static and scratch pair initializers, exit registration, client rectangle,
+active-window query, two-byte comparison, invalidation preparation, coordinate
+copy, frame retain/release and cursor resolve in complete order. Coverage
+includes first initialization with preserved high flag bits, unchanged cells,
+exclusive map and client edges, inactive-window rejection, negative pixel
+origins, forced X invalidation through object byte `+0x54`, and the no-refresh
+path. Audio imports are muted before execution in the suspended process:
+
+```powershell
+python tools\run_map_cursor_position_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_cursor_position_probe.exe `
+  --output verification\map-cursor-position.json
+```
+
+All fourteen snapshots match with output SHA-256
+`54a2556d188c9d9655f25c7142e1d507cc70d13ae1482fef8df8e825f2d1c480`.
