@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "battle-phase-process",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3516f6087b6d77e92c2a4490906a2c2bca21dd66339b5e8a11a32530d00c76bd",
+  "vectorCount": 5,
+  "outputSha256": "7b5f824f6c3b8c45c45c038f8702e598c3a004a4625f48d6496c1b0e25126c7e",
+  "functions": [
+    "0x0044EBFD"
+  ]
+}

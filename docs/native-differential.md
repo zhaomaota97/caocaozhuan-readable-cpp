@@ -4746,3 +4746,21 @@ python tools\run_save_prompt_sequence_differential.py `
 
 All four snapshots match with output SHA-256
 `ff2fda36601bc06b10ccbea1597ab476840a32c8d20d2ac1144075367bb5c2d1`.
+
+The battle-phase processor `0x0044EBFD` is verified with five native snapshots.
+The runner replaces every dependency edge, seeds the game-window slot separately
+for each vector and compares the complete title/menu/overlay/dialog/UpdateWindow,
+sequence, 35-unit scan, action-index/configuration/read/saturation/store, reset
+and final-sequence trace. Coverage includes inactive and active receivers,
+sequence terminals 2 and 4, no units, low-and-wrapped unit masks, mixed units
+and all 35 scanned units:
+
+```powershell
+python tools\run_battle_phase_process_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\battle_phase_process_probe.exe `
+  --output verification\battle-phase-process.json
+```
+
+All five snapshots match with output SHA-256
+`7b5f824f6c3b8c45c45c038f8702e598c3a004a4625f48d6496c1b0e25126c7e`.

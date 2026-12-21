@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and seventy-nine of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,056
+One thousand nine hundred and eighty of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,055
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -2043,3 +2043,10 @@ formatting and position mapping, plus four global receiver lifecycles with
 their exact `WM_INITDIALOG`, forwarding, unconditional `WM_DESTROY` dispatch,
 binding and clear order. Output SHA-256 is
 `258fd83af25a5a073a736f45e1124678fe348ef91d2702447d29bffc579c118c`.
+
+The battle-phase processor `0x0044EBFD` is now differential-verified with five
+native snapshots. Its complete trace covers title/menu/window refresh, sequence
+waiting and message pumping, all 35 scanned unit indices, action configuration,
+the saturating `+0x28` increment to `0xFF`, reset and save-prompt ordering, and
+the final sequence call. Output SHA-256 is
+`7b5f824f6c3b8c45c45c038f8702e598c3a004a4625f48d6496c1b0e25126c7e`.

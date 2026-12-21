@@ -1,0 +1,6 @@
+name	receiver_state	sequence_result	unit_mask	clear_mask	action_byte	game_window
+inactive	01	00000002	00000000	00000001	50	60001000
+active-no-units	02	00000002	00000000	00000001	50	60002000
+active-one-unit	02	00000002	00000001	00000001	FE	60003000
+active-mixed-units	02	00000004	00000007	00000001	7F	60004000
+active-all-units	02	00000004	FFFFFFFF	00000001	FF	60005000
