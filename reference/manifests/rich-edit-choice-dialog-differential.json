@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "rich-edit-choice-dialog",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "2a99fc06061e933f08f0d0d70799125ec5e78228c21088b46f9df62f8ea08d0f",
+  "vectorCount": 9,
+  "outputSha256": "5050e11ee267b2df324a0b930cc63c80bd972dda10658836bc1952b7e56a0e10",
+  "functions": [
+    "0x0046F0AC"
+  ]
+}

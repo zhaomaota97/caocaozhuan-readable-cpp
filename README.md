@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand one of 3,035 native functions have passed differential snapshots
-against the shipped executable. The remaining inventory is 1,034
+Two thousand two of 3,035 native functions have passed differential snapshots
+against the shipped executable. The remaining inventory is 1,033
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -84,6 +84,12 @@ origin and Z-order, and final centering over fixed game window `0x004B6A68`.
 Cases cover zero and negative deltas, null handles, high-bit handles,
 coordinate overflow and high-entropy return values. Output SHA-256 is
 `ea682a06ead701d7051554aed4000772f3dfb6ef468163f510eb1c9b8b672292`.
+
+The embedded choice-dialog handler `0x0046F0AC` is differential-verified with
+nine native snapshots. It preserves the editor-first short circuit, item
+`0x2B`, the signed `< 200` selection-insertion gate, exact dialog result and
+outer virtual fallback. Output SHA-256 is
+`5050e11ee267b2df324a0b930cc63c80bd972dda10658836bc1952b7e56a0e10`.
 
 The dialog-tracking pair `0x0046D0F8` and `0x0046D22E` is differential-verified
 with seventeen native snapshots. It covers tracker allocation success, existing

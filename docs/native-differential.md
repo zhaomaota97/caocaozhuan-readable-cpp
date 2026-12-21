@@ -4964,6 +4964,25 @@ python tools\run_rich_edit_embedded_modal_differential.py `
 All nine snapshots match with output SHA-256
 `ea682a06ead701d7051554aed4000772f3dfb6ef468163f510eb1c9b8b672292`.
 
+The embedded choice-dialog handler `0x0046F0AC` is verified with nine native
+snapshots. The runner replaces both virtual receiver slots, functions
+`0x00471FDE` and `0x0040D79C`, and `EndDialog`. It checks the editor-first
+short circuit, item `0x2B`, the signed `< 200` gate for result `0x405`, the three
+low selection bytes, exact end-dialog result and unconditional outer fallback.
+Vectors include nested consumption, passthrough, negative and high-bit results,
+the `199/200` boundary, zero and high-entropy values:
+
+```powershell
+python tools\run_rich_edit_choice_dialog_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\rich_edit_choice_dialog_probe.exe `
+  --output reference\manifests\rich-edit-choice-dialog-differential.json
+```
+
+All nine snapshots match with output SHA-256
+`5050e11ee267b2df324a0b930cc63c80bd972dda10658836bc1952b7e56a0e10`.
+
 The dialog drag handler `0x0046E81F` is verified with eight native snapshots. The
 runner replaces `GetCapture`, `ClientToScreen`, `SetWindowPos`, `SendMessageA`,
 `SetCapture`, `LoadCursorA`, `SetCursor` and `ReleaseCapture`, seeds the native
