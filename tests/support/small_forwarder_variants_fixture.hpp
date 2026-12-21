@@ -118,12 +118,39 @@ inline std::uint32_t __fastcall method_41923c(
 inline std::uint32_t __fastcall method_410077(
     void* receiver, void*, std::uint32_t mode,
     const std::uint32_t* arguments, std::uint32_t byte_count) noexcept {
+  const auto argument0 = byte_count >= 4U ? arguments[0] : 0U;
+  const auto argument1 = byte_count >= 8U ? arguments[1] : 0U;
+  const auto argument2 = byte_count >= 12U ? arguments[2] : 0U;
   context().events += "method=00410077:object=" +
       hex32(static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(receiver))) +
-      ":mode=" + hex32(mode) + ":arguments=" + hex32(arguments[0]) +
-      "/" + hex32(arguments[1]) + "/" + hex32(arguments[2]) +
+      ":mode=" + hex32(mode) + ":arguments=" + hex32(argument0) +
+      "/" + hex32(argument1) + "/" + hex32(argument2) +
       ":bytes=" + hex32(byte_count) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_4100a1(
+    void* receiver, void*) noexcept {
+  append_method_event("004100a1", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_4192c5(
+    void* receiver, void*) noexcept {
+  append_method_event("004192c5", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __stdcall delete_file(const char* path) noexcept {
+  context().events += "delete-file:path=";
+  context().events += path;
+  context().events += ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __stdcall get_file_size(std::uint32_t handle) noexcept {
+  context().events += "get-file-size:handle=" + hex32(handle) + ";";
   return context().vector->callee_result;
 }
 
@@ -172,6 +199,10 @@ inline void install_dependencies() {
       &method_4191af,
       &method_41923c,
       &method_410077,
+      &method_4100a1,
+      &method_4192c5,
+      &delete_file,
+      &get_file_size,
       &call_40bef7,
       &method_4541a9,
       &call_435900,
@@ -217,6 +248,22 @@ inline std::string run(const Vector& vector) {
       result = forward_45b910(receiver, nullptr, vector.argument0,
                               vector.argument1, vector.argument2);
       break;
+    case 0x00418174U:
+      result = forward_418174(receiver, nullptr);
+      break;
+    case 0x00418545U:
+      forward_418545(receiver, nullptr, vector.argument0);
+      break;
+    case 0x00419301U: {
+      const auto path = "delete-" + hex32(vector.argument0) + ".tmp";
+      result = remove_file_419301(receiver, nullptr, path.c_str());
+      break;
+    }
+    case 0x004193A5U: {
+      std::uint32_t handle = vector.memory_value;
+      result = file_size_4193a5(&handle, nullptr);
+      break;
+    }
     case 0x0040BED8U:
       result = forward_40bed8(vector.argument0, vector.argument1,
                               vector.argument2);

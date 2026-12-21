@@ -19,6 +19,10 @@ using SmallForwarderCdecl3Entry = std::uint32_t(__cdecl*)(
     std::uint32_t second, std::uint32_t third) noexcept;
 using SmallForwarderCdecl2Entry = std::uint32_t(__cdecl*)(
     void* object, std::uint32_t second) noexcept;
+using SmallForwarderDeleteFileEntry = std::uint32_t(__stdcall*)(
+    const char* path) noexcept;
+using SmallForwarderGetFileSizeEntry = std::uint32_t(__stdcall*)(
+    std::uint32_t handle) noexcept;
 
 struct SmallForwarderVariantDependencies {
   SmallForwarderEndDialogEntry end_dialog;
@@ -26,6 +30,10 @@ struct SmallForwarderVariantDependencies {
   SmallForwarderMethod2Entry call_4191af;
   SmallForwarderMethod2Entry call_41923c;
   SmallForwarderMethodBufferEntry call_410077;
+  SmallForwarderMethodEntry call_4100a1;
+  SmallForwarderMethodEntry call_4192c5;
+  SmallForwarderDeleteFileEntry delete_file;
+  SmallForwarderGetFileSizeEntry get_file_size;
   SmallForwarderCdecl3Entry call_40bef7;
   SmallForwarderMethod2Entry call_4541a9;
   SmallForwarderCdecl2Entry call_435900;
@@ -73,6 +81,26 @@ std::uint32_t __fastcall forward_41927d(
 std::uint32_t __fastcall forward_45b910(
     void* receiver, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third) noexcept;
+
+// Native function 0x00418174. Normalize the sequence reload result to a
+// canonical zero-or-one boolean.
+std::uint32_t __fastcall forward_418174(
+    void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x00418545. Copy one stack argument through sequence mode
+// zero, then reload the sequence entries.
+void __fastcall forward_418545(
+    void* receiver, void* unused_edx, std::uint32_t first) noexcept;
+
+// Native function 0x00419301. Close the stored handle, then remove the supplied
+// path and preserve the file-deletion result in EAX.
+std::uint32_t __fastcall remove_file_419301(
+    void* receiver, void* unused_edx, const char* path) noexcept;
+
+// Native function 0x004193A5. Read the 32-bit file size for a non-null stored
+// handle and map the Win32 failure sentinel to zero.
+std::uint32_t __fastcall file_size_4193a5(
+    void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0040BED8. Prepend global 0x004B6A68 and forward three
 // arguments to 0x0040BEF7.

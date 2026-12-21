@@ -36,12 +36,24 @@ std::uint32_t __cdecl unavailable_cdecl2(void*, std::uint32_t) noexcept {
   return 0;
 }
 
+std::uint32_t __stdcall unavailable_delete_file(const char*) noexcept {
+  return 0;
+}
+
+std::uint32_t __stdcall unavailable_get_file_size(std::uint32_t) noexcept {
+  return 0;
+}
+
 constexpr SmallForwarderVariantDependencies kDefaultDependencies = {
     &unavailable_end_dialog,
     &unavailable_method2,
     &unavailable_method2,
     &unavailable_method2,
     &unavailable_method_buffer,
+    &unavailable_method,
+    &unavailable_method,
+    &unavailable_delete_file,
+    &unavailable_get_file_size,
     &unavailable_cdecl3,
     &unavailable_method2,
     &unavailable_cdecl2,
@@ -139,6 +151,38 @@ std::uint32_t __fastcall forward_45b910(
   const std::array<std::uint32_t, 3> arguments{first, second, third};
   return small_forwarder_variant_dependencies().call_410077(
       receiver, nullptr, 3U, arguments.data(), 0x0CU);
+}
+
+std::uint32_t __fastcall forward_418174(
+    void* receiver, void*) noexcept {
+  return small_forwarder_variant_dependencies().call_4100a1(
+             receiver, nullptr) == 0U
+      ? 0U
+      : 1U;
+}
+
+void __fastcall forward_418545(
+    void* receiver, void*, std::uint32_t first) noexcept {
+  auto& hooks = small_forwarder_variant_dependencies();
+  const std::array<std::uint32_t, 1> arguments{first};
+  (void)hooks.call_410077(
+      receiver, nullptr, 0U, arguments.data(), sizeof(first));
+  (void)hooks.call_4100a1(receiver, nullptr);
+}
+
+std::uint32_t __fastcall remove_file_419301(
+    void* receiver, void*, const char* path) noexcept {
+  auto& hooks = small_forwarder_variant_dependencies();
+  (void)hooks.call_4192c5(receiver, nullptr);
+  return hooks.delete_file(path);
+}
+
+std::uint32_t __fastcall file_size_4193a5(
+    void* receiver, void*) noexcept {
+  const auto handle = load_u32(receiver);
+  if (handle == 0U) return 0U;
+  const auto size = small_forwarder_variant_dependencies().get_file_size(handle);
+  return size == 0xffffffffU ? 0U : size;
 }
 
 std::uint32_t __cdecl forward_40bed8(

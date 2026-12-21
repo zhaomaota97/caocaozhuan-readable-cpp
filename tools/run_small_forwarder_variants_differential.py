@@ -13,7 +13,8 @@ REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
 PROCEDURES = (
     0x0040E2F0, 0x00472E70, 0x00419167, 0x0041921F,
     0x0041927D, 0x0045B910, 0x0040BED8, 0x0045418F,
-    0x00442AE4, 0x00472E50, 0x004730D0,
+    0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
+    0x00418545, 0x00419301, 0x004193A5,
 )
 
 FRIDA_SOURCE = r"""
@@ -116,15 +117,41 @@ const method41923c = new NativeCallback((object, first, second) => {
 Interceptor.replace(address(0x41923c), method41923c);
 
 const method410077 = new NativeCallback((object, mode, argumentBuffer, byteCount) => {
+  const bytes = u32(byteCount);
+  const argument0 = bytes >= 4 ? argumentBuffer.readU32() : 0;
+  const argument1 = bytes >= 8 ? argumentBuffer.add(4).readU32() : 0;
+  const argument2 = bytes >= 12 ? argumentBuffer.add(8).readU32() : 0;
   eventParts.push("method=00410077:object=" + hex32(u32(object)) +
       ":mode=" + hex32(u32(mode)) +
-      ":arguments=" + hex32(argumentBuffer.readU32()) + "/" +
-      hex32(argumentBuffer.add(4).readU32()) + "/" +
-      hex32(argumentBuffer.add(8).readU32()) +
-      ":bytes=" + hex32(u32(byteCount)) + ";");
+      ":arguments=" + hex32(argument0) + "/" + hex32(argument1) + "/" +
+      hex32(argument2) + ":bytes=" + hex32(bytes) + ";");
   return current.calleeResult;
 }, "uint", ["pointer", "uint", "pointer", "uint"], "thiscall");
 Interceptor.replace(address(0x410077), method410077);
+
+const method4100a1 = new NativeCallback(object => {
+  appendMethod("004100a1", object);
+  return current.calleeResult;
+}, "uint", ["pointer"], "thiscall");
+Interceptor.replace(address(0x4100a1), method4100a1);
+
+const method4192c5 = new NativeCallback(object => {
+  appendMethod("004192c5", object);
+  return current.calleeResult;
+}, "uint", ["pointer"], "thiscall");
+Interceptor.replace(address(0x4192c5), method4192c5);
+
+const deleteFile = new NativeCallback(path => {
+  eventParts.push("delete-file:path=" + path.readUtf8String() + ";");
+  return current.calleeResult;
+}, "uint", ["pointer"], "stdcall");
+address(0x4860f8).writePointer(deleteFile);
+
+const getFileSize = new NativeCallback(handle => {
+  eventParts.push("get-file-size:handle=" + hex32(u32(handle)) + ";");
+  return current.calleeResult;
+}, "uint", ["uint"], "stdcall");
+address(0x4860ec).writePointer(getFileSize);
 
 const call40bef7 = new NativeCallback((object, first, second, third) => {
   eventParts.push("call=0040bef7:object=" + hex32(u32(object)) +
@@ -163,20 +190,24 @@ const method472f50 = new NativeCallback(object => {
 }, "uint", ["pointer"], "thiscall");
 Interceptor.replace(address(0x472f50), method472f50);
 keepAlive.push(method419102, method4191af, method41923c, method410077,
+    method4100a1, method4192c5, deleteFile, getFileSize,
     call40bef7, call40bef7Replacement, method4541a9, call435900,
     call435900Replacement, method472e90, method472f50);
 Interceptor.flush();
 
 const endDialogFunctions = new Set([0x40e2f0, 0x472e70]);
 const vtableFunctions = new Set([0x472e50, 0x4730d0]);
+const fileHandleFunctions = new Set([0x4193a5]);
 const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
+  0x418174, 0x418545, 0x419301, 0x4193a5,
 ]);
 const functions = {};
 for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
+  0x418174, 0x418545, 0x419301, 0x4193a5,
 ]) {
   let types = methodFunctions.has(operation)
       ? ["pointer"] : ["uint", "uint", "uint"];
@@ -186,6 +217,10 @@ for (const operation of [
     types = ["pointer", "uint", "uint"];
   } else if (operation === 0x45b910) {
     types = ["pointer", "uint", "uint", "uint"];
+  } else if (operation === 0x418545) {
+    types = ["pointer", "uint"];
+  } else if (operation === 0x419301) {
+    types = ["pointer", "pointer"];
   }
   if (vtableFunctions.has(operation)) returns = "pointer";
   functions[operation] = new NativeFunction(
@@ -207,6 +242,9 @@ function snapshot(vector) {
   } else if (vtableFunctions.has(vector.operation)) {
     receiver = Memory.alloc(4);
     receiver.writeU32(vector.memoryValue >>> 0);
+  } else if (fileHandleFunctions.has(vector.operation)) {
+    receiver = Memory.alloc(4);
+    receiver.writeU32(vector.memoryValue >>> 0);
   }
 
   if (vector.operation === 0x40e2f0 || vector.operation === 0x472e70) {
@@ -218,6 +256,17 @@ function snapshot(vector) {
     result = functions[vector.operation](
         receiver, vector.argument0 >>> 0, vector.argument1 >>> 0,
         vector.argument2 >>> 0) >>> 0;
+  } else if (vector.operation === 0x418174) {
+    result = functions[vector.operation](receiver) >>> 0;
+  } else if (vector.operation === 0x418545) {
+    functions[vector.operation](receiver, vector.argument0 >>> 0);
+    result = 0;
+  } else if (vector.operation === 0x419301) {
+    const path = Memory.allocUtf8String(
+        "delete-" + hex32(vector.argument0 >>> 0) + ".tmp");
+    result = functions[vector.operation](receiver, path) >>> 0;
+  } else if (vector.operation === 0x4193a5) {
+    result = functions[vector.operation](receiver) >>> 0;
   } else if (vector.operation === 0x40bed8) {
     result = functions[vector.operation](
         vector.argument0 >>> 0, vector.argument1 >>> 0,

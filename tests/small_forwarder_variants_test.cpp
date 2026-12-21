@@ -42,6 +42,29 @@ std::string expected_output(
           ":mode=00000003:arguments=" + first + "/" + second + "/" +
           third + ":bytes=0000000c;";
       break;
+    case 0x00418174U:
+      result = vector.callee_result == 0U ? 0U : 1U;
+      event = "method=004100a1:object=" + receiver + ";";
+      break;
+    case 0x00418545U:
+      result = 0U;
+      event = "method=00410077:object=" + receiver +
+          ":mode=00000000:arguments=" + first +
+          "/00000000/00000000:bytes=00000004;"
+          "method=004100a1:object=" + receiver + ";";
+      break;
+    case 0x00419301U:
+      event = "method=004192c5:object=" + receiver +
+          ";delete-file:path=delete-" + first + ".tmp;";
+      break;
+    case 0x004193A5U:
+      result = vector.memory_value == 0U || vector.callee_result == 0xFFFFFFFFU
+          ? 0U
+          : vector.callee_result;
+      if (vector.memory_value != 0U) {
+        event = "get-file-size:handle=" + hex32(vector.memory_value) + ";";
+      }
+      break;
     case 0x0040BED8U:
       event = "call=0040bef7:object=" + hex32(vector.memory_value) +
           ":first=" + first + ":second=" +
@@ -79,7 +102,7 @@ int main() {
   using namespace small_forwarder_variants_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/small_forwarder_variants.tsv");
-  if (vectors.size() != 33U) return 10;
+  if (vectors.size() != 45U) return 10;
   for (const auto& vector : vectors) {
     const auto expected = expected_output(vector);
     if (expected.empty()) return 11;
