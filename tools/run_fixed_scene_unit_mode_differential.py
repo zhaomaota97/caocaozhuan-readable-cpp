@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "fixed_scene_unit_mode.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x0044C658,)
+PROCEDURES = (0x0044C658, 0x0044C74D)
 
 FRIDA_SOURCE = r"""
 const vectors = __VECTORS__;
@@ -80,12 +80,29 @@ const queryIdentity = new NativeCallback((object, identity) => {
 Interceptor.replace(address(0x44f7d0), queryIdentity);
 keepAlive.push(queryIdentity);
 
+const querySecondaryIdentity = new NativeCallback((object, identity) => {
+  const result = nextQueryResult();
+  events.push("query=0044f860:object=" + hex32(u32(object)) +
+      ":identity=" + hex32(u32(identity)) +
+      ":result=" + hex32(result) + ";");
+  return result;
+}, "uint", ["pointer", "uint"], "thiscall");
+Interceptor.replace(address(0x44f860), querySecondaryIdentity);
+keepAlive.push(querySecondaryIdentity);
+
 const setModeFive = new NativeCallback((object, value) => {
   events.push("set=0044f840:object=" + hex32(u32(object)) +
       ":value=" + hex32(u32(value)) + ";");
 }, "void", ["pointer", "uint"], "thiscall");
 Interceptor.replace(address(0x44f840), setModeFive);
 keepAlive.push(setModeFive);
+
+const setModeSix = new NativeCallback((object, value) => {
+  events.push("set=0044f880:object=" + hex32(u32(object)) +
+      ":value=" + hex32(u32(value)) + ";");
+}, "void", ["pointer", "uint"], "thiscall");
+Interceptor.replace(address(0x44f880), setModeSix);
+keepAlive.push(setModeSix);
 
 const areaMode = new NativeCallback(
     (object, mode, second, third, fourth, maximumX, maximumY) => {
@@ -104,9 +121,11 @@ Interceptor.replace(address(0x44c8e6), areaMode);
 keepAlive.push(areaMode);
 Interceptor.flush();
 
-const evaluate = new NativeFunction(
+const evaluatePrimary = new NativeFunction(
     address(0x44c658), "uint", ["pointer"], "thiscall");
-keepAlive.push(evaluate);
+const evaluateSecondary = new NativeFunction(
+    address(0x44c74d), "uint", ["pointer"], "thiscall");
+keepAlive.push(evaluatePrimary, evaluateSecondary);
 
 function snapshot(vector) {
   current = vector;
@@ -119,7 +138,8 @@ function snapshot(vector) {
     record.writeU32(configuration.identity >>> 0);
     record.add(0x0c).writeU8(configuration.type & 0xff);
   }
-  const result = evaluate(receiver);
+  const result = vector.operation === 0x44c658
+      ? evaluatePrimary(receiver) : evaluateSecondary(receiver);
   return "name=" + vector.name + " return=" + hex32(result) +
       " events=" + events.join("");
 }
@@ -165,6 +185,7 @@ def load_vectors(path):
       ]
       vectors.append({
           "name": row["case"],
+          "operation": int(row["operation"], 16),
           "receiverState": int(row["receiver_state"], 16),
           "configurations": configurations,
           "queryResults": query_results,

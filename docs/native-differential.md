@@ -3347,14 +3347,17 @@ python tools\run_startup_notice_control_differential.py `
 The suite passes all eighteen snapshots with output SHA-256
 `acb7236adb522a9c4fe07b63221da6eed979de689344315438fce4a980f896ad`.
 
-The fixed-scene unit-mode suite executes `0x0044C658` while replacing only
-`0x0044F7D0`, `0x0044F840` and `0x0044C8E6`. Twelve vectors compare the return
-value and ordered query/set/area trace for receiver bypass, no candidates,
-both fallback results, configuration types three and four, ignored types, the
-inclusive `0x23` and `0x73` scan boundaries, ignored `0x22` and `0x74` records,
-multiple candidate queries, and a raw identity with significant upper bits.
-The native call receives the full identity dword; truncation to the scene
-word's low 16 bits remains inside the separately verified `0x0044F7D0`:
+The fixed-scene unit-mode suite executes `0x0044C658` and `0x0044C74D` while
+replacing only `0x0044F7D0`, `0x0044F840`, `0x0044F860`, `0x0044F880` and
+`0x0044C8E6`. Twenty-five vectors compare the return value and ordered
+query/set/area trace for both receiver bypasses, no candidates, both primary
+fallback results, configuration types three and four, ignored types, the
+inclusive `0x23`/`0x73` primary and `0`/`0x23` secondary scan boundaries,
+ignored adjacent records, multiple candidate queries, zero and nonzero record
+zero identities, friendly counts at `0x0F` and `0x10`, and raw identities with
+significant upper bits. The native calls receive the full identity dword;
+truncation to each scene word's low 16 bits remains inside the separately
+verified query functions:
 
 ```powershell
 python tools\run_fixed_scene_unit_mode_differential.py `
@@ -3364,8 +3367,8 @@ python tools\run_fixed_scene_unit_mode_differential.py `
   --output verification\fixed-scene-unit-mode.json
 ```
 
-The suite passes all twelve snapshots with output SHA-256
-`f228ec74dd0066ed62bd010ba7aa0c45c0cb6a6002decf58ee008efaa27c3df9`.
+The suite passes all twenty-five snapshots with output SHA-256
+`2d456f5181e0426b9d84b66b7ecb34843269fd615057c93c84d526b4a0858411`.
 
 The native message-dialog pair executes `0x00474BD7` and `0x00474C11` while
 replacing only `wvsprintfA` and `MessageBoxA`. Fourteen vectors compare the

@@ -35,7 +35,7 @@ std::array<char, 0x16>& notice_text_buffer_4b0758() noexcept;
 // Native fixed scene state at 0x00492F90. Only the fields directly observed by
 // the reconstructed routines are represented; callers that need another
 // recovered field use its dedicated accessor at the call site.
-std::array<std::uint8_t, 0x3D08>& fixed_scene_state_492f90() noexcept;
+std::array<std::uint8_t, 0x3D0C>& fixed_scene_state_492f90() noexcept;
 
 // Native function 0x0040BB48. Copy an action line into the fixed 0x004A1128
 // buffer, show it through 0x0047650F and dispatch title action mode two.

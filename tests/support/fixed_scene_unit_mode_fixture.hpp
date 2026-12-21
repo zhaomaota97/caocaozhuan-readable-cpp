@@ -22,6 +22,7 @@ struct UnitConfiguration {
 
 struct Vector {
   std::string name;
+  std::uint32_t operation = 0;
   std::uint8_t receiver_state = 0;
   std::vector<UnitConfiguration> configurations;
   std::vector<std::uint32_t> query_results;
@@ -97,12 +98,13 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
   while (std::getline(stream, line)) {
     if (line.empty()) continue;
     const auto columns = split(line, '\t');
-    if (columns.size() != 5U) return {};
+    if (columns.size() != 6U) return {};
     vectors.push_back({columns[0],
-                       static_cast<std::uint8_t>(parse_hex(columns[1])),
-                       parse_configurations(columns[2]),
-                       parse_hex_sequence(columns[3]),
-                       parse_hex(columns[4])});
+                       parse_hex(columns[1]),
+                       static_cast<std::uint8_t>(parse_hex(columns[2])),
+                       parse_configurations(columns[3]),
+                       parse_hex_sequence(columns[4]),
+                       parse_hex(columns[5])});
   }
   return vectors;
 }
@@ -127,11 +129,31 @@ inline std::uint32_t __fastcall query_identity(
   return result;
 }
 
+inline std::uint32_t __fastcall query_secondary_identity(
+    void* receiver, void*, std::uint32_t identity) noexcept {
+  auto& current = context();
+  const auto object = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver));
+  const auto result = next_query_result();
+  current.events += "query=0044f860:object=" + hex32(object) +
+                    ":identity=" + hex32(identity) +
+                    ":result=" + hex32(result) + ';';
+  return result;
+}
+
 inline void __fastcall set_mode_five(
     void* receiver, void*, std::uint32_t value) noexcept {
   const auto object = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(receiver));
   context().events += "set=0044f840:object=" + hex32(object) +
+                      ":value=" + hex32(value) + ';';
+}
+
+inline void __fastcall set_mode_six(
+    void* receiver, void*, std::uint32_t value) noexcept {
+  const auto object = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver));
+  context().events += "set=0044f880:object=" + hex32(object) +
                       ":value=" + hex32(value) + ';';
 }
 
@@ -155,6 +177,8 @@ inline void install_dependencies() {
   caocao::native::fixed_scene_unit_mode_dependencies() = {
       &query_identity,
       &set_mode_five,
+      &query_secondary_identity,
+      &set_mode_six,
       &evaluate_area_mode,
   };
 }
@@ -175,8 +199,11 @@ inline std::string run(const Vector& vector) {
   std::array<std::uint8_t, 8> receiver{};
   receiver[1] = vector.receiver_state;
   install_dependencies();
-  const auto result = caocao::native::evaluate_fixed_scene_unit_mode_44c658(
-      receiver.data(), nullptr);
+  const auto result = vector.operation == 0x0044C658U
+                          ? caocao::native::evaluate_fixed_scene_unit_mode_44c658(
+                                receiver.data(), nullptr)
+                          : caocao::native::evaluate_fixed_scene_secondary_mode_44c74d(
+                                receiver.data(), nullptr);
   caocao::native::reset_fixed_scene_unit_mode_dependencies();
   return "name=" + vector.name + " return=" + hex32(result) +
          " events=" + current.events;
