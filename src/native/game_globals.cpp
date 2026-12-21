@@ -102,6 +102,7 @@ namespace { TriangleTable global_triangle_table_498080{}; }
 std::uint8_t global_4b422c = 0;
 std::uint8_t global_4b422d = 0;
 std::uint8_t global_4ac63c = 0;
+std::uint8_t global_4ac63d = 0;
 std::uint8_t global_4bcc3c = 0;
 std::uint32_t global_4bccc0 = 0;
 std::uint32_t global_4bccd0 = 0;
@@ -981,6 +982,14 @@ void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept {
 
 std::uint8_t read_global_byte_4ac63c() noexcept {
   return global_4ac63c;
+}
+
+void write_global_byte_4ac63d(std::uint8_t value) noexcept {
+  global_4ac63d = value;
+}
+
+std::uint8_t read_global_byte_4ac63d() noexcept {
+  return global_4ac63d;
 }
 
 std::uint8_t global_palette_stretch_enabled_4bcc3c() noexcept {

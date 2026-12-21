@@ -3728,3 +3728,28 @@ python tools\run_suspend_resume_differential.py `
 
 The suite passes all four snapshots with output SHA-256
 `bf271e12749305a002de0f5e3b4c136d0c5b2425242a1bb2b11719722260be1b`.
+
+The startup mode setter `0x0040BBD0`, display refresh `0x0040BC37` and
+reset/wait wrapper `0x0040BDD7` execute through their shipped addresses with
+fourteen native snapshots. The runner replaces only the verified startup byte
+readers, cursor initialization, resource lookup, unit-resource decode, surface
+selection/mode, layout reset, frame retain/refresh, palette load, bitmap draw,
+frame wait and transition wait boundaries. It compares the complete ordered
+trace, final two-byte startup mode, transition state and three menu caches.
+
+Coverage includes normal and high argument bits, editor-mode forcing to `0xFF`,
+all three valid display modes, cache hit and miss paths, the distinct mode-two
+cache-order behavior, mode-one byte wraparound, palette argument widening and
+the reset/wait return state. The high 16 bits of the palette resource argument
+are not compared because the shipped callee masks the first argument to 16 bits.
+
+```powershell
+python tools\run_startup_transition_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\startup_transition_probe.exe `
+  --output verification\startup-transition.json
+```
+
+The suite passes all fourteen snapshots with output SHA-256
+`a05048b733becaeb0faf5d3d673bb1d763c598e4d43e5a221467094b4334e5c1`.
