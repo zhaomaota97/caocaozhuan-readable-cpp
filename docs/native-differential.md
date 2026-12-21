@@ -5533,6 +5533,27 @@ python tools\run_map_cursor_scroll_differential.py `
 All seven snapshots match with output SHA-256
 `765ed31d1bceb32d8918e9e01d3f37f291b467c392be114f1f25717806c6efa3`.
 
+The map unit-hover entry `0x0045576D` is verified with eight native snapshots.
+The runner executes the shipped thiscall receiver and replaces all twenty-nine
+direct dependencies with ordered recording callbacks. It compares the complete
+call sequence, including the fixed record, player and command formats and each
+conditional status-icon overlay. Coverage includes the `0xFF/0xFF` early exit,
+a single-axis `0xFF` continuation, signed negative camera origins, half-screen
+adjustment boundaries, player and command branches, mixed icon selections, and
+the optional edge-scroll interaction:
+
+```powershell
+python tools\run_map_unit_hover_differential.py `
+  --exe D:\Game\三国志曹操传\三国志曹操传\Ekd5.exe `
+  --working-directory D:\Game\三国志曹操传\三国志曹操传 `
+  --cxx-probe build-win32\Release\map_unit_hover_probe.exe `
+  --vectors tests\vectors\map_unit_hover.tsv `
+  --output verification\map-unit-hover.json
+```
+
+All eight snapshots match with output SHA-256
+`01fd2e5117ebc2741cad71149976884fbe6624995360b69f4137badc8cca7502`.
+
 The action-panel update sequence `0x00441488` is verified with ten native
 snapshots. The runner replaces all eighteen direct dependencies and compares
 the complete ordered call trace. Coverage includes mode-zero display after one

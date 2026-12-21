@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-unit-hover",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "0dd6138eab68d6e0255d22911a900a5eed10150010d98524a7626be65556ae37",
+  "vectorCount": 8,
+  "outputSha256": "01fd2e5117ebc2741cad71149976884fbe6624995360b69f4137badc8cca7502",
+  "functions": [
+    "0x0045576D"
+  ]
+}
