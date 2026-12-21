@@ -162,6 +162,7 @@ add_library(caocao_core
   src/native/session_initialization.cpp
   src/native/status_records.cpp
   src/native/status_render.cpp
+  src/native/status_window_setup.cpp
   src/native/startup_heap.cpp
   src/native/text_scanning.cpp
   src/native/thread_lifecycle.cpp
@@ -2500,6 +2501,10 @@ if(BUILD_TESTING)
 
   add_executable(status_render_probe tests/support/status_render_probe.cpp)
   target_link_libraries(status_render_probe PRIVATE caocao_core)
+
+  add_executable(status_window_setup_probe
+    tests/support/status_window_setup_probe.cpp)
+  target_link_libraries(status_window_setup_probe PRIVATE caocao_core)
 
   add_executable(status_map_frames_probe
     tests/support/status_map_frames_probe.cpp)

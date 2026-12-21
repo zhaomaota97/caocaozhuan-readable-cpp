@@ -2536,3 +2536,8 @@ flag block, the full `0x9C50`-byte returned map extent, every published word and
 all four normalized pointers. The grid-table suite now has twelve matching
 snapshots with output SHA-256
 `a09fc529da892f07502865396c1958b0b84acf48e0b4a09ed8d7f269a5b17907`.
+
+| `0x00419EED` | Drain one inclusive parent-window message range through `PeekMessageA(PM_REMOVE)` while the native import keeps returning nonzero | `drain_status_window_messages_419eed` | `differential-verified` |
+| `0x00419EC4` | Drain message classes `0x200..0x209`, then `0x100..0x108`, preserving the native two-pass order | `drain_status_window_message_classes_419ec4` | `differential-verified` |
+| `0x00419F22` | Place the indexed 50-by-50 status window around the supplied anchor with the native per-index x offset and ignore selectors above three | `move_status_window_419f22` | `differential-verified` |
+| `0x00419D22` | Initialize all four status-window handles and bits, create missing dialogs with their fixed procedures, drain messages, place/show/redraw every child, optionally wait, rebuild the action table and clear the low status byte | `initialize_status_windows_419d22` | `differential-verified` |

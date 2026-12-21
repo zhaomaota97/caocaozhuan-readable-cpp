@@ -4332,3 +4332,13 @@ python tools\run_map_resource_loading_differential.py `
 
 All 256 snapshots match with output SHA-256
 `b4c4647c24b9e6f37a89de559b5c9c1c28de30f941eb8c1231485850ce194b62`.
+
+The status-window setup chain executes the shipped functions `0x00419D22`,
+`0x00419EC4`, `0x00419EED` and `0x00419F22`. Fourteen vectors cover empty and
+nonempty message ranges, both class passes, selectors `0..3` and the
+out-of-range no-op, existing and missing dialog handles, both wait modes and
+partial receiver state. The runner replaces only native Win32/message,
+dialog-creation, timing and action-table boundaries and compares the complete
+ordered call trace, return values and all `0x40` receiver bytes. All fourteen
+snapshots match with output SHA-256
+`c88e342f7ba2d993fe9d93415f5f1590f69dfe92503458c294dd99321bd2f2f5`.
