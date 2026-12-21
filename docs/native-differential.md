@@ -4849,3 +4849,20 @@ python tools\run_dialog_control_actions_differential.py `
 
 All eight snapshots match with output SHA-256
 `3f3d74cc07c5aef794a932ce71fc6b8044e37b2748c4d215b490355c00464b78`.
+
+The dialog drag handler `0x0046E81F` is verified with eight native snapshots. The
+runner replaces `GetCapture`, `ClientToScreen`, `SetWindowPos`, `SendMessageA`,
+`SetCapture`, `LoadCursorA`, `SetCursor` and `ReleaseCapture`, seeds the native
+drag globals, and compares every message branch, signed coordinate conversion,
+event order and resulting cursor/origin state:
+
+```powershell
+python tools\run_dialog_drag_actions_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\dialog_drag_actions_probe.exe `
+  --output reference\manifests\dialog-drag-actions-differential.json
+```
+
+All eight snapshots match with output SHA-256
+`fc89f9a238da6ddf532f0d98ad0b477e8c22a2a959ff6e96a520138271f6fa89`.

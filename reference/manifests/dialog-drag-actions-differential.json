@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "dialog-drag-actions",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "b99497639d3b6913707a25b21b86c5473b3cf061d821efab5657dfcb0ff86990",
+  "vectorCount": 8,
+  "outputSha256": "fc89f9a238da6ddf532f0d98ad0b477e8c22a2a959ff6e96a520138271f6fa89",
+  "functions": [
+    "0x0046E81F"
+  ]
+}

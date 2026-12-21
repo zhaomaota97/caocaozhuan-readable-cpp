@@ -81,6 +81,7 @@ add_library(caocao_core
   src/native/dialog_message_forwarders.cpp
   src/native/dialog_window_activation.cpp
   src/native/dialog_control_actions.cpp
+  src/native/dialog_drag_actions.cpp
   src/native/status_flag_helpers.cpp
   src/native/sequence_object_lifecycle.cpp
   src/native/sequence_candidate_selection.cpp
@@ -1660,6 +1661,18 @@ if(BUILD_TESTING)
   add_executable(dialog_control_actions_probe
     tests/support/dialog_control_actions_probe.cpp)
   target_link_libraries(dialog_control_actions_probe PRIVATE caocao_core)
+
+  add_executable(dialog_drag_actions_test
+    tests/dialog_drag_actions_test.cpp)
+  target_link_libraries(dialog_drag_actions_test PRIVATE caocao_core)
+  target_compile_definitions(dialog_drag_actions_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME dialog_drag_actions
+    COMMAND dialog_drag_actions_test)
+
+  add_executable(dialog_drag_actions_probe
+    tests/support/dialog_drag_actions_probe.cpp)
+  target_link_libraries(dialog_drag_actions_probe PRIVATE caocao_core)
 
   add_executable(action_class_predicates_test
     tests/action_class_predicates_test.cpp)

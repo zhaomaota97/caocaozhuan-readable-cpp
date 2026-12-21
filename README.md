@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and eighty-nine of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,046
+One thousand nine hundred and ninety of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,045
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -2086,3 +2086,10 @@ virtual slot `+0x28`, complete message forwarding, the two-tick deadline and wai
 ordering, mode-dependent sound selection, high-bit pointers and the final
 `EndDialog` result. Output SHA-256 is
 `3f3d74cc07c5aef794a932ce71fc6b8044e37b2748c4d215b490355c00464b78`.
+
+The dialog drag handler `0x0046E81F` is differential-verified with eight native
+snapshots. It covers capture-gated movement, signed packed coordinates,
+client-to-screen translation, origin-relative window placement, the secondary
+system-command notification, drag-start cursor capture, drag-end restoration and
+all nonmatching branches. Output SHA-256 is
+`fc89f9a238da6ddf532f0d98ad0b477e8c22a2a959ff6e96a520138271f6fa89`.
