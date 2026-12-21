@@ -91,6 +91,7 @@ add_library(caocao_core
   src/native/rich_edit_dual_panel.cpp
   src/native/rich_edit_choice_dialog.cpp
   src/native/rich_edit_embedded_modal.cpp
+  src/native/rich_edit_modal_layout.cpp
   src/native/rich_edit_modal_initialization.cpp
   src/native/rich_edit_mode_switch.cpp
   src/native/status_flag_helpers.cpp
@@ -1816,6 +1817,18 @@ if(BUILD_TESTING)
   add_executable(rich_edit_modal_initialization_probe
     tests/support/rich_edit_modal_initialization_probe.cpp)
   target_link_libraries(rich_edit_modal_initialization_probe PRIVATE caocao_core)
+
+  add_executable(rich_edit_modal_layout_probe
+    tests/support/rich_edit_modal_layout_probe.cpp)
+  target_link_libraries(rich_edit_modal_layout_probe PRIVATE caocao_core)
+
+  add_executable(rich_edit_modal_layout_test
+    tests/rich_edit_modal_layout_test.cpp)
+  target_link_libraries(rich_edit_modal_layout_test PRIVATE caocao_core)
+  target_compile_definitions(rich_edit_modal_layout_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME rich_edit_modal_layout
+    COMMAND rich_edit_modal_layout_test)
 
   add_executable(action_class_predicates_test
     tests/action_class_predicates_test.cpp)

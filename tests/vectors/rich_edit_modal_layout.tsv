@@ -1,0 +1,9 @@
+name	text_hex	caption_hex	style	body_left	body_top	body_right	body_bottom	window_left	window_top	window_right	window_bottom	client_width	client_height	screen_x	screen_y	device_caps	font_height	child_count	class_mask	child_style_mask	body_style	measure_width_0	measure_height_0	measure_width_1	measure_height_1	measure_width_2	measure_height_2	measure_width_3	measure_height_3	button_width_0	button_width_1	button_width_2	button_top	button_height	button_left_0	button_left_1	button_left_2
+no_buttons	00	none	4	6e	3c	e6	64	64	32	190	96	118	50	64	32	60	9	0	0	0	50010000	46	c	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+one_button_expand	48656c6c6f	00	80000001	78	3c	f0	64	64	32	190	96	118	50	64	32	60	9	1	1	1	10001	a0	18	0	0	0	0	0	0	3c	0	0	c8	14	12c	0	0
+three_buttons_unsorted	48656c6c6f0a576f726c64	5469746c65	4	78	3c	f0	64	64	32	190	96	190	50	64	32	60	9	3	7	2	20001	b4	16	0	0	0	0	0	0	28	32	3c	c8	14	12c	64	c8
+mixed_children	410a42	00	2	78	3c	f0	64	64	32	190	96	190	50	64	32	60	9	3	2	2	40001	50	a	1e	8	0	0	0	0	32	0	0	c8	14	fa	0	0
+trailing_newline	410a	00	1	78	3c	f0	64	64	32	190	96	118	50	64	32	60	9	0	0	0	0	28	9	1e	7	0	0	0	0	0	0	0	0	0	0	0	0
+double_newline	410a0a42	00	3	78	3c	f0	64	64	32	190	96	118	50	64	32	60	9	0	0	0	0	28	9	0	0	5a	11	0	0	0	0	0	0	0	0	0	0
+shrink_clamp	00	00	0	c8	64	c8	96	64	32	190	96	118	50	64	32	60	9	0	0	0	3	1e	a	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+two_buttons_focus	00	none	ffffffff	78	3c	f0	64	64	32	190	96	190	50	64	32	60	9	2	3	3	50000001	32	12	3c	10	0	0	0	0	28	28	0	c8	14	12c	96	0

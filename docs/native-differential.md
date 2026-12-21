@@ -5071,3 +5071,22 @@ python tools\run_dialog_purchase_message_differential.py `
 
 All six snapshots match with output SHA-256
 `d9a13f2b0f348fa1de86bf2ca3c46161ceadc7915b4e057d3b22db68b304c021`.
+
+The rich-edit modal layout function `0x0046F335` is verified with eight native
+snapshots. The runner replaces the complete GDI font and text-measurement path,
+all dialog/window geometry APIs, child traversal and classification, style and
+text mutation, focus, parent lookup and centering. The cases cover empty and
+newline-delimited text, the one-character empty-line fallback, control growth,
+shrink clamping, null and non-null captions, static/button filtering, unsorted
+three-button placement and multiple default-focus buttons:
+
+```powershell
+python tools\run_rich_edit_modal_layout_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\rich_edit_modal_layout_probe.exe `
+  --output reference\manifests\rich-edit-modal-layout-differential.json
+```
+
+All eight snapshots match with output SHA-256
+`df69dd1f7d20ea8696d695f5ba678032977d2f40be1b9aa8f1cfb90ba7ec5cd5`.
