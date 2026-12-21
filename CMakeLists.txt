@@ -339,6 +339,7 @@ add_library(caocao_core
   src/native/startup_object_destruction.cpp
   src/native/scene_lifecycle_members.cpp
   src/native/window_control_helpers.cpp
+  src/native/configuration_window_selection.cpp
   src/native/window_frame.cpp
   src/native/window_scrollbar.cpp
 )
@@ -487,6 +488,18 @@ if(BUILD_TESTING)
   add_executable(window_control_helpers_probe
     tests/support/window_control_helpers_probe.cpp)
   target_link_libraries(window_control_helpers_probe PRIVATE caocao_core)
+
+  add_executable(configuration_window_selection_test
+    tests/configuration_window_selection_test.cpp)
+  target_link_libraries(configuration_window_selection_test PRIVATE caocao_core)
+  target_compile_definitions(configuration_window_selection_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME configuration_window_selection
+    COMMAND configuration_window_selection_test)
+
+  add_executable(configuration_window_selection_probe
+    tests/support/configuration_window_selection_probe.cpp)
+  target_link_libraries(configuration_window_selection_probe PRIVATE caocao_core)
 
   add_executable(cursor_position_test tests/cursor_position_test.cpp)
   target_link_libraries(cursor_position_test PRIVATE caocao_core)

@@ -6155,3 +6155,23 @@ python tools/run_action_data_loading_differential.py `
 
 All nineteen snapshots match with output SHA-256
 `89827cf3ad4373b6a68b6feb41df6bab8377d0d4db09eab227727bf70b80f330`.
+
+The configuration-window selection chain `0x0041B8EF` and `0x0041B92D`
+replaces dialog-item lookup, query results, five fixed state-mask pairs, the
+choice and type selector scans, audio teardown and forwarding, mode-message
+processing, resource-mode synchronization and secondary-window repaint. Six
+vectors compare the complete ordered dependency trace across checked and
+unchecked masks, negative query results, high state bits, first-match selector
+short-circuiting, both audio branches, equal and unequal resource modes, and
+visible/hidden repaint behavior:
+
+```powershell
+python tools/run_configuration_window_selection_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/configuration_window_selection_probe.exe `
+  --output verification/configuration-window-selection.json
+```
+
+All six snapshots match with output SHA-256
+`80c0faa77d98af1eb402d9d7ad345b7b292fb46e9451add55270a7b273c8fc5f`.

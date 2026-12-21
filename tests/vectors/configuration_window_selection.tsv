@@ -1,0 +1,7 @@
+name	operation	query_result	mask	choice_index	type_index	state_word	sound_choice	requested_mode	current_mode	secondary_visible
+toggle-set	0041B8EF	01	2000	040C	00	0000	00	00	00	00
+toggle-clear	0041B8EF	00	1000	040D	00	0000	00	00	00	00
+toggle-high-mask	0041B8EF	FF	8000	03EE	00	0000	00	00	00	00
+apply-both-audio-and-repaint	0041B92D	01	0000	00	02	0000	07	03	02	01
+apply-audio-branches	0041B92D	00	0000	03	03	1000	00	01	01	00
+apply-no-audio-hidden	0041B92D	00	0000	01	01	3000	05	00	01	00
