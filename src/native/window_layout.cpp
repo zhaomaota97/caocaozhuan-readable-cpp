@@ -2,6 +2,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/window_state.hpp>
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cstdint>
@@ -10,7 +11,9 @@ namespace caocao::native {
 
 namespace {
 
-std::array<std::uint8_t, 0x54> window_rectangle_4b4250{};
+constexpr std::size_t kWindowLayoutObjectSize4b4250 = 0x1b90U;
+std::array<std::uint8_t, kWindowLayoutObjectSize4b4250>
+    window_rectangle_4b4250{};
 std::uint32_t window_width_48e858 = 0x280U;
 std::uint32_t window_height_48e85c = 0x1e0U;
 std::uint32_t game_window_4b6a68 = 0;
@@ -67,7 +70,8 @@ std::int32_t centered_offset(std::int32_t available,
 }  // namespace
 
 void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept {
-  window_rectangle_4b4250 = state.rectangle_4b4250;
+  std::copy(state.rectangle_4b4250.begin(), state.rectangle_4b4250.end(),
+            window_rectangle_4b4250.begin());
   window_width_48e858 = state.width_48e858;
   window_height_48e85c = state.height_48e85c;
   game_window_4b6a68 = state.game_window_4b6a68;
@@ -78,11 +82,18 @@ void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept {
 }
 
 WindowLayoutSnapshot window_layout_snapshot() noexcept {
-  return {window_rectangle_4b4250, window_width_48e858,
-          window_height_48e85c, game_window_4b6a68,
-          static_cast<std::uint32_t>(active_window_handle_4b6a8c()),
-          {window_rectangle_4b7548.left, window_rectangle_4b7548.top,
-           window_rectangle_4b7548.right, window_rectangle_4b7548.bottom}};
+  WindowLayoutSnapshot result{};
+  std::copy_n(window_rectangle_4b4250.begin(), 0x54U,
+              result.rectangle_4b4250.begin());
+  result.width_48e858 = window_width_48e858;
+  result.height_48e85c = window_height_48e85c;
+  result.game_window_4b6a68 = game_window_4b6a68;
+  result.size_window_4b6a8c =
+      static_cast<std::uint32_t>(active_window_handle_4b6a8c());
+  result.rectangle_4b7548 = {
+      window_rectangle_4b7548.left, window_rectangle_4b7548.top,
+      window_rectangle_4b7548.right, window_rectangle_4b7548.bottom};
+  return result;
 }
 
 void* window_layout_object_4b4250() noexcept {

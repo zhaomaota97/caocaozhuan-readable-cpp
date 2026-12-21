@@ -4106,6 +4106,28 @@ python tools\run_map_initialization_differential.py `
 All six snapshots match with output SHA-256
 `4f0f2336220f9dace661e0b63fd8c849c4e989b5b313688968b1522b63400077`.
 
+The map phase transition `0x0044AC28` executes through its shipped address with
+thirteen native snapshots. The runner replaces checkerboard initialization,
+message pumping, map-column refresh, frame locking, text rendering, timing waits,
+unit action-mask clearing, map rebuilding and camera restoration while retaining
+the original signed division, byte narrowing, threshold branches, formatting,
+loops and call order. It compares the full ordered trace plus `0x520` state,
+camera and all `0x73` unit records. Coverage includes friendly and enemy passes,
+thresholds below and at `0x2D0` and `0x3C0`, final and two-digit rounds,
+positive and negative phase flags, preserved and cleared action masks,
+signed-negative camera coordinates and 32-bit client-rectangle wrapping.
+
+```powershell
+python tools\run_map_phase_transition_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\map_phase_transition_probe.exe `
+  --output verification\map-phase-transition.json
+```
+
+All thirteen snapshots match with output SHA-256
+`2cf97eb6c9bea0c2eb9a1f132f8847df47d9936459160d96e1e8e53310af339b`.
+
 The small-map window initializer `0x0044A971` executes through its shipped
 address with ten native snapshots. The runner replaces the local resource
 lifecycle, `SMLMAP.E5` open/decode/close path, texture-container lookup,
