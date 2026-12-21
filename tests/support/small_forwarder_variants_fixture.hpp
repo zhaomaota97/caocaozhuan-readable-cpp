@@ -1,6 +1,9 @@
 #pragma once
 
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
+#include <caocao/native/status_flag_helpers.hpp>
+#include <caocao/native/startup_notice_control.hpp>
 
 #include <array>
 #include <cstdint>
@@ -137,6 +140,19 @@ inline std::uint32_t __fastcall method_4100a1(
   return context().vector->callee_result;
 }
 
+inline std::uint32_t __fastcall method_4180c1(
+    void* receiver, void*, std::uint32_t argument) noexcept {
+  const auto object =
+      receiver == caocao::native::fixed_scene_state_492f90().data()
+          ? 0x00492F90U
+          : static_cast<std::uint32_t>(
+                reinterpret_cast<std::uintptr_t>(receiver));
+  context().events += "call=004180c1:object=" +
+      hex32(object) +
+      ":argument=" + hex32(argument) + ";";
+  return context().vector->callee_result;
+}
+
 inline std::uint32_t __fastcall method_4192c5(
     void* receiver, void*) noexcept {
   append_method_event("004192c5", receiver);
@@ -243,6 +259,10 @@ inline void install_dependencies() {
       &method_472e90,
       &method_472f50,
   };
+  caocao::native::status_flag_helper_dependencies() = {
+      &method_410077,
+      &method_4180c1,
+  };
 }
 
 inline std::string run(const Vector& vector) {
@@ -252,6 +272,14 @@ inline std::string run(const Vector& vector) {
   current.attempts = 0U;
   install_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = vector.memory_value;
+  const auto has_status_state =
+      vector.operation == 0x00418194U ||
+      vector.operation == 0x004181DDU ||
+      vector.operation == 0x00418238U;
+  if (has_status_state) {
+    caocao::native::write_global_4b0770(
+        static_cast<std::uint16_t>(vector.memory_value));
+  }
 
   using namespace caocao::native;
   auto* receiver = reinterpret_cast<void*>(
@@ -285,6 +313,17 @@ inline std::string run(const Vector& vector) {
       break;
     case 0x00418174U:
       result = forward_418174(receiver, nullptr);
+      break;
+    case 0x00418194U:
+      result = clear_status_flag_and_write_418194(receiver, nullptr);
+      break;
+    case 0x004181DDU:
+      result = set_status_flag_write_and_restore_4181dd(
+          receiver, nullptr, vector.argument0);
+      break;
+    case 0x00418238U:
+      result = pulse_status_mask_418238(
+          receiver, nullptr, vector.argument0, vector.argument1);
       break;
     case 0x00418545U:
       forward_418545(receiver, nullptr, vector.argument0);
@@ -352,12 +391,19 @@ inline std::string run(const Vector& vector) {
     }
     default:
       reset_small_forwarder_variant_dependencies();
+      caocao::native::reset_status_flag_helper_dependencies();
       caocao::native::fixed_forwarder_global_4b6a68() = 0;
+      caocao::native::write_global_4b0770(0U);
       return {};
   }
 
+  if (has_status_state) {
+    extra += " state=" + hex32(caocao::native::read_global_4b0770());
+  }
   reset_small_forwarder_variant_dependencies();
+  caocao::native::reset_status_flag_helper_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = 0;
+  caocao::native::write_global_4b0770(0U);
   return "name=" + vector.name + " result=" + hex32(result) + extra +
          " events=" + current.events;
 }

@@ -14,6 +14,7 @@ PROCEDURES = (
     0x0040E2F0, 0x00472E70, 0x00419167, 0x0041921F,
     0x0041927D, 0x0045B910, 0x0040BED8, 0x0045418F,
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
+    0x00418194, 0x004181DD, 0x00418238,
     0x00418545, 0x00419301, 0x004193A5, 0x00419102,
     0x004191AF, 0x0041923C, 0x0041929A,
 )
@@ -144,6 +145,13 @@ const method4100a1 = new NativeCallback(object => {
 }, "uint", ["pointer"], "thiscall");
 Interceptor.replace(address(0x4100a1), method4100a1);
 
+const method4180c1 = new NativeCallback((object, argument) => {
+  eventParts.push("call=004180c1:object=" + hex32(u32(object)) +
+      ":argument=" + hex32(u32(argument)) + ";");
+  return current.calleeResult;
+}, "uint", ["pointer", "uint"], "thiscall");
+Interceptor.replace(address(0x4180c1), method4180c1);
+
 const method4192c5 = new NativeCallback(object => {
   appendMethod("004192c5", object);
   return current.calleeResult;
@@ -226,7 +234,7 @@ const method472f50 = new NativeCallback(object => {
 }, "uint", ["pointer"], "thiscall");
 Interceptor.replace(address(0x472f50), method472f50);
 keepAlive.push(method419102, method4191af, method41923c, method410077,
-    method4100a1, method4192c5, deleteFile, getFileSize, readFile,
+    method4100a1, method4180c1, method4192c5, deleteFile, getFileSize, readFile,
     setFilePointer, writeFile,
     call40bef7, call40bef7Replacement, method4541a9, call435900,
     call435900Replacement, method472e90, method472f50);
@@ -240,14 +248,16 @@ const fileHandleFunctions = new Set([
 const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
-  0x418174, 0x418545, 0x419301, 0x4193a5, 0x419102,
+  0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
+  0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
 ]);
 const functions = {};
 for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
-  0x418174, 0x418545, 0x419301, 0x4193a5, 0x419102,
+  0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
+  0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
 ]) {
   let types = methodFunctions.has(operation)
@@ -260,6 +270,12 @@ for (const operation of [
     types = ["pointer", "uint", "uint", "uint"];
   } else if (operation === 0x418545) {
     types = ["pointer", "uint"];
+  } else if (operation === 0x418194) {
+    types = ["pointer"];
+  } else if (operation === 0x4181dd) {
+    types = ["pointer", "uint"];
+  } else if (operation === 0x418238) {
+    types = ["pointer", "uint", "uint"];
   } else if (operation === 0x419301) {
     types = ["pointer", "pointer"];
   } else if (operation === 0x419102 || operation === 0x41923c) {
@@ -281,6 +297,11 @@ function snapshot(vector) {
   eventParts = [];
   readAttempt = 0;
   address(0x4b6a68).writeU32(vector.memoryValue >>> 0);
+  const hasStatusState = [0x418194, 0x4181dd, 0x418238].includes(
+      vector.operation);
+  if (hasStatusState) {
+    address(0x4b0770).writeU16(vector.memoryValue & 0xffff);
+  }
   let result = 0;
   let extra = "";
   let receiver = ptr(vector.receiver >>> 0);
@@ -307,6 +328,15 @@ function snapshot(vector) {
         vector.argument2 >>> 0) >>> 0;
   } else if (vector.operation === 0x418174) {
     result = functions[vector.operation](receiver) >>> 0;
+  } else if (vector.operation === 0x418194) {
+    result = functions[vector.operation](receiver) >>> 0;
+  } else if (vector.operation === 0x4181dd) {
+    result = functions[vector.operation](
+        receiver, vector.argument0 >>> 0) >>> 0;
+  } else if (vector.operation === 0x418238) {
+    result = functions[vector.operation](
+        receiver, vector.argument0 >>> 0,
+        vector.argument1 >>> 0) >>> 0;
   } else if (vector.operation === 0x418545) {
     functions[vector.operation](receiver, vector.argument0 >>> 0);
     result = 0;
@@ -344,6 +374,11 @@ function snapshot(vector) {
     result = returned.equals(receiver) ? 1 : 0;
     const store = vector.operation === 0x472e50 ? "004871f0" : "00487400";
     extra = " store=" + store + " memory=" + hex32(receiver.readU32());
+  }
+
+  if (hasStatusState) {
+    extra += " state=" + hex32(address(0x4b0770).readU16());
+    address(0x4b0770).writeU16(0);
   }
 
   return "name=" + vector.name + " result=" + hex32(result) + extra +

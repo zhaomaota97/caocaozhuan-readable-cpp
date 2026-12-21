@@ -58,6 +58,7 @@ add_library(caocao_core
   src/native/title_list_row.cpp
   src/native/small_passthrough_wrappers.cpp
   src/native/small_forwarder_variants.cpp
+  src/native/status_flag_helpers.cpp
   src/native/micro_wrappers.cpp
   src/native/resource_bridge_wrappers.cpp
   src/native/resource_record_loaders.cpp
@@ -1496,6 +1497,12 @@ if(BUILD_TESTING)
   target_compile_definitions(file_io_helpers_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME file_io_helpers COMMAND file_io_helpers_test)
+
+  add_executable(status_flag_helpers_test tests/status_flag_helpers_test.cpp)
+  target_link_libraries(status_flag_helpers_test PRIVATE caocao_core)
+  target_compile_definitions(status_flag_helpers_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME status_flag_helpers COMMAND status_flag_helpers_test)
 
   add_executable(small_forwarder_variants_probe
     tests/support/small_forwarder_variants_probe.cpp)
