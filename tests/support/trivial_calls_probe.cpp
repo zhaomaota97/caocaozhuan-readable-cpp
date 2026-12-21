@@ -2920,6 +2920,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       dispatch_vtable_04_args3_40e2c0(
           self, vector.argument0, vector.argument1, vector.argument2);
       return {address, kVoid, 0};
+    case 0x00442613:
+      initialize_unit_record_42613(
+          self, static_cast<std::uint8_t>(vector.argument0));
+      return {address, kVoid, 0};
     case 0x0046DBFC:
       dispatch_vtable_10_46dbfc(self);
       return {address, kVoid, 0};

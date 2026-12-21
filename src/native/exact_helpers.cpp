@@ -1,4 +1,6 @@
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
 #include <array>
@@ -322,6 +324,18 @@ void* initialize_identity_object_4430b0(void* object) noexcept {
   (void)pointer_self_45f710(bytes + 0x09U);
   store_u32(object, 0x00U, 0x0000ffffU);
   return object;
+}
+
+void initialize_unit_record_42613(void* object, std::uint8_t value) noexcept {
+  store_u32(object, 0x00U, 0x0000ffffU);
+  store_u8(object, 0x04U, value);
+  store_u8(object, 0x06U, 0xffU);
+  store_u8(object, 0x07U, 0xffU);
+  store_u8(object, 0x08U, 0xffU);
+  store_u8(object, 0x0eU, 0U);
+  store_u8_443120(object, 0U);
+  store_u8(object, 0x0dU, 0U);
+  set_configuration_word_20(static_cast<std::uint8_t*>(object), 1U);
 }
 
 std::uint32_t threshold_from_remainder_468c7d(

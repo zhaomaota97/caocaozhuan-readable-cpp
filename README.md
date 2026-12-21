@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand ninety-one of 2,968 behaviour-bearing native functions have passed
+Two thousand ninety-two of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 877 untranslated functions; no function is marked draft or blocked. The
+is 876 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -84,6 +84,14 @@ including SmallMap icon resource `0x89`, both selectable class styles, exact
 window-procedure identities, icon and cursor callback order, the complete
 0x28-byte `WNDCLASSA` layout and low-16-bit atom truncation. Output SHA-256 is
 `0a2fcd4a9fb933a08aa824885b39bad7280584bc1475cf7c853b44b23221beb3`.
+
+The unit-record initializer `0x00442613` is differential-verified with five
+native snapshots. The test covers argument low-byte truncation at zero, one,
+seven, eight and `0xFF`, then compares the complete `0x4000`-byte object after
+the ordered `0xFFFF`, parameter-byte, `0xFF` triplet, zero, verified
+configuration-byte setter, zero and verified configuration-word setter
+sequence. Output SHA-256 is
+`63de742d2de39cd14c53d9c630df6db767ab151035360723c6223f39b5c35af5`.
 
 The map selection interaction loop `0x004541A9` is differential-verified with
 fourteen native snapshots. It covers the static initialization pair, immediate

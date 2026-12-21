@@ -5716,3 +5716,24 @@ python tools\run_trivial_calls_differential.py `
 
 All seven snapshots match with output SHA-256
 `cffd9e11086ac56cd318b46beba7bb1334b7dfc498118b9354b2e9b896b8c50f`.
+
+The unit-record initializer `0x00442613` is verified with five native snapshots.
+The runner invokes the original thiscall entry point and compares the complete
+`0x4000`-byte sentinel-filled object. Coverage includes argument low-byte values
+zero through eight and `0xFF`, plus high-byte noise that must be discarded. The
+snapshot proves the ordered `0x0000FFFF`, argument-byte, three-`0xFF`, zero,
+verified `0x00443120` byte setter, zero and verified `0x00418CB0` word setter
+sequence. Audio imports are muted before execution in the suspended process:
+
+```powershell
+python tools\run_trivial_calls_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\trivial_calls_probe.exe `
+  --vectors tests\vectors\unit_record_initializer_42613.tsv `
+  --suite unit-record-initializer-42613 `
+  --output verification\unit-record-initializer-42613.json
+```
+
+All five snapshots match with output SHA-256
+`63de742d2de39cd14c53d9c630df6db767ab151035360723c6223f39b5c35af5`.

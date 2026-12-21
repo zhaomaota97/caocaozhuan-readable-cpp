@@ -53,6 +53,7 @@ void* initialize_six_fields_42f810(
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept;
 void* initialize_identity_object_4430b0(void* object) noexcept;
+void initialize_unit_record_42613(void* object, std::uint8_t value) noexcept;
 std::uint32_t threshold_from_remainder_468c7d(
     std::uint32_t value, std::uint32_t threshold) noexcept;
 void reverse_copy_u16_41edf7(
