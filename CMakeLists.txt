@@ -2556,6 +2556,10 @@ if(BUILD_TESTING)
     tests/support/status_record_finish_probe.cpp)
   target_link_libraries(status_record_finish_probe PRIVATE caocao_core)
 
+  add_executable(status_record_maintenance_probe
+    tests/support/status_record_maintenance_probe.cpp)
+  target_link_libraries(status_record_maintenance_probe PRIVATE caocao_core)
+
   add_executable(status_record_lifecycle_probe
     tests/support/status_record_lifecycle_probe.cpp)
   target_link_libraries(status_record_lifecycle_probe PRIVATE caocao_core)

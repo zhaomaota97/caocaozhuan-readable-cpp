@@ -1,0 +1,9 @@
+name	variant	active_mode	state_mode	process_mode	mask
+all-inactive	00	0	0	0	FFFFFFFF
+all-retire-non-two	11	1	2	0	FFFFFFFF
+mixed-alternating	22	2	1	2	A5A5A5A5
+state-two-no-finish	33	1	0	0	80808080
+state-two-finish	44	1	0	1	7FFFFFFF
+boundary-records	55	3	1	2	00000000
+sparse-markers	66	4	3	2	DEADBEEF
+all-active-high-mask	77	1	1	2	FFFFFFFF

@@ -251,6 +251,22 @@ std::uint32_t process_status_stream_42a361(void* record) noexcept {
   }
 }
 
+void __cdecl maintain_status_records_429c95() noexcept {
+  auto* record = static_cast<std::uint8_t*>(status_record_object_426aa8(0U));
+  for (std::uint16_t index = 0U; index < 0x80U; ++index) {
+    if ((field_u16_418e50(record) & 0x8000U) != 0U) {
+      if (field_u16_418e70(record) == 2U) {
+        if ((process_status_stream_42a361(record) & 0xffffU) == 0xffffU) {
+          retire_status_record_429d44(record);
+        }
+      } else {
+        retire_status_record_429d44(record);
+      }
+    }
+    record += 0x40U;
+  }
+}
+
 std::uint32_t configure_status_record_428b87(
     std::int16_t identifier, std::int16_t first_value,
     std::int16_t second_value) noexcept {

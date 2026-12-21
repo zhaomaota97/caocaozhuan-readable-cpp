@@ -142,4 +142,5 @@ bool __fastcall advance_status_record_42a4f5(
 // Native function 0x0042A361. Consume one command byte from the fixed command
 // container, applying either a movement step or a direction store.
 std::uint32_t process_status_stream_42a361(void* record) noexcept;
+void __cdecl maintain_status_records_429c95() noexcept;
 }  // namespace caocao::native

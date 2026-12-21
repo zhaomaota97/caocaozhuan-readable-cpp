@@ -4407,3 +4407,21 @@ python tools\run_status_record_finish_differential.py `
 
 All ten snapshots match with output SHA-256
 `f12ba9c4a249c7c66e8dd6b766d63360684d5097dc7bf7cae5dd728306ef3b72`.
+
+The status-record maintenance loop `0x00429C95` executes through its shipped
+address with eight vectors. Each vector seeds all `0x80` fixed records, calls
+the original routine, and compares the complete `0x2000`-byte table and global
+mask. Cases cover marker filtering, non-two immediate retirement, continuing
+and immediately finished state-two streams, alternating records, first/last
+boundaries and sparse markers:
+
+```powershell
+python tools\run_status_record_maintenance_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\status_record_maintenance_probe.exe `
+  --output verification\status-record-maintenance.json
+```
+
+All eight snapshots match with output SHA-256
+`4feca82b5c089b131c85d0792258f5f04b72f763d1ed7e16fafa23cfd8a60495`.

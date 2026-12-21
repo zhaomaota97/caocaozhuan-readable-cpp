@@ -2594,6 +2594,24 @@ out-of-range `32` and `0xFFFF`, sparse and high-bit masks, and all-zero/all-one
 seeds. Output SHA-256 is
 `f12ba9c4a249c7c66e8dd6b766d63360684d5097dc7bf7cae5dd728306ef3b72`.
 
+## `maintain_status_records_429c95`
+
+Native address: `0x00429C95`
+
+The maintenance loop resolves the first fixed status record once, then scans
+128 records with a `0x40`-byte pointer stride. Records without marker bit
+`0x8000` are skipped. A marked record whose `+0x30` state differs from two is
+retired directly; a state-two record is first advanced through the native
+status stream and is retired only when the low 16 bits of the stream result are
+`0xFFFF`.
+
+Eight native vectors compare all 8,192 bytes of the status-record table and the
+final global action mask. Coverage includes no active records, all active
+non-two records, alternating state/marker patterns, a continuing state-two
+stream, an immediately finishing stream, first/last marker boundaries, sparse
+markers, and several masks. Output SHA-256 is
+`4feca82b5c089b131c85d0792258f5f04b72f763d1ed7e16fafa23cfd8a60495`.
+
 | `0x00419EED` | Drain one inclusive parent-window message range through `PeekMessageA(PM_REMOVE)` while the native import keeps returning nonzero | `drain_status_window_messages_419eed` | `differential-verified` |
 | `0x00419EC4` | Drain message classes `0x200..0x209`, then `0x100..0x108`, preserving the native two-pass order | `drain_status_window_message_classes_419ec4` | `differential-verified` |
 | `0x00419F22` | Place the indexed 50-by-50 status window around the supplied anchor with the native per-index x offset and ignore selectors above three | `move_status_window_419f22` | `differential-verified` |
@@ -2603,3 +2621,4 @@ seeds. Output SHA-256 is
 | `0x0042A054` | Clear the status sentinel, unpack 128 fixed records, rebuild active high-nibble records, clear scene mode and restore battle/map windows, or run the inactive mode switch/render path | `finish_status_world_transition_42a054` | `differential-verified` |
 | `0x0042739B` | Clear and rebuild the eight fixed selector entries while scanning map layers and cells, create mode-one unit records and assign `F100..F800` positions and dimensions | `switch_status_mode_42739b` | `differential-verified` |
 | `0x00429D44` | Mark a status record retired, release its action-mask bit when valid, and clear the stored slot | `retire_status_record_429d44` | `differential-verified` |
+| `0x00429C95` | Scan all 128 marked status records, advance state-two byte streams, and retire completed or non-two entries | `maintain_status_records_429c95` | `differential-verified` |

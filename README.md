@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and three of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,132
+One thousand nine hundred and four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,131
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -105,6 +105,12 @@ ten vectors. It preserves the native status marker `4`, the low-16-bit action
 slot lookup from record `+0x3C`, the below-32 global bit clear at `0x00498070`
 and the final `0xFFFF` slot retirement while comparing the complete `0x40`-byte
 record and resulting global mask.
+
+The status-record maintenance loop `0x00429C95` is differential-verified with
+eight vectors over the complete 128-record table. It preserves the fixed
+`0x40` pointer stride, marker-bit `0x8000` gate, direct retirement for states
+other than two, state-two stream processing, and retirement only when the
+stream result's low word is `0xFFFF`.
 
 The map reachable-area renderer `0x0044A436` is differential-verified with nine
 native snapshots. It scans all `0x73` unit records, applies the original
