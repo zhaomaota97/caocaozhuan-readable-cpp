@@ -24144,8 +24144,8 @@
         "bytes": 241,
         "calleeCount": 2,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_tile_sound.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0043f38b"
       },
       {

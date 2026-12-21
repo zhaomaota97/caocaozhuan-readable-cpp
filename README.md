@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand thirty-eight of 2,968 behaviour-bearing native functions have passed
+Two thousand thirty-nine of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 930 untranslated functions; no function is marked draft or blocked. The
+is 929 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -92,6 +92,13 @@ less/equal/greater outcomes, mode-six state precedence and unconditional bit
 lookup and limits, conditional single-frame presentation, unconditional scene
 destruction and final action toggle. Output SHA-256 is
 `07c67e768343e41d366b3968d23fa739ba8d8f0aa1d77b18292250d0124778a4`.
+
+The action-tile sound selector `0x0043F38B` is differential-verified with
+thirty-one native snapshots. It preserves selector and coordinate byte masks,
+the selector-`0x14` early return, the `0xFFFF/0xFFFF` action-code shortcut,
+action-code sound overrides, selector sound groups and the exact direct-sound
+state and restart arguments. Output SHA-256 is
+`dcbd7c5281a5af5936fc83899d71eb040dd89e5725caefd42822a04beb3f4033`.
 
 The scene composition renderer `0x00403014` and both unwind continuations
 `0x0040310A`/`0x00403123` are differential-verified with ten regular native

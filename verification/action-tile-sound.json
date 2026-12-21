@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-tile-sound",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "73faa314d16cdb8d296703c9b18bd4e7a42df79405dd08a7656d00f2c6d72f88",
+  "vectorCount": 31,
+  "outputSha256": "dcbd7c5281a5af5936fc83899d71eb040dd89e5725caefd42822a04beb3f4033",
+  "functions": [
+    "0x0043F38B"
+  ]
+}

@@ -5314,3 +5314,22 @@ python tools\run_unit_effect_dispatch_differential.py `
 
 All thirty-one snapshots match with output SHA-256
 `07c67e768343e41d366b3968d23fa739ba8d8f0aa1d77b18292250d0124778a4`.
+
+The action-tile sound selector `0x0043F38B` executes through its shipped
+address with thirty-one native snapshots. The runner replaces the action-code
+lookup and direct-sound reset entry points and compares the exact ordered trace
+for selector masking and early return, every selector sound group, all five
+action-code overrides, default action codes, the `0xFFFF/0xFFFF` shortcut,
+single-byte `0xFF` coordinates, the ignored high coordinate word and the fixed
+sound state plus zero restart argument:
+
+```powershell
+python tools\run_action_tile_sound_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_tile_sound_probe.exe `
+  --output verification\action-tile-sound.json
+```
+
+All thirty-one snapshots match with output SHA-256
+`dcbd7c5281a5af5936fc83899d71eb040dd89e5725caefd42822a04beb3f4033`.

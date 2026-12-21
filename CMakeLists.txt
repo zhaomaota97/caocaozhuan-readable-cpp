@@ -49,6 +49,7 @@ add_library(caocao_core
   src/native/map_region_helpers.cpp
   src/native/unit_sprite_render.cpp
   src/native/unit_effect_dispatch.cpp
+  src/native/action_tile_sound.cpp
   src/native/popup_window_toggle.cpp
   src/native/configuration_dialog_sequence.cpp
   src/native/battle_phase_process.cpp
@@ -1312,6 +1313,18 @@ if(BUILD_TESTING)
     tests/support/unit_effect_dispatch_probe.cpp)
   target_link_libraries(unit_effect_dispatch_probe PRIVATE caocao_core)
   target_include_directories(unit_effect_dispatch_probe PRIVATE tests/support)
+
+  add_executable(action_tile_sound_test tests/action_tile_sound_test.cpp)
+  target_link_libraries(action_tile_sound_test PRIVATE caocao_core)
+  target_include_directories(action_tile_sound_test PRIVATE tests)
+  target_compile_definitions(action_tile_sound_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_tile_sound COMMAND action_tile_sound_test)
+
+  add_executable(action_tile_sound_probe
+    tests/support/action_tile_sound_probe.cpp)
+  target_link_libraries(action_tile_sound_probe PRIVATE caocao_core)
+  target_include_directories(action_tile_sound_probe PRIVATE tests/support)
 
   add_executable(map_camera_move_test tests/map_camera_move_test.cpp)
   target_link_libraries(map_camera_move_test PRIVATE caocao_core)
