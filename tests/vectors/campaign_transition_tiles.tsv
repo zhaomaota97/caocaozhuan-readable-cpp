@@ -1,0 +1,7 @@
+name	procedure	packed	width	relative_x	relative_y
+mark-low	00433726	00000005	08	01	02
+mark-high-low	00433726	12345678	11	FE	FF
+clear-low	0043378D	00000005	08	01	02
+clear-high	0043378D	AABBCCDD	0D	7A	06
+mark-width-one	00433726	0000FFFF	01	FF	00
+clear-wrap	0043378D	FFFFFFFF	14	80	81

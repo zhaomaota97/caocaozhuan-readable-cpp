@@ -5843,3 +5843,23 @@ python tools/run_campaign_transition_messages_differential.py `
 
 All six snapshots match with output SHA-256
 `9f172697f21c1dc52b710c0136ce2718af337b7c2772459677016b8c68a6dd06`.
+
+The campaign-transition tile marker pair `0x00433726` and `0x0043378D` runs at
+the shipped addresses with six native snapshots. The runner replaces the
+camera-coordinate, container and map-refresh edges, seeds the fixed map width,
+and compares the complete `0x4000`-byte destination buffer plus every reached
+argument. Test rows cover markers `3` and `0xFF`, varying map widths, original
+coordinate indexing and 32-bit wraparound. The runner normalizes only the high
+bytes left undefined by the native `mov ax` and `mov al` instructions at
+callbacks that consume 16- and 8-bit values:
+
+```powershell
+python tools/run_campaign_transition_tiles_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/campaign_transition_tiles_probe.exe `
+  --output verification/campaign-transition-tiles.json
+```
+
+All six snapshots match with output SHA-256
+`9f3702c133c82c760e6dbbc083a4027aa1038b0420a4a6b135a96e952e0d1ec5`.

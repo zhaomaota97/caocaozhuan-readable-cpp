@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "campaign-transition-tiles",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "11ca5000dec646ed0dbb05f4af79d956b7dfb60f8871a8fecdd0c5c7b3b00da6",
+  "vectorCount": 6,
+  "outputSha256": "9f3702c133c82c760e6dbbc083a4027aa1038b0420a4a6b135a96e952e0d1ec5",
+  "functions": [
+    "0x00433726",
+    "0x0043378D"
+  ]
+}
