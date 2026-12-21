@@ -1,5 +1,6 @@
 #include <caocao/native/simple_dialog_forwarders.hpp>
 
+#include <caocao/native/action_panel_main_render.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <array>
@@ -9,8 +10,14 @@
 namespace caocao::native {
 namespace {
 
-void __fastcall unavailable_reset_4404bd(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {}
+void __fastcall default_reset_4404bd(
+    void* receiver, void*, std::uint32_t mode, std::uint32_t unit_index,
+    std::uint32_t selected_index) noexcept {
+  render_action_panel_4404bd(
+      receiver, nullptr, static_cast<std::uint8_t>(mode),
+      static_cast<std::uint8_t>(unit_index),
+      static_cast<std::uint8_t>(selected_index));
+}
 
 void __fastcall unavailable_update_45ba9e(
     void*, void*, std::uint32_t) noexcept {}
@@ -27,7 +34,7 @@ void __fastcall unavailable_dispatch_426241(
     void*, void*, std::uint32_t, const std::uint32_t*) noexcept {}
 
 constexpr SimpleDialogForwarderDependencies kDefaultDependencies = {
-    &unavailable_reset_4404bd,
+    &default_reset_4404bd,
     &unavailable_update_45ba9e,
     &unavailable_end_dialog,
     &unavailable_dispatch_442b03,

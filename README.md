@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand fifty-two of 2,968 behaviour-bearing native functions have passed
+Two thousand fifty-three of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 916 untranslated functions; no function is marked draft or blocked. The
+is 915 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -155,6 +155,16 @@ coordinate wrapping, the 48-pixel capture extent, the fixed texture container
 lookup sequence, tint and redraw order, all three border passes and the final
 frame release. Output SHA-256 is
 `08f3c9ac1fd0f91864686463e51445245c3ef02bb4c1a2d373daa986c1151698`.
+
+The complete action-panel main renderer `0x004404BD` is differential-verified
+with sixteen native snapshots. It preserves the packed clamp result, the
+4-by-2 map configuration, signed camera-to-text geometry, status and class
+header order, every mode-zero through mode-four gauge and predicate branch,
+both 24-pixel icon loads, the duplicate mode-zero record-byte lookup, the exact
+text formats and colours, secondary panel dispatch, camera state clear and frame
+release. The previously verified `0x0044049E` forwarder now invokes this renderer
+by default. Output SHA-256 is
+`f863832fd622c497e81187244808da6311e682339c9b88d49d79c85a9134155c`.
 
 The action-upgrade availability predicate `0x0041C4E9` is differential-verified
 with twenty-four native snapshots. It preserves item-condition lookup, the

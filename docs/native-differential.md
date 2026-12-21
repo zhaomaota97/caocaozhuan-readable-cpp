@@ -5256,6 +5256,27 @@ python tools\run_map_region_render_differential.py `
 All twelve snapshots match with output SHA-256
 `4244ef71d06278b791764c6a862cc06b1b2e0b829d8cda17ec45cf61495a4b98`.
 
+The action-panel main renderer `0x004404BD` executes through its shipped address
+with sixteen native snapshots. The runner replaces the clamp and map-region
+configuration, camera geometry, text-surface setters, both gauge renderers,
+mode-specific combat/relation/priority/action/item helpers, icon lookup and
+bitmap draw, mode-zero ownership/terrain/chance helpers, secondary-text renderer,
+camera-state store and frame release. It compares the complete ordered event
+stream across every mode, owned/short/long status paths, positive and negative
+camera coordinates, predicate branches, item conditions `0x3F`, `0x40` and other
+values, and the unknown-mode fallback:
+
+```powershell
+python tools\run_action_panel_main_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_panel_main_render_probe.exe `
+  --output verification\action-panel-main-render.json
+```
+
+All sixteen snapshots match with output SHA-256
+`f863832fd622c497e81187244808da6311e682339c9b88d49d79c85a9134155c`.
+
 The unit-sprite chain `0x0043E572`, `0x0045137C` and `0x0043EB1F` is
 differential-verified with forty-one native snapshots. The runner preserves the
 predicate and mask decisions, class and condition-state lookups, fixed-container

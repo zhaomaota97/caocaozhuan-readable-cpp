@@ -1,0 +1,17 @@
+case mode unit selected receiver04 receiver05 packed clamp_x clamp_y camera_x camera_y sent spirit class record2c record2d action_code action_value item_condition item_value display_delta availability pred449bac pred449c36 pred449c55 pred449c7a combat relation priority score chance
+mode0-owned-value 0 2 0 10 00 0304 2 3 20 40 300 100 5 7 8 1 0 0 0 0 0 0 0 0 0 0 0 0 0 7
+mode0-owned-ff 0 2 0 10 00 0304 2 3 20 40 300 100 6 9 ff 2 0 0 0 0 0 0 0 0 0 0 0 0 0 8
+mode0-short 0 3 0 10 01 0709 7 9 0 0 111 22 3 4 2 3 0 0 0 0 0 0 0 0 0 0 0 0 0 4
+mode0-long 0 3 0 40 01 0709 7 9 0 0 111 22 3 4 2 4 0 0 0 0 0 0 0 0 0 0 0 0 0 4
+mode1-basic 1 2 5 10 01 0304 2 3 20 40 300 100 7 12 8 0 0 0 0 0 0 0 0 0 0 1e 28 0 0 0
+mode1-negative-camera 1 2 5 10 01 0304 2 3 ffffffe0 40 301 101 7 12 ff 0 0 0 0 0 0 0 0 0 0 1f 29 0 0 0
+mode2-single 2 2 20 10 01 0304 2 3 20 40 300 100 7 12 8 0 0 0 0 0 0 0 0 0 0 0 0 0 4d 0
+mode2-first-dual 2 2 01 10 01 0304 2 3 20 40 300 100 7 12 8 0 0 0 0 0 0 1 0 0 0 0 0 23 4e 0
+mode2-both-dual 2 2 16 10 01 0304 2 3 20 40 300 100 7 12 8 0 0 0 0 0 0 1 1 0 0 0 0 24 4f 0
+mode3-single 3 2 26 10 01 0304 2 3 20 40 300 100 7 12 8 0 0 0 0 0 0 0 0 0 0 0 0 0 55 0
+mode3-first-dual 3 2 27 10 01 0304 2 3 20 40 300 100 7 12 8 41 0 0 0 0 0 0 1 0 0 0 0 25 56 0
+mode3-both-dual 3 2 2c 10 01 0304 2 3 20 40 300 100 7 12 8 42 0 0 0 0 0 0 1 1 0 0 0 26 57 0
+mode4-condition-3f 4 2 03 10 01 0304 2 3 20 40 300 100 7 12 8 0 0 3f 09 04 1 0 0 0 0 0 0 0 0 0
+mode4-condition-40 4 2 04 10 01 0304 2 3 20 40 300 100 7 12 8 0 0 40 06 05 0 0 0 0 0 0 0 0 0 0
+mode4-other 4 2 05 10 01 0304 2 3 20 40 300 100 7 12 8 0 0 41 06 05 1 0 0 0 0 0 0 0 0 0
+unknown-mode 5 2 00 10 01 0304 2 3 20 40 300 100 7 12 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0

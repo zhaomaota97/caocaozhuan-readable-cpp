@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x004404BD` | Resolve the selected action record, selected unit and fixed camera; clamp and configure the 4-by-2 map region; render the status and class header; execute every mode-specific combat, probability, priority, action-value and item branch with the exact gauges and icons; then render mode-zero terrain/ownership/chance text or the secondary text panel before clearing the camera state and releasing the frame | `render_action_panel_4404bd` | `differential-verified` |
 | `0x0043FE2C` | Reset and open `UNIT_MOV.E5`, decode the selected action icon into fixed container `0x004AE4C8`, copy the selected unit-class image, preserve and clear state bit eight before refreshing the action image, then destroy the resource | `prepare_action_movement_image_43fe2c` | `differential-verified` |
 | `0x0043FD34` | Compare requested state with unit byte `+0xD` bit eight; on mismatch reverse the 48-by-96 and 48-by-48 atlas regions into fixed scratch container `0x004AF490`, copy `0x1200` and `0x900` bytes, then clear or set bit eight | `refresh_action_image_43fd34` | `differential-verified` |
 | `0x0043FCC9` | Return unless record byte `0xC` is two; otherwise subtract the signed camera pixel quotients from record bytes `+6/+7` and call `0x0045218F` for one cell with width and height one | `refresh_action_map_43fcc9` | `differential-verified` |
