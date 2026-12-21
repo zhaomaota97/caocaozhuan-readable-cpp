@@ -5475,6 +5475,25 @@ python tools\run_map_camera_alignment_differential.py `
 All fourteen snapshots match with output SHA-256
 `999e55f84064791771dca179c6e1411378a465e6c3a74c97ac13d6e439ac3e14`.
 
+The camera-origin motion pair `0x0045461C` and `0x00454CEF` is verified with
+thirteen native snapshots. The runner replaces the region refresh, frame wait
+and movement dependencies, then compares the complete refresh/wait/move trace
+and both invalidated origin bytes. Coverage includes all state extents, either
+invalid origin byte, unchanged origins, one-axis and two-axis movement, a
+one-cell move, signed pixel-origin conversion and a target carrying unrelated
+high bytes:
+
+```powershell
+python tools\run_map_camera_origin_motion_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\map_camera_origin_motion_probe.exe `
+  --output verification\map-camera-origin-motion.json
+```
+
+All thirteen snapshots match with output SHA-256
+`abdaa2f2c43ffc2939b0e939be8bc3cfbf68eeea94a51d30947c07472ce44515`.
+
 The action-panel update sequence `0x00441488` is verified with ten native
 snapshots. The runner replaces all eighteen direct dependencies and compares
 the complete ordered call trace. Coverage includes mode-zero display after one

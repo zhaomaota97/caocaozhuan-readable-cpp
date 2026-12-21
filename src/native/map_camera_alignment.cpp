@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/map_camera_origin_motion.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <bit>
@@ -11,16 +12,10 @@
 namespace caocao::native {
 namespace {
 
-using MapCameraOriginEntry = void(__fastcall*)(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept;
-
 constexpr std::uint32_t kCellPixels = 0x30U;
 
-void __fastcall unavailable_set_origin(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
-
 constexpr MapCameraAlignmentDependencies kDefaultDependencies = {
-    &unavailable_set_origin,
+    &animate_map_origin_454cef,
 };
 
 MapCameraAlignmentDependencies dependencies = kDefaultDependencies;

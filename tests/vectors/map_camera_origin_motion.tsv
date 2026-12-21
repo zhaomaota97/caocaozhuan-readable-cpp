@@ -1,0 +1,14 @@
+case	function	object_x	object_y	target_x	target_y	old_x	old_y	state
+prepare-zero	prepare	00000000	00000000	00	00	10	20	00
+prepare-one	prepare	00000000	00000000	00	00	10	20	01
+prepare-two	prepare	00000000	00000000	00	00	10	20	02
+prepare-three	prepare	00000000	00000000	00	00	10	20	03
+prepare-four	prepare	00000000	00000000	00	00	10	20	04
+prepare-invalid-x	prepare	00000000	00000000	00	00	FF	20	01
+prepare-invalid-y	prepare	00000000	00000000	00	00	10	FF	03
+animate-unchanged	animate	00000000	00000000	00	00	FF	FF	00
+animate-x	animate	00000000	00000000	0A	00	FF	FF	00
+animate-y	animate	00000000	00000000	00	0A	FF	FF	00
+animate-both	animate	00000120	00000120	03	00	FF	FF	00
+animate-one-cell	animate	00000030	00000030	00	00	FF	FF	01
+animate-high-target-byte	animate	00000000	00000000	0123	00	FF	FF	00
