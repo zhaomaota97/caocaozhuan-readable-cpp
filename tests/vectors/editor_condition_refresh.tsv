@@ -1,0 +1,5 @@
+name	predicate_result
+predicate-zero	00000000
+predicate-one	00000001
+predicate-high-nonzero	00000100
+predicate-max	FFFFFFFF

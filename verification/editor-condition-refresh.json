@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "editor-condition-refresh",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4049fbaebb7fcaad356c6b18e2cf0abe841b3e9b6ce9fe1c0fa8997eb3f46d5f",
+  "vectorCount": 4,
+  "outputSha256": "a8ccce6208abdc10801a04ca51390b06522f4a7ee949e53cd7c05fdb0a8e38c8",
+  "functions": [
+    "0x00449CAE"
+  ]
+}

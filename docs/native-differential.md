@@ -4596,3 +4596,19 @@ python tools\run_bounded_parameters_differential.py `
 
 All twenty-one snapshots match with output SHA-256
 `7eeb22eb151efea759325d7ef7ccb61151f0d66343da773b97192749705ee150`.
+
+The editor-condition refresh `0x00449CAE` executes through its shipped address
+with four vectors. The runner traces the predicate and both conditional calls,
+covering zero, one, hidden high nonzero and `0xFFFFFFFF` predicate results while
+comparing exact fixed receivers and call order:
+
+```powershell
+python tools\run_editor_condition_refresh_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\editor_condition_refresh_probe.exe `
+  --output verification\editor-condition-refresh.json
+```
+
+All four snapshots match with output SHA-256
+`a8ccce6208abdc10801a04ca51390b06522f4a7ee949e53cd7c05fdb0a8e38c8`.
