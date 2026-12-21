@@ -4,6 +4,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/file_open.hpp>
+#include <caocao/native/scene_persistence.hpp>
 #include <caocao/native/sequence_candidate_selection.hpp>
 #include <caocao/native/sequence_control_flow.hpp>
 #include <caocao/native/sequence_object_lifecycle.hpp>
@@ -248,6 +249,101 @@ inline void* __stdcall file_open_create_file(
       ":disposition=" + hex32(disposition) + ":flags=" + hex32(flags) + ";";
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       context().vector->argument1));
+}
+
+inline std::uint32_t scene_persistence_hash = 2166136261U;
+inline std::uint32_t scene_persistence_reads = 0;
+inline std::uint32_t scene_persistence_writes = 0;
+inline const std::uint8_t* scene_persistence_base = nullptr;
+
+inline std::uint32_t scene_persistence_mix(
+    std::uint32_t hash, std::uint32_t value) noexcept {
+  for (int shift = 0; shift < 32; shift += 8) {
+    hash ^= (value >> shift) & 0xFFU;
+    hash *= 16777619U;
+  }
+  return hash;
+}
+
+inline std::uint32_t scene_persistence_offset(const void* address) noexcept {
+  const auto value = reinterpret_cast<std::uintptr_t>(address);
+  const auto begin = reinterpret_cast<std::uintptr_t>(scene_persistence_base);
+  if (value >= begin && value < begin + 0x4000U) {
+    return static_cast<std::uint32_t>(value - begin);
+  }
+  return 0x4000U;
+}
+
+inline std::uint32_t scene_persistence_open(
+    void* handle, const char* path, std::uint16_t mode) noexcept {
+  const auto success = (context().vector->receiver & 0x100U) != 0U;
+  *static_cast<std::uint32_t*>(handle) = success ? 0x1234U : 0U;
+  context().events += "scene-persist:open:path=" + std::string(path) +
+      ":mode=" + hex32(mode) + ":result=" + hex32(success ? 1U : 0U) + ";";
+  return success ? 1U : 0U;
+}
+
+inline std::uint32_t scene_persistence_create(
+    void* handle, const char* path) noexcept {
+  *static_cast<std::uint32_t*>(handle) = 0x5678U;
+  context().events += "scene-persist:create:path=" + std::string(path) + ";";
+  return 1;
+}
+
+inline char* scene_persistence_current_path(const char* path) noexcept {
+  context().events += "scene-persist:path=" + std::string(path) + ";";
+  static std::string result;
+  result = "CUR/" + std::string(path);
+  return result.data();
+}
+
+inline std::uint32_t scene_persistence_read(
+    void*, void* destination, std::uint32_t size) noexcept {
+  const auto offset = scene_persistence_offset(destination);
+  scene_persistence_hash = scene_persistence_mix(
+      scene_persistence_hash, offset);
+  scene_persistence_hash = scene_persistence_mix(
+      scene_persistence_hash, size);
+  ++scene_persistence_reads;
+  return context().vector->argument1;
+}
+
+inline std::uint32_t scene_persistence_write(
+    void*, const void* source, std::uint32_t size) noexcept {
+  const auto offset = scene_persistence_offset(source);
+  scene_persistence_hash = scene_persistence_mix(
+      scene_persistence_hash, offset);
+  scene_persistence_hash = scene_persistence_mix(
+      scene_persistence_hash, size);
+  const auto* const bytes = static_cast<const std::uint8_t*>(source);
+  for (std::uint32_t index = 0; index < size; ++index) {
+    scene_persistence_hash = scene_persistence_mix(
+        scene_persistence_hash, bytes[index]);
+  }
+  ++scene_persistence_writes;
+  return context().vector->argument1;
+}
+
+inline std::uint32_t scene_persistence_import(
+    void*, const std::int16_t*) noexcept {
+  context().events += "scene-persist:import;";
+  return context().vector->argument2;
+}
+
+inline std::uint32_t scene_persistence_export(
+    const void*, std::uint16_t*) noexcept {
+  context().events += "scene-persist:export;";
+  return context().vector->argument2;
+}
+
+inline std::uint32_t scene_persistence_close(void*) noexcept {
+  context().events += "scene-persist:close;";
+  return 1;
+}
+
+inline std::uint32_t scene_persistence_release(void*) noexcept {
+  context().events += "scene-persist:release;";
+  return 1;
 }
 
 inline void transition_event(const std::string& value) {
@@ -529,6 +625,10 @@ inline std::string run(const Vector& vector) {
   current.scan_marker_calls = 0U;
   current.scan_state_calls = 0U;
   current.scan_state_counts.fill(0U);
+  scene_persistence_hash = 2166136261U;
+  scene_persistence_reads = 0;
+  scene_persistence_writes = 0;
+  scene_persistence_base = nullptr;
   install_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = vector.memory_value;
   const auto has_status_state =
@@ -656,6 +756,33 @@ inline std::string run(const Vector& vector) {
       result = handle.open_or_create_file_4190bb(filename.c_str());
       extra = " final=" + hex32(static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(handle.handle)));
+      break;
+    }
+    case 0x00417A54U:
+    case 0x00417C84U: {
+      std::array<std::uint8_t, 0x4000> object{};
+      object.fill(static_cast<std::uint8_t>(vector.memory_value));
+      scene_persistence_base = object.data();
+      caocao::native::scene_persistence_dependencies() = {
+          &scene_persistence_open,
+          &scene_persistence_create,
+          &scene_persistence_current_path,
+          &scene_persistence_read,
+          &scene_persistence_write,
+          &scene_persistence_import,
+          &scene_persistence_export,
+          &scene_persistence_close,
+          &scene_persistence_release,
+      };
+      const auto path = "SCENE-" + hex32(vector.argument0) + ".DAT";
+      result = vector.operation == 0x00417A54U
+          ? caocao::native::load_scene_persistence_417a54(
+                object.data(), nullptr, path.c_str())
+          : caocao::native::save_scene_persistence_417c84(
+                object.data(), nullptr, path.c_str());
+      extra = " reads=" + hex32(scene_persistence_reads) +
+          " writes=" + hex32(scene_persistence_writes) +
+          " hash=" + hex32(scene_persistence_hash);
       break;
     }
     case 0x00418A30U: {
@@ -879,6 +1006,8 @@ inline std::string run(const Vector& vector) {
   caocao::native::reset_sequence_control_flow_dependencies();
   caocao::native::reset_sequence_transition_dependencies();
   caocao::native::reset_file_open_dependencies();
+  caocao::native::reset_scene_persistence_dependencies();
+  scene_persistence_base = nullptr;
   caocao::native::reset_sequence_candidate_selection_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = 0;
   caocao::native::write_global_4b0770(0U);

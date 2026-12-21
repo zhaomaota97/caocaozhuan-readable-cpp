@@ -15,7 +15,8 @@ PROCEDURES = (
     0x0041927D, 0x0045B910, 0x0040BED8, 0x0045418F,
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
     0x00418194, 0x004181DD, 0x00418238, 0x004180C1, 0x004182A4,
-    0x00417ED2, 0x004190BB, 0x00418A30, 0x00418B40,
+    0x00417A54, 0x00417C84, 0x00417ED2, 0x004190BB, 0x00418A30,
+    0x00418B40,
     0x0041856A, 0x0041885A,
     0x00418545, 0x00419301, 0x004193A5, 0x00419102,
     0x004191AF, 0x0041923C, 0x0041929A,
@@ -26,6 +27,8 @@ const vectors = __VECTORS__;
 const directOperations = new Set(vectors.map(vector => vector.operation >>> 0));
 const testsSequenceTransition = directOperations.has(0x417ed2);
 const testsFileOpenCreate = directOperations.has(0x4190bb);
+const testsScenePersistence = directOperations.has(0x417a54) ||
+    directOperations.has(0x417c84);
 const keepAlive = [];
 const moduleBase = Process.getModuleByName("Ekd5.exe").base;
 let current = null;
@@ -36,6 +39,10 @@ let currentPointerArray = 0;
 let currentField20 = 0;
 let currentSequenceRead = 0;
 let transitionAllocation = 0;
+let scenePersistenceBase = null;
+let scenePersistenceHash = 2166136261;
+let scenePersistenceReads = 0;
+let scenePersistenceWrites = 0;
 let scanMarkerCalls = 0;
 let scanStateCalls = 0;
 let scanStateCounts = [0, 0, 0, 0];
@@ -46,6 +53,19 @@ function u32(value) {
 }
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, "0");
+}
+
+function scenePersistenceMix(hash, value) {
+  for (let shift = 0; shift < 32; shift += 8) {
+    hash = Math.imul(hash ^ ((value >>> shift) & 0xff), 16777619) >>> 0;
+  }
+  return hash;
+}
+
+function scenePersistenceOffset(addressValue) {
+  if (scenePersistenceBase === null) return 0x4000;
+  const offset = u32(addressValue) - u32(scenePersistenceBase);
+  return offset >= 0 && offset < 0x4000 ? offset >>> 0 : 0x4000;
 }
 
 function muteNativeAudioImports() {
@@ -236,8 +256,12 @@ if (directOperations.has(0x41856a)) {
 }
 
 const method4192c5 = new NativeCallback(object => {
-  if ((current.operation >>> 0) === 0x417ed2) {
+  const operation = current.operation >>> 0;
+  if (operation === 0x417ed2) {
     eventParts.push("transition=close;");
+  } else if (operation === 0x417a54 || operation === 0x417c84) {
+    eventParts.push("scene-persist:close;");
+    return 1;
   } else {
     appendMethod("004192c5", object);
   }
@@ -246,13 +270,22 @@ const method4192c5 = new NativeCallback(object => {
 Interceptor.replace(address(0x4192c5), method4192c5);
 
 const transitionOpen418f5c = new NativeCallback((object, path, mode) => {
+  const operation = current.operation >>> 0;
+  if (operation === 0x417a54 || operation === 0x417c84) {
+    const success = ((current.receiver >>> 0) & 0x100) !== 0;
+    object.writeU32(success ? 0x1234 : 0);
+    eventParts.push("scene-persist:open:path=" + path.readUtf8String() +
+        ":mode=" + hex32(u32(mode)) + ":result=" +
+        hex32(success ? 1 : 0) + ";");
+    return success ? 1 : 0;
+  }
   const success = ((current.receiver >>> 0) & 0x100) === 0;
   object.writeU32(success ? 0x1234 : 0);
   eventParts.push("transition=open:path=" + path.readUtf8String() +
       ":mode=" + hex32(u32(mode)) + ";");
   return success ? 1 : 0;
 }, "uint", ["pointer", "pointer", "uint"], "thiscall");
-if (testsSequenceTransition) {
+if (testsSequenceTransition || testsScenePersistence) {
   Interceptor.replace(address(0x418f5c), transitionOpen418f5c);
 }
 
@@ -311,10 +344,14 @@ if (testsSequenceTransition) {
 }
 
 const transitionRelease418f49 = new NativeCallback(object => {
+  if (testsScenePersistence) {
+    eventParts.push("scene-persist:release;");
+    return 1;
+  }
   eventParts.push("transition=release;");
   return 1;
 }, "uint", ["pointer"], "thiscall");
-if (testsSequenceTransition) {
+if (testsSequenceTransition || testsScenePersistence) {
   Interceptor.replace(address(0x418f49), transitionRelease418f49);
 }
 
@@ -327,6 +364,65 @@ const transitionError474bd7 = new NativeCallback((text, filename) => {
 }, "void", ["pointer", "pointer"], "mscdecl");
 if (testsSequenceTransition) {
   Interceptor.replace(address(0x474bd7), transitionError474bd7);
+}
+
+const scenePersistCreate4190bb = new NativeCallback((object, path) => {
+  object.writeU32(0x5678);
+  eventParts.push("scene-persist:create:path=" +
+      path.readUtf8String() + ";");
+  return 1;
+}, "uint", ["pointer", "pointer"], "thiscall");
+
+const scenePersistPath418ed4 = new NativeCallback(path => {
+  const value = path.readUtf8String();
+  eventParts.push("scene-persist:path=" + value + ";");
+  const result = Memory.allocUtf8String("CUR/" + value);
+  keepAlive.push(result);
+  return result;
+}, "pointer", ["pointer"], "mscdecl");
+
+const scenePersistRead419167 = new NativeCallback((handle, destination, size) => {
+  const value = size >>> 0;
+  scenePersistenceHash = scenePersistenceMix(
+      scenePersistenceHash, scenePersistenceOffset(destination));
+  scenePersistenceHash = scenePersistenceMix(
+      scenePersistenceHash, value);
+  scenePersistenceReads += 1;
+  return current.argument1 >>> 0;
+}, "uint", ["pointer", "pointer", "uint"], "thiscall");
+
+const scenePersistWrite41927d = new NativeCallback((handle, source, size) => {
+  const value = size >>> 0;
+  scenePersistenceHash = scenePersistenceMix(
+      scenePersistenceHash, scenePersistenceOffset(source));
+  scenePersistenceHash = scenePersistenceMix(
+      scenePersistenceHash, value);
+  for (let index = 0; index < value; index += 1) {
+    scenePersistenceHash = scenePersistenceMix(
+        scenePersistenceHash, source.add(index).readU8());
+  }
+  scenePersistenceWrites += 1;
+  return current.argument1 >>> 0;
+}, "uint", ["pointer", "pointer", "uint"], "thiscall");
+
+const scenePersistImport410506 = new NativeCallback((object, fields) => {
+  eventParts.push("scene-persist:import;");
+  return current.argument2 >>> 0;
+}, "uint", ["pointer", "pointer"], "thiscall");
+
+const scenePersistExport410470 = new NativeCallback((object, fields) => {
+  fields.writeByteArray(new Array(16).fill(0));
+  eventParts.push("scene-persist:export;");
+  return current.argument2 >>> 0;
+}, "uint", ["pointer", "pointer"], "thiscall");
+
+if (testsScenePersistence) {
+  Interceptor.replace(address(0x4190bb), scenePersistCreate4190bb);
+  Interceptor.replace(address(0x418ed4), scenePersistPath418ed4);
+  Interceptor.replace(address(0x419167), scenePersistRead419167);
+  Interceptor.replace(address(0x41927d), scenePersistWrite41927d);
+  Interceptor.replace(address(0x410506), scenePersistImport410506);
+  Interceptor.replace(address(0x410470), scenePersistExport410470);
 }
 
 const fileOpenCreateFile = new NativeCallback(
@@ -447,6 +543,9 @@ keepAlive.push(method419102, method4191af, method41923c, method410077,
     transitionOpen418f5c, transitionFileSize4193a5, transitionSwap480ff0,
     transitionAllocate480fe0, transitionRead419184, transitionLoad410273,
     transitionRelease418f49, transitionError474bd7, fileOpenCreateFile,
+    scenePersistCreate4190bb, scenePersistPath418ed4,
+    scenePersistRead419167, scenePersistWrite41927d,
+    scenePersistImport410506, scenePersistExport410470,
     call40bef7, call40bef7Replacement, method4541a9, call435900,
     call435900Replacement, sequenceStorageFree,
     sequenceStorageFreeReplacement, sequenceStorageTail,
@@ -462,6 +561,7 @@ const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545, 0x4190bb,
+  0x417a54, 0x417c84,
   0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1, 0x4182a4,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
@@ -471,7 +571,7 @@ for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545, 0x417ed2,
-  0x4190bb,
+  0x4190bb, 0x417a54, 0x417c84,
   0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1, 0x4182a4,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
@@ -487,6 +587,8 @@ for (const operation of [
   } else if (operation === 0x417ed2) {
     types = [];
   } else if (operation === 0x4190bb) {
+    types = ["pointer", "pointer"];
+  } else if (operation === 0x417a54 || operation === 0x417c84) {
     types = ["pointer", "pointer"];
   } else if (operation === 0x418545) {
     types = ["pointer", "uint"];
@@ -531,6 +633,10 @@ function snapshot(vector) {
   currentField20 = 0;
   currentSequenceRead = 0;
   transitionAllocation = 0;
+  scenePersistenceBase = null;
+  scenePersistenceHash = 2166136261;
+  scenePersistenceReads = 0;
+  scenePersistenceWrites = 0;
   scanMarkerCalls = 0;
   scanStateCalls = 0;
   scanStateCounts = [0, 0, 0, 0];
@@ -724,6 +830,19 @@ function snapshot(vector) {
     result = functions[vector.operation]() >>> 0;
     extra = " names=" + address(0x48b390).readUtf8String() + "/" +
         address(0x48b3a0).readUtf8String();
+  } else if (vector.operation === 0x417a54 ||
+             vector.operation === 0x417c84) {
+    const object = Memory.alloc(0x4000);
+    object.writeByteArray(
+        new Array(0x4000).fill(vector.memoryValue & 0xff));
+    scenePersistenceBase = object;
+    const path = Memory.allocUtf8String(
+        "SCENE-" + hex32(vector.argument0 >>> 0) + ".DAT");
+    result = functions[vector.operation](object, path) >>> 0;
+    extra = " reads=" + hex32(scenePersistenceReads) +
+        " writes=" + hex32(scenePersistenceWrites) +
+        " hash=" + hex32(scenePersistenceHash);
+    scenePersistenceBase = null;
   } else if (vector.operation === 0x4190bb) {
     const object = Memory.alloc(4);
     object.writeU32(vector.receiver >>> 0);

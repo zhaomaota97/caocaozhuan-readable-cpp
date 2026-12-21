@@ -63,6 +63,7 @@ add_library(caocao_core
   src/native/sequence_candidate_selection.cpp
   src/native/sequence_control_flow.cpp
   src/native/sequence_transition.cpp
+  src/native/scene_persistence.cpp
   src/native/sequence_participant_stat.cpp
   src/native/micro_wrappers.cpp
   src/native/resource_bridge_wrappers.cpp
@@ -1544,6 +1545,12 @@ if(BUILD_TESTING)
   target_link_libraries(sequence_transition_test PRIVATE caocao_core)
   add_test(NAME sequence_transition
     COMMAND sequence_transition_test)
+
+  add_executable(scene_persistence_test
+    tests/scene_persistence_test.cpp)
+  target_link_libraries(scene_persistence_test PRIVATE caocao_core)
+  add_test(NAME scene_persistence
+    COMMAND scene_persistence_test)
 
   add_executable(small_forwarder_variants_probe
     tests/support/small_forwarder_variants_probe.cpp)
