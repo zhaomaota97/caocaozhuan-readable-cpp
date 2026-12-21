@@ -1,0 +1,9 @@
+name	operation	seed
+serialize-00	00408f2e	00
+serialize-55	00408f2e	55
+serialize-aa	00408f2e	aa
+serialize-ff	00408f2e	ff
+deserialize-00	00409188	00
+deserialize-55	00409188	55
+deserialize-aa	00409188	aa
+deserialize-ff	00409188	ff

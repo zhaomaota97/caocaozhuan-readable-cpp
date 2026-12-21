@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-growth-accumulator",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "cc33922f521027b35abfe6283598429b00092826bc2aa6d86df24597a383845f",
+  "vectorCount": 12,
+  "outputSha256": "7ae650d1e155d564e41e118617662bcaedb8d89a63ad7e773127e1950a73961f",
+  "functions": [
+    "0x004089CB"
+  ]
+}

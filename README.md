@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand one hundred twenty-two of 2,968 behaviour-bearing native functions
+Two thousand one hundred twenty-five of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 846 untranslated functions; no function is marked draft or
+inventory is 843 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -84,6 +84,15 @@ native snapshots. The suite compares the primary draw arguments, all six growth
 lanes and limits, the 50-point progress cap, seven-lane tier/table scan order,
 hundred carry and lane saturation, record digit updates, fixed progress/sound/
 title events, all `0x44` item probes and the final record state.
+
+The action-record stream pair at `0x00408F2E` and `0x00409188` is
+differential-verified with eight full-buffer snapshots. It preserves the exact
+32-byte field order, little-endian selected/score words, zero-cleared upper word
+bytes on decode, untouched object gaps and the returned end pointer. The
+training growth accumulator `0x004089CB` is verified with twelve snapshots over
+the class remainder branches, 15/30-point completed-row subtraction, tier
+averaging, duplicate previous-row accumulation, byte truncation and 32-bit
+wraparound.
 
 The SmallMap, ButaiSlct and GoButaiSlct window registrations `0x0045FC90`,
 `0x0045FE3F` and `0x0045FEA8` are differential-verified with six additional

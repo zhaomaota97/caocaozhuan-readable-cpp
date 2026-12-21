@@ -24,6 +24,8 @@ add_library(caocao_core
   src/native/action_form_animation.cpp
   src/native/action_form_tile.cpp
   src/native/action_condition_ratios.cpp
+  src/native/action_growth_accumulator.cpp
+  src/native/action_record_stream.cpp
   src/native/action_value_display.cpp
   src/native/action_score_bars.cpp
   src/native/action_restore_sequence.cpp
@@ -2322,6 +2324,26 @@ if(BUILD_TESTING)
   add_executable(action_value_display_probe
     tests/support/action_value_display_probe.cpp)
   target_link_libraries(action_value_display_probe PRIVATE caocao_core)
+
+  add_executable(action_record_stream_test tests/action_record_stream_test.cpp)
+  target_link_libraries(action_record_stream_test PRIVATE caocao_core)
+  add_test(NAME action_record_stream COMMAND action_record_stream_test)
+
+  add_executable(action_record_stream_probe
+    tests/support/action_record_stream_probe.cpp)
+  target_link_libraries(action_record_stream_probe PRIVATE caocao_core)
+
+  add_executable(action_growth_accumulator_test
+    tests/action_growth_accumulator_test.cpp)
+  target_link_libraries(action_growth_accumulator_test PRIVATE caocao_core)
+  target_compile_definitions(action_growth_accumulator_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_growth_accumulator
+    COMMAND action_growth_accumulator_test)
+
+  add_executable(action_growth_accumulator_probe
+    tests/support/action_growth_accumulator_probe.cpp)
+  target_link_libraries(action_growth_accumulator_probe PRIVATE caocao_core)
 
   add_executable(action_value_display_test
     tests/action_value_display_test.cpp)

@@ -1,0 +1,13 @@
+name	row	progress	index	lookup	tier
+zero-progress-row0	00	00	00	11	22
+zero-remaining-row0	00	01	00	11	22
+one-row-one-segment	01	0f	00	11	22
+one-row-two-remainder	01	10	01	11	22
+two-row-one-segment	02	0f	02	11	22
+two-row-two-segments	02	1e	03	11	22
+two-row-three-remainder	02	1f	04	11	22
+wrap-row-duplicate-previous	26	2d	05	A5	5A
+above-wrap-final-only	27	1e	06	5A	A5
+wide-row	fd	f0	ff	01	fe
+wide-index	04	ff	89	ff	00
+tier-scale	05	10	04	80	7f

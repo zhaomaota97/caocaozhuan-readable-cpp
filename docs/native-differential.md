@@ -6056,3 +6056,39 @@ python tools/run_action_value_display_differential.py `
 
 All fifteen snapshots match with output SHA-256
 `29b57fd6bfcc16e8fe25518995b5f45472186413ab86820e87237d6f25b00a18`.
+
+The action-record stream pair `0x00408F2E` and `0x00409188` executes directly
+at the shipped addresses without internal replacements. Eight vectors compare
+the complete `0x60`-byte object and buffer before/after calls, the returned
+offset `0x20`, the 32-byte field order, little-endian selected and score words,
+zero-cleared upper word bytes and every untouched sentinel outside the mapped
+fields:
+
+```powershell
+python tools/run_action_record_stream_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_record_stream_probe.exe `
+  --output verification/action-record-stream.json
+```
+
+All eight snapshots match with output SHA-256
+`4ae4d7d3f80d7c100ad0a98c63ff6ac2179fd7bb758a57c94ce58cbf2c344902`.
+
+The training growth accumulator `0x004089CB` replaces record-byte, tier and
+15/30-point subtraction edges. Twelve vectors compare every row/index argument,
+tier-origin pointer, subtraction order, saturation result and the final 32-bit
+growth value. Coverage includes zero progress wrapping, rows zero through
+`0x26`, remainder classes zero/one/two, duplicated previous-row accumulation,
+rows above `0x26`, byte-width row/index truncation and high-bit arithmetic:
+
+```powershell
+python tools/run_action_growth_accumulator_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_growth_accumulator_probe.exe `
+  --output verification/action-growth-accumulator.json
+```
+
+All twelve snapshots match with output SHA-256
+`7ae650d1e155d564e41e118617662bcaedb8d89a63ad7e773127e1950a73961f`.
