@@ -897,7 +897,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
   const auto address = vector.address;
   if (address != 0x004150E7U && address != 0x00414EC4U &&
       address != 0x00414F03U && address != 0x00415B0FU &&
-      address != 0x00415C67U && address != 0x0040FBA9U) {
+      address != 0x00415C67U && address != 0x0040FBA9U &&
+      address != 0x004174A2U) {
     apply_object_bytes(vector.object_bytes, object.data());
   }
   void* self = object.data();
@@ -1294,6 +1295,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         increment_state_and_consume_byte_40fcb1(self)};
     case 0x0040FCE2: return {address, kU16,
         consume_packed_word_40fce2(self, nullptr)};
+    case 0x004174A2: return {address, kU32,
+        classify_packed_identity_4174a2(self)};
     case 0x0044A842:
       set_pane_borders_44a842(
           self, static_cast<const std::int32_t*>(argument_buffers[0]));
@@ -2995,6 +2998,9 @@ int main(int argc, char** argv) {
         vector.address == 0x00415B0FU ||
         vector.address == 0x00415C67U ||
         vector.address == 0x0040FBA9U) {
+      apply_object_bytes(vector.object_bytes, object_pointer_buffer.data());
+    }
+    if (vector.address == 0x004174A2U) {
       apply_object_bytes(vector.object_bytes, object_pointer_buffer.data());
     }
     if (vector.object_pointer_edit_enabled != 0) {

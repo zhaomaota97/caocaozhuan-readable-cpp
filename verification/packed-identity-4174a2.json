@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "packed-identity-4174a2",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3fea8bc1d438088c2bdea4c26896aac6d2cb66765d12539536c5790afadb1645",
+  "vectorCount": 8,
+  "outputSha256": "5e7782777846a6ee9ac875867e4f6ec6d5808e6eeb3f7f5f197a9d166006368d",
+  "functions": [
+    "0x004174A2"
+  ]
+}

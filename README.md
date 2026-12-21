@@ -66,12 +66,13 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand ninety-two of 2,968 behaviour-bearing native functions have passed
-differential snapshots against the shipped executable. The remaining inventory
-is 876 untranslated functions; no function is marked draft or blocked. The
-inventory separately excludes 296 DLL entries classified as resource or CRT
-support. The record suite compares return values, returned object offsets and
-the complete 15,632-byte record buffer. The scalar-call suite checks
+Two thousand ninety-three of 2,968 behaviour-bearing native functions have
+passed differential snapshots against the shipped executable. The remaining
+inventory is 875 untranslated functions; no function is marked draft or
+blocked. The inventory separately excludes 296 DLL entries classified as
+resource or CRT support. The record suite compares return values, returned
+object offsets and the complete 15,632-byte record buffer. The scalar-call
+suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
@@ -92,6 +93,14 @@ the ordered `0xFFFF`, parameter-byte, `0xFF` triplet, zero, verified
 configuration-byte setter, zero and verified configuration-word setter
 sequence. Output SHA-256 is
 `63de742d2de39cd14c53d9c630df6db767ab151035360723c6223f39b5c35af5`.
+
+The packed-identity classifier `0x004174A2` is differential-verified with eight
+native snapshots. It preserves the two separate selector-two reads, both
+`0x8000` sentinel paths, the unsigned `< 0x200` bounds for both returned values,
+the distinct-value requirement for result one and the equal-value or
+out-of-range result-zero paths. Each snapshot compares the complete object and
+packed byte-stream state after execution. Output SHA-256 is
+`5e7782777846a6ee9ac875867e4f6ec6d5808e6eeb3f7f5f197a9d166006368d`.
 
 The map selection interaction loop `0x004541A9` is differential-verified with
 fourteen native snapshots. It covers the static initialization pair, immediate

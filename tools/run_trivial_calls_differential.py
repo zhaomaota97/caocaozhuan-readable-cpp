@@ -132,6 +132,7 @@ CALL_SPECS = {
     0x0040FC87: (True, 0, 0, U32),
     0x0040FCB1: (True, 0, 0, U8),
     0x0040FCE2: (True, 0, 0, U16),
+    0x004174A2: (False, 1, 0, U32),
     0x0040FD82: (True, 1, 4, U8),
     0x0040FD9B: (True, 1, 4, U16),
     0x0040FD1A: (True, 0, 0, U32),
@@ -1821,7 +1822,8 @@ function snapshot(vector, invokeFunction = true) {
       objectPointerPattern.push((index * 11 + 5) & 0xFF);
     objectPointerBuffer = Memory.alloc(vector.object_pointer_size);
     objectPointerBuffer.writeByteArray(objectPointerPattern);
-    if ([0x4150E7, 0x414EC4, 0x414F03, 0x415B0F, 0x415C67, 0x40FBA9]
+    if ([0x4150E7, 0x414EC4, 0x414F03, 0x415B0F, 0x415C67, 0x40FBA9,
+         0x4174A2]
         .includes(vector.address) && vector.object_bytes) {
       if ((vector.object_bytes.length & 1) !== 0)
         throw new Error('invalid object byte string');
@@ -1841,6 +1843,9 @@ function snapshot(vector, invokeFunction = true) {
                          vector.argument3, vector.argument4, vector.argument5,
                          vector.argument6];
   if (vector.address === 0x4150E7) {
+    callArguments[0] = object.toUInt32();
+  }
+  if (vector.address === 0x4174A2) {
     callArguments[0] = object.toUInt32();
   }
   if ([0x414EC4, 0x414F03, 0x415AD7, 0x415B0F, 0x415C67]

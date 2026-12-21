@@ -5737,3 +5737,25 @@ python tools\run_trivial_calls_differential.py `
 
 All five snapshots match with output SHA-256
 `63de742d2de39cd14c53d9c630df6db767ab151035360723c6223f39b5c35af5`.
+
+The packed-identity classifier `0x004174A2` is verified with eight native
+snapshots. The runner supplies the packed byte stream through the object's
+`+0x0C` pointer and resets the `+0x08` cursor before each invocation. Coverage
+includes a first-selector mismatch, both value sentinels, first and second
+selector mismatches, distinct and equal accepted values, and the `0x200`
+exclusive upper-bound cases for both reads. Every snapshot compares the full
+object buffer, packed-stream consumption state and return value. Audio imports
+are muted before execution in the suspended process:
+
+```powershell
+python tools\run_trivial_calls_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\trivial_calls_probe.exe `
+  --vectors tests\vectors\packed_identity_4174a2.tsv `
+  --suite packed-identity-4174a2 `
+  --output verification\packed-identity-4174a2.json
+```
+
+All eight snapshots match with output SHA-256
+`5e7782777846a6ee9ac875867e4f6ec6d5808e6eeb3f7f5f197a9d166006368d`.

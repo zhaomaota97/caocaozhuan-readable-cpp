@@ -338,6 +338,18 @@ void initialize_unit_record_42613(void* object, std::uint8_t value) noexcept {
   set_configuration_word_20(static_cast<std::uint8_t*>(object), 1U);
 }
 
+std::uint32_t classify_packed_identity_4174a2(void* object) noexcept {
+  const auto first = static_cast<std::uint16_t>(
+      select_packed_value_4183f7(object, nullptr, 2U));
+  if (first == 0x8000U) return 5U;
+
+  const auto second = static_cast<std::uint16_t>(
+      select_packed_value_4183f7(object, nullptr, 2U));
+  if (second == 0x8000U) return 5U;
+  if (first < 0x200U && second < 0x200U && first != second) return 1U;
+  return 0U;
+}
+
 std::uint32_t threshold_from_remainder_468c7d(
     std::uint32_t value, std::uint32_t threshold) noexcept {
   const auto byte = static_cast<std::uint8_t>(value);
