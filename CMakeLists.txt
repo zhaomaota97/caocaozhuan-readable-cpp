@@ -20,6 +20,7 @@ add_library(caocao_core
   src/native/action_list.cpp
   src/native/action_panel_message.cpp
   src/native/action_panel_runtime.cpp
+  src/native/action_commit_sequence.cpp
   src/native/action_panel_update_sequence.cpp
   src/native/action_dialog_lifecycle.cpp
   src/native/action_window_exit.cpp
@@ -2095,9 +2096,20 @@ if(BUILD_TESTING)
   add_test(NAME action_panel_update_sequence
     COMMAND action_panel_update_sequence_test)
 
+  add_executable(action_commit_sequence_test
+    tests/action_commit_sequence_test.cpp)
+  target_link_libraries(action_commit_sequence_test PRIVATE caocao_core)
+  target_compile_definitions(action_commit_sequence_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_commit_sequence
+    COMMAND action_commit_sequence_test)
+
   add_executable(action_panel_update_sequence_probe
     tests/support/action_panel_update_sequence_probe.cpp)
   target_link_libraries(action_panel_update_sequence_probe PRIVATE caocao_core)
+  add_executable(action_commit_sequence_probe
+    tests/support/action_commit_sequence_probe.cpp)
+  target_link_libraries(action_commit_sequence_probe PRIVATE caocao_core)
 
   add_executable(cursor_field_refresh_test
     tests/cursor_field_refresh_test.cpp)

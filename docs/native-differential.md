@@ -5418,6 +5418,27 @@ python tools\run_action_movement_image_differential.py `
 All snapshots match with output SHA-256
 `f28e22fbd35899805ad0fbc87335e5e29e939fcc9e6f93071029704463fd5aa7`.
 
+The action commit sequence `0x00441744` is verified with twelve native
+snapshots. The runner replaces all twenty-two exercised dependencies and
+compares the ordered branch trace plus the complete 32-byte receiver state. The
+vectors cover early return, the selected-action path, second-argument handling,
+conditional disabled-action restoration, both selector outcomes in the
+zero-form branch, action-record saturation, no-record-update, the full
+ascending `0x73` unit boundary, and both matching status paths. The implementation
+also preserves the native resident-map receiver `0x004B3D08` instead of
+substituting the map object:
+
+```powershell
+python tools\run_action_commit_sequence_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_commit_sequence_probe.exe `
+  --output verification\action-commit-sequence.json
+```
+
+All twelve snapshots match with output SHA-256
+`a8e24d105d65f6950a64f22c900bd2f1c0a7b24a17268046345b778c1df8e93e`.
+
 The action-panel update sequence `0x00441488` is verified with ten native
 snapshots. The runner replaces all eighteen direct dependencies and compares
 the complete ordered call trace. Coverage includes mode-zero display after one

@@ -1,0 +1,13 @@
+name	record_mode	first	second	action_index	selected_class	coordinate_x	coordinate_y	field_20	state_zero	selector	action_flag	record_byte_29	saturating_result	match_0	match_1	match_2	match_3
+early-mode	01	00	00	00000000	00	00	00	00	00	00000000	00	00	00	00	01	02	72
+first-path	02	01	00	00000007	04	12	34	01	01	00000000	00	2A	2B	00	01	02	72
+first-path-second-ignored	02	01	01	00000123	05	21	43	01	01	00000003	01	7F	80	00	01	02	72
+clear-restore-sound	02	00	00	00000007	04	12	34	01	01	00000005	01	2A	2B	00	01	02	72
+clear-skip-restore	02	00	00	00000008	05	22	44	01	00	00000007	00	40	41	00	01	02	72
+clear-selector-zero-no-field20	02	00	00	00000009	06	32	54	00	01	00000000	01	50	51	00	01	02	72
+clear-selector-nonzero	02	00	00	0000000A	07	42	64	01	01	00000007	00	60	61	00	01	02	72
+clear-second-nonzero	02	00	01	0000000B	08	52	74	01	01	00000000	01	70	71	00	01	02	72
+clear-no-record-update	02	00	00	0000000C	09	62	05	00	00	00000000	00	80	81	00	01	02	72
+first-boundary-no-match	02	01	00	0000000D	0A	72	16	01	01	00000000	01	90	91	FF	FE	FD	FC
+invalid-mode-ff	FF	00	00	0000000E	0B	03	27	01	01	00000000	01	A0	A1	00	01	02	72
+clear-saturating-ff	02	00	00	0000000F	0C	04	38	01	01	00000000	01	FF	FF	00	01	02	72
