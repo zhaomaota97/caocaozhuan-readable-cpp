@@ -136,6 +136,7 @@ add_library(caocao_core
   src/native/action_priority.cpp
   src/native/action_panel_refresh.cpp
   src/native/action_panel_redraw.cpp
+  src/native/action_status_render.cpp
   src/native/direct_sound.cpp
   src/native/cd_audio_state.cpp
   src/native/draw_state_lifecycle.cpp
@@ -2900,6 +2901,14 @@ if(BUILD_TESTING)
   add_executable(action_status_text_probe
     tests/support/action_status_text_probe.cpp)
   target_link_libraries(action_status_text_probe PRIVATE caocao_core)
+
+  add_executable(action_status_render_test tests/action_status_render_test.cpp)
+  target_link_libraries(action_status_render_test PRIVATE caocao_core)
+  add_test(NAME action_status_render COMMAND action_status_render_test)
+
+  add_executable(action_status_render_probe
+    tests/support/action_status_render_probe.cpp)
+  target_link_libraries(action_status_render_probe PRIVATE caocao_core)
 
   add_executable(action_panel_refresh_test tests/action_panel_refresh_test.cpp)
   target_link_libraries(action_panel_refresh_test PRIVATE caocao_core)
