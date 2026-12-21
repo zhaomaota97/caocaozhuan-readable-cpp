@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-gauge",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "7f6601ff97af64f9e29c57b061beeca61cb673c7f58e7f8bfb117c368c6531da",
+  "vectorFileSha256": "bd0ae5e1e0f65868f3ea45ea4d0f44f779a53ee91a658f78805ff268036e34c7",
+  "vectorCount": 11,
+  "outputSha256": "f941b911e6af347a71fe2b8c66d6d6ddd40bb58a539f5504987f32405f8a017c",
+  "functions": [
+    "0x0045111C"
+  ]
+}
