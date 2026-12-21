@@ -60,10 +60,31 @@ struct UnitFrameMovementDependencies {
   UnitFrameAnimationWaitEntry wait_42c4e0;
 };
 
+using UnitFramePresencePaletteEntry = void (__cdecl*)(
+    std::int32_t first_index, std::int32_t count,
+    std::uint8_t* output) noexcept;
+
+struct UnitFramePresenceDependencies {
+  UnitFrameAnimationTableEntry table_930;
+  UnitFrameAnimationTableEntry table_950;
+  UnitFrameAnimationContainerEntry container_47fa40;
+  UnitFrameAnimationBlendEntry blend_42fd5a;
+  UnitFrameAnimationDrawEntry draw_47e09b;
+  UnitFrameMoveDrawEntry draw_432e21;
+  UnitFrameMoveAnimateEntry animate_432ed9;
+  UnitFrameAnimationFrameEntry retain_41e5db;
+  UnitFrameAnimationFrameEntry release_41e5f6;
+  UnitFrameAnimationDeadlineEntry deadline_403340;
+  UnitFrameAnimationWaitEntry wait_42c4e0;
+  UnitFramePresencePaletteEntry palette_47e9f1;
+};
+
 UnitFrameAnimationDependencies& unit_frame_animation_dependencies() noexcept;
 void reset_unit_frame_animation_dependencies() noexcept;
 UnitFrameMovementDependencies& unit_frame_movement_dependencies() noexcept;
 void reset_unit_frame_movement_dependencies() noexcept;
+UnitFramePresenceDependencies& unit_frame_presence_dependencies() noexcept;
+void reset_unit_frame_presence_dependencies() noexcept;
 
 // Native function 0x00432ED9. Capture and decode the indexed 0x40-by-0x50
 // frame, optionally blend fifteen descending mask frames into the scratch
@@ -79,5 +100,18 @@ void __fastcall animate_unit_frame_432ed9(
 void __fastcall move_unit_frame_432af4(
     void* object, void* unused_edx, std::uint32_t identity,
     std::int32_t target_x, std::int32_t target_y) noexcept;
+
+// Native function 0x00433070. Fade a found stride-0x0C entry through ascending
+// blend frames zero through fifteen, restore its base frame, and release the
+// slot back to identity 0xFFFF.
+void __fastcall hide_unit_frame_433070(
+    void* object, void* unused_edx, std::uint32_t identity) noexcept;
+
+// Native function 0x004331BE. Claim the 0xFFFF slot, write identity and
+// coordinates, sample palette entry 0x3A, then prepare and optionally animate
+// the frame according to whether that palette entry is exactly black.
+void __fastcall show_unit_frame_4331be(
+    void* object, void* unused_edx, std::uint32_t identity,
+    std::uint32_t x, std::int32_t y) noexcept;
 
 }  // namespace caocao::native

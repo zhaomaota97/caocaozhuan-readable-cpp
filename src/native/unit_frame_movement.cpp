@@ -153,10 +153,33 @@ constexpr UnitFrameMovementDependencies kDefaultMovementDependencies = {
     &default_wait,
 };
 
+void __cdecl default_palette(
+    std::int32_t first_index, std::int32_t count,
+    std::uint8_t* output) noexcept {
+  read_palette_rgb_47e9f1(first_index, count, output);
+}
+
+constexpr UnitFramePresenceDependencies kDefaultPresenceDependencies = {
+    &default_table_930,
+    &default_table_950,
+    &default_container,
+    &default_blend,
+    &default_draw,
+    &default_draw_indexed,
+    &default_animate_indexed,
+    &default_retain,
+    &default_release,
+    &default_deadline,
+    &default_wait,
+    &default_palette,
+};
+
 UnitFrameAnimationDependencies animation_dependencies =
     kDefaultAnimationDependencies;
 UnitFrameMovementDependencies movement_dependencies =
     kDefaultMovementDependencies;
+UnitFramePresenceDependencies presence_dependencies =
+    kDefaultPresenceDependencies;
 
 std::int32_t truncate_quarter(std::int32_t value) noexcept {
   return value / 4;
@@ -190,6 +213,15 @@ unit_frame_movement_dependencies() noexcept {
 
 void reset_unit_frame_movement_dependencies() noexcept {
   movement_dependencies = kDefaultMovementDependencies;
+}
+
+UnitFramePresenceDependencies&
+unit_frame_presence_dependencies() noexcept {
+  return presence_dependencies;
+}
+
+void reset_unit_frame_presence_dependencies() noexcept {
+  presence_dependencies = kDefaultPresenceDependencies;
 }
 
 void __fastcall animate_unit_frame_432ed9(
@@ -334,6 +366,77 @@ void __fastcall move_unit_frame_432af4(
     hooks.deadline_403340(
         reinterpret_cast<void*>(kTimingState), nullptr, 1U);
     hooks.wait_42c4e0();
+  }
+}
+
+void __fastcall hide_unit_frame_433070(
+    void* object, void*, std::uint32_t identity) noexcept {
+  const auto index = find_stride_twelve_entry_432aa1(object, identity);
+  if (index == 0xffU) return;
+
+  auto& hooks = unit_frame_presence_dependencies();
+  auto* const entry = static_cast<std::uint8_t*>(object) +
+                      static_cast<std::size_t>(index) * 0x0cU;
+  for (std::uint32_t frame = 0U; frame < 0x10U; ++frame) {
+    hooks.retain_41e5db();
+    const auto scratch = hooks.container_47fa40(
+        reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
+        0x20800U, 0U, 4U);
+    const auto source = hooks.container_47fa40(
+        reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
+        hooks.table_950(index), 0U, 4U);
+    const auto mask = hooks.container_47fa40(
+        reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
+        hooks.table_930(index), 0U, 4U);
+    hooks.blend_42fd5a(
+        0x40, 0x50,
+        reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(mask)),
+        reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(source)),
+        reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(scratch)),
+        static_cast<std::uint8_t>(frame), 1, nullptr, 0U);
+    const auto current_scratch = hooks.container_47fa40(
+        reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
+        0x20800U, 0U, 4U);
+    hooks.draw_47e09b(
+        load_u32(entry, 4U), load_u32(entry, 8U), 0x40U, 0x50U,
+        reinterpret_cast<const void*>(
+            static_cast<std::uintptr_t>(current_scratch)));
+    hooks.release_41e5f6();
+    hooks.deadline_403340(
+        reinterpret_cast<void*>(kTimingState), nullptr, 1U);
+    hooks.wait_42c4e0();
+  }
+
+  hooks.retain_41e5db();
+  hooks.draw_432e21(object, nullptr, index);
+  hooks.release_41e5f6();
+  store_u32(entry, 0U, 0xffffU);
+  store_u32(entry, 4U, 0U);
+  store_u32(entry, 8U, 0U);
+}
+
+void __fastcall show_unit_frame_4331be(
+    void* object, void*, std::uint32_t identity,
+    std::uint32_t x, std::int32_t y) noexcept {
+  const auto index = find_stride_twelve_entry_432aa1(object, 0xffffU);
+  if (index == 0xffU) return;
+
+  auto& hooks = unit_frame_presence_dependencies();
+  auto* const entry = static_cast<std::uint8_t*>(object) +
+                      static_cast<std::size_t>(index) * 0x0cU;
+  store_u32(entry, 0U, identity);
+  store_u32(entry, 4U, x);
+  store_u32(entry, 8U, static_cast<std::uint32_t>(y) + 0x28U);
+
+  std::uint8_t colors[3] = {};
+  hooks.palette_47e9f1(0x3a, 1, colors);
+  if (colors[0] == 0U && colors[1] == 0U && colors[2] == 0U) {
+    hooks.animate_432ed9(object, nullptr, index, 1U, 0U);
+  } else {
+    hooks.animate_432ed9(object, nullptr, index, 1U, 1U);
   }
 }
 

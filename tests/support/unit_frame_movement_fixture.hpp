@@ -228,6 +228,19 @@ inline void __fastcall animate_indexed(
       ":prepare=" + hex32(prepare) + ":animate=" + hex32(animate) + ";";
 }
 
+inline void __cdecl palette(std::int32_t first_index, std::int32_t count,
+                            std::uint8_t* output) noexcept {
+  output[0] = static_cast<std::uint8_t>(context().vector->width);
+  output[1] = static_cast<std::uint8_t>(context().vector->width >> 8U);
+  output[2] = static_cast<std::uint8_t>(context().vector->width >> 16U);
+  context().trace += "palette:first=" +
+      hex32(static_cast<std::uint32_t>(first_index)) +
+      ":count=" + hex32(static_cast<std::uint32_t>(count)) +
+      ":colors=" + hex32(static_cast<std::uint32_t>(output[0])) + "," +
+      hex32(static_cast<std::uint32_t>(output[1])) + "," +
+      hex32(static_cast<std::uint32_t>(output[2])) + ";";
+}
+
 inline void install_animation_dependencies() {
   auto& hooks = caocao::native::unit_frame_animation_dependencies();
   hooks.table_930 = &table_930;
@@ -255,6 +268,22 @@ inline void install_movement_dependencies() {
   hooks.wait_42c4e0 = &wait;
 }
 
+inline void install_presence_dependencies() {
+  auto& hooks = caocao::native::unit_frame_presence_dependencies();
+  hooks.table_930 = &table_930;
+  hooks.table_950 = &table_950;
+  hooks.container_47fa40 = &lookup;
+  hooks.blend_42fd5a = &blend;
+  hooks.draw_47e09b = &draw;
+  hooks.draw_432e21 = &draw_indexed;
+  hooks.animate_432ed9 = &animate_indexed;
+  hooks.retain_41e5db = &retain;
+  hooks.release_41e5f6 = &release;
+  hooks.deadline_403340 = &deadline;
+  hooks.wait_42c4e0 = &wait;
+  hooks.palette_47e9f1 = &palette;
+}
+
 inline std::string encode(const Workspace& workspace) {
   std::ostringstream stream;
   stream << std::hex << std::nouppercase << std::setfill('0');
@@ -276,12 +305,17 @@ inline std::string run(const Vector& vector) {
   store_u32(workspace.data(), low_index * 0x0cU, vector.identity);
   store_u32(workspace.data(), low_index * 0x0cU + 4U, vector.x);
   store_u32(workspace.data(), low_index * 0x0cU + 8U, vector.y);
-  store_u32(workspace.data(), low_index * 0x0cU, vector.record_index);
-  store_u32(workspace.data(), low_index * 0x0cU + 4U, vector.x);
-  store_u32(workspace.data(), low_index * 0x0cU + 8U, vector.y);
-  if (vector.operation == "move") {
+  if (vector.operation == "show") {
+    store_u32(workspace.data(), low_index * 0x0cU, 0xffffU);
+  } else if (vector.operation == "hide") {
+    store_u32(workspace.data(), low_index * 0x0cU, vector.lookup);
+  } else if (vector.operation == "animation") {
+    store_u32(workspace.data(), low_index * 0x0cU, vector.record_index);
+  } else {
     store_u32(workspace.data(), low_index * 0x0cU, vector.identity);
   }
+  store_u32(workspace.data(), low_index * 0x0cU + 4U, vector.x);
+  store_u32(workspace.data(), low_index * 0x0cU + 8U, vector.y);
 
   auto& current = context();
   current.workspace = &workspace;
@@ -295,6 +329,17 @@ inline std::string run(const Vector& vector) {
         static_cast<std::int32_t>(vector.target_x),
         static_cast<std::int32_t>(vector.target_y));
     caocao::native::reset_unit_frame_movement_dependencies();
+  } else if (vector.operation == "hide" || vector.operation == "show") {
+    install_presence_dependencies();
+    if (vector.operation == "hide") {
+      caocao::native::hide_unit_frame_433070(
+          workspace.data(), nullptr, vector.lookup);
+    } else {
+      caocao::native::show_unit_frame_4331be(
+          workspace.data(), nullptr, vector.identity, vector.x,
+          static_cast<std::int32_t>(vector.target_y));
+    }
+    caocao::native::reset_unit_frame_presence_dependencies();
   } else {
     install_animation_dependencies();
     caocao::native::animate_unit_frame_432ed9(

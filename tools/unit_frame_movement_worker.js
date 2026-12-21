@@ -95,10 +95,20 @@ const animateIndexed = new NativeCallback((receiver, index, prepare, animate) =>
   trace += "animate:index=" + hex32(index & 0xff) +
       ":prepare=" + hex32(prepare) + ":animate=" + hex32(animate) + ";";
 }, "void", ["pointer", "uint32", "uint32", "uint32"], "thiscall");
+const palette = new NativeCallback((first, count, output) => {
+  const value = currentVector.width >>> 0;
+  output.writeU8(value & 0xff);
+  output.add(1).writeU8((value >>> 8) & 0xff);
+  output.add(2).writeU8((value >>> 16) & 0xff);
+  trace += "palette:first=" + hex32(first) + ":count=" + hex32(count) +
+      ":colors=" + hex32(value & 0xff) + "," +
+      hex32((value >>> 8) & 0xff) + "," +
+      hex32((value >>> 16) & 0xff) + ";";
+}, "void", ["int32", "int32", "pointer"], "mscdecl");
 
 keepAlive.push(captureAnimation, lookup, recordWidth, decode, retain, blend,
                draw, release, deadline, wait, drawIndexed, captureIndexed,
-               animateIndexed);
+               animateIndexed, palette);
 Interceptor.replace(address(0x00432E7D), captureAnimation);
 Interceptor.replace(address(0x0047FA40), lookup);
 Interceptor.replace(address(0x004075A7), recordWidth);
@@ -111,6 +121,7 @@ Interceptor.replace(address(0x00403340), deadline);
 Interceptor.replace(address(0x0042C4E0), wait);
 Interceptor.replace(address(0x00432E21), drawIndexed);
 Interceptor.replace(address(0x00432ED9), animateIndexed);
+Interceptor.replace(address(0x0047E9F1), palette);
 let animateFrameReplaced = true;
 
 const animateFrame = new NativeFunction(
@@ -121,6 +132,13 @@ const moveFrame = new NativeFunction(
     address(0x00432AF4), "void",
     ["pointer", "uint32", "int32", "int32"], "thiscall");
 keepAlive.push(moveFrame);
+const hideFrame = new NativeFunction(
+    address(0x00433070), "void", ["pointer", "uint32"], "thiscall");
+keepAlive.push(hideFrame);
+const showFrame = new NativeFunction(
+    address(0x004331BE), "void",
+    ["pointer", "uint32", "uint32", "int32"], "thiscall");
+keepAlive.push(showFrame);
 
 function seedWorkspace() {
   const bytes = new Uint8Array(workspaceSize);
@@ -146,6 +164,8 @@ function snapshot(vector) {
   const low = vector.index & 0xff;
   const entry = object.add(low * 0x0c);
   if (vector.operation === "move") entry.writeU32(vector.identity);
+  else if (vector.operation === "show") entry.writeU32(0xffff);
+  else if (vector.operation === "hide") entry.writeU32(vector.lookup);
   else entry.writeU32(vector.recordIndex);
   entry.add(4).writeU32(vector.x);
   entry.add(8).writeU32(vector.y);
@@ -154,7 +174,7 @@ function snapshot(vector) {
   if (vector.operation === "animation" && animateFrameReplaced) {
     Interceptor.revert(address(0x00432ED9));
     animateFrameReplaced = false;
-  } else if (vector.operation === "move" && !animateFrameReplaced) {
+  } else if (vector.operation !== "animation" && !animateFrameReplaced) {
     Interceptor.replace(address(0x00432ED9), animateIndexed);
     animateFrameReplaced = true;
   }
@@ -162,6 +182,10 @@ function snapshot(vector) {
     moveFrame(object, vector.lookup, vector.targetX | 0, vector.targetY | 0);
   } else if (vector.operation === "animation") {
     animateFrame(object, vector.index, vector.prepare, vector.animate);
+  } else if (vector.operation === "hide") {
+    hideFrame(object, vector.lookup);
+  } else if (vector.operation === "show") {
+    showFrame(object, vector.identity, vector.x, vector.targetY | 0);
   } else {
     throw new Error("unsupported operation: " + vector.operation);
   }

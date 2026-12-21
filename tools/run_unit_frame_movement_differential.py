@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "unit_frame_movement.tsv"
 WORKER = ROOT / "tools" / "unit_frame_movement_worker.js"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x00432AF4, 0x00432ED9)
+PROCEDURES = (0x00432AF4, 0x00432ED9, 0x00433070, 0x004331BE)
 
 
 def sha256(path):

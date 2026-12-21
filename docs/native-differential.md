@@ -5784,14 +5784,17 @@ python tools/run_unit_frame_rendering_differential.py `
 All six snapshots match with output SHA-256
 `6870a2f9efec054b9995eef2a5accd2957eff1c730bcd0cc4c1adbb625078abc`.
 
-The unit-frame movement and animation pair `0x00432AF4` and `0x00432ED9` is
-verified with nine native snapshots. The runner executes both original thiscall
-entry points, records the eight-entry identity scan and native velocity, and
-replaces every reached frame, container, resource, timer and blend edge. Four
-movement cases cover already-arrived, independent X and Y movement, mixed
-direction, missing identity and the final-coordinate clamp; four animation
-cases cover base restore, capture/decode-only, the complete descending
-fifteen-frame blend and a truncated high-byte index. Audio imports are muted
+The unit-frame movement, animation and presence functions `0x00432AF4`,
+`0x00432ED9`, `0x00433070` and `0x004331BE` are verified with twelve native
+snapshots. The runner executes all four original thiscall entry points, records
+the eight-entry identity scan and native velocity, and replaces every reached
+frame, container, resource, timer, palette and blend edge. Four movement cases
+cover already-arrived, independent X and Y movement, mixed direction, missing
+identity and the final-coordinate clamp; four animation cases cover base
+restore, capture/decode-only, the complete descending fifteen-frame blend and a
+truncated high-byte index; three presence cases cover the complete sixteen-frame
+disappearance, the black-palette non-animated appearance path and the
+nonblack-palette animated path. Audio imports are muted
 before execution in the suspended process:
 
 ```powershell
@@ -5802,5 +5805,5 @@ python tools/run_unit_frame_movement_differential.py `
   --output verification/unit-frame-movement.json
 ```
 
-All nine snapshots match with output SHA-256
-`b024176f40e4a6d73b7be1786f8930062cc4fe9c37f62b422a719d40f8f612d9`.
+All twelve snapshots match with output SHA-256
+`550b15b6d892996aaa9be4e52ed6dc6d0c9683cd16ea8d660728842e12eacd01`.

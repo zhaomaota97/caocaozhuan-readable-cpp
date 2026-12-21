@@ -3,11 +3,13 @@
   "suite": "unit-frame-movement",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "cc762d4ba5641c3c3d1078106be2f1624dcbddaa2aac2ed60341d753e06f01ee",
-  "vectorCount": 9,
-  "outputSha256": "b024176f40e4a6d73b7be1786f8930062cc4fe9c37f62b422a719d40f8f612d9",
+  "cxxProbeSha256": "7806130fa730543c2e5f4c7356168e949b3a4cb6688a3891839ebe648c346801",
+  "vectorCount": 12,
+  "outputSha256": "550b15b6d892996aaa9be4e52ed6dc6d0c9683cd16ea8d660728842e12eacd01",
   "functions": [
     "0x00432AF4",
-    "0x00432ED9"
+    "0x00432ED9",
+    "0x00433070",
+    "0x004331BE"
   ]
 }
