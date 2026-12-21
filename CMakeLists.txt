@@ -1150,6 +1150,17 @@ if(BUILD_TESTING)
   target_link_libraries(map_camera_move_probe PRIVATE caocao_core)
   target_include_directories(map_camera_move_probe PRIVATE tests/support)
 
+  add_executable(map_viewport_test tests/map_viewport_test.cpp)
+  target_link_libraries(map_viewport_test PRIVATE caocao_core)
+  target_include_directories(map_viewport_test PRIVATE tests)
+  target_compile_definitions(map_viewport_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_viewport COMMAND map_viewport_test)
+
+  add_executable(map_viewport_probe tests/support/map_viewport_probe.cpp)
+  target_link_libraries(map_viewport_probe PRIVATE caocao_core)
+  target_include_directories(map_viewport_probe PRIVATE tests/support)
+
   add_executable(startup_transition_test
     tests/startup_transition_test.cpp)
   target_link_libraries(startup_transition_test PRIVATE caocao_core)

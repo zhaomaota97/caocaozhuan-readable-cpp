@@ -24,8 +24,8 @@ using MapCameraSurfaceEntry = void(__cdecl*)(std::int32_t) noexcept;
 using MapCameraModeEntry = void(__cdecl*)(std::uint32_t) noexcept;
 using MapCameraConfigureEntry = void(__cdecl*)(
     std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
-using MapCameraLookupEntry = std::uint32_t(__cdecl*)(
-    void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
+using MapCameraLookupEntry = std::uint8_t*(__fastcall*)(
+    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
 using MapCameraCaptureEntry = void(__cdecl*)(
     std::int32_t, std::int32_t, std::uint32_t, std::int32_t,
     std::uint8_t*) noexcept;

@@ -4026,3 +4026,23 @@ python tools\run_map_camera_move_differential.py `
 
 All eight snapshots match with output SHA-256
 `688078c75487d22cacc0d6c1e17ce469dc1206b65252ead797c2c7b01b13e451`.
+
+The map-viewport pair `0x0044A6DB` and `0x004611FA` executes through both
+shipped addresses with ten native snapshots. The runner replaces the surface
+selection, visibility query, render-frame lock pair, surface configuration,
+container query, bitmap capture/restore and rectangle drawing boundaries. It
+compares the complete ordered trace and every viewport field. Coverage includes
+capture and restore paths, the restore-then-rebuild sequence, hidden popup
+windows, signed-negative origins and extents, byte offsets, 32-bit width wrap
+and nonmatching saved flags.
+
+```powershell
+python tools\run_map_viewport_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_viewport_probe.exe `
+  --output verification\map-viewport.json
+```
+
+All ten snapshots match with output SHA-256
+`a8f192ad1a98926592c24d4eea2a2d1e02593a50001d3b48a65aba4133a5c733`.

@@ -105,6 +105,13 @@ std::int32_t __stdcall default_is_window_visible(void* window) noexcept {
   return get_is_window_visible_entry()(window);
 }
 
+std::uint8_t* __fastcall default_lookup_container_47fa40(
+    void* object, void*, std::uint32_t offset, std::uint32_t first_index,
+    std::uint32_t count) noexcept {
+  return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+      container_extent_pointer_47fa40(object, offset, first_index, count)));
+}
+
 void __cdecl default_draw_border(
     std::int32_t left, std::int32_t top, std::int32_t right,
     std::int32_t bottom, std::int32_t restore) noexcept {
@@ -149,7 +156,7 @@ constexpr MapCameraBorderDependencies kDefaultBorderDependencies = {
     &default_retain_frame,
     &default_release_frame,
     &configure_selected_primary_surface_47d1f1,
-    &container_extent_pointer_47fa40,
+    &default_lookup_container_47fa40,
     &capture_surface_bitmap_47e251,
     &draw_surface_rectangle_47dbc3,
     &draw_surface_bitmap_47e09b,
@@ -261,46 +268,39 @@ void __cdecl draw_map_viewport_border_4611fa(
   const auto vertical_height = wrapping_add(
       bottom, wrapping_subtract(1, top));
 
-  const auto first = hooks.lookup_container_47fa40(container, 0x10E00U, 0U, 4U);
-  const auto second = hooks.lookup_container_47fa40(container, 0x11300U, 0U, 4U);
-  const auto third = hooks.lookup_container_47fa40(container, 0x11800U, 0U, 4U);
-  const auto fourth = hooks.lookup_container_47fa40(container, 0x11D00U, 0U, 4U);
+  const auto lookup = [&](std::uintptr_t offset) {
+    auto* bitmap = hooks.lookup_container_47fa40(
+        container, nullptr, 0U, 0U, 4U);
+    return bitmap + offset;
+  };
 
   if (restore == 0) {
     hooks.capture_bitmap_47e251(
         left, top, static_cast<std::uint32_t>(horizontal_width), 1,
-        reinterpret_cast<std::uint8_t*>(
-            static_cast<std::uintptr_t>(first)));
+        lookup(0x10E00U));
     hooks.capture_bitmap_47e251(
         left, bottom, static_cast<std::uint32_t>(horizontal_width), 1,
-        reinterpret_cast<std::uint8_t*>(
-            static_cast<std::uintptr_t>(second)));
+        lookup(0x11300U));
     hooks.capture_bitmap_47e251(
         left, top, 1U, vertical_height,
-        reinterpret_cast<std::uint8_t*>(
-            static_cast<std::uintptr_t>(third)));
+        lookup(0x11800U));
     hooks.capture_bitmap_47e251(
         right, top, 1U, vertical_height,
-        reinterpret_cast<std::uint8_t*>(
-            static_cast<std::uintptr_t>(fourth)));
+        lookup(0x11D00U));
     hooks.draw_rectangle_47dbc3(left, top, right, bottom, 1);
   } else {
     hooks.draw_bitmap_47e09b(
         left, top, static_cast<std::uint32_t>(horizontal_width), 1,
-        reinterpret_cast<const std::uint8_t*>(
-            static_cast<std::uintptr_t>(first)));
+        lookup(0x10E00U));
     hooks.draw_bitmap_47e09b(
         left, bottom, static_cast<std::uint32_t>(horizontal_width), 1,
-        reinterpret_cast<const std::uint8_t*>(
-            static_cast<std::uintptr_t>(second)));
+        lookup(0x11300U));
     hooks.draw_bitmap_47e09b(
         left, top, 1U, vertical_height,
-        reinterpret_cast<const std::uint8_t*>(
-            static_cast<std::uintptr_t>(third)));
+        lookup(0x11800U));
     hooks.draw_bitmap_47e09b(
         right, top, 1U, vertical_height,
-        reinterpret_cast<const std::uint8_t*>(
-            static_cast<std::uintptr_t>(fourth)));
+        lookup(0x11D00U));
   }
 
   hooks.configure_surface_47d1f1(0U, 0x1FU, 0U);
