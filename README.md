@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and fifteen of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,120
+One thousand nine hundred and sixteen of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,119
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -143,11 +143,12 @@ reload results, the four-byte mode-zero write followed by reload, handle close
 before path deletion with the deletion result returned through EAX, and the
 null-handle plus `0xFFFFFFFF` file-size failure paths.
 
-The file-I/O helpers `0x00419102`, `0x004191AF` and `0x0041923C` are
-differential-verified with twelve dedicated native snapshots. They preserve the
+The file-I/O helpers `0x00419102`, `0x004191AF`, `0x0041923C` and `0x0041929A`
+are differential-verified with fourteen dedicated native snapshots. They preserve the
 seven-call read retry boundary, first-read and null-handle paths, normalized
 seek modes, invalid-mode fallback, null/full/partial write counts and the
-WriteFile-failure zero result without mocking the addresses under test.
+WriteFile-failure zero result plus the composed seek-then-write call order,
+without mocking the addresses under test.
 
 The map reachable-area renderer `0x0044A436` is differential-verified with nine
 native snapshots. It scans all `0x73` unit records, applies the original

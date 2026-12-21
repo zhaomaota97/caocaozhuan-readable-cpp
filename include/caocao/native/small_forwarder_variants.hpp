@@ -133,6 +133,12 @@ std::uint32_t __fastcall write_file_41923c(
     void* receiver, void* unused_edx, const void* buffer,
     std::uint32_t bytes) noexcept;
 
+// Native function 0x0041929A. Seek the stored handle to the requested signed
+// offset with mode zero, then write the supplied buffer and return its count.
+std::uint32_t __fastcall write_file_at_41929a(
+    void* receiver, void* unused_edx, std::int32_t distance,
+    const void* buffer, std::uint32_t bytes) noexcept;
+
 // Native function 0x0040BED8. Prepend global 0x004B6A68 and forward three
 // arguments to 0x0040BEF7.
 std::uint32_t __cdecl forward_40bed8(

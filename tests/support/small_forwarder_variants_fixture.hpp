@@ -320,6 +320,14 @@ inline std::string run(const Vector& vector) {
           &handle, nullptr, buffer.data(), vector.argument0);
       break;
     }
+    case 0x0041929AU: {
+      std::uint32_t handle = vector.memory_value;
+      std::array<std::uint8_t, 32> buffer{};
+      result = write_file_at_41929a(
+          &handle, nullptr, static_cast<std::int32_t>(vector.argument0),
+          buffer.data(), vector.argument1);
+      break;
+    }
     case 0x0040BED8U:
       result = forward_40bed8(vector.argument0, vector.argument1,
                               vector.argument2);

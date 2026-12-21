@@ -3,12 +3,13 @@
   "suite": "file-io-helpers",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "f954d7c056ef4c609362c5aa222bbcfb468028dca4293ed283461064f9585444",
-  "vectorCount": 12,
-  "outputSha256": "dfa0cb713d64e523d8738341bd16def2c21d22fa27e928faca24a35da02141ba",
+  "cxxProbeSha256": "6bd9e4e4585d462e8a626cd409058e0dd6f93ed91d6d0476e82f6d9c73821452",
+  "vectorCount": 14,
+  "outputSha256": "c73f90c6f4a1d9c000125a19a033d1c99228663280b33495e9d0c577d3a9e987",
   "functions": [
     "0x00419102",
     "0x004191AF",
-    "0x0041923C"
+    "0x0041923C",
+    "0x0041929A"
   ]
 }

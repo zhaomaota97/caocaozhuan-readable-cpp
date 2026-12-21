@@ -44,6 +44,14 @@ std::string expected_output(
             ":written=" + hex32(vector.argument1) + ";";
       }
       break;
+    case 0x0041929AU:
+      result = vector.callee_result == 0U ? 0U : vector.argument1;
+      event = "set-file-pointer:handle=" + hex32(vector.memory_value) +
+          ":distance=" + hex32(vector.argument0) + ":method=00000000;"
+          "write-file:handle=" + hex32(vector.memory_value) +
+          ":bytes=" + hex32(vector.argument1) +
+          ":written=" + hex32(vector.argument1) + ";";
+      break;
     default:
       return {};
   }
@@ -57,7 +65,7 @@ int main() {
   using namespace small_forwarder_variants_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/file_io_helpers.tsv");
-  if (vectors.size() != 12U) return 10;
+  if (vectors.size() != 14U) return 10;
   for (const auto& vector : vectors) {
     const auto expected = expected_output(vector);
     if (expected.empty()) return 11;

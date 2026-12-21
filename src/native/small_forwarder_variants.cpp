@@ -241,6 +241,13 @@ std::uint32_t __fastcall write_file_41923c(
   return bytes_written;
 }
 
+std::uint32_t __fastcall write_file_at_41929a(
+    void* receiver, void*, std::int32_t distance,
+    const void* buffer, std::uint32_t bytes) noexcept {
+  seek_file_4191af(receiver, nullptr, distance, 0U);
+  return write_file_41923c(receiver, nullptr, buffer, bytes);
+}
+
 std::uint32_t __cdecl forward_40bed8(
     std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {

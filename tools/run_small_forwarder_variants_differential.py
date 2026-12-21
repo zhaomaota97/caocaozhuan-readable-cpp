@@ -15,7 +15,7 @@ PROCEDURES = (
     0x0041927D, 0x0045B910, 0x0040BED8, 0x0045418F,
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
     0x00418545, 0x00419301, 0x004193A5, 0x00419102,
-    0x004191AF, 0x0041923C,
+    0x004191AF, 0x0041923C, 0x0041929A,
 )
 
 FRIDA_SOURCE = r"""
@@ -235,20 +235,20 @@ Interceptor.flush();
 const endDialogFunctions = new Set([0x40e2f0, 0x472e70]);
 const vtableFunctions = new Set([0x472e50, 0x4730d0]);
 const fileHandleFunctions = new Set([
-  0x4193a5, 0x419102, 0x4191af, 0x41923c,
+  0x4193a5, 0x419102, 0x4191af, 0x41923c, 0x41929a,
 ]);
 const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418545, 0x419301, 0x4193a5, 0x419102,
-  0x4191af, 0x41923c,
+  0x4191af, 0x41923c, 0x41929a,
 ]);
 const functions = {};
 for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418545, 0x419301, 0x4193a5, 0x419102,
-  0x4191af, 0x41923c,
+  0x4191af, 0x41923c, 0x41929a,
 ]) {
   let types = methodFunctions.has(operation)
       ? ["pointer"] : ["uint", "uint", "uint"];
@@ -266,6 +266,8 @@ for (const operation of [
     types = ["pointer", "pointer", "uint"];
   } else if (operation === 0x4191af) {
     types = ["pointer", "int", "uint"];
+  } else if (operation === 0x41929a) {
+    types = ["pointer", "int", "pointer", "uint"];
   }
   if (vtableFunctions.has(operation)) returns = "pointer";
   if (operation === 0x4191af) returns = "void";
@@ -326,6 +328,11 @@ function snapshot(vector) {
     const buffer = Memory.alloc(Math.max(1, vector.argument0 >>> 0));
     result = functions[vector.operation](
         receiver, buffer, vector.argument0 >>> 0) >>> 0;
+  } else if (vector.operation === 0x41929a) {
+    const buffer = Memory.alloc(Math.max(1, vector.argument1 >>> 0));
+    result = functions[vector.operation](
+        receiver, vector.argument0, buffer,
+        vector.argument1 >>> 0) >>> 0;
   } else if (vector.operation === 0x40bed8) {
     result = functions[vector.operation](
         vector.argument0 >>> 0, vector.argument1 >>> 0,
