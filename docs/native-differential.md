@@ -6114,3 +6114,23 @@ python tools/run_action_growth_selection_differential.py `
 
 All thirty-two snapshots match with output SHA-256
 `a738493902e2e7276be264301f29bb32638dbfd2531efd2d1814dd5517254463`.
+
+The growth-row preparation `0x00407FE7` replaces class-byte and saturating
+subtraction edges. Twenty vectors compare every row/index lookup, both subtract
+arguments and results, the full ordered trace and the complete `0x40`-byte
+action record. Coverage includes progress groups zero through two, tier values
+one through three, zero-tier rollover with and without a preceding group,
+complete and exhausted scans for both row bands, low and middle table indexing,
+the unsupported-selector path that still performs decrement side effects,
+one-byte class and selector truncation, and a fully nonzero decrement dword:
+
+```powershell
+python tools/run_action_growth_row_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_growth_row_probe.exe `
+  --output verification/action-growth-row.json
+```
+
+All twenty snapshots match with output SHA-256
+`d5dfbeb8f6f723bd2fe3de0fcdcf63fe667e2b70586ca14ae43003517c87c293`.
