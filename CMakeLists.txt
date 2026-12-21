@@ -87,6 +87,7 @@ add_library(caocao_core
   src/native/dialog_owner_forwarding.cpp
   src/native/dialog_purchase_message.cpp
   src/native/dialog_window_positioning.cpp
+  src/native/unit_detail_dialog.cpp
   src/native/status_flag_helpers.cpp
   src/native/sequence_object_lifecycle.cpp
   src/native/sequence_candidate_selection.cpp
@@ -1738,6 +1739,18 @@ if(BUILD_TESTING)
   add_executable(dialog_window_positioning_probe
     tests/support/dialog_window_positioning_probe.cpp)
   target_link_libraries(dialog_window_positioning_probe PRIVATE caocao_core)
+
+  add_executable(unit_detail_dialog_test
+    tests/unit_detail_dialog_test.cpp)
+  target_link_libraries(unit_detail_dialog_test PRIVATE caocao_core)
+  target_compile_definitions(unit_detail_dialog_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_detail_dialog
+    COMMAND unit_detail_dialog_test)
+
+  add_executable(unit_detail_dialog_probe
+    tests/support/unit_detail_dialog_probe.cpp)
+  target_link_libraries(unit_detail_dialog_probe PRIVATE caocao_core)
 
   add_executable(action_class_predicates_test
     tests/action_class_predicates_test.cpp)

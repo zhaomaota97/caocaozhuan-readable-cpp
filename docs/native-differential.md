@@ -4886,6 +4886,23 @@ python tools\run_dialog_window_positioning_differential.py `
 All eight snapshots match with output SHA-256
 `b3ae194fdd3f168a8accf1f640ce7de9278a3c9748e232961f4fba73beab1154`.
 
+The unit-detail dialog initializer `0x0046F034` is verified with eight native
+snapshots. The runner replaces the class-band and dialog-entry boundaries, seeds
+the fixed game-window global, and compares the complete `+0x0C` through `+0x13`
+state bytes plus both injected events. Cases cover bands zero through three and
+`0xFF`, byte truncation, high-bit selection values and high-bit parent handles:
+
+```powershell
+python tools\run_unit_detail_dialog_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\unit_detail_dialog_probe.exe `
+  --output reference\manifests\unit-detail-dialog-differential.json
+```
+
+All eight snapshots match with output SHA-256
+`332d63000ab03563a581fb68ca420a84c8dea3d2d46d630a15ce60b76fdf78ef`.
+
 The dialog drag handler `0x0046E81F` is verified with eight native snapshots. The
 runner replaces `GetCapture`, `ClientToScreen`, `SetWindowPos`, `SendMessageA`,
 `SetCapture`, `LoadCursorA`, `SetCursor` and `ReleaseCapture`, seeds the native

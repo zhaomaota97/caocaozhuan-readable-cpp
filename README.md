@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and ninety-six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,039
+One thousand nine hundred and ninety-seven of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,038
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -2100,6 +2100,12 @@ nested child through the verified `0x0041A170` boundary, clamps the vertical
 position against the child's bottom edge and preserves signed 32-bit coordinate
 semantics. Output SHA-256 is
 `b3ae194fdd3f168a8accf1f640ce7de9278a3c9748e232961f4fba73beab1154`.
+
+The unit-detail dialog initializer `0x0046F034` is differential-verified with
+eight native snapshots. It preserves class-byte truncation, the `0x0040C6EA`
+state-band split for optional selection bytes, fixed count and mode fields, and
+resource `0x149` dialog entry under the game-window parent. Output SHA-256 is
+`332d63000ab03563a581fb68ca420a84c8dea3d2d46d630a15ce60b76fdf78ef`.
 
 The dialog drag handler `0x0046E81F` is differential-verified with eight native
 snapshots. It covers capture-gated movement, signed packed coordinates,
