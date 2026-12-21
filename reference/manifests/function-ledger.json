@@ -13353,8 +13353,8 @@
         "bytes": 482,
         "calleeCount": 6,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_score_bars.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0040379b"
       },
       {
@@ -13362,8 +13362,8 @@
         "bytes": 264,
         "calleeCount": 5,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_score_bars.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0040397d"
       },
       {
@@ -13371,8 +13371,8 @@
         "bytes": 266,
         "calleeCount": 4,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_score_bars.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00403a85"
       },
       {

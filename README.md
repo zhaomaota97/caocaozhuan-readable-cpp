@@ -93,6 +93,14 @@ map-width bytes zero and `0xFF`, the exact render-frame retain/lookup/draw/relea
 order, and the native upper screen inset. Output SHA-256 is
 `5994cdfa1446c15c23017f39b7645d6da28aa738c54eb99054b68bd6ee5a76b9`.
 
+The action score bars `0x0040379B`, `0x0040397D` and `0x00403A85` are
+differential-verified with twenty-eight native snapshots. The suite covers the
+receiver action-record pointer, selected-unit entry and field reads, every
+projected and saturated threshold branch, the special-word double, condition
+suppression, receiver-flag gating, repeated native helper calls, and the third
+bar's entry-record score lookup. Output SHA-256 is
+`91d2fd26c5ddffb3b68150cc56145a9e0fc251672af5292ff282aa8639e29f54`.
+
 The action commit sequence `0x00441744` is differential-verified with twelve
 native snapshots. It preserves the distinct selected-action sound/alignment path
 and map-configuration path, the conditional disabled-action restore, action
