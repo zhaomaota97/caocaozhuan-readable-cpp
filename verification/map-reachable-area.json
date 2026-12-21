@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-reachable-area",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "99b254d961854e3ec88b9f71130beb545ee6c0375c5280d315a4c5f146b01e6e",
+  "vectorCount": 9,
+  "outputSha256": "861b24cb1b4c6d2e442201f47b604ab0c23740d52ab27ec524fd7a65b8bd71c1",
+  "functions": [
+    "0x0044A436"
+  ]
+}

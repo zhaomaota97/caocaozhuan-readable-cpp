@@ -80,6 +80,13 @@ struct MapCameraViewportDependencies {
   MapCameraBorderEntry draw_border_4611fa;
 };
 
+struct MapCameraReachableAreaDependencies {
+  MapCameraSelectSurfaceEntry select_surface_47cae3;
+  MapCameraSetModeEntry set_surface_mode_47d1ca;
+  MapCameraConfigureEntry configure_surface_47d1f1;
+  MapCameraDrawRectangleEntry draw_rectangle_47dbc3;
+};
+
 MapCameraRegionDependencies& map_camera_region_dependencies() noexcept;
 void reset_map_camera_region_dependencies() noexcept;
 MapCameraMoveDependencies& map_camera_move_dependencies() noexcept;
@@ -90,6 +97,9 @@ MapCameraBorderDependencies& map_camera_border_dependencies() noexcept;
 void reset_map_camera_border_dependencies() noexcept;
 MapCameraViewportDependencies& map_camera_viewport_dependencies() noexcept;
 void reset_map_camera_viewport_dependencies() noexcept;
+MapCameraReachableAreaDependencies&
+map_camera_reachable_area_dependencies() noexcept;
+void reset_map_camera_reachable_area_dependencies() noexcept;
 
 // Native function 0x00453B13. Refresh the complete map region from the signed
 // pixel origin stored at object offsets 0x14 and 0x18, truncating each divided
@@ -110,6 +120,14 @@ void __fastcall refresh_map_state_453e32(void* object, void* unused_edx) noexcep
 // Native function 0x0044A6DB. Erase the previous viewport border, recompute the
 // visible six-by-six cell rectangle from the current map origin, and redraw it.
 void __fastcall refresh_map_viewport_44a6db(void* state, void* unused_edx) noexcept;
+
+// Native function 0x0044A436. Select surface three in mode seven, scan all
+// 0x73 unit records, and draw the reachable-area rectangle for every configured
+// unit. Group zero uses color 0x2A, group one uses 0xAD, and every other
+// reachable group uses 0xAC. Group zero units carrying both mask bits two and
+// four receive the inner color-0x2E rectangle before surface zero is restored.
+void __fastcall draw_map_reachable_area_44a436(
+    void* state, void* unused_edx) noexcept;
 
 // Native function 0x004611FA. Capture or restore the four one-pixel edges of a
 // map viewport rectangle, then draw mode-one rectangle edges on the visible path.

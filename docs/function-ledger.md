@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x0044A436` | Select surface `3` and mode `7`, scan all `0x73` unit records, require configuration byte `+0x0C` to equal two, derive the color from the state byte through the at-most-three mapping, draw each outer six-pixel-cell rectangle, and for group zero records carrying both mask bits `2` and `4` draw the inset color-`0x2E` rectangle before configuring color `0x1F` and restoring surface zero | `draw_map_reachable_area_44a436` | `differential-verified` |
 | `0x00460EC2` | While active, store the packed point, translate six-pixel minimap border movement from the old anchor, clamp both axes against the canonical rectangle, restore and recapture the border, reset and redraw after leaving bounds, and release capture only when the captured window matches | `drag_window_object_460ec2` | `differential-verified` |
 | `0x0044A6DB` | Select surface `3` and mode `7`, restore the previously captured viewport border when marked, recompute it from signed camera origin/extent and the two fixed byte offsets, capture the new border, mark it saved, then select surface zero | `refresh_map_viewport_44a6db` | `differential-verified` |
 | `0x004611FA` | When the auxiliary popup window is visible, retain a frame, configure color `0x12`, query the fixed container immediately before each of four one-pixel edge capture/restore operations, optionally draw the mode-one rectangle, configure color `0x1F`, and release the frame | `draw_map_viewport_border_4611fa` | `differential-verified` |

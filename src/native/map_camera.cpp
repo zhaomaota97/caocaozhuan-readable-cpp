@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -168,12 +169,22 @@ constexpr MapCameraViewportDependencies kDefaultViewportDependencies = {
     &default_draw_border,
 };
 
+constexpr MapCameraReachableAreaDependencies
+    kDefaultReachableAreaDependencies = {
+        &select_surface_draw_base_47cae3,
+        &set_selected_surface_mode_47d1ca,
+        &configure_selected_primary_surface_47d1f1,
+        &draw_surface_rectangle_47dbc3,
+};
+
 MapCameraRegionDependencies region_dependencies = kDefaultRegionDependencies;
 MapCameraMoveDependencies move_dependencies = kDefaultMoveDependencies;
 MapCameraSizeDependencies size_dependencies = kDefaultSizeDependencies;
 MapCameraBorderDependencies border_dependencies = kDefaultBorderDependencies;
 MapCameraViewportDependencies viewport_dependencies =
     kDefaultViewportDependencies;
+MapCameraReachableAreaDependencies reachable_area_dependencies =
+    kDefaultReachableAreaDependencies;
 
 }  // namespace
 
@@ -215,6 +226,15 @@ MapCameraViewportDependencies& map_camera_viewport_dependencies() noexcept {
 
 void reset_map_camera_viewport_dependencies() noexcept {
   viewport_dependencies = kDefaultViewportDependencies;
+}
+
+MapCameraReachableAreaDependencies&
+map_camera_reachable_area_dependencies() noexcept {
+  return reachable_area_dependencies;
+}
+
+void reset_map_camera_reachable_area_dependencies() noexcept {
+  reachable_area_dependencies = kDefaultReachableAreaDependencies;
 }
 
 void __fastcall refresh_map_region_453b13(
@@ -350,6 +370,90 @@ void __fastcall refresh_map_viewport_44a6db(
     store_u32(bytes, 0x51CU, 1U);
   }
 
+  hooks.select_surface_47cae3(0);
+}
+
+void __fastcall draw_map_reachable_area_44a436(
+    void* state, void* unused_edx) noexcept {
+  (void)unused_edx;
+  auto& hooks = map_camera_reachable_area_dependencies();
+  hooks.select_surface_47cae3(3);
+  hooks.set_surface_mode_47d1ca(7U);
+
+  const auto state_x = static_cast<std::int32_t>(load_u8(state, 0x508U));
+  const auto state_y = static_cast<std::int32_t>(load_u8(state, 0x509U));
+  for (std::uint32_t index = 0; index < 0x73U; ++index) {
+    const auto* record = differential_unit_record_4b2c50(index);
+    if (record == nullptr || configuration_byte_0c(record) != 2U) continue;
+
+    std::uint32_t color = 0xACU;
+    switch (byte_if_at_most_three_43fc1a(record)) {
+      case 0: color = 0x2AU; break;
+      case 1: color = 0xADU; break;
+      case 2: color = 0xACU; break;
+      case 3: color = 0xACU; break;
+      default: color = 0xACU; break;
+    }
+    hooks.configure_surface_47d1f1(4U, color, 0U);
+
+    const auto coordinates = [record]() {
+      return reinterpret_cast<const std::uint8_t*>(
+          pointer_offset_403360(record));
+    };
+    const auto bottom = wrapping_add(
+        wrapping_add(
+            wrapping_multiply(static_cast<std::int32_t>(coordinates()[1]) + 1,
+                              6),
+            -2),
+        state_y);
+    const auto right = wrapping_add(
+        wrapping_add(
+            wrapping_multiply(static_cast<std::int32_t>(coordinates()[0]) + 1,
+                              6),
+            -2),
+        state_x);
+    const auto top = wrapping_add(
+        wrapping_multiply(static_cast<std::int32_t>(coordinates()[1]), 6),
+        state_y);
+    const auto left = wrapping_add(
+        wrapping_multiply(static_cast<std::int32_t>(coordinates()[0]), 6),
+        state_x);
+    hooks.draw_rectangle_47dbc3(left, top, right, bottom, 0);
+
+    if (color == 0x2AU &&
+        byte_mask_is_set_425af0(record, 2U) != 0U &&
+        byte_mask_is_set_425af0(record, 4U) != 0U) {
+      hooks.configure_surface_47d1f1(4U, 0x2EU, 0U);
+      const auto inner_bottom = wrapping_add(
+          wrapping_add(
+              wrapping_multiply(
+                  static_cast<std::int32_t>(coordinates()[1]) + 1, 6),
+              -3),
+          state_y);
+      const auto inner_right = wrapping_add(
+          wrapping_add(
+              wrapping_multiply(
+                  static_cast<std::int32_t>(coordinates()[0]) + 1, 6),
+              -3),
+          state_x);
+      const auto inner_top = wrapping_add(
+          wrapping_add(
+              wrapping_multiply(static_cast<std::int32_t>(coordinates()[1]),
+                                6),
+              1),
+          state_y);
+      const auto inner_left = wrapping_add(
+          wrapping_add(
+              wrapping_multiply(static_cast<std::int32_t>(coordinates()[0]),
+                                6),
+              1),
+          state_x);
+      hooks.draw_rectangle_47dbc3(
+          inner_left, inner_top, inner_right, inner_bottom, 0);
+    }
+  }
+
+  hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
   hooks.select_surface_47cae3(0);
 }
 

@@ -4065,3 +4065,23 @@ python tools\run_window_object_drag_differential.py `
 
 All fourteen snapshots match with output SHA-256
 `0be8822c6a445c20d6099b3a8ead2651d3a24bdc94503c5e13e86b2678b5891c`.
+
+The map reachable-area renderer `0x0044A436` executes through its shipped
+address with nine native snapshots. The runner replaces surface selection,
+surface mode, surface configuration and rectangle drawing while leaving the
+real unit-record reads and state helpers in place. It compares the complete
+ordered draw trace. Coverage includes the no-unit path, all color groups, the
+state value above three folding back to group zero, both individual and combined
+overlay mask bits, nonconfigured records, the final record at index `0x72`, and
+nonzero map offsets applied to multiple records.
+
+```powershell
+python tools\run_map_reachable_area_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_reachable_area_probe.exe `
+  --output verification\map-reachable-area.json
+```
+
+All nine snapshots match with output SHA-256
+`861b24cb1b4c6d2e442201f47b604ab0c23740d52ab27ec524fd7a65b8bd71c1`.

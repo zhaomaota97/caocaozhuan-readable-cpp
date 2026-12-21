@@ -1161,6 +1161,19 @@ if(BUILD_TESTING)
   target_link_libraries(map_viewport_probe PRIVATE caocao_core)
   target_include_directories(map_viewport_probe PRIVATE tests/support)
 
+  add_executable(map_reachable_area_test
+    tests/map_reachable_area_test.cpp)
+  target_link_libraries(map_reachable_area_test PRIVATE caocao_core)
+  target_include_directories(map_reachable_area_test PRIVATE tests)
+  target_compile_definitions(map_reachable_area_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_reachable_area COMMAND map_reachable_area_test)
+
+  add_executable(map_reachable_area_probe
+    tests/support/map_reachable_area_probe.cpp)
+  target_link_libraries(map_reachable_area_probe PRIVATE caocao_core)
+  target_include_directories(map_reachable_area_probe PRIVATE tests/support)
+
   add_executable(startup_transition_test
     tests/startup_transition_test.cpp)
   target_link_libraries(startup_transition_test PRIVATE caocao_core)
