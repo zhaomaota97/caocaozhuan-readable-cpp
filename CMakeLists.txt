@@ -104,6 +104,7 @@ add_library(caocao_core
   src/native/runtime_bridge_helpers.cpp
   src/native/event_scene_helpers.cpp
   src/native/action_dispatch_helpers.cpp
+  src/native/action_condition_weight.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_frame_render.cpp
@@ -1386,6 +1387,20 @@ if(BUILD_TESTING)
     tests/support/action_dispatch_helpers_probe.cpp)
   target_link_libraries(action_dispatch_helpers_probe PRIVATE caocao_core)
   target_include_directories(action_dispatch_helpers_probe PRIVATE tests/support)
+
+  add_executable(action_condition_weight_test
+    tests/action_condition_weight_test.cpp)
+  target_link_libraries(action_condition_weight_test PRIVATE caocao_core)
+  target_include_directories(action_condition_weight_test PRIVATE tests)
+  target_compile_definitions(action_condition_weight_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_condition_weight
+    COMMAND action_condition_weight_test)
+
+  add_executable(action_condition_weight_probe
+    tests/support/action_condition_weight_probe.cpp)
+  target_link_libraries(action_condition_weight_probe PRIVATE caocao_core)
+  target_include_directories(action_condition_weight_probe PRIVATE tests/support)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)

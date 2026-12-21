@@ -6327,3 +6327,25 @@ python tools/run_action_dispatch_helpers_differential.py `
 
 All fifty-one snapshots match with output SHA-256
 `6144e7da5197b33641a51240054724602db4b01287f9ea4020a0713c51dc895e`.
+
+The condition-weight selector `0x0042128B` is differential-verified with
+twenty-six native snapshots. The runner patches the six dependency entries in
+the spawned original process so the shipped selector executes its own gate,
+class branches, selected-record arithmetic, score narrowing, multiply and
+divide instructions. The vectors cover gate zero, condition reject and
+high-byte acceptance, class zero/one lower/equal/higher comparisons, direct
+class two, unsupported classes, score zero through `0xFF`, high score bytes,
+full 32-bit unit identity, `0xFFFFFFFF * 0x48` wraparound and a high gate word.
+The matching unit test separately asserts the ordered dependency sequence and
+absence of record or score calls on rejected paths.
+
+```powershell
+python tools/run_action_condition_weight_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_condition_weight_probe.exe `
+  --output verification/action-condition-weight.json
+```
+
+All twenty-six snapshots match with output SHA-256
+`d23e990738bf210e93dc3aefa85d5c6d76dd759f1adaf8e88d4f52bd6d9f07a1`.
