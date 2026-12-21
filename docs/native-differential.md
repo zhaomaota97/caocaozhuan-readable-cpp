@@ -4244,3 +4244,20 @@ python tools\run_runtime_abort_bridge_differential.py `
 
 All five snapshots match with output SHA-256
 `7a00dc31d68eddf72d45d4151894702e8a27983030db5c1c8f55273b04b846fd`.
+
+The unit-status transfer pair `0x0042A5C3` and `0x0042A766` executes through
+both shipped addresses with six native snapshots. The runner compares the full
+`0x40`-byte source and destination buffers plus the returned `+0x24` pointer.
+Coverage includes every sparse field, preserved gaps, low and high initialized
+destinations, wrapping arithmetic and high-bit values:
+
+```powershell
+python tools\run_unit_status_transfer_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\unit_status_transfer_probe.exe `
+  --output verification\unit-status-transfer.json
+```
+
+All six snapshots match with output SHA-256
+`f804878c6fb2b244e5b78fca6704d56cde87b0c2a1592d506cfb5e0507ccd2b4`.

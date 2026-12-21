@@ -150,6 +150,7 @@ add_library(caocao_core
   src/native/render_frame_counter.cpp
   src/native/rich_edit_navigation.cpp
   src/native/runtime_primitives.cpp
+  src/native/unit_status_transfer.cpp
   src/native/scalar_fields.cpp
   src/native/sequence_runtime.cpp
   src/native/sequence_command_dispatch.cpp
@@ -2963,6 +2964,19 @@ if(BUILD_TESTING)
     tests/support/runtime_abort_bridge_probe.cpp)
   target_link_libraries(runtime_abort_bridge_probe PRIVATE caocao_core)
   target_include_directories(runtime_abort_bridge_probe PRIVATE tests/support)
+
+  add_executable(unit_status_transfer_test
+    tests/unit_status_transfer_test.cpp)
+  target_link_libraries(unit_status_transfer_test PRIVATE caocao_core)
+  target_include_directories(unit_status_transfer_test PRIVATE tests)
+  target_compile_definitions(unit_status_transfer_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_status_transfer COMMAND unit_status_transfer_test)
+
+  add_executable(unit_status_transfer_probe
+    tests/support/unit_status_transfer_probe.cpp)
+  target_link_libraries(unit_status_transfer_probe PRIVATE caocao_core)
+  target_include_directories(unit_status_transfer_probe PRIVATE tests/support)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # Formatted string arguments are native 32-bit addresses.
