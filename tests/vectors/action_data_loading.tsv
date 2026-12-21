@@ -1,0 +1,10 @@
+name	operation	load_success	index	variant
+condition-load-failure	0041B6CF	00	00	00
+condition-load-success	0041B6CF	01	00	00
+class-load-failure	0041B72F	00	00	00
+class-load-success	0041B72F	01	00	00
+action-row-zero	0041B606	01	00	00
+action-row-one	0041B606	01	01	01
+action-row-two	0041B606	01	02	FFFFFFFF
+action-row-wide	0041B606	01	10	000000FF
+unknown-operation	00000000	00	00	00

@@ -7,6 +7,7 @@ add_library(caocao_core
   src/native/action_chance.cpp
   src/native/action_area_fill.cpp
   src/native/action_cost.cpp
+  src/native/action_data_loading.cpp
   src/native/action_candidates.cpp
   src/native/action_candidate_bonus.cpp
   src/native/action_candidate_selection.cpp
@@ -2368,6 +2369,16 @@ if(BUILD_TESTING)
   add_executable(action_growth_row_probe
     tests/support/action_growth_row_probe.cpp)
   target_link_libraries(action_growth_row_probe PRIVATE caocao_core)
+
+  add_executable(action_data_loading_test tests/action_data_loading_test.cpp)
+  target_link_libraries(action_data_loading_test PRIVATE caocao_core)
+  target_compile_definitions(action_data_loading_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_data_loading COMMAND action_data_loading_test)
+
+  add_executable(action_data_loading_probe
+    tests/support/action_data_loading_probe.cpp)
+  target_link_libraries(action_data_loading_probe PRIVATE caocao_core)
 
   add_executable(action_value_display_test
     tests/action_value_display_test.cpp)

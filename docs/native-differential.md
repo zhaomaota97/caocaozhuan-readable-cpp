@@ -6134,3 +6134,23 @@ python tools/run_action_growth_row_differential.py `
 
 All twenty snapshots match with output SHA-256
 `d5dfbeb8f6f723bd2fe3de0fcdcf63fe667e2b70586ca14ae43003517c87c293`.
+
+The action-data loading trio `0x0041B606`, `0x0041B6CF` and `0x0041B72F`
+replaces the unit decoder, resource loader, condition-header parser and class
+prefix copier. Nine vectors compare every destination address, source offset,
+stream selector, low-word selector and variant in exact call order. Coverage
+includes loader failure at zero parse calls, complete `0x68` and `0x35` record
+loops, first/last fixed destination addresses, 0x20/0x19/0x1B source strides,
+negative and high-bit variants, and an unsupported driver operation with no
+boundary calls:
+
+```powershell
+python tools/run_action_data_loading_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_data_loading_probe.exe `
+  --output verification/action-data-loading.json
+```
+
+All nine snapshots match with output SHA-256
+`50efd2ecd444376cbd39615e546744cc411654df584c3a23669326aa74271746`.
