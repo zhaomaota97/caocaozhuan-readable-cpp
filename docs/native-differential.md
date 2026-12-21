@@ -4679,3 +4679,20 @@ python tools\run_state_stream_persistence_differential.py `
 
 All four snapshots match with output SHA-256
 `8ba7a1fca7e629b1646ebcef084bd663a948ab71294f855b3b889596b9310c64`.
+
+The map-selection clamp `0x0044FC4B` is verified with twenty native snapshots.
+Cases cover no selected record, selected records outside and inside the visible
+rectangle, left/right width correction, vertical walking, camera-coordinate
+wraparound, zero and all-ones width values, and small visible extents. The
+runner also locks the repeated camera reads and the native width-based vertical
+boundary read:
+
+```powershell
+python tools\run_map_selection_clamp_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\map_selection_clamp_probe.exe `
+  --output verification\map-selection-clamp.json
+```
+
+All twenty snapshots match with output SHA-256
+`c22405d0634d59204ab77d85cb69cfa22f789274bfd054e4e9b373470368ab03`.

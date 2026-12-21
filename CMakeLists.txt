@@ -38,6 +38,7 @@ add_library(caocao_core
   src/native/object_storage_initialization.cpp
   src/native/record_stream_codecs.cpp
   src/native/state_stream_persistence.cpp
+  src/native/map_selection_clamp.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
   src/native/image_context_wrappers.cpp
@@ -1732,6 +1733,18 @@ if(BUILD_TESTING)
   add_executable(state_stream_persistence_probe
     tests/support/state_stream_persistence_probe.cpp)
   target_link_libraries(state_stream_persistence_probe PRIVATE caocao_core)
+
+  add_executable(map_selection_clamp_test
+    tests/map_selection_clamp_test.cpp)
+  target_link_libraries(map_selection_clamp_test PRIVATE caocao_core)
+  target_compile_definitions(map_selection_clamp_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_selection_clamp
+    COMMAND map_selection_clamp_test)
+
+  add_executable(map_selection_clamp_probe
+    tests/support/map_selection_clamp_probe.cpp)
+  target_link_libraries(map_selection_clamp_probe PRIVATE caocao_core)
 
   add_executable(micro_wrappers_test
     tests/micro_wrappers_test.cpp)
