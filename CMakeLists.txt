@@ -123,6 +123,7 @@ add_library(caocao_core
   src/native/game_time.cpp
   src/native/image_memory.cpp
   src/native/import_thunks.cpp
+  src/native/campaign_transition_overlay.cpp
   src/native/input_queue.cpp
   src/native/lzss.cpp
   src/native/map_camera.cpp
@@ -1216,6 +1217,21 @@ if(BUILD_TESTING)
     tests/support/item_card_overlay_probe.cpp)
   target_link_libraries(item_card_overlay_probe PRIVATE caocao_core)
   target_include_directories(item_card_overlay_probe PRIVATE tests/support)
+
+  add_executable(campaign_transition_overlay_test
+    tests/campaign_transition_overlay_test.cpp)
+  target_link_libraries(campaign_transition_overlay_test PRIVATE caocao_core)
+  target_include_directories(campaign_transition_overlay_test PRIVATE tests)
+  target_compile_definitions(campaign_transition_overlay_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME campaign_transition_overlay
+    COMMAND campaign_transition_overlay_test)
+
+  add_executable(campaign_transition_overlay_probe
+    tests/support/campaign_transition_overlay_probe.cpp)
+  target_link_libraries(campaign_transition_overlay_probe PRIVATE caocao_core)
+  target_include_directories(campaign_transition_overlay_probe
+    PRIVATE tests/support)
 
   add_executable(map_picture_overlay_test
     tests/map_picture_overlay_test.cpp)

@@ -1,0 +1,279 @@
+#include <caocao/native/campaign_transition_overlay.hpp>
+
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/input_queue.hpp>
+#include <caocao/native/item_card_overlay.hpp>
+#include <caocao/native/map_camera.hpp>
+#include <caocao/native/micro_wrappers.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_splash.hpp>
+#include <caocao/native/startup_text_render.hpp>
+#include <caocao/native/timing_wait.hpp>
+#include <caocao/native/window_state.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+
+#include <array>
+#include <bit>
+#include <cstdint>
+
+namespace caocao::native {
+namespace {
+
+constexpr char kBattleTitle[] = {
+    '\xC8', '\xAB', '\xB3', '\xCC', '\xD7', '\xF7', '\xD5', '\xBD',
+    '\xBD', '\xE1', '\xCA', '\xF8', '\0'};
+constexpr char kFullCampaignTitle[] = {
+    '\xD7', '\xF7', '\xD5', '\xBD', '\xBD', '\xE1', '\xCA', '\xF8', '\0'};
+constexpr char kUnificationMessage[] = {
+    '\xB9', '\xA7', '\xBA', '\xD8', '\xC4', '\xFA', '\xCA', '\xB5',
+    '\xCF', '\xD6', '\xCD', '\xB3', '\xD2', '\xBB', '\xB4', '\xF3',
+    '\xD2', '\xB5', '\0'};
+constexpr char kRewardFormat[] = {
+    '\xB3', '\xEA', '\xBD', '\xF0', ' ', ' ', ' ', '%', '5', 'u', '\0'};
+
+constexpr std::uint32_t kTimingObject = 0x004B69B8U;
+
+void* native_pointer(std::uint32_t value) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
+}
+
+std::int32_t as_i32(std::uint32_t value) noexcept {
+  return std::bit_cast<std::int32_t>(value);
+}
+
+std::int32_t wrapping_add(std::int32_t value, std::uint32_t amount) noexcept {
+  return std::bit_cast<std::int32_t>(std::bit_cast<std::uint32_t>(value) + amount);
+}
+
+std::uint32_t __fastcall default_width(const void* object, void*) noexcept {
+  return field_u32_455e44(object);
+}
+
+std::uint32_t __fastcall default_height(const void* object, void*) noexcept {
+  return field_u32_455e6b(object);
+}
+
+void __fastcall default_initialize_checkerboard(
+    void* object, void*, std::uint32_t value) noexcept {
+  initialize_secondary_checkerboard_451cea(object, value);
+}
+
+std::int32_t __stdcall default_get_client_rectangle(
+    void* window, void* rectangle) noexcept {
+  return get_get_client_rectangle_entry()(window, rectangle);
+}
+
+void __cdecl default_render_offset_text(
+    std::int32_t left, std::int32_t top, std::int32_t right,
+    std::int32_t bottom, std::int32_t width, std::uint32_t offset,
+    std::uint32_t surface_mode, const char* text,
+    std::uint32_t text_flag) noexcept {
+  render_offset_text_41ecf8(
+      left, top, right, bottom, width, offset, surface_mode, text, text_flag);
+}
+
+void __cdecl default_configure_surface(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept {
+  configure_selected_secondary_surface_47d239(state, color, tail_color);
+}
+
+void __cdecl default_draw_text(
+    const std::int32_t* rectangle, std::int32_t half_width,
+    std::int32_t height, const char* text, std::uint32_t center_horizontal,
+    std::uint32_t top_left, std::uint32_t length) noexcept {
+  draw_splash_text_41e9b4(
+      rectangle, half_width, height, text, center_horizontal, top_left, length);
+}
+
+void __fastcall default_set_deadline(
+    void* object, void*, std::uint32_t amount) noexcept {
+  set_timing_deadline_403340(object, nullptr, amount);
+}
+
+std::int32_t __cdecl default_format_reward(
+    char* output, const char* format, std::uint32_t value) noexcept {
+  return ::wsprintfA(output, format, value);
+}
+
+void __fastcall default_forward_timing(
+    void* object, void*, std::uint32_t value) noexcept {
+  (void)forward_4745fe(object, nullptr, value);
+}
+
+void __fastcall default_replace_camera_marker(void* object, void*) noexcept {
+  set_byte_ff_451dab(object);
+}
+
+CampaignTransitionDependencies dependencies = {
+    &default_width,
+    &default_height,
+    &default_initialize_checkerboard,
+    &pump_window_message_47eac4,
+    &refresh_map_subregion_453b48,
+    &default_forward_timing,
+    &default_get_client_rectangle,
+    &retain_render_frame_41e5db,
+    &default_render_offset_text,
+    &default_configure_surface,
+    &default_draw_text,
+    &release_render_frame_41e5f6,
+    &default_set_deadline,
+    &wait_for_timing_42c4e0,
+    &default_format_reward,
+    &default_replace_camera_marker,
+    &refresh_map_region_453b13,
+    &render_item_card_overlay_44b046,
+    &run_cursor_hold_iterations_42c646,
+};
+
+}  // namespace
+
+CampaignTransitionDependencies&
+campaign_transition_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_campaign_transition_dependencies() noexcept {
+  dependencies = {
+      &default_width,
+      &default_height,
+      &default_initialize_checkerboard,
+      &pump_window_message_47eac4,
+      &refresh_map_subregion_453b48,
+      &default_forward_timing,
+      &default_get_client_rectangle,
+      &retain_render_frame_41e5db,
+      &default_render_offset_text,
+      &default_configure_surface,
+      &default_draw_text,
+      &release_render_frame_41e5f6,
+      &default_set_deadline,
+      &wait_for_timing_42c4e0,
+      &default_format_reward,
+      &default_replace_camera_marker,
+      &refresh_map_region_453b13,
+      &render_item_card_overlay_44b046,
+      &run_cursor_hold_iterations_42c646,
+  };
+}
+
+void __fastcall render_campaign_transition_44b5a8(
+    void* receiver, void*, std::uint32_t reward, const std::uint8_t* slots,
+    std::int32_t alternate_path) noexcept {
+  auto& hooks = dependencies;
+  auto* const camera = window_layout_object_4b4250();
+  const auto columns = static_cast<std::uint8_t>(
+      as_i32(hooks.width_455e44(camera, nullptr)) / 0x30);
+  const auto rows = static_cast<std::uint8_t>(
+      as_i32(hooks.height_455e6b(camera, nullptr)) / 0x30);
+  const auto* const title = alternate_path == 0
+      ? kFullCampaignTitle : kBattleTitle;
+
+  hooks.initialize_checkerboard_451cea(camera, nullptr, 0x1FU);
+
+  for (std::uint8_t index = 0U; index < columns / 2U; ++index) {
+    hooks.pump_messages_47eac4();
+    hooks.refresh_map_region_453b48(camera, nullptr, index, 0U, 1U, rows);
+    hooks.pump_messages_47eac4();
+    hooks.refresh_map_region_453b48(
+        camera, nullptr,
+        static_cast<std::uint8_t>(columns - static_cast<std::uint8_t>(index + 1U)),
+        0U, 1U, rows);
+  }
+  if ((columns & 1U) != 0U) {
+    hooks.pump_messages_47eac4();
+    hooks.refresh_map_region_453b48(
+        camera, nullptr, static_cast<std::uint8_t>(columns / 2U), 0U, 1U,
+        rows);
+  }
+
+  (void)hooks.forward_4745fe(
+      native_pointer(kTimingObject), nullptr, 9U);
+
+  const auto border_width = static_cast<std::uint32_t>(columns) * 0x30U;
+  const auto width = border_width >= 0x2D0U ? 0x40 : 0x30;
+  ItemCardRectangle rectangle;
+  (void)hooks.get_client_rectangle(
+      reinterpret_cast<void*>(game_window_handle_4b6a68()), &rectangle);
+
+  hooks.retain_frame_41e5db();
+  hooks.render_offset_text_41ecf8(
+      rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
+      width, 2U, 0x18U, title, 1U);
+  hooks.render_offset_text_41ecf8(
+      rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
+      width, 1U, 0x15U, title, 1U);
+  hooks.configure_surface_47d239(4U, 0x12U, 0U);
+  hooks.draw_text_41e9b4(
+      reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
+      width, title, 1U, 0U, 0U);
+  hooks.release_frame_41e5f6();
+
+  hooks.set_deadline_403340(
+      timing_deadline_object_4b1b18(), nullptr,
+      alternate_path == 0 ? 0x14U : 0x0AU);
+  hooks.wait_for_deadline_42c4e0();
+
+  rectangle.top = wrapping_add(
+      rectangle.top, static_cast<std::uint32_t>(width) * 4U);
+
+  if (alternate_path != 0) {
+    hooks.retain_frame_41e5db();
+    hooks.render_offset_text_41ecf8(
+        rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
+        width, 2U, 0xADU, kUnificationMessage, 1U);
+    hooks.render_offset_text_41ecf8(
+        rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
+        width, 1U, 0x25U, kUnificationMessage, 1U);
+    hooks.configure_surface_47d239(4U, 0x43U, 0U);
+    hooks.draw_text_41e9b4(
+        reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
+        width, kUnificationMessage, 1U, 0U, 0U);
+    hooks.release_frame_41e5f6();
+    hooks.set_deadline_403340(
+        timing_deadline_object_4b1b18(), nullptr, 0x14U);
+    hooks.wait_for_deadline_42c4e0();
+    hooks.delay_42c646(0x1EU);
+  } else {
+    std::array<char, 16> reward_text{};
+    (void)hooks.format_reward(
+        reward_text.data(), kRewardFormat, reward);
+    hooks.retain_frame_41e5db();
+    hooks.render_offset_text_41ecf8(
+        rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
+        width, 2U, 0xADU, reward_text.data(), 1U);
+    hooks.render_offset_text_41ecf8(
+        rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
+        width, 1U, 0x25U, reward_text.data(), 1U);
+    hooks.configure_surface_47d239(4U, 0x43U, 0U);
+    hooks.draw_text_41e9b4(
+        reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
+        width, reward_text.data(), 1U, 0U, 0U);
+    hooks.release_frame_41e5f6();
+    hooks.set_deadline_403340(
+        timing_deadline_object_4b1b18(), nullptr, 0x14U);
+    hooks.wait_for_deadline_42c4e0();
+    hooks.delay_42c646(0x1EU);
+    hooks.render_item_card_44b046(
+        receiver, nullptr, &rectangle, width, slots);
+  }
+
+  hooks.restore_camera_451dab(camera, nullptr);
+  for (std::uint8_t row = rows; row != 0U; --row) {
+    hooks.pump_messages_47eac4();
+    hooks.refresh_map_region_453b48(
+        camera, nullptr, 0U, static_cast<std::uint8_t>(row - 1U), columns,
+        1U);
+  }
+  hooks.refresh_map_453b13(camera, nullptr);
+}
+
+}  // namespace caocao::native

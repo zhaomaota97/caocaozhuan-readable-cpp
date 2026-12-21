@@ -38,6 +38,23 @@ python tools/run_item_card_overlay_differential.py `
   --output verification\item-card-overlay.json
 ```
 
+The campaign-transition suite invokes `0x0044B5A8` through its discarded-ECX,
+three-stack argument boundary. It replaces all nineteen internal call edges and
+the `GetClientRect`/`wsprintfA` imports, then compares checkerboard setup,
+inward left/right column order, the odd center refresh, timing-style forwarding,
+both GBK title branches, `wsprintfA` format/value argument, reward text, item
+card rectangle/receiver/slots, bottom-up row reveal, final map refresh and
+camera/task state. Its eighteen vectors cover zero/negative dimensions, even and
+odd column counts, both border thresholds, multiple reward values, negative
+client coordinates and wrapped rectangle arithmetic:
+
+```powershell
+python tools/run_campaign_transition_overlay_differential.py `
+  --exe path\to\Ekd5.exe `
+  --cxx-probe build-win32\Release\campaign_transition_overlay_probe.exe `
+  --output verification\campaign-transition-overlay.json
+```
+
 The record-accessor suite uses the same native oracle mechanism but captures a
 complete `0x3D10` byte record. It compares each returned scalar (at its declared
 width), pointer-return offsets relative to the record, and a CRC-32 of the
