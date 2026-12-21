@@ -44,7 +44,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
 namespace detail {
 
 inline const Vector* current = nullptr;
-inline std::array<std::uint8_t, 0x1000> source{};
+inline std::array<std::uint8_t, 0x8000> source{};
 inline std::string trace;
 
 inline std::string hex8(std::uint32_t value) {
@@ -66,7 +66,7 @@ inline std::uint8_t* decode(
       reinterpret_cast<std::uintptr_t>(record))) + ":" + hex8(selector) +
       ":" + hex8(source_offset(source_pointer)) + ":" +
       hex8(static_cast<std::uint32_t>(variant)));
-  return const_cast<std::uint8_t*>(source_pointer);
+  return const_cast<std::uint8_t*>(source_pointer + 0x20U);
 }
 
 inline const void* load_resource(
@@ -93,8 +93,41 @@ inline const std::uint8_t* copy_prefix(
   return source_pointer + 0x1BU;
 }
 
+inline std::uint8_t* copy_blocks(
+    void* record, const std::uint8_t* source_pointer) noexcept {
+  event("blocks=" + hex8(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(record))) + ":" +
+      hex8(source_offset(source_pointer)));
+  return const_cast<std::uint8_t*>(source_pointer + 0x3CU);
+}
+
+inline std::uint8_t* decode_header(
+    void* record, const std::uint8_t* source_pointer) noexcept {
+  event("header=" + hex8(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(record))) + ":" +
+      hex8(source_offset(source_pointer)));
+  return const_cast<std::uint8_t*>(source_pointer + 0x24U);
+}
+
+inline std::uint8_t* decode_body(
+    void* record, const std::uint8_t* source_pointer) noexcept {
+  event("body=" + hex8(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(record))) + ":" +
+      hex8(source_offset(source_pointer)));
+  return const_cast<std::uint8_t*>(source_pointer + 0x46U);
+}
+
+inline std::uint32_t __fastcall initialize_resource(
+    void* receiver, void* unused_edx) noexcept {
+  (void)unused_edx;
+  event("init=" + hex8(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver))));
+  return 1U;
+}
+
 inline caocao::native::ActionDataLoadingDependencies dependencies() {
-  return {&decode, &load_resource, &parse_header, &copy_prefix};
+  return {&decode, &load_resource, &parse_header, &copy_prefix,
+          &copy_blocks, &decode_header, &decode_body, &initialize_resource};
 }
 
 }  // namespace detail
@@ -115,6 +148,21 @@ inline std::string run(const Vector& vector) {
       break;
     case 0x0041B72FU:
       caocao::native::load_class_records_41b72f_with_dependencies(hooks);
+      break;
+    case 0x0041B666U:
+      caocao::native::load_unit_records_41b666_with_dependencies(hooks);
+      break;
+    case 0x0041B78FU:
+      caocao::native::load_block_records_41b78f_with_dependencies(hooks);
+      break;
+    case 0x0041B7EFU:
+      caocao::native::load_header_records_41b7ef_with_dependencies(hooks);
+      break;
+    case 0x0041B84FU:
+      caocao::native::load_body_records_41b84f_with_dependencies(hooks);
+      break;
+    case 0x0041B639U:
+      caocao::native::load_action_tables_41b639_with_dependencies(hooks);
       break;
     default:
       break;

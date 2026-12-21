@@ -137,7 +137,11 @@ def main():
             "cxxProbeSha256": hashlib.sha256(probe.read_bytes()).hexdigest(),
             "vectorCount": len(vectors),
             "outputSha256": output_digest,
-            "functions": ["0x0041B606", "0x0041B6CF", "0x0041B72F"],
+            "functions": [
+                "0x0041B606", "0x0041B6CF", "0x0041B72F",
+                "0x0041B666", "0x0041B78F", "0x0041B7EF",
+                "0x0041B84F", "0x0041B639",
+            ],
         }, indent=2) + chr(10), encoding="utf-8")
     print(f"PASS: {len(vectors)} action data loading snapshots match")
     print(f"output sha256: {output_digest}")

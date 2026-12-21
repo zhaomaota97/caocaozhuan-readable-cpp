@@ -6135,14 +6135,15 @@ python tools/run_action_growth_row_differential.py `
 All twenty snapshots match with output SHA-256
 `d5dfbeb8f6f723bd2fe3de0fcdcf63fe667e2b70586ca14ae43003517c87c293`.
 
-The action-data loading trio `0x0041B606`, `0x0041B6CF` and `0x0041B72F`
-replaces the unit decoder, resource loader, condition-header parser and class
-prefix copier. Nine vectors compare every destination address, source offset,
-stream selector, low-word selector and variant in exact call order. Coverage
-includes loader failure at zero parse calls, complete `0x68` and `0x35` record
-loops, first/last fixed destination addresses, 0x20/0x19/0x1B source strides,
-negative and high-bit variants, and an unsupported driver operation with no
-boundary calls:
+The action-data loading chain now covers all eight entries `0x0041B606`,
+`0x0041B6CF`, `0x0041B72F`, `0x0041B666`, `0x0041B78F`, `0x0041B7EF`,
+`0x0041B84F` and the `0x0041B639` orchestration. Nineteen vectors compare
+every destination address, source offset, stream selector, low-word selector,
+variant and decoder stride in exact call order. Coverage includes failure
+short-circuits for every stream, complete `0x200`, `0x68`, `0x35`, `0x1B`,
+`0x3A` and `0x44` record loops, first/final fixed destinations, the seven-step
+orchestration including fixed resource initialization at `0x00492E20`,
+negative and high-bit variants, and an unsupported driver operation:
 
 ```powershell
 python tools/run_action_data_loading_differential.py `
@@ -6152,5 +6153,5 @@ python tools/run_action_data_loading_differential.py `
   --output verification/action-data-loading.json
 ```
 
-All nine snapshots match with output SHA-256
-`50efd2ecd444376cbd39615e546744cc411654df584c3a23669326aa74271746`.
+All nineteen snapshots match with output SHA-256
+`89827cf3ad4373b6a68b6feb41df6bab8377d0d4db09eab227727bf70b80f330`.

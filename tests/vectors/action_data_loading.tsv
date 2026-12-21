@@ -7,4 +7,14 @@ action-row-zero	0041B606	01	00	00
 action-row-one	0041B606	01	01	01
 action-row-two	0041B606	01	02	FFFFFFFF
 action-row-wide	0041B606	01	10	000000FF
+unit-table-load-failure	0041B666	00	00	00
+unit-table-load-success	0041B666	01	00	00
+block-table-load-failure	0041B78F	00	00	00
+block-table-load-success	0041B78F	01	00	00
+header-table-load-failure	0041B7EF	00	00	00
+header-table-load-success	0041B7EF	01	00	00
+body-table-load-failure	0041B84F	00	00	00
+body-table-load-success	0041B84F	01	00	00
+action-tables-all-load-failures	0041B639	00	00	00
+action-tables-load-success	0041B639	01	00	00
 unknown-operation	00000000	00	00	00

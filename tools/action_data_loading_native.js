@@ -71,7 +71,7 @@ muteNativeAudioImports();
 const decode = new NativeCallback((record, selector, source, variant) => {
   event("decode=" + hex8(record) + ":" + hex8(selector & 0xffff) + ":" +
         hex8(sourceOffset(source)) + ":" + hex8(variant));
-  return source;
+  return source.add(0x20);
 }, "pointer", ["pointer", "uint16", "pointer", "int"], "mscdecl");
 const loadResource = new NativeCallback((resourceName, mode, _holder) => {
   event("load=" + hex8(mode) + ":" + hex8(resourceName));
@@ -86,7 +86,24 @@ const copyPrefix = new NativeCallback((record, source) => {
   event("copy=" + hex8(record) + ":" + hex8(sourceOffset(source)));
   return source.add(0x1b);
 }, "pointer", ["pointer", "pointer"], "mscdecl");
-keepAlive.push(decode, loadResource, parseHeader, copyPrefix);
+const copyBlocks = new NativeCallback((record, source) => {
+  event("blocks=" + hex8(record) + ":" + hex8(sourceOffset(source)));
+  return source.add(0x3c);
+}, "pointer", ["pointer", "pointer"], "mscdecl");
+const decodeHeader = new NativeCallback((record, source) => {
+  event("header=" + hex8(record) + ":" + hex8(sourceOffset(source)));
+  return source.add(0x24);
+}, "pointer", ["pointer", "pointer"], "mscdecl");
+const decodeBody = new NativeCallback((record, source) => {
+  event("body=" + hex8(record) + ":" + hex8(sourceOffset(source)));
+  return source.add(0x46);
+}, "pointer", ["pointer", "pointer"], "mscdecl");
+const initializeResource = new NativeCallback(receiver => {
+  event("init=" + hex8(receiver));
+  return 1;
+}, "uint", ["pointer"], "mscdecl");
+keepAlive.push(decode, loadResource, parseHeader, copyPrefix, copyBlocks,
+               decodeHeader, decodeBody, initializeResource);
 
 Interceptor.replace(
     address(0x408be3), makeThiscallCallbackWrapper(decode, 3, 3));
@@ -95,6 +112,14 @@ Interceptor.replace(
     address(0x40c537), makeThiscallCallbackWrapper(parseHeader, 1, 1));
 Interceptor.replace(
     address(0x4093ef), makeThiscallCallbackWrapper(copyPrefix, 1, 1));
+Interceptor.replace(
+    address(0x40948a), makeThiscallCallbackWrapper(copyBlocks, 1, 1));
+Interceptor.replace(
+    address(0x40dcce), makeThiscallCallbackWrapper(decodeHeader, 1, 1));
+Interceptor.replace(
+    address(0x40ddaf), makeThiscallCallbackWrapper(decodeBody, 1, 1));
+Interceptor.replace(
+    address(0x40b088), makeThiscallCallbackWrapper(initializeResource, 0, 0));
 Interceptor.flush();
 
 const loadAction = new NativeFunction(
@@ -103,13 +128,24 @@ const loadConditions = new NativeFunction(
     address(0x41b6cf), "void", [], "mscdecl");
 const loadClasses = new NativeFunction(
     address(0x41b72f), "void", [], "mscdecl");
-keepAlive.push(loadAction, loadConditions, loadClasses);
+const loadUnits = new NativeFunction(
+    address(0x41b666), "void", [], "mscdecl");
+const loadBlocks = new NativeFunction(
+    address(0x41b78f), "void", [], "mscdecl");
+const loadHeaders = new NativeFunction(
+    address(0x41b7ef), "void", [], "mscdecl");
+const loadBodies = new NativeFunction(
+    address(0x41b84f), "void", [], "mscdecl");
+const loadTables = new NativeFunction(
+    address(0x41b639), "void", [], "mscdecl");
+keepAlive.push(loadAction, loadConditions, loadClasses, loadUnits, loadBlocks,
+               loadHeaders, loadBodies, loadTables);
 
 function snapshot(vector) {
   current = vector;
   events = "";
-  sourceBuffer = Memory.alloc(0x1000);
-  sourceBuffer.writeByteArray(Array(0x1000).fill(0x5a));
+  sourceBuffer = Memory.alloc(0x8000);
+  sourceBuffer.writeByteArray(Array(0x8000).fill(0x5a));
   address(0x496f60).writePointer(ptr(0));
   if (vector.operation === 0x41b606) {
     loadAction(sourceBuffer, vector.index | 0, vector.variant | 0);
@@ -117,6 +153,16 @@ function snapshot(vector) {
     loadConditions();
   } else if (vector.operation === 0x41b72f) {
     loadClasses();
+  } else if (vector.operation === 0x41b666) {
+    loadUnits();
+  } else if (vector.operation === 0x41b78f) {
+    loadBlocks();
+  } else if (vector.operation === 0x41b7ef) {
+    loadHeaders();
+  } else if (vector.operation === 0x41b84f) {
+    loadBodies();
+  } else if (vector.operation === 0x41b639) {
+    loadTables();
   }
   return "name=" + vector.name + " result=void events=" + events;
 }
