@@ -101,6 +101,7 @@ alignas(4) std::array<std::uint8_t, 0x30> global_state_4b0770_bytes{
     0, 0, 0x72, 0x07, 0};
 std::uint8_t global_4ae4b8 = 0x5aU;
 std::uint8_t global_4aab90 = 0x5aU;
+std::uint8_t global_4aab94 = 0U;
 std::uint8_t global_4aeb48 = 0x5aU;
 std::uint8_t global_4aab78 = 0x5aU;
 std::uint8_t global_4af4b8 = 0x5aU;
@@ -870,6 +871,14 @@ void set_selected_status_object_count_498074(std::uint16_t count) noexcept {
 
 void set_status_action_mask_498070(std::uint32_t mask) noexcept {
   global_498070 = mask;
+}
+
+std::uint8_t scene_status_mode_4aab94() noexcept {
+  return global_4aab94;
+}
+
+void set_scene_status_mode_4aab94(std::uint8_t value) noexcept {
+  global_4aab94 = value;
 }
 
 void clear_global_4abf9c_43327a() noexcept { global_4abf9c = 0; }
@@ -3835,7 +3844,7 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           fixed_sound_state_4b69b0[0], fixed_sound_state_4b69b0[1],
           read_global_4b0770(),
           read_global_word_4b0772(),
-          global_4ae4b8, global_4aab90, global_4aeb48, global_4aab78,
+          global_4ae4b8, global_4aab90, global_4aab94, global_4aeb48, global_4aab78,
           global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
           global_4af488, global_4a1120, global_498070, global_4b422c,
           global_4b422d, global_4ac63c, global_4bcc3c,

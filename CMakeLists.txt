@@ -163,6 +163,7 @@ add_library(caocao_core
   src/native/session_initialization.cpp
   src/native/status_records.cpp
   src/native/status_render.cpp
+  src/native/status_world_transition.cpp
   src/native/status_window_setup.cpp
   src/native/startup_heap.cpp
   src/native/text_scanning.cpp
@@ -2510,6 +2511,10 @@ if(BUILD_TESTING)
   add_executable(runtime_world_reset_probe
     tests/support/runtime_world_reset_probe.cpp)
   target_link_libraries(runtime_world_reset_probe PRIVATE caocao_core)
+
+  add_executable(status_world_transition_probe
+    tests/support/status_world_transition_probe.cpp)
+  target_link_libraries(status_world_transition_probe PRIVATE caocao_core)
 
   add_executable(status_map_frames_probe
     tests/support/status_map_frames_probe.cpp)

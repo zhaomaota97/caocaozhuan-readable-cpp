@@ -28,6 +28,7 @@ struct GlobalStateSnapshot {
   std::uint16_t value_4b0772;
   std::uint8_t value_4ae4b8;
   std::uint8_t value_4aab90;
+  std::uint8_t value_4aab94;
   std::uint8_t value_4aeb48;
   std::uint8_t value_4aab78;
   std::uint8_t value_4af4b8;
@@ -321,6 +322,8 @@ void clear_initialization_globals_4297a8() noexcept;
 std::uint16_t selected_status_object_count_498074() noexcept;
 void set_selected_status_object_count_498074(std::uint16_t count) noexcept;
 void set_status_action_mask_498070(std::uint32_t mask) noexcept;
+std::uint8_t scene_status_mode_4aab94() noexcept;
+void set_scene_status_mode_4aab94(std::uint8_t value) noexcept;
 void clear_global_4abf9c_43327a() noexcept;
 void clear_global_492e20() noexcept;
 void clear_global_492e08() noexcept;

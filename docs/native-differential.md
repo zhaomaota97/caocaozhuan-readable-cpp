@@ -4349,3 +4349,24 @@ verified native dependencies. It compares the loaded cursor handle, both set
 cursor arguments, all callback ordering, and final values of `0x00498070`,
 `0x0049CEE4` and `0x0049CEE0`. All six snapshots match with output SHA-256
 `1564058786267f7c83b951c412ca6584057d1a78ab9ef6c26d7efa7cc8710f82`.
+
+The status-world transition `0x0042A054` executes through its shipped address
+with nine vectors. The runner replaces the scene-byte reader, container lookup,
+record lookup, unit-status unpack, every field reader and the marker clearer,
+the identifier classifier, record creation and the final map/palette/text/window
+callbacks. It compares the complete ordered callback trace, low-16-bit
+identifier semantics, the full sentinel, all 128 records, the full source
+container, both text buffers and the final scene-mode byte. Cases include
+inactive mode, no matches, all matches, alternating matches, first/middle/last
+matches, valid and invalid high nibbles, and all-zero/all-`0xFF` seeds:
+
+```powershell
+python tools\run_status_world_transition_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\status_world_transition_probe.exe `
+  --output verification\status-world-transition.json
+```
+
+All nine snapshots match with output SHA-256
+`7eb9eeb829065a584ac2f3fcfdd25b75c77297162ffbc889f863e86f88602cb1`.

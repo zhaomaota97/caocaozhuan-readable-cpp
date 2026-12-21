@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,135
+One thousand nine hundred and one of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,134
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -88,6 +88,11 @@ The runtime world reset `0x00429FF6` is differential-verified with six vectors.
 It preserves cursor resource `0x7F02`, the saved-cursor restoration, the
 ordered reset/triangle/map/globals/transition chain, and the exact global
 values `0x00498070 = 0`, `0x0049CEE4 = 0xFFFF` and `0x0049CEE0 = 0x00FF`.
+
+The status-world transition `0x0042A054` is differential-verified with nine
+vectors. It preserves the sentinel clear, all 128 unit-status unpack operations,
+the native high-nibble and marker filters, ordered rebuilt-record callbacks,
+scene-mode clearing, palette/map restoration and the inactive-mode reset path.
 
 The map reachable-area renderer `0x0044A436` is differential-verified with nine
 native snapshots. It scans all `0x73` unit records, applies the original

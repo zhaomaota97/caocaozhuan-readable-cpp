@@ -244,6 +244,10 @@ void set_status_mode_49cee0(std::uint16_t value) noexcept {
   status_mode_49cee0 = value;
 }
 
+std::uint8_t* status_sentinel_object_49efa8() noexcept {
+  return objects_49cf68.data() + kObjectCount * kObjectStride;
+}
+
 void reduce_status_word_table_427f8e() noexcept {
   for (auto& value : status_words_49f1c0) {
     value = static_cast<std::uint16_t>((value & 2U) >> 1U);

@@ -2537,9 +2537,30 @@ all four normalized pointers. The grid-table suite now has twelve matching
 snapshots with output SHA-256
 `a09fc529da892f07502865396c1958b0b84acf48e0b4a09ed8d7f269a5b17907`.
 
+## `finish_status_world_transition_42a054`
+
+Native address: `0x0042A054`
+
+The transition clears the sentinel word at `0x0049EFA8`. In scene mode one it
+reads both packed scene coordinates, resolves the `0x004AF490` container at
+byte extent `0x2DC`, and unpacks all 128 `0x24`-byte source entries into the
+fixed `0x40`-byte status records. A second pass clears each record marker and
+rebuilds records whose marker contains `0x8000` and whose identifier high
+nibble is `0x1000`, preserving the native field-read and create-call order.
+It then switches to battle status, clears `0x004AAB94`, restores the map,
+palette, action/notice text and status windows. Inactive mode executes only the
+ordered mode-zero switch and map render.
+
+Nine native vectors cover inactive mode, no matches, all matches, alternating
+matches, first/middle/last matches, valid and invalid high nibbles, and all-zero
+or all-`0xFF` seeds. They compare the complete ordered call trace, sentinel,
+records, container, text buffers and final mode. Output SHA-256 is
+`7eb9eeb829065a584ac2f3fcfdd25b75c77297162ffbc889f863e86f88602cb1`.
+
 | `0x00419EED` | Drain one inclusive parent-window message range through `PeekMessageA(PM_REMOVE)` while the native import keeps returning nonzero | `drain_status_window_messages_419eed` | `differential-verified` |
 | `0x00419EC4` | Drain message classes `0x200..0x209`, then `0x100..0x108`, preserving the native two-pass order | `drain_status_window_message_classes_419ec4` | `differential-verified` |
 | `0x00419F22` | Place the indexed 50-by-50 status window around the supplied anchor with the native per-index x offset and ignore selectors above three | `move_status_window_419f22` | `differential-verified` |
 | `0x00419D22` | Initialize all four status-window handles and bits, create missing dialogs with their fixed procedures, drain messages, place/show/redraw every child, optionally wait, rebuild the action table and clear the low status byte | `initialize_status_windows_419d22` | `differential-verified` |
 
 | `0x00429FF6` | Load cursor resource `0x7F02`, save the previous cursor, clear globals `0x00498070`, `0x0049CEE4` and `0x0049CEE0` to `0`, `0xFFFF` and `0x00FF`, execute the five native reset stages and restore the cursor | `reset_runtime_world_429ff6` | `differential-verified` |
+| `0x0042A054` | Clear the status sentinel, unpack 128 fixed records, rebuild active high-nibble records, clear scene mode and restore battle/map windows, or run the inactive mode switch/render path | `finish_status_world_transition_42a054` | `differential-verified` |

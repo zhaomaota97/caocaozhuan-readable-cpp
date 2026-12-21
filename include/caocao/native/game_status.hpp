@@ -40,6 +40,7 @@ std::uint32_t* status_record_coordinates_49ced8() noexcept;
 void set_selected_status_record_word_49cee4(
     std::uint16_t value) noexcept;
 void set_status_mode_49cee0(std::uint16_t value) noexcept;
+std::uint8_t* status_sentinel_object_49efa8() noexcept;
 void reduce_status_word_table_427f8e() noexcept;
 void set_game_status_state_byte(
     std::uint16_t slot, std::uint8_t value) noexcept;
