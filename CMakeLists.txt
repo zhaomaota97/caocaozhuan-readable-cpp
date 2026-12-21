@@ -23,6 +23,7 @@ add_library(caocao_core
   src/native/action_commit_sequence.cpp
   src/native/action_form_animation.cpp
   src/native/action_restore_sequence.cpp
+  src/native/dialog_display.cpp
   src/native/map_camera_alignment.cpp
   src/native/map_camera_origin_motion.cpp
   src/native/action_panel_update_sequence.cpp
@@ -2149,6 +2150,16 @@ if(BUILD_TESTING)
   add_executable(action_unit_restore_probe
     tests/support/action_unit_restore_probe.cpp)
   target_link_libraries(action_unit_restore_probe PRIVATE caocao_core)
+
+  add_executable(dialog_display_test tests/dialog_display_test.cpp)
+  target_link_libraries(dialog_display_test PRIVATE caocao_core)
+  target_compile_definitions(dialog_display_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME dialog_display COMMAND dialog_display_test)
+
+  add_executable(dialog_display_probe
+    tests/support/dialog_display_probe.cpp)
+  target_link_libraries(dialog_display_probe PRIVATE caocao_core)
 
   add_executable(map_camera_alignment_test
     tests/map_camera_alignment_test.cpp)

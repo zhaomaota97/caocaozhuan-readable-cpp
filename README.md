@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand sixty-two of 2,968 behaviour-bearing native functions have passed
+Two thousand sixty-four of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 906 untranslated functions; no function is marked draft or blocked. The
+is 904 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -76,6 +76,15 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The dialog-display pair `0x0042CB6D` and `0x0042D5F1` is differential-verified
+with seventeen native snapshots. It preserves both dialog text formats, distinct
+camera read order and repeated viewport reads, map-positioned four-way arrows,
+the unit identity table, repeated status-coordinate lookups, narrator versus
+portrait geometry, portrait backing-store restoration, three-line unit and
+four-line narrator pagination, and the complete ordered paint, delay and hover
+sequence. Output SHA-256 is
+`96ad64a9f6ae506835b95e48b1d7ed31ed3661939b087b88ba5a9fe8cea0a371`.
 
 The action commit sequence `0x00441744` is differential-verified with twelve
 native snapshots. It preserves the distinct selected-action sound/alignment path
