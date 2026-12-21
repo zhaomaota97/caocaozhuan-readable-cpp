@@ -5988,3 +5988,26 @@ python tools/run_campaign_transition_fourth_page_differential.py `
 
 All six snapshots match with output SHA-256
 `497ea3d6427e6d114a6717e9b05e20661fa5cb954e1dcfb710a1cfaa50f55eb8`.
+
+The transition initializer `0x00434F84` executes at its shipped address with
+six native snapshots. The runner replaces the three fixed identity lookups,
+record-coordinate probe/copy, low-byte resource probe and scan-record byte
+edges. It compares all lookup and resource arguments, the complete resulting
+unit pointers and coordinate, the resource-success count and the final
+follow-up flag. Test rows cover lookup results zero, `0xFE`, `0xFF` and a
+high-bit pointer address, a scan hit at the first and last records, a nonzero
+scan probe that permits scanning to continue, and two hits where the second
+zero probe terminates the scan. The native caller passes register garbage in
+the high bytes of the resource-probe argument, so the worker compares the
+instruction-level low-byte contract rather than undefined upper bits:
+
+```powershell
+python tools/run_campaign_transition_initialization_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/campaign_transition_initialization_probe.exe `
+  --output verification/campaign-transition-initialization.json
+```
+
+All six snapshots match with output SHA-256
+`c20708a9f0071e4ab6e04956d28d1a160a684f0917db7d251002fcc5195c6086`.

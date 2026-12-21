@@ -1,0 +1,7 @@
+case	lookup_record	lookup_action	lookup_primary	pair	resource0	resource1	resource2	hit1	scan1	hit2	scan2
+origin	02	03	04	3412	01	00	01	ff	00	ff	00
+all-resources	00	72	ff	abcd	ff	80	01	ff	00	ff	00
+hit-first	01	02	03	0102	00	00	00	00	00	ff	00
+hit-last	05	06	07	ff00	00	00	00	67	00	ff	00
+hit-continue	08	09	0a	0201	01	01	01	05	01	ff	00
+two-hits	fe	ff	00	1234	00	01	00	05	01	0a	00

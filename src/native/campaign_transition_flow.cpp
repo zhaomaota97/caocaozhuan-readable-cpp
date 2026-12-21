@@ -1,6 +1,7 @@
 #include <caocao/native/campaign_transition_flow.hpp>
 
 #include <caocao/native/action_restore_sequence.hpp>
+#include <caocao/native/campaign_transition_initialization.hpp>
 #include <caocao/native/campaign_transition_messages.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 
@@ -21,7 +22,9 @@ void __cdecl raw_noarg() noexcept {
   reinterpret_cast<Entry>(Address)();
 }
 
-void __cdecl default_initialize() noexcept { raw_noarg<0x00434F84U>(); }
+void __cdecl default_initialize() noexcept {
+  initialize_campaign_transition_434f84();
+}
 void __cdecl default_first_page() noexcept { raw_noarg<0x0043353CU>(); }
 void __cdecl default_second_page() noexcept { raw_noarg<0x004337F4U>(); }
 void __cdecl default_third_page() noexcept { raw_noarg<0x00433BC8U>(); }
