@@ -1,5 +1,8 @@
 #include <caocao/native/native_object.hpp>
+#include <caocao/native/draw_state_wrappers.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -31,6 +34,7 @@ constexpr std::uint32_t kLayout475770Vtable = 0x004874e8U;
 constexpr std::uint32_t kLayout475810Vtable = 0x00487580U;
 constexpr std::uint32_t kTextLayout43e410Vtable = 0x00486738U;
 constexpr std::uint32_t kTextComposite43e340Vtable = 0x00486710U;
+constexpr std::uint32_t kTextComposite5f6b0Vtable = 0x004867c8U;
 constexpr std::uint32_t kTextLayout473030Vtable = 0x004872e8U;
 
 std::uint32_t object_count_4b68c8 = 0;
@@ -248,6 +252,19 @@ void* initialize_text_composite_43e340(void* object) noexcept {
       static_cast<std::uint8_t*>(object) + 0x24);
   store_u32(object, 0x00, kTextComposite43e340Vtable);
   return object;
+}
+
+void* initialize_text_composite_5f6b0(void* object) noexcept {
+  (void)pointer_self_45f710(static_cast<std::uint8_t*>(object) + 0x09U);
+  initialize_text_composite_40e3e0(object);
+  store_u32(object, 0x00, kTextComposite5f6b0Vtable);
+  return object;
+}
+
+void __fastcall destroy_text_composite_5f720(void* object) noexcept {
+  store_u32(object, 0x00, kTextComposite5f6b0Vtable);
+  (void)cleanup_subobject_40e460(object, nullptr);
+  empty_thiscall_42b510(object);
 }
 
 void* initialize_text_layout_object_473030(void* object) noexcept {

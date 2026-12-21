@@ -3301,7 +3301,8 @@ The suite passes all fifteen snapshots with output SHA-256
 The composite object suite covers `0x00472960`, `0x00472A50`, `0x00472AB0`,
 `0x00472CB0`, `0x00472F50`, `0x00472B80`, `0x00472DE0`, `0x004726A0`,
 `0x00472600`, `0x004726D0`, `0x00472750`, `0x00473110`, `0x004728C0` and
-`0x004729C0`, plus `0x0043E3A0`, with thirty snapshots. It compares the complete `0x2400`-byte
+`0x004729C0`, plus `0x0043E3A0`, `0x0045F6B0` and `0x0045F720`, with
+thirty-four snapshots. It compares the complete `0x2400`-byte
 receiver, native object-count
 delta, return identity, ordered subobject offsets and the conditional heap-free
 call. The fourth vector field supplies the flags argument, and the native free
@@ -3322,8 +3323,8 @@ python tools\run_composite_constructors_differential.py `
   --output verification\composite-constructors.json
 ```
 
-The suite passes all thirty snapshots with output SHA-256
-`b1038577ebeefaf6cf6248afffd5476e20a0152822c6a04bf051e554a725216a`.
+The suite passes all thirty-four snapshots with output SHA-256
+`ad6fb91d2f3320a1bea41ced0c5ddf79c5f007c1251e1e629d8711cf109bb718`.
 
 The startup notice-control suite executes `0x0040BB48`, `0x0040BB78`,
 `0x0040BBA8` and `0x0044C601` while replacing only the fixed text renderers,

@@ -13,6 +13,10 @@ layout-windows-zero	0x00472B80	00
 layout-windows-pattern	0x00472B80	pattern
 composite-subobjects-zero	0x0043E3A0	00
 composite-subobjects-pattern	0x0043E3A0	pattern
+text-composite-5f6b0-zero	0x0045F6B0	00
+text-composite-5f6b0-pattern	0x0045F6B0	pattern
+text-composite-destroy-5f720-zero	0x0045F720	00
+text-composite-destroy-5f720-pattern	0x0045F720	pattern
 nested-text-destroy-zero	0x00472DE0	00
 nested-text-destroy-pattern	0x00472DE0	pattern
 image-range-zero	0x004726A0	00

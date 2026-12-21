@@ -460,6 +460,8 @@ address	state	source	behaviour
 0x004112DF	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit constant 6 from an unaligned standalone entry point
 0x0042AAD0	differential-verified	src/native/exact_helpers.cpp	Return a pointer four bytes after the object
 0x0045F710	differential-verified	src/native/exact_helpers.cpp	Return the this pointer unchanged
+0x0045F6B0	differential-verified	src/native/native_object.cpp	Run the identity seam at +9, initialize the text composite, install vtable 0x004867C8 and return the receiver
+0x0045F720	differential-verified	src/native/native_object.cpp	Install vtable 0x004867C8, clean the +0x0C inherited subobject through 0x0040E460 and run the empty 0x0042B510 tail
 0x00403320	differential-verified	src/native/scalar_fields.cpp	Clear the first 32-bit field and return the object
 0x0040B0B8	differential-verified	src/native/scalar_fields.cpp	Return one only when the first 32-bit field equals one
 0x0040B0E8	differential-verified	src/native/scalar_fields.cpp	Return 0x1ABC0 for signed first fields below four and -1 otherwise

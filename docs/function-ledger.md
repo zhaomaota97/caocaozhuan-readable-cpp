@@ -812,6 +812,8 @@
 | `0x00475850` | Initialize the base vtable object, construct the nested window-image object at `+0x20`, install vtable `0x004875E0` and return the receiver | `initialize_window_module_475850` | `differential-verified` |
 | `0x00472960` | Construct the text-window base object, construct the window-image object at `+0x2028`, install vtable `0x00486FE8` and return the receiver | `construct_text_window_472960` | `differential-verified` |
 | `0x0043E3A0` | Destroy the windows object at `+0x24` through `0x00475790`, then run the `0x0040E460` cleanup on the receiver itself | `destroy_composite_subobjects_43e3a0` | `differential-verified` |
+| `0x0045F6B0` | Run the identity seam at `+9`, initialize the verified text composite, install vtable `0x004867C8` and return the receiver | `initialize_text_composite_5f6b0` | `differential-verified` |
+| `0x0045F720` | Install vtable `0x004867C8`, clean the inherited `+0x0C` subobject through `0x0040E460`, then call the verified empty `0x0042B510` tail | `destroy_text_composite_5f720` | `differential-verified` |
 | `0x00472A50` | Construct the text composite object and nested layout at `+0x24`, install vtable `0x00487010` and return the receiver | `construct_text_layout_composite_472a50` | `differential-verified` |
 | `0x00472AB0` | Construct the nested layout and render block at `+0x54`, install vtable `0x00487038`, clear `+0x50` and copy the paired fields from `+0x28/+0x30` to `+0x2C/+0x34` | `construct_layout_render_composite_472ab0` | `differential-verified` |
 | `0x00472CB0` | Construct the text layout and nested objects at `+0x5C`, `+0xDB4` and `+0xE8C`, install vtable `0x004870E8` and clear `+0x50/+0x54` | `construct_nested_text_layout_472cb0` | `differential-verified` |

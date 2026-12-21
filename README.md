@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand ninety-four of 2,968 behaviour-bearing native functions have
+Two thousand ninety-six of 2,968 behaviour-bearing native functions have
 passed differential snapshots against the shipped executable. The remaining
-inventory is 874 untranslated functions; no function is marked draft or
+inventory is 872 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -108,6 +108,15 @@ running the inherited `0x0040E460` cleanup on the receiver. The snapshots
 compare the complete `0x2400`-byte receiver and ordered dependency trace for
 zero and patterned initial state. Output SHA-256 is
 `b1038577ebeefaf6cf6248afffd5476e20a0152822c6a04bf051e554a725216a`.
+
+The text-composite pair `0x0045F6B0` and `0x0045F720` is
+differential-verified with four additional native snapshots. The constructor
+runs the identity seam at `+9`, initializes the verified text composite and
+installs vtable `0x004867C8`; the destructor restores that vtable, cleans the
+inherited `+0xC` subobject and reaches the verified empty `0x0042B510` tail.
+Zero-filled and patterned receivers compare the complete `0x2400`-byte object
+and ordered cleanup trace. The combined composite suite output SHA-256 is
+`ad6fb91d2f3320a1bea41ced0c5ddf79c5f007c1251e1e629d8711cf109bb718`.
 
 The map selection interaction loop `0x004541A9` is differential-verified with
 fourteen native snapshots. It covers the static initialization pair, immediate
