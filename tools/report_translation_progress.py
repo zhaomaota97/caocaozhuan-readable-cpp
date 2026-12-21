@@ -49,23 +49,48 @@ def main():
     errors = []
     native_modules = load_native_functions()
     translations = load_translations(errors)
-    native_addresses = {
+    main_addresses = {
         function['address'].upper()
-        for functions in native_modules.values()
-        for function in functions
+        for function in native_modules['main']
     }
     for address in translations:
-        if address not in native_addresses:
-            errors.append(f'unknown native address: {address}')
+        if address not in main_addresses:
+            errors.append(f'unknown main-image address: {address}')
 
     state_counts = {state: 0 for state in VALID_STATES}
-    state_counts['untranslated'] = len(native_addresses) - len(translations)
-    for row in translations.values():
-        state_counts[row['state']] += 1
+    state_counts['resource-or-crt'] = 0
+    module_counts = {}
+    native_count = 0
+    for module, functions in native_modules.items():
+        counts = {state: 0 for state in VALID_STATES}
+        counts['resource-or-crt'] = 0
+        for function in functions:
+            native_count += 1
+            address = function['address'].upper()
+            state = function.get('desktopState', 'untranslated')
+            if module == 'main' and address in translations:
+                state = translations[address]['state']
+            if state not in counts:
+                state = 'untranslated'
+            counts[state] += 1
+            state_counts[state] += 1
+        module_counts[module] = counts
 
-    print('native functions:', len(native_addresses))
+    excluded = state_counts['resource-or-crt']
+    translatable = native_count - excluded
+    print('native inventory entries:', native_count)
+    print('resource-or-crt excluded:', excluded)
+    print('translatable functions:', translatable)
     for state in sorted(state_counts):
+        if state == 'resource-or-crt':
+            continue
         print('%s: %d' % (state, state_counts[state]))
+    print('module breakdown:')
+    for module, counts in module_counts.items():
+        translated = counts['differential-verified'] + counts['cxx-draft']
+        print('%s: total=%d translated=%d untranslated=%d excluded=%d' %
+              (module, sum(counts.values()), translated,
+               counts['untranslated'], counts['resource-or-crt']))
     for address, row in sorted(translations.items()):
         print(address, row['state'], row['source'])
 
