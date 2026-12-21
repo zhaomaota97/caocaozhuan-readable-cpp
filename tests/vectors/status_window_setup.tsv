@@ -13,3 +13,6 @@ move-wrapping	0x00419F22	101,102,103,104	aa	1			-	80000000	ffffffff	3	0	0
 init-create-and-wait	0x00419D22	0,0,0,0	f0	0	1001,1002,1003,1004	1,1,0	1,0	0	0	0	0	0
 init-preserve-and-skip	0x00419D22	1111,0,3333,0	05	1	2001,2002		0	0	0	0	0	0
 init-create-failure	0x00419D22	0,0,0,0	aa	1	0,0,0,0		0	0	0	0	0	0
+close-populated	0x00419FE2	1111,2222,3333,4444	aa	1			-	0	0	0	0	0
+close-mixed	0x00419FE2	0,2222,0,FFFFFFFF	55	1			-	0	0	0	0	0
+close-empty	0x00419FE2	0,0,0,0	00	1			-	0	0	0	0	0

@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and twenty-nine of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,106
+One thousand nine hundred and thirty of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,105
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -76,12 +76,14 @@ post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
 
-The status-window setup chain `0x00419D22`, `0x00419EC4`, `0x00419EED` and
-`0x00419F22` is differential-verified with fourteen vectors. It preserves
+The status-window setup and cleanup chain `0x00419D22`, `0x00419EC4`,
+`0x00419EED`, `0x00419F22` and `0x00419FE2` is differential-verified with
+seventeen vectors. It preserves
 message draining in both native class ranges, the four-or-none selector bound,
 the 50-pixel status-window placement, all four dialog handles and procedure
-addresses, show/redraw/wait ordering, action-table rebuild and final status-bit
-clear. The verification also reports the full ordered native call trace and
+addresses, show/redraw/wait ordering, action-table rebuild, final status-bit
+clear, and ordered EndDialog calls followed by handle clearing in all four
+slots. The verification also reports the full ordered native call trace and
 complete `0x40`-byte receiver snapshot.
 
 The runtime world reset `0x00429FF6` is differential-verified with six vectors.

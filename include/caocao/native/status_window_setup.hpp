@@ -17,6 +17,8 @@ using StatusWindowDeadlineEntry = void(__fastcall*)(
     void* timing, void* unused_edx, std::uint32_t amount) noexcept;
 using StatusWindowWaitEntry = void(__cdecl*)() noexcept;
 using StatusWindowRebuildEntry = std::uint32_t(__cdecl*)() noexcept;
+using StatusWindowEndDialogEntry = std::intptr_t(__stdcall*)(
+    void* window, std::intptr_t result) noexcept;
 
 struct StatusWindowDependencies {
   CreateDialogParamAEntry create_dialog_4862b0;
@@ -27,6 +29,7 @@ struct StatusWindowDependencies {
   StatusWindowDeadlineEntry set_deadline_403340;
   StatusWindowWaitEntry wait_42c4e0;
   StatusWindowRebuildEntry rebuild_action_table_4768c0;
+  StatusWindowEndDialogEntry end_dialog_4862d4;
 };
 
 StatusWindowDependencies& status_window_dependencies() noexcept;
@@ -54,5 +57,10 @@ void __cdecl move_status_window_419f22(
 // object's low status bits.
 void __fastcall initialize_status_windows_419d22(
     void* object, void* unused_edx, std::int32_t wait_after_each) noexcept;
+
+// Native function 0x00419FE2. End all four status dialogs in slot order with
+// result zero, clearing each handle only after the corresponding EndDialog call.
+void __fastcall close_status_dialogs_419fe2(
+    void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

@@ -126,10 +126,15 @@ const rebuildActionTable = new NativeCallback(() => {
   return 0x55;
 }, "uint", [], "mscdecl");
 
+const endDialog = new NativeCallback((window, result) => {
+  event("end:" + hex(window.toUInt32(), 8) + ":" + hex(result, 8));
+  return 1;
+}, "int", ["pointer", "int"], "stdcall");
+
 for (const [rva, callback] of [
   [0x4862b0, createDialog], [0x4862ac, peekMessage],
   [0x4862bc, moveWindow], [0x4862e0, showWindow],
-  [0x4862b4, redrawWindow],
+  [0x4862b4, redrawWindow], [0x4862d4, endDialog],
 ]) {
   keepAlive.push(callback);
   const slot = address(rva);
@@ -154,6 +159,8 @@ const functions = {
       ["pointer", "uint", "uint", "int", "int", "uint"], "mscdecl"),
   "0x00419d22": new NativeFunction(
       address(0x419d22), "void", ["pointer", "int"], "thiscall"),
+  "0x00419fe2": new NativeFunction(
+      address(0x419fe2), "void", ["pointer"], "thiscall"),
 };
 keepAlive.push(...Object.values(functions));
 
@@ -188,6 +195,8 @@ function snapshot(vector) {
     functions[key](object, 0, 0, vector.x, vector.y, vector.selector);
   } else if (key === "0x00419d22") {
     functions[key](object, vector.waitAfterEach);
+  } else if (key === "0x00419fe2") {
+    functions[key](object);
   } else {
     throw new Error("unknown status-window function");
   }
@@ -330,7 +339,8 @@ def main():
       "cxxProbeSha256": sha256(probe),
       "vectorCount": len(vectors),
       "outputSha256": output_digest,
-      "functions": ["0x00419D22", "0x00419EC4", "0x00419EED", "0x00419F22"],
+      "functions": ["0x00419D22", "0x00419EC4", "0x00419EED",
+                    "0x00419F22", "0x00419FE2"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

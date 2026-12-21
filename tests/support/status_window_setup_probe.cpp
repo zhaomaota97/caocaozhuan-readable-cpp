@@ -199,6 +199,14 @@ std::uint32_t __cdecl rebuild_action_table() noexcept {
   return 0x55U;
 }
 
+std::intptr_t __stdcall end_dialog(
+    void* window, std::intptr_t result) noexcept {
+  event("end:" + hex(static_cast<std::uint32_t>(
+                         reinterpret_cast<std::uintptr_t>(window)), 8) +
+        ":" + hex(static_cast<std::uint32_t>(result), 8));
+  return 1;
+}
+
 void run_case(const Vector& vector) {
   using namespace caocao::native;
   runtime = {};
@@ -217,6 +225,7 @@ void run_case(const Vector& vector) {
   hooks.set_deadline_403340 = &set_deadline;
   hooks.wait_42c4e0 = &wait_for_deadline;
   hooks.rebuild_action_table_4768c0 = &rebuild_action_table;
+  hooks.end_dialog_4862d4 = &end_dialog;
 
   std::array<std::uint8_t, 0x40> object{};
   object.fill(0xcc);
@@ -236,6 +245,8 @@ void run_case(const Vector& vector) {
   } else if (vector.function == 0x00419d22U) {
     initialize_status_windows_419d22(
         object.data(), nullptr, vector.wait_after_each);
+  } else if (vector.function == 0x00419fe2U) {
+    close_status_dialogs_419fe2(object.data(), nullptr);
   } else {
     throw std::runtime_error("unknown status-window function");
   }

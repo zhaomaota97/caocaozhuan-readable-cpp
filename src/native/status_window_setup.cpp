@@ -44,6 +44,11 @@ std::int32_t __stdcall system_redraw_window(
       static_cast<HRGN>(region), flags);
 }
 
+std::intptr_t __stdcall system_end_dialog(
+    void* window, std::intptr_t result) noexcept {
+  return ::EndDialog(static_cast<HWND>(window), result);
+}
+
 void __cdecl default_wait_42c4e0() noexcept {
   wait_for_timing_42c4e0();
 }
@@ -61,6 +66,7 @@ StatusWindowDependencies dependencies = {
     &set_timing_deadline_403340,
     &default_wait_42c4e0,
     &default_rebuild_action_table,
+    &system_end_dialog,
 };
 
 void store_u32(void* object, std::size_t offset,
@@ -121,6 +127,7 @@ void reset_status_window_dependencies() noexcept {
   dependencies.set_deadline_403340 = &set_timing_deadline_403340;
   dependencies.wait_42c4e0 = &default_wait_42c4e0;
   dependencies.rebuild_action_table_4768c0 = &default_rebuild_action_table;
+  dependencies.end_dialog_4862d4 = &system_end_dialog;
 }
 
 void __cdecl drain_status_window_messages_419eed(
@@ -190,6 +197,16 @@ void __fastcall initialize_status_windows_419d22(
     hooks.rebuild_action_table_4768c0();
   }
   static_cast<std::uint8_t*>(object)[0x10] = 0;
+}
+
+void __fastcall close_status_dialogs_419fe2(
+    void* object, void*) noexcept {
+  const auto entry = status_window_dependencies().end_dialog_4862d4;
+  for (std::uint32_t index = 0; index < 4; ++index) {
+    const auto window = reinterpret_cast<void*>(load_handle(object, index));
+    if (entry != nullptr) entry(window, 0);
+    store_handle(object, index, 0);
+  }
 }
 
 }  // namespace caocao::native
