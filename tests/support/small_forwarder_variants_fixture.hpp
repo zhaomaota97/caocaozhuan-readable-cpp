@@ -1,12 +1,15 @@
 #pragma once
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/sequence_candidate_selection.hpp>
 #include <caocao/native/sequence_object_lifecycle.hpp>
 #include <caocao/native/sequence_participant_stat.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/status_flag_helpers.hpp>
 #include <caocao/native/startup_notice_control.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -170,6 +173,23 @@ inline std::uint32_t __fastcall method_4180c1(
       hex32(object) +
       ":argument=" + hex32(argument) + ";";
   return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl sequence_candidate_is_clear(
+    std::uint32_t index) noexcept {
+  const auto* const record =
+      caocao::native::differential_action_record_4a1b68(index);
+  return record != nullptr && record[0x2A] == 0U ? 1U : 0U;
+}
+
+inline std::uint16_t sequence_candidate_id(
+    const std::uint8_t* record) noexcept {
+  return caocao::native::record_word_mask_0fff(record);
+}
+
+inline void* __cdecl pass_through_candidate_order(
+    void* records, std::uint32_t, std::int32_t) noexcept {
+  return records;
 }
 
 inline void __cdecl sequence_storage_free_481020(
@@ -401,11 +421,77 @@ inline std::string run(const Vector& vector) {
       extra = " vtable=" + hex32(load_u32(object.data(), 0U));
       break;
     }
+    case 0x0041856AU: {
+      auto* const records = sequence_action_records_4a1b68();
+      std::fill_n(records, 0x200U * 0x48U, 0U);
+      const std::array<std::uint32_t, 5> excluded = {
+          vector.receiver & 0xFFU,
+          (vector.receiver >> 8U) & 0xFFU,
+          (vector.receiver >> 16U) & 0xFFU,
+          (vector.receiver >> 24U) & 0xFFU,
+          vector.argument1 & 0xFFU,
+      };
+      const std::array<std::uint32_t, 5> preferred = {
+          vector.argument2 & 0xFFU,
+          (vector.argument2 >> 8U) & 0xFFU,
+          (vector.argument2 >> 16U) & 0xFFU,
+          (vector.argument2 >> 24U) & 0xFFU,
+          vector.callee_result & 0xFFU,
+      };
+      sequence_excluded_candidates_4b0a04() = excluded;
+      sequence_preferred_candidates_4b09f0() = preferred;
+      sequence_candidate_records_4b5ee0().fill(nullptr);
+      sequence_candidate_limit_4b09ec() =
+          static_cast<std::uint8_t>(vector.argument0);
+      const auto period = static_cast<std::uint8_t>(vector.argument0 >> 8U);
+      const auto span = static_cast<std::uint8_t>(vector.argument0 >> 16U);
+      const auto modifier = static_cast<std::uint8_t>(vector.argument0 >> 24U);
+      const auto multiplier = static_cast<std::uint16_t>(vector.memory_value);
+      const auto bias = static_cast<std::uint16_t>(vector.memory_value >> 16U);
+      for (std::uint32_t record_index = 0; record_index < 0x200U;
+           ++record_index) {
+        auto* const record = records + record_index * 0x48U;
+        const bool eligible = period != 0U && record_index < period &&
+            ((record_index + modifier) & 0xFFU) % period < span;
+        record[0x2A] = eligible ? 0U : 1U;
+        const auto id = static_cast<std::uint16_t>(
+            record_index * multiplier + bias);
+        record[0] = static_cast<std::uint8_t>(id);
+        record[1] = static_cast<std::uint8_t>(id >> 8U);
+      }
+      sequence_candidate_indices_48b350().fill(0xFFFFU);
+      sequence_candidate_selection_dependencies() = {
+          &sequence_candidate_is_clear,
+          &sequence_candidate_id,
+          &pass_through_candidate_order,
+      };
+      result = collect_sequence_candidates_41856a(nullptr, nullptr) ? 1U : 0U;
+      std::string candidate_values;
+      const auto& published = sequence_candidate_indices_48b350();
+      for (std::size_t candidate_index = 0;
+           candidate_index < 16U &&
+           published[candidate_index] != 0xFFFFU; ++candidate_index) {
+        if (candidate_index != 0U) candidate_values += "/";
+        candidate_values += hex32(published[candidate_index]);
+      }
+      std::string record_values;
+      const auto& selected_records = sequence_candidate_records_4b5ee0();
+      for (std::size_t record_index = 0;
+           record_index < 16U &&
+           selected_records[record_index] != nullptr; ++record_index) {
+        if (record_index != 0U) record_values += "/";
+        record_values += hex32(sequence_candidate_id(
+            selected_records[record_index]));
+      }
+      extra = " capacity=" + hex32(sequence_candidate_limit_4b09ec()) +
+          " candidates=" + candidate_values + " records=" + record_values;
+      break;
+    }
     case 0x0041885AU: {
       auto& candidates = sequence_candidate_indices_48b350();
-      auto& records = sequence_action_records_4a1b68();
+      auto* const records = sequence_action_records_4a1b68();
       candidates.fill(0xFFFFU);
-      records.fill(0U);
+      std::fill_n(records, 0x200U * 0x48U, 0U);
       const std::array<std::uint32_t, 4> packed = {
           vector.receiver, vector.argument1,
           vector.argument2, vector.memory_value};
@@ -488,6 +574,7 @@ inline std::string run(const Vector& vector) {
       reset_small_forwarder_variant_dependencies();
       caocao::native::reset_status_flag_helper_dependencies();
       caocao::native::reset_sequence_storage_lifecycle_dependencies();
+      caocao::native::reset_sequence_candidate_selection_dependencies();
       caocao::native::fixed_forwarder_global_4b6a68() = 0;
       caocao::native::write_global_4b0770(0U);
       return {};
@@ -499,6 +586,7 @@ inline std::string run(const Vector& vector) {
   reset_small_forwarder_variant_dependencies();
   caocao::native::reset_status_flag_helper_dependencies();
   caocao::native::reset_sequence_storage_lifecycle_dependencies();
+  caocao::native::reset_sequence_candidate_selection_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = 0;
   caocao::native::write_global_4b0770(0U);
   return "name=" + vector.name + " result=" + hex32(result) + extra +

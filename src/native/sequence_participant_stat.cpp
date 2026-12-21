@@ -1,5 +1,7 @@
 #include <caocao/native/sequence_participant_stat.hpp>
 
+#include <caocao/native/game_globals.hpp>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -8,7 +10,6 @@ namespace caocao::native {
 namespace {
 
 std::array<std::uint32_t, 0x100> candidate_indices{};
-std::array<std::uint8_t, 0x200 * 0x48> action_records{};
 
 }  // namespace
 
@@ -17,9 +18,9 @@ sequence_candidate_indices_48b350() noexcept {
   return candidate_indices;
 }
 
-std::array<std::uint8_t, 0x200 * 0x48>&
+std::uint8_t*
 sequence_action_records_4a1b68() noexcept {
-  return action_records;
+  return differential_action_record_4a1b68(0U);
 }
 
 std::uint32_t __fastcall calculate_trimmed_participant_stat_41885a(
@@ -37,7 +38,8 @@ std::uint32_t __fastcall calculate_trimmed_participant_stat_41885a(
   for (std::uint8_t index = 0; index < count; ++index) {
     const auto record_index = candidate_indices[index];
     statistics[index] =
-        action_records[record_index * 0x48U + 0x2CU];
+        sequence_action_records_4a1b68()[
+            record_index * 0x48U + 0x2CU];
   }
 
   for (std::uint8_t outer = 0; outer < count; ++outer) {

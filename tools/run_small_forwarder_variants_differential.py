@@ -16,7 +16,7 @@ PROCEDURES = (
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
     0x00418194, 0x004181DD, 0x00418238,
     0x00418A30, 0x00418B40,
-    0x0041885A,
+    0x0041856A, 0x0041885A,
     0x00418545, 0x00419301, 0x004193A5, 0x00419102,
     0x004191AF, 0x0041923C, 0x0041929A,
 )
@@ -157,6 +157,14 @@ const method4180c1 = new NativeCallback((object, argument) => {
 }, "uint", ["pointer", "uint"], "thiscall");
 Interceptor.replace(address(0x4180c1), method4180c1);
 
+if (directOperations.has(0x41856a)) {
+  const sequenceOrder = new NativeCallback(
+      (records, activeCount, limit) => records,
+      "pointer", ["pointer", "uint", "int"], "mscdecl");
+  Interceptor.replace(address(0x45e6b3), sequenceOrder);
+  keepAlive.push(sequenceOrder);
+}
+
 const method4192c5 = new NativeCallback(object => {
   appendMethod("004192c5", object);
   return current.calleeResult;
@@ -273,7 +281,7 @@ const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
-  0x418a30, 0x418b40, 0x41885a,
+  0x418a30, 0x418b40, 0x41856a, 0x41885a,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
 ]);
@@ -282,7 +290,7 @@ for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
-  0x418a30, 0x418b40, 0x41885a,
+  0x418a30, 0x418b40, 0x41856a, 0x41885a,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
 ]) {
@@ -391,6 +399,58 @@ function snapshot(vector) {
     functions[vector.operation](object);
     result = 0;
     extra = " vtable=" + hex32(object.readU32());
+  } else if (vector.operation === 0x41856a) {
+    const excluded = address(0x4b0a04);
+    const preferred = address(0x4b09f0);
+    const selected = address(0x4b5ee0);
+    const records = address(0x4a1b68);
+    const candidates = address(0x48b350);
+    const packedExcluded = [vector.receiver,
+                            vector.argument1 & 0xff];
+    excluded.writeU32(packedExcluded[0] & 0xff);
+    excluded.add(4).writeU32((packedExcluded[0] >>> 8) & 0xff);
+    excluded.add(8).writeU32((packedExcluded[0] >>> 16) & 0xff);
+    excluded.add(12).writeU32((packedExcluded[0] >>> 24) & 0xff);
+    excluded.add(16).writeU32(packedExcluded[1]);
+    preferred.writeU32(vector.argument2 & 0xff);
+    preferred.add(4).writeU32((vector.argument2 >>> 8) & 0xff);
+    preferred.add(8).writeU32((vector.argument2 >>> 16) & 0xff);
+    preferred.add(12).writeU32((vector.argument2 >>> 24) & 0xff);
+    preferred.add(16).writeU32(vector.calleeResult & 0xff);
+    selected.writeByteArray(new Array(0x202 * 4).fill(0));
+    address(0x4b09ec).writeU8(vector.argument0 & 0xff);
+    records.writeByteArray(new Array(0x9000).fill(0));
+    const period = (vector.argument0 >>> 8) & 0xff;
+    const span = (vector.argument0 >>> 16) & 0xff;
+    const modifier = (vector.argument0 >>> 24) & 0xff;
+    const multiplier = vector.memoryValue & 0xffff;
+    const bias = (vector.memoryValue >>> 16) & 0xffff;
+    for (let index = 0; index < 0x200; index += 1) {
+      const record = records.add(index * 0x48);
+      const eligible = period !== 0 && index < period &&
+          (((index + modifier) & 0xff) % period) < span;
+      record.add(0x2a).writeU8(eligible ? 0 : 1);
+      record.writeU16((index * multiplier + bias) & 0xffff);
+    }
+    for (let index = 0; index < 0x100; index += 1) {
+      candidates.add(index * 4).writeU32(0xffff);
+    }
+    result = functions[vector.operation](ptr(0)) >>> 0;
+    const candidateValues = [];
+    for (let index = 0; index < 16; index += 1) {
+      const value = candidates.add(index * 4).readU32();
+      if (value === 0xffff) break;
+      candidateValues.push(hex32(value));
+    }
+    const recordValues = [];
+    for (let index = 0; index < 16; index += 1) {
+      const record = selected.add(index * 4).readPointer();
+      if (record.isNull()) break;
+      recordValues.push(hex32(record.readU16() & 0xfff));
+    }
+    extra = " capacity=" + hex32(address(0x4b09ec).readU8()) +
+        " candidates=" + candidateValues.join("/") +
+        " records=" + recordValues.join("/");
   } else if (vector.operation === 0x41885a) {
     const candidates = address(0x48b350);
     const records = address(0x4a1b68);
