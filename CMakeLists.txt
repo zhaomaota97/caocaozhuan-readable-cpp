@@ -44,6 +44,7 @@ add_library(caocao_core
   src/native/action_window_exit.cpp
   src/native/dialog_value_sync.cpp
   src/native/action_record_count.cpp
+  src/native/action_record_order.cpp
   src/native/bitmap_surface_cleanup_wrappers.cpp
   src/native/rich_edit_message_helpers.cpp
   src/native/action_tile_bonus.cpp
@@ -4290,6 +4291,19 @@ if(BUILD_TESTING)
     tests/support/unit_frame_movement_probe.cpp)
   target_link_libraries(unit_frame_movement_probe PRIVATE caocao_core)
   target_include_directories(unit_frame_movement_probe PRIVATE tests/support)
+
+  add_executable(action_record_order_test
+    tests/action_record_order_test.cpp)
+  target_link_libraries(action_record_order_test PRIVATE caocao_core)
+  target_include_directories(action_record_order_test PRIVATE tests)
+  target_compile_definitions(action_record_order_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_record_order COMMAND action_record_order_test)
+
+  add_executable(action_record_order_probe
+    tests/support/action_record_order_probe.cpp)
+  target_link_libraries(action_record_order_probe PRIVATE caocao_core)
+  target_include_directories(action_record_order_probe PRIVATE tests/support)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # Formatted string arguments are native 32-bit addresses.

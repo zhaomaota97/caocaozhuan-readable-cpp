@@ -5807,3 +5807,21 @@ python tools/run_unit_frame_movement_differential.py `
 
 All twelve snapshots match with output SHA-256
 `550b15b6d892996aaa9be4e52ed6dc6d0c9683cd16ea8d660728842e12eacd01`.
+
+The action-record order sorter `0x004326AC` runs at its shipped address with
+five native snapshots. The runner seeds the fixed `0x004A1B68` record table and
+compares all twenty-five resulting order dwords and the fixed completion
+sentinel. Coverage includes already descending, ascending, all-equal,
+`0xFF`/zero boundaries and alternating ranks, proving the unsigned rank
+comparison and stable tie behaviour:
+
+```powershell
+python tools/run_action_record_order_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_record_order_probe.exe `
+  --output verification/action-record-order.json
+```
+
+All five snapshots match with output SHA-256
+`5ba8caf3239796ec1d60f7a571a5ad29f81828e88ddea91cf7d1f135e52c5543`.
