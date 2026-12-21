@@ -39,6 +39,7 @@ add_library(caocao_core
   src/native/record_stream_codecs.cpp
   src/native/state_stream_persistence.cpp
   src/native/map_selection_clamp.cpp
+  src/native/unit_coordinate_label.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
   src/native/image_context_wrappers.cpp
@@ -1745,6 +1746,18 @@ if(BUILD_TESTING)
   add_executable(map_selection_clamp_probe
     tests/support/map_selection_clamp_probe.cpp)
   target_link_libraries(map_selection_clamp_probe PRIVATE caocao_core)
+
+  add_executable(unit_coordinate_label_test
+    tests/unit_coordinate_label_test.cpp)
+  target_link_libraries(unit_coordinate_label_test PRIVATE caocao_core)
+  target_compile_definitions(unit_coordinate_label_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_coordinate_label
+    COMMAND unit_coordinate_label_test)
+
+  add_executable(unit_coordinate_label_probe
+    tests/support/unit_coordinate_label_probe.cpp)
+  target_link_libraries(unit_coordinate_label_probe PRIVATE caocao_core)
 
   add_executable(micro_wrappers_test
     tests/micro_wrappers_test.cpp)

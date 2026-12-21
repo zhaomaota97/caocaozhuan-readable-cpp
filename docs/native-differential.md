@@ -4696,3 +4696,21 @@ python tools\run_map_selection_clamp_differential.py `
 
 All twenty snapshots match with output SHA-256
 `c22405d0634d59204ab77d85cb69cfa22f789274bfd054e4e9b373470368ab03`.
+
+The unit-coordinate label `0x0044FAF1` is verified with sixteen native
+snapshots. The runner replaces every dependency edge reached by the function and
+compares the exact record, string-length, camera, formatter, viewport, text-state,
+move, frame and draw event sequence. Cases cover zero values and a masked high
+unit index, low and maximum values, negative and equal/past X/Y bounds, signed
+negative pixel division, camera wraparound, a wrapped extent, low-byte color and
+shadow truncation, and one-pixel viewport extents:
+
+```powershell
+python tools\run_unit_coordinate_label_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\unit_coordinate_label_probe.exe `
+  --output verification\unit-coordinate-label.json
+```
+
+All sixteen snapshots match with output SHA-256
+`b6b0e2f6f7c8a894d3db34820846263eda858bb1b200e5dda94a0d154a1ef1c7`.
