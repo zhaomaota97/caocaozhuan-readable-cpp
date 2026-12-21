@@ -138,6 +138,7 @@ add_library(caocao_core
   src/native/action_panel_redraw.cpp
   src/native/action_gauge.cpp
   src/native/action_gauge_render.cpp
+  src/native/action_display_delta.cpp
   src/native/action_status_render.cpp
   src/native/direct_sound.cpp
   src/native/cd_audio_state.cpp
@@ -2926,6 +2927,14 @@ if(BUILD_TESTING)
   add_executable(action_gauge_render_probe
     tests/support/action_gauge_render_probe.cpp)
   target_link_libraries(action_gauge_render_probe PRIVATE caocao_core)
+
+  add_executable(action_display_delta_test tests/action_display_delta_test.cpp)
+  target_link_libraries(action_display_delta_test PRIVATE caocao_core)
+  add_test(NAME action_display_delta COMMAND action_display_delta_test)
+
+  add_executable(action_display_delta_probe
+    tests/support/action_display_delta_probe.cpp)
+  target_link_libraries(action_display_delta_probe PRIVATE caocao_core)
 
   add_executable(action_panel_refresh_test tests/action_panel_refresh_test.cpp)
   target_link_libraries(action_panel_refresh_test PRIVATE caocao_core)

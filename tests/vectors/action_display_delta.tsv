@@ -1,0 +1,11 @@
+case	condition	item_value	limit_500	limit_250	attack_used	spirit_used
+attack-max	3f	ff	01f4	00fa	00000020	00000010
+attack-clamp	3f	40	01f4	00fa	01c0	00000010
+attack-equal	3f	20	01f4	00fa	01e0	00000010
+attack-below	3f	10	01f4	00fa	01e0	00000010
+attack-zero-available	3f	01	01f4	00fa	01f4	00000010
+spirit-max	40	ff	01f4	00fa	00000020	00000040
+spirit-clamp	40	30	01f4	00fa	00000020	000000e0
+spirit-below	40	10	01f4	00fa	00000020	000000e0
+other-condition	41	77	01f4	00fa	00000020	00000040
+wrap-available	3f	02	00000010	00fa	00000020	00000010

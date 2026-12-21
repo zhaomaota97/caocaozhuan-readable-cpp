@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand forty-eight of 2,968 behaviour-bearing native functions have passed
+Two thousand forty-nine of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 920 untranslated functions; no function is marked draft or blocked. The
+is 919 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -142,6 +142,12 @@ value swap for label modes three and four, four palette offsets, exact
 proportional fill rectangles, score labels, the mode-two MAX sentinel, fixed
 text-surface attribute order and final shadow reset. Output SHA-256 is
 `f5ceecc08922c5b8229424a4dbd2cf0afd1234b806311c53f3d3e09a829cf985`.
+
+The action-display delta resolver `0x0043C42E` is differential-verified with ten
+native snapshots. It preserves item entry decoding, condition bytes `0x3F` and
+`0x40`, unsigned available-capacity subtraction, the `0xFF` sentinel and the
+native duplicate score lookup on the clamping path. Output SHA-256 is
+`6544799e347cda2f87a1abf00ee1ccf22412e25285b1127bec24c019947ba35f`.
 
 The scene composition renderer `0x00403014` and both unwind continuations
 `0x0040310A`/`0x00403123` are differential-verified with ten regular native

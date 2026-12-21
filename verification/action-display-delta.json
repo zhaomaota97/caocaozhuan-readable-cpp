@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-display-delta",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8b5b1b06e9c24082b56f815c1cf6bc3d7743c665bfdddb1d8af1b59b3ff99af4",
+  "vectorFileSha256": "cf0fa21abbfd6dcacab85d3aa88901d59dc2005a3e7cea6fe5dd73923137f269",
+  "vectorCount": 10,
+  "outputSha256": "6544799e347cda2f87a1abf00ee1ccf22412e25285b1127bec24c019947ba35f",
+  "functions": [
+    "0x0043C42E"
+  ]
+}
