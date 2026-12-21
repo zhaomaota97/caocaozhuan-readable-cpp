@@ -2514,3 +2514,24 @@ explicit injectable value and records only the setter call for differential
 comparison. Two snapshots cover the complete 228-frame gallery and the early
 wait-result-two exit with output SHA-256
 `c070818a2da1d8bc8af61f7a78b33687a21790121ea4e3c92dc944f97d03f2ee`.
+
+## `reset_map_grid_state_4297ca`
+
+Native address: `0x004297CA`
+
+The map-state reset clears all `0x1F40` bytes of the flag grid at
+`0x0049F1C0`, clears the three 16-bit fields at `0x00498050`, `0x00498054` and
+`0x0049CEF0`, then resolves the `0x004AEB38` map container at byte extent
+`0x9C50`. The returned pointer is the container data plus that extent, not the
+container base. From that returned pointer it clears `20,000` words (`0x9C40`
+bytes); the final 16 bytes inside the `0x9C50` container extent are preserved.
+
+The routine then writes row advance `200`, pitch/width words `120` and `50`,
+camera words `60` and `25`, and flag word `1`. It publishes the container extent
+as four 16-bit words `0x4E28` into the backing allocation and computes
+`0x4E28 + 25 * 200 + 60 = 0x61EC`, storing that same pointer in
+`0x0049CEA4`, `0x0049CEA8` and `0x0049CEAC`. A native snapshot compares the full
+flag block, the full `0x9C50`-byte returned map extent, every published word and
+all four normalized pointers. The grid-table suite now has twelve matching
+snapshots with output SHA-256
+`a09fc529da892f07502865396c1958b0b84acf48e0b4a09ed8d7f269a5b17907`.

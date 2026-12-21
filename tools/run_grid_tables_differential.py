@@ -68,8 +68,35 @@ function gridText(pointer) {
   return result;
 }
 
+function wordBytesText(pointer, byteCount) {
+  let result = '';
+  for (let index = 0; index < byteCount / 2; index += 1) {
+    result += pointer.add(index * 2).readU16().toString(16).padStart(4, '0');
+  }
+  return result;
+}
+
+function stateText(storage) {
+  const addresses = [
+    0x498050, 0x498054, 0x49CEF0, 0x49CEB0, 0x49CEB2, 0x49CEB4,
+    0x49CEB6, 0x49CEB8, 0x49CEBA,
+  ];
+  let result = '';
+  for (const address of addresses) {
+    result += moduleBase.add(address - 0x400000).readU16()
+        .toString(16).padStart(4, '0');
+  }
+  for (const address of [0x49CEA0, 0x49CEA4, 0x49CEA8, 0x49CEAC]) {
+    const pointer = moduleBase.add(address - 0x400000).readPointer();
+    result += (pointer.sub(storage).toUInt32() / 2)
+        .toString(16).padStart(4, '0');
+  }
+  return result;
+}
+
 function snapshot(vector) {
   let grid;
+  let suffix = '';
   if (vector.function === 0x004276F3) {
     grid = moduleBase.add(0x4A0000 - 0x400000)
         .add(vector.pointerOffset * 2);
@@ -89,10 +116,43 @@ function snapshot(vector) {
     applyRectangle(
         vector.argument0, vector.argument1, vector.argument2,
         vector.argument3, vector.argument4);
+  } else if (vector.function === 0x004297CA) {
+    grid = moduleBase.add(0x49F1C0 - 0x400000);
+    fillMemory(grid, 0x32 * 0x50, index => (index * 13 + 7) & 0xFFFF);
+
+    const containerData = Memory.alloc(
+        0x9C50 + 0x4E28 * 2, {lifeTime: 'script'});
+    const storage = containerData.add(0x9C50);
+    for (let offset = 0; offset < 0x9C50; offset += 1) {
+      storage.add(offset).writeU8((offset * 29 + 11) & 0xFF);
+    }
+    const container = moduleBase.add(0x4AEB38 - 0x400000);
+    container.add(0x04).writeU32(0x9C50 + 0x4E28 * 2);
+    container.add(0x0C).writePointer(containerData);
+    container.add(0x10).writeU8(4);
+
+    const seeds = [
+      [0x498050, 0x1111], [0x498054, 0x2222], [0x49CEF0, 0x3333],
+      [0x49CEB0, 0x4444], [0x49CEB2, 0x5555], [0x49CEB4, 0x6666],
+      [0x49CEB6, 0x7777], [0x49CEB8, 0x8888], [0x49CEBA, 0x9999],
+    ];
+    for (const [address, value] of seeds) {
+      moduleBase.add(address - 0x400000).writeU16(value);
+    }
+    for (const address of [0x49CEA0, 0x49CEA4, 0x49CEA8, 0x49CEAC]) {
+      moduleBase.add(address - 0x400000).writePointer(moduleBase.add(0x20));
+    }
+
+    const resetMap = new NativeFunction(
+        moduleBase.add(0x4297CA - 0x400000), 'void', [], 'mscdecl');
+    keepAlive.push(resetMap);
+    resetMap();
+    suffix = ` storage=${wordBytesText(storage, 0x9C50)}` +
+        ` state=${stateText(containerData)}`;
   } else {
     throw new Error('unknown grid function: ' + vector.name);
   }
-  return `case=${vector.name} grid=${gridText(grid)}`;
+  return `case=${vector.name} grid=${gridText(grid)}${suffix}`;
 }
 
 Interceptor.attach(moduleBase.add(0x483BC0 - 0x400000), {
@@ -206,7 +266,17 @@ def main():
     if cxx_rows != native_rows:
         for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):
             if expected != actual:
-                print(f'mismatch at row {index}: C++={expected!r} native={actual!r}')
+                limit = min(len(expected), len(actual))
+                difference = next(
+                    (offset for offset in range(limit)
+                     if expected[offset] != actual[offset]),
+                    limit)
+                start = max(0, difference - 40)
+                end = difference + 80
+                print(f'mismatch at row {index}, character {difference}')
+                print(f'lengths: C++={len(expected)} native={len(actual)}')
+                print(f'C++:    ...{expected[start:end]}...')
+                print(f'native: ...{actual[start:end]}...')
                 break
         if len(cxx_rows) != len(native_rows):
             print(f'row count mismatch: C++={len(cxx_rows)} native={len(native_rows)}')
@@ -224,7 +294,7 @@ def main():
             'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x004276F3', '0x00427789'],
+            'functions': ['0x004276F3', '0x00427789', '0x004297CA'],
         }, indent=2) + '\n', encoding='utf-8')
     print(f'PASS: {len(vectors)} grid table snapshots match')
     print('output sha256: ' + output_digest)

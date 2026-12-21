@@ -74,5 +74,49 @@ int main() {
   expect_equal(flat[79] & 0x8000U, 0x8000U);
   expect_equal(flat[80] & 0x8000U, 0x8000U);
 
+  seed_grid_flags();
+  for (std::size_t offset = 0; offset < kMapGridStorageBytes; ++offset) {
+    set_differential_map_grid_storage_byte(
+        offset, static_cast<std::uint8_t>(offset * 29U + 11U));
+  }
+  set_differential_map_grid_state_word(0x00498050U, 0x1111U);
+  set_differential_map_grid_state_word(0x00498054U, 0x2222U);
+  set_differential_map_grid_state_word(0x0049CEF0U, 0x3333U);
+  set_differential_map_grid_state_word(0x0049CEB0U, 0x4444U);
+  set_differential_map_grid_state_word(0x0049CEB2U, 0x5555U);
+  set_differential_map_grid_state_word(0x0049CEB4U, 0x6666U);
+  set_differential_map_grid_state_word(0x0049CEB6U, 0x7777U);
+  set_differential_map_grid_state_word(0x0049CEB8U, 0x8888U);
+  set_differential_map_grid_state_word(0x0049CEBAU, 0x9999U);
+  set_differential_map_grid_pointer_offset(0x20U);
+
+  reset_map_grid_state_4297ca();
+  const auto reset = map_grid_state_snapshot();
+  for (std::size_t index = 0; index < kMapGridWords; ++index) {
+    expect_equal(reset.flags[index], 0U);
+  }
+  constexpr std::size_t cleared_map_bytes = 20000U * sizeof(std::uint16_t);
+  for (std::size_t offset = 0; offset < cleared_map_bytes; ++offset) {
+    expect_equal(reset.storage[offset], 0U);
+  }
+  for (std::size_t offset = cleared_map_bytes;
+       offset < kMapGridStorageBytes; ++offset) {
+    expect_equal(reset.storage[offset],
+                 static_cast<std::uint8_t>(offset * 29U + 11U));
+  }
+  expect_equal(reset.value_498050, 0U);
+  expect_equal(reset.value_498054, 0U);
+  expect_equal(reset.value_49cef0, 0U);
+  expect_equal(reset.value_49ceb0, 200U);
+  expect_equal(reset.value_49ceb2, 120U);
+  expect_equal(reset.value_49ceb4, 60U);
+  expect_equal(reset.value_49ceb6, 25U);
+  expect_equal(reset.value_49ceb8, 50U);
+  expect_equal(reset.value_49ceba, 1U);
+  expect_equal(reset.pointer_word_offset_49cea0, 0x4E28U);
+  expect_equal(reset.pointer_word_offset_49cea4, 0x61ECU);
+  expect_equal(reset.pointer_word_offset_49cea8, 0x61ECU);
+  expect_equal(reset.pointer_word_offset_49ceac, 0x61ECU);
+
   return 0;
 }

@@ -13,6 +13,26 @@ inline constexpr std::size_t kMapGridWords = kMapGridRows * kMapGridColumns;
 inline constexpr std::size_t kMapGridStorageBytes = 0x9C50;
 
 using MapGridSnapshot = std::array<std::uint16_t, kMapGridWords>;
+using MapGridStorageSnapshot =
+    std::array<std::uint8_t, kMapGridStorageBytes>;
+
+struct MapGridStateSnapshot {
+  MapGridSnapshot flags;
+  MapGridStorageSnapshot storage;
+  std::uint16_t value_498050;
+  std::uint16_t value_498054;
+  std::uint16_t value_49cef0;
+  std::uint16_t value_49ceb0;
+  std::uint16_t value_49ceb2;
+  std::uint16_t value_49ceb4;
+  std::uint16_t value_49ceb6;
+  std::uint16_t value_49ceb8;
+  std::uint16_t value_49ceba;
+  std::size_t pointer_word_offset_49cea0;
+  std::size_t pointer_word_offset_49cea4;
+  std::size_t pointer_word_offset_49cea8;
+  std::size_t pointer_word_offset_49ceac;
+};
 using GridDimensionEntry = std::uint8_t(__cdecl*)() noexcept;
 using GridCellEntry = std::uint8_t*(__cdecl*)(
     std::uint16_t x, std::uint16_t y, std::uint16_t width) noexcept;
@@ -34,6 +54,12 @@ void __cdecl mark_map_cell_453840(
 // Native function 0x004276F3. The native code loads the current
 // DAT_0049CEA4 pointer and writes 80 sequential words every 200 words.
 void initialize_map_grid_4276f3() noexcept;
+
+// Native function 0x004297CA. Clear the 0x1F40-byte tile-flag table and three
+// fixed draw fields, clear 20,000 words from the map container's 0x9C50-byte
+// extent, then establish the native 80x50 grid at column 60, row 25 and publish
+// all four pointer aliases used by the renderer.
+void reset_map_grid_state_4297ca() noexcept;
 
 // Native function 0x00427789. All five arguments are consumed as low words.
 // The hard-coded native destination is the word array at 0x0049F1C0.
@@ -81,6 +107,7 @@ void transform_map_coordinates_4272c5(
 
 MapGridSnapshot map_grid_snapshot() noexcept;
 MapGridSnapshot map_grid_flags_snapshot() noexcept;
+MapGridStateSnapshot map_grid_state_snapshot() noexcept;
 
 // Read a word through the native pointer at 0x0049CEA4. The offset is in
 // words from that pointer, matching the pointer arithmetic in the original.
@@ -102,5 +129,9 @@ void set_differential_map_grid_byte(
     std::size_t byte_offset, std::uint8_t value) noexcept;
 void set_differential_map_grid_flag_word(
     std::size_t index, std::uint16_t value) noexcept;
+void set_differential_map_grid_state_word(
+    std::uint32_t address, std::uint16_t value) noexcept;
+void set_differential_map_grid_storage_byte(
+    std::size_t byte_offset, std::uint8_t value) noexcept;
 
 }  // namespace caocao::native

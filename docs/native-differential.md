@@ -4300,3 +4300,15 @@ python tools\run_status_record_stream_differential.py `
 
 All ten snapshots match with output SHA-256
 `180ead6100c23809d7413ac455f48b7e133c79688c4b6864febf9c63daa5f990`.
+
+The grid-state reset at `0x004297CA` is now covered by the grid-table runner.
+The native process allocates a full backing container, places its data pointer
+at the container base and invokes the shipped reset through its original
+address. The snapshot compares the complete `0x1F40` flag block, the full
+returned `0x9C50` map extent including its preserved final 16 bytes, all
+published geometry/state words and four pointer aliases normalized to the
+container base. This case also guards the recovered `0x9C50` container offset:
+the post-reset pointers are `0x4E28`, `0x61EC`, `0x61EC`, `0x61EC` rather than
+zero-relative grid offsets. All twelve vectors in the grid-table suite match;
+output SHA-256 is
+`a09fc529da892f07502865396c1958b0b84acf48e0b4a09ed8d7f269a5b17907`.

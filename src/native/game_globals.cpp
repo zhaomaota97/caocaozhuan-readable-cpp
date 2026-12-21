@@ -3754,6 +3754,12 @@ void set_differential_global_value(std::uint32_t address,
   }
 }
 
+void set_map_view_origin_49ceb4_49ceb6(std::uint16_t x,
+                                       std::uint16_t y) noexcept {
+  global_49ceb4 = x;
+  global_49ceb6 = y;
+}
+
 std::array<std::uint32_t, 3> menu_reset_values_48bae0() noexcept {
   return menu_reset_values_storage_48bae0;
 }

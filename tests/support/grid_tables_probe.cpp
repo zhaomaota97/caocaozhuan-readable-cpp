@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -33,6 +34,38 @@ std::uint32_t parse_hex(const std::string& text) {
 
 void print_grid(const caocao::native::MapGridSnapshot& grid) {
   for (const auto word : grid) {
+    std::cout << std::hex << std::nouppercase << std::setfill('0')
+              << std::setw(4) << word;
+  }
+  std::cout << std::dec;
+}
+
+void print_words(const std::uint8_t* bytes, std::size_t word_count) {
+  for (std::size_t index = 0; index < word_count; ++index) {
+    std::uint16_t word = 0;
+    std::memcpy(&word, bytes + index * sizeof(word), sizeof(word));
+    std::cout << std::hex << std::nouppercase << std::setfill('0')
+              << std::setw(4) << word;
+  }
+  std::cout << std::dec;
+}
+
+void print_state(const caocao::native::MapGridStateSnapshot& state) {
+  const std::array<std::uint16_t, 13> words{
+      state.value_498050,
+      state.value_498054,
+      state.value_49cef0,
+      state.value_49ceb0,
+      state.value_49ceb2,
+      state.value_49ceb4,
+      state.value_49ceb6,
+      state.value_49ceb8,
+      state.value_49ceba,
+      static_cast<std::uint16_t>(state.pointer_word_offset_49cea0),
+      static_cast<std::uint16_t>(state.pointer_word_offset_49cea4),
+      static_cast<std::uint16_t>(state.pointer_word_offset_49cea8),
+      static_cast<std::uint16_t>(state.pointer_word_offset_49ceac)};
+  for (const auto word : words) {
     std::cout << std::hex << std::nouppercase << std::setfill('0')
               << std::setw(4) << word;
   }
@@ -84,6 +117,43 @@ int main(int argc, char** argv) {
           vector.argument0, vector.argument1, vector.argument2,
           vector.argument3, vector.argument4);
       print_grid(caocao::native::map_grid_flags_snapshot());
+    } else if (vector.function == 0x004297caU) {
+      for (std::size_t index = 0;
+           index < caocao::native::kMapGridWords; ++index) {
+        caocao::native::set_differential_map_grid_flag_word(
+            index, static_cast<std::uint16_t>(index * 13U + 7U));
+      }
+      for (std::size_t offset = 0;
+           offset < caocao::native::kMapGridStorageBytes; ++offset) {
+        caocao::native::set_differential_map_grid_storage_byte(
+            offset, static_cast<std::uint8_t>(offset * 29U + 11U));
+      }
+      caocao::native::set_differential_map_grid_state_word(
+          0x00498050U, 0x1111U);
+      caocao::native::set_differential_map_grid_state_word(
+          0x00498054U, 0x2222U);
+      caocao::native::set_differential_map_grid_state_word(
+          0x0049CEF0U, 0x3333U);
+      caocao::native::set_differential_map_grid_state_word(
+          0x0049CEB0U, 0x4444U);
+      caocao::native::set_differential_map_grid_state_word(
+          0x0049CEB2U, 0x5555U);
+      caocao::native::set_differential_map_grid_state_word(
+          0x0049CEB4U, 0x6666U);
+      caocao::native::set_differential_map_grid_state_word(
+          0x0049CEB6U, 0x7777U);
+      caocao::native::set_differential_map_grid_state_word(
+          0x0049CEB8U, 0x8888U);
+      caocao::native::set_differential_map_grid_state_word(
+          0x0049CEBAU, 0x9999U);
+      caocao::native::set_differential_map_grid_pointer_offset(0x20U);
+      caocao::native::reset_map_grid_state_4297ca();
+      const auto state = caocao::native::map_grid_state_snapshot();
+      print_grid(state.flags);
+      std::cout << " storage=";
+      print_words(state.storage.data(), state.storage.size() / 2U);
+      std::cout << " state=";
+      print_state(state);
     } else {
       throw std::runtime_error("unknown grid function");
     }
