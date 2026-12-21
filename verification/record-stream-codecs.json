@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "record-stream-codecs",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "2ebeea2629e527f3bf5270095cadb6a92f37c17e1b7dcfa23853e2b735342f51",
+  "vectorCount": 4,
+  "outputSha256": "b9c3979babd2af0579d2ef5efb3e1ffc74b8c4223d0bab43bcc7af665e4704bd",
+  "functions": [
+    "0x0044F153",
+    "0x0044F384",
+    "0x00442BF6",
+    "0x00442E26"
+  ]
+}

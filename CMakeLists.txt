@@ -36,6 +36,7 @@ add_library(caocao_core
   src/native/editor_condition_refresh.cpp
   src/native/cursor_field_refresh.cpp
   src/native/object_storage_initialization.cpp
+  src/native/record_stream_codecs.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
   src/native/image_context_wrappers.cpp
@@ -1706,6 +1707,18 @@ if(BUILD_TESTING)
   add_executable(object_storage_initialization_probe
     tests/support/object_storage_initialization_probe.cpp)
   target_link_libraries(object_storage_initialization_probe PRIVATE caocao_core)
+
+  add_executable(record_stream_codecs_test
+    tests/record_stream_codecs_test.cpp)
+  target_link_libraries(record_stream_codecs_test PRIVATE caocao_core)
+  target_compile_definitions(record_stream_codecs_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME record_stream_codecs
+    COMMAND record_stream_codecs_test)
+
+  add_executable(record_stream_codecs_probe
+    tests/support/record_stream_codecs_probe.cpp)
+  target_link_libraries(record_stream_codecs_probe PRIVATE caocao_core)
 
   add_executable(micro_wrappers_test
     tests/micro_wrappers_test.cpp)

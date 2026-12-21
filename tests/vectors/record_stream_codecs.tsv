@@ -1,0 +1,5 @@
+name	fill
+zero	00
+low	01
+alternating	A5
+full	FF

@@ -4645,3 +4645,20 @@ python tools\run_object_storage_initialization_differential.py `
 
 All five snapshots match with output SHA-256
 `2bb9a396f5d7ae81e49e1f24dcd0ee5ffde66d51e75b7570954fdd88ecabbf3e`.
+
+The record-stream codec batch verifies unit encode/decode `0x0044F153` and
+`0x0044F384` together with class encode/decode `0x00442BF6` and `0x00442E26`.
+Four native snapshots compare return pointers, all `0x4F2` encoded unit bytes,
+all `0x520` decoded unit bytes, the complete `0x1A` class stream and all `0x24`
+decoded class bytes. Inputs cover zero, low, alternating and all-ones byte
+patterns:
+
+```powershell
+python tools\run_record_stream_codecs_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\record_stream_codecs_probe.exe `
+  --output verification\record-stream-codecs.json
+```
+
+All four snapshots match with output SHA-256
+`b9c3979babd2af0579d2ef5efb3e1ffc74b8c4223d0bab43bcc7af665e4704bd`.
