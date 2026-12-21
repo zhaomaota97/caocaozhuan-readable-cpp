@@ -1,0 +1,11 @@
+name	mode	unit_index	selected_index	coordinate_x	coordinate_y	mask_result	variant_result	item_result	cursor_result
+mode-zero-variant	00	03	38	12	34	00000001	2A	FF	00000000
+mode-zero-sentinel	00	07	07	0F	20	00000001	FF	FF	00000000
+mode-zero-reset	00	01	02	01	02	00000000	05	FF	00000000
+mode-one-render	01	05	11	0A	0B	00000001	09	FF	00000000
+mode-one-variant-sentinel	01	06	12	10	20	00000001	FF	FF	00000000
+mode-one-cursor-break	01	04	13	21	22	00000001	07	FF	00000001
+mode-two-render	02	08	38	31	32	00000001	FF	33	00000000
+mode-two-item-sentinel	02	09	27	41	42	00000001	FF	FF	00000000
+mode-two-reset-break	02	02	28	51	52	00000000	FF	44	00000001
+unhandled-mode	03	0A	39	61	62	00000001	FF	AA	00000000

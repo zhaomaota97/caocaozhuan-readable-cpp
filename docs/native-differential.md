@@ -5417,3 +5417,23 @@ python tools\run_action_movement_image_differential.py `
 
 All snapshots match with output SHA-256
 `f28e22fbd35899805ad0fbc87335e5e29e939fcc9e6f93071029704463fd5aa7`.
+
+The action-panel update sequence `0x00441488` is verified with ten native
+snapshots. The runner replaces all eighteen direct dependencies and compares
+the complete ordered call trace. Coverage includes mode-zero display after one
+discarded variant read, mode-one display followed by unit alignment, selection
+and panel rendering, mode-two item display followed by selected-mode rendering,
+both `0xFF` return paths, suppressed reset versus reset-before-update behavior,
+cursor early exit after one tick, the normal two-tick path with a four-tick
+delay, an unhandled mode, and final close/refresh/clear/display cleanup:
+
+```powershell
+python tools\run_action_panel_update_sequence_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_panel_update_sequence_probe.exe `
+  --output verification\action-panel-update-sequence.json
+```
+
+All ten snapshots match with output SHA-256
+`6eee49873910cf188fc7b6ff319b37c5e6619b1240e7013971a5954ff1fae690`.
