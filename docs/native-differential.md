@@ -4560,3 +4560,22 @@ python tools\run_action_neighbor_occupancy_differential.py `
 
 All ten snapshots match with output SHA-256
 `d5abeb619f4202e6bf9eedcc1fbcdca25fbcfeca27c90093f1b602b1db0e8900`.
+
+The neighbor-decision check `0x00440252` executes through its shipped address
+with fourteen vectors. The runner replaces the occupancy, pair-comparison,
+state-read, pair-copy and state-store procedures with ordered callbacks. Cases
+cover nonzero full occupancy results, hidden high bits in both packed arguments,
+matching and mismatching coordinates, first-state `0`, `1`, `3`, `4` and hidden
+high bytes, distinct first and second state reads, nonzero high comparison bits,
+and the complete twenty-byte receiver before/after snapshot:
+
+```powershell
+python tools\run_action_neighbor_decision_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_neighbor_decision_probe.exe `
+  --output verification\action-neighbor-decision.json
+```
+
+All fourteen snapshots match with output SHA-256
+`5dd2a9b2b3620a6a5565e3c373f7b1e2d3c309ef62bd40304a9d48b717c1031b`.
