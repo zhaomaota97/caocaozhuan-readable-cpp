@@ -5774,12 +5774,33 @@ object-relative offset. Audio imports are muted before execution in the
 suspended process:
 
 ```powershell
-python tools\\run_unit_frame_rendering_differential.py `
-  --exe C:\\Users\\40902\\Desktop\\caocaozhuan-remake\\Ekd5.exe `
-  --working-directory C:\\Users\\40902\\Desktop\\caocaozhuan-remake `
-  --cxx-probe build-win32\\Release\\unit_frame_rendering_probe.exe `
-  --output verification\\unit-frame-rendering.json
+python tools/run_unit_frame_rendering_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/unit_frame_rendering_probe.exe `
+  --output verification/unit-frame-rendering.json
 ```
 
 All six snapshots match with output SHA-256
 `6870a2f9efec054b9995eef2a5accd2957eff1c730bcd0cc4c1adbb625078abc`.
+
+The unit-frame movement and animation pair `0x00432AF4` and `0x00432ED9` is
+verified with nine native snapshots. The runner executes both original thiscall
+entry points, records the eight-entry identity scan and native velocity, and
+replaces every reached frame, container, resource, timer and blend edge. Four
+movement cases cover already-arrived, independent X and Y movement, mixed
+direction, missing identity and the final-coordinate clamp; four animation
+cases cover base restore, capture/decode-only, the complete descending
+fifteen-frame blend and a truncated high-byte index. Audio imports are muted
+before execution in the suspended process:
+
+```powershell
+python tools/run_unit_frame_movement_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/unit_frame_movement_probe.exe `
+  --output verification/unit-frame-movement.json
+```
+
+All nine snapshots match with output SHA-256
+`b024176f40e4a6d73b7be1786f8930062cc4fe9c37f62b422a719d40f8f612d9`.

@@ -62,6 +62,7 @@ add_library(caocao_core
   src/native/map_selection_clamp.cpp
   src/native/unit_coordinate_label.cpp
   src/native/unit_frame_rendering.cpp
+  src/native/unit_frame_movement.cpp
   src/native/save_prompt_sequence.cpp
   src/native/save_dialog.cpp
   src/native/load_state_sequence.cpp
@@ -4276,6 +4277,19 @@ if(BUILD_TESTING)
     tests/support/unit_frame_rendering_probe.cpp)
   target_link_libraries(unit_frame_rendering_probe PRIVATE caocao_core)
   target_include_directories(unit_frame_rendering_probe PRIVATE tests/support)
+
+  add_executable(unit_frame_movement_test
+    tests/unit_frame_movement_test.cpp)
+  target_link_libraries(unit_frame_movement_test PRIVATE caocao_core)
+  target_include_directories(unit_frame_movement_test PRIVATE tests)
+  target_compile_definitions(unit_frame_movement_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_frame_movement COMMAND unit_frame_movement_test)
+
+  add_executable(unit_frame_movement_probe
+    tests/support/unit_frame_movement_probe.cpp)
+  target_link_libraries(unit_frame_movement_probe PRIVATE caocao_core)
+  target_include_directories(unit_frame_movement_probe PRIVATE tests/support)
 
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # Formatted string arguments are native 32-bit addresses.
