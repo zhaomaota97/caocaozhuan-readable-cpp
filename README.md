@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand fifty-six of 2,968 behaviour-bearing native functions have passed
+Two thousand fifty-eight of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 912 untranslated functions; no function is marked draft or blocked. The
+is 910 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -91,6 +91,14 @@ five native snapshots. It preserves the unsigned `0x1A` boundary, the exact
 `0x004B5DF0` receiver plus original index passed through `0x0045965D`. Output
 SHA-256 is
 `97736f338e2d522de00cd250db6488da6a9299438dba9be96c759d23e04d0cec`.
+
+The camera-alignment pair `0x00454F10` and `0x0045503F` is
+differential-verified with fourteen native snapshots. It preserves signed
+truncation by `0x30`, byte narrowing and signed comparison of unit coordinates,
+viewport expansion and contraction, zero and high-byte mode values, half-extent
+saturation, fixed map-dimension clamping, and the native wrapping result for
+negative extents. Output SHA-256 is
+`999e55f84064791771dca179c6e1411378a465e6c3a74c97ac13d6e439ac3e14`.
 
 The action-panel update sequence `0x00441488` is differential-verified with ten
 native snapshots. It preserves the two update ticks, mode-zero and mode-one

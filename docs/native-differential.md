@@ -5456,6 +5456,25 @@ python tools\run_action_restore_sequence_differential.py `
 All five snapshots match with output SHA-256
 `97736f338e2d522de00cd250db6488da6a9299438dba9be96c759d23e04d0cec`.
 
+The camera-alignment pair `0x00454F10` and `0x0045503F` is verified with
+fourteen native snapshots. The runner replaces `0x00454CEF`, executes the real
+alignment and centering paths against deterministic unit records, and compares
+the ordered resulting origins. Coverage includes unchanged and both movement
+directions, negative signed pixel origins and coordinates, zero and nonzero
+mode branches including a high-byte-only mode, zero and negative extents,
+unaligned extents, and independent width/height clamping:
+
+```powershell
+python tools\run_map_camera_alignment_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\map_camera_alignment_probe.exe `
+  --output verification\map-camera-alignment.json
+```
+
+All fourteen snapshots match with output SHA-256
+`999e55f84064791771dca179c6e1411378a465e6c3a74c97ac13d6e439ac3e14`.
+
 The action-panel update sequence `0x00441488` is verified with ten native
 snapshots. The runner replaces all eighteen direct dependencies and compares
 the complete ordered call trace. Coverage includes mode-zero display after one
