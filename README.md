@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and ninety-two of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,043
+One thousand nine hundred and ninety-three of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,042
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -2107,3 +2107,12 @@ native `wvsprintfA` variadic behavior, the `receiver + 0x0C` nested-renderer
 publication and the exact formatted byte stream for literals, signed and unsigned
 numbers, hexadecimal, strings, percentages and mixed arguments. Output SHA-256 is
 `a11bdfe12420320c7970000bbe034f72dfd0350a29dc5e683158dcd675dc1c26`.
+
+The purchase and sale prompt builder `0x0046DDE0` is differential-verified with
+six native snapshots. It follows the native zero/nonzero branch rather than the
+misleading helper names: zero mode uses the condition-value helper and the exact
+`0x00486D88` sell format, while nonzero mode uses byte `+0x12` times 100 and the
+exact `0x00486D68` buy format. The suite checks both helpers, entry identity,
+low-byte quantity extraction, formatted argument order and 32-bit total-price
+wrapping. Output SHA-256 is
+`d9a13f2b0f348fa1de86bf2ca3c46161ceadc7915b4e057d3b22db68b304c021`.

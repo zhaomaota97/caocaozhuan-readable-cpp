@@ -4900,3 +4900,22 @@ python tools\run_dialog_format_render_differential.py `
 
 All seven snapshots match with output SHA-256
 `a11bdfe12420320c7970000bbe034f72dfd0350a29dc5e683158dcd675dc1c26`.
+
+The purchase and sale prompt builder `0x0046DDE0` is verified with six native
+snapshots. The runner replaces the two price helpers, entry identity and the
+variadic dialog formatter, and invokes the original function through its native
+thiscall entry. The cases cover both modes, zero and maximum quantities,
+high-price values and 32-bit total wrapping. The native trace confirms that mode
+zero uses `0x0040C7A9` with modifier zero and the `0x00486D88` sell format, while
+nonzero mode uses `0x0040E070` and the `0x00486D68` buy format:
+
+```powershell
+python tools\run_dialog_purchase_message_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\dialog_purchase_message_probe.exe `
+  --output reference\manifests\dialog-purchase-message-differential.json
+```
+
+All six snapshots match with output SHA-256
+`d9a13f2b0f348fa1de86bf2ca3c46161ceadc7915b4e057d3b22db68b304c021`.

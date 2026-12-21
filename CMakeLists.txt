@@ -84,6 +84,7 @@ add_library(caocao_core
   src/native/dialog_drag_actions.cpp
   src/native/dialog_fragment_render.cpp
   src/native/dialog_format_render.cpp
+  src/native/dialog_purchase_message.cpp
   src/native/status_flag_helpers.cpp
   src/native/sequence_object_lifecycle.cpp
   src/native/sequence_candidate_selection.cpp
@@ -1699,6 +1700,18 @@ if(BUILD_TESTING)
   add_executable(dialog_format_render_probe
     tests/support/dialog_format_render_probe.cpp)
   target_link_libraries(dialog_format_render_probe PRIVATE caocao_core)
+
+  add_executable(dialog_purchase_message_test
+    tests/dialog_purchase_message_test.cpp)
+  target_link_libraries(dialog_purchase_message_test PRIVATE caocao_core)
+  target_compile_definitions(dialog_purchase_message_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME dialog_purchase_message
+    COMMAND dialog_purchase_message_test)
+
+  add_executable(dialog_purchase_message_probe
+    tests/support/dialog_purchase_message_probe.cpp)
+  target_link_libraries(dialog_purchase_message_probe PRIVATE caocao_core)
 
   add_executable(action_class_predicates_test
     tests/action_class_predicates_test.cpp)
