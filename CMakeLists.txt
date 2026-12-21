@@ -23,6 +23,7 @@ add_library(caocao_core
   src/native/action_commit_sequence.cpp
   src/native/action_form_animation.cpp
   src/native/action_form_tile.cpp
+  src/native/action_condition_ratios.cpp
   src/native/action_score_bars.cpp
   src/native/action_restore_sequence.cpp
   src/native/dialog_display.cpp
@@ -2149,6 +2150,18 @@ if(BUILD_TESTING)
   add_executable(action_score_bars_probe
     tests/support/action_score_bars_probe.cpp)
   target_link_libraries(action_score_bars_probe PRIVATE caocao_core)
+
+  add_executable(action_condition_ratios_test
+    tests/action_condition_ratios_test.cpp)
+  target_link_libraries(action_condition_ratios_test PRIVATE caocao_core)
+  target_compile_definitions(action_condition_ratios_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_condition_ratios
+    COMMAND action_condition_ratios_test)
+
+  add_executable(action_condition_ratios_probe
+    tests/support/action_condition_ratios_probe.cpp)
+  target_link_libraries(action_condition_ratios_probe PRIVATE caocao_core)
 
   add_executable(action_restore_sequence_test
     tests/action_restore_sequence_test.cpp)

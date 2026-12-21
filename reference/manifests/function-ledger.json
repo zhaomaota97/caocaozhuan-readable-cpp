@@ -13443,8 +13443,8 @@
         "bytes": 131,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_condition_ratios.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00405ce6"
       },
       {
@@ -13452,8 +13452,8 @@
         "bytes": 154,
         "calleeCount": 2,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_condition_ratios.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00405d69"
       },
       {
