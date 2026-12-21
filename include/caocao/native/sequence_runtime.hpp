@@ -65,6 +65,14 @@ std::uint8_t __fastcall count_sequence_area_44c8e6(
     std::uint32_t x_begin, std::uint32_t y_begin,
     std::uint32_t x_end, std::uint32_t y_end) noexcept;
 
+// Native function 0x0044C38B. Search players 0 through 14 first, then use the
+// original fallback order controlled by the caller argument: 35 through 114
+// followed by 15 through 34 for zero, or the reverse pair otherwise. The first
+// configured record (byte 0x0C equal to two) supplies the two-byte name at +6.
+std::uint16_t* __fastcall select_configured_unit_name_44c38b(
+    void* unused_this, void* unused_edx, std::uint16_t* output,
+    std::uint32_t zero_uses_third_team_first) noexcept;
+
 // Native function 0x0041149D. Parse the area and comparison operands, count
 // matching units and compare the count using the selected unsigned mode.
 std::uint32_t __cdecl compare_sequence_area_count_41149d(

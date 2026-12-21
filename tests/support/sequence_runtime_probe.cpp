@@ -613,6 +613,70 @@ void setup_count_vector(const Vector& vector,
   (void)storage;
 }
 
+void seed_select_units(std::uint32_t scenario) {
+  caocao::native::seed_differential_unit_records_4b2c50(0U);
+  for (std::uint32_t index = 0; index < 0x73U; ++index) {
+    auto* const unit =
+        caocao::native::differential_unit_record_4b2c50(index);
+    unit[6] = static_cast<std::uint8_t>(0x80U + index);
+    unit[7] = static_cast<std::uint8_t>(index * 3U);
+  }
+  const auto set_class = [](std::uint32_t index,
+                            std::uint8_t value) {
+    caocao::native::differential_unit_record_4b2c50(index)[0x0c] = value;
+  };
+  switch (scenario) {
+    case 0: break;
+    case 1: set_class(0, 1); break;
+    case 2: set_class(0, 2); break;
+    case 3: set_class(14, 2); break;
+    case 4: set_class(15, 2); break;
+    case 5: set_class(34, 2); break;
+    case 6: set_class(35, 2); break;
+    case 7: set_class(114, 2); break;
+    case 8: set_class(0, 2); set_class(15, 2); break;
+    case 9: set_class(0, 2); set_class(114, 2); break;
+    case 10:
+      for (std::uint32_t index = 0; index < 15; ++index) {
+        set_class(index, 1);
+      }
+      set_class(15, 2);
+      set_class(35, 2);
+      break;
+    case 11:
+      for (std::uint32_t index = 0; index < 15; ++index) {
+        set_class(index, 1);
+      }
+      set_class(34, 2);
+      set_class(114, 2);
+      break;
+    case 12:
+      for (std::uint32_t index = 0; index < 15; ++index) {
+        set_class(index, 1);
+      }
+      set_class(15, 2);
+      break;
+    case 13:
+      for (std::uint32_t index = 0; index < 15; ++index) {
+        set_class(index, 1);
+      }
+      set_class(34, 2);
+      break;
+    case 14: set_class(7, 2); break;
+    case 15: break;
+    default: std::exit(102);
+  }
+}
+
+void setup_unit_name_select_vector(
+    const Vector& vector, std::array<std::uint8_t, 0x2100>& object,
+    std::array<std::uint8_t, 0x400>& storage) {
+  fake.record_base = address(storage.data());
+  fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
+  seed_select_units(vector.version);
+  store_u16(object.data(), 0x38, static_cast<std::uint16_t>(vector.dde_present));
+}
+
 void setup_command_handler_vector(
     const Vector& vector, std::array<std::uint8_t, 0x2100>& object,
     std::array<std::uint8_t, 0x400>& storage) {
@@ -873,6 +937,14 @@ std::string snapshot(const Vector& vector) {
         nullptr, nullptr, vector.dde_present, vector.first_result,
         vector.version & 0xffffU, vector.version >> 16U,
         vector.mode & 0xffffU, vector.mode >> 16U);
+  } else if (vector.address == 0x0044C38BU) {
+    setup_unit_name_select_vector(vector, object, storage);
+    const auto* const output = reinterpret_cast<std::uint16_t*>(
+        object.data() + 0x38);
+    returned = caocao::native::select_configured_unit_name_44c38b(
+                   nullptr, nullptr, const_cast<std::uint16_t*>(output),
+                   vector.setup) == output
+                   ? 0U : 1U;
   } else if (vector.address == 0x004109EFU) {
     fake.record_base = address(storage.data());
     fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());

@@ -483,6 +483,35 @@ std::uint8_t __fastcall count_sequence_area_44c8e6(
   return count;
 }
 
+std::uint16_t* __fastcall select_configured_unit_name_44c38b(
+    void*, void*, std::uint16_t* output,
+    std::uint32_t zero_uses_third_team_first) noexcept {
+  output[0] = 0;
+  output[1] = 0;
+
+  const auto find_in_range = [output](std::uint32_t begin,
+                                      std::uint32_t end) noexcept {
+    for (std::uint32_t index = begin; index < end; ++index) {
+      const auto* const record = differential_unit_record_4b2c50(index);
+      if (record == nullptr || configuration_byte_0c(record) != 2U) continue;
+      std::memcpy(output, record + 6U, sizeof(*output));
+      return true;
+    }
+    return false;
+  };
+
+  if (!find_in_range(0U, 0x0fU)) {
+    if (zero_uses_third_team_first == 0U) {
+      if (find_in_range(0x23U, 0x73U)) return output;
+      (void)find_in_range(0x0fU, 0x23U);
+    } else {
+      if (find_in_range(0x0fU, 0x23U)) return output;
+      (void)find_in_range(0x23U, 0x73U);
+    }
+  }
+  return output;
+}
+
 std::uint32_t __cdecl compare_sequence_area_count_41149d(
     void* const packed_command) noexcept {
   auto selector = static_cast<std::uint16_t>(

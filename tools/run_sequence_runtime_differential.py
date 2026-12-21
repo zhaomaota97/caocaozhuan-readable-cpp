@@ -130,6 +130,45 @@ function writeMagic(record) {
                          vector.mode & 0xFF]);
 }
 
+function seedSelectUnits(scenario) {
+  const unitBase = moduleBase.add(0xB2C50);
+  unitBase.writeByteArray(new Uint8Array(0x73 * 0x24));
+  for (let index = 0; index < 0x73; index++) {
+    const unit = unitBase.add(index * 0x24);
+    unit.add(6).writeU8((0x80 + index) & 0xFF);
+    unit.add(7).writeU8((index * 3) & 0xFF);
+  }
+  const setClass = (index, value) => {
+    unitBase.add(index * 0x24 + 0x0C).writeU8(value);
+  };
+  if (scenario === 1) setClass(0, 1);
+  else if (scenario === 2) setClass(0, 2);
+  else if (scenario === 3) setClass(14, 2);
+  else if (scenario === 4) setClass(15, 2);
+  else if (scenario === 5) setClass(34, 2);
+  else if (scenario === 6) setClass(35, 2);
+  else if (scenario === 7) setClass(114, 2);
+  else if (scenario === 8) {
+    setClass(0, 2);
+    setClass(15, 2);
+  } else if (scenario === 9) {
+    setClass(0, 2);
+    setClass(114, 2);
+  } else if (scenario >= 10 && scenario <= 13) {
+    for (let index = 0; index < 15; index++) setClass(index, 1);
+    if (scenario === 10) {
+      setClass(15, 2);
+      setClass(35, 2);
+    } else if (scenario === 11) {
+      setClass(34, 2);
+      setClass(114, 2);
+    } else if (scenario === 12) setClass(15, 2);
+    else setClass(34, 2);
+  } else if (scenario === 14) setClass(7, 2);
+  else if (scenario !== 0 && scenario !== 15)
+    throw new Error('unsupported unit scenario');
+}
+
 function runVector() {
   const object = Memory.alloc(0x2100);
   object.writeByteArray(new Uint8Array(0x2100));
@@ -733,6 +772,14 @@ function runVector() {
              vector.address === 0x4176A8) {
     returned = invokeFastcall(
         object, moduleBase.add(vector.address - 0x400000)) >>> 0;
+  } else if (vector.address === 0x44C38B) {
+    seedSelectUnits(vector.version);
+    const output = object.add(0x38);
+    output.writeU16(vector.ddePresent & 0xFFFF);
+    const result = invokeThiscall2(
+        object, output.toUInt32(), vector.setup,
+        moduleBase.add(vector.address - 0x400000)) >>> 0;
+    returned = result === output.toUInt32() ? 0 : 1;
   } else if (vector.address === 0x44C8E6) {
     moduleBase.add(0xB2C50).writeByteArray(new Uint8Array(0x73 * 0x24));
     for (let index = 0; index < 7; index++) {
@@ -1052,7 +1099,8 @@ def main():
             '0x004177B6',
             '0x00413A05', '0x00413A5A', '0x00413AB4', '0x00413B07',
             '0x00415CBF',
-            '0x004142B2', '0x0041431E', '0x00414361', '0x0044C8E6'
+            '0x004142B2', '0x0041431E', '0x00414361', '0x0044C38B',
+            '0x0044C8E6'
         ],
     }
     if args.output:

@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eight hundred seventy-eight of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,157
+One thousand eight hundred eighty-four of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,151
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -526,6 +526,13 @@ native EDX high bytes that the selector-0x12 path does not define, and checks
 the computed `0x00418C50` thiscall receiver index rather than undefined stack
 padding. The combined suite contains 321 native snapshots and reports the
 digest above.
+
+The configured-unit name selector `0x0044C38B` adds sixteen native snapshots.
+It verifies the primary `0`..`14` search, every end boundary in teams
+`0`..`14`, `15`..`34` and `35`..`114`, the two opposite fallback orders,
+first-hit short-circuiting and the all-zero result. The suite now contains 337
+native snapshots with output SHA-256
+`321de76e2bcb2698146043f3141d22a0b1c45c483f8369eb1a27444b9f705154`.
 
 The text-window constructor and destructor are differential-verified with four
 native snapshots. The suite checks the `0x00486458` vtable overwrite, inherited

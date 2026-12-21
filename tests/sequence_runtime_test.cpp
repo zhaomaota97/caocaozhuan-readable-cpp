@@ -175,6 +175,61 @@ void clear_attribute_records() {
   std::memset(identity, 0, identity_size);
 }
 
+void seed_select_units(std::uint32_t scenario) {
+  caocao::native::seed_differential_unit_records_4b2c50(0U);
+  for (std::uint32_t index = 0; index < 0x73U; ++index) {
+    auto* const unit =
+        caocao::native::differential_unit_record_4b2c50(index);
+    unit[6] = static_cast<std::uint8_t>(0x80U + index);
+    unit[7] = static_cast<std::uint8_t>(index * 3U);
+  }
+  const auto set_class = [](std::uint32_t index,
+                            std::uint8_t value) {
+    caocao::native::differential_unit_record_4b2c50(index)[0x0c] = value;
+  };
+  switch (scenario) {
+    case 0: break;
+    case 1: set_class(0, 1); break;
+    case 2: set_class(0, 2); break;
+    case 3: set_class(14, 2); break;
+    case 4: set_class(15, 2); break;
+    case 5: set_class(34, 2); break;
+    case 6: set_class(35, 2); break;
+    case 7: set_class(114, 2); break;
+    case 8: set_class(0, 2); set_class(15, 2); break;
+    case 9: set_class(0, 2); set_class(114, 2); break;
+    case 10:
+      for (std::uint32_t index = 0; index < 15; ++index) {
+        set_class(index, 1);
+      }
+      set_class(15, 2);
+      set_class(35, 2);
+      break;
+    case 11:
+      for (std::uint32_t index = 0; index < 15; ++index) {
+        set_class(index, 1);
+      }
+      set_class(34, 2);
+      set_class(114, 2);
+      break;
+    case 12:
+      for (std::uint32_t index = 0; index < 15; ++index) {
+        set_class(index, 1);
+      }
+      set_class(15, 2);
+      break;
+    case 13:
+      for (std::uint32_t index = 0; index < 15; ++index) {
+        set_class(index, 1);
+      }
+      set_class(34, 2);
+      break;
+    case 14: set_class(7, 2); break;
+    case 15: break;
+    default: std::exit(101);
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -513,6 +568,36 @@ int main() {
     check(caocao::native::compare_sequence_area_count_41149d(
               object.data()) == 5U,
           54);
+  }
+  {
+    reset_fake();
+    struct Case {
+      std::uint32_t scenario;
+      std::uint32_t fallback_order;
+      std::uint16_t expected;
+    };
+    const std::array<Case, 16> cases{{
+        {0, 0, 0x0000}, {1, 1, 0x0000}, {2, 0, 0x0080},
+        {3, 1, 0x2a8e}, {4, 1, 0x2d8f}, {5, 1, 0x66a2},
+        {6, 1, 0x69a3}, {7, 1, 0x56f2}, {8, 1, 0x0080},
+        {9, 1, 0x0080}, {10, 0, 0x69a3}, {11, 0, 0x56f2},
+        {12, 0, 0x2d8f}, {13, 0, 0x66a2}, {14, 1, 0x1587},
+        {15, 0, 0x0000},
+    }};
+    for (const auto& item : cases) {
+      std::array<std::uint8_t, 0x40> object{};
+      store_u16(object.data(), 0x38, 0xa5a5);
+      seed_select_units(item.scenario);
+      auto* const result =
+          caocao::native::select_configured_unit_name_44c38b(
+              nullptr, nullptr,
+              reinterpret_cast<std::uint16_t*>(object.data() + 0x38),
+              item.fallback_order);
+      check(result == reinterpret_cast<std::uint16_t*>(object.data() + 0x38),
+            60 + static_cast<int>(item.scenario));
+      check(load_u16(object.data(), 0x38) == item.expected,
+            80 + static_cast<int>(item.scenario));
+    }
   }
   {
     fake.selected_command_result = 0x12345678U;
