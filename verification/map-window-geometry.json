@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-window-geometry",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "872fa3995a7bc9270757007ae02fa008fb2f319b7405f861f3a0397877d0563e",
+  "vectorCount": 10,
+  "outputSha256": "fb2935b7dee5d3515c1c287902c83173d0345d5ed7d3cc09a87b19a365d70f4f",
+  "functions": [
+    "0x0044A971"
+  ]
+}

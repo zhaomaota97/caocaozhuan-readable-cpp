@@ -127,6 +127,7 @@ add_library(caocao_core
   src/native/lzss.cpp
   src/native/map_camera.cpp
   src/native/map_picture_overlay.cpp
+  src/native/map_window_geometry.cpp
   src/native/mci_audio.cpp
   src/native/memory_copy.cpp
   src/native/menu_state.cpp
@@ -1200,6 +1201,19 @@ if(BUILD_TESTING)
     tests/support/map_picture_overlay_probe.cpp)
   target_link_libraries(map_picture_overlay_probe PRIVATE caocao_core)
   target_include_directories(map_picture_overlay_probe PRIVATE tests/support)
+
+  add_executable(map_window_geometry_test
+    tests/map_window_geometry_test.cpp)
+  target_link_libraries(map_window_geometry_test PRIVATE caocao_core)
+  target_include_directories(map_window_geometry_test PRIVATE tests)
+  target_compile_definitions(map_window_geometry_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_window_geometry COMMAND map_window_geometry_test)
+
+  add_executable(map_window_geometry_probe
+    tests/support/map_window_geometry_probe.cpp)
+  target_link_libraries(map_window_geometry_probe PRIVATE caocao_core)
+  target_include_directories(map_window_geometry_probe PRIVATE tests/support)
 
   add_executable(startup_transition_test
     tests/startup_transition_test.cpp)

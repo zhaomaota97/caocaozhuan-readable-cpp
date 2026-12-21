@@ -4105,3 +4105,23 @@ python tools\run_map_initialization_differential.py `
 
 All six snapshots match with output SHA-256
 `4f0f2336220f9dace661e0b63fd8c849c4e989b5b313688968b1522b63400077`.
+
+The small-map window initializer `0x0044A971` executes through its shipped
+address with ten native snapshots. The runner replaces the local resource
+lifecycle, `SMLMAP.E5` open/decode/close path, texture-container lookup,
+work-area query and the Win32 geometry/text imports. It compares the complete
+ordered call trace and all `0x520` state bytes. Coverage includes the text-height
+correction and no-correction branches, the exact one-eighth threshold, right
+edge clamping, signed-negative extents, high-bit dimensions and 32-bit rectangle
+wrapping.
+
+```powershell
+python tools\run_map_window_geometry_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\map_window_geometry_probe.exe `
+  --output verification\map-window-geometry.json
+```
+
+All ten snapshots match with output SHA-256
+`fb2935b7dee5d3515c1c287902c83173d0345d5ed7d3cc09a87b19a365d70f4f`.
