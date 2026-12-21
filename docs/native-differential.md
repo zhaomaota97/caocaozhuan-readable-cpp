@@ -5111,3 +5111,23 @@ python tools\run_unit_info_preview_differential.py `
 
 All eight snapshots match with output SHA-256
 `231a1ffa38b5acf61f2f8fe0b133a19e62a8711c2779fc56d4f4572e5bb51c36`.
+
+The scene render-loop suite executes the original `0x00401E5C` body while
+replacing its sorting, collision, message, frame, layer, character-refresh,
+record, cursor, timing, sound and deadline dependencies. Eight vectors compare
+the complete `0x1000`-byte scene buffer and exact ordered trace. Coverage
+includes the null-frame target early exit, empty layers with and without final
+presentation, collision-gated capture, move-all capture, cursor suppression of
+the per-layer wait, character refresh, two-layer ordering, sound restart and
+final layer-zero presentation:
+
+```powershell
+python tools\run_scene_render_loop_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\scene_render_loop_probe.exe `
+  --output reference\manifests\scene-render-loop-differential.json
+```
+
+All eight snapshots match with output SHA-256
+`f8735f4eee2cfb21f88db56d835a2fd0d2b1a70a223d00c414831ad7d6ee24dc`.

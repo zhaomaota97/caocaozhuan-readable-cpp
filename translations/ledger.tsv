@@ -564,6 +564,9 @@ address	state	source	behaviour
 0x00480FE0	differential-verified	src/native/startup_heap.cpp	Allocate through the private heap with retry enabled
 0x00481020	differential-verified	src/native/startup_heap.cpp	Free a private heap block through the native one-argument wrapper
 0x00481030	differential-verified	src/native/runtime_primitives.cpp	Raise the native noncontinuable MSVC C++ exception with object and type metadata
+0x00401E5C	differential-verified	src/native/scene_render_loop.cpp	Sort scene records, rebuild collisions, release the pending left-button-up message, then retain and present every byte-counted layer, refresh the optional character overlay, capture collision-or-move-all records before rendering every record, suppress per-layer timing when the cursor interaction code is nonzero, restart the fixed sound when the layer record is available, release the frame and reset the deadline from scene +4, with the finally arm optionally waiting and presenting layer zero again
+0x00402016	differential-verified	src/native/scene_render_loop.cpp	Exception-arm cleanup destroys every scene member and then raises the native noncontinuable C++ exception with metadata zeros
+0x0040202D	differential-verified	src/native/scene_render_loop.cpp	Finally-arm cleanup disables the native exception state, and when its stack flag is nonzero pumps one timing wait before presenting layer zero with capture-only cleared
 0x00481080	differential-verified	src/native/startup_heap.cpp	Append a dword to the startup heap vector and grow its native capacity by 16 bytes
 0x00406947	differential-verified	src/native/session_initialization.cpp	Resolve a unit action icon from its low 12-bit action index and native type fallback table
 0x00430480	differential-verified	src/native/session_initialization.cpp	Shade and remap every nonzero indexed session-image pixel through the native RGB table
