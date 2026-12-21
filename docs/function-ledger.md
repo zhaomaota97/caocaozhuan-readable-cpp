@@ -2382,3 +2382,44 @@ is used and a nonzero center flag also centers X. Both failure paths preserve
 their distinct cleanup and error ordering. Fourteen snapshots cover arithmetic,
 failure, cleanup and draw-mode boundaries with output SHA-256
 `c94d7ac1ce32359a60d665c7dba1297efc54f1e20ca4c057e1538a3ce7b91083`.
+
+## `startup_frame_render_41e8ba`
+
+Native address: `0x0041E8BA`
+
+The fixed startup-image drawer preserves the shipped three-argument cdecl
+boundary. It selects surface zero and passes the caller bitmap to
+`0x0047E09B` with the fixed width `0x40` and height `0x50`; caller X and Y are
+forwarded unchanged, including values with the high bit set.
+
+## `startup_frame_render_41e8e1`
+
+Native address: `0x0041E8E1`
+
+The cached startup-image selector reduces every value above `0xE3` modulo
+`0xE4`. It tests fixed cache A `0x0048BAD8` before cache B `0x0048BADC`; an A
+hit sets side state `0x00497A74` to one, while a B hit selects buffer
+`0x004AAB98` and clears the side. On a cache miss, a zero side decodes selector
+zero into buffer `0x004AD0A8`, stores it in cache A and sets the side; a nonzero
+side decodes into cache B and clears the side. The selected buffer is then
+drawn through `0x0041E8BA`.
+
+## `startup_frame_render_41e61f`
+
+Native address: `0x0041E61F`
+
+The rectangle-capture wrapper preserves the five-argument cdecl order. It sets
+selected surface mode seven before forwarding the signed X and height, unsigned
+width and destination pointer to `0x0047E251`.
+
+## `startup_frame_render_41e64a`
+
+Native address: `0x0041E64A`
+
+The configured-bitmap drawer preserves the six-argument cdecl order. It selects
+surface zero, sets mode seven, configures the selected primary surface through
+`0x0047D1F1` with the caller color as state and both color arguments zero, then
+forwards the rectangle and bitmap to `0x0047E09B`. Twelve native snapshots cover
+all four functions, including wrapped coordinates, selector `0xE4` and
+`0xFFFFFFFF`, A/B hits, both miss directions and high-bit colors. Output SHA-256
+is `a6d7dafb5bb2c2bc40dbcdc5b4393420257dc50b4b56da7f7dbac76e3adeee9f`.

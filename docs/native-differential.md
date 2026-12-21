@@ -3809,3 +3809,26 @@ python tools\run_startup_text_render_differential.py `
 
 The suite passes all fourteen snapshots with output SHA-256
 `c94d7ac1ce32359a60d665c7dba1297efc54f1e20ca4c057e1538a3ce7b91083`.
+
+The startup frame-render functions `0x0041E8BA`, `0x0041E8E1`, `0x0041E61F`
+and `0x0041E64A` execute through their shipped addresses with twelve native
+snapshots. The runner replaces only the already verified surface selection,
+bitmap draw/capture, surface mode, primary-surface configuration and fixed UI
+resource decode boundaries. It compares the complete ordered dependency trace
+and all three cache globals after each call.
+
+Coverage includes fixed-size forwarding, wrapped signed coordinates, unsigned
+modulo reduction for selectors `0xE4` and `0xFFFFFFFF`, cache A and B hits, both
+side-dependent miss directions, hit-order precedence and the high-bit color
+used as the configured primary state:
+
+```powershell
+python tools\run_startup_frame_render_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\startup_frame_render_probe.exe `
+  --output verification\startup-frame-render.json
+```
+
+The suite passes all twelve snapshots with output SHA-256
+`a6d7dafb5bb2c2bc40dbcdc5b4393420257dc50b4b56da7f7dbac76e3adeee9f`.
