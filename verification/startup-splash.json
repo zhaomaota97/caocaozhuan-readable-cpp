@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "startup-splash",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6cf467a3ba8084cc3e09ba5bf2ca569a49cf86c97a6cf0fcbd9d7cffa77d1a57",
+  "vectorCount": 14,
+  "outputSha256": "0e148dd05ea4dd2dceb2b7dedf471dae1efe837e3f2768c1cc9385caa0350c1b",
+  "functions": [
+    "0x0041ECF8",
+    "0x0040B940"
+  ]
+}

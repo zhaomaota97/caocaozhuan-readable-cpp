@@ -2335,3 +2335,30 @@ CD audio and MCI playback in that exact order. Four native snapshots cover
 normal and boundary field values for both wrappers while checking the complete
 ordered dependency trace. Output SHA-256 is
 `bf271e12749305a002de0f5e3b4c136d0c5b2425242a1bb2b11719722260be1b`.
+
+## `startup_splash_41ecf8`
+
+Native address: `0x0041ECF8`
+
+The offset renderer preserves the shipped cdecl argument order. It adds the
+caller offset to every rectangle edge with 32-bit wraparound, configures
+secondary surface state four with only the low byte of the surface mode, and
+draws through `0x0041E9B4` using native signed half-width division, the full
+signed width, the original text and the first text flag with both trailing
+render arguments set to zero.
+
+## `startup_splash_40b940`
+
+Native address: `0x0040B940`
+
+The startup splash sequence ignores selectors above the low-byte range zero
+through four. It queries fixed surface field `0x10C`, conditionally invokes the
+two verified compact-text operations, installs text state four with zero shadow
+and tail color, shifts the game-window client rectangle top by `0x28`, and then
+renders two phases. The first phase uses fixed image addresses `0x0048B204`,
+`0x0048B20C`, `0x0048B214`, `0x0048B21C` and `0x0048B224`; the second uses the
+caller text. Each phase retains the exact refresh, `2`/`0x18`, `1`/`0x15`,
+color `0x12`, direct draw, palette restore and deadline order, followed by the
+native `0x14` or `0x28` delay and fade. Fourteen snapshots check both functions
+with output SHA-256
+`0e148dd05ea4dd2dceb2b7dedf471dae1efe837e3f2768c1cc9385caa0350c1b`.

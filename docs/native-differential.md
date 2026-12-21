@@ -3753,3 +3753,31 @@ python tools\run_startup_transition_differential.py `
 
 The suite passes all fourteen snapshots with output SHA-256
 `a05048b733becaeb0faf5d3d673bb1d763c598e4d43e5a221467094b4334e5c1`.
+
+The startup-splash offset renderer `0x0041ECF8` and two-phase splash title
+sequence `0x0040B940` execute through their shipped addresses with fourteen
+native snapshots. The runner replaces only the already verified secondary
+surface configuration, fixed text/notice operation, text cursor setters,
+client-rectangle, surface refresh, splash renderer and palette/timing
+boundaries. It compares the complete ordered dependency trace, including wrapped
+32-bit rectangle arithmetic, signed half-width division, surface-mode masking,
+resource selection, the client-rectangle top bias and both exact delay phases.
+
+Coverage includes negative and wrapping offsets, high surface-mode bits,
+negative and maximum-valued client rectangles, selectors `0` through `4`,
+low-byte selector truncation, selector `5`, a high-byte-only selector and both
+nonzero and zero fixed-surface states. In the splash sequence, the first phase
+uses the five fixed resource addresses and the second phase uses the caller
+text; both repeat the `2`/`0x18` and `1`/`0x15` shadow renders with the original
+palette restore, text draw, deadline, `0x14`/`0x28` delays and fades:
+
+```powershell
+python tools\run_startup_splash_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\startup_splash_probe.exe `
+  --output verification\startup-splash.json
+```
+
+The suite passes all fourteen snapshots with output SHA-256
+`0e148dd05ea4dd2dceb2b7dedf471dae1efe837e3f2768c1cc9385caa0350c1b`.
