@@ -4228,3 +4228,19 @@ python tools\run_inactive_unit_cleanup_differential.py `
 
 All twelve snapshots match with output SHA-256
 `69b7092cf14113d941d439659ef4ca034b0ea46507f2eb28bbc840a8165720a9`.
+
+The termination bridge `0x0048286E` executes through its shipped address with
+five native snapshots. The runner replaces only `0x00482770`; the vectors cover
+zero invocations, one and three invocations, and zero, high-bit and
+`0xDEADBEEF` return values:
+
+```powershell
+python tools\run_runtime_abort_bridge_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\runtime_abort_bridge_probe.exe `
+  --output verification\runtime-abort-bridge.json
+```
+
+All five snapshots match with output SHA-256
+`7a00dc31d68eddf72d45d4151894702e8a27983030db5c1c8f55273b04b846fd`.

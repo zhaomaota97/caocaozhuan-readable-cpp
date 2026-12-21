@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "runtime-abort-bridge",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "ece9c3494b4496a43091cbc5672798d84c0cc3d184c7be1567571300316f90be",
+  "vectorCount": 5,
+  "outputSha256": "7a00dc31d68eddf72d45d4151894702e8a27983030db5c1c8f55273b04b846fd",
+  "functions": [
+    "0x0048286E"
+  ]
+}

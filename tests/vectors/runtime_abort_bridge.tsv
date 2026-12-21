@@ -1,0 +1,6 @@
+case	result	calls	expected
+zero-invocations	00000000	00000000	calls=0 results=
+zero-result	00000000	00000001	calls=1 results=00000000
+one-result-three-calls	00000001	00000003	calls=3 results=00000001,00000001,00000001
+high-bit-result	DEADBEEF	00000001	calls=1 results=deadbeef
+alternating-register-value	80000000	00000002	calls=2 results=80000000,80000000

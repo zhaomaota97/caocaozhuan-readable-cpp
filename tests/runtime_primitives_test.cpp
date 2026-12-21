@@ -10,6 +10,14 @@ int check(bool condition) noexcept {
   return condition ? 0 : 1;
 }
 
+std::uint32_t abort_result = 0;
+std::size_t abort_calls = 0;
+
+std::uint32_t __cdecl abort_entry() noexcept {
+  ++abort_calls;
+  return abort_result;
+}
+
 }  // namespace
 
 int main() {
@@ -58,6 +66,15 @@ int main() {
   for (std::size_t index = 5; index < filled.size(); ++index) {
     if (check(filled[index] == 0U) != 0) return 10;
   }
+
+  runtime_termination_dependencies() = {&abort_entry};
+  abort_result = 0x12345678U;
+  abort_calls = 0;
+  if (check(abort_via_482770_48286e() == 0x12345678U) != 0) return 11;
+  abort_result = 0x89ABCDEFU;
+  if (check(abort_via_482770_48286e() == 0x89ABCDEFU) != 0) return 12;
+  if (check(abort_calls == 2U) != 0) return 13;
+  reset_runtime_termination_dependencies();
 
   return 0;
 }

@@ -2951,6 +2951,19 @@ if(BUILD_TESTING)
   target_link_libraries(runtime_primitives_test PRIVATE caocao_core)
   add_test(NAME runtime_primitives COMMAND runtime_primitives_test)
 
+  add_executable(runtime_abort_bridge_test
+    tests/runtime_abort_bridge_test.cpp)
+  target_link_libraries(runtime_abort_bridge_test PRIVATE caocao_core)
+  target_include_directories(runtime_abort_bridge_test PRIVATE tests)
+  target_compile_definitions(runtime_abort_bridge_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME runtime_abort_bridge COMMAND runtime_abort_bridge_test)
+
+  add_executable(runtime_abort_bridge_probe
+    tests/support/runtime_abort_bridge_probe.cpp)
+  target_link_libraries(runtime_abort_bridge_probe PRIVATE caocao_core)
+  target_include_directories(runtime_abort_bridge_probe PRIVATE tests/support)
+
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # Formatted string arguments are native 32-bit addresses.
     add_executable(character_output_test tests/character_output_test.cpp)

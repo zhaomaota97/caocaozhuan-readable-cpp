@@ -368,6 +368,7 @@
 | `0x0047F56C` | Select and realize an all-black reserved-entry palette, restore the previous palette and delete the restored object | `rebuild_black_reserved_palette_47f56c` | `differential-verified` |
 | `0x00484ED0` | Tail-dispatch `RtlUnwind` with all four stdcall arguments | `rtl_unwind_484ed0` | `differential-verified` |
 | `0x00482430` | Match the native MSVC C++ exception code, parameter count, magic and zero type-information slot | `is_cpp_exception_record_482430` | `differential-verified` |
+| `0x0048286E` | Call `0x00482770` through the native call/return thunk and preserve its complete 32-bit EAX result | `abort_via_482770_48286e` | `differential-verified` |
 | `0x00480F9A` | Compare the current exception registration with its nested registration and report whether the `0x480F10` chain saved state matches | `abnormal_termination_480f9a` | `differential-verified` |
 | `0x0047EB97` | Call `GetTickCount` and return its unsigned quotient after division by 50 | `tick_count_divided_by_50_47eb97` | `differential-verified` |
 | `0x0047F402` | Forward the four `SetDIBColorTable` arguments and preserve its return value | `set_dib_color_table_47f402` | `differential-verified` |

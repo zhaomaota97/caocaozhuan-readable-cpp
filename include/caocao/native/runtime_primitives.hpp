@@ -4,6 +4,19 @@
 
 namespace caocao::native {
 
+using RuntimeTerminationEntry = std::uint32_t(__cdecl*)() noexcept;
+
+struct RuntimeTerminationDependencies {
+  RuntimeTerminationEntry abort_482770;
+};
+
+RuntimeTerminationDependencies& runtime_termination_dependencies() noexcept;
+void reset_runtime_termination_dependencies() noexcept;
+
+// Native function 0x0048286E. Call 0x00482770 and preserve its complete EAX
+// result unchanged through the native call/return thunk.
+std::uint32_t __cdecl abort_via_482770_48286e() noexcept;
+
 std::uint32_t native_strlen_4813c0(const char* text) noexcept;
 
 std::int32_t native_memcmp_481280(

@@ -10,6 +10,33 @@
 #include <windows.h>
 
 namespace caocao::native {
+namespace {
+
+std::uint32_t __cdecl default_abort_482770() noexcept {
+  using RawEntry = std::uint32_t(__cdecl*)();
+  return reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00482770U))();
+}
+
+constexpr RuntimeTerminationDependencies kDefaultTerminationDependencies = {
+    &default_abort_482770,
+};
+
+RuntimeTerminationDependencies termination_dependencies =
+    kDefaultTerminationDependencies;
+
+}  // namespace
+
+RuntimeTerminationDependencies& runtime_termination_dependencies() noexcept {
+  return termination_dependencies;
+}
+
+void reset_runtime_termination_dependencies() noexcept {
+  termination_dependencies = kDefaultTerminationDependencies;
+}
+
+std::uint32_t __cdecl abort_via_482770_48286e() noexcept {
+  return runtime_termination_dependencies().abort_482770();
+}
 
 std::uint32_t native_strlen_4813c0(const char* text) noexcept {
   const auto* cursor = reinterpret_cast<const unsigned char*>(text);
