@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eighty-eight of 2,968 behaviour-bearing native functions have passed
+Two thousand ninety-one of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 880 untranslated functions; no function is marked draft or blocked. The
+is 877 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -76,6 +76,14 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The SmallMap, ButaiSlct and GoButaiSlct window registrations `0x0045FC90`,
+`0x0045FE3F` and `0x0045FEA8` are differential-verified with six additional
+native snapshots. The suite now compares all seventeen registered classes,
+including SmallMap icon resource `0x89`, both selectable class styles, exact
+window-procedure identities, icon and cursor callback order, the complete
+0x28-byte `WNDCLASSA` layout and low-16-bit atom truncation. Output SHA-256 is
+`0a2fcd4a9fb933a08aa824885b39bad7280584bc1475cf7c853b44b23221beb3`.
 
 The map selection interaction loop `0x004541A9` is differential-verified with
 fourteen native snapshots. It covers the static initialization pair, immediate

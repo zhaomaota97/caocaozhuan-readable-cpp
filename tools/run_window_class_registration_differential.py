@@ -14,8 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'window_class_registration.tsv'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
 PROCEDURES = (
-    0x0045FBBE, 0x0045FC27, 0x0045FD04, 0x0045FD6D, 0x0045FDD6,
-    0x0045FF11, 0x0045FF71, 0x0045FFD1, 0x0046003A, 0x004600A3,
+    0x0045FBBE, 0x0045FC27, 0x0045FC90, 0x0045FD04, 0x0045FD6D,
+    0x0045FDD6, 0x0045FE3F, 0x0045FEA8, 0x0045FF11, 0x0045FF71,
+    0x0045FFD1, 0x0046003A, 0x004600A3,
     0x00460103, 0x00460163, 0x004601C3, 0x0046022C,
 )
 
@@ -72,6 +73,11 @@ const loadCursorReplacement = new NativeCallback((instance, name) => {
       hex32(name.toUInt32()) + ';';
   return ptr(current.cursor_result);
 }, 'pointer', ['pointer', 'pointer'], 'stdcall');
+const loadIconReplacement = new NativeCallback((instance, name) => {
+  trace += 'icon=' + hex32(instance.toUInt32()) + ':' +
+      hex32(name.toUInt32()) + ';';
+  return ptr(current.icon_result);
+}, 'pointer', ['pointer', 'pointer'], 'stdcall');
 const registerClassReplacement = new NativeCallback((windowClass) => {
   const style = windowClass.readU32();
   const procedure = windowClass.add(4).readU32();
@@ -90,12 +96,14 @@ const registerClassReplacement = new NativeCallback((windowClass) => {
       ptr(className).readUtf8String() + ';';
   return current.atom_result >>> 0;
 }, 'uint', ['pointer'], 'stdcall');
-keepAlive.push(loadCursorReplacement, registerClassReplacement);
+keepAlive.push(loadCursorReplacement, loadIconReplacement,
+    registerClassReplacement);
 
 for (const [name, rva] of Object.entries(iat)) {
   const slot = moduleBase.add(rva);
   Memory.protect(slot, Process.pointerSize, 'rw-');
   slot.writePointer(name === 'LoadCursorA' ? loadCursorReplacement :
+                    name === 'LoadIconA' ? loadIconReplacement :
                     registerClassReplacement);
 }
 
@@ -104,11 +112,17 @@ const procedures = {
       'mscdecl'),
   0x45fc27: new NativeFunction(address(0x45fc27), 'uint', ['pointer'],
       'mscdecl'),
+  0x45fc90: new NativeFunction(address(0x45fc90), 'uint', ['pointer'],
+      'mscdecl'),
   0x45fd04: new NativeFunction(address(0x45fd04), 'uint', ['pointer'],
       'mscdecl'),
   0x45fd6d: new NativeFunction(address(0x45fd6d), 'uint', ['pointer'],
       'mscdecl'),
   0x45fdd6: new NativeFunction(address(0x45fdd6), 'uint', ['pointer'],
+      'mscdecl'),
+  0x45fe3f: new NativeFunction(address(0x45fe3f), 'uint', ['pointer'],
+      'mscdecl'),
+  0x45fea8: new NativeFunction(address(0x45fea8), 'uint', ['pointer'],
       'mscdecl'),
   0x45ff11: new NativeFunction(address(0x45ff11), 'uint', ['pointer'],
       'mscdecl'),
@@ -196,7 +210,7 @@ def run_native(vectors, executable, working_directory):
 
   iat = {
       name: find_import_iat(executable, name)
-      for name in ('LoadCursorA', 'RegisterClassA')
+      for name in ('LoadCursorA', 'LoadIconA', 'RegisterClassA')
   }
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))

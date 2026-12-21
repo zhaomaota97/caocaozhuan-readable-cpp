@@ -61,8 +61,11 @@ inline std::uint32_t pointer32(const void* value) {
 
 inline std::uint32_t window_procedure_address(std::uintptr_t procedure) {
   using namespace caocao::native;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_45f201)) return 0x0045F201;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_45f427)) return 0x0045F427;
   if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_46032b)) return 0x0046032B;
   if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_460376)) return 0x00460376;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_4603c1)) return 0x004603C1;
   if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_460511)) return 0x00460511;
   if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_46055c)) return 0x0046055C;
   if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_4605a7)) return 0x004605A7;
@@ -142,9 +145,12 @@ inline std::uint32_t invoke(const Vector& vector) {
   switch (vector.operation) {
     case 0x0045FBBEU: return caocao::native::register_soldier_face_class_45fbbe(instance);
     case 0x0045FC27U: return caocao::native::register_soldier_char_class_45fc27(instance);
+    case 0x0045FC90U: return caocao::native::register_small_map_class_45fc90(instance);
     case 0x0045FD04U: return caocao::native::register_weather_class_45fd04(instance);
     case 0x0045FD6DU: return caocao::native::register_effect_class_45fd6d(instance);
     case 0x0045FDD6U: return caocao::native::register_influence_class_45fdd6(instance);
+    case 0x0045FE3FU: return caocao::native::register_unit_select_class_45fe3f(instance);
+    case 0x0045FEA8U: return caocao::native::register_enemy_unit_select_class_45fea8(instance);
     case 0x0045FF11U: return caocao::native::register_name_input_class_45ff11(instance);
     case 0x0045FF71U: return caocao::native::register_practice_class_45ff71(instance);
     case 0x0045FFD1U: return caocao::native::register_magic_effect_class_45ffd1(instance);

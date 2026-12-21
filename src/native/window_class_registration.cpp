@@ -108,6 +108,9 @@ CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
     register_soldier_char_class_45fc27, kDefaultClassStyle,
     window_proc_460376, false, true, "SoldierChar")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
+    register_small_map_class_45fc90, kDefaultClassStyle,
+    window_proc_4603c1, true, true, "SmallMap")
+CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
     register_weather_class_45fd04, kDefaultClassStyle,
     window_proc_460511, false, true, "Weather")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
@@ -116,6 +119,12 @@ CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
     register_influence_class_45fdd6, kDefaultClassStyle,
     window_proc_4605a7, false, true, "Influence")
+CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
+    register_unit_select_class_45fe3f, kSelectableClassStyle,
+    window_proc_45f201, false, true, "ButaiSlct")
+CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
+    register_enemy_unit_select_class_45fea8, kSelectableClassStyle,
+    window_proc_45f427, false, true, "GoButaiSlct")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
     register_name_input_class_45ff11, kSelectableClassStyle,
     window_proc_4605f2, false, false, "NamePut")

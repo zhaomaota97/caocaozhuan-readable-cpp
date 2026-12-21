@@ -3000,12 +3000,12 @@ python tools\run_native_window_procedures_differential.py `
 The suite passes all twenty-eight snapshots with output SHA-256
 `1d25605713754fec20fd73cc91f451e1ee793be7776b81b86758876f588c6edc`.
 
-The window-class-registration suite verifies fourteen functions from
+The window-class-registration suite verifies seventeen functions from
 `0x0045FBBE` through `0x0046022C`. Each creates the original 0x28-byte
 `WNDCLASSA` layout, preserves the exact class style, window-procedure identity,
 icon and cursor policy, system background and class name, then truncates the
 registration atom to its low 16 bits. Native execution replaces only
-`LoadCursorA` and `RegisterClassA`. Twenty-eight snapshots compare both atom
+`LoadCursorA`, `LoadIconA` and `RegisterClassA`. Thirty-four snapshots compare both atom
 boundaries and inspect every class-structure field, callback order and returned
 value. The test also preserves distinct wrapper addresses in the C++ image,
 because `lpfnWndProc` identity is observable even though the wrappers have
@@ -3019,8 +3019,8 @@ python tools\run_window_class_registration_differential.py `
   --output verification\window-class-registration.json
 ```
 
-The suite passes all twenty-eight snapshots with output SHA-256
-`07088a463f20267461b99cf64726720c3d22a78f38fa538c1bad094fb318441c`.
+The suite passes all thirty-four snapshots with output SHA-256
+`0a2fcd4a9fb933a08aa824885b39bad7280584bc1475cf7c853b44b23221beb3`.
 
 The window-startup-forwarder suite verifies `0x00403147`, `0x0044F840`,
 `0x0044F880`, `0x004519E6`, `0x0045F850` and `0x0045F85F`. The first restarts
