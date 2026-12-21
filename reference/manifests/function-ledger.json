@@ -26178,8 +26178,8 @@
         "bytes": 3944,
         "calleeCount": 4,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_outline.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00452898"
       },
       {

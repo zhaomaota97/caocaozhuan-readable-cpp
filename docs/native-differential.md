@@ -5532,3 +5532,22 @@ python tools\run_map_marker_patterns_differential.py `
 
 All twelve snapshots match with output SHA-256
 `d69f266bb36ebc34b1eb951ca18497153f496757e9080557a494f04a76a3aa08`.
+
+The map-outline dispatcher `0x00452898` is verified with thirty-six native
+snapshots. The runner executes the shipped thiscall receiver with all pattern
+bytes `0` through `15`, both values of the optional center flag, origin and
+high-edge coordinates, map-bound rejection, the entire-map path, and zero
+dimensions. It replaces `0x00453840` only for ordered successful-cell capture,
+so the original adjacent, diagonal and full-map helper calls remain part of the
+differential:
+
+```powershell
+python tools\run_map_outline_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\map_outline_probe.exe `
+  --output verification\map-outline.json
+```
+
+All thirty-six snapshots match with output SHA-256
+`517a208df0f275a6a26440ca72449250f7b0d83b0732479a691c1df7fae323db`.
