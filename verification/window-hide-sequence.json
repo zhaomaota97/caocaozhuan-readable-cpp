@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-hide-sequence",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "68588a8e0ae459d7f704012f0ce3bf9b7326f3b0aadeb2dd7ecf86a105486ed2",
+  "vectorCount": 2,
+  "outputSha256": "e1228799b7ce8cb9f21d5bed72c8650e8b5973ce9aa31da0ecb99b9d81a4a1ab",
+  "functions": [
+    "0x004607FF"
+  ]
+}

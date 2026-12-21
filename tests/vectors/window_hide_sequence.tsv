@@ -1,0 +1,3 @@
+case	window_base	return_value
+normal	00110000	00000001
+high-bit	FFFF0000	FFFFFFFF

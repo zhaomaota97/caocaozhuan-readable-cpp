@@ -3876,3 +3876,22 @@ python tools\run_startup_unit_gallery_differential.py `
 The two snapshots cover the complete gallery and early exit for wait result two,
 with output SHA-256
 `c070818a2da1d8bc8af61f7a78b33687a21790121ea4e3c92dc944f97d03f2ee`.
+
+The fixed-window hide sequence `0x004607FF` executes through its shipped
+address with two native snapshots. The runner substitutes only the imported
+`SendMessageA` and `ShowWindow` boundaries plus fixed surface selector
+`0x0047CAE3`. It compares the complete ordered trace for all `0x15` table
+entries, the special `WM_COMMAND` path at index two, all window hide calls and
+the final surface selection. The two vectors exercise normal and high-bit
+window addresses while varying the `SendMessageA` result:
+
+```powershell
+python tools\run_window_hide_sequence_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_hide_sequence_probe.exe `
+  --output verification\window-hide-sequence.json
+```
+
+Both snapshots match with output SHA-256
+`e1228799b7ce8cb9f21d5bed72c8650e8b5973ce9aa31da0ecb99b9d81a4a1ab`.
