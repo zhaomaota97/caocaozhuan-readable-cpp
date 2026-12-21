@@ -14,7 +14,7 @@ PROCEDURES = (
     0x0040E2F0, 0x00472E70, 0x00419167, 0x0041921F,
     0x0041927D, 0x0045B910, 0x0040BED8, 0x0045418F,
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
-    0x00418194, 0x004181DD, 0x00418238, 0x004180C1,
+    0x00418194, 0x004181DD, 0x00418238, 0x004180C1, 0x004182A4,
     0x00418A30, 0x00418B40,
     0x0041856A, 0x0041885A,
     0x00418545, 0x00419301, 0x004193A5, 0x00419102,
@@ -33,6 +33,9 @@ let currentObjectBase = null;
 let currentPointerArray = 0;
 let currentField20 = 0;
 let currentSequenceRead = 0;
+let scanMarkerCalls = 0;
+let scanStateCalls = 0;
+let scanStateCounts = [0, 0, 0, 0];
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function u32(value) {
@@ -146,7 +149,8 @@ const method410077 = new NativeCallback((object, mode, argumentBuffer, byteCount
 Interceptor.replace(address(0x410077), method410077);
 
 const method4100a1 = new NativeCallback(object => {
-  if ((current.operation >>> 0) === 0x4180c1) {
+  const operation = current.operation >>> 0;
+  if (operation === 0x4180c1 || operation === 0x4182a4) {
     eventParts.push("control=reload;");
     return current.argument0 & 0xff;
   }
@@ -178,6 +182,20 @@ const controlState410950 = new NativeCallback(object => {
   return object.add(0x28).readU32();
 }, "uint", ["pointer"], "thiscall");
 Interceptor.replace(address(0x410950), controlState410950);
+
+const controlMarker418e50 = new NativeCallback(object => {
+  scanMarkerCalls += 1;
+  return object.add(0x28).readU16();
+}, "uint", ["pointer"], "thiscall");
+Interceptor.replace(address(0x418e50), controlMarker418e50);
+
+const controlRecordState418e70 = new NativeCallback(object => {
+  scanStateCalls += 1;
+  const value = object.add(0x30).readU16();
+  if (value < 4) scanStateCounts[value] += 1;
+  return value;
+}, "uint", ["pointer"], "thiscall");
+Interceptor.replace(address(0x418e70), controlRecordState418e70);
 
 const controlRefresh417ed2 = new NativeCallback(() => {
   eventParts.push("control=refresh;");
@@ -312,7 +330,7 @@ const method472f50 = new NativeCallback(object => {
 Interceptor.replace(address(0x472f50), method472f50);
 keepAlive.push(method419102, method4191af, method41923c, method410077,
     method4100a1, method4180c1, controlRead41084e, controlState410950,
-    controlRefresh417ed2,
+    controlMarker418e50, controlRecordState418e70, controlRefresh417ed2,
     controlIncrement418e30, controlVirtual0, controlBegin417966,
     controlCommit417980, method4192c5, deleteFile, getFileSize, readFile,
     setFilePointer, writeFile,
@@ -331,7 +349,7 @@ const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
-  0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1,
+  0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1, 0x4182a4,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
 ]);
@@ -340,7 +358,7 @@ for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
-  0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1,
+  0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1, 0x4182a4,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
 ]) {
@@ -394,6 +412,9 @@ function snapshot(vector) {
   currentPointerArray = 0;
   currentField20 = 0;
   currentSequenceRead = 0;
+  scanMarkerCalls = 0;
+  scanStateCalls = 0;
+  scanStateCounts = [0, 0, 0, 0];
   if (endDialogFunctions.has(vector.operation)) {
     receiver = Memory.alloc(8);
     receiver.writeU32(0);
@@ -446,6 +467,41 @@ function snapshot(vector) {
     address(0x4b0770).add(7).writeU8((vector.argument0 >>> 16) & 0xff);
     result = functions[vector.operation](object) >>> 0;
     extra = " state=" + hex32(address(0x4b0770).readU16());
+    address(0x4b0770).writeU16(0);
+  } else if (vector.operation === 0x4182a4) {
+    const statusBase = address(0x49cf68);
+    statusBase.writeByteArray(new Array(0x2000).fill(0));
+    const scenario = vector.receiver & 0xff;
+    const marker = (vector.receiver & 0x100) !== 0 ? 0x7fff : 0x8000;
+    if (scenario === 1) {
+      for (const entry of [vector.argument2, vector.calleeResult,
+                           vector.memoryValue]) {
+        const indexValue = entry & 0xffff;
+        if (indexValue === 0xffff || indexValue >= 0x80) continue;
+        const record = statusBase.add(indexValue * 0x40);
+        record.add(0x28).writeU16(marker);
+        record.add(0x30).writeU16(entry >>> 16);
+      }
+    } else if (scenario === 2) {
+      for (let index = 0; index < 0x80; index += 1) {
+        const record = statusBase.add(index * 0x40);
+        record.add(0x28).writeU16(marker);
+        record.add(0x30).writeU16(vector.receiver >>> 16);
+      }
+    }
+    const object = Memory.alloc(0x30);
+    object.writeByteArray(new Array(0x30).fill(0));
+    object.add(0x28).writeU32((vector.argument0 >>> 8) & 0xff);
+    const table = Memory.alloc(4);
+    table.writePointer(controlVirtual0);
+    object.writePointer(table);
+    address(0x4b0770).writeU16(0);
+    address(0x4b0770).add(7).writeU8((vector.argument0 >>> 16) & 0xff);
+    result = functions[vector.operation](object) >>> 0;
+    extra = " state=" + hex32(address(0x4b0770).readU16()) +
+        " scan=" + hex32(scanMarkerCalls) + "/" + hex32(scanStateCalls) +
+        "/" + hex32(scanStateCounts[0]) + "/" + hex32(scanStateCounts[1]) +
+        "/" + hex32(scanStateCounts[2]) + "/" + hex32(scanStateCounts[3]);
     address(0x4b0770).writeU16(0);
   } else if (vector.operation === 0x418b40) {
     const object = Memory.alloc(0x30);

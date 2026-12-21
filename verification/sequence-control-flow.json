@@ -3,10 +3,11 @@
   "suite": "sequence-control-flow",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "9eef0c1578b04d716291ea2cbdfe12492d00c2bc89e10a299d38838c45f28334",
-  "vectorCount": 8,
-  "outputSha256": "323e5edc5b205dcdcf94263891e96b0d238f2153d6b0b21b532e2e191615296d",
+  "cxxProbeSha256": "dff7a240f5b3cb28ea78635f1d4fd85b1ba9e263eb44fac95bb077333d6caf06",
+  "vectorCount": 16,
+  "outputSha256": "5d88e139522c29e2e35eb158cd8e3fdde584cce83fd7e608ee7ad6d0e5b2ae57",
   "functions": [
-    "0x004180C1"
+    "0x004180C1",
+    "0x004182A4"
   ]
 }
