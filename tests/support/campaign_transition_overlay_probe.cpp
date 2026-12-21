@@ -12,6 +12,8 @@ int main(int argc, char** argv) {
                 << '\n';
       std::cout << campaign_transition_overlay_test_support::run_begin(vector)
                 << '\n';
+      std::cout << campaign_transition_overlay_test_support::run_victory(vector)
+                << '\n';
     }
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

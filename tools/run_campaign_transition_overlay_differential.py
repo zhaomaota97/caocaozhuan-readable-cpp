@@ -15,7 +15,7 @@ from run_map_phase_transition_differential import (
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'campaign_transition_overlay.tsv'
 FRIDA_PATH = Path(__file__).with_name('campaign_transition_overlay_native.js')
-PROCEDURES = (0x0044B5A8, 0x0044BAC2)
+PROCEDURES = (0x0044B5A8, 0x0044BAC2, 0x0044BD27)
 IMPORTS = ('GetClientRect', 'wsprintfA')
 
 
@@ -40,6 +40,8 @@ def load_vectors(path):
         'top': signed32(number('client_top')),
         'right': signed32(number('client_right')),
         'bottom': signed32(number('client_bottom')),
+        'condition': list(bytes.fromhex(row['condition_hex'])),
+        'turn_limit': number('turn_limit'),
     })
   if not vectors:
     raise ValueError('differential vector file is empty')

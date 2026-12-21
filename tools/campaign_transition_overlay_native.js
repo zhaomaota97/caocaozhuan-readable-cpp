@@ -88,6 +88,18 @@ function makeFastcall0(rva) {
   return new NativeFunction(trampoline, 'void', ['pointer']);
 }
 
+function makeFastcallOne(rva) {
+  const code = [0x55, 0x89, 0xE5, 0x8B, 0x4D, 0x08, 0xFF, 0x75, 0x0C,
+                0xE8, 0, 0, 0, 0, 0x5D, 0xC3];
+  const trampoline = Memory.alloc(code.length);
+  Memory.patchCode(trampoline, code.length,
+                   cursor => cursor.writeByteArray(code));
+  const target = address(rva);
+  trampoline.add(10).writeS32(target.sub(trampoline.add(14)).toInt32());
+  keepAlive.push(trampoline);
+  return new NativeFunction(trampoline, 'void', ['pointer', 'pointer']);
+}
+
 const width = new NativeCallback(() => current.camera_width >>> 0,
                                  'uint', ['pointer'], 'mscdecl');
 const height = new NativeCallback(() => current.camera_height >>> 0,
@@ -148,6 +160,20 @@ const waitForDeadline = new NativeCallback(() => {
   trace += 'wait;';
 }, 'void', [], 'mscdecl');
 const formatReward = new NativeCallback((output, format, value) => {
+  if (format.equals(address(0x48E1E0))) {
+    const prefix = [0xCF, 0xDE, 0xD6, 0xC6, 0xBB, 0xD8, 0xBA, 0xCF,
+                    0xCA, 0xFD];
+    output.writeByteArray(prefix);
+    const rendered = (value >>> 0).toString(10);
+    let cursor = prefix.length;
+    for (let index = 0; index < 3 - rendered.length; index++) {
+      output.add(cursor++).writeU8(0x20);
+    }
+    output.add(cursor).writeUtf8String(rendered);
+    output.add(cursor + rendered.length).writeU8(0);
+    trace += 'format=' + textHex(format) + ':' + hex32(value) + ';';
+    return cursor + rendered.length;
+  }
   const bytes = [0xB3, 0xEA, 0xBD, 0xF0, 0x20, 0x20, 0x20];
   output.writeByteArray(bytes);
   let cursor = 7;
@@ -156,6 +182,7 @@ const formatReward = new NativeCallback((output, format, value) => {
     output.add(cursor++).writeU8(0x20);
   }
   output.add(cursor).writeUtf8String(rendered);
+  output.add(cursor + rendered.length).writeU8(0);
   trace += 'format=' + textHex(format) + ':' + hex32(value) + ';';
   return rendered.length;
 }, 'int', ['pointer', 'pointer', 'uint32'], 'mscdecl');
@@ -227,6 +254,7 @@ formatSlot.writePointer(formatReward);
 
 const renderCampaign = makeFastcallThree(0x44B5A8);
 const renderBattleBegin = makeFastcall0(0x44BAC2);
+const renderVictory = makeFastcallOne(0x44BD27);
 const camera = address(0x4B4250);
 
 function snapshot(vector) {
@@ -262,11 +290,34 @@ function beginSnapshot(vector) {
       hex32(camera.add(0x6D).readU8());
 }
 
+function victorySnapshot(vector) {
+  current = vector;
+  trace = '';
+  camera.writeByteArray(new Uint8Array(0x1B90));
+  camera.add(0x14).writeU32(vector.camera_width >>> 0);
+  camera.add(0x18).writeU32(vector.camera_height >>> 0);
+  address(0x4B6A68).writeU32(0x60000000);
+  const receiver = Memory.alloc(8);
+  receiver.writeByteArray(new Uint8Array(8));
+  receiver.add(3).writeU8(vector.turn_limit & 0xFF);
+  const condition = Memory.alloc(vector.condition.length + 1);
+  condition.writeByteArray(new Uint8Array(vector.condition));
+  condition.add(vector.condition.length).writeU8(0);
+  renderVictory(receiver, condition);
+  const cameraBytes = new Uint8Array(camera.readByteArray(0x54));
+  const receiverBytes = new Uint8Array(receiver.readByteArray(8));
+  return 'name=' + vector.name + ' trace=' + trace +
+      ' camera=' + hex32(hashBytes(cameraBytes)) + ':' +
+      hex32(camera.add(0x6D).readU8()) +
+      ' receiver=' + hex32(hashBytes(receiverBytes));
+}
+
 try {
   const rows = [];
   for (const vector of vectors) {
     rows.push(snapshot(vector));
     rows.push(beginSnapshot(vector));
+    rows.push(victorySnapshot(vector));
   }
   send({rows, done: true});
 } catch (error) {

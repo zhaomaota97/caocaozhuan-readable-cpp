@@ -77,4 +77,11 @@ void __fastcall render_campaign_transition_44b5a8(
 void __fastcall render_battle_begin_overlay_44bac2(
     void* receiver, void* unused_edx) noexcept;
 
+// Native function 0x0044BD27. Fill the checkerboard from top to bottom, draw
+// the fixed "victory conditions" heading, wrap the supplied condition text at
+// thirty bytes per line, append the native turn-limit line, then restore the
+// camera and reveal the map from top to bottom.
+void __fastcall render_victory_condition_overlay_44bd27(
+    void* receiver, void* unused_edx, const char* condition) noexcept;
+
 }  // namespace caocao::native

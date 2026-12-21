@@ -30,6 +30,8 @@ struct Vector {
   std::int32_t top{0};
   std::int32_t right{0};
   std::int32_t bottom{0};
+  std::vector<char> condition_text{};
+  std::uint8_t turn_limit{0};
 };
 
 struct Context {
@@ -166,6 +168,17 @@ inline void __cdecl wait_for_deadline() noexcept {
 inline std::int32_t __cdecl format_reward(
     char* output, const char* format, std::uint32_t value) noexcept {
   context().trace += "format=" + bytes_hex(format) + ':' + hex32(value) + ';';
+  constexpr char condition_prefix[] = {
+      '\xCF', '\xDE', '\xD6', '\xC6', '\xBB', '\xD8', '\xBA', '\xCF',
+      '\xCA', '\xFD', '\0'};
+  constexpr char condition_format[] = {
+      '\xCF', '\xDE', '\xD6', '\xC6', '\xBB', '\xD8', '\xBA', '\xCF',
+      '\xCA', '\xFD', '%', '3', 'u', '\0'};
+  if (std::memcmp(format, condition_format, sizeof(condition_format)) == 0) {
+    std::memcpy(output, condition_prefix, sizeof(condition_prefix));
+    return std::snprintf(output + sizeof(condition_prefix) - 1U, 22U, "%3u",
+                         static_cast<unsigned>(value));
+  }
   constexpr char prefix[] = {
       '\xB3', '\xEA', '\xBD', '\xF0', ' ', ' ', ' ', '\0'};
   std::memcpy(output, prefix, sizeof(prefix));
@@ -198,6 +211,26 @@ inline void __cdecl delay(std::int32_t amount) noexcept {
   context().trace += "delay=" + hex32(as_u32(amount)) + ';';
 }
 
+inline std::vector<char> decode_hex_bytes(const std::string& text) {
+  if ((text.size() & 1U) != 0U) {
+    throw std::runtime_error("condition hex has odd length");
+  }
+  std::vector<char> result;
+  result.reserve(text.size() / 2U);
+  const auto digit = [](char value) -> unsigned {
+    if (value >= '0' && value <= '9') return value - '0';
+    if (value >= 'a' && value <= 'f') return value - 'a' + 10U;
+    if (value >= 'A' && value <= 'F') return value - 'A' + 10U;
+    throw std::runtime_error("condition hex has invalid digit");
+  };
+  for (std::size_t index = 0U; index < text.size(); index += 2U) {
+    result.push_back(static_cast<char>((digit(text[index]) << 4U) |
+                                       digit(text[index + 1U])));
+  }
+  if (result.empty()) result.push_back('\0');
+  return result;
+}
+
 inline std::vector<Vector> load_vectors(const char* path) {
   std::ifstream stream(path);
   if (!stream) throw std::runtime_error("failed to open campaign vectors");
@@ -217,9 +250,11 @@ inline std::vector<Vector> load_vectors(const char* path) {
     std::string top;
     std::string right;
     std::string bottom;
+    std::string condition;
+    std::string turn_limit;
     if (!(stream >> vector.name >> reward >> alternate >> slot0 >> slot1 >>
           slot2 >> camera_width >> camera_height >> left >> top >> right >>
-          bottom)) {
+          bottom >> condition >> turn_limit)) {
       break;
     }
     const auto number = [](const std::string& text) {
@@ -237,6 +272,8 @@ inline std::vector<Vector> load_vectors(const char* path) {
     vector.top = static_cast<std::int32_t>(number(top));
     vector.right = static_cast<std::int32_t>(number(right));
     vector.bottom = static_cast<std::int32_t>(number(bottom));
+    vector.condition_text = decode_hex_bytes(condition);
+    vector.turn_limit = static_cast<std::uint8_t>(number(turn_limit));
     result.push_back(vector);
   }
   return result;
@@ -307,6 +344,36 @@ inline std::string run_begin(const Vector& vector) {
   return "name=" + vector.name + " trace=" + current.trace +
       " camera=" + hex32(hash_bytes(camera.data(), camera.size())) + ':' +
       hex32(camera_object[0x6D]);
+}
+
+inline std::string run_victory(const Vector& vector) {
+  auto& current = context();
+  current.vector = &vector;
+  current.trace.clear();
+
+  auto layout = caocao::native::window_layout_snapshot();
+  layout.rectangle_4b4250.fill(0U);
+  std::memcpy(layout.rectangle_4b4250.data() + 0x14,
+              &vector.camera_width, sizeof(vector.camera_width));
+  std::memcpy(layout.rectangle_4b4250.data() + 0x18,
+              &vector.camera_height, sizeof(vector.camera_height));
+  caocao::native::set_window_layout_state(layout);
+  caocao::native::set_game_window_handle_4b6a68(0x60000000U);
+  install_dependencies();
+
+  std::array<std::uint8_t, 8> receiver{};
+  receiver[3] = vector.turn_limit;
+  caocao::native::render_victory_condition_overlay_44bd27(
+      receiver.data(), nullptr, vector.condition_text.data());
+  caocao::native::reset_campaign_transition_dependencies();
+
+  const auto camera = caocao::native::window_layout_snapshot().rectangle_4b4250;
+  const auto* const camera_object = static_cast<const std::uint8_t*>(
+      caocao::native::window_layout_object_4b4250());
+  return "name=" + vector.name + " trace=" + current.trace +
+      " camera=" + hex32(hash_bytes(camera.data(), camera.size())) + ':' +
+      hex32(camera_object[0x6D]) + " receiver=" +
+      hex32(hash_bytes(receiver.data(), receiver.size()));
 }
 
 }  // namespace campaign_transition_overlay_test_support

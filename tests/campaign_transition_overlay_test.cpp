@@ -115,6 +115,31 @@ int main() {
         count(begin_zero, "refresh=") != 2U) {
       return 20;
     }
+
+    const auto victory = run_victory(*find("victory-short-line"));
+    if (!has(victory, "checkerboard=0000001f;") ||
+        !has(victory, "caa4c0fbccf5bcfe") ||
+        !has(victory, ":00000020:00000002:0000002a:") ||
+        !has(victory, "2020d5bdc0fbc1f5") ||
+        !has(victory, "format=cfded6c6bbd8bacfcafd253375:00000001;") ||
+        count(victory, "retain;") != 3U || count(victory, "release;") != 3U ||
+        count(victory, "deadline=00000014;") != 3U ||
+        count(victory, "delay=00000014;") != 1U ||
+        count(victory, "refresh=") != 4U ||
+        has(victory, "forward=") || has(victory, "item=")) {
+      return 21;
+    }
+
+    const auto breaks = run_victory(*find("victory-line-breaks"));
+    const auto embedded = run_victory(*find("victory-embedded-null"));
+    const auto turn_max = run_victory(*find("victory-turn-max"));
+    if (count(breaks, "retain;") != 5U ||
+        !has(breaks, "20204142") || !has(breaks, "20204344") ||
+        !has(breaks, "202045") || count(embedded, "retain;") != 3U ||
+        !has(embedded, "2020414243") ||
+        !has(turn_max, "cfded6c6bbd8bacfcafd323535")) {
+      return 22;
+    }
   } catch (const std::exception&) {
     return 40;
   }
