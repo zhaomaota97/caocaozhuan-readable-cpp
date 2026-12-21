@@ -113,6 +113,7 @@ add_library(caocao_core
   src/native/inactive_unit_cleanup.cpp
   src/native/startup_progress_bar.cpp
   src/native/startup_window_text.cpp
+  src/native/centered_fullscreen_text.cpp
   src/native/startup_title_text.cpp
   src/native/title_string_dialog.cpp
   src/native/startup_title_scene.cpp
@@ -1269,6 +1270,20 @@ if(BUILD_TESTING)
     tests/support/startup_window_text_probe.cpp)
   target_link_libraries(startup_window_text_probe PRIVATE caocao_core)
   target_include_directories(startup_window_text_probe PRIVATE tests/support)
+
+  add_executable(centered_fullscreen_text_test
+    tests/centered_fullscreen_text_test.cpp)
+  target_link_libraries(centered_fullscreen_text_test PRIVATE caocao_core)
+  target_include_directories(centered_fullscreen_text_test PRIVATE tests)
+  target_compile_definitions(centered_fullscreen_text_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME centered_fullscreen_text
+    COMMAND centered_fullscreen_text_test)
+
+  add_executable(centered_fullscreen_text_probe
+    tests/support/centered_fullscreen_text_probe.cpp)
+  target_link_libraries(centered_fullscreen_text_probe PRIVATE caocao_core)
+  target_include_directories(centered_fullscreen_text_probe PRIVATE tests/support)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)

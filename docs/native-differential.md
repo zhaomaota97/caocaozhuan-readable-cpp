@@ -6175,3 +6175,22 @@ python tools/run_configuration_window_selection_differential.py `
 
 All six snapshots match with output SHA-256
 `80c0faa77d98af1eb402d9d7ad345b7b292fb46e9451add55270a7b273c8fc5f`.
+
+The centered full-screen text chain `0x0047622D` and `0x00449EA4` is
+differential-verified with fifteen native snapshots. The suite compares every
+render dependency and pointer in exact order across even, odd, zero, negative,
+integer-minimum and integer-maximum metrics; empty, odd, 33-character and
+high-bit text lengths; the fixed `0x004B0758` wrapper text; surface `0x12`
+palette selection; full-surface rectangle and text attributes; and the nested
+outer/inner render-frame balance:
+
+```powershell
+python tools/run_centered_fullscreen_text_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/centered_fullscreen_text_probe.exe `
+  --output verification/centered-fullscreen-text.json
+```
+
+All fifteen snapshots match with output SHA-256
+`c419b3f070d181b219104a62aebe814673678229d17f0fe9ebe3851283af79bb`.
