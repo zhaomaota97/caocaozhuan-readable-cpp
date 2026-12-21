@@ -1,4 +1,5 @@
 #include <caocao/native/status_window_setup.hpp>
+#include <caocao/native/window_module_state.hpp>
 
 #include <array>
 #include <cstdint>
@@ -28,6 +29,11 @@ struct Vector {
   std::uint32_t selector;
   std::uint32_t first;
   std::uint32_t last;
+  std::uint32_t module;
+  std::uint32_t resource_id;
+  std::uint32_t load_result;
+  std::uint32_t refresh_result;
+  std::uint32_t detach_result;
 };
 
 struct Runtime {
@@ -89,7 +95,7 @@ std::vector<Vector> load_vectors(const char* path) {
   while (std::getline(stream, line)) {
     if (line.empty()) continue;
     const auto field = split_row(line);
-    if (field.size() != 13) throw std::runtime_error("bad vector row");
+    if (field.size() != 18) throw std::runtime_error("bad vector row");
     const auto handles = parse_list(field[2]);
     if (handles.size() != 4) throw std::runtime_error("bad handles");
     vectors.push_back({
@@ -99,7 +105,9 @@ std::vector<Vector> load_vectors(const char* path) {
         parse_signed_hex(field[4]), parse_list(field[5]),
         parse_list(field[6]), parse_list(field[7]),
         parse_signed_hex(field[8]), parse_signed_hex(field[9]),
-        parse_hex(field[10]), parse_hex(field[11]), parse_hex(field[12])});
+        parse_hex(field[10]), parse_hex(field[11]), parse_hex(field[12]),
+        parse_hex(field[13]), parse_hex(field[14]), parse_hex(field[15]),
+        parse_hex(field[16]), parse_hex(field[17])});
   }
   return vectors;
 }
@@ -207,6 +215,57 @@ std::intptr_t __stdcall end_dialog(
   return 1;
 }
 
+std::uint32_t load_surface_word(void* surface, std::size_t index) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, static_cast<std::uint8_t*>(surface) + index * 4U,
+              sizeof(value));
+  return value;
+}
+
+void store_surface_word(
+    void* surface, std::size_t index, std::uint32_t value) noexcept {
+  std::memcpy(static_cast<std::uint8_t*>(surface) + index * 4U, &value,
+              sizeof(value));
+}
+
+void* __fastcall initialize_surface(void* surface, void*) noexcept {
+  for (std::size_t index = 0; index < 7; ++index) {
+    store_surface_word(
+        surface, index, static_cast<std::uint32_t>(0x11111111U + index));
+  }
+  event("init");
+  return surface;
+}
+
+bool __fastcall load_surface(void* surface, void*, void* module,
+                             std::uint32_t resource_id) noexcept {
+  event("load:" + hex(static_cast<std::uint32_t>(
+                         reinterpret_cast<std::uintptr_t>(module)), 8) +
+        ":" + hex(resource_id, 8) + ":" +
+        hex(load_surface_word(surface, 0), 8) + ":" +
+        hex(load_surface_word(surface, 1), 8));
+  return runtime.vector->load_result != 0U;
+}
+
+void* __fastcall refresh_surface(void* surface, void*) noexcept {
+  event("refresh:" + hex(load_surface_word(surface, 0), 8));
+  store_surface_word(surface, 0, 0x33333333U);
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      runtime.vector->refresh_result));
+}
+
+std::uint32_t __fastcall detach_surface(void* surface, void*) noexcept {
+  event("detach:" + hex(load_surface_word(surface, 0), 8) + ":" +
+        hex(load_surface_word(surface, 1), 8));
+  store_surface_word(surface, 0, 0U);
+  return runtime.vector->detach_result;
+}
+
+void __fastcall destroy_surface(void* surface, void*) noexcept {
+  event("destroy:" + hex(load_surface_word(surface, 0), 8) + ":" +
+        hex(load_surface_word(surface, 1), 8));
+}
+
 void run_case(const Vector& vector) {
   using namespace caocao::native;
   runtime = {};
@@ -215,6 +274,7 @@ void run_case(const Vector& vector) {
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x6000)));
   caocao::native::set_dialog_parent(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x7000)));
+  caocao::native::set_program_instance_handle_4b6a60(vector.module);
   reset_status_window_dependencies();
   auto& hooks = status_window_dependencies();
   hooks.create_dialog_4862b0 = &create_dialog;
@@ -226,6 +286,11 @@ void run_case(const Vector& vector) {
   hooks.wait_42c4e0 = &wait_for_deadline;
   hooks.rebuild_action_table_4768c0 = &rebuild_action_table;
   hooks.end_dialog_4862d4 = &end_dialog;
+  hooks.initialize_surface_40b830 = &initialize_surface;
+  hooks.load_surface_40971d = &load_surface;
+  hooks.refresh_surface_40a51c = &refresh_surface;
+  hooks.detach_surface_4096f2 = &detach_surface;
+  hooks.destroy_surface_40b890 = &destroy_surface;
 
   std::array<std::uint8_t, 0x40> object{};
   object.fill(0xcc);
@@ -235,6 +300,7 @@ void run_case(const Vector& vector) {
   }
   object[0x10] = vector.byte10;
 
+  std::uint32_t result = 0;
   if (vector.function == 0x00419eedU) {
     drain_status_window_messages_419eed(vector.first, vector.last);
   } else if (vector.function == 0x00419ec4U) {
@@ -247,6 +313,8 @@ void run_case(const Vector& vector) {
         object.data(), nullptr, vector.wait_after_each);
   } else if (vector.function == 0x00419fe2U) {
     close_status_dialogs_419fe2(object.data(), nullptr);
+  } else if (vector.function == 0x004196ccU) {
+    result = load_status_window_bitmap_4196cc(vector.resource_id);
   } else {
     throw std::runtime_error("unknown status-window function");
   }
@@ -255,7 +323,8 @@ void run_case(const Vector& vector) {
   for (const auto byte : object) {
     std::cout << hex(byte, 2);
   }
-  std::cout << " trace=" << runtime.trace << '\n';
+  std::cout << " trace=" << runtime.trace << " result=" << hex(result, 8)
+            << '\n';
 }
 
 }  // namespace

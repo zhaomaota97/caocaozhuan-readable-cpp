@@ -19,6 +19,17 @@ using StatusWindowWaitEntry = void(__cdecl*)() noexcept;
 using StatusWindowRebuildEntry = std::uint32_t(__cdecl*)() noexcept;
 using StatusWindowEndDialogEntry = std::intptr_t(__stdcall*)(
     void* window, std::intptr_t result) noexcept;
+using StatusWindowInitializeSurfaceEntry = void*(__fastcall*)(
+    void* surface, void* unused_edx) noexcept;
+using StatusWindowLoadSurfaceEntry = bool(__fastcall*)(
+    void* surface, void* unused_edx, void* module,
+    std::uint32_t resource_id) noexcept;
+using StatusWindowRefreshSurfaceEntry = void*(__fastcall*)(
+    void* surface, void* unused_edx) noexcept;
+using StatusWindowDetachSurfaceEntry = std::uint32_t(__fastcall*)(
+    void* surface, void* unused_edx) noexcept;
+using StatusWindowDestroySurfaceEntry = void(__fastcall*)(
+    void* surface, void* unused_edx) noexcept;
 
 struct StatusWindowDependencies {
   CreateDialogParamAEntry create_dialog_4862b0;
@@ -30,6 +41,11 @@ struct StatusWindowDependencies {
   StatusWindowWaitEntry wait_42c4e0;
   StatusWindowRebuildEntry rebuild_action_table_4768c0;
   StatusWindowEndDialogEntry end_dialog_4862d4;
+  StatusWindowInitializeSurfaceEntry initialize_surface_40b830;
+  StatusWindowLoadSurfaceEntry load_surface_40971d;
+  StatusWindowRefreshSurfaceEntry refresh_surface_40a51c;
+  StatusWindowDetachSurfaceEntry detach_surface_4096f2;
+  StatusWindowDestroySurfaceEntry destroy_surface_40b890;
 };
 
 StatusWindowDependencies& status_window_dependencies() noexcept;
@@ -62,5 +78,12 @@ void __fastcall initialize_status_windows_419d22(
 // result zero, clearing each handle only after the corresponding EndDialog call.
 void __fastcall close_status_dialogs_419fe2(
     void* object, void* unused_edx) noexcept;
+
+// Native function 0x004196CC. Build a temporary bitmap surface, load the
+// requested resource through the program instance, rebuild its bitmap, detach
+// the resulting GDI handle, destroy the temporary surface and return the
+// detached handle.
+std::uint32_t __cdecl load_status_window_bitmap_4196cc(
+    std::uint32_t resource_id) noexcept;
 
 }  // namespace caocao::native

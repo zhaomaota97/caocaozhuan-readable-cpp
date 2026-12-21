@@ -1,8 +1,11 @@
 #include <caocao/native/status_window_setup.hpp>
 
+#include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/timing_wait.hpp>
+#include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/window_module_state.hpp>
 
 #include <array>
 #include <cstddef>
@@ -57,6 +60,30 @@ std::uint32_t __cdecl default_rebuild_action_table() noexcept {
   return rebuild_action_table_4768c0();
 }
 
+void* __fastcall default_initialize_surface(
+    void* surface, void*) noexcept {
+  return initialize_seven_dwords_40b830(surface);
+}
+
+bool __fastcall default_load_surface(
+    void* surface, void*, void* module, std::uint32_t resource_id) noexcept {
+  return load_bitmap_resource_40971d(surface, module, resource_id);
+}
+
+void* __fastcall default_refresh_surface(
+    void* surface, void*) noexcept {
+  return refresh_surface_bitmap_40a51c(surface);
+}
+
+std::uint32_t __fastcall default_detach_surface(
+    void* surface, void*) noexcept {
+  return detach_and_destroy_surface_4096f2(surface, nullptr);
+}
+
+void __fastcall default_destroy_surface(void* surface, void*) noexcept {
+  destroy_surface_40b890(surface, nullptr);
+}
+
 StatusWindowDependencies dependencies = {
     nullptr,
     &system_peek_message,
@@ -67,6 +94,11 @@ StatusWindowDependencies dependencies = {
     &default_wait_42c4e0,
     &default_rebuild_action_table,
     &system_end_dialog,
+    &default_initialize_surface,
+    &default_load_surface,
+    &default_refresh_surface,
+    &default_detach_surface,
+    &default_destroy_surface,
 };
 
 void store_u32(void* object, std::size_t offset,
@@ -128,6 +160,11 @@ void reset_status_window_dependencies() noexcept {
   dependencies.wait_42c4e0 = &default_wait_42c4e0;
   dependencies.rebuild_action_table_4768c0 = &default_rebuild_action_table;
   dependencies.end_dialog_4862d4 = &system_end_dialog;
+  dependencies.initialize_surface_40b830 = &default_initialize_surface;
+  dependencies.load_surface_40971d = &default_load_surface;
+  dependencies.refresh_surface_40a51c = &default_refresh_surface;
+  dependencies.detach_surface_4096f2 = &default_detach_surface;
+  dependencies.destroy_surface_40b890 = &default_destroy_surface;
 }
 
 void __cdecl drain_status_window_messages_419eed(
@@ -207,6 +244,22 @@ void __fastcall close_status_dialogs_419fe2(
     if (entry != nullptr) entry(window, 0);
     store_handle(object, index, 0);
   }
+}
+
+std::uint32_t __cdecl load_status_window_bitmap_4196cc(
+    std::uint32_t resource_id) noexcept {
+  std::array<std::uint32_t, 7> surface;
+  auto& hooks = status_window_dependencies();
+  hooks.initialize_surface_40b830(surface.data(), nullptr);
+  (void)hooks.load_surface_40971d(
+      surface.data(),
+      nullptr,
+      reinterpret_cast<void*>(program_instance_handle_4b6a60()),
+      resource_id);
+  (void)hooks.refresh_surface_40a51c(surface.data(), nullptr);
+  const auto result = hooks.detach_surface_4096f2(surface.data(), nullptr);
+  hooks.destroy_surface_40b890(surface.data(), nullptr);
+  return result;
 }
 
 }  // namespace caocao::native

@@ -2651,6 +2651,7 @@ SHA-256 is
 | `0x00419EC4` | Drain message classes `0x200..0x209`, then `0x100..0x108`, preserving the native two-pass order | `drain_status_window_message_classes_419ec4` | `differential-verified` |
 | `0x00419F22` | Place the indexed 50-by-50 status window around the supplied anchor with the native per-index x offset and ignore selectors above three | `move_status_window_419f22` | `differential-verified` |
 | `0x00419D22` | Initialize all four status-window handles and bits, create missing dialogs with their fixed procedures, drain messages, place/show/redraw every child, optionally wait, rebuild the action table and clear the low status byte | `initialize_status_windows_419d22` | `differential-verified` |
+| `0x004196CC` | Initialize a seven-dword bitmap surface, load and rebuild the requested program-instance bitmap resource, detach its GDI handle, destroy the temporary surface in all paths and return the detached handle | `load_status_window_bitmap_4196cc` | `differential-verified` |
 
 | `0x00429FF6` | Load cursor resource `0x7F02`, save the previous cursor, clear globals `0x00498070`, `0x0049CEE4` and `0x0049CEE0` to `0`, `0xFFFF` and `0x00FF`, execute the five native reset stages and restore the cursor | `reset_runtime_world_429ff6` | `differential-verified` |
 | `0x0042A054` | Clear the status sentinel, unpack 128 fixed records, rebuild active high-nibble records, clear scene mode and restore battle/map windows, or run the inactive mode switch/render path | `finish_status_world_transition_42a054` | `differential-verified` |

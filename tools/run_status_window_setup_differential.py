@@ -23,6 +23,7 @@ let createIndex = 0;
 let peek200Index = 0;
 let peek100Index = 0;
 let trace = "";
+let result = 0;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function hex(value, width) {
@@ -131,6 +132,47 @@ const endDialog = new NativeCallback((window, result) => {
   return 1;
 }, "int", ["pointer", "int"], "stdcall");
 
+function surfaceWord(surface, index) {
+  return surface.add(index * 4).readU32();
+}
+
+function storeSurfaceWord(surface, index, value) {
+  surface.add(index * 4).writeU32(value);
+}
+
+const initializeSurface = new NativeCallback((surface) => {
+  for (let index = 0; index < 7; index += 1) {
+    storeSurfaceWord(surface, index, 0x11111111 + index);
+  }
+  event("init");
+  return surface;
+}, "pointer", ["pointer"], "thiscall");
+
+const loadSurface = new NativeCallback((surface, module, resourceId) => {
+  event("load:" + hex(module.toUInt32(), 8) + ":" + hex(resourceId, 8) +
+        ":" + hex(surfaceWord(surface, 0), 8) + ":" +
+        hex(surfaceWord(surface, 1), 8));
+  return current.loadResult;
+}, "bool", ["pointer", "pointer", "uint"], "thiscall");
+
+const refreshSurface = new NativeCallback((surface) => {
+  event("refresh:" + hex(surfaceWord(surface, 0), 8));
+  storeSurfaceWord(surface, 0, 0x33333333);
+  return ptr(current.refreshResult);
+}, "pointer", ["pointer"], "thiscall");
+
+const detachSurface = new NativeCallback((surface) => {
+  event("detach:" + hex(surfaceWord(surface, 0), 8) + ":" +
+        hex(surfaceWord(surface, 1), 8));
+  storeSurfaceWord(surface, 0, 0);
+  return current.detachResult;
+}, "uint", ["pointer"], "thiscall");
+
+const destroySurface = new NativeCallback((surface) => {
+  event("destroy:" + hex(surfaceWord(surface, 0), 8) + ":" +
+        hex(surfaceWord(surface, 1), 8));
+}, "void", ["pointer"], "thiscall");
+
 for (const [rva, callback] of [
   [0x4862b0, createDialog], [0x4862ac, peekMessage],
   [0x4862bc, moveWindow], [0x4862e0, showWindow],
@@ -148,6 +190,14 @@ for (const [rva, callback] of [
   keepAlive.push(callback);
   Interceptor.replace(address(rva), callback);
 }
+for (const [rva, callback] of [
+  [0x40b830, initializeSurface], [0x40971d, loadSurface],
+  [0x40a51c, refreshSurface], [0x4096f2, detachSurface],
+  [0x40b890, destroySurface],
+]) {
+  keepAlive.push(callback);
+  Interceptor.replace(address(rva), callback);
+}
 
 const functions = {
   "0x00419eed": new NativeFunction(
@@ -161,6 +211,8 @@ const functions = {
       address(0x419d22), "void", ["pointer", "int"], "thiscall"),
   "0x00419fe2": new NativeFunction(
       address(0x419fe2), "void", ["pointer"], "thiscall"),
+  "0x004196cc": new NativeFunction(
+      address(0x4196cc), "uint", ["uint"], "mscdecl"),
 };
 keepAlive.push(...Object.values(functions));
 
@@ -178,12 +230,14 @@ function snapshot(vector) {
   peek200Index = 0;
   peek100Index = 0;
   trace = "";
+  result = 0;
   for (let index = 0; index < 0x40; index += 1) object.add(index).writeU8(0xcc);
   for (let index = 0; index < 4; index += 1) {
     object.add(index * 4).writeU32(vector.handles[index]);
   }
   object.add(0x10).writeU8(vector.byte10);
-  moduleBase.add(0xb6a60).writePointer(ptr(0x6000));
+  moduleBase.add(0xb6a60).writePointer(
+      ptr(vector.function === 0x4196cc ? vector.module : 0x6000));
   moduleBase.add(0xb6a68).writePointer(ptr(0x7000));
 
   const key = "0x" + hex(vector.function, 8);
@@ -197,11 +251,13 @@ function snapshot(vector) {
     functions[key](object, vector.waitAfterEach);
   } else if (key === "0x00419fe2") {
     functions[key](object);
+  } else if (key === "0x004196cc") {
+    result = functions[key](vector.resourceId);
   } else {
     throw new Error("unknown status-window function");
   }
   return "case=" + vector.name + " object=" + objectText() +
-      " trace=" + trace;
+      " trace=" + trace + " result=" + hex(result, 8);
 }
 
 try {
@@ -239,6 +295,11 @@ def load_vectors(path):
         "selector": int(row["selector"], 16),
         "first": int(row["first"], 16),
         "last": int(row["last"], 16),
+        "module": int(row["module"], 16),
+        "resourceId": int(row["resource_id"], 16),
+        "loadResult": int(row["load_result"], 16),
+        "refreshResult": int(row["refresh_result"], 16),
+        "detachResult": int(row["detach_result"], 16),
     } for row in csv.DictReader(stream, delimiter="\t")]
   if not rows:
     raise ValueError("status-window vector file is empty")
@@ -339,8 +400,8 @@ def main():
       "cxxProbeSha256": sha256(probe),
       "vectorCount": len(vectors),
       "outputSha256": output_digest,
-      "functions": ["0x00419D22", "0x00419EC4", "0x00419EED",
-                    "0x00419F22", "0x00419FE2"],
+      "functions": ["0x004196CC", "0x00419D22", "0x00419EC4",
+                    "0x00419EED", "0x00419F22", "0x00419FE2"],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)
