@@ -1,0 +1,16 @@
+name	function	param1	param2	state2c	state2b	index	active	digit	tier	lookup	item_base	rebuild
+refresh-display	5c6c	01	02	03	04	02	00	01	00	00	00	00
+set-digit	8950	2A	07	0A	04	03	00	03	00	00	00	00
+set-digit-selected-out-of-range	8950	2A	07	0A	04	1E	00	1E	00	00	00	00
+set-digit-carry	8950	FA	01	0A	04	02	00	02	00	00	00	00
+set-digit-capped	8950	2A	03	32	04	03	00	03	00	00	00	00
+secondary-no-carry	82d6	00	32	0A	04	02	00	0A	00	00	00	00
+secondary-active-carry	82d6	00	FA	0A	04	02	01	01	02	00	00	00
+secondary-lane-wrap	82d6	00	64	0A	04	02	01	FF	00	00	00	00
+progress-no-rebuild	73b8	01	00	0A	04	02	00	01	00	00	00	00
+progress-rebuild	73b8	02	01	0A	04	02	01	01	00	01	02	01
+increment-byte-zero	6e17	00	05	0A	04	02	00	AB	00	00	00	00
+increment-byte-four	6e17	04	FF	0A	04	02	00	C3	00	00	00	00
+increment-word-five	6e17	05	2C	0A	04	02	00	00	01	23	00	00
+increment-byte-six	6e17	06	04	0A	04	02	00	FA	00	00	00	00
+increment-invalid	6e17	07	FF	0A	04	02	00	55	00	00	00	00

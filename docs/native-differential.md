@@ -6033,3 +6033,26 @@ python tools/run_campaign_transition_followup_actions_differential.py `
 
 All thirteen snapshots match with output SHA-256
 `342d4734ee496d7498ca565e26841fe76034bbe1efa6020b45e165e816e61fdd`.
+
+The action-value display suite invokes `0x00405C6C`, `0x00406E17`,
+`0x004073B8`, `0x004082D6` and `0x00408950` at their shipped addresses. Three
+native worker modes isolate parent-function internal edges from the two functions
+that need their own real implementations. The runner replaces the draw,
+record/tier accessors, growth, progress, carry render, mode, progress event,
+direct sound, title and action-toggle edges. It compares all 32-bit and byte
+arguments, ordered call traces, return widths, twelve record bytes and the full
+score word. Fifteen vectors cover display refresh, selected-index rejection,
+progress caps, both active carry limits, lane saturation, all six growth fields,
+the seven-lane table scan, mode-gated rebuild events, the complete `0x44` item
+scan and invalid lanes:
+
+```powershell
+python tools/run_action_value_display_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_value_display_probe.exe `
+  --output verification/action-value-display.json
+```
+
+All fifteen snapshots match with output SHA-256
+`29b57fd6bfcc16e8fe25518995b5f45472186413ab86820e87237d6f25b00a18`.

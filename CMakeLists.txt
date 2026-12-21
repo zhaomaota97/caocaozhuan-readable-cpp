@@ -24,6 +24,7 @@ add_library(caocao_core
   src/native/action_form_animation.cpp
   src/native/action_form_tile.cpp
   src/native/action_condition_ratios.cpp
+  src/native/action_value_display.cpp
   src/native/action_score_bars.cpp
   src/native/action_restore_sequence.cpp
   src/native/dialog_display.cpp
@@ -2317,6 +2318,17 @@ if(BUILD_TESTING)
   add_executable(action_condition_ratios_probe
     tests/support/action_condition_ratios_probe.cpp)
   target_link_libraries(action_condition_ratios_probe PRIVATE caocao_core)
+
+  add_executable(action_value_display_probe
+    tests/support/action_value_display_probe.cpp)
+  target_link_libraries(action_value_display_probe PRIVATE caocao_core)
+
+  add_executable(action_value_display_test
+    tests/action_value_display_test.cpp)
+  target_link_libraries(action_value_display_test PRIVATE caocao_core)
+  target_compile_definitions(action_value_display_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_value_display COMMAND action_value_display_test)
 
   add_executable(map_camera_initialization_test
     tests/map_camera_initialization_test.cpp)
