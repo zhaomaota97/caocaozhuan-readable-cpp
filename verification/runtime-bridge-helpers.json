@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "runtime-bridge-helpers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "28b56fae444e025d351c533747bb0f2e6b8396cc51af9669926bfef8c336a5b7",
+  "vectorCount": 7,
+  "outputSha256": "7d6ec108792910d293437eb5295cdea5ac25b695960698039a8a64ca58f38312",
+  "functions": [
+    "0x00421879",
+    "0x004698AF"
+  ]
+}

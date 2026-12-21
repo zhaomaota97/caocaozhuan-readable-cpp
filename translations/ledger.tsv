@@ -2145,3 +2145,5 @@ address	state	source	behaviour
 0x004806BD	differential-verified	src/native/startup_runtime_helpers.cpp	Read native global dword 0x0048ECF4, forward five drawing arguments unchanged to 0x0047E382 only when nonzero, and always release the five stdcall arguments
 0x00482230	differential-verified	src/native/startup_runtime_helpers.cpp	Dereference the exception pointer, call 0x00482770 only when the record begins with code 0xE06D7363, and return zero on every path
 0x004827DE	differential-verified	src/native/startup_runtime_helpers.cpp	Call 0x00483E80 and preserve the returned 32-bit EAX value when the termination target is replaced by a returning native test hook
+0x00421879	differential-verified	src/native/runtime_bridge_helpers.cpp	Ignore the receiver, render fixed event scene 0x00492788 with two signed centre coordinates, set fixed timing object 0x004B1B18 to four ticks, and pump the timing path once
+0x004698AF	differential-verified	src/native/runtime_bridge_helpers.cpp	Construct the exact eight-byte overview message FF 00 00 01 00 00 00 00, forward it to 0x00468EBE with the original receiver, and preserve the complete EAX result

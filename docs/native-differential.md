@@ -6269,3 +6269,22 @@ python tools/run_startup_runtime_helpers_differential.py `
 
 All thirteen snapshots match with output SHA-256
 `064fda668628808f2f38b7e60fcee43ea76a348d7b97c4f63332a743d29706a5`.
+
+The event and overview bridges `0x00421879` and `0x004698AF` are
+differential-verified with seven native snapshots. The runner replaces the
+fixed scene renderer, timing deadline setter, timing pump and overview message
+receiver while executing the shipped wrappers. Vectors cover zero, positive,
+negative and extreme signed centre coordinates; distinct receiver pointers; and
+overview hook results zero, one and a high-bit pattern while comparing the full
+eight-byte message:
+
+```powershell
+python tools/run_runtime_bridge_helpers_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/runtime_bridge_helpers_probe.exe `
+  --output verification/runtime-bridge-helpers.json
+```
+
+All seven snapshots match with output SHA-256
+`7d6ec108792910d293437eb5295cdea5ac25b695960698039a8a64ca58f38312`.
