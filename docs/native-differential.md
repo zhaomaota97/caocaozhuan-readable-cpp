@@ -4480,3 +4480,24 @@ python tools\run_dialog_tracking_procedures_differential.py `
 
 All seventeen snapshots match with output SHA-256
 `49ed3bc9b723e6f6591e32585827fd8517df528058637f3e059e833164854cd3`.
+
+The simple dialog forwarders `0x0044049E`, `0x0045BAB4`, `0x004350C0` and
+`0x00425BE0` execute through their shipped addresses with ten vectors. The
+runner mutes native audio imports, replaces the four called procedures with
+argument traces, supplies live receiver and stack-pair objects, and compares
+the exact forwarded words. The `0x004350C0` cases specifically preserve the
+native partial-register behavior: only the low byte of the pair address and
+the low byte of the second argument are replaced before the four arguments are
+pushed, while `0x00442B03` receives the original first argument and second
+argument as its final two words:
+
+```powershell
+python tools\run_simple_dialog_forwarders_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\simple_dialog_forwarders_probe.exe `
+  --output verification\simple-dialog-forwarders.json
+```
+
+All ten snapshots match with output SHA-256
+`f2f34db59d95a3ed33c9b995a865fe5afa0ea3d4900c06ac1d360d1c5abdf407`.
