@@ -132,6 +132,7 @@ address	state	source	behaviour
 0x0040DF70	differential-verified	src/native/native_object.cpp	Construct the text-window base object and install its vtable at offset zero
 0x0043E410	differential-verified	src/native/native_object.cpp	Construct the text-layout object, replace its vtable and clear the field at 0x50
 0x0043E340	differential-verified	src/native/native_object.cpp	Construct the text composite, initialize its 0x24-offset text-layout subobject and install vtable 0x00486710
+0x0043E3A0	differential-verified	src/native/composite_constructors.cpp	Destroy the windows object at +0x24 through 0x00475790, then clean the receiver subobject through 0x0040E460
 0x00472940	differential-verified	src/native/native_object.cpp	Construct the text-layout object and replace its vtable at offset zero
 0x00472B40	differential-verified	src/native/native_object.cpp	Construct the native layout object and replace its vtable at offset zero
 0x00472ED0	differential-verified	src/native/native_object.cpp	Construct the text composite object and replace its vtable at offset zero

@@ -166,6 +166,19 @@ inline std::string run(const Vector& vector) {
       draw.cleanup_46e377 = previous_cleanup;
       break;
     }
+    case 0x0043E3A0U: {
+      auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
+      auto& draw = caocao::native::draw_state_wrapper_dependencies();
+      const auto previous_windows = lifecycle.destroy_windows_object_475790;
+      const auto previous_cleanup = draw.cleanup_46e377;
+      lifecycle.destroy_windows_object_475790 = &trace_windows;
+      draw.cleanup_46e377 = &trace_cleanup;
+      caocao::native::destroy_composite_subobjects_43e3a0(
+          object.data(), nullptr);
+      lifecycle.destroy_windows_object_475790 = previous_windows;
+      draw.cleanup_46e377 = previous_cleanup;
+      break;
+    }
     case 0x00472DE0U: {
       auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
       const auto previous_subobject = lifecycle.destroy_subobject_40e1f0;
@@ -244,6 +257,7 @@ inline std::string run(const Vector& vector) {
 
   const auto count = caocao::native::global_object_count_4b68c8();
   const auto is_destructor = vector.operation == 0x00472B80U ||
+                             vector.operation == 0x0043E3A0U ||
                              vector.operation == 0x00472DE0U ||
                              vector.operation == 0x004726A0U ||
                              vector.operation == 0x00472600U ||

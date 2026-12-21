@@ -65,6 +65,8 @@ const functions = {
   0x00472DE0: new NativeFunction(
       address(0x00472DE0), "void", ["pointer"], "thiscall"),
 };
+functions[0x0043E3A0] = new NativeFunction(
+    address(0x0043E3A0), "void", ["pointer"], "thiscall");
 functions[0x004726A0] = new NativeFunction(
     address(0x004726A0), "void", ["pointer"], "thiscall");
 functions[0x00472600] = new NativeFunction(
@@ -107,7 +109,8 @@ function snapshot(vector) {
   const operation = functions[vector.operation];
   if (!operation) throw new Error("unsupported operation: " + vector.name);
   let result = "void";
-  if (vector.operation === 0x00472B80 || vector.operation === 0x00472DE0 ||
+  if (vector.operation === 0x00472B80 || vector.operation === 0x0043E3A0 ||
+      vector.operation === 0x00472DE0 ||
       vector.operation === 0x004726A0 || vector.operation === 0x00472600 ||
       vector.operation === 0x004726D0 || vector.operation === 0x00472750 ||
       vector.operation === 0x004729C0) {

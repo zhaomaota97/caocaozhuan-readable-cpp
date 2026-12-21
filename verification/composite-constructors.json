@@ -3,9 +3,9 @@
   "suite": "composite-constructors",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "0ce9e2a744124315039e29f1be4ecfa079712c53ef76952a0fe59161f960067d",
-  "vectorCount": 28,
-  "outputSha256": "7f1a78b3b1033b1fae5a5611be409f0daf20372bf0eeef37eca296432538d269",
+  "cxxProbeSha256": "2f26ffe76b8fd2fbbe6a82ecd7d341a15d9555615ebcdbe2f83275f959e44cdc",
+  "vectorCount": 30,
+  "outputSha256": "b1038577ebeefaf6cf6248afffd5476e20a0152822c6a04bf051e554a725216a",
   "functions": [
     "0x00472960",
     "0x00472A50",
@@ -20,6 +20,7 @@
     "0x00472750",
     "0x00473110",
     "0x004728C0",
-    "0x004729C0"
+    "0x004729C0",
+    "0x0043E3A0"
   ]
 }

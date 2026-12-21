@@ -110,6 +110,13 @@ void __fastcall destroy_layout_windows_472b80(void* object, void*) noexcept {
   (void)cleanup_subobject_40e460(object, nullptr);
 }
 
+void __fastcall destroy_composite_subobjects_43e3a0(
+    void* object, void*) noexcept {
+  auto& hooks = native_object_lifecycle_dependencies();
+  hooks.destroy_windows_object_475790(offset_pointer(object, 0x24U));
+  (void)cleanup_subobject_40e460(object, nullptr);
+}
+
 void __fastcall destroy_nested_text_layout_472de0(void* object, void*) noexcept {
   auto& hooks = native_object_lifecycle_dependencies();
   hooks.destroy_subobject_40e1f0(offset_pointer(object, 0xe8cU));

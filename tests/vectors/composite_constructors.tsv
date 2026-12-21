@@ -11,6 +11,8 @@ render-table-zero	0x00472F50	00
 render-table-pattern	0x00472F50	pattern
 layout-windows-zero	0x00472B80	00
 layout-windows-pattern	0x00472B80	pattern
+composite-subobjects-zero	0x0043E3A0	00
+composite-subobjects-pattern	0x0043E3A0	pattern
 nested-text-destroy-zero	0x00472DE0	00
 nested-text-destroy-pattern	0x00472DE0	pattern
 image-range-zero	0x004726A0	00

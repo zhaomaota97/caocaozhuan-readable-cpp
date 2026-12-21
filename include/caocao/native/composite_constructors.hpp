@@ -37,6 +37,11 @@ void* __fastcall construct_render_table_472f50(
 void __fastcall destroy_layout_windows_472b80(
     void* object, void* unused_edx) noexcept;
 
+// Native function 0x0043E3A0. Destroy the windows object at +0x24, then run
+// the subobject cleanup through 0x0040E460 on the receiver itself.
+void __fastcall destroy_composite_subobjects_43e3a0(
+    void* object, void* unused_edx) noexcept;
+
 // Native function 0x00472DE0. Destroy the text object at +0xE8C, the windows
 // objects at +0xDB4 and +0x5C in that order, then the layout base object.
 void __fastcall destroy_nested_text_layout_472de0(

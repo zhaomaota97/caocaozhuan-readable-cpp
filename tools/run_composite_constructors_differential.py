@@ -14,7 +14,7 @@ REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
 PROCEDURES = (0x00472960, 0x00472A50, 0x00472AB0, 0x00472CB0,
               0x00472F50, 0x00472B80, 0x00472DE0, 0x004726A0,
               0x00472600, 0x004726D0, 0x00472750, 0x00473110,
-              0x004728C0, 0x004729C0)
+              0x004728C0, 0x004729C0, 0x0043E3A0)
 
 
 def sha256(path):
