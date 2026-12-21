@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand nine hundred and five of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,130
+One thousand nine hundred and six of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,129
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -117,6 +117,11 @@ vectors. It preserves the native map rectangle probe and its complete argument
 order, the unit-scan switch, exclusion of record words `0x49CEE4` and
 `0x498078`, marker filtering, the valid `8..90` coordinate window and the
 inclusive 3x3 target-area rejection.
+
+The status pair-direction path `0x00429AF7` is differential-verified with eight
+vectors. It preserves the otherwise easily lost distinction between equal
+coordinates, which read object `+0x2E`, and unequal coordinates, which call the
+endpoint direction classifier and intentionally discard its return value.
 
 The map reachable-area renderer `0x0044A436` is differential-verified with nine
 native snapshots. It scans all `0x73` unit records, applies the original

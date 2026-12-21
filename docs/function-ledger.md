@@ -2630,6 +2630,23 @@ low/high validity boundaries. A derived map-probe callback verifies all six
 arguments. Output SHA-256 is
 `bb0f0794096abbcd37993c3aa5a91d5ef8bb6382fe428eafff5184e0967077ac`.
 
+## `classify_status_pair_direction_429af7`
+
+Native address: `0x00429AF7`
+
+This spatial helper reads the x/y words of both fixed status records. Equal
+coordinate pairs take the native path that reads object word `+0x2E` and
+discards it. Unequal coordinates call the endpoint direction classifier with
+the four low 16-bit coordinates and intentionally discard the classifier
+result. The readable interface preserves both calls because their native
+ordering and object access are observable in differential traces.
+
+Eight vectors compare the exact path trace for equal coordinates, state changes
+on the equal branch, independent x/y differences, simultaneous differences,
+high-bit coordinates, wrapped word values and an adjacent boundary. Output
+SHA-256 is
+`5c53a8ab6cf2693d01c38c6702cceb114e1397770bad699def385f42eb4339c1`.
+
 | `0x00419EED` | Drain one inclusive parent-window message range through `PeekMessageA(PM_REMOVE)` while the native import keeps returning nonzero | `drain_status_window_messages_419eed` | `differential-verified` |
 | `0x00419EC4` | Drain message classes `0x200..0x209`, then `0x100..0x108`, preserving the native two-pass order | `drain_status_window_message_classes_419ec4` | `differential-verified` |
 | `0x00419F22` | Place the indexed 50-by-50 status window around the supplied anchor with the native per-index x offset and ignore selectors above three | `move_status_window_419f22` | `differential-verified` |
@@ -2641,3 +2658,4 @@ arguments. Output SHA-256 is
 | `0x00429D44` | Mark a status record retired, release its action-mask bit when valid, and clear the stored slot | `retire_status_record_429d44` | `differential-verified` |
 | `0x00429C95` | Scan all 128 marked status records, advance state-two byte streams, and retire completed or non-two entries | `maintain_status_records_429c95` | `differential-verified` |
 | `0x004295A6` | Probe map terrain and reject a three-by-three target area occupied by another marked status record | `check_status_occupancy_4295a6` | `differential-verified` |
+| `0x00429AF7` | Compare two record coordinates, preserving the native equal-coordinate state read or unequal-coordinate direction classification | `classify_status_pair_direction_429af7` | `differential-verified` |

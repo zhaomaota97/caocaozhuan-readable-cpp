@@ -3,6 +3,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/grid_tables.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 namespace caocao::native {
 namespace {
@@ -14,8 +15,22 @@ std::uint16_t __cdecl default_probe_map_rectangle(
   return probe_map_rectangle_4271c7(x, y, layer, width, height, layers);
 }
 
+std::uint16_t __fastcall default_read_word_42af70(
+    void* object, void*) noexcept {
+  return field_u16_42af70(object);
+}
+
+std::uint16_t __cdecl default_classify_direction_42855f(
+    std::uint16_t first_x, std::uint16_t first_y,
+    std::uint16_t second_x, std::uint16_t second_y) noexcept {
+  return classify_direction_42855f(
+      first_x, first_y, second_x, second_y);
+}
+
 constexpr StatusOccupancyDependencies kDefaultDependencies = {
     &default_probe_map_rectangle,
+    &default_read_word_42af70,
+    &default_classify_direction_42855f,
 };
 
 StatusOccupancyDependencies dependencies = kDefaultDependencies;
@@ -61,6 +76,21 @@ std::uint16_t __cdecl check_status_occupancy_4295a6(
     record += 0x40U;
   }
   return 1U;
+}
+
+void __cdecl classify_status_pair_direction_429af7(
+    void* first, void* second) noexcept {
+  auto& access = status_occupancy_dependencies();
+  const auto first_x = field_u16_42aa20(first);
+  const auto first_y = field_u16_42add0(first);
+  const auto second_x = field_u16_42aa20(second);
+  const auto second_y = field_u16_42add0(second);
+  if (first_x == second_x && first_y == second_y) {
+    (void)access.read_word_42af70(first, nullptr);
+    return;
+  }
+  (void)access.classify_direction_42855f(
+      first_x, first_y, second_x, second_y);
 }
 
 }  // namespace caocao::native

@@ -7,9 +7,16 @@ namespace caocao::native {
 using StatusOccupancyMapProbe = std::uint16_t (__cdecl*)(
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
     std::uint32_t, std::uint32_t) noexcept;
+using StatusOccupancyWordRead = std::uint16_t (__fastcall*)(
+    void*, void*) noexcept;
+using StatusOccupancyDirectionClassify = std::uint16_t (__cdecl*)(
+    std::uint16_t, std::uint16_t, std::uint16_t,
+    std::uint16_t) noexcept;
 
 struct StatusOccupancyDependencies {
   StatusOccupancyMapProbe probe_map_rectangle_4271c7;
+  StatusOccupancyWordRead read_word_42af70;
+  StatusOccupancyDirectionClassify classify_direction_42855f;
 };
 
 StatusOccupancyDependencies& status_occupancy_dependencies() noexcept;
@@ -21,5 +28,11 @@ void reset_status_occupancy_dependencies() noexcept;
 std::uint16_t __cdecl check_status_occupancy_4295a6(
     std::uint16_t x, std::uint16_t y, std::uint16_t width,
     std::uint16_t height, std::uint32_t check_units) noexcept;
+
+// Native function 0x00429AF7. Compare two record coordinates; equal
+// coordinates read object +0x2E, while unequal coordinates invoke the native
+// direction classifier and intentionally discard its return value.
+void __cdecl classify_status_pair_direction_429af7(
+    void* first, void* second) noexcept;
 
 }  // namespace caocao::native

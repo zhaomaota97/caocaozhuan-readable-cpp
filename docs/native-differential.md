@@ -4444,3 +4444,20 @@ python tools\run_status_occupancy_differential.py `
 
 All thirteen snapshots match with output SHA-256
 `bb0f0794096abbcd37993c3aa5a91d5ef8bb6382fe428eafff5184e0967077ac`.
+
+The status pair-direction path `0x00429AF7` executes through its shipped
+address with eight vectors. The runner replaces the `+0x2E` reader and endpoint
+classifier with trace callbacks, seeds both complete records, and compares the
+exact call path and argument words. Cases cover equal and unequal x/y pairs,
+high-bit coordinates, wrapped values and the equal-coordinate state-read branch:
+
+```powershell
+python tools\run_status_pair_direction_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\status_pair_direction_probe.exe `
+  --output verification\status-pair-direction.json
+```
+
+All eight snapshots match with output SHA-256
+`5c53a8ab6cf2693d01c38c6702cceb114e1397770bad699def385f42eb4339c1`.

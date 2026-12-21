@@ -2565,6 +2565,10 @@ if(BUILD_TESTING)
     tests/support/status_occupancy_probe.cpp)
   target_link_libraries(status_occupancy_probe PRIVATE caocao_core)
 
+  add_executable(status_pair_direction_probe
+    tests/support/status_pair_direction_probe.cpp)
+  target_link_libraries(status_pair_direction_probe PRIVATE caocao_core)
+
   add_executable(status_record_lifecycle_probe
     tests/support/status_record_lifecycle_probe.cpp)
   target_link_libraries(status_record_lifecycle_probe PRIVATE caocao_core)
