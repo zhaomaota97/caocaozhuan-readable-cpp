@@ -2423,3 +2423,52 @@ forwards the rectangle and bitmap to `0x0047E09B`. Twelve native snapshots cover
 all four functions, including wrapped coordinates, selector `0xE4` and
 `0xFFFFFFFF`, A/B hits, both miss directions and high-bit colors. Output SHA-256
 is `a6d7dafb5bb2c2bc40dbcdc5b4393420257dc50b4b56da7f7dbac76e3adeee9f`.
+
+## `startup_ui_callbacks_41eec0`
+
+Native address: `0x0041EEC0`
+
+The action-record name lookup preserves the shipped one-argument cdecl
+boundary. It visits the complete fixed table of `0x200` records at
+`0x004A1B68`, with stride `0x48`, and compares the caller text against the
+zero-terminated string at record offset eight through `0x0047FCC3`. The first
+equal comparison returns its unsigned index; exhausting the table returns
+`0xFFFF`.
+
+## `startup_ui_callbacks_41efbe`
+
+Native address: `0x0041EFBE`
+
+The AVI mouse-hook procedure preserves the shipped three-argument stdcall
+boundary and `ret 0x0C`. Negative hook codes skip all hook logic. For
+nonnegative codes it reads the first two dwords of the hook information and
+tests the second dword against `0x201`, matching the original instruction
+sequence even though this is not the conventional Windows mouse-message field.
+
+When continuation is disabled, it sends MCI command `0x806` with flags `1`,
+the low word of `0x004B6A68`, and a twelve-byte parameter block whose first
+word is that window and whose remaining words are zero. When continuation is
+enabled, equality between the first hook dword and fixed global `0x00497A9C`
+stores one at `0x00497A90`. Every path forwards the original hook, code, WPARAM
+and information pointer to `CallNextHookEx` and returns its result.
+
+## `startup_unit_gallery_41e6f9`
+
+Native address: `0x0041E6F9`
+
+The unit-gallery loop draws `0xE4` resources in a six-column by four-row grid
+starting at `(0x30,0x60)` with `0x70` strides. For each frame it decodes into
+the fixed `0x004AD0A8` image, draws the fixed `0x40` by `0x50` image, moves the
+text cursor to `(X / 8, Y - 0x14)`, enables shadow rendering, selects color
+`0x12` and tail `0x18`, formats entries zero through seven through
+`0x0048B6C0`, and formats later entries through `0x0048B6C8` with the index
+minus seven.
+
+The loop releases its frame lock before each wait. A wait result of two exits;
+otherwise the outer gallery repeats, while frame `0xE4` restores the saved
+cursor and returns directly. The original reads `[ebp-0x10]` without writing
+it, so the readable interface represents that undefined saved-cursor slot as an
+explicit injectable value and records only the setter call for differential
+comparison. Two snapshots cover the complete 228-frame gallery and the early
+wait-result-two exit with output SHA-256
+`c070818a2da1d8bc8af61f7a78b33687a21790121ea4e3c92dc944f97d03f2ee`.

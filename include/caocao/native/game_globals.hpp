@@ -217,6 +217,10 @@ using GetWindowThreadProcessIdEntry = std::uint32_t(__stdcall*)(
 using SetWindowsHookExEntry = void*(__stdcall*)(
     std::int32_t hook_type, void* hook_proc, void* module,
     std::uint32_t thread_id) noexcept;
+using CallNextHookExEntry = std::int32_t(__stdcall*)(
+    void* hook, std::int32_t code, std::uintptr_t wparam,
+    void* info) noexcept;
+using SetCursorEntry = void*(__stdcall*)(void* cursor) noexcept;
 using MessageBoxEntry = std::int32_t(__stdcall*)(
     void* window, const char* text, const char* caption,
     std::uint32_t type) noexcept;
@@ -284,6 +288,10 @@ void set_get_window_thread_process_id_entry(
 GetWindowThreadProcessIdEntry get_get_window_thread_process_id_entry() noexcept;
 void set_set_windows_hook_ex_entry(SetWindowsHookExEntry entry) noexcept;
 SetWindowsHookExEntry get_set_windows_hook_ex_entry() noexcept;
+void set_call_next_hook_ex_entry(CallNextHookExEntry entry) noexcept;
+CallNextHookExEntry get_call_next_hook_ex_entry() noexcept;
+void set_set_cursor_entry(SetCursorEntry entry) noexcept;
+SetCursorEntry get_set_cursor_entry() noexcept;
 void set_message_box_entry(MessageBoxEntry entry) noexcept;
 MessageBoxEntry get_message_box_entry() noexcept;
 void set_avi_mci_device_497ae0(std::uint16_t device) noexcept;

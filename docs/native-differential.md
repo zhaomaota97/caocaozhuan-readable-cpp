@@ -3832,3 +3832,47 @@ python tools\run_startup_frame_render_differential.py `
 
 The suite passes all twelve snapshots with output SHA-256
 `a6d7dafb5bb2c2bc40dbcdc5b4393420257dc50b4b56da7f7dbac76e3adeee9f`.
+
+The startup action-name lookup `0x0041EEC0` and AVI mouse hook `0x0041EFBE`
+execute through their shipped addresses with eleven native snapshots. The
+runner replaces only the already verified record-offset and string-comparison
+helpers plus the two imported hook boundaries. It compares every scanned record
+index, the returned match, completion state, exact MCI parameter block and the
+complete arguments forwarded to `CallNextHookEx`.
+
+Coverage includes matches at the first, middle and final table entries, a
+prefix-only miss and a full-table miss; negative hook codes, a non-left-click
+message, the continuation-disabled MCI path, continuation-enabled equality and
+mismatch, and signed/high-bit values:
+
+```powershell
+python tools\run_startup_ui_callbacks_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\startup_ui_callbacks_probe.exe `
+  --output verification\startup-ui-callbacks.json
+```
+
+The suite passes all eleven snapshots with output SHA-256
+`288477094b91a844f0872b7cf5c8c199df37a32e2a535951a191201d27a8989a`.
+
+The startup unit gallery `0x0041E6F9` executes through its shipped address with
+two native snapshots. The runner replaces only its already verified frame,
+rectangle, surface, resource, text and wait dependencies and the imported
+`SetCursor` boundary. It compares all 228 frame numbers, coordinates, decoded
+image address, move/shadow/color/tail order, early and late formatted indices,
+release and wait ordering, and both exit paths. Because the original forwards
+an uninitialized stack slot to `SetCursor`, the suite records setter invocation
+but treats its pointer identity as undefined:
+
+```powershell
+python tools\run_startup_unit_gallery_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\startup_unit_gallery_probe.exe `
+  --output verification\startup-unit-gallery.json
+```
+
+The two snapshots cover the complete gallery and early exit for wait result two,
+with output SHA-256
+`c070818a2da1d8bc8af61f7a78b33687a21790121ea4e3c92dc944f97d03f2ee`.

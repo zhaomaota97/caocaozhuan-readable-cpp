@@ -42,6 +42,8 @@ add_library(caocao_core
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_frame_render.cpp
+  src/native/startup_ui_callbacks.cpp
+  src/native/startup_unit_gallery.cpp
   src/native/startup_splash.cpp
   src/native/startup_text_render.cpp
   src/native/startup_transition.cpp
@@ -1120,6 +1122,32 @@ if(BUILD_TESTING)
     tests/support/startup_frame_render_probe.cpp)
   target_link_libraries(startup_frame_render_probe PRIVATE caocao_core)
   target_include_directories(startup_frame_render_probe PRIVATE tests/support)
+
+  add_executable(startup_ui_callbacks_test
+    tests/startup_ui_callbacks_test.cpp)
+  target_link_libraries(startup_ui_callbacks_test PRIVATE caocao_core)
+  target_include_directories(startup_ui_callbacks_test PRIVATE tests)
+  target_compile_definitions(startup_ui_callbacks_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_ui_callbacks COMMAND startup_ui_callbacks_test)
+
+  add_executable(startup_ui_callbacks_probe
+    tests/support/startup_ui_callbacks_probe.cpp)
+  target_link_libraries(startup_ui_callbacks_probe PRIVATE caocao_core)
+  target_include_directories(startup_ui_callbacks_probe PRIVATE tests/support)
+
+  add_executable(startup_unit_gallery_test
+    tests/startup_unit_gallery_test.cpp)
+  target_link_libraries(startup_unit_gallery_test PRIVATE caocao_core)
+  target_include_directories(startup_unit_gallery_test PRIVATE tests)
+  target_compile_definitions(startup_unit_gallery_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_unit_gallery COMMAND startup_unit_gallery_test)
+
+  add_executable(startup_unit_gallery_probe
+    tests/support/startup_unit_gallery_probe.cpp)
+  target_link_libraries(startup_unit_gallery_probe PRIVATE caocao_core)
+  target_include_directories(startup_unit_gallery_probe PRIVATE tests/support)
 
   add_executable(startup_text_render_test
     tests/startup_text_render_test.cpp)

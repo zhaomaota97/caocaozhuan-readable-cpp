@@ -59,6 +59,18 @@ void* __stdcall system_set_windows_hook_ex(
                              static_cast<HINSTANCE>(module), thread_id);
 }
 
+std::int32_t __stdcall system_call_next_hook_ex(
+    void* hook, std::int32_t code, std::uintptr_t wparam,
+    void* info) noexcept {
+  return static_cast<std::int32_t>(::CallNextHookEx(
+      static_cast<HHOOK>(hook), code, static_cast<WPARAM>(wparam),
+      reinterpret_cast<LPARAM>(info)));
+}
+
+void* __stdcall system_set_cursor(void* cursor) noexcept {
+  return ::SetCursor(static_cast<HCURSOR>(cursor));
+}
+
 std::int32_t __stdcall system_message_box(
     void* window, const char* text, const char* caption,
     std::uint32_t type) noexcept {
@@ -183,6 +195,8 @@ SetActiveWindowEntry set_active_window_entry = &system_set_active_window;
 GetWindowThreadProcessIdEntry get_window_thread_process_id_entry =
     &system_get_window_thread_process_id;
 SetWindowsHookExEntry set_windows_hook_ex_entry = &system_set_windows_hook_ex;
+CallNextHookExEntry call_next_hook_ex_entry = &system_call_next_hook_ex;
+SetCursorEntry set_cursor_entry = &system_set_cursor;
 MessageBoxEntry message_box_entry = &system_message_box;
 SetWindowPositionEntry set_window_position_entry =
     &system_set_window_position;
@@ -625,6 +639,22 @@ void set_set_windows_hook_ex_entry(SetWindowsHookExEntry entry) noexcept {
 
 SetWindowsHookExEntry get_set_windows_hook_ex_entry() noexcept {
   return set_windows_hook_ex_entry;
+}
+
+void set_call_next_hook_ex_entry(CallNextHookExEntry entry) noexcept {
+  call_next_hook_ex_entry = entry;
+}
+
+CallNextHookExEntry get_call_next_hook_ex_entry() noexcept {
+  return call_next_hook_ex_entry;
+}
+
+void set_set_cursor_entry(SetCursorEntry entry) noexcept {
+  set_cursor_entry = entry;
+}
+
+SetCursorEntry get_set_cursor_entry() noexcept {
+  return set_cursor_entry;
 }
 
 void set_message_box_entry(MessageBoxEntry entry) noexcept {
