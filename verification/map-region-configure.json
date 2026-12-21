@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-region-configure",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "5a116558effeeb4b55c4fdea325591b26c0dbb91af9b311a271a4d3f0c165a79",
+  "vectorFileSha256": "b373e35d9a6ebc9eab0432b576c8775882576cf70a019e76054b39430471c89e",
+  "vectorCount": 8,
+  "outputSha256": "08f3c9ac1fd0f91864686463e51445245c3ef02bb4c1a2d373daa986c1151698",
+  "functions": [
+    "0x00453C17"
+  ]
+}
