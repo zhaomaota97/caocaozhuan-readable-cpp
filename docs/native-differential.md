@@ -4749,6 +4749,53 @@ python tools\run_load_state_sequence_differential.py `
 All eleven snapshots match with output SHA-256
 `1ae73e430b5e076b809520ff26330ea46ab2572a97d39a33d4a10793f2e6569b`.
 
+The status UI toggle `0x00449DE6` is verified with seven native snapshots. The
+suite mutates the configuration field after either the border or menu call to
+prove that the native function performs three independent reads and passes each
+fresh value to the next consumer. It also verifies the unused second argument
+of `0x0047BC88` and the zero-flag clear path:
+
+```powershell
+python tools\run_status_ui_toggle_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\status_ui_toggle_probe.exe `
+  --output verification\status-ui-toggle.json
+```
+
+All seven snapshots match with output SHA-256
+`c8b4ab9cd8b5a244f3fedbe61b00ef3dbdc397170e8037ee315c39d3b9e1d78d`.
+
+The popup-window toggle `0x00449D96` is verified with five native snapshots.
+The vectors cover mode rejection, already-visible and hidden branches, and
+handle changes performed inside the visibility callback to prove that the
+native code rereads `0x004B5FD8` before the chosen action. Trace comparison
+includes the exact render/show/render order and show command 5:
+
+```powershell
+python tools\run_popup_window_toggle_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\popup_window_toggle_probe.exe `
+  --output verification\popup-window-toggle.json
+```
+
+All five snapshots match with output SHA-256
+`fcb9b2bb5b039ca879b7ada74cc01ed623cd351ad5be98cef6adfe8d3a738c83`.
+
+The configuration-dialog sequence `0x0046838C` is verified with three native
+snapshots. Instrumented constructor/open/destroy edges prove the exact
+`0xEA4`-byte stack-object lifetime, receiver identity, instance/parent argument
+order and the mandatory destruction after modal return:
+
+```powershell
+python tools\run_configuration_dialog_sequence_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\configuration_dialog_sequence_probe.exe `
+  --output verification\configuration-dialog-sequence.json
+```
+
+All three snapshots match with output SHA-256
+`246551fb02cc6f198591efb79ec363217392654e3cd9b0cb10625fd5a9c718b7`.
+
 The save-prompt sequence `0x0044ED5B` is verified with four native snapshots.
 The suite compares surface/palette refresh order, fixed mode receiver
 `0x004AC63C`, fixed mode `4`, title mode `1`, text pointer `0x0048E210`, the

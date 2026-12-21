@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "configuration-dialog-sequence",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "687b907b83351e00c10431977d015dcd252fa6a0b62e651080ba23c0ca6e4259",
+  "vectorCount": 3,
+  "outputSha256": "246551fb02cc6f198591efb79ec363217392654e3cd9b0cb10625fd5a9c718b7",
+  "functions": [
+    "0x0046838C"
+  ]
+}

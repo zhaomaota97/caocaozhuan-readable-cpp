@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand twenty-five of 2,968 behaviour-bearing native functions have passed
+Two thousand twenty-eight of 2,968 behaviour-bearing native functions have passed
 differential snapshots against the shipped executable. The remaining inventory
-is 943 untranslated functions; no function is marked draft or blocked. The
+is 940 untranslated functions; no function is marked draft or blocked. The
 inventory separately excludes 296 DLL entries classified as resource or CRT
 support. The record suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -227,6 +227,16 @@ initialization. Their output SHA-256 values are
 `612c4befc55bf11343f0d1c2a86103f0cbe8710af7586b9eeb23e80b900ab70e`,
 `1ae73e430b5e076b809520ff26330ea46ab2572a97d39a33d4a10793f2e6569b`, and
 `ff2fda36601bc06b10ccbea1597ab476840a32c8d20d2ac1144075367bb5c2d1`.
+
+Three status-command paths are now differential-verified. `0x00449DE6` proves
+the three distinct fresh reads used to update the window border, command menu
+and fixed state field. `0x00449D96` proves popup-window handle rereads around
+the visible/hidden branches and the exact render/show/render order.
+`0x0046838C` proves construction, configuration-dialog invocation and destruction
+of the exact `0xEA4`-byte stack object. Their output SHA-256 values are
+`c8b4ab9cd8b5a244f3fedbe61b00ef3dbdc397170e8037ee315c39d3b9e1d78d`,
+`fcb9b2bb5b039ca879b7ada74cc01ed623cd351ad5be98cef6adfe8d3a738c83` and
+`246551fb02cc6f198591efb79ec363217392654e3cd9b0cb10625fd5a9c718b7`.
 
 The status-window setup and cleanup chain `0x00419D22`, `0x00419EC4`,
 `0x00419EED`, `0x00419F22` and `0x00419FE2` is differential-verified with

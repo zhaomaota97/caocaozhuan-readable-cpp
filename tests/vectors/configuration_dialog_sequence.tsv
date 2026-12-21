@@ -1,0 +1,4 @@
+name	instance	parent
+zero	00000000	00000000
+startup-window	00400000	45670000
+high-bit-window	80000000	FFFFFFFF

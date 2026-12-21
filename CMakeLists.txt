@@ -43,6 +43,9 @@ add_library(caocao_core
   src/native/save_prompt_sequence.cpp
   src/native/save_dialog.cpp
   src/native/load_state_sequence.cpp
+  src/native/status_ui_toggle.cpp
+  src/native/popup_window_toggle.cpp
+  src/native/configuration_dialog_sequence.cpp
   src/native/battle_phase_process.cpp
   src/native/cursor_initialization.cpp
   src/native/cursor_resource_loading.cpp
@@ -2025,6 +2028,40 @@ if(BUILD_TESTING)
   add_executable(load_state_sequence_probe
     tests/support/load_state_sequence_probe.cpp)
   target_link_libraries(load_state_sequence_probe PRIVATE caocao_core)
+
+  add_executable(status_ui_toggle_test
+    tests/status_ui_toggle_test.cpp)
+  target_link_libraries(status_ui_toggle_test PRIVATE caocao_core)
+  target_compile_definitions(status_ui_toggle_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME status_ui_toggle COMMAND status_ui_toggle_test)
+
+  add_executable(status_ui_toggle_probe
+    tests/support/status_ui_toggle_probe.cpp)
+  target_link_libraries(status_ui_toggle_probe PRIVATE caocao_core)
+
+  add_executable(popup_window_toggle_test
+    tests/popup_window_toggle_test.cpp)
+  target_link_libraries(popup_window_toggle_test PRIVATE caocao_core)
+  target_compile_definitions(popup_window_toggle_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME popup_window_toggle COMMAND popup_window_toggle_test)
+
+  add_executable(popup_window_toggle_probe
+    tests/support/popup_window_toggle_probe.cpp)
+  target_link_libraries(popup_window_toggle_probe PRIVATE caocao_core)
+
+  add_executable(configuration_dialog_sequence_test
+    tests/configuration_dialog_sequence_test.cpp)
+  target_link_libraries(configuration_dialog_sequence_test PRIVATE caocao_core)
+  target_compile_definitions(configuration_dialog_sequence_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME configuration_dialog_sequence
+    COMMAND configuration_dialog_sequence_test)
+
+  add_executable(configuration_dialog_sequence_probe
+    tests/support/configuration_dialog_sequence_probe.cpp)
+  target_link_libraries(configuration_dialog_sequence_probe PRIVATE caocao_core)
 
   add_executable(battle_phase_process_test
     tests/battle_phase_process_test.cpp)

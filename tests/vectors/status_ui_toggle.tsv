@@ -1,0 +1,8 @@
+name	enabled	initial_value	border_mutation	menu_mutation
+disable	00000000	00000011	FFFFFFFF	FFFFFFFF
+enable-stable	00000001	00000011	FFFFFFFF	FFFFFFFF
+enable-border-readback	00000001	00000011	00000022	FFFFFFFF
+enable-menu-readback	00000001	00000011	FFFFFFFF	00000033
+enable-both-readback	00000001	00000011	00000022	00000033
+enable-zero-field	80000000	00000000	FFFFFFFF	FFFFFFFF
+enable-high-field	00000001	80000000	FFFFFFFF	FFFFFFFF

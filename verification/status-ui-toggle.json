@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "status-ui-toggle",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "883dd5f28297431856a4a4e4cbeea0c524730408a4125d6a4e5cf9bbec1ecf2d",
+  "vectorCount": 7,
+  "outputSha256": "c8b4ab9cd8b5a244f3fedbe61b00ef3dbdc397170e8037ee315c39d3b9e1d78d",
+  "functions": [
+    "0x00449DE6"
+  ]
+}
