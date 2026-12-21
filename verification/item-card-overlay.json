@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "item-card-overlay",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "54201c4ecf27db2954a9a24330cb0ba21228f5c3835766a02bfafdd7b369c2c9",
+  "vectorCount": 8,
+  "snapshotCount": 16,
+  "outputSha256": "8a38e801a1279ee5c4489468c6b80a229d4e8edb8555d85ded45645619beed87",
+  "functions": [
+    "0x0044B046",
+    "0x00451913"
+  ]
+}

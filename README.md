@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eight hundred seventy-six of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,159
+One thousand eight hundred seventy-eight of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,157
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -94,6 +94,15 @@ both forward and reverse column passes, the friendly-only round title, the
 complete `0x73` unit action-mask cleanup, map rebuild, camera byte restoration
 and replay of the same scroll direction with complete state, camera and unit
 record hashes.
+
+The item-card overlay `0x0044B046` and its offset-bitmap helper `0x00451913`
+are differential-verified with sixteen native snapshots. The pair preserves the
+fixed `0x104`-byte resource holder lifecycle, zero-to-three slot validation,
+signed rectangle mutation and midpoint rounding, five 48-pixel card tiles,
+the six inner and two outer native line calls per card, `ITEM.E5` lookup and
+decode order, text cursor setup, delayed rendering and the fixed `0x28/0x38`
+camera clip insets. The offset helper was corrected from native evidence to
+use the fixed camera inset rather than the image Y coordinate for its clip top.
 
 The map picture-overlay state chain `0x0044A2FC`, `0x0044A3F6` and
 `0x0044A421` is differential-verified with nine native snapshots. It preserves

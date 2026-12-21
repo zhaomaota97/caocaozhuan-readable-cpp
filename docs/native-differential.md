@@ -24,6 +24,20 @@ python tools/run_native_differential.py `
 The executable SHA-256 must match `reference/manifests/reference-modules.json`.
 This prevents a different game build from being accepted as the oracle.
 
+The item-card suite invokes `0x0044B046` through its discarded-ECX, three-stack
+argument boundary and invokes `0x00451913` directly after restoring its native
+entry point. It compares complete construct/open/decode/close/destruct order,
+banner and card geometry, five texture draws and eight line draws per card,
+text-cursor calls, record pointers, delay order, final rectangles and both
+camera clip modes. Its eight vectors produce sixteen matching snapshots:
+
+```powershell
+python tools/run_item_card_overlay_differential.py `
+  --exe path\to\Ekd5.exe `
+  --cxx-probe build-win32\Release\item_card_overlay_probe.exe `
+  --output verification\item-card-overlay.json
+```
+
 The record-accessor suite uses the same native oracle mechanism but captures a
 complete `0x3D10` byte record. It compares each returned scalar (at its declared
 width), pointer-return offsets relative to the record, and a CRC-32 of the

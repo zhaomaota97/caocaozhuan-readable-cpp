@@ -126,6 +126,7 @@ add_library(caocao_core
   src/native/input_queue.cpp
   src/native/lzss.cpp
   src/native/map_camera.cpp
+  src/native/item_card_overlay.cpp
   src/native/map_phase_transition.cpp
   src/native/map_picture_overlay.cpp
   src/native/map_window_geometry.cpp
@@ -1202,6 +1203,19 @@ if(BUILD_TESTING)
     tests/support/map_phase_transition_probe.cpp)
   target_link_libraries(map_phase_transition_probe PRIVATE caocao_core)
   target_include_directories(map_phase_transition_probe PRIVATE tests/support)
+
+  add_executable(item_card_overlay_test
+    tests/item_card_overlay_test.cpp)
+  target_link_libraries(item_card_overlay_test PRIVATE caocao_core)
+  target_include_directories(item_card_overlay_test PRIVATE tests)
+  target_compile_definitions(item_card_overlay_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME item_card_overlay COMMAND item_card_overlay_test)
+
+  add_executable(item_card_overlay_probe
+    tests/support/item_card_overlay_probe.cpp)
+  target_link_libraries(item_card_overlay_probe PRIVATE caocao_core)
+  target_include_directories(item_card_overlay_probe PRIVATE tests/support)
 
   add_executable(map_picture_overlay_test
     tests/map_picture_overlay_test.cpp)
