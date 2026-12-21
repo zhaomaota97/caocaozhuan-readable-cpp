@@ -13,13 +13,25 @@ using ResourceBridgeConstructorEntry = std::uint32_t(__fastcall*)(
     void* receiver, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept;
+using ResourceBridgeIconConstructorEntry = std::uint32_t(__fastcall*)(
+    void* receiver, void* unused_edx, const char* first,
+    std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
+    std::uint32_t fifth) noexcept;
+using ResourceBridgePathEntry = char*(__cdecl*)(const char* resource_name);
+using ResourceBridgeLoadEntry = std::uint32_t(__stdcall*)(
+    const char* path) noexcept;
+using ResourceBridgeFreeEntry = std::int32_t(__stdcall*)(
+    std::uint32_t module) noexcept;
 
 struct ResourceBridgeDependencies {
   ResourceBridgeQueryEntry query_41a284;
   ResourceBridgeApplyEntry apply_40af77;
   ResourceBridgeConstructorEntry construct_40b19e;
-  ResourceBridgeConstructorEntry construct_40b338;
+  ResourceBridgeIconConstructorEntry construct_40b338;
   ResourceBridgeConstructorEntry construct_40b153;
+  ResourceBridgePathEntry build_library_path;
+  ResourceBridgeLoadEntry load_library;
+  ResourceBridgeFreeEntry free_library;
 };
 
 ResourceBridgeDependencies& resource_bridge_dependencies() noexcept;
@@ -41,6 +53,16 @@ std::uint32_t __fastcall construct_resource_bridge_40b127(
 // 0x0040B338, then return the original receiver.
 std::uint32_t __fastcall construct_icon_bridge_40b153(
     void* receiver, void* unused_edx, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
+    std::uint32_t fifth) noexcept;
+
+// Native function 0x0040B338. Build the current-directory path from the
+// resource-name argument, load that library, construct the icon list through
+// 0x0040B19E with the fixed tail argument 100, write the returned list into the
+// receiver, free the library and return the stored list. The fifth stack
+// argument participates in the native ret 0x14 cleanup but is otherwise unused.
+std::uint32_t __fastcall construct_icon_resource_40b338(
+    void* receiver, void* unused_edx, const char* resource_name,
     std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept;
 

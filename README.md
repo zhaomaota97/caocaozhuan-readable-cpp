@@ -682,11 +682,13 @@ the CD-audio termination sequence. Output SHA-256 is
 `fe67680e68547f0b711c81fbf40793f7265c4ad4339edb731b6e1795dca6c8e2`.
 
 The startup resource bridge is differential-verified through `0x0040B701` with
-28 native snapshots. The suite covers the signed resource-state cutoff, the
+34 native snapshots. The suite covers the signed resource-state cutoff, the
 byte-width apply argument, five-argument thiscall forwarding, receiver return
-preservation and the fixed names, counts, modes and limits of all five icon
-resources. Output SHA-256 is
-`130850923b6a3e6113637b112641c2996dc886996637b99a00144e14fb4efc8e`.
+preservation, the fixed names, counts, modes and limits of all five icon
+resources, and the complete resource-name to current-directory path,
+`LoadLibraryA`, icon-list construction, receiver write-back and `FreeLibrary`
+sequence of `0x0040B338`. Output SHA-256 is
+`608a412851802d11111fedf38085c3073dadef4b122de19c94aabf1a960f40ac`.
 
 Six resource record loaders are differential-verified with 25 native snapshots.
 The suite preserves the 200-byte stride and multiplication wraparound,

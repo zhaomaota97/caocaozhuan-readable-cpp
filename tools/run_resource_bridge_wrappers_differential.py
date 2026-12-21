@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "resource_bridge_wrappers.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
 PROCEDURES = (
-    0x0040B088, 0x0040B127, 0x0040B153, 0x0040B5D1,
+    0x0040B088, 0x0040B127, 0x0040B153, 0x0040B338, 0x0040B5D1,
     0x0040B61D, 0x0040B669, 0x0040B6B5, 0x0040B701,
 )
 
@@ -127,8 +127,13 @@ const applyCapture = Memory.alloc(40);
 const bridgeCapture = Memory.alloc(40);
 const iconCapture = Memory.alloc(40);
 const fixedCapture = Memory.alloc(40);
+const pathCapture = Memory.alloc(40);
+const constructorCapture = Memory.alloc(40);
+const loadCapture = Memory.alloc(40);
+const freeCapture = Memory.alloc(40);
 const captures = [queryCapture, applyCapture, bridgeCapture,
-                  iconCapture, fixedCapture];
+                  iconCapture, fixedCapture, pathCapture,
+                  constructorCapture, loadCapture, freeCapture];
 keepAlive.push(...captures);
 
 const queryStub = makeCaptureStub(queryCapture, 1, -1, false, 16);
@@ -136,11 +141,19 @@ const applyStub = makeCaptureStub(applyCapture, 2, 8, true, 28);
 const bridgeStub = makeCaptureStub(bridgeCapture, 5, 20, true, 28);
 const iconStub = makeCaptureStub(iconCapture, 5, 20, true, 28);
 const fixedStub = makeCaptureStub(fixedCapture, 5, 20, true, 28);
+const pathStub = makeCaptureStub(pathCapture, 1, -1, false, 16);
+const constructorStub = makeCaptureStub(constructorCapture, 5, 20, true, 28);
+const loadStub = makeCaptureStub(loadCapture, 1, 4, false, 16);
+const freeStub = makeCaptureStub(freeCapture, 1, 4, false, 16);
 
 patchCall(0x40b093, queryStub);
 patchCall(0x40b0af, applyStub);
 patchCall(0x40b145, bridgeStub);
 patchCall(0x40b171, iconStub);
+patchCall(0x40b345, pathStub);
+patchCall(0x40b36c, constructorStub);
+address(0x486124).writePointer(loadStub);
+address(0x48611c).writePointer(freeStub);
 for (const callAddress of [0x40b5e6, 0x40b632, 0x40b67e,
                            0x40b6ca, 0x40b716]) {
   patchCall(callAddress, fixedStub);
@@ -166,6 +179,9 @@ const invokers = {
   0x40b153: new NativeFunction(
       makeThiscallInvoker(address(0x40b153), 5), "uint",
       ["pointer", "uint", "uint", "uint", "uint", "uint"], "stdcall"),
+  0x40b338: new NativeFunction(
+      makeThiscallInvoker(address(0x40b338), 5), "uint",
+      ["pointer", "pointer", "uint", "uint", "uint", "uint"], "stdcall"),
 };
 keepAlive.push(...Object.values(invokers));
 
@@ -173,9 +189,10 @@ function clearCapture(capture) {
   capture.writeByteArray(new Uint8Array(40));
 }
 
-function captureArguments(capture, constructor) {
+function captureArguments(capture, constructor, objectValue) {
   return "construct=" + constructor +
-      ":object=" + hex32(capture.readU32()) +
+      ":object=" + hex32(objectValue === undefined
+          ? capture.readU32() : objectValue) +
       ":first=" + hex32(capture.add(4).readU32()) +
       ":second=" + hex32(capture.add(8).readU32()) +
       ":third=" + hex32(capture.add(12).readU32()) +
@@ -220,6 +237,26 @@ function snapshot(vector) {
         vector.arguments[2], vector.arguments[3],
         vector.arguments[4]) >>> 0;
     events = captureArguments(iconCapture, "0040b338");
+  } else if (vector.operation === 0x40b338) {
+    const iconReceiver = Memory.alloc(4);
+    iconReceiver.writeU32(0xcccccccc);
+    const resource = hex32(vector.arguments[0]);
+    const resourceName = Memory.allocUtf8String(resource);
+    const libraryPath = Memory.allocUtf8String('C:/game/' + resource + '.dll');
+    pathCapture.add(16).writePointer(libraryPath);
+    loadCapture.add(16).writeU32(vector.receiverValue);
+    freeCapture.add(16).writeU32(1);
+    constructorCapture.add(28).writeU32(vector.calleeResult);
+    result = invokers[vector.operation](
+        iconReceiver, resourceName, vector.arguments[1],
+        vector.arguments[2], vector.arguments[3],
+        vector.arguments[4]) >>> 0;
+    events = 'path:resource=' +
+        pathCapture.readPointer().readUtf8String() + ';load:path=' +
+        loadCapture.readPointer().readUtf8String() + ':result=' +
+        hex32(vector.receiverValue) + ';' +
+        captureArguments(constructorCapture, '0040b19e', vector.receiver) +
+        'free:module=' + hex32(freeCapture.readU32()) + ';';
   } else {
     fixedCapture.add(28).writeU32(vector.calleeResult);
     result = functions[vector.operation]() >>> 0;

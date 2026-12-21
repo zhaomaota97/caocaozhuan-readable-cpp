@@ -1,5 +1,11 @@
 #include <caocao/native/resource_bridge_wrappers.hpp>
 
+#include <caocao/native/file_open.hpp>
+
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+
 #include <cstdint>
 #include <cstring>
 
@@ -21,18 +27,43 @@ std::uint32_t __fastcall unavailable_constructor(
   return 0;
 }
 
+std::uint32_t __stdcall system_load_library(const char* path) noexcept {
+  const auto module = ::LoadLibraryA(path);
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(module));
+}
+
+std::int32_t __stdcall system_free_library(std::uint32_t module) noexcept {
+  return ::FreeLibrary(reinterpret_cast<HMODULE>(
+             static_cast<std::uintptr_t>(module)))
+             ? 1
+             : 0;
+}
+
 constexpr ResourceBridgeDependencies kDefaultDependencies = {
     &unavailable_query,
     &unavailable_apply,
     &unavailable_constructor,
-    &unavailable_constructor,
+    &construct_icon_resource_40b338,
     &construct_icon_bridge_40b153,
+    &build_current_directory_path_418ed4,
+    &system_load_library,
+    &system_free_library,
 };
 
 ResourceBridgeDependencies dependencies = kDefaultDependencies;
 
 std::int32_t load_i32(const void* address) noexcept {
   std::int32_t value = 0;
+  std::memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+void store_u32(void* address, std::uint32_t value) noexcept {
+  std::memcpy(address, &value, sizeof(value));
+}
+
+std::uint32_t load_u32(const void* address) noexcept {
+  std::uint32_t value = 0;
   std::memcpy(&value, address, sizeof(value));
   return value;
 }
@@ -85,8 +116,25 @@ std::uint32_t __fastcall construct_icon_bridge_40b153(
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept {
   (void)resource_bridge_dependencies().construct_40b338(
-      receiver, nullptr, first, second, third, fourth, fifth);
+      receiver, nullptr,
+      reinterpret_cast<const char*>(static_cast<std::uintptr_t>(first)),
+      second, third, fourth, fifth);
   return pointer_value(receiver);
+}
+
+std::uint32_t __fastcall construct_icon_resource_40b338(
+    void* receiver, void*, const char* resource_name, std::uint32_t second,
+    std::uint32_t third, std::uint32_t fourth,
+    std::uint32_t fifth) noexcept {
+  (void)fifth;
+  auto& hooks = resource_bridge_dependencies();
+  const auto module = hooks.load_library(
+      hooks.build_library_path(resource_name));
+  const auto constructed = hooks.construct_40b19e(
+      receiver, nullptr, module, second, third, fourth, 100U);
+  store_u32(receiver, constructed);
+  (void)hooks.free_library(module);
+  return load_u32(receiver);
 }
 
 std::uint32_t __cdecl initialize_mgc_icon_40b5d1() noexcept {

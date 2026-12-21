@@ -45,6 +45,21 @@ std::string expected_output(const Vector& vector) {
       events = arguments_event(0x0040B338U, vector.receiver, vector.arguments);
       result = vector.receiver;
       break;
+    case 0x0040B338U: {
+      const auto resource_name = hex32(vector.arguments[0]);
+      events = "path:resource=" + resource_name + ";load:path=C:/game/" +
+          resource_name + ".dll:result=" +
+          hex32(vector.receiver_value) + ";construct=0040b19e:object=" +
+          hex32(vector.receiver) + ":first=" +
+          hex32(vector.receiver_value) + ":second=" +
+          hex32(vector.arguments[1]) + ":third=" +
+          hex32(vector.arguments[2]) + ":fourth=" +
+          hex32(vector.arguments[3]) +
+          ":fifth=00000064;free:module=" +
+          hex32(vector.receiver_value) + ";";
+      result = vector.callee_result;
+      break;
+    }
     case 0x0040B5D1U:
       events = arguments_event(
           0x0040B153U, 0x00492E0CU,
@@ -83,7 +98,7 @@ int main() {
   using namespace resource_bridge_wrappers_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/resource_bridge_wrappers.tsv");
-  if (vectors.size() != 28U) return 10;
+  if (vectors.size() != 34U) return 10;
   for (const auto& vector : vectors) {
     const auto expected = expected_output(vector);
     if (expected.empty()) return 11;

@@ -25,6 +25,7 @@ struct Vector {
 struct Context {
   const Vector* vector = nullptr;
   std::string events;
+  std::string library_path;
 };
 
 inline Context& context() {
@@ -107,6 +108,16 @@ inline std::uint32_t __fastcall construct_40b338(
   return context().vector->callee_result;
 }
 
+inline std::uint32_t __fastcall construct_40b338_adapter(
+    void* receiver, void* unused_edx, const char* first,
+    std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
+    std::uint32_t fifth) noexcept {
+  return construct_40b338(
+      receiver, unused_edx,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(first)),
+      second, third, fourth, fifth);
+}
+
 inline std::uint32_t __fastcall construct_40b153_test(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth,
@@ -120,13 +131,37 @@ inline std::uint32_t __fastcall construct_40b153_test(
   return context().vector->callee_result;
 }
 
+inline char* __cdecl build_library_path_test(
+    const char* resource_name) noexcept {
+  auto& current = context();
+  current.events += "path:resource=" + std::string(resource_name) + ";";
+  current.library_path = "C:/game/" + std::string(resource_name) + ".dll";
+  return current.library_path.data();
+}
+
+inline std::uint32_t __stdcall load_library_test(
+    const char* path) noexcept {
+  context().events += "load:path=" + std::string(path) +
+      ":result=" + hex32(context().vector->receiver_value) + ";";
+  return context().vector->receiver_value;
+}
+
+inline std::int32_t __stdcall free_library_test(
+    std::uint32_t module) noexcept {
+  context().events += "free:module=" + hex32(module) + ";";
+  return 1;
+}
+
 inline void install_dependencies() {
   caocao::native::resource_bridge_dependencies() = {
       &query_41a284,
       &apply_40af77,
       &construct_40b19e,
-      &construct_40b338,
+      &construct_40b338_adapter,
       &construct_40b153_test,
+      &build_library_path_test,
+      &load_library_test,
+      &free_library_test,
   };
 }
 
@@ -141,6 +176,8 @@ inline std::string run(const Vector& vector) {
       static_cast<std::uintptr_t>(vector.receiver));
   std::int32_t receiver_value = static_cast<std::int32_t>(vector.receiver_value);
   if (vector.operation == 0x0040B088U) receiver = &receiver_value;
+  std::uint32_t icon_receiver = 0xccccccccU;
+  if (vector.operation == 0x0040B338U) receiver = &icon_receiver;
 
   std::uint32_t result = 0;
   switch (vector.operation) {
@@ -158,6 +195,14 @@ inline std::string run(const Vector& vector) {
           receiver, nullptr, vector.arguments[0], vector.arguments[1],
           vector.arguments[2], vector.arguments[3], vector.arguments[4]);
       break;
+    case 0x0040B338U: {
+      current.library_path.clear();
+      const auto resource_name = hex32(vector.arguments[0]);
+      result = construct_icon_resource_40b338(
+          receiver, nullptr, resource_name.c_str(), vector.arguments[1],
+          vector.arguments[2], vector.arguments[3], vector.arguments[4]);
+      break;
+    }
     case 0x0040B5D1U:
       result = initialize_mgc_icon_40b5d1();
       break;
