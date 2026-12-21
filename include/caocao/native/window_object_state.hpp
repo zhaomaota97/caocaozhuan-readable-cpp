@@ -14,6 +14,12 @@ using WindowObjectFillRectangleEntry = void (__cdecl*)(
     std::int32_t left, std::int32_t top, std::int32_t width,
     std::int32_t height, std::int32_t mode, std::uint32_t color) noexcept;
 using WindowObjectSetCaptureEntry = void* (__stdcall*)(void* window) noexcept;
+using WindowObjectGetCaptureEntry = void* (__stdcall*)() noexcept;
+using WindowObjectReleaseCaptureEntry = std::int32_t (__stdcall*)() noexcept;
+using WindowObjectDrawBorderEntry = void (__cdecl*)(
+    std::int32_t left, std::int32_t top, std::int32_t right,
+    std::int32_t bottom, std::int32_t restore) noexcept;
+using WindowObjectResetDistanceEntry = void (__fastcall*)(void*, void*) noexcept;
 
 struct WindowObjectStateDependencies {
   WindowObjectShowEntry show_window;
@@ -29,6 +35,10 @@ struct WindowObjectControlDependencies {
   std::int32_t frame_y_486874;
   std::int32_t frame_width_486878;
   std::int32_t frame_height_48687c;
+  WindowObjectDrawBorderEntry draw_border;
+  WindowObjectResetDistanceEntry reset_distance;
+  WindowObjectGetCaptureEntry get_capture;
+  WindowObjectReleaseCaptureEntry release_capture;
 };
 
 WindowObjectStateDependencies&
@@ -58,6 +68,12 @@ void __fastcall draw_window_object_frame_460c6c(void* object, void*) noexcept;
 // Native function 0x00460CB1. Reset the object and enter capture only when the
 // packed low/high point is inside the signed inclusive native rectangle.
 void __fastcall capture_window_object_at_point_460cb1(
+    void* object, void*, void* window, std::uint32_t packed_point) noexcept;
+
+// Native function 0x00460EC2. While capture is active, translate the packed
+// point into clamped minimap border movement and release capture outside the
+// canonical rectangle when the captured window matches.
+void __fastcall drag_window_object_460ec2(
     void* object, void*, void* window, std::uint32_t packed_point) noexcept;
 
 }  // namespace caocao::native

@@ -1688,6 +1688,17 @@ if(BUILD_TESTING)
     tests/support/window_object_state_probe.cpp)
   target_link_libraries(window_object_state_probe PRIVATE caocao_core)
 
+  add_executable(window_object_drag_test
+    tests/window_object_drag_test.cpp)
+  target_link_libraries(window_object_drag_test PRIVATE caocao_core)
+  target_compile_definitions(window_object_drag_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME window_object_drag COMMAND window_object_drag_test)
+
+  add_executable(window_object_drag_probe
+    tests/support/window_object_drag_probe.cpp)
+  target_link_libraries(window_object_drag_probe PRIVATE caocao_core)
+
   add_executable(native_window_procedures_test
     tests/native_window_procedures_test.cpp)
   target_link_libraries(native_window_procedures_test PRIVATE caocao_core)

@@ -3,11 +3,13 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/dialog_support.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/map_camera.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <windows.h>
 
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -70,6 +72,24 @@ void* __stdcall default_set_capture(void* window) noexcept {
   return ::SetCapture(static_cast<HWND>(window));
 }
 
+void* __stdcall default_get_capture() noexcept {
+  return ::GetCapture();
+}
+
+std::int32_t __stdcall default_release_capture() noexcept {
+  return ::ReleaseCapture();
+}
+
+void __cdecl default_draw_map_border(
+    std::int32_t left, std::int32_t top, std::int32_t right,
+    std::int32_t bottom, std::int32_t restore) noexcept {
+  draw_map_viewport_border_4611fa(left, top, right, bottom, restore);
+}
+
+void __fastcall default_reset_distance(void* object, void* unused) noexcept {
+  reset_window_object_distance_460d59(object, unused);
+}
+
 WindowObjectControlDependencies control_dependencies = {
     &default_select_surface,
     &default_fill_rectangle,
@@ -78,12 +98,39 @@ WindowObjectControlDependencies control_dependencies = {
     0,
     0,
     0,
+    &default_draw_map_border,
+    &default_reset_distance,
+    &default_get_capture,
+    &default_release_capture,
 };
 
 std::int32_t signed_mul_six_divide_48(std::uint32_t value) noexcept {
   const auto product = static_cast<std::int64_t>(
       static_cast<std::int32_t>(value)) * 6;
   return static_cast<std::int32_t>(product / 0x30);
+}
+
+std::int32_t signed_word(std::uint32_t value) noexcept {
+  return std::bit_cast<std::int32_t>(value);
+}
+
+std::int32_t quantize_six_delta(
+    std::int32_t current, std::int32_t previous) noexcept {
+  const auto difference = signed_word(
+      static_cast<std::uint32_t>(current) -
+      static_cast<std::uint32_t>(previous));
+  return (difference / 6) * 6;
+}
+
+std::int32_t wrapping_add(std::int32_t left, std::int32_t right) noexcept {
+  return signed_word(static_cast<std::uint32_t>(left) +
+                     static_cast<std::uint32_t>(right));
+}
+
+std::int32_t wrapping_subtract(std::int32_t left,
+                               std::int32_t right) noexcept {
+  return signed_word(static_cast<std::uint32_t>(left) -
+                     static_cast<std::uint32_t>(right));
 }
 
 }  // namespace
@@ -111,6 +158,10 @@ void reset_window_object_control_dependencies() noexcept {
       0,
       0,
       0,
+      &default_draw_map_border,
+      &default_reset_distance,
+      &default_get_capture,
+      &default_release_capture,
   };
 }
 
@@ -216,6 +267,91 @@ void __fastcall capture_window_object_at_point_460cb1(
   store_value<std::uint32_t>(object, 0x08, x);
   store_value<std::uint32_t>(object, 0x0c, y);
   store_value<std::uint32_t>(object, 0x00, 1U);
+}
+
+void __fastcall drag_window_object_460ec2(
+    void* object, void*, void* window,
+    std::uint32_t packed_point) noexcept {
+  if (load_value<std::uint32_t>(object, 0x00) == 0U) return;
+
+  const auto new_x = packed_point & 0xffffU;
+  const auto new_y = (packed_point >> 16U) & 0xffffU;
+  store_value<std::uint32_t>(object, 0x10, new_x);
+  store_value<std::uint32_t>(object, 0x14, new_y);
+  if (load_value<std::uint32_t>(object, 0x08) == new_x &&
+      load_value<std::uint32_t>(object, 0x0c) == new_y) {
+    window_object_control_dependencies().select_surface(0);
+    return;
+  }
+
+  auto& hooks = window_object_control_dependencies();
+  const auto read_word = [object](std::size_t offset) {
+    return load_value<std::uint32_t>(object, offset);
+  };
+  const auto read_signed = [&read_word](std::size_t offset) {
+    return signed_word(read_word(offset));
+  };
+  const auto write_signed = [object](std::size_t offset, std::int32_t value) {
+    store_value<std::uint32_t>(
+        object, offset, static_cast<std::uint32_t>(value));
+  };
+  const auto draw_current_border = [&](std::int32_t restore) {
+    hooks.draw_border(
+        read_signed(0x38), read_signed(0x3c), read_signed(0x40),
+        read_signed(0x44), restore);
+  };
+
+  hooks.select_surface(3);
+  draw_current_border(1);
+
+  const auto horizontal_delta = quantize_six_delta(
+      static_cast<std::int32_t>(new_x),
+      read_signed(0x08));
+  auto left = wrapping_add(read_signed(0x28), horizontal_delta);
+  auto right = wrapping_add(read_signed(0x30), horizontal_delta);
+  const auto horizontal_width = read_signed(0x48);
+  const auto minimum_left = read_signed(0x18);
+  const auto maximum_right = read_signed(0x20);
+  if (left < minimum_left) {
+    left = minimum_left;
+    right = wrapping_add(left, horizontal_width);
+  } else if (maximum_right < right) {
+    right = maximum_right;
+    left = wrapping_subtract(right, horizontal_width);
+  }
+  write_signed(0x38, left);
+  write_signed(0x40, right);
+
+  const auto vertical_delta = quantize_six_delta(
+      static_cast<std::int32_t>(new_y),
+      read_signed(0x0c));
+  auto top = wrapping_add(read_signed(0x2c), vertical_delta);
+  auto bottom = wrapping_add(read_signed(0x34), vertical_delta);
+  const auto vertical_height = read_signed(0x4c);
+  const auto minimum_top = read_signed(0x1c);
+  const auto maximum_bottom = read_signed(0x24);
+  if (top < minimum_top) {
+    top = minimum_top;
+    bottom = wrapping_add(top, vertical_height);
+  } else if (maximum_bottom < bottom) {
+    bottom = maximum_bottom;
+    top = wrapping_subtract(bottom, vertical_height);
+  }
+  write_signed(0x3c, top);
+  write_signed(0x44, bottom);
+
+  draw_current_border(0);
+  const auto signed_x = static_cast<std::int32_t>(new_x);
+  const auto signed_y = static_cast<std::int32_t>(new_y);
+  if (signed_x < minimum_left || maximum_right < signed_x ||
+      signed_y < minimum_top || maximum_bottom < signed_y) {
+    draw_current_border(1);
+    hooks.reset_distance(object, nullptr);
+    draw_current_border(0);
+    if (hooks.get_capture() == window) hooks.release_capture();
+  }
+
+  hooks.select_surface(0);
 }
 
 }  // namespace caocao::native

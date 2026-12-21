@@ -4046,3 +4046,22 @@ python tools\run_map_viewport_differential.py `
 
 All ten snapshots match with output SHA-256
 `a8f192ad1a98926592c24d4eea2a2d1e02593a50001d3b48a65aba4133a5c733`.
+
+The minimap drag path `0x00460EC2` executes through its shipped address with
+fourteen native snapshots. The runner replaces surface selection, minimap border
+drawing, distance reset, `GetCapture` and `ReleaseCapture`. It compares the
+complete ordered trace and all `0x60` bytes of minimap state. Coverage includes
+inactive and unchanged objects, signed non-grid movement, left/right/top/bottom
+clamping, out-of-bounds reset and recapture, matching and nonmatching capture
+windows, high-bit active flags, and 32-bit anchor subtraction.
+
+```powershell
+python tools\run_window_object_drag_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\window_object_drag_probe.exe `
+  --output verification\window-object-drag.json
+```
+
+All fourteen snapshots match with output SHA-256
+`0be8822c6a445c20d6099b3a8ead2651d3a24bdc94503c5e13e86b2678b5891c`.

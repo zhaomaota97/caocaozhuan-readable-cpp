@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-object-drag",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "7af54f8dedd425e2934bc8daf77f66d9243fb19594fa18bda6e2de673acdcddf",
+  "vectorCount": 14,
+  "outputSha256": "0be8822c6a445c20d6099b3a8ead2651d3a24bdc94503c5e13e86b2678b5891c",
+  "functions": [
+    "0x00460EC2"
+  ]
+}

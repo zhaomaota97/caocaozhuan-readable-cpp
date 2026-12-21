@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00460EC2` | While active, store the packed point, translate six-pixel minimap border movement from the old anchor, clamp both axes against the canonical rectangle, restore and recapture the border, reset and redraw after leaving bounds, and release capture only when the captured window matches | `drag_window_object_460ec2` | `differential-verified` |
 | `0x0044A6DB` | Select surface `3` and mode `7`, restore the previously captured viewport border when marked, recompute it from signed camera origin/extent and the two fixed byte offsets, capture the new border, mark it saved, then select surface zero | `refresh_map_viewport_44a6db` | `differential-verified` |
 | `0x004611FA` | When the auxiliary popup window is visible, retain a frame, configure color `0x12`, query the fixed container immediately before each of four one-pixel edge capture/restore operations, optionally draw the mode-one rectangle, configure color `0x1F`, and release the frame | `draw_map_viewport_border_4611fa` | `differential-verified` |
 | `0x00454B7E` | In mode one, subtract the signed current cell origin, clamp cells to zero and three times the fixed map dimensions, convert the resulting cells to wrapping `48`-pixel coordinates, retain and refresh the map region only when either pixel origin changes, and refresh the visible viewport when the auxiliary popup window is shown | `move_map_camera_454b7e` | `differential-verified` |
