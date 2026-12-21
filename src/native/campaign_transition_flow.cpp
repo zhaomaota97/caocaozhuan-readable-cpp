@@ -1,9 +1,14 @@
 #include <caocao/native/campaign_transition_flow.hpp>
 
 #include <caocao/native/action_restore_sequence.hpp>
+#include <caocao/native/campaign_transition_first_page.hpp>
 #include <caocao/native/campaign_transition_initialization.hpp>
 #include <caocao/native/campaign_transition_messages.hpp>
+#include <caocao/native/campaign_transition_followup_actions.hpp>
+#include <caocao/native/campaign_transition_fourth_page.hpp>
+#include <caocao/native/campaign_transition_second_page.hpp>
 #include <caocao/native/campaign_transition_state.hpp>
+#include <caocao/native/campaign_transition_third_page.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 
 #include <cstdint>
@@ -14,24 +19,30 @@ namespace {
 constexpr std::uintptr_t kTransitionReceiver4b5df0 = 0x004B5DF0U;
 constexpr std::uintptr_t kClosingText48c970 = 0x0048C970U;
 
-template <std::uintptr_t Address>
-void __cdecl raw_noarg() noexcept {
-  using Entry = void(__cdecl*)();
-  reinterpret_cast<Entry>(Address)();
-}
-
 void __cdecl default_initialize() noexcept {
   initialize_campaign_transition_434f84();
 }
-void __cdecl default_first_page() noexcept { raw_noarg<0x0043353CU>(); }
-void __cdecl default_second_page() noexcept { raw_noarg<0x004337F4U>(); }
-void __cdecl default_third_page() noexcept { raw_noarg<0x00433BC8U>(); }
-void __cdecl default_fourth_page() noexcept { raw_noarg<0x0043419FU>(); }
+void __cdecl default_first_page() noexcept {
+  render_campaign_transition_first_page_43353c();
+}
+void __cdecl default_second_page() noexcept {
+  render_campaign_transition_second_page_4337f4();
+}
+void __cdecl default_third_page() noexcept {
+  render_campaign_transition_third_page_433bc8();
+}
+void __cdecl default_fourth_page() noexcept {
+  render_campaign_transition_fourth_page_43419f();
+}
 void __cdecl default_finish_common() noexcept {
   (void)load_fixed_text_pairs_433512();
 }
-void __cdecl default_conditional_4347ff() noexcept { raw_noarg<0x004347FFU>(); }
-void __cdecl default_conditional_434d33() noexcept { raw_noarg<0x00434D33U>(); }
+void __cdecl default_conditional_4347ff() noexcept {
+  run_campaign_transition_followup_4347ff();
+}
+void __cdecl default_conditional_434d33() noexcept {
+  run_campaign_transition_unit_table_434d33();
+}
 
 std::uint32_t __fastcall default_restore(
     void*, void*, std::uintptr_t text, std::uint32_t mode) noexcept {

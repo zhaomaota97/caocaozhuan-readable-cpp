@@ -1,0 +1,14 @@
+case	function	flag	query	scan	score500	score250
+flag-zero	followup	00	00	-	01f4	00a0
+case-one-success	followup	01	00	-	01f4	00a0
+case-one-failure	followup	01	01	-	01f4	00a0
+case-one-high-byte	followup	01	0100	-	01f4	00a0
+case-two-success	followup	02	00	-	01f4	00a0
+case-two-failure	followup	02	ff	-	01f4	00a0
+case-three-zero	followup	03	00	-	01f4	00a0
+case-three-one	followup	03	01	-	01f4	00a0
+case-three-failure	followup	03	02	-	01f4	00a0
+case-three-other	followup	03	03	-	01f4	00a0
+table-failure	unit	00	01	-	01f4	00a0
+table-empty	unit	00	00	-	01f4	00a0
+table-hits	unit	00	00	00:02,05:00,67:03	01f4	00a0

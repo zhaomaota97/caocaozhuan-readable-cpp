@@ -223,6 +223,7 @@ add_library(caocao_core
   src/native/campaign_transition_third_page.cpp
   src/native/campaign_transition_fourth_page.cpp
   src/native/campaign_transition_initialization.cpp
+  src/native/campaign_transition_followup_actions.cpp
   src/native/campaign_transition_state.cpp
   src/native/input_queue.cpp
   src/native/lzss.cpp
@@ -1632,6 +1633,24 @@ if(BUILD_TESTING)
     PRIVATE caocao_core)
   add_test(NAME campaign_transition_state
     COMMAND campaign_transition_state_test)
+
+  add_executable(campaign_transition_followup_actions_probe
+    tests/support/campaign_transition_followup_actions_probe.cpp)
+  target_link_libraries(campaign_transition_followup_actions_probe
+    PRIVATE caocao_core)
+  target_include_directories(campaign_transition_followup_actions_probe
+    PRIVATE tests/support)
+
+  add_executable(campaign_transition_followup_actions_test
+    tests/campaign_transition_followup_actions_test.cpp)
+  target_link_libraries(campaign_transition_followup_actions_test
+    PRIVATE caocao_core)
+  target_include_directories(campaign_transition_followup_actions_test
+    PRIVATE tests)
+  target_compile_definitions(campaign_transition_followup_actions_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME campaign_transition_followup_actions
+    COMMAND campaign_transition_followup_actions_test)
 
   add_executable(map_picture_overlay_test
     tests/map_picture_overlay_test.cpp)

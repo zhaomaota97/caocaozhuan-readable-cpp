@@ -6011,3 +6011,25 @@ python tools/run_campaign_transition_initialization_differential.py `
 
 All six snapshots match with output SHA-256
 `c20708a9f0071e4ab6e04956d28d1a160a684f0917db7d251002fcc5195c6086`.
+
+The transition follow-up branches `0x004347FF` and `0x00434D33` execute at
+their shipped addresses with thirteen native snapshots. The worker replaces the
+text restore, status event, interface selection, resource query, direct sound,
+deadline/wait, action-growth, score-limit/cap, clamped-add, title action,
+record-byte, nested state-band and draw-table insertion edges. It compares the
+complete ordered trace, all fixed text and title pointers, action-growth
+amounts, score-cap arguments, all 104 record probes and the exact insertion
+values. Test rows cover every resource-count and query outcome, the low-byte
+query contract, both delayed failure paths, an empty scan and active records at
+the first, middle and last indices:
+
+```powershell
+python tools/run_campaign_transition_followup_actions_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/campaign_transition_followup_actions_probe.exe `
+  --output verification/campaign-transition-followup-actions.json
+```
+
+All thirteen snapshots match with output SHA-256
+`342d4734ee496d7498ca565e26841fe76034bbe1efa6020b45e165e816e61fdd`.

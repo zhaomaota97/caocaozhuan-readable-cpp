@@ -1,0 +1,311 @@
+#include <caocao/native/campaign_transition_followup_actions.hpp>
+
+#include <caocao/native/action_record_operations.hpp>
+#include <caocao/native/action_records.hpp>
+#include <caocao/native/action_restore_sequence.hpp>
+#include <caocao/native/campaign_transition_state.hpp>
+#include <caocao/native/direct_sound.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_title_scene.hpp>
+#include <caocao/native/timing_wait.hpp>
+
+#include <cstdint>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::uintptr_t kTransitionReceiver4b5df0 = 0x004B5DF0U;
+constexpr std::uintptr_t kSoundState4b69b0 = 0x004B69B0U;
+constexpr std::uintptr_t kTimingState4b1b18 = 0x004B1B18U;
+constexpr std::uintptr_t kDrawTable4b0770 = 0x004B0770U;
+constexpr std::uintptr_t kActionRecord4a1b68 = 0x004A1B68U;
+constexpr std::uintptr_t kScanRecordBase4a1140 = 0x004A1140U;
+constexpr std::uint32_t kScanRecordStride = 0x19U;
+
+std::uint32_t __fastcall default_restore(void*, void*,
+    std::uintptr_t text, std::uint32_t mode) noexcept {
+  apply_restored_unit_action_45965d(
+      reinterpret_cast<const std::uint8_t*>(text), mode);
+  return 0U;
+}
+
+void __fastcall default_event(void*, void*, std::uint32_t action,
+    std::uint32_t value, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  using Entry = void(__fastcall*)(void*, void*, std::uint32_t, std::uint32_t,
+      std::uint32_t, std::uint32_t);
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0045778FU))(
+      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr, action,
+      value, first, second);
+}
+
+void __fastcall default_selection(void*, void*, std::uint32_t action,
+    std::int32_t target, std::uint8_t state, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept {
+  using Entry = void(__fastcall*)(void*, void*, std::uint32_t, std::int32_t,
+      std::uint8_t, std::uint32_t, std::uint32_t, std::uint32_t);
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00457428U))(
+      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr, action,
+      target, state, first, second, third);
+}
+
+std::uint32_t __cdecl default_query(const void* text,
+    std::int32_t mode) noexcept {
+  using Entry = std::uint32_t(__cdecl*)(const void*, std::int32_t);
+  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0042DE12U))(
+      text, mode);
+}
+
+void __fastcall default_sound(void* state, void*, std::int32_t sound,
+    std::int32_t restart) noexcept {
+  play_sound_reset_47467a(
+      static_cast<DirectSoundState*>(state), sound, restart);
+}
+
+void __fastcall default_deadline(void* object, void*,
+    std::int32_t amount) noexcept {
+  set_timing_deadline_403340(
+      object, nullptr, static_cast<std::uint32_t>(amount));
+}
+
+std::uint8_t __fastcall default_grow_action(void* record, void*,
+    std::uint8_t amount, std::int32_t rebuild) noexcept {
+  using Entry = std::uint8_t(__fastcall*)(void*, void*, std::uint8_t,
+      std::int32_t);
+  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004073B8U))(
+      record, nullptr, amount, rebuild);
+}
+
+std::uint8_t __fastcall default_record_byte(const void* record,
+    void*) noexcept {
+  return record_byte_18(static_cast<const std::uint8_t*>(record));
+}
+
+std::uint8_t __fastcall default_state_band(const void* record,
+    void*) noexcept {
+  return nested_state_band_40c6ea(record);
+}
+
+std::uint8_t __fastcall default_insert(void* table, void*,
+    std::uint8_t index, std::uint8_t value, std::uint8_t extra) noexcept {
+  using Entry = std::uint8_t(__fastcall*)(void*, void*, std::uint8_t,
+      std::uint8_t, std::uint8_t);
+  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040D79CU))(
+      table, nullptr, index, value, extra);
+}
+
+const CampaignTransitionFollowupDependencies kDefaultDependencies = {
+    &default_restore,
+    &default_event,
+    &default_selection,
+    &default_query,
+    &default_sound,
+    &default_deadline,
+    &wait_for_timing_42c4e0,
+    &default_grow_action,
+    &action_score_limit_500_40721b,
+    &action_score_limit_250_40724a,
+    &action_record_apply_score_cap_500_43f6cd,
+    &action_record_apply_score_cap_43f70e,
+    &add_to_clamped_value_40dbed,
+    &execute_title_menu_action_42f699,
+    &default_record_byte,
+    &default_state_band,
+    &default_insert,
+    &campaign_transition_flag_4b2c10(),
+    &campaign_transition_object_4b2c0c(),
+};
+
+CampaignTransitionFollowupDependencies dependencies = kDefaultDependencies;
+
+void restore(std::uintptr_t text, std::uint32_t mode = 0x9DU) noexcept {
+  (void)dependencies.restore_45965d(
+      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr, text,
+      mode);
+}
+
+void show_event(std::uint32_t value) noexcept {
+  dependencies.event_45778f(
+      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr, 0x9DU,
+      value, 1U, 1U);
+}
+
+void select(std::uint8_t state) noexcept {
+  dependencies.selection_457428(
+      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr, 0x9DU,
+      0xFFFF, state, 0U, 1U, 1U);
+}
+
+std::uint8_t query(std::uintptr_t text) noexcept {
+  return static_cast<std::uint8_t>(dependencies.query_42de12(
+      reinterpret_cast<const void*>(text), 0));
+}
+
+void play_sound(std::int32_t sound) noexcept {
+  dependencies.sound_47467a(
+      reinterpret_cast<void*>(kSoundState4b69b0), nullptr, sound, 1);
+}
+
+void wait_ticks(std::int32_t ticks) noexcept {
+  dependencies.set_deadline_403340(
+      reinterpret_cast<void*>(kTimingState4b1b18), nullptr, ticks);
+  dependencies.wait_42c4e0();
+}
+
+void grow_action(std::uint8_t amount) noexcept {
+  (void)dependencies.grow_action_4073b8(
+      reinterpret_cast<void*>(kActionRecord4a1b68), nullptr, amount, 1);
+}
+
+void apply_score_limits() noexcept {
+  auto* const object = reinterpret_cast<std::uint32_t*>(
+      static_cast<std::uintptr_t>(*dependencies.object_4b2c0c));
+  const auto* const record = reinterpret_cast<const void*>(kActionRecord4a1b68);
+  dependencies.apply_limit_500_43f6cd(
+      object, nullptr, dependencies.score_limit_500_40721b(record, nullptr));
+  dependencies.apply_limit_250_43f70e(
+      object, nullptr, dependencies.score_limit_250_40724a(record, nullptr));
+}
+
+void complete_action(std::uint8_t amount) noexcept {
+  grow_action(amount);
+  apply_score_limits();
+  dependencies.event_45778f(
+      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr, 0U, 0U,
+      1U, 1U);
+}
+
+void show_failure(std::uintptr_t first, std::uintptr_t second,
+    std::int32_t sound, std::uint32_t amount,
+    std::uintptr_t title_arguments) noexcept {
+  restore(first, 0U);
+  restore(second);
+  play_sound(sound);
+  dependencies.add_clamped_40dbed(
+      reinterpret_cast<void*>(kDrawTable4b0770), amount);
+  (void)dependencies.title_action_42f699(2U,
+      reinterpret_cast<const std::uint32_t*>(title_arguments));
+}
+
+void run_first_branch() noexcept {
+  restore(0x0048D964U);
+  show_event(1U);
+  restore(0x0048D990U);
+  show_event(0U);
+  restore(0x0048D9B8U);
+  if (query(0x0048D9E0U) != 0U) {
+    show_failure(0x0048DA34U, 0x0048DA60U, 10, 2000U, 0x0048DA88U);
+    return;
+  }
+  restore(0x0048DA00U, 0U);
+  restore(0x0048DA1CU);
+  show_event(5U);
+  play_sound(0x27);
+  wait_ticks(10);
+  show_event(0U);
+  complete_action(1U);
+}
+
+void run_second_branch() noexcept {
+  restore(0x0048DA9CU);
+  show_event(1U);
+  restore(0x0048DAD4U);
+  show_event(0U);
+  restore(0x0048DAFCU);
+  if (query(0x0048DB24U) != 0U) {
+    show_failure(0x0048DB78U, 0x0048DBA4U, 10, 4000U, 0x0048DBCCU);
+    return;
+  }
+  restore(0x0048DB44U, 0U);
+  restore(0x0048DB60U);
+  show_event(5U);
+  play_sound(0x27);
+  wait_ticks(10);
+  show_event(0U);
+  complete_action(2U);
+}
+
+void run_third_branch() noexcept {
+  restore(0x0048DBE0U);
+  show_event(1U);
+  restore(0x0048DC1CU);
+  show_event(0U);
+  restore(0x0048DC40U);
+  const auto result = query(0x0048DC74U);
+  if (result <= 1U) {
+    restore(0x0048DCA4U, 0U);
+    restore(0x0048DCC0U);
+    show_event(5U);
+    play_sound(0x27);
+    wait_ticks(10);
+    show_event(0U);
+    complete_action(static_cast<std::uint8_t>(result == 0U ? 6U : 3U));
+  } else if (result == 2U) {
+    show_failure(0x0048DCD8U, 0x0048DD04U, 10, 10000U, 0x0048DD2CU);
+  }
+}
+
+}  // namespace
+
+CampaignTransitionFollowupDependencies&
+campaign_transition_followup_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_campaign_transition_followup_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+void __cdecl run_campaign_transition_followup_4347ff() noexcept {
+  switch (*dependencies.flag_4b2c10) {
+    case 1U: run_first_branch(); break;
+    case 2U: run_second_branch(); break;
+    default:
+      if (*dependencies.flag_4b2c10 > 2U) run_third_branch();
+      break;
+  }
+  restore(0x0048DD40U);
+}
+
+void __cdecl run_campaign_transition_unit_table_434d33() noexcept {
+  select(0U);
+  restore(0x0048DD74U);
+  select(2U);
+  restore(0x0048DDACU);
+  show_event(2U);
+  restore(0x0048DDDCU);
+  show_event(1U);
+  restore(0x0048DE14U);
+  show_event(0U);
+  restore(0x0048DE30U);
+
+  if (query(0x0048DE60U) != 0U) {
+    show_failure(0x0048DEE0U, 0x0048DF0CU, 10, 30000U, 0x0048DF34U);
+    return;
+  }
+
+  restore(0x0048DE80U, 0U);
+  restore(0x0048DE94U);
+  show_event(5U);
+  play_sound(0x27);
+  wait_ticks(0x14);
+  show_event(0U);
+
+  for (std::uint8_t index = 0U; index < 0x68U; ++index) {
+    const auto* const record = reinterpret_cast<const void*>(
+        kScanRecordBase4a1140 +
+        static_cast<std::uint32_t>(index) * kScanRecordStride);
+    if (dependencies.record_byte_18_409600(record, nullptr) == 0U) continue;
+    const auto band = dependencies.state_band_40c6ea(record, nullptr);
+    (void)dependencies.insert_40d79c(
+        reinterpret_cast<void*>(kDrawTable4b0770), nullptr, index,
+        static_cast<std::uint8_t>(band == 2U ? 0xFFU : 3U), 0U);
+  }
+
+  play_sound(0x0E);
+  (void)dependencies.title_action_42f699(2U,
+      reinterpret_cast<const std::uint32_t*>(0x0048DECCU));
+}
+
+}  // namespace caocao::native
