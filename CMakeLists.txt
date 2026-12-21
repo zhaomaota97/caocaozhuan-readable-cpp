@@ -2502,6 +2502,16 @@ if(BUILD_TESTING)
   add_executable(status_records_probe tests/support/status_records_probe.cpp)
   target_link_libraries(status_records_probe PRIVATE caocao_core)
 
+  add_executable(status_record_step_test tests/status_record_step_test.cpp)
+  target_link_libraries(status_record_step_test PRIVATE caocao_core)
+  target_compile_definitions(status_record_step_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME status_record_step COMMAND status_record_step_test)
+
+  add_executable(status_record_step_probe
+    tests/support/status_record_step_probe.cpp)
+  target_link_libraries(status_record_step_probe PRIVATE caocao_core)
+
   add_executable(status_record_lifecycle_probe
     tests/support/status_record_lifecycle_probe.cpp)
   target_link_libraries(status_record_lifecycle_probe PRIVATE caocao_core)

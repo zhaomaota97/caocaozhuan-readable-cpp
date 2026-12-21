@@ -123,4 +123,9 @@ const StatusBaseRecordState& status_base_record_snapshot() noexcept;
 void assign_status_record_template_42a4b0(
     void* record, std::uint32_t encoded_index) noexcept;
 
+// Native function 0x0042A4F5. Advance the record's byte stream, refresh its
+// template byte and commit the direction and translated coordinates when the
+// footprint is clear.
+bool __fastcall advance_status_record_42a4f5(
+    void* record, void* unused_edx, std::uint16_t direction) noexcept;
 }  // namespace caocao::native

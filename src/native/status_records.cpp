@@ -181,6 +181,34 @@ void assign_status_record_template_42a4b0(
                 byte_table_byte_426871(encoded_index, 1U)));
 }
 
+bool __fastcall advance_status_record_42a4f5(
+    void* record, void*, std::uint16_t direction) noexcept {
+  auto template_index = static_cast<std::uint16_t>(
+      load_u16(record, 0x1aU) + 1U);
+  auto* const record_bytes = static_cast<std::uint8_t*>(record);
+  const std::uint8_t* stream = nullptr;
+  std::memcpy(&stream, record_bytes + 0x34U, sizeof(stream));
+  if (static_cast<std::uint16_t>(stream[0]) <= template_index) {
+    template_index = 0U;
+  }
+  store_u16(record, 0x1aU, template_index);
+  store_u16(record, 0x2aU, static_cast<std::uint16_t>(
+      stream[static_cast<std::size_t>(template_index) + 1U]));
+
+  auto x = load_u16(record, 0x04U);
+  auto y = load_u16(record, 0x06U);
+  if (validate_map_footprint_42830a(
+          &x, &y, load_u16(record, 0x0aU), load_u16(record, 0x0cU),
+          direction) == 0xffffU) {
+    return false;
+  }
+
+  store_u16(record, 0x04U, x);
+  store_u16(record, 0x06U, y);
+  store_u16(record, 0x2eU, direction);
+  return true;
+}
+
 std::uint32_t configure_status_record_428b87(
     std::int16_t identifier, std::int16_t first_value,
     std::int16_t second_value) noexcept {

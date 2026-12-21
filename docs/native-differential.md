@@ -4261,3 +4261,22 @@ python tools\run_unit_status_transfer_differential.py `
 
 All six snapshots match with output SHA-256
 `f804878c6fb2b244e5b78fca6704d56cde87b0c2a1592d506cfb5e0507ccd2b4`.
+
+The status-record step at `0x0042A4F5` executes through its native thiscall
+`ret 4` boundary with seven snapshots. The runner seeds the map container and
+two-dimensional footprint, then compares the return value, all `0x40` record
+bytes after pointer normalization, the complete `0x100`-byte template buffer
+and preservation of the template pointer. Coverage includes index advancement,
+count wrap, zero count, a blocked footprint, out-of-bounds placement and a
+stack direction whose upper 16 bits must be ignored:
+
+```powershell
+python tools\run_status_record_step_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\status_record_step_probe.exe `
+  --output verification\status-record-step.json
+```
+
+All seven snapshots match with output SHA-256
+`72caceb9ff23b4adf81309c2d17f7755aff6492cfc42bbb3250251226fa14ae5`.
