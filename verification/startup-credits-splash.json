@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "startup-credits-splash",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "2bd08edca3d80e8d5f498e46db6fe2a25c9a95357267dd4fff7c224c27d65f7a",
+  "vectorCount": 1,
+  "outputSha256": "a4b3a264585409a8d2c23d244aa583276411e0dfe886122d8c9132db77c09b05",
+  "functions": [
+    "0x00432385",
+    "0x00432546"
+  ]
+}

@@ -5863,3 +5863,21 @@ python tools/run_campaign_transition_tiles_differential.py `
 
 All six snapshots match with output SHA-256
 `9f3702c133c82c760e6dbbc083a4027aa1038b0420a4a6b135a96e952e0d1ec5`.
+
+The startup title and credits renderers `0x00432385` and `0x00432546` execute at
+their shipped addresses in a suspended process. The runner replaces the bitmap
+container lookup, full-screen draw, frame retain/release, offset text, surface
+configuration, direct text draw, palette restore, deadline and wait edges. It
+compares the complete ordered event stream, including every rectangle, text
+byte, shadow color and offset, and both differing terminal waits:
+
+```powershell
+python tools/run_startup_credits_splash_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/startup_credits_splash_probe.exe `
+  --output verification/startup-credits-splash.json
+```
+
+Both snapshots match with output SHA-256
+`a4b3a264585409a8d2c23d244aa583276411e0dfe886122d8c9132db77c09b05`.

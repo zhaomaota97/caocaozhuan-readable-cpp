@@ -216,6 +216,7 @@ add_library(caocao_core
   src/native/image_memory.cpp
   src/native/import_thunks.cpp
   src/native/campaign_transition_overlay.cpp
+  src/native/startup_credits_splash.cpp
   src/native/input_queue.cpp
   src/native/lzss.cpp
   src/native/map_camera.cpp
@@ -1510,6 +1511,19 @@ if(BUILD_TESTING)
     tests/support/campaign_transition_overlay_probe.cpp)
   target_link_libraries(campaign_transition_overlay_probe PRIVATE caocao_core)
   target_include_directories(campaign_transition_overlay_probe
+    PRIVATE tests/support)
+
+  add_executable(startup_credits_splash_test
+    tests/startup_credits_splash_test.cpp)
+  target_link_libraries(startup_credits_splash_test PRIVATE caocao_core)
+  target_include_directories(startup_credits_splash_test PRIVATE tests)
+  add_test(NAME startup_credits_splash
+    COMMAND startup_credits_splash_test)
+
+  add_executable(startup_credits_splash_probe
+    tests/support/startup_credits_splash_probe.cpp)
+  target_link_libraries(startup_credits_splash_probe PRIVATE caocao_core)
+  target_include_directories(startup_credits_splash_probe
     PRIVATE tests/support)
 
   add_executable(map_picture_overlay_test
