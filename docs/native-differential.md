@@ -4903,6 +4903,26 @@ python tools\run_unit_detail_dialog_differential.py `
 All eight snapshots match with output SHA-256
 `332d63000ab03563a581fb68ca420a84c8dea3d2d46d630a15ce60b76fdf78ef`.
 
+The rich-edit message dispatcher `0x0046EBC7` and mode switch `0x0046EDBA` are
+verified with eleven native snapshots. The runner supplies the two inline editor
+objects at receiver `+0x18` and `+0x68`, replaces their virtual slot `+0x24`
+callbacks and the outer slot `+0x04`, and substitutes the window getter,
+visibility query, show call, sound-control update and `SendMessageA`. Vectors
+cover both mode directions, visible and hidden windows, byte truncation, first
+and second editor message consumption, the exact signed `-0x227` notification
+code, both returned switch modes, notification mismatch and generic fallback:
+
+```powershell
+python tools\run_rich_edit_mode_switch_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\rich_edit_mode_switch_probe.exe `
+  --output reference\manifests\rich-edit-mode-switch-differential.json
+```
+
+All eleven snapshots match with output SHA-256
+`778c36f0fd76cd290fa3afb8423b3e84f31e1fc28701043a4b5af8aa2f059d16`.
+
 The dialog drag handler `0x0046E81F` is verified with eight native snapshots. The
 runner replaces `GetCapture`, `ClientToScreen`, `SetWindowPos`, `SendMessageA`,
 `SetCapture`, `LoadCursorA`, `SetCursor` and `ReleaseCapture`, seeds the native
