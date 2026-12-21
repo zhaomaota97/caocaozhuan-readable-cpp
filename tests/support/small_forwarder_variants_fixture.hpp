@@ -1,12 +1,15 @@
 #pragma once
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/sequence_object_lifecycle.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/status_flag_helpers.hpp>
 #include <caocao/native/startup_notice_control.hpp>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -30,6 +33,9 @@ struct Context {
   const Vector* vector = nullptr;
   std::string events;
   std::uint32_t attempts = 0;
+  const void* object_base = nullptr;
+  std::uint32_t pointer_array = 0;
+  std::uint32_t field_20 = 0;
 };
 
 inline Context& context() {
@@ -46,6 +52,18 @@ inline std::string hex32(std::uint32_t value) {
 
 inline std::uint32_t parse_hex(const std::string& text) {
   return static_cast<std::uint32_t>(std::stoull(text, nullptr, 16));
+}
+
+inline std::uint32_t load_u32(const void* object, std::size_t offset) {
+  std::uint32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
+inline void store_u32(void* object, std::size_t offset, std::uint32_t value) {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value,
+              sizeof(value));
 }
 
 inline std::vector<Vector> load_vectors(const char* path) {
@@ -151,6 +169,22 @@ inline std::uint32_t __fastcall method_4180c1(
       hex32(object) +
       ":argument=" + hex32(argument) + ";";
   return context().vector->callee_result;
+}
+
+inline void __cdecl sequence_storage_free_481020(
+    std::uint32_t block) noexcept {
+  std::string label = hex32(block);
+  if (block == context().pointer_array) label = "array";
+  if (block == context().field_20) label = "field20";
+  context().events += "free-heap:value=" + label + ";";
+}
+
+inline void __fastcall sequence_storage_tail_42b510(
+    void* object, void*) noexcept {
+  const auto offset = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object) -
+      reinterpret_cast<std::uintptr_t>(context().object_base));
+  context().events += "tail-42b510:offset=" + hex32(offset) + ";";
 }
 
 inline std::uint32_t __fastcall method_4192c5(
@@ -263,6 +297,10 @@ inline void install_dependencies() {
       &method_410077,
       &method_4180c1,
   };
+  caocao::native::sequence_storage_lifecycle_dependencies() = {
+      &sequence_storage_free_481020,
+      &sequence_storage_tail_42b510,
+  };
 }
 
 inline std::string run(const Vector& vector) {
@@ -270,6 +308,9 @@ inline std::string run(const Vector& vector) {
   current.vector = &vector;
   current.events.clear();
   current.attempts = 0U;
+  current.object_base = nullptr;
+  current.pointer_array = 0U;
+  current.field_20 = 0U;
   install_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = vector.memory_value;
   const auto has_status_state =
@@ -325,6 +366,40 @@ inline std::string run(const Vector& vector) {
       result = pulse_status_mask_418238(
           receiver, nullptr, vector.argument0, vector.argument1);
       break;
+    case 0x00418A30U: {
+      std::array<std::uint8_t, 0x3D04> object{};
+      object.fill(static_cast<std::uint8_t>(vector.memory_value));
+      const auto returned = initialize_sequence_storage_418a30(
+          object.data(), nullptr);
+      result = returned == object.data() ? 1U : 0U;
+      constexpr std::array<std::size_t, 11> offsets = {
+          0x04U, 0x08U, 0x0CU, 0x10U, 0x14U, 0x18U,
+          0x1CU, 0x20U, 0x24U, 0x28U, 0x2CU};
+      extra = " vtable=" + hex32(load_u32(object.data(), 0U)) +
+          " fields=";
+      for (std::size_t index = 0; index < offsets.size(); ++index) {
+        if (index != 0U) extra += "/";
+        extra += hex32(load_u32(object.data(), offsets[index]));
+      }
+      break;
+    }
+    case 0x00418B40U: {
+      std::array<std::uint8_t, 0x30> object{};
+      std::array<std::uint32_t, 2> pointers = {
+          vector.argument1, vector.argument2};
+      store_u32(object.data(), 0x18U, vector.argument0);
+      store_u32(object.data(), 0x1CU,
+                static_cast<std::uint32_t>(
+                    reinterpret_cast<std::uintptr_t>(pointers.data())));
+      store_u32(object.data(), 0x20U, vector.memory_value);
+      current.object_base = object.data();
+      current.pointer_array = static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(pointers.data()));
+      current.field_20 = vector.memory_value;
+      destroy_sequence_storage_418b40(object.data(), nullptr);
+      extra = " vtable=" + hex32(load_u32(object.data(), 0U));
+      break;
+    }
     case 0x00418545U:
       forward_418545(receiver, nullptr, vector.argument0);
       break;
@@ -392,6 +467,7 @@ inline std::string run(const Vector& vector) {
     default:
       reset_small_forwarder_variant_dependencies();
       caocao::native::reset_status_flag_helper_dependencies();
+      caocao::native::reset_sequence_storage_lifecycle_dependencies();
       caocao::native::fixed_forwarder_global_4b6a68() = 0;
       caocao::native::write_global_4b0770(0U);
       return {};
@@ -402,6 +478,7 @@ inline std::string run(const Vector& vector) {
   }
   reset_small_forwarder_variant_dependencies();
   caocao::native::reset_status_flag_helper_dependencies();
+  caocao::native::reset_sequence_storage_lifecycle_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = 0;
   caocao::native::write_global_4b0770(0U);
   return "name=" + vector.name + " result=" + hex32(result) + extra +

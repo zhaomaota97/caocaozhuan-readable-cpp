@@ -15,6 +15,7 @@ PROCEDURES = (
     0x0041927D, 0x0045B910, 0x0040BED8, 0x0045418F,
     0x00442AE4, 0x00472E50, 0x004730D0, 0x00418174,
     0x00418194, 0x004181DD, 0x00418238,
+    0x00418A30, 0x00418B40,
     0x00418545, 0x00419301, 0x004193A5, 0x00419102,
     0x004191AF, 0x0041923C, 0x0041929A,
 )
@@ -27,6 +28,9 @@ const moduleBase = Process.getModuleByName("Ekd5.exe").base;
 let current = null;
 let eventParts = [];
 let readAttempt = 0;
+let currentObjectBase = null;
+let currentPointerArray = 0;
+let currentField20 = 0;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function u32(value) {
@@ -222,6 +226,23 @@ const call435900 = new NativeCallback((object, second) => {
 const call435900Replacement = makeCdeclReplacement(call435900, 2);
 Interceptor.replace(address(0x435900), call435900Replacement);
 
+const sequenceStorageFree = new NativeCallback(block => {
+  const value = u32(block);
+  let label = hex32(value);
+  if (value === currentPointerArray) label = "array";
+  if (value === currentField20) label = "field20";
+  eventParts.push("free-heap:value=" + label + ";");
+}, "void", ["uint"], "mscdecl");
+const sequenceStorageFreeReplacement =
+    makeCdeclReplacement(sequenceStorageFree, 1);
+Interceptor.replace(address(0x481020), sequenceStorageFreeReplacement);
+
+const sequenceStorageTail = new NativeCallback(object => {
+  const offset = u32(object) - u32(currentObjectBase);
+  eventParts.push("tail-42b510:offset=" + hex32(offset) + ";");
+}, "void", ["pointer"], "thiscall");
+Interceptor.replace(address(0x42b510), sequenceStorageTail);
+
 const method472e90 = new NativeCallback(object => {
   eventParts.push("method=00472e90;");
   return current.calleeResult;
@@ -237,7 +258,9 @@ keepAlive.push(method419102, method4191af, method41923c, method410077,
     method4100a1, method4180c1, method4192c5, deleteFile, getFileSize, readFile,
     setFilePointer, writeFile,
     call40bef7, call40bef7Replacement, method4541a9, call435900,
-    call435900Replacement, method472e90, method472f50);
+    call435900Replacement, sequenceStorageFree,
+    sequenceStorageFreeReplacement, sequenceStorageTail,
+    method472e90, method472f50);
 Interceptor.flush();
 
 const endDialogFunctions = new Set([0x40e2f0, 0x472e70]);
@@ -249,6 +272,7 @@ const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
+  0x418a30, 0x418b40,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
 ]);
@@ -257,6 +281,7 @@ for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545,
+  0x418a30, 0x418b40,
   0x419301, 0x4193a5, 0x419102,
   0x4191af, 0x41923c, 0x41929a,
 ]) {
@@ -286,6 +311,7 @@ for (const operation of [
     types = ["pointer", "int", "pointer", "uint"];
   }
   if (vtableFunctions.has(operation)) returns = "pointer";
+  if (operation === 0x418a30) returns = "pointer";
   if (operation === 0x4191af) returns = "void";
   functions[operation] = new NativeFunction(
       address(operation), returns, types, convention);
@@ -305,6 +331,9 @@ function snapshot(vector) {
   let result = 0;
   let extra = "";
   let receiver = ptr(vector.receiver >>> 0);
+  currentObjectBase = null;
+  currentPointerArray = 0;
+  currentField20 = 0;
   if (endDialogFunctions.has(vector.operation)) {
     receiver = Memory.alloc(8);
     receiver.writeU32(0);
@@ -337,6 +366,30 @@ function snapshot(vector) {
     result = functions[vector.operation](
         receiver, vector.argument0 >>> 0,
         vector.argument1 >>> 0) >>> 0;
+  } else if (vector.operation === 0x418a30) {
+    const object = Memory.alloc(0x3d04);
+    object.writeByteArray(new Array(0x3d04).fill(vector.memoryValue & 0xff));
+    const returned = functions[vector.operation](object);
+    result = returned.equals(object) ? 1 : 0;
+    const offsets = [0x04, 0x08, 0x0c, 0x10, 0x14,
+                     0x18, 0x1c, 0x20, 0x24, 0x28, 0x2c];
+    extra = " vtable=" + hex32(object.readU32()) + " fields=" +
+        offsets.map(offset => hex32(object.add(offset).readU32())).join("/");
+  } else if (vector.operation === 0x418b40) {
+    const object = Memory.alloc(0x30);
+    const pointers = Memory.alloc(8);
+    pointers.writeU32(vector.argument1 >>> 0);
+    pointers.add(4).writeU32(vector.argument2 >>> 0);
+    object.writeU32(vector.argument0 >>> 0);
+    object.add(0x18).writeU32(vector.argument0 >>> 0);
+    object.add(0x1c).writeU32(u32(pointers));
+    object.add(0x20).writeU32(vector.memoryValue >>> 0);
+    currentObjectBase = object;
+    currentPointerArray = u32(pointers);
+    currentField20 = vector.memoryValue >>> 0;
+    functions[vector.operation](object);
+    result = 0;
+    extra = " vtable=" + hex32(object.readU32());
   } else if (vector.operation === 0x418545) {
     functions[vector.operation](receiver, vector.argument0 >>> 0);
     result = 0;
