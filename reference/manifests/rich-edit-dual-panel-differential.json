@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "rich-edit-dual-panel",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "43473a6c0c691eef721f84e7d5956e8d205678479ab145c8c58918621e951336",
+  "vectorCount": 6,
+  "outputSha256": "32809fedf91e4a64fa47d8dea84278c8454f5eb96323dc3d9f1e048c74ac35e7",
+  "functions": [
+    "0x0046EC96"
+  ]
+}

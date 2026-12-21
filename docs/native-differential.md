@@ -4923,6 +4923,26 @@ python tools\run_rich_edit_mode_switch_differential.py `
 All eleven snapshots match with output SHA-256
 `778c36f0fd76cd290fa3afb8423b3e84f31e1fc28701043a4b5af8aa2f059d16`.
 
+The dual-panel initializer `0x0046EC96` is verified with six native snapshots.
+The runner supplies both inline editor objects, replaces their slot `+0x24`
+callbacks, and substitutes window centering, tracker installation, mode
+switching, `GetDlgItem`, `wsprintfA` and `SendMessageA`. It compares the complete
+control lookup and initialization order, both fixed label formats, the
+sixteen-byte `0x1307` payload and text pointers, the final `0x130C`, and the
+initial mode-zero switch. Cases cover nonzero virtual results, null handles,
+high-bit handles and distinct list/editor windows:
+
+```powershell
+python tools\run_rich_edit_dual_panel_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\rich_edit_dual_panel_probe.exe `
+  --output reference\manifests\rich-edit-dual-panel-differential.json
+```
+
+All six snapshots match with output SHA-256
+`32809fedf91e4a64fa47d8dea84278c8454f5eb96323dc3d9f1e048c74ac35e7`.
+
 The dialog drag handler `0x0046E81F` is verified with eight native snapshots. The
 runner replaces `GetCapture`, `ClientToScreen`, `SetWindowPos`, `SendMessageA`,
 `SetCapture`, `LoadCursorA`, `SetCursor` and `ReleaseCapture`, seeds the native
