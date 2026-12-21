@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-camera-initialization",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6f7252976ef474e0aa1d5a35dd832eba39729e440d49b442ffcc9262a8bd57d0",
+  "vectorCount": 12,
+  "outputSha256": "67a8a216f22cad7b6eb5b9e5f4f089f4beed83ed69f264bb0ffe94299445b5a2",
+  "functions": [
+    "0x00451AB5"
+  ]
+}

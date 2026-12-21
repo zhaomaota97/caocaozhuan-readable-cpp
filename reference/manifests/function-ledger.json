@@ -26061,8 +26061,8 @@
         "bytes": 334,
         "calleeCount": 0,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/map_camera_initialization.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00451ab5"
       },
       {
