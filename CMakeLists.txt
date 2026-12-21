@@ -1138,6 +1138,18 @@ if(BUILD_TESTING)
   target_link_libraries(map_state_refresh_probe PRIVATE caocao_core)
   target_include_directories(map_state_refresh_probe PRIVATE tests/support)
 
+  add_executable(map_camera_move_test tests/map_camera_move_test.cpp)
+  target_link_libraries(map_camera_move_test PRIVATE caocao_core)
+  target_include_directories(map_camera_move_test PRIVATE tests)
+  target_compile_definitions(map_camera_move_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_camera_move COMMAND map_camera_move_test)
+
+  add_executable(map_camera_move_probe
+    tests/support/map_camera_move_probe.cpp)
+  target_link_libraries(map_camera_move_probe PRIVATE caocao_core)
+  target_include_directories(map_camera_move_probe PRIVATE tests/support)
+
   add_executable(startup_transition_test
     tests/startup_transition_test.cpp)
   target_link_libraries(startup_transition_test PRIVATE caocao_core)

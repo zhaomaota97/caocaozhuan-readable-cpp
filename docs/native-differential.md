@@ -4007,3 +4007,22 @@ python tools\run_map_state_refresh_differential.py `
 
 All seven snapshots match with output SHA-256
 `c618f3f0dde0349e68717036ab41a8a66bd392aa6c2303f7797fac64bc08e457`.
+
+The map-camera movement path `0x00454B7E` executes through its shipped address
+with eight native snapshots. The runner replaces the visibility query, map
+region refresh, visible viewport refresh and render-frame lock pair. It compares
+the complete ordered trace, both `48`-pixel origins and the final visible-path
+selection. Coverage includes unchanged hidden and visible origins, direct and
+relative moves, signed-negative clamping, right/bottom map limits, negative
+origins with 32-bit wrapping, and a nonmatching high-byte mode.
+
+```powershell
+python tools\run_map_camera_move_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_camera_move_probe.exe `
+  --output verification\map-camera-move.json
+```
+
+All eight snapshots match with output SHA-256
+`688078c75487d22cacc0d6c1e17ce469dc1206b65252ead797c2c7b01b13e451`.
