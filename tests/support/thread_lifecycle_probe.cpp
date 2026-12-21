@@ -44,6 +44,7 @@ struct Vector {
   std::uint32_t file_read_result{0x384000U};
   std::uint32_t file_close_result{1};
   std::uint32_t file_open_result{1};
+  std::uint32_t running_polls{0};
 };
 
 std::vector<std::string> split_tabs(const std::string& line) {
@@ -153,6 +154,9 @@ std::vector<Vector> load_vectors(const char* path) {
     if (fields.size() >= 18 && !fields[17].empty()) {
       vector.file_open_result = parse_number(fields[17]);
     }
+    if (fields.size() >= 19 && !fields[18].empty()) {
+      vector.running_polls = parse_number(fields[18]);
+    }
     if (vector.argc > 2 || vector.pump_mode > 4) std::abort();
     vectors.push_back(vector);
   }
@@ -187,8 +191,14 @@ class RecordingHost final : public caocao::native::ThreadLifecycleHost {
 
   bool get_exit_code_thread(void* handle,
                             std::uint32_t* exit_code) override {
-    *exit_code = vector_.exit_code;
-    events.push_back({3, pointer_value(handle), vector_.exit_code, 1});
+    if (vector_.running_polls == 0) {
+      *exit_code = vector_.exit_code;
+    } else {
+      *exit_code = exit_poll_count < vector_.running_polls
+                       ? vector_.exit_code : 0U;
+    }
+    ++exit_poll_count;
+    events.push_back({3, pointer_value(handle), *exit_code, 1});
     return true;
   }
 
@@ -245,6 +255,7 @@ class RecordingHost final : public caocao::native::ThreadLifecycleHost {
   const Vector& vector_;
   void* pump_object{};
   std::uint32_t pump_count{};
+  std::uint32_t exit_poll_count{};
   std::vector<Event> events;
 };
 
@@ -359,6 +370,9 @@ std::uint32_t invoke(const Vector& vector,
     case 0x47C5B4:
       return start_thread_after_exit_47c5b4(
           host, target, vector.argument0, vector.argument1);
+    case 0x44C36B:
+      wait_map_resource_thread_44c36b(host, target);
+      return 0;
     case 0x47C608:
       initialize_thread_manager_47c608(host, target);
       return 0;

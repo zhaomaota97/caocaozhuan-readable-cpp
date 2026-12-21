@@ -60,7 +60,9 @@ class FakeHost final : public caocao::native::ThreadLifecycleHost {
   bool get_exit_code_thread(void* handle,
                             std::uint32_t* exit_code) override {
     events.push_back({3, pointer_value(handle), 0});
-    *exit_code = configured_exit_code;
+    *exit_code = exit_code_sequence_index < exit_code_sequence.size()
+                     ? exit_code_sequence[exit_code_sequence_index++]
+                     : configured_exit_code;
     return true;
   }
 
@@ -115,6 +117,8 @@ class FakeHost final : public caocao::native::ThreadLifecycleHost {
   void* configured_handle{reinterpret_cast<void*>(0x12345678)};
   std::uint32_t configured_thread_id{0x55667788};
   std::uint32_t configured_exit_code{0x103};
+  std::vector<std::uint32_t> exit_code_sequence;
+  std::size_t exit_code_sequence_index{0};
   bool priority_result{true};
   std::array<std::uint8_t, 0x40>* pump_object{};
   std::size_t pump_field_offset{};
@@ -292,6 +296,19 @@ int main() {
   }
   check(load<std::uint32_t>(object, 0x04) == 0xCCCCCCCCU);
   check(host.events == std::vector<Event>({{9, 0x47C638U, 0}}));
+
+  host.events.clear();
+  host.exit_code_sequence = {0x103U, 0x103U, 0x103U, 0};
+  host.exit_code_sequence_index = 0;
+  host.pump_count = 0;
+  object.fill(0);
+  store<std::uint32_t>(object, 0x00, 0x12345678U);
+  wait_map_resource_thread_44c36b(host, object.data());
+  check(host.pump_count == 3);
+  check(host.events == std::vector<Event>({
+      {3, 0x12345678U, 0}, {8, 0, 0}, {3, 0x12345678U, 0},
+      {8, 0, 0}, {3, 0x12345678U, 0}, {8, 0, 0},
+      {3, 0x12345678U, 0}}));
 
   FakeFileHost file_host;
   object.fill(0);

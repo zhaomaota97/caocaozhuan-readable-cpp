@@ -24,6 +24,7 @@ const globalThreadObject = moduleBase.add(0x4b7558 - 0x400000);
 let currentVector = null;
 let currentObject = null;
 let pumpIndex = 0;
+let runningPollIndex = 0;
 let events = [];
 
 function hex8(value) {
@@ -91,8 +92,13 @@ const priorityReplacement = new NativeCallback((handle, priority) => {
   return currentVector.priorityResult;
 }, "int", ["pointer", "int"], "stdcall");
 const getExitCodeReplacement = new NativeCallback((handle, output) => {
-  output.writeU32(currentVector.exitCode >>> 0);
-  recordEvent(3, asU32(handle), currentVector.exitCode, 1);
+  const value = currentVector.runningPolls > 0
+      ? (runningPollIndex < currentVector.runningPolls
+             ? currentVector.exitCode : 0)
+      : currentVector.exitCode;
+  runningPollIndex += 1;
+  output.writeU32(value >>> 0);
+  recordEvent(3, asU32(handle), value, 1);
   return 1;
 }, "int", ["pointer", "pointer"], "stdcall");
 const suspendReplacement = new NativeCallback((handle) => {
@@ -251,6 +257,7 @@ function makeThiscallWrapper(address, stackArguments) {
 }
 
 const calls = {
+  0x44c36b: { fn: makeThiscallWrapper(0x44c36b, 0), voidResult: true },
   0x47c2aa: { fn: makeThiscallWrapper(0x47c2aa, 2), voidResult: true },
   0x47c2ff: { fn: makeThiscallWrapper(0x47c2ff, 1), voidResult: true },
   0x47c32a: { fn: makeThiscallWrapper(0x47c32a, 0), voidResult: false },
@@ -339,11 +346,13 @@ function snapshot(vector) {
                            vector.address === 0x47c617 ||
                            vector.address === 0x47c626 ||
                            vector.address === 0x47c647 ||
-                           vector.address === 0x47c66b;
+                           vector.address === 0x47c66b ||
+                           vector.address === 0x44c36b;
   currentObject = usesGlobalObject ? globalThreadObject : Memory.alloc(0x40);
   currentObject.writeByteArray(vector.initial);
   events = [];
   pumpIndex = 0;
+  runningPollIndex = 0;
   const result = invoke(vector, currentObject);
   const objectBytes = new Uint8Array(currentObject.readByteArray(0x40));
   return "name=" + vector.name + " result=" + hex8(result) +
@@ -413,6 +422,8 @@ def load_vectors(path):
                     row.get("file_close_result") or "0x1"),
                 "fileOpenResult": parse_hex(
                     row.get("file_open_result") or "0x1"),
+                "runningPolls": parse_hex(
+                    row.get("running_polls") or "0x0"),
             })
     if not rows:
         raise ValueError("differential vector file is empty")
@@ -541,6 +552,7 @@ def main():
         "objectBytes": 0x40,
         "outputSha256": output_digest,
         "functions": [
+            "0x0044C36B",
             "0x0047C2AA", "0x0047C2FF", "0x0047C32A", "0x0047C368",
             "0x0047C39A", "0x0047C3CC", "0x0047C434", "0x0047C468",
             "0x0047C4A5", "0x0047C4DA", "0x0047C521",

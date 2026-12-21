@@ -176,6 +176,13 @@ std::uint32_t start_thread_after_exit_47c5b4(ThreadLifecycleHost& host,
   return 1;
 }
 
+void wait_map_resource_thread_44c36b(ThreadLifecycleHost& host,
+                                     void* object) noexcept {
+  while (thread_is_running_wrapper_47c521(host, object) == 0U) {
+    host.pump_messages();
+  }
+}
+
 void initialize_thread_manager_47c608(ThreadLifecycleHost& host,
                                       void* global_object) noexcept {
   initialize_thread_global_47c617(global_object);

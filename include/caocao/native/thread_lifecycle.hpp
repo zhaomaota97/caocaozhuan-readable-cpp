@@ -65,6 +65,8 @@ std::uint32_t start_thread_after_exit_47c5b4(ThreadLifecycleHost& host,
                                              void* object,
                                              std::uint32_t argument0,
                                              std::uint32_t argument1) noexcept;
+void wait_map_resource_thread_44c36b(ThreadLifecycleHost& host,
+                                     void* object) noexcept;
 void initialize_thread_manager_47c608(ThreadLifecycleHost& host,
                                       void* global_object) noexcept;
 void initialize_thread_global_47c617(void* global_object) noexcept;
