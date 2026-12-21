@@ -13,6 +13,7 @@
 #include <caocao/native/sequence_transition.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/status_flag_helpers.hpp>
+#include <caocao/native/startup_attract_loop.hpp>
 #include <caocao/native/startup_notice_control.hpp>
 #include <caocao/native/window_state.hpp>
 
@@ -45,6 +46,7 @@ struct Context {
   std::string events;
   std::uint32_t attempts = 0;
   const void* object_base = nullptr;
+  const void* packed_input_base = nullptr;
   std::uint32_t pointer_array = 0;
   std::uint32_t field_20 = 0;
   std::size_t sequence_read_index = 0;
@@ -116,11 +118,19 @@ inline std::vector<Vector> load_vectors(const char* path) {
 
 inline void append_method_event(
     const char* method, void* receiver, const char* suffix = ";") {
+  const auto raw = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver));
+  const auto normalized = raw - static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(context().object_base));
   context().events += "method=";
   context().events += method;
   context().events += ":object=";
-  context().events += hex32(static_cast<std::uint32_t>(
-      reinterpret_cast<std::uintptr_t>(receiver)));
+  context().events += context().object_base != nullptr &&
+                              raw >= static_cast<std::uint32_t>(
+                                         reinterpret_cast<std::uintptr_t>(
+                                             context().object_base))
+                          ? hex32(context().vector->receiver + normalized)
+                          : hex32(raw);
   context().events += suffix;
 }
 
@@ -602,10 +612,97 @@ inline std::uint32_t __fastcall method_4541a9(
 
 inline std::uint32_t __cdecl call_435900(
     void* object, std::uint32_t second) noexcept {
+  const auto raw = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(object));
+  const auto normalized = raw - static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(context().object_base));
+  const auto object_base = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(context().object_base));
+  const auto normalized_second = context().object_base != nullptr &&
+              (second & 0xFFFFFF00U) == (object_base & 0xFFFFFF00U)
+          ? (context().vector->receiver & 0xFFFFFF00U) | (second & 0xFFU)
+          : second;
   context().events += "call=00435900:object=" +
-      hex32(static_cast<std::uint32_t>(
-          reinterpret_cast<std::uintptr_t>(object))) +
-      ":second=" + hex32(second) + ";";
+      (context().object_base != nullptr &&
+               raw >= static_cast<std::uint32_t>(
+                          reinterpret_cast<std::uintptr_t>(
+                              context().object_base))
+           ? hex32(context().vector->receiver + normalized)
+           : hex32(raw)) +
+      ":second=" + hex32(normalized_second) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_45bc05(void* receiver, void*) noexcept {
+  append_method_event("0045bc05", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_41c2b0(void* receiver, void*) noexcept {
+  append_method_event("0041c2b0", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_44268c(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  const auto packed_receiver = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver));
+  const auto packed_input = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(context().packed_input_base));
+  const auto canonical_high = context().vector->receiver & 0xFFFFFF00U;
+  const auto normalized_first = (first & 0xFFFFFF00U) ==
+              (packed_input & 0xFFFFFF00U)
+          ? canonical_high | (first & 0xFFU)
+          : first;
+  const auto normalized_second = (second & 0xFFFFFF00U) ==
+              (packed_receiver & 0xFFFFFF00U)
+          ? canonical_high | (second & 0xFFU)
+          : second;
+  append_method_event("0044268c", receiver,
+      (":first=" + hex32(normalized_first) + ":second=" +
+       hex32(normalized_second) + ";").c_str());
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl call_47631d(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  const auto object_base = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(context().object_base));
+  const auto normalized_second = (second & 0xFFFFFF00U) ==
+              (object_base & 0xFFFFFF00U)
+          ? (context().vector->receiver & 0xFFFFFF00U) | (second & 0xFFU)
+          : second;
+  context().events += "call=0047631d:first=" + hex32(first) +
+      ":second=" + hex32(normalized_second) + ";";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_43fcc9(void* receiver, void*) noexcept {
+  append_method_event("0043fcc9", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_43327a(void* receiver, void*) noexcept {
+  append_method_event("0043327a", receiver);
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl refresh_40bc37() noexcept {
+  context().events += "call=0040bc37;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __cdecl wait_40bba8() noexcept {
+  context().events += "call=0040bba8;";
+  return context().vector->callee_result;
+}
+
+inline std::uint32_t __fastcall method_45965d(
+    void* receiver, void*, std::uint32_t argument,
+    std::uint32_t mode) noexcept {
+  append_method_event("0045965d", receiver,
+      (":argument=" + hex32(argument) + ":mode=" + hex32(mode) + ";").c_str());
   return context().vector->callee_result;
 }
 
@@ -638,6 +735,15 @@ inline void install_dependencies() {
       &call_435900,
       &method_472e90,
       &method_472f50,
+      &method_45bc05,
+      &method_41c2b0,
+      &method_44268c,
+      &call_47631d,
+      &method_43fcc9,
+      &method_43327a,
+      &refresh_40bc37,
+      &wait_40bba8,
+      &method_45965d,
   };
   caocao::native::status_flag_helper_dependencies() = {
       &method_410077,
@@ -681,6 +787,7 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   current.attempts = 0U;
   current.object_base = nullptr;
+  current.packed_input_base = nullptr;
   current.pointer_array = 0U;
   current.field_20 = 0U;
   current.sequence_read_index = 0U;
@@ -1039,6 +1146,49 @@ inline std::string run(const Vector& vector) {
     case 0x00442AE4U:
       result = forward_442ae4(receiver, nullptr);
       break;
+    case 0x0045E69AU:
+      result = open_fixed_dialog_45e69a();
+      break;
+    case 0x0045B6D0U: {
+      const std::array<std::uint8_t, 2> input{
+          static_cast<std::uint8_t>(vector.argument0),
+          static_cast<std::uint8_t>(vector.argument1)};
+      current.packed_input_base = input.data();
+      result = forward_packed_pair_45b6d0(
+          receiver, nullptr, input.data());
+      break;
+    }
+    case 0x00449ECAU: {
+      std::array<std::uint8_t, 8> object{};
+      object.fill(static_cast<std::uint8_t>(vector.memory_value));
+      object[2] = static_cast<std::uint8_t>(vector.argument0);
+      object[3] = static_cast<std::uint8_t>(vector.argument1);
+      current.object_base = object.data();
+      result = forward_receiver_pair_449eca(object.data(), nullptr);
+      break;
+    }
+    case 0x00442ABBU: {
+      std::array<std::uint8_t, 16> object{};
+      object.fill(static_cast<std::uint8_t>(vector.memory_value));
+      object[4] = static_cast<std::uint8_t>(vector.argument0);
+      object[6] = static_cast<std::uint8_t>(vector.argument1);
+      object[7] = static_cast<std::uint8_t>(vector.argument2);
+      current.object_base = object.data();
+      result = refresh_forwarded_record_442abb(object.data(), nullptr);
+      break;
+    }
+    case 0x00433310U: {
+      std::array<std::uint8_t, 16> object{};
+      object.fill(static_cast<std::uint8_t>(vector.memory_value));
+      current.object_base = object.data();
+      attract_transition_state_4abf9c() = vector.callee_result;
+      result = refresh_startup_state_433310(object.data(), nullptr);
+      extra = " state=" + hex32(attract_transition_state_4abf9c());
+      break;
+    }
+    case 0x00433512U:
+      result = load_fixed_text_pairs_433512();
+      break;
     case 0x00472E50U: {
       const auto returned = initialize_vtable_472e50(&vtable_object, nullptr);
       result = returned == &vtable_object ? 1U : 0U;
@@ -1097,6 +1247,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::reset_sequence_candidate_selection_dependencies();
   caocao::native::fixed_forwarder_global_4b6a68() = 0;
   caocao::native::write_global_4b0770(0U);
+  caocao::native::attract_transition_state_4abf9c() = 0U;
   return "name=" + vector.name + " result=" + hex32(result) + extra +
          " events=" + current.events;
 }

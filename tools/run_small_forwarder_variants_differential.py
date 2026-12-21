@@ -37,6 +37,7 @@ let current = null;
 let eventParts = [];
 let readAttempt = 0;
 let currentObjectBase = null;
+let currentPackedInputBase = null;
 let currentPointerArray = 0;
 let currentField20 = 0;
 let currentSequenceRead = 0;
@@ -128,8 +129,38 @@ function makeCdeclReplacement(callback, argumentCount) {
   return stub;
 }
 
+function makeThiscallReplacement(callback, stackArgumentCount) {
+  const code = [0x55, 0x89, 0xe5];
+  for (let index = stackArgumentCount - 1; index >= 0; index -= 1)
+    code.push(0xff, 0x75, 8 + index * 4);
+  code.push(0x51);
+  const callOffset = code.length;
+  code.push(0xe8, 0, 0, 0, 0);
+  const nextOffset = code.length;
+  code.push(0x83, 0xc4, (stackArgumentCount + 1) * 4, 0xc9);
+  code.push(0xc2, stackArgumentCount * 4, 0);
+  const stub = Memory.alloc(64);
+  Memory.patchCode(stub, code.length, cursor => cursor.writeByteArray(code));
+  stub.add(callOffset + 1).writeS32(
+      callback.sub(stub.add(nextOffset)).toInt32());
+  keepAlive.push(stub);
+  return stub;
+}
+
 function appendMethod(method, object, suffix = ";") {
-  eventParts.push("method=" + method + ":object=" + hex32(u32(object)) + suffix);
+  const raw = u32(object);
+  const base = currentObjectBase === null ? 0 : u32(currentObjectBase);
+  const normalized = currentObjectBase !== null && raw >= base
+      ? (current.receiver + (raw - base)) >>> 0 : raw;
+  eventParts.push("method=" + method + ":object=" + hex32(normalized) + suffix);
+}
+
+function normalizePackedRegister(value, base) {
+  const packed = u32(value);
+  const source = u32(base);
+  return (packed & 0xffffff00) === (source & 0xffffff00)
+      ? ((u32(current.receiver) & 0xffffff00) | (packed & 0xff)) >>> 0
+      : packed;
 }
 
 muteNativeAudioImports();
@@ -557,8 +588,14 @@ const method4541a9 = new NativeCallback((object, first, second) => {
 Interceptor.replace(address(0x4541a9), method4541a9);
 
 const call435900 = new NativeCallback((object, second) => {
-  eventParts.push("call=00435900:object=" + hex32(u32(object)) +
-      ":second=" + hex32(u32(second)) + ";");
+  const raw = u32(object);
+  const base = currentObjectBase === null ? 0 : u32(currentObjectBase);
+  const normalized = currentObjectBase !== null && raw >= base
+      ? (current.receiver + (raw - base)) >>> 0 : raw;
+  eventParts.push("call=00435900:object=" + hex32(normalized) +
+      ":second=" + hex32(currentObjectBase === null
+          ? u32(second) : normalizePackedRegister(second, currentObjectBase)) +
+      ";");
   return current.calleeResult;
 }, "uint", ["pointer", "uint"], "mscdecl");
 const call435900Replacement = makeCdeclReplacement(call435900, 2);
@@ -596,6 +633,68 @@ const method472f50 = new NativeCallback(object => {
   return current.calleeResult;
 }, "uint", ["pointer"], "thiscall");
 Interceptor.replace(address(0x472f50), method472f50);
+
+const method45bc05 = new NativeCallback(object => {
+  appendMethod("0045bc05", object);
+  return current.calleeResult;
+}, "uint", ["pointer"], "thiscall");
+Interceptor.replace(address(0x45bc05), method45bc05);
+
+const method41c2b0 = new NativeCallback(object => {
+  appendMethod("0041c2b0", object);
+  return current.calleeResult;
+}, "uint", ["pointer"], "thiscall");
+Interceptor.replace(address(0x41c2b0), method41c2b0);
+
+const method44268c = new NativeCallback((object, first, second) => {
+  appendMethod("0044268c", object,
+      ":first=" + hex32(normalizePackedRegister(first, currentPackedInputBase)) +
+      ":second=" + hex32(normalizePackedRegister(second, object)) + ";");
+  return current.calleeResult;
+}, "uint", ["pointer", "uint", "uint"], "mscdecl");
+const method44268cReplacement = makeThiscallReplacement(method44268c, 2);
+Interceptor.replace(address(0x44268c), method44268cReplacement);
+
+const call47631d = new NativeCallback((first, second) => {
+  const normalizedSecond = normalizePackedRegister(second, currentObjectBase);
+  eventParts.push("call=0047631d:first=" + hex32(u32(first)) +
+      ":second=" + hex32(normalizedSecond) + ";");
+  return current.calleeResult;
+}, "uint", ["uint", "uint"], "mscdecl");
+const call47631dReplacement = makeCdeclReplacement(call47631d, 2);
+Interceptor.replace(address(0x47631d), call47631dReplacement);
+
+const method43fcc9 = new NativeCallback(object => {
+  appendMethod("0043fcc9", object);
+  return current.calleeResult;
+}, "uint", ["pointer"], "thiscall");
+Interceptor.replace(address(0x43fcc9), method43fcc9);
+
+const method43327a = new NativeCallback(object => {
+  appendMethod("0043327a", object);
+  return current.calleeResult;
+}, "uint", ["pointer"], "thiscall");
+Interceptor.replace(address(0x43327a), method43327a);
+
+const refresh40bc37 = new NativeCallback(() => {
+  eventParts.push("call=0040bc37;");
+  return current.calleeResult;
+}, "uint", [], "mscdecl");
+Interceptor.replace(address(0x40bc37), refresh40bc37);
+
+const wait40bba8 = new NativeCallback(() => {
+  eventParts.push("call=0040bba8;");
+  return current.calleeResult;
+}, "uint", [], "mscdecl");
+Interceptor.replace(address(0x40bba8), wait40bba8);
+
+const method45965d = new NativeCallback((object, argument, mode) => {
+  appendMethod("0045965d", object, ":argument=" + hex32(u32(argument)) +
+      ":mode=" + hex32(u32(mode)) + ";");
+  return current.calleeResult;
+}, "uint", ["pointer", "uint", "uint"], "mscdecl");
+const method45965dReplacement = makeThiscallReplacement(method45965d, 2);
+Interceptor.replace(address(0x45965d), method45965dReplacement);
 keepAlive.push(method419102, method4191af, method41923c, method410077,
     method4100a1, method4180c1, controlRead41084e, controlState410950,
     controlMarker418e50, controlRecordState418e70, controlRefresh417ed2,
@@ -613,7 +712,11 @@ keepAlive.push(method419102, method4191af, method41923c, method410077,
     call40bef7, call40bef7Replacement, method4541a9, call435900,
     call435900Replacement, sequenceStorageFree,
     sequenceStorageFreeReplacement, sequenceStorageTail,
-    method472e90, method472f50);
+    method472e90, method472f50, method45bc05, method41c2b0,
+    method44268c, method44268cReplacement, call47631d,
+    call47631dReplacement, method43fcc9,
+    method43327a, refresh40bc37, wait40bba8, method45965d,
+    method45965dReplacement);
 Interceptor.flush();
 
 const endDialogFunctions = new Set([0x40e2f0, 0x472e70]);
@@ -624,6 +727,7 @@ const fileHandleFunctions = new Set([
 const methodFunctions = new Set([
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d,
   0x45b910, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
+  0x45b6d0, 0x449eca, 0x442abb, 0x433310,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545, 0x4190bb,
   0x417a54, 0x417c84,
   0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1, 0x4182a4,
@@ -634,6 +738,7 @@ const functions = {};
 for (const operation of [
   0x40e2f0, 0x472e70, 0x419167, 0x41921f, 0x41927d, 0x45b910,
   0x40bed8, 0x45418f, 0x442ae4, 0x472e50, 0x4730d0,
+  0x45e69a, 0x45b6d0, 0x449eca, 0x442abb, 0x433310, 0x433512,
   0x418174, 0x418194, 0x4181dd, 0x418238, 0x418545, 0x417ed2,
   0x4190bb, 0x419330, 0x419529, 0x417a54, 0x417c84,
   0x418a30, 0x418b40, 0x41856a, 0x41885a, 0x4180c1, 0x4182a4,
@@ -672,6 +777,10 @@ for (const operation of [
     types = ["pointer", "int", "uint"];
   } else if (operation === 0x41929a) {
     types = ["pointer", "int", "pointer", "uint"];
+  } else if (operation === 0x45e69a || operation === 0x433512) {
+    types = [];
+  } else if (operation === 0x45b6d0) {
+    types = ["pointer", "pointer"];
   }
   if (vtableFunctions.has(operation)) returns = "pointer";
   if (operation === 0x418a30) returns = "pointer";
@@ -695,6 +804,7 @@ function snapshot(vector) {
   let extra = "";
   let receiver = ptr(vector.receiver >>> 0);
   currentObjectBase = null;
+  currentPackedInputBase = null;
   currentPointerArray = 0;
   currentField20 = 0;
   currentSequenceRead = 0;
@@ -948,6 +1058,39 @@ function snapshot(vector) {
     result = functions[vector.operation](
         receiver, vector.argument0, buffer,
         vector.argument1 >>> 0) >>> 0;
+  } else if (vector.operation === 0x45e69a) {
+    result = functions[vector.operation]() >>> 0;
+  } else if (vector.operation === 0x45b6d0) {
+    const input = Memory.alloc(2);
+    input.writeU8(vector.argument0 & 0xff);
+    input.add(1).writeU8(vector.argument1 & 0xff);
+    currentPackedInputBase = input;
+    result = functions[vector.operation](receiver, input) >>> 0;
+  } else if (vector.operation === 0x449eca) {
+    const object = Memory.alloc(8);
+    object.writeByteArray(new Array(8).fill(vector.memoryValue & 0xff));
+    object.add(2).writeU8(vector.argument0 & 0xff);
+    object.add(3).writeU8(vector.argument1 & 0xff);
+    currentObjectBase = object;
+    result = functions[vector.operation](object) >>> 0;
+  } else if (vector.operation === 0x442abb) {
+    const object = Memory.alloc(16);
+    object.writeByteArray(new Array(16).fill(vector.memoryValue & 0xff));
+    object.add(4).writeU8(vector.argument0 & 0xff);
+    object.add(6).writeU8(vector.argument1 & 0xff);
+    object.add(7).writeU8(vector.argument2 & 0xff);
+    currentObjectBase = object;
+    result = functions[vector.operation](object) >>> 0;
+  } else if (vector.operation === 0x433310) {
+    const object = Memory.alloc(16);
+    object.writeByteArray(new Array(16).fill(vector.memoryValue & 0xff));
+    currentObjectBase = object;
+    address(0x4abf9c).writeU32(vector.calleeResult >>> 0);
+    result = functions[vector.operation](object) >>> 0;
+    extra = " state=" + hex32(address(0x4abf9c).readU32());
+    address(0x4abf9c).writeU32(0);
+  } else if (vector.operation === 0x433512) {
+    result = functions[vector.operation]() >>> 0;
   } else if (vector.operation === 0x40bed8) {
     result = functions[vector.operation](
         vector.argument0 >>> 0, vector.argument1 >>> 0,

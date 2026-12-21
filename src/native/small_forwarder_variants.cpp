@@ -1,5 +1,7 @@
 #include <caocao/native/small_forwarder_variants.hpp>
 
+#include <caocao/native/startup_attract_loop.hpp>
+
 #include <array>
 #include <cstdint>
 #include <cstring>
@@ -33,6 +35,15 @@ std::uint32_t __cdecl unavailable_cdecl3(
 }
 
 std::uint32_t __cdecl unavailable_cdecl2(void*, std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __cdecl unavailable_cdecl2_u32(
+    std::uint32_t, std::uint32_t) noexcept {
+  return 0;
+}
+
+std::uint32_t __cdecl unavailable_cdecl0() noexcept {
   return 0;
 }
 
@@ -77,6 +88,15 @@ constexpr SmallForwarderVariantDependencies kDefaultDependencies = {
     &unavailable_cdecl2,
     &unavailable_method,
     &unavailable_method,
+    &unavailable_method,
+    &unavailable_method,
+    &unavailable_method2,
+    &unavailable_cdecl2_u32,
+    &unavailable_method,
+    &unavailable_method,
+    &unavailable_cdecl0,
+    &unavailable_cdecl0,
+    &unavailable_method2,
 };
 
 SmallForwarderVariantDependencies dependencies = kDefaultDependencies;
@@ -283,6 +303,71 @@ void* __fastcall initialize_vtable_4730d0(
       receiver,
       small_forwarder_variant_dependencies().call_472f50,
       0x00487400U);
+}
+
+std::uint32_t __cdecl open_fixed_dialog_45e69a() noexcept {
+  auto& hooks = small_forwarder_variant_dependencies();
+  (void)hooks.call_45bc05(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5E98U)),
+      nullptr);
+  return hooks.call_41c2b0(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5EBCU)),
+      nullptr);
+}
+
+std::uint32_t __fastcall forward_packed_pair_45b6d0(
+    void* receiver, void*, const std::uint8_t* input) noexcept {
+  const auto receiver_value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver));
+  const auto input_value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(input));
+  return small_forwarder_variant_dependencies().call_44268c(
+      receiver, nullptr,
+      (input_value & 0xFFFFFF00U) | input[0],
+      (receiver_value & 0xFFFFFF00U) | input[1]);
+}
+
+std::uint32_t __fastcall forward_receiver_pair_449eca(
+    void* receiver, void*) noexcept {
+  const auto* const bytes = static_cast<const std::uint8_t*>(receiver);
+  const auto receiver_value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver));
+  return small_forwarder_variant_dependencies().call_47631d(
+      static_cast<std::uint32_t>(bytes[2]) + 1U,
+      (receiver_value & 0xFFFFFF00U) | bytes[3]);
+}
+
+std::uint32_t __fastcall refresh_forwarded_record_442abb(
+    void* receiver, void*) noexcept {
+  auto& hooks = small_forwarder_variant_dependencies();
+  const auto value = static_cast<const std::uint8_t*>(receiver)[4];
+  const auto receiver_value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(receiver));
+  (void)hooks.call_435900(
+      field_address(receiver, 6U),
+      (receiver_value & 0xFFFFFF00U) | value);
+  return hooks.call_43fcc9(receiver, nullptr);
+}
+
+std::uint32_t __fastcall refresh_startup_state_433310(
+    void* receiver, void*) noexcept {
+  auto& hooks = small_forwarder_variant_dependencies();
+  (void)hooks.call_43327a(receiver, nullptr);
+  (void)hooks.refresh_40bc37();
+  (void)hooks.wait_40bba8();
+  return attract_transition_state_4abf9c();
+}
+
+std::uint32_t __cdecl load_fixed_text_pairs_433512() noexcept {
+  auto& hooks = small_forwarder_variant_dependencies();
+  auto* const receiver = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(0x004B5DF0U));
+  (void)hooks.call_45965d(
+      receiver, nullptr,
+      static_cast<std::uint32_t>(0x0048CC24U), 0U);
+  return hooks.call_45965d(
+      receiver, nullptr,
+      static_cast<std::uint32_t>(0x0048CC50U), 0x9DU);
 }
 
 }  // namespace caocao::native

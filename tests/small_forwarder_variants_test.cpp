@@ -1,6 +1,7 @@
 #include "support/small_forwarder_variants_fixture.hpp"
 
 #include <cstdint>
+#include <iostream>
 #include <string>
 
 namespace {
@@ -65,6 +66,28 @@ std::string expected_output(
         event = "get-file-size:handle=" + hex32(vector.memory_value) + ";";
       }
       break;
+    case 0x00419330U: {
+      const auto handle = vector.receiver == 1U ? 0xFFFFFFFFU
+          : vector.receiver == 2U ? 0U : vector.argument1;
+      result = vector.argument2 == 0U ? vector.callee_result : 0U;
+      event = "find-size:first:path=SIZE-" + first +
+          ".BIN:high=" + third + ":low=" + hex32(vector.callee_result) +
+          ":result=" + hex32(handle) + ";";
+      if (handle != 0U &&
+          (vector.argument2 == 0U || handle == 0xFFFFFFFFU)) {
+        event += "find-size:close:handle=" + hex32(handle) + ";";
+      }
+      break;
+    }
+    case 0x00419529U:
+      result = 0U;
+      event = "native-error:format:pattern=%s:message=ERROR-" + first +
+          ".MSG:result=00000012;native-error:message:parent=" +
+          hex32(vector.memory_value) +
+          ":caption=a1b8c8fdb9fad6bea1a4b2dcb2d9b4aba1b9d6b4d0d0b4edcef3"
+          ":text=ERROR-" + first +
+          ".MSG:flags=00002030;native-error:after;";
+      break;
     case 0x0040BED8U:
       event = "call=0040bef7:object=" + hex32(vector.memory_value) +
           ":first=" + first + ":second=" +
@@ -89,6 +112,39 @@ std::string expected_output(
       extra = " store=00487400 memory=00487400";
       event = "method=00472f50;";
       break;
+    case 0x0045E69AU:
+      event = "method=0045bc05:object=004b5e98;"
+          "method=0041c2b0:object=004b5ebc;";
+      break;
+    case 0x0045B6D0U:
+      event = "method=0044268c:object=" + receiver +
+          ":first=" + hex32((vector.receiver & 0xFFFFFF00U) |
+                            (vector.argument0 & 0xFFU)) +
+          ":second=" + hex32((vector.receiver & 0xFFFFFF00U) |
+                             (vector.argument1 & 0xFFU)) + ";";
+      break;
+    case 0x00449ECAU:
+      event = "call=0047631d:first=" +
+          hex32((vector.argument0 & 0xFFU) + 1U) +
+          ":second=" + hex32((vector.receiver & 0xFFFFFF00U) |
+                             (vector.argument1 & 0xFFU)) + ";";
+      break;
+    case 0x00442ABBU:
+      event = "call=00435900:object=" + hex32(vector.receiver + 6U) +
+          ":second=" + hex32((vector.receiver & 0xFFFFFF00U) |
+                             (vector.argument0 & 0xFFU)) +
+          ";method=0043fcc9:object=" + receiver + ";";
+      break;
+    case 0x00433310U:
+      extra = " state=" + hex32(vector.callee_result);
+      event = "method=0043327a:object=" + receiver +
+          ";call=0040bc37;call=0040bba8;";
+      break;
+    case 0x00433512U:
+      event = "method=0045965d:object=004b5df0:argument=0048cc24:"
+          "mode=00000000;method=0045965d:object=004b5df0:"
+          "argument=0048cc50:mode=0000009d;";
+      break;
     default:
       return {};
   }
@@ -102,11 +158,18 @@ int main() {
   using namespace small_forwarder_variants_test_support;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/small_forwarder_variants.tsv");
-  if (vectors.size() != 45U) return 10;
-  for (const auto& vector : vectors) {
+  if (vectors.size() != 69U) return 10;
+  for (std::size_t index = 0; index < vectors.size(); ++index) {
+    const auto& vector = vectors[index];
     const auto expected = expected_output(vector);
     if (expected.empty()) return 11;
-    if (run(vector) != expected) return 12;
+    const auto actual = run(vector);
+    if (actual != expected) {
+      std::cerr << "mismatch at row " << index + 2U << '\n'
+                << "expected: " << expected << '\n'
+                << "actual:   " << actual << '\n';
+      return 12;
+    }
   }
   return 0;
 }
