@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "weather-resource-text",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4af1a3f7f319f5a8517eb00038ff6ac01760f0432ed57befb71d4b02d41f8da8",
+  "vectorCount": 8,
+  "outputSha256": "29f8dec1f6d30a7cbd6e81cb26498291a80b94279c787abcb06838ffd23acf10",
+  "functions": [
+    "0x00449EF0"
+  ]
+}

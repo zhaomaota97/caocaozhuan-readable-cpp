@@ -6212,3 +6212,21 @@ python tools/run_notice_record_text_differential.py `
 
 All seven snapshots match with output SHA-256
 `a1bb1b465c798d636be667ab415a35c8624bf0a15ca521b431e33c2f3524fc70`.
+
+The weather-resource renderer `0x00449EF0` is differential-verified with eight
+native snapshots. The suite compares temporary-resource initialization,
+`WEATHER.E5` opening, palette block `0x1C7E0`, all six native weather indices,
+the exact decode index and palette result, unconditional close/destroy
+sequencing, and result values across zero, `0x7FFFFFFF`, `0x80000000` and
+`0xFFFFFFFF`:
+
+```powershell
+python tools/run_weather_resource_text_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/weather_resource_text_probe.exe `
+  --output verification/weather-resource-text.json
+```
+
+All eight snapshots match with output SHA-256
+`29f8dec1f6d30a7cbd6e81cb26498291a80b94279c787abcb06838ffd23acf10`.
