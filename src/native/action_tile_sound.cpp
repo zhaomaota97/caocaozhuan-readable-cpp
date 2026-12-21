@@ -28,6 +28,18 @@ constexpr ActionTileSoundDependencies kDefaultDependencies = {
 
 ActionTileSoundDependencies dependencies = kDefaultDependencies;
 
+void __cdecl default_pointer_dispatch(
+    std::uint32_t selector, std::uint32_t packed_coordinates) noexcept {
+  play_action_tile_sound_43f38b(selector, packed_coordinates);
+}
+
+constexpr ActionPointerSoundDependencies kDefaultPointerDependencies = {
+    &default_pointer_dispatch,
+};
+
+ActionPointerSoundDependencies pointer_dependencies =
+    kDefaultPointerDependencies;
+
 std::int32_t action_code_sound(std::uint8_t action_code) noexcept {
   switch (action_code) {
     case 2:
@@ -72,6 +84,14 @@ void reset_action_tile_sound_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+ActionPointerSoundDependencies& action_pointer_sound_dependencies() noexcept {
+  return pointer_dependencies;
+}
+
+void reset_action_pointer_sound_dependencies() noexcept {
+  pointer_dependencies = kDefaultPointerDependencies;
+}
+
 void __cdecl play_action_tile_sound_43f38b(
     std::uint32_t selector, std::uint32_t packed_coordinates) noexcept {
   const auto selector_byte = static_cast<std::uint8_t>(selector);
@@ -90,6 +110,10 @@ void __cdecl play_action_tile_sound_43f38b(
   if (sound < 0) sound = selector_sound(selector_byte);
   action_tile_sound_dependencies().play_sound_reset(
       reinterpret_cast<void*>(kActionSoundState), sound, 0);
+}
+
+void __cdecl play_action_sound_43f4d3(std::uint32_t selector) noexcept {
+  action_pointer_sound_dependencies().dispatch_action_sound(selector, 0xFFFFU);
 }
 
 }  // namespace caocao::native

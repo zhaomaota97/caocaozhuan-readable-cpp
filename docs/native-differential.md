@@ -5333,3 +5333,33 @@ python tools\run_action_tile_sound_differential.py `
 
 All thirty-one snapshots match with output SHA-256
 `dcbd7c5281a5af5936fc83899d71eb040dd89e5725caefd42822a04beb3f4033`.
+
+The adjacent action-result helpers are verified through their shipped entry
+points. `0x0043F4D3` is checked with eight snapshots for selector byte masking
+and the fixed `0xFFFF/0xFFFF` tile pair. `0x0043FBD0` is checked with eight
+snapshots for direct mode storage, reset dispatch, the exact `0x0048E030`
+format pointer and the resolved record value passed to title action zero.
+`0x0043FCC9` is checked with nine snapshots for state bypass, signed camera
+division and one-cell render coordinates:
+
+```powershell
+python tools\run_action_pointer_sound_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_pointer_sound_probe.exe
+
+python tools\run_action_mode_choice_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_mode_choice_probe.exe
+
+python tools\run_action_map_refresh_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_map_refresh_probe.exe
+```
+
+The output SHA-256 values are
+`3bfe5897392800f67cae1c1011e137f9db8688b92aeb37c430476ade022c53b7`,
+`fdef2bbe2d9df36abe7ca5d47c4c5267d1a5e3084d1b2f8e7eef1253d8a027b4` and
+`7ea6ebc76bf6ffb4facf063cc59c51a43df735eafe163e5d08b207be5552fd0b`.

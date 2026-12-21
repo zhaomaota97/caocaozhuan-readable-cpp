@@ -24153,8 +24153,8 @@
         "bytes": 43,
         "calleeCount": 2,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_tile_sound.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0043f4d3"
       },
       {
@@ -24297,8 +24297,8 @@
         "bytes": 74,
         "calleeCount": 2,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_mode_choice.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0043fbd0"
       },
       {
@@ -24324,8 +24324,8 @@
         "bytes": 107,
         "calleeCount": 4,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_map_refresh.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0043fcc9"
       },
       {

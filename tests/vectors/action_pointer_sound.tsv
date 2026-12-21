@@ -1,0 +1,9 @@
+case	selector
+selector-00	00000000
+selector-03	00000003
+selector-05	00000005
+selector-14	00000014
+selector-ff	000000ff
+selector-low-byte	12345603
+selector-high-ignored	ffffffff
+selector-zero-high	abcdef00

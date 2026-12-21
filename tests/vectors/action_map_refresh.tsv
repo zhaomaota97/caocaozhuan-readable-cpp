@@ -1,0 +1,10 @@
+case	state	record_x	record_y	camera_x	camera_y
+bypass-00	00	12	34	00000060	00000090
+bypass-01	01	12	34	00000060	00000090
+bypass-03	03	12	34	00000060	00000090
+render-zero	02	00	00	00000000	00000000
+render-positive	02	12	34	00000060	00000090
+render-remainder	02	12	34	0000008f	000000bf
+render-negative-short	02	05	06	ffffffd0	ffffffa0
+render-negative-long	02	7f	80	fffffed4	ffffff10
+render-wrap-byte	02	ff	fe	00000030	00000060

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-pointer-sound",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "d48969f187029a4ff60cf9e32a8e68955aae7955eb27ddbbc4eb49516ec34f36",
+  "vectorCount": 8,
+  "outputSha256": "3bfe5897392800f67cae1c1011e137f9db8688b92aeb37c430476ade022c53b7",
+  "functions": [
+    "0x0043F4D3"
+  ]
+}
