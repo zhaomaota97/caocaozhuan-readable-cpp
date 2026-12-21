@@ -1,0 +1,7 @@
+case	previous	requested	visible
+first-select	FFFFFFFF	00000003	00000001
+same-visible	00000002	00000002	00000001
+different-visible	00000002	00000004	00000001
+different-hidden	00000002	00000004	00000000
+normalize-minus-one	00000001	FFFFFFFF	00000001
+hidden-same	00000000	00000000	00000000

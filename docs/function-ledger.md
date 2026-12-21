@@ -2187,3 +2187,17 @@ matching, global record selection through the `0x4B6CF0` index table, `0x48`
 record stride, the complete `0x26` render block and client rectangle. Output
 SHA-256 is
 `747910e6e8e59220d64776186466817aca1695a29811bd2a6a87cbd92ea1083e`.
+
+## `select_settings_tab_4790da`
+
+Native address: `0x004790DA`
+
+The settings-tab selector is differential-verified with six snapshots. It
+preserves the global selected index at `0x0048E9A8`, hides the previous page
+with `ShowWindow` command zero, plays direct-sound event zero only when the
+requested and selected pages differ and the previous page is visible, treats
+request `-1` as page zero, shows the requested page with command five and
+publishes the normalized index. Coverage includes first selection, same-page
+selection, visible and hidden page changes, `-1` normalization and a hidden
+same-page request. Output SHA-256 is
+`3e8909926acd00c7e4a7a719cf1415df372670b16249992a0fae38e68a469e82`.

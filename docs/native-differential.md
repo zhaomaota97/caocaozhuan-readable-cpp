@@ -3605,3 +3605,22 @@ python tools\run_action_window_procedures_differential.py `
 
 The suite passes all thirteen snapshots with output SHA-256
 `27a452bfae2ee6eef41f3bf356962eb9da3d63acad6d9b8aacf624ff5a98bb92`.
+
+The settings-tab selector `0x004790DA` executes through its shipped address
+with six vectors. The native runner replaces only `IsWindowVisible` and
+`ShowWindow`, while direct-sound dispatch and global selected-index access stay
+at their recovered boundaries. It compares ordered visibility, show and sound
+trace plus the published selected index. Coverage includes first selection,
+same-page selection, visible and hidden page changes, `-1` normalization and a
+hidden same-page request:
+
+```powershell
+python tools\run_settings_tab_switch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\settings_tab_switch_probe.exe `
+  --output verification\settings-tab-switch.json
+```
+
+The suite passes all six snapshots with output SHA-256
+`3e8909926acd00c7e4a7a719cf1415df372670b16249992a0fae38e68a469e82`.

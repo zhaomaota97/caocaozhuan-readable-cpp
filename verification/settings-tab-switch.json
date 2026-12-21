@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "settings-tab-switch",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3a6638a43eafefcaa940fa1adaf0708e342f851bcbdb862e0004bcd0acdc2952",
+  "vectorCount": 6,
+  "outputSha256": "3e8909926acd00c7e4a7a719cf1415df372670b16249992a0fae38e68a469e82",
+  "functions": [
+    "0x004790DA"
+  ]
+}
