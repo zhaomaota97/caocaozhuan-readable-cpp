@@ -219,6 +219,7 @@ add_library(caocao_core
   src/native/startup_credits_splash.cpp
   src/native/campaign_transition_flow.cpp
   src/native/campaign_transition_first_page.cpp
+  src/native/campaign_transition_second_page.cpp
   src/native/input_queue.cpp
   src/native/lzss.cpp
   src/native/map_camera.cpp
@@ -1556,6 +1557,21 @@ if(BUILD_TESTING)
     tests/support/campaign_transition_first_page_probe.cpp)
   target_link_libraries(campaign_transition_first_page_probe PRIVATE caocao_core)
   target_include_directories(campaign_transition_first_page_probe
+    PRIVATE tests/support)
+
+  add_executable(campaign_transition_second_page_test
+    tests/campaign_transition_second_page_test.cpp)
+  target_link_libraries(campaign_transition_second_page_test PRIVATE caocao_core)
+  target_include_directories(campaign_transition_second_page_test PRIVATE tests)
+  target_compile_definitions(campaign_transition_second_page_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME campaign_transition_second_page
+    COMMAND campaign_transition_second_page_test)
+
+  add_executable(campaign_transition_second_page_probe
+    tests/support/campaign_transition_second_page_probe.cpp)
+  target_link_libraries(campaign_transition_second_page_probe PRIVATE caocao_core)
+  target_include_directories(campaign_transition_second_page_probe
     PRIVATE tests/support)
 
   add_executable(map_picture_overlay_test
