@@ -6249,3 +6249,23 @@ python tools/run_weather_selection_update_differential.py `
 
 All twelve snapshots match with output SHA-256
 `bc28a38c0692e2d912807eff2e33674d2061e7e1e4d0b2231a0d6aa4dcf59c09`.
+
+The startup runtime helpers `0x004805A0`, `0x004806BD`, `0x00482230` and
+`0x004827DE` are differential-verified with thirteen native snapshots. The
+runner replaces `GetCurrentDirectoryA`, the masked bitmap renderer, the native
+abort hook and the termination target while retaining the shipped control-flow
+and stack-cleanup instructions. Vectors cover five drive-letter byte classes,
+disabled and enabled masked drawing with complete argument traces and high-bit
+flags, matching and nonmatching exception records, hook result wrapping, and
+the stdcall five-argument cleanup:
+
+```powershell
+python tools/run_startup_runtime_helpers_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/startup_runtime_helpers_probe.exe `
+  --output verification/startup-runtime-helpers.json
+```
+
+All thirteen snapshots match with output SHA-256
+`064fda668628808f2f38b7e60fcee43ea76a348d7b97c4f63332a743d29706a5`.

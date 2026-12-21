@@ -100,6 +100,7 @@ add_library(caocao_core
   src/native/fixed_dialog.cpp
   src/native/native_message_dialog.cpp
   src/native/startup_resource_helpers.cpp
+  src/native/startup_runtime_helpers.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_frame_render.cpp
@@ -1326,6 +1327,20 @@ if(BUILD_TESTING)
     tests/support/weather_selection_update_probe.cpp)
   target_link_libraries(weather_selection_update_probe PRIVATE caocao_core)
   target_include_directories(weather_selection_update_probe PRIVATE tests/support)
+
+  add_executable(startup_runtime_helpers_test
+    tests/startup_runtime_helpers_test.cpp)
+  target_link_libraries(startup_runtime_helpers_test PRIVATE caocao_core)
+  target_include_directories(startup_runtime_helpers_test PRIVATE tests)
+  target_compile_definitions(startup_runtime_helpers_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_runtime_helpers
+    COMMAND startup_runtime_helpers_test)
+
+  add_executable(startup_runtime_helpers_probe
+    tests/support/startup_runtime_helpers_probe.cpp)
+  target_link_libraries(startup_runtime_helpers_probe PRIVATE caocao_core)
+  target_include_directories(startup_runtime_helpers_probe PRIVATE tests/support)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)
