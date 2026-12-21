@@ -66,8 +66,8 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-One thousand eight hundred fifty-nine of 3,035 native functions have passed
-differential snapshots against the shipped executable. The remaining inventory is 1,176
+One thousand eight hundred sixty-one of 3,035 native functions have passed
+differential snapshots against the shipped executable. The remaining inventory is 1,174
 untranslated functions; no function is marked draft or blocked. The record
 suite compares return values, returned object offsets and
 the complete 15,632-byte record buffer. The scalar-call suite checks
@@ -730,6 +730,15 @@ lock/unlock order, fixed title and session construction, publication to
 `0x004B6A8C`, both successful and failed rebuilds, message-five delivery,
 visibility restoration and menu reset. The fixed receiver and action-dialog
 call paths now use these readable functions instead of raw addresses.
+
+The startup window-text pair `0x0047650F` and `0x00476612` is now
+differential-verified across ten native snapshots. The shared path preserves
+the editor-mode early return, signed divide-by-eight centering, native 32-bit
+subtraction and logical half-shift, both width globals, the repeated rectangle
+measurement, palette expansion, exact text state/color/tail sequence, direct
+text-format pointer and selectors zero and one. Coverage includes both window
+variants, remainder widths, the format-string canary, negative and high-bit
+dimensions, text longer than the available width and unsigned arithmetic wrap.
 
 The window-dialog content batch `0x00471FDE`, `0x00472000` and `0x00472281` is
 now differential-verified across 13 native snapshots. The tests cover the

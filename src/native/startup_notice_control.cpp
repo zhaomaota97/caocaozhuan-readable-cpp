@@ -3,13 +3,12 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_attract_loop.hpp>
 #include <caocao/native/startup_title_scene.hpp>
+#include <caocao/native/startup_window_text.hpp>
 
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
-
-void __cdecl unavailable_text(char*) noexcept {}
 
 std::uint32_t __cdecl unavailable_dispatch(std::uint32_t) noexcept {
   return 0;
@@ -25,8 +24,8 @@ std::uint32_t __fastcall unavailable_transition_event(void*, void*) noexcept {
 
 constexpr StartupNoticeControlDependencies kDefaultDependencies = {
     &string_copy_47fc7d,
-    &unavailable_text,
-    &unavailable_text,
+    &render_action_window_text_47650f,
+    &render_notice_window_text_476612,
     &native_title_dispatch,
     &unavailable_transition_event,
 };

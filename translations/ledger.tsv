@@ -1858,3 +1858,5 @@ address	state	source	behaviour
 0x00418ED4	differential-verified	src/native/file_open.cpp	Query up to 0x104 current-directory bytes, ignore the result and join the stack buffer with the filename through 0x00418E90
 0x00418F06	differential-verified	src/native/file_open.cpp	Copy the fixed relative-directory string and join it with the filename through 0x00418E90
 0x00418F5C	differential-verified	src/native/file_open.cpp	Map mode words to native access flags, make seven CreateFileA attempts per path, rebuild the path before every attempt, and fall back to the relative path only for non-write modes
+0x0047650F	differential-verified	src/native/startup_window_text.cpp	Unless editor mode three is active, read action width 0x00486908 twice, compute signed eight-unit centering, draw and configure surface 0x12 in the exact native order, and refresh selector zero
+0x00476612	differential-verified	src/native/startup_window_text.cpp	Unless editor mode three is active, read notice width 0x00486918 twice, compute signed eight-unit centering, draw and configure surface 0x13 in the exact native order, and refresh selector one

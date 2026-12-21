@@ -3921,3 +3921,27 @@ python tools\run_file_open_differential.py `
 
 All twenty-two snapshots match with output SHA-256
 `778866f7a92c43ea726b1c0c67f1d0a09dbbce90e5b40bfe1f8b9b015f66c781`.
+
+The startup window-text pair `0x0047650F` and `0x00476612` executes through
+their shipped addresses with ten native snapshots. The runner replaces only
+the editor predicate, string-length, surface, frame, palette, rectangle,
+configuration, fixed-text setters, direct formatted-text call and final window
+refresh boundaries. It compares every call in order, the direct text pointer
+contents, both action and notice widths, the repeated width read before the
+rectangle, signed centering, surface `0x12`/`0x13`, selectors zero and one, and
+the native wrapping of rectangle and centering arithmetic.
+
+Coverage includes the editor-mode early return for both functions, remainder
+widths, a format-string canary, empty text, negative width and height, text
+longer than the available width, and high-bit dimensions:
+
+```powershell
+python tools\run_startup_window_text_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\startup_window_text_probe.exe `
+  --output verification\startup-window-text.json
+```
+
+All ten snapshots match with output SHA-256
+`f3ba58d269b812c68d6c51bfb3fa759db40e78ccd4b52aa04bcb06af4559e107`.
