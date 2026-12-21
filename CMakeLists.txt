@@ -30,6 +30,7 @@ add_library(caocao_core
   src/native/map_camera_alignment.cpp
   src/native/map_camera_origin_motion.cpp
   src/native/map_unit_camera_focus.cpp
+  src/native/map_cursor_scroll.cpp
   src/native/map_camera_initialization.cpp
   src/native/map_marker_patterns.cpp
   src/native/map_outline.cpp
@@ -2231,6 +2232,17 @@ if(BUILD_TESTING)
   add_executable(map_unit_camera_focus_probe
     tests/support/map_unit_camera_focus_probe.cpp)
   target_link_libraries(map_unit_camera_focus_probe PRIVATE caocao_core)
+
+  add_executable(map_cursor_scroll_test
+    tests/map_cursor_scroll_test.cpp)
+  target_link_libraries(map_cursor_scroll_test PRIVATE caocao_core)
+  target_compile_definitions(map_cursor_scroll_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_cursor_scroll COMMAND map_cursor_scroll_test)
+
+  add_executable(map_cursor_scroll_probe
+    tests/support/map_cursor_scroll_probe.cpp)
+  target_link_libraries(map_cursor_scroll_probe PRIVATE caocao_core)
 
   add_executable(action_restore_sequence_test
     tests/action_restore_sequence_test.cpp)

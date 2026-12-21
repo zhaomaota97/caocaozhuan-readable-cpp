@@ -5514,6 +5514,25 @@ python tools\run_map_unit_camera_focus_differential.py `
 All ten snapshots match with output SHA-256
 `d3b7e49ce7ce6e5f855f12db48eb866a38b85e67d22a24b9a0ce50d2d44634f2`.
 
+The map edge-scroll cursor loop `0x00455CB2` is verified with seven native
+snapshots. The runner executes the shipped thiscall receiver and replaces the
+cursor selector, map-state setter, delay starter, interaction query, timing
+predicate, cursor refresh, record increment and map refresh dependencies. It
+compares the complete ordered call trace and final record byte. Coverage
+includes immediate interaction exit, repeated timing misses, one and two cursor
+toggles, zero-delay behavior and record-byte wrap from `0x07` to zero:
+
+```powershell
+python tools\run_map_cursor_scroll_differential.py `
+  --exe D:\Game\涓夊浗蹇楁浌鎿嶄紶\涓夊浗蹇楁浌鎿嶄紶\Ekd5.exe `
+  --working-directory D:\Game\涓夊浗蹇楁浌鎿嶄紶\涓夊浗蹇楁浌鎿嶄紶 `
+  --cxx-probe build-win32\Release\map_cursor_scroll_probe.exe `
+  --output verification\map-cursor-scroll.json
+```
+
+All seven snapshots match with output SHA-256
+`765ed31d1bceb32d8918e9e01d3f37f291b467c392be114f1f25717806c6efa3`.
+
 The action-panel update sequence `0x00441488` is verified with ten native
 snapshots. The runner replaces all eighteen direct dependencies and compares
 the complete ordered call trace. Coverage includes mode-zero display after one
