@@ -1,0 +1,6 @@
+name	fill	field_14	field_520
+zero-fill	00	00000000	00000000
+one-fill	01	11111111	22222222
+pattern-fill	5A	12345678	ABCDEF01
+high-fill	FF	FFFFFFFF	FFFFFFFF
+mixed-fill	A5	80000000	7FFFFFFF

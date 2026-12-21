@@ -4628,3 +4628,20 @@ python tools\run_cursor_field_refresh_differential.py `
 
 All five snapshots match with output SHA-256
 `c0a4df27bffe7cfb54daf63a44367f23f294c77d77a555d2277604f0f6219d58`.
+
+The object-storage initializer `0x0044F8A0` executes through its shipped
+address with five vectors. The native probe replaces the range-repeat entry
+and the final identity helper, assert-checks the callback against
+`0x0044F940`, and compares all `0x524` bytes after the two dword clears. The
+runner distinguishes the expected identity callback from any unexpected
+callback instead of treating a test-stub address as native evidence:
+
+```powershell
+python tools\run_object_storage_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --cxx-probe build-win32\Release\object_storage_initialization_probe.exe `
+  --output verification\object-storage-initialization.json
+```
+
+All five snapshots match with output SHA-256
+`2bb9a396f5d7ae81e49e1f24dcd0ee5ffde66d51e75b7570954fdd88ecabbf3e`.

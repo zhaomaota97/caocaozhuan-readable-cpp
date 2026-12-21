@@ -35,6 +35,7 @@ add_library(caocao_core
   src/native/bounded_parameters.cpp
   src/native/editor_condition_refresh.cpp
   src/native/cursor_field_refresh.cpp
+  src/native/object_storage_initialization.cpp
   src/native/action_record_state.cpp
   src/native/action_record_operations.cpp
   src/native/image_context_wrappers.cpp
@@ -1693,6 +1694,18 @@ if(BUILD_TESTING)
   add_executable(cursor_field_refresh_probe
     tests/support/cursor_field_refresh_probe.cpp)
   target_link_libraries(cursor_field_refresh_probe PRIVATE caocao_core)
+
+  add_executable(object_storage_initialization_test
+    tests/object_storage_initialization_test.cpp)
+  target_link_libraries(object_storage_initialization_test PRIVATE caocao_core)
+  target_compile_definitions(object_storage_initialization_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME object_storage_initialization
+    COMMAND object_storage_initialization_test)
+
+  add_executable(object_storage_initialization_probe
+    tests/support/object_storage_initialization_probe.cpp)
+  target_link_libraries(object_storage_initialization_probe PRIVATE caocao_core)
 
   add_executable(micro_wrappers_test
     tests/micro_wrappers_test.cpp)
