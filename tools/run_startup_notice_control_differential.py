@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "startup_notice_control.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x0040BB48, 0x0040BB78, 0x0040BBA8)
+PROCEDURES = (0x0040BB48, 0x0040BB78, 0x0040BBA8, 0x0044C601)
 
 FRIDA_SOURCE = r"""
 const vectors = __VECTORS__;
@@ -18,6 +18,7 @@ const keepAlive = [];
 const moduleBase = Process.getModuleByName("Ekd5.exe").base;
 let current = null;
 let eventParts = [];
+let pollIndex = 0;
 
 function address(rva) { return moduleBase.add(rva - 0x400000); }
 function u32(value) {
@@ -125,12 +126,26 @@ Interceptor.replace(address(0x42f699), titleDispatchReplacement);
 keepAlive.push(titleDispatch, titleDispatchReplacement);
 
 const transitionEvent = new NativeCallback((object, argument) => {
-  eventParts.push("event=004180c1:object=" + hex32(u32(object)) + ";");
-  address(0x4abf9c).writeU32(current.transitionAfter);
+  let status = current.transitionAfter;
+  if (current.operation === 0x44c601) {
+    status = pollIndex < current.pollSequence.length
+        ? current.pollSequence[pollIndex++] : 0;
+    address(0x492f90).add(8).writeU32(status);
+  } else {
+    address(0x4abf9c).writeU32(status);
+  }
+  eventParts.push("event=004180c1:object=" + hex32(u32(object)) +
+      ":argument=" + hex32(u32(argument)) + ":status=" + hex32(status) + ";");
   return current.calleeResult;
 }, "uint", ["pointer", "pointer"], "thiscall");
 Interceptor.replace(address(0x4180c1), transitionEvent);
 keepAlive.push(transitionEvent);
+
+const pumpMessage = new NativeCallback(() => {
+  eventParts.push("pump=0047eac4;");
+}, "void", [], "mscdecl");
+Interceptor.replace(address(0x47eac4), pumpMessage);
+keepAlive.push(pumpMessage);
 Interceptor.flush();
 
 const functions = {
@@ -140,22 +155,29 @@ const functions = {
       address(0x40bb78), "void", ["pointer"], "mscdecl"),
   0x40bba8: new NativeFunction(
       address(0x40bba8), "void", [], "mscdecl"),
+  0x44c601: new NativeFunction(
+      address(0x44c601), "void", ["pointer"], "thiscall"),
 };
 keepAlive.push(...Object.values(functions));
 
 function snapshot(vector) {
   current = vector;
   eventParts = [];
+  pollIndex = 0;
   address(0x4a1128).writeByteArray(new Array(0x16).fill(0));
   address(0x4b0758).writeByteArray(new Array(0x16).fill(0));
   address(0x4abf9c).writeU32(vector.transitionInitial);
+  address(0x492f90).add(0x24).writeU32(vector.count);
+  address(0x492f90).add(0x08).writeU32(vector.transitionInitial);
   const text = Memory.allocUtf8String(vector.text);
   if (vector.operation === 0x40bb48)
     functions[0x40bb48](text);
   else if (vector.operation === 0x40bb78)
     functions[0x40bb78](text);
-  else
+  else if (vector.operation === 0x40bba8)
     functions[0x40bba8]();
+  else
+    functions[0x44c601](address(0x492f90));
   return "name=" + vector.name +
       " transition=" + hex32(address(0x4abf9c).readU32()) +
       " action_checksum=" + hex32(checksum(address(0x4a1128), 0x16)) +
@@ -194,6 +216,12 @@ def load_vectors(path):
           "transitionInitial": int(row["transition_initial"], 16),
           "transitionAfter": int(row["transition_after"], 16),
           "calleeResult": int(row["callee_result"], 16),
+          "count": int(row["count"], 16) if row.get("count") else 0,
+          "pollSequence": [
+              int(value, 16)
+              for value in (row.get("poll_sequence") or "").split(",")
+              if value
+          ],
       })
   return vectors
 

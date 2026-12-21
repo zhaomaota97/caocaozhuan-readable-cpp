@@ -3325,14 +3325,16 @@ python tools\run_composite_constructors_differential.py `
 The suite passes all twenty-eight snapshots with output SHA-256
 `7f1a78b3b1033b1fae5a5611be409f0daf20372bf0eeef37eca296432538d269`.
 
-The startup notice-control suite executes `0x0040BB48`, `0x0040BB78` and
-`0x0040BBA8` while replacing only the fixed text renderers, title dispatch and
-the scene event at `0x004180C1`. Ten vectors compare the complete `0x16`-byte
-action and notice buffers, transition state, ordered copy/notice/dispatch/event
-trace, empty and escaped text, and each side of the `0x6E` transition mask. The
-native disassembly also confirms that `0x0040BBA8` pushes zero before the
-fastcall scene event and that `0x004180C1` consumes that stack argument with
-`ret 4`:
+The startup notice-control suite executes `0x0040BB48`, `0x0040BB78`,
+`0x0040BBA8` and `0x0044C601` while replacing only the fixed text renderers,
+title dispatch, scene event and message pump. Eighteen vectors compare the
+complete `0x16`-byte action and notice buffers, transition state, ordered
+copy/notice/dispatch/event/pump trace, empty and escaped text, and each side of
+the `0x6E` transition mask. The fixed-scene vectors also prove the one-pushed-
+zero event ABI, signed count snapshot, zero-count and negative-count exits,
+first-iteration and mid-loop termination, and completion through the exact
+count. Native disassembly confirms that `0x004180C1` consumes that stack
+argument with `ret 4`:
 
 ```powershell
 python tools\run_startup_notice_control_differential.py `
@@ -3342,8 +3344,8 @@ python tools\run_startup_notice_control_differential.py `
   --output verification\startup-notice-control.json
 ```
 
-The suite passes all ten snapshots with output SHA-256
-`1682cf1ebaf02dc4273ff74e0f87c5c968fc694f9853a577a921f29756f5bbfa`.
+The suite passes all eighteen snapshots with output SHA-256
+`acb7236adb522a9c4fe07b63221da6eed979de689344315438fce4a980f896ad`.
 
 The native message-dialog pair executes `0x00474BD7` and `0x00474C11` while
 replacing only `wvsprintfA` and `MessageBoxA`. Fourteen vectors compare the

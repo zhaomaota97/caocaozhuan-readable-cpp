@@ -6,6 +6,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -22,11 +23,14 @@ struct Vector {
   std::uint32_t transition_initial = 0;
   std::uint32_t transition_after = 0;
   std::uint32_t callee_result = 0;
+  std::uint32_t count = 0;
+  std::vector<std::uint32_t> poll_sequence;
 };
 
 struct Context {
   const Vector* vector = nullptr;
   std::string events;
+  std::size_t poll_index = 0;
 };
 
 inline Context& context() {
@@ -44,6 +48,21 @@ inline std::uint32_t parse_hex(const std::string& value) {
   return value.empty()
              ? 0U
              : static_cast<std::uint32_t>(std::stoul(value, nullptr, 16));
+}
+
+inline std::vector<std::uint32_t> parse_hex_sequence(
+    const std::string& value) {
+  std::vector<std::uint32_t> sequence;
+  std::size_t start = 0;
+  while (start < value.size()) {
+    const auto comma = value.find(',', start);
+    sequence.push_back(parse_hex(value.substr(
+        start, comma == std::string::npos ? std::string::npos
+                                          : comma - start)));
+    if (comma == std::string::npos) break;
+    start = comma + 1;
+  }
+  return sequence;
 }
 
 inline std::vector<Vector> load_vectors(const std::string& path) {
@@ -64,10 +83,14 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
       if (tab == std::string::npos) break;
       start = tab + 1;
     }
-    if (columns.size() != 6U) return {};
+    if (columns.size() != 7U && columns.size() != 8U) return {};
+    const auto sequence = columns.size() == 8U
+                              ? parse_hex_sequence(columns[7])
+                              : std::vector<std::uint32_t>{};
     vectors.push_back({columns[0], parse_hex(columns[1]), columns[2],
                        parse_hex(columns[3]), parse_hex(columns[4]),
-                       parse_hex(columns[5])});
+                       parse_hex(columns[5]), parse_hex(columns[6]),
+                       sequence});
   }
   return vectors;
 }
@@ -119,13 +142,28 @@ inline std::uint32_t __cdecl dispatch_title_action(
 }
 
 inline std::uint32_t __fastcall wait_transition_event(
-    void* receiver, void*) noexcept {
+    void* receiver, void*, std::uint32_t argument) noexcept {
   const auto object = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(receiver));
-  context().events += "event=004180c1:object=" + hex32(object) + ';';
-  caocao::native::attract_transition_state_4abf9c() =
-      context().vector->transition_after;
-  return context().vector->callee_result;
+  auto& current = context();
+  std::uint32_t status = current.vector->transition_after;
+  if (current.vector->operation == 0x0044C601U) {
+    status = current.poll_index < current.vector->poll_sequence.size()
+                 ? current.vector->poll_sequence[current.poll_index++]
+                 : 0U;
+    auto& state = caocao::native::fixed_scene_state_492f90();
+    std::memcpy(state.data() + 0x08, &status, sizeof(status));
+  } else {
+    caocao::native::attract_transition_state_4abf9c() = status;
+  }
+  current.events += "event=004180c1:object=" + hex32(object) +
+                    ":argument=" + hex32(argument) +
+                    ":status=" + hex32(status) + ';';
+  return current.vector->callee_result;
+}
+
+inline void __cdecl pump_message() noexcept {
+  context().events += "pump=0047eac4;";
 }
 
 inline void install_dependencies() {
@@ -135,6 +173,7 @@ inline void install_dependencies() {
       &show_notice_text,
       &dispatch_title_action,
       &wait_transition_event,
+      &pump_message,
   };
 }
 
@@ -144,8 +183,14 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   auto& action = caocao::native::action_text_buffer_4a1128();
   auto& notice = caocao::native::notice_text_buffer_4b0758();
+  auto& state = caocao::native::fixed_scene_state_492f90();
   action.fill(0);
   notice.fill(0);
+  state.fill(0);
+  std::memcpy(state.data() + 0x24, &vector.count, sizeof(vector.count));
+  std::memcpy(state.data() + 0x08, &vector.transition_initial,
+              sizeof(vector.transition_initial));
+  current.poll_index = 0;
   caocao::native::attract_transition_state_4abf9c() =
       vector.transition_initial;
   install_dependencies();
@@ -159,6 +204,12 @@ inline std::string run(const Vector& vector) {
       break;
     case 0x0040BBA8U:
       caocao::native::wait_for_startup_transition_40bba8();
+      break;
+    case 0x0044C601U:
+      caocao::native::poll_fixed_scene_count_44c601(
+          reinterpret_cast<void*>(
+              static_cast<std::uintptr_t>(0x00492F90U)),
+          nullptr);
       break;
     default:
       caocao::native::reset_startup_notice_control_dependencies();
