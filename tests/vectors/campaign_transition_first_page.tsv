@@ -1,0 +1,5 @@
+case	coordinate	object	restore_result
+origin	0000	11223344	00000000
+x-wrap	00f0	00000000	ffffffff
+y-wrap	ff00	7fffffff	80000000
+both-wrap	ffff	deadbeef	00000100

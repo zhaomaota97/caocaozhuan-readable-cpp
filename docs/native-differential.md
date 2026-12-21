@@ -5898,3 +5898,22 @@ python tools/run_campaign_transition_flow_differential.py `
 
 All seven snapshots match with output SHA-256
 `e8d13fe5b3c8914d4ffb6700499d3e194243ebdfc23ce1f4f6ead86b2bba0bb9`.
+
+The first transition page renderer `0x0043353C` executes at its shipped address
+with four native snapshots. The runner replaces the scratch-pair thiscall, text
+restore, tile mark/clear, interface selection, deadline/wait, action reset,
+status event, map refresh and fixed receiver edges. It compares all ten text
+restores, both selections, the six row advances, seven marks, seven clears,
+three status values and complete post-call coordinate/object state. Test rows
+cover X wrap, Y wrap, both-wrap and nonzero as well as zero object pointers:
+
+```powershell
+python tools/run_campaign_transition_first_page_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/campaign_transition_first_page_probe.exe `
+  --output verification/campaign-transition-first-page.json
+```
+
+All four snapshots match with output SHA-256
+`615c4aab012257019d0640c56b5ad0d23e886df9a4199fcf0c7ae9061d1f33ba`.
