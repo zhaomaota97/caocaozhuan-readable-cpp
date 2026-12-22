@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ACTIONS = ROOT / 'reference' / 'manifests' / 'exception-unwind-actions.tsv'
 TARGETS = ROOT / 'reference' / 'manifests' / 'exception-unwind-targets.tsv'
-TRANSLATIONS = ROOT / 'translations' / 'ledger.tsv'
+TRANSLATIONS = ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv'
 ADDRESSES = ROOT / 'reference' / 'manifests' / 'readable-function-addresses.tsv'
 SOURCE = 'src/native/exception_unwind_actions.cpp'
 REPRESENTATIVE = 0x00484EE0

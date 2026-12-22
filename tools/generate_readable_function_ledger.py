@@ -11,7 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ADDRESS_LEDGER = (
     ROOT / 'reference' / 'manifests' / 'readable-function-addresses.tsv')
-TRANSLATION_LEDGER = ROOT / 'translations' / 'ledger.tsv'
+TRANSLATION_LEDGER = (
+    ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv')
 PROSE_NAME_MANIFEST = (
     ROOT / 'reference' / 'manifests' / 'function-prose-names.tsv')
 OUTPUT = ROOT / 'docs' / 'function-ledger.md'

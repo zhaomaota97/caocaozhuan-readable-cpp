@@ -20,7 +20,7 @@ def load_functions():
 
 
 def load_states():
-    path = ROOT / 'translations/ledger.tsv'
+    path = ROOT / 'reference/manifests/translation-ledger.tsv'
     with path.open(newline='', encoding='utf-8') as stream:
         return {row['address'].upper(): row['state']
                 for row in csv.DictReader(stream, delimiter='\t')}

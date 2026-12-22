@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE_LEDGER = ROOT / 'reference' / 'manifests' / 'function-ledger.json'
-TRANSLATION_LEDGER = ROOT / 'translations' / 'ledger.tsv'
+TRANSLATION_LEDGER = ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv'
 VALID_STATES = {
     'untranslated',
     'cxx-draft',

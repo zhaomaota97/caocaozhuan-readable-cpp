@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'docs' / 'function-ledger.md'
 ADDRESS_LEDGER = (
     ROOT / 'reference' / 'manifests' / 'readable-function-addresses.tsv')
-TRANSLATION_LEDGER = ROOT / 'translations' / 'ledger.tsv'
+TRANSLATION_LEDGER = ROOT / 'translations' / 'implementations.tsv'
+TRANSLATION_EVIDENCE_LEDGER = (
+    ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv')
 FUNCTION_MANIFEST = ROOT / 'reference' / 'manifests' / 'function-ledger.json'
 PROSE_NAME_MANIFEST = (
     ROOT / 'reference' / 'manifests' / 'function-prose-names.tsv')
@@ -100,7 +102,8 @@ def function_addresses() -> set[str]:
 
 
 def verified_functions() -> set[str]:
-    with TRANSLATION_LEDGER.open(encoding='utf-8', newline='') as stream:
+    with TRANSLATION_EVIDENCE_LEDGER.open(
+            encoding='utf-8', newline='') as stream:
         rows = csv.DictReader(stream, delimiter='\t')
         verified = {
             normalise_address(row['address'])
@@ -112,6 +115,70 @@ def verified_functions() -> set[str]:
 
 def implementation_names(source: str) -> set[str]:
     return set(IDENTIFIER.findall(source))
+
+
+def public_translation_ledger_failures(identifiers: set[str]) -> list[str]:
+    failures: list[str] = []
+    relative = TRANSLATION_LEDGER.relative_to(ROOT).as_posix()
+    expected_fields = ['implementation', 'state', 'source', 'behaviour']
+    names = ledger_behaviour_names()
+    addresses_by_name: dict[str, list[str]] = {}
+    for address, name in names.items():
+        addresses_by_name.setdefault(name, []).append(address)
+
+    evidence: dict[str, dict[str, str]] = {}
+    with TRANSLATION_EVIDENCE_LEDGER.open(
+            encoding='utf-8', newline='') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            evidence[normalise_address(row['address'])] = row
+
+    seen_names: set[str] = set()
+    with TRANSLATION_LEDGER.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != expected_fields:
+            return [
+                f'{relative}: expected implementation/state/source/behaviour '
+                'columns without a public native-address identity'
+            ]
+        for line_number, row in enumerate(rows, 2):
+            name = row['implementation']
+            if not name or re.search(r'(?i)(?:^|_)0x[0-9a-f]', name):
+                failures.append(
+                    f'{relative}:{line_number}: native address presented as '
+                    'the implementation name')
+                continue
+            symbol = name.rsplit('::', 1)[-1]
+            if symbol not in identifiers:
+                failures.append(
+                    f'{relative}:{line_number}: missing readable C++ '
+                    f'implementation {name}')
+            if name in seen_names:
+                failures.append(
+                    f'{relative}:{line_number}: duplicate implementation '
+                    f'{name}')
+            seen_names.add(name)
+            addresses = addresses_by_name.get(name, [])
+            if len(addresses) != 1:
+                failures.append(
+                    f'{relative}:{line_number}: {name} must map to exactly '
+                    'one verified native entry')
+                continue
+            expected = evidence.get(addresses[0])
+            if expected is None:
+                failures.append(
+                    f'{relative}:{line_number}: {name} has no native evidence')
+                continue
+            expected_row = dict(expected)
+            expected_row['behaviour'] = ' '.join(
+                expected_row['behaviour'].split())
+            for field in ('state', 'source', 'behaviour'):
+                if row[field] != expected_row[field]:
+                    failures.append(
+                        f'{relative}:{line_number}: stale {field} for {name}')
+    for name in sorted(set(names.values()) - seen_names):
+        failures.append(
+            f'{relative}: missing readable implementation {name}')
+    return failures
 
 
 def prose_name_manifest_failures(
@@ -330,6 +397,7 @@ def main() -> int:
     identifiers = implementation_names(source)
     failures = readable_address_manifest_failures(
         names, verified, identifiers)
+    failures.extend(public_translation_ledger_failures(identifiers))
     manifest_names, manifest_failures = prose_name_manifest_failures(
         source, addresses, verified)
     failures.extend(manifest_failures)

@@ -12,9 +12,10 @@
 ## Readable naming
 
 - Public C++ functions, types, fields and parameters describe game behaviour.
-- Addresses identify recovered functions only in `translations/ledger.tsv`,
-  private manifests under `reference/manifests`, native trace harnesses and
-  verification evidence.
+- Addresses identify recovered functions only in the private evidence ledger
+  `reference/manifests/translation-ledger.tsv`, native trace harnesses and
+  verification evidence. The public `translations/implementations.tsv` is generated from
+  readable implementation names and has no address column.
 - The public function ledger contains only the readable C++ behaviour name,
   observed behaviour and verification state. It has no native-address column;
   exact address provenance remains in the private evidence manifests.

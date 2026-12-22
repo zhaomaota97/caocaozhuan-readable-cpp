@@ -11,7 +11,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 ASM = ROOT / 'reference' / 'recovered' / 'Ekd5' / 'text.asm'
 FUNCTIONS = ROOT / 'reference' / 'ghidra' / 'Ekd5' / 'functions.tsv'
-TRANSLATIONS = ROOT / 'translations' / 'ledger.tsv'
+TRANSLATIONS = ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv'
 MANIFEST = ROOT / 'reference' / 'manifests' / 'exception-unwind-actions.tsv'
 TARGET_MANIFEST = ROOT / 'reference' / 'manifests' / 'exception-unwind-targets.tsv'
 OBJECT_TABLE = ROOT / 'src' / 'native' / 'exception_unwind_object_actions.inc'

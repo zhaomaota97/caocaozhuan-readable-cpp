@@ -44,8 +44,11 @@ boundary. The current source tree has no address-based C++ identifier debt.
   tests.
 
 The byte-exact recovered assembly and full function inventory are now stored
-under `reference/`. `translations/ledger.tsv` is the authoritative inventory of
-functions that have readable C++ implementations.
+under `reference/`. The public `translations/implementations.tsv` is generated from
+readable implementation names and contains no native-address identity column.
+Exact verified-entry addresses remain in the private evidence ledger at
+`reference/manifests/translation-ledger.tsv`; that separation keeps verification
+provenance without presenting binary addresses as function names.
 
 `reference/ghidra/Ekd5` also preserves all 2743 complete Ghidra decompilation
 records and the recovered internal call graph. These files are checksummed and
