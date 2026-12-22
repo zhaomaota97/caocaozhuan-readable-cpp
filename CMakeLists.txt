@@ -84,6 +84,7 @@ add_library(caocao_core
   src/native/action_candidate_state.cpp
   src/native/action_candidate_update.cpp
   src/native/dialog_configuration_value.cpp
+  src/native/action_unit_identity_update.cpp
   src/native/sequence_text_panel_dispatch.cpp
   src/native/unit_frame_command_dispatch.cpp
   src/native/startup_action_text.cpp
@@ -2517,6 +2518,21 @@ if(BUILD_TESTING)
     tests/support/dialog_configuration_value_probe.cpp)
   target_link_libraries(dialog_configuration_value_probe PRIVATE caocao_core)
   target_include_directories(dialog_configuration_value_probe
+    PRIVATE tests/support)
+
+  add_executable(action_unit_identity_update_test
+    tests/action_unit_identity_update_test.cpp)
+  target_link_libraries(action_unit_identity_update_test PRIVATE caocao_core)
+  target_include_directories(action_unit_identity_update_test
+    PRIVATE tests/support)
+  add_test(NAME action_unit_identity_update
+    COMMAND action_unit_identity_update_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_unit_identity_update.tsv)
+
+  add_executable(action_unit_identity_update_probe
+    tests/support/action_unit_identity_update_probe.cpp)
+  target_link_libraries(action_unit_identity_update_probe PRIVATE caocao_core)
+  target_include_directories(action_unit_identity_update_probe
     PRIVATE tests/support)
 
   add_executable(sequence_text_panel_dispatch_test

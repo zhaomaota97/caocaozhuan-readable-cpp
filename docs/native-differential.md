@@ -8745,6 +8745,25 @@ python tools\run_dialog_configuration_value_differential.py `
 All twelve snapshots match with output SHA-256
 `2882e881b4faa0e699d4953c1fa1f64a39f958eaf39fb7101ef454b3b0d8453d`.
 
+The action-to-unit identity update `0x00413C56` is differential-verified with
+nine native snapshots. Native execution keeps the shipped selector reads,
+mode gate, action lookup and conditional unit-field store, replacing only those
+external boundaries. Coverage includes the mode gate, both low-word sentinels,
+a missing lookup, zero and nonzero selector values, high action bits, a
+nonzero low word with high bits that must not affect the stored Boolean, and
+the last unit index `0x72`.
+
+```powershell
+python tools\run_action_unit_identity_update_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_unit_identity_update_probe.exe `
+  --output verification\action_unit_identity_update.json
+```
+
+All nine snapshots match with output SHA-256
+`caefd8578545ab44f13e975c7cca86343f588453e54c853216c83f122db2bb8e`.
+
 The sequence text panel commands `0x004175FC` and `0x00417701` are
 differential-verified with ten native snapshots. The worker keeps both shipped
 orchestration functions and replaces only the verified selector, text-copy,
