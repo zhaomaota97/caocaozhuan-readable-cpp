@@ -1,5 +1,6 @@
 #include <caocao/native/list_control_procedures.hpp>
 
+#include <caocao/native/action_dialog_list_window.hpp>
 #include <caocao/native/action_dialog_window_routing.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -132,6 +133,15 @@ std::uint32_t __fastcall default_route(
       reinterpret_cast<void*>(lparam));
 }
 
+std::uint32_t __fastcall default_action_dialog_list_window(
+    void* object, void* unused_edx, void* window, std::uint32_t message,
+    std::uintptr_t wparam, std::uintptr_t lparam) noexcept {
+  return handle_action_dialog_list_message(
+      object, unused_edx, window, message,
+      static_cast<std::uint32_t>(wparam),
+      static_cast<std::uint32_t>(lparam));
+}
+
 ListControlProcedureDependencies current_dependencies = {
     &default_table_byte,
     &default_table_value,
@@ -142,7 +152,7 @@ ListControlProcedureDependencies current_dependencies = {
     &default_store_reset_list_control_procedure_dependencies_slot_1,
     &default_dispatch<0x0046AA02U>,
     &default_route,
-    &default_dispatch<0x0046C065U>,
+    &default_action_dialog_list_window,
     &default_dispatch<0x004680E7U>,
 };
 
@@ -220,7 +230,7 @@ void reset_list_control_procedure_dependencies() noexcept {
       &default_store_reset_list_control_procedure_dependencies_slot_1,
       &default_dispatch<0x0046AA02U>,
       &default_route,
-      &default_dispatch<0x0046C065U>,
+      &default_action_dialog_list_window,
       &default_dispatch<0x004680E7U>,
   };
 }

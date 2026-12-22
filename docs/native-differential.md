@@ -9010,3 +9010,23 @@ python tools/run_action_dialog_record_fill_differential.py `
 
 All ten snapshots match with output SHA-256
 `d163600df46516e29fdea7cbc4649a512a514d626d935277b8da8226821946ea`.
+
+The action-dialog list window procedure `0x0046C065` is differential-verified
+with twenty native snapshots. The suite replaces the primary and list dispatch
+dependencies, selection navigation and notification, painting and sizing,
+capture tracking, hit testing and both virtual selection slots while leaving the
+native message gates and return values intact. Coverage includes initialization,
+destroy, default and primary-handled messages, color, paint, sizing, all command
+branches, mouse-down and mouse-move, and left/right release with matching and
+non-matching capture.
+
+```powershell
+python tools\run_action_dialog_list_window_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_dialog_list_window_probe.exe `
+  --output verification\action-dialog-list-window.json
+```
+
+All twenty snapshots match with output SHA-256
+`739b02e2e61ffe0186a70ee692b872ad46bfeb83cbd7973f1e4a69902e5b2268`.
