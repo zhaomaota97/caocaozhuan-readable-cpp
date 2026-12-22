@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred thirty-one of 2,968 behaviour-bearing native functions
+Two thousand two hundred thirty-two of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 737 untranslated functions; no function is marked draft or
+inventory is 736 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -148,6 +148,11 @@ native snapshots. It preserves the four receiver fields, decimal multiplier and
 digit-count loop, fixed initialization command `0x140`, null text argument and
 the tail call's effective return value despite Ghidra labeling the function
 `void`. Quantity application now calls the readable implementation by default.
+
+The quantity-dialog runtime `0x0046DC1C` is differential-verified with ten native
+snapshots. It preserves class lookup, child creation, optional fragment render,
+modal result capture, conditional message pumping and unconditional child
+destruction in the original order.
 
 The selection visuals `0x0046BDAC` and `0x0046BE3B` are differential-verified
 with nine native snapshots. They preserve the exact old/new control redraw order,

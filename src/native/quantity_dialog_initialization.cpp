@@ -1,5 +1,11 @@
 #include <caocao/native/quantity_dialog_initialization.hpp>
 
+#include <caocao/native/dialog_entry.hpp>
+#include <caocao/native/dialog_fragment_render.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/list_control_runtime.hpp>
+#include <caocao/native/scalar_fields.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -10,16 +16,53 @@ namespace {
 std::int32_t __fastcall default_initialize(
     void* receiver, void*, std::uint32_t command, void* window,
     const std::uint16_t* text, std::uint32_t flag) noexcept {
-  using Entry = std::int32_t(__fastcall*)(
-      void*, void*, std::uint32_t, void*, const std::uint16_t*,
-      std::uint32_t);
-  return reinterpret_cast<Entry>(
-      static_cast<std::uintptr_t>(0x0046DC1CU))(
-      receiver, nullptr, command, window, text, flag);
+  return initialize_quantity_dialog_46dc1c(
+      receiver, nullptr, command, window,
+      reinterpret_cast<const std::uint8_t*>(text), flag);
+}
+
+std::uint32_t __cdecl default_class_half(const void* state) noexcept {
+  return unsigned_byte_half_40d28f(state);
+}
+
+std::uint32_t __cdecl default_field(const void* entry) noexcept {
+  return field_u32_41a170(entry);
+}
+
+void* __fastcall default_create(
+    void* receiver, void*, void* parent, void* field_24) noexcept {
+  return reinterpret_cast<void*>(open_dialog_46d3d2(
+      receiver, nullptr, parent, field_24));
+}
+
+void __cdecl default_render_text(const std::uint8_t* text) noexcept {
+  render_dialog_fragment_46d43a(nullptr, nullptr, text);
+}
+
+std::int32_t __fastcall default_open(
+    void* object, void*, std::uint32_t resource, void* parent) noexcept {
+  return static_cast<std::int32_t>(open_dynamic_dialog_46d098(
+      object, nullptr, resource, parent));
+}
+
+void __fastcall default_pump(void* object) noexcept {
+  using Entry = void(__fastcall*)(void*);
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046D4D7U))(object);
+}
+
+void __fastcall default_destroy(void* object) noexcept {
+  destroy_list_control_window_46d3f9(object);
 }
 
 constexpr QuantityDialogInitializationDependencies kDefaultDependencies = {
     &default_initialize,
+    &default_class_half,
+    &default_field,
+    &default_create,
+    &default_render_text,
+    &default_open,
+    &default_pump,
+    &default_destroy,
 };
 
 QuantityDialogInitializationDependencies dependencies = kDefaultDependencies;
@@ -59,6 +102,32 @@ quantity_dialog_initialization_dependencies() noexcept {
 
 void reset_quantity_dialog_initialization_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+std::int32_t __fastcall initialize_quantity_dialog_46dc1c(
+    void* object, void* unused_edx, std::uint32_t resource, void* parent,
+    const std::uint8_t* text, std::uint32_t flag) noexcept {
+  auto& hooks = dependencies;
+  auto* const child = static_cast<std::uint8_t*>(object) + 0x0CU;
+  store_u32(object, 0x3CU, flag);
+  const auto class_value = hooks.class_half_40d28f(
+      reinterpret_cast<const void*>(static_cast<std::uintptr_t>(0x004B0770U)));
+  const auto table_offset = (class_value & 0xFFU) * 0x28U;
+  const auto field = hooks.field_41a170(
+      reinterpret_cast<const void*>(static_cast<std::uintptr_t>(
+          0x004AEB68U + table_offset)));
+  auto* const child_window = hooks.create_46d3d2(
+      child, nullptr, parent,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(field)));
+  if (text != nullptr) hooks.render_text_46d43a(text);
+  const auto result = hooks.open_46d098(
+      object, unused_edx, resource, child_window);
+  if (load_u32(object, 0x38U) != 0U) {
+    hooks.pump_46d4d7(child);
+    store_u32(object, 0x38U, 0U);
+  }
+  hooks.destroy_46d3f9(child);
+  return result;
 }
 
 std::int32_t __fastcall initialize_quantity_dialog_46dd57(

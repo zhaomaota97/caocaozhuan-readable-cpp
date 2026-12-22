@@ -7719,3 +7719,23 @@ python tools/run_quantity_dialog_initialization_differential.py `
 
 All ten snapshots match with output SHA-256
 `cf0974582e48b650e6897f3608b9a0586a50cdb6cdc75b75776a4615cafcde44`.
+
+The quantity-dialog runtime `0x0046DC1C` is differential-verified with ten
+native snapshots. The suite replaces the class-half accessor, table-field
+accessor, child-dialog creation, fragment render, modal entry, message pump and
+child destruction, then compares every call, normalized receiver, complete
+`0x50`-byte receiver state and the preserved modal result. It covers null and
+non-null text, zero and nonzero cleanup flags, high class bytes, full-width
+resource values and signed results including `0x80000000` and `0xFFFFFFFF`.
+
+```powershell
+python tools/run_quantity_dialog_runtime_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\quantity_dialog_runtime_probe.exe `
+  --vectors tests\vectors\quantity_dialog_runtime.tsv `
+  --output verification\quantity-dialog-runtime.json
+```
+
+All ten snapshots match with output SHA-256
+`dbff6d7fb34aa73c3ffdff9f5cb40209741275c0b1d4208a29ebab0f17ac431d`.

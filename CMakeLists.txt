@@ -3215,6 +3215,19 @@ if(BUILD_TESTING)
   add_test(NAME quantity_dialog_initialization
     COMMAND quantity_dialog_initialization_test)
 
+  add_executable(quantity_dialog_runtime_probe
+    tests/quantity_dialog_runtime_probe.cpp)
+  target_link_libraries(quantity_dialog_runtime_probe PRIVATE caocao_core)
+  target_include_directories(quantity_dialog_runtime_probe PRIVATE tests/support)
+
+  add_executable(quantity_dialog_runtime_test
+    tests/quantity_dialog_runtime_test.cpp)
+  target_link_libraries(quantity_dialog_runtime_test PRIVATE caocao_core)
+  target_include_directories(quantity_dialog_runtime_test PRIVATE tests/support)
+  target_compile_definitions(quantity_dialog_runtime_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME quantity_dialog_runtime COMMAND quantity_dialog_runtime_test)
+
   add_executable(list_control_procedures_probe
     tests/support/list_control_procedures_probe.cpp)
   target_link_libraries(list_control_procedures_probe PRIVATE caocao_core)
