@@ -2,6 +2,8 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x004175FC` | Parse side selector `0x26`, string selector `5` and action selector `0x4C`; reject low-word `0x8000` sides/actions and dword `0x80000000` strings; copy through `0x004179A5`, then reveal fixed `0x004B3C80` through `0x00449480` with the low-word side and low-byte action | `reveal_selected_sequence_text` | `differential-verified` |
+| `0x00417701` | Parse side selector `0x26`, string selector `5` and second mode selector `0x26`; reject low-word `0x8000` sides/modes and dword `0x80000000` strings; copy through `0x004179A5`, then draw fixed `0x004B3C80` through `0x004431AF` with both low words | `draw_selected_sequence_text` | `differential-verified` |
 | `0x00415D92` | Read selector `0x04`; return `5` for the dword sentinel `0x80000000`; otherwise load five selector-`0x38` words into preferred table `0x004B09F0`, five selector-`0x39` words into excluded table `0x004B0A04`, run `0x0041856A` and return `1` | `load_sequence_candidate_tables` | `differential-verified` |
 | `0x00416FD8` | Read command selector `0x4A`; return `5` for low word `0x8000`, otherwise preserve the high nibble of fixed byte `0x004B0781`, merge the command word, clear bit `0x10` in the preserved value when the low command byte is `0xFF`, store through `0x00418D40` and return `1` | `update_scene_control_flags` | `differential-verified` |
 | `0x0044268C` | Pack the two coordinate bytes, call target availability with the unchanged receiver and packed pair, then write X to receiver `+9`, Y to `+10` and `0xFF` to `+8` when availability is nonzero or both bytes are inside globals `0x004B422C/0x004B422D` | `place_unit_coordinate_if_available` | `differential-verified` |

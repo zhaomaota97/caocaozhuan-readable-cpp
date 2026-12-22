@@ -8667,6 +8667,25 @@ python tools\run_sequence_candidate_tables_differential.py `
 All four snapshots match with output SHA-256
 `d5defecbfb9ae20f65d1c2cef28832fdbb405412a034d8a6a68d13130cdf91ef`.
 
+The sequence text panel commands `0x004175FC` and `0x00417701` are
+differential-verified with ten native snapshots. The worker keeps both shipped
+orchestration functions and replaces only the verified selector, text-copy,
+reveal-panel and draw-panel boundaries. Coverage includes both normal entries,
+each of the three distinct sentinel checks, full-high-byte selector values,
+low-byte action truncation, low-word mode truncation, control-byte copying,
+the `0x0A 0x26` terminator and high-byte text.
+
+```powershell
+python tools\run_sequence_text_panel_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\sequence_text_panel_dispatch_probe.exe `
+  --output verification\sequence_text_panel_dispatch.json
+```
+
+All ten snapshots match with output SHA-256
+`0fca3cd7db1e45d529d566f1d7f485ad53ed5316983a2fdb5cf0248ec64e3bf5`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

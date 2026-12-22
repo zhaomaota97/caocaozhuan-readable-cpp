@@ -1816,8 +1816,10 @@ address	state	source	behaviour
 0x00413BD1	differential-verified	src/native/action_command_handlers.cpp	Parse a string pointer, reject sentinel 0x80000000 and copy through 0x004179A5 into the fixed 0x00496CA0 text buffer
 0x00413C0E	differential-verified	src/native/action_command_handlers.cpp	Parse a string pointer, reject sentinel 0x80000000 and apply it to fixed state 0x004B3D08 through 0x0044BD27 only in mode three
 0x004175E8	differential-verified	src/native/action_command_handlers.cpp	Finalize the fixed 0x004B3C80 command state through 0x004498E0 and return one
+0x004175FC	differential-verified	src/native/sequence_text_panel_dispatch.cpp	Parse side selector 0x26, string selector 5 and action selector 0x4C; reject low-word 0x8000 sides and actions plus the dword string sentinel, copy the selected text through 0x004179A5 and reveal fixed receiver 0x004B3C80 through 0x00449480 with the low-word side and low-byte action
 0x004176A8	differential-verified	src/native/action_command_handlers.cpp	Restore the fixed 0x004B3C80 command state through 0x00448FF5 and return one
 0x004176BC	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x26, reject its 0x8000 sentinel and release the low-word fixed 0x004B3C80 entry through 0x004490DA
+0x00417701	differential-verified	src/native/sequence_text_panel_dispatch.cpp	Parse side selector 0x26, string selector 5 and second selector 0x26; reject low-word 0x8000 sides or modes plus the dword string sentinel, copy the selected text through 0x004179A5 and draw fixed receiver 0x004B3C80 through 0x004431AF with the two low words
 0x00415771	differential-verified	src/native/action_command_handlers.cpp	Call 0x0040B922 and, only in mode three, clean inactive units through the fixed 0x004B3D08 receiver and 0x0044CC03
 0x00416C97	differential-verified	src/native/action_command_handlers.cpp	Clear the fixed 0x004B3D08 command state through 0x0044BAC2 and return one
 0x00413EBD	differential-verified	src/native/action_command_handlers.cpp	Call 0x0040B913 and render status through 0x00428B11 in mode two or fade the palette through 0x0041E405 otherwise

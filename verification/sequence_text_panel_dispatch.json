@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "sequence-text-panel-dispatch",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "e9c457533316ae12f6811cf0c208f2c27b752e3e0a917c99633811c789f29e51",
+  "vectorCount": 10,
+  "snapshotCount": 10,
+  "outputSha256": "0fca3cd7db1e45d529d566f1d7f485ad53ed5316983a2fdb5cf0248ec64e3bf5",
+  "functions": [
+    "0x004175FC",
+    "0x00417701"
+  ]
+}
