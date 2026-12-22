@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_sound_dispatch.hpp>
+#include <caocao/native/action_unit_card_draw.hpp>
 #include <caocao/native/action_value_display.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -89,7 +90,7 @@ const ActionPanelSecondaryDependencies kDefaultDependencies = {
     &default_set_bits,
     &default_record_state,
     &random_less_than_47fb32,
-    nullptr,
+    &draw_action_unit_card_450984,
     &default_attack_value,
     &action_record_apply_score_cap_500_43f6cd,
     &default_movement_value,

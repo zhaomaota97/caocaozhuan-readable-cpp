@@ -257,9 +257,9 @@ inline void __cdecl render(
 }
 
 inline void __cdecl draw(
-    std::uint32_t first, std::uint32_t second, std::uint32_t third,
-    std::uint32_t fourth, std::uint32_t fifth, std::uint32_t sixth,
-    std::uint32_t seventh, std::uint32_t eighth) noexcept {
+    std::uint32_t first, std::uint32_t second, std::int32_t third,
+    std::int32_t fourth, std::uint32_t fifth, std::uint32_t sixth,
+    std::uint32_t seventh, std::int32_t eighth) noexcept {
   event("draw:" + hex8(first) + ":" + hex8(second) + ":" +
         hex8(third) + ":" + hex8(fourth) + ":" + hex8(fifth) + ":" +
         hex8(sixth) + ":" + hex8(seventh) + ":" + hex8(eighth));

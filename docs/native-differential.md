@@ -6868,3 +6868,23 @@ python tools/run_action_value_record_draw_differential.py `
 
 All sixteen snapshots match with output SHA-256
 `74596c7a703492300ad958351d2b7c07c27e04f266f90ebb3bc15c7a16d02771`.
+
+The compact action-unit card renderer `0x00450984` is differential-verified with
+sixteen native snapshots. The suite executes the shipped cdecl entry and
+replaces the unit predicate/class/coordinate, camera, text, timing, map, lookup,
+capture, bitmap and gauge boundaries plus the delegated `0x00450036` branch. It
+compares the complete ordered stream for the zero no-op, byte-`+5` special
+route, normal card, state shadows `0/1/2/3`, both selected-region heights,
+negative camera pixels, positive and negative animations, secondary/extras-only
+inputs, both final delays, 32-bit extremes and a single-axis animation.
+
+```powershell
+python tools/run_action_unit_card_draw_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_unit_card_draw_probe.exe `
+  --output verification/action-unit-card-draw.json
+```
+
+All sixteen snapshots match with output SHA-256
+`55fe01017c297ac758095b99e0251bca370c430fe85ecd217fd033f377c47819`.

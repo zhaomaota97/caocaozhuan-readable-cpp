@@ -47,10 +47,10 @@ using ActionValueActionEntry = void(__cdecl*)(std::uint32_t action) noexcept;
 using ActionValueRenderEntry = void(__cdecl*)(
     std::uint32_t value, std::uint32_t mode) noexcept;
 using ActionValueDrawEntry = void(__cdecl*)(
-    std::uint32_t first, std::uint32_t second,
-    std::uint32_t third, std::uint32_t fourth,
-    std::uint32_t fifth, std::uint32_t sixth,
-    std::uint32_t seventh, std::uint32_t eighth) noexcept;
+    std::uint32_t unit, std::uint32_t mode,
+    std::int32_t attack, std::int32_t movement,
+    std::uint32_t secondary, std::uint32_t first,
+    std::uint32_t second, std::int32_t delayed) noexcept;
 
 struct ActionValueDisplayDependencies {
   ActionValueSaturatingSumEntry saturating_sum_47fa89;

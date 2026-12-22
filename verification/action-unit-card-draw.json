@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-unit-card-draw",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4b4dc5f6aa4fdc28c17f02b29b28ebe883a63f93f857c6ee76c96bcf474e8f76",
+  "vectorCount": 16,
+  "outputSha256": "55fe01017c297ac758095b99e0251bca370c430fe85ecd217fd033f377c47819",
+  "functions": [
+    "0x00450984"
+  ]
+}

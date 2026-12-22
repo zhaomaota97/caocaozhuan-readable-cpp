@@ -132,9 +132,9 @@ inline std::uint8_t __cdecl random(std::uint32_t threshold) noexcept {
 }
 
 inline void __cdecl draw(
-    std::uint32_t unit, std::uint32_t mode, std::uint32_t attack,
-    std::uint32_t movement, std::uint32_t fifth, std::uint32_t sixth,
-    std::uint32_t score, std::uint32_t special_zero) noexcept {
+    std::uint32_t unit, std::uint32_t mode, std::int32_t attack,
+    std::int32_t movement, std::uint32_t fifth, std::uint32_t sixth,
+    std::uint32_t score, std::int32_t special_zero) noexcept {
   event("draw:" + hex8(unit) + ":" + hex8(mode) + ":" + hex32(attack) +
         ":" + hex32(movement) + ":" + hex32(fifth) + ":" + hex32(sixth) +
         ":" + hex32(score) + ":" + hex8(special_zero));

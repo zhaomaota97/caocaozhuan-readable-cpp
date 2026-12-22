@@ -1,6 +1,7 @@
 #include <caocao/native/action_value_display.hpp>
 
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/action_unit_card_draw.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -137,7 +138,7 @@ constexpr ActionValueDisplayDependencies kDefaultDependencies = {
     &fast_active,
     &toggle_action_selection_479a01,
     &unavailable_render,
-    &unavailable_draw,
+    &draw_action_unit_card_450984,
 };
 
 ActionValueDisplayDependencies dependencies = kDefaultDependencies;
