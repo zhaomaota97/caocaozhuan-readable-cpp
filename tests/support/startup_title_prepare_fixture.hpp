@@ -93,7 +93,7 @@ inline void __fastcall set_configuration_byte(
   log_call("set-configuration-byte", {pointer_value(receiver), value});
 }
 
-inline void __fastcall set_status_byte_42c410(
+inline void __fastcall set_status_byte(
     void* receiver, void*, std::uint32_t value) noexcept {
   log_call("set-status-byte", {pointer_value(receiver), value});
 }
@@ -103,7 +103,7 @@ inline void __fastcall close_fixed_menu(
   log_call("close-fixed-menu", {pointer_value(receiver)});
 }
 
-inline void __fastcall stop_sound_474652(void* receiver, void*) noexcept {
+inline void __fastcall stop_sound(void* receiver, void*) noexcept {
   log_call("stop-sound", {pointer_value(receiver)});
 }
 
@@ -130,7 +130,7 @@ inline void __cdecl resume_audio() noexcept {
   log_call("resume-audio", {});
 }
 
-inline void __cdecl pump_mouse_42c600() noexcept {
+inline void __cdecl pump_mouse() noexcept {
   log_call("pump-mouse", {});
 }
 
@@ -144,7 +144,7 @@ inline void __fastcall load_logo(
   log_call("load-logo", {pointer_value(name)});
 }
 
-inline std::uint32_t __fastcall query_holder_47fa40(
+inline std::uint32_t __fastcall query_holder(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
   auto& current = context();
@@ -164,7 +164,7 @@ inline void __fastcall finalize_context(void*, void*) noexcept {
   log_call("finalize-context", {});
 }
 
-inline void __cdecl select_surface_47cae3(std::uint32_t value) noexcept {
+inline void __cdecl select_surface(std::uint32_t value) noexcept {
   log_call("select-surface", {value});
 }
 
@@ -182,7 +182,7 @@ inline std::uint32_t __cdecl read_logo_loop() noexcept {
   return context().loop_reads_remaining == 0U ? 0U : 1U;
 }
 
-inline void __cdecl wait_tick_41e5f6() noexcept {
+inline void __cdecl wait_tick() noexcept {
   auto& current = context();
   if (current.loop_reads_remaining > 0U) {
     --current.loop_reads_remaining;
@@ -194,12 +194,12 @@ inline void __cdecl flush_input() noexcept {
   log_call("flush-input", {});
 }
 
-inline void __fastcall set_deadline_403340(
+inline void __fastcall set_deadline(
     void* receiver, void*, std::uint32_t value) noexcept {
   log_call("set-deadline", {pointer_value(receiver), value});
 }
 
-inline void __cdecl wait_for_deadline_42c4e0() noexcept {
+inline void __cdecl wait_for_deadline() noexcept {
   log_call("wait-for-deadline", {});
 }
 
@@ -217,28 +217,28 @@ inline void install_dependencies() {
   caocao::native::title_prepare_dependencies() = {
       &construct_context,
       &set_configuration_byte,
-      &set_status_byte_42c410,
+      &set_status_byte,
       &close_fixed_menu,
-      &stop_sound_474652,
+      &stop_sound,
       &configure_sound,
       &prepare_scene,
       &finish_scene,
       &renderer_reset,
       &resume_audio,
-      &pump_mouse_42c600,
+      &pump_mouse,
       &configure_sequence,
       &load_logo,
-      &query_holder_47fa40,
+      &query_holder,
       &bind_context,
       &finalize_context,
-      &select_surface_47cae3,
+      &select_surface,
       &present_frame,
       &draw_bitmap_47e09b,
       &read_logo_loop,
-      &wait_tick_41e5f6,
+      &wait_tick,
       &flush_input,
-      &set_deadline_403340,
-      &wait_for_deadline_42c4e0,
+      &set_deadline,
+      &wait_for_deadline,
       &run_title_scene,
       &destruct_context,
   };

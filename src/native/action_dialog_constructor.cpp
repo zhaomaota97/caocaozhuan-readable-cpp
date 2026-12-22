@@ -45,7 +45,7 @@ void* __fastcall initialize_472f50(void* subobject, void*) noexcept {
 }
 
 void* __fastcall initialize_40e290(void* subobject, void*) noexcept {
-  return initialize_text_object_40e290(subobject);
+  return initialize_text_object(subobject);
 }
 
 void __fastcall store_472fd0(

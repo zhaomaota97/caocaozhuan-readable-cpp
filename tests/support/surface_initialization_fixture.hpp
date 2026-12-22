@@ -266,9 +266,9 @@ inline std::string run(const Vector& vector_value) {
   }
 
   const auto state = surface_initialization_snapshot();
-  std::string draw_base = hex8(state.draw_base_4ba21c);
+  std::string draw_base = hex8(state.draw_base);
   for (std::size_t index = 0; index < active_buffers.size(); ++index) {
-    if (state.draw_base_4ba21c == raw(active_buffers[index])) {
+    if (state.draw_base == raw(active_buffers[index])) {
       draw_base = "b" + std::to_string(index);
       break;
     }
@@ -276,38 +276,38 @@ inline std::string run(const Vector& vector_value) {
 
   std::ostringstream output;
   output << "name=" << active.name << " index="
-         << hex8(state.selected_index_4bd044) << " count="
-         << hex8(state.surface_count_4bc028) << " draw=" << draw_base
+         << hex8(state.selected_index) << " count="
+         << hex8(state.surface_count) << " draw=" << draw_base
          << " state=" << hex8(state.state_4ba3b8) << ','
          << hex8(state.state_4ba210);
-  write_words(output, "widths", state.widths_4b9220);
-  write_words(output, "heights", state.heights_4b9ae0);
-  write_words(output, "modes", state.modes_4b88b8);
-  write_words(output, "masks", state.masks_4b8278);
+  write_words(output, "widths", state.widths);
+  write_words(output, "heights", state.heights);
+  write_words(output, "modes", state.modes);
+  write_words(output, "masks", state.masks);
   write_words(output, "primary", state.primary_states);
   write_words(output, "secondary", state.secondary_states);
-  write_words(output, "primary_colors", state.primary_colors_4b9c70);
-  write_words(output, "primary_tails", state.primary_tails_4b93b8);
-  write_words(output, "secondary_colors", state.secondary_colors_4b80e8);
-  write_words(output, "secondary_tails", state.secondary_tails_4b8408);
-  write_words(output, "dirty_x", state.dirty_x_4b7dc8);
-  write_words(output, "dirty_y", state.dirty_y_4b7f58);
-  write_words(output, "dirty_w", state.dirty_width_4b7a90);
-  write_words(output, "dirty_h", state.dirty_height_4b7c20);
+  write_words(output, "primary_colors", state.primary_colors);
+  write_words(output, "primary_tails", state.primary_tails);
+  write_words(output, "secondary_colors", state.secondary_colors);
+  write_words(output, "secondary_tails", state.secondary_tails);
+  write_words(output, "dirty_x", state.dirty_x);
+  write_words(output, "dirty_y", state.dirty_y);
+  write_words(output, "dirty_w", state.dirty_width);
+  write_words(output, "dirty_h", state.dirty_height);
   write_words(output, "objects", state.objects_4b7750);
-  write_words(output, "surfaces", state.surfaces_4b9948);
-  write_words(output, "windows", state.windows_4bbe80);
+  write_words(output, "surfaces", state.surfaces);
+  write_words(output, "windows", state.windows);
   write_words(output, "offset_x", state.offsets_x);
   write_words(output, "offset_y", state.offsets_y);
-  write_words(output, "clip_l", state.clip_left_4bd120);
-  write_words(output, "clip_t", state.clip_top_4bd124);
-  write_words(output, "clip_r", state.clip_right_4bd128);
-  write_words(output, "clip_b", state.clip_bottom_4bd12c);
-  write_words(output, "rect_x", state.rect_x_4b8be0);
-  write_words(output, "rect_y", state.rect_y_4b8be4);
-  write_words(output, "rect_w", state.rect_width_4b8be8);
-  write_words(output, "rect_h", state.rect_height_4b8bec);
-  write_words(output, "values", state.values_4ba228);
+  write_words(output, "clip_l", state.clip_left);
+  write_words(output, "clip_t", state.clip_top);
+  write_words(output, "clip_r", state.clip_right);
+  write_words(output, "clip_b", state.clip_bottom);
+  write_words(output, "rect_x", state.rect_x);
+  write_words(output, "rect_y", state.rect_y);
+  write_words(output, "rect_w", state.rect_width);
+  write_words(output, "rect_h", state.rect_height);
+  write_words(output, "values", state.values);
   output << " queue=" << hex8(state.input_queue_count) << ','
          << hex8(state.input_queue_write) << ','
          << hex8(state.input_queue_read);

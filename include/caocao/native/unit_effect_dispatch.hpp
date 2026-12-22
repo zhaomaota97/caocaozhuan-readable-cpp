@@ -36,10 +36,10 @@ struct UnitEffectDependencies {
   UnitEffectConfigureCameraEntry configure_camera;
   UnitEffectTileOriginEntry tile_origin;
   UnitEffectAttributeEntry attack_41df90;
-  UnitEffectAttributeEntry defense_41dfb0;
-  UnitEffectAttributeEntry spirit_41dfd0;
-  UnitEffectAttributeEntry burst_41dff0;
-  UnitEffectAttributeEntry morale_41e010;
+  UnitEffectAttributeEntry defense;
+  UnitEffectAttributeEntry spirit;
+  UnitEffectAttributeEntry burst;
+  UnitEffectAttributeEntry morale;
   UnitEffectAttributeEntry movement_425b30;
   UnitEffectLookupEntry lookup_container;
   UnitEffectResourceLoadEntry load_resource;

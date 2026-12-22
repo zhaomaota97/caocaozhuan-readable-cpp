@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
     for (const auto& vector : load(argv[1])) {
       current = &vector;
       events.clear();
-      complete_action_layout_460863();
+      complete_action_layout();
       std::cout << "name=" << vector.name << " events=" << events << '\n';
     }
     reset_complete_action_layout_dependencies();

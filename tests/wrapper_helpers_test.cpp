@@ -418,16 +418,16 @@ int main() {
   seed_differential_wrapper_global_state(0x0047435fU);
   initialize_fixed_window();
   globals = wrapper_global_state_snapshot();
-  expect_equal(load_u32(globals.window_state_4b69b8, 0x00), 1);
-  expect_equal(load_u32(globals.window_state_4b69b8, 0x04), 0xffffffffU);
-  expect_equal(globals.window_state_4b69b8[0x08], 0x44);
-  expect_equal(globals.window_state_4b69b8[0x09],
+  expect_equal(load_u32(globals.window_state, 0x00), 1);
+  expect_equal(load_u32(globals.window_state, 0x04), 0xffffffffU);
+  expect_equal(globals.window_state[0x08], 0x44);
+  expect_equal(globals.window_state[0x09],
                static_cast<std::uint8_t>(9U * 13U + 0x41U));
-  expect_equal(load_u32(globals.window_state_4b69b8, 0x0c), 0);
-  expect_equal(load_u32(globals.window_state_4b69b8, 0x10), 0);
-  expect_equal(load_u32(globals.window_state_4b69b8, 0x20), 0xffffU);
-  expect_equal(globals.window_state_4b69b8[0x22], 0);
-  expect_equal(globals.window_state_4b69b8[0x23], 0);
+  expect_equal(load_u32(globals.window_state, 0x0c), 0);
+  expect_equal(load_u32(globals.window_state, 0x10), 0);
+  expect_equal(load_u32(globals.window_state, 0x20), 0xffffU);
+  expect_equal(globals.window_state[0x22], 0);
+  expect_equal(globals.window_state[0x23], 0);
 
   seed_differential_wrapper_global_state(0x0045f89eU);
   initialize_fixed_fields();
@@ -459,7 +459,7 @@ int main() {
 
   const auto method10 = reinterpret_cast<std::uintptr_t>(&record_vtable_10);
   std::memcpy(vtable.data() + 0x10, &method10, sizeof(method10));
-  dispatch_vtable_10_46dbfc(object.data());
+  dispatch_vtable_10(object.data());
   expect_equal(load_u32(object, 0x38), 1U);
   expect_equal(load_u32(object, 0x3c), 0x11223344U);
 
@@ -694,7 +694,7 @@ int main() {
   expect_equal(callback_count_481720, 3);
 
   StartupCallbackTable481600 startup_state;
-  startup_state.optional_4bd894 = &callback_481600;
+  startup_state.optional = &callback_481600;
   startup_state.initializers_48b000[0] = &callback_481600;
   startup_state.initializers_48b000[2] = &callback_481600;
   startup_state.initializers_48b000[71] = &callback_481600;
@@ -702,7 +702,7 @@ int main() {
   startup_state.initializers_48b120[2] = &callback_481600;
   invoke_startup_initializers(startup_state);
   expect_equal(callback_count_481600, 6);
-  startup_state.optional_4bd894 = nullptr;
+  startup_state.optional = nullptr;
   callback_count_481600 = 0;
   invoke_startup_initializers(startup_state);
   expect_equal(callback_count_481600, 5);
@@ -775,7 +775,7 @@ int main() {
   expect_equal(load_u32(globals.surface_state_497fb0, 0x1c), 0xf0U);
 
   object.fill(0xcc);
-  if (identity_object_418aa0(object.data()) != object.data()) std::abort();
+  if (identity_object(object.data()) != object.data()) std::abort();
   expect_byte(object, 0, 0xcc);
   expect_byte(object, 4, 0xcc);
 

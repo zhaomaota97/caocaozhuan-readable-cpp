@@ -80,7 +80,7 @@ std::string run_vector(const Vector& vector) {
   reset_fixed_exit_registration_entry();
   const auto snapshot = selector_lifecycle_snapshot();
   const auto entries_hash = fnv1a(
-      snapshot.entries_49cef8.data(), snapshot.entries_49cef8.size());
+      snapshot.entries.data(), snapshot.entries.size());
   const auto default_hash = fnv1a(
       snapshot.object_4a1100.data(), snapshot.object_4a1100.size());
 

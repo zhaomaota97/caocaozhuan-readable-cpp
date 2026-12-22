@@ -252,7 +252,7 @@ std::string run_vector(const Vector& vector) {
         vector.bases[index][2]);
   }
 
-  status_record_dependencies().source_record_4268cc = &source_callback;
+  status_record_dependencies().source_record = &source_callback;
   status_record_dependencies().validate_map_footprint =
       &validator_callback;
   status_record_dependencies().search_record_position =
@@ -261,12 +261,12 @@ std::string run_vector(const Vector& vector) {
       &choose_callback;
   status_record_dependencies().initialize_record_slot =
       &slot_callback;
-  status_record_dependencies().container_extent_47fa40 =
+  status_record_dependencies().container_extent =
       &container_callback;
-  status_record_dependencies().restore_palette_41e405 = &restore_callback;
+  status_record_dependencies().restore_palette = &restore_callback;
   status_record_dependencies().finish_record_selection =
       &finish_callback;
-  status_record_dependencies().create_with_fallback_428eb0 = &typed_callback;
+  status_record_dependencies().create_with_fallback = &typed_callback;
   active_validation_result = vector.validation_result;
   active_search_result = vector.search_result;
   active_choice_x = vector.choice_x;
@@ -315,14 +315,14 @@ std::string run_vector(const Vector& vector) {
   append_hex("records", hash_bytes(
       snapshot.objects_49cf68.data(), snapshot.objects_49cf68.size()));
   append_hex("state", hash_bytes(
-      snapshot.state_bytes_49efb0.data(), snapshot.state_bytes_49efb0.size()));
+      snapshot.state_bytes.data(), snapshot.state_bytes.size()));
   append_hex("age", hash_bytes(
       snapshot.age_bytes.data(), snapshot.age_bytes.size()));
   append_hex("bases", hash_bytes(
       status_base_record_snapshot().data(), status_base_record_snapshot().size()));
   append_hex("x", x);
   append_hex("y", y);
-  append_hex("selected", snapshot.selected_word_49cee4);
+  append_hex("selected", snapshot.selected_word);
   output << ' ' << "trace=" << trace.str();
   return output.str();
 }

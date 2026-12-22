@@ -92,7 +92,7 @@ std::uint32_t __fastcall default_scaled_byte(
 
 std::uintptr_t __fastcall default_identity(
     const std::uint8_t* entry, void*) noexcept {
-  return pointer_self_45f710(entry);
+  return pointer_self(entry);
 }
 
 void __cdecl default_format_fragment(
@@ -102,7 +102,7 @@ void __cdecl default_format_fragment(
 
 void __fastcall default_render_purchase_message(
     void* receiver, void* unused_edx) noexcept {
-  render_purchase_message_46dde0(receiver, unused_edx);
+  render_purchase_message(receiver, unused_edx);
 }
 
 constexpr QuantityDialogValueUpdateDependencies kDefaultUpdateDependencies = {

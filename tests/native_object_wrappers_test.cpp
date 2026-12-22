@@ -198,7 +198,7 @@ int main() {
 
   std::memset(composite, 0x35, sizeof(composite));
   set_native_object_count(5);
-  check(initialize_layout_47b2b0(composite, nullptr) == composite);
+  check(initialize_layout(composite, nullptr) == composite);
   check(global_object_count() == 7);
   check(load(composite, 0x00) == 0x00487678U);
   check(load(composite, 0x40) == 0x00486F78U);

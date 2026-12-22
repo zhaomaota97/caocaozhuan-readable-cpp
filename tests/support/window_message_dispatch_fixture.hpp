@@ -110,7 +110,7 @@ inline std::string run(const Vector& vector) {
   vtable[0x30U / 4U] = reinterpret_cast<void*>(&command_entry);
   caocao::native::WindowMessageDispatchObject object{vtable.data()};
   context().events.clear();
-  caocao::native::dispatch_window_message_470686(
+  caocao::native::dispatch_window_message(
       &object, nullptr, vector.message, vector.wparam, vector.lparam);
   return "name=" + vector.name + " events=" + context().events;
 }

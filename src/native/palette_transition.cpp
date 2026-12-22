@@ -32,7 +32,7 @@ std::uint32_t __cdecl default_device_depth() noexcept {
 }
 
 void __cdecl default_pump_message() noexcept {
-  pump_window_message_47eac4();
+  pump_window_message();
 }
 
 void __cdecl default_set_surface_mode(std::uint32_t mode) noexcept {
@@ -50,7 +50,7 @@ void __cdecl default_set_deadline(std::uint32_t amount) noexcept {
 }
 
 void __cdecl default_wait_for_deadline() noexcept {
-  wait_for_timing_42c4e0();
+  wait_for_timing();
 }
 
 void __cdecl default_release_fixed_window_objects() noexcept {

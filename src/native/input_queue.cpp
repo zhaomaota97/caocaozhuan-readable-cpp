@@ -51,7 +51,7 @@ std::uint32_t queue_count = 0;
 std::uint32_t queue_write_index = 0;
 std::uint32_t queue_read_index = 0;
 std::array<std::uint16_t, kInputQueueCapacity> queue_values{};
-std::uint32_t renderer_input_state = 0;
+std::uint32_t renderer_input_state_storage = 0;
 
 }  // namespace
 
@@ -115,7 +115,7 @@ void translate_key_to_input(std::uint16_t key) noexcept {
   if (translated != 0) enqueue_input_word(translated);
 }
 
-void pump_window_message_47eac4() noexcept {
+void pump_window_message() noexcept {
   NativeWindowMessage message{};
   if (peek_window_message_entry(&message, nullptr, 0U, 0U, 1U) != 0) {
     translate_window_message_entry(&message);
@@ -124,14 +124,14 @@ void pump_window_message_47eac4() noexcept {
 }
 
 bool pump_and_check_input() noexcept {
-  pump_window_message_47eac4();
+  pump_window_message();
   return queue_count != 0U;
 }
 
 void wait_for_input(
     std::uint32_t& value, std::uint32_t& source) noexcept {
   while (queue_count == 0U) {
-    pump_window_message_47eac4();
+    pump_window_message();
   }
   value = queue_values[queue_read_index];
   source = 0U;
@@ -139,7 +139,7 @@ void wait_for_input(
   queue_read_index = (queue_read_index + 1U) & 0x0fU;
 }
 
-void process_renderer_input_47eaf5(std::int32_t operation) noexcept {
+void process_renderer_input(std::int32_t operation) noexcept {
   if (operation == 1) {
     std::uint32_t value = 0;
     std::uint32_t source = 0;
@@ -153,16 +153,16 @@ void process_renderer_input_47eaf5(std::int32_t operation) noexcept {
   NativeWindowMessage message{};
   while (peek_window_message_entry(&message, nullptr, 0U, 0U, 1U) != 0) {
     if (message.message == 0x0201U) {
-      renderer_input_state |= 1U;
+      renderer_input_state_storage |= 1U;
       message.message = 0U;
     } else if (message.message == 0x0202U) {
-      renderer_input_state &= 0xfffffffeU;
+      renderer_input_state_storage &= 0xfffffffeU;
       message.message = 0U;
     } else if (message.message == 0x0204U) {
-      renderer_input_state |= 2U;
+      renderer_input_state_storage |= 2U;
       message.message = 0U;
     } else if (message.message == 0x0205U) {
-      renderer_input_state &= 0xfffffffdU;
+      renderer_input_state_storage &= 0xfffffffdU;
       message.message = 0U;
     }
     translate_window_message_entry(&message);
@@ -171,11 +171,11 @@ void process_renderer_input_47eaf5(std::int32_t operation) noexcept {
 }
 
 void set_renderer_input_state(std::uint32_t state) noexcept {
-  renderer_input_state = state;
+  renderer_input_state_storage = state;
 }
 
-std::uint32_t renderer_input_state_47eaf5() noexcept {
-  return renderer_input_state;
+std::uint32_t renderer_input_state() noexcept {
+  return renderer_input_state_storage;
 }
 
 void set_differential_input_queue_value(std::uint32_t address,
@@ -198,7 +198,7 @@ void clear_input_queue() noexcept {
   queue_count = 0;
   queue_write_index = 0;
   queue_read_index = 0;
-  renderer_input_state = 0;
+  renderer_input_state_storage = 0;
 }
 
 InputQueueSnapshot input_queue_state_snapshot() noexcept {

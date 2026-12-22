@@ -8,7 +8,7 @@ namespace caocao::native {
 
 struct CursorResourceLoadingDependencies {
   void** cursor_table;
-  LoadCursorEntry load_cursor_4863b0;
+  LoadCursorEntry load_cursor;
 };
 
 CursorResourceLoadingDependencies&

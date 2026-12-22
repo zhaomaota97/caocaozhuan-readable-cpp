@@ -14,7 +14,7 @@ constexpr std::array<std::size_t, 18> kUnitStatusOffsets = {
 
 }  // namespace
 
-std::uint16_t* __fastcall unpack_unit_status_42a5c3(
+std::uint16_t* __fastcall unpack_unit_status(
     void* destination, void*,
     const std::uint16_t* source) noexcept {
   auto* const destination_bytes = static_cast<std::uint8_t*>(destination);

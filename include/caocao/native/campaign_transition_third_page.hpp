@@ -19,35 +19,35 @@ using CampaignThirdPageDialogInitializeEntry = void (__fastcall*)(
 using CampaignThirdPageNoArgEntry = std::uint32_t (__cdecl*)() noexcept;
 
 struct CampaignTransitionThirdPageDependencies {
-  CampaignSecondPagePairEntry initialize_pair_45f710;
-  CampaignSecondPageRestoreEntry restore_45965d;
-  CampaignSecondPageTileEntry mark_tile_433726;
-  CampaignSecondPageTileEntry clear_tile_43378d;
-  CampaignSecondPageActionRestoreEntry action_restore_459487;
+  CampaignSecondPagePairEntry initialize_pair;
+  CampaignSecondPageRestoreEntry restore;
+  CampaignSecondPageTileEntry mark_tile;
+  CampaignSecondPageTileEntry clear_tile;
+  CampaignSecondPageActionRestoreEntry action_restore;
   CampaignSecondPageSelectionEntry select_457428;
-  CampaignSecondPageDeadlineEntry set_deadline_403340;
+  CampaignSecondPageDeadlineEntry set_deadline;
   void (__cdecl* wait_42c4e0)() noexcept;
-  CampaignSecondPageEventEntry event_45778f;
+  CampaignSecondPageEventEntry event;
   CampaignSecondPageSoundEntry sound_47467a;
   CampaignSecondPageScoreEntry score_43f74f;
   CampaignSecondPageCoordinatesEntry coordinates_403360;
-  CampaignSecondPageCopyEntry copy_coordinates_4065a0;
+  CampaignSecondPageCopyEntry copy_coordinates;
   CampaignSecondPageRenderEntry render_438308;
   CampaignSecondPageStoreEntry store_4350f0;
-  CampaignSecondPageVariantEntry variant_43f8be;
-  CampaignSecondPageOutlineEntry outline_4539dc;
-  CampaignSecondPageMethodEntry refresh_state_453e32;
-  CampaignSecondPageMethodEntry refresh_region_453b13;
-  CampaignThirdPageMapModeEntry set_map_mode_451c03;
-  CampaignThirdPagePairDispatchEntry dispatch_pair_4350c0;
+  CampaignSecondPageVariantEntry variant;
+  CampaignSecondPageOutlineEntry outline;
+  CampaignSecondPageMethodEntry refresh_state;
+  CampaignSecondPageMethodEntry refresh_region;
+  CampaignThirdPageMapModeEntry set_map_mode;
+  CampaignThirdPagePairDispatchEntry dispatch_pair;
   CampaignThirdPageMapInitializeEntry initialize_map_44a88a;
-  CampaignThirdPageDialogInitializeEntry initialize_dialog_45bba0;
+  CampaignThirdPageDialogInitializeEntry initialize_dialog;
   CampaignSecondPageStoreEntry store_dialog_435110;
   CampaignSecondPageStoreEntry store_dialog_435130;
-  CampaignThirdPageNoArgEntry finalize_dialog_45e69a;
+  CampaignThirdPageNoArgEntry finalize_dialog;
   std::uint16_t* coordinate_4b2c18;
   std::uint32_t* object_4b2c0c;
-  std::uint32_t* record_4b2c14;
+  std::uint32_t* record;
 };
 
 CampaignTransitionThirdPageDependencies&

@@ -16,7 +16,7 @@ namespace caocao::native {
 namespace {
 
 std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
-  return pointer_self_45f710(object);
+  return pointer_self(object);
 }
 
 std::uint8_t __fastcall default_record_state(
@@ -92,25 +92,25 @@ void __fastcall focus_map_on_unit(
     void* object, void* unused_edx, std::uint32_t unit_index) noexcept {
   std::array<std::uint8_t, 2> position{};
   auto& hooks = map_unit_camera_focus_dependencies();
-  (void)hooks.initialize_pair_45f710(position.data());
+  (void)hooks.initialize_pair(position.data());
 
   auto* const record = differential_unit_record(unit_index & 0xFFU);
   if (hooks.record_state_418c90(record, nullptr) != 2U) return;
 
   while (render_frame_lock_count() > 0U) {
-    hooks.release_frame_41e5f6();
+    hooks.release_frame();
   }
 
   const auto coordinates = reinterpret_cast<const std::uint8_t*>(
-      hooks.record_coordinates_403360(record, nullptr));
-  (void)hooks.copy_coordinates_4065a0(
+      hooks.record_coordinates(record, nullptr));
+  (void)hooks.copy_coordinates(
       position.data(), nullptr, coordinates);
   hooks.prepare_origin(object, unused_edx);
   hooks.center_origin(
       object, nullptr, position[0], position[1]);
   hooks.resolve_cursor(
       object, nullptr, position.data());
-  hooks.reset_panel_44049e(record, nullptr);
+  hooks.reset_panel(record, nullptr);
 }
 
 }  // namespace caocao::native

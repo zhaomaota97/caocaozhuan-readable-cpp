@@ -42,7 +42,7 @@ std::uint32_t __fastcall default_progress(void* object, void*) noexcept {
 
 std::uint32_t __fastcall default_clamped_progress(
     void* object, void*, std::uint32_t position) noexcept {
-  return clamped_progress_4742c0(object, position);
+  return clamped_progress(object, position);
 }
 
 std::uint32_t __cdecl default_cursor_x(void* tracker) noexcept {
@@ -54,9 +54,9 @@ std::uint32_t __cdecl default_cursor_y(void* tracker) noexcept {
 }
 
 WindowScrollbarDependencies dependencies = {
-    &pump_window_message_47eac4,
-    &cursor_position_4261dd,
-    &cursor_window_state_4263c5,
+    &pump_window_message,
+    &cursor_position,
+    &cursor_window_state,
     &default_poll_cursor,
     &scrollbar_interaction_state,
     &default_progress,
@@ -106,9 +106,9 @@ WindowScrollbarDependencies& window_scrollbar_dependencies() noexcept {
 
 void reset_window_scrollbar_dependencies() noexcept {
   dependencies = {
-      &pump_window_message_47eac4,
-      &cursor_position_4261dd,
-      &cursor_window_state_4263c5,
+      &pump_window_message,
+      &cursor_position,
+      &cursor_window_state,
       &default_poll_cursor,
       &scrollbar_interaction_state,
       &default_progress,

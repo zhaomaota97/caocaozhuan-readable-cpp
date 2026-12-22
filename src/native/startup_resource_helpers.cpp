@@ -70,12 +70,12 @@ void allocate_or_fail(
   auto& access = startup_resource_dependencies();
   if (access.allocate_47f975(
           native_pointer(receiver), nullptr, size, 1U) == 0U) {
-    access.fatal_42b540(native_text(message));
+    access.fatal(native_text(message));
   }
 }
 
 bool startup_audio_suppressed() noexcept {
-  return (startup_resource_dependencies().status_word_42a910(
+  return (startup_resource_dependencies().status_word(
               native_pointer(0x004B0770U), nullptr) &
           0x0200U) != 0U;
 }
@@ -136,7 +136,7 @@ void __cdecl dispatch_startup_scene() noexcept {
   if (access.startup_scene() != 0U) {
     access.startup_attract();
   }
-  access.shutdown_42b5f0(1U);
+  access.shutdown(1U);
 }
 
 }  // namespace caocao::native

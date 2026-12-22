@@ -69,7 +69,7 @@ std::uint8_t __fastcall system_read_type(
 
 std::uint8_t __fastcall system_read_resource_mode(
     const void* state, void*) noexcept {
-  return first_byte_40b8b0(static_cast<const std::uint8_t*>(state));
+  return first_byte(static_cast<const std::uint8_t*>(state));
 }
 
 void __cdecl system_set_session_end(
@@ -112,7 +112,7 @@ std::uint8_t __fastcall system_apply_mode(
     void* state, void*, std::uint8_t value,
     std::uint32_t mode) noexcept {
   return static_cast<std::uint8_t>(
-      resource_bridge_dependencies().apply_40af77(
+      resource_bridge_dependencies().apply(
           state, nullptr, value, mode));
 }
 
@@ -159,14 +159,14 @@ std::uint8_t apply_requested_mode(
   auto* const mode_item = hooks.get_item(parent, 0x5D0);
   const auto requested = static_cast<std::uint8_t>(
       hooks.send_message(mode_item, 0x0147U, 0U, 0));
-  return hooks.apply_mode_40af77(
+  return hooks.apply_mode(
       state_pointer(kResourceModeStateAddress), nullptr, requested, 0U);
 }
 
 void restore_mode(
     std::uint8_t previous,
     const ConfigurationWindowDependencies& hooks) noexcept {
-  (void)hooks.apply_mode_40af77(
+  (void)hooks.apply_mode(
       state_pointer(kResourceModeStateAddress), nullptr, previous, 0U);
 }
 
@@ -188,7 +188,7 @@ void reset_configuration_window_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::intptr_t __stdcall configuration_window_procedure_41badd(
+std::intptr_t __stdcall configuration_window_procedure(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
   return configuration_window_procedure_41badd_with_dependencies(
@@ -214,12 +214,12 @@ std::intptr_t __stdcall configuration_window_procedure_41badd_with_dependencies(
     const ConfigurationWindowDependencies& hooks) noexcept {
   switch (message) {
     case 0x0110U:
-      hooks.initialize_controls_41bdb1(parent);
+      hooks.initialize_controls(parent);
       return 1;
     case 0x0111U: {
       const auto identifier = static_cast<std::uint32_t>(wparam & 0xffffU);
       if (identifier == 1U) {
-        hooks.apply_selection_41b92d(parent);
+        hooks.apply_selection(parent);
         (void)hooks.end_dialog(parent, 1);
       }
       if (identifier == 2U) {
@@ -235,14 +235,14 @@ std::intptr_t __stdcall configuration_window_procedure_41badd_with_dependencies(
     }
     case 0x002BU: {
       const auto previous = apply_requested_mode(parent, hooks);
-      hooks.draw_list_item_71fde(
+      hooks.draw_list_item(
           reinterpret_cast<void*>(lparam), 1, nullptr);
       restore_mode(previous, hooks);
       return 0;
     }
     case 0x0138U: {
       const auto previous = apply_requested_mode(parent, hooks);
-      hooks.draw_styled_border_7158b(
+      hooks.draw_styled_border(
           reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
           1, nullptr);
       restore_mode(previous, hooks);
@@ -265,10 +265,10 @@ std::intptr_t __stdcall configuration_window_procedure_41badd_with_dependencies(
       return 0;
     }
     case 0x030FU:
-      hooks.reparent_47252b(parent);
+      hooks.reparent(parent);
       return 0;
     case 0x0311U:
-      hooks.repaint_47257e(parent, wparam);
+      hooks.repaint(parent, wparam);
       return 0;
     default:
       return 0;
@@ -284,12 +284,12 @@ void __cdecl initialize_configuration_window_controls_41bdb1_with_dependencies(
     set_item_session(parent, item.identifier, selected, hooks);
   }
 
-  const auto choice = hooks.read_choice_41c330(state, nullptr);
+  const auto choice = hooks.read_choice(state, nullptr);
   for (std::uint32_t index = 0; index < kChoiceItems.size(); ++index) {
     set_item_session(parent, kChoiceItems[index], choice == index, hooks);
   }
 
-  const auto type = hooks.read_type_41c310(state, nullptr);
+  const auto type = hooks.read_type(state, nullptr);
   for (std::uint32_t index = 0; index < kTypeItems.size(); ++index) {
     set_item_session(parent, kTypeItems[index], type == index, hooks);
   }
@@ -298,14 +298,14 @@ void __cdecl initialize_configuration_window_controls_41bdb1_with_dependencies(
   (void)hooks.send_message(mode_item, 0x014BU, 0U, 0);
   std::uint8_t index = 0;
   for (;;) {
-    const auto count = hooks.item_count_41c3b0();
+    const auto count = hooks.item_count();
     if (index >= count) break;
-    const auto descriptor = hooks.item_descriptor_40af14(index);
+    const auto descriptor = hooks.item_descriptor(index);
     (void)hooks.send_message(
         mode_item, 0x0143U, 0U, descriptor);
     ++index;
   }
-  const auto mode = hooks.read_resource_mode_40b8b0(
+  const auto mode = hooks.read_resource_mode(
       state_pointer(kResourceModeStateAddress), nullptr);
   (void)hooks.send_message(mode_item, 0x014EU, mode, 0);
 }
@@ -318,11 +318,11 @@ std::intptr_t __stdcall selection_window_procedure_41c069_with_dependencies(
     case 0x0110U:
       return 1;
     case 0x002BU:
-      hooks.draw_list_item_71fde(
+      hooks.draw_list_item(
           reinterpret_cast<void*>(lparam), 1, nullptr);
       return 1;
     case 0x0138U:
-      hooks.draw_styled_border_7158b(
+      hooks.draw_styled_border(
           reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
           1, nullptr);
       return 1;
@@ -341,29 +341,29 @@ std::intptr_t __stdcall selection_window_procedure_41c069_with_dependencies(
       switch (identifier) {
         case 0x0403U:
           (void)hooks.end_dialog(parent, 1);
-          hooks.store_selection_49773c(0U);
+          hooks.store_selection(0U);
           return 0;
         case 0x0404U:
           (void)hooks.end_dialog(parent, 1);
-          hooks.store_selection_49773c(1U);
+          hooks.store_selection(1U);
           return 0;
         case 0x0422U:
           (void)hooks.end_dialog(parent, 1);
-          hooks.store_selection_49773c(2U);
+          hooks.store_selection(2U);
           return 0;
         case 0x0423U:
           (void)hooks.end_dialog(parent, 1);
-          hooks.store_selection_49773c(3U);
+          hooks.store_selection(3U);
           return 1;
         default:
           return 0;
       }
     }
     case 0x030FU:
-      hooks.reparent_47252b(parent);
+      hooks.reparent(parent);
       return 1;
     case 0x0311U:
-      hooks.repaint_47257e(parent, wparam);
+      hooks.repaint(parent, wparam);
       return 1;
     default:
       return 0;

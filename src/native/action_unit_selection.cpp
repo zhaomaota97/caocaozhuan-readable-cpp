@@ -34,7 +34,7 @@ void __fastcall default_store_direction(
 void __fastcall default_refresh_image(
     void* record, void* unused_edx, std::uint32_t state) noexcept {
   (void)unused_edx;
-  refresh_action_image_43fd34(record, nullptr, state);
+  refresh_action_image(record, nullptr, state);
 }
 
 const UnitDirectionDependencies kDefaultDirectionDependencies = {
@@ -201,7 +201,7 @@ void __cdecl select_unit_action_image(
   auto& hooks = unit_selection_dependencies();
   const auto direction = hooks.relative_direction(
       unit, mode, 0, 1, 0);
-  hooks.refresh_image_43fd34(
+  hooks.refresh_image(
       unit_record(unit), nullptr, direction == 1U ? 1U : 0U);
 }
 

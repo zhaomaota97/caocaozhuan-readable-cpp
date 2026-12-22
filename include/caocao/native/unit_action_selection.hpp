@@ -40,26 +40,26 @@ using UnitActionCursorEntry = void(__cdecl*)(std::int32_t cursor) noexcept;
 
 struct UnitActionSelectionDependencies {
   UnitActionInitializeEntry initialize_45f710;
-  UnitActionUnitByteEntry unit_status_425ad0;
-  UnitActionGlobalByteEntry global_flags_4b4230;
-  UnitActionGlobalByteEntry default_result_4b2c28;
+  UnitActionUnitByteEntry unit_status;
+  UnitActionGlobalByteEntry global_flags;
+  UnitActionGlobalByteEntry default_result;
   UnitActionCoordinateEntry coordinate_403360;
-  UnitActionCopyEntry copy_coordinates_4065a0;
+  UnitActionCopyEntry copy_coordinates;
   UnitActionContainerEntry lookup_container_47fa40;
   UnitActionFillEntry fill_bytes_47fd13;
   UnitActionExpandEntry expand_range;
   UnitActionOutlineEntry set_outline;
   UnitActionReceiverEntry prepare_camera;
   UnitActionReceiverEntry refresh_map_453b13;
-  UnitActionTitleActionEntry run_title_action_42f699;
+  UnitActionTitleActionEntry run_title_action;
   UnitActionUnitByteEntry special_class_43f917;
-  UnitActionUnitByteEntry class_record_byte_425b50;
+  UnitActionUnitByteEntry class_record_byte;
   UnitActionSelectionEntry select_interaction;
-  UnitActionMessageEntry pump_message_47eac4;
-  UnitActionOccupantEntry occupant_435884;
-  UnitActionSoundEntry play_sound_47467a;
-  UnitActionUnitByteEntry identity_group_406710;
-  UnitActionNoArgEntry wait_for_interaction_end_42c600;
+  UnitActionMessageEntry pump_message;
+  UnitActionOccupantEntry occupant;
+  UnitActionSoundEntry play_sound;
+  UnitActionUnitByteEntry identity_group;
+  UnitActionNoArgEntry wait_for_interaction_end;
   UnitActionCursorEntry update_cursor_42b81b;
 };
 

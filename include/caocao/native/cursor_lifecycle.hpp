@@ -17,7 +17,7 @@ CursorLifecycleDependencies& cursor_lifecycle_dependencies() noexcept;
 void reset_cursor_lifecycle_dependencies() noexcept;
 
 std::uint32_t __fastcall destroy_cursor_array(void* object) noexcept;
-std::uint32_t __fastcall destroy_cursor_table_425baf(void* object) noexcept;
+std::uint32_t __fastcall destroy_cursor_table(void* object) noexcept;
 std::uint32_t __cdecl destroy_fixed_surface_cursors_425ba0() noexcept;
 std::uint32_t __cdecl destroy_fixed_surface_cursors_41efaf() noexcept;
 

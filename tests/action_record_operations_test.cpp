@@ -106,9 +106,9 @@ void install(State& state) {
   auto& hooks = action_record_operation_dependencies();
   hooks.record_class_byte = &class_table_entry;
   hooks.saturating_sum = &sum_entry;
-  hooks.record_score = &score_entry;
+  hooks.class_score_limit = &score_entry;
   hooks.score_limit = &limit_entry;
-  hooks.record_score_40727b = &record_score_entry;
+  hooks.record_class_score = &record_score_entry;
   hooks.test_mask = &mask_entry;
   hooks.saturating_subtract = &subtract_entry;
   hooks.score_limit_500 = &limit500_entry;

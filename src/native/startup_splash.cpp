@@ -43,7 +43,7 @@ void __cdecl default_compact_notice() noexcept {
 
 void __fastcall default_set_surface_state(
     void*, void*, std::uint32_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
@@ -143,18 +143,18 @@ StartupSplashDependencies splash_dependencies = kDefaultDependencies;
 void draw_splash_phase(
     const std::int32_t* rectangle, const char* text) noexcept {
   auto& access = startup_splash_dependencies();
-  access.refresh_rectangle_47d340();
-  access.render_offset_41ecf8(
+  access.refresh_rectangle();
+  access.render_offset(
       rectangle[0], rectangle[1], rectangle[2], rectangle[3], 0x40, 2U,
       0x18U, text, 1U);
-  access.render_offset_41ecf8(
+  access.render_offset(
       rectangle[0], rectangle[1], rectangle[2], rectangle[3], 0x40, 1U,
       0x15U, text, 1U);
-  access.set_color_40ec84(nullptr, nullptr, 0x12U);
+  access.set_color(nullptr, nullptr, 0x12U);
   access.draw_text_41e9b4(
       rectangle, 0x20, 0x40, text, 1U, 0U, 0U);
-  access.restore_palette_41e405();
-  access.set_deadline_403340(
+  access.restore_palette();
+  access.set_deadline(
       reinterpret_cast<void*>(0x004B1B18U), nullptr, 0x14U);
 }
 
@@ -209,13 +209,13 @@ void __cdecl show_startup_splash(
   auto& access = startup_splash_dependencies();
   if (access.fixed_surface_field(
           fixed_surface_composite_storage(), nullptr) != 0U) {
-    access.compact_text_476870();
-    access.compact_notice_476882();
+    access.compact_text();
+    access.compact_notice();
   }
 
-  access.set_surface_state_40ed36(nullptr, nullptr, 4U);
-  access.set_shadow_40ed0a(nullptr, nullptr, 0U);
-  access.set_tail_color_40ecbc(nullptr, nullptr, 0U);
+  access.set_surface_state(nullptr, nullptr, 4U);
+  access.set_shadow(nullptr, nullptr, 0U);
+  access.set_tail_color(nullptr, nullptr, 0U);
 
   std::int32_t rectangle[4]{};
   (void)access.get_client_rect(
@@ -225,12 +225,12 @@ void __cdecl show_startup_splash(
   const auto* const image = reinterpret_cast<const char*>(
       resources[selector & 0xFFU]);
   draw_splash_phase(rectangle, image);
-  access.delay_42c646(0x14U);
-  access.fade_41e5c2();
+  access.delay(0x14U);
+  access.fade();
 
   draw_splash_phase(rectangle, text);
-  access.delay_42c646(0x28U);
-  access.fade_41e5c2();
+  access.delay(0x28U);
+  access.fade();
 }
 
 }  // namespace caocao::native

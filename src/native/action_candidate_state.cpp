@@ -52,7 +52,7 @@ std::uint32_t __cdecl initialize_action_candidate_state(
   }
   hooks.reset_status_objects();
 
-  auto* const state = fixed_scene_state_492f90().data();
+  auto* const state = fixed_scene_state().data();
   for (std::uint32_t index = 0; index < 0x73U; ++index) {
     auto* const record = hooks.resolve_record(state, index);
     store_u32(record, 0xFFFFU);

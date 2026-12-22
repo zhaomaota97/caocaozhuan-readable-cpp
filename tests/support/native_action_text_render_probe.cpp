@@ -179,7 +179,7 @@ int main(int argc, char** argv) {
   text_hooks.global_mode_is_one = &global_mode_entry;
   text_hooks.get_text_color = &get_text_color;
   text_hooks.virtual_query = &virtual_query;
-  text_hooks.draw_text = &caocao::native::draw_native_text_47130c;
+  text_hooks.draw_text = &caocao::native::draw_native_text;
 
   const auto old_bk = caocao::native::get_set_bk_mode_entry();
   const auto old_get = caocao::native::get_get_text_color_entry();

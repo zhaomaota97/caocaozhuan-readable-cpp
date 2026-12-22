@@ -37,7 +37,7 @@ constexpr std::uint32_t kTextComposite43e340Vtable = 0x00486710U;
 constexpr std::uint32_t kTextComposite5f6b0Vtable = 0x004867c8U;
 constexpr std::uint32_t kTextLayout473030Vtable = 0x004872e8U;
 
-std::uint32_t object_count_4b68c8 = 0;
+std::uint32_t object_count = 0;
 
 void store_u32(void* object, std::size_t offset,
                std::uint32_t value) noexcept {
@@ -61,20 +61,20 @@ std::uintptr_t load_pointer(const void* address) noexcept {
 }  // namespace
 
 std::uint32_t global_object_count() noexcept {
-  return object_count_4b68c8;
+  return object_count;
 }
 
 void set_native_object_count(std::uint32_t value) noexcept {
-  object_count_4b68c8 = value;
+  object_count = value;
 }
 
 void decrement_native_object_count() noexcept {
-  --object_count_4b68c8;
+  --object_count;
 }
 
 void* initialize_native_object_462765(void* object) noexcept {
   store_u32(object, 0, kBaseVtable);
-  ++object_count_4b68c8;
+  ++object_count;
   store_u32(object, 4, 0);
   store_u32(object, 8, 0);
   return object;
@@ -96,7 +96,7 @@ std::uint32_t lookup_linked_list_value(
   return 0;
 }
 
-void* initialize_text_object_40e290(void* object) noexcept {
+void* initialize_text_object(void* object) noexcept {
   initialize_native_object_462765(object);
   store_u32(object, 0, kTextObjectVtable);
   return object;
@@ -186,7 +186,7 @@ void* initialize_text_window_base(void* object) noexcept {
 void* initialize_text_window_object(void* object) noexcept {
   initialize_vtable_40e3a0(object);
   initialize_text_base_object(static_cast<std::uint8_t*>(object) + 0x14);
-  initialize_text_object_40e290(static_cast<std::uint8_t*>(object) + 0x6a8);
+  initialize_text_object(static_cast<std::uint8_t*>(object) + 0x6a8);
   store_u32(object, 0x00, kTextWindowVtable);
   return object;
 }
@@ -255,7 +255,7 @@ void* initialize_text_composite_43e340(void* object) noexcept {
 }
 
 void* initialize_text_composite_5f6b0(void* object) noexcept {
-  (void)pointer_self_45f710(static_cast<std::uint8_t*>(object) + 0x09U);
+  (void)pointer_self(static_cast<std::uint8_t*>(object) + 0x09U);
   initialize_text_composite_40e3e0(object);
   store_u32(object, 0x00, kTextComposite5f6b0Vtable);
   return object;
@@ -276,7 +276,7 @@ void* initialize_text_layout_object_473030(void* object) noexcept {
 
 void set_differential_native_object_value(std::uint32_t address,
                                           std::uint32_t value) noexcept {
-  if (address == kObjectCountAddress) object_count_4b68c8 = value;
+  if (address == kObjectCountAddress) object_count = value;
 }
 
 }  // namespace caocao::native

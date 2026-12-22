@@ -12,7 +12,7 @@ struct WindowMessageDispatchObject {
 // native vtable: handle 0x214 exclusively, handle mouse/command notifications
 // through their dedicated callbacks and then the base callback, and send every
 // other message directly to the base callback.
-void __fastcall dispatch_window_message_470686(
+void __fastcall dispatch_window_message(
     WindowMessageDispatchObject* object, void* unused_edx,
     std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;

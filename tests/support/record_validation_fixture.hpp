@@ -356,9 +356,9 @@ inline std::string run(const detail::Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == "has") {
-    result = record_has_marker_407a09(record.data(), nullptr, vector.marker);
+    result = record_has_marker(record.data(), nullptr, vector.marker);
   } else if (vector.operation == "value") {
-    result = record_marker_value_407af2(
+    result = record_marker_value(
         record.data(), nullptr, vector.marker);
   } else if (vector.operation == "validate") {
     result = validate_record_action(

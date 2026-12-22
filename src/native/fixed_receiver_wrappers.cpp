@@ -47,7 +47,7 @@ std::uint32_t __fastcall release_fixed_memory_adapter(
 
 std::uint32_t __cdecl show_native_message_adapter(
     const char* format, std::uint32_t value) noexcept {
-  show_native_error_message_474bd7(format, value);
+  show_native_error_message(format, value);
   // 0x0042B540 immediately overwrites EAX after this call, so the native
   // MessageBoxA result is intentionally not observable there.
   return 0;
@@ -252,7 +252,7 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &restore_window_layout_adapter,
     &hide_child_windows_adapter,
     &destroy_474619,
-    &terminate_cd_audio_47443f,
+    &terminate_cd_audio,
     &stop_fixed_sound_adapter,
     &close_fixed_video_adapter,
     &restore_logo_adapter,
@@ -330,7 +330,7 @@ std::uint32_t __cdecl destroy_fixed_4b6cc8_479155() noexcept {
 }
 
 std::uint32_t __cdecl invoke_fixed_one() noexcept {
-  return fixed_receiver_wrapper_dependencies().invoke_42b5f0(1U);
+  return fixed_receiver_wrapper_dependencies().invoke(1U);
 }
 
 std::uint32_t __cdecl release_final_memory_holders() noexcept {
@@ -365,16 +365,16 @@ std::uint32_t __cdecl release_memory_holders() noexcept {
 std::uint32_t __cdecl release_renderer_state(
     std::uint32_t message_value) noexcept {
   auto& hooks = fixed_receiver_wrapper_dependencies();
-  auto result = hooks.show_message_474bd7(
+  auto result = hooks.show_message(
       reinterpret_cast<const char*>(
           static_cast<std::uintptr_t>(0x0048C778U)),
       message_value);
-  result = hooks.finish_palette_and_input_41e68f();
+  result = hooks.finish_palette_and_input();
   result = release_memory_holders();
   result = hooks.finalize_fixed_4bcbc4_480538(
       fixed_receiver(0x004BCBC4U), nullptr, 0U, 1U);
-  result = hooks.release_renderer_surfaces_47d107();
-  return hooks.exit_process_47f304(0U);
+  result = hooks.release_renderer_surfaces();
+  return hooks.exit_process(0U);
 }
 
 std::uint32_t __cdecl destroy_game_runtime(
@@ -386,35 +386,35 @@ std::uint32_t __cdecl destroy_game_runtime(
       fixed_receiver(0x004B6A98U), nullptr, 0U);
   result = hooks.update_4b6bc0_476176(
       fixed_receiver(0x004B6BC0U), nullptr, 0U);
-  result = hooks.update_menu_4759bc(0U);
+  result = hooks.update_menu(0U);
   result = hooks.clear_fixed_496f38_41a0c0(
       fixed_receiver(0x00496F38U), nullptr);
-  result = hooks.finish_window_palette_41e5c2();
-  result = hooks.query_mode_three_40b922();
+  result = hooks.finish_window_palette();
+  result = hooks.query_mode_three();
   if (result != 0U) {
-    result = hooks.restore_normal_window_4764b8();
+    result = hooks.restore_normal_window();
   }
-  result = hooks.close_fixed_dialogs_496f38_419fe2(
+  result = hooks.close_fixed_dialogs(
       fixed_receiver(0x00496F38U), nullptr);
-  result = hooks.restore_window_layout_47b4f7();
-  result = hooks.hide_child_windows_4607ff();
+  result = hooks.restore_window_layout();
+  result = hooks.hide_child_windows();
   result = hooks.close_fixed_4b69b8_474619(
       fixed_receiver(0x004B69B8U), nullptr);
   result = hooks.close_cd_fixed(
       fixed_receiver(0x004B69B8U), nullptr);
-  result = hooks.stop_fixed_sound_4b69b0_474652(
+  result = hooks.stop_fixed_sound(
       fixed_receiver(0x004B69B0U), nullptr);
-  result = hooks.close_fixed_video_41f80d(window);
+  result = hooks.close_fixed_video(window);
   if (mode != 0U) {
-    result = hooks.restore_logo_42b6b2();
+    result = hooks.restore_logo();
   }
   result = release_memory_holders();
   result = hooks.kill_timer(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)), 999U);
-  result = hooks.release_renderer_surfaces_47d107();
+  result = hooks.release_renderer_surfaces();
   result = hooks.destroy_window(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)));
-  return hooks.exit_game_481630(0U);
+  return hooks.exit_game(0U);
 }
 
 std::uint32_t __cdecl select_startup_scene(
@@ -423,15 +423,15 @@ std::uint32_t __cdecl select_startup_scene(
 
   auto result = hooks.compact_fixed_476870();
   result = hooks.compact_fixed_476882();
-  result = hooks.stop_fixed_sound_4b69b0_474652(
+  result = hooks.stop_fixed_sound(
       fixed_receiver(0x004B69B0U), nullptr);
   result = hooks.close_fixed_4b69b8_474619(
       fixed_receiver(0x004B69B8U), nullptr);
-  result = hooks.pump_mouse_42c600();
-  result = hooks.finish_palette_and_input_41e68f();
+  result = hooks.pump_mouse();
+  result = hooks.finish_palette_and_input();
   result = hooks.configure_fixed_mci(2U, 0U, 0U, 0U, 0U);
   result = hooks.initialize_scene_431290(mode & 0xFFU);
-  return hooks.destroy_runtime_42b5f0(0U);
+  return hooks.destroy_runtime(0U);
 }
 
 }  // namespace caocao::native

@@ -314,7 +314,7 @@ inline std::string run(const Vector& vector) {
   std::memcpy(state.rectangle_4b4250.data() + 16 * 4, &layout_16, 4);
   state.width_48e858 = vector["width_limit"];
   state.height_48e85c = vector["height_limit"];
-  state.game_window_4b6a68 = vector["game_window"];
+  state.game_window = vector["game_window"];
   state.size_window_4b6a8c = vector["size_window"];
   state.rectangle_4b7548 = {
       static_cast<std::int32_t>(vector["window_rect_left"]),
@@ -374,12 +374,12 @@ inline std::string run(const Vector& vector) {
          << rect_text(layout.rectangle_4b4250) << " events="
          << detail::events << " limits=" << hex8(layout.width_48e858) << ':'
          << hex8(layout.height_48e85c) << " handles="
-         << hex8(layout.game_window_4b6a68) << ':'
+         << hex8(layout.game_window) << ':'
          << hex8(layout.size_window_4b6a8c) << " clip="
-         << hex8(renderer.clip_left_4bd120) << ':'
-         << hex8(renderer.clip_top_4bd124) << ':'
-         << hex8(renderer.clip_right_4bd128) << ':'
-         << hex8(renderer.clip_bottom_4bd12c) << " bounds=";
+         << hex8(renderer.clip_left) << ':'
+         << hex8(renderer.clip_top) << ':'
+         << hex8(renderer.clip_right) << ':'
+         << hex8(renderer.clip_bottom) << " bounds=";
   for (std::size_t index = 0; index < detail::query_rectangle.size(); ++index) {
     if (index != 0) output << ':';
     output << hex8(static_cast<std::uint32_t>(detail::query_rectangle[index]));

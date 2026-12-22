@@ -388,11 +388,11 @@ int main() {
   put_u32(render_object, 0x8c, 0U);
 
   events.clear();
-  render_session_item_45ce6d(render_object.data(), 0xffU);
+  render_session_item(render_object.data(), 0xffU);
   EXPECT(events.empty());
 
   events.clear();
-  render_session_item_45ce6d(render_object.data(), 0U);
+  render_session_item(render_object.data(), 0U);
   EXPECT(events ==
          "t7;b;h0:31:0;d8:8:56:64:536870912;h4:31:0;"
          "d8:8:48:48:805306368;X1:40;S4;E1;I58;C18;L0;"
@@ -405,7 +405,7 @@ int main() {
   render_object[0x0a] = 7U;
   put_u32(render_object, 7U * 4U + 0x8cU, 2U);
   events.clear();
-  render_session_item_45ce6d(render_object.data(), 7U);
+  render_session_item(render_object.data(), 7U);
   EXPECT(events.starts_with(
       "t7;b;h0:31:0;d8:8:56:64:536870912;h4:31:0;"
       "K8:8:48:48;P48:48:805322496:11:0:6:1:1;h0:0:0;"
@@ -417,7 +417,7 @@ int main() {
   session_record[0x2c] = 7U;
   put_u32(render_object, 0x110, 10U);
   events.clear();
-  render_session_item_45ce6d(render_object.data(), 7U);
+  render_session_item(render_object.data(), 7U);
   EXPECT(events.find("X1:40;S4;E1;I40;") != std::string::npos);
 
   reset_session_dialog_ui_dependencies();

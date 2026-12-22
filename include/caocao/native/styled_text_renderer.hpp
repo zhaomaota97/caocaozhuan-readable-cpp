@@ -98,7 +98,7 @@ void reset_styled_text_dependencies() noexcept;
 // colour bands using the native nine-point GB2312 font and caller draw flags.
 // Modes one through nine select the shipped colour and texture presets; other
 // mode values use the render-block fields verbatim.
-void __fastcall render_styled_text_46146f(
+void __fastcall render_styled_text(
     void* render_block, void* unused_edx, void* device_context,
     StyledTextRectangle* rectangle, const char* text,
     std::uint32_t mode) noexcept;

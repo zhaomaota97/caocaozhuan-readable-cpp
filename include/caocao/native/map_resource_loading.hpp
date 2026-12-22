@@ -24,17 +24,17 @@ using MapResourceContainerEntry = std::uint32_t(__fastcall*)(
 using MapResourceNoArgEntry = void(__cdecl*)() noexcept;
 
 struct MapResourceLoadDependencies {
-  MapResourceSelectorEntry read_selector_44f9a0;
-  MapResourceHolderEntry construct_holder_4032b0;
-  MapResourceOpenEntry open_resource_41fb35;
-  MapResourceProbeEntry probe_container_40e090;
+  MapResourceSelectorEntry read_selector;
+  MapResourceHolderEntry construct_holder;
+  MapResourceOpenEntry open_resource;
+  MapResourceProbeEntry probe_container;
   MapResourceDecodeEntry decode_resource_41fc89;
-  MapResourceCloseEntry close_holder_4192c5;
-  MapResourceContainerEntry query_container_47fa40;
-  MapResourceNoArgEntry refresh_display_40bc37;
-  MapResourceNoArgEntry initialize_grid_4276f3;
-  MapResourceCloseEntry destroy_holder_4032d0;
-  std::uint16_t* container_base_4aeb38;
+  MapResourceCloseEntry close_holder;
+  MapResourceContainerEntry query_container;
+  MapResourceNoArgEntry refresh_display;
+  MapResourceNoArgEntry initialize_grid;
+  MapResourceCloseEntry destroy_holder;
+  std::uint16_t* container_base;
   const std::uint8_t* selector_table;
   const char* resource_name;
 };

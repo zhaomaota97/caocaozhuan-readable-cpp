@@ -37,17 +37,17 @@ SequenceControlFlowDependencies dependencies = kDefaultDependencies;
 
 void run_transition_side_effects(void* object) noexcept {
   auto& access = sequence_control_flow_dependencies();
-  access.increment_418e30(global_state_4b0770());
+  access.increment_418e30(global_state());
   (void)access.refresh_transition_417ed2();
   access.virtual_reset_0(object);
-  (void)access.begin_frame_417966(object, nullptr);
+  (void)access.begin_frame(object, nullptr);
   (void)access.commit_frame(object, nullptr);
 }
 
 std::uint32_t process_sequence_state(void* object) noexcept {
   std::uint32_t state = 0;
   auto& access = sequence_control_flow_dependencies();
-  if (access.reload_4100a1(object, nullptr) != 0U) {
+  if (access.reload(object, nullptr) != 0U) {
     state = access.read_41084e(object, nullptr, 1U, 0);
     if (state == 4U) run_transition_side_effects(object);
   }

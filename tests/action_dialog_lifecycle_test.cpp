@@ -55,7 +55,7 @@ int main() {
   check(open_action_dialog() == 1U);
   check(events == "ics");
   check(selected_action_list_index() == 0U);
-  check(auxiliary_window_snapshot().secondary_window_4b7508 == 0x77000000U);
+  check(auxiliary_window_snapshot().secondary_window == 0x77000000U);
 
   events.clear();
   set_secondary_window_handle(0x61000000U);

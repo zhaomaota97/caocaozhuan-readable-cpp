@@ -30,14 +30,14 @@ std::uint16_t __cdecl default_classify_direction(
       first_x, first_y, second_x, second_y);
 }
 
-std::uint32_t __fastcall default_query_container_47fa40(
+std::uint32_t __fastcall default_query_container(
     void* object, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
   return container_extent_pointer(
       object, offset, first_index, count);
 }
 
-std::uint16_t __cdecl default_read_map_word_426bb6(
+std::uint16_t __cdecl default_read_map_word(
     std::uint32_t byte_offset) noexcept {
   return read_map_container_word(byte_offset);
 }
@@ -66,12 +66,12 @@ std::uint16_t __fastcall default_read_y(
   return field_u16_42add0(object);
 }
 
-std::uint16_t __fastcall default_read_width_42acf0(
+std::uint16_t __fastcall default_read_width(
     void* object, void*) noexcept {
   return field_u16_42acf0(object);
 }
 
-std::uint16_t __fastcall default_read_height_42ad10(
+std::uint16_t __fastcall default_read_height(
     void* object, void*) noexcept {
   return field_u16_42ad10(object);
 }
@@ -100,14 +100,14 @@ constexpr StatusOccupancyDependencies kDefaultDependencies = {
     &default_probe_map_rectangle,
     &default_read_word_42af70,
     &default_classify_direction,
-    &default_query_container_47fa40,
-    &default_read_map_word_426bb6,
+    &default_query_container,
+    &default_read_map_word,
     &default_validate_footprint,
     &default_place_footprint,
     &default_read_x,
     &default_read_y,
-    &default_read_width_42acf0,
-    &default_read_height_42ad10,
+    &default_read_width,
+    &default_read_height,
     &default_store_slot,
     &default_store_offset,
     &default_allocate_bit,
@@ -130,10 +130,10 @@ std::uint16_t __cdecl select_status_direction(
     std::uint16_t x, std::uint16_t y, std::uint16_t width,
     std::uint16_t height) noexcept {
   auto& access = status_occupancy_dependencies();
-  const auto container = access.query_container_47fa40(
+  const auto container = access.query_container(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004AAB68U)),
       nullptr, 0U, 0U, 4U);
-  const auto columns = access.read_map_word_426bb6(2U);
+  const auto columns = access.read_map_word(2U);
   const auto cost_index = static_cast<std::uint32_t>(y) *
                               static_cast<std::uint32_t>(columns) +
                           static_cast<std::uint32_t>(x);
@@ -183,17 +183,17 @@ std::uint32_t __cdecl build_status_path(
     void* object, std::uint16_t terminal,
     std::uint32_t keep) noexcept {
   auto& access = status_occupancy_dependencies();
-  auto x = access.read_x_42aa20(object, nullptr);
-  auto y = access.read_y_42add0(object, nullptr);
+  auto x = access.read_x(object, nullptr);
+  auto y = access.read_y(object, nullptr);
   const auto slot = access.allocate_bit();
   if (slot == 0xffffU) return 0xffffU;
 
-  access.store_slot_42aef0(object, nullptr, slot);
+  access.store_slot(object, nullptr, slot);
   const auto path_offset = static_cast<std::uint16_t>(
       static_cast<std::uint32_t>(slot) << 10U);
-  access.store_offset_42af10(object, nullptr, path_offset);
+  access.store_offset(object, nullptr, path_offset);
   auto* path = reinterpret_cast<std::uint8_t*>(
-      static_cast<std::uintptr_t>(access.query_container_47fa40(
+      static_cast<std::uintptr_t>(access.query_container(
           reinterpret_cast<void*>(
               static_cast<std::uintptr_t>(0x004AE4C8U)),
           nullptr, path_offset, 0U, 4U)));
@@ -207,7 +207,7 @@ std::uint32_t __cdecl build_status_path(
 
   std::uint16_t count = 0U;
   for (;;) {
-    const auto direction = access.select_direction_42836e(
+    const auto direction = access.select_direction(
         x, y, width, height);
     if (direction == 0xffffU) break;
     set_status_direction_word(direction);
@@ -243,7 +243,7 @@ std::uint16_t __cdecl check_status_occupancy(
   if (check_units == 0U) return 1U;
 
   const auto selected_record =
-      game_status_snapshot().selected_word_49cee4;
+      game_status_snapshot().selected_word;
   const auto cursor_record = status_record_cursor();
   auto* record = static_cast<std::uint8_t*>(status_record_object(0U));
   for (std::uint16_t index = 0U; index < 0x80U; ++index) {

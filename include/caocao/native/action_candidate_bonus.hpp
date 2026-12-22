@@ -37,7 +37,7 @@ void reset_action_candidate_bonus_dependencies() noexcept;
 // Native function 0x00438D96. Walk a 0xFF-terminated candidate list and add
 // the mode-specific native preference bonus, then apply the sentinel-list
 // adjustment and signed floor at zero.
-std::int32_t __cdecl action_candidate_bonus_438d96(
+std::int32_t __cdecl action_candidate_bonus(
     const std::uint8_t* candidates, std::int32_t base_score,
     std::uint8_t mode, std::uint8_t source_unit_index,
     std::uint8_t action) noexcept;

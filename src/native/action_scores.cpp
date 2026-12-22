@@ -68,13 +68,13 @@ std::uint8_t __cdecl default_action_state(std::uint8_t action) noexcept {
 
 std::uint32_t __fastcall default_record_has_marker(
     const void* record, void*, std::uint8_t marker) noexcept {
-  return record_has_marker_407a09(
+  return record_has_marker(
       const_cast<void*>(record), nullptr, marker);
 }
 
 std::uint8_t __fastcall default_record_marker_value(
     const void* record, void*, std::uint8_t marker) noexcept {
-  return record_marker_value_407af2(
+  return record_marker_value(
       const_cast<void*>(record), nullptr, marker);
 }
 
@@ -102,7 +102,7 @@ std::uint32_t __fastcall default_unit_stat_3(
 
 std::uint8_t __cdecl default_random_less_than(
     std::uint32_t threshold) noexcept {
-  return random_less_than_47fb32(threshold);
+  return random_less_than(threshold);
 }
 
 constexpr ActionScoreDependencies kDefaultDependencies = {
@@ -119,7 +119,7 @@ constexpr ActionScoreDependencies kDefaultDependencies = {
     &default_special_unit_flag,
     &default_global_word,
     &default_unit_stat_3,
-    &source_class_gate_44005d,
+    &source_class_gate,
     &action_score_43b73f,
     &default_random_less_than,
 };
@@ -161,7 +161,7 @@ void reset_action_score_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall source_class_gate_44005d(
+std::uint32_t __fastcall source_class_gate(
     const void* unit_record, void*) noexcept {
   const auto action_class = static_cast<std::uint8_t>(
       action_score_dependencies().action_class(unit_record, nullptr));
@@ -222,7 +222,7 @@ std::uint32_t __fastcall relation_probability(
   return score;
 }
 
-std::uint32_t __fastcall action_probability_43b4b0(
+std::uint32_t __fastcall action_probability(
     const void* acting_record, void*, const void* enemy_record,
     std::uint8_t mode, std::uint8_t action) noexcept {
   auto& hooks = action_score_dependencies();

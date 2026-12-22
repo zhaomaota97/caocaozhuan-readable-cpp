@@ -33,7 +33,7 @@ std::uint8_t* dialog_market_entry_table() noexcept;
 // 0x004A1140 plus receiver +0x44, derive an amount from either the condition
 // value or byte +0x12 times 100, multiply by receiver byte +0x40, and format
 // the zero/nonzero-mode purchase message with quantity, entry and amount.
-void __fastcall render_purchase_message_46dde0(
+void __fastcall render_purchase_message(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

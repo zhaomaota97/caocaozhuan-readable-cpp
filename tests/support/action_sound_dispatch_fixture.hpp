@@ -144,7 +144,7 @@ inline std::string run(const Vector& vector) {
       &notify, &attack, &movement, &property, &class_change, &slot, &item,
       &decrement, &class_id, &toggle,
   };
-  const auto result = caocao::native::dispatch_action_sound_41dc43(
+  const auto result = caocao::native::dispatch_action_sound(
       object.data(), nullptr, vector.sound, vector.unit,
       vector.mode, vector.restart);
   caocao::native::reset_action_sound_dispatch_dependencies();

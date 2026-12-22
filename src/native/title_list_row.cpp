@@ -28,7 +28,7 @@ const char* native_text(std::uint32_t address) noexcept {
 }
 
 void __cdecl set_surface_state(std::uint8_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       fixed_text_layout_cursor().surface, value);
 }
 
@@ -52,9 +52,9 @@ void __cdecl move_text(std::uint32_t x, std::uint32_t y) noexcept {
   move_text_to(fixed_text_layout_cursor(), x, y);
 }
 
-void __cdecl draw_formatted_text(
+void __cdecl draw_title_formatted_text(
     const void* ignored, std::uint32_t, const char* text) noexcept {
-  draw_formatted_text_40faa0(
+  draw_formatted_text(
       ignored, reinterpret_cast<const std::uint8_t*>(kStringFormatText), text);
 }
 
@@ -90,7 +90,7 @@ std::uint8_t* __cdecl title_overlay() noexcept {
 
 void __cdecl play_title_row_sound(
     std::int32_t sound, std::int32_t restart) noexcept {
-  play_sound_reset_47467a(
+  play_sound_reset(
       reinterpret_cast<DirectSoundState*>(fixed_global_sound_state()),
       sound, restart);
 }
@@ -110,7 +110,7 @@ std::uint8_t __fastcall default_title_row_state(
 }
 
 constexpr TitleListRowRenderDependencies kDefaultDependencies = {
-    &string_length_47fc5a,
+    &string_length,
     &set_surface_state,
     &set_color,
     &set_tail_color,
@@ -119,7 +119,7 @@ constexpr TitleListRowRenderDependencies kDefaultDependencies = {
     &configure_surface,
     &draw_surface_rectangle,
     &move_text,
-    &draw_formatted_text,
+    &draw_title_formatted_text,
     &release_render_frame,
 };
 
@@ -154,7 +154,7 @@ constexpr TitleListRowPointerDependencies kDefaultPointerDependencies = {
     &draw_surface_bitmap,
     &wait_for_cursor_interaction_end,
     &start_global_timing_delay,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &render_title_list_row,
     &release_render_frame,
 };
@@ -227,49 +227,49 @@ void __fastcall render_title_list_row(
     void* row_object, void*) noexcept {
   auto& row = *static_cast<TitleListRowRecord*>(row_object);
   auto& hooks = title_list_row_render_dependencies();
-  const auto text_length = hooks.string_length_47fc5a(native_text(row.text));
+  const auto text_length = hooks.string_length(native_text(row.text));
   const auto flags = row.flags;
 
-  hooks.set_surface_state_40ed36(4U);
-  hooks.set_color_40ec84((flags & 0x40U) != 0U ? 0x55U : 0x3AU);
-  hooks.set_tail_color_40ecbc(0U);
-  hooks.select_surface_47cae3(0);
-  hooks.retain_frame_41e5db();
+  hooks.set_surface_state(4U);
+  hooks.set_color((flags & 0x40U) != 0U ? 0x55U : 0x3AU);
+  hooks.set_tail_color(0U);
+  hooks.select_surface(0);
+  hooks.retain_frame();
 
   hooks.configure_surface_47d1f1(4U, 0x12U, 0U);
-  hooks.draw_rectangle_47dbc3(
+  hooks.draw_rectangle(
       signed_value(row.x), signed_value(row.y),
       signed_value(add_u32(row.x, row.width)),
       signed_value(add_u32(row.y, 0x13U)), 0);
 
   hooks.configure_surface_47d1f1(0U, 0x18U, 0U);
-  hooks.draw_rectangle_47dbc3(
+  hooks.draw_rectangle(
       signed_value(add_u32(row.x, 2U)),
       signed_value(add_u32(row.y, 2U)),
       signed_value(add_u32(row.x, row.width)),
       signed_value(add_u32(row.y, 0x13U)), 0);
 
   hooks.configure_surface_47d1f1(4U, 0x15U, 0U);
-  hooks.draw_rectangle_47dbc3(
+  hooks.draw_rectangle(
       signed_value(add_u32(row.x, 2U)),
       signed_value(add_u32(row.y, 2U)),
       signed_value(add_u32(add_u32(row.x, row.width), 0xFFFFFFFEU)),
       signed_value(add_u32(row.y, 0x11U)), 0);
 
   hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
-  hooks.move_text_40ebd7(
+  hooks.move_text(
       add_u32(row.x >> 3U, 1U), add_u32(row.y, 2U));
 
   if ((flags & 3U) < 2U && row.text != 0U) {
     const auto centered_x = add_u32(
         row.x >> 3U,
         (add_u32(row.width >> 3U, 0U) - text_length) >> 1U);
-    hooks.move_text_40ebd7(centered_x, add_u32(row.y, 2U));
-    hooks.draw_formatted_text_40faa0(
+    hooks.move_text(centered_x, add_u32(row.y, 2U));
+    hooks.draw_formatted_text(
         nullptr, kStringFormat48e7cc, native_text(row.text));
   }
 
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 void __fastcall draw_title_list_rows(
@@ -281,7 +281,7 @@ void __fastcall draw_title_list_rows(
   const auto* strings = reinterpret_cast<const std::uint32_t*>(
       static_cast<std::uintptr_t>(read_u32(list, 4)));
 
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   for (std::uint8_t index = 0; index < row_count;
        index = static_cast<std::uint8_t>(index + 1U)) {
     const auto offset = fixed_origin == 0U
@@ -290,13 +290,13 @@ void __fastcall draw_title_list_rows(
     auto* row = row_at(list, index);
     const auto flags = static_cast<std::uint8_t>(
         read_u8(list, 0x128U + index) == 1U ? 0x40U : 0U);
-    hooks.initialize_row_42fab0(
+    hooks.initialize_row(
         row, x, signed_value(add_u32(static_cast<std::uint32_t>(y), offset)),
         static_cast<std::uint32_t>(top) + 2U, 0x14U, strings[index], index,
         flags);
-    hooks.render_row_473c61(row, nullptr);
+    hooks.render_row(row, nullptr);
   }
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 std::uint8_t __fastcall process_title_list_rows(
@@ -306,7 +306,7 @@ std::uint8_t __fastcall process_title_list_rows(
   const auto row_count = read_u8(list, 0);
   for (std::uint32_t index = 0; index < row_count && result == 0xFFU;
        ++index) {
-    result = hooks.interact_row_473e33(row_at(list, index), nullptr);
+    result = hooks.interact_row(row_at(list, index), nullptr);
   }
   return result;
 }
@@ -316,7 +316,7 @@ std::uint32_t __fastcall title_list_has_row_state(
   auto& hooks = title_list_row_state_dependencies();
   const auto row_count = read_u8(list, 0);
   for (std::uint32_t index = 0; index < row_count; ++index) {
-    if (hooks.row_state_474330(row_at(list, index), nullptr) != 0U) {
+    if (hooks.row_state(row_at(list, index), nullptr) != 0U) {
       return 1U;
     }
   }
@@ -328,9 +328,9 @@ std::uint8_t __fastcall process_title_row_interaction(
   auto& row = *static_cast<TitleListRowRecord*>(row_object);
   auto& hooks = title_list_row_pointer_dependencies();
   auto* const tracker = tracker_storage.data();
-  hooks.poll_cursor_425bc2(tracker, nullptr);
-  auto pointer_x = hooks.cursor_x_425c26(tracker);
-  auto pointer_y = hooks.cursor_y_425c37(tracker);
+  hooks.poll_cursor(tracker, nullptr);
+  auto pointer_x = hooks.cursor_x(tracker);
+  auto pointer_y = hooks.cursor_y(tracker);
   std::uint8_t result = 0xFFU;
   row.state = 0;
 
@@ -345,9 +345,9 @@ std::uint8_t __fastcall process_title_row_interaction(
   if (hooks.interaction_code_425c0d(tracker, nullptr) == 1U &&
       (row.flags & 0x40U) == 0U &&
       ((row.flags & 0x80U) != 0U || inside())) {
-    hooks.show_cursor_426066(tracker);
-    hooks.play_sound_47467a(0, 1);
-    hooks.retain_frame_41e5db();
+    hooks.show_cursor(tracker);
+    hooks.play_sound(0, 1);
+    hooks.retain_frame();
 
     auto* bitmap = hooks.overlay_40e090();
     hooks.capture_rectangle(
@@ -355,18 +355,18 @@ std::uint8_t __fastcall process_title_row_interaction(
         signed_value(add_u32(row.y, 2U)), row.width - 0x10U, 0x10, bitmap);
 
     hooks.configure_surface_47d1f1(4U, 0x18U, 0U);
-    hooks.draw_rectangle_47dbc3(
+    hooks.draw_rectangle(
         signed_value(row.x), signed_value(row.y),
         signed_value(add_u32(row.x, row.width)),
         signed_value(add_u32(row.y, 0x13U)), 0);
     hooks.configure_surface_47d1f1(0U, 0x12U, 0U);
-    hooks.draw_rectangle_47dbc3(
+    hooks.draw_rectangle(
         signed_value(add_u32(row.x, 2U)),
         signed_value(add_u32(row.y, 2U)),
         signed_value(add_u32(row.x, row.width)),
         signed_value(add_u32(row.y, 0x13U)), 0);
     hooks.configure_surface_47d1f1(4U, 0x15U, 0U);
-    hooks.draw_rectangle_47dbc3(
+    hooks.draw_rectangle(
         signed_value(add_u32(row.x, 2U)),
         signed_value(add_u32(row.y, 2U)),
         signed_value(add_u32(add_u32(row.x, row.width), 0xFFFFFFFEU)),
@@ -377,18 +377,18 @@ std::uint8_t __fastcall process_title_row_interaction(
     hooks.draw_bitmap_47e09b(
         signed_value(add_u32(row.x, 8U)),
         signed_value(add_u32(row.y, 2U)), row.width - 0x10U, 0x10, bitmap);
-    hooks.release_frame_41e5f6();
+    hooks.release_frame();
 
-    hooks.wait_for_interaction_end_42c600();
-    hooks.poll_cursor_425bc2(tracker, nullptr);
-    pointer_x = hooks.cursor_x_425c26(tracker);
-    pointer_y = hooks.cursor_y_425c37(tracker);
-    hooks.start_delay_42c4cb(2);
+    hooks.wait_for_interaction_end();
+    hooks.poll_cursor(tracker, nullptr);
+    pointer_x = hooks.cursor_x(tracker);
+    pointer_y = hooks.cursor_y(tracker);
+    hooks.start_delay(2);
     hooks.wait_for_delay();
-    hooks.render_row_473c61(&row, nullptr);
+    hooks.render_row(&row, nullptr);
 
     if (!inside()) {
-      hooks.show_cursor_426066(tracker);
+      hooks.show_cursor(tracker);
       row.state = 1;
     } else {
       result = row.action;

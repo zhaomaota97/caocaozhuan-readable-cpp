@@ -58,10 +58,10 @@ int main() {
   clear_map();
   set_dimensions(4, 3, 2);
   write_word(0x3EU, 0xBEEFU);
-  expect_equal(map_tile_value_4270d3(3, 2, 1), 0xBEEFU);
-  expect_equal(map_tile_value_4270d3(4, 2, 1), 0xF000U);
-  expect_equal(map_tile_value_4270d3(3, 3, 1), 0xF000U);
-  expect_equal(map_tile_value_4270d3(3, 2, 2), 0xF000U);
+  expect_equal(map_tile_value(3, 2, 1), 0xBEEFU);
+  expect_equal(map_tile_value(4, 2, 1), 0xF000U);
+  expect_equal(map_tile_value(3, 3, 1), 0xF000U);
+  expect_equal(map_tile_value(3, 2, 2), 0xF000U);
 
   clear_map();
   set_dimensions(4, 3, 2);

@@ -8,16 +8,16 @@ namespace caocao::native {
 using StatusWordTable = std::array<std::uint16_t, 4000>;
 
 struct GameStatusSnapshot {
-  std::array<std::uint8_t, 15> state_bytes_49efb0;
+  std::array<std::uint8_t, 15> state_bytes;
   std::array<std::uint8_t, 15> age_bytes;
   std::array<std::uint8_t, 0x2000> objects_49cf68;
   std::array<std::uint8_t, 0x40> sentinel_object;
   std::array<std::uint16_t, 0x80> selected_object_offsets;
-  std::uint16_t selected_word_49cee4;
+  std::uint16_t selected_word;
   std::uint16_t status_mode;
   std::uint16_t direction_word;
-  std::uint16_t coordinate_x_49ced8;
-  std::uint16_t coordinate_y_49cedc;
+  std::uint16_t coordinate_x;
+  std::uint16_t coordinate_y;
 };
 
 void age_game_status_slots(std::uint32_t target_slot) noexcept;

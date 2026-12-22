@@ -34,18 +34,18 @@ struct StatusOccupancyDependencies {
   StatusOccupancyMapProbe probe_map_rectangle;
   StatusOccupancyWordRead read_word_42af70;
   StatusOccupancyDirectionClassify classify_direction;
-  StatusOccupancyContainerQuery query_container_47fa40;
-  StatusOccupancyMapWordRead read_map_word_426bb6;
+  StatusOccupancyContainerQuery query_container;
+  StatusOccupancyMapWordRead read_map_word;
   StatusOccupancyFootprintValidate validate_footprint;
   StatusOccupancyFootprintPlace place_footprint;
-  StatusOccupancyWordRead read_x_42aa20;
-  StatusOccupancyWordRead read_y_42add0;
+  StatusOccupancyWordRead read_x;
+  StatusOccupancyWordRead read_y;
   StatusOccupancyWordRead read_width_42acf0;
   StatusOccupancyWordRead read_height_42ad10;
-  StatusOccupancyObjectWordStore store_slot_42aef0;
-  StatusOccupancyObjectWordStore store_offset_42af10;
+  StatusOccupancyObjectWordStore store_slot;
+  StatusOccupancyObjectWordStore store_offset;
   StatusOccupancyBitAllocate allocate_bit;
-  StatusOccupancyDirectionSelect select_direction_42836e;
+  StatusOccupancyDirectionSelect select_direction;
 };
 
 StatusOccupancyDependencies& status_occupancy_dependencies() noexcept;

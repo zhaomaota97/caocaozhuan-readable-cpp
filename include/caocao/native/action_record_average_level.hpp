@@ -10,8 +10,8 @@ using ActionRecordLevelEntry = std::uint8_t (__fastcall*)(
     const void* record, void* unused_edx) noexcept;
 
 struct ActionRecordAverageLevelDependencies {
-  ActionRecordConfigurationClearEntry configuration_clear_41a190;
-  ActionRecordLevelEntry record_level_4065d0;
+  ActionRecordConfigurationClearEntry configuration_clear;
+  ActionRecordLevelEntry record_level;
 };
 
 ActionRecordAverageLevelDependencies&

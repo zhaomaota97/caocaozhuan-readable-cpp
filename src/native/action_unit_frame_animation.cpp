@@ -76,7 +76,7 @@ void draw_map_bitmap(
     ActionUnitFrameAnimationDependencies& hooks, std::int32_t x,
     std::int32_t y, std::uint32_t width, std::uint32_t height,
     std::uint8_t* pixels) noexcept {
-  hooks.draw_map_bitmap_451913(x, y, width, static_cast<std::int32_t>(height),
+  hooks.draw_map_bitmap(x, y, width, static_cast<std::int32_t>(height),
                                pixels, 0U);
 }
 
@@ -85,7 +85,7 @@ void render_actor(
     std::uint32_t actor_x, std::uint32_t actor_y,
     std::uint32_t width, std::uint32_t height,
     std::uint8_t* pixels) noexcept {
-  hooks.render_image_45137c(
+  hooks.render_image(
       signed_pixel(actor_x), signed_pixel(actor_y), width, height, actor,
       pixels);
 }
@@ -139,7 +139,7 @@ void __fastcall default_play_sound(
     void* state, void* unused_edx, std::int32_t sound,
     std::int32_t restart) noexcept {
   (void)unused_edx;
-  play_sound_reset_47467a(
+  play_sound_reset(
       static_cast<DirectSoundState*>(state), sound, restart);
 }
 
@@ -189,7 +189,7 @@ constexpr ActionUnitFrameAnimationDependencies kDefaultDependencies = {
     &default_set_bits,
     &default_increment_frame,
     &set_timing_deadline_403340,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &retain_render_frame,
     &release_render_frame,
     &default_lookup,
@@ -199,7 +199,7 @@ constexpr ActionUnitFrameAnimationDependencies kDefaultDependencies = {
     &draw_map_unit,
     &render_unit_image,
     &default_play_sound,
-    &copy_bytes_47fcfd,
+    &copy_bytes,
     &add_tint_palette_bitmap,
     &adjust_palette_bitmap,
     &default_select,
@@ -267,7 +267,7 @@ void __fastcall animate_action_unit_frames(
   for (std::uint32_t frame = 0; frame < 0x1BU; ++frame) {
     switch (frame) {
       case 0: {
-        hooks.retain_frame_41e5db();
+        hooks.retain_frame();
         hooks.draw_tile(actor_cell_x, actor_cell_y);
         hooks.draw_tile(selected_cell_x, selected_cell_y);
 
@@ -302,11 +302,11 @@ void __fastcall animate_action_unit_frames(
             pixel_coordinate(actor_cell_y_u, 0x38U), 0x30U, 0x30U,
             sprite_pixels(
                 hooks, actor * 0x6300U + (class_code + 6U) * 0x900U));
-        hooks.release_frame_41e5f6();
+        hooks.release_frame();
         break;
       }
       case 2: {
-        hooks.retain_frame_41e5db();
+        hooks.retain_frame();
         draw_map_bitmap(
             hooks, signed_pixel(selected_x - 8U),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x30U)),
@@ -323,23 +323,23 @@ void __fastcall animate_action_unit_frames(
             hooks, actor, actor_x - 8U,
             pixel_coordinate(actor_cell_y_u, 0x30U), 0x40U, 0x40U,
             image_pixels(hooks, 0U));
-        hooks.release_frame_41e5f6();
+        hooks.release_frame();
 
-        if (hooks.actor_default_set_4400e1(actor_object, nullptr) != 0U) {
-          hooks.play_sound_47467a(
+        if (hooks.actor_default_set(actor_object, nullptr) != 0U) {
+          hooks.play_sound(
               reinterpret_cast<void*>(kSoundState), nullptr, 0x22, 1);
-        } else if (hooks.actor_class_two_or_four_4400a2(
+        } else if (hooks.actor_class_two_or_four(
                        actor_object, nullptr) != 0U) {
-          hooks.play_sound_47467a(
+          hooks.play_sound(
               reinterpret_cast<void*>(kSoundState), nullptr, 0x25, 1);
         } else {
-          hooks.play_sound_47467a(
+          hooks.play_sound(
               reinterpret_cast<void*>(kSoundState), nullptr, 0x20, 1);
         }
         break;
       }
       case 8: {
-        hooks.retain_frame_41e5db();
+        hooks.retain_frame();
         hooks.increment_record_frame(nullptr, nullptr);
         draw_map_bitmap(
             hooks, signed_pixel(selected_x - 8U),
@@ -355,7 +355,7 @@ void __fastcall animate_action_unit_frames(
             selected);
 
         const auto flag604 = load_u32(bytes, 0x604U);
-        if (hooks.actor_class_two_or_four_4400a2(
+        if (hooks.actor_class_two_or_four(
                 actor_object, nullptr) == 0U) {
           if (flag604 == 0U) {
             render_actor(
@@ -369,14 +369,14 @@ void __fastcall animate_action_unit_frames(
                 hooks, actor, actor_x - 8U,
                 pixel_coordinate(actor_cell_y_u, 0x30U), 0x40U, 0x40U,
                 scratch.data());
-            hooks.release_frame_41e5f6();
-            hooks.play_sound_47467a(
+            hooks.release_frame();
+            hooks.play_sound(
                 reinterpret_cast<void*>(kSoundState), nullptr, 0x21, 1);
             for (std::uint8_t index = 0; index < 6U; ++index) {
-              hooks.set_deadline_403340(
+              hooks.set_deadline(
                   reinterpret_cast<void*>(kTimingState), nullptr, 1U);
               hooks.wait_42c4e0();
-              hooks.retain_frame_41e5db();
+              hooks.retain_frame();
               hooks.tint_4303c0(
                   scratch.data(), 0x40, 0x40,
                   static_cast<std::uint8_t>(index / 2U + 1U));
@@ -384,10 +384,10 @@ void __fastcall animate_action_unit_frames(
                   hooks, actor, actor_x - 8U,
                   pixel_coordinate(actor_cell_y_u, 0x30U), 0x40U, 0x40U,
                   scratch.data());
-              hooks.release_frame_41e5f6();
+              hooks.release_frame();
             }
           }
-          hooks.release_frame_41e5f6();
+          hooks.release_frame();
         } else {
           if (flag604 == 0U) {
             render_actor(
@@ -401,14 +401,14 @@ void __fastcall animate_action_unit_frames(
                 hooks, actor, actor_x - 8U,
                 pixel_coordinate(actor_cell_y_u, 0x30U), 0x40U, 0x40U,
                 scratch.data());
-            hooks.release_frame_41e5f6();
-            hooks.play_sound_47467a(
+            hooks.release_frame();
+            hooks.play_sound(
                 reinterpret_cast<void*>(kSoundState), nullptr, 0x21, 1);
             for (std::uint8_t index = 0; index < 6U; ++index) {
-              hooks.set_deadline_403340(
+              hooks.set_deadline(
                   reinterpret_cast<void*>(kTimingState), nullptr, 1U);
               hooks.wait_42c4e0();
-              hooks.retain_frame_41e5db();
+              hooks.retain_frame();
               hooks.tint_4303c0(
                   scratch.data(), 0x40, 0x40,
                   static_cast<std::uint8_t>(index / 2U + 1U));
@@ -416,18 +416,18 @@ void __fastcall animate_action_unit_frames(
                   hooks, actor, actor_x - 8U,
                   pixel_coordinate(actor_cell_y_u, 0x30U), 0x40U, 0x40U,
                   scratch.data());
-              hooks.release_frame_41e5f6();
+              hooks.release_frame();
             }
           }
-          hooks.release_frame_41e5f6();
-          hooks.set_deadline_403340(
+          hooks.release_frame();
+          hooks.set_deadline(
               reinterpret_cast<void*>(kTimingState), nullptr, 8U);
           hooks.wait_42c4e0();
         }
         break;
       }
       case 0xC: {
-        hooks.retain_frame_41e5db();
+        hooks.retain_frame();
         draw_map_bitmap(
             hooks, signed_pixel(selected_x - 8U),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x30U)),
@@ -444,11 +444,11 @@ void __fastcall animate_action_unit_frames(
             hooks, actor, actor_x - 8U,
             pixel_coordinate(actor_cell_y_u, 0x30U), 0x40U, 0x40U,
             image_pixels(hooks, 0x1000U));
-        hooks.release_frame_41e5f6();
+        hooks.release_frame();
         break;
       }
       case 0xD: {
-        hooks.retain_frame_41e5db();
+        hooks.retain_frame();
         draw_map_bitmap(
             hooks, signed_pixel(selected_x - 8U),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x30U)),
@@ -463,7 +463,7 @@ void __fastcall animate_action_unit_frames(
               signed_pixel(selected_x),
               signed_pixel(pixel_coordinate(selected_cell_y_u, 0x38U)),
               selected);
-          hooks.play_sound_47467a(
+          hooks.play_sound(
               reinterpret_cast<void*>(kSoundState), nullptr, 7, 1);
         } else {
           const auto slot84 = load_u32(bytes, 0x84U);
@@ -480,7 +480,7 @@ void __fastcall animate_action_unit_frames(
             hooks.select_unit_435829(
                 static_cast<std::uint8_t>(selected),
                 static_cast<std::uint8_t>(actor));
-            hooks.play_sound_47467a(
+            hooks.play_sound(
                 reinterpret_cast<void*>(kSoundState), nullptr,
                 static_cast<std::int32_t>(0x1EU + (flag604 != 0U)), 1);
           } else {
@@ -490,7 +490,7 @@ void __fastcall animate_action_unit_frames(
             render_actor(
                 hooks, selected, selected_outer_x, selected_outer_y,
                 0x30U, 0x30U, scratch.data());
-            hooks.play_sound_47467a(
+            hooks.play_sound(
                 reinterpret_cast<void*>(kSoundState), nullptr,
                 static_cast<std::int32_t>(0x23U + (flag604 != 0U)), 1);
           }
@@ -499,11 +499,11 @@ void __fastcall animate_action_unit_frames(
             hooks, actor, actor_x - 8U,
             pixel_coordinate(actor_cell_y_u, 0x30U), 0x40U, 0x40U,
             image_pixels(hooks, 0x2000U));
-        hooks.release_frame_41e5f6();
+        hooks.release_frame();
         break;
       }
       case 0xE: {
-        hooks.retain_frame_41e5db();
+        hooks.retain_frame();
         draw_map_bitmap(
             hooks, signed_pixel(selected_x - 8U),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x30U)),
@@ -550,11 +550,11 @@ void __fastcall animate_action_unit_frames(
             hooks, actor, actor_x - 8U,
             pixel_coordinate(actor_cell_y_u, 0x30U), 0x40U, 0x40U,
             image_pixels(hooks, 0x3000U));
-        hooks.release_frame_41e5f6();
+        hooks.release_frame();
         break;
       }
       case 0xF: {
-        hooks.retain_frame_41e5db();
+        hooks.retain_frame();
         draw_map_bitmap(
             hooks, signed_pixel(selected_x - 8U),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x30U)),
@@ -578,11 +578,11 @@ void __fastcall animate_action_unit_frames(
             hooks, actor, actor_x - 8U,
             pixel_coordinate(actor_cell_y_u, 0x30U), 0x40U, 0x40U,
             image_pixels(hooks, 0x3000U));
-        hooks.release_frame_41e5f6();
+        hooks.release_frame();
         break;
       }
       case 0x11: {
-        hooks.retain_frame_41e5db();
+        hooks.retain_frame();
         draw_map_bitmap(
             hooks, signed_pixel(selected_x - 8U),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x30U)),
@@ -617,7 +617,7 @@ void __fastcall animate_action_unit_frames(
             hooks.draw_label(selected, slot254, 0x45U, 0x18U);
           }
         }
-        hooks.release_frame_41e5f6();
+        hooks.release_frame();
         hooks.update_preview(receiver, nullptr, frame);
         break;
       }
@@ -636,7 +636,7 @@ void __fastcall animate_action_unit_frames(
               const_cast<void*>(selected_record), nullptr, 0x20U);
         }
 
-        hooks.retain_frame_41e5db();
+        hooks.retain_frame();
         hooks.draw_tile(selected_cell_x, selected_cell_y);
         auto* const selected_capture = image_pixels(hooks, 0x5900U);
         hooks.capture_surface_4519e6(
@@ -659,7 +659,7 @@ void __fastcall animate_action_unit_frames(
             signed_pixel(actor_x),
             signed_pixel(pixel_coordinate(actor_cell_y_u, 0x38U)),
             actor);
-        hooks.release_frame_41e5f6();
+        hooks.release_frame();
         hooks.update_preview(receiver, nullptr, frame);
         break;
       }
@@ -667,7 +667,7 @@ void __fastcall animate_action_unit_frames(
         break;
     }
 
-    hooks.set_deadline_403340(
+    hooks.set_deadline(
         reinterpret_cast<void*>(kTimingState), nullptr, 1U);
     hooks.wait_42c4e0();
   }

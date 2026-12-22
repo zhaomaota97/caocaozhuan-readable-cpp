@@ -74,10 +74,10 @@ void __cdecl reset_action_dialog_overlay() noexcept {
   void* const game_window = reinterpret_cast<void*>(
       hooks.load_game_window());
   (void)hooks.show_window(overlay, 0);
-  hooks.select_surface_47cae3(0x10);
+  hooks.select_surface(0x10);
   hooks.refresh_surface_47d340();
   hooks.configure_surface_47d1f1(0, 0x1f, 0);
-  hooks.select_surface_47cae3(0);
+  hooks.select_surface(0);
   (void)hooks.set_parent(overlay, game_window);
 }
 

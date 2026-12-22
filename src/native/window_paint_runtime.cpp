@@ -35,7 +35,7 @@ std::uint8_t initialization_flags = 0;
 void __cdecl default_select_palette(
     void* palette, void* device_context,
     std::int32_t foreground) noexcept {
-  select_palette_40b540(palette, device_context, foreground);
+  select_holder_palette(palette, device_context, foreground);
 }
 
 std::uint32_t __stdcall default_get_window_long(
@@ -82,7 +82,7 @@ std::uint32_t __cdecl default_draw_tiled_background(
     void* resource, void* device_context, std::uint32_t color,
     const std::int32_t* rectangle, const std::int32_t* point,
     std::int32_t mode) noexcept {
-  return draw_tiled_background_40ad27(
+  return draw_tiled_background(
       resource, device_context, color, rectangle, point, mode);
 }
 

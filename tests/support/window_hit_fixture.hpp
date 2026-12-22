@@ -161,7 +161,7 @@ inline std::int32_t __stdcall is_visible(void* window) noexcept {
 }
 
 inline void install_callbacks() noexcept {
-  set_cursor_position_entry(&cursor_position_4261dd);
+  set_cursor_position_entry(&cursor_position);
   set_get_active_window_entry(&get_active_window);
   set_get_cursor_position_entry(&get_cursor_position);
   set_screen_to_client_entry(&screen_to_client);

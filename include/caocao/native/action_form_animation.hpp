@@ -58,31 +58,31 @@ using ActionFormBlendEntry = void(__cdecl*)(
     const std::uint8_t* optional_palette, std::uint8_t factor) noexcept;
 
 struct ActionFormAnimationDependencies {
-  ActionFormTileOriginEntry tile_origin_44fa7e;
+  ActionFormTileOriginEntry tile_origin;
   ActionFormRelativeTileEntry camera_relative_tile;
   ActionFormIconEntry action_icon_43fc48;
-  ActionFormResourceResetEntry reset_resource_4032b0;
+  ActionFormResourceResetEntry reset_resource;
   ActionFormRefreshEntry refresh_map_442ae4;
   ActionFormRefreshActionEntry refresh_action_map;
-  ActionFormDeadlineEntry set_deadline_403340;
+  ActionFormDeadlineEntry set_deadline;
   ActionFormWaitEntry wait_42c4e0;
   ActionFormRefreshEntry refresh_forwarded_map;
-  ActionFormResourceOpenEntry open_resource_41fb35;
+  ActionFormResourceOpenEntry open_resource;
   ActionFormContainerEntry lookup_container_47fa40;
   ActionFormResourceDecodeEntry decode_resource_41fc89;
-  ActionFormResourceCloseEntry close_resource_4192c5;
-  ActionFormSoundEntry play_sound_47467a;
-  ActionFormFrameEntry retain_frame_41e5db;
+  ActionFormResourceCloseEntry close_resource;
+  ActionFormSoundEntry play_sound;
+  ActionFormFrameEntry retain_frame;
   ActionFormDrawStateEntry draw_tile;
-  ActionFormRenderEntry render_image_45137c;
-  ActionFormFrameEntry release_frame_41e5f6;
+  ActionFormRenderEntry render_image;
+  ActionFormFrameEntry release_frame;
   ActionFormCopyEntry copy_47fcfd;
   ActionFormBitsEntry set_object_bits;
   ActionFormBitsEntry clear_object_bits;
   ActionFormTintEntry add_tint;
   ActionFormCaptureEntry capture_surface_47e251;
-  ActionFormBlendEntry blend_42fd5a;
-  ActionFormResourceDestroyEntry destroy_resource_4032d0;
+  ActionFormBlendEntry blend;
+  ActionFormResourceDestroyEntry destroy_resource;
 };
 
 ActionFormAnimationDependencies& action_form_animation_dependencies() noexcept;

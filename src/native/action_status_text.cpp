@@ -105,7 +105,7 @@ void __cdecl set_action_status_text(
   append_stat(text, kMorale, field_u8_41e010(record));
 
   if (output[0] == '\0') append(text, kNormal);
-  if (byte_mask_is_set_425af0(record, 2U) != 0U) {
+  if (byte_mask_is_set(record, 2U) != 0U) {
     append(text, kSpace);
     append(text, kActionComplete);
   }

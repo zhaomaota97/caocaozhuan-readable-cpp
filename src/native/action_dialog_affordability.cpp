@@ -56,7 +56,7 @@ std::uint8_t __fastcall default_band(
 
 std::uintptr_t __fastcall default_identity(
     const void* object, void*) noexcept {
-  return pointer_self_45f710(object);
+  return pointer_self(object);
 }
 
 void __fastcall default_begin_capture(void* object, void*) noexcept {
@@ -229,12 +229,12 @@ void __fastcall apply_action_dialog_affordability(
   const auto modifier = (static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(receiver)) & 0xFFFFFF00U) |
       static_cast<std::uint32_t>(selected[2]);
-  const auto value = hooks.condition_40c7a9(
+  const auto value = hooks.condition(
       entry, unused_edx, modifier);
   (void)hooks.current_40e1d0(action_state(), unused_edx);
 
   char text[128]{};
-  const auto band = hooks.band_40c6ea(entry, unused_edx);
+  const auto band = hooks.band(entry, unused_edx);
   const auto identity = hooks.identity_45f710(entry, unused_edx);
   if (band == 2U) {
     hooks.format_primary(text, identity, value);
@@ -242,22 +242,22 @@ void __fastcall apply_action_dialog_affordability(
     hooks.format_secondary(text, selected[2], identity, value);
   }
 
-  hooks.begin_capture_463e67(receiver, unused_edx);
-  const auto primary_index = hooks.class_index_40d28f(
+  hooks.begin_capture(receiver, unused_edx);
+  const auto primary_index = hooks.class_index(
       action_state(), unused_edx);
   const auto primary_object = hooks.field_41a170(
       secondary_record(primary_index), unused_edx);
   const auto dialog = load_value<void*>(receiver, kDialogOffset);
-  const auto displayed = hooks.display_46d9a4(
+  const auto displayed = hooks.display(
       dialog, primary_object, text, kPrimaryDisplayMode);
   if (displayed != 0U) {
-    hooks.begin_update_463f36(receiver, unused_edx);
-    (void)hooks.delete_by_value_463dfa(
+    hooks.begin_update(receiver, unused_edx);
+    (void)hooks.delete_by_value(
         receiver, unused_edx, static_cast<std::uint32_t>(
             reinterpret_cast<std::uintptr_t>(selected)));
-    hooks.layout_4640cd(receiver, unused_edx);
-    hooks.end_update_463f67(receiver, unused_edx);
-    hooks.add_current_40dbed(action_state(), unused_edx, value);
+    hooks.layout(receiver, unused_edx);
+    hooks.end_update(receiver, unused_edx);
+    hooks.add_current(action_state(), unused_edx, value);
     (void)hooks.set_dialog_int(
         dialog, kCurrentValueControl,
         hooks.current_40e1d0(action_state(), unused_edx), 0);
@@ -273,14 +273,14 @@ void __fastcall apply_action_dialog_affordability(
             entry, unused_edx);
         hooks.format_conversion(
             text, selected[2], source_identity, target_identity);
-        const auto secondary_index = hooks.class_index_40d28f(
+        const auto secondary_index = hooks.class_index(
             action_state(), unused_edx);
         const auto secondary_object = hooks.field_41a170(
             secondary_record(secondary_index), unused_edx);
-        (void)hooks.display_46d9a4(
+        (void)hooks.display(
             dialog, secondary_object, text, kSecondaryDisplayMode);
         if (hooks.adjust_40da45(action_state(), unused_edx, icon) == 1U) {
-          hooks.register_command_46b6b6(
+          hooks.register_command(
               load_value<void*>(receiver, kCommandReceiverOffset),
               unused_edx, icon);
         }
@@ -296,7 +296,7 @@ void __fastcall apply_action_dialog_affordability(
         dialog, kListNotification, 0U,
         static_cast<std::intptr_t>(slot));
   }
-  hooks.release_capture_463e95(receiver, unused_edx);
+  hooks.release_capture(receiver, unused_edx);
 }
 
 }  // namespace caocao::native

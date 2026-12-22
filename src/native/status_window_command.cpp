@@ -65,7 +65,7 @@ void* __cdecl default_status_receiver() noexcept {
 }
 
 void __cdecl default_enable_menu(std::uint32_t value) noexcept {
-  enable_game_menu_4759bc(value);
+  enable_game_menu(value);
 }
 
 void __fastcall default_set_low_control_bits(
@@ -135,7 +135,7 @@ bool __fastcall default_collect_candidates(void* object, void*) noexcept {
 }
 
 std::uintptr_t __cdecl default_secondary_window() noexcept {
-  return auxiliary_window_snapshot().secondary_window_4b7508;
+  return auxiliary_window_snapshot().secondary_window;
 }
 
 std::int32_t __stdcall default_show_window(
@@ -153,7 +153,7 @@ void __cdecl default_set_main_window_start_state(std::uint32_t value) noexcept {
 }
 
 std::uint16_t __cdecl default_discard_dialog_word() noexcept {
-  return discard_word_4b0772_42c88d();
+  return discard_word();
 }
 
 constexpr StatusWindowCommandDependencies kDefaultDependencies = {
@@ -184,7 +184,7 @@ StatusWindowCommandDependencies dependencies = kDefaultDependencies;
 std::uint32_t action_value(std::uint32_t slot) noexcept {
   auto& hooks = status_window_command_dependencies();
   const auto selector = static_cast<std::uint8_t>(hooks.action_selector(
-      global_state_4b0770(), nullptr));
+      global_state(), nullptr));
   const auto record = hooks.action_table_entry(selector);
   return slot == 2U ? hooks.action_field_zero(record)
                     : hooks.action_field_four(record);
@@ -263,7 +263,7 @@ void __cdecl status_window_draw_content(
       break;
     case 3:
       candidate_result = hooks.collect_candidates(
-          fixed_scene_state_492f90().data(), nullptr) ? 1U : 0U;
+          fixed_scene_state().data(), nullptr) ? 1U : 0U;
       if (candidate_result != 0U) {
         hooks.show_window(reinterpret_cast<void*>(hooks.secondary_window()), 0);
         (void)hooks.set_dialog_word(0U);

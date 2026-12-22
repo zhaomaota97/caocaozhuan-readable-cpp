@@ -43,7 +43,7 @@ ActionCandidateAggregateDependencies&
 action_candidate_aggregate_dependencies() noexcept;
 void reset_action_candidate_aggregate_dependencies() noexcept;
 
-std::uint8_t __fastcall action_candidate_aggregate_4391dc(
+std::uint8_t __fastcall action_candidate_aggregate(
     void* context, void* unused_edx, const std::uint8_t* coordinates) noexcept;
 
 }  // namespace caocao::native

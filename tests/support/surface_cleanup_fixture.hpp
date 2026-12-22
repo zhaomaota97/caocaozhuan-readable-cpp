@@ -208,16 +208,16 @@ inline std::string run(const Vector& vector_value) {
   const auto state = surface_initialization_snapshot();
   std::ostringstream output;
   output << "name=" << active.name << " count="
-         << hex8(state.surface_count_4bc028);
-  write_words(output, "surfaces", state.surfaces_4b9948);
+         << hex8(state.surface_count);
+  write_words(output, "surfaces", state.surfaces);
   write_words(output, "retained", state.retained_objects);
   write_words(output, "objects", state.objects_4b7750);
-  output << " main=" << hex8(state.main_device_context_4b78e0) << ','
-         << hex8(state.main_map_mode_4ba3bc) << ','
-         << hex8(state.main_selected_0_4ba218) << ','
-         << hex8(state.main_selected_1_4b7a88) << ','
-         << hex8(state.main_object_0_4b9e00) << ','
-         << hex8(state.main_object_1_4b9e04) << " palette="
+  output << " main=" << hex8(state.main_device_context) << ','
+         << hex8(state.main_map_mode) << ','
+         << hex8(state.main_selected_0) << ','
+         << hex8(state.main_selected_1) << ','
+         << hex8(state.main_object_0) << ','
+         << hex8(state.main_object_1) << " palette="
          << hex8(state.palette_4b8bdc) << " events=";
   if (events.empty()) {
     output << "none";

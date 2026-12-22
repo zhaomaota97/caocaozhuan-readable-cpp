@@ -92,7 +92,7 @@ std::intptr_t __stdcall system_send_message(
 std::int32_t __cdecl system_string_length(const char* text) noexcept {
   return text == nullptr
              ? 0
-             : static_cast<std::int32_t>(string_length_47fc5a(text));
+             : static_cast<std::int32_t>(string_length(text));
 }
 
 std::int32_t __stdcall system_get_text_extent(
@@ -132,8 +132,8 @@ std::uint32_t __fastcall default_read_global(const void* state) noexcept {
   // 0x00492E1C is a standalone dword, not part of the snapshot object used by
   // function 0x0040B0B8. Keep a null-safe backing value until the owning menu
   // subsystem exposes its setter.
-  static std::uint32_t global_text_492e1c = 0;
-  return state == nullptr ? global_text_492e1c : field_u32_45f670(state);
+  static std::uint32_t global_text = 0;
+  return state == nullptr ? global_text : field_u32_45f670(state);
 }
 
 void* __cdecl system_copy_string(
@@ -145,7 +145,7 @@ void* __cdecl system_copy_string(
 
 std::int32_t __cdecl advanced_client_rectangle(
     void* window, std::int32_t* rectangle) noexcept {
-  return get_client_rectangle_in_parent_461b6a(
+  return get_client_rectangle_in_parent(
       window, reinterpret_cast<NativeClientRectangle*>(rectangle));
 }
 

@@ -64,13 +64,13 @@ void default_set_tail(std::uint32_t value) noexcept {
 }
 
 void default_draw_early(std::uint32_t index) noexcept {
-  draw_formatted_text_40faa0(
+  draw_formatted_text(
       &fixed_text_layout_cursor(),
       reinterpret_cast<const std::uint8_t*>(kEarlyFormat48b6c0), index);
 }
 
 void default_draw_late(std::uint32_t index) noexcept {
-  draw_formatted_text_40faa0(
+  draw_formatted_text(
       &fixed_text_layout_cursor(),
       reinterpret_cast<const std::uint8_t*>(kLateFormat48b6c8), index);
 }
@@ -114,9 +114,9 @@ void __cdecl draw_startup_unit_gallery(
   std::uint16_t frame_index = 0;
 
   for (;;) {
-    current.retain_frame_41e5db();
-    current.fill_rectangle_41e6a3(0, 0x28, 0x280, 0x1B8, 0, 0x81U);
-    current.configure_primary_47d1f1(4U, 0x1FU, 0U);
+    current.retain_frame();
+    current.fill_rectangle(0, 0x28, 0x280, 0x1B8, 0, 0x81U);
+    current.configure_primary(4U, 0x1FU, 0U);
 
     for (std::uint16_t y = 0x60;
          static_cast<std::uint32_t>(y) + 0x70U < 0x1E0U;
@@ -126,11 +126,11 @@ void __cdecl draw_startup_unit_gallery(
            x = static_cast<std::uint16_t>(x + 0x70U)) {
         current.decode_resource_41e6e2(frame_index, image);
         current.draw_fixed_image(x, y, image);
-        current.move_text_40ebd7(
+        current.move_text(
             static_cast<std::int32_t>(x) / 8,
             static_cast<std::int32_t>(y) - 0x14);
-        current.set_shadow_40ed0a(1U);
-        current.set_color_40ec84(0x12U);
+        current.set_shadow(1U);
+        current.set_color(0x12U);
         current.set_tail_index(0x18U);
         if (frame_index <= 7U) {
           current.draw_early_index(frame_index);
@@ -138,11 +138,11 @@ void __cdecl draw_startup_unit_gallery(
           current.draw_late_index(
               static_cast<std::uint32_t>(frame_index - 7U));
         }
-        current.set_shadow_40ed0a(0U);
+        current.set_shadow(0U);
 
         frame_index = static_cast<std::uint16_t>(frame_index + 1U);
         if (frame_index == 0xE4U) {
-          current.release_frame_41e5f6();
+          current.release_frame();
           (void)current.set_cursor(
               reinterpret_cast<void*>(saved_cursor));
           (void)current.wait_for_cursor_press();
@@ -151,7 +151,7 @@ void __cdecl draw_startup_unit_gallery(
       }
     }
 
-    current.release_frame_41e5f6();
+    current.release_frame();
     if (current.wait_for_cursor_press() == 2) return;
   }
 }

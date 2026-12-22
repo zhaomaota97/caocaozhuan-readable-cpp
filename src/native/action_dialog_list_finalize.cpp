@@ -19,7 +19,7 @@ constexpr std::size_t kPrimarySubobjectOffset = 0x08U;
 constexpr std::size_t kSecondarySubobjectOffset = 0x6a0U;
 constexpr std::int32_t kActionListControl = 0x5b1;
 
-void __fastcall attach_list_472880(
+void __fastcall attach_list(
     void* subobject, void*, void* parent) noexcept {
   using Entry = void(__fastcall*)(void*, void*, void*);
   reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00472880U))(
@@ -31,7 +31,7 @@ void* __stdcall system_get_dialog_item(
   return ::GetDlgItem(static_cast<HWND>(dialog), identifier);
 }
 
-void __fastcall attach_item_4728a0(
+void __fastcall attach_item(
     void* subobject, void*, void* item) noexcept {
   using Entry = void(__fastcall*)(void*, void*, void*);
   reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004728A0U))(
@@ -45,31 +45,31 @@ void __fastcall invoke_primary_update(void* this_field, void* object) noexcept {
       this_field, object);
 }
 
-void __fastcall prepare_secondary_44f960(
+void __fastcall prepare_secondary(
     void* subobject, void*, void* parent) noexcept {
   using Entry = void(__fastcall*)(void*, void*, void*);
   reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0044F960U))(
       subobject, nullptr, parent);
 }
 
-void __fastcall finish_secondary_469c60(void* subobject, void*) noexcept {
+void __fastcall finish_secondary(void* subobject, void*) noexcept {
   finish_action_dialog(subobject, nullptr);
 }
 
-void __cdecl attach_windows_4623a6(void* first, void* second) noexcept {
+void __cdecl attach_windows(void* first, void* second) noexcept {
   using Entry = void(__cdecl*)(void*, void*);
   reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004623A6U))(
       first, second);
 }
 
 constexpr ActionDialogListFinalizeDependencies kDefaultDependencies = {
-    &attach_list_472880,
+    &attach_list,
     &system_get_dialog_item,
-    &attach_item_4728a0,
+    &attach_item,
     &invoke_primary_update,
-    &prepare_secondary_44f960,
-    &finish_secondary_469c60,
-    &attach_windows_4623a6,
+    &prepare_secondary,
+    &finish_secondary,
+    &attach_windows,
 };
 
 ActionDialogListFinalizeDependencies dependencies = kDefaultDependencies;
@@ -102,16 +102,16 @@ void __fastcall finalize_action_dialog_list(
   const auto parent = load_value<void*>(receiver, kParentOffset);
   const auto second = load_value<void*>(receiver, kSecondaryWindowOffset);
   auto* const primary = bytes + kPrimarySubobjectOffset;
-  hooks.attach_list_472880(primary, nullptr, parent);
-  hooks.attach_item_4728a0(
+  hooks.attach_list(primary, nullptr, parent);
+  hooks.attach_item(
       primary, nullptr,
       hooks.get_dialog_item(parent, kActionListControl));
   hooks.invoke_primary_update(
       primary, load_value<void*>(receiver, kPrimarySubobjectOffset));
   auto* const secondary = bytes + kSecondarySubobjectOffset;
-  hooks.prepare_secondary_44f960(secondary, nullptr, parent);
-  hooks.finish_secondary_469c60(secondary, nullptr);
-  hooks.attach_windows_4623a6(parent, second);
+  hooks.prepare_secondary(secondary, nullptr, parent);
+  hooks.finish_secondary(secondary, nullptr);
+  hooks.attach_windows(parent, second);
 }
 
 }  // namespace caocao::native

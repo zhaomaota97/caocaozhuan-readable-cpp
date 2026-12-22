@@ -11,5 +11,5 @@ int main() {
   return hooks.configure_surface_47d1f1 != nullptr &&
       hooks.lookup_container_47fa40 != nullptr &&
       hooks.draw_bitmap_47e09b != nullptr &&
-      hooks.copy_bytes_47fcfd != nullptr ? 0 : 2;
+      hooks.copy_bytes != nullptr ? 0 : 2;
 }

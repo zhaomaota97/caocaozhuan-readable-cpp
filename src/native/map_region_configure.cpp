@@ -79,7 +79,7 @@ void __fastcall configure_map_region(
   const auto pixel_y = add_u32(
       field_u32_451a60(camera), (y & 0xffU) * kTileExtent);
 
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   hooks.configure_surface_47d1f1(4U, 0x1fU, 0U);
 
   void* const container = reinterpret_cast<void*>(
@@ -88,7 +88,7 @@ void __fastcall configure_map_region(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
           hooks.lookup_container_47fa40(
               container, kTileTextureOffset, 0U, 4U))));
-  hooks.capture_bitmap_47e251(
+  hooks.capture_bitmap(
       narrow_i32(pixel_x), narrow_i32(pixel_y), pixel_width,
       narrow_i32(pixel_height), capture_buffer);
 
@@ -114,27 +114,27 @@ void __fastcall configure_map_region(
     hooks.configure_surface_47d1f1(4U, 0x1dU + pass, 0U);
 
     const auto inner_bottom = add_u32(pixel_y, pixel_height + pass - 3U);
-    hooks.draw_line_47d4be(
+    hooks.draw_line(
         narrow_i32(pixel_x), narrow_i32(inner_bottom),
         narrow_i32(right), narrow_i32(inner_bottom), 0xffffU);
 
     const auto inner_right = add_u32(pixel_x, pixel_width + pass - 3U);
-    hooks.draw_line_47d4be(
+    hooks.draw_line(
         narrow_i32(inner_right), narrow_i32(pixel_y),
         narrow_i32(inner_right), narrow_i32(bottom), 0xffffU);
 
     if (pass == 0U) {
       hooks.configure_surface_47d1f1(4U, 0x18U, 0U);
-      hooks.draw_line_47d4be(
+      hooks.draw_line(
           narrow_i32(pixel_x), narrow_i32(pixel_y),
           narrow_i32(right), narrow_i32(pixel_y), 0xffffU);
-      hooks.draw_line_47d4be(
+      hooks.draw_line(
           narrow_i32(pixel_x), narrow_i32(pixel_y),
           narrow_i32(pixel_x), narrow_i32(bottom), 0xffffU);
     }
   }
 
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 }  // namespace caocao::native

@@ -5,7 +5,7 @@
 namespace caocao::native {
 namespace {
 
-std::uint8_t lock_count_497a70 = 0;
+std::uint8_t lock_count = 0;
 
 bool __cdecl default_surface_frame_update(std::int32_t adjust) noexcept {
   return update_surface_frame_counter(adjust);
@@ -17,11 +17,11 @@ SurfaceFrameUpdateEntry surface_frame_update_entry =
 }  // namespace
 
 std::uint8_t render_frame_lock_count() noexcept {
-  return lock_count_497a70;
+  return lock_count;
 }
 
 void set_render_frame_lock_count(std::uint8_t value) noexcept {
-  lock_count_497a70 = value;
+  lock_count = value;
 }
 
 SurfaceFrameUpdateEntry get_surface_frame_update_entry() noexcept {
@@ -33,14 +33,14 @@ void set_surface_frame_update_entry(SurfaceFrameUpdateEntry entry) noexcept {
 }
 
 void retain_render_frame() noexcept {
-  ++lock_count_497a70;
+  ++lock_count;
   (void)surface_frame_update_entry(0);
 }
 
 void release_render_frame() noexcept {
-  if (lock_count_497a70 == 0U) return;
+  if (lock_count == 0U) return;
   (void)surface_frame_update_entry(1);
-  --lock_count_497a70;
+  --lock_count;
 }
 
 }  // namespace caocao::native

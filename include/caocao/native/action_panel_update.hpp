@@ -27,14 +27,14 @@ using ActionPanelScoreUpdateGlobalEntry = std::uint32_t(__cdecl*)() noexcept;
 
 struct ActionPanelScoreUpdateDependencies {
   ActionPanelScoreUpdateFillEntry fill_47fd13;
-  ActionPanelScoreUpdateUnitRecordEntry unit_record_4b2c50;
-  ActionPanelScoreUpdateFieldEntry class_id_45f670;
-  ActionPanelScoreUpdateMarkerEntry record_has_marker_407a09;
-  ActionPanelScoreUpdateCombatScoreEntry combat_score_43bc4b;
-  ActionPanelScoreUpdateFieldEntry attack_value_472c90;
-  ActionPanelScoreUpdateFieldEntry movement_value_472840;
+  ActionPanelScoreUpdateUnitRecordEntry unit_record;
+  ActionPanelScoreUpdateFieldEntry class_id;
+  ActionPanelScoreUpdateMarkerEntry record_has_marker;
+  ActionPanelScoreUpdateCombatScoreEntry combat_score;
+  ActionPanelScoreUpdateFieldEntry attack_value;
+  ActionPanelScoreUpdateFieldEntry movement_value;
   ActionPanelScoreUpdateRatioEntry marker_ratio;
-  ActionPanelScoreUpdateRandomEntry random_less_than_47fb32;
+  ActionPanelScoreUpdateRandomEntry random_less_than;
   ActionPanelScoreUpdateScoreBarEntry score_bar_40379b;
   ActionPanelScoreUpdateScoreBarEntry score_bar_40397d;
   ActionPanelScoreUpdateScoreBarEntry score_bar_403a85;

@@ -14,7 +14,7 @@ std::uint8_t write_sign_prefix(CharacterSink sink,
                                      std::uint8_t prefix,
                                      std::uint8_t flags,
                                      std::int32_t leading_digit) noexcept;
-std::int32_t format_number_47fee2(CharacterSink sink, std::uint32_t value,
+std::int32_t format_number(CharacterSink sink, std::uint32_t value,
                                   std::uint32_t flags, std::int32_t width,
                                   std::int32_t precision, std::uint32_t radix,
                                   std::int32_t hex_alpha_base) noexcept;
@@ -22,7 +22,7 @@ std::uint32_t write_string_field(CharacterSink sink, const char* text,
                                         std::uint32_t flags,
                                         std::int32_t width,
                                         std::uint32_t precision) noexcept;
-std::int32_t format_message_480138(CharacterSink sink, const char* format,
+std::int32_t format_message(CharacterSink sink, const char* format,
                                    const std::uint32_t* arguments) noexcept;
 
 // Native function 0x00480422. Format 32-bit C ABI arguments into the supplied

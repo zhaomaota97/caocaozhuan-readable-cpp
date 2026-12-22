@@ -24,7 +24,7 @@ struct ActionRecordRemovalDependencies {
   ActionRecordRemovalGetterEntry get_third;
   ActionRecordRemovalScanEntry scan_controller_vtable58;
   ActionRecordRemovalStoreEntry store_407d78;
-  ActionRecordRemovalResolveEntry resolve_463f9c;
+  ActionRecordRemovalResolveEntry resolve;
   ActionRecordRemovalValidateEntry validate_4684cc;
   ActionRecordRemovalCommitEntry commit_468d7e;
 };

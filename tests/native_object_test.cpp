@@ -52,7 +52,7 @@ int main() {
   check(output, 0xdeadbeefU);
 
   set_differential_native_object_value(0x004b68c8U, 7U);
-  initialize_text_object_40e290(object.data());
+  initialize_text_object(object.data());
   check(global_object_count(), 8U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00486580U);

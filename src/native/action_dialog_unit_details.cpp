@@ -77,7 +77,7 @@ std::int32_t __stdcall default_set_window_text(
 
 void __cdecl default_format_window_text(
     void* window, const char* format, std::uintptr_t argument) noexcept {
-  format_window_text_461ddc(window, format, argument);
+  format_window_text(window, format, argument);
 }
 
 void __fastcall default_initialize_three(
@@ -88,7 +88,7 @@ void __fastcall default_initialize_three(
 
 std::int32_t __cdecl default_get_rectangle(
     void* window, void* rectangle) noexcept {
-  return get_client_rectangle_in_parent_461b6a(
+  return get_client_rectangle_in_parent(
       window, static_cast<NativeClientRectangle*>(rectangle));
 }
 
@@ -124,7 +124,7 @@ std::uint8_t __fastcall default_condition_image(
 
 std::uintptr_t __fastcall default_identity(
     const void* pointer, void*) noexcept {
-  return pointer_self_45f710(pointer);
+  return pointer_self(pointer);
 }
 
 void __cdecl default_format_detail(
@@ -201,12 +201,12 @@ void __fastcall update_action_dialog_unit_details(
 
   if (action_value < 2U) {
     if (lookup != 0xFFU) {
-      first = hooks.first_4095e0(controller, nullptr, action_value);
-      second = hooks.second_409680(controller, nullptr, action_value);
+      first = hooks.first(controller, nullptr, action_value);
+      second = hooks.second(controller, nullptr, action_value);
       hooks.set_window_text(
           hooks.get_dialog_item(dialog, kMainTextControl[action_value]),
           text(kTextCurrent));
-      hooks.format_window_text_461ddc(
+      hooks.format_window_text(
           hooks.get_dialog_item(dialog, kFormatControl[action_value]),
           text(kFormatProgress), first);
       hooks.set_window_text(
@@ -216,14 +216,14 @@ void __fastcall update_action_dialog_unit_details(
           byte_pointer(receiver, kFirstProgressOffset + action_value * 0x20U),
           nullptr, second, 100U, 0U);
       NativeClientRectangle rectangle{};
-      (void)hooks.get_rectangle_461b6a(
+      (void)hooks.get_rectangle(
           hooks.get_dialog_item(dialog, kRectangleControl[action_value]),
           &rectangle);
       (void)hooks.invalidate_rectangle(dialog, &rectangle, 0);
       (void)hooks.update_window(dialog);
 
       char label[32]{};
-      hooks.format_unit_label_462174(label, lookup);
+      hooks.format_unit_label(label, lookup);
       hooks.set_window_text(
           hooks.get_dialog_item(dialog, kLabelControl[action_value]), label);
       (void)hooks.show_window(
@@ -250,7 +250,7 @@ void __fastcall update_action_dialog_unit_details(
       receiver, kFirstImageOffset + action_value * kImageStride);
   if (lookup == 0xFFU) {
     hooks.set_window_image(image_object, nullptr, 0x68U);
-    hooks.format_window_text_461ddc(
+    hooks.format_window_text(
         hooks.get_dialog_item(dialog, kCommonFormatControl[action_value]),
         text(kCommonFormat[action_value]), kNoConditionArgument);
     hooks.set_window_text(
@@ -260,14 +260,14 @@ void __fastcall update_action_dialog_unit_details(
   }
 
   void* const condition = condition_record(lookup);
-  const auto image = hooks.condition_image_472c70(condition, nullptr);
+  const auto image = hooks.condition_image(condition, nullptr);
   hooks.set_window_image(image_object, nullptr, image);
-  hooks.format_window_text_461ddc(
+  hooks.format_window_text(
       hooks.get_dialog_item(dialog, kCommonFormatControl[action_value]),
       text(kCommonFormat[action_value]),
       hooks.identity_45f710(condition, nullptr));
   char detail[32]{};
-  hooks.format_detail_462005(detail, lookup, first);
+  hooks.format_detail(detail, lookup, first);
   hooks.set_window_text(
       hooks.get_dialog_item(dialog, kDetailControl[action_value]), detail);
 }

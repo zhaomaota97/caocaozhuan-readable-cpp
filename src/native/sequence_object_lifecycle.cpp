@@ -62,7 +62,7 @@ void* __fastcall initialize_sequence_storage(
   (void)initialize_control_window(object);
   auto* record = static_cast<std::uint8_t*>(object) + kSequenceRecordBase;
   for (std::size_t index = 0; index < kSequenceRecordCount; ++index) {
-    (void)identity_object_418aa0(record + index * kSequenceRecordStride);
+    (void)identity_object(record + index * kSequenceRecordStride);
   }
   store_u32(object, 0U, kSequenceStorageVtable);
   return object;

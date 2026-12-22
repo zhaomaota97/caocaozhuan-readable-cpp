@@ -19,7 +19,7 @@ std::uint32_t __fastcall default_active(
 
 const ActionUnitLabelDependencies kDefaultDependencies = {
     &default_active,
-    &format_item_label_461ef3,
+    &format_item_label,
 };
 
 ActionUnitLabelDependencies dependencies = kDefaultDependencies;
@@ -41,8 +41,8 @@ void __cdecl format_action_unit_label(
     const auto record = reinterpret_cast<const void*>(
         kUnitDefinitions +
         static_cast<std::uint32_t>(unit) * kUnitDefinitionStride);
-    if (hooks.active_40c76e(record, nullptr) != 0U) {
-      hooks.format_label_461ef3(output, unit);
+    if (hooks.active(record, nullptr) != 0U) {
+      hooks.format_label(output, unit);
       return;
     }
   }

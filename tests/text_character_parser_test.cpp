@@ -192,7 +192,7 @@ int main() {
     check(parse(cursor, 'A') == 0U);
     check(cursor.surface.color == 0x0AU);
     check(caocao::native::renderer_global_state_snapshot().
-              secondary_color_4b80e8 == 0x1AU);
+              secondary_color == 0x1AU);
     check(cursor.parser_state == 0U);
   }
 

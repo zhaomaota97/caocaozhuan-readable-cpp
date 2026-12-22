@@ -60,7 +60,7 @@ std::int32_t __stdcall system_get_window_rectangle(
 
 std::int32_t __cdecl system_client_rectangle_in_parent(
     void* window, NativeLayoutRectangle* rectangle) noexcept {
-  return get_client_rectangle_in_parent_461b6a(
+  return get_client_rectangle_in_parent(
       window, reinterpret_cast<NativeClientRectangle*>(rectangle));
 }
 
@@ -149,7 +149,7 @@ void reset_window_dialog_resize_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl format_window_text_461ddc(
+void __cdecl format_window_text(
     void* window, const char* format, ...) noexcept {
   char buffer[256];
   va_list arguments;

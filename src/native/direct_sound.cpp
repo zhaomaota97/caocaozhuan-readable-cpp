@@ -102,11 +102,11 @@ void __fastcall stop_direct_sound_474652(DirectSoundState* state) noexcept {
   state->auxiliary = 0U;
 }
 
-void __fastcall play_sound_reset_47467a(
+void __fastcall play_sound_reset(
     DirectSoundState* state, std::int32_t sound,
     std::int32_t restart) noexcept {
   const auto mode = restart != 0 ? 0xffff : 1;
-  (void)play_direct_sound_474777(state, sound, mode, 0);
+  (void)play_direct_sound(state, sound, mode, 0);
 }
 
 void __fastcall stop_direct_sound_47463f(DirectSoundState* state) noexcept {
@@ -115,12 +115,12 @@ void __fastcall stop_direct_sound_47463f(DirectSoundState* state) noexcept {
 
 void __fastcall play_direct_sound_forced(
     DirectSoundState* state, void*, std::int32_t sound) noexcept {
-  (void)play_direct_sound_474777(state, sound, 1, 1);
+  (void)play_direct_sound(state, sound, 1, 1);
 }
 
 std::int32_t __fastcall start_looping_direct_sound(
     DirectSoundState* state, void*, std::int32_t sound) noexcept {
-  const auto result = play_direct_sound_474777(state, sound, 0, 0);
+  const auto result = play_direct_sound(state, sound, 0, 0);
   if (result != 0) state->auxiliary = 1U;
   return result;
 }
@@ -128,7 +128,7 @@ std::int32_t __fastcall start_looping_direct_sound(
 void __fastcall play_direct_sound_mode(
     DirectSoundState* state, void*, std::int32_t sound,
     std::int32_t mode) noexcept {
-  (void)play_direct_sound_474777(state, sound, mode, 0);
+  (void)play_direct_sound(state, sound, mode, 0);
 }
 
 void __fastcall stop_active_direct_sound(
@@ -138,7 +138,7 @@ void __fastcall stop_active_direct_sound(
   }
 }
 
-std::int32_t __fastcall resume_direct_sound_47473c(
+std::int32_t __fastcall resume_direct_sound(
     DirectSoundState* state) noexcept {
   if (state->auxiliary == 0U || state->current_sound == -1) return 1;
   state->auxiliary = 0U;
@@ -146,7 +146,7 @@ std::int32_t __fastcall resume_direct_sound_47473c(
       state, nullptr, state->current_sound);
 }
 
-std::int32_t __fastcall play_direct_sound_474777(
+std::int32_t __fastcall play_direct_sound(
     DirectSoundState* state, std::int32_t sound, std::int32_t mode,
     std::int32_t force) noexcept {
   auto& hooks = direct_sound_dependencies();
@@ -202,7 +202,7 @@ void __fastcall play_direct_sound_selector(
   } else if (mode == 0xff) {
     stop_direct_sound_474652(state);
   } else if (mode == 1) {
-    play_sound_reset_47467a(state, sound, 1);
+    play_sound_reset(state, sound, 1);
   } else {
     play_direct_sound_mode(state, nullptr, sound, mode);
   }

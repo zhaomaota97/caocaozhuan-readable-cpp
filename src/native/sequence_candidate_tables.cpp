@@ -10,7 +10,7 @@ namespace {
 std::uint32_t __fastcall default_read_command_word(
     const void* command_stream, void* unused_edx,
     std::uint32_t selector) noexcept {
-  return select_packed_value_4183f7(
+  return select_packed_value(
       const_cast<void*>(command_stream), unused_edx, selector);
 }
 

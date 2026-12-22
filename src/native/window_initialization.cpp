@@ -42,7 +42,7 @@ bool __cdecl default_construct_session(void* parent) noexcept {
 }
 
 void __cdecl default_enable_game_menu(std::uint32_t value) noexcept {
-  enable_game_menu_4759bc(value);
+  enable_game_menu(value);
 }
 
 void* __fastcall default_initialize_window_image(

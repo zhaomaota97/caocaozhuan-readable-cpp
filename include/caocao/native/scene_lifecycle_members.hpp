@@ -21,7 +21,7 @@ std::uint32_t __fastcall remove_tracked_scene_pointer(
 
 // Native function 0x004016AB. Clear scene member storage, release each tracked
 // pointer with the native forward loop and reset the tracking count.
-void __fastcall destroy_scene_members_4016ab(
+void __fastcall destroy_scene_members(
     void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

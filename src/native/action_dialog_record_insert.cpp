@@ -27,7 +27,7 @@ std::uint32_t __fastcall current_41c3c0(void* receiver, void*) noexcept {
       receiver, nullptr);
 }
 
-void __fastcall submit_463d83(
+void __fastcall submit(
     void* receiver, void*, std::uint32_t current, void* record) noexcept {
   using Entry = void(__fastcall*)(void*, void*, std::uint32_t, void*);
   reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463D83U))(
@@ -65,7 +65,7 @@ std::uint32_t __cdecl default_dispatch_dialog(
 constexpr ActionDialogRecordInsertDependencies kDefaultDependencies = {
     &locate_action_record_slot,
     &current_41c3c0,
-    &submit_463d83,
+    &submit,
 };
 
 constexpr ActionDialogSlotLocateDependencies kDefaultSlotDependencies = {
@@ -160,7 +160,7 @@ std::uint8_t __fastcall insert_action_dialog_record(
     current = hooks.current_41c3c0(receiver, nullptr);
     store_value<std::uint32_t>(receiver, kCurrentOffset, current);
   }
-  hooks.submit_463d83(
+  hooks.submit(
       receiver, nullptr, current & 0xffU, bytes + offset);
   store_value<std::uint32_t>(receiver, kCurrentOffset, 0xffffffffU);
   return index;

@@ -30,13 +30,13 @@ struct ActionAttackImagePreviewDependencies {
   ActionAttackIconEntry action_icon_43fc48;
   ActionAttackStateEntry state_43e320;
   ActionAttackLookupEntry lookup_container_47fa40;
-  ActionAttackResourceConstructEntry construct_resource_4032b0;
-  ActionAttackResourceOpenEntry open_resource_41fb35;
+  ActionAttackResourceConstructEntry construct_resource;
+  ActionAttackResourceOpenEntry open_resource;
   ActionAttackResourceDecodeEntry decode_resource_41fc89;
-  ActionAttackResourceResultEntry close_resource_4192c5;
+  ActionAttackResourceResultEntry close_resource;
   ActionAttackReverseEntry reverse_rows_41ee53;
   ActionAttackCopyEntry copy_47fcfd;
-  ActionAttackResourceResultEntry destroy_resource_4032d0;
+  ActionAttackResourceResultEntry destroy_resource;
   const char* unit_attack_path;
 };
 

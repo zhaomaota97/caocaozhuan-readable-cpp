@@ -997,10 +997,10 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x4633cfU) {
     set_window_image(object.data(), nullptr, vector.renderer_index);
   } else if (vector.operation == 0x46341dU) {
-    move_window_image_46341d(object.data(), nullptr, vector.visible_handle,
+    move_window_image(object.data(), nullptr, vector.visible_handle,
                              vector.renderer_index);
   } else if (vector.operation == 0x46359eU) {
-    const auto result = create_toolbar_46359e(
+    const auto result = create_toolbar(
         object.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.toolbar_parent)),

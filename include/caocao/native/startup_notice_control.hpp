@@ -16,11 +16,11 @@ using StartupNoticePumpEntry = void (__cdecl*)() noexcept;
 
 struct StartupNoticeControlDependencies {
   StartupNoticeCopyEntry copy_47fc7d;
-  StartupNoticeTextEntry show_action_text_47650f;
-  StartupNoticeTextEntry show_notice_text_476612;
-  StartupNoticeDispatchEntry dispatch_title_action_42f699;
-  StartupTransitionWaitEntry wait_transition_event_4180c1;
-  StartupNoticePumpEntry pump_message_47eac4;
+  StartupNoticeTextEntry show_action_text;
+  StartupNoticeTextEntry show_notice_text;
+  StartupNoticeDispatchEntry dispatch_title_action;
+  StartupTransitionWaitEntry wait_transition_event;
+  StartupNoticePumpEntry pump_message;
 };
 
 StartupNoticeControlDependencies&
@@ -35,7 +35,7 @@ std::array<char, 0x16>& notice_text_buffer() noexcept;
 // Native fixed scene state at 0x00492F90. Only the fields directly observed by
 // the reconstructed routines are represented; callers that need another
 // recovered field use its dedicated accessor at the call site.
-std::array<std::uint8_t, 0x3D0C>& fixed_scene_state_492f90() noexcept;
+std::array<std::uint8_t, 0x3D0C>& fixed_scene_state() noexcept;
 
 // Native function 0x0040BB48. Copy an action line into the fixed 0x004A1128
 // buffer, show it through 0x0047650F and dispatch title action mode two.

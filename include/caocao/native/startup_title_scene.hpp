@@ -37,19 +37,19 @@ using TitleSceneAudioConfigEntry = void(__cdecl*)(
 
 struct StartupTitleSceneDependencies {
   TitleSceneTextEntry format_text_42f190;
-  TitleSceneNoArgEntry pump_mouse_42c600;
+  TitleSceneNoArgEntry pump_mouse;
   TitleSceneNoArgEntry drain_renderer_input;
-  TitleSceneMenuLoadEntry load_menu_474b59;
+  TitleSceneMenuLoadEntry load_menu;
   TitleSceneMenuReplaceEntry replace_menu;
   TitleSceneMenuDrawEntry draw_menu;
   TitleSceneNoArgEntry post_left_click;
 };
 
 struct TitleSceneExitDependencies {
-  TitleSceneNoArgEntry pump_mouse_42c600;
+  TitleSceneNoArgEntry pump_mouse;
   TitleSceneNoArgEntry control_audio_4759bc_zero;
   TitleSceneMethodEntry close_fixed_menu;
-  TitleSceneMethodEntry stop_sound_474652;
+  TitleSceneMethodEntry stop_sound;
   TitleSceneNoArgEntry drain_renderer_input;
   TitleSceneMethodValueEntry configure_text_40ed36;
   TitleSceneMethodValueEntry configure_text_40ec84;
@@ -60,26 +60,26 @@ struct TitleSceneExitDependencies {
 
 struct TitleSceneDrawDependencies {
   TitleSceneStringLengthEntry measure_text;
-  TitleScenePredicateEntry editor_mode_40b922;
+  TitleScenePredicateEntry editor_mode;
   TitleSceneSizeEntry window_width_455e44;
   TitleSceneSizeEntry window_height_455e6b;
   TitleSceneCursorUpdateEntry update_cursor_42b81b;
-  TitleSceneNoArgEntry drain_input_42c557;
-  TitleSceneMethodEntry show_cursor_426066;
+  TitleSceneNoArgEntry drain_input;
+  TitleSceneMethodEntry show_cursor;
   TitleSceneNoArgEntry post_left_click;
-  TitleSceneNoArgEntry retain_frame_41e5db;
-  TitleSceneDrawWindowEntry draw_window_4735bb;
-  TitleSceneTextValueEntry configure_state_40ed36;
-  TitleSceneTextValueEntry configure_shadow_40ed0a;
-  TitleSceneTextValueEntry configure_color_40ec84;
+  TitleSceneNoArgEntry retain_frame;
+  TitleSceneDrawWindowEntry draw_window;
+  TitleSceneTextValueEntry configure_state;
+  TitleSceneTextValueEntry configure_shadow;
+  TitleSceneTextValueEntry configure_color;
   TitleSceneTextValueEntry configure_tail_color;
-  TitleSceneMoveTextEntry move_text_40ebd7;
+  TitleSceneMoveTextEntry move_text;
   TitleSceneProcessTextEntry process_text;
-  TitleSceneNoArgEntry release_frame_41e5f6;
+  TitleSceneNoArgEntry release_frame;
   TitleSceneObjectByteEntry action_byte_41c330;
-  TitleSceneDelayEntry delay_42c646;
-  TitleSceneMethodEntry pop_window_473623;
-  TitleSceneNoArgEntry wait_cursor_42c600;
+  TitleSceneDelayEntry delay;
+  TitleSceneMethodEntry pop_window;
+  TitleSceneNoArgEntry wait_cursor;
 };
 
 StartupTitleSceneDependencies& startup_title_scene_dependencies() noexcept;

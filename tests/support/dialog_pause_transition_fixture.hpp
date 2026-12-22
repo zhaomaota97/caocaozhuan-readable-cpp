@@ -242,7 +242,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
 inline std::string run(const Vector& vector) {
   auto& current = context();
   current = {&vector, std::string()};
-  caocao::native::global_state_4b0770()[4] = vector.state_byte;
+  caocao::native::global_state()[4] = vector.state_byte;
 
   auto dependencies = caocao::native::dialog_pause_transition_dependencies();
   dependencies.construct_resource = &construct_resource;

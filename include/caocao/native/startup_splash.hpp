@@ -37,20 +37,20 @@ void reset_offset_text_render_dependencies() noexcept;
 
 struct StartupSplashDependencies {
   SplashFieldEntry fixed_surface_field;
-  SplashNoArgEntry compact_text_476870;
-  SplashNoArgEntry compact_notice_476882;
-  SplashMethodValueEntry set_surface_state_40ed36;
-  SplashMethodValueEntry set_shadow_40ed0a;
-  SplashMethodValueEntry set_tail_color_40ecbc;
-  SplashMethodValueEntry set_color_40ec84;
+  SplashNoArgEntry compact_text;
+  SplashNoArgEntry compact_notice;
+  SplashMethodValueEntry set_surface_state;
+  SplashMethodValueEntry set_shadow;
+  SplashMethodValueEntry set_tail_color;
+  SplashMethodValueEntry set_color;
   SplashClientRectEntry get_client_rect;
-  SplashNoArgEntry refresh_rectangle_47d340;
-  SplashRenderOffsetEntry render_offset_41ecf8;
+  SplashNoArgEntry refresh_rectangle;
+  SplashRenderOffsetEntry render_offset;
   SplashDrawTextEntry draw_text_41e9b4;
-  SplashNoArgEntry restore_palette_41e405;
-  SplashDeadlineEntry set_deadline_403340;
-  SplashDelayEntry delay_42c646;
-  SplashNoArgEntry fade_41e5c2;
+  SplashNoArgEntry restore_palette;
+  SplashDeadlineEntry set_deadline;
+  SplashDelayEntry delay;
+  SplashNoArgEntry fade;
 };
 
 StartupSplashDependencies& startup_splash_dependencies() noexcept;

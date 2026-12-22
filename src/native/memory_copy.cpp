@@ -4,7 +4,7 @@
 
 namespace caocao::native {
 
-void copy_bytes_47fcfd(const void* source, void* destination,
+void copy_bytes(const void* source, void* destination,
                        std::uint32_t size) noexcept {
   move_bytes_4819e0(destination, source, size);
 }

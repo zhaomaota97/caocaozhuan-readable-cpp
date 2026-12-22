@@ -46,6 +46,6 @@ void reset_complete_action_layout_dependencies() noexcept;
 // Native function 0x00460863. Attach the fixed 0x004B5FD0 source surface to
 // action-dialog control 0x434, center it from the control rectangle and the
 // fixed 0x004867F8/0x004867FC dimensions, move it to the origin and show it.
-void __cdecl complete_action_layout_460863() noexcept;
+void __cdecl complete_action_layout() noexcept;
 
 }  // namespace caocao::native

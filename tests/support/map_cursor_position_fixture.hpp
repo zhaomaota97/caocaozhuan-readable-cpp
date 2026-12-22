@@ -100,7 +100,7 @@ inline Context& context() {
 }
 
 inline std::uintptr_t __fastcall initialize(void* object) noexcept {
-  context().trace += object == caocao::native::map_cursor_position_454003()
+  context().trace += object == caocao::native::map_cursor_position()
       ? "init:static;" : "init:scratch;";
   return reinterpret_cast<std::uintptr_t>(object);
 }
@@ -185,16 +185,16 @@ inline Result run(const Vector& vector) {
 
   reset_map_cursor_position_dependencies();
   auto& hooks = map_cursor_position_dependencies();
-  hooks.initialize_pair_45f710 = &initialize;
+  hooks.initialize_pair = &initialize;
   hooks.register_exit_481100 = &register_exit;
   hooks.get_client_rectangle = &client_rectangle;
   hooks.get_active_window = &active_window;
   hooks.equal_coordinates = &equal;
   hooks.prepare_origin = &prepare;
-  hooks.copy_coordinates_4065a0 = &copy;
-  hooks.retain_frame_41e5db = &retain;
+  hooks.copy_coordinates = &copy;
+  hooks.retain_frame = &retain;
   hooks.resolve_cursor = &resolve;
-  hooks.release_frame_41e5f6 = &release;
+  hooks.release_frame = &release;
   reset_map_cursor_position_state(
       vector.initialization_flags, vector.coordinate_x, vector.coordinate_y);
   set_game_window_handle(0x12345678U);
@@ -203,7 +203,7 @@ inline Result run(const Vector& vector) {
   Result result;
   result.trace = current.trace;
   result.position = {
-      map_cursor_position_454003()[0], map_cursor_position_454003()[1]};
+      map_cursor_position()[0], map_cursor_position()[1]};
 
   reset_map_cursor_position_dependencies();
   reset_map_cursor_position_state(0, 0, 0);

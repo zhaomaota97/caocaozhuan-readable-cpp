@@ -174,7 +174,7 @@ inline std::string run(const Vector& vector) {
   };
 
   events += "entry=" + hex32(vector.message) + ';';
-  const auto result = action_detail_window_procedure_477794(
+  const auto result = action_detail_window_procedure(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(kWindow)),
       vector.message, vector.wparam, vector.lparam);
 

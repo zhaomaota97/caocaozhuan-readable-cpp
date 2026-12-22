@@ -50,14 +50,14 @@ constexpr SceneCompositionRenderDependencies kDefaultDependencies = {
     &retain_render_frame,
     &load_scene_layer,
     &render_scene_surface,
-    &wait_for_timing_42c4e0,
-    &state_allows_action_403262,
+    &wait_for_timing,
+    &state_allows_action,
     &restart_unit_sound,
     &release_render_frame,
     &set_timing_deadline_403340,
     &draw_surface_bitmap,
     &reset_scene_lifecycle,
-    &raise_cpp_exception_481030,
+    &raise_cpp_exception,
 };
 
 }  // namespace

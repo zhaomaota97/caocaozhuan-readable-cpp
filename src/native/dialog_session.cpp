@@ -80,7 +80,7 @@ std::uint32_t __fastcall default_allocate_holder(
 }
 
 void __fastcall default_release_holder(void* holder) noexcept {
-  release_memory_holder_47f9b6(holder);
+  release_memory_holder(holder);
 }
 
 void __fastcall default_clear_images(void* object) noexcept {
@@ -127,7 +127,7 @@ std::uint32_t __fastcall default_resolve_indexed_value(
 }
 
 DialogSessionDependencies current_dependencies = {
-    &exchange_global_4bcc48,
+    &exchange_global,
     &allocate_heap_block_480fe0,
     &construct_game_session,
     &default_initialize,
@@ -255,11 +255,11 @@ void __cdecl sort_session_bytes(
   }
 }
 
-std::uint32_t __fastcall action_rank_407872(
+std::uint32_t __fastcall action_rank(
     const void* record, void*) noexcept {
   const auto* const bytes = static_cast<const std::uint8_t*>(record);
   const auto rank = static_cast<std::uint8_t>(
-      class_from_state_4077d0(record));
+      class_from_state(record));
   std::uint8_t index = 0;
   while (index < kActionRankTable.size() && rank != kActionRankTable[index]) {
     ++index;
@@ -285,9 +285,9 @@ int __cdecl compare_session_mode0(
 int __cdecl compare_session_mode1(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept {
-  const auto left_value = action_rank_407872(
+  const auto left_value = action_rank(
       session_context_record(context, left), nullptr);
-  const auto right_value = action_rank_407872(
+  const auto right_value = action_rank(
       session_context_record(context, right), nullptr);
   return signed_dword(right_value - left_value);
 }
@@ -378,7 +378,7 @@ DialogSessionDependencies& dialog_session_dependencies() noexcept {
 
 void reset_dialog_session_dependencies() noexcept {
   current_dependencies = {
-      &exchange_global_4bcc48,
+      &exchange_global,
       &allocate_heap_block_480fe0,
       &construct_game_session,
       &default_initialize,

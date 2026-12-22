@@ -81,13 +81,13 @@ std::uint32_t __cdecl dispatch_exception_or_abort(
   const auto* const record =
       static_cast<const std::uint32_t*>(*exception_pointer);
   if (record[0] == 0xE06D7363U) {
-    (void)startup_runtime_helper_dependencies().abort_482770();
+    (void)startup_runtime_helper_dependencies().abort();
   }
   return 0U;
 }
 
 std::uint32_t __cdecl abort_via_483e80_4827de() noexcept {
-  return startup_runtime_helper_dependencies().terminate_483e80();
+  return startup_runtime_helper_dependencies().terminate();
 }
 
 }  // namespace caocao::native

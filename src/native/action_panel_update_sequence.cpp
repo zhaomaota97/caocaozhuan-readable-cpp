@@ -36,7 +36,7 @@ void __fastcall unavailable_cursor(
 
 std::uint32_t __fastcall default_mask(
     const void* receiver, void*, std::uint32_t mask) noexcept {
-  return byte_mask_is_set_425af0(receiver, mask);
+  return byte_mask_is_set(receiver, mask);
 }
 
 void __fastcall default_reset(void* receiver, void*) noexcept {
@@ -50,7 +50,7 @@ void __fastcall default_store(
 
 std::uint8_t __fastcall default_variant(
     const std::uint32_t* action_record, void*) noexcept {
-  return action_record_variant_43f8be(action_record, nullptr);
+  return action_record_variant(action_record, nullptr);
 }
 
 void __fastcall unavailable_display(
@@ -96,7 +96,7 @@ void __fastcall default_refresh_region(void* map, void*) noexcept {
 }
 
 std::uint32_t __cdecl default_cursor_code() noexcept {
-  return cursor_interaction_code_42c56b();
+  return cursor_interaction_code();
 }
 
 void __cdecl default_delay(std::int32_t iterations) noexcept {
@@ -169,18 +169,18 @@ void __fastcall update_action_panel_441488(
       map, nullptr, coordinate[0], coordinate[1]);
   hooks.update_cursor_4544d3(map, nullptr, coordinate);
 
-  if (hooks.mask_425af0(receiver, nullptr, 4U) == 0U) {
-    hooks.reset_panel_44049e(receiver, nullptr);
+  if (hooks.mask(receiver, nullptr, 4U) == 0U) {
+    hooks.reset_panel(receiver, nullptr);
   }
 
   for (std::uint32_t iteration = 0; iteration < 2U; ++iteration) {
     if (mode == 0U) {
       if (iteration > 0U) {
         hooks.store_4350f0(map, nullptr, 1U);
-        const auto first = hooks.variant_43f8be(
+        const auto first = hooks.variant(
             static_cast<const std::uint32_t*>(receiver), nullptr);
         if (first != 0xFFU) {
-          const auto second = hooks.variant_43f8be(
+          const auto second = hooks.variant(
               static_cast<const std::uint32_t*>(receiver), nullptr);
           hooks.display_action(
               map, nullptr, coordinate_word(coordinate), second, 0U);
@@ -188,16 +188,16 @@ void __fastcall update_action_panel_441488(
       }
     } else if (mode == 1U) {
       if (iteration < 1U) {
-        const auto first = hooks.variant_43f8be(
+        const auto first = hooks.variant(
             static_cast<const std::uint32_t*>(receiver), nullptr);
         if (first != 0xFFU) {
-          const auto second = hooks.variant_43f8be(
+          const auto second = hooks.variant(
               static_cast<const std::uint32_t*>(receiver), nullptr);
           hooks.display_action(
               map, nullptr, coordinate_word(coordinate), second, 0U);
         }
       } else {
-        hooks.refresh_state_453e32(map, nullptr);
+        hooks.refresh_state(map, nullptr);
         hooks.align_map(map, nullptr, unit_index, 0U);
         hooks.select_unit_453a40(map, nullptr, unit_index);
         auto* const unit_record = reinterpret_cast<void*>(
@@ -218,7 +218,7 @@ void __fastcall update_action_panel_441488(
               map, nullptr, coordinate_word(coordinate), second, 0U);
         }
       } else {
-        hooks.refresh_state_453e32(map, nullptr);
+        hooks.refresh_state(map, nullptr);
         hooks.align_map(map, nullptr, unit_index, 0U);
         hooks.select_unit_453a40(map, nullptr, unit_index);
         auto* const unit_record = reinterpret_cast<void*>(
@@ -226,24 +226,24 @@ void __fastcall update_action_panel_441488(
                                kUnitStride);
         hooks.render_4404bd(
             unit_record, nullptr,
-            hooks.selected_mode_44171e(selected_index), bytes[4],
+            hooks.selected_mode(selected_index), bytes[4],
             selected_index);
       }
     }
 
     hooks.increment_406730(
         reinterpret_cast<std::uint8_t*>(kIncrementRecord), nullptr);
-    hooks.refresh_region_453b13(map, nullptr);
+    hooks.refresh_region(map, nullptr);
     if (hooks.cursor_code() != 0U) break;
-    hooks.delay_42c646(4);
+    hooks.delay(4);
   }
 
   hooks.close_45461c(map, nullptr);
-  hooks.refresh_state_453e32(map, nullptr);
+  hooks.refresh_state(map, nullptr);
   hooks.store_4350f0(map, nullptr, 0U);
   hooks.display_action(
       map, nullptr, coordinate_word(coordinate), 0xFFU, 0U);
-  hooks.refresh_region_453b13(map, nullptr);
+  hooks.refresh_region(map, nullptr);
 }
 
 }  // namespace caocao::native

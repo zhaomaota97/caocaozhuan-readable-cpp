@@ -49,7 +49,7 @@ void set_byte_bits(void* object, std::uint32_t bits) noexcept;
 std::uint32_t word_bit_and_value(
     const void* object, std::uint32_t value) noexcept;
 std::uint32_t first_u32_equals_one(const void* object) noexcept;
-std::uint32_t selector_value_40b0e8(const void* object) noexcept;
+std::uint32_t selector_value(const void* object) noexcept;
 std::uint8_t keyboard_byte(std::uint32_t value) noexcept;
 void store_clamped_u32(void* object, std::uint32_t value) noexcept;
 void add_to_clamped_value(void* object, std::uint32_t value) noexcept;
@@ -70,7 +70,7 @@ void clear_object_bit(void* object, std::uint32_t bit) noexcept;
 void set_object_bit(void* object, std::uint32_t bit) noexcept;
 std::uint32_t editable_key(std::uint32_t value) noexcept;
 std::uint32_t selection_key(std::uint32_t value) noexcept;
-std::uint32_t byte_mask_is_set_425af0(const void* object,
+std::uint32_t byte_mask_is_set(const void* object,
                                      std::uint32_t mask) noexcept;
 std::uint32_t byte_equals_16(std::uint32_t value) noexcept;
 std::uint32_t byte_in_27_2b(std::uint32_t value) noexcept;
@@ -128,7 +128,7 @@ void store_u32_46367b(void* object, std::uint32_t value) noexcept;
 void store_u32_472880(void* object, std::uint32_t value) noexcept;
 void store_u32_4728a0(void* object, std::uint32_t value) noexcept;
 void store_u32_472a30(void* object, std::uint32_t value) noexcept;
-std::uint32_t nonnegative_472dc0(std::uint32_t value) noexcept;
+std::uint32_t nonnegative(std::uint32_t value) noexcept;
 void store_u32_472fd0(void* object, std::uint32_t value) noexcept;
 void store_u32_4730f0(void* object, std::uint32_t value) noexcept;
 void* initialize_eight_records(void* object) noexcept;
@@ -261,7 +261,7 @@ std::uint32_t field_u32_equals_6(const void* object) noexcept;
 void store_byte_if_at_most_seven(void* object,
                                         std::uint32_t value) noexcept;
 void copy_u32_pair(void* object) noexcept;
-std::uint32_t string_length_47fc5a(const char* text) noexcept;
+std::uint32_t string_length(const char* text) noexcept;
 char* string_copy(char* output, const char* source) noexcept;
 
 std::uint8_t indexed_byte_472bd0(const void* object,
@@ -279,11 +279,11 @@ std::uint8_t count_non_ff_entries(const void* object) noexcept;
 std::uint8_t count_matching_entries(
     const void* object, std::uint32_t value) noexcept;
 
-std::uint32_t __fastcall state_allows_action_403262(
+std::uint32_t __fastcall state_allows_action(
     const void* object) noexcept;
 void* initialize_render_state(void* object) noexcept;
 void* initialize_palette_state(void* object) noexcept;
-std::uint32_t class_from_state_4077d0(const void* object) noexcept;
+std::uint32_t class_from_state(const void* object) noexcept;
 void store_indexed_triplet_407d78(
     void* object, std::uint32_t index, std::uint32_t first,
     std::uint32_t second, std::uint32_t third) noexcept;
@@ -327,12 +327,12 @@ std::uint8_t query_doubled_selector_4(
     const void* object, std::uint32_t double_value) noexcept;
 std::uint8_t query_doubled_selector_3(
     const void* object, std::uint32_t double_value) noexcept;
-std::uint8_t* copy_nondigits_407757(void* object) noexcept;
+std::uint8_t* copy_nondigits(void* object) noexcept;
 void masked_byte_copy(
     std::uint8_t* output, const std::uint8_t* source,
     std::uint32_t width, std::uint32_t rows,
     std::uint32_t replacement) noexcept;
-std::uint32_t clamped_progress_4742c0(
+std::uint32_t clamped_progress(
     const void* object, std::uint32_t position) noexcept;
 std::uint32_t nested_allocation_size(
     const void* object) noexcept;
@@ -354,7 +354,7 @@ std::uint8_t find_triplet(
     const void* object, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept;
 void* initialize_surface_state(void* object) noexcept;
-std::uint8_t* copy_record_prefix_4093ef(
+std::uint8_t* copy_record_prefix(
     void* object, const std::uint8_t* source) noexcept;
 std::uint8_t grid_byte_45c57a(
     const void* object, std::uint32_t x, std::uint32_t y) noexcept;

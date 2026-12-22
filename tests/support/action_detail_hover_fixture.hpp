@@ -211,7 +211,7 @@ inline void __cdecl open_row_dialog(
     std::uint32_t value_30) noexcept {
   event("open-row=" + hex32(pointer_value(parent)) + ":" +
         hex32(value_2e) + ":" + hex32(value_2f) + ":" + hex32(value_30));
-  caocao::native::open_row_dialog_40bef7(
+  caocao::native::open_row_dialog(
       parent, value_2e, value_2f, value_30);
 }
 
@@ -281,7 +281,7 @@ inline std::string run(const Vector& vector) {
     event("open-row=" + hex32(vector.parent) + ":" +
           hex32(vector.parameter) + ":" + hex32(vector.cursor_x) + ":" +
           hex32(vector.cursor_y));
-    caocao::native::open_row_dialog_40bef7(
+    caocao::native::open_row_dialog(
         parent, vector.parameter, vector.cursor_x, vector.cursor_y);
   } else {
     return "unknown-operation";

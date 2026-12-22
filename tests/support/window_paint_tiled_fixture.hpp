@@ -228,7 +228,7 @@ inline std::string run(Vector vector) {
   store_field(resource, 0x2cU, vector.cache_mode);
   store_field(resource, 0x30U, vector.palette_state);
   auto* const point = vector.point_valid ? vector.point.data() : nullptr;
-  const auto result = caocao::native::draw_tiled_background_40ad27(
+  const auto result = caocao::native::draw_tiled_background(
       resource,
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.dc)),
       vector.color, vector.rectangle.data(), point, vector.mode);

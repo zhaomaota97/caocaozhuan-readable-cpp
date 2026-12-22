@@ -204,7 +204,7 @@ inline std::string run(const Vector& vector) {
   } else if (vector.function == 0x0047f9b6U) {
     std::array<std::uint8_t, 0x20> holder{};
     detail::initialize_holder(holder, vector);
-    release_memory_holder_47f9b6(holder.data());
+    release_memory_holder(holder.data());
     state = " holder=" + hex_bytes(holder.data(), holder.size());
   } else {
     throw std::runtime_error("unsupported function: " + hex8(vector.function));

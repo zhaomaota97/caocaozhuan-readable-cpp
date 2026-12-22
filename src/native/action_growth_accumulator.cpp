@@ -43,7 +43,7 @@ std::uint32_t read_row_value(
   value &= 0xFFU;
   if (index < 5U) {
     value = (value +
-        static_cast<std::uint32_t>(hooks.tier_4072fc(
+        static_cast<std::uint32_t>(hooks.tier(
             record, nullptr, index))) >> 1U;
   }
   return value;

@@ -128,7 +128,7 @@ std::int32_t __stdcall default_release_device_context(
 }
 
 void __cdecl default_allocation_error(const char* format) noexcept {
-  show_native_error_message_474bd7(format);
+  show_native_error_message(format);
 }
 
 constexpr StartupTextRenderDependencies kDefaultDependencies = {

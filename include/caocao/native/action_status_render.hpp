@@ -17,13 +17,13 @@ using ActionStatusRenderFormattedTextEntry = void (__cdecl*)(
 
 struct ActionStatusRenderDependencies {
   ActionStatusRenderStateEntry state_43fc1a;
-  ActionStatusRenderMaskEntry mask_425af0;
-  ActionStatusRenderTextSetterEntry set_surface_state_40ed36;
-  ActionStatusRenderTextSetterEntry set_shadow_enabled_40ed0a;
-  ActionStatusRenderTextSetterEntry set_color_40ec84;
-  ActionStatusRenderTextSetterEntry set_shadow_index_40ecf4;
+  ActionStatusRenderMaskEntry mask;
+  ActionStatusRenderTextSetterEntry set_surface_state;
+  ActionStatusRenderTextSetterEntry set_shadow_enabled;
+  ActionStatusRenderTextSetterEntry set_color;
+  ActionStatusRenderTextSetterEntry set_shadow_index;
   ActionStatusRenderCopyEntry copy_selected_record;
-  ActionStatusRenderFormattedTextEntry draw_formatted_text_40faa0;
+  ActionStatusRenderFormattedTextEntry draw_formatted_text;
 };
 
 ActionStatusRenderDependencies& action_status_render_dependencies() noexcept;

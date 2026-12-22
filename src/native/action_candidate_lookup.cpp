@@ -48,7 +48,7 @@ constexpr CandidateLookupDependencies kDefaultDependencies = {
     &action_neighbor_coordinates,
     &default_copy_coordinate,
     &action_occupant_at_tile,
-    &action_code_at_tile_435991,
+    &action_code_at_tile,
     &default_indexed_class_byte,
     &default_map_width,
     &default_map_height,

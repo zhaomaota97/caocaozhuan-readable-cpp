@@ -132,7 +132,7 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   caocao::native::action_record_stat_value_dependencies() = {
       &condition_class, &band, &value_15, &scaled, &early, &branch, &value_16};
-  const auto result = caocao::native::action_record_stat_value_461e1b(
+  const auto result = caocao::native::action_record_stat_value(
       static_cast<std::int32_t>(vector.action), vector.unit,
       vector.class_code);
   caocao::native::reset_action_record_stat_value_dependencies();

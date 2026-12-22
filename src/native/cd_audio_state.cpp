@@ -242,7 +242,7 @@ void __fastcall select_cd_track(
     void* holder, void*, std::uint32_t track,
     std::uint32_t parameter) noexcept {
   if (track >= 0x16U) return;
-  auto* const state = global_state_4b0770();
+  auto* const state = global_state();
   dependencies.set_status_byte(state, nullptr, track & 0xFFU);
   if ((dependencies.status_word(state) & 0x2000U) == 0U) return;
   (void)play_cd_track(holder, nullptr, track, parameter);

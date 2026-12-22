@@ -15,10 +15,10 @@ struct ActionPanelRunDependencies {
   ActionPanelRunInitializeEntry initialize_4061fc;
   ActionPanelRunEntry update_405e03;
   ActionPanelRunEntry render_405744;
-  ActionPanelRunEntry secondary_405889;
-  ActionPanelRunReadyEntry ready_406181;
+  ActionPanelRunEntry secondary;
+  ActionPanelRunReadyEntry ready;
   ActionPanelRunEntry finish_405c6c;
-  ActionPanelRunEntry tail_40639a;
+  ActionPanelRunEntry tail;
 };
 
 ActionPanelRunDependencies& action_panel_run_dependencies() noexcept;

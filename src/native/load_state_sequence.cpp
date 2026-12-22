@@ -16,7 +16,7 @@ constexpr std::uintptr_t kStatusObject496f38 = 0x00496F38U;
 constexpr std::uintptr_t kConditionObject4b3d08 = 0x004B3D08U;
 
 void __cdecl default_enable_menu(std::uint32_t value) noexcept {
-  enable_game_menu_4759bc(value);
+  enable_game_menu(value);
 }
 
 void __fastcall default_clear_status(void* object, void*) noexcept {
@@ -56,16 +56,16 @@ void reset_load_state_sequence_dependencies() noexcept {
 
 std::uint32_t __cdecl finish_load_state() noexcept {
   auto& access = load_state_sequence_dependencies();
-  const auto mode = access.read_mode_40b913();
-  const auto result = access.load_dialog_41a347();
+  const auto mode = access.read_mode();
+  const auto result = access.load_dialog();
   if (result == 0U) return result;
 
-  access.enable_menu_4759bc(0U);
+  access.enable_menu(0U);
   switch (mode) {
     case 2U:
       access.clear_fixed_496f38_41a0c0(
           reinterpret_cast<void*>(kStatusObject496f38), nullptr);
-      access.release_and_fade_41e5c2();
+      access.release_and_fade();
       access.close_fixed_496f38_419fe2(
           reinterpret_cast<void*>(kStatusObject496f38), nullptr);
       break;

@@ -52,11 +52,11 @@ std::uint32_t default_open_file(
 }
 
 std::uint32_t default_file_size(void* handle) noexcept {
-  return file_size_4193a5(handle, nullptr);
+  return file_size(handle, nullptr);
 }
 
 std::uint32_t default_swap_allocator_retry(std::uint32_t value) noexcept {
-  return exchange_global_4bcc48(value);
+  return exchange_global(value);
 }
 
 std::uint32_t default_allocate(std::uint32_t size) noexcept {
@@ -95,9 +95,9 @@ void default_free_block(std::uint32_t block) noexcept {
 void default_show_error(
     const char* text, const char* filename) noexcept {
   if (text == kAllocationError) {
-    show_native_error_message_474bd7(text);
+    show_native_error_message(text);
   } else {
-    show_native_error_message_474bd7(text, filename);
+    show_native_error_message(text, filename);
   }
 }
 
@@ -150,13 +150,13 @@ std::uint32_t __cdecl refresh_sequence_record() noexcept {
   std::array<std::uint32_t, 1> handle{0U};
 
   const auto first_byte =
-      field_u8_418e10(global_state_4b0770());
+      field_u8_418e10(global_state());
   const auto second_byte =
-      field_u8_418e10(global_state_4b0770());
+      field_u8_418e10(global_state());
   update_names(first_byte / 0x14U,
                (second_byte % 0x14U) / 2U);
   const auto selector =
-      field_u8_418e10(global_state_4b0770());
+      field_u8_418e10(global_state());
   const char* const name = (selector & 1U) == 0U
                                ? even_name.data()
                                : odd_name.data();
@@ -184,7 +184,7 @@ std::uint32_t __cdecl refresh_sequence_record() noexcept {
   (void)access.close_handle(handle.data());
   if (read_count == size &&
       access.load_sequence(
-          fixed_scene_state_492f90().data(), record) != 0U) {
+          fixed_scene_state().data(), record) != 0U) {
     (void)access.release_handle(handle.data());
     return 1U;
   }

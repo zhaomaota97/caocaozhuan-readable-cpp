@@ -265,7 +265,7 @@ void install_handler_probe_dependencies() {
   hooks.copy_text_to_fixed = &fixed_copy_text;
   hooks.cleanup_inactive_units = &cleanup_44cc03;
   hooks.render_status_428b11 = &render_428b11;
-  hooks.fade_palette_41e405 = &fade_41e405;
+  hooks.fade_palette = &fade_41e405;
   hooks.configure_fixed = &fixed_45503f;
   hooks.apply_fixed_window_value = &window_41a1b0;
   hooks.select_runtime_mode = &runtime_mode_42b7c6;
@@ -853,13 +853,13 @@ void setup_condition_handler_vector(
   caocao::native::write_global_word(0);
   caocao::native::set_differential_global_value(0x004ac63cU, 0);
   caocao::native::store_u32_4184eb(
-      caocao::native::global_state_4b0770(), 0);
-  std::memset(caocao::native::global_state_4b0770(), 0, 0x30);
-  store_u32(caocao::native::global_state_4b0770(), 0x0c,
+      caocao::native::global_state(), 0);
+  std::memset(caocao::native::global_state(), 0, 0x30);
+  store_u32(caocao::native::global_state(), 0x0c,
             vector.first_result);
-  caocao::native::global_state_4b0770()[0x07] =
+  caocao::native::global_state()[0x07] =
       static_cast<std::uint8_t>(vector.first_result);
-  caocao::native::global_state_4b0770()[0x12] =
+  caocao::native::global_state()[0x12] =
       static_cast<std::uint8_t>(vector.first_result);
   if (vector.address == 0x004119E7U) {
     store_u32(command, 0x00, static_cast<std::uint16_t>(vector.setup));

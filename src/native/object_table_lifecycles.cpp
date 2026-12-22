@@ -56,7 +56,7 @@ void* __fastcall construct_42b4f0(void* object) noexcept {
 
 void* __fastcall identity_construct(void* object) noexcept {
   record_event(0x0045F710U, object);
-  return reinterpret_cast<void*>(pointer_self_45f710(object));
+  return reinterpret_cast<void*>(pointer_self(object));
 }
 
 void initialize_table(ObjectTableDescriptor table,

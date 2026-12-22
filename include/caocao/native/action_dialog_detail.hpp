@@ -21,7 +21,7 @@ struct ActionDialogDetailDependencies {
   ActionDialogDetailGetItemEntry get_dialog_item;
   ActionDialogDetailEnabledEntry is_window_enabled;
   ActionDialogDetailRectangleEntry get_client_rectangle;
-  ActionDialogDetailRenderEntry render_styled_text_46146f;
+  ActionDialogDetailRenderEntry render_styled_text;
 };
 
 ActionDialogDetailDependencies&

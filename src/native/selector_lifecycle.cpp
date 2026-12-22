@@ -16,7 +16,7 @@ constexpr std::size_t kEntryStorageBytes = 14 * 8;
 constexpr std::size_t kEntryAdvance = 14;
 constexpr std::size_t kEntryIterations = 8;
 
-std::array<std::uint8_t, kEntryStorageBytes> entries_49cef8{};
+std::array<std::uint8_t, kEntryStorageBytes> entries{};
 std::array<std::uint8_t, 0x40> object_4a1100{};
 
 ObjectDestructor trivial_destructor() noexcept {
@@ -31,14 +31,14 @@ void* __fastcall selector_entry_constructor(void* object) noexcept {
 
 void initialize_selector_entries() noexcept {
   construct_object_range_forward(
-      entries_49cef8.data(), static_cast<std::uint32_t>(kEntryAdvance),
+      entries.data(), static_cast<std::uint32_t>(kEntryAdvance),
       static_cast<std::int32_t>(kEntryIterations), &selector_entry_constructor,
       trivial_destructor());
 }
 
 void destroy_selector_entries() noexcept {
   destroy_object_range_reverse_4814e0(
-      entries_49cef8.data(), static_cast<std::uint32_t>(kEntryAdvance),
+      entries.data(), static_cast<std::uint32_t>(kEntryAdvance),
       static_cast<std::int32_t>(kEntryIterations), trivial_destructor());
 }
 
@@ -61,17 +61,17 @@ void initialize_default_selector_and_register_exit() noexcept {
 }
 
 SelectorLifecycleSnapshot selector_lifecycle_snapshot() noexcept {
-  return {entries_49cef8, object_4a1100};
+  return {entries, object_4a1100};
 }
 
 std::uint8_t* selector_entries() noexcept {
-  return entries_49cef8.data();
+  return entries.data();
 }
 
 void seed_differential_selector_lifecycle_state(
     std::uint32_t variant) noexcept {
-  for (std::size_t index = 0; index < entries_49cef8.size(); ++index) {
-    entries_49cef8[index] = static_cast<std::uint8_t>(
+  for (std::size_t index = 0; index < entries.size(); ++index) {
+    entries[index] = static_cast<std::uint8_t>(
         index * 31U + 7U + variant * 29U);
   }
   for (std::size_t index = 0; index < object_4a1100.size(); ++index) {

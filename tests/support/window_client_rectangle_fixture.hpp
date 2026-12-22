@@ -138,7 +138,7 @@ inline std::string run(const Vector& vector) {
   hooks.screen_to_client = &detail::screen_to_client;
   hooks.get_client_rectangle = &detail::get_client_rect;
   NativeClientRectangle rectangle{};
-  const auto result = get_client_rectangle_in_parent_461b6a(
+  const auto result = get_client_rectangle_in_parent(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
       &rectangle);
   reset_window_client_rectangle_dependencies();

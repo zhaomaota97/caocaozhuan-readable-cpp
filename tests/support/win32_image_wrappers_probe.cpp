@@ -221,14 +221,14 @@ int main(int argc, char** argv) {
     const auto address = parse_hex(function);
     std::uintptr_t result = 0;
     if (address == 0x0047f402U) {
-      result = caocao::native::set_dib_color_table_47f402(
+      result = caocao::native::set_dib_color_table(
           reinterpret_cast<void*>(arguments[0]),
           static_cast<std::uint32_t>(arguments[1]),
           static_cast<std::uint32_t>(arguments[2]),
           reinterpret_cast<void*>(arguments[3]));
     } else if (address == 0x0047f3ccU) {
       result = reinterpret_cast<std::uintptr_t>(
-          caocao::native::create_dib_section_47f3cc(
+          caocao::native::create_dib_section(
               reinterpret_cast<void*>(arguments[0]),
               reinterpret_cast<const void*>(arguments[1]),
               reinterpret_cast<void**>(arguments[3])));
@@ -276,9 +276,9 @@ int main(int argc, char** argv) {
       std::array<std::uintptr_t, 1> holder = {arguments[0]};
       result = address == 0x0040b78dU
                    ? static_cast<std::uintptr_t>(
-                         caocao::native::image_list_width_40b78d(holder.data()))
+                         caocao::native::image_list_width(holder.data()))
                    : static_cast<std::uintptr_t>(
-                         caocao::native::image_list_height_40b7bc(holder.data()));
+                         caocao::native::image_list_height(holder.data()));
     } else if (address == 0x0040b7ebU) {
       std::array<std::uintptr_t, 1> holder = {arguments[0]};
       std::int32_t width = static_cast<std::int32_t>(

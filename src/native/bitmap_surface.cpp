@@ -64,7 +64,7 @@ void* __cdecl default_rebuild_surface(void* surface) noexcept {
   return rebuild_surface_bitmap(surface);
 }
 
-void* __cdecl default_initialize_surface_409b08(
+void* __cdecl default_initialize_surface(
     void* surface, void* device_context) noexcept {
   return initialize_surface_bitmap(surface, device_context);
 }
@@ -213,12 +213,12 @@ std::uint32_t __cdecl default_nested_word_is_positive(
   return nested_word_is_positive(surface);
 }
 
-std::uint32_t __cdecl default_surface_height_409c11(
+std::uint32_t __cdecl default_surface_height(
     const void* surface) noexcept {
   return nested_signed_absolute(surface);
 }
 
-std::uint32_t __cdecl default_surface_width_409bf2(
+std::uint32_t __cdecl default_surface_width(
     const void* surface) noexcept {
   return nested_word_value(surface);
 }
@@ -228,21 +228,21 @@ std::uint32_t __cdecl default_surface_allocation_size(
   return nested_allocation_size(surface);
 }
 
-std::uint32_t __cdecl default_swap_heap_retry_480ff0(
+std::uint32_t __cdecl default_swap_heap_retry(
     std::uint32_t value) noexcept {
   return swap_startup_heap_retry_flag(value);
 }
 
-std::uint32_t __cdecl default_allocate_heap_block_480fe0(
+std::uint32_t __cdecl default_allocate_heap_block(
     std::uint32_t size) noexcept {
   return allocate_heap_block_480fe0(size);
 }
 
-void __cdecl default_free_heap_block_481020(std::uint32_t block) noexcept {
+void __cdecl default_free_heap_block(std::uint32_t block) noexcept {
   free_heap_block_481020(block);
 }
 
-void __cdecl default_allocation_error_474bd7(const char*) noexcept {
+void __cdecl default_allocation_error(const char*) noexcept {
 }
 
 BitmapSurfaceDependencies dependencies{
@@ -253,18 +253,18 @@ BitmapSurfaceDependencies dependencies{
     &default_get_device_caps,
     &default_create_bitmap,
     &default_rebuild_surface,
-    &default_initialize_surface_409b08,
+    &default_initialize_surface,
     &default_prepare_surface_bits,
     &default_release_surface_scratch,
     &default_materialize_surface_bits,
     &default_nested_word_is_positive,
-    &default_surface_height_409c11,
-    &default_surface_width_409bf2,
+    &default_surface_height,
+    &default_surface_width,
     &default_surface_allocation_size,
-    &default_swap_heap_retry_480ff0,
-    &default_allocate_heap_block_480fe0,
-    &default_free_heap_block_481020,
-    &default_allocation_error_474bd7,
+    &default_swap_heap_retry,
+    &default_allocate_heap_block,
+    &default_free_heap_block,
+    &default_allocation_error,
     &default_refresh_surface_bitmap,
     &default_initialize_surface_mask,
     &default_create_image_list,
@@ -332,18 +332,18 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_get_device_caps,
       &default_create_bitmap,
       &default_rebuild_surface,
-      &default_initialize_surface_409b08,
+      &default_initialize_surface,
       &default_prepare_surface_bits,
       &default_release_surface_scratch,
       &default_materialize_surface_bits,
       &default_nested_word_is_positive,
-      &default_surface_height_409c11,
-      &default_surface_width_409bf2,
+      &default_surface_height,
+      &default_surface_width,
       &default_surface_allocation_size,
-      &default_swap_heap_retry_480ff0,
-      &default_allocate_heap_block_480fe0,
-      &default_free_heap_block_481020,
-      &default_allocation_error_474bd7,
+      &default_swap_heap_retry,
+      &default_allocate_heap_block,
+      &default_free_heap_block,
+      &default_allocation_error,
       &default_refresh_surface_bitmap,
       &default_initialize_surface_mask,
       &default_create_image_list,
@@ -709,12 +709,12 @@ std::int32_t create_surface_palette(
   const auto entry_count = static_cast<std::uint16_t>(
       surface_palette_entry_count(surface));
   if (entry_count != 0U) {
-    const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+    const auto previous_retry = dependencies.swap_heap_retry(0U);
     const auto allocation_size =
         static_cast<std::uint32_t>(entry_count) * 4U + 4U;
     const auto allocation =
         dependencies.allocate_heap_block_480fe0(allocation_size);
-    (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+    (void)dependencies.swap_heap_retry(previous_retry);
     if (allocation == 0U) return 0;
 
     auto* const palette = reinterpret_cast<LOGPALETTE*>(
@@ -831,7 +831,7 @@ std::int32_t stretch_surface_bitmap(
   return 1;
 }
 
-std::int32_t render_surface_40a154(
+std::int32_t render_surface(
     void* surface, void* device_context, std::int32_t destination_x,
     std::int32_t destination_y, std::int32_t destination_width,
     std::int32_t destination_height) noexcept {
@@ -908,16 +908,16 @@ void* materialize_surface_bits(void* surface) noexcept {
   if (height == 0U) return nullptr;
 
   dependencies.release_surface_scratch(surface);
-  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+  const auto previous_retry = dependencies.swap_heap_retry(0U);
   const auto allocation_size =
       dependencies.surface_allocation_size(surface);
   const auto allocation =
       dependencies.allocate_heap_block_480fe0(allocation_size);
   store_u32(byte_offset(surface, kScratchBitsOffset), allocation);
-  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+  (void)dependencies.swap_heap_retry(previous_retry);
 
   if (allocation == 0U) {
-    dependencies.allocation_error_474bd7(nullptr);
+    dependencies.allocation_error(nullptr);
     return nullptr;
   }
 
@@ -994,14 +994,14 @@ void* populate_surface_bits(
         load_u32(byte_offset(surface, 0x04U)));
   }
 
-  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+  const auto previous_retry = dependencies.swap_heap_retry(0U);
   const auto allocation_size = load_u32(
       byte_offset(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
                       bitmap_info)), 0x14U));
   const auto allocation = dependencies.allocate_heap_block_480fe0(
       allocation_size);
   store_u32(byte_offset(surface, 0x04U), allocation);
-  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+  (void)dependencies.swap_heap_retry(previous_retry);
   if (allocation == 0U) return nullptr;
 
   auto* destination = reinterpret_cast<std::uint8_t*>(
@@ -1046,11 +1046,11 @@ std::int32_t initialize_raw_surface(
     std::uint32_t height) noexcept {
   destroy_surface_409caa(surface);
 
-  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+  const auto previous_retry = dependencies.swap_heap_retry(0U);
   const auto header_allocation = dependencies.allocate_heap_block_480fe0(
       0x428U);
   store_u32(byte_offset(surface, 0x00U), header_allocation);
-  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+  (void)dependencies.swap_heap_retry(previous_retry);
 
   if (header_allocation != 0U) {
     auto* const header = reinterpret_cast<std::uint8_t*>(
@@ -1089,7 +1089,7 @@ std::int32_t initialize_raw_surface(
     }
   }
 
-  dependencies.allocation_error_474bd7(nullptr);
+  dependencies.allocation_error(nullptr);
   dependencies.free_heap_block_481020(load_u32(byte_offset(surface, 0x00U)));
   dependencies.free_heap_block_481020(load_u32(byte_offset(surface, 0x04U)));
   store_u32(byte_offset(surface, 0x00U), 0U);
@@ -1106,7 +1106,7 @@ std::int32_t render_surface_image_list(
       static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
       0xffU, 1, 1);
   if (list == nullptr) {
-    dependencies.allocation_error_474bd7(nullptr);
+    dependencies.allocation_error(nullptr);
     return 0;
   }
 
@@ -1142,7 +1142,7 @@ std::int32_t render_surface_image_list_ex(
       static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
       0xffU, 1, 1);
   if (list == nullptr) {
-    dependencies.allocation_error_474bd7(nullptr);
+    dependencies.allocation_error(nullptr);
     return 0;
   }
 
@@ -1189,12 +1189,12 @@ std::int32_t initialize_surface_mask(
   const auto source_stride = dependencies.surface_allocation_size(
       surface) / height;
 
-  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+  const auto previous_retry = dependencies.swap_heap_retry(0U);
   const auto output_size = std::bit_cast<std::uint32_t>(output_stride) * height;
   const auto allocation = dependencies.allocate_heap_block_480fe0(output_size);
-  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+  (void)dependencies.swap_heap_retry(previous_retry);
   if (allocation == 0U) {
-    dependencies.allocation_error_474bd7(nullptr);
+    dependencies.allocation_error(nullptr);
     return 0;
   }
 
@@ -1287,7 +1287,7 @@ void* refresh_surface_bitmap(void* surface) noexcept {
   if (depth == native_bit_count) {
     dependencies.rebuild_surface(surface);
   } else {
-    (void)dependencies.initialize_surface_409b08(surface, device_context);
+    (void)dependencies.initialize_surface(surface, device_context);
   }
   (void)dependencies.delete_display_dc(device_context);
   return load_pointer(byte_offset(surface, kBitmapHandleOffset));

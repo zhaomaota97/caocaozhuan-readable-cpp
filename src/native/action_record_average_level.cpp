@@ -46,10 +46,10 @@ std::uint8_t average_action_record_level() noexcept {
   std::array<std::uint32_t, kActionRecordCount> levels{};
   std::uint32_t collected = 0;
   for (std::uint32_t index = 0; index < kActionRecordCount; ++index) {
-    if (!hooks.configuration_clear_41a190(index)) continue;
+    if (!hooks.configuration_clear(index)) continue;
     const auto address = static_cast<std::uintptr_t>(
         kActionRecordBase + index * kActionRecordStride);
-    levels[collected++] = hooks.record_level_4065d0(
+    levels[collected++] = hooks.record_level(
         reinterpret_cast<const void*>(address), nullptr);
   }
 

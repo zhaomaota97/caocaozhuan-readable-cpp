@@ -23,7 +23,7 @@ namespace {
 
 std::uint32_t __fastcall default_parse(
     void* object, void* unused_edx, std::uint32_t selector) noexcept {
-  return select_packed_value_4183f7(object, unused_edx, selector);
+  return select_packed_value(object, unused_edx, selector);
 }
 
 std::uint8_t __cdecl default_mode_is_three() noexcept {
@@ -203,13 +203,13 @@ void __cdecl default_cleanup_inactive_units() noexcept {
       nullptr);
 }
 
-void __cdecl default_render_status_428b11() noexcept {
+void __cdecl default_render_status() noexcept {
   using RawEntry = std::uint32_t(__cdecl*)();
   (void)reinterpret_cast<RawEntry>(
       static_cast<std::uintptr_t>(0x00428B11U))();
 }
 
-void __cdecl default_fade_palette_41e405() noexcept {
+void __cdecl default_fade_palette() noexcept {
   using RawEntry = void(__cdecl*)();
   reinterpret_cast<RawEntry>(
       static_cast<std::uintptr_t>(0x0041E405U))();
@@ -302,8 +302,8 @@ constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_restore_fixed,
     &default_copy_text_to_fixed,
     &default_cleanup_inactive_units,
-    &default_render_status_428b11,
-    &default_fade_palette_41e405,
+    &default_render_status,
+    &default_fade_palette,
     &default_configure_fixed,
     &default_apply_fixed_window_value,
     &default_select_runtime_mode,
@@ -396,7 +396,7 @@ std::uint32_t __cdecl compare_sequence_global_value(
 
   std::uint32_t value = 0;
   const auto selector = static_cast<std::uint16_t>(source);
-  const auto* const state = global_state_4b0770();
+  const auto* const state = global_state();
   if (selector == 0U) {
     value = read_available_action_value(state);
   } else if (selector == 1U) {
@@ -417,7 +417,7 @@ std::uint32_t __cdecl compare_sequence_indexed_value(
   auto& hooks = action_command_handler_dependencies();
   const auto expected = hooks.parse(packed_command, nullptr, 2U);
   if (static_cast<std::uint16_t>(expected) == 0x8000U) return 5U;
-  if ((field_u16_42a910(global_state_4b0770()) & 0x20U) == 0U) return 0U;
+  if ((field_u16_42a910(global_state()) & 0x20U) == 0U) return 0U;
 
   std::uint32_t value = 0;
   copy_indexed_table_value(
@@ -758,7 +758,7 @@ std::uint32_t __cdecl render_status_in_mode_two() noexcept {
   if (read_global_byte_4ac63c() == 2U) {
     hooks.render_status_428b11();
   } else {
-    hooks.fade_palette_41e405();
+    hooks.fade_palette();
   }
   return 1U;
 }
@@ -907,7 +907,7 @@ std::uint32_t __cdecl parse_status_reset_word(
   const auto value = hooks.parse(packed_command, nullptr, 0x37U);
   if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
   hooks.reset_status_objects();
-  set_configuration_byte_07(global_state_4b0770(), value);
+  set_configuration_byte_07(global_state(), value);
   return 9U;
 }
 

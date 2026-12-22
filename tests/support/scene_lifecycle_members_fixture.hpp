@@ -109,7 +109,7 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
     result = caocao::native::remove_tracked_scene_pointer(
         buffer.data(), nullptr, vector.target);
   } else if (vector.operation == 0x004016ABU) {
-    caocao::native::destroy_scene_members_4016ab(buffer.data(), nullptr);
+    caocao::native::destroy_scene_members(buffer.data(), nullptr);
   } else {
     return {};
   }

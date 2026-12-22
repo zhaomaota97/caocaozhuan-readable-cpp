@@ -23,7 +23,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kEffectScene_4917b0 = 0x004917B0U;
+constexpr std::uint32_t kEffectScene = 0x004917B0U;
 constexpr std::uint32_t kEffectContainer = 0x004AE4C8U;
 constexpr std::uint32_t kEffectPath = 0x0048BBF8U;
 constexpr std::uint32_t kEffectOutputLimit = 0x44C00U;
@@ -79,7 +79,7 @@ std::uintptr_t __stdcall default_set_timer(
 }
 
 void __fastcall default_destroy_scene(void* scene, void*) noexcept {
-  destroy_scene_members_4016ab(scene, nullptr);
+  destroy_scene_members(scene, nullptr);
 }
 
 void* __fastcall default_initialize_record(
@@ -153,7 +153,7 @@ void __fastcall default_present_scene(
 
 const WeatherSelectionUpdateDependencies kDefaultDependencies = {
     &default_initialize,
-    &random_modulo_47fb13,
+    &random_modulo,
     &default_weather_index,
     &default_width,
     &default_height,
@@ -165,7 +165,7 @@ const WeatherSelectionUpdateDependencies kDefaultDependencies = {
     &default_add_records,
     &select_surface_draw_base,
     &default_present_scene,
-    &destroy_scene_members_4016ab,
+    &destroy_scene_members,
     &default_load_weather,
     &default_destroy_temporary,
 };
@@ -192,13 +192,13 @@ void __fastcall update_weather_selection(
   (void)unused_edx;
   auto& hooks = weather_selection_update_dependencies();
   std::array<std::uint8_t, 0x110> temporary;
-  hooks.initialize_temporary_4032b0(temporary.data(), nullptr);
+  hooks.initialize_temporary(temporary.data(), nullptr);
 
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
   const auto random = static_cast<std::uint8_t>(
-      hooks.random_modulo_47fb13(8U));
+      hooks.random_modulo(8U));
   auto candidate = static_cast<std::uint8_t>(bytes[4] + 1U);
-  const auto previous_weather = hooks.weather_index_44a1d4(receiver, nullptr);
+  const auto previous_weather = hooks.weather_index(receiver, nullptr);
   const auto low_request = static_cast<std::uint8_t>(requested);
   if (low_request < 6U) {
     bytes[4] = low_request;
@@ -217,16 +217,16 @@ void __fastcall update_weather_selection(
     }
   }
 
-  const auto current_weather = hooks.weather_index_44a1d4(receiver, nullptr);
+  const auto current_weather = hooks.weather_index(receiver, nullptr);
   if (current_weather != previous_weather) {
-    const auto window = hooks.game_window_4b6a68();
+    const auto window = hooks.game_window();
     hooks.kill_timer(window, kWeatherTimerId);
 
-    const auto palette = hooks.lookup_palette_47fa40(
+    const auto palette = hooks.lookup_palette(
         native_pointer<void>(kEffectContainer), 0U, 0U, 4U);
-    const auto weather = hooks.weather_index_44a1d4(receiver, nullptr);
+    const auto weather = hooks.weather_index(receiver, nullptr);
     hooks.load_scene_4014f8(
-        native_pointer<void>(kEffectScene_4917b0), nullptr,
+        native_pointer<void>(kEffectScene), nullptr,
         native_pointer<const char>(kEffectPath), weather + 0x34U,
         palette, kEffectOutputLimit);
 
@@ -234,20 +234,20 @@ void __fastcall update_weather_selection(
         signed_half(hooks.read_width_486828()),
         signed_half(hooks.read_height_48682c()),
     };
-    hooks.add_records_4019a4(
-        native_pointer<void>(kEffectScene_4917b0), nullptr, 1U,
+    hooks.add_records(
+        native_pointer<void>(kEffectScene), nullptr, 1U,
         center.data());
-    hooks.select_surface_47cae3(4);
-    hooks.present_scene_401e5c(
-        native_pointer<void>(kEffectScene_4917b0), nullptr, nullptr, 0U);
-    hooks.select_surface_47cae3(0);
-    hooks.destroy_scene_4016ab(
-        native_pointer<void>(kEffectScene_4917b0), nullptr);
-    hooks.load_weather_449ef0(receiver, nullptr);
+    hooks.select_surface(4);
+    hooks.present_scene(
+        native_pointer<void>(kEffectScene), nullptr, nullptr, 0U);
+    hooks.select_surface(0);
+    hooks.destroy_scene(
+        native_pointer<void>(kEffectScene), nullptr);
+    hooks.load_weather(receiver, nullptr);
     (void)hooks.set_timer(window, kWeatherTimerId, 500U, 0U);
   }
 
-  hooks.destroy_temporary_4032d0(temporary.data(), nullptr);
+  hooks.destroy_temporary(temporary.data(), nullptr);
 }
 
 }  // namespace caocao::native

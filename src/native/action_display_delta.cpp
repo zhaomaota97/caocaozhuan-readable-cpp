@@ -11,7 +11,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kItemRecords_4a1140 = 0x004A1140U;
+constexpr std::uintptr_t kItemRecords = 0x004A1140U;
 constexpr std::uint32_t kItemStride = 0x19U;
 
 const void* __fastcall default_select_action_record(
@@ -60,7 +60,7 @@ std::uint32_t field_u32(const void* object, std::size_t offset) noexcept {
 
 const void* item_record(std::uint32_t index) noexcept {
   return reinterpret_cast<const void*>(
-      kItemRecords_4a1140 + (index & 0xffU) * kItemStride);
+      kItemRecords + (index & 0xffU) * kItemStride);
 }
 
 }  // namespace
@@ -73,35 +73,35 @@ void reset_action_display_delta_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_display_delta_43c42e(
+std::uint32_t __fastcall action_display_delta(
     const void* object, void*, std::uint32_t item_index) noexcept {
   auto& hooks = action_display_delta_dependencies();
   const auto* const action_record = hooks.select_action_record(object, nullptr);
   const auto* const item = item_record(item_index);
-  const auto condition = hooks.item_condition_409540(item, nullptr);
+  const auto condition = hooks.item_condition(item, nullptr);
   std::uint32_t value = hooks.item_value_41dd70(item, nullptr);
 
   if (condition == 0x3fU) {
     if (value == 0xffU) {
-      value = hooks.limit_500_40721b(action_record, nullptr) -
+      value = hooks.limit_500(action_record, nullptr) -
               field_u32(object, 0x10);
     } else {
-      const auto available = hooks.limit_500_40721b(
+      const auto available = hooks.limit_500(
           action_record, nullptr) - field_u32(object, 0x10);
       if (available < value) {
-        value = hooks.limit_500_40721b(action_record, nullptr) -
+        value = hooks.limit_500(action_record, nullptr) -
                 field_u32(object, 0x10);
       }
     }
   } else if (condition == 0x40U) {
     if (value == 0xffU) {
-      value = hooks.limit_250_40724a(action_record, nullptr) -
+      value = hooks.limit_250(action_record, nullptr) -
               field_u32(object, 0x14);
     } else {
-      const auto available = hooks.limit_250_40724a(
+      const auto available = hooks.limit_250(
           action_record, nullptr) - field_u32(object, 0x14);
       if (available < value) {
-        value = hooks.limit_250_40724a(action_record, nullptr) -
+        value = hooks.limit_250(action_record, nullptr) -
                 field_u32(object, 0x14);
       }
     }

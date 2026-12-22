@@ -123,7 +123,7 @@ std::string run(const Vector& vector) {
         caocao::native::differential_action_record(index)[0x2a] = 0U;
       }
     }
-    const auto result = caocao::native::rebuild_action_table_4768c0();
+    const auto result = caocao::native::rebuild_action_table();
     const auto lookup = caocao::native::game_lookup_table_snapshot();
     std::string output = std::string{"name="} + vector.name;
     output += std::string{" result="} + hex8(result);

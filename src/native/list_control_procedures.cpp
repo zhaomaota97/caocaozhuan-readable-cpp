@@ -233,11 +233,11 @@ std::uint32_t __fastcall list_control_table_value(
           kActionTableBase + (row & 0xFFU) * kActionTableStride));
   auto* mutable_object = const_cast<void*>(object);
   const auto item = column & 0xFFU;
-  if ((hooks.table_byte_443070(
+  if ((hooks.table_byte(
           mutable_object, nullptr, item) & 0xFFU) == 0xFFU) {
     return 0U;
   }
-  return hooks.table_value_443090(
+  return hooks.table_value(
       mutable_object, nullptr, item) & 0xFFU;
 }
 

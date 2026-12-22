@@ -61,8 +61,8 @@ void reset(std::uint16_t base, std::uint16_t mask,
   valid_mask = mask;
   auto& dependencies =
       caocao::native::status_occupancy_dependencies();
-  dependencies.query_container_47fa40 = &query_container;
-  dependencies.read_map_word_426bb6 = &read_map_word;
+  dependencies.query_container = &query_container;
+  dependencies.read_map_word = &read_map_word;
   dependencies.validate_footprint = &validate;
   caocao::native::set_status_direction_word(base);
 }

@@ -23,7 +23,7 @@ constexpr std::uintptr_t kMovementPath = 0x0048BBE0U;
 std::uint32_t __fastcall default_state(
     const void* object, void* unused_edx, std::uint32_t mask) noexcept {
   (void)unused_edx;
-  return byte_mask_is_set_425af0(object, mask);
+  return byte_mask_is_set(object, mask);
 }
 
 std::uint32_t __fastcall default_container_at(
@@ -51,7 +51,7 @@ void __fastcall default_set_bits(
 
 void __cdecl default_copy(
     void* destination, const void* source, std::uint32_t size) noexcept {
-  copy_bytes_47fcfd(source, destination, size);
+  copy_bytes(source, destination, size);
 }
 
 std::uint8_t __fastcall default_record_icon(
@@ -145,7 +145,7 @@ void reset_action_image_refresh_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall refresh_action_image_43fd34(
+void __fastcall refresh_action_image(
     void* object, void* unused_edx, std::uint32_t requested_state) noexcept {
   (void)unused_edx;
   auto& hooks = action_image_refresh_dependencies();
@@ -203,7 +203,7 @@ void __fastcall prepare_action_movement_image(
 
   const auto reported_state = hooks.state(object, nullptr, 8U);
   hooks.clear_bits(object, nullptr, 8U);
-  refresh_action_image_43fd34(object, nullptr, reported_state);
+  refresh_action_image(object, nullptr, reported_state);
   (void)hooks.destroy_resource(resource.data(), nullptr);
 }
 

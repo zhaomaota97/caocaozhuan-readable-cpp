@@ -93,7 +93,7 @@ int main() {
   install();
   rectangle = {0, 0, 100, 100};
   events.clear();
-  complete_action_layout_460863();
+  complete_action_layout();
   check(events ==
         "g=1076/N=8454144:7341108/g=1076/L=7341108/"
         "g=1076/W=7341108:25:29:50:42:12/"
@@ -103,7 +103,7 @@ int main() {
   height = 1;
   rectangle = {-10, -20, 5, 9};
   events.clear();
-  complete_action_layout_460863();
+  complete_action_layout();
   check(events.find("W=7341108:-4:-7:3:3:12/") != std::string::npos);
 
   width = 0xFFFFFFFFU;
@@ -113,7 +113,7 @@ int main() {
                static_cast<std::int32_t>(0x7FFFFFFFU),
                static_cast<std::int32_t>(0x7FFFFFFEU)};
   events.clear();
-  complete_action_layout_460863();
+  complete_action_layout();
   check(events.find("W=7341108:-1:-1:1:1:12/") !=
         std::string::npos);
   check(events.find("Q=8454144:0:0:-1:-1:0/") != std::string::npos);

@@ -24,7 +24,7 @@ constexpr std::uintptr_t kStatusRecordSourceContainer = 0x004AF490U;
 constexpr std::uintptr_t kStatusSceneState = 0x004B0770U;
 
 std::uint8_t __fastcall default_read_scene_byte(void*, void*) noexcept {
-  return field_u8_418e10(global_state_4b0770());
+  return field_u8_418e10(global_state());
 }
 
 std::uint32_t __cdecl default_container_extent(
@@ -40,7 +40,7 @@ void* __cdecl default_record_at(std::uint16_t index) noexcept {
 
 void __fastcall default_unpack_unit_status(
     void* destination, void*, const std::uint16_t* source) noexcept {
-  (void)unpack_unit_status_42a5c3(destination, nullptr, source);
+  (void)unpack_unit_status(destination, nullptr, source);
 }
 
 std::uint16_t __fastcall default_read_field(
@@ -150,8 +150,8 @@ void __cdecl finish_status_world_transition() noexcept {
 
   if (scene_status_mode() == 1U) {
     auto* const scene_state = reinterpret_cast<void*>(kStatusSceneState);
-    const auto first_byte = access.read_scene_byte_418e10(scene_state, nullptr);
-    const auto second_byte = access.read_scene_byte_418e10(scene_state, nullptr);
+    const auto first_byte = access.read_scene_byte(scene_state, nullptr);
+    const auto second_byte = access.read_scene_byte(scene_state, nullptr);
     const auto quotient = static_cast<std::uint16_t>(first_byte / 20U);
     const auto half_remainder =
         static_cast<std::uint16_t>((second_byte % 20U) / 2U);
@@ -160,11 +160,11 @@ void __cdecl finish_status_world_transition() noexcept {
     (void)packed_index;
 
     auto* const container = reinterpret_cast<void*>(kStatusRecordSourceContainer);
-    auto source = access.container_extent_47fa40(
+    auto source = access.container_extent(
         container, 0x2DCU, 0U, 4U);
-    auto* destination = access.record_at_426aa8(0U);
+    auto* destination = access.record_at(0U);
     for (std::uint16_t index = 0; index < 0x80U; ++index) {
-      access.unpack_unit_status_42a5c3(
+      access.unpack_unit_status(
           destination, nullptr,
           reinterpret_cast<const std::uint16_t*>(
               static_cast<std::uintptr_t>(source)));
@@ -172,8 +172,8 @@ void __cdecl finish_status_world_transition() noexcept {
       source += 0x24U;
     }
 
-    (void)access.container_extent_47fa40(container, 0x2DCU, 0U, 4U);
-    auto* record = access.record_at_426aa8(0U);
+    (void)access.container_extent(container, 0x2DCU, 0U, 4U);
+    auto* record = access.record_at(0U);
     for (std::uint16_t index = 0; index < 0x80U; ++index) {
       const auto marker = access.read_field(record, nullptr, 0x28U);
       access.clear_field(record, nullptr, 0x28U);
@@ -189,10 +189,10 @@ void __cdecl finish_status_world_transition() noexcept {
           const auto field_08 = access.read_field(record, nullptr, 0x08U);
           const auto field_06 = access.read_field(record, nullptr, 0x06U);
           const auto field_04 = access.read_field(record, nullptr, 0x04U);
-          const auto created = access.create_with_fallback_428eb0(
+          const auto created = access.create_with_fallback(
               identifier, field_04, field_06, field_08, field_0a, field_0c,
               field_0e, field_2e, field_2c);
-          (void)access.record_at_426aa8(static_cast<std::uint16_t>(created));
+          (void)access.record_at(static_cast<std::uint16_t>(created));
         }
       }
       record = static_cast<std::uint8_t*>(record) + 0x40U;
@@ -201,10 +201,10 @@ void __cdecl finish_status_world_transition() noexcept {
     access.switch_status_mode(1U);
     set_scene_status_mode(0U);
     access.render_status_map_4281b3();
-    access.restore_palette_41e405();
-    access.render_action_text_47650f(action_text_buffer().data());
-    access.render_notice_text_476612(notice_text_buffer().data());
-    access.execute_title_action_42f699(
+    access.restore_palette();
+    access.render_action_text(action_text_buffer().data());
+    access.render_notice_text(notice_text_buffer().data());
+    access.execute_title_action(
         2U, reinterpret_cast<const std::uint32_t*>(
                 notice_text_buffer().data()));
     access.initialize_status_windows(

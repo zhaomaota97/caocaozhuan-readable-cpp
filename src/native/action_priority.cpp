@@ -51,7 +51,7 @@ std::uint8_t __cdecl default_is_action_16(std::uint8_t action) noexcept {
 std::uint8_t __fastcall default_relation_gate(
     const void* acting_record, void*, const void* target_record,
     std::uint8_t, std::uint8_t action) noexcept {
-  return random_less_than_47fb32(
+  return random_less_than(
       action_score_43b73f(
           acting_record, nullptr, 0, target_record, action));
 }
@@ -100,19 +100,19 @@ std::uint8_t __cdecl default_action_state(std::uint8_t action) noexcept {
 
 std::uint32_t __fastcall default_record_has_marker(
     const void* record, void*, std::uint8_t marker) noexcept {
-  return record_has_marker_407a09(
+  return record_has_marker(
       const_cast<void*>(record), nullptr, marker);
 }
 
 std::uint8_t __fastcall default_record_marker_value(
     const void* record, void*, std::uint8_t marker) noexcept {
-  return record_marker_value_407af2(
+  return record_marker_value(
       const_cast<void*>(record), nullptr, marker);
 }
 
 std::uint32_t __cdecl default_random_below(
     std::uint32_t limit) noexcept {
-  return random_modulo_47fb13(limit);
+  return random_modulo(limit);
 }
 
 std::uint32_t __fastcall default_unit_field_10(
@@ -184,7 +184,7 @@ void reset_action_priority_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_priority_43bfaa(
+std::uint32_t __fastcall action_priority(
     const void* acting_record, void*, const void* target_record,
     const void* target_action_record, std::uint8_t action,
     std::int32_t deterministic) noexcept {

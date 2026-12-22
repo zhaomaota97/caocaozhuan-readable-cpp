@@ -496,7 +496,7 @@ inline void transition_show_error(
 inline std::uint32_t __fastcall method_4180c1(
     void* receiver, void*, std::uint32_t argument) noexcept {
   const auto object =
-      receiver == caocao::native::fixed_scene_state_492f90().data()
+      receiver == caocao::native::fixed_scene_state().data()
           ? 0x00492F90U
           : static_cast<std::uint32_t>(
                 reinterpret_cast<std::uintptr_t>(receiver));
@@ -810,12 +810,12 @@ inline std::string run(const Vector& vector) {
   }
   if (vector.operation == 0x004180C1U) {
     caocao::native::write_global_4b0770(0U);
-    caocao::native::global_state_4b0770()[7] =
+    caocao::native::global_state()[7] =
         static_cast<std::uint8_t>(vector.argument0 >> 16U);
   }
   if (vector.operation == 0x004182A4U) {
     caocao::native::write_global_4b0770(0U);
-    caocao::native::global_state_4b0770()[7] =
+    caocao::native::global_state()[7] =
         static_cast<std::uint8_t>(vector.argument0 >> 16U);
     for (std::uint16_t record_index = 0; record_index < 0x80U;
          ++record_index) {
@@ -848,7 +848,7 @@ inline std::string run(const Vector& vector) {
   }
   if (vector.operation == 0x00417ED2U) {
     caocao::native::write_global_4b0770(0U);
-    caocao::native::global_state_4b0770()[7] =
+    caocao::native::global_state()[7] =
         static_cast<std::uint8_t>(vector.receiver);
     caocao::native::sequence_transition_even_name() = {
         'R', '_', 'x', 'x', '.', 'E', 'E', 'X', 0};
@@ -1104,7 +1104,7 @@ inline std::string run(const Vector& vector) {
     }
     case 0x004193A5U: {
       std::uint32_t handle = vector.memory_value;
-      result = file_size_4193a5(&handle, nullptr);
+      result = file_size(&handle, nullptr);
       break;
     }
     case 0x00419102U: {
@@ -1131,7 +1131,7 @@ inline std::string run(const Vector& vector) {
     case 0x0041929AU: {
       std::uint32_t handle = vector.memory_value;
       std::array<std::uint8_t, 32> buffer{};
-      result = write_file_at_41929a(
+      result = write_file_at(
           &handle, nullptr, static_cast<std::int32_t>(vector.argument0),
           buffer.data(), vector.argument1);
       break;
@@ -1181,9 +1181,9 @@ inline std::string run(const Vector& vector) {
       std::array<std::uint8_t, 16> object{};
       object.fill(static_cast<std::uint8_t>(vector.memory_value));
       current.object_base = object.data();
-      attract_transition_state_4abf9c() = vector.callee_result;
+      attract_transition_state() = vector.callee_result;
       result = refresh_startup_state(object.data(), nullptr);
-      extra = " state=" + hex32(attract_transition_state_4abf9c());
+      extra = " state=" + hex32(attract_transition_state());
       break;
     }
     case 0x00433512U:
@@ -1247,7 +1247,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::reset_sequence_candidate_selection_dependencies();
   caocao::native::fixed_forwarder_global() = 0;
   caocao::native::write_global_4b0770(0U);
-  caocao::native::attract_transition_state_4abf9c() = 0U;
+  caocao::native::attract_transition_state() = 0U;
   return "name=" + vector.name + " result=" + hex32(result) + extra +
          " events=" + current.events;
 }

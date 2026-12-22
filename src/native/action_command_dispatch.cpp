@@ -15,7 +15,7 @@ namespace {
 
 std::uint32_t __fastcall default_select_packed_value(
     void* object, void* unused_edx, std::uint32_t selector) noexcept {
-  return select_packed_value_4183f7(object, unused_edx, selector);
+  return select_packed_value(object, unused_edx, selector);
 }
 
 std::uint8_t __cdecl default_global_status() noexcept {

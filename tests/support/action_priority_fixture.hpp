@@ -301,7 +301,7 @@ inline std::string run(const detail::Vector& vector) {
       detail::kActionRecordBase +
       vector.source_action_index * detail::kActionRecordStride;
 
-  const auto result = action_priority_43bfaa(
+  const auto result = action_priority(
       acting.data(), nullptr, target.data(), target_action.data(),
       static_cast<std::uint8_t>(vector.action),
       static_cast<std::int32_t>(vector.deterministic));

@@ -51,10 +51,10 @@ int main() {
 
   seed_differential_game_status_state(0x00426ff1U, 0U);
   expect_equal(assign_status_slot(0xabcdefabU), 14);
-  expect_equal(game_status_snapshot().state_bytes_49efb0[14], 0xab);
+  expect_equal(game_status_snapshot().state_bytes[14], 0xab);
   seed_differential_game_status_state(0x00426ff1U, 1U);
   expect_equal(assign_status_slot(0x123456cdU), 0);
-  expect_equal(game_status_snapshot().state_bytes_49efb0[0], 0xcd);
+  expect_equal(game_status_snapshot().state_bytes[0], 0xcd);
 
   expect_equal(find_dword_table_index(0), 0);
   expect_equal(find_dword_table_index(0x11223344U), 0xffffU);
@@ -77,7 +77,7 @@ int main() {
   differential_action_record(0U)[0x2a] = 0U;
   differential_action_record(5U)[0x2a] = 0U;
   differential_action_record(0xadU)[0x2a] = 0U;
-  expect_equal(rebuild_action_table_4768c0(), 3U);
+  expect_equal(rebuild_action_table(), 3U);
   auto lookup = game_lookup_table_snapshot();
   expect_equal(lookup.dword_table[0], 0U);
   expect_equal(lookup.dword_table[1], 5U);

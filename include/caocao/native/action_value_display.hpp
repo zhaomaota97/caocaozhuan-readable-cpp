@@ -54,26 +54,26 @@ using ActionValueDrawEntry = void(__cdecl*)(
 
 struct ActionValueDisplayDependencies {
   ActionValueSaturatingSumEntry saturating_sum_47fa89;
-  ActionValueRecordWordEntry record_word_409500;
+  ActionValueRecordWordEntry record_word;
   ActionValueIndexedByteEntry indexed_byte_4095a0;
-  ActionValueTierEntry tier_4072fc;
+  ActionValueTierEntry tier;
   ActionValueIncrementEntry increment_406e17;
-  ActionValueAddProgressEntry add_progress_4073b8;
-  ActionValueModeEntry mode_three_40b922;
-  ActionValueProgressEventEntry progress_event_45778f;
+  ActionValueAddProgressEntry add_progress;
+  ActionValueModeEntry mode_three;
+  ActionValueProgressEventEntry progress_event;
   ActionValueSoundEntry sound_47467a;
   ActionValueTitleFourEntry title_action_four;
   ActionValueTitleThreeEntry title_action_three;
   ActionValueIndexedByteEntry indexed_byte_409580;
-  ActionValueSelfEntry self_45f710;
+  ActionValueSelfEntry self;
   ActionValueTripleEntry triple_4095e0;
   ActionValueTripleEntry triple_409680;
   ActionValueTripleStoreEntry store_triple_409620;
   ActionValueTripleStoreEntry store_triple_409650;
-  ActionValueTripleEntry indexed_byte_2e_4065f0;
-  ActionValueRecordByteEntry record_byte_2d_406650;
-  ActionValueActiveEntry active_40c76e;
-  ActionValueActionEntry action_479a01;
+  ActionValueTripleEntry indexed_byte_2e;
+  ActionValueRecordByteEntry record_byte_2d;
+  ActionValueActiveEntry active;
+  ActionValueActionEntry action;
   ActionValueRenderEntry render_4083ef;
   ActionValueDrawEntry draw_450984;
 };
@@ -97,7 +97,7 @@ std::uint8_t __fastcall add_action_progress(
 
 // Native function 0x00408950. Store a capped digit byte and refresh the
 // selected record word through 0x00479A01.
-void __fastcall set_action_digit_408950(
+void __fastcall set_action_digit(
     void* record, void* unused_edx, std::uint32_t value,
     std::int32_t refresh) noexcept;
 

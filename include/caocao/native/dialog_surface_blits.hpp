@@ -31,19 +31,19 @@ struct DialogSurfaceBlitDependencies {
   DialogSurfaceConfigureEntry configure_surface_47d1f1;
   DialogSurfaceLookupEntry lookup_container_47fa40;
   DialogSurfaceDrawEntry draw_bitmap_47e09b;
-  DialogSurfaceCopyEntry copy_bytes_47fcfd;
+  DialogSurfaceCopyEntry copy_bytes;
 };
 
 struct DialogRecordSurfaceDependencies {
   DialogSurfaceConfigureEntry configure_surface_47d1f1;
-  DialogSurfaceNoArgEntry retain_frame_41e5db;
-  DialogSurfaceRecordWidthEntry record_width_4075a7;
+  DialogSurfaceNoArgEntry retain_frame;
+  DialogSurfaceRecordWidthEntry record_width;
   DialogSurfaceCachedImageEntry draw_cached_record_image;
   DialogSurfaceLookupEntry lookup_container_47fa40;
-  DialogSurfaceCaptureEntry capture_bitmap_47e251;
+  DialogSurfaceCaptureEntry capture_bitmap;
   DialogSurfaceGrayscaleEntry apply_grayscale;
   DialogSurfaceDrawEntry draw_bitmap_47e09b;
-  DialogSurfaceNoArgEntry release_frame_41e5f6;
+  DialogSurfaceNoArgEntry release_frame;
 };
 
 DialogSurfaceBlitDependencies&

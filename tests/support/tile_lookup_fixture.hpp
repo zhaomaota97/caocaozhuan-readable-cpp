@@ -144,7 +144,7 @@ inline std::string run(const detail::Vector& vector) {
   }
   detail::install_dependencies();
   const std::uint8_t coordinates[2] = {x, y};
-  const auto result = action_code_at_tile_435991(coordinates);
+  const auto result = action_code_at_tile(coordinates);
   const auto occupant = action_occupant_at_tile(coordinates);
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << detail::hex8(result)

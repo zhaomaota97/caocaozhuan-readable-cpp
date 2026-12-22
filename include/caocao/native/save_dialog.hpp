@@ -12,7 +12,7 @@ using SaveDialogOpenEntry = std::intptr_t (__fastcall*)(
 using SaveDialogDestroyEntry = void (__fastcall*)(void* object) noexcept;
 
 struct SaveDialogDependencies {
-  SaveDialogPredicateEntry busy_41c390;
+  SaveDialogPredicateEntry busy;
   SaveDialogConstructEntry construct_41c260;
   SaveDialogOpenEntry open_46efdc;
   SaveDialogDestroyEntry destroy_41c290;

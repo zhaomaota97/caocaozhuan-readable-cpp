@@ -21,11 +21,11 @@ using StartupFrameDecodeResourceEntry = void(__cdecl*)(
     std::uint32_t index, std::uint8_t* destination) noexcept;
 
 struct StartupFrameRenderDependencies {
-  StartupFrameSelectSurfaceEntry select_surface_47cae3;
+  StartupFrameSelectSurfaceEntry select_surface;
   StartupFrameDrawBitmapEntry draw_bitmap_47e09b;
-  StartupFrameSetSurfaceModeEntry set_surface_mode_47d1ca;
-  StartupFrameCaptureBitmapEntry capture_bitmap_47e251;
-  StartupFrameConfigureSurfaceEntry configure_primary_surface_47d1f1;
+  StartupFrameSetSurfaceModeEntry set_surface_mode;
+  StartupFrameCaptureBitmapEntry capture_bitmap;
+  StartupFrameConfigureSurfaceEntry configure_primary_surface;
   StartupFrameDecodeResourceEntry decode_resource_41e6e2;
 };
 

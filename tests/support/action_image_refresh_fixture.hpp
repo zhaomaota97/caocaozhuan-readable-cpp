@@ -138,7 +138,7 @@ inline std::string run(const Vector& vector) {
   deps.copy = &copy;
   deps.clear_bits = &clear_bits;
   deps.set_bits = &set_bits;
-  caocao::native::refresh_action_image_43fd34(
+  caocao::native::refresh_action_image(
       object.data(), nullptr, vector.requested_state);
   std::string row = "name=" + vector.name;
   row.append(" ");

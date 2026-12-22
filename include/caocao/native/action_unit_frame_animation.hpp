@@ -60,8 +60,8 @@ using ActionUnitFramePreviewEntry = void(__fastcall*)(
     void* receiver, void* unused_edx, std::uint32_t operation) noexcept;
 
 struct ActionUnitFrameAnimationDependencies {
-  ActionUnitFramePredicateEntry actor_default_set_4400e1;
-  ActionUnitFramePredicateEntry actor_class_two_or_four_4400a2;
+  ActionUnitFramePredicateEntry actor_default_set;
+  ActionUnitFramePredicateEntry actor_class_two_or_four;
   ActionUnitFrameCoordinateEntry coordinates_403360;
   ActionUnitFrameFieldEntry camera_x_451a93;
   ActionUnitFrameFieldEntry camera_y_451aa4;
@@ -72,17 +72,17 @@ struct ActionUnitFrameAnimationDependencies {
   ActionUnitFrameClassCodeEntry unit_class_code;
   ActionUnitFrameBitsEntry set_bits_442718;
   ActionUnitFrameFastcallVoidEntry increment_record_frame;
-  ActionUnitFrameDeadlineEntry set_deadline_403340;
+  ActionUnitFrameDeadlineEntry set_deadline;
   ActionUnitFrameVoidEntry wait_42c4e0;
-  ActionUnitFrameVoidEntry retain_frame_41e5db;
-  ActionUnitFrameVoidEntry release_frame_41e5f6;
+  ActionUnitFrameVoidEntry retain_frame;
+  ActionUnitFrameVoidEntry release_frame;
   ActionUnitFrameLookupEntry lookup_container_47fa40;
   ActionUnitFrameCaptureEntry capture_surface_4519e6;
-  ActionUnitFrameBitmapEntry draw_map_bitmap_451913;
+  ActionUnitFrameBitmapEntry draw_map_bitmap;
   ActionUnitFrameTileEntry draw_tile;
   ActionUnitFrameMapUnitEntry draw_map_unit;
-  ActionUnitFrameRenderEntry render_image_45137c;
-  ActionUnitFrameSoundEntry play_sound_47467a;
+  ActionUnitFrameRenderEntry render_image;
+  ActionUnitFrameSoundEntry play_sound;
   ActionUnitFrameCopyEntry copy_47fcfd;
   ActionUnitFrameTintEntry tint_4303c0;
   ActionUnitFrameAdjustEntry adjust_43053e;

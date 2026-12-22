@@ -27,14 +27,14 @@ using BattlePhaseActionStoreEntry = void (__fastcall*)(
 
 struct BattlePhaseProcessDependencies {
   BattlePhaseMethodIntEntry update_title_window;
-  BattlePhaseValueEntry enable_game_menu_4759bc;
+  BattlePhaseValueEntry enable_game_menu;
   BattlePhaseMethodEntry clear_map_state;
   BattlePhaseNoArgEntry hide_action_dialog;
   BattlePhaseUpdateWindowEntry update_window;
   BattlePhaseSequenceEntry process_sequence;
-  BattlePhaseNoArgEntry pump_message_47eac4;
+  BattlePhaseNoArgEntry pump_message;
   BattlePhaseRecordByteEntry record_state_418c90;
-  BattlePhaseRecordU32Entry action_index_45f670;
+  BattlePhaseRecordU32Entry action_index;
   BattlePhaseActionPredicateEntry action_configuration_clear;
   BattlePhaseActionByteEntry action_byte_44f9c0;
   BattlePhaseSaturatingEntry saturating_sum_47fab5;

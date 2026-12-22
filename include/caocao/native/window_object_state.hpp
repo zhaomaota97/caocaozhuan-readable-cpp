@@ -31,10 +31,10 @@ struct WindowObjectControlDependencies {
   WindowObjectSelectSurfaceEntry select_surface;
   WindowObjectFillRectangleEntry fill_rectangle;
   WindowObjectSetCaptureEntry set_capture;
-  std::int32_t frame_x_486870;
-  std::int32_t frame_y_486874;
-  std::int32_t frame_width_486878;
-  std::int32_t frame_height_48687c;
+  std::int32_t frame_x;
+  std::int32_t frame_y;
+  std::int32_t frame_width;
+  std::int32_t frame_height;
   WindowObjectDrawBorderEntry draw_border;
   WindowObjectResetDistanceEntry reset_distance;
   WindowObjectGetCaptureEntry get_capture;

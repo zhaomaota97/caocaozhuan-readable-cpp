@@ -120,12 +120,12 @@ inline std::string run(const Vector& vector) {
 
   reset_map_cursor_scroll_dependencies();
   auto& hooks = map_cursor_scroll_dependencies();
-  hooks.select_cursor_42b81b = &select_cursor;
-  hooks.store_state_453e81 = &store_state;
-  hooks.start_delay_42c4cb = &start_delay;
+  hooks.select_cursor = &select_cursor;
+  hooks.store_state = &store_state;
+  hooks.start_delay = &start_delay;
   hooks.interaction_code_42c56b = &interaction_code;
-  hooks.timing_ready_42f7f0 = &timing_ready;
-  hooks.refresh_cursor_453ea8 = &refresh_cursor;
+  hooks.timing_ready = &timing_ready;
+  hooks.refresh_cursor = &refresh_cursor;
   hooks.increment_record_05 = &increment_record;
   hooks.refresh_map_453b13 = &refresh_map;
   scroll_map_cursor(object.data(), nullptr);

@@ -42,7 +42,7 @@ void* __fastcall construct_window_image(void* object) {
   return initialize_window_image_object(object);
 }
 
-void __fastcall destroy_window_image_40e1f0(void* object) {
+void __fastcall destroy_window_image(void* object) {
   destroy_subobject(object);
 }
 
@@ -80,7 +80,7 @@ void* __fastcall construct_nested_text_layout(
   (void)initialize_text_layout_object_40e250(object);
   (void)initialize_text_layout_472d40(offset_pointer(object, 0x5cU), nullptr);
   (void)initialize_text_layout_472d80(offset_pointer(object, 0xdb4U), nullptr);
-  (void)initialize_text_object_40e290(offset_pointer(object, 0xe8cU));
+  (void)initialize_text_object(offset_pointer(object, 0xe8cU));
   store_u32(object, 0x00U, kTextLayoutVtable472cb0);
   store_u32(object, 0x50U, 0U);
   store_u32(object, 0x54U, 0U);
@@ -94,7 +94,7 @@ void* __fastcall construct_render_table(void* object, void*) noexcept {
   }
   construct_object_range_forward(
       offset_pointer(object, 0x90U), 0x14U, 3,
-      &construct_window_image, &destroy_window_image_40e1f0);
+      &construct_window_image, &destroy_window_image);
   store_u32(object, 0x00U, kRenderTableVtable472f50);
   store_u32(object, 0x04U, 0U);
   store_u32(object, 0x20U, 0U);
@@ -163,7 +163,7 @@ void __fastcall destroy_nested_subobjects(void* object, void*) noexcept {
 
 void* __fastcall destroy_draw_state(
     void* object, void*, std::uint32_t flags) noexcept {
-  (void)draw_state_wrapper_dependencies().cleanup_46e377(object, nullptr);
+  (void)draw_state_wrapper_dependencies().cleanup(object, nullptr);
   if ((flags & 1U) != 0U) {
     native_object_lifecycle_dependencies().free_heap_block_481020(
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(object)));
@@ -175,7 +175,7 @@ void* __fastcall construct_nested_window(
     void* object, void*) noexcept {
   (void)initialize_text_base_object(offset_pointer(object, 0x0cU));
   (void)initialize_text_layout_object_472940(offset_pointer(object, 0x6a0U));
-  (void)initialize_text_object_40e290(offset_pointer(object, 0x778U));
+  (void)initialize_text_object(offset_pointer(object, 0x778U));
   store_u32(object, 0x00U, 0U);
   static_cast<std::uint8_t*>(object)[0x08U] = 0U;
   return object;

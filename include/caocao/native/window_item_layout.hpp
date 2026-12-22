@@ -138,14 +138,14 @@ void reset_window_item_layout_dependencies() noexcept;
 
 // Native function 0x004703F5. Store the native item origin and move the item
 // window without resizing or changing its Z-order.
-void __fastcall move_item_4703f5(
+void __fastcall move_item(
     void* receiver, void* unused_edx, std::int32_t x,
     std::int32_t y) noexcept;
 
 // Native function 0x00470431. Return zero dimensions for an invalid window;
 // otherwise subtract the signed window rectangle edges and write the wrapped
 // 32-bit width and height to the caller buffer.
-NativeLayoutSize* __fastcall measure_item_470431(
+NativeLayoutSize* __fastcall measure_item(
     void* receiver, void* unused_edx, NativeLayoutSize* size) noexcept;
 
 // Native function 0x00470664. Query resource receiver[0x10] + 3 and return

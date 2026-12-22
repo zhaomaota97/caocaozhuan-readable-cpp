@@ -81,14 +81,14 @@ void __cdecl draw_action_form_tile_with_dependencies(
   const auto draw_y = static_cast<std::int32_t>(
       static_cast<std::uint32_t>(y) * 0x30U + 0x38U);
 
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   const auto pixels = reinterpret_cast<const std::uint8_t*>(
       hooks.lookup_container_47fa40(
           reinterpret_cast<void*>(kTileContainer), nullptr,
           index, 0U, 4U));
   hooks.draw_bitmap_451913(
       draw_x, draw_y, 0x30U, 0x30U, pixels, 0U);
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 void __cdecl draw_action_form_tile(

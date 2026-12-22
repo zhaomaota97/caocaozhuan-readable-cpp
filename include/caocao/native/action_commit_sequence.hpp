@@ -33,28 +33,28 @@ using ActionCommitUnitStatusEntry = std::uint8_t(__fastcall*)(
     const void* unit, void* unused_edx) noexcept;
 
 struct ActionCommitDependencies {
-  ActionCommitFieldEntry field_20_472f30;
-  ActionCommitFieldEntry state_zero_43ff54;
+  ActionCommitFieldEntry field_20;
+  ActionCommitFieldEntry state_zero;
   ActionCommitActionEntry restore_disabled_action;
-  ActionCommitFieldEntry action_index_45f670;
+  ActionCommitFieldEntry action_index;
   ActionCommitConfigureEntry configure_map;
   ActionCommitAlignEntry align_map;
-  ActionCommitSoundEntry play_sound_47467a;
+  ActionCommitSoundEntry play_sound;
   ActionCommitFormEntry set_action_form;
   ActionCommitCursorEntry refresh_map_442ae4;
   ActionCommitCursorEntry refresh_action_map;
-  ActionCommitSwitchEntry action_record_is_clear_41a190;
-  ActionCommitRecordByteEntry record_byte_29_4327c0;
+  ActionCommitSwitchEntry action_record_is_clear;
+  ActionCommitRecordByteEntry record_byte_29;
   ActionCommitSaturatingEntry saturating_sum_47fab5;
   ActionCommitStoreByteEntry store_record_byte_29;
   ActionCommitStoreByteEntry store_record_byte_0c;
   ActionCommitNoArgsEntry initialize_map_44a888;
-  ActionCommitActionEntry toggle_action_479a01;
-  ActionCommitStoreByteEntry refresh_action_image_43fd34;
+  ActionCommitActionEntry toggle_action;
+  ActionCommitStoreByteEntry refresh_action_image;
   ActionCommitUnitClassEntry unit_class_41c310;
-  ActionCommitUnitStatusEntry unit_status_425ad0;
+  ActionCommitUnitStatusEntry unit_status;
   ActionCommitStoreByteEntry store_unit_class;
-  ActionCommitStoreByteEntry store_unit_status_442669;
+  ActionCommitStoreByteEntry store_unit_status;
 };
 
 ActionCommitDependencies& action_commit_dependencies() noexcept;

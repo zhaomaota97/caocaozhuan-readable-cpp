@@ -89,7 +89,7 @@ void reset_complete_action_layout_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl complete_action_layout_460863() noexcept {
+void __cdecl complete_action_layout() noexcept {
   auto& hooks = complete_action_layout_dependencies();
   auto* const dialog = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(hooks.window_value(kDialogAddress)));

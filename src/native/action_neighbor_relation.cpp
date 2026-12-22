@@ -25,10 +25,10 @@ const void* __cdecl default_action_record(std::uint32_t index) noexcept {
 
 std::uint32_t __fastcall default_has_marker(
     void* record, void* unused_edx, std::int32_t marker) noexcept {
-  return record_has_marker_407a09(record, unused_edx, marker);
+  return record_has_marker(record, unused_edx, marker);
 }
 
-std::uint8_t* __cdecl default_copy_pair_437d59(
+std::uint8_t* __cdecl default_copy_pair(
     std::uint8_t* destination, const std::uint8_t* source) noexcept {
   destination[0] = source[0];
   destination[1] = source[1];
@@ -45,7 +45,7 @@ constexpr ActionNeighborRelationDependencies kDefaultDependencies = {
     &default_action_record,
     &default_has_marker,
     &action_neighbor_coordinates,
-    &default_copy_pair_437d59,
+    &default_copy_pair,
     &action_occupant_at_tile,
     &default_is_first_group,
 };

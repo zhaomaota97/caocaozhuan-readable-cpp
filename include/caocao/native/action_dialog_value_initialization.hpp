@@ -22,7 +22,7 @@ struct ActionDialogValueInitializationDependencies {
   ActionValueQueryEntry query_40e1d0;
   ActionValueSetIntEntry set_dialog_item_int;
   ActionValueGetItemEntry get_dialog_item;
-  ActionValueAttachSubobjectEntry attach_subobject_46280a;
+  ActionValueAttachSubobjectEntry attach_subobject;
   ActionValueConfigureEntry configure_472281;
 };
 

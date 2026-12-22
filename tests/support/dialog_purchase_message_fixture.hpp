@@ -143,7 +143,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_dialog_purchase_message_dependencies();
   dialog_purchase_message_dependencies() = test_dependencies();
-  render_purchase_message_46dde0(receiver_object.data(), nullptr);
+  render_purchase_message(receiver_object.data(), nullptr);
   reset_dialog_purchase_message_dependencies();
   current.vector = nullptr;
   current.receiver = nullptr;

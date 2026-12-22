@@ -131,24 +131,24 @@ int main() {
 
   add_surface_dirty_rectangle(10, 20, 30, 40);
   auto state = surface_update_snapshot();
-  if (!expect(state.rectangle_x_4b7dc8 == 10) ||
-      !expect(state.rectangle_y_4b7f58 == 20) ||
-      !expect(state.rectangle_width_4b7a90 == 30) ||
-      !expect(state.rectangle_height_4b7c20 == 40)) return 1;
+  if (!expect(state.rectangle_x == 10) ||
+      !expect(state.rectangle_y == 20) ||
+      !expect(state.rectangle_width == 30) ||
+      !expect(state.rectangle_height == 40)) return 1;
 
   add_surface_dirty_rectangle(20, 25, 40, 50);
   state = surface_update_snapshot();
-  if (!expect(state.rectangle_x_4b7dc8 == 10) ||
-      !expect(state.rectangle_y_4b7f58 == 20) ||
-      !expect(state.rectangle_width_4b7a90 == 50) ||
-      !expect(state.rectangle_height_4b7c20 == 55)) return 2;
+  if (!expect(state.rectangle_x == 10) ||
+      !expect(state.rectangle_y == 20) ||
+      !expect(state.rectangle_width == 50) ||
+      !expect(state.rectangle_height == 55)) return 2;
 
   add_surface_dirty_rectangle(0, 5, 20, 15);
   state = surface_update_snapshot();
-  if (!expect(state.rectangle_x_4b7dc8 == 0) ||
-      !expect(state.rectangle_y_4b7f58 == 5) ||
-      !expect(state.rectangle_width_4b7a90 == 60) ||
-      !expect(state.rectangle_height_4b7c20 == 70)) return 3;
+  if (!expect(state.rectangle_x == 0) ||
+      !expect(state.rectangle_y == 5) ||
+      !expect(state.rectangle_width == 60) ||
+      !expect(state.rectangle_height == 70)) return 3;
 
   const std::string accumulation_events = events.size() == 0 ? "" : "unexpected";
   if (!expect(accumulation_events.empty())) return 4;
@@ -161,8 +161,8 @@ int main() {
   set_differential_global_value(0x004bbe80U + 4U, 0x00110000U);
   add_surface_dirty_rectangle(10, 20, 100, 50);
   state = surface_update_snapshot();
-  if (!expect(state.rectangle_width_4b7a90 == 0) ||
-      !expect(state.rectangle_height_4b7c20 == 0) ||
+  if (!expect(state.rectangle_width == 0) ||
+      !expect(state.rectangle_height == 0) ||
       !expect(events.size() == 7) || !expect(events[0] == "palette") ||
       !expect(events[1] == "dib") || !expect(events[2] == "dc") ||
       !expect(events[3] == "select") || !expect(events[4] == "realize") ||
@@ -181,7 +181,7 @@ int main() {
   select_surface_draw_base(1);
   state = surface_update_snapshot();
   if (!expect(state.current_surface_index == 1) ||
-      !expect(state.draw_base_4ba21c == object_bits)) return 7;
+      !expect(state.draw_base == object_bits)) return 7;
   select_surface_draw_base(2);
   if (!expect(surface_update_snapshot().current_surface_index == 1)) return 8;
 

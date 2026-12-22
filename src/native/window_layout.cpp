@@ -16,7 +16,7 @@ std::array<std::uint8_t, kWindowLayoutObjectSize4b4250>
     window_rectangle_4b4250{};
 std::uint32_t window_width_48e858 = 0x280U;
 std::uint32_t window_height_48e85c = 0x1e0U;
-std::uint32_t game_window_4b6a68 = 0;
+std::uint32_t game_window_storage = 0;
 NativeWindowRectangle window_rectangle_4b7548{};
 
 constexpr std::array<char, 8> window_title{
@@ -74,7 +74,7 @@ void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept {
             window_rectangle_4b4250.begin());
   window_width_48e858 = state.width_48e858;
   window_height_48e85c = state.height_48e85c;
-  game_window_4b6a68 = state.game_window_4b6a68;
+  game_window_storage = state.game_window;
   set_active_window_handle(state.size_window_4b6a8c);
   window_rectangle_4b7548 = {
       state.rectangle_4b7548.left, state.rectangle_4b7548.top,
@@ -87,7 +87,7 @@ WindowLayoutSnapshot window_layout_snapshot() noexcept {
               result.rectangle_4b4250.begin());
   result.width_48e858 = window_width_48e858;
   result.height_48e85c = window_height_48e85c;
-  result.game_window_4b6a68 = game_window_4b6a68;
+  result.game_window = game_window_storage;
   result.size_window_4b6a8c =
       static_cast<std::uint32_t>(active_window_handle());
   result.rectangle_4b7548 = {
@@ -189,7 +189,7 @@ void restore_window_frame() noexcept {
   NativeWindowRectangle auxiliary{};
   auxiliary_frame_bounds(&auxiliary);
   const auto game_window = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(game_window_4b6a68));
+      static_cast<std::uintptr_t>(game_window_storage));
   const auto size_window = reinterpret_cast<void*>(
       active_window_handle());
   if (get_is_iconic_entry()(game_window) != 0) {
@@ -221,13 +221,13 @@ void restore_window_frame() noexcept {
 void maximize_game_window() noexcept {
   get_show_window_entry()(
       reinterpret_cast<void*>(
-          static_cast<std::uintptr_t>(game_window_4b6a68)),
+          static_cast<std::uintptr_t>(game_window_storage)),
       3);
 }
 
 void set_game_window_border(std::int32_t enabled) noexcept {
   const auto game_window = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(game_window_4b6a68));
+      static_cast<std::uintptr_t>(game_window_storage));
   auto style = get_get_window_long_entry()(game_window, -16);
   if (enabled == 0) {
     style = static_cast<std::int32_t>(static_cast<std::uint32_t>(style) &
@@ -326,7 +326,7 @@ void constrain_window_layout(std::int32_t x,
 
 void reset_window_layout() noexcept {
   const auto game_window = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(game_window_4b6a68));
+      static_cast<std::uintptr_t>(game_window_storage));
   if (get_is_iconic_entry()(game_window) != 0) {
     get_show_window_entry()(game_window, 9);
   }

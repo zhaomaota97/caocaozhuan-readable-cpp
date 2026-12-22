@@ -337,9 +337,9 @@ inline std::string run(const Vector& vector) {
          << hex8(state.range_first) << ','
          << hex8(state.range_count) << " legacy="
          << hex8(state.legacy_palette_mode) << " surfaces="
-         << hex8(state.surface_count_4bc028) << " block="
+         << hex8(state.surface_count) << " block="
          << bytes_hex(state.palette_block) << " entries="
-         << bytes_hex(state.native_entries_4b9e10) << " events=";
+         << bytes_hex(state.native_entries) << " events=";
   if (events.empty()) {
     output << "none";
   } else {

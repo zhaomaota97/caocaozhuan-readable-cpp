@@ -28,7 +28,7 @@ constexpr std::uintptr_t kTextureContainer = 0x004AEB50U;
 std::uint32_t __fastcall default_block_mask(
     const void* object, void* unused_edx, std::uint32_t mask) noexcept {
   (void)unused_edx;
-  return byte_mask_is_set_425af0(object, mask) == 0U ? 0U : 1U;
+  return byte_mask_is_set(object, mask) == 0U ? 0U : 1U;
 }
 
 std::uint32_t __fastcall default_field_predicate(
@@ -81,11 +81,11 @@ constexpr UnitSpriteSelectionDependencies kDefaultSelectionDependencies = {
 
 constexpr UnitImageRenderDependencies kDefaultImageDependencies = {
     &default_record_coordinates,
-    &action_code_at_tile_435991,
+    &action_code_at_tile,
     &field_u8_43e320,
     &default_mode,
     &default_lookup,
-    &copy_bytes_47fcfd,
+    &copy_bytes,
     &masked_byte_copy,
     &reverse_dialog_rows,
     &draw_map_offset_bitmap,
@@ -94,7 +94,7 @@ constexpr UnitImageRenderDependencies kDefaultImageDependencies = {
 constexpr MapUnitDrawDependencies kDefaultDrawDependencies = {
     &select_unit_sprite,
     &differential_unit_record,
-    &copy_bytes_47fcfd,
+    &copy_bytes,
     &default_block_mask,
     &default_record_field,
     &tint_session_image,
@@ -121,11 +121,11 @@ void draw_status_icon(
     std::uint32_t mask) noexcept {
   const auto mode = hooks.condition_mode();
   const auto odd = (mode & 1U) != 0U;
-  const auto draw = [&](std::uint32_t texture_offset_45218f,
+  const auto draw = [&](std::uint32_t texture_offset,
                         std::int32_t offset_x) {
     const auto bitmap = hooks.lookup_container_47fa40(
         reinterpret_cast<void*>(kTextureContainer), nullptr,
-        texture_offset_45218f, 0U, 4U);
+        texture_offset, 0U, 4U);
     hooks.draw_bitmap_451913(
         x + offset_x, y, 0x10U, 0x10,
         reinterpret_cast<const std::uint8_t*>(bitmap), 4U);
@@ -185,8 +185,8 @@ std::uintptr_t __cdecl select_unit_sprite(
     std::uint32_t unit_index) noexcept {
   auto& hooks = selection_dependencies;
   auto* const record = differential_unit_record(unit_index);
-  const auto has_24 = hooks.block_mask_425af0(record, nullptr, 2U) != 0U ||
-      hooks.block_mask_425af0(record, nullptr, 4U) != 0U;
+  const auto has_24 = hooks.block_mask(record, nullptr, 2U) != 0U ||
+      hooks.block_mask(record, nullptr, 4U) != 0U;
   const auto predicate = hooks.field_predicate(record, nullptr) != 0U;
   std::uint32_t sprite_class = 9U;
   if (!predicate) {
@@ -194,7 +194,7 @@ std::uintptr_t __cdecl select_unit_sprite(
     sprite_class = has_24 ? unit_class + 6U : unit_class << 1U;
   }
   if (!has_24) {
-    if (hooks.record_mask_4066e0(record, nullptr, 2U) == 0U) {
+    if (hooks.record_mask(record, nullptr, 2U) == 0U) {
       if ((hooks.condition_mode() & 1U) != 0U) ++sprite_class;
     } else if ((hooks.condition_mode() >> 2U) != 0U) {
       ++sprite_class;
@@ -216,8 +216,8 @@ void __cdecl render_unit_image(
   hooks.copy_47fcfd(pixels, foreground.data(), width * height);
 
   auto* const record = differential_unit_record(unit_index & 0xffU);
-  const auto coordinates = hooks.record_coordinates_403360(record, nullptr);
-  const auto action = hooks.action_code_435991(
+  const auto coordinates = hooks.record_coordinates(record, nullptr);
+  const auto action = hooks.action_code(
       reinterpret_cast<const std::uint8_t*>(coordinates));
 
   const auto width_is_64 = width == 0x40U;
@@ -243,7 +243,7 @@ void __cdecl render_unit_image(
     const auto texture = hooks.lookup_container_47fa40(
         reinterpret_cast<void*>(kTextureContainer), nullptr,
         terrain_offset, 0U, 4U);
-    hooks.masked_copy_430a07(
+    hooks.masked_copy(
         foreground.data(),
         reinterpret_cast<const std::uint8_t*>(texture),
         width, height, 0U);
@@ -281,7 +281,7 @@ void __cdecl render_unit_image(
       hooks.copy_47fcfd(reinterpret_cast<const void*>(source),
                         overlay.data(), width * height);
     }
-    hooks.masked_copy_430a07(
+    hooks.masked_copy(
         foreground.data(), overlay.data(), width, height, 0U);
   }
 
@@ -323,26 +323,26 @@ void __cdecl draw_map_unit(
     std::int32_t x, std::int32_t y, std::uint32_t unit_index) noexcept {
   auto& hooks = map_unit_draw_dependencies();
   alignas(4) std::array<std::uint8_t, 0x900> pixels{};
-  auto* const record = hooks.unit_record_4b2c50(unit_index & 0xffU);
+  auto* const record = hooks.unit_record(unit_index & 0xffU);
   const auto source = static_cast<std::uintptr_t>(
-      hooks.select_sprite_43e572(unit_index));
+      hooks.select_sprite(unit_index));
   hooks.copy_47fcfd(reinterpret_cast<const void*>(source),
                     pixels.data(), 0x900U);
 
-  if (hooks.block_mask_425af0(record, nullptr, 2U) != 0U &&
-      hooks.block_mask_425af0(record, nullptr, 4U) != 0U &&
+  if (hooks.block_mask(record, nullptr, 2U) != 0U &&
+      hooks.block_mask(record, nullptr, 4U) != 0U &&
       hooks.field_472c90(record, nullptr) != 0U) {
     hooks.tint_430480(pixels.data(), 0x30, 0x30, 4U);
   }
-  if (hooks.record_mask_4066e0(record, nullptr, 0x10U) != 0U &&
+  if (hooks.record_mask(record, nullptr, 0x10U) != 0U &&
       (hooks.condition_mode() & 3U) > 1U) {
     hooks.adjust_43053e(pixels.data(), 0x30, 0x30, 4U, 8U, 4U);
   }
 
-  hooks.render_image_45137c(x, y, 0x30U, 0x30, unit_index, pixels.data());
+  hooks.render_image(x, y, 0x30U, 0x30, unit_index, pixels.data());
   draw_status_icon(
       hooks, x, y,
-      hooks.record_mask_4066e0(record, nullptr, 0xffU));
+      hooks.record_mask(record, nullptr, 0xffU));
 }
 
 }  // namespace caocao::native

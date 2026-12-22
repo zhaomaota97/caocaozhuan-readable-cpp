@@ -70,12 +70,12 @@ std::int32_t __stdcall system_invalidate_rectangle(
 
 NativeLayoutSize* __fastcall system_measure_item(
     void* receiver, void*, NativeLayoutSize* size) noexcept {
-  return measure_item_470431(receiver, nullptr, size);
+  return measure_item(receiver, nullptr, size);
 }
 
 void __fastcall system_move_item(
     void* receiver, void*, std::int32_t x, std::int32_t y) noexcept {
-  move_item_4703f5(receiver, nullptr, x, y);
+  move_item(receiver, nullptr, x, y);
 }
 
 const WindowScrollLayoutDependencies kDefaultDependencies{

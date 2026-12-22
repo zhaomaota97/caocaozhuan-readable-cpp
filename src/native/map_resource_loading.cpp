@@ -135,7 +135,7 @@ MapResourceLoadDependencies& map_resource_load_dependencies() noexcept {
 
 void reset_map_resource_load_dependencies() noexcept {
   dependencies = kDefaultDependencies;
-  dependencies.container_base_4aeb38 = map_container_data();
+  dependencies.container_base = map_container_data();
 }
 
 const std::array<std::uint8_t, 0x100>&
@@ -146,9 +146,9 @@ map_resource_selector_table() noexcept {
 void __cdecl load_map_resource() noexcept {
   auto& access = map_resource_load_dependencies();
   std::array<std::uint32_t, 65> holder{};
-  access.construct_holder_4032b0(holder.data(), nullptr);
+  access.construct_holder(holder.data(), nullptr);
 
-  const auto selector = access.read_selector_44f9a0(
+  const auto selector = access.read_selector(
       reinterpret_cast<const void*>(
           static_cast<std::uintptr_t>(kMapResourceSelector4ac63c)),
       nullptr);
@@ -156,11 +156,11 @@ void __cdecl load_map_resource() noexcept {
       access.selector_table[selector]);
   if (mapped == 0x00FFU) mapped = 0x0028U;
 
-  access.open_resource_41fb35(
+  access.open_resource(
       holder.data(), nullptr, access.resource_name);
   auto* const output = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(
-          access.probe_container_40e090(
+          access.probe_container(
               reinterpret_cast<void*>(
                   static_cast<std::uintptr_t>(kMapResourceContainer4aeb38)),
               nullptr)));
@@ -168,17 +168,17 @@ void __cdecl load_map_resource() noexcept {
       static_cast<std::uint16_t>(mapped - 0x0028U));
   access.decode_resource_41fc89(
       holder.data(), nullptr, index, output);
-  access.close_holder_4192c5(holder.data());
+  access.close_holder(holder.data());
 
-  const auto container = access.query_container_47fa40(
+  const auto container = access.query_container(
       reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(kMapResourceContainer4aeb38)),
       nullptr, 0U, 0U, 4U);
   *reinterpret_cast<std::uint16_t*>(
       static_cast<std::uintptr_t>(container)) = mapped;
-  access.refresh_display_40bc37();
-  access.initialize_grid_4276f3();
-  access.destroy_holder_4032d0(holder.data());
+  access.refresh_display();
+  access.initialize_grid();
+  access.destroy_holder(holder.data());
 }
 
 }  // namespace caocao::native

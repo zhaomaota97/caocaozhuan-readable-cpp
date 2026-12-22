@@ -25,7 +25,7 @@ struct UnitDirectionDependencies {
 
 struct UnitSelectionDependencies {
   UnitRelativeDirectionEntry relative_direction;
-  UnitSelectionRefreshEntry refresh_image_43fd34;
+  UnitSelectionRefreshEntry refresh_image;
 };
 
 UnitDirectionDependencies& unit_direction_dependencies() noexcept;

@@ -61,7 +61,7 @@ const CampaignTransitionMessageDependencies kDefaultDependencies = {
 CampaignTransitionMessageDependencies dependencies = kDefaultDependencies;
 
 void restore(std::uintptr_t text, std::uint32_t mode) noexcept {
-  (void)campaign_transition_message_dependencies().restore_45965d(
+  (void)campaign_transition_message_dependencies().restore(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
       text, mode);
 }

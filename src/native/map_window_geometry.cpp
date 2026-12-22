@@ -177,7 +177,7 @@ void reset_map_window_geometry_dependencies() noexcept {
 void __fastcall initialize_map_window(void* state, void*) noexcept {
   auto& hooks = dependencies;
   std::array<std::uint8_t, 0x104> resource{};
-  hooks.construct_resource_4032b0(resource.data(), nullptr);
+  hooks.construct_resource(resource.data(), nullptr);
 
   std::int32_t work_width = 0;
   std::int32_t work_height = 0;
@@ -255,7 +255,7 @@ void __fastcall initialize_map_window(void* state, void*) noexcept {
       resource.data(), nullptr, static_cast<std::int32_t>(state_bytes[0]),
       destination);
   (void)hooks.close_map_resource(resource.data(), nullptr);
-  hooks.destroy_resource_4032d0(resource.data(), nullptr);
+  hooks.destroy_resource(resource.data(), nullptr);
 }
 
 }  // namespace caocao::native

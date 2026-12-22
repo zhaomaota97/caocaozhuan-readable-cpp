@@ -50,16 +50,16 @@ struct ActionDialogWindowProcedureDependencies {
   ActionDialogWindowStoreEntry store_44f960;
   ActionDialogWindowReceiverEntry finish_469c60;
   ActionDialogWindowCloseEntry close_46af6e;
-  ActionDialogWindowMouseEntry begin_mouse_46a7e8;
+  ActionDialogWindowMouseEntry begin_mouse;
   ActionDialogWindowResetEntry reset_469e77;
-  ActionDialogWindowPaintEntry paint_46a1a3;
-  ActionDialogWindowSizingEntry sizing_46a118;
-  ActionDialogWindowCommandEntry step_469adc;
+  ActionDialogWindowPaintEntry paint;
+  ActionDialogWindowSizingEntry sizing;
+  ActionDialogWindowCommandEntry step;
   ActionDialogWindowNotifyEntry notify_469ecb;
-  ActionDialogWindowMouseEntry update_mouse_46a852;
+  ActionDialogWindowMouseEntry update_mouse;
   ActionDialogWindowGetCaptureEntry get_capture;
   ActionDialogWindowReceiverEntry increment_release;
-  ActionDialogWindowHitTestEntry hit_test_469b7e;
+  ActionDialogWindowHitTestEntry hit_test;
   ActionDialogWindowReceiverEntry decrement_46a75c;
   ActionDialogWindowColorEntry dispatch_color;
   ActionDialogWindowSelectionEntry dispatch_left_up;
@@ -75,7 +75,7 @@ void reset_action_dialog_window_procedure_dependencies() noexcept;
 // Native function 0x0046AA02. Window procedure for the complete action dialog.
 // Preserve the two child-window dispatch gates, initialization/destruction
 // sequence, exact message cases, capture ownership checks and native returns.
-std::uint32_t __fastcall action_dialog_window_procedure_46aa02(
+std::uint32_t __fastcall action_dialog_window_procedure(
     void* receiver, void* unused_edx, void* window, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept;
 

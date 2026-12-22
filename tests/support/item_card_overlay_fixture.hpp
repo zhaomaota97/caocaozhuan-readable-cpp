@@ -325,7 +325,7 @@ inline std::string run_offset(const Vector& vector) {
   set_camera(vector);
   const auto defaults = caocao::native::item_card_offset_bitmap_dependencies();
   caocao::native::item_card_offset_bitmap_dependencies() = {
-      defaults.mode_455d83, defaults.width_455e44, defaults.height_455e6b,
+      defaults.mode, defaults.width_455e44, defaults.height_455e6b,
       &set_clip, &configure_primary, &draw_bitmap};
   caocao::native::draw_map_offset_bitmap(
       vector.icon_x, vector.icon_y, vector.icon_width, vector.icon_height,

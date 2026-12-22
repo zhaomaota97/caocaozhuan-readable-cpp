@@ -16,7 +16,7 @@ using SequenceControlIncrementEntry = void (*)(void* object) noexcept;
 using SequenceControlVirtualEntry = void (*)(void* object) noexcept;
 
 struct SequenceControlFlowDependencies {
-  SequenceControlMethodEntry reload_4100a1;
+  SequenceControlMethodEntry reload;
   SequenceControlReadEntry read_41084e;
   SequenceControlStateEntry state_410950;
   SequenceControlWordReadEntry marker_418e50;
@@ -24,7 +24,7 @@ struct SequenceControlFlowDependencies {
   SequenceControlTransitionEntry refresh_transition_417ed2;
   SequenceControlIncrementEntry increment_418e30;
   SequenceControlVirtualEntry virtual_reset_0;
-  SequenceControlMethodEntry begin_frame_417966;
+  SequenceControlMethodEntry begin_frame;
   SequenceControlMethodEntry commit_frame;
 };
 

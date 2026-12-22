@@ -23,7 +23,7 @@ std::uint8_t* __fastcall default_record_coordinates(
 }
 
 std::uint32_t __cdecl default_string_length(const char* text) noexcept {
-  return string_length_47fc5a(text);
+  return string_length(text);
 }
 
 std::uint32_t __fastcall default_camera_x(
@@ -48,7 +48,7 @@ std::uint32_t __fastcall default_extent_y(
 
 void __cdecl default_set_surface_state(
     TextLayoutCursor* cursor, std::uint32_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       cursor->surface, static_cast<std::uint8_t>(value));
 }
 
@@ -81,7 +81,7 @@ void __cdecl default_move_to(
 
 void __cdecl default_draw_formatted(
     const void* ignored, const char* format, std::uint32_t value) noexcept {
-  draw_formatted_text_40faa0(
+  draw_formatted_text(
       ignored, reinterpret_cast<const std::uint8_t*>(format), value);
 }
 
@@ -129,12 +129,12 @@ void __cdecl draw_unit_coordinate_label(
   const auto index = static_cast<std::uint8_t>(unit_index);
   auto* const unit = differential_unit_record(index);
   const auto* const coordinates =
-      access.record_coordinates_403360(unit, nullptr);
+      access.record_coordinates(unit, nullptr);
   const auto packed_x = coordinates[0];
   const auto packed_y = coordinates[1];
 
   std::array<char, 24> buffer{};
-  (void)access.string_length_47fc5a(buffer.data());
+  (void)access.string_length(buffer.data());
   if (value == 0U) return;
 
   const auto* const camera = reinterpret_cast<const void*>(kWindowLayout4b4250);
@@ -148,26 +148,26 @@ void __cdecl draw_unit_coordinate_label(
   access.format_fullwidth(buffer.data(), value);
   if (pixel_x < 0 ||
       pixel_x >= static_cast<std::int32_t>(
-                      access.extent_x_455e44(camera, nullptr)) ||
+                      access.extent_x(camera, nullptr)) ||
       pixel_y < 0 ||
       pixel_y >= static_cast<std::int32_t>(
-                      access.extent_y_455e6b(camera, nullptr))) {
+                      access.extent_y(camera, nullptr))) {
     return;
   }
 
   auto* const cursor = &fixed_text_layout_cursor();
   const auto text_y = static_cast<std::uint32_t>(pixel_y + 0x38);
-  access.set_surface_state_40ed36(cursor, 4U);
-  access.set_color_40ec84(cursor, color);
-  access.set_tail_color_40ecbc(cursor, 0U);
-  access.set_shadow_enabled_40ed0a(cursor, 1U);
-  access.set_shadow_index_40ecf4(cursor, shadow_index);
-  access.move_to_40ebd7(
+  access.set_surface_state(cursor, 4U);
+  access.set_color(cursor, color);
+  access.set_tail_color(cursor, 0U);
+  access.set_shadow_enabled(cursor, 1U);
+  access.set_shadow_index(cursor, shadow_index);
+  access.move_to(
       cursor, static_cast<std::uint32_t>(pixel_x / 8), text_y);
-  access.retain_frame_41e5db();
-  access.draw_formatted_40faa0(cursor, kUnsignedFormat48e270, value);
-  access.release_frame_41e5f6();
-  access.set_shadow_enabled_40ed0a(cursor, 0U);
+  access.retain_frame();
+  access.draw_formatted(cursor, kUnsignedFormat48e270, value);
+  access.release_frame();
+  access.set_shadow_enabled(cursor, 0U);
 }
 
 }  // namespace caocao::native

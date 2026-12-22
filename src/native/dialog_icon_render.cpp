@@ -61,7 +61,7 @@ void __fastcall default_play_sound(
     void* sound_state, void* unused_edx, std::int32_t sound,
     std::int32_t restart) noexcept {
   (void)unused_edx;
-  play_sound_reset_47467a(
+  play_sound_reset(
       static_cast<DirectSoundState*>(sound_state), sound, restart);
 }
 
@@ -154,11 +154,11 @@ constexpr DialogIconActionDependencies kDefaultActionDependencies = {
     &release_render_frame,
     &draw_dialog_bitmap,
     &blit_clamped_dialog_bitmap,
-    &refresh_action_image_43fd34,
+    &refresh_action_image,
     &set_timing_deadline_403340,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &action_class_43b470,
-    &play_action_sound_43f4d3,
+    &play_action_sound,
     &default_linked_record_icon,
     &default_reset_resource,
     &default_open_resource,

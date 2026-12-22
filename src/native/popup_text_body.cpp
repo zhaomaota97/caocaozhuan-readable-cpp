@@ -29,7 +29,7 @@ void __cdecl set_fixed_text_tail_color(
 
 void __cdecl draw_fixed_formatted_text(
     void* cursor, const std::uint8_t* text) noexcept {
-  draw_formatted_text_40faa0(cursor, text);
+  draw_formatted_text(cursor, text);
 }
 
 PopupTextBodyDependencies make_default_dependencies() noexcept {
@@ -78,8 +78,8 @@ std::int32_t __cdecl draw_popup_text_body(
       static_cast<std::uint32_t>(text_length) * 8U + 0x10U;
   const auto width = std::bit_cast<std::int32_t>(wrapped_width);
   current.fill_rectangle(
-      current.frame_x_486870, current.frame_y_486874, width,
-      current.frame_height_48687c, 1, 0x3AU);
+      current.frame_x, current.frame_y, width,
+      current.frame_height, 1, 0x3AU);
 
   current.release_frame();
   current.select_surface(0);

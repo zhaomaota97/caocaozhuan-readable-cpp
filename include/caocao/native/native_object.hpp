@@ -11,7 +11,7 @@ void decrement_native_object_count() noexcept;
 void* initialize_native_object_462765(void* object) noexcept;
 std::uint32_t lookup_linked_list_value(
     const void* head, std::uint32_t key, std::uint32_t* output) noexcept;
-void* initialize_text_object_40e290(void* object) noexcept;
+void* initialize_text_object(void* object) noexcept;
 void* initialize_native_subobject(void* object) noexcept;
 void* initialize_native_layout_object(void* object) noexcept;
 void* initialize_window_image_object(void* object) noexcept;

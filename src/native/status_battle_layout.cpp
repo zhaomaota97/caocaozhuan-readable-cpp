@@ -32,7 +32,7 @@ std::uint16_t __cdecl default_read_map_word(
 std::uint16_t __cdecl default_map_tile_value(
     std::uint16_t x, std::uint16_t y,
     std::uint16_t layer) noexcept {
-  return map_tile_value_4270d3(x, y, layer);
+  return map_tile_value(x, y, layer);
 }
 
 void* __cdecl default_create_record(
@@ -139,7 +139,7 @@ void __cdecl switch_status_mode(std::uint16_t mode) noexcept {
   access.fill_bytes_426a3c(table, static_cast<std::uint32_t>(kTableBytes), 0U);
 
   for (std::uint16_t layer = 0U;; ++layer) {
-    if (layer >= access.read_map_word_426bb6(6U)) {
+    if (layer >= access.read_map_word(6U)) {
       std::uint16_t remaining = 0U;
       auto* entry = table;
       while (remaining < 4U &&
@@ -153,16 +153,16 @@ void __cdecl switch_status_mode(std::uint16_t mode) noexcept {
     }
 
     for (std::uint16_t row = 0U;
-         row < access.read_map_word_426bb6(4U); ++row) {
+         row < access.read_map_word(4U); ++row) {
       for (std::uint16_t column = 0U;
-           column < access.read_map_word_426bb6(2U); ++column) {
-        const auto value = access.map_tile_value_4270d3(
+           column < access.read_map_word(2U); ++column) {
+        const auto value = access.map_tile_value(
             column, row, layer);
         if (mode == 1U && static_cast<std::uint8_t>(value) != 0xFFU) {
-          auto* const record = access.create_record_426db2(
+          auto* const record = access.create_record(
               0x3000U, static_cast<std::uint16_t>(value & 0x00FFU));
-          if (record == access.record_at_426aa8(0x80U)) return;
-          (void)access.initialize_record_428c1e(
+          if (record == access.record_at(0x80U)) return;
+          (void)access.initialize_record(
               0x3000U, column, row, layer, 0U, 0U, 0U, 0U, 0U,
               record);
         }
@@ -180,14 +180,14 @@ void __cdecl switch_status_mode(std::uint16_t mode) noexcept {
             8U);
         auto* const entry = table +
             static_cast<std::size_t>(table_index) * kEntryStride;
-        access.set_word_bits_42a9b0(
+        access.set_word_bits(
             entry, nullptr, 0x8000U, 0x8000U);
         access.store_42ac50(entry, nullptr, column);
         access.store_42ad90(entry, nullptr, row);
 
         auto x = static_cast<std::uint16_t>(column + 4U);
         auto y = static_cast<std::uint16_t>(row + 4U);
-        access.transform_coordinates_4272c5(
+        access.transform_coordinates(
             &x, &y, static_cast<std::uint16_t>(layer + 9U));
         y = static_cast<std::uint16_t>(y + 0x28U);
         access.store_42adb0(

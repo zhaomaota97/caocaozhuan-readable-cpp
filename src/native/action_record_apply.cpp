@@ -138,9 +138,9 @@ std::uint32_t __fastcall apply_action_record(
   auto& hooks = action_record_apply_dependencies();
   auto* const state = reinterpret_cast<void*>(kSharedActionState);
   const std::uint32_t action = record[0];
-  const std::uint32_t unit_cost = hooks.measure_40e070(
+  const std::uint32_t unit_cost = hooks.measure(
       action_table_entry(record[0]));
-  const std::uint32_t current = hooks.current_value_40e1d0(state);
+  const std::uint32_t current = hooks.current_value(state);
   std::uint8_t factor = static_cast<std::uint8_t>(
       99U - hooks.binding_read(state, action));
   const std::uint32_t required = unit_cost * static_cast<std::uint32_t>(factor);
@@ -156,10 +156,10 @@ std::uint32_t __fastcall apply_action_record(
   const auto control = static_cast<std::uintptr_t>(
       *reinterpret_cast<const std::uint32_t*>(bytes + 0x10));
 
-  hooks.begin_capture_463e67(receiver);
-  const std::int32_t quantity = hooks.calculate_46dd57(
+  hooks.begin_capture(receiver);
+  const std::int32_t quantity = hooks.calculate(
       object.data(), dialog, action, factor, 1U);
-  hooks.end_capture_463e95(receiver);
+  hooks.end_capture(receiver);
   if (quantity < 1) {
     hooks.destroy_object_472ef0(object.data());
     return 0U;
@@ -173,18 +173,18 @@ std::uint32_t __fastcall apply_action_record(
 
   const std::uint32_t consumed =
       unit_cost * static_cast<std::uint32_t>(quantity);
-  const std::uint32_t old_total = hooks.current_value_40e1d0(state);
+  const std::uint32_t old_total = hooks.current_value(state);
   hooks.subtract_40dc23(state, consumed);
-  const std::uint32_t new_total = hooks.current_value_40e1d0(state);
+  const std::uint32_t new_total = hooks.current_value(state);
   hooks.set_total_475(dialog, new_total);
 
   for (std::int32_t index = 0;
        index < hooks.count_41c3c0(receiver); ++index) {
     const std::uint8_t* const selected = hooks.select_463f9c(receiver, index);
-    const std::uint32_t selected_cost = hooks.measure_40e070(
+    const std::uint32_t selected_cost = hooks.measure(
         action_table_entry(selected[0]));
     if (selected_cost <= old_total) {
-      const std::uint32_t selected_new_cost = hooks.measure_40e070(
+      const std::uint32_t selected_new_cost = hooks.measure(
           action_table_entry(selected[0]));
       if (new_total < selected_new_cost) {
         hooks.send_select_1015(control, index);
@@ -192,7 +192,7 @@ std::uint32_t __fastcall apply_action_record(
     }
   }
 
-  hooks.redraw_464060(receiver, record);
+  hooks.redraw(receiver, record);
   hooks.destroy_object_472ef0(object.data());
   return 1U;
 }

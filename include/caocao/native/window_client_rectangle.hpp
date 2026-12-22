@@ -37,7 +37,7 @@ void reset_window_client_rectangle_dependencies() noexcept;
 // immediate parent's client coordinates. The return value is the low 32-bit
 // product of the four Win32 success results, with the native signed multiply
 // wrapping and fixed ClientToScreen/ScreenToClient/GetClientRect order.
-std::int32_t __cdecl get_client_rectangle_in_parent_461b6a(
+std::int32_t __cdecl get_client_rectangle_in_parent(
     void* window, NativeClientRectangle* rectangle) noexcept;
 
 }  // namespace caocao::native

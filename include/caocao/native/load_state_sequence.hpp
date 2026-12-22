@@ -13,11 +13,11 @@ using LoadStateFixedReceiverValueEntry = void (__fastcall*)(
     void* object, void*, std::uint32_t value);
 
 struct LoadStateSequenceDependencies {
-  LoadStateModeEntry read_mode_40b913;
-  LoadStateDialogEntry load_dialog_41a347;
-  LoadStateMenuEntry enable_menu_4759bc;
+  LoadStateModeEntry read_mode;
+  LoadStateDialogEntry load_dialog;
+  LoadStateMenuEntry enable_menu;
   LoadStateFixedReceiverEntry clear_fixed_496f38_41a0c0;
-  LoadStateNoArgEntry release_and_fade_41e5c2;
+  LoadStateNoArgEntry release_and_fade;
   LoadStateFixedReceiverEntry close_fixed_496f38_419fe2;
   LoadStateFixedReceiverValueEntry store_fixed;
 };

@@ -275,13 +275,13 @@ inline std::string run(const detail::Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == "gate") {
-    result = source_class_gate_44005d(acting.data(), nullptr);
+    result = source_class_gate(acting.data(), nullptr);
   } else if (vector.operation == "relation") {
     result = relation_probability(
         acting.data(), nullptr, static_cast<std::int32_t>(vector.swapped),
         enemy.data(), static_cast<std::uint8_t>(vector.action));
   } else if (vector.operation == "wrapper") {
-    result = action_probability_43b4b0(
+    result = action_probability(
         acting.data(), nullptr, enemy.data(),
         static_cast<std::uint8_t>(vector.mode),
         static_cast<std::uint8_t>(vector.action));

@@ -29,7 +29,7 @@ int __stdcall system_enable_window(void* window, int enable) noexcept {
 
 void __fastcall default_attach_window(
     void* receiver, void* unused_edx, void* window) noexcept {
-  install_window_tracker_46280a(
+  install_window_tracker(
       receiver, unused_edx,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)));
 }

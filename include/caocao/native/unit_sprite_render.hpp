@@ -53,37 +53,37 @@ using UnitSpriteCompositeEntry = void(__cdecl*)(
     const std::uint8_t* pixels) noexcept;
 
 struct UnitSpriteSelectionDependencies {
-  UnitSpriteMaskEntry block_mask_425af0;
+  UnitSpriteMaskEntry block_mask;
   UnitSpriteFieldEntry field_predicate;
   UnitSpriteClassEntry unit_class_43e515;
   UnitSpriteModeEntry condition_mode;
-  UnitSpriteMaskEntry record_mask_4066e0;
+  UnitSpriteMaskEntry record_mask;
   UnitSpriteLookupEntry lookup_container_47fa40;
 };
 
 struct UnitImageRenderDependencies {
-  UnitSpriteRecordPointerEntry record_coordinates_403360;
-  UnitSpriteByteFromPointerEntry action_code_435991;
+  UnitSpriteRecordPointerEntry record_coordinates;
+  UnitSpriteByteFromPointerEntry action_code;
   UnitSpriteRecordByteEntry class_byte_43e320;
   UnitSpriteModeEntry condition_mode;
   UnitSpriteLookupEntry lookup_container_47fa40;
   UnitSpriteCopyEntry copy_47fcfd;
-  UnitSpriteMaskedCopyEntry masked_copy_430a07;
+  UnitSpriteMaskedCopyEntry masked_copy;
   UnitSpriteReverseEntry reverse_rows_41ee53;
   UnitSpriteBitmapEntry draw_bitmap_451913;
 };
 
 struct MapUnitDrawDependencies {
-  UnitSpriteSelectEntry select_sprite_43e572;
-  UnitSpriteRecordEntry unit_record_4b2c50;
+  UnitSpriteSelectEntry select_sprite;
+  UnitSpriteRecordEntry unit_record;
   UnitSpriteCopyEntry copy_47fcfd;
-  UnitSpriteMaskEntry block_mask_425af0;
+  UnitSpriteMaskEntry block_mask;
   UnitSpriteFieldEntry field_472c90;
   UnitSpriteTintEntry tint_430480;
-  UnitSpriteRecordMaskEntry record_mask_4066e0;
+  UnitSpriteRecordMaskEntry record_mask;
   UnitSpriteModeEntry condition_mode;
   UnitSpriteAdjustEntry adjust_43053e;
-  UnitSpriteCompositeEntry render_image_45137c;
+  UnitSpriteCompositeEntry render_image;
   UnitSpriteLookupEntry lookup_container_47fa40;
   UnitSpriteBitmapEntry draw_bitmap_451913;
 };

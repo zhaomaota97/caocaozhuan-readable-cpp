@@ -111,12 +111,12 @@ Invocation invoke(const Vector& v, std::uint8_t* r) {
       encode_serialized_unit_record(r, r + v.argument0) - r), pointer};
   case 0x40C537: return {static_cast<std::uint32_t>(
       parse_record_header(r, nullptr, r + v.argument0) - r), pointer};
-  case 0x40C674: return {scaled_state_value_40c674(
+  case 0x40C674: return {scaled_state_value(
       r, nullptr, v.argument0), u8};
   case 0x40C812: return {static_cast<std::uint32_t>(
       state_value_minus_18(r, nullptr)), u32};
   case 0x40CB81:
-    initialize_action_record_40cb81(r);
+    initialize_action_record(r);
     return {0, u32};
   case 0x40C7A9: return {unit_condition_value(r, v.argument0), u32};
   case 0x40D51B: return {unit_action_icon_40d51b(

@@ -14,7 +14,7 @@ constexpr std::uintptr_t kTextReceiver = 0x004B2B98U;
 std::uint32_t __fastcall default_read_selector(
     void* command_stream, void* unused_edx,
     std::uint32_t selector) noexcept {
-  return select_packed_value_4183f7(
+  return select_packed_value(
       command_stream, unused_edx, selector);
 }
 

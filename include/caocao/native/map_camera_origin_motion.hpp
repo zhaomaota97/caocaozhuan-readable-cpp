@@ -16,7 +16,7 @@ using MapCameraMotionAnimateEntry = void(__fastcall*)(
 
 struct MapCameraOriginMotionDependencies {
   MapCameraMotionPrepareEntry prepare_45461c;
-  MapCameraMotionMoveEntry move_454b7e;
+  MapCameraMotionMoveEntry move;
   MapCameraMotionRefreshEntry refresh_453b48;
   MapCameraMotionWaitEntry wait_476882;
   MapCameraMotionAnimateEntry animate_454cef;

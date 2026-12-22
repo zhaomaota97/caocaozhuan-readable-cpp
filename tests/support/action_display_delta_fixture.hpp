@@ -102,7 +102,7 @@ inline std::string run(const Vector& vector) {
   std::array<std::uint32_t, 6> object{};
   object[4] = vector.attack_used;
   object[5] = vector.spirit_used;
-  const auto result = caocao::native::action_display_delta_43c42e(
+  const auto result = caocao::native::action_display_delta(
       object.data(), nullptr, 1U);
   caocao::native::reset_action_display_delta_dependencies();
   return "name=" + vector.name + " result=" + hex8(result) +

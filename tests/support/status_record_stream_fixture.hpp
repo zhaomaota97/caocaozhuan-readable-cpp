@@ -159,7 +159,7 @@ inline std::string run(const Vector& vector) {
   context() = Context{};
   context().vector = &vector;
   auto& dependencies = caocao::native::status_record_dependencies();
-  dependencies.container_extent_47fa40 = &scripted_container;
+  dependencies.container_extent = &scripted_container;
   dependencies.read_stream_byte = &scripted_read;
   dependencies.advance_stream_byte = &scripted_advance;
   dependencies.advance_status_record = &scripted_step;

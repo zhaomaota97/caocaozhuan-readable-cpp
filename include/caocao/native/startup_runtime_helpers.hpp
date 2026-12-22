@@ -17,8 +17,8 @@ struct StartupRuntimeHelperDependencies {
   StartupCurrentDirectoryEntry get_current_directory;
   StartupMaskedDrawEntry draw_masked_bitmap;
   StartupGlobalU32Entry read_global_u32;
-  StartupAbortEntry abort_482770;
-  StartupAbortEntry terminate_483e80;
+  StartupAbortEntry abort;
+  StartupAbortEntry terminate;
 };
 
 StartupRuntimeHelperDependencies& startup_runtime_helper_dependencies() noexcept;

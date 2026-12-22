@@ -72,7 +72,7 @@ struct ActionCommandHandlerDependencies {
   ActionCommandFixedSequenceTextEntry copy_text_to_fixed;
   ActionCommandSequenceCallEntry cleanup_inactive_units;
   ActionCommandSequenceCallEntry render_status_428b11;
-  ActionCommandSequenceCallEntry fade_palette_41e405;
+  ActionCommandSequenceCallEntry fade_palette;
   ActionCommandSequenceTwoWordCallEntry configure_fixed;
   ActionCommandSequenceTwoWordCallEntry apply_fixed_window_value;
   ActionCommandSequenceWordCallEntry select_runtime_mode;

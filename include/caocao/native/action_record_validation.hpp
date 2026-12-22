@@ -39,25 +39,25 @@ using ActionRecordValidationReleaseEntry =
 
 struct ActionRecordValidationDependencies {
   ActionRecordValidationSoundEntry sound_465392;
-  ActionRecordValidationMeasureEntry measure_40e070;
+  ActionRecordValidationMeasureEntry measure;
   ActionRecordValidationFieldEntry current_40e1d0;
-  ActionRecordValidationBandEntry band_40c6ea;
+  ActionRecordValidationBandEntry band;
   ActionRecordValidationFieldEntry controller_20;
   ActionRecordValidationLookupEntry lookup_4065f0;
   ActionRecordValidationFieldEntry count_40d6e0;
-  ActionRecordValidationFieldEntry secondary_identity_45f670;
+  ActionRecordValidationFieldEntry secondary_identity;
   ActionRecordValidationCountEntry count_41c3c0;
   ActionRecordValidationSelectEntry select_463f9c;
   ActionRecordValidationIdentityEntry identity_45f710;
-  ActionRecordValidationFieldEntry class_index_40d28f;
+  ActionRecordValidationFieldEntry class_index;
   ActionRecordValidationFieldEntry field_41a170;
   ActionRecordValidationSubtractEntry subtract_40dc23;
-  ActionRecordValidationDisplayEntry display_46d9a4;
+  ActionRecordValidationDisplayEntry display;
   ActionRecordValidationFormatEntry format;
   ActionRecordValidationSetIntEntry set_dialog_int;
   ActionRecordValidationSendEntry send_message;
-  ActionRecordValidationRedrawEntry redraw_464060;
-  ActionRecordValidationReleaseEntry release_capture_463e95;
+  ActionRecordValidationRedrawEntry redraw;
+  ActionRecordValidationReleaseEntry release_capture;
 };
 
 ActionRecordValidationDependencies&

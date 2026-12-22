@@ -15,7 +15,7 @@ constexpr std::uintptr_t kActionClassTableBase = 0x004ABFA0U;
 constexpr std::uint32_t kActionClassTableStride = 0x1BU;
 std::uint8_t __fastcall default_record_class_byte(
     const void* record, void*) noexcept {
-  return first_byte_40b8b0(
+  return first_byte(
       reinterpret_cast<const std::uint8_t*>(kActionClassTableBase) +
       static_cast<std::uint32_t>(
           static_cast<const std::uint8_t*>(record)[0x2BU]) *
@@ -76,7 +76,7 @@ std::uint8_t __fastcall action_record_score_40727b(
     const void* record, void*) noexcept {
   auto& hooks = action_record_operation_dependencies();
   const auto class_byte = hooks.record_class_byte(record, nullptr);
-  const auto score = hooks.record_score(record, nullptr, 7U);
+  const auto score = hooks.class_score_limit(record, nullptr, 7U);
   return static_cast<std::uint8_t>(hooks.saturating_sum(
       class_byte, score, 0xFFU));
 }
@@ -102,7 +102,7 @@ std::uint8_t __fastcall action_record_adjusted_score(
   auto& hooks = action_record_operation_dependencies();
   const auto record = reinterpret_cast<const void*>(
       0x004A1B68U + static_cast<std::uintptr_t>(object[0]) * 0x48U);
-  auto score = hooks.record_score_40727b(record, nullptr);
+  auto score = hooks.record_class_score(record, nullptr);
   if (hooks.test_mask(object, nullptr, 2U) != 0U) return 0;
 
   const auto* const bytes = reinterpret_cast<const std::uint8_t*>(object);

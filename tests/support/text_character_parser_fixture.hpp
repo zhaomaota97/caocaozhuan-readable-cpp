@@ -184,7 +184,7 @@ inline std::string run(const Vector& vector) {
          << " notice=" << (current.notice_event.empty() ? "none"
                                                          : current.notice_event)
          << " renderer=" << hex32(renderer.secondary_surface_state)
-         << ':' << hex32(renderer.secondary_color_4b80e8)
+         << ':' << hex32(renderer.secondary_color)
          << ':' << hex32(renderer.secondary_tail_color)
          << " object=" << object_bytes(object);
   return output.str();

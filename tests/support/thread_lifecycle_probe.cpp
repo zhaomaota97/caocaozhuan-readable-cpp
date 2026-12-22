@@ -328,7 +328,7 @@ std::uint32_t invoke(const Vector& vector,
           static_cast<std::int32_t>(vector.argument1));
       return 0;
     case 0x47C2FF:
-      set_thread_priority_47c2ff(
+      set_thread_priority(
           host, target, static_cast<std::int32_t>(vector.argument0));
       return 0;
     case 0x47C32A:

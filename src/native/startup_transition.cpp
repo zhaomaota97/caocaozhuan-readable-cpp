@@ -116,7 +116,7 @@ void reset_startup_transition_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl set_startup_mode_40bbd0(
+void __cdecl set_startup_mode(
     std::uint32_t first, std::uint32_t second) noexcept {
   auto& access = startup_transition_dependencies();
   write_global_byte_4ac63c_40b900(static_cast<std::uint8_t>(first));
@@ -125,7 +125,7 @@ void __cdecl set_startup_mode_40bbd0(
           reinterpret_cast<const void*>(0x004AC63CU), nullptr) == 3U
           ? static_cast<std::uint8_t>(0xFFU)
           : static_cast<std::uint8_t>(second));
-  attract_transition_state_4abf9c() |= 2U;
+  attract_transition_state() |= 2U;
 }
 
 void __cdecl refresh_startup_display() noexcept {
@@ -134,12 +134,12 @@ void __cdecl refresh_startup_display() noexcept {
       reinterpret_cast<const void*>(0x004AC63CU), nullptr);
   const auto mode = access.read_first_byte(
       reinterpret_cast<const void*>(0x004AC63CU), nullptr);
-  access.initialize_menu_42b81b(0x0EU);
+  access.initialize_menu(0x0EU);
 
   std::uint32_t bitmap = 0;
   auto cache = menu_reset_values();
   if (mode == 0U) {
-    bitmap = access.query_holder_47fa40(
+    bitmap = access.query_holder(
         reinterpret_cast<void*>(0x004AAB80U), nullptr,
         0x0003E800U, 0U, 4U);
     if (cache[1] != resource_byte) {
@@ -150,7 +150,7 @@ void __cdecl refresh_startup_display() noexcept {
       set_menu_reset_values(cache[0], cache[1], cache[2]);
     }
   } else if (mode == 1U) {
-    bitmap = access.query_holder_47fa40(
+    bitmap = access.query_holder(
         reinterpret_cast<void*>(0x004AAB80U), nullptr,
         0x0007D000U, 0U, 4U);
     resource_byte = static_cast<std::uint8_t>(resource_byte + 0x72U);
@@ -162,7 +162,7 @@ void __cdecl refresh_startup_display() noexcept {
           resource_byte, bitmap);
     }
   } else if (mode == 2U) {
-    bitmap = access.query_holder_47fa40(
+    bitmap = access.query_holder(
         reinterpret_cast<void*>(0x004AAB80U), nullptr, 0U, 0U, 4U);
     resource_byte = static_cast<std::uint8_t>(resource_byte + 0x28U);
     if (cache[0] != resource_byte) {
@@ -174,23 +174,23 @@ void __cdecl refresh_startup_display() noexcept {
     }
   }
 
-  access.select_surface_47cae3(0U);
+  access.select_surface(0U);
   access.reset_window_layout();
-  access.retain_frame_41e5db();
+  access.retain_frame();
   access.refresh_surface_41e68f();
-  access.load_palette_41e050(resource_byte, 0U);
-  access.set_surface_mode_47d1ca(7U);
+  access.load_palette(resource_byte, 0U);
+  access.set_surface_mode(7U);
   access.draw_bitmap_47e09b(
       0U, 0x28U, 0x280U, 400U, bitmap);
-  access.wait_tick_41e5f6();
-  access.initialize_menu_42b81b(0U);
+  access.wait_tick();
+  access.initialize_menu(0U);
 }
 
 std::uint32_t __cdecl reset_and_wait_startup_display() noexcept {
-  attract_transition_state_4abf9c() = 0;
+  attract_transition_state() = 0;
   refresh_startup_display();
-  startup_transition_dependencies().wait_transition_40bba8();
-  return attract_transition_state_4abf9c();
+  startup_transition_dependencies().wait_transition();
+  return attract_transition_state();
 }
 
 }  // namespace caocao::native

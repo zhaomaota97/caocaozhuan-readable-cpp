@@ -56,17 +56,17 @@ void* __stdcall default_get_dialog_item(
       static_cast<HWND>(dialog), control));
 }
 
-void __fastcall default_attach_window_46280a(
+void __fastcall default_attach_window(
     void* holder, void*, std::uint32_t window) noexcept {
-  install_window_tracker_46280a(holder, nullptr, window);
+  install_window_tracker(holder, nullptr, window);
 }
 
-std::uint32_t __fastcall default_action_state_45f670(
+std::uint32_t __fastcall default_action_state(
     void* object, void*) noexcept {
   return field_u32_45f670(object);
 }
 
-void __fastcall default_set_image_list_46337d(
+void __fastcall default_set_image_list(
     void* object, void*, std::uint32_t image_list) noexcept {
   set_window_image_list(object, nullptr, image_list);
 }
@@ -87,9 +87,9 @@ void* __stdcall default_set_parent(
       static_cast<HWND>(child), static_cast<HWND>(parent)));
 }
 
-std::int32_t __cdecl default_client_rectangle_461b6a(
+std::int32_t __cdecl default_client_rectangle(
     void* window, NativeClientRectangle* rectangle) noexcept {
-  return get_client_rectangle_in_parent_461b6a(window, rectangle);
+  return get_client_rectangle_in_parent(window, rectangle);
 }
 
 std::int32_t __stdcall default_set_window_position(
@@ -156,12 +156,12 @@ std::int32_t __stdcall default_release_device_context(
 
 constexpr ActionDialogFinishDependencies kDefaultDependencies{
     &default_get_dialog_item,
-    &default_attach_window_46280a,
-    &default_action_state_45f670,
-    &default_set_image_list_46337d,
+    &default_attach_window,
+    &default_action_state,
+    &default_set_image_list,
     &default_read_global_u32,
     &default_set_parent,
-    &default_client_rectangle_461b6a,
+    &default_client_rectangle,
     &default_set_window_position,
     &default_move_window,
     &default_show_window,
@@ -212,9 +212,9 @@ void __fastcall finish_action_dialog(
     hooks.attach_window_46280a(
         holder, nullptr,
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(item)));
-    hooks.set_image_list_46337d(
+    hooks.set_image_list(
         holder, nullptr,
-        hooks.action_state_45f670(
+        hooks.action_state(
             reinterpret_cast<void*>(kActionStateAddress), nullptr));
   }
 
@@ -229,7 +229,7 @@ void __fastcall finish_action_dialog(
   NativeClientRectangle rectangle{};
   const auto rectangle_item = hooks.get_dialog_item(
       dialog, kOverlayControl);
-  (void)hooks.client_rectangle_461b6a(rectangle_item, &rectangle);
+  (void)hooks.client_rectangle(rectangle_item, &rectangle);
 
   const auto x = signed_center(
       static_cast<std::uint32_t>(rectangle.left),
@@ -256,7 +256,7 @@ void __fastcall finish_action_dialog(
 
   const auto list = hooks.get_dialog_item(dialog, kActionListControl);
   for (std::uint32_t index = 0; index < kActionRecordCount; ++index) {
-    if (hooks.action_record_is_clear_41a190(index) != 0U) {
+    if (hooks.action_record_is_clear(index) != 0U) {
       (void)hooks.send_message(
           list, kListInsertItem, 0U, action_record_address(index));
     }

@@ -37,17 +37,17 @@ using TitleRowFormattedTextEntry = void(__cdecl*)(
     const void* ignored, std::uint32_t format, const char* text) noexcept;
 
 struct TitleListRowRenderDependencies {
-  TitleRowStringLengthEntry string_length_47fc5a;
-  TitleRowSurfaceByteEntry set_surface_state_40ed36;
-  TitleRowSurfaceByteEntry set_color_40ec84;
-  TitleRowSurfaceByteEntry set_tail_color_40ecbc;
-  TitleRowSelectSurfaceEntry select_surface_47cae3;
-  TitleRowFrameEntry retain_frame_41e5db;
+  TitleRowStringLengthEntry string_length;
+  TitleRowSurfaceByteEntry set_surface_state;
+  TitleRowSurfaceByteEntry set_color;
+  TitleRowSurfaceByteEntry set_tail_color;
+  TitleRowSelectSurfaceEntry select_surface;
+  TitleRowFrameEntry retain_frame;
   TitleRowConfigureSurfaceEntry configure_surface_47d1f1;
-  TitleRowRectangleEntry draw_rectangle_47dbc3;
-  TitleRowMoveTextEntry move_text_40ebd7;
-  TitleRowFormattedTextEntry draw_formatted_text_40faa0;
-  TitleRowFrameEntry release_frame_41e5f6;
+  TitleRowRectangleEntry draw_rectangle;
+  TitleRowMoveTextEntry move_text;
+  TitleRowFormattedTextEntry draw_formatted_text;
+  TitleRowFrameEntry release_frame;
 };
 
 using TitleRowInitializeEntry = void(__cdecl*)(
@@ -61,18 +61,18 @@ using TitleRowStateEntry = std::uint8_t(__fastcall*)(
     const void* row, void*) noexcept;
 
 struct TitleListRowSequenceDependencies {
-  TitleRowFrameEntry retain_frame_41e5db;
-  TitleRowInitializeEntry initialize_row_42fab0;
-  TitleRowRenderEntry render_row_473c61;
-  TitleRowFrameEntry release_frame_41e5f6;
+  TitleRowFrameEntry retain_frame;
+  TitleRowInitializeEntry initialize_row;
+  TitleRowRenderEntry render_row;
+  TitleRowFrameEntry release_frame;
 };
 
 struct TitleListRowInteractionDependencies {
-  TitleRowInteractionEntry interact_row_473e33;
+  TitleRowInteractionEntry interact_row;
 };
 
 struct TitleListRowStateDependencies {
-  TitleRowStateEntry row_state_474330;
+  TitleRowStateEntry row_state;
 };
 
 using TitleRowPollEntry = void(__fastcall*)(void* tracker, void*) noexcept;
@@ -94,23 +94,23 @@ using TitleRowWaitEntry = void(__cdecl*)() noexcept;
 using TitleRowDelayEntry = void(__cdecl*)(std::int32_t amount) noexcept;
 
 struct TitleListRowPointerDependencies {
-  TitleRowPollEntry poll_cursor_425bc2;
+  TitleRowPollEntry poll_cursor;
   TitleRowInteractionCodeEntry interaction_code_425c0d;
-  TitleRowCursorFieldEntry cursor_x_425c26;
-  TitleRowCursorFieldEntry cursor_y_425c37;
-  TitleRowCursorShowEntry show_cursor_426066;
-  TitleRowSoundEntry play_sound_47467a;
-  TitleRowFrameEntry retain_frame_41e5db;
+  TitleRowCursorFieldEntry cursor_x;
+  TitleRowCursorFieldEntry cursor_y;
+  TitleRowCursorShowEntry show_cursor;
+  TitleRowSoundEntry play_sound;
+  TitleRowFrameEntry retain_frame;
   TitleRowOverlayEntry overlay_40e090;
   TitleRowCaptureEntry capture_rectangle;
   TitleRowConfigureSurfaceEntry configure_surface_47d1f1;
-  TitleRowRectangleEntry draw_rectangle_47dbc3;
+  TitleRowRectangleEntry draw_rectangle;
   TitleRowBitmapEntry draw_bitmap_47e09b;
-  TitleRowWaitEntry wait_for_interaction_end_42c600;
-  TitleRowDelayEntry start_delay_42c4cb;
+  TitleRowWaitEntry wait_for_interaction_end;
+  TitleRowDelayEntry start_delay;
   TitleRowWaitEntry wait_for_delay;
-  TitleRowRenderEntry render_row_473c61;
-  TitleRowFrameEntry release_frame_41e5f6;
+  TitleRowRenderEntry render_row;
+  TitleRowFrameEntry release_frame;
 };
 
 TitleListRowRenderDependencies& title_list_row_render_dependencies() noexcept;

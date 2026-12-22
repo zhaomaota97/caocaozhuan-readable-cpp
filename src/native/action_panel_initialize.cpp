@@ -134,7 +134,7 @@ void __fastcall initialize_action_panel(
   store_u32(receiver, 0x08, static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(action_record)));
 
-  (void)hooks.copy_coordinates_4065a0(
+  (void)hooks.copy_coordinates(
       bytes + 0x425U, nullptr,
       reinterpret_cast<const std::uint8_t*>(
           hooks.coordinates_403360(target_record, nullptr)));
@@ -153,7 +153,7 @@ void __fastcall initialize_action_panel(
   hooks.fill_47fd13(bytes + 0x430U, 0x74U, 0U);
 
   store_u32(receiver, 0x600U,
-            hooks.state_zero_43ff54(acting_record, nullptr));
+            hooks.state_zero(acting_record, nullptr));
   store_u32(receiver, 0x604U, 0U);
   store_u32(receiver, 0x60CU, 0U);
   store_u32(receiver, 0x610U, 0U);

@@ -30,7 +30,7 @@ std::uint32_t __cdecl resolve_tracked_dialog(
 // Native function 0x0046E7E6. Resolve the tracked object and call virtual slot
 // three through its first vtable word. Keep the object only when that call
 // returns the exact recovered 0x00486A98 owner-class string pointer.
-void* __cdecl find_dialog_owner_46e7e6(std::int32_t window) noexcept;
+void* __cdecl find_dialog_owner(std::int32_t window) noexcept;
 
 // Native function 0x0047774E. Walk through 0x40000000-tagged parent windows,
 // then return one only when 0x0046E7E6 finds no dialog owner for the terminal

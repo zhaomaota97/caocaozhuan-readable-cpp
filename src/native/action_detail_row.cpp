@@ -53,7 +53,7 @@ void* __cdecl default_resolve_action_record(
 void __cdecl default_open_row_dialog(
     void* parent, std::uint32_t value_2e, std::uint32_t value_2f,
     std::uint32_t value_30) noexcept {
-  open_row_dialog_40bef7(parent, value_2e, value_2f, value_30);
+  open_row_dialog(parent, value_2e, value_2f, value_30);
 }
 
 constexpr ActionDetailRowDependencies kDefaultDependencies = {

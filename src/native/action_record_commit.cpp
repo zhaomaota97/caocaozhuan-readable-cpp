@@ -83,13 +83,13 @@ std::uint32_t __fastcall commit_action_record(
   auto* const source = reinterpret_cast<void*>(read_pointer(
       static_cast<const std::uint8_t*>(receiver), 0x20));
   if (hooks.validate_407907(source, record[0]) == 0U) return 0U;
-  const auto band = hooks.band_40c6ea(reinterpret_cast<const void*>(
+  const auto band = hooks.band(reinterpret_cast<const void*>(
       kActionDefinitionTable +
       static_cast<std::uint32_t>(record[0]) * 0x19U));
-  if (hooks.remove_468cdc(receiver, band) == 0U) return 0U;
+  if (hooks.remove(receiver, band) == 0U) return 0U;
   hooks.store_407d78(source, band, record[0], record[2], record[3]);
   hooks.notify_46942a(receiver, band);
-  hooks.toggle_479a01(hooks.record_word_409500(source));
+  hooks.toggle_479a01(hooks.record_word(source));
   return 1U;
 }
 

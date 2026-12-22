@@ -68,7 +68,7 @@ inline std::string run(const Vector& vector) {
   context() = Context{};
   auto& deps = caocao::native::action_pointer_sound_dependencies();
   deps.dispatch_action_sound = &dispatch;
-  caocao::native::play_action_sound_43f4d3(vector.selector);
+  caocao::native::play_action_sound(vector.selector);
   return "name=" + vector.name + " trace=" + context().trace;
 }
 

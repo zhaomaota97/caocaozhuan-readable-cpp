@@ -131,7 +131,7 @@ inline std::string run(const Vector& vector) {
         static_cast<std::int32_t>(vector.key));
     value = result;
   } else if (vector.operation == 0x0046E7E6U) {
-    const auto owner = caocao::native::find_dialog_owner_46e7e6(
+    const auto owner = caocao::native::find_dialog_owner(
         static_cast<std::int32_t>(vector.key));
     result = owner == nullptr ? 0U : 1U;
     value = result;

@@ -96,16 +96,16 @@ void prepare(std::uint8_t selector, std::uint16_t* container) {
   trace.selector = selector;
   trace.container = container;
   auto& hooks = map_resource_load_dependencies();
-  hooks.read_selector_44f9a0 = &read_selector;
-  hooks.construct_holder_4032b0 = &construct_holder;
-  hooks.open_resource_41fb35 = &open_resource;
-  hooks.probe_container_40e090 = &probe_container;
+  hooks.read_selector = &read_selector;
+  hooks.construct_holder = &construct_holder;
+  hooks.open_resource = &open_resource;
+  hooks.probe_container = &probe_container;
   hooks.decode_resource_41fc89 = &decode_resource;
-  hooks.close_holder_4192c5 = &close_holder;
-  hooks.query_container_47fa40 = &query_container;
-  hooks.refresh_display_40bc37 = &refresh_display;
-  hooks.initialize_grid_4276f3 = &initialize_grid;
-  hooks.destroy_holder_4032d0 = &destroy_holder;
+  hooks.close_holder = &close_holder;
+  hooks.query_container = &query_container;
+  hooks.refresh_display = &refresh_display;
+  hooks.initialize_grid = &initialize_grid;
+  hooks.destroy_holder = &destroy_holder;
 }
 
 void expect_trace(std::size_t count) {

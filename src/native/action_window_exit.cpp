@@ -14,7 +14,7 @@ void __cdecl default_initialize_4785e5() noexcept {
   initialize_layout_global();
 }
 
-void __cdecl default_register_exit_4785f4() noexcept {
+void __cdecl default_register_exit() noexcept {
   (void)register_exit_callback_004785F4();
 }
 
@@ -24,7 +24,7 @@ void __fastcall default_destroy_windows(void* object) noexcept {
 
 constexpr ActionWindowLifecycleDependencies kDefaultDependencies = {
     &default_initialize_4785e5,
-    &default_register_exit_4785f4,
+    &default_register_exit,
     &default_destroy_windows,
 };
 

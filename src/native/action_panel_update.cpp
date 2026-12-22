@@ -40,7 +40,7 @@ std::uint32_t __fastcall default_class_id(
 std::uint32_t __fastcall default_marker(
     void* record, void* unused_edx, std::int32_t marker) noexcept {
   (void)unused_edx;
-  return record_has_marker_407a09(record, nullptr, marker);
+  return record_has_marker(record, nullptr, marker);
 }
 
 std::uint32_t __fastcall default_combat_score(
@@ -48,7 +48,7 @@ std::uint32_t __fastcall default_combat_score(
     const void* target_record, std::int32_t probability_enabled,
     std::int32_t reduce_score) noexcept {
   (void)unused_edx;
-  return combat_score_43bc4b(
+  return combat_score(
       source_record, nullptr, target_record, probability_enabled,
       reduce_score);
 }
@@ -81,7 +81,7 @@ const ActionPanelScoreUpdateDependencies kDefaultDependencies = {
     &default_attack_value,
     &default_movement_value,
     &action_condition_marker_ratio,
-    &random_less_than_47fb32,
+    &random_less_than,
     &action_panel_score_bar_40379b,
     &action_panel_score_bar_40397d,
     &action_panel_score_bar_403a85,
@@ -141,23 +141,23 @@ void __fastcall update_action_panel_405e03(
     if (candidate == 0xFFU) return;
     bytes[1] = candidate;
 
-    const auto* const selected_record = hooks.unit_record_4b2c50(candidate);
-    const auto class_id = hooks.class_id_45f670(selected_record, nullptr);
+    const auto* const selected_record = hooks.unit_record(candidate);
+    const auto class_id = hooks.class_id(selected_record, nullptr);
     auto* const selected_action_record = action_record(class_id);
     const auto probability_enabled = 1;
     const auto reduce_score = hooks.read_global_492e04() != 0U ? 1 : 0;
-    auto attack = hooks.combat_score_43bc4b(
+    auto attack = hooks.combat_score(
         load_pointer(receiver, 0x0CU), nullptr, selected_action_record,
         probability_enabled, reduce_score);
     store_u32(receiver, 0x84U + static_cast<std::size_t>(index) * 4U,
               attack);
 
-    if (index == 0U && hooks.attack_value_472c90(
+    if (index == 0U && hooks.attack_value(
                             selected_record, nullptr) != 0U) {
       const auto threshold = static_cast<std::uint8_t>(
           hooks.marker_ratio(receiver, nullptr));
-      if (hooks.random_less_than_47fb32(threshold) != 0U) {
-        if (hooks.record_has_marker_407a09(
+      if (hooks.random_less_than(threshold) != 0U) {
+        if (hooks.record_has_marker(
                 selected_action_record, nullptr, '9') == 0U) {
           const auto signed_score = static_cast<std::int32_t>(attack);
           const auto product = static_cast<std::uint32_t>(signed_score) * 3U;
@@ -173,20 +173,20 @@ void __fastcall update_action_panel_405e03(
     }
 
     if (bytes[0x608U] != 0U &&
-        hooks.record_has_marker_407a09(
+        hooks.record_has_marker(
             selected_action_record, nullptr, ':') != 0U) {
       attack = 0U;
       store_u32(receiver, 0x84U + static_cast<std::size_t>(index) * 4U,
                 attack);
     }
 
-    if (hooks.record_has_marker_407a09(
+    if (hooks.record_has_marker(
             selected_action_record, nullptr, '<') != 0U &&
-        hooks.movement_value_472840(selected_record, nullptr) != 0U) {
-      auto movement = hooks.movement_value_472840(
+        hooks.movement_value(selected_record, nullptr) != 0U) {
+      auto movement = hooks.movement_value(
           selected_record, nullptr);
       if (movement < attack) {
-        movement = hooks.movement_value_472840(selected_record, nullptr);
+        movement = hooks.movement_value(selected_record, nullptr);
       } else {
         movement = attack;
       }
@@ -197,10 +197,10 @@ void __fastcall update_action_panel_405e03(
       store_u32(receiver, 0x84U + static_cast<std::size_t>(index) * 4U,
                 attack);
     } else {
-      const auto limit = hooks.attack_value_472c90(
+      const auto limit = hooks.attack_value(
           selected_record, nullptr);
       if (limit < attack) {
-        attack = hooks.attack_value_472c90(selected_record, nullptr);
+        attack = hooks.attack_value(selected_record, nullptr);
       }
       store_u32(receiver, 0x84U + static_cast<std::size_t>(index) * 4U,
                 attack);

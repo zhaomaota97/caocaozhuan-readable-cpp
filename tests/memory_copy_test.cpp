@@ -16,7 +16,7 @@ int main() {
 
   std::array<unsigned char, 8> copy_source{1, 2, 3, 4, 5, 6, 7, 8};
   std::array<unsigned char, 8> destination{};
-  copy_bytes_47fcfd(copy_source.data(), destination.data(), 8);
+  copy_bytes(copy_source.data(), destination.data(), 8);
   for (std::size_t index = 0; index < destination.size(); ++index) {
     expect(destination[index] == copy_source[index]);
   }

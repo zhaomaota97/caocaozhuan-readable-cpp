@@ -29,17 +29,17 @@ using DialogOwnerSelectionAllocateEntry = std::uint32_t (__cdecl*)(
 using DialogOwnerSelectionConstructEntry = void* (__cdecl*)(void* object) noexcept;
 
 struct DialogOwnerSelectionDependencies {
-  DialogOwnerSelectionFindEntry find_owner_46e7e6;
-  DialogOwnerSelectionProbeEntry probe_tracked_46e9f9;
+  DialogOwnerSelectionFindEntry find_owner;
+  DialogOwnerSelectionProbeEntry probe_tracked;
   DialogOwnerSelectionAttachEntry attach_window_46e70c;
-  DialogOwnerSelectionNodeWindowEntry node_window_472c90;
+  DialogOwnerSelectionNodeWindowEntry node_window;
   DialogOwnerSelectionGetParentEntry get_parent;
   DialogOwnerSelectionGetWindowLongEntry get_window_long;
   IsWindowVisibleEntry is_window_visible;
   GetWindowThreadProcessIdEntry get_thread_process_id;
   DialogOwnerSelectionEnumerateEntry enumerate_thread_windows;
   DialogOwnerSelectionAllocateEntry allocate_480fe0;
-  DialogOwnerSelectionConstructEntry construct_node_40e410;
+  DialogOwnerSelectionConstructEntry construct_node;
 };
 
 DialogOwnerSelectionDependencies& dialog_owner_selection_dependencies() noexcept;

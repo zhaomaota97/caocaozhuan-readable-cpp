@@ -14,7 +14,7 @@ namespace caocao::native {
 namespace {
 
 std::uintptr_t __fastcall default_initialize_position(void* object) noexcept {
-  return pointer_self_45f710(object);
+  return pointer_self(object);
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {

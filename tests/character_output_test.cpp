@@ -45,39 +45,39 @@ int main() {
   expect(output.empty());
 
   output.clear();
-  expect(format_number_47fee2(append_character, 42, 0, 7, 3, 10, 0) == 7);
+  expect(format_number(append_character, 42, 0, 7, 3, 10, 0) == 7);
   const std::vector<std::uint8_t> decimal_precision{
       ' ', ' ', ' ', ' ', '0', '4', '2'};
   expect(output == decimal_precision);
 
   output.clear();
-  expect(format_number_47fee2(append_character, 42, 2, 5, 0, 10, 0) == 3);
+  expect(format_number(append_character, 42, 2, 5, 0, 10, 0) == 3);
   const std::vector<std::uint8_t> decimal_plus{' ', ' ', '+', '4', '2'};
   expect(output == decimal_plus);
 
   output.clear();
-  expect(format_number_47fee2(append_character, 42, 4, 5, 0, 10, 0) == 3);
+  expect(format_number(append_character, 42, 4, 5, 0, 10, 0) == 3);
   const std::vector<std::uint8_t> zero_padded{'0', '0', '0', '4', '2'};
   expect(output == zero_padded);
 
   output.clear();
-  expect(format_number_47fee2(append_character, 42, 1, 5, 0, 10, 0) == 3);
+  expect(format_number(append_character, 42, 1, 5, 0, 10, 0) == 3);
   const std::vector<std::uint8_t> left_aligned{'4', '2', ' ', ' ', ' '};
   expect(output == left_aligned);
 
   output.clear();
-  expect(format_number_47fee2(append_character, 42, 0x80, 6, 0, 10, 0) == 4);
+  expect(format_number(append_character, 42, 0x80, 6, 0, 10, 0) == 4);
   const std::vector<std::uint8_t> centered{
       ' ', ' ', '4', '2', ' ', ' '};
   expect(output == centered);
 
   output.clear();
-  expect(format_number_47fee2(append_character, 0xab, 0x30, 6, 0, 16, 0x20) == 4);
+  expect(format_number(append_character, 0xab, 0x30, 6, 0, 16, 0x20) == 4);
   const std::vector<std::uint8_t> lower_hex{' ', ' ', '0', 'x', 'a', 'b'};
   expect(output == lower_hex);
 
   output.clear();
-  expect(format_number_47fee2(append_character, 0xab, 0x30, 6, 0, 16, 0) == 4);
+  expect(format_number(append_character, 0xab, 0x30, 6, 0, 16, 0) == 4);
   const std::vector<std::uint8_t> upper_hex{' ', ' ', '0', 'X', 'A', 'b'};
   expect(output == upper_hex);
 
@@ -132,34 +132,34 @@ int main() {
   std::uint32_t arguments[2] = {42, 0};
 
   output.clear();
-  expect(format_message_480138(
+  expect(format_message(
       append_character, literal_message, arguments) == 3);
   const std::vector<std::uint8_t> literal_output{'A', 'B', 'C'};
   expect(output == literal_output);
 
   output.clear();
-  expect(format_message_480138(
+  expect(format_message(
       append_character, percent_message, arguments) == 1);
   const std::vector<std::uint8_t> percent_output{'%'};
   expect(output == percent_output);
 
   output.clear();
   arguments[0] = 'Z';
-  expect(format_message_480138(
+  expect(format_message(
       append_character, char_message, arguments) == 1);
   const std::vector<std::uint8_t> char_output{'Z'};
   expect(output == char_output);
 
   output.clear();
   arguments[0] = 42;
-  expect(format_message_480138(
+  expect(format_message(
       append_character, decimal_message, arguments) == 1);
   const std::vector<std::uint8_t> decimal_output{' ', '4', '2'};
   expect(output == decimal_output);
 
   output.clear();
   arguments[0] = 0xab;
-  expect(format_message_480138(
+  expect(format_message(
       append_character, hex_message, arguments) == -2);
   const std::vector<std::uint8_t> hex_output{'0', 'x', 'a', 'b'};
   expect(output == hex_output);
@@ -167,7 +167,7 @@ int main() {
   output.clear();
   arguments[0] = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(field_text));
-  expect(format_message_480138(
+  expect(format_message(
       append_character, string_message, arguments) == 3);
   const std::vector<std::uint8_t> string_output{'A', 'B', 'C'};
   expect(output == string_output);
@@ -175,7 +175,7 @@ int main() {
   output.clear();
   arguments[0] = 4;
   arguments[1] = 42;
-  expect(format_message_480138(
+  expect(format_message(
       append_character, star_message, arguments) == 2);
   const std::vector<std::uint8_t> star_output{' ', ' ', '4', '2'};
   expect(output == star_output);

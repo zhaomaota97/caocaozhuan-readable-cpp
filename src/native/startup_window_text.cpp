@@ -17,7 +17,7 @@ namespace {
 constexpr std::uint32_t kActionWidthMetric = 0x00486908U;
 constexpr std::uint32_t kNoticeWidthMetric = 0x00486918U;
 constexpr std::uint32_t kCommonHeightMetric = 0x0048690CU;
-constexpr std::uint32_t kTextureContainer_4aeb50 = 0x004AEB50U;
+constexpr std::uint32_t kTextureContainer = 0x004AEB50U;
 constexpr std::uint32_t kTextLayout = 0x00492F38U;
 
 template <typename T>
@@ -41,7 +41,7 @@ std::uint32_t __cdecl default_read_metric(
 }
 
 void __cdecl default_set_surface_state(std::uint8_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       fixed_text_layout_cursor().surface, value);
 }
 
@@ -62,13 +62,13 @@ void __cdecl default_move_text(
 
 void __cdecl default_draw_text(
     const void* surface, const std::uint8_t* text) noexcept {
-  draw_formatted_text_40faa0(surface, text);
+  draw_formatted_text(surface, text);
 }
 
 constexpr StartupWindowTextDependencies kDefaultDependencies = {
     &default_editor_mode,
     &default_read_metric,
-    &string_length_47fc5a,
+    &string_length,
     &select_surface_draw_base,
     &retain_render_frame,
     &set_selected_surface_mode,
@@ -98,42 +98,42 @@ void render_window_text(
     char* text, std::uint32_t width_metric, std::int32_t surface,
     std::int32_t final_selector) noexcept {
   auto& hooks = startup_window_text_dependencies();
-  if (hooks.editor_mode_40b922()) return;
+  if (hooks.editor_mode()) return;
 
   const auto width_quarters = native_divide_by_eight(
       hooks.read_metric(native_pointer<const std::uint32_t>(width_metric)));
-  const auto text_length = hooks.string_length_47fc5a(text);
+  const auto text_length = hooks.string_length(text);
   const auto centered_x = static_cast<std::uint32_t>(
       static_cast<std::uint32_t>(width_quarters) - text_length) >> 1U;
 
-  hooks.select_surface_47cae3(surface);
-  hooks.retain_frame_41e5db();
-  hooks.set_surface_mode_47d1ca(7U);
-  const auto palette = hooks.lookup_palette_47fa40(
-      native_pointer<void>(kTextureContainer_4aeb50), 0x1B4C0U, 0U, 4U);
-  hooks.expand_palette_47d38d(
+  hooks.select_surface(surface);
+  hooks.retain_frame();
+  hooks.set_surface_mode(7U);
+  const auto palette = hooks.lookup_palette(
+      native_pointer<void>(kTextureContainer), 0x1B4C0U, 0U, 4U);
+  hooks.expand_palette(
       8U, 0x12, native_pointer<const std::uint8_t>(palette));
 
   const auto height = hooks.read_metric(
       native_pointer<const std::uint32_t>(kCommonHeightMetric));
   const auto right = hooks.read_metric(
       native_pointer<const std::uint32_t>(width_metric));
-  hooks.draw_rectangle_47dbc3(
+  hooks.draw_rectangle(
       0, 0, static_cast<std::int32_t>(right - 1U),
       static_cast<std::int32_t>(height - 1U), 2);
   hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
 
-  hooks.set_surface_state_40ed36(4U);
-  hooks.move_text_40ebd7(centered_x, 1U);
-  hooks.set_color_40ec84(0x12U);
-  hooks.set_tail_color_40ecbc(0U);
+  hooks.set_surface_state(4U);
+  hooks.move_text(centered_x, 1U);
+  hooks.set_color(0x12U);
+  hooks.set_tail_color(0U);
   hooks.draw_text_40faa0(
       native_pointer<const void>(kTextLayout),
       reinterpret_cast<const std::uint8_t*>(text));
 
-  hooks.release_frame_41e5f6();
-  hooks.select_surface_47cae3(0);
-  hooks.refresh_window_475fc7(
+  hooks.release_frame();
+  hooks.select_surface(0);
+  hooks.refresh_window(
       transition_window_object(), nullptr, final_selector);
 }
 

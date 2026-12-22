@@ -13,8 +13,8 @@ using MapCameraAlignmentSubtractEntry = std::uint8_t(__cdecl*)(
     std::uint32_t first, std::uint32_t second) noexcept;
 
 struct MapCameraAlignmentDependencies {
-  MapCameraOriginEntry set_origin_454cef;
-  MapCameraRecordCoordinatesEntry record_coordinates_403360;
+  MapCameraOriginEntry set_origin;
+  MapCameraRecordCoordinatesEntry record_coordinates;
   MapCameraAlignmentSubtractEntry subtract_47fad0;
 };
 

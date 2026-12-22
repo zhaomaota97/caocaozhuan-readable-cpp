@@ -126,7 +126,7 @@ inline void configure_dependencies() {
   caocao::native::reset_map_marker_entry_dependencies();
   auto& marker = caocao::native::map_marker_entry_dependencies();
   marker.clear_marker_buffer = &clear_marker_buffer;
-  marker.apply_outline_452898 = &apply_outline;
+  marker.apply_outline = &apply_outline;
 
   caocao::native::reset_action_candidate_dependencies();
   auto& action = caocao::native::action_candidate_dependencies();

@@ -11,7 +11,7 @@
 namespace caocao::native {
 namespace {
 
-std::array<std::uint8_t, 0x100> text_buffer_492e30{};
+std::array<std::uint8_t, 0x100> text_buffer{};
 std::uint32_t text_output_mode = 0;
 
 std::uint32_t process_fixed_character(void* object,
@@ -31,7 +31,7 @@ bool signed_positive(std::uint32_t value) noexcept {
 }
 
 struct FormatState {
-  std::uint8_t* output = text_buffer_492e30.data();
+  std::uint8_t* output = text_buffer.data();
   std::uint32_t result = 0;
 
   void emit(std::uint8_t value) noexcept {
@@ -39,7 +39,7 @@ struct FormatState {
       *output++ = value;
       return;
     }
-    result = dependencies.process_character_40edc0(
+    result = dependencies.process_character(
         &fixed_text_layout_cursor(), value);
   }
 };
@@ -91,7 +91,7 @@ void reset_formatted_text_dependencies() noexcept {
 }
 
 std::array<std::uint8_t, 0x100>& formatted_text_buffer() noexcept {
-  return text_buffer_492e30;
+  return text_buffer;
 }
 
 std::uint32_t& formatted_text_output_mode() noexcept {
@@ -189,7 +189,7 @@ std::uint32_t __cdecl format_text_40e56b(
           if (left_aligned) emit_padding(state, width, 0x20U);
           break;
         }
-        width -= string_length_47fc5a(
+        width -= string_length(
             reinterpret_cast<const char*>(temporary));
         emit_conversion(state, temporary, width, precision, precision_set,
                         padding, left_aligned);
@@ -203,17 +203,17 @@ std::uint32_t __cdecl format_text_40e56b(
   }
 }
 
-void __cdecl draw_formatted_text_40faa0(
+void __cdecl draw_formatted_text(
     const void* ignored, const std::uint8_t* format, ...) noexcept {
   (void)ignored;
   auto& helpers = tile_text_helper_dependencies();
-  (void)helpers.begin_41e5db();
+  (void)helpers.begin();
   va_list arguments;
   va_start(arguments, format);
   (void)format_text_40e56b(
       format, reinterpret_cast<std::uint32_t*>(arguments));
   va_end(arguments);
-  (void)helpers.end_41e5f6();
+  (void)helpers.end();
 }
 
 }  // namespace caocao::native

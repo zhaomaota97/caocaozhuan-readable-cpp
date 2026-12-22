@@ -261,7 +261,7 @@ inline std::string run(const detail::Vector& vector) {
       static_cast<std::uintptr_t>(0x004A1B68U +
           vector.target_unit_action_index * 0x48U));
   detail::install_dependencies();
-  const auto result = combat_score_43bc4b(
+  const auto result = combat_score(
       source.data(), nullptr, target.data(),
       static_cast<std::int32_t>(vector.probability_enabled),
       static_cast<std::int32_t>(vector.reduce_score));

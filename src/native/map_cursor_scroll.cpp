@@ -30,7 +30,7 @@ void __cdecl default_start_delay(std::int32_t value) noexcept {
 }
 
 std::uint32_t __cdecl default_interaction_code() noexcept {
-  return cursor_interaction_code_42c56b();
+  return cursor_interaction_code();
 }
 
 std::uint32_t __fastcall default_timing_ready(
@@ -79,28 +79,28 @@ void __fastcall scroll_map_cursor(
     void* object, void* unused_edx) noexcept {
   auto& hooks = map_cursor_scroll_dependencies();
   auto cursor = std::uint8_t{10};
-  hooks.select_cursor_42b81b(cursor);
-  hooks.store_state_453e81(object, nullptr, 1U);
-  hooks.start_delay_42c4cb(4);
+  hooks.select_cursor(cursor);
+  hooks.store_state(object, nullptr, 1U);
+  hooks.start_delay(4);
 
   for (;;) {
     if (hooks.interaction_code_42c56b() != 0U) break;
-    if (hooks.timing_ready_42f7f0(
+    if (hooks.timing_ready(
             reinterpret_cast<const void*>(kScrollDeadline), nullptr) == 0U) {
       continue;
     }
 
     cursor = static_cast<std::uint8_t>(cursor ^ 1U);
-    hooks.select_cursor_42b81b(cursor);
-    hooks.refresh_cursor_453ea8(object, nullptr);
+    hooks.select_cursor(cursor);
+    hooks.refresh_cursor(object, nullptr);
     hooks.increment_record_05(
         reinterpret_cast<std::uint8_t*>(kCursorRecord));
     hooks.refresh_map_453b13(object, unused_edx);
-    hooks.start_delay_42c4cb(4);
+    hooks.start_delay(4);
   }
 
-  hooks.store_state_453e81(object, nullptr, 0U);
-  hooks.select_cursor_42b81b(0);
+  hooks.store_state(object, nullptr, 0U);
+  hooks.select_cursor(0);
 }
 
 }  // namespace caocao::native

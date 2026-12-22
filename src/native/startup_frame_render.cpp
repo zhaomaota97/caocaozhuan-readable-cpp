@@ -86,7 +86,7 @@ std::uint32_t& startup_image_side() noexcept {
 void __cdecl draw_fixed_startup_image(
     std::int32_t x, std::int32_t y, const std::uint8_t* bitmap) noexcept {
   auto& access = startup_frame_render_dependencies();
-  access.select_surface_47cae3(0);
+  access.select_surface(0);
   access.draw_bitmap_47e09b(x, y, 0x40U, 0x50, bitmap);
 }
 
@@ -121,8 +121,8 @@ void __cdecl capture_mode_seven_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, std::uint8_t* bitmap) noexcept {
   auto& access = startup_frame_render_dependencies();
-  access.set_surface_mode_47d1ca(7U);
-  access.capture_bitmap_47e251(x, y, width, height, bitmap);
+  access.set_surface_mode(7U);
+  access.capture_bitmap(x, y, width, height, bitmap);
 }
 
 void __cdecl draw_configured_bitmap(
@@ -130,9 +130,9 @@ void __cdecl draw_configured_bitmap(
     std::int32_t height, std::uint32_t color,
     const std::uint8_t* bitmap) noexcept {
   auto& access = startup_frame_render_dependencies();
-  access.select_surface_47cae3(0);
-  access.set_surface_mode_47d1ca(7U);
-  access.configure_primary_surface_47d1f1(color, 0U, 0U);
+  access.select_surface(0);
+  access.set_surface_mode(7U);
+  access.configure_primary_surface(color, 0U, 0U);
   access.draw_bitmap_47e09b(x, y, width, height, bitmap);
 }
 

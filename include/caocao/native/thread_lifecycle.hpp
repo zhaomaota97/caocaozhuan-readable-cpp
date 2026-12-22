@@ -45,7 +45,7 @@ class ThreadStartDataHost {
 void create_thread_object(ThreadLifecycleHost& host, void* object,
                                  ThreadStartRoutine start,
                                  std::int32_t priority) noexcept;
-void set_thread_priority_47c2ff(ThreadLifecycleHost& host, void* object,
+void set_thread_priority(ThreadLifecycleHost& host, void* object,
                                 std::int32_t priority) noexcept;
 std::uint32_t thread_is_running(ThreadLifecycleHost& host,
                                        const void* object) noexcept;

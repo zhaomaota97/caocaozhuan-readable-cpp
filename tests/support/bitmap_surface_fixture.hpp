@@ -951,7 +951,7 @@ inline std::string run(const Vector& vector) {
         vector.destination_x, vector.destination_y,
         vector.destination_width, vector.destination_height));
   } else if (vector.operation == 0x40a154U) {
-    result = static_cast<std::uint32_t>(render_surface_40a154(
+    result = static_cast<std::uint32_t>(render_surface(
         surface.data(), pointer(vector.input_dc),
         vector.destination_x, vector.destination_y,
         vector.destination_width, vector.destination_height));

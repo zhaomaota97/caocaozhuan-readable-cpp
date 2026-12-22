@@ -44,7 +44,7 @@ std::uint32_t __fastcall default_action_index(
 void __fastcall default_play_sound(
     void* state, void*, std::int32_t sound,
     std::int32_t restart) noexcept {
-  play_sound_reset_47467a(
+  play_sound_reset(
       static_cast<DirectSoundState*>(state), sound, restart);
 }
 
@@ -95,7 +95,7 @@ void __cdecl default_toggle_action(std::uint32_t action_index) noexcept {
 
 void __fastcall default_refresh_action_image(
     void* object, void*, std::uint32_t value) noexcept {
-  refresh_action_image_43fd34(object, nullptr, value);
+  refresh_action_image(object, nullptr, value);
 }
 
 std::uint8_t __fastcall default_unit_class(
@@ -172,15 +172,15 @@ void __fastcall reset_action_state(
     hooks.refresh_map_442ae4(receiver, nullptr);
     hooks.refresh_action_map(receiver, nullptr);
   } else {
-    if (hooks.field_20_472f30(receiver, nullptr) != 0U &&
-        hooks.state_zero_43ff54(receiver, nullptr) != 0U) {
+    if (hooks.field_20(receiver, nullptr) != 0U &&
+        hooks.state_zero(receiver, nullptr) != 0U) {
       hooks.restore_disabled_action(action_index);
     }
 
     if (second == 0U &&
-        hooks.action_index_45f670(receiver, nullptr) != 0U) {
+        hooks.action_index(receiver, nullptr) != 0U) {
       hooks.align_map(map, nullptr, selected_class, 0U);
-      hooks.play_sound_47467a(
+      hooks.play_sound(
           reinterpret_cast<void*>(kSoundState), nullptr, 0x10, 1);
       hooks.set_action_form(receiver, nullptr, 0U);
     } else {
@@ -190,11 +190,11 @@ void __fastcall reset_action_state(
 
     hooks.refresh_map_442ae4(receiver, nullptr);
     hooks.refresh_action_map(receiver, nullptr);
-    if (hooks.action_record_is_clear_41a190(action_index) != 0U) {
+    if (hooks.action_record_is_clear(action_index) != 0U) {
       auto* const action_record = reinterpret_cast<void*>(
           kActionRecords +
           static_cast<std::uintptr_t>(action_index) * kActionRecordStride);
-      const auto current = hooks.record_byte_29_4327c0(
+      const auto current = hooks.record_byte_29(
           action_record, nullptr);
       const auto updated = hooks.saturating_sum_47fab5(
           current, 1U, 0xFFU);
@@ -207,9 +207,9 @@ void __fastcall reset_action_state(
   bytes[0x1EU] = 0U;
   hooks.initialize_map_44a888(
       reinterpret_cast<void*>(kRecordState), nullptr);
-  hooks.toggle_action_479a01(
-      hooks.action_index_45f670(receiver, nullptr));
-  hooks.refresh_action_image_43fd34(receiver, nullptr, 0U);
+  hooks.toggle_action(
+      hooks.action_index(receiver, nullptr));
+  hooks.refresh_action_image(receiver, nullptr, 0U);
 
   for (std::uint8_t index = 0U; index < 0x73U; ++index) {
     auto* const unit = reinterpret_cast<void*>(
@@ -217,13 +217,13 @@ void __fastcall reset_action_state(
         static_cast<std::uint32_t>(index) * kUnitRecordStride);
     if (hooks.unit_class_41c310(unit, nullptr) != selected_class) continue;
 
-    const auto status = hooks.unit_status_425ad0(unit, nullptr);
+    const auto status = hooks.unit_status(unit, nullptr);
     const bool matches = status == 0U ||
-        (hooks.unit_status_425ad0(unit, nullptr) == 4U);
+        (hooks.unit_status(unit, nullptr) == 4U);
     if (!matches) continue;
 
     hooks.store_unit_class(unit, nullptr, 0xFFU);
-    hooks.store_unit_status_442669(unit, nullptr, 1U);
+    hooks.store_unit_status(unit, nullptr, 1U);
   }
 }
 

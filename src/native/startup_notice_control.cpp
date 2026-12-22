@@ -31,13 +31,13 @@ constexpr StartupNoticeControlDependencies kDefaultDependencies = {
     &render_notice_window_text,
     &native_title_dispatch,
     &unavailable_transition_event,
-    &pump_window_message_47eac4,
+    &pump_window_message,
 };
 
 StartupNoticeControlDependencies dependencies = kDefaultDependencies;
 std::array<char, 0x16> action_text{};
 std::array<char, 0x16> notice_text{};
-std::array<std::uint8_t, 0x3D0C> fixed_scene_state{};
+std::array<std::uint8_t, 0x3D0C> fixed_scene_state_storage{};
 
 void* native_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address));
@@ -62,30 +62,30 @@ std::array<char, 0x16>& notice_text_buffer() noexcept {
   return notice_text;
 }
 
-std::array<std::uint8_t, 0x3D0C>& fixed_scene_state_492f90() noexcept {
-  return fixed_scene_state;
+std::array<std::uint8_t, 0x3D0C>& fixed_scene_state() noexcept {
+  return fixed_scene_state_storage;
 }
 
 void __cdecl route_action_text(const char* text) noexcept {
   auto& access = startup_notice_control_dependencies();
   (void)access.copy_47fc7d(action_text.data(), text);
-  access.show_action_text_47650f(action_text.data());
-  (void)access.dispatch_title_action_42f699(2U);
+  access.show_action_text(action_text.data());
+  (void)access.dispatch_title_action(2U);
 }
 
 void __cdecl route_notice_text(const char* text) noexcept {
   auto& access = startup_notice_control_dependencies();
   (void)access.copy_47fc7d(notice_text.data(), text);
-  access.show_notice_text_476612(notice_text.data());
-  (void)access.dispatch_title_action_42f699(2U);
+  access.show_notice_text(notice_text.data());
+  (void)access.dispatch_title_action(2U);
 }
 
 void __cdecl wait_for_startup_transition() noexcept {
   auto& access = startup_notice_control_dependencies();
-  auto& transition = attract_transition_state_4abf9c();
+  auto& transition = attract_transition_state();
   while ((transition & 0x6EU) == 0U) {
     if (transition != 2U) {
-      (void)access.wait_transition_event_4180c1(
+      (void)access.wait_transition_event(
           native_pointer(0x00492F90U), nullptr, 0U);
     }
   }
@@ -96,12 +96,12 @@ void __fastcall poll_fixed_scene_count(
   (void)receiver;
   (void)unused_edx;
   auto& access = startup_notice_control_dependencies();
-  auto& state = fixed_scene_state_492f90();
+  auto& state = fixed_scene_state();
   const auto count = static_cast<std::int32_t>(field_u32_410990(state.data()));
   for (std::int32_t index = 0; index < count; ++index) {
-    (void)access.wait_transition_event_4180c1(
+    (void)access.wait_transition_event(
         native_pointer(0x00492F90U), nullptr, 0U);
-    access.pump_message_47eac4();
+    access.pump_message();
     if (field_u32_44f7b0(state.data()) == 0U) {
       break;
     }

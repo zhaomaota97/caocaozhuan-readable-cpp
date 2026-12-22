@@ -37,13 +37,13 @@ struct ActionDialogSelectionCommitDependencies {
   ActionDialogSelectionCommitValidateEntry validate_407907;
   ActionDialogSelectionCommitFillEntry fill_40d4f3;
   ActionDialogSelectionCommitSoundEntry sound_47467a;
-  ActionDialogSelectionCommitReceiverEntry begin_update_463f36;
+  ActionDialogSelectionCommitReceiverEntry begin_update;
   ActionDialogSelectionCommitSendEntry send_message;
   ActionDialogSelectionCommitCountEntry count_41c3c0;
   ActionDialogSelectionCommitRecordEntry commit_468d7e;
-  ActionDialogSelectionCommitDeleteEntry delete_463dfa;
-  ActionDialogSelectionCommitReceiverEntry end_update_463f67;
-  ActionDialogSelectionCommitReceiverEntry layout_4640cd;
+  ActionDialogSelectionCommitDeleteEntry delete_entry;
+  ActionDialogSelectionCommitReceiverEntry end_update;
+  ActionDialogSelectionCommitReceiverEntry layout;
   ActionDialogSelectionCommitVirtualEntry virtual_10;
   ActionDialogSelectionCommitVirtualArgumentEntry virtual_30;
 };

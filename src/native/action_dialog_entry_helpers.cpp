@@ -67,7 +67,7 @@ std::uint32_t __fastcall action_dialog_modified_entry_available(
   const auto* const selected = static_cast<const std::uint8_t*>(
       hooks.select_463f9c(receiver, unused_edx, index));
   if (index < 0) return 0U;
-  return hooks.condition_40c7a9(fixed_entry(selected), selected[2]) != 0xffffU
+  return hooks.condition(fixed_entry(selected), selected[2]) != 0xffffU
       ? 1U : 0U;
 }
 
@@ -77,7 +77,7 @@ std::uint32_t __fastcall action_dialog_entry_available(
   const auto* const selected = static_cast<const std::uint8_t*>(
       hooks.select_463f9c(receiver, unused_edx, index));
   if (index < 0) return 0U;
-  return hooks.condition_40c7a9(fixed_entry(selected), 0U) != 0xffffU
+  return hooks.condition(fixed_entry(selected), 0U) != 0xffffU
       ? 1U : 0U;
 }
 

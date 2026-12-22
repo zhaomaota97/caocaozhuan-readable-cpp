@@ -35,7 +35,7 @@ void reset_runtime_termination_dependencies() noexcept {
 }
 
 std::uint32_t __cdecl abort_via_482770_48286e() noexcept {
-  return runtime_termination_dependencies().abort_482770();
+  return runtime_termination_dependencies().abort();
 }
 
 std::uint32_t native_strlen(const char* text) noexcept {
@@ -77,7 +77,7 @@ void* native_memset(
   return destination;
 }
 
-void __stdcall raise_cpp_exception_481030(
+void __stdcall raise_cpp_exception(
     std::uint32_t object, std::uint32_t type_info) noexcept {
   ULONG_PTR arguments[3] = {
       0x19930520U, static_cast<ULONG_PTR>(object),

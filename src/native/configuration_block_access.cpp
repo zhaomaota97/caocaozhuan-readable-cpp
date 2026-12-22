@@ -46,7 +46,7 @@ std::uint32_t __fastcall default_open_or_create(
 std::uint32_t __fastcall default_write_at(
     void* holder, void*, std::int32_t offset, void* buffer,
     std::uint32_t bytes) noexcept {
-  return write_file_at_41929a(holder, nullptr, offset, buffer, bytes);
+  return write_file_at(holder, nullptr, offset, buffer, bytes);
 }
 
 std::uint32_t __fastcall default_read_at(

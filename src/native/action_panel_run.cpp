@@ -82,12 +82,12 @@ void __fastcall run_action_panel(
   while (bytes[0x608U] < 2U) {
     hooks.update_405e03(receiver, nullptr);
     hooks.render_405744(receiver, nullptr);
-    hooks.secondary_405889(receiver, nullptr);
-    if (hooks.ready_406181(receiver, nullptr) == 0U) break;
+    hooks.secondary(receiver, nullptr);
+    if (hooks.ready(receiver, nullptr) == 0U) break;
     ++bytes[0x608U];
   }
   hooks.finish_405c6c(receiver, nullptr);
-  hooks.tail_40639a(receiver, nullptr);
+  hooks.tail(receiver, nullptr);
 }
 
 }  // namespace caocao::native

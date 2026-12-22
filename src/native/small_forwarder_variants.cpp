@@ -215,7 +215,7 @@ std::uint32_t __fastcall remove_file(
   return hooks.delete_file(path);
 }
 
-std::uint32_t __fastcall file_size_4193a5(
+std::uint32_t __fastcall file_size(
     void* receiver, void*) noexcept {
   const auto handle = load_u32(receiver);
   if (handle == 0U) return 0U;
@@ -261,7 +261,7 @@ std::uint32_t __fastcall write_file_41923c(
   return bytes_written;
 }
 
-std::uint32_t __fastcall write_file_at_41929a(
+std::uint32_t __fastcall write_file_at(
     void* receiver, void*, std::int32_t distance,
     const void* buffer, std::uint32_t bytes) noexcept {
   seek_file(receiver, nullptr, distance, 0U);
@@ -355,7 +355,7 @@ std::uint32_t __fastcall refresh_startup_state(
   (void)hooks.call_43327a(receiver, nullptr);
   (void)hooks.refresh_40bc37();
   (void)hooks.wait_40bba8();
-  return attract_transition_state_4abf9c();
+  return attract_transition_state();
 }
 
 std::uint32_t __cdecl load_fixed_text_pairs() noexcept {

@@ -15,7 +15,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kTextureContainer_4aeb50 = 0x004AEB50U;
+constexpr std::uint32_t kTextureContainer = 0x004AEB50U;
 constexpr std::uint32_t kTextLayout = 0x00492F38U;
 
 template <typename T>
@@ -33,7 +33,7 @@ std::uint32_t __cdecl default_read_height() noexcept {
 
 void __fastcall default_set_state(
     void* text_layout, void*, std::uint32_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       static_cast<TextLayoutCursor*>(text_layout)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -60,7 +60,7 @@ void __fastcall default_set_tail_color(
 
 void __cdecl default_draw_text(
     const void* text_layout, const std::uint8_t* text) noexcept {
-  draw_formatted_text_40faa0(text_layout, text);
+  draw_formatted_text(text_layout, text);
 }
 
 const CenteredFullscreenTextDependencies kDefaultDependencies = {
@@ -73,7 +73,7 @@ const CenteredFullscreenTextDependencies kDefaultDependencies = {
     &expand_draw_palette,
     &draw_surface_rectangle,
     &configure_selected_primary_surface,
-    &string_length_47fc5a,
+    &string_length,
     &default_set_state,
     &default_move_text,
     &default_set_color,
@@ -108,32 +108,32 @@ void __cdecl render_centered_fullscreen_text(char* text) noexcept {
   const auto width = hooks.read_width();
   auto centered_x = native_divide_by_eight(native_halve_signed(width));
 
-  hooks.select_surface_47cae3(0x12);
-  hooks.retain_frame_41e5db();
-  hooks.set_surface_mode_47d1ca(7U);
-  const auto palette = hooks.lookup_palette_47fa40(
-      native_pointer<void>(kTextureContainer_4aeb50), 0x1B4C0U, 0U, 4U);
-  hooks.expand_palette_47d38d(
+  hooks.select_surface(0x12);
+  hooks.retain_frame();
+  hooks.set_surface_mode(7U);
+  const auto palette = hooks.lookup_palette(
+      native_pointer<void>(kTextureContainer), 0x1B4C0U, 0U, 4U);
+  hooks.expand_palette(
       8U, 0x12, native_pointer<const std::uint8_t>(palette));
 
   const auto height = hooks.read_height();
-  hooks.draw_rectangle_47dbc3(
+  hooks.draw_rectangle(
       0, 0, static_cast<std::int32_t>(width - 1U),
       static_cast<std::int32_t>(height - 1U), 2);
   hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
 
-  const auto half_length = hooks.string_length_47fc5a(text) >> 1U;
+  const auto half_length = hooks.string_length(text) >> 1U;
   const auto text_x = static_cast<std::uint32_t>(centered_x) - half_length;
   auto* const layout = native_pointer<void>(kTextLayout);
-  hooks.set_surface_state_40ed36(layout, nullptr, 4U);
-  hooks.move_text_40ebd7(layout, nullptr, text_x, 1U);
-  hooks.set_color_40ec84(layout, nullptr, 0x12U);
-  hooks.set_tail_color_40ecbc(layout, nullptr, 0U);
+  hooks.set_surface_state(layout, nullptr, 4U);
+  hooks.move_text(layout, nullptr, text_x, 1U);
+  hooks.set_color(layout, nullptr, 0x12U);
+  hooks.set_tail_color(layout, nullptr, 0U);
   hooks.draw_text_40faa0(
       layout, reinterpret_cast<const std::uint8_t*>(text));
 
-  hooks.release_frame_41e5f6();
-  hooks.select_surface_47cae3(0);
+  hooks.release_frame();
+  hooks.select_surface(0);
 }
 
 void __fastcall render_fixed_centered_fullscreen_text(
@@ -141,10 +141,10 @@ void __fastcall render_fixed_centered_fullscreen_text(
   (void)receiver;
   (void)unused_edx;
   auto& hooks = centered_fullscreen_text_dependencies();
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   render_centered_fullscreen_text(
       notice_text_buffer().data());
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 }  // namespace caocao::native

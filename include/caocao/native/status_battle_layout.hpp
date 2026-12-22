@@ -28,13 +28,13 @@ using StatusBattleReadWordEntry = std::uint16_t(__fastcall*)(
 
 struct StatusBattleLayoutDependencies {
   StatusBattleFillEntry fill_bytes_426a3c;
-  StatusBattleRandomReadEntry read_map_word_426bb6;
-  StatusBattleMapValueEntry map_tile_value_4270d3;
-  StatusBattleCreateRecordEntry create_record_426db2;
-  StatusBattleRecordAtEntry record_at_426aa8;
-  StatusBattleInitializeRecordEntry initialize_record_428c1e;
-  StatusBattleTransformEntry transform_coordinates_4272c5;
-  StatusBattleSetBitsEntry set_word_bits_42a9b0;
+  StatusBattleRandomReadEntry read_map_word;
+  StatusBattleMapValueEntry map_tile_value;
+  StatusBattleCreateRecordEntry create_record;
+  StatusBattleRecordAtEntry record_at;
+  StatusBattleInitializeRecordEntry initialize_record;
+  StatusBattleTransformEntry transform_coordinates;
+  StatusBattleSetBitsEntry set_word_bits;
   StatusBattleStoreWordEntry store_42ac50;
   StatusBattleStoreWordEntry store_42ad90;
   StatusBattleStoreWordEntry store_42adb0;

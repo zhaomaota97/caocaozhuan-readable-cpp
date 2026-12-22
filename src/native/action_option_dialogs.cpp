@@ -67,7 +67,7 @@ const ActionOptionTextDialogDependencies kDefaultTextDialogDependencies = {
 std::uint32_t __fastcall default_test_mask(
     void* object, void* edx, std::uint32_t mask) noexcept {
   (void)edx;
-  return byte_mask_is_set_425af0(object, mask);
+  return byte_mask_is_set(object, mask);
 }
 
 std::int32_t __cdecl default_prompt(const void* text) noexcept {

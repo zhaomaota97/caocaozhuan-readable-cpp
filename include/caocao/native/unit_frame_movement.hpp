@@ -33,11 +33,11 @@ struct UnitFrameAnimationDependencies {
   UnitFrameAnimationTableEntry table_930;
   UnitFrameAnimationTableEntry table_950;
   UnitFrameAnimationCaptureEntry capture_432e7d;
-  UnitFrameAnimationContainerEntry container_47fa40;
-  UnitFrameAnimationRecordWidthEntry record_width_4075a7;
-  UnitFrameAnimationDecodeEntry decode_41fc89;
-  UnitFrameAnimationFrameEntry retain_41e5db;
-  UnitFrameAnimationBlendEntry blend_42fd5a;
+  UnitFrameAnimationContainerEntry container;
+  UnitFrameAnimationRecordWidthEntry record_width;
+  UnitFrameAnimationDecodeEntry decode;
+  UnitFrameAnimationFrameEntry retain;
+  UnitFrameAnimationBlendEntry blend;
   UnitFrameAnimationDrawEntry draw_47e09b;
   UnitFrameAnimationFrameEntry release_41e5f6;
   UnitFrameAnimationDeadlineEntry deadline_403340;
@@ -54,7 +54,7 @@ struct UnitFrameMovementDependencies {
   UnitFrameMoveDrawEntry draw_432e21;
   UnitFrameMoveDrawEntry capture_432e7d;
   UnitFrameMoveAnimateEntry animate_432ed9;
-  UnitFrameAnimationFrameEntry retain_41e5db;
+  UnitFrameAnimationFrameEntry retain;
   UnitFrameAnimationFrameEntry release_41e5f6;
   UnitFrameAnimationDeadlineEntry deadline_403340;
   UnitFrameAnimationWaitEntry wait_42c4e0;
@@ -67,12 +67,12 @@ using UnitFramePresencePaletteEntry = void (__cdecl*)(
 struct UnitFramePresenceDependencies {
   UnitFrameAnimationTableEntry table_930;
   UnitFrameAnimationTableEntry table_950;
-  UnitFrameAnimationContainerEntry container_47fa40;
-  UnitFrameAnimationBlendEntry blend_42fd5a;
+  UnitFrameAnimationContainerEntry container;
+  UnitFrameAnimationBlendEntry blend;
   UnitFrameAnimationDrawEntry draw_47e09b;
   UnitFrameMoveDrawEntry draw_432e21;
   UnitFrameMoveAnimateEntry animate_432ed9;
-  UnitFrameAnimationFrameEntry retain_41e5db;
+  UnitFrameAnimationFrameEntry retain;
   UnitFrameAnimationFrameEntry release_41e5f6;
   UnitFrameAnimationDeadlineEntry deadline_403340;
   UnitFrameAnimationWaitEntry wait_42c4e0;

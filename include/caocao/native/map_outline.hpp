@@ -23,7 +23,7 @@ using MapOutlineApplyEntry = void(__fastcall*)(
 
 struct MapMarkerEntryDependencies {
   MapMarkerClearEntry clear_marker_buffer;
-  MapOutlineApplyEntry apply_outline_452898;
+  MapOutlineApplyEntry apply_outline;
 };
 
 MapMarkerEntryDependencies& map_marker_entry_dependencies() noexcept;

@@ -20,7 +20,7 @@ struct ActionDialogResetDependencies {
   ActionDialogResetGlobalEntry load_overlay_window;
   ActionDialogResetGlobalEntry load_game_window;
   ActionDialogResetShowEntry show_window;
-  ActionDialogResetSurfaceEntry select_surface_47cae3;
+  ActionDialogResetSurfaceEntry select_surface;
   ActionDialogResetRefreshEntry refresh_surface_47d340;
   ActionDialogResetConfigureEntry configure_surface_47d1f1;
   ActionDialogResetParentEntry set_parent;

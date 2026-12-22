@@ -136,7 +136,7 @@ std::string run(const Vector& vector) {
   void* parameters = vector.has_parameters
       ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x55667788U))
       : nullptr;
-  caocao::native::draw_native_text_47130c(
+  caocao::native::draw_native_text(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x12345678U)),
       vector.text.data(), vector.count, &rectangle, vector.flags,
       vector.text_color, vector.shadow_color, parameters);

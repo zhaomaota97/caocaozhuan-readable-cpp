@@ -24,9 +24,9 @@ using QuantityDialogDestroyEntry = void(__fastcall*)(void* object) noexcept;
 
 struct QuantityDialogInitializationDependencies {
   QuantityDialogInitializeEntry initialize_46dc1c;
-  QuantityDialogClassHalfEntry class_half_40d28f;
+  QuantityDialogClassHalfEntry class_half;
   QuantityDialogFieldEntry field_41a170;
-  QuantityDialogCreateEntry create_46d3d2;
+  QuantityDialogCreateEntry create;
   QuantityDialogRenderTextEntry render_text_46d43a;
   QuantityDialogOpenEntry open_46d098;
   QuantityDialogPumpEntry pump_46d4d7;

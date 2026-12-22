@@ -23,16 +23,16 @@ using MapCursorPositionResolveEntry = void(__fastcall*)(
     void* object, void* unused_edx, const std::uint8_t* position) noexcept;
 
 struct MapCursorPositionDependencies {
-  MapCursorPositionInitializeEntry initialize_pair_45f710;
+  MapCursorPositionInitializeEntry initialize_pair;
   MapCursorPositionExitEntry register_exit_481100;
   MapCursorPositionClientRectangleEntry get_client_rectangle;
   MapCursorPositionActiveWindowEntry get_active_window;
   MapCursorPositionEqualEntry equal_coordinates;
   MapCursorPositionPrepareEntry prepare_origin;
-  MapCursorPositionCopyEntry copy_coordinates_4065a0;
-  MapCursorPositionFrameEntry retain_frame_41e5db;
+  MapCursorPositionCopyEntry copy_coordinates;
+  MapCursorPositionFrameEntry retain_frame;
   MapCursorPositionResolveEntry resolve_cursor;
-  MapCursorPositionFrameEntry release_frame_41e5f6;
+  MapCursorPositionFrameEntry release_frame;
 };
 
 MapCursorPositionDependencies& map_cursor_position_dependencies() noexcept;
@@ -47,7 +47,7 @@ const std::uint8_t* __fastcall update_map_cursor_position(
     void* object) noexcept;
 
 // Native static state shared by every call to 0x00454003.
-const std::uint8_t* map_cursor_position_454003() noexcept;
+const std::uint8_t* map_cursor_position() noexcept;
 void reset_map_cursor_position_state(
     std::uint8_t initialization_flags, std::uint8_t x,
     std::uint8_t y) noexcept;

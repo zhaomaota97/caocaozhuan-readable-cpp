@@ -44,7 +44,7 @@ std::uint16_t find_dword_table_index(std::uint32_t value) noexcept;
 // (the native memset receives 0xFFFF but consumes only the low byte) and
 // collect the ascending indices of the 0xAE action records whose byte 0x2A is
 // clear. Return the number of collected records.
-std::uint32_t rebuild_action_table_4768c0() noexcept;
+std::uint32_t rebuild_action_table() noexcept;
 
 // Native function 0x004796DC. Scan exactly 0x73 unit records at 0x004B2C50
 // and return the first index whose dword at offset zero through 0x0045F670

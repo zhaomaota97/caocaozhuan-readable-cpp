@@ -81,14 +81,14 @@ std::uint32_t __fastcall draw_state_71981_40e370(
 
 std::uint32_t __fastcall insert_triplet(
     void* receiver, void*, std::uint32_t packed) noexcept {
-  return draw_state_wrapper_dependencies().insert_40d79c(
+  return draw_state_wrapper_dependencies().insert(
       receiver, nullptr, packed & 0xFFU,
       (packed >> 8U) & 0xFFU, (packed >> 16U) & 0xFFU);
 }
 
 std::uint32_t __fastcall cleanup_subobject(
     void* receiver, void*) noexcept {
-  return draw_state_wrapper_dependencies().cleanup_46e377(
+  return draw_state_wrapper_dependencies().cleanup(
       offset_pointer(receiver, 0x0CU), nullptr);
 }
 

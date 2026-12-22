@@ -111,10 +111,10 @@ std::uint32_t __cdecl dispatch_text_dialog(
   std::uint32_t result = 0;
   auto& hooks = dependencies;
 
-  bool quantity_path = hooks.editor_mode_40b922() == 0U;
+  bool quantity_path = hooks.editor_mode() == 0U;
   if (quantity_path) {
     quantity_path =
-        hooks.fixed_state_is_zero_41a0a4(
+        hooks.fixed_state_is_zero(
             fixed_pointer(kFixedState496f38), nullptr) == 0U;
   }
 
@@ -122,7 +122,7 @@ std::uint32_t __cdecl dispatch_text_dialog(
     const auto text_value = static_cast<std::uint32_t>(
         reinterpret_cast<std::uintptr_t>(text));
     if (mode == 0) {
-      hooks.show_fixed_474b78(window, text_value, 0U, 1U);
+      hooks.show_fixed(window, text_value, 0U, 1U);
       return result;
     }
 
@@ -132,19 +132,19 @@ std::uint32_t __cdecl dispatch_text_dialog(
     } else if (mode == 2) {
       alternate_text = kAlternateTextMode2;
     }
-    return hooks.confirm_fixed_474b0f(
+    return hooks.confirm_fixed(
         window, text_value, alternate_text, 1U);
   }
 
   if (mode == 0) {
     alignas(8) std::array<std::uint8_t, 0x50> text_object{};
-    (void)hooks.construct_text_472ed0(text_object.data(), nullptr);
+    (void)hooks.construct_text(text_object.data(), nullptr);
     NativeWindowRectangle rectangle{};
     (void)hooks.get_window_rect(window, &rectangle);
-    (void)hooks.create_child_46d3d2(
+    (void)hooks.create_child(
         text_object.data(), nullptr, window,
         fixed_pointer(static_cast<std::uintptr_t>(field_2)));
-    hooks.render_fragment_46d43a(
+    hooks.render_fragment(
         text_object.data(), nullptr,
         reinterpret_cast<const std::uint8_t*>(text));
     (void)hooks.pump_46d4d7(text_object.data());
@@ -154,13 +154,13 @@ std::uint32_t __cdecl dispatch_text_dialog(
   }
 
   alignas(8) std::array<std::uint8_t, 0x60> composite{};
-  (void)hooks.construct_composite_472e90(composite.data(), nullptr);
+  (void)hooks.construct_composite(composite.data(), nullptr);
   if (mode == 1 || mode == 2) {
-    result = static_cast<std::uint32_t>(hooks.initialize_quantity_46dc1c(
+    result = static_cast<std::uint32_t>(hooks.initialize_quantity(
         composite.data(), nullptr, kQuantityDialogResource, window,
         reinterpret_cast<const std::uint8_t*>(text), mode == 1 ? 1U : 0U));
   }
-  hooks.destroy_members_472f10(composite.data(), nullptr);
+  hooks.destroy_members(composite.data(), nullptr);
   return result;
 }
 

@@ -15,7 +15,7 @@ int main() {
           nullptr ||
       caocao::native::unit_selection_dependencies().relative_direction ==
           nullptr ||
-      caocao::native::unit_selection_dependencies().refresh_image_43fd34 ==
+      caocao::native::unit_selection_dependencies().refresh_image ==
           nullptr) {
     return 1;
   }

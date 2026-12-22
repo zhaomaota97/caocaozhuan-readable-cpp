@@ -45,28 +45,28 @@ using MapSelectionIdentityEntry = std::uint32_t(__fastcall*)(
 using MapSelectionSelectEntry = void(__cdecl*)(std::uint32_t identity) noexcept;
 
 struct MapSelectionInteractionDependencies {
-  MapSelectionInitializeEntry initialize_pair_45f710;
+  MapSelectionInitializeEntry initialize_pair;
   MapSelectionExitEntry register_exit_481100;
   MapSelectionSendMessageEntry send_message;
   MapSelectionReceiverEntry refresh_map_state;
-  MapSelectionReceiverEntry refresh_cursor_453ea8;
+  MapSelectionReceiverEntry refresh_cursor;
   MapSelectionCursorUpdateEntry update_cursor_454003;
-  MapSelectionCopyEntry copy_coordinates_4065a0;
-  MapSelectionOccupantEntry occupant_435884;
+  MapSelectionCopyEntry copy_coordinates;
+  MapSelectionOccupantEntry occupant;
   MapSelectionQueryEntry interaction_code_42c56b;
-  MapSelectionNoArgEntry pump_message_47eac4;
-  MapSelectionMapStateEntry map_interaction_state_454709;
-  MapSelectionTimingEntry timing_ready_42f7f0;
+  MapSelectionNoArgEntry pump_message;
+  MapSelectionMapStateEntry map_interaction_state;
+  MapSelectionTimingEntry timing_ready;
   MapSelectionIncrementEntry increment_record_05;
   MapSelectionReceiverEntry refresh_map_region_453b13;
-  MapSelectionDelayEntry start_delay_42c4cb;
-  MapSelectionUnitByteEntry unit_configuration_418c90;
+  MapSelectionDelayEntry start_delay;
+  MapSelectionUnitByteEntry unit_configuration;
   MapSelectionContainerEntry lookup_container_47fa40;
-  MapSelectionReceiverEntry reset_panel_44049e;
-  MapSelectionPanelEntry render_panel_4404bd;
-  MapSelectionPredicateEntry unit_flag_406710;
+  MapSelectionReceiverEntry reset_panel;
+  MapSelectionPanelEntry render_panel;
+  MapSelectionPredicateEntry unit_flag;
   MapSelectionVisibleEntry is_window_visible;
-  MapSelectionIdentityEntry action_identity_45f670;
+  MapSelectionIdentityEntry action_identity;
   MapSelectionSelectEntry select_action_identity;
 };
 

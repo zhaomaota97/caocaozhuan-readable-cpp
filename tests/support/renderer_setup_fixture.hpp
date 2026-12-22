@@ -277,15 +277,15 @@ inline std::string run(const Vector& vector) {
   const auto state = renderer_setup_snapshot();
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << hex8(result)
-         << " selected=" << hex8(state.selected_index_4bd044)
-         << " count=" << hex8(state.surface_count_4bc028)
-         << " draw=" << hex8(state.draw_base_4ba21c)
-         << " main_dc=" << hex8(state.main_device_context_4b78e0)
-         << " map=" << hex8(state.main_map_mode_4ba3bc)
-         << " sel0=" << hex8(state.main_selected_0_4ba218)
-         << " sel1=" << hex8(state.main_selected_1_4b7a88)
-         << " obj0=" << hex8(state.main_object_0_4b9e00)
-         << " obj1=" << hex8(state.main_object_1_4b9e04)
+         << " selected=" << hex8(state.selected_index)
+         << " count=" << hex8(state.surface_count)
+         << " draw=" << hex8(state.draw_base)
+         << " main_dc=" << hex8(state.main_device_context)
+         << " map=" << hex8(state.main_map_mode)
+         << " sel0=" << hex8(state.main_selected_0)
+         << " sel1=" << hex8(state.main_selected_1)
+         << " obj0=" << hex8(state.main_object_0)
+         << " obj1=" << hex8(state.main_object_1)
          << " palette=" << hex8(state.palette_4b8bdc)
          << " legacy=" << hex8(state.legacy_palette_mode);
   output << " objects=";
@@ -294,19 +294,19 @@ inline std::string run(const Vector& vector) {
     output << hex8(state.objects_4b7750[index]);
   }
   output << " retained=";
-  for (std::size_t index = 0; index < state.retained_4b78f8.size(); ++index) {
+  for (std::size_t index = 0; index < state.retained.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(state.retained_4b78f8[index]);
+    output << hex8(state.retained[index]);
   }
   output << " surfaces=";
-  for (std::size_t index = 0; index < state.surfaces_4b9948.size(); ++index) {
+  for (std::size_t index = 0; index < state.surfaces.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(state.surfaces_4b9948[index]);
+    output << hex8(state.surfaces[index]);
   }
-  output << " pre=" << hex_bytes(state.pre_renderer_state_4b7580.data(),
-                                 state.pre_renderer_state_4b7580.size())
-         << " metrics=" << hex_bytes(state.text_metrics_4bd0e0.data(),
-                                     state.text_metrics_4bd0e0.size())
+  output << " pre=" << hex_bytes(state.pre_renderer_state.data(),
+                                 state.pre_renderer_state.size())
+         << " metrics=" << hex_bytes(state.text_metrics.data(),
+                                     state.text_metrics.size())
          << " events=" << detail::events;
   return output.str();
 }

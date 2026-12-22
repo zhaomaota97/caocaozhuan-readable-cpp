@@ -119,25 +119,25 @@ void __cdecl present_startup_logo() noexcept {
   access.renderer_reset();
   access.close_fixed_menu(
       native_pointer(0x004B69B8U), nullptr);
-  access.pump_mouse_42c600();
+  access.pump_mouse();
   access.construct_context(&context, nullptr);
   access.configure_sequence(1U, 2U);
   access.load_logo(
       &context, nullptr, native_text(0x0048BAF0U));
 
-  auto holder = access.query_holder_47fa40(
+  auto holder = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.bind_context(&context, nullptr, 6U, holder);
   access.finalize_context(&context, nullptr);
   access.present_frame();
-  access.select_surface_47cae3(0U);
+  access.select_surface(0U);
   access.finish_frame();
 
-  holder = access.query_holder_47fa40(
+  holder = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.draw_bitmap_47e09b(0U, 0x28U, 0x280U, 400U, holder);
   while (access.read_logo_loop() > 0U) {
-    access.wait_tick_41e5f6();
+    access.wait_tick();
   }
   access.flush_input();
   access.queue_scene(3U);
@@ -155,18 +155,18 @@ void __cdecl present_scene_logo() noexcept {
   access.load_logo(
       &context, nullptr, native_text(0x0048BAF0U));
 
-  const auto holder = access.query_holder_47fa40(
+  const auto holder = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.bind_context(&context, nullptr, 0x0CU, holder);
   access.finalize_context(&context, nullptr);
-  access.select_surface_47cae3(0U);
+  access.select_surface(0U);
   access.size_surface(4U, 0x1FU, 0U);
   access.present_frame();
 
-  const auto draw_data = access.query_holder_47fa40(
+  const auto draw_data = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.draw_bitmap_47e09b(0U, 0U, 0x280U, 0x1E0U, draw_data);
-  access.wait_tick_41e5f6();
+  access.wait_tick();
   access.flush_input();
   access.queue_scene(1U);
   access.prepare_scene();
@@ -185,33 +185,33 @@ void __cdecl present_startup_title() noexcept {
   access.load_logo(
       &context, nullptr, native_text(0x0048BAF0U));
 
-  auto holder = access.query_holder_47fa40(
+  auto holder = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.bind_context(&context, nullptr, 0U, holder);
   for (std::uint32_t index = 0; index < 3U; ++index) {
-    holder = access.query_holder_47fa40(
+    holder = access.query_holder(
         native_pointer(0x004AE4C8U), nullptr, index << 12U, 0U, 4U);
     access.bind_context(
         &context, nullptr, index + 1U, holder);
   }
 
   access.finalize_context(&context, nullptr);
-  access.select_surface_47cae3(0U);
+  access.select_surface(0U);
   access.size_surface(4U, 0x1FU, 0U);
   access.present_frame();
 
-  holder = access.query_holder_47fa40(
+  holder = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.draw_bitmap_47e09b(0U, 0x28U, 0x280U, 400U, holder);
   for (std::uint32_t index = 0; index < 3U; ++index) {
     if (access.query_icon(index) == 0U) continue;
-    holder = access.query_holder_47fa40(
+    holder = access.query_holder(
         native_pointer(0x004AE4C8U), nullptr, index << 12U, 0U, 4U);
     access.draw_bitmap_47e09b(
         0xBCU + index * 100U, 0x154U, 0x40U, 0x40U, holder);
   }
 
-  access.wait_tick_41e5f6();
+  access.wait_tick();
   access.flush_input();
   access.destruct_context(&context, nullptr);
 }
@@ -235,7 +235,7 @@ std::uint32_t __cdecl initialize_startup_scene_42b95e() noexcept {
   access.reset_message_state(
       native_pointer(0x00497FB0U), nullptr);
   access.set_scene_mode(1U);
-  access.initialize_menu_42b81b(0U);
+  access.initialize_menu(0U);
   access.bind_resources();
   access.prepare_render(0U);
   access.start_audio();

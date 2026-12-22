@@ -19,7 +19,7 @@ constexpr std::uint32_t kDwordSentinel = 0x80000000U;
 std::uint32_t __fastcall default_select_value(
     void* command_stream, void* unused_edx,
     std::uint32_t selector) noexcept {
-  return select_packed_value_4183f7(
+  return select_packed_value(
       command_stream, unused_edx, selector);
 }
 
@@ -89,7 +89,7 @@ std::uint32_t __cdecl show_selected_startup_action_text(
   const auto configured = hooks.subtract_byte(
       static_cast<std::uint8_t>(selector), 1U);
   hooks.store_configuration_byte(
-      global_state_4b0770(), nullptr, configured);
+      global_state(), nullptr, configured);
   hooks.show_splash(
       static_cast<std::uint8_t>(selector),
       reinterpret_cast<const char*>(storage.data()));

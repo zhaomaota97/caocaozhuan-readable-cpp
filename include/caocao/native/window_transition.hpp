@@ -150,25 +150,25 @@ struct WindowTransitionDependencies {
   WindowTransitionUpdateWindowEntry update_window;
   WindowTransitionMethodEntry begin_visible;
   WindowTransitionMethodEntry end_visible;
-  WindowTransitionSurfaceInitializeEntry initialize_surface_409b08;
+  WindowTransitionSurfaceInitializeEntry initialize_surface;
   WindowTransitionSurfaceRefreshEntry refresh_surface_40a51c;
   WindowTransitionGetClientRectEntry get_client_rect;
   WindowTransitionSendMessageEntry send_message;
   WindowTransitionShowWindowEntry show_window;
   WindowTransitionSetWindowPosEntry set_window_pos;
-  WindowTransitionSwapHeapRetryEntry swap_heap_retry_480ff0;
+  WindowTransitionSwapHeapRetryEntry swap_heap_retry;
   WindowTransitionAllocateEntry allocate_heap_block_480fe0;
   WindowTransitionFreeEntry free_heap_block_481020;
-  WindowTransitionSelectSurfaceEntry select_surface_47cae3;
+  WindowTransitionSelectSurfaceEntry select_surface;
   WindowTransitionCaptureSurfaceEntry capture_surface_47e251;
   WindowTransitionInitializeSurfacePayloadEntry initialize_surface_payload;
-  WindowTransitionResizeSurfaceEntry resize_surface_40995f;
+  WindowTransitionResizeSurfaceEntry resize_surface;
   WindowTransitionSurfaceU32Entry surface_height_409c11;
   WindowTransitionSurfaceU32Entry surface_width_409bf2;
   WindowTransitionSurfaceDestroyEntry destroy_surface_409caa;
-  WindowTransitionImageListMeasureEntry image_list_height_40b7bc;
-  WindowTransitionImageListMeasureEntry image_list_width_40b78d;
-  WindowTransitionImageListRenderEntry render_image_list_40a1c2;
+  WindowTransitionImageListMeasureEntry image_list_height;
+  WindowTransitionImageListMeasureEntry image_list_width;
+  WindowTransitionImageListRenderEntry render_image_list;
   WindowTransitionCreateCompatibleDcEntry create_compatible_dc;
   WindowTransitionObjectFieldEntry object_field;
   WindowTransitionSelectObjectEntry select_object;
@@ -247,7 +247,7 @@ void set_window_image(
 
 // Native function 0x0046341D. Apply the image-list/window geometry selector and
 // then the image selector in the native call order.
-void move_window_image_46341d(
+void move_window_image(
     void* object, void*, std::uint32_t image_list,
     std::uint32_t image) noexcept;
 
@@ -255,7 +255,7 @@ void move_window_image_46341d(
 // IsWindow succeeds. Otherwise pass all thirteen arguments to CreateToolbarEx,
 // attach a successfully created toolbar, and initialize the three toolbar
 // fields even when creation fails.
-void* create_toolbar_46359e(
+void* create_toolbar(
     void* object, void*, void* parent, std::uint32_t style,
     std::uint32_t id, std::int32_t bitmap_count, void* bitmap_instance,
     std::uint32_t bitmap_id, void* buttons, std::int32_t button_count,

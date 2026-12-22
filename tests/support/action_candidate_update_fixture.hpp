@@ -97,7 +97,7 @@ inline std::uint8_t* resolve_record(
 
 inline std::uint32_t __cdecl kind_flag(std::uint8_t kind) noexcept {
   context().trace += "kind=" + hex32(kind) + ';';
-  return caocao::native::kind_flag_449b27(kind);
+  return caocao::native::kind_flag(kind);
 }
 
 inline std::uint32_t load_u32(const std::uint8_t* bytes) {
@@ -112,7 +112,7 @@ inline std::string run(const Vector& vector) {
   std::array<std::uint8_t, 8> stream{};
   context().stream = stream.data();
 
-  auto& state = caocao::native::fixed_scene_state_492f90();
+  auto& state = caocao::native::fixed_scene_state();
   state.fill(0x5AU);
   auto* const record = state.data() + 0x2044U + vector.index * 0x40U;
   std::memcpy(record, &vector.identity, sizeof(vector.identity));

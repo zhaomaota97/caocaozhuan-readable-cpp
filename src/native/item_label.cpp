@@ -127,7 +127,7 @@ std::uint32_t __fastcall system_band_below_two(
 
 std::uint8_t __fastcall system_scaled_count(
     void* record, void*, std::uint32_t state) noexcept {
-  return scaled_state_value_40c674(record, nullptr, state);
+  return scaled_state_value(record, nullptr, state);
 }
 
 std::int32_t __cdecl system_format_prefixed_count(
@@ -147,7 +147,7 @@ const ItemDetailLabelDependencies kDefaultDetailDependencies{
     &system_band_below_two,
     &system_scaled_count,
     &format_item_quantity,
-    &format_item_label_461ef3,
+    &format_item_label,
     &system_format_quantity_number,
     &system_format_prefixed_count,
     &system_format_empty,
@@ -185,7 +185,7 @@ void reset_item_detail_label_dependencies() noexcept {
   detail_dependencies = kDefaultDetailDependencies;
 }
 
-void __cdecl format_item_label_461ef3(
+void __cdecl format_item_label(
     char* output, std::int32_t item_index) noexcept {
   if (item_index == 0xff) {
     (void)dependencies.copy_text(

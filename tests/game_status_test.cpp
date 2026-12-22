@@ -54,9 +54,9 @@ int main() {
   seed_differential_game_status_state(0x00426c32U, 0U);
   reset_game_status();
   state = game_status_snapshot();
-  for (const auto value : state.state_bytes_49efb0) check(value, 0xffU);
+  for (const auto value : state.state_bytes) check(value, 0xffU);
   for (const auto value : state.age_bytes) check(value, 0U);
-  check(state.selected_word_49cee4, 0xffffU);
+  check(state.selected_word, 0xffffU);
 
   seed_differential_game_status_state(0x00427040U, 0U);
   check(select_highest_status_slot(), 14U);

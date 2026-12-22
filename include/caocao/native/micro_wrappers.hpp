@@ -26,7 +26,7 @@ struct MicroWrapperDependencies {
   MicroMethod2Entry call_40ff90;
   MicroMethod1Entry call_45badb;
   MicroEndDialogEntry end_dialog;
-  MicroRegisterEntry register_4814e0;
+  MicroRegisterEntry register_entry;
   MicroMethod2Entry call_4745b1;
   MicroUnwindEntry local_unwind_480f32;
   MicroMethod1Entry call_45bab4;
@@ -77,7 +77,7 @@ std::uint32_t __fastcall forward_45bcea(
 
 // Native function 0x0047443F. Run 0x004744D4 with the receiver, terminate CD
 // audio and preserve the final callee result.
-std::uint32_t __fastcall terminate_cd_audio_47443f(
+std::uint32_t __fastcall terminate_cd_audio(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

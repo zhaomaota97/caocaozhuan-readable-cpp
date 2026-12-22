@@ -276,7 +276,7 @@ inline std::string run(
   std::copy(vector.candidates.begin(), vector.candidates.end(),
             candidates.begin());
   detail::install_dependencies();
-  const auto result = action_candidate_bonus_438d96(
+  const auto result = action_candidate_bonus(
       candidates.data(), vector.base_score, vector.mode,
       vector.source_index, vector.action);
   std::ostringstream output;

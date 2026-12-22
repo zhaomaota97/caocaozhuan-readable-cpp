@@ -112,7 +112,7 @@ void refresh_session_units(void* object) noexcept;
 void draw_session_unit(void* object, std::uint32_t index) noexcept;
 void draw_session_unit_with_overlay(
     void* object, std::uint32_t index) noexcept;
-void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept;
+void render_session_item(void* object, std::uint32_t item) noexcept;
 void render_shaded_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* mask,

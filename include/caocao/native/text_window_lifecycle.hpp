@@ -8,9 +8,9 @@ using TextWindowLifecycleEntry = std::uint32_t(__fastcall*)(
     void* receiver, void*) noexcept;
 
 struct TextWindowLifecycleDependencies {
-  TextWindowLifecycleEntry construct_base_40df70;
-  TextWindowLifecycleEntry construct_member_463322;
-  TextWindowLifecycleEntry destroy_member_40e1f0;
+  TextWindowLifecycleEntry construct_base;
+  TextWindowLifecycleEntry construct_member;
+  TextWindowLifecycleEntry destroy_member;
   TextWindowLifecycleEntry destroy_base_40df90;
 };
 
@@ -25,7 +25,7 @@ void* __fastcall construct_text_window_40dec0(
 
 // Native function 0x0040DF20. Destroy receiver +0x2C and then the text-window
 // base, preserving the final base-destructor result.
-std::uint32_t __fastcall destroy_text_window_40df20(
+std::uint32_t __fastcall destroy_text_window(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

@@ -15,7 +15,7 @@ constexpr std::uintptr_t kMapWidth = 0x004B422CU;
 constexpr std::uintptr_t kMapHeight = 0x004B422DU;
 
 std::uint8_t neighbor_init = 0;
-std::uint8_t neighbor_scratch_4b2c3c[2] = {};
+std::uint8_t neighbor_scratch[2] = {};
 
 constexpr std::uint8_t kDirectionOffsetBytes[256][2] = {
     0x00, 0xFF,
@@ -369,33 +369,33 @@ void reset_action_candidate_dependencies() noexcept {
 
 void reset_neighbor_coordinate_scratch() noexcept {
   neighbor_init = 0;
-  neighbor_scratch_4b2c3c[0] = 0;
-  neighbor_scratch_4b2c3c[1] = 0;
+  neighbor_scratch[0] = 0;
+  neighbor_scratch[1] = 0;
 }
 
 const std::uint8_t* neighbor_coordinate_scratch() noexcept {
-  return neighbor_scratch_4b2c3c;
+  return neighbor_scratch;
 }
 
 std::uint8_t* __cdecl action_neighbor_coordinates(
     const std::uint8_t* position, std::uint32_t direction) noexcept {
   if ((neighbor_init & 1U) == 0U) {
     neighbor_init |= 1U;
-    (void)pointer_self_45f710(neighbor_scratch_4b2c3c);
+    (void)pointer_self(neighbor_scratch);
     (void)action_candidate_dependencies().register_cleanup(0x00435AA8U);
   }
-  copy_record_prefix(neighbor_scratch_4b2c3c, position);
+  copy_record_prefix(neighbor_scratch, position);
   const auto offset = direction & 0xFFU;
-  neighbor_scratch_4b2c3c[0] = static_cast<std::uint8_t>(
-      neighbor_scratch_4b2c3c[0] + kDirectionOffsetBytes[offset][0]);
-  neighbor_scratch_4b2c3c[1] = static_cast<std::uint8_t>(
-      neighbor_scratch_4b2c3c[1] + kDirectionOffsetBytes[offset][1]);
+  neighbor_scratch[0] = static_cast<std::uint8_t>(
+      neighbor_scratch[0] + kDirectionOffsetBytes[offset][0]);
+  neighbor_scratch[1] = static_cast<std::uint8_t>(
+      neighbor_scratch[1] + kDirectionOffsetBytes[offset][1]);
   auto& hooks = action_candidate_dependencies();
-  if (neighbor_scratch_4b2c3c[0] >= hooks.map_width() ||
-      neighbor_scratch_4b2c3c[1] >= hooks.map_height()) {
-    neighbor_scratch_4b2c3c[0] = 0xFFU;
+  if (neighbor_scratch[0] >= hooks.map_width() ||
+      neighbor_scratch[1] >= hooks.map_height()) {
+    neighbor_scratch[0] = 0xFFU;
   }
-  return neighbor_scratch_4b2c3c;
+  return neighbor_scratch;
 }
 
 std::uint8_t* __fastcall action_add_direction_candidate(
@@ -578,7 +578,7 @@ std::uint8_t* __fastcall action_expand_candidates_43652e(
     std::uint8_t first_limit, std::uint8_t second_limit) noexcept {
   auto& hooks = action_candidate_dependencies();
   std::uint8_t coordinates[2];
-  (void)pointer_self_45f710(coordinates);
+  (void)pointer_self(coordinates);
   copy_record_prefix(coordinates, hooks.unit_coordinates(unit));
   const auto position = static_cast<std::uint16_t>(
       static_cast<std::uint16_t>(coordinates[0]) |
@@ -588,7 +588,7 @@ std::uint8_t* __fastcall action_expand_candidates_43652e(
       first_limit, second_limit);
 }
 
-std::uint8_t* __fastcall action_candidate_dispatch_435b3e(
+std::uint8_t* __fastcall action_candidate_dispatch(
     const void* object, void*, std::uint16_t position, std::uint32_t mode,
     std::uint8_t flag, std::uint8_t* output, std::uint8_t first_limit,
     std::uint8_t second_limit) noexcept {

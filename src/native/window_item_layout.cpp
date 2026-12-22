@@ -53,7 +53,7 @@ std::uint32_t __cdecl system_query_resource(
 
 NativeLayoutSize* __fastcall system_measure_item(
     void* receiver, void*, NativeLayoutSize* size) noexcept {
-  return measure_item_470431(receiver, nullptr, size);
+  return measure_item(receiver, nullptr, size);
 }
 
 void* __stdcall system_get_dialog_item(
@@ -63,7 +63,7 @@ void* __stdcall system_get_dialog_item(
 
 void __fastcall system_install_window_tracker(
     void* holder, void*, void* window) noexcept {
-  install_window_tracker_46280a(
+  install_window_tracker(
       holder, nullptr,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)));
 }
@@ -81,7 +81,7 @@ std::uint32_t __fastcall system_read_global_u32(
 void __fastcall system_move_window_image(
     void* object, void*, std::uint32_t image_list,
     std::uint32_t image) noexcept {
-  move_window_image_46341d(object, nullptr, image_list, image);
+  move_window_image(object, nullptr, image_list, image);
 }
 
 void __fastcall unimplemented_populate_panel(
@@ -188,7 +188,7 @@ std::int32_t __stdcall system_set_scroll_position(
 
 std::int32_t __cdecl system_get_client_in_parent(
     void* window, NativeLayoutRectangle* rectangle) noexcept {
-  return get_client_rectangle_in_parent_461b6a(
+  return get_client_rectangle_in_parent(
       window, reinterpret_cast<NativeClientRectangle*>(rectangle));
 }
 
@@ -230,7 +230,7 @@ const WindowItemLayoutDependencies kDefaultDependencies{
     &system_set_dialog_item_text,
     &system_enable_window,
     &system_format_text,
-    &format_item_label_461ef3,
+    &format_item_label,
     &system_record_visible,
     &system_open_item,
     &system_set_scroll_position,
@@ -299,7 +299,7 @@ void reset_window_item_layout_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall move_item_4703f5(
+void __fastcall move_item(
     void* receiver, void*, std::int32_t x, std::int32_t y) noexcept {
   write_i32(receiver, 0x18U, x);
   write_i32(receiver, 0x1cU, y);
@@ -307,7 +307,7 @@ void __fastcall move_item_4703f5(
       read_pointer(receiver, 0x04U), nullptr, x, y, 0, 0, 5U);
 }
 
-NativeLayoutSize* __fastcall measure_item_470431(
+NativeLayoutSize* __fastcall measure_item(
     void* receiver, void*, NativeLayoutSize* size) noexcept {
   size->width = 0;
   size->height = 0;
@@ -471,7 +471,7 @@ void __fastcall refresh_item_details(void* receiver, void*) noexcept {
   const auto item_index = read_i32(receiver, 0x10U);
   auto* const entry = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       0x004A1140U + static_cast<std::uint32_t>(item_index) * 0x19U));
-  const auto entry_address = pointer_self_45f710(entry);
+  const auto entry_address = pointer_self(entry);
   (void)dependencies.format_text(
       text, static_cast<const char*>(native_address(0x0048E79CU)),
       static_cast<std::uint32_t>(read_i32(receiver, 0x0cU)),

@@ -15,8 +15,8 @@ using UnitRangeExpandEntry = std::uint8_t(__fastcall*)(
 
 struct UnitRangeCheckDependencies {
   UnitRangeStatusEntry status_425ad0;
-  UnitRangeGlobalEntry global_flags_4b4230;
-  UnitRangeGlobalEntry default_result_4b2c28;
+  UnitRangeGlobalEntry global_flags;
+  UnitRangeGlobalEntry default_result;
   UnitRangeCoordinateEntry coordinates_403360;
   UnitRangeExpandEntry expand_range;
 };

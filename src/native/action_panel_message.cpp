@@ -47,7 +47,7 @@ void* __cdecl default_find_child_at_origin(void* parent) noexcept {
 
 void __fastcall default_set_control_window(
     void* object, void*, void* window) noexcept {
-  install_window_tracker_46280a(
+  install_window_tracker(
       object, nullptr, static_cast<std::uint32_t>(
                            reinterpret_cast<std::uintptr_t>(window)));
 }

@@ -66,7 +66,7 @@ std::uint8_t* __fastcall default_lookup_container(
 
 void __fastcall default_set_text_state(
     void* cursor, void*, std::uint32_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       static_cast<TextLayoutCursor*>(cursor)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -104,7 +104,7 @@ void __fastcall default_store_state(
 }
 
 MapUnitHoverDependencies kDefaultDependencies = {
-    &action_code_at_tile_435991,
+    &action_code_at_tile,
     &prepare_map_origin_motion,
     &render_map_region,
     &default_probe_image,
@@ -117,7 +117,7 @@ MapUnitHoverDependencies kDefaultDependencies = {
     &default_set_text_color,
     &default_set_text_tail,
     &default_move_text,
-    &draw_formatted_text_40faa0,
+    &draw_formatted_text,
     &byte_in_12_16,
     &command_is_five_or_six,
     &default_first_range,
@@ -125,7 +125,7 @@ MapUnitHoverDependencies kDefaultDependencies = {
     &selection_key,
     &default_second_range,
     &default_lookup_container,
-    &copy_bytes_47fcfd,
+    &copy_bytes,
     &grayscale_palette_bitmap,
     &wait_for_cursor_interaction_end,
     &scroll_map_cursor,
@@ -146,8 +146,8 @@ MapUnitHoverDependencies dependencies = kDefaultDependencies;
 }  // namespace
 
 MapUnitHoverDependencies& map_unit_hover_dependencies() noexcept {
-  if (dependencies.text_cursor_492f38 == nullptr) {
-    dependencies.text_cursor_492f38 = &fixed_text_layout_cursor();
+  if (dependencies.text_cursor == nullptr) {
+    dependencies.text_cursor = &fixed_text_layout_cursor();
   }
   return dependencies;
 }
@@ -174,13 +174,13 @@ void __fastcall render_map_unit_hover(
   auto pixel_y = wrapping_add(static_cast<std::uint32_t>(cell_y) * 0x30U,
                               load_u32(object, 0x40U));
 
-  const auto unit = hooks.action_code_435991(position);
+  const auto unit = hooks.action_code(position);
   if (position[0] == 0xFFU && position[1] == 0xFFU) return;
 
   hooks.prepare_camera(object, nullptr);
-  hooks.render_region_45218f(object, nullptr, cell_x, cell_y, 1U, 1U);
+  hooks.render_region(object, nullptr, cell_x, cell_y, 1U, 1U);
   auto* const hover_image = static_cast<std::uint8_t*>(
-      hooks.probe_image_40e090(hooks.image_container, nullptr));
+      hooks.probe_image(hooks.image_container, nullptr));
   hooks.capture_47e251(signed_u32(pixel_x), signed_u32(pixel_y), 0x30U, 0x30,
                        hover_image);
   hooks.resolve_cursor(object, nullptr, position);
@@ -194,39 +194,39 @@ void __fastcall render_map_unit_hover(
   pixel_y = wrapping_add(static_cast<std::uint32_t>(cell_y) * 0x30U,
                          load_u32(object, 0x40U));
 
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   hooks.configure_region(
       object, nullptr, cell_x, cell_y, 3U, 2U);
   hooks.draw_bitmap_451913(
       signed_u32(pixel_x + 8U), signed_u32(pixel_y + 8U), 0x30U, 0x30,
       static_cast<const std::uint8_t*>(
-          hooks.probe_image_40e090(hooks.image_container, nullptr)),
+          hooks.probe_image(hooks.image_container, nullptr)),
       0U);
 
-  hooks.set_text_state_40ed36(hooks.text_cursor_492f38, nullptr, 4U);
-  hooks.set_text_color_40ec84(hooks.text_cursor_492f38, nullptr, 0x12U);
-  hooks.set_text_tail(hooks.text_cursor_492f38, nullptr, 0U);
+  hooks.set_text_state(hooks.text_cursor, nullptr, 4U);
+  hooks.set_text_color(hooks.text_cursor, nullptr, 0x12U);
+  hooks.set_text_tail(hooks.text_cursor, nullptr, 0U);
   const auto text_x = static_cast<std::uint32_t>(
       signed_u32(pixel_x + 0x40U) / 8);
-  hooks.move_text_40ebd7(hooks.text_cursor_492f38, nullptr, text_x,
+  hooks.move_text(hooks.text_cursor, nullptr, text_x,
                         pixel_y + 0x0CU);
   const auto* const unit_name = reinterpret_cast<const std::uint8_t*>(
-      static_cast<std::uintptr_t>(hooks.unit_names_48bdb0[unit]));
-  hooks.draw_text_40faa0(hooks.text_cursor_492f38, hooks.record_format_48e360,
+      static_cast<std::uintptr_t>(hooks.unit_names[unit]));
+  hooks.draw_text_40faa0(hooks.text_cursor, hooks.record_format,
                         unit_name);
-  hooks.move_text_40ebd7(hooks.text_cursor_492f38, nullptr, text_x,
+  hooks.move_text(hooks.text_cursor, nullptr, text_x,
                         pixel_y + 0x28U);
 
-  if (hooks.type_range_435182(unit) != 0U) {
-    hooks.set_text_color_40ec84(hooks.text_cursor_492f38, nullptr, 0x35U);
-    hooks.draw_text_40faa0(hooks.text_cursor_492f38,
+  if (hooks.type_range(unit) != 0U) {
+    hooks.set_text_color(hooks.text_cursor, nullptr, 0x35U);
+    hooks.draw_text_40faa0(hooks.text_cursor,
                           hooks.player_type_format);
-  } else if (hooks.command_type_455c3a(unit) != 0U) {
-    hooks.set_text_color_40ec84(hooks.text_cursor_492f38, nullptr, 0x15U);
-    hooks.draw_text_40faa0(hooks.text_cursor_492f38,
+  } else if (hooks.command_type(unit) != 0U) {
+    hooks.set_text_color(hooks.text_cursor, nullptr, 0x15U);
+    hooks.draw_text_40faa0(hooks.text_cursor,
                           hooks.command_type_format);
   }
-  hooks.set_text_color_40ec84(hooks.text_cursor_492f38, nullptr, 0x12U);
+  hooks.set_text_color(hooks.text_cursor, nullptr, 0x12U);
 
   std::array<std::uint8_t, 0x100> icon_pixels{};
   for (std::uint32_t index = 0; index < 4U; ++index) {
@@ -234,7 +234,7 @@ void __fastcall render_map_unit_hover(
     const auto* const source = hooks.lookup_container_47fa40(
         hooks.texture_container, nullptr, offset, 0U, 4U);
     hooks.copy_47fcfd(source, icon_pixels.data(), 0x100U);
-    hooks.grayscale_43087a(icon_pixels.data(), 0x10, 0x10);
+    hooks.grayscale(icon_pixels.data(), 0x10, 0x10);
     hooks.draw_bitmap_451913(
         signed_u32(pixel_x + index * 0x20U + 0x10U),
         signed_u32(pixel_y + 0x44U), 0x10U, 0x10, icon_pixels.data(), 4U);
@@ -269,7 +269,7 @@ void __fastcall render_map_unit_hover(
         4U);
   }
 
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
   if (scroll_interaction != 0) {
     hooks.pump_interaction();
     hooks.scroll_cursor(object, nullptr);

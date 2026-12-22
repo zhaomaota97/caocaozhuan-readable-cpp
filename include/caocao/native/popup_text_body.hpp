@@ -33,9 +33,9 @@ struct PopupTextBodyDependencies {
   PopupFormattedTextEntry draw_formatted_text;
   PopupRectangleFillEntry fill_rectangle;
   PopupFrameEntry release_frame;
-  std::int32_t frame_x_486870;
-  std::int32_t frame_y_486874;
-  std::int32_t frame_height_48687c;
+  std::int32_t frame_x;
+  std::int32_t frame_y;
+  std::int32_t frame_height;
 };
 
 PopupTextBodyDependencies& popup_text_body_dependencies() noexcept;

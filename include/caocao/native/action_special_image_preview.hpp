@@ -30,13 +30,13 @@ struct ActionSpecialImagePreviewDependencies {
   ActionSpecialIconEntry action_icon_43fc48;
   ActionSpecialStateEntry state_43e320;
   ActionSpecialLookupEntry lookup_container_47fa40;
-  ActionSpecialResourceConstructEntry construct_resource_4032b0;
-  ActionSpecialResourceOpenEntry open_resource_41fb35;
+  ActionSpecialResourceConstructEntry construct_resource;
+  ActionSpecialResourceOpenEntry open_resource;
   ActionSpecialResourceDecodeEntry decode_resource_41fc89;
-  ActionSpecialResourceResultEntry close_resource_4192c5;
+  ActionSpecialResourceResultEntry close_resource;
   ActionSpecialReverseEntry reverse_rows_41ee53;
   ActionSpecialCopyEntry copy_47fcfd;
-  ActionSpecialResourceResultEntry destroy_resource_4032d0;
+  ActionSpecialResourceResultEntry destroy_resource;
   const char* unit_special_path;
 };
 

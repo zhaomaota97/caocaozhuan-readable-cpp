@@ -19,9 +19,9 @@ struct ActionFormTileDependencies {
   ActionFormTileCameraEntry camera_x_451a93;
   ActionFormTileCameraEntry camera_y_451aa4;
   ActionFormTileContainerEntry lookup_container_47fa40;
-  ActionFormTileFrameEntry retain_frame_41e5db;
+  ActionFormTileFrameEntry retain_frame;
   ActionFormTileBitmapEntry draw_bitmap_451913;
-  ActionFormTileFrameEntry release_frame_41e5f6;
+  ActionFormTileFrameEntry release_frame;
 };
 
 ActionFormTileDependencies& action_form_tile_dependencies() noexcept;

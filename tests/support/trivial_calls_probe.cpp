@@ -1006,7 +1006,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00462765: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_native_object_462765(self)), self)};
     case 0x0040E290: return {address, kPtrOffset, pointer_delta(
-        reinterpret_cast<std::uintptr_t>(initialize_text_object_40e290(self)), self)};
+        reinterpret_cast<std::uintptr_t>(initialize_text_object(self)), self)};
     case 0x00472820: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_native_subobject(self)), self)};
     case 0x00463BAD: return {address, kPtrOffset, pointer_delta(
@@ -1119,10 +1119,10 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0047F96C: return {address, kU32, ignored_return_47f96c(
         vector.argument0, vector.argument1)};
     case 0x00426871: return {address, kU32, byte_table_426871(vector.argument0)};
-    case 0x0042689A: return {address, kU32, record_index_42689a(vector.argument0)};
+    case 0x0042689A: return {address, kU32, record_index(vector.argument0)};
     case 0x004268AA: return {address, kU32, high_nibble_4268aa(vector.argument0)};
     case 0x004268BC: return {address, kU32, low_twelve_bits(vector.argument0)};
-    case 0x00426AA8: return {address, kU32, record_address_426aa8(vector.argument0)};
+    case 0x00426AA8: return {address, kU32, record_address(vector.argument0)};
     case 0x00406906: return {address, kU32, classify_byte(vector.argument0)};
     case 0x004284BC: return {address, kU16, constant_u16_4284bc()};
     case 0x004284C5: return {address, kU16, allocate_first_clear_bit()};
@@ -1138,7 +1138,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           static_cast<std::uint8_t*>(argument_buffers[0]),
           static_cast<std::int32_t>(vector.argument1));
       return {address, kVoid, 0};
-    case 0x0040B8B0: return {address, kU8, first_byte_40b8b0(
+    case 0x0040B8B0: return {address, kU8, first_byte(
         static_cast<const std::uint8_t*>(self))};
     case 0x0040B890:
       object.fill(0);
@@ -1303,7 +1303,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       return {address, kVoid, 0};
     case 0x0040B0B8: return {address, kU32,
         first_u32_equals_one(self)};
-    case 0x0040B0E8: return {address, kU32, selector_value_40b0e8(self)};
+    case 0x0040B0E8: return {address, kU32, selector_value(self)};
     case 0x0040D9C4: return {address, kU8,
         keyboard_byte(vector.argument0)};
     case 0x0040E1A0:
@@ -1337,7 +1337,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00420B98: return {address, kU32,
         selection_key(vector.argument0)};
     case 0x00425AF0: return {address, kU32,
-        byte_mask_is_set_425af0(self, vector.argument0)};
+        byte_mask_is_set(self, vector.argument0)};
     case 0x00449C36: return {address, kU32,
         byte_equals_16(vector.argument0)};
     case 0x00449C55: return {address, kU32,
@@ -1428,7 +1428,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00472A10:
       store_nested_u32(self, nullptr, vector.argument0);
       return {address, kVoid, 0};
-    case 0x00472DC0: return {address, kU32, nonnegative_472dc0(vector.argument0)};
+    case 0x00472DC0: return {address, kU32, nonnegative(vector.argument0)};
     case 0x00472FD0: store_u32_472fd0(self, vector.argument0); return {address, kVoid, 0};
     case 0x00472FF0: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(
@@ -1558,16 +1558,16 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0042AAD0: return {address, kPtrOffset, pointer_delta(
         pointer_offset_42aad0(self), self)};
     case 0x0045F710: return {address, kPtrOffset, pointer_delta(
-        pointer_self_45f710(self), self)};
+        pointer_self(self), self)};
     case 0x0047EABA: return {address, kU32, write_global_4bc014(
         vector.argument0)};
     case 0x0047F961: return {address, kU32, clear_global_4bcb88()};
     case 0x0047FB05: return {address, kU32, write_global_48ecd4(
         vector.argument0)};
-    case 0x00480FF0: return {address, kU32, exchange_global_4bcc48(
+    case 0x00480FF0: return {address, kU32, exchange_global(
         vector.argument0)};
     case 0x00481000: {
-      const auto previous = exchange_global_4bcc48(
+      const auto previous = exchange_global(
           vector.argument2 == 3U ? 0U
                                  : static_cast<std::uint32_t>(
                                        reinterpret_cast<std::uintptr_t>(
@@ -1575,7 +1575,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       callback_expected_481000 = vector.argument0;
       callback_result_481000 = vector.argument2 == 1U ? 1U : 0U;
       const auto result = retry_heap_allocation(vector.argument0);
-      exchange_global_4bcc48(previous);
+      exchange_global(previous);
       return {address, kU32, result};
     }
     case 0x0047D1A5:
@@ -1633,11 +1633,11 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(clear_u32_5(self)), self)};
     case 0x0047FAE7: return {address, kU32, next_random()};
     case 0x0047FB13: return {address, kU32,
-        random_modulo_47fb13(vector.argument0)};
+        random_modulo(vector.argument0)};
     case 0x0047FB32: return {address, kU8,
-        random_less_than_47fb32(vector.argument0)};
+        random_less_than(vector.argument0)};
     case 0x0047F5F9:
-      fill_image_47f5f9(
+      fill_image(
           static_cast<std::int32_t>(vector.argument0),
           static_cast<std::int32_t>(vector.argument1),
           argument_buffers[2], static_cast<std::int32_t>(vector.argument3));
@@ -1685,7 +1685,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
                         vector.object_pointer_offset,
                     sizeof(object_pointer));
       }
-      const auto result = select_packed_value_4183f7(
+      const auto result = select_packed_value(
           self, nullptr, vector.argument0);
       if (vector.argument0 == 5U) {
         return {address, 10, pointer_delta(result,
@@ -1809,7 +1809,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00449AE8: return {address, kU8,
         priority_kind(vector.argument0)};
     case 0x00449B27: return {address, kU32,
-        kind_flag_449b27(vector.argument0)};
+        kind_flag(vector.argument0)};
     case 0x0044F7F0: return {address, kU32,
         word_bit_and_value(self, vector.argument0)};
     case 0x00455C3A: return {address, kU32,
@@ -1900,7 +1900,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           static_cast<std::uint8_t*>(argument_buffers[3]));
       return {address, kVoid, 0};
     case 0x0047F677:
-      and_pixels_47f677(
+      and_pixels(
           static_cast<std::int32_t>(vector.argument0),
           static_cast<std::int32_t>(vector.argument1),
           static_cast<std::int32_t>(vector.argument2),
@@ -1909,7 +1909,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           static_cast<std::uint8_t*>(argument_buffers[5]));
       return {address, kVoid, 0};
     case 0x0047F6B7:
-      or_pixels_47f6b7(
+      or_pixels(
           static_cast<std::int32_t>(vector.argument0),
           static_cast<std::int32_t>(vector.argument1),
           static_cast<std::int32_t>(vector.argument2),
@@ -1918,7 +1918,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           static_cast<std::uint8_t*>(argument_buffers[5]));
       return {address, kVoid, 0};
     case 0x0047F6F7:
-      xor_pixels_47f6f7(
+      xor_pixels(
           static_cast<std::int32_t>(vector.argument0),
           static_cast<std::int32_t>(vector.argument1),
           static_cast<std::int32_t>(vector.argument2),
@@ -2323,7 +2323,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             static_cast<std::uint8_t>(vector.argument2),
             static_cast<std::int32_t>(vector.argument3))};
     case 0x0047FEE2: return {address, kU32, static_cast<std::uint32_t>(
-        format_number_47fee2(
+        format_number(
             enqueue_input_byte, vector.argument1, vector.argument2,
             static_cast<std::int32_t>(vector.argument3),
             static_cast<std::int32_t>(vector.argument4), vector.argument5,
@@ -2333,7 +2333,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         static_cast<const char*>(argument_buffers[1]), vector.argument2,
         static_cast<std::int32_t>(vector.argument3), vector.argument4)};
     case 0x00480138: return {address, kU32, static_cast<std::uint32_t>(
-        format_message_480138(
+        format_message(
             enqueue_input_byte,
             static_cast<const char*>(argument_buffers[1]),
             static_cast<const std::uint32_t*>(argument_buffers[2])))};
@@ -2374,7 +2374,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         scan_single_suffix(
             static_cast<const char**>(argument_buffers[0]))};
     case 0x0047FCFD:
-      copy_bytes_47fcfd(argument_buffers[0], argument_buffers[1],
+      copy_bytes(argument_buffers[0], argument_buffers[1],
                         vector.argument2);
       return {address, kVoid, 0};
     case 0x004819E0: return {address, kArgumentPointerOffset, pointer_delta(
@@ -2386,7 +2386,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
             argument_buffers[0], argument_buffers[1], vector.argument2)),
         argument_buffers[0])};
     case 0x0047FC5A: return {address, kU32,
-        string_length_47fc5a(static_cast<const char*>(argument_buffers[0]))};
+        string_length(static_cast<const char*>(argument_buffers[0]))};
     case 0x0047FC7D: return {address, kArgumentPointerOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(string_copy(
             static_cast<char*>(argument_buffers[0]),
@@ -2405,7 +2405,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       clear_global_4ae4bc_42b47f();
       return {address, kVoid, 0};
     case 0x0042C88D: return {address, kU16,
-        discard_word_4b0772_42c88d()};
+        discard_word()};
     case 0x004036E0:
       fixed_identity_4927f0_4036e0();
       return {address, kVoid, 0};
@@ -2562,7 +2562,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0042B3E3: initialize_global_4a1110_42b3e3(); return {address, kVoid, 0};
     case 0x0042B3D9: initialize_global_4a1110_42b3d9(); return {address, kVoid, 0};
     case 0x00403262: return {address, kU32,
-        state_allows_action_403262(self)};
+        state_allows_action(self)};
     case 0x00403420: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(initialize_render_state(self)),
         self)};
@@ -2570,7 +2570,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(initialize_palette_state(self)),
         self)};
     case 0x004077D0: return {address, kU32,
-        class_from_state_4077d0(self)};
+        class_from_state(self)};
     case 0x00407D78:
       store_indexed_triplet_407d78(self, vector.argument0,
                                    vector.argument1, vector.argument2,
@@ -2613,7 +2613,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(identity_nested_objects(
             self, nullptr)), self)};
     case 0x0047B2B0: return {address, kPtrOffset, pointer_delta(
-        reinterpret_cast<std::uintptr_t>(initialize_layout_47b2b0(
+        reinterpret_cast<std::uintptr_t>(initialize_layout(
             self, nullptr)), self)};
     case 0x0044F9EF:
       initialize_nested_global();
@@ -2740,7 +2740,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0041DF30: return {address, kU8,
         query_doubled_selector_3(self, vector.argument0)};
     case 0x00407757: return {address, kPtrOffset, pointer_delta(
-        reinterpret_cast<std::uintptr_t>(copy_nondigits_407757(self)), self)};
+        reinterpret_cast<std::uintptr_t>(copy_nondigits(self)), self)};
     case 0x00430A07:
       masked_byte_copy(
           static_cast<std::uint8_t*>(argument_buffers[0]),
@@ -2748,7 +2748,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           vector.argument2, vector.argument3, vector.argument4);
       return {address, kVoid, 0};
     case 0x004742C0: return {address, kU32,
-        clamped_progress_4742c0(self, vector.argument0)};
+        clamped_progress(self, vector.argument0)};
     case 0x00409C47: return {address, kU32,
         nested_allocation_size(self)};
     case 0x0045C614: return {address, kU8,
@@ -2793,12 +2793,12 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           static_cast<std::uint8_t>(vector.argument0));
       return {address, kVoid, 0};
     case 0x0040ED36:
-      set_text_surface_state_40ed36(
+      set_text_surface_state(
           *static_cast<TextSurfaceColorState*>(self),
           static_cast<std::uint8_t>(vector.argument0));
       return {address, kVoid, 0};
     case 0x004093EF: return {address, kArgumentPointerOffset, pointer_delta(
-        reinterpret_cast<std::uintptr_t>(copy_record_prefix_4093ef(
+        reinterpret_cast<std::uintptr_t>(copy_record_prefix(
             self, static_cast<const std::uint8_t*>(argument_buffers[0]))),
         argument_buffers[0])};
     case 0x0045C57A: return {address, kU8,
@@ -2816,7 +2816,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         reinterpret_cast<std::uintptr_t>(
             identity_offset_four_and_return(self)), self)};
     case 0x00418AA0: return {address, kPtrOffset, pointer_delta(
-        reinterpret_cast<std::uintptr_t>(identity_object_418aa0(self)),
+        reinterpret_cast<std::uintptr_t>(identity_object(self)),
         self)};
     case 0x00425A90: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(
@@ -2891,7 +2891,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     }
     case 0x00481600: {
       StartupCallbackTable481600 state;
-      if (vector.argument0 == 0) state.optional_4bd894 = &callback_481600;
+      if (vector.argument0 == 0) state.optional = &callback_481600;
       for (const std::size_t offset : {0U, 2U, 5U, 10U}) {
         state.initializers_48b000[offset] = &callback_481600;
       }
@@ -2925,11 +2925,11 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           self, vector.argument0, vector.argument1, vector.argument2);
       return {address, kVoid, 0};
     case 0x00442613:
-      initialize_unit_record_42613(
+      initialize_unit_record(
           self, static_cast<std::uint8_t>(vector.argument0));
       return {address, kVoid, 0};
     case 0x0046DBFC:
-      dispatch_vtable_10_46dbfc(self);
+      dispatch_vtable_10(self);
       return {address, kVoid, 0};
     case 0x00480580:
       return {address, kU32, optional_callback()};
@@ -3106,7 +3106,7 @@ int main(int argc, char** argv) {
     alignas(4) std::array<std::uint8_t, 0x40> fake_nested_vtable{};
     caocao::native::seed_differential_wrapper_global_state(vector.address);
     if (is_action_command_handler_vector_41(vector.address)) {
-      auto* const storage = caocao::native::global_state_4b0770();
+      auto* const storage = caocao::native::global_state();
       for (std::size_t index = 0; index < 0x30U; ++index) {
         storage[index] = static_cast<std::uint8_t>(index * 13U + 0x41U);
       }
@@ -3428,7 +3428,7 @@ int main(int argc, char** argv) {
       for (const std::uint8_t value : wrapper.state_4ac640) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);
       }
-      for (const std::uint8_t value : wrapper.window_state_4b69b8) {
+      for (const std::uint8_t value : wrapper.window_state) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);
       }
       for (const std::uint8_t value : wrapper.field_state) {
@@ -3507,22 +3507,22 @@ int main(int argc, char** argv) {
     std::cout << std::setw(8) << renderer.current_surface_index;
     std::cout << std::setw(8) << renderer.surface_width_4b9220;
     std::cout << std::setw(8) << renderer.surface_height_4b9ae0;
-    std::cout << std::setw(8) << renderer.surface_mode_4b88b8;
+    std::cout << std::setw(8) << renderer.surface_mode;
     std::cout << std::setw(8) << renderer.surface_mask;
     std::cout << std::setw(8) << renderer.primary_surface_state;
     std::cout << std::setw(8) << renderer.secondary_surface_state;
-    std::cout << std::setw(8) << renderer.primary_color_4b9c70;
+    std::cout << std::setw(8) << renderer.primary_color;
     std::cout << std::setw(8) << renderer.primary_tail_color;
-    std::cout << std::setw(8) << renderer.secondary_color_4b80e8;
+    std::cout << std::setw(8) << renderer.secondary_color;
     std::cout << std::setw(8) << renderer.secondary_tail_color;
-    std::cout << std::setw(8) << renderer.clip_left_4bd120;
-    std::cout << std::setw(8) << renderer.clip_top_4bd124;
-    std::cout << std::setw(8) << renderer.clip_right_4bd128;
-    std::cout << std::setw(8) << renderer.clip_bottom_4bd12c;
+    std::cout << std::setw(8) << renderer.clip_left;
+    std::cout << std::setw(8) << renderer.clip_top;
+    std::cout << std::setw(8) << renderer.clip_right;
+    std::cout << std::setw(8) << renderer.clip_bottom;
     std::cout << std::setw(8) << renderer.vertical_orientation;
-    std::cout << std::setw(8) << renderer.draw_base_4ba21c;
+    std::cout << std::setw(8) << renderer.draw_base;
     if (vector.address == 0x0047D38DU) {
-      for (const std::uint8_t byte : renderer.draw_palette_block_4bd060) {
+      for (const std::uint8_t byte : renderer.draw_palette_block) {
         std::cout << std::setw(2) << static_cast<unsigned>(byte);
       }
       std::cout << std::setw(8) << renderer.draw_palette_count;
@@ -3537,11 +3537,11 @@ int main(int argc, char** argv) {
         vector.address == 0x004834D0U ||
         vector.address == 0x004839B0U) {
       for (const std::uint8_t byte :
-           renderer.text_conversion_block_4bcde8) {
+           renderer.text_conversion_block) {
         std::cout << std::setw(2) << static_cast<unsigned>(byte);
       }
       for (const std::uint8_t byte :
-           renderer.text_case_mapping_4bcef0) {
+           renderer.text_case_mapping) {
         std::cout << std::setw(2) << static_cast<unsigned>(byte);
       }
       for (const std::uint32_t value : {
@@ -3571,7 +3571,7 @@ int main(int argc, char** argv) {
     }
     if (vector.address == 0x00482F90U) {
       for (const std::uint8_t value :
-           renderer.text_conversion_block_4bcde8) {
+           renderer.text_conversion_block) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);
       }
       const auto lookup = caocao::native::game_lookup_table_snapshot();
@@ -3593,7 +3593,7 @@ int main(int argc, char** argv) {
         vector.address == 0x00427040U || vector.address == 0x00426FF1U ||
         vector.address == 0x00427E77U || vector.address == 0x00427C37U) {
       const auto status = caocao::native::game_status_snapshot();
-      for (const std::uint8_t value : status.state_bytes_49efb0) {
+      for (const std::uint8_t value : status.state_bytes) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);
       }
       for (const std::uint8_t value : status.age_bytes) {
@@ -3602,7 +3602,7 @@ int main(int argc, char** argv) {
       for (const std::uint8_t value : status.objects_49cf68) {
         std::cout << std::setw(2) << static_cast<unsigned>(value);
       }
-      std::cout << std::setw(4) << status.selected_word_49cee4;
+      std::cout << std::setw(4) << status.selected_word;
       if (vector.address == 0x00427E77U ||
           vector.address == 0x00427C37U) {
         for (std::size_t index = 0; index < globals.value_498074; ++index) {
@@ -3665,7 +3665,7 @@ int main(int argc, char** argv) {
       }
       for (std::size_t index = 0; index < 0x30U; ++index) {
         std::cout << std::setw(2) << static_cast<unsigned>(
-            caocao::native::global_state_4b0770()[index]);
+            caocao::native::global_state()[index]);
       }
       std::cout << action_handler_events_41;
     }

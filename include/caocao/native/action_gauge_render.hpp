@@ -28,21 +28,21 @@ using ActionGaugeRenderFormattedEntry = void (__cdecl*)(
     const void* ignored, const std::uint8_t* format, ...) noexcept;
 
 struct ActionGaugeRenderDependencies {
-  ActionGaugeRenderVoidEntry retain_frame_41e5db;
-  ActionGaugeRenderFillEntry fill_rectangle_41e6a3;
+  ActionGaugeRenderVoidEntry retain_frame;
+  ActionGaugeRenderFillEntry fill_rectangle;
   ActionGaugeRenderLookupEntry lookup_47fa40;
-  ActionGaugeRenderPaletteEntry expand_palette_47d38d;
-  ActionGaugeRenderRectangleEntry draw_rectangle_47dbc3;
-  ActionGaugeRenderVoidEntry release_frame_41e5f6;
-  ActionGaugeRenderTextSetterEntry set_surface_state_40ed36;
-  ActionGaugeRenderTextSetterEntry set_shadow_enabled_40ed0a;
-  ActionGaugeRenderTextSetterEntry set_tail_color_40ecbc;
-  ActionGaugeRenderTextSetterEntry set_color_40ec84;
-  ActionGaugeRenderTextSetterEntry set_shadow_index_40ecf4;
-  ActionGaugeRenderMoveEntry move_text_40ebd7;
-  ActionGaugeRenderScoreEntry limit_500_40721b;
-  ActionGaugeRenderScoreEntry limit_250_40724a;
-  ActionGaugeRenderFormattedEntry draw_formatted_text_40faa0;
+  ActionGaugeRenderPaletteEntry expand_palette;
+  ActionGaugeRenderRectangleEntry draw_rectangle;
+  ActionGaugeRenderVoidEntry release_frame;
+  ActionGaugeRenderTextSetterEntry set_surface_state;
+  ActionGaugeRenderTextSetterEntry set_shadow_enabled;
+  ActionGaugeRenderTextSetterEntry set_tail_color;
+  ActionGaugeRenderTextSetterEntry set_color;
+  ActionGaugeRenderTextSetterEntry set_shadow_index;
+  ActionGaugeRenderMoveEntry move_text;
+  ActionGaugeRenderScoreEntry limit_500;
+  ActionGaugeRenderScoreEntry limit_250;
+  ActionGaugeRenderFormattedEntry draw_formatted_text;
 };
 
 ActionGaugeRenderDependencies& action_gauge_render_dependencies() noexcept;

@@ -13,7 +13,7 @@ using ActionGrowthSubtractEntry = std::uint32_t(__cdecl*)(
 
 struct ActionGrowthAccumulatorDependencies {
   ActionGrowthIndexedByteEntry indexed_byte_4095a0;
-  ActionGrowthTierEntry tier_4072fc;
+  ActionGrowthTierEntry tier;
   ActionGrowthSubtractEntry saturating_subtract_47fa9e;
 };
 

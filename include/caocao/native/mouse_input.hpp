@@ -56,7 +56,7 @@ void __fastcall position_cursor_from_client_point(
     void* object, void* window,
     const NativeWindowPoint* client_point) noexcept;
 void __fastcall apply_active_window_cursor(void* object) noexcept;
-std::uint32_t __fastcall cursor_window_state_4263c5(
+std::uint32_t __fastcall cursor_window_state(
     void* object, void* window) noexcept;
 void* __fastcall cursor_position_inside_window(
     void* object, void* window) noexcept;
@@ -74,7 +74,7 @@ void __cdecl drain_renderer_messages_before_delay() noexcept;
 void __cdecl drain_renderer_messages_after_delay() noexcept;
 void __cdecl start_global_timing_delay(
     std::int32_t amount) noexcept;
-std::uint32_t __cdecl cursor_interaction_code_42c56b() noexcept;
+std::uint32_t __cdecl cursor_interaction_code() noexcept;
 void __cdecl wait_for_cursor_interaction_end() noexcept;
 void __cdecl run_cursor_hold_iterations(
     std::int32_t iterations) noexcept;

@@ -162,7 +162,7 @@ void set_text_surface_tail_color(
       state.surface_state, state.color, state.tail_color);
 }
 
-void set_text_surface_state_40ed36(
+void set_text_surface_state(
     TextSurfaceColorState& state, std::uint8_t surface_state) noexcept {
   state.surface_state = surface_state;
   configure_selected_secondary_surface(
@@ -318,7 +318,7 @@ std::uint32_t process_text_character(
       break;
 
     case 6:
-      set_text_surface_state_40ed36(
+      set_text_surface_state(
           cursor.surface, static_cast<std::uint8_t>(character - 0x30U));
       break;
 
@@ -392,7 +392,7 @@ std::uint32_t process_text_character(
 void dilate_text_glyph(
     const void* source, void* destination,
     std::uint32_t glyph_width) noexcept {
-  copy_bytes_47fcfd(source, destination, glyph_width * 16U);
+  copy_bytes(source, destination, glyph_width * 16U);
   auto* bytes = static_cast<std::uint8_t*>(destination);
 
   if (glyph_width == 1U) {
@@ -464,7 +464,7 @@ std::uint32_t __fastcall render_text_glyph(
   if (character >= 0x30U && character <= 0x39U) {
     const auto offset = static_cast<std::size_t>(
         (character - 0x30U) * 0x10U);
-    copy_bytes_47fcfd(digit_glyphs.data() + offset,
+    copy_bytes(digit_glyphs.data() + offset,
                       glyph.data(), 0x10U);
     expand_scanlines = false;
   } else if ((cursor.surface.surface_state & 0x20U) != 0U) {

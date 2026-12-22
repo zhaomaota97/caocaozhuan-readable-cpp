@@ -9,6 +9,6 @@ int main() {
   caocao::native::reset_action_sound_state_dependencies();
   const auto& dependencies =
       caocao::native::action_sound_state_dependencies();
-  return dependencies.definition_code_409540 != nullptr &&
-      dependencies.class_45f670 != nullptr ? 0 : 1;
+  return dependencies.definition_code != nullptr &&
+      dependencies.class_reader != nullptr ? 0 : 1;
 }

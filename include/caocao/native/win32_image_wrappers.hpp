@@ -198,10 +198,10 @@ GetTextMetricsEntry get_get_text_metrics_entry() noexcept;
 void set_get_version_ex_entry(GetVersionExEntry entry) noexcept;
 GetVersionExEntry get_get_version_ex_entry() noexcept;
 
-std::uint32_t __stdcall set_dib_color_table_47f402(
+std::uint32_t __stdcall set_dib_color_table(
     void* device_context, std::uint32_t first, std::uint32_t count,
     void* colors) noexcept;
-void* __stdcall create_dib_section_47f3cc(
+void* __stdcall create_dib_section(
     void* device_context, const void* bitmap_info, void** bits) noexcept;
 void* __stdcall get_object_bits(
     void* object, void* bitmap_output) noexcept;
@@ -251,7 +251,7 @@ std::uint32_t __stdcall initialize_bitmap_info(
 std::uint32_t __fastcall allocate_memory_holder(
     void* holder, void* unused_edx, std::uintptr_t size,
     std::uint8_t flags) noexcept;
-void __fastcall release_memory_holder_47f9b6(void* holder) noexcept;
+void __fastcall release_memory_holder(void* holder) noexcept;
 std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept;
 // The native routines are thiscall members. A free-function __fastcall
 // preserves ECX as the object pointer; EDX has no native meaning and is
@@ -263,8 +263,8 @@ void __fastcall delete_palette_object_40b518(void* holder) noexcept;
 void __fastcall image_list_draw(
     void* holder, void* unused_edx, void* device_context,
     std::int32_t x, std::int32_t y) noexcept;
-std::int32_t __fastcall image_list_width_40b78d(void* holder) noexcept;
-std::int32_t __fastcall image_list_height_40b7bc(void* holder) noexcept;
+std::int32_t __fastcall image_list_width(void* holder) noexcept;
+std::int32_t __fastcall image_list_height(void* holder) noexcept;
 void __fastcall image_list_size(
     void* holder, void* unused_edx, std::int32_t* width,
     std::int32_t* height) noexcept;

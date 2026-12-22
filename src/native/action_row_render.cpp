@@ -121,7 +121,7 @@ std::uint32_t __fastcall default_action_stat(
 
 std::uint8_t* __fastcall default_copy_nondigit_name(
     void* action_record, void*) noexcept {
-  return copy_nondigits_407757(action_record);
+  return copy_nondigits(action_record);
 }
 
 const char* __cdecl default_class_text(std::uint32_t class_index) noexcept {

@@ -34,7 +34,7 @@ void __cdecl draw_default_item(
 std::uint32_t __fastcall insert_choice(
     void* object, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third) noexcept {
-  return draw_state_wrapper_dependencies().insert_40d79c(
+  return draw_state_wrapper_dependencies().insert(
       object, unused_edx, first, second, third);
 }
 
@@ -97,7 +97,7 @@ std::uint32_t __fastcall handle_embedded_choice_dialog_message(
       const auto second = load_u8(receiver, kSecondSelectionOffset);
       const auto third = load_u8(receiver, kThirdSelectionOffset);
       (void)hooks.insert_choice(
-          global_state_4b0770(), nullptr, first, second, third);
+          global_state(), nullptr, first, second, third);
     }
     (void)hooks.end_dialog(
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)),

@@ -22,7 +22,7 @@ void __cdecl default_set_border(
 }
 
 void __cdecl default_set_menu(std::uint32_t value) noexcept {
-  enable_game_menu_4759bc(value);
+  enable_game_menu(value);
 }
 
 void __fastcall default_store(void* object, void*, std::uint32_t value) noexcept {
@@ -55,16 +55,16 @@ void __cdecl toggle_status_ui(std::uint32_t enabled) noexcept {
   auto* const state_store = reinterpret_cast<void*>(kStateObject4b5f80);
   if (enabled != 0U) {
     auto value = access.read_44f920(status_source, nullptr);
-    access.set_border_47bc88(value, 0U);
+    access.set_border(value, 0U);
     value = access.read_44f920(status_source, nullptr);
-    access.set_menu_4759bc(value);
+    access.set_menu(value);
     value = access.read_44f920(status_source, nullptr);
     access.store_44f960(state_store, nullptr, value);
     return;
   }
 
-  access.set_border_47bc88(0U, 0U);
-  access.set_menu_4759bc(0U);
+  access.set_border(0U, 0U);
+  access.set_menu(0U);
   access.store_44f960(state_store, nullptr, 0U);
 }
 

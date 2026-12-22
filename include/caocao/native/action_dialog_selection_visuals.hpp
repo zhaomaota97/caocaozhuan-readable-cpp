@@ -26,10 +26,10 @@ using ActionVisualDetailEntry = void(__fastcall*)(
 struct ActionDialogSelectionVisualDependencies {
   ActionVisualGetDlgItemEntry get_dialog_item;
   ActionVisualRedrawEntry redraw_window;
-  ActionVisualApplyEntry apply_delta_468ebe;
+  ActionVisualApplyEntry apply_delta;
   ActionVisualSystemColorEntry get_system_color;
   ActionVisualControlIdEntry get_control_id;
-  ActionVisualStyledControlEntry draw_styled_control_4715ba;
+  ActionVisualStyledControlEntry draw_styled_control;
   ActionVisualDetailEntry draw_selection_detail;
 };
 

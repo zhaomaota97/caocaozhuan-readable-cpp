@@ -38,21 +38,21 @@ using ActionDialogDetailsFormatDetailEntry = void(__cdecl*)(
 
 struct ActionDialogUnitDetailsDependencies {
   ActionDialogDetailsLookupEntry lookup_4065f0;
-  ActionDialogDetailsByteEntry first_4095e0;
-  ActionDialogDetailsByteEntry second_409680;
+  ActionDialogDetailsByteEntry first;
+  ActionDialogDetailsByteEntry second;
   ActionDialogDetailsGetItemEntry get_dialog_item;
   ActionDialogDetailsSetTextEntry set_window_text;
-  ActionDialogDetailsFormatEntry format_window_text_461ddc;
+  ActionDialogDetailsFormatEntry format_window_text;
   ActionDialogDetailsInitializeThreeEntry initialize_three_461448;
-  ActionDialogDetailsRectangleEntry get_rectangle_461b6a;
+  ActionDialogDetailsRectangleEntry get_rectangle;
   ActionDialogDetailsInvalidateEntry invalidate_rectangle;
   ActionDialogDetailsUpdateEntry update_window;
-  ActionDialogDetailsLabelEntry format_unit_label_462174;
+  ActionDialogDetailsLabelEntry format_unit_label;
   ActionDialogDetailsShowEntry show_window;
   ActionDialogDetailsImageEntry set_window_image;
-  ActionDialogDetailsConditionImageEntry condition_image_472c70;
+  ActionDialogDetailsConditionImageEntry condition_image;
   ActionDialogDetailsIdentityEntry identity_45f710;
-  ActionDialogDetailsFormatDetailEntry format_detail_462005;
+  ActionDialogDetailsFormatDetailEntry format_detail;
 };
 
 ActionDialogUnitDetailsDependencies&

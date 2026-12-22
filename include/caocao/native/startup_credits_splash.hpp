@@ -27,16 +27,16 @@ using StartupCreditsDeadlineEntry = void (__fastcall*)(
     void* object, void* unused_edx, std::uint32_t amount) noexcept;
 
 struct StartupCreditsSplashDependencies {
-  StartupCreditsNoArgEntry retain_frame_41e5db;
-  StartupCreditsContainerEntry container_47fa40;
+  StartupCreditsNoArgEntry retain_frame;
+  StartupCreditsContainerEntry container;
   StartupCreditsDrawBitmapEntry draw_bitmap_47e09b;
   StartupCreditsOffsetTextEntry render_offset_text;
   StartupCreditsConfigureSurfaceEntry configure_surface_47d239;
   StartupCreditsDrawTextEntry draw_text_41e9b4;
-  StartupCreditsNoArgEntry release_frame_41e5f6;
-  StartupCreditsNoArgEntry restore_palette_41e405;
-  StartupCreditsDeadlineEntry set_deadline_403340;
-  StartupCreditsNoArgEntry wait_for_deadline_42c4e0;
+  StartupCreditsNoArgEntry release_frame;
+  StartupCreditsNoArgEntry restore_palette;
+  StartupCreditsDeadlineEntry set_deadline;
+  StartupCreditsNoArgEntry wait_for_deadline;
 };
 
 StartupCreditsSplashDependencies&

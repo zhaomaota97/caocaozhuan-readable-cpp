@@ -50,7 +50,7 @@ std::uintptr_t __fastcall default_target_small_record(
 }
 
 std::uint8_t default_target_action_code(const void* record) noexcept {
-  return action_code_at_tile_435991(
+  return action_code_at_tile(
       static_cast<const std::uint8_t*>(record));
 }
 
@@ -105,7 +105,7 @@ std::uint32_t __fastcall default_projected_field_6(
 
 std::uint32_t __fastcall default_target_mask_is_set(
     const void* object, void*, std::uint32_t mask) noexcept {
-  return byte_mask_is_set_425af0(object, mask);
+  return byte_mask_is_set(object, mask);
 }
 
 std::uint32_t __fastcall default_target_record_mask(

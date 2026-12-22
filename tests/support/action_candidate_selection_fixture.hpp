@@ -468,7 +468,7 @@ inline std::string run(const action_candidate_selection_test_support::detail::Ve
   detail::active = &state;
   detail::install_dependencies();
 
-  const auto result = action_candidate_selection_4395ae(
+  const auto result = action_candidate_selection(
       state.source_record, nullptr, vector.target_index, vector.action, 0, 0);
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << detail::hex8(result)

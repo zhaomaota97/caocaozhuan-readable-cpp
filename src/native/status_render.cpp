@@ -126,12 +126,12 @@ void draw_status_object(
       draw_x, static_cast<std::int32_t>(raised_y), 0x30U, 0x40,
       reinterpret_cast<const std::uint8_t*>(
           static_cast<std::uintptr_t>(bitmap_address)));
-  (void)dependencies.clip_footprint_42789d(
+  (void)dependencies.clip_footprint(
       x, raised_y, 0x30U, 0x40U);
 }
 
 void draw_status_objects() noexcept {
-  dependencies.select_surface_47cae3(0);
+  dependencies.select_surface(0);
   dependencies.configure_surface_47d1f1(4U, 0U, 0U);
 
   const auto count = selected_status_object_count();
@@ -165,14 +165,14 @@ void draw_status_map_layer() noexcept {
   std::size_t flag_index = 0;
   std::size_t row_word_offset = 0;
 
-  dependencies.select_surface_47cae3(0);
+  dependencies.select_surface(0);
   dependencies.configure_surface_47d1f1(0U, 0U, 0U);
   for (std::uint16_t row = 0;
        static_cast<std::int32_t>(row) < 0x32; ++row) {
     for (std::uint16_t column = 0;
          static_cast<std::int32_t>(column) < 0x50; ++column) {
       const auto flags =
-          map_dependencies.map_grid_flag_word_49f1c0(flag_index++);
+          map_dependencies.map_grid_flag_word(flag_index++);
       if ((flags & 3U) != 0U) {
         const auto tile =
             map_dependencies.map_grid_word_from_current_pointer(

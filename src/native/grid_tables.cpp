@@ -163,7 +163,7 @@ std::uint16_t read_map_container_word(
   return read_map_storage_word(byte_offset & 0xffffU);
 }
 
-std::uint16_t map_tile_value_4270d3(
+std::uint16_t map_tile_value(
     std::uint32_t x, std::uint32_t y, std::uint32_t layer) noexcept {
   const auto column = static_cast<std::uint16_t>(x);
   const auto row = static_cast<std::uint16_t>(y);
@@ -204,7 +204,7 @@ std::uint16_t probe_map_rectangle(
           static_cast<std::uint16_t>(argument0)) +
           static_cast<std::uint32_t>(static_cast<std::uint16_t>(argument3));
       while (static_cast<std::uint32_t>(column) < column_end) {
-        const auto value = map_tile_value_4270d3(column, row, level);
+        const auto value = map_tile_value(column, row, level);
         if ((value & 0xFF00U) == 0xF000U) return 0xFFFFU;
         ++column;
       }

@@ -45,12 +45,12 @@ void __cdecl default_configure_surface(
 
 std::uint8_t* __fastcall default_copy_nondigits(
     void* record, void*) noexcept {
-  return copy_nondigits_407757(record);
+  return copy_nondigits(record);
 }
 
 void __fastcall default_set_surface_state(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -92,7 +92,7 @@ constexpr DialogPauseSelectionDependencies kDefaultDependencies = {
     &default_configure_surface,
     &draw_splash_text,
     &default_copy_nondigits,
-    &string_length_47fc5a,
+    &string_length,
     &default_set_surface_state,
     &default_set_shadow_enabled,
     &default_set_color,

@@ -49,7 +49,7 @@ std::uint32_t __fastcall default_record_action_index(
 
 const ActionDispatchHelperDependencies kDefaultDependencies = {
     &default_unit_coordinates,
-    &action_code_at_tile_435991,
+    &action_code_at_tile,
     &default_first_range,
     &editable_key,
     &default_second_range,
@@ -59,7 +59,7 @@ const ActionDispatchHelperDependencies kDefaultDependencies = {
     &default_record_action_index,
     &toggle_action_selection,
     &action_target_range,
-    &range_branch_43ffed,
+    &range_branch,
     &action_set_direction_state,
 };
 
@@ -73,9 +73,9 @@ std::uint8_t* unit_record(std::uint32_t unit_index) noexcept {
 
 std::uint32_t tile_code_for_unit(std::uint32_t unit_index) noexcept {
   auto& hooks = action_dispatch_helper_dependencies();
-  const auto coordinates = hooks.unit_coordinates_403360(
+  const auto coordinates = hooks.unit_coordinates(
       unit_record(unit_index));
-  return hooks.tile_action_code_435991(coordinates);
+  return hooks.tile_action_code(coordinates);
 }
 
 }  // namespace
@@ -94,13 +94,13 @@ std::uint32_t __cdecl action_condition_matches(
   auto& hooks = action_dispatch_helper_dependencies();
   const auto value = action & 0xFFU;
   if (value <= 4U) {
-    return hooks.first_range_420ab6(tile_code_for_unit(unit_index)) != 0U;
+    return hooks.first_range(tile_code_for_unit(unit_index)) != 0U;
   }
   if (value >= 5U && value <= 9U) {
     return hooks.editable_key(tile_code_for_unit(unit_index)) != 0U;
   }
   if (value >= 10U && value <= 14U) {
-    return hooks.second_range_420b42(tile_code_for_unit(unit_index)) != 0U;
+    return hooks.second_range(tile_code_for_unit(unit_index)) != 0U;
   }
   if (value >= 15U && value <= 19U) {
     return hooks.selection_key(tile_code_for_unit(unit_index)) != 0U;
@@ -143,48 +143,48 @@ void __cdecl apply_action_properties(
 void __cdecl apply_action_direction(
     std::uint32_t action, std::uint32_t unit_index) noexcept {
   auto& hooks = action_dispatch_helper_dependencies();
-  (void)hooks.target_range_420bbd(
+  (void)hooks.target_range(
       static_cast<std::uint8_t>(action), unit_index & 0xFFU);
   auto* const record = unit_record(unit_index);
   switch (action & 0xFFU) {
     case 0x17:
     case 0x18:
-      hooks.direction_state_43f98e(record, nullptr, 3U, 0U);
+      hooks.direction_state(record, nullptr, 3U, 0U);
       break;
     case 0x19:
     case 0x1A:
-      hooks.direction_state_43f98e(record, nullptr, 4U, 0U);
+      hooks.direction_state(record, nullptr, 4U, 0U);
       break;
     case 0x1B:
     case 0x1C:
-      hooks.direction_state_43f98e(
+      hooks.direction_state(
           record, nullptr,
-          hooks.range_branch_43ffed(record, nullptr) != 0U ? 2U : 0U, 0U);
+          hooks.range_branch(record, nullptr) != 0U ? 2U : 0U, 0U);
       break;
     case 0x1D:
     case 0x1E:
-      hooks.direction_state_43f98e(record, nullptr, 1U, 0U);
+      hooks.direction_state(record, nullptr, 1U, 0U);
       break;
     case 0x30:
-      hooks.direction_state_43f98e(record, nullptr, 5U, 1U);
+      hooks.direction_state(record, nullptr, 5U, 1U);
       break;
     case 0x31:
     case 0x32:
-      hooks.direction_state_43f98e(record, nullptr, 3U, 1U);
+      hooks.direction_state(record, nullptr, 3U, 1U);
       break;
     case 0x33:
     case 0x34:
-      hooks.direction_state_43f98e(record, nullptr, 4U, 1U);
+      hooks.direction_state(record, nullptr, 4U, 1U);
       break;
     case 0x35:
     case 0x36:
-      hooks.direction_state_43f98e(
+      hooks.direction_state(
           record, nullptr,
-          hooks.range_branch_43ffed(record, nullptr) != 0U ? 2U : 0U, 1U);
+          hooks.range_branch(record, nullptr) != 0U ? 2U : 0U, 1U);
       break;
     case 0x37:
     case 0x38:
-      hooks.direction_state_43f98e(record, nullptr, 1U, 1U);
+      hooks.direction_state(record, nullptr, 1U, 1U);
       break;
     default:
       break;

@@ -54,7 +54,7 @@ void* __stdcall system_tracker_map() noexcept {
 }
 
 void __fastcall system_teardown_chain(void* receiver, void*) noexcept {
-  destroy_window_chain_46e9db(receiver);
+  destroy_window_chain(receiver);
 }
 
 constexpr WindowTeardownDependencies kDefaultDependencies{
@@ -100,7 +100,7 @@ void __fastcall release_tracked_handle(void* receiver) noexcept {
   write_u32(receiver, 4U, 0U);
 }
 
-void __fastcall destroy_window_chain_46e9db(void* receiver) noexcept {
+void __fastcall destroy_window_chain(void* receiver) noexcept {
   auto& hooks = dependencies;
   (void)hooks.destroy_child(
       static_cast<std::uint8_t*>(receiver) + 0x0cU, nullptr);

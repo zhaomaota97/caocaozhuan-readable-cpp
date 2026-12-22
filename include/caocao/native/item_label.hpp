@@ -75,7 +75,7 @@ void reset_item_label_dependencies() noexcept;
 // Native function 0x00461EF3. Render the native item label into a caller
 // buffer, including the missing-item, zero-quantity and two formatted quantity
 // branches.
-void __cdecl format_item_label_461ef3(
+void __cdecl format_item_label(
     char* output, std::int32_t item_index) noexcept;
 
 // Native function 0x004621BB. Select the early/late quantity byte, apply the

@@ -37,7 +37,7 @@ std::uint8_t __fastcall default_action_class_byte(
 
 std::uint32_t __fastcall default_class_from_state(
     const void* object, void*) noexcept {
-  return class_from_state_4077d0(object);
+  return class_from_state(object);
 }
 
 constexpr ActionSelectionDependencies kDefaultDependencies = {

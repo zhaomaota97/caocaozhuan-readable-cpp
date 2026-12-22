@@ -102,7 +102,7 @@ std::uint32_t __fastcall default_unit_mask(
   if (offset % kUnitRecordStride != 0U) return 0U;
   const auto* const mapped = differential_unit_record(
       offset / kUnitRecordStride);
-  return mapped == nullptr ? 0U : byte_mask_is_set_425af0(mapped, mask);
+  return mapped == nullptr ? 0U : byte_mask_is_set(mapped, mask);
 }
 
 std::uint32_t __fastcall default_width(const void* layout, void*) noexcept {
@@ -135,7 +135,7 @@ void __fastcall default_run_pause_transition(void* receiver, void*) noexcept {
 
 void __fastcall default_refresh_pause_image(
     void* record, void*, std::uint32_t state) noexcept {
-  refresh_action_image_43fd34(record, nullptr, state);
+  refresh_action_image(record, nullptr, state);
 }
 
 constexpr DialogPauseLayoutDependencies kDefaultDependencies = {
@@ -149,7 +149,7 @@ DialogPauseLayoutDependencies dependencies = kDefaultDependencies;
 
 void __fastcall default_refresh_image(
     void* record, void*, std::uint32_t requested_state) noexcept {
-  refresh_action_image_43fd34(record, nullptr, requested_state);
+  refresh_action_image(record, nullptr, requested_state);
 }
 
 void __cdecl default_cursor_hold(std::uint32_t iterations) noexcept {
@@ -188,7 +188,7 @@ std::uint8_t __fastcall default_record_byte(
 void __fastcall default_set_action_digit(
     void* record, void*, std::uint32_t value,
     std::int32_t refresh) noexcept {
-  set_action_digit_408950(record, nullptr, value, refresh);
+  set_action_digit(record, nullptr, value, refresh);
 }
 
 constexpr DialogPauseFinalizeDependencies kDefaultFinalizeDependencies = {

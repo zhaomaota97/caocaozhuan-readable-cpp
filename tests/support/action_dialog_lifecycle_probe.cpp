@@ -153,8 +153,8 @@ int main(int argc, char** argv) {
                 << " selected="
                 << hex32(selected_action_list_index())
                 << " popup=" << hex32(windows.popup_window_4b5fd8)
-                << " auxiliary=" << hex32(windows.auxiliary_window_4b5fdc)
-                << " secondary=" << hex32(windows.secondary_window_4b7508)
+                << " auxiliary=" << hex32(windows.auxiliary_window)
+                << " secondary=" << hex32(windows.secondary_window)
                 << " menu=" << hex32(menu[0]) << hex32(menu[1])
                 << hex32(menu[2]) << " events=" << events << '\n';
     }

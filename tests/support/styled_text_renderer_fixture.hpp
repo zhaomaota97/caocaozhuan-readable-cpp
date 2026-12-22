@@ -346,7 +346,7 @@ inline std::string run(const Vector& vector) {
 
   auto rectangle = vector.rectangle;
   const auto* text = vector.text == "<null>" ? nullptr : vector.text.c_str();
-  render_styled_text_46146f(
+  render_styled_text(
       block.data(), nullptr,
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(kDeviceContext)),
       &rectangle, text, vector.mode);

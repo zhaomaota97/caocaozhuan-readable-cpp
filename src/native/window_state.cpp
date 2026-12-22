@@ -14,16 +14,16 @@ namespace caocao::native {
 
 namespace {
 
-std::uintptr_t auxiliary_window_4b5fdc = 0;
+std::uintptr_t auxiliary_window = 0;
 std::uintptr_t popup_window_4b5fd8 = 0;
-std::uintptr_t secondary_window_4b7508 = 0;
+std::uintptr_t secondary_window = 0;
 std::uintptr_t repaint_window_4b6014 = 0;
 std::uintptr_t repaint_window_4b6018 = 0;
-std::uintptr_t game_window_4b6a68 = 0;
-std::uintptr_t active_window_4b6a8c = 0;
+std::uintptr_t game_window = 0;
+std::uintptr_t active_window = 0;
 std::uint32_t program_exit_state_4b6a6c_storage = 0;
-std::uintptr_t program_instance_4b6a60 = 0;
-std::uintptr_t child_window_4b6020 = 0;
+std::uintptr_t program_instance = 0;
+std::uintptr_t child_window = 0;
 std::array<std::uint8_t, 0x28> cursor_tracker{};
 WindowModuleMetrics window_module_metrics_storage{};
 
@@ -146,12 +146,13 @@ SetWindowTextEntry set_window_text_entry = &system_set_window_text;
 RepaintWindowEntry repaint_window_entry = &system_repaint_window;
 InvalidateRectEntry invalidate_rect_entry = &system_invalidate_rect;
 GetActiveWindowEntry get_active_window_entry = &system_get_active_window;
-GetCursorPositionEntry get_cursor_position_entry = &system_get_cursor_position;
+GetCursorPositionEntry get_cursor_position_callback =
+    &system_get_cursor_position;
 ScreenToClientEntry screen_to_client_entry = &system_screen_to_client;
 ClientToScreenEntry client_to_screen_entry = &system_client_to_screen;
 GetWindowRectangleEntry get_window_rectangle_entry =
     &system_get_window_rectangle;
-CursorPositionEntry cursor_position_entry = &cursor_position_4261dd;
+CursorPositionEntry cursor_position_callback = &cursor_position;
 
 }  // namespace
 
@@ -252,11 +253,11 @@ GetActiveWindowEntry get_get_active_window_entry() noexcept {
 }
 
 void set_get_cursor_position_entry(GetCursorPositionEntry entry) noexcept {
-  get_cursor_position_entry = entry;
+  get_cursor_position_callback = entry;
 }
 
 GetCursorPositionEntry get_get_cursor_position_entry() noexcept {
-  return get_cursor_position_entry;
+  return get_cursor_position_callback;
 }
 
 void set_screen_to_client_entry(ScreenToClientEntry entry) noexcept {
@@ -284,11 +285,11 @@ GetWindowRectangleEntry get_get_window_rectangle_entry() noexcept {
 }
 
 void set_cursor_position_entry(CursorPositionEntry entry) noexcept {
-  cursor_position_entry = entry;
+  cursor_position_callback = entry;
 }
 
-CursorPositionEntry get_cursor_position_entry_4261dd() noexcept {
-  return cursor_position_entry;
+CursorPositionEntry get_cursor_position_entry() noexcept {
+  return cursor_position_callback;
 }
 
 WindowReparentDependencies& window_reparent_dependencies() noexcept {
@@ -305,11 +306,11 @@ void reset_window_reparent_dependencies() noexcept {
 }
 
 void set_auxiliary_window_handle(std::uintptr_t handle) noexcept {
-  auxiliary_window_4b5fdc = handle;
+  auxiliary_window = handle;
 }
 
 std::uintptr_t auxiliary_window_handle() noexcept {
-  return auxiliary_window_4b5fdc;
+  return auxiliary_window;
 }
 
 WindowModuleMetrics window_module_metrics() noexcept {
@@ -325,7 +326,7 @@ void set_popup_window_handle(std::uintptr_t handle) noexcept {
 }
 
 void set_secondary_window_handle(std::uintptr_t handle) noexcept {
-  secondary_window_4b7508 = handle;
+  secondary_window = handle;
 }
 
 void set_repaint_window_handle_4b6014(std::uintptr_t handle) noexcept {
@@ -345,48 +346,48 @@ std::uintptr_t repaint_window_handle_4b6018() noexcept {
 }
 
 void set_game_window_handle(std::uintptr_t handle) noexcept {
-  game_window_4b6a68 = handle;
+  game_window = handle;
 }
 
 std::uintptr_t game_window_handle() noexcept {
-  return game_window_4b6a68;
+  return game_window;
 }
 
 void set_active_window_handle(std::uintptr_t handle) noexcept {
-  active_window_4b6a8c = handle;
+  active_window = handle;
 }
 
 std::uintptr_t active_window_handle() noexcept {
-  return active_window_4b6a8c;
+  return active_window;
 }
 
 void set_program_exit_state(std::uint32_t value) noexcept {
   program_exit_state_4b6a6c_storage = value;
 }
 
-std::uint32_t program_exit_state_4b6a6c() noexcept {
+std::uint32_t program_exit_state() noexcept {
   return program_exit_state_4b6a6c_storage;
 }
 
 void set_program_instance_handle(std::uintptr_t handle) noexcept {
-  program_instance_4b6a60 = handle;
+  program_instance = handle;
 }
 
 std::uintptr_t program_instance_handle() noexcept {
-  return program_instance_4b6a60;
+  return program_instance;
 }
 
 void set_child_window_handle(std::uintptr_t handle) noexcept {
-  child_window_4b6020 = handle;
+  child_window = handle;
 }
 
 std::uintptr_t child_window_handle() noexcept {
-  return child_window_4b6020;
+  return child_window;
 }
 
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept {
-  return {auxiliary_window_4b5fdc, popup_window_4b5fd8,
-          secondary_window_4b7508};
+  return {auxiliary_window, popup_window_4b5fd8,
+          secondary_window};
 }
 
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept {
@@ -394,26 +395,26 @@ CursorTrackerSnapshot cursor_tracker_snapshot() noexcept {
 }
 
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept {
-  cursor_tracker = state.bytes_497fb0;
+  cursor_tracker = state.bytes;
 }
 
 void __cdecl reparent_child_window(void* parent) noexcept {
   auto& hooks = window_reparent_dependencies();
   auto* const child =
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(child_window_4b6020));
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(child_window));
   (void)hooks.set_parent(child, parent);
   hooks.select_surface(0x15);
   hooks.set_surface_mode(7U);
   hooks.plot_pixel(0, 0);
   (void)hooks.set_parent(child, reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(game_window_4b6a68)));
+      static_cast<std::uintptr_t>(game_window)));
   hooks.select_surface(0);
 }
 
 void repaint_window_47257e(void* window) noexcept {
   (void)invalidate_rect_entry(window, nullptr, 1);
   (void)repaint_window_entry(window);
-  if (window != reinterpret_cast<void*>(game_window_4b6a68)) return;
+  if (window != reinterpret_cast<void*>(game_window)) return;
 
   auto* const first = reinterpret_cast<void*>(repaint_window_4b6014);
   (void)invalidate_rect_entry(first, nullptr, 1);
@@ -423,16 +424,16 @@ void repaint_window_47257e(void* window) noexcept {
   (void)invalidate_rect_entry(second, nullptr, 1);
   (void)repaint_window_entry(second);
 
-  auto* const auxiliary = reinterpret_cast<void*>(auxiliary_window_4b5fdc);
+  auto* const auxiliary = reinterpret_cast<void*>(auxiliary_window);
   (void)invalidate_rect_entry(auxiliary, nullptr, 1);
   (void)repaint_window_entry(auxiliary);
 }
 
-void hide_auxiliary_windows_47c0e9() noexcept {
+void hide_auxiliary_windows() noexcept {
   if (is_window_visible_entry(
-          reinterpret_cast<void*>(auxiliary_window_4b5fdc)) != 0) {
+          reinterpret_cast<void*>(auxiliary_window)) != 0) {
     show_window_entry(
-        reinterpret_cast<void*>(auxiliary_window_4b5fdc), 0);
+        reinterpret_cast<void*>(auxiliary_window), 0);
   }
   if (is_window_visible_entry(
           reinterpret_cast<void*>(popup_window_4b5fd8)) != 0) {
@@ -440,21 +441,21 @@ void hide_auxiliary_windows_47c0e9() noexcept {
                        0x111U, 0x9cbdU, 0);
   }
   if (is_window_visible_entry(
-          reinterpret_cast<void*>(secondary_window_4b7508)) != 0) {
+          reinterpret_cast<void*>(secondary_window)) != 0) {
     show_window_entry(
-        reinterpret_cast<void*>(secondary_window_4b7508), 0);
+        reinterpret_cast<void*>(secondary_window), 0);
   }
 }
 
-NativeWindowPoint* cursor_position_4261dd(
-    void* tracker, void* active_window) noexcept {
+NativeWindowPoint* cursor_position(
+    void* tracker, void* window) noexcept {
   auto* bytes = static_cast<std::uint8_t*>(tracker);
   auto* screen_position = reinterpret_cast<NativeWindowPoint*>(bytes + 0x10);
   auto* client_position = reinterpret_cast<NativeWindowPoint*>(bytes + 0x18);
-  if (active_window == get_active_window_entry()) {
-    get_cursor_position_entry(screen_position);
+  if (window == get_active_window_entry()) {
+    get_cursor_position_callback(screen_position);
     *client_position = *screen_position;
-    screen_to_client_entry(active_window, client_position);
+    screen_to_client_entry(window, client_position);
     return client_position;
   }
   return reinterpret_cast<NativeWindowPoint*>(bytes + 0x20);
@@ -471,8 +472,8 @@ bool point_inside_window(const NativeWindowPoint& point,
 }  // namespace
 
 std::int32_t cursor_inside_game_windows() noexcept {
-  auto* window = reinterpret_cast<void*>(game_window_4b6a68);
-  NativeWindowPoint point = *cursor_position_entry(
+  auto* window = reinterpret_cast<void*>(game_window);
+  NativeWindowPoint point = *cursor_position_callback(
       cursor_tracker.data(), window);
   client_to_screen_entry(window, &point);
 
@@ -487,7 +488,7 @@ std::int32_t cursor_inside_game_windows() noexcept {
     if (point_inside_window(point, rectangle)) result = 1;
   }
 
-  auto* secondary = reinterpret_cast<void*>(secondary_window_4b7508);
+  auto* secondary = reinterpret_cast<void*>(secondary_window);
   if (is_window_visible_entry(secondary) != 0) {
     get_window_rectangle_entry(secondary, &rectangle);
     if (point_inside_window(point, rectangle)) result = 1;

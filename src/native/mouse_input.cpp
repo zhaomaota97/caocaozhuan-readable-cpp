@@ -74,16 +74,16 @@ MouseInputDependencies dependencies = {
     &system_set_cursor_position,
     &system_set_cursor,
     &system_get_client_rectangle,
-    &pump_window_message_47eac4,
-    &process_renderer_input_47eaf5,
-    &cursor_window_state_4263c5,
-    &wait_for_timing_42c4e0,
+    &pump_window_message,
+    &process_renderer_input,
+    &cursor_window_state,
+    &wait_for_timing,
     &system_wait_for_timing_ready,
     &run_cursor_hold_iterations,
     &system_cursor_tile,
     &fill_u32,
     &system_cursor_overlay_backup,
-    &copy_bytes_47fcfd,
+    &copy_bytes,
 };
 
 }  // namespace
@@ -95,13 +95,13 @@ MouseInputDependencies& mouse_input_dependencies() noexcept {
 void reset_mouse_input_dependencies() noexcept {
   dependencies = {&system_show_cursor, &system_set_cursor_position,
                   &system_set_cursor, &system_get_client_rectangle,
-                  &pump_window_message_47eac4,
-                  &process_renderer_input_47eaf5,
-                  &cursor_window_state_4263c5, &wait_for_timing_42c4e0,
+                  &pump_window_message,
+                  &process_renderer_input,
+                  &cursor_window_state, &wait_for_timing,
                   &system_wait_for_timing_ready,
                   &run_cursor_hold_iterations, &system_cursor_tile,
                   &fill_u32, &system_cursor_overlay_backup,
-                  &copy_bytes_47fcfd};
+                  &copy_bytes};
 }
 
 void __fastcall show_tracker_cursor(void* object) noexcept {
@@ -199,7 +199,7 @@ bool cursor_is_inside_client_window(
 
 }  // namespace
 
-std::uint32_t __fastcall cursor_window_state_4263c5(
+std::uint32_t __fastcall cursor_window_state(
     void* object, void* window) noexcept {
   mouse_input_dependencies().pump_window_message();
   const auto active_window = get_get_active_window_entry()();
@@ -209,7 +209,7 @@ std::uint32_t __fastcall cursor_window_state_4263c5(
     return 0;
   }
 
-  (void)cursor_position_4261dd(object, window);
+  (void)cursor_position(object, window);
   NativeWindowRectangle rectangle{};
   (void)mouse_input_dependencies().get_client_rectangle(window, &rectangle);
   if (!cursor_is_inside_client_window(object, rectangle)) return 0;
@@ -234,7 +234,7 @@ void* __fastcall cursor_position_inside_window(
     return saved_position;
   }
 
-  (void)cursor_position_4261dd(object, window);
+  (void)cursor_position(object, window);
   NativeWindowRectangle rectangle{};
   (void)mouse_input_dependencies().get_client_rectangle(window, &rectangle);
   if (!cursor_is_inside_client_window(object, rectangle)) return saved_position;
@@ -243,12 +243,12 @@ void* __fastcall cursor_position_inside_window(
   const auto primary_state = field_u32_equals_1(object) |
                              field_u32_equals_2(object);
   if (primary_state != 0) {
-    return cursor_position_4261dd(object, window);
+    return cursor_position(object, window);
   }
   const auto secondary_state = field_u32_equals_5(object) |
                                field_u32_equals_6(object);
   if (secondary_state != 0) {
-    return cursor_position_4261dd(object, window);
+    return cursor_position(object, window);
   }
   return saved_position;
 }
@@ -256,11 +256,11 @@ void* __fastcall cursor_position_inside_window(
 std::uint8_t __fastcall cursor_tile_value(void* object) noexcept {
   const auto game_window = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       game_window_handle()));
-  const auto* first_position = cursor_position_4261dd(object, game_window);
+  const auto* first_position = cursor_position(object, game_window);
   const auto column = (static_cast<std::uint32_t>(first_position->x) -
                        read_u32(object, 0x38)) >> 3U;
 
-  const auto* second_position = cursor_position_4261dd(object, game_window);
+  const auto* second_position = cursor_position(object, game_window);
   const auto row = (static_cast<std::uint32_t>(second_position->y) -
                     read_u32(object, 0x3c)) >> 4U;
   if (row < 2U || column >= 0x50U || row > 0x1bU) return 0xffU;
@@ -320,9 +320,9 @@ void __cdecl update_game_window_cursor(
   mouse_input_dependencies().pump_window_message();
   const auto active_window = get_get_active_window_entry()();
   auto tracker = cursor_tracker_snapshot();
-  const auto x = static_cast<std::int32_t>(read_u32(tracker.bytes_497fb0.data(),
+  const auto x = static_cast<std::int32_t>(read_u32(tracker.bytes.data(),
                                                     0x18));
-  const auto y = static_cast<std::int32_t>(read_u32(tracker.bytes_497fb0.data(),
+  const auto y = static_cast<std::int32_t>(read_u32(tracker.bytes.data(),
                                                     0x1c));
   NativeWindowRectangle rectangle{};
   (void)mouse_input_dependencies().get_client_rectangle(
@@ -334,11 +334,11 @@ void __cdecl update_game_window_cursor(
 
   const auto set_cursor = [](std::int32_t index) {
     auto current = cursor_tracker_snapshot();
-    configure_4262a2(current.bytes_497fb0.data(),
+    configure_4262a2(current.bytes.data(),
                      static_cast<std::uint32_t>(game_window_handle()),
                      static_cast<std::uint32_t>(index));
     set_cursor_tracker_state(current);
-    apply_active_window_cursor(current.bytes_497fb0.data());
+    apply_active_window_cursor(current.bytes.data());
   };
 
   if (cursor_inside_game_windows() != 0) {
@@ -377,11 +377,11 @@ void __cdecl start_global_timing_delay(
   set_timing_deadline_4b1b18(get_timing_tick_entry()() + scaled);
 }
 
-std::uint32_t __cdecl cursor_interaction_code_42c56b() noexcept {
+std::uint32_t __cdecl cursor_interaction_code() noexcept {
   mouse_input_dependencies().pump_window_message();
   auto tracker = cursor_tracker_snapshot();
   const auto state = mouse_input_dependencies().cursor_window_state(
-      tracker.bytes_497fb0.data(),
+      tracker.bytes.data(),
       reinterpret_cast<void*>(game_window_handle()));
   set_cursor_tracker_state(tracker);
   if (state == 1U || state == 5U) return 1U;
@@ -390,7 +390,7 @@ std::uint32_t __cdecl cursor_interaction_code_42c56b() noexcept {
 }
 
 void __cdecl wait_for_cursor_interaction_end() noexcept {
-  while (cursor_interaction_code_42c56b() != 0U) {
+  while (cursor_interaction_code() != 0U) {
     mouse_input_dependencies().pump_window_message();
   }
 }
@@ -399,11 +399,11 @@ namespace {
 
 void set_global_cursor(std::int32_t index) noexcept {
   auto tracker = cursor_tracker_snapshot();
-  configure_4262a2(tracker.bytes_497fb0.data(),
+  configure_4262a2(tracker.bytes.data(),
                    static_cast<std::uint32_t>(game_window_handle()),
                    static_cast<std::uint32_t>(index));
   set_cursor_tracker_state(tracker);
-  apply_active_window_cursor(tracker.bytes_497fb0.data());
+  apply_active_window_cursor(tracker.bytes.data());
 }
 
 std::int32_t reserved_cursor_height() noexcept {
@@ -414,9 +414,9 @@ bool read_client_cursor(NativeWindowPoint& point,
                         NativeWindowRectangle& rectangle) noexcept {
   const auto tracker = cursor_tracker_snapshot();
   point.x = static_cast<std::int32_t>(read_u32(
-      tracker.bytes_497fb0.data(), 0x18));
+      tracker.bytes.data(), 0x18));
   point.y = static_cast<std::int32_t>(read_u32(
-      tracker.bytes_497fb0.data(), 0x1c));
+      tracker.bytes.data(), 0x1c));
   (void)mouse_input_dependencies().get_client_rectangle(
       reinterpret_cast<void*>(game_window_handle()), &rectangle);
   return rectangle.left < point.x && point.x < rectangle.right &&
@@ -431,7 +431,7 @@ void __cdecl run_cursor_hold_iterations(
   drain_renderer_messages_after_delay();
   while (iterations != 0) {
     start_global_timing_delay(1);
-    if (cursor_interaction_code_42c56b() != 0U) return;
+    if (cursor_interaction_code() != 0U) return;
 
     mouse_input_dependencies().pump_window_message();
     NativeWindowPoint point{};
@@ -457,7 +457,7 @@ void __cdecl begin_hover_toggle_wait() noexcept {
   wait_for_cursor_interaction_end();
   start_global_timing_delay(3);
 
-  while (cursor_interaction_code_42c56b() == 0U) {
+  while (cursor_interaction_code() == 0U) {
     mouse_input_dependencies().pump_window_message();
     NativeWindowPoint point{};
     NativeWindowRectangle rectangle{};
@@ -486,7 +486,7 @@ void __cdecl wait_for_delay_or_cursor_state() noexcept {
     if (mouse_input_dependencies().wait_for_timing_ready()) return;
     auto tracker = cursor_tracker_snapshot();
     const auto state = mouse_input_dependencies().cursor_window_state(
-        tracker.bytes_497fb0.data(),
+        tracker.bytes.data(),
         reinterpret_cast<void*>(game_window_handle()));
     set_cursor_tracker_state(tracker);
     if (state != 0U) return;
@@ -512,7 +512,7 @@ std::int32_t __cdecl poll_cursor_with_one_tick_retries(
     std::int32_t retries) noexcept {
   while (retries != 0) {
     const auto state = static_cast<std::int32_t>(
-        cursor_interaction_code_42c56b());
+        cursor_interaction_code());
     if (state != 0) return state;
     wait_for_optional_delay(1);
     --retries;
@@ -524,7 +524,7 @@ std::int32_t __cdecl wait_for_cursor_press() noexcept {
   wait_for_cursor_interaction_end();
   std::uint32_t state = 0;
   for (;;) {
-    state = cursor_interaction_code_42c56b();
+    state = cursor_interaction_code();
     if (state != 0U) break;
     mouse_input_dependencies().pump_window_message();
   }

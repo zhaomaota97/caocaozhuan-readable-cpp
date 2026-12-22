@@ -148,12 +148,12 @@ inline std::string run(const Vector& vector) {
   const auto surface = surface_update_snapshot();
   std::ostringstream text;
   text << "name=" << vector.name << " result=" << result
-       << " counter=" << hex8(surface.update_mode_4bc018)
+       << " counter=" << hex8(surface.update_mode)
        << " rect="
-       << hex8(static_cast<std::uint32_t>(surface.rectangle_x_4b7dc8)) << ','
-       << hex8(static_cast<std::uint32_t>(surface.rectangle_y_4b7f58)) << ','
-       << hex8(static_cast<std::uint32_t>(surface.rectangle_width_4b7a90)) << ','
-       << hex8(static_cast<std::uint32_t>(surface.rectangle_height_4b7c20))
+       << hex8(static_cast<std::uint32_t>(surface.rectangle_x)) << ','
+       << hex8(static_cast<std::uint32_t>(surface.rectangle_y)) << ','
+       << hex8(static_cast<std::uint32_t>(surface.rectangle_width)) << ','
+       << hex8(static_cast<std::uint32_t>(surface.rectangle_height))
        << " output=" << hex8(crc32(output.data(), output.size()))
        << " sample=" << hex_bytes(output.data(), 96);
   return text.str();

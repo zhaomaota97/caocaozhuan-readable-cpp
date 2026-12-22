@@ -118,8 +118,8 @@ void run_case(const Vector& vector) {
 
   reset_runtime_world_reset_dependencies();
   auto& hooks = runtime_world_reset_dependencies();
-  hooks.load_cursor_4863b0 = &load_cursor;
-  hooks.set_cursor_486294 = &set_cursor;
+  hooks.load_cursor = &load_cursor;
+  hooks.set_cursor = &set_cursor;
   hooks.reset_map_grid_state = &reset_grid;
   hooks.generate_triangle_table = &generate_triangle;
   hooks.load_map_resource = &load_map;
@@ -131,7 +131,7 @@ void run_case(const Vector& vector) {
   const auto globals = global_state_snapshot();
   const auto status = game_status_snapshot();
   std::cout << "case=" << vector.name << " mask=" << hex(globals.value_498070, 8)
-            << " selected=" << hex(status.selected_word_49cee4, 4)
+            << " selected=" << hex(status.selected_word, 4)
             << " mode=" << hex(status.status_mode, 4)
             << " trace=" << runtime.trace << '\n';
 }

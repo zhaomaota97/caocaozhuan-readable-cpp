@@ -113,7 +113,7 @@ void __cdecl sort_session_bytes(
     void* bytes, std::uint32_t count,
     DialogSessionByteComparatorEntry compare, std::uint32_t direction,
     std::uint32_t context) noexcept;
-std::uint32_t __fastcall action_rank_407872(
+std::uint32_t __fastcall action_rank(
     const void* record, void*) noexcept;
 int __cdecl compare_session_mode0(
     std::uint32_t left, std::uint32_t right,

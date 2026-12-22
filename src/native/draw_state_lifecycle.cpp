@@ -112,7 +112,7 @@ std::uint32_t __fastcall disable_and_unregister(
         load_u32(field_address(object, 0x08U)), 0U);
     store_u32(field_address(object, 0x14U), 0U);
   }
-  return access.unregister_base_4628be(object, nullptr);
+  return access.unregister_base(object, nullptr);
 }
 
 }  // namespace caocao::native

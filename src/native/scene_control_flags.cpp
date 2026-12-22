@@ -10,7 +10,7 @@ namespace {
 std::uint32_t __fastcall default_read_command_word(
     const void* command_stream, void* unused_edx,
     std::uint32_t selector) noexcept {
-  return select_packed_value_4183f7(
+  return select_packed_value(
       const_cast<void*>(command_stream), unused_edx, selector);
 }
 
@@ -33,7 +33,7 @@ std::uint32_t __cdecl update_scene_control_flags(
           command_stream, nullptr, 0x4AU);
   if ((command & 0xFFFFU) == 0x8000U) return 5U;
 
-  auto* const state = global_state_4b0770();
+  auto* const state = global_state();
   const std::uint32_t preserved = state[0x11] & 0xF0U;
   const std::uint32_t merged = (command & 0xFFU) == 0xFFU
       ? preserved & 0xEFU

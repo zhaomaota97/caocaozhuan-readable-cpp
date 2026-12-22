@@ -18,15 +18,15 @@ using CampaignInitializationCopyEntry = void* (__fastcall*)(
     const std::uint8_t* source) noexcept;
 
 struct CampaignTransitionInitializationDependencies {
-  CampaignInitializationLookupEntry find_unit_477adc;
+  CampaignInitializationLookupEntry find_unit;
   CampaignInitializationCoordinatesEntry coordinates_403360;
-  CampaignInitializationCopyEntry copy_coordinates_4065a0;
-  CampaignInitializationQueryEntry query_resource_41a284;
-  CampaignInitializationRecordByteEntry record_byte_18_409600;
+  CampaignInitializationCopyEntry copy_coordinates;
+  CampaignInitializationQueryEntry query_resource;
+  CampaignInitializationRecordByteEntry record_byte_18;
   std::uint16_t* coordinate_4b2c18;
   std::uint32_t* object_4b2c0c;
   std::uint32_t* object_4b2c04;
-  std::uint32_t* record_4b2c14;
+  std::uint32_t* record;
   std::uint8_t* flag_4b2c10;
   std::uint32_t* flag_4b2c08;
 };

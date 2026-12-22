@@ -85,7 +85,7 @@ void clear_global_492e20_40b118() noexcept { clear_global_492e20(); }
 void clear_global_492e20_40b10e() noexcept { clear_global_492e20_40b118(); }
 void clear_global_492e08_40b592() noexcept { clear_global_492e08(); }
 void clear_global_4ae4bc_42b47f() noexcept { clear_global_4ae4bc(); }
-std::uint16_t discard_word_4b0772_42c88d() noexcept {
+std::uint16_t discard_word() noexcept {
   return read_global_word();
 }
 void call_cleanup_43334a_433340() noexcept { empty_cdecl_43334a(); }
@@ -312,7 +312,7 @@ std::uint32_t __fastcall read_two_packed_words(
   return low | (high << 16U);
 }
 
-std::uint32_t __fastcall select_packed_value_4183f7(
+std::uint32_t __fastcall select_packed_value(
     void* object, void*, std::uint32_t selector) noexcept {
   const auto current = static_cast<std::uint32_t>(
       consume_packed_word(object, nullptr));
@@ -350,14 +350,14 @@ void __fastcall initialize_zero_rectangle(void* object, void*) noexcept {
 
 void* __fastcall identity_nested_objects(void* object, void*) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);
-  (void)pointer_self_45f710(bytes + 0x44U);
-  (void)pointer_self_45f710(bytes + 0x46U);
-  (void)pointer_self_45f710(bytes + 0x54U);
-  (void)pointer_self_45f710(bytes + 0x1b86U);
+  (void)pointer_self(bytes + 0x44U);
+  (void)pointer_self(bytes + 0x46U);
+  (void)pointer_self(bytes + 0x54U);
+  (void)pointer_self(bytes + 0x1b86U);
   return object;
 }
 
-void* __fastcall initialize_layout_47b2b0(void* object, void*) noexcept {
+void* __fastcall initialize_layout(void* object, void*) noexcept {
   (void)initialize_layout_object_472b40(object);
   store_u32_field(object, 0U, 0x00487678U);
   return object;
@@ -433,7 +433,7 @@ void initialize_layout_global() noexcept {
   std::size_t byte_count = 0;
   auto* const object = differential_global_object_4b6c78(byte_count);
   if (object != nullptr) {
-    (void)initialize_layout_47b2b0(object, nullptr);
+    (void)initialize_layout(object, nullptr);
   }
 }
 

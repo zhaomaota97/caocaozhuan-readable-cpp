@@ -170,7 +170,7 @@ int main() {
 
   set_set_dib_color_table_entry(&capture_set_dib);
   callback_result = 0x12345678U;
-  const auto set_result = set_dib_color_table_47f402(
+  const auto set_result = set_dib_color_table(
       reinterpret_cast<void*>(0x11111111U), 3U, 7U,
       reinterpret_cast<void*>(0x22222222U));
   if (set_result != 0x12345678U) return 2;
@@ -179,7 +179,7 @@ int main() {
 
   set_create_dib_section_entry(&capture_create_dib);
   callback_result = 0x87654321U;
-  const auto create_result = create_dib_section_47f3cc(
+  const auto create_result = create_dib_section(
       reinterpret_cast<void*>(0x33333333U),
       reinterpret_cast<const void*>(0x44444444U),
       reinterpret_cast<void**>(0x55555555U));
@@ -262,15 +262,15 @@ int main() {
   callback_result = 1U;
   callback_width = 0x33334444;
   callback_height = 0x55556666;
-  if (image_list_width_40b78d(image_list_holder.data()) != 0x33334444) {
+  if (image_list_width(image_list_holder.data()) != 0x33334444) {
     return 16;
   }
-  if (image_list_height_40b7bc(image_list_holder.data()) != 0x55556666) {
+  if (image_list_height(image_list_holder.data()) != 0x55556666) {
     return 17;
   }
   callback_result = 0U;
-  if (image_list_width_40b78d(image_list_holder.data()) != 0 ||
-      image_list_height_40b7bc(image_list_holder.data()) != 0) return 18;
+  if (image_list_width(image_list_holder.data()) != 0 ||
+      image_list_height(image_list_holder.data()) != 0) return 18;
 
   callback_result = 1U;
   std::int32_t width = 0;

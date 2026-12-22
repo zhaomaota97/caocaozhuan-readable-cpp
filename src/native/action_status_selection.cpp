@@ -13,13 +13,13 @@ namespace {
 std::uint32_t __fastcall default_read_selector(
     void* command_stream, void* unused_edx,
     std::uint32_t selector) noexcept {
-  return select_packed_value_4183f7(
+  return select_packed_value(
       command_stream, unused_edx, selector);
 }
 
 void __cdecl default_set_startup_mode(
     std::uint32_t first, std::uint32_t second) noexcept {
-  set_startup_mode_40bbd0(first, second);
+  set_startup_mode(first, second);
 }
 
 constexpr ActionStatusSelectionDependencies kDefaultDependencies = {
@@ -88,7 +88,7 @@ std::uint32_t __cdecl update_action_status_selection(
       break;
   }
 
-  attract_transition_state_4abf9c() |= 2U;
+  attract_transition_state() |= 2U;
   return 2U;
 }
 

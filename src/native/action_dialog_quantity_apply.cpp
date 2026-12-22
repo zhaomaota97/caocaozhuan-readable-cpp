@@ -167,7 +167,7 @@ void __fastcall apply_action_dialog_quantity(
   auto& hooks = dependencies;
   auto* const state = action_state();
   const auto action = selected[0];
-  const auto cost = hooks.condition_40c7a9(
+  const auto cost = hooks.condition(
       action_entry(action), unused_edx, 0U);
   (void)hooks.current_40e1d0(state, unused_edx);
   const auto initial_binding = hooks.binding_read(
@@ -175,11 +175,11 @@ void __fastcall apply_action_dialog_quantity(
 
   std::array<std::uint32_t, 20> dialog_object{};
   (void)hooks.initialize_object_472e50(dialog_object.data(), unused_edx);
-  hooks.begin_capture_463e67(receiver, unused_edx);
-  const auto quantity = hooks.calculate_46dd57(
+  hooks.begin_capture(receiver, unused_edx);
+  const auto quantity = hooks.calculate(
       dialog_object.data(), unused_edx, load_window(receiver), action,
       initial_binding, 0U);
-  hooks.end_capture_463e95(receiver, unused_edx);
+  hooks.end_capture(receiver, unused_edx);
 
   if (quantity > 0) {
     const auto old_binding = hooks.binding_read(
@@ -190,14 +190,14 @@ void __fastcall apply_action_dialog_quantity(
             static_cast<std::uint32_t>(quantity));
     if (static_cast<std::uint32_t>(old_binding) >
         static_cast<std::uint32_t>(quantity)) {
-      hooks.redraw_464060(receiver, unused_edx, selected);
+      hooks.redraw(receiver, unused_edx, selected);
     } else {
-      hooks.begin_update_463f36(receiver, unused_edx);
-      hooks.delete_by_value_463dfa(receiver, unused_edx, selected);
-      hooks.layout_4640cd(receiver, unused_edx);
-      hooks.end_update_463f67(receiver, unused_edx);
+      hooks.begin_update(receiver, unused_edx);
+      hooks.delete_by_value(receiver, unused_edx, selected);
+      hooks.layout(receiver, unused_edx);
+      hooks.end_update(receiver, unused_edx);
     }
-    hooks.add_current_40dbed(
+    hooks.add_current(
         state, unused_edx,
         cost * static_cast<std::uint32_t>(quantity));
     (void)hooks.set_dialog_int(

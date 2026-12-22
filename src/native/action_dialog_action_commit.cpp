@@ -113,13 +113,13 @@ void __fastcall commit_action_dialog_action(
   if (hooks.count_40d6e0() >= kRecordLimit) {
     hooks.sound_4746ad(0);
   }
-  if (hooks.remove_468cdc(receiver, nullptr, action_value) == 0U) return;
+  if (hooks.remove(receiver, nullptr, action_value) == 0U) return;
 
   hooks.sound_4746ad(1);
   hooks.notify_46942a(receiver, nullptr, action_value);
-  hooks.overview_4698af(receiver, nullptr);
-  hooks.toggle_479a01(hooks.word_409500(controller, nullptr));
-  hooks.layout_4640cd(load_pointer(receiver, kSecondaryOffset), nullptr);
+  hooks.overview(receiver, nullptr);
+  hooks.toggle_479a01(hooks.word(controller, nullptr));
+  hooks.layout(load_pointer(receiver, kSecondaryOffset), nullptr);
 }
 
 }  // namespace caocao::native

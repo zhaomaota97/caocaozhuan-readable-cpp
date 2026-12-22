@@ -159,7 +159,7 @@ std::string run(const Vector& vector, bool& valid) {
   hooks.global_enabled = &hook_global;
   hooks.unit_configuration = &hook_configuration;
   hooks.unit_value = &hook_value;
-  hooks.unit_identity_45f670 = &hook_identity;
+  hooks.unit_identity = &hook_identity;
   hooks.unit_class_below_23 = &hook_class;
   hooks.occupant = &hook_occupant;
   const auto result = rectangle_contains_action_target(

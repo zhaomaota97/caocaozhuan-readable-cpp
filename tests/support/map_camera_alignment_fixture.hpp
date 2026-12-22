@@ -112,7 +112,7 @@ inline std::string run(const Vector& vector) {
 
   using namespace caocao::native;
   reset_map_camera_alignment_dependencies();
-  map_camera_alignment_dependencies().set_origin_454cef =
+  map_camera_alignment_dependencies().set_origin =
       &capture_origin;
   if (vector.function == "align") {
     align_camera_to_unit(

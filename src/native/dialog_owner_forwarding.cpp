@@ -33,7 +33,7 @@ void* __stdcall system_set_active_window(void* window) noexcept {
 }
 
 void* __cdecl find_owner(std::int32_t window) noexcept {
-  return find_dialog_owner_46e7e6(window);
+  return find_dialog_owner(window);
 }
 
 void* __fastcall owner_window(void* owner) noexcept {

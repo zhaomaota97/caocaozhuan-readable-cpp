@@ -50,14 +50,14 @@ void write_marker(std::uint32_t packed_coordinates,
   std::uint16_t relative = 0U;
   (void)hooks.relative_coordinates(
       &relative, static_cast<std::uint16_t>(packed_coordinates));
-  const auto container = hooks.container_47fa40(
+  const auto container = hooks.container(
       kTileContainer4aeb38, 0U, 0U, 4U);
   const auto x = static_cast<std::uint8_t>(packed_coordinates);
   const auto y = static_cast<std::uint8_t>(packed_coordinates >> 8U);
   auto* const tile = reinterpret_cast<std::uint8_t*>(
       container + kMarkerBaseOffset + x +
       static_cast<std::uint32_t>(y) *
-          static_cast<std::uint32_t>(*hooks.map_width_4b422c));
+          static_cast<std::uint32_t>(*hooks.map_width));
   *tile = marker;
   hooks.refresh_453b48(
       reinterpret_cast<void*>(kMapReceiver4b4250), nullptr,

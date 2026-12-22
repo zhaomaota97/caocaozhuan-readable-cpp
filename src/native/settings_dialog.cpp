@@ -196,7 +196,7 @@ void __fastcall default_render_text(
     void* block, void* unused_edx, void* device_context,
     std::int32_t* rectangle, const char* text,
     std::uint32_t mode) noexcept {
-  render_styled_text_46146f(
+  render_styled_text(
       block, unused_edx, device_context,
       reinterpret_cast<StyledTextRectangle*>(rectangle), text, mode);
 }
@@ -391,7 +391,7 @@ std::uint32_t __stdcall dispatch_settings_dialog(
           *state.selected_record_index = next;
           hooks.refresh_panel(
               const_cast<void*>(selected_record(state)), nullptr,
-              state.secondary_window_4b7508);
+              state.secondary_window);
           hooks.redraw_controls(window);
         }
       }

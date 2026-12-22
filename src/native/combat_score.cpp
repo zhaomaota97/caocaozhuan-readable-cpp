@@ -69,19 +69,19 @@ std::uint32_t __fastcall default_source_record_byte(
 std::uint32_t __fastcall default_probability(
     const void* source_record, void*, const void* target_unit,
     std::uint8_t mode, std::uint8_t action) noexcept {
-  return action_probability_43b4b0(
+  return action_probability(
       source_record, nullptr, target_unit, mode, action);
 }
 
 std::uint32_t __fastcall default_has_marker(
     const void* record, void*, std::uint8_t marker) noexcept {
-  return record_has_marker_407a09(
+  return record_has_marker(
       const_cast<void*>(record), nullptr, marker);
 }
 
 std::uint8_t __fastcall default_marker_value(
     const void* record, void*, std::uint8_t marker) noexcept {
-  return record_marker_value_407af2(
+  return record_marker_value(
       const_cast<void*>(record), nullptr, marker);
 }
 
@@ -96,7 +96,7 @@ std::uint32_t __fastcall default_unit_capacity(
 }
 
 std::uint32_t __cdecl default_random_below(std::uint32_t limit) noexcept {
-  return random_modulo_47fb13(limit);
+  return random_modulo(limit);
 }
 
 constexpr CombatScoreDependencies kDefaultDependencies = {
@@ -139,7 +139,7 @@ void reset_combat_score_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall combat_score_43bc4b(
+std::uint32_t __fastcall combat_score(
     const void* source_record, void*, const void* target_record,
     std::int32_t probability_enabled, std::int32_t reduce_score) noexcept {
   auto& hooks = combat_score_dependencies();

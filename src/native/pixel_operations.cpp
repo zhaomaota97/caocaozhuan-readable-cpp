@@ -40,7 +40,7 @@ void combine_rows(
 
 }  // namespace
 
-void and_pixels_47f677(
+void and_pixels(
     std::int32_t width, std::int32_t height,
     std::int32_t destination_stride, std::int32_t source_stride,
     const std::uint8_t* source, std::uint8_t* destination) noexcept {
@@ -48,7 +48,7 @@ void and_pixels_47f677(
                source, destination, CombineOperation::and_pixels, 0);
 }
 
-void or_pixels_47f6b7(
+void or_pixels(
     std::int32_t width, std::int32_t height,
     std::int32_t destination_stride, std::int32_t source_stride,
     const std::uint8_t* source, std::uint8_t* destination) noexcept {
@@ -56,7 +56,7 @@ void or_pixels_47f6b7(
                source, destination, CombineOperation::or_pixels, 0);
 }
 
-void xor_pixels_47f6f7(
+void xor_pixels(
     std::int32_t width, std::int32_t height,
     std::int32_t destination_stride, std::int32_t source_stride,
     const std::uint8_t* source, std::uint8_t* destination,

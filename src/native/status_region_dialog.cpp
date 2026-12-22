@@ -39,7 +39,7 @@ char* __cdecl default_title_text() noexcept {
 }
 
 std::uint32_t __cdecl default_string_length(const char* text) noexcept {
-  return string_length_47fc5a(text);
+  return string_length(text);
 }
 
 void __cdecl default_show_dialog(

@@ -34,17 +34,17 @@ using ActionPanelTailRunEntry = void(__fastcall*)(
 struct ActionPanelTailDependencies {
   ActionPanelTailGlobalEntry read_global_492e04;
   ActionPanelTailSetGlobalEntry write_global_492e04;
-  ActionPanelTailRecordDwordEntry class_id_45f670;
-  ActionPanelTailMarkerEntry record_has_marker_407a09;
+  ActionPanelTailRecordDwordEntry class_id;
+  ActionPanelTailMarkerEntry record_has_marker;
   ActionPanelTailCoordinateEntry coordinates_403360;
-  ActionPanelTailCopyEntry copy_coordinates_4065a0;
-  ActionPanelTailVariantEntry variant_43f8be;
-  ActionPanelTailSelectedEntry store_selected_4b2c28;
+  ActionPanelTailCopyEntry copy_coordinates;
+  ActionPanelTailVariantEntry variant;
+  ActionPanelTailSelectedEntry store_selected;
   ActionPanelTailRecordDwordEntry field_472c90;
-  ActionPanelTailMaskEntry test_bits_4066e0;
+  ActionPanelTailMaskEntry test_bits;
   ActionPanelTailRangeEntry expand_range;
   ActionPanelTailSelectionEntry select_unit_435829;
-  ActionPanelTailRunEntry run_4064f1;
+  ActionPanelTailRunEntry run;
 };
 
 ActionPanelTailDependencies& action_panel_tail_dependencies() noexcept;

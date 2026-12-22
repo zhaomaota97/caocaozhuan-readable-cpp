@@ -95,12 +95,12 @@ void __fastcall default_move_text(
 }
 
 std::uint8_t* __fastcall default_nondigits(void* record, void*) noexcept {
-  return copy_nondigits_407757(record);
+  return copy_nondigits(record);
 }
 
 void default_format(const void* ignored, const std::uint8_t* format,
                     std::uint32_t value) noexcept {
-  draw_formatted_text_40faa0(
+  draw_formatted_text(
       ignored, format,
       reinterpret_cast<const void*>(static_cast<std::uintptr_t>(value)));
 }

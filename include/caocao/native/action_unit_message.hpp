@@ -13,7 +13,7 @@ using ActionUnitMessageRecordEntry = void(__cdecl*)(
 
 struct ActionUnitMessageDependencies {
   ActionUnitMessageClassEntry class_byte_40dfd0;
-  ActionUnitMessageRandomEntry random_modulo_47fb13;
+  ActionUnitMessageRandomEntry random_modulo;
   ActionUnitMessageRecordEntry load_record_40bf56;
 };
 

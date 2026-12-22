@@ -237,8 +237,8 @@ void* __fastcall initialize_window_object_distance(
 void __fastcall draw_window_object_frame(void*, void*) noexcept {
   auto& hooks = window_object_control_dependencies();
   hooks.select_surface(9);
-  hooks.fill_rectangle(hooks.frame_x_486870, hooks.frame_y_486874,
-                       hooks.frame_width_486878, hooks.frame_height_48687c,
+  hooks.fill_rectangle(hooks.frame_x, hooks.frame_y,
+                       hooks.frame_width, hooks.frame_height,
                        0, 0x12U);
   hooks.select_surface(0);
 }

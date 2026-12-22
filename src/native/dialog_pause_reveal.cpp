@@ -74,11 +74,11 @@ constexpr DialogPauseRevealDependencies kDefaultDependencies = {
     &default_lookup_container,
     &default_magnify_bitmap,
     &configure_selected_primary_surface,
-    &copy_bytes_47fcfd,
+    &copy_bytes,
     &add_tint_palette_bitmap,
     &default_blit_bitmap,
     &set_timing_deadline_403340,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &default_dispatch_action,
     &default_finish_transition,
 };

@@ -11,7 +11,7 @@ namespace {
 
 void __fastcall default_play_sound_reset(
     void* state, void*, std::int32_t sound, std::int32_t restart) noexcept {
-  play_sound_reset_47467a(static_cast<DirectSoundState*>(state), sound, restart);
+  play_sound_reset(static_cast<DirectSoundState*>(state), sound, restart);
 }
 
 void __fastcall default_copy_indexed(

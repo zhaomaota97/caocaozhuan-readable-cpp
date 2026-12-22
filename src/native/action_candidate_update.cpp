@@ -14,7 +14,7 @@ namespace {
 std::uint32_t __fastcall default_read_selector(
     void* command_stream, void* unused_edx,
     std::uint32_t selector) noexcept {
-  return select_packed_value_4183f7(
+  return select_packed_value(
       command_stream, unused_edx, selector);
 }
 
@@ -24,7 +24,7 @@ std::uint8_t* default_resolve_record(
 }
 
 std::uint32_t __cdecl default_kind_flag(std::uint8_t kind) noexcept {
-  return kind_flag_449b27(kind);
+  return kind_flag(kind);
 }
 
 constexpr ActionCandidateUpdateDependencies kDefaultDependencies = {
@@ -79,7 +79,7 @@ std::uint32_t __cdecl update_action_candidate_record(
   const auto candidate_word = static_cast<std::uint16_t>(candidate);
   if (candidate_word == 0x8000U) return 5U;
 
-  auto* const state = fixed_scene_state_492f90().data();
+  auto* const state = fixed_scene_state().data();
   auto* const record = hooks.resolve_record(state, record_index);
   if (load_u32(record) != 0xFFFFU && (load_u32(record + 8U) & 3U) == 0U) {
     record[4] = static_cast<std::uint8_t>(first_byte);

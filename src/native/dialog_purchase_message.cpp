@@ -45,7 +45,7 @@ std::uint32_t __cdecl scaled_byte(const std::uint8_t* entry) noexcept {
 }
 
 std::uintptr_t __fastcall entry_identity(const std::uint8_t* entry) noexcept {
-  return pointer_self_45f710(entry);
+  return pointer_self(entry);
 }
 
 void __fastcall format_purchase_message(
@@ -93,7 +93,7 @@ std::uint8_t* dialog_market_entry_table() noexcept {
   return market_entries.data();
 }
 
-void __fastcall render_purchase_message_46dde0(
+void __fastcall render_purchase_message(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = dependencies;

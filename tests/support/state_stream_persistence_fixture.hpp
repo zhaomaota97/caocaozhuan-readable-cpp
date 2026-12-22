@@ -122,7 +122,7 @@ inline const char* __cdecl capture_title() noexcept {
 
 inline void __cdecl capture_copy(const void* source, void* destination,
                                  std::uint32_t bytes) noexcept {
-  caocao::native::copy_bytes_47fcfd(source, destination, bytes);
+  caocao::native::copy_bytes(source, destination, bytes);
 }
 
 inline caocao::native::StateStreamPersistenceDependencies dependencies() {
@@ -181,7 +181,7 @@ inline std::string run(const Vector& input) {
     seed_records(fill);
     current.stream.fill(0xCC);
     current.map_container.fill(0xCC);
-    write_state_stream_44f5be(object.data(), nullptr, nullptr);
+    write_state_stream(object.data(), nullptr, nullptr);
     result += "save:" + current.events + "stream=" +
         hex_bytes(current.stream.data(), 0x1703U) + ";map=" +
         hex_bytes(current.map_container.data() + 0xC80U, 0x640U) + ";";
@@ -194,7 +194,7 @@ inline std::string run(const Vector& input) {
     seed_records(fill);
     seed_stream(current.stream, fill, 7U);
     current.map_container.fill(0xDD);
-    read_state_stream_44f6e6(object.data(), nullptr, nullptr);
+    read_state_stream(object.data(), nullptr, nullptr);
     std::size_t class_bytes = 0x73U * 0x24U;
     result += "load:" + current.events + "object=" +
         hex_bytes(object.data(), object.size()) + ";classes=" +

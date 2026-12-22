@@ -24,7 +24,7 @@ const void* default_unit_record(std::uint8_t unit) noexcept {
 
 std::uint8_t __cdecl default_action_code(
     const std::uint8_t* coordinates) noexcept {
-  return action_code_at_tile_435991(coordinates);
+  return action_code_at_tile(coordinates);
 }
 
 std::uint8_t* __cdecl default_block_buffer() noexcept {
@@ -60,7 +60,7 @@ std::uint32_t __cdecl default_coordinates_equal(
 
 std::uint8_t __fastcall default_action_class(
     const void* record, void*) noexcept {
-  return action_record_class_41df70(record, nullptr);
+  return action_record_class(record, nullptr);
 }
 
 const std::uint8_t* __cdecl default_neighbor_coordinates(

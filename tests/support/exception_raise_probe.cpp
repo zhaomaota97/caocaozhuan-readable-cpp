@@ -3,7 +3,7 @@
 #include <cstdint>
 
 int main() {
-  caocao::native::raise_cpp_exception_481030(
+  caocao::native::raise_cpp_exception(
       0x12345678U, 0x9ABCDEF0U);
   return 0;
 }

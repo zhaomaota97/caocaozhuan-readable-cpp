@@ -16,7 +16,7 @@ std::uint32_t __fastcall default_identity(
 
 std::uint8_t __fastcall default_class(
     const void* record, void* unused_edx) noexcept {
-  return action_record_class_41df70(record, unused_edx);
+  return action_record_class(record, unused_edx);
 }
 
 constexpr UnitMoveAnimationDependencies kDefaultDependencies = {

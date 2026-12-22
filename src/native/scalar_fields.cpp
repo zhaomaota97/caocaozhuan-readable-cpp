@@ -331,7 +331,7 @@ std::uint32_t first_u32_equals_one(const void* object) noexcept {
   return load_u32(object, 0x00) == 1 ? 1U : 0U;
 }
 
-std::uint32_t selector_value_40b0e8(const void* object) noexcept {
+std::uint32_t selector_value(const void* object) noexcept {
   return static_cast<std::int32_t>(load_u32(object, 0x00)) < 4
              ? 0x1abc0U
              : 0xffffffffU;
@@ -414,7 +414,7 @@ std::uint32_t selection_key(std::uint32_t value) noexcept {
   return byte >= 3U && byte <= 4U ? 1U : 0U;
 }
 
-std::uint32_t byte_mask_is_set_425af0(const void* object,
+std::uint32_t byte_mask_is_set(const void* object,
                                      std::uint32_t mask) noexcept {
   const auto byte_mask = static_cast<std::uint8_t>(mask);
   return (load_u8(object, 0x0d) & byte_mask) == byte_mask ? 1U : 0U;
@@ -603,7 +603,7 @@ void store_u32_4728a0(void* object, std::uint32_t value) noexcept {
 void store_u32_472a30(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x50, value);
 }
-std::uint32_t nonnegative_472dc0(std::uint32_t value) noexcept {
+std::uint32_t nonnegative(std::uint32_t value) noexcept {
   return static_cast<std::int32_t>(value) >= 0 ? 1U : 0U;
 }
 void store_u32_472fd0(void* object, std::uint32_t value) noexcept {
@@ -1046,7 +1046,7 @@ void copy_u32_pair(void* object) noexcept {
   store_u32(object, 0x4c, load_u32(object, 0x08));
 }
 
-std::uint32_t string_length_47fc5a(const char* text) noexcept {
+std::uint32_t string_length(const char* text) noexcept {
   return static_cast<std::uint32_t>(std::strlen(text));
 }
 
@@ -1114,7 +1114,7 @@ std::uint8_t count_matching_entries(
   return count;
 }
 
-std::uint32_t __fastcall state_allows_action_403262(
+std::uint32_t __fastcall state_allows_action(
     const void* object) noexcept {
   const auto action = load_u8(object, 0x40);
   const auto disabled = load_u8(object, 0x58);
@@ -1145,7 +1145,7 @@ void* initialize_palette_state(void* object) noexcept {
   return object;
 }
 
-std::uint32_t class_from_state_4077d0(const void* object) noexcept {
+std::uint32_t class_from_state(const void* object) noexcept {
   const auto state = static_cast<std::uint32_t>(load_u8(object, 0x2b));
   if (state <= 0x26U) return state / 3U;
   if (state < 0x35U) return state - 0x1aU;
@@ -1330,7 +1330,7 @@ std::uint8_t query_doubled_selector_3(
   return doubled_selector_byte(object, 3U, double_value);
 }
 
-std::uint8_t* copy_nondigits_407757(void* object) noexcept {
+std::uint8_t* copy_nondigits(void* object) noexcept {
   auto* output = static_cast<std::uint8_t*>(object) + 0x37U;
   const auto* source = static_cast<const std::uint8_t*>(object) + 0x08U;
   std::uint32_t count = 0;
@@ -1360,7 +1360,7 @@ void masked_byte_copy(
   }
 }
 
-std::uint32_t clamped_progress_4742c0(
+std::uint32_t clamped_progress(
     const void* object, std::uint32_t position) noexcept {
   const auto numerator = (position - load_u32(object, 0x04) - 0x10U) *
                          (load_u32(object, 0x10) - load_u32(object, 0x0c));
@@ -1499,7 +1499,7 @@ void* initialize_surface_state(void* object) noexcept {
   return object;
 }
 
-std::uint8_t* copy_record_prefix_4093ef(
+std::uint8_t* copy_record_prefix(
     void* object, const std::uint8_t* source) noexcept {
   auto* output = static_cast<std::uint8_t*>(object);
   output[0] = source[0];

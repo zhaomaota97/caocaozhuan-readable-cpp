@@ -14,10 +14,10 @@ using RuntimeBridgeOverviewEntry = std::uint32_t (__fastcall*)(
     void* receiver, void* unused_edx, const std::uint8_t* message) noexcept;
 
 struct RuntimeBridgeHelperDependencies {
-  RuntimeBridgeSceneRenderEntry render_scene_403014;
-  RuntimeBridgeDeadlineEntry set_deadline_403340;
+  RuntimeBridgeSceneRenderEntry render_scene;
+  RuntimeBridgeDeadlineEntry set_deadline;
   RuntimeBridgePumpEntry pump_42c4e0;
-  RuntimeBridgeOverviewEntry forward_overview_468ebe;
+  RuntimeBridgeOverviewEntry forward_overview;
 };
 
 RuntimeBridgeHelperDependencies& runtime_bridge_helper_dependencies() noexcept;

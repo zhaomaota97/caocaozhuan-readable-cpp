@@ -18,7 +18,7 @@ using ActionDialogRectangleUpdateEntry = std::int32_t(__stdcall*)(
 
 struct ActionDialogRectangleRefreshDependencies {
   ActionDialogRectangleGetItemEntry get_dialog_item;
-  ActionDialogRectangleQueryEntry get_client_rectangle_in_parent_461b6a;
+  ActionDialogRectangleQueryEntry get_client_rectangle_in_parent;
   ActionDialogRectangleInvalidateEntry invalidate_rect;
   ActionDialogRectangleUpdateEntry update_window;
 };

@@ -151,10 +151,10 @@ inline std::uint32_t __fastcall wait_transition_event(
     status = current.poll_index < current.vector->poll_sequence.size()
                  ? current.vector->poll_sequence[current.poll_index++]
                  : 0U;
-    auto& state = caocao::native::fixed_scene_state_492f90();
+    auto& state = caocao::native::fixed_scene_state();
     std::memcpy(state.data() + 0x08, &status, sizeof(status));
   } else {
-    caocao::native::attract_transition_state_4abf9c() = status;
+    caocao::native::attract_transition_state() = status;
   }
   current.events += "event=004180c1:object=" + hex32(object) +
                     ":argument=" + hex32(argument) +
@@ -183,7 +183,7 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   auto& action = caocao::native::action_text_buffer();
   auto& notice = caocao::native::notice_text_buffer();
-  auto& state = caocao::native::fixed_scene_state_492f90();
+  auto& state = caocao::native::fixed_scene_state();
   action.fill(0);
   notice.fill(0);
   state.fill(0);
@@ -191,7 +191,7 @@ inline std::string run(const Vector& vector) {
   std::memcpy(state.data() + 0x08, &vector.transition_initial,
               sizeof(vector.transition_initial));
   current.poll_index = 0;
-  caocao::native::attract_transition_state_4abf9c() =
+  caocao::native::attract_transition_state() =
       vector.transition_initial;
   install_dependencies();
 
@@ -220,7 +220,7 @@ inline std::string run(const Vector& vector) {
   std::string result = "name=" + vector.name;
   result.push_back(' ');
   result.append("transition=");
-  result.append(hex32(caocao::native::attract_transition_state_4abf9c()));
+  result.append(hex32(caocao::native::attract_transition_state()));
   result.push_back(' ');
   result.append("action_checksum=");
   result.append(hex32(checksum(action.data(), action.size())));

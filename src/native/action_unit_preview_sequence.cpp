@@ -86,7 +86,7 @@ void __fastcall default_play_sound(
     void* state, void* unused_edx, std::int32_t sound,
     std::int32_t restart) noexcept {
   (void)unused_edx;
-  play_sound_reset_47467a(
+  play_sound_reset(
       static_cast<DirectSoundState*>(state), sound, restart);
 }
 
@@ -111,7 +111,7 @@ const ActionUnitPreviewSequenceDependencies kDefaultDependencies = {
     &default_camera_x,
     &default_camera_y,
     &set_timing_deadline_403340,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &retain_render_frame,
     &draw_action_form_tile,
     &default_action_value,
@@ -144,10 +144,10 @@ void run_preview(
     std::uint32_t selected_index, std::uint32_t selector,
     std::uint32_t cell_x, std::uint32_t cell_y,
     std::uint32_t pixel_x, std::uint32_t pixel_y) noexcept {
-  hooks.set_deadline_403340(
+  hooks.set_deadline(
       reinterpret_cast<void*>(kTimingState), nullptr, 4U);
   hooks.wait_42c4e0();
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   hooks.draw_tile(
       static_cast<std::int32_t>(cell_x),
       static_cast<std::int32_t>(cell_y));
@@ -157,18 +157,18 @@ void run_preview(
         static_cast<std::int32_t>(pixel_x),
         static_cast<std::int32_t>(pixel_y), selector);
   } else {
-    hooks.render_image_45137c(
+    hooks.render_image(
         static_cast<std::int32_t>(pixel_x),
         static_cast<std::int32_t>(pixel_y), 0x30U, 0x30U, selector,
         reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(
             hooks.lookup_container_47fa40(
                 reinterpret_cast<void*>(kImageContainer), nullptr,
                 0x4000U, 0U, 4U))));
-    hooks.release_frame_41e5f6();
-    hooks.set_deadline_403340(
+    hooks.release_frame();
+    hooks.set_deadline(
         reinterpret_cast<void*>(kTimingState), nullptr, 2U);
     hooks.wait_42c4e0();
-    hooks.retain_frame_41e5db();
+    hooks.retain_frame();
 
     const auto slot84 = load_u32(
         receiver, 0x84U + selected_index * sizeof(std::uint32_t));
@@ -177,22 +177,22 @@ void run_preview(
     const auto flag = load_u32(receiver, 0x604U) != 0U ? 1 : 0;
     if (slot84 != 0U) {
       hooks.draw_label(selector, slot84, 0x12U, 0x18U);
-      hooks.play_sound_47467a(
+      hooks.play_sound(
           reinterpret_cast<void*>(kSoundState), nullptr,
           0x23 + flag, 1);
     } else if (slot254 != 0U) {
       hooks.draw_label(selector, slot254, 0x45U, 0x18U);
-      hooks.play_sound_47467a(
+      hooks.play_sound(
           reinterpret_cast<void*>(kSoundState), nullptr,
           0x23 + flag, 1);
     } else {
-      hooks.play_sound_47467a(
+      hooks.play_sound(
           reinterpret_cast<void*>(kSoundState), nullptr,
           0x1E + flag, 1);
     }
   }
 
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 void run_availability(
@@ -212,17 +212,17 @@ void run_availability(
     hooks.set_bits_442718(unit_record_mutable(selector), nullptr, 0x20U);
   }
 
-  hooks.set_deadline_403340(
+  hooks.set_deadline(
       reinterpret_cast<void*>(kTimingState), nullptr, 4U);
   hooks.wait_42c4e0();
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   hooks.draw_tile(
       static_cast<std::int32_t>(cell_x),
       static_cast<std::int32_t>(cell_y));
   hooks.draw_map_unit(
       static_cast<std::int32_t>(pixel_x),
       static_cast<std::int32_t>(pixel_y), selector);
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 }  // namespace
@@ -248,9 +248,9 @@ void __fastcall update_action_unit_preview(
     const auto selector = static_cast<std::uint32_t>(load_u8(receiver, 1));
     hooks.preview_special(receiver, nullptr, index);
 
-    const auto coordinates = hooks.record_coordinates_403360(
+    const auto coordinates = hooks.record_coordinates(
         unit_record(selector), nullptr);
-    (void)hooks.copy_coordinates_4065a0(
+    (void)hooks.copy_coordinates(
         bytes + 0x425U, nullptr,
         reinterpret_cast<const std::uint8_t*>(coordinates));
 

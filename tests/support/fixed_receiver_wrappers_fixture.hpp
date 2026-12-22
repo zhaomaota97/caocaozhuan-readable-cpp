@@ -119,7 +119,7 @@ inline std::uint32_t __fastcall destroy_4b6cc8(void* receiver, void*) noexcept {
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl invoke_42b5f0(std::uint32_t value) noexcept {
+inline std::uint32_t __cdecl invoke(std::uint32_t value) noexcept {
   context().events += "call=0042b5f0:argument=" + hex32(value) + ";";
   return context().vector->callee_result;
 }
@@ -285,7 +285,7 @@ inline std::uint32_t __cdecl compact_fixed_476882() noexcept {
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl pump_mouse_42c600() noexcept {
+inline std::uint32_t __cdecl pump_mouse() noexcept {
   context().events += "call=0042c600;";
   return context().vector->callee_result;
 }
@@ -305,7 +305,7 @@ inline std::uint32_t __cdecl initialize_scene_431290(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl destroy_runtime_42b5f0(
+inline std::uint32_t __cdecl destroy_runtime(
     std::uint32_t value) noexcept {
   context().events += "call=0042b5f0:argument=" + hex32(value) + ";";
   return context().vector->callee_result;
@@ -322,7 +322,7 @@ inline void install_dependencies() {
       &initialize_4b69b8,
       &destroy_4b69b0,
       &destroy_4b6cc8,
-      &invoke_42b5f0,
+      &invoke,
       &release_memory_holder,
       &release_memory_holder,
       &release_memory_holder,
@@ -358,10 +358,10 @@ inline void install_dependencies() {
       &exit_game,
       &compact_fixed_476870,
       &compact_fixed_476882,
-      &pump_mouse_42c600,
+      &pump_mouse,
       &configure_fixed_mci,
       &initialize_scene_431290,
-      &destroy_runtime_42b5f0,
+      &destroy_runtime,
   };
 }
 

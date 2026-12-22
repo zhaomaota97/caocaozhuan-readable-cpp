@@ -25,14 +25,14 @@ using MapRegionConfigureLineEntry = void(__cdecl*)(
     std::int32_t y2, std::uint32_t pattern_bits) noexcept;
 
 struct MapRegionConfigureDependencies {
-  MapRegionConfigureFrameEntry retain_frame_41e5db;
+  MapRegionConfigureFrameEntry retain_frame;
   MapRegionConfigureSurfaceEntry configure_surface_47d1f1;
   MapRegionConfigureLookupEntry lookup_container_47fa40;
-  MapRegionConfigureCaptureEntry capture_bitmap_47e251;
+  MapRegionConfigureCaptureEntry capture_bitmap;
   MapRegionConfigureTintEntry tint_image;
   MapRegionConfigureBitmapEntry draw_bitmap_47e09b;
-  MapRegionConfigureLineEntry draw_line_47d4be;
-  MapRegionConfigureFrameEntry release_frame_41e5f6;
+  MapRegionConfigureLineEntry draw_line;
+  MapRegionConfigureFrameEntry release_frame;
 };
 
 MapRegionConfigureDependencies&

@@ -17,7 +17,7 @@ void __fastcall default_set_bits(
 }
 
 const ActionSoundResultDependencies kDefaultDependencies = {
-    &dispatch_action_sound_41dc43,
+    &dispatch_action_sound,
     &default_set_bits,
 };
 

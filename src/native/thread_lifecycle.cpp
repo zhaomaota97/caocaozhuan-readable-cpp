@@ -51,7 +51,7 @@ bool close_thread_file(ThreadStartDataHost& host, void*& handle) noexcept {
 
 }  // namespace
 
-void set_thread_priority_47c2ff(ThreadLifecycleHost& host, void* object,
+void set_thread_priority(ThreadLifecycleHost& host, void* object,
                                 std::int32_t priority) noexcept {
   if (!host.set_thread_priority(load_handle(object), priority)) {
     host.fatal_shutdown(1);
@@ -69,7 +69,7 @@ void create_thread_object(ThreadLifecycleHost& host, void* object,
   if (handle == nullptr) {
     host.fatal_shutdown(1);
   }
-  set_thread_priority_47c2ff(host, object, priority);
+  set_thread_priority(host, object, priority);
   store<std::uint32_t>(object, 0x08, 0);
 }
 

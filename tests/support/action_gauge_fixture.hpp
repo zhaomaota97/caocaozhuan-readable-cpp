@@ -79,7 +79,7 @@ inline std::string run(const Vector& vector) {
   current.vector = &vector;
   current.events.clear();
   install_dependencies();
-  const auto result = caocao::native::action_gauge_45111c(
+  const auto result = caocao::native::action_gauge(
       reinterpret_cast<const void*>(static_cast<std::uintptr_t>(0x00700000U)),
       vector.mode, vector.value);
   caocao::native::reset_action_gauge_dependencies();

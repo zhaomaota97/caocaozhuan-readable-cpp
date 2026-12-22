@@ -26,7 +26,7 @@ constexpr std::uint32_t kActionRecordStride = 0x48U;
 std::uint32_t __fastcall default_marker(
     void* record, void* unused_edx, std::int32_t marker) noexcept {
   (void)unused_edx;
-  return record_has_marker_407a09(record, nullptr, marker);
+  return record_has_marker(record, nullptr, marker);
 }
 
 void __fastcall default_set_bits(
@@ -89,7 +89,7 @@ const ActionPanelSecondaryDependencies kDefaultDependencies = {
     &default_marker,
     &default_set_bits,
     &default_record_state,
-    &random_less_than_47fb32,
+    &random_less_than,
     &draw_action_unit_card,
     &default_attack_value,
     &action_record_apply_score_cap_500,
@@ -99,7 +99,7 @@ const ActionPanelSecondaryDependencies kDefaultDependencies = {
     &default_secondary_digit,
     &default_state_zero,
     &default_binding,
-    &dispatch_action_sound_41dc43,
+    &dispatch_action_sound,
     &default_clear_bits,
 };
 
@@ -160,34 +160,34 @@ void __fastcall update_action_panel_secondary(
     const auto score = load_u32(receiver, 0x430U + index * 4U);
 
     if (attack != 0U || movement != 0U) {
-      if (hooks.record_has_marker_407a09(
+      if (hooks.record_has_marker(
               action_data_record, nullptr, '#') != 0U) {
         hooks.set_bits_4066c0(selected_record, nullptr, 8U);
       }
-      if (hooks.record_byte_2b_406610(
+      if (hooks.record_byte_2b(
               action_data_record, nullptr) == '2' &&
-          hooks.random_less_than_47fb32(0x3CU) != 0U) {
+          hooks.random_less_than(0x3CU) != 0U) {
         hooks.set_bits_4066c0(selected_record, nullptr, 8U);
       }
-      if (hooks.record_has_marker_407a09(
+      if (hooks.record_has_marker(
               action_data_record, nullptr, '$') != 0U) {
         hooks.set_bits_4066c0(selected_record, nullptr, 0x10U);
       }
-      if (hooks.record_byte_2b_406610(
+      if (hooks.record_byte_2b(
               action_data_record, nullptr) == '1' &&
-          hooks.random_less_than_47fb32(0x3CU) != 0U) {
+          hooks.random_less_than(0x3CU) != 0U) {
         hooks.set_bits_4066c0(selected_record, nullptr, 0x10U);
       }
-      if (hooks.record_has_marker_407a09(
+      if (hooks.record_has_marker(
               action_data_record, nullptr, '%') != 0U) {
         hooks.set_bits_4066c0(selected_record, nullptr, 2U);
       }
-      if (hooks.record_byte_2b_406610(
+      if (hooks.record_byte_2b(
               action_data_record, nullptr) == '*' &&
-          hooks.random_less_than_47fb32(0x3CU) != 0U) {
+          hooks.random_less_than(0x3CU) != 0U) {
         hooks.set_bits_4066c0(selected_record, nullptr, 2U);
       }
-      if (hooks.record_has_marker_407a09(
+      if (hooks.record_has_marker(
               action_data_record, nullptr, '&') != 0U) {
         hooks.set_bits_4066c0(selected_record, nullptr, 4U);
       }
@@ -195,14 +195,14 @@ void __fastcall update_action_panel_secondary(
 
     hooks.draw_450984(selected_unit, bytes[0], attack, movement, 0U, 0U,
                       score, special_zero);
-    hooks.apply_attack_limit_43f6cd(
+    hooks.apply_attack_limit(
         reinterpret_cast<std::uint32_t*>(selected_record), nullptr,
-        hooks.attack_value_472c90(selected_record, nullptr) - attack);
-    hooks.apply_movement_limit_43f70e(
+        hooks.attack_value(selected_record, nullptr) - attack);
+    hooks.apply_movement_limit(
         reinterpret_cast<std::uint32_t*>(selected_record), nullptr,
-        hooks.movement_value_472840(selected_record, nullptr) - movement);
+        hooks.movement_value(selected_record, nullptr) - movement);
 
-    const auto selected_class = hooks.class_id_45f670(
+    const auto selected_class = hooks.class_id(
         selected_record, nullptr);
     auto* const selected_action_record = action_record(selected_class);
     hooks.set_secondary_digit(
@@ -210,15 +210,15 @@ void __fastcall update_action_panel_secondary(
         static_cast<std::int32_t>(score));
 
     if (static_cast<std::int32_t>(attack) > 0) {
-      const auto attack_value = hooks.attack_value_472c90(
+      const auto attack_value = hooks.attack_value(
           selected_record, nullptr);
       if (attack_value != 0U) {
-        const auto sound_class = hooks.class_id_45f670(
+        const auto sound_class = hooks.class_id(
             selected_record, nullptr);
         auto* const sound_action_record = action_record(sound_class);
-        if (hooks.record_has_marker_407a09(
+        if (hooks.record_has_marker(
                 sound_action_record, nullptr, '>') == 0U) {
-          hooks.clear_bits_406690(selected_record, nullptr, 0x20U);
+          hooks.clear_bits(selected_record, nullptr, 0x20U);
           continue;
         }
         if (hooks.record_byte_5_is_zero(
@@ -235,7 +235,7 @@ void __fastcall update_action_panel_secondary(
         }
       }
     }
-    hooks.clear_bits_406690(selected_record, nullptr, 0x20U);
+    hooks.clear_bits(selected_record, nullptr, 0x20U);
   }
 }
 

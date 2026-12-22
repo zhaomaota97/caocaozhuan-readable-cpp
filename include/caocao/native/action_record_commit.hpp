@@ -22,11 +22,11 @@ using ActionRecordCommitToggleEntry =
 
 struct ActionRecordCommitDependencies {
   ActionRecordCommitValidateEntry validate_407907;
-  ActionRecordCommitBandEntry band_40c6ea;
-  ActionRecordCommitRemoveEntry remove_468cdc;
+  ActionRecordCommitBandEntry band;
+  ActionRecordCommitRemoveEntry remove;
   ActionRecordCommitStoreEntry store_407d78;
   ActionRecordCommitNotifyEntry notify_46942a;
-  ActionRecordCommitWordEntry record_word_409500;
+  ActionRecordCommitWordEntry record_word;
   ActionRecordCommitToggleEntry toggle_479a01;
 };
 

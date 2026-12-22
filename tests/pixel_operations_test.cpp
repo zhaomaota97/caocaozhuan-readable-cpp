@@ -22,7 +22,7 @@ int main() {
   std::array<std::uint8_t, 8> destination{0xff, 0xff, 0xff, 0xff,
                                           0xff, 0xff, 0xcc, 0xcc};
 
-  and_pixels_47f677(2, 2, 3, 2, source.data(), destination.data());
+  and_pixels(2, 2, 3, 2, source.data(), destination.data());
   expect_equal(destination[0], 0xf0);
   expect_equal(destination[1], 0x0f);
   expect_equal(destination[3], 0xaa);
@@ -30,21 +30,21 @@ int main() {
   expect_equal(destination[6], 0xcc);
 
   destination = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xcc, 0xcc};
-  or_pixels_47f6b7(2, 2, 3, 2, source.data(), destination.data());
+  or_pixels(2, 2, 3, 2, source.data(), destination.data());
   expect_equal(destination[0], 0xf0);
   expect_equal(destination[1], 0x0f);
   expect_equal(destination[3], 0xaa);
   expect_equal(destination[4], 0x55);
 
   destination = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xcc, 0xcc};
-  xor_pixels_47f6f7(2, 2, 3, 2, source.data(), destination.data(), 0);
+  xor_pixels(2, 2, 3, 2, source.data(), destination.data(), 0);
   expect_equal(destination[0], 0xff);
   expect_equal(destination[1], 0x00);
   expect_equal(destination[3], 0xa5);
   expect_equal(destination[4], 0x5a);
 
   destination = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xcc, 0xcc};
-  xor_pixels_47f6f7(2, 2, 3, 2, source.data(), destination.data(), 7);
+  xor_pixels(2, 2, 3, 2, source.data(), destination.data(), 7);
   expect_equal(destination[0], 0x0f);
   expect_equal(destination[1], 0xf0);
   expect_equal(destination[3], 0x55);

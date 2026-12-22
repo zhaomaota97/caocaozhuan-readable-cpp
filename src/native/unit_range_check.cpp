@@ -74,7 +74,7 @@ std::uint8_t __cdecl validate_unit_range_destination(
       kUnitRecords + (unit_index & 0xFFU) * kUnitRecordStride);
   const auto status = dependencies.status_425ad0(record, nullptr) & 0xFFU;
   if (status == 7U ||
-      (dependencies.global_flags_4b4230() & 0x04U) != 0U) {
+      (dependencies.global_flags() & 0x04U) != 0U) {
     const auto* const source = dependencies.coordinates_403360(
         record, nullptr);
     const auto packed = load_u16(source);
@@ -86,7 +86,7 @@ std::uint8_t __cdecl validate_unit_range_destination(
     if ((expanded & 0xFFU) == 0xFFU) return 0U;
     return 1U;
   }
-  return dependencies.default_result_4b2c28();
+  return dependencies.default_result();
 }
 
 }  // namespace caocao::native

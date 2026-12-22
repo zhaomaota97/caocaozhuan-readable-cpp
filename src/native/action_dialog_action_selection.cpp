@@ -42,7 +42,7 @@ std::uint32_t __fastcall default_read_30(
 void __cdecl default_commit(
     void* window, std::uint32_t lookup, std::uint32_t value_2f,
     std::uint32_t value_30) noexcept {
-  open_row_dialog_40bef7(window, lookup, value_2f, value_30);
+  open_row_dialog(window, lookup, value_2f, value_30);
 }
 
 constexpr ActionDialogActionSelectionDependencies kDefaultDependencies = {

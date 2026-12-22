@@ -52,7 +52,7 @@ void __cdecl system_draw_native_text(
     NativeTextRectangle* rectangle, std::uint32_t format,
     std::uint32_t text_color, std::uint32_t shadow_color,
     void* parameters) noexcept {
-  draw_native_text_47130c(device_context, text, count, rectangle, format,
+  draw_native_text(device_context, text, count, rectangle, format,
                           text_color, shadow_color, parameters);
 }
 

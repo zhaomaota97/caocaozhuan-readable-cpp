@@ -23,7 +23,7 @@ std::intptr_t __fastcall default_open_dialog(
 
 std::uint32_t __fastcall default_destroy_text_window(
     void* receiver, void*) noexcept {
-  return destroy_text_window_40df20(receiver, nullptr);
+  return destroy_text_window(receiver, nullptr);
 }
 
 constexpr DialogStackDependencies kDefaultDependencies = {
@@ -44,7 +44,7 @@ void reset_dialog_stack_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl open_row_dialog_40bef7(
+void __cdecl open_row_dialog(
     void* parent, std::uint32_t index, std::uint32_t value_28,
     std::uint32_t value_29) noexcept {
   auto& hooks = dialog_stack_dependencies();

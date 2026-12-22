@@ -22,7 +22,7 @@ constexpr std::int32_t kSummaryValueControl = 0x3F0;
 constexpr std::array<std::int32_t, 5> kSummaryControls = {
     0x566, 0x567, 0x568, 0x569, 0x56A};
 
-std::uint32_t summary_mode_48e9a8 = 0U;
+std::uint32_t summary_mode = 0U;
 
 void* __stdcall default_get_dlg_item(
     void* dialog, std::int32_t id) noexcept {
@@ -68,7 +68,7 @@ std::uint8_t __fastcall default_unit_team(
 }
 
 std::uint32_t __cdecl default_summary_mode() noexcept {
-  return summary_mode_48e9a8;
+  return summary_mode;
 }
 
 constexpr ActionSummaryPanelDependencies kDefaultDependencies = {
@@ -98,11 +98,11 @@ void reset_action_summary_panel_dependencies() noexcept {
 
 void set_differential_action_summary_mode(
     std::uint32_t value) noexcept {
-  summary_mode_48e9a8 = value;
+  summary_mode = value;
 }
 
 std::uint32_t differential_action_summary_mode() noexcept {
-  return summary_mode_48e9a8;
+  return summary_mode;
 }
 
 void __fastcall refresh_action_summary_panel(

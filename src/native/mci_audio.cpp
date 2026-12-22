@@ -93,7 +93,7 @@ AviPaletteRebuildEntry avi_palette_rebuild_entry =
     &rebuild_surface_palette;
 AviRetryPromptEntry avi_retry_prompt_entry = &default_retry_prompt;
 AviMessagePumpEntry avi_message_pump_entry =
-    &pump_window_message_47eac4;
+    &pump_window_message;
 AviInputCallbackEntry avi_input_callback_entry = &ignore_input_callback;
 AviMotionQueryEntry avi_motion_query_entry = &no_motion_change;
 

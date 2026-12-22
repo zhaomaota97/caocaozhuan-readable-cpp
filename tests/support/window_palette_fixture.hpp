@@ -217,9 +217,9 @@ inline std::string run(Vector vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == 0x0040b3acU) {
-    result = caocao::native::prepare_palette_40b3ac(&current.holder);
+    result = caocao::native::prepare_palette(&current.holder);
   } else if (vector.operation == 0x0040b540U) {
-    caocao::native::select_palette_40b540(
+    caocao::native::select_holder_palette(
         &current.holder,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.dc)),
         vector.foreground);

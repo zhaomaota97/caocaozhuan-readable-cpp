@@ -203,7 +203,7 @@ void __fastcall set_map_outline(
   auto& hooks = map_marker_entry_dependencies();
   hooks.clear_marker_buffer();
   if (state->pattern != 0xFFU) {
-    hooks.apply_outline_452898(state, unused_edx, include_center);
+    hooks.apply_outline(state, unused_edx, include_center);
   }
 }
 

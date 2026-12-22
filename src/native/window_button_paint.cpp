@@ -121,14 +121,14 @@ void __cdecl system_play_activation_sound() noexcept {
       nullptr, 1);
 }
 
-void* focus_window_4b68f8 = nullptr;
+void* focus_window = nullptr;
 
 void* __cdecl system_get_focus_window() noexcept {
-  return focus_window_4b68f8;
+  return focus_window;
 }
 
 void __cdecl system_set_focus_window(void* window) noexcept {
-  focus_window_4b68f8 = window;
+  focus_window = window;
 }
 
 const WindowButtonPaintDependencies kDefaultDependencies{
@@ -184,7 +184,7 @@ window_button_paint_dependencies() noexcept {
 
 void reset_window_button_paint_dependencies() noexcept {
   dependencies = kDefaultDependencies;
-  focus_window_4b68f8 = nullptr;
+  focus_window = nullptr;
 }
 
 void __cdecl draw_window_button(

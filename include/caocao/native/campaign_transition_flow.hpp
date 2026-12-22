@@ -18,10 +18,10 @@ struct CampaignTransitionFlowDependencies {
   CampaignFlowNoArgEntry render_second_page;
   CampaignFlowNoArgEntry render_third_page;
   CampaignFlowNoArgEntry render_fourth_page;
-  CampaignFlowNoArgEntry finish_common_433512;
+  CampaignFlowNoArgEntry finish_common;
   CampaignFlowNoArgEntry conditional_4347ff;
   CampaignFlowNoArgEntry conditional_434d33;
-  CampaignFlowRestoreEntry restore_45965d;
+  CampaignFlowRestoreEntry restore;
   std::uint8_t* flag_4b2c10;
   std::uint32_t* value_4b2c08;
 };

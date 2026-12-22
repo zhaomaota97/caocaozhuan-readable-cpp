@@ -8,7 +8,7 @@ namespace {
 std::uint16_t coordinate_4b2c18 = 0U;
 std::uint32_t object_4b2c0c = 0U;
 std::uint32_t object_4b2c04 = 0U;
-std::uint32_t record_4b2c14 = 0U;
+std::uint32_t record = 0U;
 std::uint8_t flag_4b2c10 = 0U;
 std::uint32_t value_4b2c08 = 0U;
 
@@ -27,7 +27,7 @@ std::uint32_t& campaign_transition_object_4b2c04() noexcept {
 }
 
 std::uint32_t& campaign_transition_record() noexcept {
-  return record_4b2c14;
+  return record;
 }
 
 std::uint8_t& campaign_transition_flag() noexcept {
@@ -42,7 +42,7 @@ void reset_campaign_transition_state() noexcept {
   coordinate_4b2c18 = 0U;
   object_4b2c0c = 0U;
   object_4b2c04 = 0U;
-  record_4b2c14 = 0U;
+  record = 0U;
   flag_4b2c10 = 0U;
   value_4b2c08 = 0U;
 }

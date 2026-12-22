@@ -14,7 +14,7 @@ constexpr std::uint8_t kClassCount = 0x1BU;
 
 std::uint8_t __cdecl default_tile_action_code(
     const std::uint8_t* coordinates) noexcept {
-  return action_code_at_tile_435991(coordinates);
+  return action_code_at_tile(coordinates);
 }
 
 const ActionChanceDependencies kDefaultDependencies = {

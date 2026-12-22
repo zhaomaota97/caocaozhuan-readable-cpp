@@ -20,12 +20,12 @@ std::uint8_t __fastcall default_record_byte_2b(
 
 std::uint32_t __fastcall default_marker_present(
     void* action_record, void*, std::int32_t marker) noexcept {
-  return record_has_marker_407a09(action_record, nullptr, marker);
+  return record_has_marker(action_record, nullptr, marker);
 }
 
 std::uint8_t __fastcall default_marker_value(
     void* action_record, void*, std::int32_t marker) noexcept {
-  return record_marker_value_407af2(action_record, nullptr, marker);
+  return record_marker_value(action_record, nullptr, marker);
 }
 
 std::uint8_t __fastcall default_class_table_byte(
@@ -53,7 +53,7 @@ void reset_action_record_variant_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __fastcall action_record_class_41df70(
+std::uint8_t __fastcall action_record_class(
     const void* unit_record, void*) noexcept {
   auto& hooks = action_record_variant_dependencies();
   const auto index = *static_cast<const std::uint32_t*>(unit_record);
@@ -62,7 +62,7 @@ std::uint8_t __fastcall action_record_class_41df70(
   return hooks.record_byte_2b(action_record, nullptr);
 }
 
-std::uint8_t __fastcall action_record_variant_43f8be(
+std::uint8_t __fastcall action_record_variant(
     const std::uint32_t* unit_record, void*) noexcept {
   auto& hooks = action_record_variant_dependencies();
   const auto index = *unit_record;
@@ -72,7 +72,7 @@ std::uint8_t __fastcall action_record_variant_43f8be(
     return hooks.marker_value(action_record, nullptr, kMarker);
   }
 
-  const auto class_code = action_record_class_41df70(unit_record, nullptr);
+  const auto class_code = action_record_class(unit_record, nullptr);
   const auto* const class_record = reinterpret_cast<const void*>(
       kClassTableBase + static_cast<std::uint32_t>(class_code) *
                             kClassTableStride);

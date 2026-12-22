@@ -31,20 +31,20 @@ using QuantityApplySetIntEntry = std::int32_t (__stdcall*)(
     std::int32_t signed_value) noexcept;
 
 struct ActionDialogQuantityApplyDependencies {
-  QuantityApplyConditionEntry condition_40c7a9;
+  QuantityApplyConditionEntry condition;
   QuantityApplyCurrentEntry current_40e1d0;
   QuantityApplyBindingReadEntry binding_read;
   QuantityApplyObjectEntry initialize_object_472e50;
-  QuantityApplyObjectCallEntry begin_capture_463e67;
-  QuantityApplyCalculateEntry calculate_46dd57;
-  QuantityApplyObjectCallEntry end_capture_463e95;
+  QuantityApplyObjectCallEntry begin_capture;
+  QuantityApplyCalculateEntry calculate;
+  QuantityApplyObjectCallEntry end_capture;
   QuantityApplyBindingWriteEntry binding_write;
-  QuantityApplyRecordEntry redraw_464060;
-  QuantityApplyObjectCallEntry begin_update_463f36;
-  QuantityApplyRecordEntry delete_by_value_463dfa;
-  QuantityApplyLayoutEntry layout_4640cd;
-  QuantityApplyObjectCallEntry end_update_463f67;
-  QuantityApplyAddEntry add_current_40dbed;
+  QuantityApplyRecordEntry redraw;
+  QuantityApplyObjectCallEntry begin_update;
+  QuantityApplyRecordEntry delete_by_value;
+  QuantityApplyLayoutEntry layout;
+  QuantityApplyObjectCallEntry end_update;
+  QuantityApplyAddEntry add_current;
   QuantityApplySetIntEntry set_dialog_int;
   QuantityApplyObjectCallEntry destroy_object_472ef0;
 };

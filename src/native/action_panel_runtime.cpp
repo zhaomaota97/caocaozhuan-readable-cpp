@@ -206,7 +206,7 @@ void* __cdecl default_find_child_at_origin(void* parent) noexcept {
 
 void __fastcall default_attach_child(
     void* secondary, void*, void* child) noexcept {
-  install_window_tracker_46280a(
+  install_window_tracker(
       secondary, nullptr, static_cast<std::uint32_t>(
                               reinterpret_cast<std::uintptr_t>(child)));
 }

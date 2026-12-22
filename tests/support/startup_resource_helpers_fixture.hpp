@@ -91,7 +91,7 @@ inline std::uint32_t __fastcall allocate_47f975(
   return result;
 }
 
-inline void __cdecl fatal_42b540(const char* message) noexcept {
+inline void __cdecl fatal(const char* message) noexcept {
   context().events += "fatal:message=" + hex32(pointer_value(message)) +
       ";";
 }
@@ -112,7 +112,7 @@ inline std::uint32_t __fastcall load_message(
   return context().vector->callee_result;
 }
 
-inline std::uint16_t __fastcall status_word_42a910(
+inline std::uint16_t __fastcall status_word(
     const void* receiver, void*) noexcept {
   context().events += "status:object=" + hex32(pointer_value(receiver)) +
       ":value=" + hex32(context().vector->status_word) + ";";
@@ -140,22 +140,22 @@ inline void __cdecl startup_attract() noexcept {
   context().events += "startup-attract;";
 }
 
-inline void __cdecl shutdown_42b5f0(std::uint32_t mode) noexcept {
+inline void __cdecl shutdown(std::uint32_t mode) noexcept {
   context().events += "shutdown:mode=" + hex32(mode) + ";";
 }
 
 inline void install_dependencies() {
   caocao::native::startup_resource_dependencies() = {
       &allocate_47f975,
-      &fatal_42b540,
+      &fatal,
       &load_logo,
       &load_message,
-      &status_word_42a910,
+      &status_word,
       &control_audio,
       &configure_mci,
       &startup_scene,
       &startup_attract,
-      &shutdown_42b5f0,
+      &shutdown,
   };
 }
 

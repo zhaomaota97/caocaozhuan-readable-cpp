@@ -48,15 +48,15 @@ using ActionDialogFinishReleaseDcEntry = std::int32_t(__stdcall*)(
 struct ActionDialogFinishDependencies {
   ActionDialogFinishGetItemEntry get_dialog_item;
   ActionDialogFinishAttachEntry attach_window_46280a;
-  ActionDialogFinishStateEntry action_state_45f670;
-  ActionDialogFinishImageListEntry set_image_list_46337d;
+  ActionDialogFinishStateEntry action_state;
+  ActionDialogFinishImageListEntry set_image_list;
   ActionDialogFinishGlobalEntry read_global_u32;
   ActionDialogFinishSetParentEntry set_parent;
-  ActionDialogFinishRectangleEntry client_rectangle_461b6a;
+  ActionDialogFinishRectangleEntry client_rectangle;
   ActionDialogFinishSetWindowPosEntry set_window_position;
   ActionDialogFinishMoveWindowEntry move_window;
   ActionDialogFinishShowWindowEntry show_window;
-  ActionDialogFinishRecordEntry action_record_is_clear_41a190;
+  ActionDialogFinishRecordEntry action_record_is_clear;
   ActionDialogFinishMessageEntry send_message;
   ActionDialogFinishNotifyEntry notify_selection;
   ActionDialogFinishGetDcEntry get_device_context;

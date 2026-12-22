@@ -65,14 +65,14 @@ constexpr StartupCreditsSplashDependencies kDefaultDependencies = {
     &release_render_frame,
     &restore_loaded_palette,
     &set_timing_deadline_403340,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
 };
 
 StartupCreditsSplashDependencies dependencies = kDefaultDependencies;
 
 void draw_background() noexcept {
   auto& hooks = startup_credits_splash_dependencies();
-  const auto bitmap = hooks.container_47fa40(
+  const auto bitmap = hooks.container(
       kBitmapContainer4aab68, 0U, 0U, 4U);
   hooks.draw_bitmap_47e09b(
       0, 0x28, 0x280U, 0x190, reinterpret_cast<const std::uint8_t*>(bitmap));
@@ -100,20 +100,20 @@ void reset_startup_credits_splash_dependencies() noexcept {
 
 void __cdecl render_startup_title() noexcept {
   auto& hooks = startup_credits_splash_dependencies();
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   draw_background();
 
   const std::int32_t game_title_rectangle[4] = {0x80, 0x64, 0x200, 0xA4};
   hooks.render_offset_text(
       0x80, 0x64, 0x200, 0xA4, 0x40, 1U, 0x15U, kGameTitle, 0U);
   configure_and_draw(game_title_rectangle, 0x20, 0x40, kGameTitle);
-  hooks.release_frame_41e5f6();
-  hooks.restore_palette_41e405();
-  hooks.set_deadline_403340(
+  hooks.release_frame();
+  hooks.restore_palette();
+  hooks.set_deadline(
       timing_deadline_object(), nullptr, 0x14U);
-  hooks.wait_for_deadline_42c4e0();
+  hooks.wait_for_deadline();
 
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   const std::int32_t group_rectangle[4] = {0xB0, 0xDC, 0x1D0, 0x11C};
   hooks.render_offset_text(
       0xB0, 0xDC, 0x1D0, 0x11C, 0x40, 3U, 0xACU, kProductionGroup, 0U);
@@ -124,34 +124,34 @@ void __cdecl render_startup_title() noexcept {
       group_rectangle[0], group_rectangle[1], group_rectangle[2],
       group_rectangle[3], 0x40, 1U, 0x35U, kProductionGroup, 0U);
   configure_and_draw(group_rectangle, 0x20, 0x40, kProductionGroup);
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 void __cdecl render_startup_credits() noexcept {
   auto& hooks = startup_credits_splash_dependencies();
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   draw_background();
 
   const std::int32_t edition_rectangle[4] = {0x64, 0x82, 0x1E4, 0xC2};
   configure_and_draw(
       edition_rectangle, 0x10, 0x20, kSimplifiedChineseEdition);
-  hooks.release_frame_41e5f6();
-  hooks.set_deadline_403340(
+  hooks.release_frame();
+  hooks.set_deadline(
       timing_deadline_object(), nullptr, 0x14U);
-  hooks.wait_for_deadline_42c4e0();
+  hooks.wait_for_deadline();
 
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   const std::int32_t glory_rectangle[4] = {0x2E, 0xC3, 0x14E, 0x103};
   configure_and_draw(glory_rectangle, 0x20, 0x40, kTianjinGlory);
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   const std::int32_t company_rectangle[4] = {0x2E, 0x104, 0x14E, 0x144};
   configure_and_draw(company_rectangle, 0x20, 0x40, kSoftwareCompany);
-  hooks.release_frame_41e5f6();
-  hooks.set_deadline_403340(
+  hooks.release_frame();
+  hooks.set_deadline(
       timing_deadline_object(), nullptr, 0x50U);
-  hooks.wait_for_deadline_42c4e0();
+  hooks.wait_for_deadline();
 }
 
 }  // namespace caocao::native

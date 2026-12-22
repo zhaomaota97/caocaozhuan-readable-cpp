@@ -30,7 +30,7 @@ std::uint8_t __fastcall default_class_byte(
 
 const ActionUnitMessageDependencies kDefaultDependencies = {
     &default_class_byte,
-    &random_modulo_47fb13,
+    &random_modulo,
     &load_resource_record,
 };
 
@@ -59,7 +59,7 @@ void __cdecl format_action_unit_message(
         kActionRecords + unit * kActionRecordStride);
     record_index = static_cast<std::uint32_t>(
         hooks.class_byte_40dfd0(record, nullptr)) * 3U +
-        hooks.random_modulo_47fb13(3U) + kRandomRecordOffset;
+        hooks.random_modulo(3U) + kRandomRecordOffset;
   }
 
   std::array<std::uint8_t, 204> record{};

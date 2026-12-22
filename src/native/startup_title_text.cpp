@@ -100,7 +100,7 @@ void __cdecl format_title_text(
           *output = '\0';
           append_zero_string_47fca0(output, native_text(*values));
           const auto length = static_cast<std::uint8_t>(
-              string_length_47fc5a(native_text(*values)));
+              string_length(native_text(*values)));
           output += length;
           if (length < width) append_padding(output, width - length);
           ++values;
@@ -114,7 +114,7 @@ void __cdecl format_title_text(
           }
 
           const auto length = static_cast<std::uint8_t>(
-              string_length_47fc5a(formatted.data()));
+              string_length(formatted.data()));
           if (length < width) append_padding(output, width - length);
           *output = '\0';
           string_copy(output, formatted.data());

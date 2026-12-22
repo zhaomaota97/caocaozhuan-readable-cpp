@@ -12,12 +12,12 @@ constexpr std::uintptr_t kActionSoundState = 0x004B69B0U;
 
 std::uint8_t __cdecl default_action_code(
     const std::uint8_t* coordinates) noexcept {
-  return action_code_at_tile_435991(coordinates);
+  return action_code_at_tile(coordinates);
 }
 
 void __fastcall default_play_sound(
     void* state, std::int32_t sound, std::int32_t restart) noexcept {
-  play_sound_reset_47467a(
+  play_sound_reset(
       static_cast<DirectSoundState*>(state), sound, restart);
 }
 
@@ -112,7 +112,7 @@ void __cdecl play_action_tile_sound(
       reinterpret_cast<void*>(kActionSoundState), sound, 0);
 }
 
-void __cdecl play_action_sound_43f4d3(std::uint32_t selector) noexcept {
+void __cdecl play_action_sound(std::uint32_t selector) noexcept {
   action_pointer_sound_dependencies().dispatch_action_sound(selector, 0xFFFFU);
 }
 

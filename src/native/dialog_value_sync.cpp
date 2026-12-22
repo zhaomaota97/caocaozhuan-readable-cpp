@@ -97,7 +97,7 @@ std::int32_t __cdecl sync_window_text(
     void* window, const std::uint8_t* text) noexcept {
   auto& hooks = dialog_value_sync_dependencies();
   const auto expected_length = static_cast<std::int32_t>(
-      string_length_47fc5a(reinterpret_cast<const char*>(text)));
+      string_length(reinterpret_cast<const char*>(text)));
   std::array<char, 0x40> current{};
   const auto current_length = hooks.get_window_text(
       window, current.data(), static_cast<std::int32_t>(current.size()));

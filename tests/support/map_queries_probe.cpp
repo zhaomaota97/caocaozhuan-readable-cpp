@@ -148,7 +148,7 @@ int main(int argc, char** argv) {
         result = caocao::native::read_map_container_word(
             vector.arguments[0]);
       } else if (vector.function == 0x004270D3U) {
-        result = caocao::native::map_tile_value_4270d3(
+        result = caocao::native::map_tile_value(
             vector.arguments[0], vector.arguments[1],
             vector.arguments[2]);
       } else if (vector.function == 0x004271C7U) {

@@ -106,12 +106,12 @@ std::uint32_t __fastcall fast_active(
 }
 
 void* __fastcall fast_self(void* record, void*) noexcept {
-  return reinterpret_cast<void*>(pointer_self_45f710(record));
+  return reinterpret_cast<void*>(pointer_self(record));
 }
 
 void __fastcall default_sound(
     void* state, std::int32_t sound, std::int32_t restart) noexcept {
-  play_sound_reset_47467a(
+  play_sound_reset(
       static_cast<DirectSoundState*>(state), sound, restart);
 }
 
@@ -208,7 +208,7 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
     const ActionValueDisplayDependencies& hooks) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(record);
   const auto selected = static_cast<std::uint32_t>(
-      hooks.record_word_409500(record, nullptr));
+      hooks.record_word(record, nullptr));
   const std::uint32_t requested = 0x32U - static_cast<std::uint32_t>(amount);
   if (requested < bytes[0x2C]) {
     amount = static_cast<std::uint8_t>(0x32U - bytes[0x2C]);
@@ -221,7 +221,7 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
         reinterpret_cast<const void*>(row_address), nullptr, lane);
     value &= 0xFFU;
     if (lane < 5U) {
-      value = (value + hooks.tier_4072fc(record, nullptr, lane)) >> 1U;
+      value = (value + hooks.tier(record, nullptr, lane)) >> 1U;
     }
     if (value != 0U) {
       for (std::uint32_t iteration = 0; iteration < amount; ++iteration) {
@@ -235,8 +235,8 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
   if (bytes[0x2C] >= 0x32U) bytes[0x2D] = 0xFFU;
 
   if (rebuild != 0) {
-    if (hooks.mode_three_40b922()) {
-      hooks.progress_event_45778f(
+    if (hooks.mode_three()) {
+      hooks.progress_event(
           reinterpret_cast<void*>(kProgressEventRecord), nullptr,
           selected, 0x0BU, 0U, 0U);
     }
@@ -254,14 +254,14 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
       if (value == bytes[0x2C]) {
         (void)hooks.title_action_three(
             2U, reinterpret_cast<const void*>(kItemText),
-            hooks.self_45f710(item, nullptr));
+            hooks.self(item, nullptr));
       }
     }
   }
   return bytes[0x2C];
 }
 
-void __fastcall set_action_digit_408950(
+void __fastcall set_action_digit(
     void* record, void* unused_edx, std::uint32_t value,
     std::int32_t refresh) noexcept {
   set_action_digit_408950_with_dependencies(
@@ -273,16 +273,16 @@ void __fastcall set_action_digit_408950_with_dependencies(
     const ActionValueDisplayDependencies& hooks) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(record);
   const auto selected = static_cast<std::uint32_t>(
-      hooks.record_word_409500(record, nullptr));
+      hooks.record_word(record, nullptr));
   if (selected < 0x1AU && bytes[0x2C] < 0x32U) {
     while (value >= 100U) {
-      (void)hooks.add_progress_4073b8(record, nullptr, 1U, refresh);
+      (void)hooks.add_progress(record, nullptr, 1U, refresh);
       value -= 100U;
     }
     bytes[0x2D] = bytes[0x2C] < 0x32U
         ? static_cast<std::uint8_t>(value)
         : 0xFFU;
-    hooks.action_479a01(selected);
+    hooks.action(selected);
   }
 }
 
@@ -299,9 +299,9 @@ void __fastcall set_action_secondary_digit_4082d6_with_dependencies(
   const std::uint8_t mode_byte = static_cast<std::uint8_t>(mode);
   if (mode_byte > 1U) return;
 
-  const auto index = hooks.indexed_byte_2e_4065f0(record, nullptr, mode_byte);
+  const auto index = hooks.indexed_byte_2e(record, nullptr, mode_byte);
   if (index == 0xFFU) return;
-  const auto active = hooks.active_40c76e(
+  const auto active = hooks.active(
       reinterpret_cast<const void*>(0x004A1140U +
           static_cast<std::uint32_t>(index) * 0x19U), nullptr);
   const std::uint8_t limit = static_cast<std::uint8_t>(
@@ -317,7 +317,7 @@ void __fastcall set_action_secondary_digit_4082d6_with_dependencies(
             static_cast<std::int8_t>(lane) + 1));
     hooks.store_triple_409620(record, nullptr, mode_byte, lane);
     const auto panel = static_cast<std::uint32_t>(
-        hooks.record_word_409500(record, nullptr));
+        hooks.record_word(record, nullptr));
     hooks.render_4083ef(panel, mode_byte);
     total -= 100U;
   }
@@ -345,7 +345,7 @@ void __fastcall refresh_action_value_display_405c6c_with_dependencies(
       bytes[0], bytes[1], 0U, 0U,
       read_u32(receiver, 0x428), read_u32(receiver, 0x42C), 0U, 1U);
   const auto digit = static_cast<std::uint32_t>(
-      hooks.record_byte_2d_406650(child, nullptr));
+      hooks.record_byte_2d(child, nullptr));
   set_action_digit_408950_with_dependencies(
       child, nullptr, digit + read_u32(receiver, 0x428), 1, hooks);
   set_action_secondary_digit_4082d6_with_dependencies(

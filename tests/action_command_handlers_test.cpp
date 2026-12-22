@@ -251,7 +251,7 @@ void install_trace() {
   hooks.copy_text_to_fixed = &fixed_copy_entry;
   hooks.cleanup_inactive_units = &cleanup_44cc03_entry;
   hooks.render_status_428b11 = &render_428b11_entry;
-  hooks.fade_palette_41e405 = &fade_41e405_entry;
+  hooks.fade_palette = &fade_41e405_entry;
   hooks.configure_fixed = &fixed_45503f_entry;
   hooks.apply_fixed_window_value = &window_41a1b0_entry;
   hooks.select_runtime_mode = &runtime_mode_42b7c6_entry;
@@ -267,10 +267,10 @@ int main() {
   using namespace caocao::native;
   std::array<std::uint8_t, 8> object{};
 
-  global_state_4b0770()[0] = 0;
-  global_state_4b0770()[1] = 0;
-  global_state_4b0770()[2] = 0x72;
-  global_state_4b0770()[3] = 0x07;
+  global_state()[0] = 0;
+  global_state()[1] = 0;
+  global_state()[2] = 0x72;
+  global_state()[3] = 0x07;
   set_differential_global_value(0x004b0770U, 0x800U);
   expect(read_global_4b0770() == 0x800U,
          "differential word storage should update the first word");
@@ -379,14 +379,14 @@ int main() {
   trace.parsed_value = 0x12345678U;
   trace.resets = 0U;
   trace.stores.clear();
-  global_state_4b0770()[7] = 0;
+  global_state()[7] = 0;
   expect(parse_status_reset_word(object.data()) == 9U,
          "status reset should return nine after success");
   expect(trace.parse_selector == 0x37U,
          "status reset should use selector 0x37");
   expect(trace.resets == 1U,
          "status reset should reset status objects exactly once");
-  expect(global_state_4b0770()[7] == 0x78U,
+  expect(global_state()[7] == 0x78U,
          "status reset should truncate the parsed value to byte seven");
 
   trace.parsed_value = 0x18000U;
@@ -493,9 +493,9 @@ int main() {
     }
   };
   install_trace();
-  std::memset(global_state_4b0770(), 0, 0x30);
+  std::memset(global_state(), 0, 0x30);
   const std::uint32_t global_dword = 10U;
-  std::memcpy(global_state_4b0770() + 0x0c, &global_dword,
+  std::memcpy(global_state() + 0x0c, &global_dword,
               sizeof(global_dword));
   trace.parsed_values = {0U, 10U, 0U};
   trace.parsed_index = 0;
@@ -509,11 +509,11 @@ int main() {
   trace.parsed_values = {0U, 10U, 2U};
   trace.parsed_index = 0;
   check(compare_sequence_global_value(object.data()) == 1U);
-  global_state_4b0770()[7] = 21U;
+  global_state()[7] = 21U;
   trace.parsed_values = {1U, 10U, 2U};
   trace.parsed_index = 0;
   check(compare_sequence_global_value(object.data()) == 1U);
-  global_state_4b0770()[0x12] = 12U;
+  global_state()[0x12] = 12U;
   trace.parsed_values = {2U, 12U, 1U};
   trace.parsed_index = 0;
   check(compare_sequence_global_value(object.data()) == 0U);
@@ -539,12 +539,12 @@ int main() {
       reinterpret_cast<std::uintptr_t>(table.data()));
   std::memcpy(indexed_object.data() + 0x1c, &table_address,
               sizeof(table_address));
-  global_state_4b0770()[0] = 0x20U;
+  global_state()[0] = 0x20U;
   trace.parsed_value = 0x5678U;
   check(compare_sequence_indexed_value(indexed_object.data()) == 1U);
   trace.parsed_value = 0x5679U;
   check(compare_sequence_indexed_value(indexed_object.data()) == 0U);
-  global_state_4b0770()[0] = 0U;
+  global_state()[0] = 0U;
   check(compare_sequence_indexed_value(indexed_object.data()) == 0U);
   trace.parsed_value = 0x8000U;
   check(compare_sequence_indexed_value(indexed_object.data()) == 5U);

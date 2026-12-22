@@ -80,23 +80,23 @@ std::uint32_t __cdecl append_text_bytes(
 std::uint32_t __cdecl process_text_bytes(
     void* object, const std::uint8_t* text) noexcept {
   auto& current = tile_text_helper_dependencies();
-  (void)current.begin_41e5db();
-  (void)current.append_40f9cf(object, text);
-  return current.end_41e5f6();
+  (void)current.begin();
+  (void)current.append(object, text);
+  return current.end();
 }
 
 void __cdecl center_and_process_text(
     void* object, std::uint32_t width, const std::uint8_t* text) noexcept {
-  const auto length = string_length_47fc5a(
+  const auto length = string_length(
       reinterpret_cast<const char*>(text));
   const std::uint32_t padding =
       width > length ? (width - length) >> 1U : 0U;
   auto& cursor = *static_cast<TextLayoutCursor*>(object);
   move_text_x(cursor, cursor.cursor_x + padding);
   auto& current = tile_text_helper_dependencies();
-  (void)current.begin_41e5db();
-  (void)current.append_40f9cf(object, text);
-  (void)current.end_41e5f6();
+  (void)current.begin();
+  (void)current.append(object, text);
+  (void)current.end();
 }
 
 }  // namespace caocao::native

@@ -130,7 +130,7 @@ inline std::string run(const detail::Vector& vector) {
   detail::install_dependencies();
   std::array<std::uint8_t, 8> object{};
   object[4] = static_cast<std::uint8_t>(vector.object_byte_4);
-  auto* const result = action_candidate_dispatch_435b3e(
+  auto* const result = action_candidate_dispatch(
       object.data(), nullptr, static_cast<std::uint16_t>(vector.position),
       vector.mode, static_cast<std::uint8_t>(vector.flag),
       state.output.data(), static_cast<std::uint8_t>(vector.first_limit),

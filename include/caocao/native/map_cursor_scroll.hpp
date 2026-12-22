@@ -16,12 +16,12 @@ using MapCursorIncrementEntry = void(__fastcall*)(
     std::uint8_t* record) noexcept;
 
 struct MapCursorScrollDependencies {
-  MapCursorValueEntry select_cursor_42b81b;
-  MapCursorStoreEntry store_state_453e81;
-  MapCursorValueEntry start_delay_42c4cb;
+  MapCursorValueEntry select_cursor;
+  MapCursorStoreEntry store_state;
+  MapCursorValueEntry start_delay;
   MapCursorQueryEntry interaction_code_42c56b;
-  MapCursorTimingEntry timing_ready_42f7f0;
-  MapCursorRefreshEntry refresh_cursor_453ea8;
+  MapCursorTimingEntry timing_ready;
+  MapCursorRefreshEntry refresh_cursor;
   MapCursorIncrementEntry increment_record_05;
   MapCursorRefreshEntry refresh_map_453b13;
 };

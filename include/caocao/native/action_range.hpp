@@ -25,7 +25,7 @@ void reset_action_range_dependencies() noexcept;
 
 std::uint32_t __fastcall action_class_43b470(
     const void* unit_record, void* unused_edx) noexcept;
-std::uint32_t __fastcall range_branch_43ffed(
+std::uint32_t __fastcall range_branch(
     const void* unit_record, void* unused_edx) noexcept;
 std::uint8_t __cdecl action_target_range(
     std::uint8_t action, std::uint32_t target) noexcept;

@@ -97,12 +97,12 @@ inline std::uint32_t __cdecl read_global_u32(
   return current->flag;
 }
 
-inline std::uint32_t __cdecl abort_482770() noexcept {
+inline std::uint32_t __cdecl abort() noexcept {
   events += "abort:00482770:" + hex32(current->target_result) + ';';
   return current->target_result;
 }
 
-inline std::uint32_t __cdecl terminate_483e80() noexcept {
+inline std::uint32_t __cdecl terminate() noexcept {
   events += "terminate:00483e80:" + hex32(current->target_result) + ';';
   return current->target_result;
 }
@@ -112,8 +112,8 @@ inline void install_dependencies() {
       &get_current_directory,
       &draw_masked,
       &read_global_u32,
-      &abort_482770,
-      &terminate_483e80,
+      &abort,
+      &terminate,
   };
 }
 

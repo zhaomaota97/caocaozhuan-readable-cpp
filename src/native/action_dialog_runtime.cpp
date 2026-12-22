@@ -87,12 +87,12 @@ std::int32_t __stdcall default_redraw_window(
 
 std::uint32_t __fastcall default_marker_present(
     void* record, void*, std::int32_t marker) noexcept {
-  return record_has_marker_407a09(record, nullptr, marker);
+  return record_has_marker(record, nullptr, marker);
 }
 
 std::uint8_t __fastcall default_marker_value(
     void* record, void*, std::int32_t marker) noexcept {
-  return record_marker_value_407af2(record, nullptr, marker);
+  return record_marker_value(record, nullptr, marker);
 }
 
 std::uint32_t __fastcall default_read_unit_index(
@@ -122,7 +122,7 @@ constexpr ActionDialogRuntimeDependencies kDefaultDependencies = {
 };
 
 ActionDialogRuntimeDependencies dependencies = kDefaultDependencies;
-std::array<std::uint8_t, 4> image_list_holder_492e18{};
+std::array<std::uint8_t, 4> image_list_holder{};
 std::array<std::uint8_t, 4> stat_image_list_holder{};
 
 struct ActionColumnRecord {
@@ -185,7 +185,7 @@ void reset_action_dialog_runtime_dependencies() noexcept {
 }
 
 void* action_dialog_runtime_image_list_holder() noexcept {
-  return image_list_holder_492e18.data();
+  return image_list_holder.data();
 }
 
 void* action_dialog_runtime_stat_image_list_holder() noexcept {

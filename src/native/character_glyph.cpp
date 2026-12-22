@@ -140,7 +140,7 @@ DrawTextExEntry get_draw_text_ex_entry() noexcept {
   return draw_text_ex_entry;
 }
 
-void draw_native_text_47130c(
+void draw_native_text(
     void* device_context, const char* text, std::int32_t count,
     NativeTextRectangle* rectangle, std::uint32_t flags,
     std::uint32_t text_color, std::uint32_t shadow_color,
@@ -188,9 +188,9 @@ void build_double_byte_glyph(
 
   const auto renderer = renderer_setup_snapshot();
   auto* device_context = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(renderer.main_device_context_4b78e0));
+      static_cast<std::uintptr_t>(renderer.main_device_context));
   auto* bitmap = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(renderer.main_object_0_4b9e00));
+      static_cast<std::uintptr_t>(renderer.main_object_0));
 
   std::array<char, 2> text{
       static_cast<char>((character >> 8U) & 0xffU),
@@ -208,10 +208,10 @@ void build_double_byte_glyph(
   std::uint32_t end = 0;
   std::uint32_t top = 0;
   std::uint32_t start = 0;
-  std::memcpy(&end, renderer.text_metrics_4bd0e0.data() + 8, sizeof(end));
-  std::memcpy(&top, renderer.text_metrics_4bd0e0.data() + 0x10,
+  std::memcpy(&end, renderer.text_metrics.data() + 8, sizeof(end));
+  std::memcpy(&top, renderer.text_metrics.data() + 0x10,
               sizeof(top));
-  std::memcpy(&start, renderer.text_metrics_4bd0e0.data(), sizeof(start));
+  std::memcpy(&start, renderer.text_metrics.data(), sizeof(start));
   end = std::min(end, top);
   std::int32_t adjusted = std::bit_cast<std::int32_t>(end - start + 0x10U);
   if (adjusted < 0) adjusted = 0;
@@ -236,9 +236,9 @@ void build_single_byte_glyph(
 
   const auto renderer = renderer_setup_snapshot();
   auto* device_context = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(renderer.main_device_context_4b78e0));
+      static_cast<std::uintptr_t>(renderer.main_device_context));
   auto* bitmap = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(renderer.main_object_0_4b9e00));
+      static_cast<std::uintptr_t>(renderer.main_object_0));
 
   const char text = static_cast<char>(character & 0xffU);
   pat_blt_entry(device_context, 0, 0, 0x10, 0x10, 0x42U);
@@ -254,10 +254,10 @@ void build_single_byte_glyph(
   std::uint32_t end = 0;
   std::uint32_t top = 0;
   std::uint32_t start = 0;
-  std::memcpy(&end, renderer.text_metrics_4bd0e0.data() + 8, sizeof(end));
-  std::memcpy(&top, renderer.text_metrics_4bd0e0.data() + 0x10,
+  std::memcpy(&end, renderer.text_metrics.data() + 8, sizeof(end));
+  std::memcpy(&top, renderer.text_metrics.data() + 0x10,
               sizeof(top));
-  std::memcpy(&start, renderer.text_metrics_4bd0e0.data(), sizeof(start));
+  std::memcpy(&start, renderer.text_metrics.data(), sizeof(start));
   end = std::min(end, top);
   std::int32_t adjusted = std::bit_cast<std::int32_t>(end - start + 0x10U);
   if (adjusted < 0) adjusted = 0;

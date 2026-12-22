@@ -207,9 +207,9 @@ int main() {
 
   put_u32(object, 0x00, 0xa1b2d000U);
   expect_equal(high_nibble_42a930(object.data()), 0xd000U);
-  expect_equal(nonnegative_472dc0(0x80000000U), 0);
-  expect_equal(nonnegative_472dc0(0), 1);
-  expect_equal(nonnegative_472dc0(0x7fffffffU), 1);
+  expect_equal(nonnegative(0x80000000U), 0);
+  expect_equal(nonnegative(0), 1);
+  expect_equal(nonnegative(0x7fffffffU), 1);
 
   put_u32(object, 0x10, 0xffffffffU);
   put_u32(object, 0x14, 0xffffffffU);
@@ -510,7 +510,7 @@ int main() {
   expect_equal(copied, 0x55667788);
 
   const char sample[] = {0x61, 0x62, 0x63, 0};
-  expect_equal(string_length_47fc5a(sample), 3);
+  expect_equal(string_length(sample), 3);
   std::array<char, 8> copied_text{};
   if (string_copy(copied_text.data(), sample) != copied_text.data()) {
     std::abort();
@@ -524,14 +524,14 @@ int main() {
 
   object[0x40] = 1;
   object[0x58] = 0;
-  expect_equal(state_allows_action_403262(object.data()), 1);
+  expect_equal(state_allows_action(object.data()), 1);
   object[0x40] = 2;
-  expect_equal(state_allows_action_403262(object.data()), 0);
+  expect_equal(state_allows_action(object.data()), 0);
   object[0x40] = 3;
-  expect_equal(state_allows_action_403262(object.data()), 1);
+  expect_equal(state_allows_action(object.data()), 1);
   object[0x58] = 1;
   object[0x40] = 2;
-  expect_equal(state_allows_action_403262(object.data()), 0);
+  expect_equal(state_allows_action(object.data()), 0);
 
   object.fill(0xcc);
   if (initialize_render_state(object.data()) != object.data()) {
@@ -562,7 +562,7 @@ int main() {
     object[0x2b] = static_cast<std::uint8_t>(state);
     const auto expected = state <= 0x26U ? state / 3U
         : (state < 0x35U ? state - 0x1aU : 0x1bU);
-    expect_equal(class_from_state_4077d0(object.data()), expected);
+    expect_equal(class_from_state(object.data()), expected);
   }
 
   object.fill(0xcc);
@@ -705,7 +705,7 @@ int main() {
   object.fill(0x00);
   const char mixed[] = {'a', '1', 'b', '2', 'c', '\0'};
   std::memcpy(object.data() + 8, mixed, sizeof(mixed));
-  auto* nondigits = copy_nondigits_407757(object.data());
+  auto* nondigits = copy_nondigits(object.data());
   if (nondigits != object.data() + 0x37) std::abort();
   expect_byte(object, 0x37, 'a');
   expect_byte(object, 0x38, 'b');
@@ -727,8 +727,8 @@ int main() {
   put_u32(object, 0x08, 0x70);
   put_u32(object, 0x0c, 0x10);
   put_u32(object, 0x10, 0x30);
-  expect_equal(clamped_progress_4742c0(object.data(), 0x70), 24);
-  expect_equal(clamped_progress_4742c0(object.data(), 0x100), 32);
+  expect_equal(clamped_progress(object.data(), 0x70), 24);
+  expect_equal(clamped_progress(object.data(), 0x100), 32);
 
   std::array<std::uint8_t, 0x30> nested{};
   std::memcpy(object.data(), nested.data(), sizeof(nested));
@@ -843,7 +843,7 @@ int main() {
   for (std::size_t index = 0; index < prefix.size(); ++index) {
     prefix[index] = static_cast<std::uint8_t>(index + 1);
   }
-  auto* prefix_end = copy_record_prefix_4093ef(object.data(), prefix.data());
+  auto* prefix_end = copy_record_prefix(object.data(), prefix.data());
   if (prefix_end != prefix.data() + 27) std::abort();
   for (std::size_t index = 0; index < 27; ++index) {
     expect_byte(object, index, static_cast<std::uint8_t>(index + 1));

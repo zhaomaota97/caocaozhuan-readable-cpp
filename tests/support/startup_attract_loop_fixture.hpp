@@ -239,11 +239,11 @@ inline std::string run(const Vector& vector) {
   const auto previous_active_window =
       caocao::native::get_set_active_window_entry();
   caocao::native::set_set_active_window_entry(&record_set_active_window);
-  caocao::native::attract_transition_state_4abf9c() = 0x12345678U;
+  caocao::native::attract_transition_state() = 0x12345678U;
 
   caocao::native::run_startup_attract_loop();
   current.events += "state=" +
-      hex32(caocao::native::attract_transition_state_4abf9c()) + ";";
+      hex32(caocao::native::attract_transition_state()) + ";";
 
   caocao::native::set_set_active_window_entry(previous_active_window);
   caocao::native::reset_attract_loop_dependencies();

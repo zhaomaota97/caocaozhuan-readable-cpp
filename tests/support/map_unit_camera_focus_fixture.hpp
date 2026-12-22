@@ -150,15 +150,15 @@ inline std::string run(const Vector& vector) {
 
   reset_map_unit_camera_focus_dependencies();
   auto& hooks = map_unit_camera_focus_dependencies();
-  hooks.initialize_pair_45f710 = &initialize;
+  hooks.initialize_pair = &initialize;
   hooks.record_state_418c90 = &record_state;
-  hooks.release_frame_41e5f6 = &release_frame;
-  hooks.record_coordinates_403360 = &record_coordinates;
-  hooks.copy_coordinates_4065a0 = &copy_coordinates;
+  hooks.release_frame = &release_frame;
+  hooks.record_coordinates = &record_coordinates;
+  hooks.copy_coordinates = &copy_coordinates;
   hooks.prepare_origin = &prepare;
   hooks.center_origin = &center;
   hooks.resolve_cursor = &resolve;
-  hooks.reset_panel_44049e = &reset_panel;
+  hooks.reset_panel = &reset_panel;
   set_render_frame_lock_count(
       static_cast<std::uint8_t>(vector.lock_count));
 

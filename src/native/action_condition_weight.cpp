@@ -59,7 +59,7 @@ void reset_action_condition_weight_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_condition_weight_42128b(
+std::uint32_t __fastcall action_condition_weight(
     const std::uint8_t* object, void*) noexcept {
   auto& hooks = action_condition_weight_dependencies();
   const auto action_type = object[0];
@@ -69,21 +69,21 @@ std::uint32_t __fastcall action_condition_weight_42128b(
 
   const auto action_record = fixed_pointer(load_pointer_value(object));
   const auto entry_index = hooks.action_byte_4065f0(action_record);
-  const auto condition = hooks.condition_class_40681a(entry_index);
+  const auto condition = hooks.condition_class(entry_index);
   if ((condition & 0xFFU) != 2U) return 0U;
 
   std::uint32_t weight = 0U;
   if (unit_class < 2U) {
     const auto acting = static_cast<std::uint32_t>(
-        hooks.record_byte_4065d0(action_record));
+        hooks.record_byte(action_record));
     const auto unit_record = fixed_pointer(
         static_cast<std::uint32_t>(kUnitRecords) + object[0x0C] * 0x24U);
-    const auto unit_index = hooks.action_identity_45f670(unit_record);
+    const auto unit_index = hooks.action_identity(unit_record);
     const auto selected_record = fixed_pointer(
         static_cast<std::uint32_t>(kActionRecords) +
         static_cast<std::uint32_t>(unit_index * 0x48U));
     const auto selected = static_cast<std::uint32_t>(
-        hooks.record_byte_4065d0(selected_record));
+        hooks.record_byte(selected_record));
     weight = acting > selected ? 2U : 3U;
   } else if (unit_class == 2U) {
     weight = 3U;

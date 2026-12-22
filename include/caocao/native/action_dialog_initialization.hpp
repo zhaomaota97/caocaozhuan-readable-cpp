@@ -21,7 +21,7 @@ using ActionDialogInitSendEntry = std::intptr_t(__stdcall*)(
     std::intptr_t lparam) noexcept;
 
 struct ActionDialogInitializationDependencies {
-  ActionDialogInitCenterEntry center_4623a6;
+  ActionDialogInitCenterEntry center;
   ActionDialogInitQueryEntry query_40e1d0;
   ActionDialogInitSetIntEntry set_dialog_item_int;
   ActionDialogInitGetItemEntry get_dialog_item;

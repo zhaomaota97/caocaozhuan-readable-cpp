@@ -26,7 +26,7 @@ struct WindowRuntimeDependencies {
   WindowRuntimeDestroyEntry destroy_window;
   WindowRuntimeSendMessageEntry send_message;
   WindowRuntimeMethodEntry destroy_action_window_46364f;
-  WindowRuntimeMenuEntry enable_game_menu_4759bc;
+  WindowRuntimeMenuEntry enable_game_menu;
 };
 
 WindowRuntimeDependencies& window_runtime_dependencies() noexcept;

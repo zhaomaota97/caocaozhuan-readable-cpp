@@ -158,7 +158,7 @@ inline std::string run(const Vector& vector) {
   put_word(state.rectangle_4b4250, 0x40,
            static_cast<std::uint32_t>(vector.top_trim));
   put_word(state.rectangle_4b4250, 0x50, vector.state_flag);
-  state.game_window_4b6a68 = 0x40000000U;
+  state.game_window = 0x40000000U;
   state.size_window_4b6a8c = vector.active_window;
   set_window_layout_state(state);
 

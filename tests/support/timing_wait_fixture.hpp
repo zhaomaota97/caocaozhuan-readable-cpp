@@ -107,7 +107,7 @@ inline std::string run(const Vector& vector) {
     result = wait_timing_ready(&object_deadline, nullptr) ? 1U : 0U;
   } else if (vector.operation == 0x42c4e0U) {
     set_timing_deadline_4b1b18(vector.deadline);
-    wait_for_timing_42c4e0();
+    wait_for_timing();
     object_deadline = timing_deadline();
   } else {
     throw std::runtime_error("unknown timing operation");

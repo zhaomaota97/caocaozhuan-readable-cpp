@@ -20,7 +20,7 @@ void reset_native_message_dialog_dependencies() noexcept;
 
 // Native function 0x00474BD7. Format into a 128-byte stack buffer and show an
 // MB_ICONERROR message box with type 0x2030 for the main game window.
-void __cdecl show_native_error_message_474bd7(
+void __cdecl show_native_error_message(
     const char* format, ...) noexcept;
 
 // Native function 0x00474C11. Use the same formatting path and show the

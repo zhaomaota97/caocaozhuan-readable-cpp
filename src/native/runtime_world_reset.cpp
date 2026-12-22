@@ -63,10 +63,10 @@ void reset_runtime_world_reset_dependencies() noexcept {
 
 void __cdecl reset_runtime_world() noexcept {
   auto& access = runtime_world_reset_dependencies();
-  auto* const loaded_cursor = access.load_cursor_4863b0(
+  auto* const loaded_cursor = access.load_cursor(
       nullptr, reinterpret_cast<const void*>(
                    static_cast<std::uintptr_t>(0x7f02U)));
-  auto* const saved_cursor = access.set_cursor_486294(loaded_cursor);
+  auto* const saved_cursor = access.set_cursor(loaded_cursor);
 
   set_status_action_mask(0U);
   set_selected_status_record_word(0xffffU);
@@ -78,7 +78,7 @@ void __cdecl reset_runtime_world() noexcept {
   access.clear_initialization_globals();
   access.finish_status_transition();
 
-  access.set_cursor_486294(saved_cursor);
+  access.set_cursor(saved_cursor);
 }
 
 }  // namespace caocao::native

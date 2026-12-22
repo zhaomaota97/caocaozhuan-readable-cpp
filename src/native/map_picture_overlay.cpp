@@ -33,7 +33,7 @@ void __fastcall default_destroy_resource(void* object,
 }
 
 void __cdecl default_pump_message() noexcept {
-  pump_window_message_47eac4();
+  pump_window_message();
 }
 
 void __cdecl default_select_surface(std::int32_t surface) noexcept {
@@ -109,12 +109,12 @@ void __fastcall draw_map_picture_overlay(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   std::array<std::uint8_t, 0x114> resource{};
-  hooks.construct_resource_4032b0(resource.data(), nullptr);
+  hooks.construct_resource(resource.data(), nullptr);
 
   if (load_u32(object, 0x14U) != 0U) {
-    hooks.pump_message_47eac4();
-    hooks.select_surface_47cae3(4);
-    hooks.set_surface_mode_47d1ca(7U);
+    hooks.pump_message();
+    hooks.select_surface(4);
+    hooks.set_surface_mode(7U);
     hooks.configure_surface_47d1f1(0U, 0x1FU, 0U);
 
     auto* const bytes = static_cast<std::uint8_t*>(object);
@@ -126,11 +126,11 @@ void __fastcall draw_map_picture_overlay(
             offset, 0U, 4U)));
     hooks.draw_bitmap_47e09b(0, 0, kMinimapFrameWidth,
                              kMinimapFrameHeight, bitmap);
-    hooks.select_surface_47cae3(0);
+    hooks.select_surface(0);
     bytes[0x18] = static_cast<std::uint8_t>((frame + 1U) & 3U);
   }
 
-  hooks.destroy_resource_4032d0(resource.data(), nullptr);
+  hooks.destroy_resource(resource.data(), nullptr);
 }
 
 void __fastcall enable_map_picture_overlay(

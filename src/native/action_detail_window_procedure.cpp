@@ -66,7 +66,7 @@ void* __stdcall system_get_dialog_item(
 
 void __fastcall default_install_tracker(
     void* holder, void* unused_edx, std::uint32_t window) noexcept {
-  install_window_tracker_46280a(holder, unused_edx, window);
+  install_window_tracker(holder, unused_edx, window);
 }
 
 std::uint32_t __fastcall default_read_image_source(
@@ -187,7 +187,7 @@ void reset_action_detail_window_state() noexcept {
   };
 }
 
-std::int32_t __cdecl action_detail_window_procedure_477794(
+std::int32_t __cdecl action_detail_window_procedure(
     void* window, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
   auto& hooks = current_dependencies;

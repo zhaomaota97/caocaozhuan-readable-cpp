@@ -89,31 +89,31 @@ void reset_campaign_transition_initialization_dependencies() noexcept {
 void __cdecl initialize_campaign_transition() noexcept {
   auto& hooks = campaign_transition_initialization_dependencies();
 
-  const auto record_index = hooks.find_unit_477adc(
+  const auto record_index = hooks.find_unit(
       static_cast<const std::uint16_t*>(fixed_pointer(kRecordIdentifier4a4790)),
       nullptr);
-  *hooks.record_4b2c14 = unit_record_address(record_index);
+  *hooks.record = unit_record_address(record_index);
 
-  const auto action_index = hooks.find_unit_477adc(
+  const auto action_index = hooks.find_unit(
       static_cast<const std::uint16_t*>(fixed_pointer(kActionIdentifier4a1b68)),
       nullptr);
   *hooks.object_4b2c0c = unit_record_address(action_index);
 
-  const auto primary_index = hooks.find_unit_477adc(
+  const auto primary_index = hooks.find_unit(
       static_cast<const std::uint16_t*>(fixed_pointer(kPrimaryIdentifier4a2468)),
       nullptr);
   *hooks.object_4b2c04 = unit_record_address(primary_index);
 
   const auto* const record = reinterpret_cast<const void*>(
-      static_cast<std::uintptr_t>(*hooks.record_4b2c14));
-  (void)hooks.copy_coordinates_4065a0(
+      static_cast<std::uintptr_t>(*hooks.record));
+  (void)hooks.copy_coordinates(
       hooks.coordinate_4b2c18, nullptr,
       hooks.coordinates_403360(record, nullptr));
 
   *hooks.flag_4b2c10 = 0U;
   *hooks.flag_4b2c08 = 1U;
   for (std::uint8_t identifier = 0U; identifier < 3U; ++identifier) {
-    if (hooks.query_resource_41a284(identifier) != 0U) {
+    if (hooks.query_resource(identifier) != 0U) {
       ++*hooks.flag_4b2c10;
     }
   }
@@ -122,8 +122,8 @@ void __cdecl initialize_campaign_transition() noexcept {
     const auto* const scan_record = fixed_pointer(
         kScanRecordBase4a1140 +
         static_cast<std::uint32_t>(index) * kScanRecordStride);
-    if (hooks.record_byte_18_409600(scan_record, nullptr) != 0U &&
-        hooks.query_resource_41a284(
+    if (hooks.record_byte_18(scan_record, nullptr) != 0U &&
+        hooks.query_resource(
             static_cast<std::uint32_t>(index) + 3U) == 0U) {
       *hooks.flag_4b2c08 = 0U;
       return;

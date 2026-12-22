@@ -251,8 +251,8 @@ inline std::string run(const Vector& vector) {
   item_hooks.set_window_position = &detail::set_window_position;
 
   auto& hooks = window_scroll_layout_dependencies();
-  hooks.measure_item = &measure_item_470431;
-  hooks.move_item = &move_item_4703f5;
+  hooks.measure_item = &measure_item;
+  hooks.move_item = &move_item;
   hooks.get_scroll_position = &detail::get_scroll_position;
   hooks.set_scroll_position = &detail::set_scroll_position;
   hooks.get_scroll_range = &detail::get_scroll_range;

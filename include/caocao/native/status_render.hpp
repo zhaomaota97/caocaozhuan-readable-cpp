@@ -31,20 +31,20 @@ using StatusTileSourceEntry = std::uint32_t (__cdecl*)(
     std::uint32_t tile_byte_offset) noexcept;
 
 struct StatusRenderDependencies {
-  StatusSelectSurfaceEntry select_surface_47cae3;
+  StatusSelectSurfaceEntry select_surface;
   StatusConfigureSurfaceEntry configure_surface_47d1f1;
   StatusCopyWordPairEntry copy_word_pair_42b040;
   StatusStoreWordPairEntry store_word_pair_42ae60;
   StatusNestedRecordOffsetEntry nested_record_offset;
   StatusDrawBitmapEntry draw_bitmap_47e09b;
-  StatusClipFootprintEntry clip_footprint_42789d;
+  StatusClipFootprintEntry clip_footprint;
 };
 
 struct StatusMapRenderDependencies {
   StatusVoidEntry select_status_objects;
   StatusVoidEntry sort_status_objects;
   StatusClipConfigureEntry configure_clip;
-  StatusWordIndexEntry map_grid_flag_word_49f1c0;
+  StatusWordIndexEntry map_grid_flag_word;
   StatusWordIndexEntry map_grid_word_from_current_pointer;
   StatusWordEntry map_tile_draw_origin_x;
   StatusWordEntry map_grid_row_advance;

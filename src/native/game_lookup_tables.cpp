@@ -92,7 +92,7 @@ std::uint16_t find_state_slot(std::uint32_t value) noexcept {
   const auto expected = static_cast<std::uint16_t>(value);
   const auto status = game_status_snapshot();
   for (std::uint16_t index = 0; index < 15; ++index) {
-    if (status.state_bytes_49efb0[index] ==
+    if (status.state_bytes[index] ==
         static_cast<std::uint8_t>(expected)) {
       return index;
     }
@@ -118,7 +118,7 @@ std::uint16_t find_dword_table_index(std::uint32_t value) noexcept {
   return 0xffffU;
 }
 
-std::uint32_t rebuild_action_table_4768c0() noexcept {
+std::uint32_t rebuild_action_table() noexcept {
   native_memset(dword_table.data(), 0xffff, 0x800U);
   std::uint32_t count = 0;
   for (std::uint32_t index = 0; index < 0xaeU; ++index) {
@@ -244,7 +244,7 @@ std::uint32_t initialization_block_pointer_offset(
 }
 
 GameLookupTableSnapshot game_lookup_table_snapshot() noexcept {
-  return {game_status_snapshot().state_bytes_49efb0,
+  return {game_status_snapshot().state_bytes,
           font_mask_words, dword_table};
 }
 

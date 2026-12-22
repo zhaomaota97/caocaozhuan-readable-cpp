@@ -92,7 +92,7 @@ std::uint8_t __fastcall default_early_state(
 
 std::uintptr_t __fastcall default_identity(
     const void* object, void*) noexcept {
-  return pointer_self_45f710(object);
+  return pointer_self(object);
 }
 
 std::uint32_t __cdecl default_message(
@@ -104,8 +104,8 @@ const RecordValidationDependencies kDefaultDependencies{
     &default_object_field_00,
     &default_object_field_10,
     &default_direction_entry,
-    &record_has_marker_407a09,
-    &record_marker_value_407af2,
+    &record_has_marker,
+    &record_marker_value,
     &default_triple_byte,
     &default_entry_byte_11,
     &default_entry_byte_14,
@@ -128,7 +128,7 @@ void reset_record_validation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall record_has_marker_407a09(
+std::uint32_t __fastcall record_has_marker(
     void* record, void*, std::int32_t marker) noexcept {
   auto& hooks = record_validation_dependencies();
   const auto marker_byte = static_cast<std::uint8_t>(marker);
@@ -149,7 +149,7 @@ std::uint32_t __fastcall record_has_marker_407a09(
   return 0;
 }
 
-std::uint8_t __fastcall record_marker_value_407af2(
+std::uint8_t __fastcall record_marker_value(
     void* record, void*, std::int32_t marker) noexcept {
   auto& hooks = record_validation_dependencies();
   const auto marker_byte = static_cast<std::uint8_t>(marker);

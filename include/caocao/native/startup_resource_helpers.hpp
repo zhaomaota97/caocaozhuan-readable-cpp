@@ -26,15 +26,15 @@ using StartupShutdownEntry = void(__cdecl*)(std::uint32_t mode) noexcept;
 
 struct StartupResourceDependencies {
   StartupResourceAllocatorEntry allocate_47f975;
-  StartupResourceFatalEntry fatal_42b540;
+  StartupResourceFatalEntry fatal;
   StartupResourceLoadEntry load_logo;
   StartupMessageLoadEntry load_message;
-  StartupStatusWordEntry status_word_42a910;
+  StartupStatusWordEntry status_word;
   StartupAudioControlEntry control_audio;
   StartupMciConfigureEntry configure_mci;
   StartupSceneEntry startup_scene;
   StartupActionEntry startup_attract;
-  StartupShutdownEntry shutdown_42b5f0;
+  StartupShutdownEntry shutdown;
 };
 
 StartupResourceDependencies& startup_resource_dependencies() noexcept;

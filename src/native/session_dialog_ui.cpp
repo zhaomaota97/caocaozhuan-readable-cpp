@@ -231,7 +231,7 @@ void draw_session_unit_with_overlay(
   dependencies.select_surface(0U);
 }
 
-void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
+void render_session_item(void* object, std::uint32_t item) noexcept {
   if (item == 0xffU) return;
 
   const auto table_address = load_u32(object, 0U);
@@ -295,8 +295,8 @@ void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
 
   x = session_drawable_column(object, item);
   y = session_drawable_row(object, item);
-  auto* const name = reinterpret_cast<char*>(copy_nondigits_407757(record));
-  const auto name_length = string_length_47fc5a(name);
+  auto* const name = reinterpret_cast<char*>(copy_nondigits(record));
+  const auto name_length = string_length(name);
   dependencies.move_text(
       (x >> 3U) + ((7U - name_length) >> 1U), y + 0x30U);
   dependencies.set_text_surface_state(4U);

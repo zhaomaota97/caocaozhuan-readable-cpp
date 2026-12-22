@@ -171,16 +171,16 @@ inline std::string run(const Vector& vector) {
       vector.target_x, vector.target_y);
   caocao::native::set_status_direction_word(0U);
   auto& dependencies = caocao::native::status_occupancy_dependencies();
-  dependencies.read_x_42aa20 = &read_x;
-  dependencies.read_y_42add0 = &read_y;
+  dependencies.read_x = &read_x;
+  dependencies.read_y = &read_y;
   dependencies.read_width_42acf0 = &read_width;
   dependencies.read_height_42ad10 = &read_height;
   dependencies.allocate_bit = &allocate;
-  dependencies.store_slot_42aef0 = &store_slot;
-  dependencies.store_offset_42af10 = &store_offset;
-  dependencies.query_container_47fa40 = &query;
+  dependencies.store_slot = &store_slot;
+  dependencies.store_offset = &store_offset;
+  dependencies.query_container = &query;
   dependencies.classify_direction = &classify;
-  dependencies.select_direction_42836e = &select_direction;
+  dependencies.select_direction = &select_direction;
   dependencies.place_footprint = &place;
   const auto result = caocao::native::build_status_path(
       state.object.data(), vector.terminal, vector.keep);

@@ -173,7 +173,7 @@ std::string run_vector(const Vector& vector) {
   set_game_window_handle(kGameWindow);
   set_program_instance_handle(kProgramInstance);
   auto layout = window_layout_snapshot();
-  layout.game_window_4b6a68 = static_cast<std::uint32_t>(kGameWindow);
+  layout.game_window = static_cast<std::uint32_t>(kGameWindow);
   layout.size_window_4b6a8c = static_cast<std::uint32_t>(kSizeWindow);
   set_window_layout_state(layout);
 
@@ -198,7 +198,7 @@ std::string run_vector(const Vector& vector) {
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.parameter)),
         static_cast<std::uint32_t>(vector.menu_count));
   } else if (vector.function == 0x004759BCU) {
-    enable_game_menu_4759bc(vector.parameter);
+    enable_game_menu(vector.parameter);
   } else if (vector.function == 0x00426B35U) {
     update_checked_game_menu_state(vector.parameter);
   } else if (vector.function == 0x00426BA3U) {

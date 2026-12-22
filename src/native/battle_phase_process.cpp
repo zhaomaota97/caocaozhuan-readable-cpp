@@ -62,12 +62,12 @@ void __fastcall default_store_action(
 
 const BattlePhaseProcessDependencies kDefaultDependencies = {
     &update_title_window_content,
-    &enable_game_menu_4759bc,
+    &enable_game_menu,
     &default_clear_map_state,
     &hide_action_dialog,
     &default_update_window,
     &default_sequence,
-    &pump_window_message_47eac4,
+    &pump_window_message,
     &default_record_state,
     &default_action_index,
     &default_action_configuration,
@@ -102,7 +102,7 @@ void __fastcall process_battle_phase(
       reinterpret_cast<void*>(kSequenceState492f90);
 
   access.update_title_window(title_state, nullptr, 0);
-  access.enable_game_menu_4759bc(0U);
+  access.enable_game_menu(0U);
   access.clear_map_state(receiver, nullptr);
   access.hide_action_dialog();
   (void)access.update_window(main_window);
@@ -111,25 +111,25 @@ void __fastcall process_battle_phase(
     std::uint32_t sequence = 0U;
     while (sequence != 4U && sequence != 2U) {
       sequence = access.process_sequence(sequence_state, nullptr, 0U);
-      access.pump_message_47eac4();
+      access.pump_message();
     }
 
     for (std::uint8_t index = 0; index < 0x23U; ++index) {
       auto* const record = differential_unit_record(index);
       if (access.record_state_418c90(record, nullptr) != 2U) continue;
-      const auto action_index = access.action_index_45f670(record, nullptr);
+      const auto action_index = access.action_index(record, nullptr);
       if (access.action_configuration_clear(action_index) == 0U) {
         continue;
       }
       const auto read_action_index =
-          access.action_index_45f670(record, nullptr);
+          access.action_index(record, nullptr);
       auto* const action =
           differential_action_record(read_action_index);
       const auto current = access.action_byte_44f9c0(action, nullptr);
       const auto updated =
           access.saturating_sum_47fab5(current, 1U, 0xFFU);
       const auto store_action_index =
-          access.action_index_45f670(record, nullptr);
+          access.action_index(record, nullptr);
       auto* const store_action =
           differential_action_record(store_action_index);
       access.store_action_byte(store_action, nullptr, updated);

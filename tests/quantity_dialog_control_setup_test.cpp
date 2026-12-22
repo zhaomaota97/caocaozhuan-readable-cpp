@@ -47,7 +47,7 @@ int main() {
   std::memcpy(direct_vtable.data() + 0x10U, &method, sizeof(method));
   const auto table = reinterpret_cast<std::uintptr_t>(direct_vtable.data());
   std::memcpy(direct_object.data(), &table, sizeof(table));
-  if (caocao::native::dispatch_vtable_10_46dbfc(direct_object.data()) !=
+  if (caocao::native::dispatch_vtable_10(direct_object.data()) !=
       0x2468ace0U) {
     return 2;
   }

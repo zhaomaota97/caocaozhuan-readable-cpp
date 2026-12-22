@@ -90,7 +90,7 @@ WindowHoverDependencies current_dependencies = {
     &system_get_system_color,
     &default_draw_styled_control,
     &default_draw_default_border,
-    &render_styled_text_46146f,
+    &render_styled_text,
 };
 
 }  // namespace
@@ -113,7 +113,7 @@ void reset_window_hover_renderer_dependencies() noexcept {
       &system_get_system_color,
       &default_draw_styled_control,
       &default_draw_default_border,
-      &render_styled_text_46146f,
+      &render_styled_text,
   };
 }
 

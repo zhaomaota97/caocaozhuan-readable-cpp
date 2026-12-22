@@ -772,13 +772,13 @@ GetVersionExEntry get_get_version_ex_entry() noexcept {
   return get_version_ex_entry;
 }
 
-std::uint32_t __stdcall set_dib_color_table_47f402(
+std::uint32_t __stdcall set_dib_color_table(
     void* device_context, std::uint32_t first, std::uint32_t count,
     void* colors) noexcept {
   return set_dib_color_table_entry(device_context, first, count, colors);
 }
 
-void* __stdcall create_dib_section_47f3cc(
+void* __stdcall create_dib_section(
     void* device_context, const void* bitmap_info, void** bits) noexcept {
   return create_dib_section_entry(
       device_context, bitmap_info, 0U, bits, nullptr, 0U);
@@ -971,7 +971,7 @@ std::uint32_t __fastcall allocate_memory_holder(
   return 1;
 }
 
-void __fastcall release_memory_holder_47f9b6(void* holder) noexcept {
+void __fastcall release_memory_holder(void* holder) noexcept {
   auto* fields = static_cast<std::uint8_t*>(holder);
   if (fields[0x10] == 1) {
     void* memory = nullptr;
@@ -1029,11 +1029,11 @@ std::int32_t image_list_dimension(
 
 }  // namespace
 
-std::int32_t __fastcall image_list_width_40b78d(void* holder) noexcept {
+std::int32_t __fastcall image_list_width(void* holder) noexcept {
   return image_list_dimension(holder, false);
 }
 
-std::int32_t __fastcall image_list_height_40b7bc(void* holder) noexcept {
+std::int32_t __fastcall image_list_height(void* holder) noexcept {
   return image_list_dimension(holder, true);
 }
 

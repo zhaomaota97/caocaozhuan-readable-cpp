@@ -85,7 +85,7 @@ void __fastcall default_set_field_20(
 std::int32_t __fastcall default_resume_direct_sound(
     void* state, void* unused_edx) noexcept {
   (void)unused_edx;
-  return resume_direct_sound_47473c(
+  return resume_direct_sound(
       static_cast<DirectSoundState*>(state));
 }
 

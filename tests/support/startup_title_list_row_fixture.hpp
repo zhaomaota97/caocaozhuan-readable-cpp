@@ -124,7 +124,7 @@ inline void append(const char* name, std::initializer_list<std::uint32_t> args) 
 }
 
 inline std::uint32_t __cdecl string_length(const char* text) noexcept {
-  return caocao::native::string_length_47fc5a(text);
+  return caocao::native::string_length(text);
 }
 inline void __cdecl set_state(std::uint8_t value) noexcept {
   append("state", {value});

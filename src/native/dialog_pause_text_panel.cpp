@@ -50,7 +50,7 @@ std::uint32_t __cdecl default_send_window_message() noexcept {
 
 void __fastcall default_set_text_state(
     void* state, void*, std::uint8_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       *static_cast<TextSurfaceColorState*>(state), value);
 }
 

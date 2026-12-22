@@ -39,22 +39,22 @@ using WeatherSelectionLoadWeatherEntry =
 using WeatherSelectionMetricEntry = std::uint32_t (__cdecl*)() noexcept;
 
 struct WeatherSelectionUpdateDependencies {
-  WeatherSelectionInitializeEntry initialize_temporary_4032b0;
-  WeatherSelectionRandomEntry random_modulo_47fb13;
-  WeatherSelectionLookupEntry weather_index_44a1d4;
+  WeatherSelectionInitializeEntry initialize_temporary;
+  WeatherSelectionRandomEntry random_modulo;
+  WeatherSelectionLookupEntry weather_index;
   WeatherSelectionMetricEntry read_width_486828;
   WeatherSelectionMetricEntry read_height_48682c;
-  WeatherSelectionWindowEntry game_window_4b6a68;
+  WeatherSelectionWindowEntry game_window;
   WeatherSelectionKillTimerEntry kill_timer;
   WeatherSelectionSetTimerEntry set_timer;
-  WeatherSelectionPaletteEntry lookup_palette_47fa40;
+  WeatherSelectionPaletteEntry lookup_palette;
   WeatherSelectionLoadSceneEntry load_scene_4014f8;
-  WeatherSelectionAddRecordsEntry add_records_4019a4;
-  WeatherSelectionSurfaceEntry select_surface_47cae3;
-  WeatherSelectionPresentEntry present_scene_401e5c;
-  WeatherSelectionDestroySceneEntry destroy_scene_4016ab;
-  WeatherSelectionLoadWeatherEntry load_weather_449ef0;
-  WeatherSelectionInitializeEntry destroy_temporary_4032d0;
+  WeatherSelectionAddRecordsEntry add_records;
+  WeatherSelectionSurfaceEntry select_surface;
+  WeatherSelectionPresentEntry present_scene;
+  WeatherSelectionDestroySceneEntry destroy_scene;
+  WeatherSelectionLoadWeatherEntry load_weather;
+  WeatherSelectionInitializeEntry destroy_temporary;
 };
 
 WeatherSelectionUpdateDependencies&

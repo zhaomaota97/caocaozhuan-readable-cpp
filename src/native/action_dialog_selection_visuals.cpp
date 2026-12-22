@@ -102,7 +102,7 @@ void __fastcall update_action_dialog_selection(
   }
   const std::array<std::uint8_t, 8> record = {0xffU, 0U, 0U, 0U,
                                               0U, 0U, 0U, 0U};
-  (void)hooks.apply_delta_468ebe(receiver, unused_edx, record.data());
+  (void)hooks.apply_delta(receiver, unused_edx, record.data());
 }
 
 void __fastcall draw_action_dialog_selection(
@@ -117,7 +117,7 @@ void __fastcall draw_action_dialog_selection(
     primary = hooks.get_system_color(0x0d);
     secondary = hooks.get_system_color(0x0e);
   }
-  hooks.draw_styled_control_4715ba(device_context, window, primary,
+  hooks.draw_styled_control(device_context, window, primary,
                                     secondary, 1, nullptr);
   hooks.draw_selection_detail(
       receiver, unused_edx, device_context, window);

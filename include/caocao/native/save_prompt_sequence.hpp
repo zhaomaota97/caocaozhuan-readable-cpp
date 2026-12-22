@@ -13,8 +13,8 @@ using SavePromptTitleEntry = std::uint32_t (__cdecl*)(
 struct SavePromptSequenceDependencies {
   SavePromptNoArgEntry refresh_surface_41e68f;
   SavePromptNoArgEntry refresh_palette;
-  SavePromptStoreEntry store_mode_40be00;
-  SavePromptTitleEntry run_title_action_42f699;
+  SavePromptStoreEntry store_mode;
+  SavePromptTitleEntry run_title_action;
   SavePromptNoArgEntry save_state;
   SavePromptNoArgEntry initialize_text;
 };

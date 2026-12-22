@@ -33,11 +33,11 @@ using ActionDeltaSelectionDisplayEntry = std::uint32_t(__fastcall*)(
     void* controller, void* unused_edx, const std::uint8_t* record) noexcept;
 
 struct ActionDeltaDisplayDependencies {
-  ActionDeltaDisplayTripleEntry triple_first_4065f0;
-  ActionDeltaDisplayTripleEntry triple_second_4095e0;
+  ActionDeltaDisplayTripleEntry triple_first;
+  ActionDeltaDisplayTripleEntry triple_second;
   ActionDeltaDisplayValidationEntry validate_407907;
-  ActionDeltaDisplayBandEntry band_40c6ea;
-  ActionDeltaDisplayByteEntry byte_2c_4065d0;
+  ActionDeltaDisplayBandEntry band;
+  ActionDeltaDisplayByteEntry byte_2c;
   ActionDeltaDisplayValueEntry value_461e1b;
   ActionDeltaDisplayStatEntry stat_495;
   ActionDeltaDisplayStatEntry stat_496;
@@ -47,10 +47,10 @@ struct ActionDeltaDisplayDependencies {
   ActionDeltaDisplayStatEntry stat_487;
   ActionDeltaDisplayStatEntry stat_49e;
   ActionDeltaDisplayStatEntry stat_49f;
-  ActionDeltaDisplayFormatEntry format_4693cd;
+  ActionDeltaDisplayFormatEntry format;
   ActionDeltaDisplayGetItemEntry get_dialog_item;
-  ActionDeltaDisplaySyncIntEntry sync_int_468e1a;
-  ActionDeltaDisplaySyncTextEntry sync_text_468e67;
+  ActionDeltaDisplaySyncIntEntry sync_int;
+  ActionDeltaDisplaySyncTextEntry sync_text;
 };
 
 struct ActionDeltaSelectionDependencies {

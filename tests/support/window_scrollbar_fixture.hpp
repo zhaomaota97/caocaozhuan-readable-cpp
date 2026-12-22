@@ -77,7 +77,7 @@ inline std::uint32_t __fastcall record_progress(void* object, void*) noexcept {
 
 inline std::uint32_t __fastcall record_clamp(
     void* object, void*, std::uint32_t position) noexcept {
-  const auto value = caocao::native::clamped_progress_4742c0(object, position);
+  const auto value = caocao::native::clamped_progress(object, position);
   trace_value("clamp=" + hex32(position) + ":" + hex32(value));
   return value;
 }

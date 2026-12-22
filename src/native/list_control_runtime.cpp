@@ -23,10 +23,10 @@ namespace {
 constexpr std::uint32_t kActionTableBase = 0x004AE4E0U;
 constexpr std::uint32_t kActionTableStride = 0x3CU;
 
-void* list_window_4b601c = nullptr;
+void* list_window = nullptr;
 void* main_window_4b6a68 = nullptr;
-void* tracker_4b68e8 = nullptr;
-void* image_list_4b68d0 = nullptr;
+void* tracker = nullptr;
+void* image_list = nullptr;
 std::int32_t image_list_count = 0;
 
 std::uint32_t __fastcall default_draw_state(
@@ -58,7 +58,7 @@ void* __stdcall system_set_parent(void* window, void* parent) noexcept {
 }
 
 void __fastcall default_destroy_window_chain(void* receiver) noexcept {
-  destroy_window_chain_46e9db(receiver);
+  destroy_window_chain(receiver);
 }
 
 void* __stdcall system_get_parent(void* window) noexcept {
@@ -73,8 +73,8 @@ int __stdcall system_destroy_window(void* window) noexcept {
   return ::DestroyWindow(static_cast<HWND>(window));
 }
 
-int __stdcall system_destroy_image_list(void* image_list) noexcept {
-  return ::ImageList_Destroy(static_cast<HIMAGELIST>(image_list));
+int __stdcall system_destroy_image_list(void* value) noexcept {
+  return ::ImageList_Destroy(static_cast<HIMAGELIST>(value));
 }
 
 void __fastcall default_reset_action_panel(void* object) noexcept {
@@ -131,11 +131,11 @@ void reset_list_control_runtime_dependencies() noexcept {
 }
 
 void set_list_control_window(void* window) noexcept {
-  list_window_4b601c = window;
+  list_window = window;
 }
 
 void* list_control_window_4b601c() noexcept {
-  return list_window_4b601c;
+  return list_window;
 }
 
 void set_list_control_main_window(void* window) noexcept {
@@ -147,15 +147,15 @@ void* list_control_main_window() noexcept {
 }
 
 void* list_control_tracker() noexcept {
-  return tracker_4b68e8;
+  return tracker;
 }
 
-void set_list_control_tracker(void* tracker) noexcept {
-  tracker_4b68e8 = tracker;
+void set_list_control_tracker(void* value) noexcept {
+  tracker = value;
 }
 
-void set_list_control_image_list(void* image_list) noexcept {
-  image_list_4b68d0 = image_list;
+void set_list_control_image_list(void* value) noexcept {
+  image_list = value;
 }
 
 std::int32_t& list_control_image_list_count() noexcept {
@@ -182,9 +182,9 @@ std::uint32_t __fastcall list_control_table_byte(
 
 std::uint32_t list_control_lookup(std::uint32_t key) noexcept {
   std::uint32_t output = 0;
-  if (tracker_4b68e8 == nullptr ||
+  if (tracker == nullptr ||
       list_control_runtime_dependencies().lookup_value(
-          tracker_4b68e8, key, &output) == 0U) {
+          tracker, key, &output) == 0U) {
     output = 0;
   }
   return output;
@@ -192,8 +192,8 @@ std::uint32_t list_control_lookup(std::uint32_t key) noexcept {
 
 void __fastcall hide_reparent_list_control(void* receiver) noexcept {
   auto& hooks = list_control_runtime_dependencies();
-  (void)hooks.show_window(list_window_4b601c, 0);
-  (void)hooks.set_parent(list_window_4b601c, main_window_4b6a68);
+  (void)hooks.show_window(list_window, 0);
+  (void)hooks.set_parent(list_window, main_window_4b6a68);
   hooks.destroy_window_chain(receiver);
 }
 
@@ -210,8 +210,8 @@ void __fastcall release_list_control_image_list(void* receiver) noexcept {
   if (image_list_count > 0) {
     --image_list_count;
     if (image_list_count == 0) {
-      (void)hooks.destroy_image_list(image_list_4b68d0);
-      image_list_4b68d0 = nullptr;
+      (void)hooks.destroy_image_list(image_list);
+      image_list = nullptr;
     }
   }
   hooks.reset_action_panel(receiver);

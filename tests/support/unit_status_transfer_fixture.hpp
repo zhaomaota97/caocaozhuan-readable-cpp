@@ -78,7 +78,7 @@ inline std::string run(const Vector& vector) {
 
   bool returned_correctly = false;
   if (vector.operation == 0x0042A5C3U) {
-    const auto* const returned = caocao::native::unpack_unit_status_42a5c3(
+    const auto* const returned = caocao::native::unpack_unit_status(
         destination.data(), nullptr,
         reinterpret_cast<const std::uint16_t*>(source.data()));
     returned_correctly = returned ==

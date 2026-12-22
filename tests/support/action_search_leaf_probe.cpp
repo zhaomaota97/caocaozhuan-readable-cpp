@@ -215,7 +215,7 @@ std::string run(const Vector& vector, bool& valid) {
   hooks.occupant = &hook_occupant;
   hooks.unit_configuration = &hook_configuration;
   hooks.unit_value = &hook_value;
-  hooks.unit_identity_45f670 = &hook_identity;
+  hooks.unit_identity = &hook_identity;
   hooks.unit_class_below_23 = &hook_class;
 
   const auto result = vector.function == "reach"

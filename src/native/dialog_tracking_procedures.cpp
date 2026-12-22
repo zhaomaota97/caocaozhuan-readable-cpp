@@ -226,7 +226,7 @@ std::uint32_t dispatch_default(
 std::uint32_t dispatch_after_reparent(
     void* receiver, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
-  dialog_tracking_procedure_dependencies().reparent_47252b(
+  dialog_tracking_procedure_dependencies().reparent(
       pointer(load_u32(receiver, 4U)));
   return dispatch_default(receiver, message, wparam, lparam);
 }
@@ -297,7 +297,7 @@ std::uint32_t __fastcall dialog_tracking_message(
     if (message == 0x111U) {
       if ((wparam & 0xFFFFU) == 2U) {
         if (lparam == 0U && load_u32(receiver, 8U) != 0U) {
-          hooks.update_char_bold_746ad(
+          hooks.update_char_bold(
               pointer(static_cast<std::uint32_t>(kCharBoldObject)), 1U);
         }
         (void)call_slot_no_args(receiver, 0x10U);
@@ -324,7 +324,7 @@ std::uint32_t __fastcall dialog_tracking_message(
   }
 
   if (message == 0x311U) {
-    hooks.repaint_47257e(pointer(load_u32(receiver, 4U)), wparam);
+    hooks.repaint(pointer(load_u32(receiver, 4U)), wparam);
     return 0U;
   }
   return dispatch_default(receiver, message, wparam, lparam);

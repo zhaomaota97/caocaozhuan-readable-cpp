@@ -25,15 +25,15 @@ using StartupGalleryIndexEntry = void(*)(std::uint32_t index) noexcept;
 using StartupGalleryWaitEntry = std::int32_t(__cdecl*)() noexcept;
 
 struct StartupUnitGalleryDependencies {
-  StartupGalleryVoidEntry retain_frame_41e5db;
-  StartupGalleryVoidEntry release_frame_41e5f6;
-  StartupGalleryFillEntry fill_rectangle_41e6a3;
-  StartupGalleryConfigureEntry configure_primary_47d1f1;
+  StartupGalleryVoidEntry retain_frame;
+  StartupGalleryVoidEntry release_frame;
+  StartupGalleryFillEntry fill_rectangle;
+  StartupGalleryConfigureEntry configure_primary;
   StartupGalleryDecodeEntry decode_resource_41e6e2;
   StartupGalleryDrawEntry draw_fixed_image;
-  StartupGalleryMoveEntry move_text_40ebd7;
-  StartupGalleryValueEntry set_shadow_40ed0a;
-  StartupGalleryValueEntry set_color_40ec84;
+  StartupGalleryMoveEntry move_text;
+  StartupGalleryValueEntry set_shadow;
+  StartupGalleryValueEntry set_color;
   StartupGalleryValueEntry set_tail_index;
   StartupGalleryIndexEntry draw_early_index;
   StartupGalleryIndexEntry draw_late_index;

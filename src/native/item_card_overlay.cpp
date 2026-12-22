@@ -90,7 +90,7 @@ std::uint16_t __fastcall default_record_palette_word(
 
 void __cdecl default_copy_bytes(
     const void* source, void* destination, std::uint32_t bytes) noexcept {
-  copy_bytes_47fcfd(source, destination, bytes);
+  copy_bytes(source, destination, bytes);
 }
 
 void __cdecl default_grayscale_bitmap(
@@ -154,7 +154,7 @@ std::uint32_t __fastcall default_decode_resource(
 
 void __fastcall default_set_text_state(
     void* cursor, void*, std::uint32_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       static_cast<TextLayoutCursor*>(cursor)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -185,7 +185,7 @@ void __fastcall default_move_text(
 
 std::uintptr_t __fastcall default_pointer_self(
     const void* object, void*) noexcept {
-  return pointer_self_45f710(object);
+  return pointer_self(object);
 }
 
 std::uint32_t __fastcall default_mode(const void* object, void*) noexcept {
@@ -210,7 +210,7 @@ ItemCardOverlayDependencies overlay_dependencies = {
     &default_draw_text,
     &release_render_frame,
     &default_set_deadline,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &default_lookup_container,
     &draw_surface_bitmap,
     &configure_selected_primary_surface,
@@ -225,7 +225,7 @@ ItemCardOverlayDependencies overlay_dependencies = {
     &default_set_text_tail,
     &default_move_text,
     &default_pointer_self,
-    &draw_formatted_text_40faa0,
+    &draw_formatted_text,
     &run_cursor_hold_iterations,
     &draw_dialog_bitmap,
     &draw_dialog_record_surface,
@@ -250,9 +250,9 @@ void draw_card(
     ItemCardOverlayDependencies& hooks, void* resource,
     std::int32_t half_width, std::int32_t x, std::int32_t y,
     std::uint8_t slot) noexcept {
-  hooks.set_deadline_403340(timing_deadline_object(), nullptr, 0x14U);
+  hooks.set_deadline(timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_42c4e0();
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
 
   for (std::uint32_t index = 0U; index < 5U; ++index) {
     const auto* const tile = static_cast<const std::uint8_t*>(
@@ -266,33 +266,33 @@ void draw_card(
   }
 
   for (std::uint32_t index = 0U; index < 3U; ++index) {
-    hooks.configure_primary_surface_47d1f1(
+    hooks.configure_primary_surface(
         4U, 0x83U + index * 2U, 0U);
-    hooks.draw_line_47d4be(
+    hooks.draw_line(
         static_cast<std::int32_t>(x + static_cast<std::int32_t>(index)),
         static_cast<std::int32_t>(
             y + 0x30 + static_cast<std::int32_t>(index)),
         half_width + 0x78,
         static_cast<std::int32_t>(
             y + 0x30 + static_cast<std::int32_t>(index)), 0xFFFFU);
-    hooks.draw_line_47d4be(
+    hooks.draw_line(
         half_width + 0x78 + static_cast<std::int32_t>(index), y + static_cast<std::int32_t>(index),
         half_width + 0x78 + static_cast<std::int32_t>(index), y + 0x32,
         0xFFFFU);
   }
 
-  hooks.configure_primary_surface_47d1f1(4U, 0x80U, 0U);
-  hooks.draw_line_47d4be(x, y - 1, half_width + 0x78, y - 1, 0xFFFFU);
-  hooks.draw_line_47d4be(
+  hooks.configure_primary_surface(4U, 0x80U, 0U);
+  hooks.draw_line(x, y - 1, half_width + 0x78, y - 1, 0xFFFFU);
+  hooks.draw_line(
       half_width - 0x79, y - 1, half_width - 0x79, y + 0x30, 0xFFFFU);
 
-  (void)hooks.open_resource_41fb35(resource, nullptr, kItemResource);
+  (void)hooks.open_resource(resource, nullptr, kItemResource);
   auto* const icon = hooks.lookup_container_47fa40(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(kImageContainer4ae4c8)),
       nullptr, kIconOffset, 0U, 4U);
   (void)hooks.decode_resource_41fc89(
       resource, nullptr, static_cast<std::int32_t>(slot), icon);
-  (void)hooks.close_resource_4192c5(
+  (void)hooks.close_resource(
       static_cast<std::uint32_t*>(resource));
 
   auto* const icon_for_draw = hooks.lookup_container_47fa40(
@@ -303,23 +303,23 @@ void draw_card(
       static_cast<const std::uint8_t*>(icon_for_draw), 4U);
 
   auto* const text_cursor = static_cast<void*>(&fixed_text_layout_cursor());
-  hooks.set_text_state_40ed36(text_cursor, nullptr, 4U);
+  hooks.set_text_state(text_cursor, nullptr, 4U);
   hooks.set_text_shadow(text_cursor, nullptr, 0U);
-  hooks.set_text_color_40ec84(text_cursor, nullptr, 0xACU);
+  hooks.set_text_color(text_cursor, nullptr, 0xACU);
   hooks.set_text_tail(text_cursor, nullptr, 0U);
-  hooks.move_text_40ebd7(
+  hooks.move_text(
       text_cursor, nullptr,
       static_cast<std::uint32_t>(x / 8 + 10), static_cast<std::uint32_t>(y + 0x10));
 
   const auto record_address = static_cast<std::uintptr_t>(
       kItemRecordBase + static_cast<std::uint32_t>(slot) * 0x19U);
   const auto* const record = reinterpret_cast<const std::uint8_t*>(
-      hooks.pointer_self_45f710(
+      hooks.pointer_self(
           reinterpret_cast<const void*>(record_address), nullptr));
-  hooks.draw_formatted_text_40faa0(
+  hooks.draw_formatted_text(
       text_cursor, record);
 
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 }  // namespace
@@ -339,7 +339,7 @@ void reset_item_card_overlay_dependencies() noexcept {
       &default_draw_text,
       &release_render_frame,
       &default_set_deadline,
-      &wait_for_timing_42c4e0,
+      &wait_for_timing,
       &default_lookup_container,
       &draw_surface_bitmap,
       &configure_selected_primary_surface,
@@ -354,7 +354,7 @@ void reset_item_card_overlay_dependencies() noexcept {
       &default_set_text_tail,
       &default_move_text,
       &default_pointer_self,
-      &draw_formatted_text_40faa0,
+      &draw_formatted_text,
       &run_cursor_hold_iterations,
       &draw_dialog_bitmap,
       &draw_dialog_record_surface,
@@ -389,9 +389,9 @@ void __cdecl draw_map_offset_bitmap(
     std::uint32_t surface_state) noexcept {
   auto& hooks = offset_dependencies;
   auto* const camera = window_layout_object();
-  const auto inset = hooks.mode_455d83(camera, nullptr) == 0U
+  const auto inset = hooks.mode(camera, nullptr) == 0U
       ? 0x28 : 0x38;
-  hooks.set_clip_47d281(
+  hooks.set_clip(
       0, static_cast<std::int32_t>(inset),
       as_i32(hooks.width_455e44(camera, nullptr)),
       wrapping_add(
@@ -407,7 +407,7 @@ void __fastcall render_item_card_overlay(
     std::int32_t width, const std::uint8_t* slot_ids) noexcept {
   auto& hooks = overlay_dependencies;
   alignas(4) std::array<std::uint8_t, 0x104> resource{};
-  (void)hooks.construct_resource_4032b0(resource.data(), nullptr);
+  (void)hooks.construct_resource(resource.data(), nullptr);
 
   std::uint8_t valid_slots = 0U;
   for (std::uint32_t index = 0U; index < 3U; ++index) {
@@ -421,18 +421,18 @@ void __fastcall render_item_card_overlay(
     rectangle->top = as_i32(as_u32(rectangle->top) - width_times_four);
     rectangle->bottom = as_i32(as_u32(rectangle->bottom) - width_times_four);
 
-    hooks.retain_frame_41e5db();
-    hooks.offset_text_41ecf8(
+    hooks.retain_frame();
+    hooks.offset_text(
         rectangle->left, rectangle->top, rectangle->right,
         rectangle->bottom, width, 2U, 0x3AU, kTitle, 1U);
-    hooks.offset_text_41ecf8(
+    hooks.offset_text(
         rectangle->left, rectangle->top, rectangle->right,
         rectangle->bottom, width, 1U, 0x37U, kTitle, 1U);
     hooks.configure_secondary_surface(4U, 0x12U, 0U);
     hooks.draw_text_41e9b4(
         reinterpret_cast<const std::int32_t*>(rectangle), width / 2,
         width, kTitle, 1U, 0U, 0U);
-    hooks.release_frame_41e5f6();
+    hooks.release_frame();
 
     rectangle->bottom = wrapping_add(rectangle->bottom, as_u32(width) * 2U);
     const auto half_width = wrapped_midpoint(rectangle->right, rectangle->left);
@@ -446,13 +446,13 @@ void __fastcall render_item_card_overlay(
       y = wrapping_add(y, 0x60U);
     }
 
-    hooks.set_deadline_403340(
+    hooks.set_deadline(
         timing_deadline_object(), nullptr, 0x14U);
     hooks.wait_42c4e0();
-    hooks.delay_42c646(0x1EU);
+    hooks.delay(0x1EU);
   }
 
-  (void)hooks.destroy_resource_4032d0(
+  (void)hooks.destroy_resource(
       reinterpret_cast<std::uint32_t*>(resource.data()), nullptr);
 }
 
@@ -477,17 +477,17 @@ void __fastcall draw_centered_pause_text(
   const auto* const text = reinterpret_cast<const char*>(
       static_cast<std::uintptr_t>(kPauseLabelText48e0f4));
 
-  hooks.retain_frame_41e5db();
-  hooks.offset_text_41ecf8(
+  hooks.retain_frame();
+  hooks.offset_text(
       left, top, right, bottom, 0x60, 3U, 0x1FU, text, 0U);
-  hooks.offset_text_41ecf8(
+  hooks.offset_text(
       left, top, right, bottom, 0x60, 2U, 0x18U, text, 0U);
-  hooks.offset_text_41ecf8(
+  hooks.offset_text(
       left, top, right, bottom, 0x60, 1U, 0x15U, text, 0U);
   hooks.configure_secondary_surface(4U, 0x12U, 0U);
   hooks.draw_text_41e9b4(
       rectangle.data(), 0x30, 0x60, text, 0U, 1U, 0U);
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 void __fastcall restore_pause_screen(
@@ -498,11 +498,11 @@ void __fastcall restore_pause_screen(
       static_cast<std::uint8_t*>(receiver) + 0x30U;
   auto* const front_record = static_cast<std::uint8_t*>(receiver) + 4U;
 
-  hooks.set_deadline_403340(
+  hooks.set_deadline(
       timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_42c4e0();
-  hooks.retain_frame_41e5db();
-  hooks.configure_primary_surface_47d1f1(4U, 0x1FU, 0U);
+  hooks.retain_frame();
+  hooks.configure_primary_surface(4U, 0x1FU, 0U);
   auto* const backdrop = static_cast<const std::uint8_t*>(
       hooks.lookup_container_47fa40(
           reinterpret_cast<void*>(
@@ -514,18 +514,18 @@ void __fastcall restore_pause_screen(
       0x270U, 0x180, backdrop);
   hooks.draw_dialog_bitmap(receiver, nullptr, back_record, 1U);
   hooks.draw_dialog_bitmap(receiver, nullptr, front_record, 0U);
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 
   draw_centered_pause_text(receiver, nullptr);
 
-  hooks.set_deadline_403340(
+  hooks.set_deadline(
       timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_42c4e0();
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   hooks.draw_dialog_bitmap(receiver, nullptr, back_record, 1U);
   hooks.draw_dialog_bitmap(receiver, nullptr, front_record, 0U);
-  hooks.release_frame_41e5f6();
-  hooks.set_deadline_403340(
+  hooks.release_frame();
+  hooks.set_deadline(
       timing_deadline_object(), nullptr, 0x0AU);
   hooks.wait_42c4e0();
 }
@@ -538,10 +538,10 @@ void __fastcall draw_pause_record_transition(
   auto* const front_record = static_cast<std::uint8_t*>(receiver) + 4U;
   auto* const back_record = static_cast<std::uint8_t*>(receiver) + 0x30U;
 
-  hooks.set_deadline_403340(
+  hooks.set_deadline(
       timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_42c4e0();
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
 
   auto* const selected_record =
       front_record_requested != 0U ? front_record : back_record;
@@ -623,8 +623,8 @@ void __fastcall draw_pause_record_transition(
         back_record);
   }
 
-  hooks.release_frame_41e5f6();
-  hooks.set_deadline_403340(
+  hooks.release_frame();
+  hooks.set_deadline(
       timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_42c4e0();
 }

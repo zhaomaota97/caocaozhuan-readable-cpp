@@ -87,7 +87,7 @@ std::uint8_t __fastcall system_read_choice(
 std::uint8_t __fastcall system_read_resource_mode(
     const void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
-  return first_byte_40b8b0(
+  return first_byte(
       static_cast<const std::uint8_t*>(receiver));
 }
 
@@ -111,7 +111,7 @@ std::uint32_t __fastcall system_forward_sound(
 std::uint32_t __fastcall system_apply_resource_mode(
     void* receiver, void* unused_edx, std::uint8_t value,
     std::uint32_t mode) noexcept {
-  return resource_bridge_dependencies().apply_40af77(
+  return resource_bridge_dependencies().apply(
       receiver, unused_edx, value, mode);
 }
 
@@ -217,7 +217,7 @@ void __cdecl apply_configuration_window_selection_41b92d_with_dependencies(
   for (std::uint32_t index = 0; index < kChoiceItems.size(); ++index) {
     auto* const item = hooks.get_dialog_item(parent, kChoiceItems[index]);
     if (hooks.query_dialog_item(item)) {
-      hooks.store_choice_41c2f0(state, nullptr, index);
+      hooks.store_choice(state, nullptr, index);
       break;
     }
   }
@@ -225,33 +225,33 @@ void __cdecl apply_configuration_window_selection_41b92d_with_dependencies(
   for (std::uint32_t index = 0; index < kTypeItems.size(); ++index) {
     auto* const item = hooks.get_dialog_item(parent, kTypeItems[index]);
     if (hooks.query_dialog_item(item)) {
-      hooks.store_type_443140(state, nullptr, index);
+      hooks.store_type(state, nullptr, index);
       break;
     }
   }
 
   const auto initial_state = hooks.read_word_42a910(state, nullptr);
   if ((initial_state & 0x1000U) == 0U) {
-    (void)hooks.stop_sound_474652(
+    (void)hooks.stop_sound(
         address_pointer(kDirectSoundStateAddress), nullptr);
   }
   const auto audio_state = hooks.read_word_42a910(state, nullptr);
   if ((audio_state & 0x2000U) == 0U) {
-    (void)hooks.close_audio_474619(
+    (void)hooks.close_audio(
         address_pointer(kAudioBridgeStateAddress), nullptr);
   }
 
-  const auto choice = hooks.read_byte_41c2b0(state, nullptr);
-  (void)hooks.forward_sound_4745fe(
+  const auto choice = hooks.read_byte(state, nullptr);
+  (void)hooks.forward_sound(
       address_pointer(kAudioBridgeStateAddress), nullptr, choice);
 
   auto* const mode_item = hooks.get_dialog_item(parent, 0x5D0);
   const auto requested_mode = static_cast<std::uint8_t>(
       hooks.send_message(mode_item, 0x147U, 0U, 0));
-  const auto current_mode = hooks.read_resource_mode_40b8b0(
+  const auto current_mode = hooks.read_resource_mode(
       address_pointer(kResourceModeStateAddress), nullptr);
   if (requested_mode != current_mode) {
-    (void)hooks.apply_resource_mode_40af77(
+    (void)hooks.apply_resource_mode(
         address_pointer(kResourceModeStateAddress), nullptr, requested_mode,
         1U);
     auto* const secondary = hooks.secondary_window();

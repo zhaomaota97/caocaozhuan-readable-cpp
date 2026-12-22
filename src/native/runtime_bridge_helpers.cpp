@@ -9,7 +9,7 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kEventScene = 0x00492788U;
-constexpr std::uint32_t kTimingObject_4b1b18 = 0x004B1B18U;
+constexpr std::uint32_t kTimingObject = 0x004B1B18U;
 
 void __fastcall native_render_scene(
     void* scene, void* unused_edx, std::int32_t center_x,
@@ -30,7 +30,7 @@ std::uint32_t __fastcall native_forward_overview(
 constexpr RuntimeBridgeHelperDependencies kDefaultDependencies = {
     &native_render_scene,
     &set_timing_deadline_403340,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &native_forward_overview,
 };
 
@@ -57,10 +57,10 @@ void __fastcall present_scene_event(
   (void)unused_receiver;
   (void)unused_edx;
   auto& hooks = runtime_bridge_helper_dependencies();
-  hooks.render_scene_403014(
+  hooks.render_scene(
       fixed_pointer<void>(kEventScene), nullptr, center_x, center_y);
-  hooks.set_deadline_403340(
-      fixed_pointer<void>(kTimingObject_4b1b18), nullptr, 4U);
+  hooks.set_deadline(
+      fixed_pointer<void>(kTimingObject), nullptr, 4U);
   hooks.pump_42c4e0();
 }
 
@@ -70,7 +70,7 @@ std::uint32_t __fastcall send_overview_message(
   constexpr std::array<std::uint8_t, 8> message = {
       0xFFU, 0x00U, 0x00U, 0x01U, 0x00U, 0x00U, 0x00U, 0x00U,
   };
-  return runtime_bridge_helper_dependencies().forward_overview_468ebe(
+  return runtime_bridge_helper_dependencies().forward_overview(
       receiver, nullptr, message.data());
 }
 

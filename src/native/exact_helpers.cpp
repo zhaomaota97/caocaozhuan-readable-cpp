@@ -262,7 +262,7 @@ std::uint8_t priority_kind(std::uint32_t value) noexcept {
   return 2;
 }
 
-std::uint32_t kind_flag_449b27(std::uint32_t value) noexcept {
+std::uint32_t kind_flag(std::uint32_t value) noexcept {
   switch (static_cast<std::uint8_t>(value)) {
     case 0: return 0x20U;
     case 1: return 0x08U;
@@ -320,13 +320,13 @@ void* initialize_six_fields_42f810(
 
 void* initialize_identity_object(void* object) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);
-  (void)pointer_self_45f710(bytes + 0x06U);
-  (void)pointer_self_45f710(bytes + 0x09U);
+  (void)pointer_self(bytes + 0x06U);
+  (void)pointer_self(bytes + 0x09U);
   store_u32(object, 0x00U, 0x0000ffffU);
   return object;
 }
 
-void initialize_unit_record_42613(void* object, std::uint8_t value) noexcept {
+void initialize_unit_record(void* object, std::uint8_t value) noexcept {
   store_u32(object, 0x00U, 0x0000ffffU);
   store_u8(object, 0x04U, value);
   store_u8(object, 0x06U, 0xffU);
@@ -340,11 +340,11 @@ void initialize_unit_record_42613(void* object, std::uint8_t value) noexcept {
 
 std::uint32_t classify_packed_identity(void* object) noexcept {
   const auto first = static_cast<std::uint16_t>(
-      select_packed_value_4183f7(object, nullptr, 2U));
+      select_packed_value(object, nullptr, 2U));
   if (first == 0x8000U) return 5U;
 
   const auto second = static_cast<std::uint16_t>(
-      select_packed_value_4183f7(object, nullptr, 2U));
+      select_packed_value(object, nullptr, 2U));
   if (second == 0x8000U) return 5U;
   if (first < 0x200U && second < 0x200U && first != second) return 1U;
   return 0U;
@@ -551,7 +551,7 @@ void set_differential_byte_table_byte(
       offset] = value;
 }
 
-std::uint32_t record_index_42689a(std::uint32_t record_address) noexcept {
+std::uint32_t record_index(std::uint32_t record_address) noexcept {
   const std::uint32_t difference = record_address - 0x0049CF68U;
   return static_cast<std::uint32_t>(
       static_cast<std::int32_t>(difference) >> 6);
@@ -565,7 +565,7 @@ std::uint32_t low_twelve_bits(std::uint32_t encoded_value) noexcept {
   return encoded_value & 0xffffU & 0x0fffU;
 }
 
-std::uint32_t record_address_426aa8(std::uint32_t encoded_index) noexcept {
+std::uint32_t record_address(std::uint32_t encoded_index) noexcept {
   return ((encoded_index & 0xffffU) << 6) + 0x0049CF68U;
 }
 
@@ -578,7 +578,7 @@ std::uint32_t classify_byte(std::uint32_t value) noexcept {
 
 std::uint16_t constant_u16_4284bc() noexcept { return 1; }
 
-std::uint8_t first_byte_40b8b0(const std::uint8_t* object) noexcept {
+std::uint8_t first_byte(const std::uint8_t* object) noexcept {
   return *object;
 }
 
@@ -1019,7 +1019,7 @@ std::uint32_t container_initial_probe(void* object) noexcept {
   return container_extent_pointer(object, 0, 0, 4);
 }
 
-std::uintptr_t pointer_self_45f710(const void* object) noexcept {
+std::uintptr_t pointer_self(const void* object) noexcept {
   return reinterpret_cast<std::uintptr_t>(object);
 }
 

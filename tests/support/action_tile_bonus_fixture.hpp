@@ -124,7 +124,7 @@ inline std::string run(const detail::Vector& vector) {
       vector.coordinate_x, vector.coordinate_y};
   detail::active = &state;
   detail::install_dependencies();
-  const auto result = action_tile_bonus_43a4bf(
+  const auto result = action_tile_bonus(
       &state, nullptr, coordinates.data());
   detail::active = nullptr;
   reset_action_tile_bonus_dependencies();

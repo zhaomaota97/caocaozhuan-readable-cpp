@@ -30,9 +30,9 @@ struct DialogTrackingProcedureDependencies {
   DialogTrackingInitializeEntry initialize_receiver_map;
   DialogTrackingRegisterEntry register_receiver;
   DialogTrackingLookupEntry lookup_receiver;
-  DialogTrackingReparentEntry reparent_47252b;
-  DialogTrackingRepaintEntry repaint_47257e;
-  DialogTrackingCharBoldEntry update_char_bold_746ad;
+  DialogTrackingReparentEntry reparent;
+  DialogTrackingRepaintEntry repaint;
+  DialogTrackingCharBoldEntry update_char_bold;
   DialogTrackingVtableNoArgsEntry invoke_vtable_no_args;
   DialogTrackingVtableTwoArgsEntry invoke_vtable_two_args;
   DialogTrackingVtableThreeArgsEntry invoke_vtable_three_args;

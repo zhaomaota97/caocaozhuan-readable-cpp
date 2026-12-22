@@ -61,7 +61,7 @@ void __cdecl default_close_session() noexcept {
 
 void* secondary_window() noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      auxiliary_window_snapshot().secondary_window_4b7508));
+      auxiliary_window_snapshot().secondary_window));
 }
 
 }  // namespace
@@ -113,9 +113,9 @@ void __cdecl hide_action_dialog() noexcept {
   (void)hooks.show_window(reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(windows.popup_window_4b5fd8)), 0);
   (void)hooks.show_window(reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(windows.auxiliary_window_4b5fdc)), 0);
+      static_cast<std::uintptr_t>(windows.auxiliary_window)), 0);
   (void)hooks.show_window(reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(windows.secondary_window_4b7508)), 0);
+      static_cast<std::uintptr_t>(windows.secondary_window)), 0);
   set_menu_reset_values(0xFFFFU, 0xFFFFU, 0xFFFFU);
   hooks.reset_game_status();
 }

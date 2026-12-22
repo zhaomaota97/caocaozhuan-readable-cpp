@@ -22,7 +22,7 @@ constexpr std::uint32_t kCellPixels = 0x30U;
 constexpr std::uint32_t kExitCallback45418a = 0x0045418AU;
 
 std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
-  return pointer_self_45f710(object);
+  return pointer_self(object);
 }
 
 std::int32_t __cdecl default_register_exit(
@@ -122,7 +122,7 @@ void reset_map_cursor_position_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-const std::uint8_t* map_cursor_position_454003() noexcept {
+const std::uint8_t* map_cursor_position() noexcept {
   return position.data();
 }
 
@@ -138,14 +138,14 @@ const std::uint8_t* __fastcall update_map_cursor_position(
   if ((initialization_flags & 1U) == 0U) {
     initialization_flags = static_cast<std::uint8_t>(
         initialization_flags | 1U);
-    (void)hooks.initialize_pair_45f710(position.data());
+    (void)hooks.initialize_pair(position.data());
     (void)hooks.register_exit_481100(kExitCallback45418a);
   }
 
   const auto mouse_x = load_u32(object, 0x1B70U);
   const auto mouse_y = load_u32(object, 0x1B74U);
   std::array<std::uint8_t, 2> candidate{};
-  (void)hooks.initialize_pair_45f710(candidate.data());
+  (void)hooks.initialize_pair(candidate.data());
 
   NativeWindowRectangle client{};
   (void)hooks.get_client_rectangle(
@@ -186,11 +186,11 @@ const std::uint8_t* __fastcall update_map_cursor_position(
   }
 
   if (position[0] != 0xFFU) hooks.prepare_origin(object, nullptr);
-  (void)hooks.copy_coordinates_4065a0(
+  (void)hooks.copy_coordinates(
       position.data(), nullptr, candidate.data());
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   hooks.resolve_cursor(object, nullptr, position.data());
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
   return position.data();
 }
 

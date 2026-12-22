@@ -71,7 +71,7 @@ std::uint8_t __fastcall default_byte_2c(
 std::uint32_t __cdecl default_value(
     std::int32_t action, std::uint8_t unit,
     std::uint32_t class_code) noexcept {
-  return action_record_stat_value_461e1b(action, unit, class_code);
+  return action_record_stat_value(action, unit, class_code);
 }
 
 std::uint32_t __fastcall default_stat_49f(
@@ -152,13 +152,13 @@ void synchronize_text(
     ActionDeltaDisplayDependencies& hooks, void* receiver,
     std::array<char, 32>& buffer, std::int32_t delta,
     std::int32_t control) noexcept {
-  char* const text = hooks.format_4693cd(
+  char* const text = hooks.format(
       receiver, nullptr, buffer.data(), delta);
   void* const item = hooks.get_dialog_item(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
           load_u32(receiver, 4))),
       control);
-  hooks.sync_text_468e67(
+  hooks.sync_text(
       item, reinterpret_cast<const std::uint8_t*>(text));
 }
 
@@ -195,9 +195,9 @@ std::uint32_t __fastcall display_action_record_delta(
     const auto index = load_u8(receiver, 0x28);
     if (index < 3U) {
       candidate_action =
-          hooks.triple_first_4065f0(source, nullptr, index) & 0xFFU;
+          hooks.triple_first(source, nullptr, index) & 0xFFU;
       candidate_unit =
-          hooks.triple_second_4095e0(source, nullptr, index);
+          hooks.triple_second(source, nullptr, index);
     } else {
       candidate_action = 0xFFU;
     }
@@ -206,12 +206,12 @@ std::uint32_t __fastcall display_action_record_delta(
     current_action = 0xFFU;
   } else {
     const auto* const entry = condition_entry(record[0]);
-    const auto first_band = hooks.band_40c6ea(entry, nullptr);
+    const auto first_band = hooks.band(entry, nullptr);
     candidate_action =
-        hooks.triple_first_4065f0(source, nullptr, first_band) & 0xFFU;
-    const auto second_band = hooks.band_40c6ea(entry, nullptr);
+        hooks.triple_first(source, nullptr, first_band) & 0xFFU;
+    const auto second_band = hooks.band(entry, nullptr);
     candidate_unit =
-        hooks.triple_second_4095e0(source, nullptr, second_band);
+        hooks.triple_second(source, nullptr, second_band);
   }
 
   const auto current = static_cast<std::int32_t>(current_action);
@@ -235,30 +235,30 @@ std::uint32_t __fastcall display_action_record_delta(
 
   void* const dialog = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(load_u32(receiver, 4)));
-  hooks.sync_int_468e1a(
-      dialog, 0x471, hooks.byte_2c_4065d0(source, nullptr), 0);
-  hooks.sync_int_468e1a(
+  hooks.sync_int(
+      dialog, 0x471, hooks.byte_2c(source, nullptr), 0);
+  hooks.sync_int(
       dialog, 0x495,
       add_difference(hooks.stat_495(source, nullptr), delta_5), 0);
-  hooks.sync_int_468e1a(
+  hooks.sync_int(
       dialog, 0x496,
       add_difference(hooks.stat_496(source, nullptr), delta_6), 0);
-  hooks.sync_int_468e1a(
+  hooks.sync_int(
       dialog, 0x49B,
       add_difference(hooks.stat_49b(source, nullptr), delta_0), 0);
-  hooks.sync_int_468e1a(
+  hooks.sync_int(
       dialog, 0x49D,
       add_difference(hooks.stat_49d(source, nullptr), delta_2), 0);
-  hooks.sync_int_468e1a(
+  hooks.sync_int(
       dialog, 0x49C,
       add_difference(hooks.stat_49c(source, nullptr), delta_1), 0);
-  hooks.sync_int_468e1a(
+  hooks.sync_int(
       dialog, 0x487,
       add_difference(hooks.stat_487(source, nullptr), delta_3), 0);
-  hooks.sync_int_468e1a(
+  hooks.sync_int(
       dialog, 0x49E,
       add_difference(hooks.stat_49e(source, nullptr), delta_4), 0);
-  hooks.sync_int_468e1a(
+  hooks.sync_int(
       dialog, 0x49F,
       add_difference(hooks.stat_49f(source, nullptr) & 0xFFU,
                      delta_7), 0);

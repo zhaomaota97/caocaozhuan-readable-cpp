@@ -130,7 +130,7 @@ void install(
       &free_block,
       &show_error,
   };
-  auto* const global = caocao::native::global_state_4b0770();
+  auto* const global = caocao::native::global_state();
   std::fill(global, global + 0x10U, std::uint8_t{0});
   global[7] = transition_byte;
   caocao::native::sequence_transition_even_name() = {

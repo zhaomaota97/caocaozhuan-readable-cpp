@@ -50,11 +50,11 @@ void __cdecl prompt_and_save_state() noexcept {
   auto& access = save_prompt_sequence_dependencies();
   access.refresh_surface_41e68f();
   access.refresh_palette();
-  access.store_mode_40be00(
+  access.store_mode(
       reinterpret_cast<void*>(kSavePromptMode4ac63c), 4U);
   const auto* const prompt = reinterpret_cast<const std::uint32_t*>(
       kSavePromptText48e210);
-  if (access.run_title_action_42f699(1U, prompt) != 0U) {
+  if (access.run_title_action(1U, prompt) != 0U) {
     access.save_state();
   }
   access.initialize_text();

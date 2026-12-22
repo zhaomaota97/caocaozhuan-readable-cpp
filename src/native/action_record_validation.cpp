@@ -85,7 +85,7 @@ std::uint32_t __fastcall default_select(
 
 std::uintptr_t __fastcall default_identity(
     const void* object, void*) noexcept {
-  return pointer_self_45f710(object);
+  return pointer_self(object);
 }
 
 std::uint32_t __fastcall default_class_index(
@@ -210,9 +210,9 @@ std::uint32_t __fastcall validate_action_record(
   auto* const state = action_state();
   hooks.sound_465392();
   const auto* const selected_entry = action_entry(record[0]);
-  const auto selected_measure = hooks.measure_40e070(selected_entry, nullptr);
+  const auto selected_measure = hooks.measure(selected_entry, nullptr);
   (void)hooks.current_40e1d0(state, nullptr);
-  const auto selection_band = hooks.band_40c6ea(selected_entry, nullptr);
+  const auto selection_band = hooks.band(selected_entry, nullptr);
 
   void* const nested = load_value<void*>(receiver, kControllerOffset);
   void* const controller = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
@@ -223,24 +223,24 @@ std::uint32_t __fastcall validate_action_record(
 
   if (lookup != 0xFFU &&
       hooks.count_40d6e0(state, nullptr) >= kRecordLimit) {
-    const auto secondary_index = hooks.class_index_40d28f(state, nullptr);
-    const auto display_object = hooks.secondary_identity_45f670(
+    const auto secondary_index = hooks.class_index(state, nullptr);
+    const auto display_object = hooks.secondary_identity(
         secondary_entry(secondary_index), nullptr);
-    (void)hooks.display_46d9a4(
+    (void)hooks.display(
         dialog, display_object,
         reinterpret_cast<const char*>(kFailureText), 0);
-    hooks.release_capture_463e95(receiver, nullptr);
+    hooks.release_capture(receiver, nullptr);
     return 0U;
   }
 
-  const auto measure = hooks.measure_40e070(selected_entry, nullptr);
+  const auto measure = hooks.measure(selected_entry, nullptr);
   char text[128]{};
   hooks.format(text, hooks.identity_45f710(selected_entry, nullptr), measure);
-  const auto secondary_index = hooks.class_index_40d28f(state, nullptr);
+  const auto secondary_index = hooks.class_index(state, nullptr);
   const auto display_object =
       hooks.field_41a170(secondary_entry(secondary_index), nullptr);
-  if (hooks.display_46d9a4(dialog, display_object, text, 1) == 0U) {
-    hooks.release_capture_463e95(receiver, nullptr);
+  if (hooks.display(dialog, display_object, text, 1) == 0U) {
+    hooks.release_capture(receiver, nullptr);
     return 0U;
   }
 
@@ -255,8 +255,8 @@ std::uint32_t __fastcall validate_action_record(
         static_cast<std::uintptr_t>(hooks.select_463f9c(
             receiver, nullptr, index)));
     const auto* const entry = action_entry(selected[0]);
-    if (hooks.measure_40e070(entry, nullptr) <= old_total &&
-        new_total < hooks.measure_40e070(entry, nullptr)) {
+    if (hooks.measure(entry, nullptr) <= old_total &&
+        new_total < hooks.measure(entry, nullptr)) {
       void* const control = load_value<void*>(receiver, kControlWindowOffset);
       (void)hooks.send_message(
           control, kSetSelectionMessage,
@@ -265,10 +265,10 @@ std::uint32_t __fastcall validate_action_record(
     }
   }
 
-  (void)hooks.redraw_464060(
+  (void)hooks.redraw(
       receiver, nullptr, static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(record)));
-  hooks.release_capture_463e95(receiver, nullptr);
+  hooks.release_capture(receiver, nullptr);
   return 1U;
 }
 

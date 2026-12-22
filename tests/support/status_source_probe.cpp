@@ -74,7 +74,7 @@ std::string run_vector(const Vector& vector) {
     source_record[0x08U + count] = 0U;
   }
 
-  status_record_dependencies().source_record_4268cc = &source_callback;
+  status_record_dependencies().source_record = &source_callback;
   std::uint32_t pointer = 0U;
   if (vector.function == 0x004268CCU) {
     pointer = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(

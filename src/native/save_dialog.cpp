@@ -68,7 +68,7 @@ std::uint32_t run_state_dialog(std::uint32_t mode) noexcept {
   auto& access = save_dialog_dependencies();
   const auto* const busy_object =
       reinterpret_cast<const void*>(kSaveBusyObject4b6930);
-  if (access.busy_41c390(busy_object, nullptr) != 0U) return 0U;
+  if (access.busy(busy_object, nullptr) != 0U) return 0U;
 
   std::array<std::uint8_t, 0x280> object{};
   access.construct_41c260(object.data());

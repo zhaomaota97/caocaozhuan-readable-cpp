@@ -31,11 +31,11 @@ struct ActionDialogSetupDependencies {
   ActionDialogSetupSendMessageEntry send_message;
   ActionDialogSetupSetFocusEntry set_focus;
   ActionDialogSetupListEntry initialize_list_463cfb;
-  ActionDialogSetupMenuEntry reset_menu_4676ef;
-  ActionDialogSetupRecordsEntry fill_records_46677d;
-  ActionDialogSetupCurrentEntry set_current_464d2b;
-  ActionDialogSetupCommandListEntry fill_commands_466a73;
-  ActionDialogSetupLayoutEntry layout_4640cd;
+  ActionDialogSetupMenuEntry reset_menu;
+  ActionDialogSetupRecordsEntry fill_records;
+  ActionDialogSetupCurrentEntry set_current;
+  ActionDialogSetupCommandListEntry fill_commands;
+  ActionDialogSetupLayoutEntry layout;
   ActionDialogSetupActionRecordsEntry populate_action_records;
 };
 

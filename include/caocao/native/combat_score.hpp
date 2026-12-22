@@ -38,7 +38,7 @@ void reset_combat_score_dependencies() noexcept;
 // Native function 0x0043BC4B. Combine source and target action records,
 // native chance and stat bands, class-specific modifiers, markers, optional
 // probability and jitter, then clamp to the target unit's action capacity.
-std::uint32_t __fastcall combat_score_43bc4b(
+std::uint32_t __fastcall combat_score(
     const void* source_record, void* unused_edx, const void* target_record,
     std::int32_t probability_enabled, std::int32_t reduce_score) noexcept;
 

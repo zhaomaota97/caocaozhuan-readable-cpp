@@ -27,8 +27,8 @@ struct ListControlProcedureState {
 };
 
 struct ListControlProcedureDependencies {
-  ListControlTableByteEntry table_byte_443070;
-  ListControlTableByteEntry table_value_443090;
+  ListControlTableByteEntry table_byte;
+  ListControlTableByteEntry table_value;
   ListControlVtable54Entry query_vtable_54;
   ListControlFormatNumberEntry format_number;
   ListControlFormatLiteralEntry format_literal;

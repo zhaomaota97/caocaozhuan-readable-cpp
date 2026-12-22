@@ -37,21 +37,21 @@ using ActionPanelSecondarySoundEntry = std::uint32_t(__fastcall*)(
     std::uint8_t unit, std::int32_t zero, std::int32_t restart) noexcept;
 
 struct ActionPanelSecondaryDependencies {
-  ActionPanelSecondaryMarkerEntry record_has_marker_407a09;
+  ActionPanelSecondaryMarkerEntry record_has_marker;
   ActionPanelSecondaryBitsEntry set_bits_4066c0;
-  ActionPanelSecondaryByteEntry record_byte_2b_406610;
-  ActionPanelSecondaryRandomEntry random_less_than_47fb32;
+  ActionPanelSecondaryByteEntry record_byte_2b;
+  ActionPanelSecondaryRandomEntry random_less_than;
   ActionPanelSecondaryDrawEntry draw_450984;
-  ActionPanelSecondaryFieldEntry attack_value_472c90;
-  ActionPanelSecondaryLimitEntry apply_attack_limit_43f6cd;
-  ActionPanelSecondaryFieldEntry movement_value_472840;
-  ActionPanelSecondaryLimitEntry apply_movement_limit_43f70e;
-  ActionPanelSecondaryClassEntry class_id_45f670;
+  ActionPanelSecondaryFieldEntry attack_value;
+  ActionPanelSecondaryLimitEntry apply_attack_limit;
+  ActionPanelSecondaryFieldEntry movement_value;
+  ActionPanelSecondaryLimitEntry apply_movement_limit;
+  ActionPanelSecondaryClassEntry class_id;
   ActionPanelSecondaryDigitEntry set_secondary_digit;
   ActionPanelSecondaryZeroEntry record_byte_5_is_zero;
   ActionPanelSecondaryBindingEntry configuration_binding;
   ActionPanelSecondarySoundEntry dispatch_sound;
-  ActionPanelSecondaryBitsEntry clear_bits_406690;
+  ActionPanelSecondaryBitsEntry clear_bits;
 };
 
 ActionPanelSecondaryDependencies&

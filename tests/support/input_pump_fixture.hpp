@@ -161,9 +161,9 @@ inline std::string run(const Vector& vector) {
   } else if (vector.function == 0x0047ea7bU) {
     wait_for_input(value, source);
   } else if (vector.function == 0x0047eac4U) {
-    pump_window_message_47eac4();
+    pump_window_message();
   } else if (vector.function == 0x0047eaf5U) {
-    process_renderer_input_47eaf5(
+    process_renderer_input(
         static_cast<std::int32_t>(vector.operation));
   } else {
     throw std::runtime_error("unsupported function: " + hex8(vector.function));
@@ -176,7 +176,7 @@ inline std::string run(const Vector& vector) {
        << " count=" << hex8(queue.count)
        << " write=" << hex8(queue.write_index)
        << " read=" << hex8(queue.read_index)
-       << " state=" << hex8(renderer_input_state_47eaf5())
+       << " state=" << hex8(renderer_input_state())
        << " queue=";
   for (const auto word : queue.values) {
     text << std::hex << std::setfill('0') << std::setw(4) << word;

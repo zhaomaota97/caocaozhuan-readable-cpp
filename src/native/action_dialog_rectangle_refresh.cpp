@@ -21,7 +21,7 @@ void* __stdcall system_get_dialog_item(
 
 std::int32_t __cdecl query_client_rectangle(
     void* window, NativeClientRectangle* rectangle) noexcept {
-  return get_client_rectangle_in_parent_461b6a(window, rectangle);
+  return get_client_rectangle_in_parent(window, rectangle);
 }
 
 std::int32_t __stdcall system_invalidate_rect(
@@ -70,11 +70,11 @@ void __fastcall refresh_action_dialog_control_rectangles(
   NativeClientRectangle rectangle{};
 
   void* const first = hooks.get_dialog_item(dialog, 0x58E);
-  (void)hooks.get_client_rectangle_in_parent_461b6a(first, &rectangle);
+  (void)hooks.get_client_rectangle_in_parent(first, &rectangle);
   (void)hooks.invalidate_rect(dialog, &rectangle, 0);
 
   void* const second = hooks.get_dialog_item(dialog, 0x58F);
-  (void)hooks.get_client_rectangle_in_parent_461b6a(second, &rectangle);
+  (void)hooks.get_client_rectangle_in_parent(second, &rectangle);
   (void)hooks.invalidate_rect(dialog, &rectangle, 0);
   (void)hooks.update_window(dialog);
 }

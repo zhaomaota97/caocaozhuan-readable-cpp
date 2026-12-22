@@ -45,25 +45,25 @@ struct ConfigurationWindowDependencies {
   ConfigurationWindowGetItemEntry get_item;
   ConfigurationWindowSendEntry send_message;
   ConfigurationWindowMaskEntry query_state_mask;
-  ConfigurationWindowByteEntry read_choice_41c330;
-  ConfigurationWindowByteEntry read_type_41c310;
-  ConfigurationWindowByteEntry read_resource_mode_40b8b0;
+  ConfigurationWindowByteEntry read_choice;
+  ConfigurationWindowByteEntry read_type;
+  ConfigurationWindowByteEntry read_resource_mode;
   ConfigurationWindowSessionEntry set_session_end;
-  ConfigurationWindowParentEntry apply_selection_41b92d;
-  ConfigurationWindowParentEntry initialize_controls_41bdb1;
+  ConfigurationWindowParentEntry apply_selection;
+  ConfigurationWindowParentEntry initialize_controls;
   ConfigurationWindowEndDialogEntry end_dialog;
   ConfigurationWindowInvalidateEntry invalidate_rect;
   ConfigurationWindowUpdateEntry update_window;
-  ConfigurationWindowParentEntry reparent_47252b;
-  ConfigurationWindowRepaintEntry repaint_47257e;
-  ConfigurationWindowApplyModeEntry apply_mode_40af77;
+  ConfigurationWindowParentEntry reparent;
+  ConfigurationWindowRepaintEntry repaint;
+  ConfigurationWindowApplyModeEntry apply_mode;
   ConfigurationWindowBorderEntry draw_border_7128b;
-  ConfigurationWindowBorderEntry draw_styled_border_7158b;
+  ConfigurationWindowBorderEntry draw_styled_border;
   ConfigurationWindowOwnerDrawEntry draw_owner_button;
-  ConfigurationWindowListDrawEntry draw_list_item_71fde;
-  ConfigurationWindowCountEntry item_count_41c3b0;
-  ConfigurationWindowDescriptorEntry item_descriptor_40af14;
-  ConfigurationWindowSelectionStoreEntry store_selection_49773c;
+  ConfigurationWindowListDrawEntry draw_list_item;
+  ConfigurationWindowCountEntry item_count;
+  ConfigurationWindowDescriptorEntry item_descriptor;
+  ConfigurationWindowSelectionStoreEntry store_selection;
 };
 
 ConfigurationWindowDependencies&
@@ -75,7 +75,7 @@ void reset_configuration_window_dependencies() noexcept;
 // three CTLCOLOR paths temporarily apply the selected resource mode while
 // drawing and restore the previous mode afterward. Only WM_INITDIALOG returns
 // one; every other path returns zero.
-std::intptr_t __stdcall configuration_window_procedure_41badd(
+std::intptr_t __stdcall configuration_window_procedure(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
 

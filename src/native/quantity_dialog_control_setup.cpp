@@ -83,10 +83,10 @@ std::int32_t __stdcall system_set_dialog_text(
   return ::SetDlgItemTextA(static_cast<HWND>(dialog), control, text);
 }
 
-void __cdecl format_window_text(
+void __cdecl format_window_text_callback(
     void* window, const char* format, std::uint32_t first,
     std::uint32_t second) noexcept {
-  format_window_text_461ddc(window, format, first, second);
+  format_window_text(window, format, first, second);
 }
 
 void __cdecl format_fragment(
@@ -101,11 +101,12 @@ std::uint32_t __fastcall default_condition_value(
 
 std::uintptr_t __fastcall default_identity(
     const std::uint8_t* entry, void*) noexcept {
-  return pointer_self_45f710(entry);
+  return pointer_self(entry);
 }
 
-std::uint32_t __fastcall dispatch_vtable_10(void* object, void*) noexcept {
-  return dispatch_vtable_10_46dbfc(object);
+std::uint32_t __fastcall dispatch_vtable_10_callback(
+    void* object, void*) noexcept {
+  return dispatch_vtable_10(object);
 }
 
 constexpr QuantityDialogControlSetupDependencies kDefaultDependencies = {
@@ -113,13 +114,13 @@ constexpr QuantityDialogControlSetupDependencies kDefaultDependencies = {
     &system_get_dialog_item,
     &system_set_focus,
     &update_quantity_dialog_value,
-    &format_window_text,
+    &format_window_text_callback,
     &default_condition_value,
     &default_identity,
     &format_fragment,
     &system_enable_window,
     &system_set_dialog_text,
-    &dispatch_vtable_10,
+    &dispatch_vtable_10_callback,
 };
 
 QuantityDialogControlSetupDependencies dependencies = kDefaultDependencies;

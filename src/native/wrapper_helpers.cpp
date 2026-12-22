@@ -17,14 +17,14 @@ namespace {
 std::array<std::uint8_t, 0x79> fixed_six_stride_state{};
 std::array<std::uint8_t, 0x04> state_4ac538{};
 std::array<std::uint8_t, 0x04> state_4ac640{};
-std::array<std::uint8_t, 0x24> window_state_4b69b8{};
+std::array<std::uint8_t, 0x24> window_state{};
 std::array<std::uint8_t, 0x0c> field_state{};
 std::array<std::uint8_t, 0x11> zero_state{};
 std::array<std::uint8_t, 0x18> string_state{};
 std::array<std::uint8_t, 0x40> surface_state_497aa0{};
 std::array<std::uint8_t, 0x40> surface_state_497fb0{};
 std::array<std::uint8_t, 0x12> state_4b3d08{};
-Callback480580 callback_4bcbf0 = nullptr;
+Callback480580 callback = nullptr;
 
 template <std::size_t Size>
 void seed_pattern(std::array<std::uint8_t, Size>& state) noexcept {
@@ -187,7 +187,7 @@ void set_differential_fixed_six_stride_value(
 }
 
 void* identity_and_return(void* object) noexcept {
-  (void)pointer_self_45f710(object);
+  (void)pointer_self(object);
   return object;
 }
 
@@ -196,19 +196,19 @@ void* clear_first_u32_and_return(void* object) noexcept {
 }
 
 void* identity_offset_four_and_return(void* object) noexcept {
-  (void)pointer_self_45f710(
+  (void)pointer_self(
       static_cast<const std::uint8_t*>(object) + 4U);
   return object;
 }
 
 void* identity_offset_2cb_and_return(void* object) noexcept {
-  (void)pointer_self_45f710(
+  (void)pointer_self(
       static_cast<const std::uint8_t*>(object) + 0x2cbU);
   return object;
 }
 
 void* identity_offset_425_and_return(void* object) noexcept {
-  (void)pointer_self_45f710(
+  (void)pointer_self(
       static_cast<const std::uint8_t*>(object) + 0x425U);
   return object;
 }
@@ -273,7 +273,7 @@ void destroy_fixed_handle_4ae4bc_42b4a0() noexcept {
 }
 
 void initialize_fixed_window() noexcept {
-  (void)initialize_window_state(window_state_4b69b8.data());
+  (void)initialize_window_state(window_state.data());
 }
 
 void initialize_fixed_fields() noexcept {
@@ -305,8 +305,8 @@ void dispatch_vtable_38(
 
 void repeat_callback(std::uint32_t, std::uint32_t,
                             std::int32_t count,
-                            Callback403380 callback) noexcept {
-  while (--count >= 0) callback();
+                            Callback403380 callback_function) noexcept {
+  while (--count >= 0) callback_function();
 }
 
 void invoke_startup_callback_range(
@@ -315,17 +315,17 @@ void invoke_startup_callback_range(
   auto cursor = reinterpret_cast<std::uintptr_t>(begin);
   const auto limit = reinterpret_cast<std::uintptr_t>(end);
   while (cursor < limit) {
-    StartupCallback481720 callback = nullptr;
-    std::memcpy(&callback, reinterpret_cast<const void*>(cursor),
-                sizeof(callback));
-    if (callback != nullptr) callback();
+    StartupCallback481720 entry = nullptr;
+    std::memcpy(&entry, reinterpret_cast<const void*>(cursor),
+                sizeof(entry));
+    if (entry != nullptr) entry();
     cursor += sizeof(StartupCallback481720);
   }
 }
 
 void invoke_startup_initializers(
     StartupCallbackTable481600& state) noexcept {
-  if (state.optional_4bd894 != nullptr) state.optional_4bd894();
+  if (state.optional != nullptr) state.optional();
   invoke_startup_callback_range(
       state.initializers_48b120.data(),
       state.initializers_48b120.data() + state.initializers_48b120.size());
@@ -378,7 +378,7 @@ void dispatch_vtable_04_args3(
 #endif
 }
 
-std::uint32_t dispatch_vtable_10_46dbfc(void* object) noexcept {
+std::uint32_t dispatch_vtable_10(void* object) noexcept {
   static_cast<std::uint32_t*>(object)[0x0eU] = 1U;
   const auto table_address = *static_cast<const std::uintptr_t*>(object);
   std::uintptr_t method_address = 0;
@@ -802,12 +802,12 @@ void store_and_dispatch(
 }
 
 std::uint32_t optional_callback() noexcept {
-  if (callback_4bcbf0 != nullptr) callback_4bcbf0();
+  if (callback != nullptr) callback();
   return 1U;
 }
 
-void set_callback(Callback480580 callback) noexcept {
-  callback_4bcbf0 = callback;
+void set_callback(Callback480580 value) noexcept {
+  callback = value;
 }
 
 void seed_differential_wrapper_global_state(
@@ -817,7 +817,7 @@ void seed_differential_wrapper_global_state(
     case 0x0042b422U: seed_pattern(state_4ac538); break;
     case 0x0042b440U:
     case 0x0042b461U: seed_pattern(state_4ac640); break;
-    case 0x0047435fU: seed_pattern(window_state_4b69b8); break;
+    case 0x0047435fU: seed_pattern(window_state); break;
     case 0x0045f89eU: seed_pattern(field_state); break;
     case 0x0041957fU: seed_pattern(zero_state); break;
     case 0x0041ef4fU:
@@ -833,13 +833,13 @@ void seed_differential_wrapper_global_state(
     case 0x00415ad7U:
     case 0x00415b0fU:
     case 0x00415c67U: seed_pattern(state_4b3d08); break;
-    case 0x00480580U: callback_4bcbf0 = nullptr; break;
+    case 0x00480580U: callback = nullptr; break;
     default: break;
   }
 }
 
 WrapperGlobalSnapshot wrapper_global_state_snapshot() noexcept {
-  return {state_4ac538, state_4ac640, window_state_4b69b8,
+  return {state_4ac538, state_4ac640, window_state,
           field_state, zero_state, string_state,
           surface_state_497aa0, surface_state_497fb0, state_4b3d08};
 }
@@ -860,7 +860,7 @@ void initialize_fixed_surface_497fb0_425b7f() noexcept {
   (void)initialize_surface_state(surface_state_497fb0.data());
 }
 
-void* identity_object_418aa0(void* object) noexcept {
+void* identity_object(void* object) noexcept {
   return identity_offset_four_and_return(object);
 }
 

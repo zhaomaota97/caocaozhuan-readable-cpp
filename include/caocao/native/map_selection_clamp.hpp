@@ -12,9 +12,9 @@ using MapSelectionRecordEntry = std::uint8_t*(__fastcall*)(
 struct MapSelectionClampDependencies {
   MapSelectionCameraEntry camera_x_451a93;
   MapSelectionCameraEntry camera_y_451aa4;
-  MapSelectionCameraEntry extent_x_455e44;
-  MapSelectionCameraEntry extent_y_455e6b;
-  MapSelectionRecordEntry record_coordinates_403360;
+  MapSelectionCameraEntry extent_x;
+  MapSelectionCameraEntry extent_y;
+  MapSelectionRecordEntry record_coordinates;
 };
 
 MapSelectionClampDependencies& map_selection_clamp_dependencies() noexcept;

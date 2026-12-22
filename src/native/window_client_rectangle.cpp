@@ -50,7 +50,7 @@ void reset_window_client_rectangle_dependencies() noexcept {
   };
 }
 
-std::int32_t __cdecl get_client_rectangle_in_parent_461b6a(
+std::int32_t __cdecl get_client_rectangle_in_parent(
     void* window, NativeClientRectangle* rectangle) noexcept {
   auto& hooks = window_client_rectangle_dependencies();
   const auto parent = hooks.get_parent(window);

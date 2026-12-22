@@ -75,7 +75,7 @@ WindowRuntimeDependencies dependencies{
     &default_destroy_window,
     &default_send_message,
     &default_destroy_action_window,
-    &enable_game_menu_4759bc,
+    &enable_game_menu,
 };
 
 void* title_object() noexcept {
@@ -122,7 +122,7 @@ void reset_window_runtime_dependencies() noexcept {
       &default_destroy_window,
       &default_send_message,
       &default_destroy_action_window,
-      &enable_game_menu_4759bc,
+      &enable_game_menu,
   };
 }
 
@@ -173,7 +173,7 @@ void __cdecl reset_title_window() noexcept {
       reinterpret_cast<void*>(game_window_handle()));
   (void)hooks.send_message(active_window(), 5U, 0U, 0);
   (void)hooks.show_window(active_window(), 5);
-  hooks.enable_game_menu_4759bc(0U);
+  hooks.enable_game_menu(0U);
 }
 
 void __cdecl reset_session_window() noexcept {
@@ -184,7 +184,7 @@ void __cdecl reset_session_window() noexcept {
       reinterpret_cast<void*>(game_window_handle()));
   (void)hooks.send_message(active_window(), 5U, 0U, 0);
   (void)hooks.show_window(active_window(), 5);
-  hooks.enable_game_menu_4759bc(0U);
+  hooks.enable_game_menu(0U);
 }
 
 }  // namespace caocao::native

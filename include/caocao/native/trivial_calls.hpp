@@ -45,7 +45,7 @@ void clear_global_492e20_40b118() noexcept;
 void clear_global_492e20_40b10e() noexcept;
 void clear_global_492e08_40b592() noexcept;
 void clear_global_4ae4bc_42b47f() noexcept;
-std::uint16_t discard_word_4b0772_42c88d() noexcept;
+std::uint16_t discard_word() noexcept;
 void call_cleanup_43334a_433340() noexcept;
 void call_cleanup_43515a_435150() noexcept;
 void call_cleanup_435173_435169() noexcept;
@@ -143,7 +143,7 @@ std::uint32_t __fastcall read_two_packed_words(
 
 // Native function 0x004183F7. Validate a packed selector in the object byte
 // stream and return the requested word, dword, string pointer or sentinel.
-std::uint32_t __fastcall select_packed_value_4183f7(
+std::uint32_t __fastcall select_packed_value(
     void* object, void*, std::uint32_t selector) noexcept;
 
 // Native function 0x00418C00. Read the index-zero byte pair and discard it.
@@ -164,7 +164,7 @@ void* __fastcall identity_nested_objects(void* object, void*) noexcept;
 
 // Native function 0x0047B2B0. Run the layout constructor and install vtable
 // 0x00487678 at the object root.
-void* __fastcall initialize_layout_47b2b0(void* object, void*) noexcept;
+void* __fastcall initialize_layout(void* object, void*) noexcept;
 
 // Native function 0x0041A0C0. Set bits 0 through 3 at object byte 0x10.
 void __fastcall set_low_four_bits(void* object, void*) noexcept;

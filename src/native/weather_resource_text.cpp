@@ -13,7 +13,7 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kWeatherPath = 0x0048BC00U;
-constexpr std::uint32_t kTextureContainer_4aeb50 = 0x004AEB50U;
+constexpr std::uint32_t kTextureContainer = 0x004AEB50U;
 
 template <typename T>
 T* native_pointer(std::uint32_t address) noexcept {
@@ -80,18 +80,18 @@ void reset_weather_resource_text_dependencies() noexcept {
 void __fastcall load_weather_resource(void* receiver) noexcept {
   auto& hooks = weather_resource_text_dependencies();
   std::array<std::uint8_t, 0x110> resource;
-  hooks.initialize_resource_4032b0(resource.data(), nullptr);
-  hooks.open_resource_41fb35(
+  hooks.initialize_resource(resource.data(), nullptr);
+  hooks.open_resource(
       resource.data(), nullptr,
       native_pointer<const char>(kWeatherPath));
-  const auto palette = hooks.lookup_palette_47fa40(
-      native_pointer<void>(kTextureContainer_4aeb50), 0x1C7E0U, 0U, 4U);
-  const auto index = hooks.weather_index_44a1d4(receiver, nullptr);
+  const auto palette = hooks.lookup_palette(
+      native_pointer<void>(kTextureContainer), 0x1C7E0U, 0U, 4U);
+  const auto index = hooks.weather_index(receiver, nullptr);
   hooks.decode_resource_41fc89(
       resource.data(), nullptr, static_cast<std::int32_t>(index),
       native_pointer<std::uint8_t>(palette));
-  (void)hooks.close_resource_4192c5(resource.data(), nullptr);
-  (void)hooks.destroy_resource_4032d0(resource.data(), nullptr);
+  (void)hooks.close_resource(resource.data(), nullptr);
+  (void)hooks.destroy_resource(resource.data(), nullptr);
 }
 
 }  // namespace caocao::native

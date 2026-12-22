@@ -189,7 +189,7 @@ inline std::string run(const detail::Vector& vector) {
   if (vector.operation == "class") {
     result = action_class_43b470(local_record.data(), nullptr);
   } else if (vector.operation == "branch") {
-    result = range_branch_43ffed(local_record.data(), nullptr);
+    result = range_branch(local_record.data(), nullptr);
   } else if (vector.operation == "range") {
     result = action_target_range(
         static_cast<std::uint8_t>(vector.action), vector.target);

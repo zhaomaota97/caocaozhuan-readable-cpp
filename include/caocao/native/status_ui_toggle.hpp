@@ -13,8 +13,8 @@ using StatusUiStoreEntry = void (__fastcall*)(void* object, void*,
 
 struct StatusUiToggleDependencies {
   StatusUiReadEntry read_44f920;
-  StatusUiBorderEntry set_border_47bc88;
-  StatusUiMenuEntry set_menu_4759bc;
+  StatusUiBorderEntry set_border;
+  StatusUiMenuEntry set_menu;
   StatusUiStoreEntry store_44f960;
 };
 

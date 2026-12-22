@@ -15,7 +15,7 @@ using CampaignTransitionSelectionEntry = void(__fastcall*)(
     std::uint32_t second, std::uint32_t third) noexcept;
 
 struct CampaignTransitionMessageDependencies {
-  CampaignTransitionRestoreEntry restore_45965d;
+  CampaignTransitionRestoreEntry restore;
   CampaignTransitionQueryEntry query_42de12;
   CampaignTransitionSelectionEntry select_457428;
   std::uint8_t* flag_4b2c10;

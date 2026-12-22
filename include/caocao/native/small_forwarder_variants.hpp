@@ -123,7 +123,7 @@ std::uint32_t __fastcall remove_file(
 
 // Native function 0x004193A5. Read the 32-bit file size for a non-null stored
 // handle and map the Win32 failure sentinel to zero.
-std::uint32_t __fastcall file_size_4193a5(
+std::uint32_t __fastcall file_size(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x00419102. Read through a non-null stored handle, retrying
@@ -147,7 +147,7 @@ std::uint32_t __fastcall write_file_41923c(
 
 // Native function 0x0041929A. Seek the stored handle to the requested signed
 // offset with mode zero, then write the supplied buffer and return its count.
-std::uint32_t __fastcall write_file_at_41929a(
+std::uint32_t __fastcall write_file_at(
     void* receiver, void* unused_edx, std::int32_t distance,
     const void* buffer, std::uint32_t bytes) noexcept;
 

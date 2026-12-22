@@ -177,7 +177,7 @@ inline std::string run(const Vector& vector) {
   if (vector.operation == 0x0046D207U) {
     release_tracked_handle(current.receiver.data());
   } else if (vector.operation == 0x0046E9DBU) {
-    destroy_window_chain_46e9db(current.receiver.data());
+    destroy_window_chain(current.receiver.data());
   } else {
     detach_window_pair(current.receiver.data());
   }

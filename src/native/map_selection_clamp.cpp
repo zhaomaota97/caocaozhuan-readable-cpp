@@ -77,9 +77,9 @@ std::uint16_t* __cdecl clamp_map_selection(
   const auto camera_x = byte(access.camera_x_451a93(camera, nullptr) / 0x30U);
   const auto camera_y = byte(access.camera_y_451aa4(camera, nullptr) / 0x30U);
   const auto extent_x_tiles =
-      byte(access.extent_x_455e44(camera, nullptr) / 0x60U);
+      byte(access.extent_x(camera, nullptr) / 0x60U);
   const auto extent_y_tiles =
-      byte(access.extent_y_455e6b(camera, nullptr) / 0x60U);
+      byte(access.extent_y(camera, nullptr) / 0x60U);
 
   const auto original_x = subtract_byte(byte(packed_coordinate), camera_x);
   const auto original_y = subtract_byte(byte(packed_coordinate >> 8U), camera_y);
@@ -97,7 +97,7 @@ std::uint16_t* __cdecl clamp_map_selection(
                       ? std::uint8_t{0}
                       : static_cast<std::uint8_t>(-(height - 1)));
   } else {
-    const auto coordinates = access.record_coordinates_403360(
+    const auto coordinates = access.record_coordinates(
         differential_unit_record(selected_record), nullptr);
     const auto selected_camera_x = byte(
         access.camera_x_451a93(camera, nullptr) / 0x30U);
@@ -129,7 +129,7 @@ std::uint16_t* __cdecl clamp_map_selection(
             adjusted_x - static_cast<std::uint8_t>(width + 1U));
       } else if (extent_x_tiles <= original_x) {
         const auto full_x_tiles = byte(
-            access.extent_x_455e44(camera, nullptr) / 0x30U);
+            access.extent_x(camera, nullptr) / 0x30U);
         if (static_cast<std::int32_t>(width) <
             static_cast<std::int32_t>(full_x_tiles) -
                 static_cast<std::int32_t>(original_x)) {
@@ -153,7 +153,7 @@ std::uint16_t* __cdecl clamp_map_selection(
           if (extent_y_tiles <= original_y) break;
           ++local_y;
           const auto full_x_tiles = byte(
-              access.extent_x_455e44(camera, nullptr) / 0x30U);
+              access.extent_x(camera, nullptr) / 0x30U);
           if (static_cast<std::uint32_t>(full_x_tiles) <=
               static_cast<std::uint32_t>(local_y) + height) {
             output[0] = static_cast<std::uint16_t>(

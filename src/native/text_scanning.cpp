@@ -54,7 +54,7 @@ std::uint8_t* format_signed_radix_4758d0(std::uint32_t value,
 }
 
 char* append_zero_string_47fca0(char* output, const char* source) noexcept {
-  const auto length = string_length_47fc5a(output);
+  const auto length = string_length(output);
   string_copy(output + length, source);
   return output;
 }

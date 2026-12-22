@@ -158,10 +158,10 @@ std::string run_vector(const Vector& vector) {
   output_line = output_line + " return=" + return_kind;
   output_line = output_line + " records=" + hex32(records_hash());
   output_line = output_line + " pre=" + hex32(pre_hash);
-  output_line = output_line + " x=" + hex32(snapshot.coordinate_x_49ced8);
-  output_line = output_line + " y=" + hex32(snapshot.coordinate_y_49cedc);
+  output_line = output_line + " x=" + hex32(snapshot.coordinate_x);
+  output_line = output_line + " y=" + hex32(snapshot.coordinate_y);
   output_line = output_line + " selected=" +
-      hex32(snapshot.selected_word_49cee4);
+      hex32(snapshot.selected_word);
   output_line = output_line + " render=" + std::to_string(render_calls);
   return output_line;
 }

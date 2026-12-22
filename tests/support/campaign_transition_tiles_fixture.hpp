@@ -113,9 +113,9 @@ inline std::string run(const Vector& vector) {
   std::uint8_t width = vector.width;
   auto& hooks = caocao::native::campaign_transition_tile_dependencies();
   hooks.relative_coordinates = &relative;
-  hooks.container_47fa40 = &container;
+  hooks.container = &container;
   hooks.refresh_453b48 = &refresh;
-  hooks.map_width_4b422c = &width;
+  hooks.map_width = &width;
   context().vector = &vector;
   context().buffer = &buffer;
   context().trace.clear();

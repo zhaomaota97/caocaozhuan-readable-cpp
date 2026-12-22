@@ -471,26 +471,26 @@ int main() {
   record[0x11] = 0;
   record[0x15] = 10;
   record[0x17] = 5;
-  check(caocao::native::scaled_state_value_40c674(
+  check(caocao::native::scaled_state_value(
             record.data(), nullptr, 0) == 10);
-  check(caocao::native::scaled_state_value_40c674(
+  check(caocao::native::scaled_state_value(
             record.data(), nullptr, 1) == 10);
-  check(caocao::native::scaled_state_value_40c674(
+  check(caocao::native::scaled_state_value(
             record.data(), nullptr, 2) == 15);
-  check(caocao::native::scaled_state_value_40c674(
+  check(caocao::native::scaled_state_value(
             record.data(), nullptr, 0x103) == 20);
   record[0x15] = 250;
   record[0x17] = 10;
-  check(caocao::native::scaled_state_value_40c674(
+  check(caocao::native::scaled_state_value(
             record.data(), nullptr, 3) == 0xFF);
   record[0x11] = 0x0E;
   record[0x15] = 20;
   record[0x17] = 5;
-  check(caocao::native::scaled_state_value_40c674(
+  check(caocao::native::scaled_state_value(
             record.data(), nullptr, 2) == 25);
   record[0x11] = 0x12;
   record[0x15] = 20;
-  check(caocao::native::scaled_state_value_40c674(
+  check(caocao::native::scaled_state_value(
             record.data(), nullptr, 3) == 20);
 
   record[0x11] = 0x0D;
@@ -507,7 +507,7 @@ int main() {
             record.data(), nullptr) == 0);
 
   record.fill(0xCC);
-  caocao::native::initialize_action_record_40cb81(record.data());
+  caocao::native::initialize_action_record(record.data());
   check(record[0x00] == 0x00);
   check(record[0x01] == 0xF8);
   check(record[0x02] == 0x01);

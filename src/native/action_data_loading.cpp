@@ -57,7 +57,7 @@ const std::uint8_t* default_parse_header(
 
 const std::uint8_t* default_copy_prefix(
     void* record, const std::uint8_t* source) noexcept {
-  return copy_record_prefix_4093ef(record, source);
+  return copy_record_prefix(record, source);
 }
 
 std::uint8_t* default_copy_blocks(

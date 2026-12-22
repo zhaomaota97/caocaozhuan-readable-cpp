@@ -18,7 +18,7 @@ constexpr std::uint8_t kEmpty = 0xFFU;
 
 std::uint32_t __fastcall default_mask_is_set(
     const void* object, void*, std::uint32_t mask) noexcept {
-  return byte_mask_is_set_425af0(object, mask);
+  return byte_mask_is_set(object, mask);
 }
 
 bool __cdecl default_group_is_first(const void* record) noexcept {
@@ -63,12 +63,12 @@ std::uint32_t __fastcall default_has_adjacent_opponent(
 
 std::uint8_t __cdecl default_tile_value(
     const std::uint8_t* coordinates) noexcept {
-  return action_code_at_tile_435991(coordinates);
+  return action_code_at_tile(coordinates);
 }
 
 std::uint8_t __cdecl default_action_code(
     const std::uint8_t* coordinates) noexcept {
-  return action_code_at_tile_435991(coordinates);
+  return action_code_at_tile(coordinates);
 }
 
 std::uint8_t __fastcall default_action_cost(

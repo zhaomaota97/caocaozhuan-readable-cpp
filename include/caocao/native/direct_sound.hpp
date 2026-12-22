@@ -33,7 +33,7 @@ void __fastcall stop_direct_sound_474652(DirectSoundState* state) noexcept;
 
 // Native function 0x0047467A. A nonzero restart flag maps to mode 0xFFFF;
 // zero maps to conditional mode one.
-void __fastcall play_sound_reset_47467a(
+void __fastcall play_sound_reset(
     DirectSoundState* state, std::int32_t sound, std::int32_t restart) noexcept;
 
 // Native function 0x0047463F. Tail-forward to the stop/reset routine.
@@ -60,13 +60,13 @@ void __fastcall stop_active_direct_sound(
 
 // Native function 0x0047473C. Restart the remembered sound after clearing the
 // active flag, or return one when inactive or holding the -1 sentinel.
-std::int32_t __fastcall resume_direct_sound_47473c(
+std::int32_t __fastcall resume_direct_sound(
     DirectSoundState* state) noexcept;
 
 // Native function 0x00474777. Build the native SE/SE_M/SE_E file name from the
 // sound index, prefix the current directory, and preserve all direct-sound
 // playback modes, state writes and retry waits.
-std::int32_t __fastcall play_direct_sound_474777(
+std::int32_t __fastcall play_direct_sound(
     DirectSoundState* state, std::int32_t sound, std::int32_t mode,
     std::int32_t force) noexcept;
 

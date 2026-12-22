@@ -132,10 +132,10 @@ inline std::string run(const Vector& vector) {
   if (vector.operation == 0U) {
     stop_direct_sound_474652(&state);
   } else if (vector.operation == 1U) {
-    play_sound_reset_47467a(&state, vector.sound, vector.mode);
+    play_sound_reset(&state, vector.sound, vector.mode);
   } else if (vector.operation == 2U) {
     result = hex8(static_cast<std::uint32_t>(
-        play_direct_sound_474777(
+        play_direct_sound(
             &state, vector.sound, vector.mode, vector.force)));
   } else if (vector.operation == 3U) {
     stop_direct_sound_47463f(&state);
@@ -151,7 +151,7 @@ inline std::string run(const Vector& vector) {
     stop_active_direct_sound(&state);
   } else if (vector.operation == 8U) {
     result = hex8(static_cast<std::uint32_t>(
-        resume_direct_sound_47473c(&state)));
+        resume_direct_sound(&state)));
   } else if (vector.operation == 9U) {
     play_direct_sound_selector(
         &state, nullptr, vector.sound, vector.mode);

@@ -28,7 +28,7 @@ StatusFlagHelperDependencies dependencies = kDefaultDependencies;
 
 void refresh_fixed_scene() noexcept {
   (void)status_flag_helper_dependencies().refresh_transition_4180c1(
-      fixed_scene_state_492f90().data(), nullptr, 0xFFFFU);
+      fixed_scene_state().data(), nullptr, 0xFFFFU);
 }
 
 }  // namespace

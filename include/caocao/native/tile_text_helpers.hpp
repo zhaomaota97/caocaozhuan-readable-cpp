@@ -22,9 +22,9 @@ struct TileTextHelperDependencies {
   TileConfigureEntry configure_47d239;
   TileDrawEntry draw_47e382;
   TextByteWalkEntry walk_byte;
-  TextBeginEntry begin_41e5db;
-  TextAppendEntry append_40f9cf;
-  TextBeginEntry end_41e5f6;
+  TextBeginEntry begin;
+  TextAppendEntry append;
+  TextBeginEntry end;
 };
 
 TileTextHelperDependencies& tile_text_helper_dependencies() noexcept;

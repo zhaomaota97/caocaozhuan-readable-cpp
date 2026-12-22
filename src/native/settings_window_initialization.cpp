@@ -79,7 +79,7 @@ void* __stdcall default_create_dialog(
 }
 
 void* __cdecl default_initialize_text_object(void* object) noexcept {
-  return initialize_text_object_40e290(object);
+  return initialize_text_object(object);
 }
 
 std::int32_t __cdecl default_append_exit_callback(
@@ -89,7 +89,7 @@ std::int32_t __cdecl default_append_exit_callback(
 
 void __fastcall default_install_window_tracker(
     void* holder, void* unused_edx, void* window) noexcept {
-  install_window_tracker_46280a(
+  install_window_tracker(
       holder, unused_edx,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)));
 }

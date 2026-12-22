@@ -367,7 +367,7 @@ inline void install_dependencies() {
   dependencies.send_message = &record_send_message;
   dependencies.string_length = [](const char* text) noexcept {
     return static_cast<std::int32_t>(
-        caocao::native::string_length_47fc5a(text));
+        caocao::native::string_length(text));
   };
   dependencies.initialize_image_holder = &record_image_holder;
   dependencies.is_window_enabled = &record_window_enabled;

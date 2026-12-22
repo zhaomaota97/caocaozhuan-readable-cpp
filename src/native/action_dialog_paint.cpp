@@ -130,7 +130,7 @@ std::int32_t __stdcall default_is_window_enabled(void* window) noexcept {
 void __cdecl default_select_palette(
     void* palette, void* device_context,
     std::int32_t foreground) noexcept {
-  select_palette_40b540(palette, device_context, foreground);
+  select_holder_palette(palette, device_context, foreground);
 }
 
 void* __stdcall default_create_rectangle_region(
@@ -149,7 +149,7 @@ std::uint32_t __cdecl default_draw_tiled_background(
     void* resource, void* device_context, std::uint32_t color,
     const std::int32_t* rectangle, const std::int32_t* point,
     std::int32_t mode) noexcept {
-  return draw_tiled_background_40ad27(
+  return draw_tiled_background(
       resource, device_context, color, rectangle, point, mode);
 }
 
@@ -178,7 +178,7 @@ std::int32_t __stdcall default_get_text_extent(
 }
 
 void* __fastcall default_extract_record_text(void* record, void*) noexcept {
-  return copy_nondigits_407757(record);
+  return copy_nondigits(record);
 }
 
 void __cdecl default_draw_text(
@@ -186,7 +186,7 @@ void __cdecl default_draw_text(
     NativeTextRectangle* rectangle, std::uint32_t flags,
     std::uint32_t text_color, std::uint32_t shadow_color,
     void* parameters) noexcept {
-  draw_native_text_47130c(
+  draw_native_text(
       device_context, text, count, rectangle, flags, text_color,
       shadow_color, parameters);
 }

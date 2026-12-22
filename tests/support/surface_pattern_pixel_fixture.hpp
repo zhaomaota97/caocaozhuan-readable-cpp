@@ -135,10 +135,10 @@ inline std::string run(const Vector& vector) {
   std::ostringstream output;
   output << "name=" << vector.name << " index="
          << hex8(state.current_surface_index) << " rect="
-         << hex8(static_cast<std::uint32_t>(state.rectangle_x_4b7dc8)) << ','
-         << hex8(static_cast<std::uint32_t>(state.rectangle_y_4b7f58)) << ','
-         << hex8(static_cast<std::uint32_t>(state.rectangle_width_4b7a90)) << ','
-         << hex8(static_cast<std::uint32_t>(state.rectangle_height_4b7c20))
+         << hex8(static_cast<std::uint32_t>(state.rectangle_x)) << ','
+         << hex8(static_cast<std::uint32_t>(state.rectangle_y)) << ','
+         << hex8(static_cast<std::uint32_t>(state.rectangle_width)) << ','
+         << hex8(static_cast<std::uint32_t>(state.rectangle_height))
          << " buffer=" << hex8(crc32(buffer.data(), buffer.size()));
   return output.str();
 }

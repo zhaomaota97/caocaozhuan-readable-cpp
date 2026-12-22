@@ -64,13 +64,13 @@ void __fastcall initialize_action_sound_state(
   const auto definition = kUnitDefinitions +
       static_cast<std::uint32_t>(sound) * kUnitDefinitionStride;
   store_pointer(state, 0x14U, definition);
-  bytes[1] = hooks.definition_code_409540(
+  bytes[1] = hooks.definition_code(
       reinterpret_cast<const void*>(definition), nullptr);
   bytes[2] = unit;
   const auto unit_record = kUnitRecords +
       static_cast<std::uint32_t>(unit) * kUnitRecordStride;
   store_pointer(state, 0x04U, unit_record);
-  const auto action_class = hooks.class_45f670(
+  const auto action_class = hooks.class_reader(
       reinterpret_cast<const void*>(unit_record), nullptr);
   store_pointer(state, 0x0CU, kActionRecords +
       action_class * kActionRecordStride);

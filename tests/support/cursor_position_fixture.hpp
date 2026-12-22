@@ -117,21 +117,21 @@ inline std::string run(const Vector& vector) {
   detail::events.clear();
   detail::install_callbacks();
   CursorTrackerSnapshot state{};
-  for (std::size_t index = 0; index < state.bytes_497fb0.size(); ++index) {
-    state.bytes_497fb0[index] = static_cast<std::uint8_t>(0x40U + index * 7U);
+  for (std::size_t index = 0; index < state.bytes.size(); ++index) {
+    state.bytes[index] = static_cast<std::uint8_t>(0x40U + index * 7U);
   }
-  auto* point = cursor_position_4261dd(
-      state.bytes_497fb0.data(),
+  auto* point = cursor_position(
+      state.bytes.data(),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.game_window)));
   const auto offset = reinterpret_cast<std::uintptr_t>(point) -
-      reinterpret_cast<std::uintptr_t>(state.bytes_497fb0.data());
+      reinterpret_cast<std::uintptr_t>(state.bytes.data());
 
   std::ostringstream output;
   output << "name=" << vector.name << " offset="
          << hex8(static_cast<std::uint32_t>(offset))
          << " point=" << hex8(detail::word(point->x)) << ':'
          << hex8(detail::word(point->y)) << " tracker="
-         << hex_bytes(state.bytes_497fb0.data(), state.bytes_497fb0.size())
+         << hex_bytes(state.bytes.data(), state.bytes.size())
          << " events=" << detail::events;
   return output.str();
 }

@@ -31,7 +31,7 @@ std::uint8_t __fastcall default_value_15(
 
 std::uint8_t __fastcall default_scaled_value(
     const void* entry, void*, std::uint32_t unit) noexcept {
-  return scaled_state_value_40c674(
+  return scaled_state_value(
       const_cast<void*>(entry), nullptr, unit);
 }
 
@@ -68,7 +68,7 @@ void reset_action_record_stat_value_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl action_record_stat_value_461e1b(
+std::uint32_t __cdecl action_record_stat_value(
     std::int32_t action, std::uint8_t unit,
     std::uint32_t class_code) noexcept {
   if (action == 0xFF) return 0U;
@@ -77,19 +77,19 @@ std::uint32_t __cdecl action_record_stat_value_461e1b(
   const auto* const entry = condition_entry(action);
   std::uint32_t total = 0U;
 
-  if ((hooks.condition_class_40681a(
+  if ((hooks.condition_class(
            static_cast<std::uint32_t>(action)) & 0xFFU) == class_code) {
-    if (hooks.band_below_two_40c74c(entry, nullptr) == 0U) {
-      total += hooks.value_15_41dd70(entry, nullptr);
+    if (hooks.band_below_two(entry, nullptr) == 0U) {
+      total += hooks.value_15(entry, nullptr);
     } else {
-      total += hooks.scaled_value_40c674(entry, nullptr, unit);
+      total += hooks.scaled_value(entry, nullptr, unit);
     }
   }
 
-  if (hooks.early_state_flag_40c76e(entry, nullptr) != 0U &&
-      (hooks.branch_class_40678e(
+  if (hooks.early_state_flag(entry, nullptr) != 0U &&
+      (hooks.branch_class(
            static_cast<std::uint32_t>(action)) & 0xFFU) == class_code) {
-    total += hooks.value_16_41ddb0(entry, nullptr);
+    total += hooks.value_16(entry, nullptr);
   }
   return total;
 }

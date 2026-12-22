@@ -30,12 +30,12 @@ void __cdecl set_two_tick_deadline(std::uint32_t amount) noexcept {
 }
 
 void __cdecl wait_for_two_tick_deadline() noexcept {
-  wait_for_timing_42c4e0();
+  wait_for_timing();
 }
 
 void __cdecl play_dialog_sound(
     std::int32_t sound, std::int32_t restart) noexcept {
-  play_sound_reset_47467a(&dialog_sound_state, sound, restart);
+  play_sound_reset(&dialog_sound_state, sound, restart);
 }
 
 int __stdcall end_dialog(void* window, std::int32_t result) noexcept {

@@ -66,7 +66,7 @@ void __cdecl default_retain_frame() noexcept {
 }
 
 void __cdecl default_pump_message() noexcept {
-  pump_window_message_47eac4();
+  pump_window_message();
 }
 
 std::uint32_t __fastcall default_occupied(
@@ -76,7 +76,7 @@ std::uint32_t __fastcall default_occupied(
   return point_in_tile_rectangle(object, x, y);
 }
 
-void __cdecl default_draw_bitmap_451913(
+void __cdecl default_draw_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap,
     std::uint32_t surface_state) noexcept {
@@ -90,7 +90,7 @@ void __fastcall default_draw_marker(
   draw_map_marker(object, unused_edx, x, y, marker);
 }
 
-std::uint32_t __fastcall default_selection_451ecd(
+std::uint32_t __fastcall default_selection(
     void* object, void* unused_edx, std::uint32_t x,
     std::uint32_t y) noexcept {
   return select_map_cursor(object, unused_edx, x, y);
@@ -112,9 +112,9 @@ constexpr MapRegionRenderDependencies kDefaultDependencies = {
     &default_retain_frame,
     &default_pump_message,
     &default_occupied,
-    &default_draw_bitmap_451913,
+    &default_draw_bitmap,
     &default_draw_marker,
-    &default_selection_451ecd,
+    &default_selection,
     &default_draw_overlay,
     &default_draw_unit,
     &release_render_frame,
@@ -171,18 +171,18 @@ void __fastcall render_map_region(
   const auto end_y = signed_value(
       static_cast<std::uint32_t>(local_y) +
       static_cast<std::uint32_t>(height_byte) * 0x30U);
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
 
   while (local_y < end_y) {
-    hooks.pump_message_47eac4();
+    hooks.pump_message();
     auto local_x = signed_value(
         static_cast<std::uint32_t>(x_byte) * 0x30U);
     const auto end_x = signed_value(
         static_cast<std::uint32_t>(local_x) +
         static_cast<std::uint32_t>(width_byte) * 0x30U);
     while (local_x < end_x) {
-      hooks.pump_message_47eac4();
-      if (hooks.occupied_453b6d(
+      hooks.pump_message();
+      if (hooks.occupied(
               object, unused_edx, local_x, local_y) == 0U) {
         if (load_u32(object, 0x64U) == 0U &&
             load_u32(object, 0x68U) == 0U) {
@@ -313,7 +313,7 @@ void __fastcall render_map_region(
     local_y = signed_value(static_cast<std::uint32_t>(local_y) + 0x30U);
   }
 
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 }  // namespace caocao::native

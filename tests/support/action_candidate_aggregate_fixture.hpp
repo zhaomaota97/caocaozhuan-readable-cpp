@@ -250,7 +250,7 @@ inline std::string run(const detail::Vector& vector) {
       static_cast<std::uint8_t>(vector.coordinate_y)};
   detail::active = &state;
   detail::install_dependencies();
-  const auto result = action_candidate_aggregate_4391dc(
+  const auto result = action_candidate_aggregate(
       context.data(), nullptr, coordinates.data());
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << detail::hex8(result)

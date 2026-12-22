@@ -61,7 +61,7 @@ std::uint32_t __fastcall default_read_file(
 std::uint32_t __fastcall default_write_file(
     void* file, void*, std::uint32_t offset, void* buffer,
     std::uint32_t bytes) noexcept {
-  return write_file_at_41929a(
+  return write_file_at(
       file, nullptr, static_cast<std::int32_t>(offset), buffer, bytes);
 }
 
@@ -77,7 +77,7 @@ const char* __cdecl default_title_text() noexcept {
 
 void __cdecl default_copy(const void* source, void* destination,
                           std::uint32_t bytes) noexcept {
-  copy_bytes_47fcfd(source, destination, bytes);
+  copy_bytes(source, destination, bytes);
 }
 
 std::uint8_t* __fastcall default_write_unit(
@@ -135,7 +135,7 @@ void reset_state_stream_persistence_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall write_state_stream_44f5be(
+void __fastcall write_state_stream(
     void* object, void* unused_edx, void* file) noexcept {
   auto& access = state_stream_persistence_dependencies();
   access.update_cursor_42b81b(0x0E);
@@ -143,12 +143,12 @@ void __fastcall write_state_stream_44f5be(
       static_cast<std::uintptr_t>(lookup_offset(
           access, kUnitStreamContainer, 0U)));
   buffer[0] = 5;
-  buffer[1] = access.record_byte_4065d0(
+  buffer[1] = access.record_byte(
       reinterpret_cast<const void*>(0x004A1B68U), nullptr);
   buffer[2] = static_cast<std::uint8_t>(
       static_cast<const std::uint8_t*>(object)[2] + 1U);
   (void)access.string_copy(
-      reinterpret_cast<char*>(buffer + 5), access.title_text_41c370());
+      reinterpret_cast<char*>(buffer + 5), access.title_text());
 
   auto* cursor = access.write_unit(object, unused_edx, buffer + 0x23);
   for (std::uint32_t index = 0; index < kClassRecordCount; ++index) {
@@ -166,7 +166,7 @@ void __fastcall write_state_stream_44f5be(
   access.update_cursor_42b81b(0);
 }
 
-void __fastcall read_state_stream_44f6e6(
+void __fastcall read_state_stream(
     void* object, void* unused_edx, void* file) noexcept {
   auto& access = state_stream_persistence_dependencies();
   access.update_cursor_42b81b(0x0E);

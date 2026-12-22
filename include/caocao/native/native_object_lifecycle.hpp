@@ -56,7 +56,7 @@ std::uint32_t __fastcall register_window_tracker(
 // Native function 0x0046280A. Lazily initialize the global window tracker map,
 // store the window at holder +8, replace its WNDPROC with 0x00462934 while
 // saving the previous procedure at holder +4, then register the holder.
-void __fastcall install_window_tracker_46280a(
+void __fastcall install_window_tracker(
     void* holder, void* unused_edx, std::uint32_t window) noexcept;
 
 // Native function 0x004624CF. Destroy the owned pointer stored at offset zero

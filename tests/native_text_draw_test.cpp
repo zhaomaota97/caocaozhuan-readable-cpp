@@ -61,7 +61,7 @@ int main() {
   set_draw_text_ex_entry(&draw_text);
 
   NativeTextRectangle rectangle{1, 2, 3, 4};
-  draw_native_text_47130c(
+  draw_native_text(
       reinterpret_cast<void*>(0x1000), "ABC", -1, &rectangle, 0x25U,
       0xffffffU, 0xff0000U, nullptr);
   expect(events ==
@@ -71,7 +71,7 @@ int main() {
          rectangle.right == 3 && rectangle.bottom == 4);
 
   events.clear();
-  draw_native_text_47130c(
+  draw_native_text(
       reinterpret_cast<void*>(0x1000), "ABC", -1, &rectangle, 0x25U,
       0xabcdefU, 0xffffffffU, nullptr);
   expect(events == "bk:1/gc/sc:abcdef/draw:1:2:3:4/sc:112233/");

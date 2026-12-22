@@ -57,7 +57,7 @@ std::uint32_t __fastcall action_record_is_available(
   auto& hooks = action_record_availability_dependencies();
   const std::uint8_t* const record = hooks.select_463f9c(receiver, index);
   if (hooks.predicate_467146(receiver, index) == 0U) return 0U;
-  const auto cost = hooks.measure_40e070(reinterpret_cast<const void*>(
+  const auto cost = hooks.measure(reinterpret_cast<const void*>(
       kActionDefinitionTable +
       static_cast<std::uint32_t>(record[0]) * 0x19U));
   const auto current = hooks.current_40e1d0(

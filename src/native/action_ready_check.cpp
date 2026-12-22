@@ -26,7 +26,7 @@ std::uint32_t __fastcall default_ratio(
 }
 
 std::uint8_t __cdecl default_random(std::uint32_t threshold) noexcept {
-  return random_less_than_47fb32(threshold);
+  return random_less_than(threshold);
 }
 
 const ActionReadyCheckDependencies kDefaultDependencies = {
@@ -55,14 +55,14 @@ std::uint32_t __fastcall check_action_ready(
   std::uint32_t result = 1U;
   bytes[1] = bytes[0x10];
 
-  if (hooks.global_gate_492e04() != 0U) {
+  if (hooks.global_gate() != 0U) {
     result = 0U;
   } else if (bytes[0x608U] != 0U) {
     result = 0U;
   } else {
     const auto threshold = static_cast<std::uint32_t>(
         hooks.condition_ratio(receiver, nullptr) & 0xFFU);
-    if (hooks.random_less_than_47fb32(threshold) == 0U) {
+    if (hooks.random_less_than(threshold) == 0U) {
       result = 0U;
     }
   }

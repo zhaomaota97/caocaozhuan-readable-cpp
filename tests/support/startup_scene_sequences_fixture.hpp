@@ -98,7 +98,7 @@ inline void __fastcall close_fixed_menu(
   log_call("close-fixed-menu", {pointer_value(receiver)});
 }
 
-inline void __cdecl pump_mouse_42c600() noexcept {
+inline void __cdecl pump_mouse() noexcept {
   log_call("pump-mouse", {});
 }
 
@@ -116,7 +116,7 @@ inline void __fastcall load_logo(
   log_call("load-logo", {pointer_value(name)});
 }
 
-inline std::uint32_t __fastcall query_holder_47fa40(
+inline std::uint32_t __fastcall query_holder(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
   auto& current = context();
@@ -140,7 +140,7 @@ inline void __cdecl present_frame() noexcept {
   log_call("present-frame", {});
 }
 
-inline void __cdecl select_surface_47cae3(std::uint32_t value) noexcept {
+inline void __cdecl select_surface(std::uint32_t value) noexcept {
   log_call("select-surface", {value});
 }
 
@@ -154,7 +154,7 @@ inline void __cdecl draw_bitmap_47e09b(
   log_call("draw-bitmap", {x, y, width, height, data});
 }
 
-inline void __cdecl wait_tick_41e5f6() noexcept {
+inline void __cdecl wait_tick() noexcept {
   auto& current = context();
   if (current.loop_reads_remaining > 0U) {
     --current.loop_reads_remaining;
@@ -240,7 +240,7 @@ inline void __cdecl set_scene_mode(std::uint32_t value) noexcept {
   log_call("set-scene-mode", {value});
 }
 
-inline void __cdecl initialize_menu_42b81b(std::uint32_t value) noexcept {
+inline void __cdecl initialize_menu(std::uint32_t value) noexcept {
   log_call("initialize-menu", {value});
 }
 
@@ -276,18 +276,18 @@ inline void install_dependencies() {
   caocao::native::startup_scene_dependencies() = {
       &renderer_reset,
       &close_fixed_menu,
-      &pump_mouse_42c600,
+      &pump_mouse,
       &construct_context,
       &configure_sequence,
       &load_logo,
-      &query_holder_47fa40,
+      &query_holder,
       &bind_context,
       &finalize_context,
       &present_frame,
-      &select_surface_47cae3,
+      &select_surface,
       &finish_frame,
       &draw_bitmap_47e09b,
-      &wait_tick_41e5f6,
+      &wait_tick,
       &flush_input,
       &queue_scene,
       &prepare_scene,
@@ -305,7 +305,7 @@ inline void install_dependencies() {
       &initialize_status,
       &reset_message_state,
       &set_scene_mode,
-      &initialize_menu_42b81b,
+      &initialize_menu,
       &bind_resources,
       &prepare_render,
       &start_audio,

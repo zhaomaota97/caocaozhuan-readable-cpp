@@ -6,7 +6,7 @@ namespace caocao::native {
 
 // Native function 0x0042A5C3. Copy eighteen 16-bit fields from a packed source
 // into the sparse unit-status offsets and return source + 0x24.
-std::uint16_t* __fastcall unpack_unit_status_42a5c3(
+std::uint16_t* __fastcall unpack_unit_status(
     void* destination, void* unused_edx,
     const std::uint16_t* source) noexcept;
 

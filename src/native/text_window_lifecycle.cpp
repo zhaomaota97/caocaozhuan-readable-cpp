@@ -63,17 +63,17 @@ void reset_text_window_lifecycle_dependencies() noexcept {
 void* __fastcall construct_text_window_40dec0(
     void* receiver, void*) noexcept {
   auto& current = text_window_lifecycle_dependencies();
-  (void)current.construct_base_40df70(receiver, nullptr);
-  (void)current.construct_member_463322(
+  (void)current.construct_base(receiver, nullptr);
+  (void)current.construct_member(
       offset_pointer(receiver, 0x2CU), nullptr);
   store_u32(receiver, 0x00486458U);
   return receiver;
 }
 
-std::uint32_t __fastcall destroy_text_window_40df20(
+std::uint32_t __fastcall destroy_text_window(
     void* receiver, void*) noexcept {
   auto& current = text_window_lifecycle_dependencies();
-  (void)current.destroy_member_40e1f0(
+  (void)current.destroy_member(
       offset_pointer(receiver, 0x2CU), nullptr);
   return current.destroy_base_40df90(receiver, nullptr);
 }

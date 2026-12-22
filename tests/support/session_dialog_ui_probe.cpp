@@ -409,7 +409,7 @@ std::string run_vector(const Vector& vector) {
   } else if (vector.operation == "draw-unit-overlay") {
     draw_session_unit_with_overlay(object.data(), vector.argument);
   } else if (vector.operation == "render-session-item") {
-    render_session_item_45ce6d(object.data(), vector.argument);
+    render_session_item(object.data(), vector.argument);
   } else {
     throw std::runtime_error("unknown operation");
   }

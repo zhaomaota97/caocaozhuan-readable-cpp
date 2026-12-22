@@ -31,7 +31,7 @@ std::uintptr_t load_pointer(const void* object, std::size_t offset) noexcept {
   return value;
 }
 
-void __cdecl center_4623a6(void* window, void* anchor) noexcept {
+void __cdecl center(void* window, void* anchor) noexcept {
   center_action_window(window, anchor);
 }
 
@@ -54,7 +54,7 @@ void* __stdcall system_get_dialog_item(
 
 void __fastcall attach_46280a(
     void* subobject, void* unused_edx, void* window) noexcept {
-  install_window_tracker_46280a(
+  install_window_tracker(
       subobject, unused_edx, static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(window)));
 }
@@ -73,7 +73,7 @@ std::intptr_t __stdcall system_send_message(
 }
 
 constexpr ActionDialogInitializationDependencies kDefaultDependencies = {
-    &center_4623a6,
+    &center,
     &query_40e1d0,
     &system_set_dialog_item_int,
     &system_get_dialog_item,
@@ -102,7 +102,7 @@ void __fastcall initialize_action_dialog_46aeb8(void* receiver, void*) noexcept 
       load_pointer(receiver, kOwnerOffset));
   auto* const anchor = reinterpret_cast<void*>(
       load_pointer(receiver, kAnchorOffset));
-  hooks.center_4623a6(owner, anchor);
+  hooks.center(owner, anchor);
   const auto value = hooks.query_40e1d0(
       reinterpret_cast<const void*>(kFixedStateAddress), nullptr);
   (void)hooks.set_dialog_item_int(owner, 0x475, value, 0);

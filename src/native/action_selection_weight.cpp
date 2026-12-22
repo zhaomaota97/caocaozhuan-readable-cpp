@@ -60,17 +60,17 @@ void reset_action_selection_weight_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_selection_weight_4213a3(
+std::uint32_t __fastcall action_selection_weight(
     const std::uint8_t* object, void*,
     std::uint32_t slot_index) noexcept {
   auto& hooks = action_selection_weight_dependencies();
   const auto acting_action = fixed_pointer(load_u32(object + 4U));
   const auto acting = static_cast<std::uint32_t>(
-      hooks.record_byte_4065d0(acting_action));
+      hooks.record_byte(acting_action));
   const auto selected_unit = unit_record(object);
-  const auto first_identity = hooks.unit_identity_45f670(selected_unit);
+  const auto first_identity = hooks.unit_identity(selected_unit);
   const auto selected = static_cast<std::uint32_t>(
-      hooks.record_byte_4065d0(selected_action_record(first_identity)));
+      hooks.record_byte(selected_action_record(first_identity)));
   const auto unit_class = hooks.class_byte_425ab0(fixed_pointer(
       kClassRecords + static_cast<std::uint32_t>(object[0]) * 0x46U));
   if (hooks.unit_predicate(selected_unit) == 0U) return 0U;
@@ -81,7 +81,7 @@ std::uint32_t __fastcall action_selection_weight_4213a3(
     weight = selected > acting ? 3U : 4U;
   }
 
-  const auto second_identity = hooks.unit_identity_45f670(selected_unit);
+  const auto second_identity = hooks.unit_identity(selected_unit);
   const auto score = static_cast<std::uint32_t>(
       hooks.score_4072bd(selected_action_record(second_identity), nullptr));
   return ((score & 0xFFU) * weight) / 10U;

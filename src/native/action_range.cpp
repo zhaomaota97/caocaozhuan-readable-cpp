@@ -17,12 +17,12 @@ const void* address_pointer(std::uint32_t address) noexcept {
 
 std::uint32_t __fastcall default_action_record_class(
     const void* object, void*) noexcept {
-  return class_from_state_4077d0(object);
+  return class_from_state(object);
 }
 
 std::uint32_t __fastcall default_branch_from_unit(
     const void* object, void* unused_edx) noexcept {
-  return range_branch_43ffed(object, unused_edx);
+  return range_branch(object, unused_edx);
 }
 
 std::uint8_t __fastcall default_byte_18(const void* object, void*) noexcept {
@@ -91,7 +91,7 @@ std::uint32_t __fastcall action_class_43b470(
   return hooks.action_record_class(action_record, nullptr);
 }
 
-std::uint32_t __fastcall range_branch_43ffed(
+std::uint32_t __fastcall range_branch(
     const void* record, void*) noexcept {
   const auto action_class = static_cast<std::uint8_t>(
       action_range_dependencies().branch_from_unit(record, nullptr));

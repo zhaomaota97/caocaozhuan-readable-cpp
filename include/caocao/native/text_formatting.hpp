@@ -9,7 +9,7 @@ using FormattedTextProcessEntry = std::uint32_t(__cdecl*)(
     void* object, std::uint8_t character) noexcept;
 
 struct FormattedTextDependencies {
-  FormattedTextProcessEntry process_character_40edc0;
+  FormattedTextProcessEntry process_character;
 };
 
 FormattedTextDependencies& formatted_text_dependencies() noexcept;
@@ -34,7 +34,7 @@ std::uint32_t __cdecl format_text_40e56b(
 // first stack argument, begins a render frame, passes the second stack argument
 // and the remaining variadic words to 0x0040E56B, then ends the frame.
 // Consequently the format string is the second explicit argument, not the first.
-void __cdecl draw_formatted_text_40faa0(
+void __cdecl draw_formatted_text(
     const void* ignored, const std::uint8_t* format, ...) noexcept;
 
 }  // namespace caocao::native

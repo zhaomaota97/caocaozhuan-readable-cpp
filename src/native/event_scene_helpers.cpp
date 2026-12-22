@@ -40,7 +40,7 @@ constexpr EventSceneHelperDependencies kDefaultDependencies = {
     &system_format_mcall,
     &container_extent_pointer,
     &native_load_scene,
-    &load_event_scene_4217ff,
+    &load_event_scene,
     &present_scene_event,
 };
 
@@ -61,7 +61,7 @@ void reset_event_scene_helper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall load_event_scene_4217ff(
+std::uint32_t __fastcall load_event_scene(
     void* receiver, void* unused_edx, std::uint32_t request) noexcept {
   (void)receiver;
   (void)unused_edx;
@@ -70,7 +70,7 @@ std::uint32_t __fastcall load_event_scene_4217ff(
   std::memcpy(name.data(), kInitialTemplate.data(), kInitialTemplate.size());
   (void)hooks.format_mcall_name(
       name.data(), (request & 0xFFU) % 100U);
-  const auto palette = hooks.lookup_palette_47fa40(
+  const auto palette = hooks.lookup_palette(
       fixed_pointer<void>(kPaletteContainer), 0U, 0U, 4U);
   return hooks.load_scene_402f7f(
       fixed_pointer<void>(kEventScene), nullptr, name.data(), palette,

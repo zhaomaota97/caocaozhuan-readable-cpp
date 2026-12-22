@@ -18,7 +18,7 @@ const ActionConditionRatioDependencies kDefaultDependencies = {
     &default_unit_record,
     &unit_stat_43f631,
     &unit_stat_43f67f,
-    &record_has_marker_407a09,
+    &record_has_marker,
 };
 
 ActionConditionRatioDependencies dependencies = kDefaultDependencies;

@@ -47,6 +47,6 @@ bool __fastcall wait_timing_ready(
 
 // Native function 0x0042C4E0. Pump one window message until the deadline is
 // reached.
-void wait_for_timing_42c4e0() noexcept;
+void wait_for_timing() noexcept;
 
 }  // namespace caocao::native

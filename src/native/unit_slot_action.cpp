@@ -73,7 +73,7 @@ constexpr UnitSlotActionDependencies kDefaultDependencies = {
     &default_render_effect,
     &default_action_record_state,
     &default_item_value,
-    &set_action_digit_408950,
+    &set_action_digit,
     &action_score_limit_500,
     &default_apply_attack_limit,
     &action_score_limit_250,

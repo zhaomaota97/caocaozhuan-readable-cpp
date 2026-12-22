@@ -38,7 +38,7 @@ constexpr std::uintptr_t kInvalidTargetOther = 0x0048E33CU;
 constexpr std::uintptr_t kInvalidCell = 0x0048E350U;
 
 std::uintptr_t __fastcall default_initialize(void* object) noexcept {
-  return pointer_self_45f710(object);
+  return pointer_self(object);
 }
 
 std::uint8_t __fastcall default_unit_status(
@@ -119,7 +119,7 @@ const std::uint8_t* __fastcall default_select_interaction(
 }
 
 void __cdecl default_pump_message() noexcept {
-  pump_window_message_47eac4();
+  pump_window_message();
 }
 
 std::uint8_t __cdecl default_occupant(
@@ -129,7 +129,7 @@ std::uint8_t __cdecl default_occupant(
 
 void __fastcall default_play_sound(
     void*, std::int32_t sound, std::int32_t restart) noexcept {
-  play_sound_reset_47467a(
+  play_sound_reset(
       reinterpret_cast<DirectSoundState*>(fixed_global_sound_state()),
       sound, restart);
 }
@@ -220,16 +220,16 @@ std::uint8_t __fastcall select_unit_action(
   (void)hooks.initialize_45f710(range_coordinate.data());
 
   const void* const unit = differential_unit_record(unit_index);
-  if (hooks.unit_status_425ad0(unit, nullptr) != 7U &&
-      (hooks.global_flags_4b4230() & 4U) == 0U) {
-    return hooks.default_result_4b2c28();
+  if (hooks.unit_status(unit, nullptr) != 7U &&
+      (hooks.global_flags() & 4U) == 0U) {
+    return hooks.default_result();
   }
 
   if (interaction_mode == 3U || interaction_mode == 4U) {
     group_mode = true;
   }
 
-  (void)hooks.copy_coordinates_4065a0(
+  (void)hooks.copy_coordinates(
       range_coordinate.data(), nullptr,
       hooks.coordinate_403360(unit, nullptr));
 
@@ -252,7 +252,7 @@ std::uint8_t __fastcall select_unit_action(
   set_map_selection_unit_index(unit_index);
 
   if (result == 0xFFU) {
-    (void)hooks.run_title_action_42f699(
+    (void)hooks.run_title_action(
         2U, expand_failure_prompt(group_mode));
     selecting = 0U;
   }
@@ -268,15 +268,15 @@ std::uint8_t __fastcall select_unit_action(
     const auto offset = static_cast<std::size_t>(class_index) *
         kClassRecordStride;
     object_bytes[kActionByteOffset] =
-        hooks.class_record_byte_425b50(class_table + offset, nullptr);
+        hooks.class_record_byte(class_table + offset, nullptr);
   }
 
   while (selecting != 0U) {
     const auto* const selected = hooks.select_interaction(
         object, nullptr, interaction_mode, class_index);
-    (void)hooks.copy_coordinates_4065a0(
+    (void)hooks.copy_coordinates(
         selection_coordinate.data(), nullptr, selected);
-    hooks.pump_message_47eac4();
+    hooks.pump_message();
 
     if (selection_coordinate[0] == 0xFFU) {
       selecting = 0U;
@@ -287,26 +287,26 @@ std::uint8_t __fastcall select_unit_action(
     auto* const cell = marker_cell(
         hooks, selection_coordinate[0], selection_coordinate[1]);
     if (*cell == 0xFFU) {
-      hooks.play_sound_47467a(
+      hooks.play_sound(
           reinterpret_cast<void*>(fixed_global_sound_state()), 2, 1);
-      (void)hooks.run_title_action_42f699(
+      (void)hooks.run_title_action(
           2U, reinterpret_cast<const std::uint32_t*>(kInvalidCell));
       continue;
     }
 
-    const auto occupant = hooks.occupant_435884(
+    const auto occupant = hooks.occupant(
         selection_coordinate.data());
     result = occupant;
     if (occupant == 0xFFU) continue;
 
-    const auto selected_group = hooks.identity_group_406710(unit, nullptr) != 0U;
+    const auto selected_group = hooks.identity_group(unit, nullptr) != 0U;
     const auto target = differential_unit_record(occupant);
-    const auto target_group = hooks.identity_group_406710(target, nullptr) != 0U;
+    const auto target_group = hooks.identity_group(target, nullptr) != 0U;
     const bool groups_match = selected_group == target_group;
     if ((!group_mode && groups_match) || (group_mode && !groups_match)) {
-      hooks.play_sound_47467a(
+      hooks.play_sound(
           reinterpret_cast<void*>(fixed_global_sound_state()), 2, 1);
-      (void)hooks.run_title_action_42f699(
+      (void)hooks.run_title_action(
           2U, identity_error_prompt(group_mode));
       result = 0xFFU;
       continue;
@@ -322,9 +322,9 @@ std::uint8_t __fastcall select_unit_action(
   hooks.refresh_map_453b13(object, nullptr);
 
   if (result == 0xFFU) {
-    hooks.play_sound_47467a(
+    hooks.play_sound(
         reinterpret_cast<void*>(fixed_global_sound_state()), 1, 1);
-    hooks.wait_for_interaction_end_42c600();
+    hooks.wait_for_interaction_end();
   }
 
   object_bytes[kActionByteOffset] = 0U;

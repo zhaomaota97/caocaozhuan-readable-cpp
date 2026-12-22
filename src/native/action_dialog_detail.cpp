@@ -40,7 +40,7 @@ void __fastcall default_render_styled_text(
     void* render_block, void*, void* device_context,
     NativeClientRectangle* rectangle, const char* text,
     std::uint32_t mode) noexcept {
-  render_styled_text_46146f(
+  render_styled_text(
       render_block, nullptr, device_context,
       reinterpret_cast<StyledTextRectangle*>(rectangle), text, mode);
 }
@@ -85,7 +85,7 @@ void __fastcall draw_action_dialog_detail(
     if (window != item || hooks.is_window_enabled(window) == 0) continue;
     NativeClientRectangle rectangle{};
     (void)hooks.get_client_rectangle(window, &rectangle);
-    hooks.render_styled_text_46146f(
+    hooks.render_styled_text(
         bytes + kDetailOffset + index * kDetailStride, nullptr,
         device_context, &rectangle, nullptr, kRenderMode);
   }

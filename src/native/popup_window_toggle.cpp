@@ -62,17 +62,17 @@ void reset_popup_window_toggle_dependencies() noexcept {
 
 void __cdecl toggle_popup_window() noexcept {
   auto& access = popup_window_toggle_dependencies();
-  if (access.query_mode_40b922() == 0U) return;
+  if (access.query_mode() == 0U) return;
 
-  if (access.is_visible(access.read_window_4b5fd8()) != 0) {
-    access.bring_to_top(access.read_window_4b5fd8());
+  if (access.is_visible(access.read_window()) != 0) {
+    access.bring_to_top(access.read_window());
     return;
   }
 
   auto* const object = reinterpret_cast<void*>(kStatusObject4b3d08);
-  access.render_map_44a88a(object, nullptr);
-  access.show_window(access.read_window_4b5fd8(), 5);
-  access.render_map_44a88a(object, nullptr);
+  access.render_map(object, nullptr);
+  access.show_window(access.read_window(), 5);
+  access.render_map(object, nullptr);
 }
 
 }  // namespace caocao::native

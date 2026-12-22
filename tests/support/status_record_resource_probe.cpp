@@ -160,17 +160,17 @@ std::string run_vector(const Vector& vector) {
 
   std::uint32_t result = 0U;
   if (vector.function == 0x00426C6AU) {
-    status_record_dependencies().reset_resource_4032b0 = &reset_callback;
-    status_record_dependencies().open_resource_41fb35 = &open_callback;
+    status_record_dependencies().reset_resource = &reset_callback;
+    status_record_dependencies().open_resource = &open_callback;
     status_record_dependencies().decode_resource_41fc89 = &decode_callback;
-    status_record_dependencies().close_resource_4192c5 = &close_callback;
-    status_record_dependencies().destroy_resource_4032d0 = &destroy_callback;
-    status_record_dependencies().container_extent_47fa40 =
+    status_record_dependencies().close_resource = &close_callback;
+    status_record_dependencies().destroy_resource = &destroy_callback;
+    status_record_dependencies().container_extent =
         &container_callback;
     status_record_dependencies().copy_map_block = &copy_callback;
     initialize_status_record_slot(vector.type, vector.slot);
   } else if (vector.function == 0x00426ABDU) {
-    status_record_dependencies().record_address_426aa8 =
+    status_record_dependencies().record_address =
         &record_address_callback;
     result = finish_status_record_selection();
   } else if (vector.function == 0x00426AF3U) {

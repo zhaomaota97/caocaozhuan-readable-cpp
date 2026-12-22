@@ -52,7 +52,7 @@ const char* expected_event(std::uint32_t operation) {
 int main() {
   using namespace fixed_receiver_wrappers_test_support;
   caocao::native::reset_fixed_receiver_wrapper_dependencies();
-  if (caocao::native::fixed_receiver_wrapper_dependencies().invoke_42b5f0 !=
+  if (caocao::native::fixed_receiver_wrapper_dependencies().invoke !=
       &caocao::native::destroy_game_runtime) {
     return 9;
   }

@@ -10,8 +10,8 @@ using ActionSoundStateClassEntry = std::uint32_t(__fastcall*)(
     const void* record, void* unused_edx) noexcept;
 
 struct ActionSoundStateDependencies {
-  ActionSoundStateByteEntry definition_code_409540;
-  ActionSoundStateClassEntry class_45f670;
+  ActionSoundStateByteEntry definition_code;
+  ActionSoundStateClassEntry class_reader;
 };
 
 ActionSoundStateDependencies& action_sound_state_dependencies() noexcept;

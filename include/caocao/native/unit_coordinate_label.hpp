@@ -23,22 +23,22 @@ using UnitCoordinateDrawEntry = void (__cdecl*)(
     const void* ignored, const char* format, std::uint32_t value) noexcept;
 
 struct UnitCoordinateLabelDependencies {
-  UnitCoordinateRecordEntry record_coordinates_403360;
-  UnitCoordinateStringLengthEntry string_length_47fc5a;
+  UnitCoordinateRecordEntry record_coordinates;
+  UnitCoordinateStringLengthEntry string_length;
   UnitCoordinateCameraEntry camera_x_451a93;
   UnitCoordinateCameraEntry camera_y_451aa4;
-  UnitCoordinateCameraEntry extent_x_455e44;
-  UnitCoordinateCameraEntry extent_y_455e6b;
+  UnitCoordinateCameraEntry extent_x;
+  UnitCoordinateCameraEntry extent_y;
   UnitCoordinateFullwidthEntry format_fullwidth;
-  UnitCoordinateCursorEntry set_surface_state_40ed36;
-  UnitCoordinateCursorEntry set_color_40ec84;
-  UnitCoordinateCursorEntry set_tail_color_40ecbc;
-  UnitCoordinateCursorEntry set_shadow_enabled_40ed0a;
-  UnitCoordinateCursorEntry set_shadow_index_40ecf4;
-  UnitCoordinateMoveEntry move_to_40ebd7;
-  UnitCoordinateFrameEntry retain_frame_41e5db;
-  UnitCoordinateDrawEntry draw_formatted_40faa0;
-  UnitCoordinateFrameEntry release_frame_41e5f6;
+  UnitCoordinateCursorEntry set_surface_state;
+  UnitCoordinateCursorEntry set_color;
+  UnitCoordinateCursorEntry set_tail_color;
+  UnitCoordinateCursorEntry set_shadow_enabled;
+  UnitCoordinateCursorEntry set_shadow_index;
+  UnitCoordinateMoveEntry move_to;
+  UnitCoordinateFrameEntry retain_frame;
+  UnitCoordinateDrawEntry draw_formatted;
+  UnitCoordinateFrameEntry release_frame;
 };
 
 UnitCoordinateLabelDependencies&

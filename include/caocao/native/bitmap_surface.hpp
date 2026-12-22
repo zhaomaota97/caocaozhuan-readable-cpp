@@ -93,7 +93,7 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceDeviceCapsEntry get_device_caps;
   BitmapSurfaceCreateBitmapEntry create_bitmap;
   BitmapSurfaceRebuildEntry rebuild_surface;
-  BitmapSurfaceInitializeEntry initialize_surface_409b08;
+  BitmapSurfaceInitializeEntry initialize_surface;
   BitmapSurfaceBitsEntry prepare_surface_bits;
   BitmapSurfaceMethodEntry release_surface_scratch;
   BitmapSurfaceRebuildEntry materialize_surface_bits;
@@ -101,10 +101,10 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceU32MethodEntry surface_height_409c11;
   BitmapSurfaceU32MethodEntry surface_width_409bf2;
   BitmapSurfaceU32MethodEntry surface_allocation_size;
-  BitmapSurfaceSwapU32Entry swap_heap_retry_480ff0;
+  BitmapSurfaceSwapU32Entry swap_heap_retry;
   BitmapSurfaceAllocateEntry allocate_heap_block_480fe0;
   BitmapSurfaceFreeEntry free_heap_block_481020;
-  BitmapSurfaceAllocationErrorEntry allocation_error_474bd7;
+  BitmapSurfaceAllocationErrorEntry allocation_error;
   BitmapSurfaceRebuildEntry refresh_surface_bitmap_40a51c_method;
   BitmapSurfaceMaskEntry initialize_surface_mask;
   BitmapSurfaceImageListCreateEntry create_image_list;
@@ -172,7 +172,7 @@ std::int32_t stretch_surface_bitmap(
 // Native function 0x0040A154. Reject a missing surface header, compare the
 // full display depth with the header's 16-bit depth, and dispatch to the bitmap
 // or DIB stretch path.
-std::int32_t render_surface_40a154(
+std::int32_t render_surface(
     void* surface, void* device_context, std::int32_t destination_x,
     std::int32_t destination_y, std::int32_t destination_width,
     std::int32_t destination_height) noexcept;

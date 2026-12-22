@@ -36,7 +36,7 @@ void* __stdcall get_dlg_item(void* window, std::int32_t id) noexcept {
 
 void __fastcall install_tracker(void* holder, void* unused_edx,
                                 std::uint32_t window) noexcept {
-  install_window_tracker_46280a(holder, unused_edx, window);
+  install_window_tracker(holder, unused_edx, window);
 }
 
 std::int32_t __cdecl format_item(char* output,

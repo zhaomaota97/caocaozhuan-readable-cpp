@@ -205,7 +205,7 @@ int main(int argc, char** argv) {
       } else if (vector.operation == 0x00475928U) {
         run_fixed_medium_lifecycle();
       } else if (vector.operation == 0x0047B2B0U) {
-        result = initialize_layout_47b2b0(object, nullptr);
+        result = initialize_layout(object, nullptr);
         result_text = result == object ? "self" : "other";
       } else if (vector.operation == 0x0047B340U) {
         result_text = hex32(constant_pointer_47b340(object));

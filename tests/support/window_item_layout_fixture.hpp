@@ -275,7 +275,7 @@ inline std::int32_t __stdcall move_window(
 inline NativeLayoutSize* __fastcall measure_item(
     void* receiver, void*, NativeLayoutSize* size) noexcept {
   events += "measure;";
-  return measure_item_470431(receiver, nullptr, size);
+  return measure_item(receiver, nullptr, size);
 }
 
 inline void* __stdcall get_dialog_item(
@@ -567,7 +567,7 @@ inline std::string run(const Vector& vector) {
   hooks.set_dialog_item_text = &detail::set_dialog_item_text;
   hooks.enable_window = &detail::enable_window;
   hooks.format_text = &detail::format_text;
-  hooks.format_item_name = &format_item_label_461ef3;
+  hooks.format_item_name = &format_item_label;
   hooks.record_visible = &detail::record_visible;
   hooks.open_item = &detail::open_item;
   hooks.set_scroll_position = &detail::set_scroll_position;
@@ -623,7 +623,7 @@ inline std::string run(const Vector& vector) {
   std::int32_t result = 0;
   std::string state;
   if (vector.operation == 0x4703f5U) {
-    move_item_4703f5(receiver.data(), nullptr, vector.x, vector.y);
+    move_item(receiver.data(), nullptr, vector.x, vector.y);
     std::int32_t stored_x = 0;
     std::int32_t stored_y = 0;
     std::memcpy(&stored_x, receiver.data() + 0x18, sizeof(stored_x));
@@ -632,7 +632,7 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x470431U) {
     NativeLayoutSize size{};
     const auto* const returned =
-        measure_item_470431(receiver.data(), nullptr, &size);
+        measure_item(receiver.data(), nullptr, &size);
     result = returned == &size ? 1 : 0;
     state = " size=" + hex_signed(size.width) + ':' +
             hex_signed(size.height);
@@ -680,7 +680,7 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x461EF3U) {
     std::array<char, 0x20> text{};
     text.fill('#');
-    format_item_label_461ef3(text.data(), vector.x);
+    format_item_label(text.data(), vector.x);
     state = " text=" + std::string(text.data());
   } else if (vector.operation == 0x4621BBU) {
     std::array<char, 0x20> text{};

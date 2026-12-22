@@ -78,7 +78,7 @@ inline std::uint32_t __cdecl query_41a284(std::uint32_t identifier) noexcept {
   return context().vector->query_result;
 }
 
-inline std::uint32_t __fastcall apply_40af77(
+inline std::uint32_t __fastcall apply(
     void* receiver, void*, std::uint8_t value,
     std::uint32_t mode) noexcept {
   context().events += "apply:object=" + hex32(context().vector->receiver) +
@@ -155,7 +155,7 @@ inline std::int32_t __stdcall free_library_test(
 inline void install_dependencies() {
   caocao::native::resource_bridge_dependencies() = {
       &query_41a284,
-      &apply_40af77,
+      &apply,
       &construct_40b19e,
       &construct_40b338_adapter,
       &construct_40b153_test,

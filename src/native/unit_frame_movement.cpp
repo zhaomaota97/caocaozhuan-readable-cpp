@@ -108,7 +108,7 @@ void __fastcall default_deadline(
 }
 
 void __cdecl default_wait() noexcept {
-  wait_for_timing_42c4e0();
+  wait_for_timing();
 }
 
 void __fastcall default_draw_indexed(
@@ -234,31 +234,31 @@ void __fastcall animate_unit_frame(
 
   if (prepare != 0U) {
     hooks.capture_432e7d(object, nullptr, low_index);
-    const auto record_pixels = hooks.container_47fa40(
+    const auto record_pixels = hooks.container(
         reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
         hooks.table_930(low_index), 0U, 4U);
     const auto record_index = load_u32(entry, 0U);
     const auto* const record =
         differential_action_record(record_index);
-    const auto decoded_width = hooks.record_width_4075a7(record, nullptr);
-    hooks.decode_41fc89(
+    const auto decoded_width = hooks.record_width(record, nullptr);
+    hooks.decode(
         reinterpret_cast<void*>(kUiResourceState), nullptr, decoded_width,
         reinterpret_cast<std::uint8_t*>(
             static_cast<std::uintptr_t>(record_pixels)));
 
     if (animate != 0U) {
       for (std::uint32_t frame = 0x0fU; frame != 0U; --frame) {
-        hooks.retain_41e5db();
-        const auto scratch = hooks.container_47fa40(
+        hooks.retain();
+        const auto scratch = hooks.container(
             reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
             0x20800U, 0U, 4U);
-        const auto source = hooks.container_47fa40(
+        const auto source = hooks.container(
             reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
             hooks.table_950(low_index), 0U, 4U);
-        const auto mask = hooks.container_47fa40(
+        const auto mask = hooks.container(
             reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
             hooks.table_930(low_index), 0U, 4U);
-        hooks.blend_42fd5a(
+        hooks.blend(
             0x40, 0x50,
             reinterpret_cast<const std::uint8_t*>(
                 static_cast<std::uintptr_t>(mask)),
@@ -267,7 +267,7 @@ void __fastcall animate_unit_frame(
             reinterpret_cast<std::uint8_t*>(
                 static_cast<std::uintptr_t>(scratch)),
             static_cast<std::uint8_t>(frame), 1, nullptr, 0U);
-        const auto current_scratch = hooks.container_47fa40(
+        const auto current_scratch = hooks.container(
             reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
             0x20800U, 0U, 4U);
         hooks.draw_47e09b(
@@ -282,8 +282,8 @@ void __fastcall animate_unit_frame(
     }
   }
 
-  hooks.retain_41e5db();
-  const auto final_pixels = hooks.container_47fa40(
+  hooks.retain();
+  const auto final_pixels = hooks.container(
       reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
       hooks.table_930(low_index), 0U, 4U);
   hooks.draw_47e09b(
@@ -343,7 +343,7 @@ void __fastcall move_unit_frame(
                             load_u32(entry, 8U));
     }
 
-    hooks.retain_41e5db();
+    hooks.retain();
     hooks.draw_432e21(object, nullptr, index);
     if (static_cast<std::int32_t>(load_u32(entry, 4U)) != target_x) {
       store_u32(entry, 4U,
@@ -378,17 +378,17 @@ void __fastcall hide_unit_frame(
   auto* const entry = static_cast<std::uint8_t*>(object) +
                       static_cast<std::size_t>(index) * 0x0cU;
   for (std::uint32_t frame = 0U; frame < 0x10U; ++frame) {
-    hooks.retain_41e5db();
-    const auto scratch = hooks.container_47fa40(
+    hooks.retain();
+    const auto scratch = hooks.container(
         reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
         0x20800U, 0U, 4U);
-    const auto source = hooks.container_47fa40(
+    const auto source = hooks.container(
         reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
         hooks.table_950(index), 0U, 4U);
-    const auto mask = hooks.container_47fa40(
+    const auto mask = hooks.container(
         reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
         hooks.table_930(index), 0U, 4U);
-    hooks.blend_42fd5a(
+    hooks.blend(
         0x40, 0x50,
         reinterpret_cast<const std::uint8_t*>(
             static_cast<std::uintptr_t>(mask)),
@@ -397,7 +397,7 @@ void __fastcall hide_unit_frame(
         reinterpret_cast<std::uint8_t*>(
             static_cast<std::uintptr_t>(scratch)),
         static_cast<std::uint8_t>(frame), 1, nullptr, 0U);
-    const auto current_scratch = hooks.container_47fa40(
+    const auto current_scratch = hooks.container(
         reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
         0x20800U, 0U, 4U);
     hooks.draw_47e09b(
@@ -410,7 +410,7 @@ void __fastcall hide_unit_frame(
     hooks.wait_42c4e0();
   }
 
-  hooks.retain_41e5db();
+  hooks.retain();
   hooks.draw_432e21(object, nullptr, index);
   hooks.release_41e5f6();
   store_u32(entry, 0U, 0xffffU);

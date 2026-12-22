@@ -23,12 +23,12 @@ struct ActionSoundDispatchDependencies {
   ActionSoundNotifyEntry notify_41dbbc;
   ActionSoundAttackEntry attack_41ccdf;
   ActionSoundStateEntry movement_41ce3d;
-  ActionSoundStateEntry property_41cf61;
-  ActionSoundStateEntry class_change_41d080;
-  ActionSoundStateEntry slot_41d3d9;
-  ActionSoundStateEntry item_41d4db;
+  ActionSoundStateEntry property;
+  ActionSoundStateEntry class_change;
+  ActionSoundStateEntry slot;
+  ActionSoundStateEntry item;
   ActionSoundBindingEntry decrement_40d955;
-  ActionSoundClassEntry class_45f670;
+  ActionSoundClassEntry class_reader;
   ActionSoundToggleEntry toggle_479a01;
 };
 
@@ -39,7 +39,7 @@ void reset_action_sound_dispatch_dependencies() noexcept;
 // Native function 0x0041DC43. Initialize the state object, dispatch the action
 // family selected by byte one, then conditionally decrement the configuration
 // binding and refresh both bound unit action classes.
-std::uint32_t __fastcall dispatch_action_sound_41dc43(
+std::uint32_t __fastcall dispatch_action_sound(
     void* state, void* unused_edx, std::uint8_t sound,
     std::uint8_t unit, std::int32_t mode,
     std::int32_t configuration_restart) noexcept;

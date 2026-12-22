@@ -34,15 +34,15 @@ void reset_action_gauge_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl action_gauge_45111c(
+std::uint32_t __cdecl action_gauge(
     const void* record, std::uint32_t mode,
     std::uint32_t value) noexcept {
   auto& hooks = action_gauge_dependencies();
   std::uint32_t limit = 100U;
   if (mode == 0U) {
-    limit = hooks.limit_500_40721b(record, nullptr);
+    limit = hooks.limit_500(record, nullptr);
   } else if (mode == 1U) {
-    limit = hooks.limit_250_40724a(record, nullptr);
+    limit = hooks.limit_250(record, nullptr);
   } else if (mode == 2U && (value & 0xffU) == 0xffU) {
     value = 100U;
   }

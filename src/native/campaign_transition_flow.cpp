@@ -97,7 +97,7 @@ void __cdecl render_campaign_transition_flow() noexcept {
         }
       }
     }
-    hooks.finish_common_433512();
+    hooks.finish_common();
   }
 
   if (*hooks.flag_4b2c10 != 0U) {
@@ -107,7 +107,7 @@ void __cdecl render_campaign_transition_flow() noexcept {
     hooks.conditional_434d33();
   }
 
-  (void)hooks.restore_45965d(
+  (void)hooks.restore(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
       kClosingText48c970, 0x9DU);
 }

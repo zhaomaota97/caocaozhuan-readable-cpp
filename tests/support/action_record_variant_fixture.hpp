@@ -126,10 +126,10 @@ inline std::string run(const detail::Vector& vector) {
   std::uint8_t result = 0;
   if (vector.function == "41df70") {
     const std::uint32_t unit_record = vector.record_index;
-    result = action_record_class_41df70(&unit_record, nullptr);
+    result = action_record_class(&unit_record, nullptr);
   } else {
     const std::uint32_t unit_record = vector.record_index;
-    result = action_record_variant_43f8be(&unit_record, nullptr);
+    result = action_record_variant(&unit_record, nullptr);
   }
   detail::active = nullptr;
   reset_action_record_variant_dependencies();

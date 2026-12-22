@@ -54,7 +54,7 @@ int __stdcall system_enumerate_thread_windows(
 }
 
 void* __cdecl default_find_owner(std::int32_t window) noexcept {
-  return find_dialog_owner_46e7e6(window);
+  return find_dialog_owner(window);
 }
 
 std::uint32_t __cdecl default_probe_tracked(void* window) noexcept {
@@ -132,18 +132,18 @@ int __stdcall enumerate_dialog_owner_window(
       window, kWindowStyleIndex));
   if ((style & kPopupStyleMask) != kPopupStyleMask) return 1;
   if (hooks.is_window_visible(window) == 0) return 1;
-  if (hooks.find_owner_46e7e6(static_cast<std::int32_t>(pointer_value(window))) !=
+  if (hooks.find_owner(static_cast<std::int32_t>(pointer_value(window))) !=
       nullptr) {
     return 1;
   }
-  if (hooks.probe_tracked_46e9f9(window) != 0U) return 1;
+  if (hooks.probe_tracked(window) != 0U) return 1;
 
   auto* const cursor = pointer(load_u32(cursor_parameter, 0U));
   if (window == pointer(load_u32(cursor, kWindowOffset))) return 1;
   hooks.attach_window_46e70c(cursor, nullptr, window);
 
   const auto allocated = hooks.allocate_480fe0(kOwnerNodeSize);
-  auto* const child = allocated == 0U ? nullptr : hooks.construct_node_40e410(
+  auto* const child = allocated == 0U ? nullptr : hooks.construct_node(
       pointer(allocated));
   store_u32(cursor, kChildOffset, pointer_value(child));
   store_u32(child, kWindowOffset, load_u32(cursor, kWindowOffset));
@@ -158,19 +158,19 @@ void __fastcall select_dialog_owner(
   auto& hooks = dependencies;
   store_u32(receiver, kSelectionOffset, pointer_value(selection));
 
-  auto* owner = hooks.find_owner_46e7e6(
+  auto* owner = hooks.find_owner(
       static_cast<std::int32_t>(pointer_value(window)));
   if (owner != nullptr) {
     do {
-      window = pointer(hooks.node_window_472c90(owner, nullptr));
-      owner = hooks.find_owner_46e7e6(
+      window = pointer(hooks.node_window(owner, nullptr));
+      owner = hooks.find_owner(
           static_cast<std::int32_t>(pointer_value(window)));
     } while (owner != nullptr);
     hooks.attach_window_46e70c(receiver, nullptr, window);
     return;
   }
 
-  if (hooks.probe_tracked_46e9f9(window) != 0U) {
+  if (hooks.probe_tracked(window) != 0U) {
     hooks.attach_window_46e70c(receiver, nullptr, window);
     return;
   }

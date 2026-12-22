@@ -90,7 +90,7 @@ void __fastcall default_move_text(void* surface, void*, std::uint32_t x,
 
 void __fastcall default_set_surface_state(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -213,7 +213,7 @@ std::uint32_t __cdecl default_predicate_449c7a(
 std::uint32_t __fastcall default_combat_score(
     const void* source_record, void*, const void* target_record,
     std::int32_t probability_enabled, std::int32_t reduce_score) noexcept {
-  return combat_score_43bc4b(source_record, nullptr, target_record,
+  return combat_score(source_record, nullptr, target_record,
                              probability_enabled, reduce_score);
 }
 
@@ -228,7 +228,7 @@ std::uint32_t __fastcall default_priority(
     const void* acting_record, void*, const void* target_record,
     const void* target_action_record, std::uint8_t action,
     std::int32_t deterministic) noexcept {
-  return action_priority_43bfaa(
+  return action_priority(
       acting_record, nullptr, target_record, target_action_record, action,
       deterministic);
 }
@@ -242,7 +242,7 @@ std::uint32_t __fastcall default_action_score(
 
 std::uint32_t __fastcall default_display_delta(
     const void* receiver, void*, std::uint32_t item_index) noexcept {
-  return action_display_delta_43c42e(receiver, nullptr, item_index);
+  return action_display_delta(receiver, nullptr, item_index);
 }
 
 std::uint32_t __cdecl default_upgrade_availability(
@@ -281,9 +281,9 @@ constexpr ActionPanelMainRenderDependencies kDefaultDependencies = {
     &default_set_shadow_enabled,
     &default_set_color,
     &default_set_tail_color,
-    &action_record_class_41df70,
+    &action_record_class,
     &default_class_text,
-    &draw_formatted_text_40faa0,
+    &draw_formatted_text,
     &default_record_byte_2c,
     &render_dual_action_gauge,
     &render_action_gauge,
@@ -303,7 +303,7 @@ constexpr ActionPanelMainRenderDependencies kDefaultDependencies = {
     &default_display_delta,
     &default_item_value,
     &default_upgrade_availability,
-    &action_code_at_tile_435991,
+    &action_code_at_tile,
     &default_receiver_state_is_zero,
     &default_record_byte_2d,
     &default_receiver_byte_04_below_23,
@@ -334,17 +334,17 @@ void draw_bitmap_icon(ActionPanelMainRenderDependencies& hooks,
 
 void draw_text(ActionPanelMainRenderDependencies& hooks,
                const std::uint8_t* format) noexcept {
-  hooks.draw_formatted_text_40faa0(nullptr, format);
+  hooks.draw_formatted_text(nullptr, format);
 }
 
 void draw_text(ActionPanelMainRenderDependencies& hooks,
                const std::uint8_t* format, const void* value) noexcept {
-  hooks.draw_formatted_text_40faa0(nullptr, format, value);
+  hooks.draw_formatted_text(nullptr, format, value);
 }
 
 void draw_text(ActionPanelMainRenderDependencies& hooks,
                const std::uint8_t* format, std::uint32_t value) noexcept {
-  hooks.draw_formatted_text_40faa0(nullptr, format, value);
+  hooks.draw_formatted_text(nullptr, format, value);
 }
 
 }  // namespace
@@ -374,7 +374,7 @@ void __fastcall render_action_panel_4404bd(
   const auto x = static_cast<std::uint8_t>(coordinates[0]);
   const auto y = static_cast<std::uint8_t>(coordinates[1]);
 
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   hooks.configure_map_region(camera, nullptr, x, y, 4U, 2U);
   hooks.configure_surface_47d1f1(0U, 0x12U, 0x1fU);
 
@@ -390,24 +390,24 @@ void __fastcall render_action_panel_4404bd(
   const auto icon_x = wrapping_add(base_x * 8U, 8U);
   auto text_y = base_y;
 
-  hooks.move_text_40ebd7(
+  hooks.move_text(
       &fixed_text_layout_cursor(), nullptr, base_x, text_y);
   hooks.render_status_4403aa(receiver, nullptr, 1U);
-  hooks.set_surface_state_40ed36(
+  hooks.set_surface_state(
       &fixed_text_layout_cursor(), nullptr, 4U);
-  hooks.set_shadow_enabled_40ed0a(
+  hooks.set_shadow_enabled(
       &fixed_text_layout_cursor(), nullptr, 0U);
-  hooks.set_color_40ec84(
+  hooks.set_color(
       &fixed_text_layout_cursor(), nullptr, 0x12U);
-  hooks.set_tail_color_40ecbc(
+  hooks.set_tail_color(
       &fixed_text_layout_cursor(), nullptr, 0U);
 
-  hooks.move_text_40ebd7(
+  hooks.move_text(
       &fixed_text_layout_cursor(), nullptr,
       wrapping_add(base_x, 9U), text_y);
-  const auto class_index = hooks.class_code_41df70(receiver, nullptr);
+  const auto class_index = hooks.class_code(receiver, nullptr);
   draw_text(hooks, native_format(kClassFormat),
-            hooks.class_text_48bea8(class_index));
+            hooks.class_text(class_index));
   draw_text(hooks, native_format(kRecordByteFormat),
             static_cast<std::uint32_t>(
                 hooks.record_byte_2c(action_record, nullptr)));
@@ -425,7 +425,7 @@ void __fastcall render_action_panel_4404bd(
           sent_value);
       break;
     case 1U:
-      display_value = hooks.combat_score_43bc4b(
+      display_value = hooks.combat_score(
           selected_unit, nullptr, action_record, 0, 0);
       result_value = hooks.relation_probability(
           receiver, nullptr, 1, selected_unit, selected_index);
@@ -441,10 +441,10 @@ void __fastcall render_action_panel_4404bd(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value);
       } else {
-        const auto source_index = hooks.receiver_unit_41c2b0(
+        const auto source_index = hooks.receiver_unit(
             receiver, nullptr);
         const void* const source_unit = hooks.unit_record(source_index);
-        display_value = hooks.action_priority_43bfaa(
+        display_value = hooks.action_priority(
             selected_unit, nullptr, source_unit, action_record,
             selected_index, 1);
         text_y = wrapping_add(text_y, 0x14U);
@@ -477,10 +477,10 @@ void __fastcall render_action_panel_4404bd(
       const auto item_index = static_cast<std::uint32_t>(selected_index);
       const void* const item_record = reinterpret_cast<const void*>(
           static_cast<std::uintptr_t>(0x004A1140U) + item_index * 0x19U);
-      const auto condition = hooks.item_condition_409540(
+      const auto condition = hooks.item_condition(
           item_record, nullptr);
       if (condition == 0x3fU) {
-        display_value = hooks.display_delta_43c42e(
+        display_value = hooks.display_delta(
             receiver, nullptr, item_index);
         text_y = wrapping_add(text_y, 0x14U);
         hooks.render_dual_gauge(
@@ -517,10 +517,10 @@ void __fastcall render_action_panel_4404bd(
           1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
           spirit_value);
     } else {
-      const auto source_index = hooks.receiver_unit_41c2b0(
+      const auto source_index = hooks.receiver_unit(
           receiver, nullptr);
       const void* const source_unit = hooks.unit_record(source_index);
-      display_value = hooks.action_priority_43bfaa(
+      display_value = hooks.action_priority(
           selected_unit, nullptr, source_unit, action_record,
           selected_index, 1);
       text_y = wrapping_add(text_y, 0x18U);
@@ -546,10 +546,10 @@ void __fastcall render_action_panel_4404bd(
     const auto item_index = static_cast<std::uint32_t>(selected_index);
     const void* const item_record = reinterpret_cast<const void*>(
         static_cast<std::uintptr_t>(0x004A1140U) + item_index * 0x19U);
-    const auto condition = hooks.item_condition_409540(
+    const auto condition = hooks.item_condition(
         item_record, nullptr);
     if (condition == 0x40U) {
-      display_value = hooks.display_delta_43c42e(
+      display_value = hooks.display_delta(
           receiver, nullptr, item_index);
       text_y = wrapping_add(text_y, 0x18U);
       hooks.render_dual_gauge(
@@ -564,26 +564,26 @@ void __fastcall render_action_panel_4404bd(
   }
 
   draw_bitmap_icon(hooks, icon_x, text_y, kSecondIconOffset);
-  hooks.set_shadow_enabled_40ed0a(
+  hooks.set_shadow_enabled(
       &fixed_text_layout_cursor(), nullptr, 0U);
   text_y = wrapping_add(text_y, 0x1bU);
-  hooks.move_text_40ebd7(
+  hooks.move_text(
       &fixed_text_layout_cursor(), nullptr, base_x, text_y);
 
   if (mode == 0U) {
-    const auto action_code = hooks.action_code_435991(
+    const auto action_code = hooks.action_code(
         static_cast<const std::uint8_t*>(receiver) + 6U);
-    hooks.move_text_40ebd7(
+    hooks.move_text(
         &fixed_text_layout_cursor(), nullptr,
         wrapping_add(base_x, 1U), text_y);
     if (hooks.receiver_state_is_zero(receiver, nullptr) != 0U) {
-      hooks.set_color_40ec84(
+      hooks.set_color(
           &fixed_text_layout_cursor(), nullptr, 0x12U);
       draw_text(hooks, native_format(kStatusOwnedFormat));
-      hooks.move_text_40ebd7(
+      hooks.move_text(
           &fixed_text_layout_cursor(), nullptr,
           wrapping_add(base_x, 6U), text_y);
-      hooks.set_color_40ec84(
+      hooks.set_color(
           &fixed_text_layout_cursor(), nullptr, 0x12U);
       if (hooks.record_byte_2d(action_record, nullptr) == 0xffU) {
         draw_text(hooks, native_format(kStatusValidFormat));
@@ -592,33 +592,33 @@ void __fastcall render_action_panel_4404bd(
                   static_cast<std::uint32_t>(
                       hooks.record_byte_2d(action_record, nullptr)));
       }
-      hooks.move_text_40ebd7(
+      hooks.move_text(
           &fixed_text_layout_cursor(), nullptr,
           wrapping_add(base_x, 11U), text_y);
     } else if (hooks.receiver_byte_04_below_23(
                    receiver, nullptr) != 0U) {
-      hooks.set_color_40ec84(
+      hooks.set_color(
           &fixed_text_layout_cursor(), nullptr, 0x24U);
       draw_text(hooks, native_format(kStatusShortFormat));
-      hooks.move_text_40ebd7(
+      hooks.move_text(
           &fixed_text_layout_cursor(), nullptr,
           wrapping_add(base_x, 11U), text_y);
     } else {
-      hooks.set_color_40ec84(
+      hooks.set_color(
           &fixed_text_layout_cursor(), nullptr, 0x35U);
       draw_text(hooks, native_format(kStatusLongFormat));
-      hooks.move_text_40ebd7(
+      hooks.move_text(
           &fixed_text_layout_cursor(), nullptr,
           wrapping_add(base_x, 11U), text_y);
     }
 
-    hooks.set_color_40ec84(
+    hooks.set_color(
         &fixed_text_layout_cursor(), nullptr, 0x53U);
     draw_text(hooks, native_format(kTerrainNameFormat),
-              hooks.terrain_text_48bdb0(action_code));
-    hooks.set_color_40ec84(
+              hooks.terrain_text(action_code));
+    hooks.set_color(
         &fixed_text_layout_cursor(), nullptr, 0x12U);
-    const auto chance = hooks.unit_chance_43f84d(receiver, nullptr) * 10U;
+    const auto chance = hooks.unit_chance(receiver, nullptr) * 10U;
     draw_text(hooks, native_format(kChanceFormat), chance);
   } else {
     hooks.secondary_text(
@@ -627,10 +627,10 @@ void __fastcall render_action_panel_4404bd(
         mode, selected_index);
   }
 
-  hooks.set_shadow_enabled_40ed0a(
+  hooks.set_shadow_enabled(
       &fixed_text_layout_cursor(), nullptr, 0U);
   hooks.store_camera_state(camera, nullptr, 1U);
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 }  // namespace caocao::native

@@ -23,7 +23,7 @@ using caocao::native::set_text_shadow_enabled;
 using caocao::native::set_text_shadow_index;
 using caocao::native::set_differential_fixed_text_layout_value;
 using caocao::native::set_text_surface_color;
-using caocao::native::set_text_surface_state_40ed36;
+using caocao::native::set_text_surface_state;
 using caocao::native::set_text_surface_tail_color;
 using caocao::native::TextLayoutCursor;
 using caocao::native::TextSurfaceColorState;
@@ -83,14 +83,14 @@ int main() {
   }
   {
     TextSurfaceColorState state{};
-    set_text_surface_state_40ed36(state, 0xAAU);
+    set_text_surface_state(state, 0xAAU);
     set_text_surface_color(state, 0xBCU);
     set_text_surface_tail_color(state, 0xDEU);
     check(state.surface_state == 0xAA && state.color == 0xBC &&
           state.tail_color == 0xDE);
     const auto renderer = caocao::native::renderer_global_state_snapshot();
     check(renderer.secondary_surface_state == 0xAA);
-    check(renderer.secondary_color_4b80e8 == 0x1C);
+    check(renderer.secondary_color == 0x1C);
     check(renderer.secondary_tail_color == 0x1E);
   }
   {

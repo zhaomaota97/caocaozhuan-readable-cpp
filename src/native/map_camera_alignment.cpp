@@ -14,7 +14,7 @@ namespace {
 
 constexpr std::uint32_t kCellPixels = 0x30U;
 
-std::uint8_t* __fastcall default_record_coordinates_403360(
+std::uint8_t* __fastcall default_record_coordinates(
     void* record, void* unused_edx) noexcept {
   (void)unused_edx;
   return reinterpret_cast<std::uint8_t*>(pointer_offset_403360(record));
@@ -22,7 +22,7 @@ std::uint8_t* __fastcall default_record_coordinates_403360(
 
 constexpr MapCameraAlignmentDependencies kDefaultDependencies = {
     &animate_map_origin,
-    &default_record_coordinates_403360,
+    &default_record_coordinates,
     &byte_saturating_subtract,
 };
 
@@ -99,7 +99,7 @@ void __fastcall align_camera_to_unit(
 
   if (x == original_x && y == original_y) return;
   if (mode == 0U) {
-    dependencies.set_origin_454cef(object, nullptr, x, y);
+    dependencies.set_origin(object, nullptr, x, y);
   } else {
     set_map_origin(object, nullptr, unit_x, unit_y);
   }
@@ -130,7 +130,7 @@ void __fastcall set_map_origin(
         static_cast<std::uint32_t>(height_cells));
   }
 
-  dependencies.set_origin_454cef(
+  dependencies.set_origin(
       object, nullptr, target_x, target_y);
 }
 
@@ -143,7 +143,7 @@ void __fastcall follow_map_unit(
   auto* const record = differential_unit_record(
       unit_index & 0xFFU);
   const auto packed = load_u16(
-      dependencies.record_coordinates_403360(record, nullptr), 0U);
+      dependencies.record_coordinates(record, nullptr), 0U);
   const auto unit_x = static_cast<std::uint8_t>(packed);
   const auto unit_y = static_cast<std::uint8_t>(packed >> 8U);
 
@@ -181,7 +181,7 @@ void __fastcall follow_map_unit(
     y = static_cast<std::uint8_t>(y + 1U);
   }
 
-  dependencies.set_origin_454cef(object, nullptr, x, y);
+  dependencies.set_origin(object, nullptr, x, y);
 }
 
 }  // namespace caocao::native

@@ -20,7 +20,7 @@ std::uint8_t __fastcall default_state(
 
 std::uint32_t __fastcall default_mask(
     const void* object, void*, std::uint32_t mask) noexcept {
-  return byte_mask_is_set_425af0(object, mask);
+  return byte_mask_is_set(object, mask);
 }
 
 void* fixed_surface() noexcept {
@@ -29,7 +29,7 @@ void* fixed_surface() noexcept {
 
 void __fastcall default_set_surface_state(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -64,7 +64,7 @@ void __cdecl default_draw_formatted_text(
   const auto* const record =
       va_arg(arguments, const std::uint8_t*);
   va_end(arguments);
-  draw_formatted_text_40faa0(ignored, format, record);
+  draw_formatted_text(ignored, format, record);
 }
 
 constexpr ActionStatusRenderDependencies kDefaultDependencies = {
@@ -101,7 +101,7 @@ void __fastcall render_action_status_text(
     case 0U:
       shadow = 0x2aU;
       if (highlighted != 0U &&
-          hooks.mask_425af0(object, nullptr, 2U) != 0U) {
+          hooks.mask(object, nullptr, 2U) != 0U) {
         color = 0x18U;
       }
       break;
@@ -117,16 +117,16 @@ void __fastcall render_action_status_text(
   }
 
   auto* const surface = fixed_surface();
-  hooks.set_surface_state_40ed36(surface, nullptr, 4U);
-  hooks.set_shadow_enabled_40ed0a(surface, nullptr, 1U);
-  hooks.set_color_40ec84(surface, nullptr, color);
-  hooks.set_shadow_index_40ecf4(surface, nullptr, shadow);
+  hooks.set_surface_state(surface, nullptr, 4U);
+  hooks.set_shadow_enabled(surface, nullptr, 1U);
+  hooks.set_color(surface, nullptr, color);
+  hooks.set_shadow_index(surface, nullptr, shadow);
   const auto* const record = hooks.copy_selected_record(
       object, nullptr);
-  hooks.draw_formatted_text_40faa0(surface, kStringFormat, record);
-  hooks.set_color_40ec84(surface, nullptr, 0x12U);
-  hooks.set_shadow_index_40ecf4(surface, nullptr, 0U);
-  hooks.set_shadow_enabled_40ed0a(surface, nullptr, 0U);
+  hooks.draw_formatted_text(surface, kStringFormat, record);
+  hooks.set_color(surface, nullptr, 0x12U);
+  hooks.set_shadow_index(surface, nullptr, 0U);
+  hooks.set_shadow_enabled(surface, nullptr, 0U);
 }
 
 }  // namespace caocao::native

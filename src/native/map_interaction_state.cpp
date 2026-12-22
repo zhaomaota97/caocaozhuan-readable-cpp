@@ -56,7 +56,7 @@ std::int32_t wrapping_multiply(
 }
 
 std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
-  return pointer_self_45f710(object);
+  return pointer_self(object);
 }
 
 const std::uint8_t* __fastcall default_update_cursor(void* object) noexcept {
@@ -86,7 +86,7 @@ void* __stdcall default_get_active_window() noexcept {
 }
 
 std::uint32_t __cdecl default_interaction_code() noexcept {
-  return cursor_interaction_code_42c56b();
+  return cursor_interaction_code();
 }
 
 void __fastcall default_set_timing_deadline(
@@ -106,7 +106,7 @@ void __fastcall default_move_map_camera(
 }
 
 void __cdecl default_wait_for_timing() noexcept {
-  wait_for_timing_42c4e0();
+  wait_for_timing();
 }
 
 constexpr MapInteractionStateDependencies kDefaultDependencies = {
@@ -141,9 +141,9 @@ std::int32_t __fastcall update_map_interaction_state(
     void* object, void* unused_edx) noexcept {
   auto& hooks = map_interaction_state_dependencies();
   std::array<std::uint8_t, 2> cursor{};
-  (void)hooks.initialize_pair_45f710(cursor.data());
+  (void)hooks.initialize_pair(cursor.data());
   const auto* const updated = hooks.update_cursor_454003(object);
-  (void)hooks.copy_coordinates_4065a0(
+  (void)hooks.copy_coordinates(
       cursor.data(), unused_edx, updated);
 
   Rectangle client{};
@@ -151,8 +151,8 @@ std::int32_t __fastcall update_map_interaction_state(
       static_cast<std::uintptr_t>(game_window_handle()));
   (void)hooks.get_client_rectangle(game_window, &client);
 
-  if (hooks.cursor_hit_test_47c156() != 0) {
-    hooks.update_cursor_style_42b81b(0x0CU);
+  if (hooks.cursor_hit_test() != 0) {
+    hooks.update_cursor_style(0x0CU);
     return 0;
   }
 
@@ -165,7 +165,7 @@ std::int32_t __fastcall update_map_interaction_state(
 
   if (client.left < mouse_x && mouse_x < client.right &&
       mouse_y >= 4 && mouse_y < mobile_top) {
-    hooks.update_cursor_style_42b81b(0x0CU);
+    hooks.update_cursor_style(0x0CU);
     return 0;
   }
 
@@ -222,7 +222,7 @@ std::int32_t __fastcall update_map_interaction_state(
         (static_cast<std::uint32_t>(horizontal) + vertical) / 2U);
   }
 
-  hooks.update_cursor_style_42b81b(edge_state);
+  hooks.update_cursor_style(edge_state);
   set_map_selection_edge_state(edge_state);
 
   auto camera_x = load_i32(object, 0x04U) / 0x30;
@@ -255,7 +255,7 @@ std::int32_t __fastcall update_map_interaction_state(
         timing_deadline_object(), nullptr, 2U);
     hooks.refresh_map_state(object, unused_edx);
     hooks.move_map_camera(object, unused_edx, camera_x, camera_y, 0U);
-    hooks.wait_for_timing_42c4e0();
+    hooks.wait_for_timing();
     return 1;
   }
 

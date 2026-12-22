@@ -42,7 +42,7 @@ void* __stdcall system_get_dialog_item(
   return ::GetDlgItem(static_cast<HWND>(dialog), identifier);
 }
 
-void __fastcall attach_subobject_46280a(
+void __fastcall attach_subobject(
     void* subobject, void*, void* window) noexcept {
   using Entry = void(__fastcall*)(void*, void*, void*);
   reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046280AU))(
@@ -61,7 +61,7 @@ constexpr ActionDialogValueInitializationDependencies kDefaultDependencies = {
     &query_40e1d0,
     &system_set_dialog_item_int,
     &system_get_dialog_item,
-    &attach_subobject_46280a,
+    &attach_subobject,
     &configure_472281,
 };
 
@@ -99,7 +99,7 @@ void __fastcall initialize_action_dialog_values(
   const auto value = hooks.query_40e1d0(
       reinterpret_cast<const void*>(kFixedStateAddress), nullptr);
   (void)hooks.set_dialog_item_int(first, 0x475, value, 0);
-  hooks.attach_subobject_46280a(
+  hooks.attach_subobject(
       bytes + kPrimaryListSubobjectOffset, nullptr,
       hooks.get_dialog_item(first, 0x56e));
   std::array<const void*, 2> handles = {

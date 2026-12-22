@@ -156,7 +156,7 @@ void send_game_window_commands(std::uint32_t parameter) noexcept {
   }
 }
 
-void enable_game_menu_4759bc(std::uint32_t parameter) noexcept {
+void enable_game_menu(std::uint32_t parameter) noexcept {
   auto* menu = dependencies.get_menu(game_window());
   (void)dependencies.get_menu_item_count(menu);
   send_game_window_commands(parameter);
@@ -218,7 +218,7 @@ void update_checked_game_menu_state(
     return;
   }
 
-  enable_game_menu_4759bc(parameter);
+  enable_game_menu(parameter);
 
   auto& menu_flags = fixed_zero_state();
   if (first_u32_is_zero(menu_flags.data()) == 0U) {
@@ -232,7 +232,7 @@ void update_checked_game_menu_state(
 
 void update_selected_game_menu_state_426ba3() noexcept {
   update_checked_game_menu_state(
-      discard_word_4b0772_42c88d());
+      discard_word());
 }
 
 void update_selected_game_menu_state_42979e() noexcept {

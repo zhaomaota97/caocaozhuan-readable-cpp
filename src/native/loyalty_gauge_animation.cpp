@@ -37,7 +37,7 @@ void __fastcall default_window(
 }
 
 void __cdecl default_pump() noexcept {
-  wait_for_timing_42c4e0();
+  wait_for_timing();
 }
 
 constexpr LoyaltyGaugeAnimationDependencies kDefaultDependencies = {

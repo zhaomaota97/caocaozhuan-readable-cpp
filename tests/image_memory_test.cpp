@@ -17,11 +17,11 @@ int main() {
 
   std::array<std::uint8_t, 13> image{};
   image.fill(0x7e);
-  fill_image_47f5f9(13, 1, image.data(), 7);
+  fill_image(13, 1, image.data(), 7);
   for (const auto value : image) expect(value == 0);
 
   image.fill(0x7e);
-  fill_image_47f5f9(13, 1, image.data(), 0);
+  fill_image(13, 1, image.data(), 0);
   for (const auto value : image) expect(value == 0x10);
 
   image.fill(0x7e);

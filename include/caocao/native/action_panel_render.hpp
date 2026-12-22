@@ -36,7 +36,7 @@ struct ActionPanelRenderDependencies {
   ActionPanelRenderStoreEntry store_record_byte;
   ActionPanelRenderCoordinateEntry coordinates_403360;
   ActionPanelRenderFollowEntry follow_unit;
-  ActionPanelRenderRandomEntry random_47fb32;
+  ActionPanelRenderRandomEntry random;
   ActionPanelRenderFormatEntry format_text_40c02f;
   ActionPanelRenderRefreshEntry refresh_map_43fcc9;
   ActionPanelRenderRestoreEntry restore_unit;

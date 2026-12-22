@@ -118,7 +118,7 @@ inline void __fastcall selection(
 inline std::string run(const Vector& vector) {
   auto& hooks = caocao::native::campaign_transition_message_dependencies();
   std::uint8_t flag = vector.flag;
-  hooks.restore_45965d = &restore;
+  hooks.restore = &restore;
   hooks.query_42de12 = &query;
   hooks.select_457428 = &selection;
   hooks.flag_4b2c10 = &flag;

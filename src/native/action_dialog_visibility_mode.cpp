@@ -97,12 +97,12 @@ void __fastcall set_action_dialog_visibility_mode(
   }
 
   if (next == 0U) {
-    hooks.set_enabled_4698dd(
+    hooks.set_enabled(
         bytes + kActionOffset, nullptr, 1);
     hooks.show_window(window_at(receiver, kBackOffset), kHideWindow);
     hooks.show_window(window_at(receiver, kFrontOffset), kShowWindow);
   } else if (next == 1U) {
-    hooks.set_enabled_4698dd(
+    hooks.set_enabled(
         bytes + kActionOffset, nullptr, 0);
     hooks.show_window(window_at(receiver, kFrontOffset), kHideWindow);
     hooks.show_window(window_at(receiver, kBackOffset), kShowWindow);

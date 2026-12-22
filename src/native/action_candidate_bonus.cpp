@@ -43,7 +43,7 @@ std::uint32_t __fastcall default_combat_score(
     const void* source_record, void*, const void* target_record,
     std::int32_t probability_enabled,
     std::int32_t reduce_score) noexcept {
-  return combat_score_43bc4b(
+  return combat_score(
       source_record, nullptr, target_record,
       probability_enabled, reduce_score);
 }
@@ -163,7 +163,7 @@ void reset_action_candidate_bonus_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __cdecl action_candidate_bonus_438d96(
+std::int32_t __cdecl action_candidate_bonus(
     const std::uint8_t* candidates, std::int32_t base_score,
     std::uint8_t mode, std::uint8_t source_unit_index,
     std::uint8_t action) noexcept {

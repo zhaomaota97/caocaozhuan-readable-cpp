@@ -174,8 +174,8 @@ std::int32_t __cdecl prepare_tile_resource(
 
   store_field(resource, kStoredSelector,
               window_paint_selector_state() & 0xffU);
-  auto selector_value = window_paint_selector_state();
-  const auto resource_offset = selector_value_40b0e8(&selector_value);
+  auto selector_state = window_paint_selector_state();
+  const auto resource_offset = selector_value(&selector_state);
   const auto source = dependencies.lookup_resource(
       resource_lookup_storage.bytes.data(), resource_offset, 0, 4);
   if (dependencies.initialize_surface(

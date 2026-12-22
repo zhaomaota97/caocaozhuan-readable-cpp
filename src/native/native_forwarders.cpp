@@ -22,7 +22,7 @@ std::uint32_t __fastcall default_audio_is_playing(void* holder, void*) noexcept 
 
 std::uint8_t __cdecl default_action_code(
     const std::uint8_t* coordinate) noexcept {
-  return action_code_at_tile_435991(coordinate);
+  return action_code_at_tile(coordinate);
 }
 
 std::uint32_t __cdecl default_action_range(std::uint32_t action) noexcept {
@@ -30,7 +30,7 @@ std::uint32_t __cdecl default_action_range(std::uint32_t action) noexcept {
 }
 
 std::uint8_t* __fastcall default_copy_nondigits(void* object, void*) noexcept {
-  return copy_nondigits_407757(object);
+  return copy_nondigits(object);
 }
 
 void* __fastcall default_initialize_text_layout(

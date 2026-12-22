@@ -16,7 +16,7 @@ namespace {
 
 std::uint32_t __cdecl default_marker_present(
     const void* action_record, std::int32_t marker) {
-  return record_has_marker_407a09(
+  return record_has_marker(
       const_cast<void*>(action_record), nullptr, marker);
 }
 
@@ -59,7 +59,7 @@ std::uint32_t __fastcall default_action_score(
 std::uint32_t __fastcall default_action_record_mask(
     const void* object, void* unused_edx, std::uint32_t mask) noexcept {
   (void)unused_edx;
-  return byte_mask_is_set_425af0(object, mask);
+  return byte_mask_is_set(object, mask);
 }
 
 constexpr ActionAvailabilityPredicateDependencies
@@ -86,7 +86,7 @@ std::uint8_t __fastcall default_availability(
 }
 
 std::uint8_t __cdecl default_random_below(std::uint32_t threshold) noexcept {
-  return random_less_than_47fb32(threshold);
+  return random_less_than(threshold);
 }
 
 std::uint8_t __cdecl default_dispatch_saturating_subtract(

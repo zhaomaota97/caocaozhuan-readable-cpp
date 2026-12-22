@@ -585,8 +585,8 @@ inline std::string run(const Vector& vector) {
       ? record_pointer(vector) : 0U;
   state.previous_record = vector.record_prev_match != 0U
       ? record_pointer(vector) : 0U;
-  state.special_flip_48c818 = vector.initial_special_flip;
-  state.record_flip_48c81c = vector.initial_record_flip;
+  state.special_flip = vector.initial_special_flip;
+  state.record_flip = vector.initial_record_flip;
 
   std::uint32_t result = 0U;
   if (vector.function == "map") {
@@ -601,8 +601,8 @@ inline std::string run(const Vector& vector) {
       state.previous_special_record);
   const auto record_previous = static_cast<std::uint32_t>(
       state.previous_record);
-  const auto special_flip = state.special_flip_48c818;
-  const auto record_flip = state.record_flip_48c81c;
+  const auto special_flip = state.special_flip;
+  const auto record_flip = state.record_flip;
   reset_dialog_display_dependencies();
   reset_dialog_display_global_state();
 

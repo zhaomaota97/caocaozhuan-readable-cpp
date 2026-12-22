@@ -119,7 +119,7 @@ inline std::string run(const Vector& vector) {
 
   using namespace caocao::native;
   reset_map_camera_origin_motion_dependencies();
-  map_camera_origin_motion_dependencies().move_454b7e = &capture_move;
+  map_camera_origin_motion_dependencies().move = &capture_move;
   map_camera_origin_motion_dependencies().refresh_453b48 = &capture_refresh;
   map_camera_origin_motion_dependencies().wait_476882 = &capture_wait;
   map_camera_origin_motion_dependencies().animate_454cef = &capture_animate;

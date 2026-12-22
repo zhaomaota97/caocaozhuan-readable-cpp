@@ -35,7 +35,7 @@ std::uint32_t mapped_value(std::uint32_t value) noexcept;
 std::uint32_t adjusted_value(std::uint32_t value,
                                     std::uint32_t class_code) noexcept;
 std::uint8_t priority_kind(std::uint32_t value) noexcept;
-std::uint32_t kind_flag_449b27(std::uint32_t value) noexcept;
+std::uint32_t kind_flag(std::uint32_t value) noexcept;
 std::uint32_t command_is_five_or_six(
     std::uint32_t value) noexcept;
 std::uint8_t lookup_input_byte(const std::uint8_t* input,
@@ -53,7 +53,7 @@ void* initialize_six_fields_42f810(
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept;
 void* initialize_identity_object(void* object) noexcept;
-void initialize_unit_record_42613(void* object, std::uint8_t value) noexcept;
+void initialize_unit_record(void* object, std::uint8_t value) noexcept;
 std::uint32_t classify_packed_identity(void* object) noexcept;
 std::uint32_t threshold_from_remainder(
     std::uint32_t value, std::uint32_t threshold) noexcept;
@@ -85,13 +85,13 @@ std::uint8_t byte_table_byte(
 void set_differential_byte_table_byte(
     std::uint32_t encoded_index, std::size_t offset,
     std::uint8_t value) noexcept;
-std::uint32_t record_index_42689a(std::uint32_t record_address) noexcept;
+std::uint32_t record_index(std::uint32_t record_address) noexcept;
 std::uint32_t high_nibble_4268aa(std::uint32_t encoded_value) noexcept;
 std::uint32_t low_twelve_bits(std::uint32_t encoded_value) noexcept;
-std::uint32_t record_address_426aa8(std::uint32_t encoded_index) noexcept;
+std::uint32_t record_address(std::uint32_t encoded_index) noexcept;
 std::uint32_t classify_byte(std::uint32_t value) noexcept;
 std::uint16_t constant_u16_4284bc() noexcept;
-std::uint8_t first_byte_40b8b0(const std::uint8_t* object) noexcept;
+std::uint8_t first_byte(const std::uint8_t* object) noexcept;
 std::uint32_t constant_pointer_40e230(const void* object) noexcept;
 std::uint32_t constant_pointer_40e2b0(const void* object) noexcept;
 std::uint32_t constant_pointer_40e450(const void* object) noexcept;
@@ -230,7 +230,7 @@ std::uint32_t container_extent_pointer(
     void* object, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept;
 std::uint32_t container_initial_probe(void* object) noexcept;
-std::uintptr_t pointer_self_45f710(const void* object) noexcept;
+std::uintptr_t pointer_self(const void* object) noexcept;
 std::uintptr_t pointer_offset_42aad0(const void* object) noexcept;
 std::uint32_t constant_4112df() noexcept;
 

@@ -4,15 +4,15 @@
 
 namespace caocao::native {
 
-void and_pixels_47f677(
+void and_pixels(
     std::int32_t width, std::int32_t height,
     std::int32_t destination_stride, std::int32_t source_stride,
     const std::uint8_t* source, std::uint8_t* destination) noexcept;
-void or_pixels_47f6b7(
+void or_pixels(
     std::int32_t width, std::int32_t height,
     std::int32_t destination_stride, std::int32_t source_stride,
     const std::uint8_t* source, std::uint8_t* destination) noexcept;
-void xor_pixels_47f6f7(
+void xor_pixels(
     std::int32_t width, std::int32_t height,
     std::int32_t destination_stride, std::int32_t source_stride,
     const std::uint8_t* source, std::uint8_t* destination,

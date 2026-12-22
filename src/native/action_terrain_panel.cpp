@@ -124,7 +124,7 @@ void __cdecl default_format_description(
 
 std::uint8_t __fastcall default_first_byte(
     const void* record, void*) noexcept {
-  return first_byte_40b8b0(static_cast<const std::uint8_t*>(record));
+  return first_byte(static_cast<const std::uint8_t*>(record));
 }
 
 std::uint8_t __fastcall default_hit_shape(
@@ -260,7 +260,7 @@ std::int32_t __stdcall default_show_window(
 
 std::int32_t __cdecl default_client_rect_in_parent(
     void* window, ActionTerrainRectangle* rectangle) noexcept {
-  return get_client_rectangle_in_parent_461b6a(
+  return get_client_rectangle_in_parent(
       window, reinterpret_cast<NativeClientRectangle*>(rectangle));
 }
 

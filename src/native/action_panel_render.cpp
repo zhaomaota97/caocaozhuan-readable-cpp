@@ -62,7 +62,7 @@ const ActionPanelRenderDependencies kDefaultDependencies = {
     &default_store_state,
     &default_coordinates,
     &default_follow_unit,
-    &random_less_than_47fb32,
+    &random_less_than,
     &format_action_unit_message,
     &default_refresh_map,
     &apply_restored_unit_action,
@@ -117,7 +117,7 @@ void __fastcall render_action_panel_405744(
       coordinates[1], bytes[1]);
 
   if (load_u32(receiver, 0x604U) != 0U &&
-      hooks.random_47fb32(0x19U) != 0U) {
+      hooks.random(0x19U) != 0U) {
     const auto unit = load_u32(receiver, 0x04U);
     std::array<std::uint8_t, 0xCC> text{};
     hooks.format_text_40c02f(text.data(), unit);

@@ -65,7 +65,7 @@ constexpr char kSaveLabel[] = "\xb1\xa3\xb4\xe6";
 constexpr char kSavedNotice[] =
     "\xb1\xa3\xb4\xe6\xcd\xea\xb1\xcf\xa1\xa3";
 
-alignas(8) std::array<std::uint8_t, kStateBytes> data_buffer_496f60{};
+alignas(8) std::array<std::uint8_t, kStateBytes> data_buffer{};
 
 void* pointer(std::uintptr_t value) noexcept {
   return reinterpret_cast<void*>(value);
@@ -145,7 +145,7 @@ void* __fastcall default_get_save_source(void*, void*) noexcept {
 
 void __cdecl default_copy_bytes(
     const void* source, void* destination, std::uint32_t bytes) noexcept {
-  copy_bytes_47fcfd(source, destination, bytes);
+  copy_bytes(source, destination, bytes);
 }
 
 std::uint8_t* __fastcall default_decode_action_state(
@@ -161,7 +161,7 @@ std::uint8_t* __fastcall default_decode_config(
 
 std::uint16_t* __fastcall default_unpack_status(
     void* status, void*, const std::uint16_t* source) noexcept {
-  return unpack_unit_status_42a5c3(status, nullptr, source);
+  return unpack_unit_status(status, nullptr, source);
 }
 
 std::uint8_t* __fastcall default_deserialize_action(
@@ -209,7 +209,7 @@ std::uint32_t __cdecl default_create_file(
 
 void __fastcall default_read_state_stream(
     void* state, void*, void* file) noexcept {
-  read_state_stream_44f6e6(state, nullptr, file);
+  read_state_stream(state, nullptr, file);
 }
 
 std::uint8_t __fastcall default_read_record_byte(
@@ -219,7 +219,7 @@ std::uint8_t __fastcall default_read_record_byte(
 
 std::uint8_t __fastcall default_read_config_first_byte(
     const void* object, void*) noexcept {
-  return first_byte_40b8b0(static_cast<const std::uint8_t*>(object));
+  return first_byte(static_cast<const std::uint8_t*>(object));
 }
 
 std::uint32_t __fastcall default_read_action_state_value(
@@ -265,7 +265,7 @@ std::uint32_t __fastcall default_save_scene(
 
 void __fastcall default_write_state_stream(
     void* state, void*, void* file) noexcept {
-  write_state_stream_44f5be(state, nullptr, file);
+  write_state_stream(state, nullptr, file);
 }
 
 std::uint32_t __fastcall default_write_file(
@@ -280,7 +280,7 @@ std::uint32_t __fastcall default_write_file(
 std::uint32_t __fastcall default_write_file_at(
     void* file, void*, std::int32_t offset, const void* buffer,
     std::uint32_t bytes) noexcept {
-  return write_file_at_41929a(file, nullptr, offset, buffer, bytes);
+  return write_file_at(file, nullptr, offset, buffer, bytes);
 }
 
 void* __fastcall default_get_scene_title(void*, void*) noexcept {
@@ -288,7 +288,7 @@ void* __fastcall default_get_scene_title(void*, void*) noexcept {
 }
 
 std::uint8_t* __cdecl default_data_buffer() noexcept {
-  return data_buffer_496f60.data();
+  return data_buffer.data();
 }
 
 constexpr TextDialogSaveLoadDependencies kDefaultDependencies = {
@@ -350,16 +350,16 @@ void reset_text_dialog_save_load_dependencies() noexcept {
 }
 
 std::uint8_t* text_dialog_save_load_data_buffer() noexcept {
-  return data_buffer_496f60.data();
+  return data_buffer.data();
 }
 
 void reset_text_dialog_save_load_state() noexcept {
-  data_buffer_496f60.fill(0U);
+  data_buffer.fill(0U);
   dialog_flow_state() = {};
   set_state_flag(0U);
   set_map_resource_selection(0U);
   set_scene_status_mode(0U);
-  attract_transition_state_4abf9c() = 0U;
+  attract_transition_state() = 0U;
   write_global_byte_4ac63c_40b900(0U);
   write_global_byte_4ac63d(0U);
   set_menu_reset_values(0U, 0U, 0U);
@@ -447,7 +447,7 @@ std::uint32_t __fastcall load_text_dialog_progress(
   (void)hooks.load_scene(pointer(kSceneState492f90), nullptr, path.data());
   set_scene_status_mode(1U);
   dialog_flow_state().status_48b4c8 = 1;
-  attract_transition_state_4abf9c() |= 8U;
+  attract_transition_state() |= 8U;
   set_state_flag(0U);
 
   if (hooks.editor_mode() != 0U) {

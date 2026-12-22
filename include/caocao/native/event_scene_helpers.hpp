@@ -20,7 +20,7 @@ using EventScenePresentDependency = void (__fastcall*)(
 
 struct EventSceneHelperDependencies {
   EventSceneFormatEntry format_mcall_name;
-  EventScenePaletteEntry lookup_palette_47fa40;
+  EventScenePaletteEntry lookup_palette;
   EventSceneLoadEntry load_scene_402f7f;
   EventSceneLoadDependency load_event_scene;
   EventScenePresentDependency present_event_scene;
@@ -33,7 +33,7 @@ void reset_event_scene_helper_dependencies() noexcept;
 // format the request's low byte modulo 100 through MCALL%02u.E5, resolve the
 // fixed four-entry palette, and load fixed event scene 0x00492788 with the
 // pre-pushed 0x44C00 limit. Return the complete EAX result from 0x00402F7F.
-std::uint32_t __fastcall load_event_scene_4217ff(
+std::uint32_t __fastcall load_event_scene(
     void* receiver, void* unused_edx, std::uint32_t request) noexcept;
 
 // Native function 0x004218A9. Pass the third argument's effective byte to the

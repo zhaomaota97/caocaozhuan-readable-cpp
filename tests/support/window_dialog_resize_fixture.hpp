@@ -377,18 +377,18 @@ inline void invoke_text(const Vector& vector) {
   auto* const window = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(vector.window));
   switch (args.size()) {
-    case 0: format_window_text_461ddc(window, vector.format.c_str()); break;
+    case 0: format_window_text(window, vector.format.c_str()); break;
     case 1:
-      format_window_text_461ddc(window, vector.format.c_str(), a0);
+      format_window_text(window, vector.format.c_str(), a0);
       break;
     case 2:
-      format_window_text_461ddc(window, vector.format.c_str(), a0, a1);
+      format_window_text(window, vector.format.c_str(), a0, a1);
       break;
     case 3:
-      format_window_text_461ddc(window, vector.format.c_str(), a0, a1, a2);
+      format_window_text(window, vector.format.c_str(), a0, a1, a2);
       break;
     case 4:
-      format_window_text_461ddc(window, vector.format.c_str(), a0, a1, a2, a3);
+      format_window_text(window, vector.format.c_str(), a0, a1, a2, a3);
       break;
     default: throw std::runtime_error("unsupported dialog argument count");
   }

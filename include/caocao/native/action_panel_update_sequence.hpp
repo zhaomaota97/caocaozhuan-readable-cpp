@@ -42,22 +42,22 @@ using ActionPanelUpdateModeEntry = std::uint8_t(__cdecl*)(
 struct ActionPanelUpdateDependencies {
   ActionPanelUpdateConfigureEntry configure_map;
   ActionPanelUpdateCursorEntry update_cursor_4544d3;
-  ActionPanelUpdateMaskEntry mask_425af0;
-  ActionPanelUpdateReceiverEntry reset_panel_44049e;
+  ActionPanelUpdateMaskEntry mask;
+  ActionPanelUpdateReceiverEntry reset_panel;
   ActionPanelUpdateStoreEntry store_4350f0;
-  ActionPanelUpdateVariantEntry variant_43f8be;
+  ActionPanelUpdateVariantEntry variant;
   ActionPanelUpdateDisplayEntry display_action;
-  ActionPanelUpdateMapEntry refresh_state_453e32;
+  ActionPanelUpdateMapEntry refresh_state;
   ActionPanelUpdateAlignEntry align_map;
   ActionPanelUpdateUnitEntry select_unit_453a40;
   ActionPanelUpdateRenderEntry render_4404bd;
   ActionPanelUpdateIncrementEntry increment_406730;
-  ActionPanelUpdateMapEntry refresh_region_453b13;
+  ActionPanelUpdateMapEntry refresh_region;
   ActionPanelUpdateCursorCodeEntry cursor_code;
-  ActionPanelUpdateDelayEntry delay_42c646;
+  ActionPanelUpdateDelayEntry delay;
   ActionPanelUpdateMapEntry close_45461c;
   ActionPanelUpdateItemEntry item_value_418c90;
-  ActionPanelUpdateModeEntry selected_mode_44171e;
+  ActionPanelUpdateModeEntry selected_mode;
 };
 
 ActionPanelUpdateDependencies& action_panel_update_dependencies() noexcept;

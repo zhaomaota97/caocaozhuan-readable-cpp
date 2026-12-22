@@ -47,7 +47,7 @@ std::uint8_t write_sign_prefix(CharacterSink sink,
   return written;
 }
 
-std::int32_t format_number_47fee2(CharacterSink sink, std::uint32_t value,
+std::int32_t format_number(CharacterSink sink, std::uint32_t value,
                                   std::uint32_t flags, std::int32_t width,
                                   std::int32_t precision, std::uint32_t radix,
                                   std::int32_t hex_alpha_base) noexcept {
@@ -64,7 +64,7 @@ std::int32_t format_number_47fee2(CharacterSink sink, std::uint32_t value,
   }
 
   const auto digits_length = static_cast<std::int32_t>(
-      string_length_47fc5a(reinterpret_cast<const char*>(digits)));
+      string_length(reinterpret_cast<const char*>(digits)));
   const auto field_length = digits_length > precision ? digits_length : precision;
   const auto reserved = static_cast<std::uint32_t>(
       ((flags & 0x20U) >> 5) + (prefix != 0 ? 1U : 0U) +
@@ -111,7 +111,7 @@ std::uint32_t write_string_field(CharacterSink sink, const char* text,
                                         std::uint32_t flags,
                                         std::int32_t width,
                                         std::uint32_t precision) noexcept {
-  const auto length = string_length_47fc5a(text);
+  const auto length = string_length(text);
   if (precision == 0 || length < precision) precision = length;
 
   width = static_cast<std::int32_t>(
@@ -143,7 +143,7 @@ std::uint32_t write_string_field(CharacterSink sink, const char* text,
       repeat_character(sink, width, ' '));
 }
 
-std::int32_t format_message_480138(CharacterSink sink, const char* format,
+std::int32_t format_message(CharacterSink sink, const char* format,
                                    const std::uint32_t* arguments) noexcept {
   std::uint32_t emitted = 0;
   const auto add = [&emitted](std::uint32_t count) { emitted += count; };
@@ -189,12 +189,12 @@ std::int32_t format_message_480138(CharacterSink sink, const char* format,
           value = 0U - value;
           numeric_flags = (numeric_flags & ~0x12U) | 0x40U;
         }
-        add(static_cast<std::uint32_t>(format_number_47fee2(
+        add(static_cast<std::uint32_t>(format_number(
             sink, value, numeric_flags, width, precision, 10, 0)));
         break;
       }
       case 'o':
-        add(static_cast<std::uint32_t>(format_number_47fee2(
+        add(static_cast<std::uint32_t>(format_number(
             sink, *next_argument++, flags & ~0x0aU, width, precision, 8, 0)));
         break;
       case 's':
@@ -204,7 +204,7 @@ std::int32_t format_message_480138(CharacterSink sink, const char* format,
             flags, width, static_cast<std::uint32_t>(precision)));
         break;
       case 'u':
-        add(static_cast<std::uint32_t>(format_number_47fee2(
+        add(static_cast<std::uint32_t>(format_number(
             sink, *next_argument++, flags & ~0x10U, width, precision, 10, 0)));
         break;
       case 'x':
@@ -212,7 +212,7 @@ std::int32_t format_message_480138(CharacterSink sink, const char* format,
         auto numeric_flags = flags & ~0x0aU;
         if ((flags & 0x10U) != 0) numeric_flags |= 0x20U;
         const auto value = *next_argument++;
-        add(static_cast<std::uint32_t>(format_number_47fee2(
+        add(static_cast<std::uint32_t>(format_number(
             sink, value, numeric_flags, width, precision, 16,
             conversion == 'x' ? 0x20 : 0)));
         break;
@@ -240,7 +240,7 @@ void format_into_buffer(
       reinterpret_cast<std::uint8_t*>(output);
   va_list arguments;
   va_start(arguments, format);
-  (void)format_message_480138(
+  (void)format_message(
       &write_format_output,
       format,
       reinterpret_cast<const std::uint32_t*>(arguments));

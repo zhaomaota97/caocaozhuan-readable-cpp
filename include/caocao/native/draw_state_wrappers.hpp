@@ -21,8 +21,8 @@ struct DrawStateWrapperDependencies {
   DrawState4ArgEntry draw_7128b;
   DrawState4ArgEntry draw_7158b;
   DrawState5ArgEntry draw_71981;
-  DrawStateTripletEntry insert_40d79c;
-  DrawStateCleanupEntry cleanup_46e377;
+  DrawStateTripletEntry insert;
+  DrawStateCleanupEntry cleanup;
 };
 
 DrawStateWrapperDependencies& draw_state_wrapper_dependencies() noexcept;

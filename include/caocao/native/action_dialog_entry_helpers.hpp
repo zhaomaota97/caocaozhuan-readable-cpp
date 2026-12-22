@@ -13,7 +13,7 @@ using ActionDialogDispatchEntry = void(__fastcall*)(void* receiver,
 
 struct ActionDialogEntryDependencies {
   ActionDialogSelectEntry select_463f9c;
-  ActionDialogConditionEntry condition_40c7a9;
+  ActionDialogConditionEntry condition;
   ActionDialogDispatchEntry dispatch_473080;
 };
 

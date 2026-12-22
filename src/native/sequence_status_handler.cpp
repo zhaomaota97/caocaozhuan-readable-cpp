@@ -17,7 +17,7 @@ constexpr std::uint32_t kUnavailableSentinel = 0x8000U;
 constexpr std::uint32_t kStopSentinel = 0xFFU;
 
 constexpr SequenceStatusDependencies kDefaultDependencies = {
-    &select_packed_value_4183f7,
+    &select_packed_value,
     &set_configuration_byte_04,
     &forward_4745fe,
     &destroy_474619,

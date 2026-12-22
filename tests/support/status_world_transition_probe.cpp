@@ -269,20 +269,20 @@ void run_case(const Vector& vector) {
 
   reset_status_world_transition_dependencies();
   auto& hooks = status_world_transition_dependencies();
-  hooks.read_scene_byte_418e10 = &read_scene_byte;
-  hooks.container_extent_47fa40 = &container_extent;
-  hooks.record_at_426aa8 = &record_at;
-  hooks.unpack_unit_status_42a5c3 = &unpack_unit_status;
+  hooks.read_scene_byte = &read_scene_byte;
+  hooks.container_extent = &container_extent;
+  hooks.record_at = &record_at;
+  hooks.unpack_unit_status = &unpack_unit_status;
   hooks.read_field = &read_field;
   hooks.clear_field = &clear_field;
   hooks.high_nibble_4268aa = &high_nibble;
-  hooks.create_with_fallback_428eb0 = &create_with_fallback;
+  hooks.create_with_fallback = &create_with_fallback;
   hooks.switch_status_mode = &switch_mode;
   hooks.render_status_map_4281b3 = &render_status;
-  hooks.restore_palette_41e405 = &restore_palette;
-  hooks.render_action_text_47650f = &render_action_text;
-  hooks.render_notice_text_476612 = &render_notice_text;
-  hooks.execute_title_action_42f699 = &execute_title_action;
+  hooks.restore_palette = &restore_palette;
+  hooks.render_action_text = &render_action_text;
+  hooks.render_notice_text = &render_notice_text;
+  hooks.execute_title_action = &execute_title_action;
   hooks.initialize_status_windows = &initialize_windows;
 
   finish_status_world_transition();

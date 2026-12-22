@@ -10,6 +10,6 @@ int main() {
   const auto& dependencies =
       caocao::native::action_unit_message_dependencies();
   return dependencies.class_byte_40dfd0 != nullptr &&
-      dependencies.random_modulo_47fb13 != nullptr &&
+      dependencies.random_modulo != nullptr &&
       dependencies.load_record_40bf56 != nullptr ? 0 : 1;
 }

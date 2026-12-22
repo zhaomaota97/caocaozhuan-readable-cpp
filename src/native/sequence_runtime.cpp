@@ -355,12 +355,12 @@ std::uint32_t __fastcall read_sequence_state(
 
 std::uint32_t __cdecl compare_sequence_dword(
     void* const packed_command) noexcept {
-  const auto right = select_packed_value_4183f7(
+  const auto right = select_packed_value(
       packed_command, nullptr, 4U);
   if (right == 0x80000000U) return 5U;
 
   const auto comparison = static_cast<std::uint16_t>(
-      select_packed_value_4183f7(packed_command, nullptr, 0x24U));
+      select_packed_value(packed_command, nullptr, 0x24U));
   if (comparison == 0x8000U) return 5U;
 
   const auto left = static_cast<std::uint32_t>(
@@ -383,19 +383,19 @@ std::uint32_t __cdecl compare_sequence_dword(
 std::uint32_t __cdecl compare_sequence_unit_attribute(
     void* const packed_command) noexcept {
   auto index = static_cast<std::uint16_t>(
-      select_packed_value_4183f7(packed_command, nullptr, 2U));
+      select_packed_value(packed_command, nullptr, 2U));
   if (index == 0x8000U) return 5U;
 
   const auto attribute = static_cast<std::uint16_t>(
-      select_packed_value_4183f7(packed_command, nullptr, 0x23U));
+      select_packed_value(packed_command, nullptr, 0x23U));
   if (attribute == 0x8000U) return 5U;
 
-  const auto right = select_packed_value_4183f7(
+  const auto right = select_packed_value(
       packed_command, nullptr, 4U);
   if (right == 0x80000000U) return 5U;
 
   const auto comparison = static_cast<std::uint16_t>(
-      select_packed_value_4183f7(packed_command, nullptr, 0x24U));
+      select_packed_value(packed_command, nullptr, 0x24U));
   if (comparison == 0x8000U) return 5U;
 
   if (global_byte_4ac63c_equals_3() && index >= 0x400U &&
@@ -515,31 +515,31 @@ std::uint16_t* __fastcall select_configured_unit_name(
 std::uint32_t __cdecl compare_sequence_area_count(
     void* const packed_command) noexcept {
   auto selector = static_cast<std::uint16_t>(
-      select_packed_value_4183f7(packed_command, nullptr, 3U));
+      select_packed_value(packed_command, nullptr, 3U));
   if (selector == 0x8000U) return 5U;
 
-  const auto right = select_packed_value_4183f7(
+  const auto right = select_packed_value(
       packed_command, nullptr, 4U);
   if (right == 0x80000000U) return 5U;
 
   const auto comparison = static_cast<std::uint16_t>(
-      select_packed_value_4183f7(packed_command, nullptr, 0x24U));
+      select_packed_value(packed_command, nullptr, 0x24U));
   if (comparison == 0x8000U) return 5U;
 
   auto filter = static_cast<std::uint16_t>(
-      select_packed_value_4183f7(packed_command, nullptr, 0x3fU));
+      select_packed_value(packed_command, nullptr, 0x3fU));
   if (filter == 0x8000U) return 5U;
 
-  const auto x_begin = select_packed_value_4183f7(
+  const auto x_begin = select_packed_value(
       packed_command, nullptr, 4U);
   if (x_begin == 0x80000000U) return 5U;
-  const auto y_begin = select_packed_value_4183f7(
+  const auto y_begin = select_packed_value(
       packed_command, nullptr, 4U);
   if (y_begin == 0x80000000U) return 5U;
-  const auto x_end = select_packed_value_4183f7(
+  const auto x_end = select_packed_value(
       packed_command, nullptr, 4U);
   if (x_end == 0x80000000U) return 5U;
-  const auto y_end = select_packed_value_4183f7(
+  const auto y_end = select_packed_value(
       packed_command, nullptr, 4U);
   if (y_end == 0x80000000U) return 5U;
 

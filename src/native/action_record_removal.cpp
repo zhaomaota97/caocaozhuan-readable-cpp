@@ -118,7 +118,7 @@ void __fastcall submit_action_record(
     void* receiver, void*, std::int32_t index) noexcept {
   if (index < 0) return;
   auto& hooks = action_record_removal_dependencies();
-  const auto* const record = hooks.resolve_463f9c(receiver, nullptr, index);
+  const auto* const record = hooks.resolve(receiver, nullptr, index);
   if (hooks.validate_4684cc(receiver, nullptr, record) == 0U) return;
   auto* const controller = reinterpret_cast<void*>(read_pointer(
       static_cast<const std::uint8_t*>(receiver), 0x50));

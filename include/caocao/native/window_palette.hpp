@@ -34,11 +34,11 @@ void reset_window_palette_state() noexcept;
 // Native function 0x0040B3AC. Delete an existing palette, allocate and fill a
 // 0x404-byte LOGPALETTE using the native eight-bit or fixed-palette branch,
 // create the GDI palette, release the temporary block and return the handle.
-std::uint32_t __cdecl prepare_palette_40b3ac(void* holder) noexcept;
+std::uint32_t __cdecl prepare_palette(void* holder) noexcept;
 
 // Native function 0x0040B540. Ensure the holder owns a palette, then select it
 // into the supplied DC with the caller's foreground flag and realize it.
-void __cdecl select_palette_40b540(
+void __cdecl select_holder_palette(
     void* holder, void* device_context, std::int32_t foreground) noexcept;
 
 }  // namespace caocao::native

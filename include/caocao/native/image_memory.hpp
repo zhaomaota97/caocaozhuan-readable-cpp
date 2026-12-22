@@ -5,7 +5,7 @@
 
 namespace caocao::native {
 
-void fill_image_47f5f9(std::int32_t width, std::int32_t height,
+void fill_image(std::int32_t width, std::int32_t height,
                        void* destination, std::int32_t mode) noexcept;
 void fill_rows(std::size_t row_size, std::int32_t row_count,
                       std::int32_t destination_stride,

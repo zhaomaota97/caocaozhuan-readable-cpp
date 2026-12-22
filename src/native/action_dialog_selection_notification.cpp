@@ -190,7 +190,7 @@ void update_selected_action(
   auto& hooks = dependencies;
   const auto first = hooks.send_message(list, 0x147U, 0, 0);
   if (first == -1) {
-    hooks.set_enabled_4698dd(receiver, nullptr, 0);
+    hooks.set_enabled(receiver, nullptr, 0);
     return;
   }
 
@@ -215,28 +215,28 @@ void update_selected_action(
         reinterpret_cast<void*>(kFixedSoundState), nullptr, 0);
   }
   store_pointer(receiver, kSelectedRecordOffset, selected);
-  (void)hooks.overview_4698af(receiver, nullptr);
+  (void)hooks.overview(receiver, nullptr);
 
   const auto output = reinterpret_cast<std::uint8_t*>(
-      static_cast<std::uintptr_t>(hooks.container_47fa40(
+      static_cast<std::uintptr_t>(hooks.container(
           reinterpret_cast<void*>(kOverviewContainer), nullptr, 4U, 0U, 0U)));
-  const auto width = hooks.record_width_4075a7(selected, nullptr);
-  (void)hooks.decode_41fc89(
+  const auto width = hooks.record_width(selected, nullptr);
+  (void)hooks.decode(
       reinterpret_cast<void*>(kOverviewResource), nullptr, width, output);
 
-  hooks.select_surface_47cae3(0x10);
-  hooks.set_surface_mode_47d1ca(7U);
+  hooks.select_surface(0x10);
+  hooks.set_surface_mode(7U);
   hooks.configure_surface_47d1f1(4U, 0x12U, 0U);
   const auto bitmap = reinterpret_cast<const std::uint8_t*>(
-      static_cast<std::uintptr_t>(hooks.probe_40e090(
+      static_cast<std::uintptr_t>(hooks.probe(
           reinterpret_cast<void*>(kOverviewContainer), nullptr)));
   hooks.draw_bitmap_47e09b(
       0, 0, hooks.surface_width(), static_cast<std::int32_t>(
           hooks.surface_height()), bitmap);
-  hooks.select_surface_47cae3(0);
+  hooks.select_surface(0);
 
   for (std::uint32_t slot = 0; slot < 3U; ++slot) {
-    hooks.update_details_46942a(receiver, nullptr, slot);
+    hooks.update_details(receiver, nullptr, slot);
   }
   hooks.invoke_virtual_54(
       load_pointer(receiver, kSecondaryObjectOffset), nullptr);

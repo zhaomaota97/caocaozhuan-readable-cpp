@@ -98,7 +98,7 @@ std::uint32_t __cdecl default_query(const void* text,
 
 void __fastcall default_sound(void* state, void*, std::int32_t sound,
     std::int32_t restart) noexcept {
-  play_sound_reset_47467a(
+  play_sound_reset(
       static_cast<DirectSoundState*>(state), sound, restart);
 }
 
@@ -139,7 +139,7 @@ const CampaignTransitionFollowupDependencies kDefaultDependencies = {
     &default_query,
     &default_sound,
     &default_deadline,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &default_grow_action,
     &action_score_limit_500,
     &action_score_limit_250,
@@ -157,13 +157,13 @@ const CampaignTransitionFollowupDependencies kDefaultDependencies = {
 CampaignTransitionFollowupDependencies dependencies = kDefaultDependencies;
 
 void restore(std::uintptr_t text, std::uint32_t mode = 0x9DU) noexcept {
-  (void)dependencies.restore_45965d(
+  (void)dependencies.restore(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr, text,
       mode);
 }
 
 void show_event(std::uint32_t value) noexcept {
-  dependencies.event_45778f(
+  dependencies.event(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr, 0x9DU,
       value, 1U, 1U);
 }
@@ -185,13 +185,13 @@ void play_sound(std::int32_t sound) noexcept {
 }
 
 void wait_ticks(std::int32_t ticks) noexcept {
-  dependencies.set_deadline_403340(
+  dependencies.set_deadline(
       reinterpret_cast<void*>(kTimingState4b1b18), nullptr, ticks);
   dependencies.wait_42c4e0();
 }
 
 void grow_action(std::uint8_t amount) noexcept {
-  (void)dependencies.grow_action_4073b8(
+  (void)dependencies.grow_action(
       reinterpret_cast<void*>(kActionRecord4a1b68), nullptr, amount, 1);
 }
 
@@ -200,15 +200,15 @@ void apply_score_limits() noexcept {
       static_cast<std::uintptr_t>(*dependencies.object_4b2c0c));
   const auto* const record = reinterpret_cast<const void*>(kActionRecord4a1b68);
   dependencies.apply_limit_500(
-      object, nullptr, dependencies.score_limit_500_40721b(record, nullptr));
+      object, nullptr, dependencies.score_limit_500(record, nullptr));
   dependencies.apply_limit_250(
-      object, nullptr, dependencies.score_limit_250_40724a(record, nullptr));
+      object, nullptr, dependencies.score_limit_250(record, nullptr));
 }
 
 void complete_action(std::uint8_t amount) noexcept {
   grow_action(amount);
   apply_score_limits();
-  dependencies.event_45778f(
+  dependencies.event(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr, 0U, 0U,
       1U, 1U);
 }
@@ -221,7 +221,7 @@ void show_failure(std::uintptr_t first, std::uintptr_t second,
   play_sound(sound);
   dependencies.add_clamped(
       reinterpret_cast<void*>(kDrawTable4b0770), amount);
-  (void)dependencies.title_action_42f699(2U,
+  (void)dependencies.title_action(2U,
       reinterpret_cast<const std::uint32_t*>(title_arguments));
 }
 
@@ -315,7 +315,7 @@ std::uint8_t __fastcall insert_campaign_transition_request(
   for (;;) {
     if (index >= kRequestCapacity) {
       if (class_index != 0xffU) {
-        (void)hooks.title_action_42f699(
+        (void)hooks.title_action(
             0U, reinterpret_cast<const std::uint32_t*>(
                     static_cast<std::uintptr_t>(0x0048B288U)));
         hooks.initialize_detail(
@@ -381,15 +381,15 @@ void __cdecl run_campaign_transition_unit_table() noexcept {
     const auto* const record = reinterpret_cast<const void*>(
         kScanRecordBase4a1140 +
         static_cast<std::uint32_t>(index) * kScanRecordStride);
-    if (dependencies.record_byte_18_409600(record, nullptr) == 0U) continue;
-    const auto band = dependencies.state_band_40c6ea(record, nullptr);
-    (void)dependencies.insert_40d79c(
+    if (dependencies.record_byte_18(record, nullptr) == 0U) continue;
+    const auto band = dependencies.state_band(record, nullptr);
+    (void)dependencies.insert(
         reinterpret_cast<void*>(kDrawTable4b0770), nullptr, index,
         static_cast<std::uint8_t>(band == 2U ? 0xFFU : 3U), 0U);
   }
 
   play_sound(0x0E);
-  (void)dependencies.title_action_42f699(2U,
+  (void)dependencies.title_action(2U,
       reinterpret_cast<const std::uint32_t*>(0x0048DECCU));
 }
 

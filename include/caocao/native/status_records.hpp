@@ -53,23 +53,23 @@ using StatusRecordStreamNext = std::uintptr_t (__cdecl*)(
 
 struct StatusRecordDependencies {
   StatusRecordRenderEntry render_status_map_428b05;
-  StatusRecordRandomEntry random_modulo_47fb13;
+  StatusRecordRandomEntry random_modulo;
   StatusRecordFootprintValidator validate_map_footprint;
-  StatusRecordSourceEntry source_record_4268cc;
-  StatusRecordCreateEntry create_record_426db2;
+  StatusRecordSourceEntry source_record;
+  StatusRecordCreateEntry create_record;
   StatusRecordSlotInitializer initialize_record_slot;
-  StatusRecordContainerExtent container_extent_47fa40;
+  StatusRecordContainerExtent container_extent;
   StatusRecordPositionSearch search_record_position;
   StatusRecordPositionChoice choose_record_position;
-  StatusRecordVoidEntry restore_palette_41e405;
+  StatusRecordVoidEntry restore_palette;
   StatusRecordFinishEntry finish_record_selection;
-  StatusRecordAddressEntry record_address_426aa8;
-  StatusRecordFallbackCreateEntry create_with_fallback_428eb0;
-  StatusRecordResourceResetEntry reset_resource_4032b0;
-  StatusRecordResourceOpenEntry open_resource_41fb35;
+  StatusRecordAddressEntry record_address;
+  StatusRecordFallbackCreateEntry create_with_fallback;
+  StatusRecordResourceResetEntry reset_resource;
+  StatusRecordResourceOpenEntry open_resource;
   StatusRecordResourceDecodeEntry decode_resource_41fc89;
-  StatusRecordResourceCloseEntry close_resource_4192c5;
-  StatusRecordResourceCloseEntry destroy_resource_4032d0;
+  StatusRecordResourceCloseEntry close_resource;
+  StatusRecordResourceCloseEntry destroy_resource;
   StatusRecordBlockCopyEntry copy_map_block;
   StatusRecordStreamAdvance advance_status_record;
   StatusRecordStreamRead read_stream_byte;

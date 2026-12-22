@@ -74,7 +74,7 @@ inline std::uint32_t __fastcall read_command_word(
 }
 
 inline std::string state_hex() {
-  const auto* const state = caocao::native::global_state_4b0770();
+  const auto* const state = caocao::native::global_state();
   std::string output;
   for (std::size_t index = 0; index != 0x30; ++index) {
     output += hex32(state[index]).substr(6);
@@ -87,7 +87,7 @@ inline std::string run(const Vector& vector) {
   context().vector = &vector;
   std::array<std::uint8_t, 8> command_stream{};
   context().command_stream = command_stream.data();
-  auto* const state = caocao::native::global_state_4b0770();
+  auto* const state = caocao::native::global_state();
   std::memset(state, vector.seed, 0x30);
   caocao::native::scene_control_flag_dependencies() = {&read_command_word};
 

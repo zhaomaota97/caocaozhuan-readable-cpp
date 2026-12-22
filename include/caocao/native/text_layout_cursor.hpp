@@ -109,7 +109,7 @@ void set_text_surface_color(
     TextSurfaceColorState& state, std::uint8_t color) noexcept;
 void set_text_surface_tail_color(
     TextSurfaceColorState& state, std::uint8_t tail_color) noexcept;
-void set_text_surface_state_40ed36(
+void set_text_surface_state(
     TextSurfaceColorState& state, std::uint8_t surface_state) noexcept;
 
 // Native functions 0x0040E499 and 0x0040E501. The signed helper uses native

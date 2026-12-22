@@ -8,8 +8,8 @@ namespace caocao::native {
 using RuntimeWorldResetEntry = void(__cdecl*)() noexcept;
 
 struct RuntimeWorldResetDependencies {
-  LoadCursorEntry load_cursor_4863b0;
-  SetCursorEntry set_cursor_486294;
+  LoadCursorEntry load_cursor;
+  SetCursorEntry set_cursor;
   RuntimeWorldResetEntry reset_map_grid_state;
   RuntimeWorldResetEntry generate_triangle_table;
   RuntimeWorldResetEntry load_map_resource;

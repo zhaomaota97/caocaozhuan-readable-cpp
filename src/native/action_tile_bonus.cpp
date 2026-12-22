@@ -8,7 +8,7 @@ namespace {
 
 std::uint8_t __cdecl default_tile_code(
     const std::uint8_t* coordinates) noexcept {
-  return action_code_at_tile_435991(coordinates);
+  return action_code_at_tile(coordinates);
 }
 
 constexpr ActionTileBonusDependencies kDefaultDependencies = {
@@ -28,7 +28,7 @@ void reset_action_tile_bonus_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __fastcall action_tile_bonus_43a4bf(
+std::int32_t __fastcall action_tile_bonus(
     const void* object, void*,
     const std::uint8_t* coordinates) noexcept {
   auto& hooks = action_tile_bonus_dependencies();

@@ -30,7 +30,7 @@ void call_point_entry(DispatchPointEntry entry, void* object,
 
 }  // namespace
 
-void __fastcall dispatch_window_message_470686(
+void __fastcall dispatch_window_message(
     WindowMessageDispatchObject* object, void*,
     std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {

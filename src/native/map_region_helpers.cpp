@@ -25,7 +25,7 @@ std::uint8_t __cdecl default_condition_mode() noexcept {
   return fixed_condition_state()[5U];
 }
 
-void __cdecl default_draw_bitmap_451913(
+void __cdecl default_draw_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap,
     std::uint32_t surface_state) noexcept {
@@ -33,7 +33,7 @@ void __cdecl default_draw_bitmap_451913(
       x, y, width, height, bitmap, surface_state);
 }
 
-void __cdecl default_configure_surface_47d1f1(
+void __cdecl default_configure_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
   configure_selected_primary_surface(state, color, tail_color);
@@ -46,13 +46,13 @@ void __cdecl default_draw_surface_bitmap(
 }
 
 constexpr MapMarkerDependencies kDefaultMarkerDependencies = {
-    &default_configure_surface_47d1f1,
+    &default_configure_surface,
     &default_draw_surface_bitmap};
 
 constexpr MapOverlayDependencies kDefaultOverlayDependencies = {
     &default_lookup_container_47fa40,
     &default_condition_mode,
-    &default_draw_bitmap_451913};
+    &default_draw_bitmap};
 
 MapMarkerDependencies marker_dependencies = kDefaultMarkerDependencies;
 MapOverlayDependencies overlay_dependencies = kDefaultOverlayDependencies;

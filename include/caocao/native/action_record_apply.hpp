@@ -32,21 +32,21 @@ using ActionRecordApplyRedrawEntry =
     void (*)(void* object, const std::uint8_t* record) noexcept;
 
 struct ActionRecordApplyDependencies {
-  ActionRecordApplyMeasureEntry measure_40e070;
-  ActionRecordApplyCurrentValueEntry current_value_40e1d0;
+  ActionRecordApplyMeasureEntry measure;
+  ActionRecordApplyCurrentValueEntry current_value;
   ActionRecordApplyBindingReadEntry binding_read;
   ActionRecordApplyBindingWriteEntry binding_write;
   ActionRecordApplySubtractEntry subtract_40dc23;
   ActionRecordApplyObjectEntry initialize_object_472e50;
   ActionRecordApplyDestroyEntry destroy_object_472ef0;
-  ActionRecordApplyCaptureEntry begin_capture_463e67;
-  ActionRecordApplyCaptureEntry end_capture_463e95;
-  ActionRecordApplyCalculateEntry calculate_46dd57;
+  ActionRecordApplyCaptureEntry begin_capture;
+  ActionRecordApplyCaptureEntry end_capture;
+  ActionRecordApplyCalculateEntry calculate;
   ActionRecordApplyCountEntry count_41c3c0;
   ActionRecordApplySelectEntry select_463f9c;
   ActionRecordApplySendEntry send_select_1015;
   ActionRecordApplySetValueEntry set_total_475;
-  ActionRecordApplyRedrawEntry redraw_464060;
+  ActionRecordApplyRedrawEntry redraw;
 };
 
 ActionRecordApplyDependencies& action_record_apply_dependencies() noexcept;

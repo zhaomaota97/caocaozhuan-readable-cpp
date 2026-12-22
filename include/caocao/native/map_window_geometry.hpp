@@ -46,8 +46,8 @@ using MapWindowReleaseDeviceContextEntry = std::int32_t(__stdcall*)(
     void* window, void* device_context) noexcept;
 
 struct MapWindowGeometryDependencies {
-  MapWindowResourceEntry construct_resource_4032b0;
-  MapWindowResourceEntry destroy_resource_4032d0;
+  MapWindowResourceEntry construct_resource;
+  MapWindowResourceEntry destroy_resource;
   MapWindowOpenEntry open_map_resource;
   MapWindowLookupEntry lookup_texture_container;
   MapWindowDecodeEntry decode_map_resource;

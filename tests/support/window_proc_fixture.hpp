@@ -266,7 +266,7 @@ inline std::string run(const Vector& vector) {
          << " block_copy=" << hex8(globals.value_4bc02c) << ':'
          << hex8(globals.value_4bc030) << " active="
          << hex8(globals.value_4bc030) << " input_state="
-         << hex8(renderer_input_state_47eaf5()) << " input_count="
+         << hex8(renderer_input_state()) << " input_count="
          << hex8(input.count) << " input_read=" << hex8(input.read_index);
   for (std::size_t index = 0; index < input.values.size(); ++index) {
     output << " i" << index << '=' << hex8(input.values[index]);

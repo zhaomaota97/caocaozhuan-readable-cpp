@@ -30,7 +30,7 @@ void check(bool condition, int code) {
   if (!condition) std::exit(code);
 }
 
-std::uint32_t __fastcall reload_4100a1(void*, void*) noexcept {
+std::uint32_t __fastcall reload(void*, void*) noexcept {
   fake.trace.push_back(1);
   return fake.reload_result;
 }
@@ -95,7 +95,7 @@ void install(std::uint32_t reload_result,
   fake = {reload_result, std::move(reads), 0U, state_result};
   fake.trace.clear();
   caocao::native::sequence_control_flow_dependencies() = {
-      &reload_4100a1,
+      &reload,
       &read_41084e,
       &state_410950,
       &marker_418e50,
@@ -106,7 +106,7 @@ void install(std::uint32_t reload_result,
       &begin_417966,
       &commit_417980,
   };
-  auto* const global = caocao::native::global_state_4b0770();
+  auto* const global = caocao::native::global_state();
   std::fill(global, global + 0x10U, std::uint8_t{0});
 }
 
@@ -133,7 +133,7 @@ int main() {
   check(caocao::native::process_sequence_control(
             object.data(), nullptr) == 1U, 24);
   check(trace_is({1, 2, 6, 5, 7, 8, 9, 4, 3}), 25);
-  check(caocao::native::global_state_4b0770()[7] == 1U, 26);
+  check(caocao::native::global_state()[7] == 1U, 26);
 
   install(0U, {4U}, 0U);
   check(caocao::native::process_sequence_control(
@@ -147,10 +147,10 @@ int main() {
                   3, 6, 5, 7, 8, 9}), 30);
 
   install(0U, {4U}, 0U);
-  caocao::native::global_state_4b0770()[7] = 0xFFU;
+  caocao::native::global_state()[7] = 0xFFU;
   check(caocao::native::process_sequence_control(
             object.data(), nullptr) == 4U, 31);
-  check(caocao::native::global_state_4b0770()[7] == 0U, 32);
+  check(caocao::native::global_state()[7] == 0U, 32);
 
   install(1U, {}, 1U);
   fake.marked_index = 5;

@@ -49,28 +49,28 @@ using CampaignTransitionDetailEntry = void(__fastcall*)(void* dialog,
 struct CampaignTransitionRequestDependencies {
   CampaignTransitionObjectInitEntry initialize_object_40e0b0;
   CampaignTransitionObjectDestroyEntry destroy_object_40e120;
-  CampaignFollowupTitleActionEntry title_action_42f699;
+  CampaignFollowupTitleActionEntry title_action;
   CampaignTransitionDetailEntry initialize_detail;
 };
 
 struct CampaignTransitionFollowupDependencies {
-  CampaignFollowupRestoreEntry restore_45965d;
-  CampaignFollowupEventEntry event_45778f;
+  CampaignFollowupRestoreEntry restore;
+  CampaignFollowupEventEntry event;
   CampaignFollowupSelectionEntry selection_457428;
   CampaignFollowupQueryEntry query_42de12;
   CampaignFollowupSoundEntry sound_47467a;
-  CampaignFollowupDeadlineEntry set_deadline_403340;
+  CampaignFollowupDeadlineEntry set_deadline;
   CampaignFollowupWaitEntry wait_42c4e0;
-  CampaignFollowupActionGrowthEntry grow_action_4073b8;
-  CampaignFollowupScoreLimitEntry score_limit_500_40721b;
-  CampaignFollowupScoreLimitEntry score_limit_250_40724a;
+  CampaignFollowupActionGrowthEntry grow_action;
+  CampaignFollowupScoreLimitEntry score_limit_500;
+  CampaignFollowupScoreLimitEntry score_limit_250;
   CampaignFollowupLimitApplyEntry apply_limit_500;
   CampaignFollowupLimitApplyEntry apply_limit_250;
   CampaignFollowupClampedAddEntry add_clamped;
-  CampaignFollowupTitleActionEntry title_action_42f699;
-  CampaignFollowupRecordByteEntry record_byte_18_409600;
-  CampaignFollowupStateBandEntry state_band_40c6ea;
-  CampaignFollowupInsertEntry insert_40d79c;
+  CampaignFollowupTitleActionEntry title_action;
+  CampaignFollowupRecordByteEntry record_byte_18;
+  CampaignFollowupStateBandEntry state_band;
+  CampaignFollowupInsertEntry insert;
   std::uint8_t* flag_4b2c10;
   std::uint32_t* object_4b2c0c;
 };

@@ -56,61 +56,61 @@ using MapCameraOriginStoreEntry = void(__cdecl*)(
 using MapCameraCaptureReleaseEntry = std::int32_t(__stdcall*)() noexcept;
 
 struct MapCameraRegionDependencies {
-  MapCameraRegionRenderEntry render_region_45218f;
-  MapCameraFrameEntry retain_frame_41e5db;
-  MapCameraFrameEntry release_frame_41e5f6;
+  MapCameraRegionRenderEntry render_region;
+  MapCameraFrameEntry retain_frame;
+  MapCameraFrameEntry release_frame;
 };
 
 struct MapCameraMoveDependencies {
   MapCameraVisibleEntry is_window_visible;
-  MapCameraRefreshEntry refresh_region_453b13;
-  MapCameraRefreshEntry refresh_viewport_44a6db;
-  MapCameraFrameEntry retain_frame_41e5db;
-  MapCameraFrameEntry release_frame_41e5f6;
+  MapCameraRefreshEntry refresh_region;
+  MapCameraRefreshEntry refresh_viewport;
+  MapCameraFrameEntry retain_frame;
+  MapCameraFrameEntry release_frame;
 };
 
 struct MapCameraSizeDependencies {
   MapCameraSizeSendEntry send_message;
-  MapCameraSizeRefreshEntry refresh_state_453e32;
-  MapCameraSizeMoveEntry move_camera_454b7e;
+  MapCameraSizeRefreshEntry refresh_state;
+  MapCameraSizeMoveEntry move_camera;
   MapCameraInvalidateEntry invalidate_rect;
   MapCameraUpdateEntry update_window;
 };
 
 struct MapCameraBorderDependencies {
   MapCameraVisibleEntry is_window_visible;
-  MapCameraFrameEntry retain_frame_41e5db;
-  MapCameraFrameEntry release_frame_41e5f6;
+  MapCameraFrameEntry retain_frame;
+  MapCameraFrameEntry release_frame;
   MapCameraConfigureEntry configure_surface_47d1f1;
   MapCameraLookupEntry lookup_container_47fa40;
-  MapCameraCaptureEntry capture_bitmap_47e251;
-  MapCameraDrawRectangleEntry draw_rectangle_47dbc3;
+  MapCameraCaptureEntry capture_bitmap;
+  MapCameraDrawRectangleEntry draw_rectangle;
   MapCameraDrawBitmapEntry draw_bitmap_47e09b;
 };
 
 struct MapCameraViewportDependencies {
-  MapCameraSelectSurfaceEntry select_surface_47cae3;
-  MapCameraSetModeEntry set_surface_mode_47d1ca;
+  MapCameraSelectSurfaceEntry select_surface;
+  MapCameraSetModeEntry set_surface_mode;
   MapCameraBorderEntry draw_border_4611fa;
 };
 
 struct MapCameraReachableAreaDependencies {
-  MapCameraSelectSurfaceEntry select_surface_47cae3;
-  MapCameraSetModeEntry set_surface_mode_47d1ca;
+  MapCameraSelectSurfaceEntry select_surface;
+  MapCameraSetModeEntry set_surface_mode;
   MapCameraConfigureEntry configure_surface_47d1f1;
-  MapCameraDrawRectangleEntry draw_rectangle_47dbc3;
+  MapCameraDrawRectangleEntry draw_rectangle;
 };
 
 struct MapCameraInitializationDependencies {
-  MapCameraSelectSurfaceEntry select_surface_47cae3;
-  MapCameraSetModeEntry set_surface_mode_47d1ca;
+  MapCameraSelectSurfaceEntry select_surface;
+  MapCameraSetModeEntry set_surface_mode;
   MapCameraConfigureEntry configure_surface_47d1f1;
-  MapCameraFrameEntry retain_frame_41e5db;
+  MapCameraFrameEntry retain_frame;
   MapCameraContainerEntry lookup_container_40e090;
   MapCameraDrawBitmapEntry draw_bitmap_47e09b;
-  MapCameraRefreshEntry draw_reachable_44a436;
-  MapCameraRefreshEntry refresh_viewport_44a6db;
-  MapCameraFrameEntry release_frame_41e5f6;
+  MapCameraRefreshEntry draw_reachable;
+  MapCameraRefreshEntry refresh_viewport;
+  MapCameraFrameEntry release_frame;
   MapCameraSetActiveWindowEntry set_active_window;
 };
 
@@ -127,7 +127,7 @@ struct MapCameraDragFinishDependencies {
   MapCameraOriginStoreEntry store_origin_y;
   MapCameraRefreshEntry reset_map_drag;
   MapCameraCaptureReleaseEntry release_capture;
-  MapCameraSelectSurfaceEntry select_surface_47cae3;
+  MapCameraSelectSurfaceEntry select_surface;
 };
 
 MapCameraRegionDependencies& map_camera_region_dependencies() noexcept;

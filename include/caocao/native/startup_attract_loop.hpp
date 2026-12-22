@@ -45,28 +45,28 @@ struct AttractLoopDependencies {
 struct TitlePrepareDependencies {
   AttractLoopMethodEntry construct_context;
   StartupSceneMethodValueEntry set_configuration_byte;
-  StartupSceneMethodValueEntry set_status_byte_42c410;
+  StartupSceneMethodValueEntry set_status_byte;
   AttractLoopMethodEntry close_fixed_menu;
-  AttractLoopMethodEntry stop_sound_474652;
+  AttractLoopMethodEntry stop_sound;
   AttractLoopMethodTwoValueEntry configure_sound;
   AttractLoopNoArgEntry prepare_scene;
   AttractLoopNoArgEntry finish_scene;
   AttractLoopNoArgEntry renderer_reset;
   AttractLoopNoArgEntry resume_audio;
-  AttractLoopNoArgEntry pump_mouse_42c600;
+  AttractLoopNoArgEntry pump_mouse;
   AttractLoopTwoValueEntry configure_sequence;
   StartupSceneResourceEntry load_logo;
-  StartupSceneHolderEntry query_holder_47fa40;
+  StartupSceneHolderEntry query_holder;
   StartupSceneBindEntry bind_context;
   AttractLoopMethodEntry finalize_context;
-  AttractLoopValueEntry select_surface_47cae3;
+  AttractLoopValueEntry select_surface;
   AttractLoopNoArgEntry present_frame;
   StartupSceneBitmapEntry draw_bitmap_47e09b;
   AttractLoopFlagEntry read_logo_loop;
-  AttractLoopNoArgEntry wait_tick_41e5f6;
+  AttractLoopNoArgEntry wait_tick;
   AttractLoopNoArgEntry flush_input;
-  StartupSceneMethodValueEntry set_deadline_403340;
-  AttractLoopNoArgEntry wait_for_deadline_42c4e0;
+  StartupSceneMethodValueEntry set_deadline;
+  AttractLoopNoArgEntry wait_for_deadline;
   AttractLoopResultEntry run_title_scene;
   AttractLoopMethodEntry destruct_context;
 };
@@ -77,7 +77,7 @@ TitlePrepareDependencies& title_prepare_dependencies() noexcept;
 void reset_title_prepare_dependencies() noexcept;
 
 // Native fixed-global attract transition state at 0x004ABF9C.
-std::uint32_t& attract_transition_state_4abf9c() noexcept;
+std::uint32_t& attract_transition_state() noexcept;
 
 // Native function 0x0042BF8A. Run the attract/title loop until the native
 // dialog, activation and input state selects an exit path.

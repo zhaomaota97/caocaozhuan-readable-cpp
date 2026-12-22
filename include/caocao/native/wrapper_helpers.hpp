@@ -9,7 +9,7 @@ namespace caocao::native {
 struct WrapperGlobalSnapshot {
   std::array<std::uint8_t, 0x04> state_4ac538;
   std::array<std::uint8_t, 0x04> state_4ac640;
-  std::array<std::uint8_t, 0x24> window_state_4b69b8;
+  std::array<std::uint8_t, 0x24> window_state;
   std::array<std::uint8_t, 0x0c> field_state;
   std::array<std::uint8_t, 0x11> zero_state;
   std::array<std::uint8_t, 0x18> string_state;
@@ -67,7 +67,7 @@ void invoke_startup_callback_range(
     const StartupCallback481720* begin,
     const StartupCallback481720* end) noexcept;
 struct StartupCallbackTable481600 {
-  StartupCallback481720 optional_4bd894{};
+  StartupCallback481720 optional{};
   std::array<StartupCallback481720, 72> initializers_48b000{};
   std::array<StartupCallback481720, 3> initializers_48b120{};
 };
@@ -80,7 +80,7 @@ std::int32_t compare_case_insensitive(
 void dispatch_vtable_04_args3(void* object, std::uint32_t first,
                                      std::uint32_t second,
                                      std::uint32_t third) noexcept;
-std::uint32_t dispatch_vtable_10_46dbfc(void* object) noexcept;
+std::uint32_t dispatch_vtable_10(void* object) noexcept;
 std::uint32_t dispatch_vtable_14_u32(
     void* object, std::uint32_t argument) noexcept;
 void dispatch_vtable_18_pointer(void* object, void* argument) noexcept;
@@ -139,7 +139,7 @@ void initialize_fixed_zero_state() noexcept;
 void initialize_fixed_string_state() noexcept;
 void initialize_fixed_surface_497aa0_41ef8e() noexcept;
 void initialize_fixed_surface_497fb0_425b7f() noexcept;
-void* identity_object_418aa0(void* object) noexcept;
+void* identity_object(void* object) noexcept;
 void match_fixed_string_state(std::uint32_t first,
                                      std::uint32_t second) noexcept;
 void conditionally_store_seven() noexcept;

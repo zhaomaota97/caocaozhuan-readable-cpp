@@ -113,7 +113,7 @@ void __cdecl default_format_stage_title(
 
 MapPhaseTransitionDependencies dependencies = {
     &default_initialize_checkerboard,
-    &pump_window_message_47eac4,
+    &pump_window_message,
     &refresh_map_subregion,
     &default_get_client_rectangle,
     &retain_render_frame,
@@ -122,7 +122,7 @@ MapPhaseTransitionDependencies dependencies = {
     &default_draw_text,
     &release_render_frame,
     &default_set_deadline,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &default_clear_unit_action,
     &default_render_map,
     &default_restore_camera,
@@ -138,7 +138,7 @@ MapPhaseTransitionDependencies& map_phase_transition_dependencies() noexcept {
 void reset_map_phase_transition_dependencies() noexcept {
   dependencies = {
       &default_initialize_checkerboard,
-      &pump_window_message_47eac4,
+      &pump_window_message,
       &refresh_map_subregion,
       &default_get_client_rectangle,
       &retain_render_frame,
@@ -147,7 +147,7 @@ void reset_map_phase_transition_dependencies() noexcept {
       &default_draw_text,
       &release_render_frame,
       &default_set_deadline,
-      &wait_for_timing_42c4e0,
+      &wait_for_timing,
       &default_clear_unit_action,
       &default_render_map,
       &default_restore_camera,
@@ -166,7 +166,7 @@ void __fastcall render_map_phase_transition(
       static_cast<std::int32_t>(field_u32_455e6b(camera)) / 0x30);
   const auto* const stage_text = enemy_phase == 0 ? kFriendlyStage : kEnemyStage;
 
-  hooks.initialize_checkerboard_451cea(
+  hooks.initialize_checkerboard(
       camera, nullptr, enemy_phase == 0 ? 0x2DU : 0x3FU);
 
   const auto scroll_once = [&]() {
@@ -193,7 +193,7 @@ void __fastcall render_map_phase_transition(
   (void)hooks.get_client_rectangle(
       reinterpret_cast<void*>(game_window_handle()), &rectangle);
 
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 2U, enemy_phase == 0 ? 0x2AU : 0x3AU, stage_text, 1U);
@@ -204,19 +204,19 @@ void __fastcall render_map_phase_transition(
   hooks.draw_text_41e9b4(
       reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
       static_cast<std::int32_t>(width), stage_text, 1U, 0U, 0U);
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 
   if (enemy_phase == 0) {
-    hooks.set_deadline_403340(
+    hooks.set_deadline(
         timing_deadline_object(), nullptr, 10U);
-    hooks.wait_for_deadline_42c4e0();
+    hooks.wait_for_deadline();
 
     rectangle.top = wrapping_signed_add(rectangle.top, 0x10U + width * 2U);
     char title[16]{};
     hooks.format_stage_title(
         title, stage, static_cast<std::uint8_t*>(state)[3]);
 
-    hooks.retain_frame_41e5db();
+    hooks.retain_frame();
     hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 2U, 0x1FU, title, 1U);
@@ -227,22 +227,22 @@ void __fastcall render_map_phase_transition(
     hooks.draw_text_41e9b4(
         reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
         static_cast<std::int32_t>(width), title, 1U, 0U, 0U);
-    hooks.release_frame_41e5f6();
+    hooks.release_frame();
   }
 
-  hooks.set_deadline_403340(
+  hooks.set_deadline(
       timing_deadline_object(), nullptr, 0x14U);
-  hooks.wait_for_deadline_42c4e0();
+  hooks.wait_for_deadline();
 
   if (preserve_units == 0) {
     for (std::uint32_t index = 0U; index < 0x73U; ++index) {
-      hooks.clear_unit_action_406690(
+      hooks.clear_unit_action(
           differential_unit_record(index), nullptr, 6U);
     }
   }
 
-  hooks.render_map_44a88a(state, nullptr);
-  hooks.restore_camera_451dab(camera, nullptr);
+  hooks.render_map(state, nullptr);
+  hooks.restore_camera(camera, nullptr);
   scroll_once();
 }
 

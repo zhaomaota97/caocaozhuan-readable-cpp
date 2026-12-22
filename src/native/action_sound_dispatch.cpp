@@ -102,7 +102,7 @@ void reset_action_sound_dispatch_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall dispatch_action_sound_41dc43(
+std::uint32_t __fastcall dispatch_action_sound(
     void* state, void* unused_edx, std::uint8_t sound,
     std::uint8_t unit, std::int32_t mode,
     std::int32_t configuration_restart) noexcept {
@@ -123,20 +123,20 @@ std::uint32_t __fastcall dispatch_action_sound_41dc43(
     case 0x43:
     case 0x44:
     case 0x45:
-      hooks.property_41cf61(state, nullptr);
+      hooks.property(state, nullptr);
       break;
     case 0x46:
     case 0x47:
     case 0x48:
     case 0x49:
     case 0x4A:
-      hooks.class_change_41d080(state, nullptr);
+      hooks.class_change(state, nullptr);
       break;
     case 0x4B:
-      hooks.slot_41d3d9(state, nullptr);
+      hooks.slot(state, nullptr);
       break;
     case 0x4C:
-      hooks.item_41d4db(state, nullptr);
+      hooks.item(state, nullptr);
       break;
     default:
       break;
@@ -148,9 +148,9 @@ std::uint32_t __fastcall dispatch_action_sound_41dc43(
           reinterpret_cast<std::uint8_t*>(kConfigurationState), nullptr,
           bytes[0]);
     }
-    hooks.toggle_479a01(hooks.class_45f670(
+    hooks.toggle_479a01(hooks.class_reader(
         load_pointer(state, 0x08U), nullptr));
-    hooks.toggle_479a01(hooks.class_45f670(
+    hooks.toggle_479a01(hooks.class_reader(
         load_pointer(state, 0x04U), nullptr));
   }
   return load_u32(state, 0x1C);

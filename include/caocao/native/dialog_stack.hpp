@@ -22,7 +22,7 @@ void reset_dialog_stack_dependencies() noexcept;
 // Native function 0x0040BEF7. Construct a 0x40-byte text-window receiver on the
 // stack, open resource 0xA7 through the native row-dialog entry, then destroy
 // the receiver unconditionally.
-void __cdecl open_row_dialog_40bef7(
+void __cdecl open_row_dialog(
     void* parent, std::uint32_t index, std::uint32_t value_28,
     std::uint32_t value_29) noexcept;
 

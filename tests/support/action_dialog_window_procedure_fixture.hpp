@@ -293,7 +293,7 @@ inline Output run(const Vector& vector) {
       reinterpret_cast<std::uintptr_t>(object) + vector.lparam_offset);
   using namespace caocao::native;
   action_dialog_window_procedure_dependencies() = dependencies();
-  const auto result = action_dialog_window_procedure_46aa02(
+  const auto result = action_dialog_window_procedure(
       object, nullptr, pointer_at(0x300U), vector.message, vector.wparam,
       vector.message == 0x4eU ? static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(object) + 0x400U)

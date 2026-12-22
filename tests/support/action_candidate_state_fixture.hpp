@@ -120,7 +120,7 @@ inline std::string object_hex(const std::vector<std::uint8_t>& object) {
 }
 
 inline std::string record_hex() {
-  const auto& state = caocao::native::fixed_scene_state_492f90();
+  const auto& state = caocao::native::fixed_scene_state();
   std::string output;
   for (std::size_t index = 0; index < 0x73U; ++index) {
     if (!output.empty()) output += ',';
@@ -145,7 +145,7 @@ inline std::string run(const Vector& vector) {
     candidates[index] = vector.candidates[index];
   }
 
-  auto& state = caocao::native::fixed_scene_state_492f90();
+  auto& state = caocao::native::fixed_scene_state();
   for (std::size_t index = 0; index < state.size(); ++index) {
     state[index] = static_cast<std::uint8_t>(
         vector.seed + 0x80U + index * 7U);

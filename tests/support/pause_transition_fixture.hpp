@@ -254,26 +254,26 @@ inline PauseObject prepare_object(const Vector& vector) {
 inline void install_record_dependencies() {
   auto dependencies = caocao::native::dialog_record_surface_dependencies();
   dependencies.configure_surface_47d1f1 = &configure;
-  dependencies.retain_frame_41e5db = &retain_frame;
-  dependencies.record_width_4075a7 = &record_width;
+  dependencies.retain_frame = &retain_frame;
+  dependencies.record_width = &record_width;
   dependencies.draw_cached_record_image = &cached_image;
   dependencies.lookup_container_47fa40 = &lookup;
-  dependencies.capture_bitmap_47e251 = &capture;
+  dependencies.capture_bitmap = &capture;
   dependencies.apply_grayscale = &grayscale;
   dependencies.draw_bitmap_47e09b = &draw_bitmap;
-  dependencies.release_frame_41e5f6 = &release_frame;
+  dependencies.release_frame = &release_frame;
   caocao::native::dialog_record_surface_dependencies() = dependencies;
 }
 
 inline void install_transition_dependencies() {
   auto item = caocao::native::item_card_overlay_dependencies();
-  item.set_deadline_403340 = &set_deadline;
+  item.set_deadline = &set_deadline;
   item.wait_42c4e0 = &wait;
-  item.retain_frame_41e5db = &retain_frame;
-  item.release_frame_41e5f6 = &release_frame;
+  item.retain_frame = &retain_frame;
+  item.release_frame = &release_frame;
   item.lookup_container_47fa40 = &item_lookup;
   item.draw_bitmap_47e09b = &draw_bitmap;
-  item.configure_primary_surface_47d1f1 = &configure;
+  item.configure_primary_surface = &configure;
   item.draw_dialog_bitmap = &caocao::native::draw_dialog_bitmap;
   item.draw_dialog_record_surface =
       &caocao::native::draw_dialog_record_surface;
@@ -289,7 +289,7 @@ inline void install_transition_dependencies() {
   surface.configure_surface_47d1f1 = &configure;
   surface.lookup_container_47fa40 = &lookup;
   surface.draw_bitmap_47e09b = &draw_bitmap;
-  surface.copy_bytes_47fcfd = &copy_bytes;
+  surface.copy_bytes = &copy_bytes;
   caocao::native::dialog_surface_blit_dependencies() = surface;
 }
 

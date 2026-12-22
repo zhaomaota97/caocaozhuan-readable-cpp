@@ -33,7 +33,7 @@ std::uint32_t __fastcall default_class_byte(
 
 std::uint8_t __cdecl default_action_code(
     const std::uint8_t* coordinates) noexcept {
-  return action_code_at_tile_435991(coordinates);
+  return action_code_at_tile(coordinates);
 }
 
 std::uint32_t __fastcall default_action_cost(

@@ -10,8 +10,8 @@ using ActionUnitLabelFormatEntry = void(__cdecl*)(
     char* output, std::int32_t unit) noexcept;
 
 struct ActionUnitLabelDependencies {
-  ActionUnitLabelActiveEntry active_40c76e;
-  ActionUnitLabelFormatEntry format_label_461ef3;
+  ActionUnitLabelActiveEntry active;
+  ActionUnitLabelFormatEntry format_label;
 };
 
 ActionUnitLabelDependencies& action_unit_label_dependencies() noexcept;

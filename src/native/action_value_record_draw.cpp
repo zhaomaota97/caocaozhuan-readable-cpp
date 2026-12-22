@@ -99,7 +99,7 @@ std::uint8_t* __fastcall default_name(
 std::uint8_t __fastcall default_action_class(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return action_record_class_41df70(record, nullptr);
+  return action_record_class(record, nullptr);
 }
 
 const void* __cdecl default_class_text(std::uint32_t index) noexcept {
@@ -139,7 +139,7 @@ std::uint32_t __fastcall default_movement_value(
 void __fastcall default_set_text_state(
     void* object, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       static_cast<TextLayoutCursor*>(object)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -176,14 +176,14 @@ void __cdecl default_draw_text(
   const auto address = reinterpret_cast<std::uintptr_t>(format);
   if (address == 0x0048E284U || address == 0x0048E28CU ||
       address == 0x0048E294U || address == 0x0048E29CU) {
-    draw_formatted_text_40faa0(ignored, format);
+    draw_formatted_text(ignored, format);
     return;
   }
   va_list arguments;
   va_start(arguments, format);
   const auto value = va_arg(arguments, std::uint32_t);
   va_end(arguments);
-  draw_formatted_text_40faa0(ignored, format, value);
+  draw_formatted_text(ignored, format, value);
 }
 
 void __fastcall default_deadline(
@@ -244,7 +244,7 @@ const ActionValueRecordDrawDependencies kDefaultDependencies = {
     &retain_render_frame,
     &release_render_frame,
     &default_deadline,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &configure_map_region,
     &default_store_map,
     &resolve_map_cursor,
@@ -291,12 +291,12 @@ void __cdecl draw_action_value_record(
     std::uint32_t second_extra, std::int32_t delayed) noexcept {
   auto& hooks = action_value_record_draw_dependencies();
   auto* const unit = unit_record(unit_index);
-  auto* const action = action_record(hooks.record_class_45f670(
+  auto* const action = action_record(hooks.record_class(
       unit, nullptr));
   const auto packed = *reinterpret_cast<const std::uint16_t*>(
       hooks.coordinates_403360(unit, nullptr));
   std::uint16_t clamped = 0U;
-  (void)hooks.clamp_coordinates_44fc4b(
+  (void)hooks.clamp_coordinates(
       &clamped, packed, 4U, 3U, mode);
   const auto* const cells = reinterpret_cast<const std::uint8_t*>(&clamped);
 
@@ -318,14 +318,14 @@ void __cdecl draw_action_value_record(
   bool first_clear = false;
   bool second_clear = false;
 
-  const auto record_2d = hooks.record_byte_2d_406650(action, nullptr);
+  const auto record_2d = hooks.record_byte_2d(action, nullptr);
   if (record_2d == 0xFFU) {
     secondary_delta = 0U;
   } else {
-    const auto current = hooks.record_byte_2d_406650(action, nullptr);
+    const auto current = hooks.record_byte_2d(action, nullptr);
     if (secondary_delta + current > 100U) {
       const auto limit_value =
-          hooks.record_byte_2d_406650(action, nullptr);
+          hooks.record_byte_2d(action, nullptr);
       secondary_delta = 100U - limit_value;
     }
   }
@@ -366,46 +366,46 @@ void __cdecl draw_action_value_record(
     }
   }
 
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
   hooks.configure_map_region(
       map, nullptr, cells[0], cells[1], 4U, 3U);
   hooks.store_map_state(map, nullptr, 1U);
   hooks.resolve_map_cursor(
       map, nullptr, reinterpret_cast<const std::uint8_t*>(&packed));
-  hooks.set_text_state_40ed36(text, nullptr, 4U);
-  hooks.set_shadow_enabled_40ed0a(text, nullptr, 1U);
-  hooks.set_color_40ec84(text, nullptr, 0x12U);
-  hooks.set_shadow_index_40ecf4(text, nullptr, 0x2AU);
+  hooks.set_text_state(text, nullptr, 4U);
+  hooks.set_shadow_enabled(text, nullptr, 1U);
+  hooks.set_color(text, nullptr, 0x12U);
+  hooks.set_shadow_index(text, nullptr, 0x2AU);
   y += 8;
-  hooks.move_text_40ebd7(
+  hooks.move_text(
       text, nullptr, static_cast<std::uint32_t>(x),
       static_cast<std::uint32_t>(y));
   hooks.draw_text_40faa0(
       text, text_format(kNameFormat),
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
-          hooks.action_name_4430e0(unit, nullptr))));
+          hooks.action_name(unit, nullptr))));
 
-  hooks.set_shadow_enabled_40ed0a(text, nullptr, 0U);
-  hooks.set_shadow_index_40ecf4(text, nullptr, 0x1FU);
-  hooks.move_text_40ebd7(
+  hooks.set_shadow_enabled(text, nullptr, 0U);
+  hooks.set_shadow_index(text, nullptr, 0x1FU);
+  hooks.move_text(
       text, nullptr, static_cast<std::uint32_t>(x + 9),
       static_cast<std::uint32_t>(y));
   hooks.draw_text_40faa0(
       text, text_format(kActionFormat),
-      hooks.record_byte_2c_4065d0(action, nullptr));
-  hooks.move_text_40ebd7(
+      hooks.record_byte_2c(action, nullptr));
+  hooks.move_text(
       text, nullptr, static_cast<std::uint32_t>(x + 0x0E),
       static_cast<std::uint32_t>(y));
   const auto class_index = hooks.action_class_41df70(unit, nullptr);
   hooks.draw_text_40faa0(
       text, text_format(kClassFormat),
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
-          hooks.class_text_48bea8(class_index))));
+          hooks.class_text(class_index))));
 
   const auto icon = [&](std::uint32_t offset, std::int32_t offset_y) {
     const auto bitmap = hooks.lookup_47fa40(
         reinterpret_cast<void*>(kBitmapContainer), nullptr, offset, 0U, 4U);
-    hooks.draw_map_bitmap_451913(
+    hooks.draw_map_bitmap(
         x * 8 + 8, y + offset_y, 0x18U, 0x18,
         reinterpret_cast<const std::uint8_t*>(
             static_cast<std::uintptr_t>(bitmap)), 4U);
@@ -416,7 +416,7 @@ void __cdecl draw_action_value_record(
   if (first_present) {
     const auto bitmap = hooks.lookup_47fa40(
         reinterpret_cast<void*>(kBitmapContainer), nullptr, 0x1A9C0U, 0U, 4U);
-    hooks.draw_map_bitmap_451913(
+    hooks.draw_map_bitmap(
         x * 8 + 0x10, y + 0x70, 0x10U, 0x10,
         reinterpret_cast<const std::uint8_t*>(
             static_cast<std::uintptr_t>(bitmap)), 4U);
@@ -424,7 +424,7 @@ void __cdecl draw_action_value_record(
   if (second_present) {
     const auto bitmap = hooks.lookup_47fa40(
         reinterpret_cast<void*>(kBitmapContainer), nullptr, 0x1AAC0U, 0U, 4U);
-    hooks.draw_map_bitmap_451913(
+    hooks.draw_map_bitmap(
         x * 8 + 0x68, y + 0x70, 0x10U, 0x10,
         reinterpret_cast<const std::uint8_t*>(
             static_cast<std::uintptr_t>(bitmap)), 4U);
@@ -432,24 +432,24 @@ void __cdecl draw_action_value_record(
 
   const auto base_bitmap = hooks.lookup_47fa40(
       reinterpret_cast<void*>(kImageContainer), nullptr, 0x6900U, 0U, 4U);
-  hooks.capture_bitmap_47e251(
+  hooks.capture_bitmap(
       x * 8 + 0x28, y + 0x20, 0x98U, 0x68,
       reinterpret_cast<std::uint8_t*>(
           static_cast<std::uintptr_t>(base_bitmap)));
   hooks.render_gauge(
       0U, x * 8 + 0x28, y + 0x20, action,
-      hooks.attack_value_472c90(unit, nullptr));
+      hooks.attack_value(unit, nullptr));
   hooks.render_gauge(
       1U, x * 8 + 0x28, y + 0x38, action,
-      hooks.movement_value_472840(unit, nullptr));
+      hooks.movement_value(unit, nullptr));
   hooks.render_gauge(
       2U, x * 8 + 0x28, y + 0x50, action,
-      hooks.record_byte_2d_406650(action, nullptr));
+      hooks.record_byte_2d(action, nullptr));
 
-  hooks.set_shadow_enabled_40ed0a(text, nullptr, 0U);
-  hooks.set_shadow_index_40ecf4(text, nullptr, 0x1FU);
+  hooks.set_shadow_enabled(text, nullptr, 0U);
+  hooks.set_shadow_index(text, nullptr, 0x1FU);
   if (first_present) {
-    hooks.move_text_40ebd7(
+    hooks.move_text(
         text, nullptr, static_cast<std::uint32_t>(x + 5),
         static_cast<std::uint32_t>(y + 0x70));
     if (first_clear) {
@@ -461,7 +461,7 @@ void __cdecl draw_action_value_record(
     }
   }
   if (second_present) {
-    hooks.move_text_40ebd7(
+    hooks.move_text(
         text, nullptr, static_cast<std::uint32_t>(x + 0x10),
         static_cast<std::uint32_t>(y + 0x70));
     if (second_clear) {
@@ -472,17 +472,17 @@ void __cdecl draw_action_value_record(
           hooks.value_409680(action, nullptr, 1U) & 0xFFU);
     }
   }
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 
   const auto attack_quarter = signed_quarter(attack_delta);
   const auto movement_quarter = signed_quarter(movement_delta);
   const auto secondary_quarter = secondary_delta >> 2U;
   if (attack_delta != 0 || movement_delta != 0 || secondary_delta != 0U) {
     for (std::int32_t frame = 4; frame >= 0; --frame) {
-      hooks.set_deadline_403340(
+      hooks.set_deadline(
           reinterpret_cast<void*>(kTimingState), nullptr, 1U);
       hooks.wait_42c4e0();
-      hooks.retain_frame_41e5db();
+      hooks.retain_frame();
       const auto bitmap = hooks.lookup_47fa40(
           reinterpret_cast<void*>(kImageContainer), nullptr, 0x6900U, 0U, 4U);
       hooks.draw_bitmap_47e09b(
@@ -490,39 +490,39 @@ void __cdecl draw_action_value_record(
           reinterpret_cast<const std::uint8_t*>(
               static_cast<std::uintptr_t>(bitmap)));
       const auto tick = static_cast<std::uint32_t>(frame);
-      const auto attack_base = hooks.attack_value_472c90(unit, nullptr);
+      const auto attack_base = hooks.attack_value(unit, nullptr);
       hooks.render_gauge(
           0U, x * 8 + 0x28, y + 0x20, action,
           attack_base - static_cast<std::uint32_t>(attack_delta) +
               attack_quarter * tick);
-      const auto movement_base = hooks.movement_value_472840(unit, nullptr);
+      const auto movement_base = hooks.movement_value(unit, nullptr);
       hooks.render_gauge(
           1U, x * 8 + 0x28, y + 0x38, action,
           movement_base - static_cast<std::uint32_t>(movement_delta) +
               movement_quarter * tick);
       const auto secondary_base =
-          hooks.record_byte_2d_406650(action, nullptr);
+          hooks.record_byte_2d(action, nullptr);
       hooks.render_gauge(
           2U, x * 8 + 0x28, y + 0x50, action,
           static_cast<std::uint32_t>(secondary_base) + secondary_delta -
               secondary_quarter * tick);
-      hooks.release_frame_41e5f6();
+      hooks.release_frame();
     }
-    hooks.set_deadline_403340(
+    hooks.set_deadline(
         reinterpret_cast<void*>(kTimingState), nullptr, 4U);
     hooks.wait_42c4e0();
   }
 
-  hooks.set_shadow_enabled_40ed0a(text, nullptr, 0U);
-  hooks.set_shadow_index_40ecf4(text, nullptr, 0x1FU);
+  hooks.set_shadow_enabled(text, nullptr, 0U);
+  hooks.set_shadow_index(text, nullptr, 0x1FU);
   const auto first_extra_step = first_extra / 3U;
   const auto second_extra_step = second_extra / 3U;
   if (first_extra != 0U || second_extra != 0U) {
     for (std::int32_t frame = 3; frame >= 0; --frame) {
-      hooks.set_deadline_403340(
+      hooks.set_deadline(
           reinterpret_cast<void*>(kTimingState), nullptr, 1U);
       hooks.wait_42c4e0();
-      hooks.retain_frame_41e5db();
+      hooks.retain_frame();
       const auto bitmap = hooks.lookup_47fa40(
           reinterpret_cast<void*>(kImageContainer), nullptr, 0x6900U, 0U, 4U);
       hooks.draw_bitmap_47e09b(
@@ -531,7 +531,7 @@ void __cdecl draw_action_value_record(
               static_cast<std::uintptr_t>(bitmap) + 0x2AC0U));
       const auto tick = static_cast<std::uint32_t>(frame);
       if (first_present) {
-        hooks.move_text_40ebd7(
+        hooks.move_text(
             text, nullptr, static_cast<std::uint32_t>(x + 5),
             static_cast<std::uint32_t>(y + 0x70));
         if (first_clear) {
@@ -546,7 +546,7 @@ void __cdecl draw_action_value_record(
         }
       }
       if (second_present) {
-        hooks.move_text_40ebd7(
+        hooks.move_text(
             text, nullptr, static_cast<std::uint32_t>(x + 0x10),
             static_cast<std::uint32_t>(y + 0x70));
         if (second_clear) {
@@ -560,16 +560,16 @@ void __cdecl draw_action_value_record(
                   second_extra - second_extra_step * tick);
         }
       }
-      hooks.release_frame_41e5f6();
+      hooks.release_frame();
     }
   }
 
-  hooks.set_shadow_enabled_40ed0a(text, nullptr, 0U);
-  hooks.set_deadline_403340(
+  hooks.set_shadow_enabled(text, nullptr, 0U);
+  hooks.set_deadline(
       reinterpret_cast<void*>(kTimingState), nullptr,
       delayed == 0 ? 4U : 8U);
   hooks.wait_42c4e0();
-  hooks.prepare_map_45461c(map, nullptr);
+  hooks.prepare_map(map, nullptr);
   hooks.refresh_map_453e32(map, nullptr);
 }
 

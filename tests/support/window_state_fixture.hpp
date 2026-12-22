@@ -175,7 +175,7 @@ inline std::string run(const Vector& vector) {
   set_game_window_handle(vector.game_4b6a68);
   set_child_window_handle(vector.auxiliary_4b5fdc);
   if (vector.function == 0x47c0e9U) {
-    hide_auxiliary_windows_47c0e9();
+    hide_auxiliary_windows();
   } else if (vector.function == 0x47257eU) {
     repaint_window_47257e(reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(vector.target)));
@@ -189,11 +189,11 @@ inline std::string run(const Vector& vector) {
   std::ostringstream output;
   output << "name=" << vector.name << " function=" << hex8(vector.function)
          << " target=" << hex8(vector.target) << " aux1="
-         << hex8(static_cast<std::uint32_t>(state.auxiliary_window_4b5fdc))
+         << hex8(static_cast<std::uint32_t>(state.auxiliary_window))
          << " popup="
          << hex8(static_cast<std::uint32_t>(state.popup_window_4b5fd8))
          << " secondary="
-         << hex8(static_cast<std::uint32_t>(state.secondary_window_4b7508))
+         << hex8(static_cast<std::uint32_t>(state.secondary_window))
          << " repaint1=" << hex8(static_cast<std::uint32_t>(
                 repaint_window_handle_4b6014()))
          << " repaint2=" << hex8(static_cast<std::uint32_t>(

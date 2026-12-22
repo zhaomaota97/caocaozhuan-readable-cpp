@@ -23,18 +23,18 @@ using StartupTransitionBitmapEntry = void(__cdecl*)(
 struct StartupTransitionDependencies {
   StartupTransitionByteEntry read_second_byte;
   StartupTransitionByteEntry read_first_byte;
-  StartupTransitionValueEntry initialize_menu_42b81b;
-  StartupTransitionHolderEntry query_holder_47fa40;
+  StartupTransitionValueEntry initialize_menu;
+  StartupTransitionHolderEntry query_holder;
   StartupTransitionBindEntry decode_resource_40bc1a;
-  StartupTransitionValueEntry select_surface_47cae3;
+  StartupTransitionValueEntry select_surface;
   StartupTransitionNoArgEntry reset_window_layout;
-  StartupTransitionNoArgEntry retain_frame_41e5db;
+  StartupTransitionNoArgEntry retain_frame;
   StartupTransitionNoArgEntry refresh_surface_41e68f;
-  StartupTransitionTwoValueEntry load_palette_41e050;
-  StartupTransitionValueEntry set_surface_mode_47d1ca;
-  StartupTransitionNoArgEntry wait_tick_41e5f6;
+  StartupTransitionTwoValueEntry load_palette;
+  StartupTransitionValueEntry set_surface_mode;
+  StartupTransitionNoArgEntry wait_tick;
   StartupTransitionBitmapEntry draw_bitmap_47e09b;
-  StartupTransitionNoArgEntry wait_transition_40bba8;
+  StartupTransitionNoArgEntry wait_transition;
 };
 
 StartupTransitionDependencies& startup_transition_dependencies() noexcept;
@@ -43,7 +43,7 @@ void reset_startup_transition_dependencies() noexcept;
 // Native function 0x0040BBD0. Store the low byte of the first argument in the
 // fixed 0x004AC63C object, force the second byte to 0xFF in editor mode, and
 // signal transition bit two.
-void __cdecl set_startup_mode_40bbd0(
+void __cdecl set_startup_mode(
     std::uint32_t first, std::uint32_t second) noexcept;
 
 // Native function 0x0040BC37. Query and refresh the startup display resource,

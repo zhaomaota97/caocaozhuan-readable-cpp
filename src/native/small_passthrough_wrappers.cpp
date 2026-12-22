@@ -36,7 +36,7 @@ std::uint32_t __fastcall destroy_windows_object_adapter(
 
 std::uint32_t __fastcall terminate_cd_audio_adapter(
     void* receiver, void*) noexcept {
-  return terminate_cd_audio_47443f(receiver, nullptr);
+  return terminate_cd_audio(receiver, nullptr);
 }
 
 std::uint32_t __fastcall stop_cd_audio_adapter(

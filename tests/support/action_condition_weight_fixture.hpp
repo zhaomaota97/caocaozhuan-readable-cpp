@@ -160,7 +160,7 @@ inline std::string run(const Vector& vector) {
   store_u32(object.data() + 0x4A8U, vector.gate);
   current_object = object.data();
   install_dependencies();
-  const auto result = caocao::native::action_condition_weight_42128b(
+  const auto result = caocao::native::action_condition_weight(
       object.data(), nullptr);
   caocao::native::reset_action_condition_weight_dependencies();
   return "name=" + vector.name + " result=" + hex32(result) + " events=" +

@@ -25,12 +25,12 @@ struct ActionDialogActionCommitDependencies {
   ActionDialogCommitLookupEntry lookup_4065f0;
   ActionDialogCommitCountEntry count_40d6e0;
   ActionDialogCommitSoundEntry sound_4746ad;
-  ActionDialogCommitRemoveEntry remove_468cdc;
+  ActionDialogCommitRemoveEntry remove;
   ActionDialogCommitNotifyEntry notify_46942a;
-  ActionDialogCommitOverviewEntry overview_4698af;
-  ActionDialogCommitWordEntry word_409500;
+  ActionDialogCommitOverviewEntry overview;
+  ActionDialogCommitWordEntry word;
   ActionDialogCommitToggleEntry toggle_479a01;
-  ActionDialogCommitLayoutEntry layout_4640cd;
+  ActionDialogCommitLayoutEntry layout;
 };
 
 ActionDialogActionCommitDependencies&

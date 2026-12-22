@@ -66,7 +66,7 @@ std::uint32_t __fastcall default_decode(
 
 void __cdecl default_copy(
     void* destination, const void* source, std::uint32_t size) noexcept {
-  copy_bytes_47fcfd(source, destination, size);
+  copy_bytes(source, destination, size);
 }
 
 std::uint32_t __fastcall default_close(
@@ -128,13 +128,13 @@ void __fastcall preview_action_attack_image(
   const auto source = lookup(hooks, 0U);
 
   std::array<std::uint32_t, 65> resource{};
-  (void)hooks.construct_resource_4032b0(resource.data(), nullptr);
-  (void)hooks.open_resource_41fb35(
+  (void)hooks.construct_resource(resource.data(), nullptr);
+  (void)hooks.open_resource(
       resource.data(), nullptr, hooks.unit_attack_path);
   const auto decoded = lookup(hooks, 0x6900U);
   (void)hooks.decode_resource_41fc89(
       resource.data(), nullptr, icon, reinterpret_cast<void*>(decoded));
-  (void)hooks.close_resource_4192c5(resource.data(), nullptr);
+  (void)hooks.close_resource(resource.data(), nullptr);
 
   switch (mode) {
     case 0:
@@ -160,7 +160,7 @@ void __fastcall preview_action_attack_image(
       break;
   }
 
-  (void)hooks.destroy_resource_4032d0(resource.data(), nullptr);
+  (void)hooks.destroy_resource(resource.data(), nullptr);
 }
 
 }  // namespace caocao::native

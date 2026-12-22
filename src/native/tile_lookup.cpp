@@ -49,7 +49,7 @@ void reset_tile_lookup_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __cdecl action_code_at_tile_435991(
+std::uint8_t __cdecl action_code_at_tile(
     const std::uint8_t* coordinates) noexcept {
   auto& hooks = tile_lookup_dependencies();
   const auto width = hooks.width();

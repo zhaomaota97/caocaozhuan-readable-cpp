@@ -21,7 +21,7 @@ constexpr std::uint32_t kReadWriteAccess = 0xC0000000U;
 constexpr std::uint32_t kFlagsAndAttributes = 0x80U;
 constexpr std::uint32_t kLastRetryIndex = 5U;
 
-std::array<char, 0x1000> game_path_buffer{};
+std::array<char, 0x1000> game_path_storage{};
 constexpr char kPathSeparator[] = {static_cast<char>(0x5C), 0};
 
 char* system_join_path(const char* prefix, const char* filename) noexcept {
@@ -118,13 +118,13 @@ char* __cdecl append_zero_string_4811a0(
   return result;
 }
 
-char* game_path_buffer_496e28() noexcept {
-  return game_path_buffer.data();
+char* game_path_buffer() noexcept {
+  return game_path_storage.data();
 }
 
 char* __cdecl build_game_path(
     const char* prefix, const char* filename) noexcept {
-  char* const path = game_path_buffer_496e28();
+  char* const path = game_path_buffer();
   if (prefix != nullptr) {
     (void)copy_c_string(
         reinterpret_cast<std::uint8_t*>(path),
@@ -184,7 +184,7 @@ void reset_file_find_dependencies() noexcept {
 }
 
 void reset_file_path_state() noexcept {
-  game_path_buffer.fill('\0');
+  game_path_storage.fill('\0');
   reset_file_open_dependencies();
   reset_file_find_dependencies();
 }

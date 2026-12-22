@@ -132,7 +132,7 @@ void __cdecl default_release_frame() noexcept {
 }
 
 void __cdecl default_set_text_state(std::uint32_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
@@ -199,7 +199,7 @@ const std::uint8_t* __fastcall default_lookup_container(
 void __cdecl default_copy_bytes(
     const void* source, void* destination,
     std::uint32_t count) noexcept {
-  copy_bytes_47fcfd(source, destination, count);
+  copy_bytes(source, destination, count);
 }
 
 void __cdecl default_reverse_vertical(
@@ -238,13 +238,13 @@ void __cdecl default_cached_name(
 
 std::uint8_t* __fastcall default_nondigit_name(
     void* record, void*) noexcept {
-  return copy_nondigits_407757(record);
+  return copy_nondigits(record);
 }
 
 void __cdecl default_draw_formatted(
     const void* ignored, const void* format,
     const std::uint8_t* value) noexcept {
-  draw_formatted_text_40faa0(
+  draw_formatted_text(
       ignored, reinterpret_cast<const std::uint8_t*>(format), value);
 }
 
@@ -319,7 +319,7 @@ constexpr DialogDisplayDependencies kDefaultDependencies = {
 };
 
 DialogDisplayDependencies dependencies = kDefaultDependencies;
-DialogDisplayGlobalState global_state{};
+DialogDisplayGlobalState global_state_storage{};
 
 std::int32_t signed_value(std::uint32_t value) noexcept {
   return std::bit_cast<std::int32_t>(value);
@@ -337,9 +337,9 @@ std::int32_t floor_divide_by_eight(std::int32_t value) noexcept {
 
 void run_text_mode(std::uint8_t mode) noexcept {
   auto& hooks = dependencies;
-  if (mode == 0U) hooks.delay_42c646(15);
-  else if (mode == 1U) hooks.delay_42c646(10);
-  else if (mode == 2U) hooks.delay_42c646(20);
+  if (mode == 0U) hooks.delay(15);
+  else if (mode == 1U) hooks.delay(10);
+  else if (mode == 2U) hooks.delay(20);
   else hooks.hover_wait();
 }
 
@@ -356,7 +356,7 @@ void copy_or_transform_dialog_icon(
   if (orientation == 0U) {
     const auto* source = hooks.lookup_container_47fa40(
         container, nullptr, 0x197C0U, 0U, 4U);
-    hooks.copy_bytes_47fcfd(source, buffer, 0x100U);
+    hooks.copy_bytes(source, buffer, 0x100U);
     hooks.reverse_vertical(buffer, 0x10U, 0x10U);
   } else if (orientation == 1U) {
     const auto* source = hooks.lookup_container_47fa40(
@@ -368,7 +368,7 @@ void copy_or_transform_dialog_icon(
     const auto offset = orientation == 2U ? 0x197C0U : 0x196C0U;
     const auto* source = hooks.lookup_container_47fa40(
         container, nullptr, offset, 0U, 4U);
-    hooks.copy_bytes_47fcfd(source, buffer, 0x100U);
+    hooks.copy_bytes(source, buffer, 0x100U);
   }
 }
 
@@ -376,22 +376,22 @@ std::uint32_t display_dialog_text_42d5f1_normal(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t flags) noexcept {
   auto& hooks = dependencies;
-  auto& state = global_state;
+  auto& state = global_state_storage;
   const bool action_dialog = action_index < 0x200U;
-  const auto height = hooks.camera_height_455e6b(
+  const auto height = hooks.camera_height(
       reinterpret_cast<void*>(kCamera), nullptr);
-  const auto width = hooks.camera_width_455e44(
+  const auto width = hooks.camera_width(
       reinterpret_cast<void*>(kCamera), nullptr);
   const auto* const action_record = action_dialog
-      ? hooks.lookup_record_40be60(action_index) : nullptr;
+      ? hooks.lookup_record(action_index) : nullptr;
 
   if (state.previous_record !=
       reinterpret_cast<std::uintptr_t>(action_record)) {
-    state.record_flip_48c81c = toggle_value(state.record_flip_48c81c);
+    state.record_flip = toggle_value(state.record_flip);
     state.previous_record =
         reinterpret_cast<std::uintptr_t>(action_record);
   }
-  if (action_index == 0U) state.record_flip_48c81c = 1U;
+  if (action_index == 0U) state.record_flip = 1U;
 
   std::int32_t window_x = 0;
   std::int32_t window_y = 0;
@@ -405,7 +405,7 @@ std::uint32_t display_dialog_text_42d5f1_normal(
     window_y = static_cast<std::int32_t>(
         ((height - 0x5AU) >> 1U) - 0x10U);
   } else {
-    window_x = state.record_flip_48c81c != 0U
+    window_x = state.record_flip != 0U
         ? 0x10 : static_cast<std::int32_t>(width - 0x1C0U);
     const auto* const metadata = hooks.status_coordinates(action_record);
     if (metadata != nullptr) {
@@ -418,7 +418,7 @@ std::uint32_t display_dialog_text_42d5f1_normal(
     }
     if (signed_value((width - 0x28U) >> 1U) < portrait_height) {
       window_y = 0x38;
-    } else if (!hooks.fixed_state_is_zero_41a0a4(
+    } else if (!hooks.fixed_state_is_zero(
                    reinterpret_cast<const void *>(kFixedState), nullptr)) {
       window_y = static_cast<std::int32_t>(height - 0xA2U);
     } else {
@@ -428,17 +428,17 @@ std::uint32_t display_dialog_text_42d5f1_normal(
 
   (void)((flags & 0xC0U) >> 6U);
   hooks.drain_messages();
-  hooks.retain_frame_41e5db();
-  hooks.set_text_state_40ed36(4U);
+  hooks.retain_frame();
+  hooks.set_text_state(4U);
   hooks.set_text_tail(0U);
 
   if (!action_dialog) {
-    hooks.draw_dialog_4735bb(
+    hooks.draw_dialog(
         reinterpret_cast<void*>(kDialogWindow), nullptr,
         static_cast<std::uint32_t>(window_x),
         static_cast<std::uint32_t>(window_y), 0x150U, 0x90U, 0U);
   } else {
-    const auto portrait_index = hooks.status_class_428a69(action_record);
+    const auto portrait_index = hooks.status_class(action_record);
     if (portrait_index != 0xFFU) {
       hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
       const auto draw_x = portrait_x +
@@ -451,110 +451,110 @@ std::uint32_t display_dialog_text_42d5f1_normal(
       const auto* const sheet = hooks.lookup_container_47fa40(
           reinterpret_cast<void*>(kResourceContainer), nullptr,
           0x840U, 0U, 4U);
-      hooks.blit_47e09b(
+      hooks.blit(
           draw_x, draw_y, 0x18U, 0x18,
           sheet + (portrait_index != 1U ? 0x240U : 0U));
       restore_portrait = true;
     }
-    hooks.draw_dialog_4735bb(
+    hooks.draw_dialog(
         reinterpret_cast<void*>(kDialogWindow), nullptr,
         static_cast<std::uint32_t>(window_x),
         static_cast<std::uint32_t>(window_y), 0x1B0U, 0x60U, 0U);
     hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
     hooks.cached_name(
         window_x + static_cast<std::int32_t>(
-            (0U - state.record_flip_48c81c) & 0xFFFFFEA0U) +
+            (0U - state.record_flip) & 0xFFFFFEA0U) +
             0x168,
         window_y + 8,
-        static_cast<std::uint32_t>(hooks.record_width_4075a7(
+        static_cast<std::uint32_t>(hooks.record_width(
             action_record, nullptr)));
-    hooks.set_text_color_40ec84(0x3AU);
+    hooks.set_text_color(0x3AU);
     const auto text_x = window_x +
         static_cast<std::int32_t>(
-            (-static_cast<std::int32_t>(state.record_flip_48c81c)) & 0x50) +
+            (-static_cast<std::int32_t>(state.record_flip)) & 0x50) +
         0x10;
-    hooks.move_text_40ebd7(
+    hooks.move_text(
         static_cast<std::uint32_t>(floor_divide_by_eight(text_x)),
         window_y + 6);
-    hooks.draw_formatted_text_40faa0(
+    hooks.draw_formatted_text(
         reinterpret_cast<const void *>(kTextCursor),
         reinterpret_cast<const void *>(kDialogFormatNormal),
         hooks.nondigit_name(
             const_cast<std::uint8_t *>(action_record), nullptr));
-    hooks.fill_rectangle_41e6a3(
+    hooks.fill_rectangle(
         window_x + static_cast<std::int32_t>(
-            (-static_cast<std::int32_t>(state.record_flip_48c81c)) & 0x50) +
+            (-static_cast<std::int32_t>(state.record_flip)) & 0x50) +
             0x20,
         window_y + 0x1A, 0x120, 0x40, 0, 0x12U);
     hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
     const auto* const corner = hooks.lookup_container_47fa40(
         reinterpret_cast<void*>(kResourceContainer), nullptr,
-        ((0U - static_cast<std::uint32_t>(state.record_flip_48c81c)) &
+        ((0U - static_cast<std::uint32_t>(state.record_flip)) &
          0xFFFFFF00U) +
             0x199C0U,
         0U, 4U);
-    hooks.blit_47e09b(
+    hooks.blit(
         window_x + static_cast<std::int32_t>(
-            (-static_cast<std::int32_t>(state.record_flip_48c81c)) &
+            (-static_cast<std::int32_t>(state.record_flip)) &
             0xFFFFFF00) + 0x150,
         window_y + 0x3C, 0x10U, 0x10, corner);
     const auto* const left = hooks.lookup_container_47fa40(
         reinterpret_cast<void*>(kResourceContainer), nullptr,
         0x19AC0U, 0U, 4U);
-    hooks.blit_47e09b(
+    hooks.blit(
         window_x + static_cast<std::int32_t>(
-            (-static_cast<std::int32_t>(state.record_flip_48c81c)) & 0x50) +
+            (-static_cast<std::int32_t>(state.record_flip)) & 0x50) +
             0x10,
         window_y + 0x1A, 0x10U, 0x40, left);
     const auto* const right = hooks.lookup_container_47fa40(
         reinterpret_cast<void*>(kResourceContainer), nullptr,
         0x19EC0U, 0U, 4U);
-    hooks.blit_47e09b(
+    hooks.blit(
         window_x + static_cast<std::int32_t>(
-            (-static_cast<std::int32_t>(state.record_flip_48c81c)) & 0x50) +
+            (-static_cast<std::int32_t>(state.record_flip)) & 0x50) +
             0x140,
         window_y + 0x1A, 0x10U, 0x40, right);
   }
 
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 
   const auto* cursor = text;
   bool first_group = true;
-  auto mode = hooks.action_mode_41c330(
+  auto mode = hooks.action_mode(
       reinterpret_cast<void*>(kActionRecord), nullptr);
   const auto interactive = mode != 0U;
-  if ((hooks.action_flags_42a910(global_state_4b0770()) & 0x800U) != 0U) {
+  if ((hooks.action_flags(global_state()) & 0x800U) != 0U) {
     mode = 3U;
   }
 
   while (*cursor != 0U) {
     auto line_y = action_dialog ? 0x1E : 0x14;
     if (!first_group) {
-      hooks.retain_frame_41e5db();
+      hooks.retain_frame();
       if (!action_dialog) {
-        hooks.draw_background_473202(
+        hooks.draw_background(
             reinterpret_cast<void*>(kDialogWindow), nullptr,
             static_cast<std::uint32_t>(window_x),
             static_cast<std::uint32_t>(window_y),
             0x150U, 0x90U, 0U, 0U);
       } else {
-        hooks.fill_rectangle_41e6a3(
+        hooks.fill_rectangle(
             window_x + static_cast<std::int32_t>(
-                (-static_cast<std::int32_t>(state.record_flip_48c81c)) & 0x50) +
+                (-static_cast<std::int32_t>(state.record_flip)) & 0x50) +
                 0x20,
             window_y + 0x1A, 0x120, 0x40, 0, 0x12U);
       }
-      hooks.release_frame_41e5f6();
+      hooks.release_frame();
     }
     send_dialog_paint_message();
-    hooks.set_text_color_40ec84(action_dialog ? 0x1FU : 0xACU);
+    hooks.set_text_color(action_dialog ? 0x1FU : 0xACU);
     std::uint8_t line = 0U;
     const auto line_limit = static_cast<std::uint8_t>(
         4U - static_cast<std::uint32_t>(action_dialog));
     while (*cursor != 0U && line < line_limit) {
       const auto text_x = action_dialog
           ? window_x + static_cast<std::int32_t>(
-                (-static_cast<std::int32_t>(state.record_flip_48c81c)) &
+                (-static_cast<std::int32_t>(state.record_flip)) &
                 0x50) + 0x20
           : window_x + 0x18;
       const auto consumed = hooks.render_text_42c8b0(
@@ -576,7 +576,7 @@ std::uint32_t display_dialog_text_42d5f1_normal(
   hooks.draw_top_layer(
       reinterpret_cast<void*>(kDialogWindow), nullptr);
   if (restore_portrait) {
-    hooks.blit_47e09b(
+    hooks.blit(
         restore_portrait_x,
         portrait_height - 0x10, 0x18U, 0x18,
         reinterpret_cast<const std::uint8_t *>(kTextCursor));
@@ -588,12 +588,12 @@ std::uint32_t display_map_dialog_42cb6d_impl(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t flags) noexcept {
   auto& hooks = dependencies;
-  auto& state = global_state;
+  auto& state = global_state_storage;
   const auto* const action_record = action_index < 0x200U
-      ? hooks.lookup_record_40be60(action_index) : nullptr;
-  const auto width = hooks.camera_width_455e44(
+      ? hooks.lookup_record(action_index) : nullptr;
+  const auto width = hooks.camera_width(
       reinterpret_cast<void*>(kCamera), nullptr);
-  const auto height = hooks.camera_height_455e6b(
+  const auto height = hooks.camera_height(
       reinterpret_cast<void*>(kCamera), nullptr);
   const auto width_cells = static_cast<std::uint8_t>(
       signed_value(width) / 0x30);
@@ -613,7 +613,7 @@ std::uint32_t display_map_dialog_42cb6d_impl(
 
   const auto* const identity = reinterpret_cast<const std::uint16_t *>(
       kActionIdentityTable + static_cast<std::uintptr_t>(action_index) * 0x48U);
-  const auto unit_index = hooks.unit_index_477adc(identity, nullptr);
+  const auto unit_index = hooks.unit_index(identity, nullptr);
   const auto* const unit_record = unit_index == 0xFFU ? nullptr
       : reinterpret_cast<const std::uint8_t *>(
           kUnitRecordTable + static_cast<std::uintptr_t>(unit_index) *
@@ -622,15 +622,15 @@ std::uint32_t display_map_dialog_42cb6d_impl(
       hooks.record_state_418c90(unit_record, nullptr) == 2U) {
     positioned = true;
     std::uint16_t packed = 0U;
-    std::memcpy(&packed, hooks.record_coordinates_403360(
+    std::memcpy(&packed, hooks.record_coordinates(
         unit_record, nullptr), sizeof(packed));
     const auto coordinate_x = static_cast<std::uint8_t>(packed);
     const auto coordinate_y = static_cast<std::uint8_t>(packed >> 8U);
     const auto camera_x = static_cast<std::uint8_t>(signed_value(
-        hooks.camera_origin_x_451a93(
+        hooks.camera_origin_x(
             reinterpret_cast<void*>(kCamera), nullptr)) / 0x30);
     const auto camera_y = static_cast<std::uint8_t>(signed_value(
-        hooks.camera_origin_y_451aa4(
+        hooks.camera_origin_y(
             reinterpret_cast<void*>(kCamera), nullptr)) / 0x30);
     const auto relative_x = static_cast<std::uint8_t>(
         coordinate_x - camera_x);
@@ -659,7 +659,7 @@ std::uint32_t display_map_dialog_42cb6d_impl(
       if (static_cast<std::int32_t>(relative_x) * 0x30 < 200) {
         window_x = static_cast<std::int32_t>(relative_x - 1U) * 0x30 + 8;
       } else {
-        const auto current_width = hooks.camera_width_455e44(
+        const auto current_width = hooks.camera_width(
             reinterpret_cast<void*>(kCamera), nullptr);
         if (static_cast<std::int32_t>(relative_x + 1U) * 0x30 + 200 <
             signed_value(current_width)) {
@@ -682,13 +682,13 @@ std::uint32_t display_map_dialog_42cb6d_impl(
     }
   }
 
-  const auto window_viewport_x = signed_value(hooks.viewport_x_451a4f(
+  const auto window_viewport_x = signed_value(hooks.viewport_x(
       reinterpret_cast<void*>(kCamera), nullptr));
-  const auto window_viewport_y = signed_value(hooks.viewport_y_451a60(
+  const auto window_viewport_y = signed_value(hooks.viewport_y(
       reinterpret_cast<void*>(kCamera), nullptr));
-  const auto image_viewport_x = signed_value(hooks.viewport_x_451a4f(
+  const auto image_viewport_x = signed_value(hooks.viewport_x(
       reinterpret_cast<void*>(kCamera), nullptr));
-  const auto image_viewport_y = signed_value(hooks.viewport_y_451a60(
+  const auto image_viewport_y = signed_value(hooks.viewport_y(
       reinterpret_cast<void*>(kCamera), nullptr));
   window_x += window_viewport_x;
   window_y += window_viewport_y;
@@ -697,21 +697,21 @@ std::uint32_t display_map_dialog_42cb6d_impl(
 
   (void)((flags & 0x10U) != 0U);
   hooks.drain_messages();
-  hooks.retain_frame_41e5db();
-  hooks.set_text_state_40ed36(4U);
+  hooks.retain_frame();
+  hooks.set_text_state(4U);
   hooks.set_text_tail(0U);
   if (state.previous_special_record !=
       reinterpret_cast<std::uintptr_t>(action_record)) {
-    state.special_flip_48c818 = toggle_value(state.special_flip_48c818);
+    state.special_flip = toggle_value(state.special_flip);
     state.previous_special_record =
         reinterpret_cast<std::uintptr_t>(action_record);
   }
-  if (action_index == 0U) state.special_flip_48c818 = 1U;
+  if (action_index == 0U) state.special_flip = 1U;
 
   std::array<std::uint8_t, 0x100> saved_corner{};
   hooks.capture_47e251(
       image_x, image_y, 0x10U, 0x10, saved_corner.data());
-  hooks.draw_dialog_4735bb(
+  hooks.draw_dialog(
       reinterpret_cast<void*>(kDialogWindow), nullptr,
       static_cast<std::uint32_t>(window_x),
       static_cast<std::uint32_t>(window_y), 0x1B0U, 0x60U, 0U);
@@ -719,87 +719,87 @@ std::uint32_t display_map_dialog_42cb6d_impl(
   if (positioned) {
     std::array<std::uint8_t, 0x100> arrow{};
     copy_or_transform_dialog_icon(orientation, arrow.data());
-    hooks.blit_47e09b(
+    hooks.blit(
         image_x, image_y, 0x10U, 0x10, arrow.data());
   }
   hooks.cached_name(
       window_x + static_cast<std::int32_t>(
-          (-static_cast<std::int32_t>(state.special_flip_48c818)) &
+          (-static_cast<std::int32_t>(state.special_flip)) &
           0xFFFFFEA0) + 0x168,
       window_y + 8,
-      static_cast<std::uint32_t>(hooks.record_width_4075a7(
+      static_cast<std::uint32_t>(hooks.record_width(
           action_record, nullptr)));
-  hooks.set_text_color_40ec84(0x3AU);
+  hooks.set_text_color(0x3AU);
   const auto text_x = window_x + static_cast<std::int32_t>(
-      (-static_cast<std::int32_t>(state.special_flip_48c818)) & 0x50) + 0x10;
-  hooks.move_text_40ebd7(
+      (-static_cast<std::int32_t>(state.special_flip)) & 0x50) + 0x10;
+  hooks.move_text(
       static_cast<std::uint32_t>(floor_divide_by_eight(text_x)),
       window_y + 6);
-  hooks.draw_formatted_text_40faa0(
+  hooks.draw_formatted_text(
       reinterpret_cast<const void *>(kTextCursor),
       reinterpret_cast<const void *>(kDialogFormatMap),
       hooks.nondigit_name(
           const_cast<std::uint8_t *>(action_record), nullptr));
-  hooks.fill_rectangle_41e6a3(
+  hooks.fill_rectangle(
       window_x + static_cast<std::int32_t>(
-          (-static_cast<std::int32_t>(state.special_flip_48c818)) & 0x50) +
+          (-static_cast<std::int32_t>(state.special_flip)) & 0x50) +
           0x20,
       window_y + 0x1A, 0x120, 0x40, 0, 0x12U);
   hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
   const auto* const corner = hooks.lookup_container_47fa40(
       reinterpret_cast<void*>(kResourceContainer), nullptr,
-      ((0U - static_cast<std::uint32_t>(state.special_flip_48c818)) &
+      ((0U - static_cast<std::uint32_t>(state.special_flip)) &
        0xFFFFFF00U) +
           0x199C0U,
       0U, 4U);
-  hooks.blit_47e09b(
+  hooks.blit(
       window_x + static_cast<std::int32_t>(
-          (-static_cast<std::int32_t>(state.special_flip_48c818)) &
+          (-static_cast<std::int32_t>(state.special_flip)) &
           0xFFFFFF00) + 0x150,
       window_y + 0x3C, 0x10U, 0x10, corner);
   const auto* const left = hooks.lookup_container_47fa40(
       reinterpret_cast<void*>(kResourceContainer), nullptr,
       0x19AC0U, 0U, 4U);
-  hooks.blit_47e09b(
+  hooks.blit(
       window_x + static_cast<std::int32_t>(
-          (-static_cast<std::int32_t>(state.special_flip_48c818)) & 0x50) +
+          (-static_cast<std::int32_t>(state.special_flip)) & 0x50) +
           0x10,
       window_y + 0x1A, 0x10U, 0x40, left);
   const auto* const right = hooks.lookup_container_47fa40(
       reinterpret_cast<void*>(kResourceContainer), nullptr,
       0x19EC0U, 0U, 4U);
-  hooks.blit_47e09b(
+  hooks.blit(
       window_x + static_cast<std::int32_t>(
-          (-static_cast<std::int32_t>(state.special_flip_48c818)) & 0x50) +
+          (-static_cast<std::int32_t>(state.special_flip)) & 0x50) +
           0x140,
       window_y + 0x1A, 0x10U, 0x40, right);
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 
   const auto* cursor = text;
   bool first_group = true;
-  auto mode = hooks.action_mode_41c330(
+  auto mode = hooks.action_mode(
       reinterpret_cast<void*>(kActionRecord), nullptr);
   const auto interactive = mode != 0U;
-  if ((hooks.action_flags_42a910(global_state_4b0770()) & 0x800U) != 0U) {
+  if ((hooks.action_flags(global_state()) & 0x800U) != 0U) {
     mode = 3U;
   }
   while (*cursor != 0U) {
     auto line_y = 0x1E;
     if (!first_group) {
-      hooks.retain_frame_41e5db();
-      hooks.fill_rectangle_41e6a3(
+      hooks.retain_frame();
+      hooks.fill_rectangle(
           window_x + static_cast<std::int32_t>(
-              (-static_cast<std::int32_t>(state.special_flip_48c818)) &
+              (-static_cast<std::int32_t>(state.special_flip)) &
               0x50) + 0x20,
           window_y + 0x1A, 0x120, 0x40, 0, 0x12U);
-      hooks.release_frame_41e5f6();
+      hooks.release_frame();
     }
     send_dialog_paint_message();
-    hooks.set_text_color_40ec84(0x1FU);
+    hooks.set_text_color(0x1FU);
     std::uint8_t line = 0U;
     while (*cursor != 0U && line < 3U) {
       const auto line_x = window_x + static_cast<std::int32_t>(
-          (-static_cast<std::int32_t>(state.special_flip_48c818)) & 0x50) +
+          (-static_cast<std::int32_t>(state.special_flip)) & 0x50) +
           0x20;
       const auto consumed = hooks.render_text_42c8b0(
           static_cast<std::uint32_t>(floor_divide_by_eight(line_x)),
@@ -820,7 +820,7 @@ std::uint32_t display_map_dialog_42cb6d_impl(
   hooks.draw_top_layer(
       reinterpret_cast<void*>(kDialogWindow), nullptr);
   if (positioned) {
-    hooks.blit_47e09b(
+    hooks.blit(
         image_x, image_y, 0x10U, 0x10, saved_corner.data());
   }
   return 1U;
@@ -837,11 +837,11 @@ void reset_dialog_display_dependencies() noexcept {
 }
 
 DialogDisplayGlobalState& dialog_display_global_state() noexcept {
-  return global_state;
+  return global_state_storage;
 }
 
 void reset_dialog_display_global_state() noexcept {
-  global_state = {};
+  global_state_storage = {};
 }
 
 std::uint32_t __cdecl display_map_dialog(

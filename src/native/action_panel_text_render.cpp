@@ -83,7 +83,7 @@ std::uint8_t __fastcall default_item_condition(
 }
 
 std::uint32_t __cdecl default_length(const char* text) noexcept {
-  return string_length_47fc5a(text);
+  return string_length(text);
 }
 
 void* fixed_surface() noexcept {
@@ -104,13 +104,13 @@ void __fastcall default_set_color(
 
 void __cdecl default_draw_text(
     const void* ignored, const std::uint8_t* format) noexcept {
-  draw_formatted_text_40faa0(ignored, format);
+  draw_formatted_text(ignored, format);
 }
 
 void __cdecl default_draw_value(
     const void* ignored, const std::uint8_t* format,
     std::uint32_t value) noexcept {
-  draw_formatted_text_40faa0(ignored, format, value);
+  draw_formatted_text(ignored, format, value);
 }
 
 constexpr ActionPanelTextRenderDependencies kDefaultDependencies = {
@@ -131,14 +131,14 @@ ActionPanelTextRenderDependencies dependencies = kDefaultDependencies;
 
 void move_text(ActionPanelTextRenderDependencies& hooks,
                std::int32_t x, std::int32_t y) noexcept {
-  hooks.move_text_40ebd7(
+  hooks.move_text(
       fixed_surface(), nullptr, static_cast<std::uint32_t>(x),
       static_cast<std::uint32_t>(y));
 }
 
 void set_color(ActionPanelTextRenderDependencies& hooks,
                std::uint32_t color) noexcept {
-  hooks.set_color_40ec84(fixed_surface(), nullptr, color);
+  hooks.set_color(fixed_surface(), nullptr, color);
 }
 
 void draw_text(ActionPanelTextRenderDependencies& hooks,
@@ -148,7 +148,7 @@ void draw_text(ActionPanelTextRenderDependencies& hooks,
 
 void draw_value(ActionPanelTextRenderDependencies& hooks,
                 std::uint32_t format, std::uint32_t value) noexcept {
-  hooks.draw_value_40faa0(fixed_surface(), native_text(format), value);
+  hooks.draw_value(fixed_surface(), native_text(format), value);
 }
 
 void draw_variable_text(ActionPanelTextRenderDependencies& hooks,
@@ -159,7 +159,7 @@ void draw_variable_text(ActionPanelTextRenderDependencies& hooks,
 void draw_variable_value(ActionPanelTextRenderDependencies& hooks,
                          const std::uint8_t* format,
                          std::uint32_t value) noexcept {
-  hooks.draw_value_40faa0(fixed_surface(), format, value);
+  hooks.draw_value(fixed_surface(), format, value);
 }
 
 }  // namespace
@@ -236,7 +236,7 @@ void __cdecl render_action_panel_secondary_text(
     const auto* const name = hooks.action_name(state_class);
     draw_variable_text(hooks, name);
     if (state_class == 0x13U || state_class == 0x14U) {
-      const auto length = hooks.string_length_47fc5a(
+      const auto length = hooks.string_length(
           reinterpret_cast<const char*>(name));
       move_text(hooks, x + static_cast<std::int32_t>(length) + 1, y);
       set_color(hooks, 0x12U);
@@ -256,7 +256,7 @@ void __cdecl render_action_panel_secondary_text(
   const auto* const item_record = native_const_pointer(
       kItemRecordBase +
       static_cast<std::uint32_t>(index_byte) * kItemRecordStride);
-  const auto condition = hooks.item_condition_409540(item_record, nullptr);
+  const auto condition = hooks.item_condition(item_record, nullptr);
   move_text(hooks, x += 1, y);
   set_color(hooks, 0x35U);
   const auto* const name = hooks.weather_name(condition);
@@ -270,7 +270,7 @@ void __cdecl render_action_panel_secondary_text(
     case 0x48:
     case 0x49:
     case 0x4a: {
-      const auto length = hooks.string_length_47fc5a(
+      const auto length = hooks.string_length(
           reinterpret_cast<const char*>(name));
       move_text(hooks, x += static_cast<std::int32_t>(length) + 1, y);
       set_color(hooks, 0x12U);
@@ -283,7 +283,7 @@ void __cdecl render_action_panel_secondary_text(
     case 0x44:
     case 0x45:
     case 0x4c: {
-      const auto length = hooks.string_length_47fc5a(
+      const auto length = hooks.string_length(
           reinterpret_cast<const char*>(name));
       move_text(hooks, x += static_cast<std::int32_t>(length) + 1, y);
       set_color(hooks, 0x12U);
@@ -291,7 +291,7 @@ void __cdecl render_action_panel_secondary_text(
       return;
     }
     case 0x4b: {
-      const auto length = hooks.string_length_47fc5a(
+      const auto length = hooks.string_length(
           reinterpret_cast<const char*>(name));
       move_text(hooks, x += static_cast<std::int32_t>(length) + 1, y);
       set_color(hooks, 0x12U);

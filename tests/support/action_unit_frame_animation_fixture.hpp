@@ -282,8 +282,8 @@ inline std::string run(const Vector& vector) {
   store_u32(current.receiver.data(), 0x610, vector.offset_y);
   auto& dependencies =
       caocao::native::action_unit_frame_animation_dependencies();
-  dependencies.actor_default_set_4400e1 = actor_default_set;
-  dependencies.actor_class_two_or_four_4400a2 = actor_class_two_or_four;
+  dependencies.actor_default_set = actor_default_set;
+  dependencies.actor_class_two_or_four = actor_class_two_or_four;
   dependencies.coordinates_403360 = coordinates;
   dependencies.camera_x_451a93 = camera_x;
   dependencies.camera_y_451aa4 = camera_y;
@@ -294,17 +294,17 @@ inline std::string run(const Vector& vector) {
   dependencies.unit_class_code = actor_class;
   dependencies.set_bits_442718 = set_bits;
   dependencies.increment_record_frame = increment_frame;
-  dependencies.set_deadline_403340 = deadline;
+  dependencies.set_deadline = deadline;
   dependencies.wait_42c4e0 = wait;
-  dependencies.retain_frame_41e5db = retain;
-  dependencies.release_frame_41e5f6 = release;
+  dependencies.retain_frame = retain;
+  dependencies.release_frame = release;
   dependencies.lookup_container_47fa40 = lookup;
   dependencies.capture_surface_4519e6 = capture;
-  dependencies.draw_map_bitmap_451913 = draw_map_bitmap;
+  dependencies.draw_map_bitmap = draw_map_bitmap;
   dependencies.draw_tile = tile;
   dependencies.draw_map_unit = map_unit;
-  dependencies.render_image_45137c = render;
-  dependencies.play_sound_47467a = sound;
+  dependencies.render_image = render;
+  dependencies.play_sound = sound;
   dependencies.copy_47fcfd = copy;
   dependencies.tint_4303c0 = tint;
   dependencies.adjust_43053e = adjust;

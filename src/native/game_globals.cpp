@@ -95,7 +95,7 @@ std::uint16_t global_497ae0 = 0U;
 std::uint32_t global_492e20 = 0x00492e20U;
 std::uint32_t global_492e08 = 0x00492e08U;
 std::uint32_t global_4ae4bc = 0x004ae4bcU;
-alignas(8) std::array<std::uint32_t, 2> fixed_sound_state_4b69b0{
+alignas(8) std::array<std::uint32_t, 2> fixed_sound_state{
     0x004b69b0U, 0x000069b4U};
 alignas(4) std::array<std::uint8_t, 0x30> global_state_4b0770_bytes{
     0, 0, 0x72, 0x07, 0};
@@ -138,7 +138,7 @@ constexpr std::uint32_t kUnitRecordStride4b2c50 = 0x24U;
 constexpr std::size_t kUnitRecordCount4b2c50 = 0x73U;
 std::array<std::uint8_t,
            kUnitRecordStride4b2c50 * kUnitRecordCount4b2c50>
-    unit_records_4b2c50{};
+    unit_records{};
 std::array<std::uint8_t, kUnitRecordStride4b2c50>
     boundary_unit_record{};
 
@@ -830,7 +830,7 @@ std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept {
   return value;
 }
 
-std::uint32_t exchange_global_4bcc48(std::uint32_t value) noexcept {
+std::uint32_t exchange_global(std::uint32_t value) noexcept {
   const std::uint32_t previous = global_4bcc48;
   global_4bcc48 = value;
   return previous;
@@ -849,13 +849,13 @@ std::uint32_t next_random() noexcept {
   return (global_48ecd4 & 0x7fff0000U) >> 16U;
 }
 
-std::uint32_t random_modulo_47fb13(std::uint32_t limit) noexcept {
+std::uint32_t random_modulo(std::uint32_t limit) noexcept {
   if (limit <= 1U) return 0;
   return next_random() % limit;
 }
 
-std::uint8_t random_less_than_47fb32(std::uint32_t threshold) noexcept {
-  return random_modulo_47fb13(100) < threshold ? 1U : 0U;
+std::uint8_t random_less_than(std::uint32_t threshold) noexcept {
+  return random_modulo(100) < threshold ? 1U : 0U;
 }
 
 void clear_initialization_globals() noexcept {
@@ -912,7 +912,7 @@ void write_global_4b0770(std::uint16_t value) noexcept {
   std::memcpy(global_state_4b0770_bytes.data(), &value, sizeof(value));
 }
 
-std::uint8_t* global_state_4b0770() noexcept {
+std::uint8_t* global_state() noexcept {
   return global_state_4b0770_bytes.data();
 }
 
@@ -929,12 +929,12 @@ void write_global_word(std::uint16_t value) noexcept {
 }
 
 void initialize_global_pair() noexcept {
-  fixed_sound_state_4b69b0[0] = 0xffffffffU;
-  fixed_sound_state_4b69b0[1] = 0;
+  fixed_sound_state[0] = 0xffffffffU;
+  fixed_sound_state[1] = 0;
 }
 
 std::uint32_t* fixed_global_sound_state() noexcept {
-  return fixed_sound_state_4b69b0.data();
+  return fixed_sound_state.data();
 }
 
 void clear_global_byte_4ae4b8_42b302() noexcept { global_4ae4b8 = 0; }
@@ -1307,7 +1307,7 @@ std::uint32_t rebuild_renderer_surfaces() noexcept {
   if (std::bit_cast<std::int32_t>(count) > 0) {
     auto* colors = renderer_bss_pointer(0x004b9548U, 0x400);
     for (std::uint32_t index = 0; index < count; ++index) {
-      set_dib_color_table_47f402(
+      set_dib_color_table(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(
               read_renderer_u32(advance_address(0x004b9948U, index)))),
           0U, 256U, colors);
@@ -1435,7 +1435,7 @@ void* create_renderer_surface(
   if (device_context == nullptr) return nullptr;
 
   void* bits = nullptr;
-  void* const bitmap = create_dib_section_47f3cc(
+  void* const bitmap = create_dib_section(
       device_context, bitmap_info.data(), &bits);
   if (bitmap == nullptr) {
     delete_device_context(device_context);
@@ -2092,16 +2092,16 @@ void draw_surface_bitmap(
         static_cast<std::uint32_t>(clipped_width), clipped_height, stride,
         static_cast<std::int32_t>(width), source, destination);
   } else if (state == 1U) {
-    xor_pixels_47f6f7(
+    xor_pixels(
         clipped_width, clipped_height, stride,
         static_cast<std::int32_t>(width), source, destination,
         std::bit_cast<std::int32_t>(mode));
   } else if (state == 2U) {
-    and_pixels_47f677(
+    and_pixels(
         clipped_width, clipped_height, stride,
         static_cast<std::int32_t>(width), source, destination);
   } else if (state == 3U) {
-    or_pixels_47f6b7(
+    or_pixels(
         clipped_width, clipped_height, stride,
         static_cast<std::int32_t>(width), source, destination);
   } else if (state == 4U) {
@@ -2300,17 +2300,17 @@ void draw_surface_masked_bitmap(
           static_cast<std::uint32_t>(clipped_width), clipped_height, stride,
           static_cast<std::int32_t>(width), source, destination);
     } else if (masked_mode == 1) {
-      xor_pixels_47f6f7(
+      xor_pixels(
           clipped_width, clipped_height, stride,
           static_cast<std::int32_t>(width), source, destination,
           std::bit_cast<std::int32_t>(read_renderer_u32(
               advance_address(0x004b88b8U, index))));
     } else if (masked_mode == 2) {
-      and_pixels_47f677(
+      and_pixels(
           clipped_width, clipped_height, stride,
           static_cast<std::int32_t>(width), source, destination);
     } else if (masked_mode == 3) {
-      or_pixels_47f6b7(
+      or_pixels(
           clipped_width, clipped_height, stride,
           static_cast<std::int32_t>(width), source, destination);
     } else if (masked_mode == 4) {
@@ -2402,7 +2402,7 @@ void update_animated_palette(
       const auto device_context_value = read_renderer_u32(
           advance_address(0x004b9948U,
                           static_cast<std::uint32_t>(surface)));
-      set_dib_color_table_47f402(
+      set_dib_color_table(
           reinterpret_cast<void*>(
               static_cast<std::uintptr_t>(device_context_value)),
           0, 256, renderer_bss_pointer(0x004b9548U, 0x400));
@@ -2615,7 +2615,7 @@ void blend_surface_rectangle(
       dib_colors[offset + 2] = palette_entries[offset];
       dib_colors[offset + 3] = 0;
     }
-    set_dib_color_table_47f402(const_cast<void*>(source), 0, 256,
+    set_dib_color_table(const_cast<void*>(source), 0, 256,
                                dib_colors.data());
   }
 
@@ -2756,7 +2756,7 @@ void rebuild_surface_palette(
       const std::uint32_t source_value = read_renderer_u32(
           0x004b9948U + static_cast<std::uint32_t>(index) *
                             sizeof(std::uint32_t));
-      set_dib_color_table_47f402(
+      set_dib_color_table(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(source_value)),
           0, 256, palette_entries);
     }
@@ -2851,7 +2851,7 @@ void refresh_surface_rectangle() noexcept {
   const std::uint32_t draw_base = read_renderer_u32(0x004ba21cU);
   const std::uint32_t mode =
       read_renderer_u32(advance_address(0x004b88b8U, index));
-  fill_image_47f5f9(
+  fill_image(
       std::bit_cast<std::int32_t>(width),
       std::bit_cast<std::int32_t>(fill_height),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(draw_base)),
@@ -3122,7 +3122,7 @@ std::uintptr_t window_proc_47ef5f(
     enqueue_input_byte(static_cast<std::uint8_t>(wparam));
     return 0;
   }
-  auto input_state = renderer_input_state_47eaf5();
+  auto input_state = renderer_input_state();
   if (message == 0x201U) {
     input_state |= 1U;
   } else if (message == 0x202U) {
@@ -3142,7 +3142,7 @@ std::uintptr_t window_proc_47ef5f(
         const auto dc = reinterpret_cast<void*>(
             static_cast<std::uintptr_t>(read_renderer_u32(
                 advance_address(0x004b9948U, surface))));
-        set_dib_color_table_47f402(
+        set_dib_color_table(
             dc, 0, 256, renderer_bss_pointer(0x004b9548U, 0x400));
         ++surface;
       } while (surface < surface_count);
@@ -3386,68 +3386,68 @@ SurfaceUpdateSnapshot surface_update_snapshot() noexcept {
 
 SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
   SurfaceInitializationSnapshot snapshot{};
-  snapshot.selected_index_4bd044 = global_4bd044;
-  snapshot.surface_count_4bc028 = global_4bc028;
-  snapshot.draw_base_4ba21c = read_renderer_u32(0x004ba21cU);
-  snapshot.state_4ba3b8 = renderer_input_state_47eaf5();
+  snapshot.selected_index = global_4bd044;
+  snapshot.surface_count = global_4bc028;
+  snapshot.draw_base = read_renderer_u32(0x004ba21cU);
+  snapshot.state_4ba3b8 = renderer_input_state();
   snapshot.state_4ba210 = read_renderer_u32(0x004ba210U);
   for (std::size_t index = 0; index < kSurfaceSnapshotCapacity; ++index) {
     const auto word = static_cast<std::uint32_t>(index);
-    snapshot.widths_4b9220[index] =
+    snapshot.widths[index] =
         read_renderer_u32(advance_address(0x004b9220U, word));
-    snapshot.heights_4b9ae0[index] =
+    snapshot.heights[index] =
         read_renderer_u32(advance_address(0x004b9ae0U, word));
-    snapshot.modes_4b88b8[index] =
+    snapshot.modes[index] =
         read_renderer_u32(advance_address(0x004b88b8U, word));
-    snapshot.masks_4b8278[index] =
+    snapshot.masks[index] =
         read_renderer_u32(advance_address(0x004b8278U, word));
     snapshot.primary_states[index] =
         read_renderer_u32(advance_address(0x004ba3e0U, word));
     snapshot.secondary_states[index] =
         read_renderer_u32(advance_address(0x004b75c0U, word));
-    snapshot.primary_colors_4b9c70[index] =
+    snapshot.primary_colors[index] =
         read_renderer_u32(advance_address(0x004b9c70U, word));
-    snapshot.primary_tails_4b93b8[index] =
+    snapshot.primary_tails[index] =
         read_renderer_u32(advance_address(0x004b93b8U, word));
-    snapshot.secondary_colors_4b80e8[index] =
+    snapshot.secondary_colors[index] =
         read_renderer_u32(advance_address(0x004b80e8U, word));
-    snapshot.secondary_tails_4b8408[index] =
+    snapshot.secondary_tails[index] =
         read_renderer_u32(advance_address(0x004b8408U, word));
-    snapshot.dirty_x_4b7dc8[index] =
+    snapshot.dirty_x[index] =
         read_renderer_u32(advance_address(0x004b7dc8U, word));
-    snapshot.dirty_y_4b7f58[index] =
+    snapshot.dirty_y[index] =
         read_renderer_u32(advance_address(0x004b7f58U, word));
-    snapshot.dirty_width_4b7a90[index] =
+    snapshot.dirty_width[index] =
         read_renderer_u32(advance_address(0x004b7a90U, word));
-    snapshot.dirty_height_4b7c20[index] =
+    snapshot.dirty_height[index] =
         read_renderer_u32(advance_address(0x004b7c20U, word));
     snapshot.objects_4b7750[index] =
         read_renderer_u32(advance_address(0x004b7750U, word));
-    snapshot.surfaces_4b9948[index] =
+    snapshot.surfaces[index] =
         read_renderer_u32(advance_address(0x004b9948U, word));
-    snapshot.windows_4bbe80[index] =
+    snapshot.windows[index] =
         read_surface_window(advance_address(0x004bbe80U, word));
     snapshot.offsets_x[index] =
         read_renderer_u32(advance_address(0x004b8598U, word * 2U));
     snapshot.offsets_y[index] =
         read_renderer_u32(advance_address(0x004b859cU, word * 2U));
-    snapshot.clip_left_4bd120[index] =
+    snapshot.clip_left[index] =
         read_clip_u32(advance_address(0x004bd120U, word * 4U));
-    snapshot.clip_top_4bd124[index] =
+    snapshot.clip_top[index] =
         read_clip_u32(advance_address(0x004bd124U, word * 4U));
-    snapshot.clip_right_4bd128[index] =
+    snapshot.clip_right[index] =
         read_clip_u32(advance_address(0x004bd128U, word * 4U));
-    snapshot.clip_bottom_4bd12c[index] =
+    snapshot.clip_bottom[index] =
         read_clip_u32(advance_address(0x004bd12cU, word * 4U));
-    snapshot.rect_x_4b8be0[index] =
+    snapshot.rect_x[index] =
         read_renderer_u32(advance_address(0x004b8be0U, word * 4U));
-    snapshot.rect_y_4b8be4[index] =
+    snapshot.rect_y[index] =
         read_renderer_u32(advance_address(0x004b8be4U, word * 4U));
-    snapshot.rect_width_4b8be8[index] =
+    snapshot.rect_width[index] =
         read_renderer_u32(advance_address(0x004b8be8U, word * 4U));
-    snapshot.rect_height_4b8bec[index] =
+    snapshot.rect_height[index] =
         read_renderer_u32(advance_address(0x004b8becU, word * 4U));
-    snapshot.values_4ba228[index] =
+    snapshot.values[index] =
         read_renderer_u32(advance_address(0x004ba228U, word));
     snapshot.retained_objects[index] =
         read_renderer_u32(advance_address(0x004b78f8U, word));
@@ -3456,12 +3456,12 @@ SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
     snapshot.height_deltas[index] =
         read_renderer_u32(advance_address(0x004ba570U, word));
   }
-  snapshot.main_device_context_4b78e0 = read_renderer_u32(0x004b78e0U);
-  snapshot.main_map_mode_4ba3bc = read_renderer_u32(0x004ba3bcU);
-  snapshot.main_selected_0_4ba218 = read_renderer_u32(0x004ba218U);
-  snapshot.main_selected_1_4b7a88 = read_renderer_u32(0x004b7a88U);
-  snapshot.main_object_0_4b9e00 = read_renderer_u32(0x004b9e00U);
-  snapshot.main_object_1_4b9e04 = read_renderer_u32(0x004b9e04U);
+  snapshot.main_device_context = read_renderer_u32(0x004b78e0U);
+  snapshot.main_map_mode = read_renderer_u32(0x004ba3bcU);
+  snapshot.main_selected_0 = read_renderer_u32(0x004ba218U);
+  snapshot.main_selected_1 = read_renderer_u32(0x004b7a88U);
+  snapshot.main_object_0 = read_renderer_u32(0x004b9e00U);
+  snapshot.main_object_1 = read_renderer_u32(0x004b9e04U);
   snapshot.palette_4b8bdc = read_renderer_u32(0x004b8bdcU);
   const auto input_queue = input_queue_state_snapshot();
   snapshot.input_queue_count = input_queue.count;
@@ -3473,29 +3473,29 @@ SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
 
 RendererSetupSnapshot renderer_setup_snapshot() noexcept {
   RendererSetupSnapshot snapshot{};
-  snapshot.selected_index_4bd044 = global_4bd044;
-  snapshot.surface_count_4bc028 = global_4bc028;
-  snapshot.draw_base_4ba21c = read_renderer_u32(0x004ba21cU);
-  snapshot.main_device_context_4b78e0 = read_renderer_u32(0x004b78e0U);
-  snapshot.main_map_mode_4ba3bc = read_renderer_u32(0x004ba3bcU);
-  snapshot.main_selected_0_4ba218 = read_renderer_u32(0x004ba218U);
-  snapshot.main_selected_1_4b7a88 = read_renderer_u32(0x004b7a88U);
-  snapshot.main_object_0_4b9e00 = read_renderer_u32(0x004b9e00U);
-  snapshot.main_object_1_4b9e04 = read_renderer_u32(0x004b9e04U);
+  snapshot.selected_index = global_4bd044;
+  snapshot.surface_count = global_4bc028;
+  snapshot.draw_base = read_renderer_u32(0x004ba21cU);
+  snapshot.main_device_context = read_renderer_u32(0x004b78e0U);
+  snapshot.main_map_mode = read_renderer_u32(0x004ba3bcU);
+  snapshot.main_selected_0 = read_renderer_u32(0x004ba218U);
+  snapshot.main_selected_1 = read_renderer_u32(0x004b7a88U);
+  snapshot.main_object_0 = read_renderer_u32(0x004b9e00U);
+  snapshot.main_object_1 = read_renderer_u32(0x004b9e04U);
   snapshot.palette_4b8bdc = read_renderer_u32(0x004b8bdcU);
   snapshot.legacy_palette_mode = read_renderer_u32(0x004b7db0U);
   for (std::size_t index = 0; index < kSurfaceSnapshotCapacity; ++index) {
     const auto word = static_cast<std::uint32_t>(index);
     snapshot.objects_4b7750[index] =
         read_renderer_u32(advance_address(0x004b7750U, word));
-    snapshot.retained_4b78f8[index] =
+    snapshot.retained[index] =
         read_renderer_u32(advance_address(0x004b78f8U, word));
-    snapshot.surfaces_4b9948[index] =
+    snapshot.surfaces[index] =
         read_renderer_u32(advance_address(0x004b9948U, word));
   }
-  std::memcpy(snapshot.pre_renderer_state_4b7580.data(),
+  std::memcpy(snapshot.pre_renderer_state.data(),
               pre_renderer_state.data(), pre_renderer_state.size());
-  std::memcpy(snapshot.text_metrics_4bd0e0.data(), text_metrics.data(),
+  std::memcpy(snapshot.text_metrics.data(), text_metrics.data(),
               text_metrics.size());
   return snapshot;
 }
@@ -3507,12 +3507,12 @@ PaletteSnapshot palette_snapshot() noexcept {
   snapshot.range_count = read_renderer_u32(0x004b9ad8U);
   snapshot.legacy_palette_mode =
       read_renderer_u32(0x004b7db0U);
-  snapshot.surface_count_4bc028 = global_4bc028;
+  snapshot.surface_count = global_4bc028;
   for (std::size_t index = 0; index < snapshot.palette_block.size();
        ++index) {
     snapshot.palette_block[index] = read_renderer_u8(
         0x004b9548U + static_cast<std::uint32_t>(index));
-    snapshot.native_entries_4b9e10[index] = read_renderer_u8(
+    snapshot.native_entries[index] = read_renderer_u8(
         0x004b9e10U + static_cast<std::uint32_t>(index));
   }
   return snapshot;
@@ -3608,10 +3608,10 @@ void set_differential_global_value(std::uint32_t address,
   }
   if (address >= kUnitRecordBase4b2c50 &&
       address - kUnitRecordBase4b2c50 <=
-          unit_records_4b2c50.size() - sizeof(value)) {
+          unit_records.size() - sizeof(value)) {
     const auto offset = static_cast<std::size_t>(
         address - kUnitRecordBase4b2c50);
-    std::memcpy(unit_records_4b2c50.data() + offset, &value, sizeof(value));
+    std::memcpy(unit_records.data() + offset, &value, sizeof(value));
     return;
   }
   if (address >= 0x004b0770U &&
@@ -3820,8 +3820,8 @@ std::uint8_t* differential_unit_record(
   }
   const auto offset = static_cast<std::size_t>(
       index * kUnitRecordStride4b2c50);
-  return offset < unit_records_4b2c50.size()
-      ? unit_records_4b2c50.data() + offset
+  return offset < unit_records.size()
+      ? unit_records.data() + offset
       : nullptr;
 }
 
@@ -3839,12 +3839,12 @@ std::uint8_t* differential_action_record(
 
 const std::uint8_t* differential_unit_records(
     std::size_t& byte_count) noexcept {
-  byte_count = unit_records_4b2c50.size();
-  return unit_records_4b2c50.data();
+  byte_count = unit_records.size();
+  return unit_records.data();
 }
 
 void seed_differential_unit_records(std::uint8_t value) noexcept {
-  unit_records_4b2c50.fill(value);
+  unit_records.fill(value);
   boundary_unit_record.fill(value);
 }
 
@@ -3870,7 +3870,7 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
   return {static_cast<std::uint32_t>(global_4bc014), global_4bcb88, global_48ecd4, global_4bcc48,
           global_4abf98, global_4abf9c, global_4af4bc, global_498074, global_4ae4c0,
           global_497ae0, global_492e20, global_492e08, global_4ae4bc,
-          fixed_sound_state_4b69b0[0], fixed_sound_state_4b69b0[1],
+          fixed_sound_state[0], fixed_sound_state[1],
           read_global_4b0770(),
           read_global_word(),
           global_4ae4b8, global_4aab90, global_4aab94, global_4aeb48, global_4aab78,
@@ -3895,7 +3895,7 @@ void set_map_resource_selection(std::uint32_t value) noexcept {
   global_48baec = value;
 }
 
-std::uint32_t state_flag_497738() noexcept {
+std::uint32_t state_flag() noexcept {
   return global_497738;
 }
 

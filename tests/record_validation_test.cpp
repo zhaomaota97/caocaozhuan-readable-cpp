@@ -154,17 +154,17 @@ int main() {
   record[0x31] = 0xFF;
   record[0x34] = 0x04;
   fixture.entries[4] = {0x20, 0, 0, 0, 0};
-  check(record_has_marker_407a09(record.data(), nullptr, 0x20) == 1);
+  check(record_has_marker(record.data(), nullptr, 0x20) == 1);
 
   record[0x2E] = 0x02;
   record[0x34] = 0xFF;
   fixture.entries[2] = {0, 0x20, 0, 0x77, 1};
-  check(record_has_marker_407a09(record.data(), nullptr, 0x20) == 1);
-  check(record_marker_value_407af2(record.data(), nullptr, 0x20) == 0x77);
+  check(record_has_marker(record.data(), nullptr, 0x20) == 1);
+  check(record_marker_value(record.data(), nullptr, 0x20) == 0x77);
 
   fixture.entries[2].early = 0;
-  check(record_has_marker_407a09(record.data(), nullptr, 0x20) == 0);
-  check(record_marker_value_407af2(record.data(), nullptr, 0x20) == 0);
+  check(record_has_marker(record.data(), nullptr, 0x20) == 0);
+  check(record_marker_value(record.data(), nullptr, 0x20) == 0);
 
   fixture = Fixture{};
   record.fill(0);

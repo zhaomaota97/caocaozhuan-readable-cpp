@@ -41,7 +41,7 @@ std::int32_t __stdcall default_panel_visible(void* panel) noexcept {
 void __cdecl default_play_panel_open_sound() noexcept {
   auto* const state = reinterpret_cast<DirectSoundState*>(
       fixed_global_sound_state());
-  play_sound_reset_47467a(state, 0, 1);
+  play_sound_reset(state, 0, 1);
 }
 
 void __cdecl default_refresh_panel(
@@ -243,7 +243,7 @@ ActionListSelectionDependencies selection_dependencies =
 std::uint32_t selected_action_index = 0;
 
 std::uint32_t __cdecl default_rebuild_records() noexcept {
-  return rebuild_action_table_4768c0();
+  return rebuild_action_table();
 }
 
 std::uint32_t __cdecl default_rebuild_identities(
@@ -344,7 +344,7 @@ void* dialog_action_panel = nullptr;
 
 void* secondary_panel() noexcept {
   return reinterpret_cast<void*>(
-      auxiliary_window_snapshot().secondary_window_4b7508);
+      auxiliary_window_snapshot().secondary_window);
 }
 
 void redraw_action_panel_with(std::uint32_t action_index) noexcept {
@@ -893,7 +893,7 @@ void __fastcall select_action_at_index(
   }
 
   (void)get_set_active_window_entry()(reinterpret_cast<void*>(
-      auxiliary_window_snapshot().secondary_window_4b7508));
+      auxiliary_window_snapshot().secondary_window));
 }
 
 void __cdecl toggle_action_selection(

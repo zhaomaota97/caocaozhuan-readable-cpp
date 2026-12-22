@@ -161,7 +161,7 @@ inline std::string run(const Vector& vector) {
       &predicate,
       &score,
   };
-  const auto result = caocao::native::action_selection_weight_4213a3(
+  const auto result = caocao::native::action_selection_weight(
       object.data(), nullptr, vector.slot_index);
   caocao::native::reset_action_selection_weight_dependencies();
   return "name=" + vector.name + " result=" + hex32(result) + " events=" +

@@ -108,7 +108,7 @@ inline std::uint32_t __stdcall end_dialog(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl register_4814e0(
+inline std::uint32_t __cdecl register(
     void* object, std::uint32_t size, std::uint32_t flags,
     void* destructor) noexcept {
   context().events += "register:object=" + pointer_text(object) +
@@ -156,7 +156,7 @@ inline void install_dependencies() {
       &call_40ff90,
       &call_45badb,
       &end_dialog,
-      &register_4814e0,
+      &register,
       &call_4745b1,
       &local_unwind_480f32,
       &call_45bab4,
@@ -209,7 +209,7 @@ inline std::string run(const Vector& vector) {
       result = forward_45bcea(receiver, nullptr);
       break;
     case 0x0047443FU:
-      result = terminate_cd_audio_47443f(receiver, nullptr);
+      result = terminate_cd_audio(receiver, nullptr);
       break;
     default:
       reset_micro_wrapper_dependencies();

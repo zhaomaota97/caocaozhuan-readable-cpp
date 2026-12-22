@@ -25,7 +25,7 @@ constexpr std::uint32_t kStatusBaseRecordStride = 0x0eU;
 constexpr char kMapObjectResource[] = "PMAPOBJ.E5";
 
 std::array<std::uint8_t, kStatusBaseRecordCount * kStatusBaseRecordStride>
-    bases_49cf30{};
+    bases{};
 
 std::uint16_t load_u16(const void* object, std::size_t offset) noexcept {
   std::uint16_t value = 0U;
@@ -88,7 +88,7 @@ void __cdecl default_copy_map_block(
 
 const StatusRecordDependencies kDefaultDependencies = {
     &render_status_map_428b05,
-    &random_modulo_47fb13,
+    &random_modulo,
     &validate_map_footprint,
     &status_source_object,
     &create_status_record,
@@ -98,7 +98,7 @@ const StatusRecordDependencies kDefaultDependencies = {
     &choose_free_record_position,
     &restore_loaded_palette,
     &finish_status_record_selection,
-    &record_address_426aa8,
+    &record_address,
     &create_status_record_with_fallback,
     &default_reset_resource,
     &default_open_resource,
@@ -226,7 +226,7 @@ std::uint32_t process_status_stream(void* record) noexcept {
   if (load_u16(record, 0x3cU) == 0xffffU) return 0xffffU;
 
   auto* stream = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(
-      dependencies.container_extent_47fa40(
+      dependencies.container_extent(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4c8U)),
           load_u16(record, 0x3eU), 0U, 4U)));
   for (;;) {
@@ -336,8 +336,8 @@ void choose_free_record_position(
     std::uint16_t* x, std::uint16_t* y,
     std::uint16_t avoid_occupied) noexcept {
   for (;;) {
-    *x = static_cast<std::uint16_t>(dependencies.random_modulo_47fb13(100U));
-    *y = static_cast<std::uint16_t>(dependencies.random_modulo_47fb13(100U));
+    *x = static_cast<std::uint16_t>(dependencies.random_modulo(100U));
+    *y = static_cast<std::uint16_t>(dependencies.random_modulo(100U));
     if (dependencies.validate_map_footprint(
             x, y, 3U, 3U, 4U) == 0xffffU) {
       continue;
@@ -367,8 +367,8 @@ void* status_source_object(std::uint16_t identifier) noexcept {
 
 void release_status_source(std::uint16_t identifier) noexcept {
   if ((identifier & 0xf000U) == 0x1000U) {
-    (void)copy_nondigits_407757(
-        dependencies.source_record_4268cc(identifier));
+    (void)copy_nondigits(
+        dependencies.source_record(identifier));
     return;
   }
   (void)pointer_offset_42aad0(
@@ -378,18 +378,18 @@ void release_status_source(std::uint16_t identifier) noexcept {
 void initialize_status_record_slot(
     std::uint16_t type, std::uint16_t slot) noexcept {
   std::array<std::uint8_t, 0x114> resource{};
-  (void)dependencies.reset_resource_4032b0(resource.data());
+  (void)dependencies.reset_resource(resource.data());
 
   const auto encoded_index = static_cast<std::uint16_t>(type << 1U);
   set_map_resource_selection(0xffffU);
-  const auto base_value = dependencies.container_extent_47fa40(
+  const auto base_value = dependencies.container_extent(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4a8U)),
       static_cast<std::uint32_t>(slot) * 0x0003c000U, 0U, 4U);
   auto* const base = reinterpret_cast<std::uint8_t*>(
       static_cast<std::uintptr_t>(base_value));
   auto* const secondary = base + 0x1e000U;
 
-  (void)dependencies.open_resource_41fb35(
+  (void)dependencies.open_resource(
       resource.data(), nullptr, kMapObjectResource);
   (void)dependencies.decode_resource_41fc89(
       resource.data(), nullptr, encoded_index, secondary);
@@ -398,12 +398,12 @@ void initialize_status_record_slot(
       static_cast<std::int32_t>(encoded_index) + 1, base);
 
   auto* const handle = reinterpret_cast<std::uint32_t*>(resource.data());
-  (void)dependencies.close_resource_4192c5(handle);
+  (void)dependencies.close_resource(handle);
   dependencies.copy_map_block(
       0x30U, 0x500, base, secondary + 0xf000U);
   dependencies.copy_map_block(
       0x30U, 0x500, secondary, base + 0xf000U);
-  (void)dependencies.destroy_resource_4032d0(handle);
+  (void)dependencies.destroy_resource(handle);
 }
 
 void* create_status_record(
@@ -428,7 +428,7 @@ void* create_status_record(
     dependencies.initialize_record_slot(type, slot);
   }
   age_game_status_slots(slot);
-  const auto data = dependencies.container_extent_47fa40(
+  const auto data = dependencies.container_extent(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004ae4a8U)),
       static_cast<std::uint32_t>(slot) * 0x0003c000U, 0U, 4U);
   store_u32(record, 0x10U, data);
@@ -446,10 +446,10 @@ std::uint32_t create_status_record_with_fallback(
   }
 
   const auto* source = static_cast<const std::uint8_t*>(
-      dependencies.source_record_4268cc(identifier));
+      dependencies.source_record(identifier));
   if (high_nibble_42a930(source) != 0x1000U) return 0xffffffffU;
 
-  auto* record = dependencies.create_record_426db2(
+  auto* record = dependencies.create_record(
       field_u16_42a910(source), field_u8_42a950(source));
   if (record == status_record_end()) return 0x80U;
 
@@ -471,11 +471,11 @@ std::uint32_t create_status_record_with_fallback(
 
 std::uint32_t search_status_record_position(
     std::uint16_t* x, std::uint16_t* y) noexcept {
-  dependencies.restore_palette_41e405();
+  dependencies.restore_palette();
   dependencies.finish_record_selection();
 
   for (std::uint32_t index = 0U; index < 4U; ++index) {
-    const auto* record = bases_49cf30.data() +
+    const auto* record = bases.data() +
         static_cast<std::size_t>(index) * kStatusBaseRecordStride;
     if ((load_u16(record, 0U) & 0x8000U) != 0U) {
       *x = load_u16(record, 2U);
@@ -493,7 +493,7 @@ std::uint32_t create_typed_status_record(
   const auto masked_field_0a = static_cast<std::uint16_t>(field_0a & 3U);
   const auto bounded_template = template_index > 0x12U
       ? static_cast<std::uint16_t>(0U) : template_index;
-  dependencies.create_with_fallback_428eb0(
+  dependencies.create_with_fallback(
       static_cast<std::uint16_t>(identifier | 0x1000U),
       x, y, field_08, 3U, 3U, 1U, masked_field_0a,
       bounded_template);
@@ -509,13 +509,13 @@ std::uint32_t status_record_is_not_four(
 }
 
 std::uint32_t finish_status_record_selection() noexcept {
-  auto selected = game_status_snapshot().selected_word_49cee4;
+  auto selected = game_status_snapshot().selected_word;
   if (selected == 0xffffU) selected = 0x80U;
-  return dependencies.record_address_426aa8(selected);
+  return dependencies.record_address(selected);
 }
 
 std::uint32_t selected_status_record_is_active() noexcept {
-  const auto selected = game_status_snapshot().selected_word_49cee4;
+  const auto selected = game_status_snapshot().selected_word;
   if (selected == 0xffffU) return 0U;
   (void)finish_status_record_selection();
   if (selected >= kRecordCount) return 0U;
@@ -527,7 +527,7 @@ void set_differential_status_base_record(
     std::uint16_t index, std::uint16_t marker,
     std::uint16_t x, std::uint16_t y) noexcept {
   if (index >= kStatusBaseRecordCount) return;
-  auto* record = bases_49cf30.data() +
+  auto* record = bases.data() +
       static_cast<std::size_t>(index) * kStatusBaseRecordStride;
   store_u16(record, 0U, marker);
   store_u16(record, 2U, x);
@@ -535,11 +535,11 @@ void set_differential_status_base_record(
 }
 
 void clear_differential_status_base_records() noexcept {
-  bases_49cf30.fill(0U);
+  bases.fill(0U);
 }
 
 const StatusBaseRecordState& status_base_record_snapshot() noexcept {
-  return bases_49cf30;
+  return bases;
 }
 
 }  // namespace caocao::native

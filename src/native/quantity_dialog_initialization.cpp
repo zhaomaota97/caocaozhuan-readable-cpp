@@ -110,13 +110,13 @@ std::int32_t __fastcall initialize_quantity_dialog_46dc1c(
   auto& hooks = dependencies;
   auto* const child = static_cast<std::uint8_t*>(object) + 0x0CU;
   store_u32(object, 0x3CU, flag);
-  const auto class_value = hooks.class_half_40d28f(
+  const auto class_value = hooks.class_half(
       reinterpret_cast<const void*>(static_cast<std::uintptr_t>(0x004B0770U)));
   const auto table_offset = (class_value & 0xFFU) * 0x28U;
   const auto field = hooks.field_41a170(
       reinterpret_cast<const void*>(static_cast<std::uintptr_t>(
           0x004AEB68U + table_offset)));
-  auto* const child_window = hooks.create_46d3d2(
+  auto* const child_window = hooks.create(
       child, nullptr, parent,
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(field)));
   if (text != nullptr) hooks.render_text_46d43a(text);

@@ -22,11 +22,11 @@ using MapPictureOverlayDrawBitmapEntry = void(__cdecl*)(
     std::int32_t height, const std::uint8_t* bitmap) noexcept;
 
 struct MapPictureOverlayDependencies {
-  MapPictureOverlayResourceEntry construct_resource_4032b0;
-  MapPictureOverlayResourceEntry destroy_resource_4032d0;
-  MapPictureOverlayPumpEntry pump_message_47eac4;
-  MapPictureOverlaySelectSurfaceEntry select_surface_47cae3;
-  MapPictureOverlaySetModeEntry set_surface_mode_47d1ca;
+  MapPictureOverlayResourceEntry construct_resource;
+  MapPictureOverlayResourceEntry destroy_resource;
+  MapPictureOverlayPumpEntry pump_message;
+  MapPictureOverlaySelectSurfaceEntry select_surface;
+  MapPictureOverlaySetModeEntry set_surface_mode;
   MapPictureOverlayConfigureEntry configure_surface_47d1f1;
   MapPictureOverlayLookupEntry lookup_container_47fa40;
   MapPictureOverlayDrawBitmapEntry draw_bitmap_47e09b;

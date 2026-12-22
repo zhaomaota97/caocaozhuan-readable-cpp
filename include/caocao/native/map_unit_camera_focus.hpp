@@ -25,15 +25,15 @@ using MapUnitFocusPanelEntry = void(__fastcall*)(
     void* record, void* unused_edx) noexcept;
 
 struct MapUnitCameraFocusDependencies {
-  MapUnitFocusInitializeEntry initialize_pair_45f710;
+  MapUnitFocusInitializeEntry initialize_pair;
   MapUnitFocusStateEntry record_state_418c90;
-  MapUnitFocusWaitEntry release_frame_41e5f6;
-  MapUnitFocusCoordinateEntry record_coordinates_403360;
-  MapUnitFocusCopyEntry copy_coordinates_4065a0;
+  MapUnitFocusWaitEntry release_frame;
+  MapUnitFocusCoordinateEntry record_coordinates;
+  MapUnitFocusCopyEntry copy_coordinates;
   MapUnitFocusPrepareEntry prepare_origin;
   MapUnitFocusCenterEntry center_origin;
   MapUnitFocusCursorEntry resolve_cursor;
-  MapUnitFocusPanelEntry reset_panel_44049e;
+  MapUnitFocusPanelEntry reset_panel;
 };
 
 MapUnitCameraFocusDependencies&

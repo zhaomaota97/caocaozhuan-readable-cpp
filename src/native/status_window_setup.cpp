@@ -55,11 +55,11 @@ std::intptr_t __stdcall system_end_dialog(
 }
 
 void __cdecl default_wait_for_timing() noexcept {
-  wait_for_timing_42c4e0();
+  wait_for_timing();
 }
 
 std::uint32_t __cdecl default_rebuild_action_table() noexcept {
-  return rebuild_action_table_4768c0();
+  return rebuild_action_table();
 }
 
 void* __fastcall default_initialize_surface(

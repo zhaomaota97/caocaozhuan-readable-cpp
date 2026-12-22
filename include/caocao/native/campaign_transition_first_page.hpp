@@ -25,15 +25,15 @@ using CampaignFirstPageEventEntry = void (__fastcall*)(
     std::uint32_t second) noexcept;
 
 struct CampaignTransitionFirstPageDependencies {
-  CampaignFirstPagePairEntry initialize_pair_45f710;
-  CampaignFirstPageRestoreEntry restore_45965d;
-  CampaignFirstPageTileEntry mark_tile_433726;
-  CampaignFirstPageTileEntry clear_tile_43378d;
+  CampaignFirstPagePairEntry initialize_pair;
+  CampaignFirstPageRestoreEntry restore;
+  CampaignFirstPageTileEntry mark_tile;
+  CampaignFirstPageTileEntry clear_tile;
   CampaignFirstPageSelectionEntry select_457428;
-  CampaignFirstPageDeadlineEntry set_deadline_403340;
+  CampaignFirstPageDeadlineEntry set_deadline;
   void (__cdecl* wait_42c4e0)() noexcept;
   CampaignFirstPageMethodEntry reset_44049e;
-  CampaignFirstPageEventEntry event_45778f;
+  CampaignFirstPageEventEntry event;
   CampaignFirstPageMethodEntry refresh_map_453e32;
   std::uint16_t* coordinate_4b2c18;
   std::uint32_t* object_4b2c0c;

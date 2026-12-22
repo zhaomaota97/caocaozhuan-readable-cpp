@@ -33,20 +33,20 @@ using TextDialogDestroyMembersEntry = void(__fastcall*)(
     void* object, void* unused_edx) noexcept;
 
 struct TextDialogDispatchDependencies {
-  TextDialogEditorPredicateEntry editor_mode_40b922;
-  TextDialogObjectPredicateEntry fixed_state_is_zero_41a0a4;
+  TextDialogEditorPredicateEntry editor_mode;
+  TextDialogObjectPredicateEntry fixed_state_is_zero;
   GetWindowRectangleEntry get_window_rect;
-  TextDialogShowFixedEntry show_fixed_474b78;
-  TextDialogConfirmFixedEntry confirm_fixed_474b0f;
-  TextDialogConstructorEntry construct_text_472ed0;
-  TextDialogConstructorEntry construct_composite_472e90;
-  TextDialogCreateChildEntry create_child_46d3d2;
-  TextDialogRenderFragmentEntry render_fragment_46d43a;
+  TextDialogShowFixedEntry show_fixed;
+  TextDialogConfirmFixedEntry confirm_fixed;
+  TextDialogConstructorEntry construct_text;
+  TextDialogConstructorEntry construct_composite;
+  TextDialogCreateChildEntry create_child;
+  TextDialogRenderFragmentEntry render_fragment;
   TextDialogPumpEntry pump_46d4d7;
   TextDialogDestroyChildEntry destroy_child_46d3f9;
   TextDialogDestroyBaseEntry destroy_base_40df90;
-  TextDialogInitializeQuantityEntry initialize_quantity_46dc1c;
-  TextDialogDestroyMembersEntry destroy_members_472f10;
+  TextDialogInitializeQuantityEntry initialize_quantity;
+  TextDialogDestroyMembersEntry destroy_members;
 };
 
 TextDialogDispatchDependencies& text_dialog_dispatch_dependencies() noexcept;

@@ -12,7 +12,7 @@ namespace caocao::native {
 namespace {
 
 std::uint32_t __cdecl default_interaction() noexcept {
-  return cursor_interaction_code_42c56b();
+  return cursor_interaction_code();
 }
 
 void __cdecl unresolved_dialog_text_draw(
@@ -29,13 +29,13 @@ DialogTextDependencies dependencies = {
 void wait_one_text_tick() noexcept {
   set_timing_deadline_403340(
       timing_deadline_object(), nullptr, 1U);
-  wait_for_timing_42c4e0();
+  wait_for_timing();
 }
 
 void wait_six_text_ticks() noexcept {
   set_timing_deadline_403340(
       timing_deadline_object(), nullptr, 6U);
-  wait_for_timing_42c4e0();
+  wait_for_timing();
 }
 
 }  // namespace

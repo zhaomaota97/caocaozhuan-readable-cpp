@@ -48,7 +48,7 @@ void reset_menu_state_dependencies() noexcept;
 const MenuStateDependencies& menu_state_dependencies() noexcept;
 
 void send_game_window_commands(std::uint32_t parameter) noexcept;
-void enable_game_menu_4759bc(std::uint32_t parameter) noexcept;
+void enable_game_menu(std::uint32_t parameter) noexcept;
 void rebuild_game_menu() noexcept;
 void clear_menu_check_marks(
     MenuHandleEntry menu, std::uint32_t count) noexcept;

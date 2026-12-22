@@ -42,7 +42,7 @@ void reset_action_priority_dependencies() noexcept;
 // Native function 0x0043BFAA. Compute the complete stochastic action priority
 // from action eligibility, relation gating, unit stat comparison, action
 // multipliers, record markers, random jitter and the target action-point cap.
-std::uint32_t __fastcall action_priority_43bfaa(
+std::uint32_t __fastcall action_priority(
     const void* acting_record, void* unused_edx, const void* target_record,
     const void* target_action_record, std::uint8_t action,
     std::int32_t deterministic) noexcept;

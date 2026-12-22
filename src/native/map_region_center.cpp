@@ -118,7 +118,7 @@ void __fastcall default_initialize_checkerboard(
 void __fastcall default_render_region(
     void* camera, void* unused_edx, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept {
-  map_camera_region_dependencies().render_region_45218f(
+  map_camera_region_dependencies().render_region(
       camera, unused_edx, x, y, width, height);
 }
 
@@ -128,7 +128,7 @@ void __fastcall default_set_deadline(
 }
 
 void __cdecl default_wait() noexcept {
-  wait_for_timing_42c4e0();
+  wait_for_timing();
 }
 
 void __fastcall default_clear_checkerboard(

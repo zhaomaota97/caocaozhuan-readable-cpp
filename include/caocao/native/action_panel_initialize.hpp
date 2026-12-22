@@ -27,11 +27,11 @@ using ActionPanelInitStoreEntry = void(__fastcall*)(
 struct ActionPanelInitializeDependencies {
   ActionPanelInitFieldEntry unit_class_45f670;
   ActionPanelInitCoordinateEntry coordinates_403360;
-  ActionPanelInitCopyEntry copy_coordinates_4065a0;
+  ActionPanelInitCopyEntry copy_coordinates;
   ActionPanelInitSpecialEntry special_class_407818;
   ActionPanelInitFillEntry fill_47fd13;
   ActionPanelInitExpandEntry expand_candidates;
-  ActionPanelInitPredicateEntry state_zero_43ff54;
+  ActionPanelInitPredicateEntry state_zero;
   ActionPanelInitPredicateEntry class_below_23;
   ActionPanelInitStoreEntry store_44f960;
 };

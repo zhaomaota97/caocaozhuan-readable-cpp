@@ -24,7 +24,7 @@ int main() {
           &campaign_transition_object_4b2c0c() ||
       initialization.object_4b2c04 !=
           &campaign_transition_object_4b2c04() ||
-      initialization.record_4b2c14 !=
+      initialization.record !=
           &campaign_transition_record() ||
       initialization.flag_4b2c10 !=
           &campaign_transition_flag() ||
@@ -39,15 +39,15 @@ int main() {
       second.coordinate_4b2c18 !=
           &campaign_transition_coordinate() ||
       second.object_4b2c04 != &campaign_transition_object_4b2c04() ||
-      second.record_4b2c14 != &campaign_transition_record() ||
+      second.record != &campaign_transition_record() ||
       third.coordinate_4b2c18 !=
           &campaign_transition_coordinate() ||
       third.object_4b2c0c != &campaign_transition_object_4b2c0c() ||
-      third.record_4b2c14 != &campaign_transition_record() ||
+      third.record != &campaign_transition_record() ||
       fourth.coordinate_4b2c18 !=
           &campaign_transition_coordinate() ||
       fourth.object_4b2c04 != &campaign_transition_object_4b2c04() ||
-      fourth.record_4b2c14 != &campaign_transition_record()) {
+      fourth.record != &campaign_transition_record()) {
     return 11;
   }
 

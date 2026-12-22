@@ -79,7 +79,7 @@ std::uint8_t __fastcall default_read_unit_byte(
 
 void __cdecl default_initialize_unit_record(
     void* record, std::uint8_t value) noexcept {
-  initialize_unit_record_42613(record, value);
+  initialize_unit_record(record, value);
 }
 
 void __fastcall default_store_unit_byte(

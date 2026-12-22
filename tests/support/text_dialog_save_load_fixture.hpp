@@ -285,7 +285,7 @@ inline std::string run(const Vector& vector) {
 
   using namespace caocao::native;
   reset_text_dialog_save_load_state();
-  attract_transition_state_4abf9c() = vector.transition_seed;
+  attract_transition_state() = vector.transition_seed;
   set_state_flag(vector.flag_seed);
   set_map_resource_selection(vector.map_seed);
   text_dialog_save_load_dependencies() = {
@@ -326,8 +326,8 @@ inline std::string run(const Vector& vector) {
          << ":scene=" << fixed(scene_status_mode())
          << ":dialog-status=" << fixed(static_cast<std::uint32_t>(
                 dialog_flow_state().status_48b4c8))
-         << ":transition=" << fixed(attract_transition_state_4abf9c())
-         << ":flag=" << fixed(state_flag_497738())
+         << ":transition=" << fixed(attract_transition_state())
+         << ":flag=" << fixed(state_flag())
          << ":map=" << fixed(map_resource_selection())
          << ":config=" << fixed(read_global_byte_4ac63c())
          << ',' << fixed(read_global_byte_4ac63d())

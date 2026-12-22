@@ -26,12 +26,12 @@ void reset_action_record_variant_dependencies() noexcept;
 
 // Native function 0x0041DF70. Select the 0x48-byte action record from the
 // unit record's first dword and return that record's offset 0x2B byte.
-std::uint8_t __fastcall action_record_class_41df70(
+std::uint8_t __fastcall action_record_class(
     const void* unit_record, void* unused_edx) noexcept;
 
 // Native function 0x0043F8BE. Return marker 0x2A when present; otherwise use
 // the action class to select one byte from the 0x1B-byte class table.
-std::uint8_t __fastcall action_record_variant_43f8be(
+std::uint8_t __fastcall action_record_variant(
     const std::uint32_t* unit_record, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

@@ -42,13 +42,13 @@ DialogFlowDependencies current_dependencies = {
     &default_container_extent,
     &fill_u32,
     &unresolved_initialize_modules,
-    &initialize_action_record_40cb81,
+    &initialize_action_record,
     &unresolved_initialize_window,
     &unresolved_choose_new_game,
     &default_open_kankyou,
     &unresolved_check_selection,
     &unresolved_show_error,
-    &hide_auxiliary_windows_47c0e9,
+    &hide_auxiliary_windows,
     &reset_game_status,
 };
 
@@ -65,13 +65,13 @@ void reset_dialog_flow_dependencies() noexcept {
       &default_container_extent,
       &fill_u32,
       &unresolved_initialize_modules,
-      &initialize_action_record_40cb81,
+      &initialize_action_record,
       &unresolved_initialize_window,
       &unresolved_choose_new_game,
       &default_open_kankyou,
       &unresolved_check_selection,
       &unresolved_show_error,
-      &hide_auxiliary_windows_47c0e9,
+      &hide_auxiliary_windows,
       &reset_game_status,
   };
 }

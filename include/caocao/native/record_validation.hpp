@@ -38,9 +38,9 @@ struct RecordValidationDependencies {
 RecordValidationDependencies& record_validation_dependencies() noexcept;
 void reset_record_validation_dependencies() noexcept;
 
-std::uint32_t __fastcall record_has_marker_407a09(
+std::uint32_t __fastcall record_has_marker(
     void* record, void* unused_edx, std::int32_t marker) noexcept;
-std::uint8_t __fastcall record_marker_value_407af2(
+std::uint8_t __fastcall record_marker_value(
     void* record, void* unused_edx, std::int32_t marker) noexcept;
 std::uint32_t __cdecl validate_record_action(
     std::uint8_t action, std::uint32_t unit, std::int32_t show_message) noexcept;

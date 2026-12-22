@@ -92,28 +92,28 @@ std::int32_t __stdcall default_set_window_pos(
                         flags);
 }
 
-std::uint32_t __cdecl default_swap_heap_retry_480ff0(
+std::uint32_t __cdecl default_swap_heap_retry(
     std::uint32_t value) noexcept {
   return swap_startup_heap_retry_flag(value);
 }
 
-void* __cdecl default_allocate_heap_block_480fe0(
+void* __cdecl default_allocate_heap_block(
     std::uint32_t size) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       allocate_heap_block_480fe0(size)));
 }
 
-void __cdecl default_free_heap_block_481020(void* block) noexcept {
+void __cdecl default_free_heap_block(void* block) noexcept {
   free_heap_block_481020(static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(block)));
 }
 
-void __cdecl default_select_surface_47cae3(
+void __cdecl default_select_surface(
     std::int32_t surface_index) noexcept {
   select_surface_draw_base(surface_index);
 }
 
-void __cdecl default_capture_surface_47e251(
+void __cdecl default_capture_surface(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, std::uint8_t* bitmap) noexcept {
   capture_surface_bitmap(x, y, width, height, bitmap);
@@ -131,31 +131,31 @@ std::int32_t __cdecl default_resize_surface(
   return resize_raw_surface(surface, bits, width, height);
 }
 
-std::uint32_t __cdecl default_surface_height_409c11(
+std::uint32_t __cdecl default_surface_height(
     const void* surface) noexcept {
   return nested_signed_absolute(surface);
 }
 
-std::uint32_t __cdecl default_surface_width_409bf2(
+std::uint32_t __cdecl default_surface_width(
     const void* surface) noexcept {
   return nested_word_value(surface);
 }
 
-void __cdecl default_destroy_surface_409caa(void* surface) noexcept {
+void __cdecl default_destroy_surface(void* surface) noexcept {
   destroy_surface_409caa(surface);
 }
 
 std::int32_t __fastcall default_image_list_height(
     void* holder, void*) noexcept {
-  return image_list_height_40b7bc(holder);
+  return image_list_height(holder);
 }
 
 std::int32_t __fastcall default_image_list_width(
     void* holder, void*) noexcept {
-  return image_list_width_40b78d(holder);
+  return image_list_width(holder);
 }
 
-std::int32_t __fastcall default_render_image_list_40a1c2(
+std::int32_t __fastcall default_render_image_list(
     void* surface, void*, void* device_context, std::int32_t x, std::int32_t y,
     std::uint32_t mask_flag, std::uint32_t draw_flags) noexcept {
   return render_surface_image_list(
@@ -349,12 +349,12 @@ std::uint32_t __cdecl default_erase_background(
   return 0U;
 }
 
-void* __cdecl default_initialize_surface_409b08(
+void* __cdecl default_initialize_surface(
     void* object, void* device_context) noexcept {
   return initialize_surface_bitmap(object, device_context);
 }
 
-void* __cdecl default_refresh_surface_40a51c(void* object) noexcept {
+void* __cdecl default_refresh_surface(void* object) noexcept {
   return refresh_surface_bitmap(object);
 }
 
@@ -372,25 +372,25 @@ WindowTransitionDependencies dependencies{
     &default_update_window,
     &begin_visible_window,
     &end_visible_window,
-    &default_initialize_surface_409b08,
-    &default_refresh_surface_40a51c,
+    &default_initialize_surface,
+    &default_refresh_surface,
     &default_get_client_rect,
     &default_send_message,
     &default_show_window,
     &default_set_window_pos,
-    &default_swap_heap_retry_480ff0,
-    &default_allocate_heap_block_480fe0,
-    &default_free_heap_block_481020,
-    &default_select_surface_47cae3,
-    &default_capture_surface_47e251,
+    &default_swap_heap_retry,
+    &default_allocate_heap_block,
+    &default_free_heap_block,
+    &default_select_surface,
+    &default_capture_surface,
     &default_initialize_surface_payload,
     &default_resize_surface,
-    &default_surface_height_409c11,
-    &default_surface_width_409bf2,
-    &default_destroy_surface_409caa,
+    &default_surface_height,
+    &default_surface_width,
+    &default_destroy_surface,
     &default_image_list_height,
     &default_image_list_width,
-    &default_render_image_list_40a1c2,
+    &default_render_image_list,
     &default_create_compatible_dc,
     &default_object_field,
     &default_select_object,
@@ -474,25 +474,25 @@ void reset_window_transition_dependencies() noexcept {
       &default_update_window,
       &begin_visible_window,
       &end_visible_window,
-      &default_initialize_surface_409b08,
-      &default_refresh_surface_40a51c,
+      &default_initialize_surface,
+      &default_refresh_surface,
       &default_get_client_rect,
       &default_send_message,
       &default_show_window,
       &default_set_window_pos,
-      &default_swap_heap_retry_480ff0,
-      &default_allocate_heap_block_480fe0,
-      &default_free_heap_block_481020,
-      &default_select_surface_47cae3,
-      &default_capture_surface_47e251,
+      &default_swap_heap_retry,
+      &default_allocate_heap_block,
+      &default_free_heap_block,
+      &default_select_surface,
+      &default_capture_surface,
       &default_initialize_surface_payload,
       &default_resize_surface,
-      &default_surface_height_409c11,
-      &default_surface_width_409bf2,
-      &default_destroy_surface_409caa,
+      &default_surface_height,
+      &default_surface_width,
+      &default_destroy_surface,
       &default_image_list_height,
       &default_image_list_width,
-      &default_render_image_list_40a1c2,
+      &default_render_image_list,
       &default_create_compatible_dc,
       &default_object_field,
       &default_select_object,
@@ -533,14 +533,14 @@ void begin_visible_window(void* object) noexcept {
                       static_cast<std::uint32_t>(rectangle.top);
   const auto byte_count = width * height;
 
-  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
+  const auto previous_retry = dependencies.swap_heap_retry(0U);
   void* const bits = dependencies.allocate_heap_block_480fe0(byte_count);
-  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+  (void)dependencies.swap_heap_retry(previous_retry);
   if (bits == nullptr) return;
 
   void* const window = object_window(object);
   void* const surface = subobject(object, 0x18U);
-  dependencies.select_surface_47cae3(
+  dependencies.select_surface(
       std::bit_cast<std::int32_t>(load_u32(subobject(object, 0x10U))));
   dependencies.capture_surface_47e251(
       0, 0, width, std::bit_cast<std::int32_t>(height),
@@ -551,12 +551,12 @@ void begin_visible_window(void* object) noexcept {
   void* const device_context = dependencies.get_device_context(window);
   const auto bitmap = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(
-          dependencies.initialize_surface_409b08(surface, device_context)));
+          dependencies.initialize_surface(surface, device_context)));
   (void)dependencies.send_message(window, 0x172U, 0U, bitmap);
   (void)dependencies.release_device_context(window, device_context);
   (void)dependencies.show_window(
       load_pointer(subobject(object, 0x0cU)), 0);
-  dependencies.select_surface_47cae3(0);
+  dependencies.select_surface(0);
   dependencies.free_heap_block_481020(bits);
 }
 
@@ -606,7 +606,7 @@ void retain_window_surface(void* object) noexcept {
   if (dependencies.is_window(window) != 0 &&
       load_u32(subobject(object, 0x0cU)) == 0U) {
     void* const device_context = dependencies.get_device_context(window);
-    (void)dependencies.initialize_surface_409b08(
+    (void)dependencies.initialize_surface(
         subobject(object, 0x10U), device_context);
     (void)dependencies.release_device_context(window, device_context);
     (void)dependencies.invalidate_rect(window, nullptr, 0);
@@ -636,10 +636,10 @@ void set_window_image_list(
   store_u32(subobject(object, 0x0cU), image_list);
   if (image_list == 0U) return;
   const auto height = static_cast<std::uint32_t>(
-      dependencies.image_list_height_40b7bc(
+      dependencies.image_list_height(
           subobject(object, 0x0cU), nullptr)) + 2U;
   const auto width = static_cast<std::uint32_t>(
-      dependencies.image_list_width_40b78d(
+      dependencies.image_list_width(
           subobject(object, 0x0cU), nullptr)) + 2U;
   (void)dependencies.set_window_pos(
       object_window(object), nullptr, 0, 0,
@@ -657,14 +657,14 @@ void set_window_image(
   (void)dependencies.update_window(window);
 }
 
-void move_window_image_46341d(
+void move_window_image(
     void* object, void*, std::uint32_t image_list,
     std::uint32_t image) noexcept {
   set_window_image_list(object, nullptr, image_list);
   set_window_image(object, nullptr, image);
 }
 
-void* create_toolbar_46359e(
+void* create_toolbar(
     void* object, void*, void* parent, std::uint32_t style,
     std::uint32_t id, std::int32_t bitmap_count, void* bitmap_instance,
     std::uint32_t bitmap_id, void* buttons, std::int32_t button_count,
@@ -752,7 +752,7 @@ void* __fastcall create_action_window(
     (void)dependencies.refresh_surface_40a51c(subobject(object, 0x10U));
   } else {
     void* const device_context = dependencies.get_device_context(created);
-    (void)dependencies.initialize_surface_409b08(
+    (void)dependencies.initialize_surface(
         subobject(object, 0x10U), device_context);
     (void)dependencies.release_device_context(created, device_context);
   }
@@ -768,7 +768,7 @@ void* __fastcall construct_session_window_475d21(
 
   const auto instance = reinterpret_cast<void*>(
       program_instance_handle());
-  (void)create_toolbar_46359e(
+  (void)create_toolbar(
       object, nullptr, parent, 0x50000100U, 0x71U, 0x0dU, instance, 0x6aU,
       reinterpret_cast<void*>(0x0048e9b0U), 10, 0x18, 0x1c, 0, 0, 0x14U);
   void* const toolbar = object_window(object);
@@ -807,7 +807,7 @@ void* __fastcall construct_title_window_476063(
 
   const auto instance = reinterpret_cast<void*>(
       program_instance_handle());
-  (void)create_toolbar_46359e(
+  (void)create_toolbar(
       object, nullptr, parent, 0x50000100U, 0x71U, 0x0dU, instance,
       0x12eU, reinterpret_cast<void*>(0x0048ea78U), 0x0f, 0x18, 0x18, 0,
       0, 0x14U);
@@ -905,10 +905,10 @@ std::uint32_t handle_toolbar_window_message(
         void* const icon = dependencies.image_list_icon(
             subobject(object, 0x0cU), nullptr);
         const auto height = static_cast<std::uint32_t>(
-            dependencies.image_list_height_40b7bc(
+            dependencies.image_list_height(
                 subobject(object, 0x0cU), nullptr));
         const auto width = static_cast<std::uint32_t>(
-            dependencies.image_list_width_40b78d(
+            dependencies.image_list_width(
                 subobject(object, 0x0cU), nullptr));
         (void)dependencies.draw_state(
             paint_dc, nullptr, nullptr, icon, 0U, 0, 0,
@@ -944,7 +944,7 @@ void render_window_image(void* object, std::int32_t mode) noexcept {
   void* const device_context = dependencies.get_device_context(window);
   void* const surface = subobject(object, 0x10U);
   if (mode == 0) {
-    (void)dependencies.render_image_list_40a1c2(
+    (void)dependencies.render_image_list(
         surface, nullptr, device_context, 0, 0, 0, 1);
   } else {
     void* const compatible =
@@ -978,7 +978,7 @@ std::uint32_t handle_window_message(
   (void)dependencies.begin_paint(window, paint.data());
   void* paint_dc = nullptr;
   std::memcpy(&paint_dc, paint.data(), sizeof(paint_dc));
-  (void)dependencies.render_image_list_40a1c2(
+  (void)dependencies.render_image_list(
       subobject(object, 0x10U), nullptr, paint_dc, 0, 0, 0, 1);
   (void)dependencies.end_paint(window, paint.data());
   return 0;
@@ -1029,30 +1029,30 @@ void __fastcall refresh_window_surface(
       client[2] - client[0]);
   const auto height = static_cast<std::uint32_t>(
       client[3] - client[1]);
-  const auto previous_retry = dependencies.swap_heap_retry_480ff0(0);
+  const auto previous_retry = dependencies.swap_heap_retry(0);
   void* const capture = dependencies.allocate_heap_block_480fe0(
       width * height);
-  (void)dependencies.swap_heap_retry_480ff0(previous_retry);
+  (void)dependencies.swap_heap_retry(previous_retry);
   if (capture == nullptr) return;
 
-  dependencies.select_surface_47cae3(static_cast<std::int32_t>(
+  dependencies.select_surface(static_cast<std::int32_t>(
       load_u32(subobject(object, 0x10U))));
   dependencies.capture_surface_47e251(
       0, 0, width, static_cast<std::int32_t>(height),
       static_cast<std::uint8_t*>(capture));
   void* const surface = subobject(object, 0x18U);
-  (void)dependencies.resize_surface_40995f(
+  (void)dependencies.resize_surface(
       surface, capture, width, height);
   void* const device_context = dependencies.get_device_context(window);
   const auto parameter = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(
-          dependencies.initialize_surface_409b08(
+          dependencies.initialize_surface(
               surface, device_context)));
   (void)dependencies.send_message(window, 0x172U, 0, parameter);
   (void)dependencies.release_device_context(window, device_context);
   (void)dependencies.show_window(
       load_pointer(subobject(object, 0x0cU)), 0);
-  dependencies.select_surface_47cae3(0);
+  dependencies.select_surface(0);
   dependencies.free_heap_block_481020(capture);
 }
 

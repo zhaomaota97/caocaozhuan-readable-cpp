@@ -50,7 +50,7 @@ std::uint16_t __fastcall default_record_identity(
 
 std::uint32_t __fastcall default_action_rank(
     const void* record, void* unused_edx) noexcept {
-  return action_rank_407872(record, unused_edx);
+  return action_rank(record, unused_edx);
 }
 
 std::uint8_t __fastcall default_record_byte_2c(

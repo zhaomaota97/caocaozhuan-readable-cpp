@@ -27,18 +27,18 @@ using MapInteractionMoveEntry = void(__fastcall*)(
 using MapInteractionWaitEntry = void(__cdecl*)() noexcept;
 
 struct MapInteractionStateDependencies {
-  MapInteractionInitializeEntry initialize_pair_45f710;
+  MapInteractionInitializeEntry initialize_pair;
   MapInteractionCursorUpdateEntry update_cursor_454003;
-  MapInteractionCopyEntry copy_coordinates_4065a0;
+  MapInteractionCopyEntry copy_coordinates;
   MapInteractionClientRectangleEntry get_client_rectangle;
-  MapInteractionPredicateEntry cursor_hit_test_47c156;
-  MapInteractionStyleEntry update_cursor_style_42b81b;
+  MapInteractionPredicateEntry cursor_hit_test;
+  MapInteractionStyleEntry update_cursor_style;
   MapInteractionActiveWindowEntry get_active_window;
   MapInteractionQueryEntry interaction_code_42c56b;
   MapInteractionDeadlineEntry set_timing_deadline_403340;
   MapInteractionReceiverEntry refresh_map_state;
   MapInteractionMoveEntry move_map_camera;
-  MapInteractionWaitEntry wait_for_timing_42c4e0;
+  MapInteractionWaitEntry wait_for_timing;
 };
 
 MapInteractionStateDependencies&

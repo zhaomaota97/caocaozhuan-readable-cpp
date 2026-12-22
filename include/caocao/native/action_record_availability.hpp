@@ -16,7 +16,7 @@ using ActionRecordAvailabilityCurrentEntry =
 struct ActionRecordAvailabilityDependencies {
   ActionRecordAvailabilitySelectEntry select_463f9c;
   ActionRecordAvailabilityPredicateEntry predicate_467146;
-  ActionRecordAvailabilityMeasureEntry measure_40e070;
+  ActionRecordAvailabilityMeasureEntry measure;
   ActionRecordAvailabilityCurrentEntry current_40e1d0;
 };
 

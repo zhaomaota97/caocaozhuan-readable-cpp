@@ -27,7 +27,7 @@ using ActionDialogSlotDispatchEntry = std::uint32_t(__cdecl*)(
 struct ActionDialogRecordInsertDependencies {
   ActionDialogInsertLocateEntry locate_action_record_slot;
   ActionDialogInsertCurrentEntry current_41c3c0;
-  ActionDialogInsertSubmitEntry submit_463d83;
+  ActionDialogInsertSubmitEntry submit;
 };
 
 struct ActionDialogSlotLocateDependencies {

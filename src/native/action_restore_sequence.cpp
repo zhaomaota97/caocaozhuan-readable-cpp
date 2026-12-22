@@ -41,7 +41,7 @@ std::uintptr_t __fastcall default_record_coordinate(
 
 std::uint32_t __fastcall default_record_mask(
     const void* record, void*, std::uint32_t mask) noexcept {
-  return byte_mask_is_set_425af0(record, mask);
+  return byte_mask_is_set(record, mask);
 }
 
 void __fastcall default_clear_record_bits(
@@ -70,7 +70,7 @@ std::uint32_t __cdecl default_display_unit_text(
       text, action_index, mode);
 }
 
-std::uint32_t __fastcall default_restore_45965d(
+std::uint32_t __fastcall default_restore(
     void*, void*, std::uint32_t argument,
     std::uint32_t action_index) noexcept {
   apply_restored_unit_action(
@@ -82,7 +82,7 @@ std::uint32_t __fastcall default_restore_45965d(
 
 constexpr ActionRestoreSequenceDependencies kDefaultDependencies = {
     &load_resource_records_28a,
-    &default_restore_45965d,
+    &default_restore,
 };
 
 constexpr ActionRestoreUnitDependencies kDefaultUnitDependencies = {
@@ -129,7 +129,7 @@ void __cdecl restore_disabled_action(
 
   auto& hooks = action_restore_sequence_dependencies();
   hooks.load_record_40c00d(record.data(), action_index);
-  (void)hooks.restore_45965d(
+  (void)hooks.restore(
       reinterpret_cast<void*>(kFixedReceiver), nullptr,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           record.data())),
@@ -143,7 +143,7 @@ void __cdecl apply_restored_unit_action(
   for (std::uint32_t index = 0U; index < kUnitCount; ++index) {
     auto* const record = reinterpret_cast<void*>(
         kUnitRecords + static_cast<std::uintptr_t>(index) * kUnitStride);
-    if (hooks.action_index_45f670(record, nullptr) == action_index) {
+    if (hooks.action_index(record, nullptr) == action_index) {
       found = record;
       break;
     }
@@ -160,20 +160,20 @@ void __cdecl apply_restored_unit_action(
   hooks.set_map_origin(
       reinterpret_cast<void*>(kMapReceiver), nullptr, x, y);
 
-  if (hooks.mask_425af0(found, nullptr, 2U) != 0U &&
-      hooks.mask_425af0(found, nullptr, 4U) != 0U) {
-    hooks.clear_bits_406690(found, nullptr, 6U);
+  if (hooks.mask(found, nullptr, 2U) != 0U &&
+      hooks.mask(found, nullptr, 4U) != 0U) {
+    hooks.clear_bits(found, nullptr, 6U);
     hooks.refresh_map_453b13(
         reinterpret_cast<void*>(kMapReceiver), nullptr);
     hooks.wait_42c557();
-    (void)hooks.display_text_42d5f1(text, action_index, 0U);
+    (void)hooks.display_text(text, action_index, 0U);
     hooks.set_bits_442718(found, nullptr, 6U);
     hooks.refresh_action_map(found, nullptr);
     return;
   }
 
   hooks.wait_42c557();
-  (void)hooks.display_text_42d5f1(text, action_index, 0U);
+  (void)hooks.display_text(text, action_index, 0U);
 }
 
 }  // namespace caocao::native

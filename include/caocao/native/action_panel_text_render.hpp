@@ -29,14 +29,14 @@ struct ActionPanelTextRenderDependencies {
   ActionPanelTextPredicateEntry class_is_in_detail_set;
   ActionPanelTextPredicateEntry class_is_16;
   ActionPanelTextStateEntry class_state;
-  ActionPanelTextConditionEntry item_condition_409540;
+  ActionPanelTextConditionEntry item_condition;
   ActionPanelTextLookupEntry action_name;
   ActionPanelTextLookupEntry weather_name;
-  ActionPanelTextLengthEntry string_length_47fc5a;
-  ActionPanelTextMoveEntry move_text_40ebd7;
-  ActionPanelTextSetterEntry set_color_40ec84;
+  ActionPanelTextLengthEntry string_length;
+  ActionPanelTextMoveEntry move_text;
+  ActionPanelTextSetterEntry set_color;
   ActionPanelTextDrawEntry draw_text_40faa0;
-  ActionPanelTextDrawValueEntry draw_value_40faa0;
+  ActionPanelTextDrawValueEntry draw_value;
 };
 
 ActionPanelTextRenderDependencies&

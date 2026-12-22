@@ -73,11 +73,11 @@ std::uint32_t __fastcall default_container_extent(
 
 void __cdecl default_copy_bytes(
     const void* source, void* destination, std::uint32_t size) noexcept {
-  copy_bytes_47fcfd(source, destination, size);
+  copy_bytes(source, destination, size);
 }
 
 void __cdecl default_pump_messages() noexcept {
-  pump_window_message_47eac4();
+  pump_window_message();
 }
 
 std::uint32_t __fastcall default_close_resource(

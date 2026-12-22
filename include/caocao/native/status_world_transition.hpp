@@ -28,20 +28,20 @@ using StatusWorldWindowEntry = void(__fastcall*)(
     void*, void*, std::int32_t) noexcept;
 
 struct StatusWorldTransitionDependencies {
-  StatusWorldIndexByteEntry read_scene_byte_418e10;
-  StatusWorldContainerEntry container_extent_47fa40;
-  StatusWorldRecordEntry record_at_426aa8;
-  StatusWorldUnpackEntry unpack_unit_status_42a5c3;
+  StatusWorldIndexByteEntry read_scene_byte;
+  StatusWorldContainerEntry container_extent;
+  StatusWorldRecordEntry record_at;
+  StatusWorldUnpackEntry unpack_unit_status;
   StatusWorldFieldReadEntry read_field;
   StatusWorldFieldClearEntry clear_field;
   StatusWorldNibbleEntry high_nibble_4268aa;
-  StatusWorldCreateEntry create_with_fallback_428eb0;
+  StatusWorldCreateEntry create_with_fallback;
   StatusWorldModeSwitchEntry switch_status_mode;
   StatusWorldNoArgEntry render_status_map_4281b3;
-  StatusWorldNoArgEntry restore_palette_41e405;
-  StatusWorldTextEntry render_action_text_47650f;
-  StatusWorldTextEntry render_notice_text_476612;
-  StatusWorldTitleActionEntry execute_title_action_42f699;
+  StatusWorldNoArgEntry restore_palette;
+  StatusWorldTextEntry render_action_text;
+  StatusWorldTextEntry render_notice_text;
+  StatusWorldTitleActionEntry execute_title_action;
   StatusWorldWindowEntry initialize_status_windows;
 };
 

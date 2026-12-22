@@ -54,7 +54,7 @@ void reset_window_dialog_resize_dependencies() noexcept;
 
 // Native function 461DDC. Format the cdecl variable arguments into the
 // native 256-byte stack buffer, then replace the target window text.
-void __cdecl format_window_text_461ddc(
+void __cdecl format_window_text(
     void* window, const char* format, ...) noexcept;
 
 // Native function 0x00470E93. Create resource 0x15B, resize and reposition the

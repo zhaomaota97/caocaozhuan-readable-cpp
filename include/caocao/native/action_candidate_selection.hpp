@@ -82,7 +82,7 @@ void reset_action_candidate_selection_dependencies() noexcept;
 // candidate unit and action-state tables. The final two native stack arguments
 // are ignored by the original routine but remain in the signature because the
 // callee cleans all four external arguments.
-std::uint32_t __fastcall action_candidate_selection_4395ae(
+std::uint32_t __fastcall action_candidate_selection(
     const std::uint32_t* source_record, void* unused_edx,
     std::uint8_t target_unit_index, std::uint8_t action,
     std::uint32_t ignored_coordinate, std::uint32_t ignored_tile) noexcept;

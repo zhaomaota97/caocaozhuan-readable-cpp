@@ -118,7 +118,7 @@ inline std::string run(const Vector& vector) {
     (void)construct_text_window_40dec0(receiver, nullptr);
     result = vector.receiver;
   } else {
-    result = destroy_text_window_40df20(receiver, nullptr);
+    result = destroy_text_window(receiver, nullptr);
   }
   reset_text_window_lifecycle_dependencies();
   return "name=" + vector.name + " result=" + hex32(result) +

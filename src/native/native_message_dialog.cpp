@@ -58,7 +58,7 @@ void reset_native_message_dialog_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl show_native_error_message_474bd7(
+void __cdecl show_native_error_message(
     const char* format, ...) noexcept {
   va_list arguments;
   va_start(arguments, format);

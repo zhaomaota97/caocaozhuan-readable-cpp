@@ -26,16 +26,16 @@ using StartupProgressRefreshEntry = void (__fastcall*)(
     void* object, void*, std::int32_t selector) noexcept;
 
 struct StartupProgressBarDependencies {
-  StartupProgressPredicateEntry editor_mode_40b922;
-  StartupProgressSurfaceEntry select_surface_47cae3;
-  StartupProgressVoidEntry retain_frame_41e5db;
-  StartupProgressModeEntry set_surface_mode_47d1ca;
+  StartupProgressPredicateEntry editor_mode;
+  StartupProgressSurfaceEntry select_surface;
+  StartupProgressVoidEntry retain_frame;
+  StartupProgressModeEntry set_surface_mode;
   StartupProgressConfigureEntry configure_surface_47d1f1;
-  StartupProgressPaletteLookupEntry lookup_palette_47fa40;
-  StartupProgressPaletteEntry expand_palette_47d38d;
-  StartupProgressRectangleEntry draw_rectangle_47dbc3;
-  StartupProgressVoidEntry release_frame_41e5f6;
-  StartupProgressRefreshEntry refresh_window_475fc7;
+  StartupProgressPaletteLookupEntry lookup_palette;
+  StartupProgressPaletteEntry expand_palette;
+  StartupProgressRectangleEntry draw_rectangle;
+  StartupProgressVoidEntry release_frame;
+  StartupProgressRefreshEntry refresh_window;
 };
 
 StartupProgressBarDependencies& startup_progress_bar_dependencies() noexcept;

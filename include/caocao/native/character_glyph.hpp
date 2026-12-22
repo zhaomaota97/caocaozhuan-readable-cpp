@@ -53,7 +53,7 @@ DrawTextExEntry get_draw_text_ex_entry() noexcept;
 // Native function 0x0047130C. Set transparent background mode, preserve the
 // current text color, draw an optional one-pixel shadow by offsetting all four
 // rectangle edges, then draw the foreground and restore the original color.
-void draw_native_text_47130c(
+void draw_native_text(
     void* device_context, const char* text, std::int32_t count,
     NativeTextRectangle* rectangle, std::uint32_t flags,
     std::uint32_t text_color, std::uint32_t shadow_color,

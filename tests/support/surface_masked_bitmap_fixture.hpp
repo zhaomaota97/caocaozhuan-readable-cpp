@@ -154,10 +154,10 @@ inline std::string run(const Vector& vector) {
   output << "name=" << vector.name << " input="
          << hex8(vector["x"]) << ',' << hex8(vector["y"]) << ','
          << hex8(width) << ',' << hex8(vector["height"]) << " rect="
-         << hex8(static_cast<std::uint32_t>(state.rectangle_x_4b7dc8)) << ','
-         << hex8(static_cast<std::uint32_t>(state.rectangle_y_4b7f58)) << ','
-         << hex8(static_cast<std::uint32_t>(state.rectangle_width_4b7a90)) << ','
-         << hex8(static_cast<std::uint32_t>(state.rectangle_height_4b7c20))
+         << hex8(static_cast<std::uint32_t>(state.rectangle_x)) << ','
+         << hex8(static_cast<std::uint32_t>(state.rectangle_y)) << ','
+         << hex8(static_cast<std::uint32_t>(state.rectangle_width)) << ','
+         << hex8(static_cast<std::uint32_t>(state.rectangle_height))
          << " framebuffer=" << hex8(crc32(framebuffer.data(), framebuffer.size()))
          << " bitmap=" << hex8(crc32(bitmap.data(), bitmap.size()))
          << " sample=" << hex_bytes(framebuffer.data(), 64);

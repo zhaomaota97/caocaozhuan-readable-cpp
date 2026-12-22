@@ -37,12 +37,12 @@ void* pointer(std::uint32_t value) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
 }
 
-void __cdecl default_free_heap_block_481020(
+void __cdecl default_free_heap_block(
     std::uint32_t block) noexcept {
   free_heap_block_481020(block);
 }
 
-std::uint32_t __cdecl default_allocate_heap_block_480fe0(
+std::uint32_t __cdecl default_allocate_heap_block(
     std::uint32_t size) noexcept {
   return allocate_heap_block_480fe0(size);
 }
@@ -77,8 +77,8 @@ std::uint32_t __fastcall default_lookup_window_tracker(
 }
 
 constexpr NativeObjectLifecycleDependencies kDefaultDependencies = {
-    &default_allocate_heap_block_480fe0,
-    &default_free_heap_block_481020,
+    &default_allocate_heap_block,
+    &default_free_heap_block,
     &default_unlink_window_tracker,
     &default_destroy_layout_range,
     &default_destroy_heap_object,
@@ -156,7 +156,7 @@ std::uint32_t __fastcall register_window_tracker(
   }
 }
 
-void __fastcall install_window_tracker_46280a(
+void __fastcall install_window_tracker(
     void* holder, void*, std::uint32_t window) noexcept {
   auto& hooks = native_object_lifecycle_dependencies();
   if (window_tracker_map == 0) {

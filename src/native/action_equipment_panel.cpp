@@ -24,7 +24,7 @@ constexpr std::size_t kEquipmentClassOffset = 0x11U;
 constexpr std::uint32_t kEquipmentChildId = 0x521U;
 
 std::array<std::uint8_t, kEquipmentSlotCount * kEquipmentSlotStride>
-    equipment_table_4af4c0{};
+    equipment_table{};
 
 std::uint8_t load_u8(const void* object, std::size_t offset) noexcept {
   return static_cast<const std::uint8_t*>(object)[offset];
@@ -131,8 +131,8 @@ std::uint32_t __fastcall action_equipment_slot_byte(
 
 std::uint8_t* differential_action_equipment_table(
     std::size_t& byte_count) noexcept {
-  byte_count = equipment_table_4af4c0.size();
-  return equipment_table_4af4c0.data();
+  byte_count = equipment_table.size();
+  return equipment_table.data();
 }
 
 void __fastcall refresh_action_equipment_object(
@@ -152,7 +152,7 @@ void __fastcall refresh_action_equipment_object(
   auto* const record = static_cast<const std::uint8_t*>(
       hooks.action_record(hooks.action_table_entry(selected)));
   const auto action_class = static_cast<std::uint32_t>(record_byte_2b(record));
-  auto* const table = equipment_table_4af4c0.data();
+  auto* const table = equipment_table.data();
   for (std::uint32_t slot = 0; slot < kEquipmentSlotCount; ++slot) {
     const auto* const entry = table + slot * kEquipmentSlotStride;
     auto value = hooks.slot_byte(entry, nullptr, action_class);

@@ -40,7 +40,7 @@ struct ActionSearchDependencies {
   ActionSearchFindUnitEntry find_unit_by_action;
   ActionSearchUnitByteEntry unit_configuration;
   ActionSearchUnitValueEntry unit_value;
-  ActionSearchUnitValueEntry unit_identity_45f670;
+  ActionSearchUnitValueEntry unit_identity;
   ActionSearchUnitClassBelowEntry unit_class_below_23;
   ActionSearchPositionEntry unit_position;
   ActionSearchRecordVariantEntry unit_record_variant;

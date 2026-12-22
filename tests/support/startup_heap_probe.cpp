@@ -266,7 +266,7 @@ int main() {
   std::cout << "wrapper-hash=" << block_hash(wrapper_block, 33) << '\n';
   free_heap_block_481020(wrapper_block);
 
-  const auto previous_callback = exchange_global_4bcc48(
+  const auto previous_callback = exchange_global(
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           &retry_callback)));
   retry_calls = 0;
@@ -275,7 +275,7 @@ int main() {
   set_startup_heap_retry_flag(0);
   std::cout << "retry-result=" << retry_result << '\n';
   std::cout << "retry-calls=" << retry_calls << '\n';
-  exchange_global_4bcc48(previous_callback);
+  exchange_global(previous_callback);
 
   const auto vector_initial_block =
       caocao::native::initialize_heap_vector();

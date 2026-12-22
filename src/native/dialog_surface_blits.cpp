@@ -24,7 +24,7 @@ std::uintptr_t __fastcall default_lookup_container(
 
 void __cdecl default_copy_bytes(
     const void* source, void* destination, std::uint32_t bytes) noexcept {
-  copy_bytes_47fcfd(source, destination, bytes);
+  copy_bytes(source, destination, bytes);
 }
 
 constexpr DialogSurfaceBlitDependencies kDefaultDependencies = {
@@ -106,9 +106,9 @@ void __fastcall draw_dialog_record_surface(
   auto* const record = static_cast<std::uint8_t*>(receiver) +
       (record_side != 0U ? 0x30U : 4U);
   hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
-  hooks.retain_frame_41e5db();
+  hooks.retain_frame();
 
-  const auto width = hooks.record_width_4075a7(
+  const auto width = hooks.record_width(
       *reinterpret_cast<const void* const*>(record), nullptr);
   hooks.draw_cached_record_image(
       static_cast<std::int32_t>(load_u32(record, 0x10U)),
@@ -122,7 +122,7 @@ void __fastcall draw_dialog_record_surface(
           offset, 0U, 4U));
     };
     auto* const captured = lookup(0x14000U);
-    hooks.capture_bitmap_47e251(
+    hooks.capture_bitmap(
         static_cast<std::int32_t>(load_u32(record, 0x10U)),
         static_cast<std::int32_t>(load_u32(record, 0x14U)),
         0x40U, 0x50, captured);
@@ -133,7 +133,7 @@ void __fastcall draw_dialog_record_surface(
         0x40U, 0x50, lookup(0x14000U));
   }
 
-  hooks.release_frame_41e5f6();
+  hooks.release_frame();
 }
 
 void __fastcall draw_dialog_bitmap(
@@ -186,7 +186,7 @@ void __fastcall blit_clamped_dialog_bitmap(
   auto* const mutable_header = static_cast<std::uint8_t*>(bitmap_header);
   store_u32(mutable_header, 0x24U, width);
   const auto resource = mutable_header[0x0CU] == 1U ? 0x1C000U : 0x20000U;
-  hooks.copy_bytes_47fcfd(
+  hooks.copy_bytes(
       pixels, const_cast<std::uint8_t*>(lookup_resource(hooks, resource)),
       0x4000U);
   hooks.configure_surface_47d1f1(4U, 0x12U, 0U);

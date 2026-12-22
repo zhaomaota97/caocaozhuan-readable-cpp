@@ -112,8 +112,8 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   auto& hooks = caocao::native::unit_range_check_dependencies();
   hooks.status_425ad0 = &status;
-  hooks.global_flags_4b4230 = &global_flags;
-  hooks.default_result_4b2c28 = &fallback;
+  hooks.global_flags = &global_flags;
+  hooks.default_result = &fallback;
   hooks.coordinates_403360 = &coordinates;
   hooks.expand_range = &expand;
   const auto result = caocao::native::validate_unit_range_destination(

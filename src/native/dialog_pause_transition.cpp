@@ -102,7 +102,7 @@ void __fastcall default_set_deadline(
 }
 
 void __cdecl default_wait_for_deadline() noexcept {
-  wait_for_timing_42c4e0();
+  wait_for_timing();
 }
 
 void __fastcall default_draw_record(
@@ -264,7 +264,7 @@ void __fastcall run_dialog_pause_transition(
       hooks, left, right, top, bottom, false);
   hooks.release_frame();
 
-  store_byte(receiver, 0x64U, global_state_4b0770()[4]);
+  store_byte(receiver, 0x64U, global_state()[4]);
   (void)hooks.forward_audio(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(kCdAudioState)),
       nullptr, 10U);

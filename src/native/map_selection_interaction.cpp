@@ -30,7 +30,7 @@ constexpr std::uintptr_t kIncrementRecord4b3d08 = 0x004B3D08U;
 constexpr std::uint32_t kMapCellBase = 0x12C0U;
 
 std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
-  return pointer_self_45f710(object);
+  return pointer_self(object);
 }
 
 std::int32_t __cdecl default_register_exit(
@@ -67,11 +67,11 @@ std::uint8_t __cdecl default_occupant(
 }
 
 std::uint32_t __cdecl default_interaction_code() noexcept {
-  return cursor_interaction_code_42c56b();
+  return cursor_interaction_code();
 }
 
 void __cdecl default_pump_message() noexcept {
-  pump_window_message_47eac4();
+  pump_window_message();
 }
 
 std::int32_t __fastcall default_map_interaction_state(
@@ -228,17 +228,17 @@ const std::uint8_t* __fastcall select_map_interaction(
   if ((initialization_flags & 1U) == 0U) {
     initialization_flags = static_cast<std::uint8_t>(
         initialization_flags | 1U);
-    (void)hooks.initialize_pair_45f710(coordinate.data());
+    (void)hooks.initialize_pair(coordinate.data());
     (void)hooks.register_exit_481100(kExitCallback4544ce);
   }
 
   std::uint8_t previous_occupant = 0xFFU;
   hooks.refresh_map_state(object, nullptr);
-  hooks.refresh_cursor_453ea8(object, nullptr);
+  hooks.refresh_cursor(object, nullptr);
   const auto* const current = hooks.update_cursor_454003(object);
-  (void)hooks.copy_coordinates_4065a0(
+  (void)hooks.copy_coordinates(
       coordinate.data(), nullptr, current);
-  const auto occupant = hooks.occupant_435884(coordinate.data());
+  const auto occupant = hooks.occupant(coordinate.data());
   if (mode == 0U) previous_occupant = occupant;
 
   (void)hooks.send_message(
@@ -253,27 +253,27 @@ const std::uint8_t* __fastcall select_map_interaction(
       break;
     }
 
-    hooks.pump_message_47eac4();
-    hooks.refresh_cursor_453ea8(object, nullptr);
-    if (hooks.map_interaction_state_454709(object, nullptr) == 0U &&
-        hooks.timing_ready_42f7f0(
+    hooks.pump_message();
+    hooks.refresh_cursor(object, nullptr);
+    if (hooks.map_interaction_state(object, nullptr) == 0U &&
+        hooks.timing_ready(
             reinterpret_cast<const void*>(kTiming4b1b18), nullptr) != 0U) {
       hooks.increment_record_05(
           reinterpret_cast<std::uint8_t*>(kIncrementRecord4b3d08));
       hooks.refresh_map_region_453b13(object, nullptr);
-      hooks.start_delay_42c4cb(4);
+      hooks.start_delay(4);
     }
 
     const auto* const next = hooks.update_cursor_454003(object);
-    (void)hooks.copy_coordinates_4065a0(
+    (void)hooks.copy_coordinates(
         coordinate.data(), nullptr, next);
-    const auto next_occupant = hooks.occupant_435884(coordinate.data());
+    const auto next_occupant = hooks.occupant(coordinate.data());
     if (previous_occupant != next_occupant) {
       hooks.refresh_map_state(object, nullptr);
       previous_occupant = next_occupant;
       if (next_occupant != 0xFFU) {
         const void* const record = unit_record(next_occupant);
-        if (hooks.unit_configuration_418c90(record, nullptr) == 2U) {
+        if (hooks.unit_configuration(record, nullptr) == 2U) {
           const auto cell_offset =
               kMapCellBase + static_cast<std::uint32_t>(coordinate[0]) +
               static_cast<std::uint32_t>(coordinate[1]) *
@@ -286,32 +286,32 @@ const std::uint8_t* __fastcall select_map_interaction(
               reinterpret_cast<const std::uint8_t*>(
                   static_cast<std::uintptr_t>(cell_address));
           if (*cell == 0xFFU) {
-            hooks.reset_panel_44049e(
+            hooks.reset_panel(
                 const_cast<void*>(record), nullptr);
           } else {
             const auto caller_identity_group =
                 mode == 3U || mode == 4U;
             const auto selected_identity_group =
-                hooks.unit_flag_406710(
+                hooks.unit_flag(
                     unit_record(selected_unit_index), nullptr) != 0U;
             const auto hovered_identity_group =
-                hooks.unit_flag_406710(record, nullptr) != 0U;
+                hooks.unit_flag(record, nullptr) != 0U;
             if (caller_identity_group ==
                 (selected_identity_group == hovered_identity_group)) {
-              hooks.render_panel_4404bd(
+              hooks.render_panel(
                   const_cast<void*>(record), nullptr, mode,
                   selected_unit_index, selected_index);
             } else {
-              hooks.reset_panel_44049e(
+              hooks.reset_panel(
                   const_cast<void*>(record), nullptr);
             }
           }
 
           const auto panel = reinterpret_cast<void*>(
-              auxiliary_window_snapshot().secondary_window_4b7508);
+              auxiliary_window_snapshot().secondary_window);
           if (hooks.is_window_visible(panel) != 0) {
             hooks.select_action_identity(
-                hooks.action_identity_45f670(record));
+                hooks.action_identity(record));
           }
         }
       }

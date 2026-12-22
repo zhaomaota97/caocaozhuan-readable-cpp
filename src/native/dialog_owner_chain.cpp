@@ -42,7 +42,7 @@ constexpr DialogOwnerChainDependencies kDefaultDependencies = {
     &system_get_window_long,
     &system_get_parent,
     &system_lookup_tracker,
-    &find_dialog_owner_46e7e6,
+    &find_dialog_owner,
 };
 
 DialogOwnerChainDependencies dependencies = kDefaultDependencies;
@@ -78,7 +78,7 @@ std::uint32_t __cdecl resolve_tracked_dialog(
   return found == 0U ? 0U : value;
 }
 
-void* __cdecl find_dialog_owner_46e7e6(std::int32_t window) noexcept {
+void* __cdecl find_dialog_owner(std::int32_t window) noexcept {
   auto owner = pointer(resolve_tracked_dialog(window));
   if (owner == nullptr) return nullptr;
 

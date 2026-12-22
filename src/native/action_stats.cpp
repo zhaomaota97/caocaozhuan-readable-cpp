@@ -61,7 +61,7 @@ constexpr ActionValueDependencies kDefaultActionValueDependencies = {
     &default_score_500,
     &default_score_250,
     &default_condition_byte,
-    &random_modulo_47fb13,
+    &random_modulo,
 };
 
 ActionValueDependencies action_value_dependencies_state =

@@ -54,7 +54,7 @@ std::uint32_t __fastcall load_cursor_resources(
   auto* const instance = reinterpret_cast<void*>(program_instance_handle());
   for (std::size_t index = 0; index < kCursorResources.size(); ++index) {
     const auto& resource = kCursorResources[index];
-    void* const cursor = access.load_cursor_4863b0(
+    void* const cursor = access.load_cursor(
         resource.use_program_instance ? instance : nullptr,
         reinterpret_cast<const void*>(
             static_cast<std::uintptr_t>(resource.identifier)));

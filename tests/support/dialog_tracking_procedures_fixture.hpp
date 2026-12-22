@@ -136,17 +136,17 @@ inline std::uint32_t lookup_receiver(
   return context().vector->lookup_result == 0U ? 0U : 1U;
 }
 
-inline void __cdecl reparent_47252b(void* parent) noexcept {
+inline void __cdecl reparent(void* parent) noexcept {
   context().events += "reparent:parent=" + hex32(value(parent)) + ";";
 }
 
-inline void __cdecl repaint_47257e(
+inline void __cdecl repaint(
     void* window, std::uintptr_t wparam) noexcept {
   context().events += "repaint:window=" + hex32(value(window)) +
       ":wparam=" + hex32(static_cast<std::uint32_t>(wparam)) + ";";
 }
 
-inline void __stdcall update_char_bold_746ad(
+inline void __stdcall update_char_bold(
     void* object, std::uint32_t command) noexcept {
   context().events += "char-bold:object=" + hex32(value(object)) +
       ":command=" + hex32(command) + ";";
@@ -188,9 +188,9 @@ inline caocao::native::DialogTrackingProcedureDependencies test_dependencies() {
       &initialize_receiver_map,
       &register_receiver,
       &lookup_receiver,
-      &reparent_47252b,
-      &repaint_47257e,
-      &update_char_bold_746ad,
+      &reparent,
+      &repaint,
+      &update_char_bold,
       &invoke_vtable_no_args,
       &invoke_vtable_two_args,
       &invoke_vtable_three_args,

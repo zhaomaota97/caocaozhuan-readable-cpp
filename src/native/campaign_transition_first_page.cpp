@@ -28,7 +28,7 @@ constexpr std::uintptr_t kText48ce24 = 0x0048CE24U;
 
 std::uintptr_t __fastcall default_initialize_pair(
     void* pair, void*) noexcept {
-  return pointer_self_45f710(pair);
+  return pointer_self(pair);
 }
 
 std::uint32_t __fastcall default_restore(
@@ -72,7 +72,7 @@ const CampaignTransitionFirstPageDependencies kDefaultDependencies = {
     &clear_campaign_transition_tile,
     &default_select,
     &set_timing_deadline_403340,
-    &wait_for_timing_42c4e0,
+    &wait_for_timing,
     &reset_forwarded_object,
     &default_event,
     &refresh_map_state,
@@ -83,7 +83,7 @@ const CampaignTransitionFirstPageDependencies kDefaultDependencies = {
 CampaignTransitionFirstPageDependencies dependencies = kDefaultDependencies;
 
 void restore(std::uintptr_t text, std::uint32_t mode) noexcept {
-  (void)dependencies.restore_45965d(
+  (void)dependencies.restore(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
       text, mode);
 }
@@ -110,7 +110,7 @@ void reset_campaign_transition_first_page_dependencies() noexcept {
 void __cdecl render_campaign_transition_first_page() noexcept {
   auto& hooks = campaign_transition_first_page_dependencies();
   std::uint8_t pair[4]{};
-  (void)hooks.initialize_pair_45f710(pair, nullptr);
+  (void)hooks.initialize_pair(pair, nullptr);
 
   restore(kText48cc98, 0x9DU);
   restore(kText48ccb4, 0x9DU);
@@ -120,7 +120,7 @@ void __cdecl render_campaign_transition_first_page() noexcept {
       (coordinate & 0xFF00U) |
       static_cast<std::uint8_t>(static_cast<std::uint8_t>(coordinate) + 1U));
   *hooks.coordinate_4b2c18 = coordinate;
-  hooks.mark_tile_433726(coordinate);
+  hooks.mark_tile(coordinate);
   select(1U);
 
   restore(kText48ccc8, 0x9DU);
@@ -129,14 +129,14 @@ void __cdecl render_campaign_transition_first_page() noexcept {
   restore(kText48cd40, 0x9DU);
 
   for (std::uint32_t index = 0U; index < 6U; ++index) {
-    hooks.clear_tile_43378d(coordinate);
+    hooks.clear_tile(coordinate);
     coordinate = static_cast<std::uint16_t>(
         (coordinate & 0x00FFU) |
         (static_cast<std::uint16_t>(
              static_cast<std::uint8_t>(coordinate >> 8U) + 1U) << 8U));
     *hooks.coordinate_4b2c18 = coordinate;
-    hooks.mark_tile_433726(coordinate);
-    hooks.set_deadline_403340(
+    hooks.mark_tile(coordinate);
+    hooks.set_deadline(
         timing_deadline_object(), nullptr, 4U);
     hooks.wait_42c4e0();
   }
@@ -145,21 +145,21 @@ void __cdecl render_campaign_transition_first_page() noexcept {
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(*hooks.object_4b2c0c)),
       nullptr);
   restore(kText48cd58, 0x9DU);
-  hooks.event_45778f(
+  hooks.event(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
       0x9DU, 1U, 1U, 1U);
   restore(kText48cd88, 0x9DU);
-  hooks.event_45778f(
+  hooks.event(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
       0x9DU, 2U, 1U, 1U);
   restore(kText48cdb8, 0x9DU);
-  hooks.event_45778f(
+  hooks.event(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
       0x9DU, 0U, 1U, 1U);
   restore(kText48cdec, 0x9DU);
   hooks.refresh_map_453e32(
       reinterpret_cast<void*>(kMapReceiver4b4250), nullptr);
-  hooks.clear_tile_43378d(coordinate);
+  hooks.clear_tile(coordinate);
   restore(kText48ce24, 0x9DU);
 }
 

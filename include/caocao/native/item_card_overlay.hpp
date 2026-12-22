@@ -73,32 +73,32 @@ using ItemCardGrayscaleEntry = void (__cdecl*)(
     std::uint8_t*, std::int32_t, std::int32_t) noexcept;
 
 struct ItemCardOverlayDependencies {
-  ItemCardResourceEntry construct_resource_4032b0;
-  ItemCardDestroyEntry destroy_resource_4032d0;
+  ItemCardResourceEntry construct_resource;
+  ItemCardDestroyEntry destroy_resource;
   ItemCardMethodEntry refresh_map_453b13;
-  ItemCardNoArgEntry retain_frame_41e5db;
-  ItemCardOffsetTextEntry offset_text_41ecf8;
+  ItemCardNoArgEntry retain_frame;
+  ItemCardOffsetTextEntry offset_text;
   ItemCardConfigureEntry configure_secondary_surface;
   ItemCardDrawTextEntry draw_text_41e9b4;
-  ItemCardNoArgEntry release_frame_41e5f6;
-  ItemCardValueEntry set_deadline_403340;
+  ItemCardNoArgEntry release_frame;
+  ItemCardValueEntry set_deadline;
   ItemCardNoArgEntry wait_42c4e0;
   ItemCardLookupEntry lookup_container_47fa40;
   ItemCardDrawBitmapEntry draw_bitmap_47e09b;
-  ItemCardConfigureEntry configure_primary_surface_47d1f1;
-  ItemCardDrawLineEntry draw_line_47d4be;
-  ItemCardOpenResourceEntry open_resource_41fb35;
+  ItemCardConfigureEntry configure_primary_surface;
+  ItemCardDrawLineEntry draw_line;
+  ItemCardOpenResourceEntry open_resource;
   ItemCardDecodeResourceEntry decode_resource_41fc89;
-  ItemCardCloseResourceEntry close_resource_4192c5;
+  ItemCardCloseResourceEntry close_resource;
   ItemCardMaskedBitmapEntry draw_offset_bitmap;
-  ItemCardTextSetterEntry set_text_state_40ed36;
+  ItemCardTextSetterEntry set_text_state;
   ItemCardTextSetterEntry set_text_shadow;
-  ItemCardTextSetterEntry set_text_color_40ec84;
+  ItemCardTextSetterEntry set_text_color;
   ItemCardTextSetterEntry set_text_tail;
-  ItemCardMoveTextEntry move_text_40ebd7;
-  ItemCardPointerEntry pointer_self_45f710;
-  ItemCardFormattedTextEntry draw_formatted_text_40faa0;
-  ItemCardDelayEntry delay_42c646;
+  ItemCardMoveTextEntry move_text;
+  ItemCardPointerEntry pointer_self;
+  ItemCardFormattedTextEntry draw_formatted_text;
+  ItemCardDelayEntry delay;
   ItemCardDialogBitmapEntry draw_dialog_bitmap;
   ItemCardRecordSurfaceEntry draw_dialog_record_surface;
   ItemCardPredicateEntry record_state_is_zero;
@@ -112,10 +112,10 @@ struct ItemCardOverlayDependencies {
 using ItemCardFieldEntry = std::uint32_t (__fastcall*)(const void*, void*) noexcept;
 
 struct ItemCardOffsetBitmapDependencies {
-  ItemCardFieldEntry mode_455d83;
+  ItemCardFieldEntry mode;
   ItemCardFieldEntry width_455e44;
   ItemCardFieldEntry height_455e6b;
-  ItemCardClipEntry set_clip_47d281;
+  ItemCardClipEntry set_clip;
   ItemCardConfigureEntry configure_surface_47d1f1;
   ItemCardDrawBitmapEntry draw_bitmap_47e09b;
 };

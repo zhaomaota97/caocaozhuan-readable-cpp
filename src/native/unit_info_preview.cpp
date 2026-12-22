@@ -103,7 +103,7 @@ const char* __fastcall default_record_name(
 
 void __fastcall default_attach_control(
     void* tracker, void* unused_edx, void* control) noexcept {
-  install_window_tracker_46280a(
+  install_window_tracker(
       tracker, unused_edx,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(control)));
 }
@@ -140,7 +140,7 @@ std::uint32_t __fastcall default_image_list(
 
 void __fastcall default_move_to(
     void* rectangle, void*, std::int32_t x, std::int32_t y) noexcept {
-  move_window_image_46341d(
+  move_window_image(
       rectangle, nullptr, static_cast<std::uint32_t>(x),
       static_cast<std::uint32_t>(y));
 }
@@ -224,7 +224,7 @@ void* __cdecl default_effect_area_window() noexcept {
 
 std::int32_t __cdecl default_client_rectangle_in_parent(
     void* window, NativeClientRectangle* rectangle) noexcept {
-  return get_client_rectangle_in_parent_461b6a(window, rectangle);
+  return get_client_rectangle_in_parent(window, rectangle);
 }
 
 void* __stdcall default_set_parent(

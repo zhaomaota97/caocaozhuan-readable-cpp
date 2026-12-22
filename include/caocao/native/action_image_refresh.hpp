@@ -53,7 +53,7 @@ void reset_action_image_refresh_dependencies() noexcept;
 // Native function 0x0043FD34. If requested state differs from unit flag bit
 // eight, reverse the 48x96 and 48x48 atlas regions into the fixed scratch
 // surface, copy their 0x1200/0x900 byte images, then set or clear the flag.
-void __fastcall refresh_action_image_43fd34(
+void __fastcall refresh_action_image(
     void* object, void* unused_edx, std::uint32_t requested_state) noexcept;
 
 // Native function 0x0043FE2C. Resolve the selected UNIT_MOV.E5 icon, decode it

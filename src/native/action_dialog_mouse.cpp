@@ -43,7 +43,7 @@ void* __stdcall system_get_parent(void* window) noexcept {
 }
 
 void* __cdecl system_find_dialog_owner(std::int32_t window) noexcept {
-  return find_dialog_owner_46e7e6(window);
+  return find_dialog_owner(window);
 }
 
 void __fastcall system_invoke_selection(

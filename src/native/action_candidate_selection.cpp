@@ -64,7 +64,7 @@ std::uintptr_t __fastcall default_unit_coordinates(
 
 std::uint8_t __cdecl default_tile_at_coordinates(
     const std::uint8_t* coordinates) noexcept {
-  return action_code_at_tile_435991(coordinates);
+  return action_code_at_tile(coordinates);
 }
 
 std::uint8_t __fastcall default_action_field_0c(
@@ -111,7 +111,7 @@ std::uint32_t __fastcall default_action_priority(
     const void* source_record, void*, const void* target_record,
     const void* target_action_record, std::uint8_t action,
     std::int32_t deterministic) noexcept {
-  return action_priority_43bfaa(
+  return action_priority(
       source_record, nullptr, target_record, target_action_record,
       action, deterministic);
 }
@@ -136,7 +136,7 @@ std::int32_t __cdecl default_candidate_bonus(
     const std::uint8_t* candidates, std::int32_t base_score,
     std::uint8_t mode, std::uint8_t source_unit_index,
     std::uint8_t action) noexcept {
-  return action_candidate_bonus_438d96(
+  return action_candidate_bonus(
       candidates, base_score, mode, source_unit_index, action);
 }
 
@@ -152,7 +152,7 @@ std::uint8_t __fastcall default_is_affordable(
 
 std::uint32_t __fastcall default_class_from_state(
     const void* record, void*) noexcept {
-  return class_from_state_4077d0(record);
+  return class_from_state(record);
 }
 
 std::uint32_t __fastcall default_action_score(
@@ -164,12 +164,12 @@ std::uint32_t __fastcall default_action_score(
 
 std::uint32_t __fastcall default_range_branch(
     const void* record, void*) noexcept {
-  return range_branch_43ffed(record, nullptr);
+  return range_branch(record, nullptr);
 }
 
 std::uint32_t __fastcall default_has_marker(
     const void* record, void*, std::uint8_t marker) noexcept {
-  return record_has_marker_407a09(
+  return record_has_marker(
       const_cast<void*>(record), nullptr, marker);
 }
 
@@ -185,7 +185,7 @@ std::uint8_t __fastcall default_unit_field_1e(
 
 std::uint32_t __cdecl default_random_below(
     std::uint32_t limit) noexcept {
-  return random_modulo_47fb13(limit);
+  return random_modulo(limit);
 }
 
 constexpr ActionCandidateSelectionDependencies kDefaultDependencies = {
@@ -549,7 +549,7 @@ void reset_action_candidate_selection_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_candidate_selection_4395ae(
+std::uint32_t __fastcall action_candidate_selection(
     const std::uint32_t* source_record, void*,
     std::uint8_t target_unit_index, std::uint8_t action,
     std::uint32_t, std::uint32_t) noexcept {

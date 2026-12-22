@@ -251,7 +251,7 @@ int main() {
   set_differential_game_status_value(0x0049cee4U, 0x1234U);
   check(clear_status_record(0x1000) == 0U);
   check(record_word(5U, 0x28U) == 0U);
-  check(game_status_snapshot().selected_word_49cee4 == 0xffffU);
+  check(game_status_snapshot().selected_word == 0xffffU);
 
   seed_differential_game_status_state(0x0042896aU, 0U);
   seed_record(7U, 0x1001U, 0x8001U, 0U, 0U, 0U);
@@ -293,7 +293,7 @@ int main() {
   check(initialize_status_record(
             0x1000U, 4U, 5U, 6U, 7U, 8U, 9U, 10U, 0x1002U,
             initializer_record) == 9U);
-  check(game_status_snapshot().selected_word_49cee4 == 9U);
+  check(game_status_snapshot().selected_word == 9U);
   check(record_word(9U, 0x00U) == 0U);
   check(record_word(9U, 0x02U) == 0U);
   check(record_word(9U, 0x04U) == 4U);
@@ -325,7 +325,7 @@ int main() {
   check(initialize_status_record(
             0x1005U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0x1000U,
             initializer_record) == 9U);
-  check(game_status_snapshot().selected_word_49cee4 == 0x1234U);
+  check(game_status_snapshot().selected_word == 0x1234U);
   check((record_word(9U, 0x28U) & 0x4001U) == 0x4001U);
   check(record_word(9U, 0x28U) == 0xeaabU);
 
@@ -347,7 +347,7 @@ int main() {
   }
   status_record_dependencies().initialize_record_slot =
       &scripted_slot_initializer;
-  status_record_dependencies().container_extent_47fa40 =
+  status_record_dependencies().container_extent =
       &scripted_container_extent;
   initialized_slot_calls = 0U;
   auto* created = create_status_record(0x2345U, 5U);
@@ -365,8 +365,8 @@ int main() {
         status_record_end());
 
   seed_differential_game_status_state(0U, 0U);
-  status_record_dependencies().source_record_4268cc = &scripted_source;
-  status_record_dependencies().create_record_426db2 = &scripted_create;
+  status_record_dependencies().source_record = &scripted_source;
+  status_record_dependencies().create_record = &scripted_create;
   status_record_dependencies().search_record_position =
       &scripted_search;
   status_record_dependencies().choose_record_position =
@@ -422,7 +422,7 @@ int main() {
   check(create_status_record_with_fallback(
             0x1005U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U) == 0x80U);
 
-  status_record_dependencies().restore_palette_41e405 = &scripted_restore;
+  status_record_dependencies().restore_palette = &scripted_restore;
   status_record_dependencies().finish_record_selection =
       &scripted_finish;
   set_differential_status_base_record(0U, 0U, 0U, 0U);
@@ -437,7 +437,7 @@ int main() {
   set_differential_status_base_record(1U, 0U, 0U, 0U);
   check(search_status_record_position(&base_x, &base_y) == 0U);
 
-  status_record_dependencies().create_with_fallback_428eb0 =
+  status_record_dependencies().create_with_fallback =
       &scripted_typed_create;
   typed_create_calls = 0U;
   check(create_typed_status_record(
@@ -460,7 +460,7 @@ int main() {
   check(status_record_is_not_four(0x1234) == 1U);
   check(status_record_is_not_four(0x7000) == 0xffffU);
 
-  status_record_dependencies().record_address_426aa8 =
+  status_record_dependencies().record_address =
       &scripted_record_address;
   set_selected_status_record_word(0xffffU);
   check(finish_status_record_selection() == 0xabcdef01U);
@@ -479,19 +479,19 @@ int main() {
   set_selected_status_record_word(0x0123U);
   check(selected_status_record_is_active() == 0U);
 
-  status_record_dependencies().reset_resource_4032b0 =
+  status_record_dependencies().reset_resource =
       &scripted_resource_reset;
-  status_record_dependencies().open_resource_41fb35 =
+  status_record_dependencies().open_resource =
       &scripted_resource_open;
   status_record_dependencies().decode_resource_41fc89 =
       &scripted_resource_decode;
-  status_record_dependencies().close_resource_4192c5 =
+  status_record_dependencies().close_resource =
       &scripted_resource_close;
-  status_record_dependencies().destroy_resource_4032d0 =
+  status_record_dependencies().destroy_resource =
       &scripted_resource_destroy;
   status_record_dependencies().copy_map_block =
       &scripted_map_copy;
-  status_record_dependencies().container_extent_47fa40 =
+  status_record_dependencies().container_extent =
       &scripted_container_extent_map;
   map_resource.fill(0U);
   resource_reset_calls = 0U;

@@ -77,7 +77,7 @@ constexpr AttractLoopDependencies kDefaultDependencies = {
 };
 
 AttractLoopDependencies dependencies = kDefaultDependencies;
-std::uint32_t attract_transition_state = 0;
+std::uint32_t attract_transition_state_storage = 0;
 
 constexpr TitlePrepareDependencies kDefaultTitleDependencies = {
     &unavailable_method,
@@ -140,13 +140,13 @@ void reset_title_prepare_dependencies() noexcept {
   title_dependencies = kDefaultTitleDependencies;
 }
 
-std::uint32_t& attract_transition_state_4abf9c() noexcept {
-  return attract_transition_state;
+std::uint32_t& attract_transition_state() noexcept {
+  return attract_transition_state_storage;
 }
 
 void __cdecl run_startup_attract_loop() noexcept {
   auto& access = attract_loop_dependencies();
-  attract_transition_state = 0;
+  attract_transition_state_storage = 0;
 
   for (;;) {
     access.begin_loop_frame(
@@ -158,7 +158,7 @@ void __cdecl run_startup_attract_loop() noexcept {
         native_pointer(0x00492F90U), nullptr);
 
     const auto dialog_result = access.run_dialog_flow();
-    attract_transition_state = 0;
+    attract_transition_state_storage = 0;
     if (dialog_result == 0xFFFFU) return;
 
     access.prepare_scene();
@@ -206,11 +206,11 @@ std::uint32_t __cdecl prepare_startup_title() noexcept {
   access.construct_context(&context, nullptr);
   access.set_configuration_byte(
       native_pointer(0x004B0770U), nullptr, 0U);
-  access.set_status_byte_42c410(
+  access.set_status_byte(
       native_pointer(0x004B0770U), nullptr, 0U);
   access.close_fixed_menu(
       native_pointer(0x004B69B8U), nullptr);
-  access.stop_sound_474652(
+  access.stop_sound(
       native_pointer(0x004B69B0U), nullptr);
   access.configure_sound(
       native_pointer(0x004B69B0U), nullptr, 0x28U, 1U);
@@ -218,29 +218,29 @@ std::uint32_t __cdecl prepare_startup_title() noexcept {
   access.finish_scene();
   access.renderer_reset();
   access.resume_audio();
-  access.pump_mouse_42c600();
+  access.pump_mouse();
   access.configure_sequence(2U, 2U);
   access.load_logo(
       &context, nullptr, native_text(0x0048BAF0U));
 
-  auto holder = access.query_holder_47fa40(
+  auto holder = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.bind_context(&context, nullptr, 7U, holder);
   access.finalize_context(&context, nullptr);
-  access.select_surface_47cae3(0U);
+  access.select_surface(0U);
   access.present_frame();
 
-  holder = access.query_holder_47fa40(
+  holder = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.draw_bitmap_47e09b(0U, 0x28U, 0x280U, 400U, holder);
   while (access.read_logo_loop() > 0U) {
-    access.wait_tick_41e5f6();
+    access.wait_tick();
   }
 
   access.flush_input();
-  access.set_deadline_403340(
+  access.set_deadline(
       native_pointer(0x004B1B18U), nullptr, 0x32U);
-  access.wait_for_deadline_42c4e0();
+  access.wait_for_deadline();
   const auto result = access.run_title_scene(
       1U, 0x0048C808U);
   access.prepare_scene();

@@ -32,8 +32,8 @@ struct StateStreamPersistenceDependencies {
   StateStreamLookupEntry lookup_47fa40;
   StateStreamFileEntry read_file_419184;
   StateStreamFileEntry write_file_41929a;
-  StateStreamRecordByteEntry record_byte_4065d0;
-  StateStreamTitleEntry title_text_41c370;
+  StateStreamRecordByteEntry record_byte;
+  StateStreamTitleEntry title_text;
   StateStreamCopyEntry copy_47fcfd;
   StateStreamStringCopyEntry string_copy;
   StateStreamUnitWriteEntry write_unit;
@@ -50,13 +50,13 @@ void reset_state_stream_persistence_dependencies() noexcept;
 // fixed 0x640-byte map block into the 0x5000-byte stream container, writing the
 // complete 0x1703-byte payload at file offset zero while bracketing the work
 // with cursor mode 0x0E and zero.
-void __fastcall write_state_stream_44f5be(
+void __fastcall write_state_stream(
     void* object, void* unused_edx, void* file) noexcept;
 
 // Native function 0x0044F6E6. Read the 0x5000-byte stream container at file
 // offset zero, decode the unit and 0x73 class records, and rebuild the
 // 0x640-byte map block while bracketing the work with cursor mode 0x0E and zero.
-void __fastcall read_state_stream_44f6e6(
+void __fastcall read_state_stream(
     void* object, void* unused_edx, void* file) noexcept;
 
 }  // namespace caocao::native

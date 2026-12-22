@@ -42,7 +42,7 @@ struct SettingsDialogState {
   void* popup_window_4b5fd0;
   void* popup_message_window;
   void* main_window_4b6a68;
-  void* secondary_window_4b7508;
+  void* secondary_window;
 };
 
 struct SettingsDialogDependencies {

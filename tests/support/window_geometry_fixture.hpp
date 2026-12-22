@@ -242,8 +242,8 @@ inline std::string run(const Vector& vector) {
   text << "name=" << vector.name
        << " width=" << hex8(static_cast<std::uint32_t>(detail::query_width))
        << " height=" << hex8(static_cast<std::uint32_t>(detail::query_height))
-       << " requested_width=" << hex8(geometry.requested_width_4b75b8)
-       << " requested_height=" << hex8(geometry.requested_height_4ba220)
+       << " requested_width=" << hex8(geometry.requested_width)
+       << " requested_height=" << hex8(geometry.requested_height)
        << " flags=" << hex8(geometry.resize_flags)
        << " events=" << detail::events;
   return text.str();

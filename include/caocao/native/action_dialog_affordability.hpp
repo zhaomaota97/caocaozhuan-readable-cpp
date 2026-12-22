@@ -48,25 +48,25 @@ using ActionDialogAffordabilityPostEntry = std::int32_t (__stdcall*)(
     std::intptr_t lparam) noexcept;
 
 struct ActionDialogAffordabilityDependencies {
-  ActionDialogAffordabilityConditionEntry condition_40c7a9;
+  ActionDialogAffordabilityConditionEntry condition;
   ActionDialogAffordabilityFieldEntry current_40e1d0;
-  ActionDialogAffordabilityByteEntry band_40c6ea;
+  ActionDialogAffordabilityByteEntry band;
   ActionDialogAffordabilityIdentityEntry identity_45f710;
-  ActionDialogAffordabilityReceiverEntry begin_capture_463e67;
-  ActionDialogAffordabilityHalfEntry class_index_40d28f;
+  ActionDialogAffordabilityReceiverEntry begin_capture;
+  ActionDialogAffordabilityHalfEntry class_index;
   ActionDialogAffordabilityFieldEntry field_41a170;
-  ActionDialogAffordabilityDisplayEntry display_46d9a4;
-  ActionDialogAffordabilityReceiverEntry begin_update_463f36;
-  ActionDialogAffordabilityDeleteEntry delete_by_value_463dfa;
-  ActionDialogAffordabilityReceiverEntry layout_4640cd;
-  ActionDialogAffordabilityReceiverEntry end_update_463f67;
-  ActionDialogAffordabilityAddEntry add_current_40dbed;
+  ActionDialogAffordabilityDisplayEntry display;
+  ActionDialogAffordabilityReceiverEntry begin_update;
+  ActionDialogAffordabilityDeleteEntry delete_by_value;
+  ActionDialogAffordabilityReceiverEntry layout;
+  ActionDialogAffordabilityReceiverEntry end_update;
+  ActionDialogAffordabilityAddEntry add_current;
   ActionDialogAffordabilitySetIntEntry set_dialog_int;
   ActionDialogAffordabilityIconEntry action_icon_40d51b;
   ActionDialogAffordabilityAdjustEntry adjust_40da45;
-  ActionDialogAffordabilityAddEntry register_command_46b6b6;
+  ActionDialogAffordabilityAddEntry register_command;
   ActionDialogAffordabilityPostEntry post_message;
-  ActionDialogAffordabilityReceiverEntry release_capture_463e95;
+  ActionDialogAffordabilityReceiverEntry release_capture;
   ActionDialogAffordabilityPrimaryFormatEntry format_primary;
   ActionDialogAffordabilitySecondaryFormatEntry format_secondary;
   ActionDialogAffordabilityConversionFormatEntry format_conversion;

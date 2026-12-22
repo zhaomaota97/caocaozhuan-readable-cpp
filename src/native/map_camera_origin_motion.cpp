@@ -138,7 +138,7 @@ void __fastcall animate_map_origin(
     if (requested_x < x) x = static_cast<std::uint8_t>(x - x_step);
     if (y < requested_y) y = static_cast<std::uint8_t>(y + y_step);
     if (requested_y < y) y = static_cast<std::uint8_t>(y - y_step);
-    hooks.move_454b7e(object, nullptr, x, y, 0U);
+    hooks.move(object, nullptr, x, y, 0U);
   }
 }
 

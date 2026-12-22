@@ -228,8 +228,8 @@ inline std::string run(const Vector& vector) {
     if (detail::bitmap_info_captured) {
       for (const auto word : detail::bitmap_header) output << hex8(word);
     }
-    write_words(output, "widths", state.widths_4b9220);
-    write_words(output, "heights", state.heights_4b9ae0);
+    write_words(output, "widths", state.widths);
+    write_words(output, "heights", state.heights);
     write_words(output, "objects", state.objects_4b7750);
     write_words(output, "retained", state.retained_objects);
     write_words(output, "orientations", state.vertical_orientations);
@@ -257,13 +257,13 @@ inline std::string run(const Vector& vector) {
   const auto state = surface_initialization_snapshot();
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << hex8(result)
-         << " index=" << hex8(state.selected_index_4bd044);
-  write_words(output, "widths", state.widths_4b9220);
-  write_words(output, "heights", state.heights_4b9ae0);
-  write_words(output, "surfaces", state.surfaces_4b9948);
+         << " index=" << hex8(state.selected_index);
+  write_words(output, "widths", state.widths);
+  write_words(output, "heights", state.heights);
+  write_words(output, "surfaces", state.surfaces);
   write_words(output, "objects", state.objects_4b7750);
   output << " palette=" << hex8(state.palette_4b8bdc)
-         << " draw=" << hex8(state.draw_base_4ba21c);
+         << " draw=" << hex8(state.draw_base);
   output << " events=" << detail::events;
   return output.str();
 }

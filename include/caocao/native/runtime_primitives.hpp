@@ -7,7 +7,7 @@ namespace caocao::native {
 using RuntimeTerminationEntry = std::uint32_t(__cdecl*)() noexcept;
 
 struct RuntimeTerminationDependencies {
-  RuntimeTerminationEntry abort_482770;
+  RuntimeTerminationEntry abort;
 };
 
 RuntimeTerminationDependencies& runtime_termination_dependencies() noexcept;
@@ -28,7 +28,7 @@ void* native_strncpy(
 void* native_memset(
     void* destination, std::int32_t value, std::uint32_t size) noexcept;
 
-void __stdcall raise_cpp_exception_481030(
+void __stdcall raise_cpp_exception(
     std::uint32_t object, std::uint32_t type_info) noexcept;
 
 std::uint32_t is_cpp_exception_record(

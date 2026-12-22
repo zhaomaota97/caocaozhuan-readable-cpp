@@ -135,7 +135,7 @@ inline void install_dependencies() {
       &format_mcall,
       &lookup_palette,
       &load_scene,
-      &caocao::native::load_event_scene_4217ff,
+      &caocao::native::load_event_scene,
       &caocao::native::present_scene_event,
   };
   caocao::native::runtime_bridge_helper_dependencies() = {
@@ -154,7 +154,7 @@ inline std::string run(const Vector& vector) {
   switch (vector.function) {
     case 0x004217FFU:
       events += "entry:load:" + hex32(vector.request) + ';';
-      result = caocao::native::load_event_scene_4217ff(
+      result = caocao::native::load_event_scene(
           nullptr, nullptr, vector.request);
       break;
     case 0x004218A9U:

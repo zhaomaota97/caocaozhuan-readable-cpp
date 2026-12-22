@@ -20,13 +20,13 @@ using ActionDialogFinalizeAttachWindowsEntry = void(__cdecl*)(
     void* first, void* second) noexcept;
 
 struct ActionDialogListFinalizeDependencies {
-  ActionDialogFinalizeAttachListEntry attach_list_472880;
+  ActionDialogFinalizeAttachListEntry attach_list;
   ActionDialogFinalizeGetItemEntry get_dialog_item;
-  ActionDialogFinalizeAttachItemEntry attach_item_4728a0;
+  ActionDialogFinalizeAttachItemEntry attach_item;
   ActionDialogFinalizePrimaryEntry invoke_primary_update;
-  ActionDialogFinalizeSecondaryAttachEntry prepare_secondary_44f960;
-  ActionDialogFinalizeSecondaryEntry finish_secondary_469c60;
-  ActionDialogFinalizeAttachWindowsEntry attach_windows_4623a6;
+  ActionDialogFinalizeSecondaryAttachEntry prepare_secondary;
+  ActionDialogFinalizeSecondaryEntry finish_secondary;
+  ActionDialogFinalizeAttachWindowsEntry attach_windows;
 };
 
 ActionDialogListFinalizeDependencies&

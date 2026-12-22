@@ -435,9 +435,9 @@ std::string run_vector(const Vector& vector) {
         vector.variant == 3 || vector.variant == 4 ? 3 : 0);
 
     auto tracker = cursor_tracker_snapshot();
-    for (std::size_t index = 0; index < tracker.bytes_497fb0.size();
+    for (std::size_t index = 0; index < tracker.bytes.size();
          ++index) {
-      tracker.bytes_497fb0[index] = static_cast<std::uint8_t>(
+      tracker.bytes[index] = static_cast<std::uint8_t>(
           index * 7U + 0x21U + vector.variant * 13U);
     }
     std::uint32_t x = 0x100U;
@@ -452,8 +452,8 @@ std::string run_vector(const Vector& vector) {
     if (vector.variant == 12 || vector.variant == 15) y = 0x3fffU;
     if (vector.variant == 13) x = 0x3fffU, y = 0x3fffU;
     if (vector.variant == 11) y = 0x27U;
-    write_u32(tracker.bytes_497fb0.data(), 0x18, x);
-    write_u32(tracker.bytes_497fb0.data(), 0x1c, y);
+    write_u32(tracker.bytes.data(), 0x18, x);
+    write_u32(tracker.bytes.data(), 0x1c, y);
     set_cursor_tracker_state(tracker);
   } else if (vector.function == 0x0042C4CBU ||
              vector.function == 0x0042C56BU ||
@@ -480,8 +480,8 @@ std::string run_vector(const Vector& vector) {
     if (vector.function == 0x0042C646U && vector.variant == 6) x = 0x100U;
     if (vector.function == 0x0042C733U && vector.variant == 1) y = 0x40U;
     if (vector.function == 0x0042C733U && vector.variant == 2) x = 0x100U;
-    write_u32(tracker.bytes_497fb0.data(), 0x18, x);
-    write_u32(tracker.bytes_497fb0.data(), 0x1c, y);
+    write_u32(tracker.bytes.data(), 0x18, x);
+    write_u32(tracker.bytes.data(), 0x1c, y);
     set_cursor_tracker_state(tracker);
   }
 
@@ -510,7 +510,7 @@ std::string run_vector(const Vector& vector) {
     auto* window = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
         vector.variant == 7 ? active + 4U : active));
     if (vector.function == 0x004263C5U) {
-      result = cursor_window_state_4263c5(object.data(), window);
+      result = cursor_window_state(object.data(), window);
     } else {
       void* position = cursor_position_inside_window(
           object.data(), window);
@@ -561,7 +561,7 @@ std::string run_vector(const Vector& vector) {
         0, 1, 17, -1, static_cast<std::int32_t>(0x40000001U)};
     start_global_timing_delay(amounts[vector.variant]);
   } else if (vector.function == 0x0042C56BU) {
-    result = cursor_interaction_code_42c56b();
+    result = cursor_interaction_code();
   } else if (vector.function == 0x0042C600U) {
     wait_for_cursor_interaction_end();
   } else if (vector.function == 0x0042C646U) {
@@ -599,7 +599,7 @@ std::string run_vector(const Vector& vector) {
   } else if (vector.function == 0x0042B81BU) {
     const auto tracker = cursor_tracker_snapshot();
     append_event("tracker:" + hex32(fnv1a(
-        tracker.bytes_497fb0.data(), tracker.bytes_497fb0.size())));
+        tracker.bytes.data(), tracker.bytes.size())));
   } else if (vector.function == 0x0042C4CBU) {
     append_event("deadline:" + hex32(timing_deadline()));
   } else if (vector.function == 0x0042C646U ||
@@ -608,7 +608,7 @@ std::string run_vector(const Vector& vector) {
              vector.function == 0x0042C5C6U) {
     const auto tracker = cursor_tracker_snapshot();
     append_event("tracker:" + hex32(fnv1a(
-        tracker.bytes_497fb0.data(), tracker.bytes_497fb0.size())) +
+        tracker.bytes.data(), tracker.bytes.size())) +
         ":deadline:" + hex32(timing_deadline()));
   }
 

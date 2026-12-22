@@ -61,21 +61,21 @@ std::uint8_t* __fastcall default_build_candidates(
     const void* object, void*, std::uint16_t position, std::uint32_t mode,
     std::uint8_t flag, std::uint8_t* output, std::uint8_t first_limit,
     std::uint8_t second_limit) noexcept {
-  return action_candidate_dispatch_435b3e(
+  return action_candidate_dispatch(
       object, nullptr, position, mode, flag, output,
       first_limit, second_limit);
 }
 
 std::uint8_t __cdecl default_tile_code(
     const std::uint8_t* coordinates) noexcept {
-  return action_code_at_tile_435991(coordinates);
+  return action_code_at_tile(coordinates);
 }
 
 std::uint32_t __fastcall default_select_candidate(
     const std::uint32_t* source_record, void*, std::uint8_t candidate,
     std::uint8_t action, std::uint32_t coordinates,
     std::uint32_t tile_code) noexcept {
-  return action_candidate_selection_4395ae(
+  return action_candidate_selection(
       source_record, nullptr, candidate, action, coordinates, tile_code);
 }
 
@@ -124,7 +124,7 @@ void reset_action_candidate_aggregate_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __fastcall action_candidate_aggregate_4391dc(
+std::uint8_t __fastcall action_candidate_aggregate(
     void* context, void*, const std::uint8_t* coordinates) noexcept {
   auto& hooks = action_candidate_aggregate_dependencies();
   auto* const context_bytes = static_cast<std::uint8_t*>(context);

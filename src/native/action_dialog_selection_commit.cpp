@@ -53,7 +53,7 @@ void __fastcall default_fill(
 void __fastcall default_sound(
     void* state, void*, std::int32_t sound,
     std::int32_t restart) noexcept {
-  play_sound_reset_47467a(
+  play_sound_reset(
       static_cast<DirectSoundState*>(state), sound, restart);
 }
 
@@ -194,7 +194,7 @@ void __fastcall commit_action_dialog_selection(
   selected[3] = 0U;
 
   hooks.sound_47467a(reinterpret_cast<void*>(kSoundState), nullptr, 9, 1);
-  hooks.begin_update_463f36(receiver, nullptr);
+  hooks.begin_update(receiver, nullptr);
   const auto primary_count = static_cast<std::int32_t>(static_cast<
       std::uint32_t>(hooks.send_message(
           load_field<void*>(receiver, kDialogWindowOffset), kCountMessage, 0, 0)));
@@ -206,16 +206,16 @@ void __fastcall commit_action_dialog_selection(
         static_cast<std::uintptr_t>(
             load_field<std::uint32_t>(receiver, kControllerOffset)));
     (void)hooks.commit_468d7e(current_controller, nullptr, record);
-    (void)hooks.delete_463dfa(receiver, nullptr, deletion_value);
+    (void)hooks.delete_entry(receiver, nullptr, deletion_value);
   } else {
-    (void)hooks.delete_463dfa(receiver, nullptr, deletion_value);
+    (void)hooks.delete_entry(receiver, nullptr, deletion_value);
     auto* const current_controller = reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(
             load_field<std::uint32_t>(receiver, kControllerOffset)));
     (void)hooks.commit_468d7e(current_controller, nullptr, record);
   }
-  hooks.end_update_463f67(receiver, nullptr);
-  hooks.layout_4640cd(receiver, nullptr);
+  hooks.end_update(receiver, nullptr);
+  hooks.layout(receiver, nullptr);
   const auto value = hooks.virtual_10(receiver, nullptr);
   hooks.virtual_30(receiver, nullptr, value);
 }

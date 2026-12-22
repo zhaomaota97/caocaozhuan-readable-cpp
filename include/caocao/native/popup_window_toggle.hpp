@@ -13,10 +13,10 @@ using PopupToggleShowEntry = std::int32_t (__stdcall*)(
 using PopupToggleBringEntry = std::int32_t (__stdcall*)(void* window);
 
 struct PopupWindowToggleDependencies {
-  PopupToggleModeEntry query_mode_40b922;
-  PopupToggleWindowEntry read_window_4b5fd8;
+  PopupToggleModeEntry query_mode;
+  PopupToggleWindowEntry read_window;
   PopupToggleVisibleEntry is_visible;
-  PopupToggleRenderEntry render_map_44a88a;
+  PopupToggleRenderEntry render_map;
   PopupToggleShowEntry show_window;
   PopupToggleBringEntry bring_to_top;
 };

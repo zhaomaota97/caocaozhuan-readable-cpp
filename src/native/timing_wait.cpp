@@ -9,14 +9,14 @@ namespace caocao::native {
 namespace {
 
 std::uint32_t deadline_4b1b18 = 0;
-std::uint32_t epoch_4b1b1c = 0;
+std::uint32_t epoch = 0;
 
 std::uint32_t __cdecl default_timing_tick() noexcept {
   return tick_count_divided_by_50();
 }
 
 void __cdecl default_timing_pump() noexcept {
-  pump_window_message_47eac4();
+  pump_window_message();
 }
 
 TimingTickEntry timing_tick_entry = &default_timing_tick;
@@ -47,11 +47,11 @@ void* timing_deadline_object() noexcept {
 }
 
 std::uint32_t timing_epoch() noexcept {
-  return epoch_4b1b1c;
+  return epoch;
 }
 
 void set_timing_epoch(std::uint32_t value) noexcept {
-  epoch_4b1b1c = value;
+  epoch = value;
 }
 
 TimingTickEntry get_timing_tick_entry() noexcept {
@@ -76,11 +76,11 @@ void reset_timing_wait_dependencies() noexcept {
 }
 
 void capture_timing_epoch() noexcept {
-  epoch_4b1b1c = timing_tick_entry();
+  epoch = timing_tick_entry();
 }
 
 std::uint32_t elapsed_timing_ticks() noexcept {
-  return timing_tick_entry() - epoch_4b1b1c;
+  return timing_tick_entry() - epoch;
 }
 
 void __fastcall set_timing_deadline_42c45f(
@@ -110,7 +110,7 @@ bool __fastcall wait_timing_ready(
   return remaining_timing_ticks(timing, nullptr) == 0U;
 }
 
-void wait_for_timing_42c4e0() noexcept {
+void wait_for_timing() noexcept {
   while (!wait_timing_ready(&deadline_4b1b18, nullptr)) {
     timing_pump_entry();
   }

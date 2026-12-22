@@ -228,10 +228,10 @@ inline std::string run(const Vector& vector) {
                                         palette.palette_block.size()))
          << " block_sample="
          << hex_bytes(palette.palette_block.data(), 64)
-         << " native_crc=" << hex8(crc32(palette.native_entries_4b9e10.data(),
-                                         palette.native_entries_4b9e10.size()))
+         << " native_crc=" << hex8(crc32(palette.native_entries.data(),
+                                         palette.native_entries.size()))
          << " native_sample="
-         << hex_bytes(palette.native_entries_4b9e10.data(), 64);
+         << hex_bytes(palette.native_entries.data(), 64);
   return output.str();
 }
 

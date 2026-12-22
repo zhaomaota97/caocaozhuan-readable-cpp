@@ -24,7 +24,7 @@ void copy_strided_rows(std::uint32_t row_size, std::int32_t row_count,
 
 }  // namespace
 
-void fill_image_47f5f9(std::int32_t width, std::int32_t height,
+void fill_image(std::int32_t width, std::int32_t height,
                        void* destination, std::int32_t mode) noexcept {
   const auto size = static_cast<std::uint32_t>(width) *
                     static_cast<std::uint32_t>(height);

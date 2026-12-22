@@ -35,20 +35,20 @@ using CenteredTextDrawEntry = void (__cdecl*)(
 struct CenteredFullscreenTextDependencies {
   CenteredTextMetricEntry read_width;
   CenteredTextMetricEntry read_height;
-  CenteredTextSurfaceEntry select_surface_47cae3;
-  CenteredTextVoidEntry retain_frame_41e5db;
-  CenteredTextModeEntry set_surface_mode_47d1ca;
-  CenteredTextLookupEntry lookup_palette_47fa40;
-  CenteredTextPaletteEntry expand_palette_47d38d;
-  CenteredTextRectangleEntry draw_rectangle_47dbc3;
+  CenteredTextSurfaceEntry select_surface;
+  CenteredTextVoidEntry retain_frame;
+  CenteredTextModeEntry set_surface_mode;
+  CenteredTextLookupEntry lookup_palette;
+  CenteredTextPaletteEntry expand_palette;
+  CenteredTextRectangleEntry draw_rectangle;
   CenteredTextConfigureEntry configure_surface_47d1f1;
-  CenteredTextLengthEntry string_length_47fc5a;
-  CenteredTextSetEntry set_surface_state_40ed36;
-  CenteredTextMoveEntry move_text_40ebd7;
-  CenteredTextSetEntry set_color_40ec84;
-  CenteredTextSetEntry set_tail_color_40ecbc;
+  CenteredTextLengthEntry string_length;
+  CenteredTextSetEntry set_surface_state;
+  CenteredTextMoveEntry move_text;
+  CenteredTextSetEntry set_color;
+  CenteredTextSetEntry set_tail_color;
   CenteredTextDrawEntry draw_text_40faa0;
-  CenteredTextVoidEntry release_frame_41e5f6;
+  CenteredTextVoidEntry release_frame;
 };
 
 CenteredFullscreenTextDependencies&

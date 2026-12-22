@@ -6,7 +6,7 @@
 namespace caocao::native {
 
 struct SelectorLifecycleSnapshot {
-  std::array<std::uint8_t, 0x70> entries_49cef8;
+  std::array<std::uint8_t, 0x70> entries;
   std::array<std::uint8_t, 0x40> object_4a1100;
 };
 

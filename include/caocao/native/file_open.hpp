@@ -80,7 +80,7 @@ struct FileOpenDependencies {
 FileOpenDependencies& file_open_dependencies() noexcept;
 void reset_file_open_dependencies() noexcept;
 
-char* game_path_buffer_496e28() noexcept;
+char* game_path_buffer() noexcept;
 void reset_file_path_state() noexcept;
 
 // Native function 0x00419330. Query an existing file through FindFirstFileA.

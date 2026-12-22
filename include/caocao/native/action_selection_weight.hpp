@@ -16,8 +16,8 @@ using ActionSelectionScoreEntry = std::uint8_t (__fastcall*)(
     const void* action_record, void* unused_edx) noexcept;
 
 struct ActionSelectionWeightDependencies {
-  ActionSelectionRecordByteEntry record_byte_4065d0;
-  ActionSelectionIdentityEntry unit_identity_45f670;
+  ActionSelectionRecordByteEntry record_byte;
+  ActionSelectionIdentityEntry unit_identity;
   ActionSelectionClassEntry class_byte_425ab0;
   ActionSelectionPredicateEntry unit_predicate;
   ActionSelectionScoreEntry score_4072bd;
@@ -34,7 +34,7 @@ void reset_action_selection_weight_dependencies() noexcept;
 // surviving paths retain weight zero. Recompute the selected unit identity and
 // selected action record before scoring, then multiply the score low byte and
 // divide unsigned by ten.
-std::uint32_t __fastcall action_selection_weight_4213a3(
+std::uint32_t __fastcall action_selection_weight(
     const std::uint8_t* object, void* unused_edx,
     std::uint32_t slot_index) noexcept;
 

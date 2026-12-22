@@ -96,7 +96,7 @@ std::uint32_t __fastcall initialize_resource_state(
   const auto queried = static_cast<std::uint8_t>(
       resource_bridge_dependencies().query_41a284(0x6BU));
   if (load_i32(receiver) < 5) {
-    return resource_bridge_dependencies().apply_40af77(
+    return resource_bridge_dependencies().apply(
         receiver, nullptr, queried, 0U);
   }
   return pointer_value(receiver);

@@ -75,7 +75,7 @@ std::string execute(const Vector& vector) {
       result = destroy_cursor_array(state.object);
       break;
     case Operation::table:
-      result = destroy_cursor_table_425baf(state.object);
+      result = destroy_cursor_table(state.object);
       break;
     case Operation::fixed_425ba0:
       result = destroy_fixed_surface_cursors_425ba0();

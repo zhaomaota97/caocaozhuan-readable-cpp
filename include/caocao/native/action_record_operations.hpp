@@ -22,9 +22,9 @@ using RecordOperationSaturatingSumEntry = std::uint32_t(__cdecl*)(
 struct ActionRecordOperationDependencies {
   RecordOperationRecordScoreEntry record_class_byte;
   RecordOperationSaturatingSumEntry saturating_sum;
-  RecordOperationLimitScoreEntry record_score;
+  RecordOperationLimitScoreEntry class_score_limit;
   RecordOperationScoreEntry score_limit;
-  RecordOperationRecordScoreEntry record_score_40727b;
+  RecordOperationRecordScoreEntry record_class_score;
   RecordOperationMaskEntry test_mask;
   RecordOperationByteMathEntry saturating_subtract;
   RecordOperationLimit500Entry score_limit_500;

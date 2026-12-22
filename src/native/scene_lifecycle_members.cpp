@@ -72,7 +72,7 @@ std::uint32_t __fastcall remove_tracked_scene_pointer(
   return 0;
 }
 
-void __fastcall destroy_scene_members_4016ab(void* object, void*) noexcept {
+void __fastcall destroy_scene_members(void* object, void*) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);
   (void)clear_scene_arrays(object, nullptr);
   store_u32(object, 0x298, 0);

@@ -90,7 +90,7 @@ std::uint8_t __fastcall default_record_value(
 void* __fastcall default_resolve_entry(
     const void* entry, void*) noexcept {
   return const_cast<void*>(static_cast<const void*>(
-      pointer_self_45f710(entry) == 0U ? nullptr : entry));
+      pointer_self(entry) == 0U ? nullptr : entry));
 }
 
 void __cdecl default_format_entry_text(
@@ -120,7 +120,7 @@ void __fastcall default_format_unit_text(
   auto* const entry = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(kConditionEntryBase +
                                   unit_index * kConditionEntryStride));
-  const auto scaled = scaled_state_value_40c674(
+  const auto scaled = scaled_state_value(
       entry, nullptr, value & 0xFFU);
   std::snprintf(output, 32, "%s +%u", labels[condition_class],
                 static_cast<unsigned int>(scaled));

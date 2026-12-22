@@ -15,5 +15,5 @@ int main() {
       hooks.store_origin_y != nullptr &&
       hooks.reset_map_drag != nullptr &&
       hooks.release_capture != nullptr &&
-      hooks.select_surface_47cae3 != nullptr ? 0 : 2;
+      hooks.select_surface != nullptr ? 0 : 2;
 }

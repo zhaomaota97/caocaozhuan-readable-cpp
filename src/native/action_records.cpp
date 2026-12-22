@@ -85,7 +85,7 @@ std::uint8_t __fastcall default_record_triple_2f(
 
 std::uint8_t __fastcall default_scaled_state_value(
     void* entry, void*, std::uint32_t count) noexcept {
-  return scaled_state_value_40c674(entry, nullptr, count);
+  return scaled_state_value(entry, nullptr, count);
 }
 
 std::uint32_t __fastcall default_early_state_flag(

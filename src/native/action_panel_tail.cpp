@@ -42,7 +42,7 @@ std::uint32_t __fastcall default_class_id(
 std::uint32_t __fastcall default_marker(
     void* record, void* unused_edx, std::int32_t marker) noexcept {
   (void)unused_edx;
-  return record_has_marker_407a09(record, nullptr, marker);
+  return record_has_marker(record, nullptr, marker);
 }
 
 std::uintptr_t __fastcall default_coordinates(
@@ -61,7 +61,7 @@ std::uint8_t* __fastcall default_copy(
 std::uint8_t __fastcall default_variant(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return action_record_variant_43f8be(
+  return action_record_variant(
       reinterpret_cast<const std::uint32_t*>(record), nullptr);
 }
 
@@ -69,7 +69,7 @@ void __cdecl default_store_selected(std::uint8_t value) noexcept {
   set_global_byte_4b2c28(value);
 }
 
-std::uint32_t __fastcall default_field_472c90(
+std::uint32_t __fastcall default_field(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
   return field_u32_472c90(record);
@@ -107,7 +107,7 @@ const ActionPanelTailDependencies kDefaultDependencies = {
     &default_copy,
     &default_variant,
     &default_store_selected,
-    &default_field_472c90,
+    &default_field,
     &default_test_bits,
     &default_expand_range,
     &select_unit_action_image,
@@ -150,11 +150,11 @@ void __fastcall finish_action_panel(
     return;
   }
   if (gate != 0U) {
-    const auto action_class = hooks.class_id_45f670(
+    const auto action_class = hooks.class_id(
         selected_record, nullptr);
     auto* const action_record = reinterpret_cast<void*>(
         kActionRecords + action_class * kActionRecordStride);
-    if (hooks.record_has_marker_407a09(
+    if (hooks.record_has_marker(
             action_record, nullptr, 0x28) == 0U) {
       hooks.write_global_492e04(0U);
       return;
@@ -162,21 +162,21 @@ void __fastcall finish_action_panel(
   }
 
   bool valid = true;
-  (void)hooks.copy_coordinates_4065a0(
+  (void)hooks.copy_coordinates(
       bytes + 0x425U, nullptr,
       reinterpret_cast<const std::uint8_t*>(
           hooks.coordinates_403360(selected_record, nullptr)));
-  const auto variant = hooks.variant_43f8be(selected_record, nullptr);
-  hooks.store_selected_4b2c28(bytes[0]);
+  const auto variant = hooks.variant(selected_record, nullptr);
+  hooks.store_selected(bytes[0]);
 
   if (hooks.field_472c90(selected_record, nullptr) == 0U) {
     valid = false;
-  } else if (hooks.test_bits_4066e0(selected_record, nullptr, 8U) != 0U) {
+  } else if (hooks.test_bits(selected_record, nullptr, 8U) != 0U) {
     valid = false;
   } else {
     auto* const action_record = reinterpret_cast<void*>(
         load_u32(receiver, 0x08U));
-    if (hooks.record_has_marker_407a09(
+    if (hooks.record_has_marker(
             action_record, nullptr, 0x2C) != 0U) {
       valid = false;
     } else {
@@ -189,7 +189,7 @@ void __fastcall finish_action_panel(
   if (valid) {
     hooks.write_global_492e04(gate + 1U);
     hooks.select_unit_435829(bytes[1], bytes[0]);
-    hooks.run_4064f1(receiver, nullptr, bytes[1], bytes[0]);
+    hooks.run(receiver, nullptr, bytes[1], bytes[0]);
   }
 }
 

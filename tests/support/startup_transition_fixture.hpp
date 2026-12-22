@@ -162,7 +162,7 @@ inline void __cdecl draw_bitmap(
 
 inline void __cdecl wait_transition() noexcept {
   append("wait-transition");
-  attract_transition_state_4abf9c() = context().vector->wait_result;
+  attract_transition_state() = context().vector->wait_result;
 }
 
 inline void install_dependencies() {
@@ -193,14 +193,14 @@ inline std::string run(const Vector& vector) {
   current.holder2.fill(0xA2);
   write_global_byte_4ac63c_40b900(static_cast<std::uint8_t>(vector.state0));
   write_global_byte_4ac63d(static_cast<std::uint8_t>(vector.state1));
-  attract_transition_state_4abf9c() = vector.transition;
+  attract_transition_state() = vector.transition;
   set_menu_reset_values(
       vector.cache0, vector.cache1, vector.cache2);
   install_dependencies();
 
   std::uint32_t result = 0;
   if (vector.function == 0x0040BBD0U) {
-    set_startup_mode_40bbd0(vector.argument0, vector.argument1);
+    set_startup_mode(vector.argument0, vector.argument1);
   } else if (vector.function == 0x0040BC37U) {
     refresh_startup_display();
   } else if (vector.function == 0x0040BDD7U) {
@@ -214,7 +214,7 @@ inline std::string run(const Vector& vector) {
   output.push_back(':');
   output.append(hex32(read_global_byte_4ac63d()));
   output.append(" transition=")
-      .append(hex32(attract_transition_state_4abf9c()));
+      .append(hex32(attract_transition_state()));
   output.append(" cache=").append(hex32(cache[0])).push_back(':');
   output.append(hex32(cache[1])).push_back(':');
   output.append(hex32(cache[2])).append(" trace=").append(current.events);

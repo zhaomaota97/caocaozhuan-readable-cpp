@@ -270,31 +270,31 @@ inline std::string run(const Vector& vector) {
   deps.get_item = &get_item;
   deps.send_message = &send_message;
   deps.query_state_mask = &query_state_mask;
-  deps.read_choice_41c330 = &read_choice;
-  deps.read_type_41c310 = &read_type;
-  deps.read_resource_mode_40b8b0 = &read_resource_mode;
+  deps.read_choice = &read_choice;
+  deps.read_type = &read_type;
+  deps.read_resource_mode = &read_resource_mode;
   deps.set_session_end = &set_session_end;
-  deps.apply_selection_41b92d = &apply_selection;
-  deps.initialize_controls_41bdb1 = &initialize_controls;
+  deps.apply_selection = &apply_selection;
+  deps.initialize_controls = &initialize_controls;
   deps.end_dialog = &end_dialog;
   deps.invalidate_rect = &invalidate_rect;
   deps.update_window = &update_window;
-  deps.reparent_47252b = &reparent;
-  deps.repaint_47257e = &repaint;
-  deps.apply_mode_40af77 = &apply_mode;
+  deps.reparent = &reparent;
+  deps.repaint = &repaint;
+  deps.apply_mode = &apply_mode;
   deps.draw_border_7128b = &draw_border;
-  deps.draw_styled_border_7158b = &draw_styled;
+  deps.draw_styled_border = &draw_styled;
   deps.draw_owner_button = &draw_owner;
-  deps.draw_list_item_71fde = &draw_list;
-  deps.item_count_41c3b0 = &item_count;
-  deps.item_descriptor_40af14 = &item_descriptor;
-  deps.store_selection_49773c = &store_selection;
+  deps.draw_list_item = &draw_list;
+  deps.item_count = &item_count;
+  deps.item_descriptor = &item_descriptor;
+  deps.store_selection = &store_selection;
   ctx.hooks = &deps;
 
   const auto parent = item_pointer(0x777U);
   std::uint32_t output = 0U;
   if (vector.function == 0x0041BADD) {
-    output = static_cast<std::uint32_t>(configuration_window_procedure_41badd(
+    output = static_cast<std::uint32_t>(configuration_window_procedure(
         parent, vector.message, vector.wparam,
         static_cast<std::intptr_t>(vector.lparam)));
   } else if (vector.function == 0x0041BDB1) {

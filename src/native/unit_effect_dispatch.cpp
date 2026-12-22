@@ -100,7 +100,7 @@ std::uintptr_t __fastcall default_lookup(
 
 void __fastcall default_resource_destroy_scene(
     void* scene, void* unused_edx) noexcept {
-  destroy_scene_members_4016ab(scene, unused_edx);
+  destroy_scene_members(scene, unused_edx);
 }
 
 void* __fastcall default_resource_initialize(
@@ -219,7 +219,7 @@ void __cdecl default_present_scene(
 }
 
 void __cdecl default_destroy_scene(void* scene) noexcept {
-  destroy_scene_members_4016ab(scene, nullptr);
+  destroy_scene_members(scene, nullptr);
 }
 
 std::uint32_t __fastcall default_action_index(
@@ -266,22 +266,22 @@ std::uint8_t select_effect(
       if (attribute < comparison_value) return 0x22U;
       return 0xffU;
     case 1:
-      attribute = unit_is_ff ? 0U : hooks.defense_41dfb0(record, nullptr);
+      attribute = unit_is_ff ? 0U : hooks.defense(record, nullptr);
       if (comparison_value < attribute) return 0x28U;
       if (attribute < comparison_value) return 0x23U;
       return 0xffU;
     case 2:
-      attribute = unit_is_ff ? 0U : hooks.spirit_41dfd0(record, nullptr);
+      attribute = unit_is_ff ? 0U : hooks.spirit(record, nullptr);
       if (comparison_value < attribute) return 0x27U;
       if (attribute < comparison_value) return 0x22U;
       return 0xffU;
     case 3:
-      attribute = unit_is_ff ? 0U : hooks.burst_41dff0(record, nullptr);
+      attribute = unit_is_ff ? 0U : hooks.burst(record, nullptr);
       if (comparison_value < attribute) return 0x29U;
       if (attribute < comparison_value) return 0x24U;
       return 0xffU;
     case 4:
-      attribute = unit_is_ff ? 0U : hooks.morale_41e010(record, nullptr);
+      attribute = unit_is_ff ? 0U : hooks.morale(record, nullptr);
       if (comparison_value < attribute) return 0x2aU;
       if (attribute < comparison_value) return 0x25U;
       return 0xffU;

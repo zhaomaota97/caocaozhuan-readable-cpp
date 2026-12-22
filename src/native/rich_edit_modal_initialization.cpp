@@ -51,7 +51,7 @@ void* __stdcall get_dlg_item(void* window, std::int32_t identifier) noexcept {
 
 void __fastcall install_tracker(
     void* holder, void* unused_edx, std::uint32_t window) noexcept {
-  install_window_tracker_46280a(holder, unused_edx, window);
+  install_window_tracker(holder, unused_edx, window);
 }
 
 void __cdecl layout_columns(
@@ -144,7 +144,7 @@ void __fastcall initialize_rich_edit_modal(
   void* const window = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(window_value));
 
-  const auto level = hooks.read_field(global_state_4b0770(), nullptr);
+  const auto level = hooks.read_field(global_state(), nullptr);
   (void)hooks.set_dlg_item_int(window, kLevelControl, level, 0);
 
   void* const list_control = hooks.get_dlg_item(window, kListControl);

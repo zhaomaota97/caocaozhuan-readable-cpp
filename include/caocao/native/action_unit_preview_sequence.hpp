@@ -43,21 +43,21 @@ using ActionUnitPreviewBitsEntry = void(__fastcall*)(
 
 struct ActionUnitPreviewSequenceDependencies {
   ActionUnitPreviewAdvanceEntry preview_special;
-  ActionUnitPreviewCoordinateEntry record_coordinates_403360;
-  ActionUnitPreviewCopyEntry copy_coordinates_4065a0;
+  ActionUnitPreviewCoordinateEntry record_coordinates;
+  ActionUnitPreviewCopyEntry copy_coordinates;
   ActionUnitPreviewFieldEntry camera_x_451a93;
   ActionUnitPreviewFieldEntry camera_y_451aa4;
-  ActionUnitPreviewDeadlineEntry set_deadline_403340;
+  ActionUnitPreviewDeadlineEntry set_deadline;
   ActionUnitPreviewWaitEntry wait_42c4e0;
-  ActionUnitPreviewFrameEntry retain_frame_41e5db;
+  ActionUnitPreviewFrameEntry retain_frame;
   ActionUnitPreviewTileEntry draw_tile;
   ActionUnitPreviewFieldEntry action_value_472c90;
   ActionUnitPreviewMapUnitEntry draw_map_unit;
   ActionUnitPreviewLookupEntry lookup_container_47fa40;
-  ActionUnitPreviewImageEntry render_image_45137c;
-  ActionUnitPreviewFrameEntry release_frame_41e5f6;
+  ActionUnitPreviewImageEntry render_image;
+  ActionUnitPreviewFrameEntry release_frame;
   ActionUnitPreviewLabelEntry draw_label;
-  ActionUnitPreviewSoundEntry play_sound_47467a;
+  ActionUnitPreviewSoundEntry play_sound;
   ActionUnitPreviewFieldEntry unit_class_45f670;
   ActionUnitPreviewSubtractEntry saturating_subtract_47fa9e;
   ActionUnitPreviewScoreEntry action_score_40721b;

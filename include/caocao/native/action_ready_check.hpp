@@ -11,9 +11,9 @@ using ActionReadyRandomEntry = std::uint8_t(__cdecl*)(
     std::uint32_t threshold) noexcept;
 
 struct ActionReadyCheckDependencies {
-  ActionReadyGlobalEntry global_gate_492e04;
+  ActionReadyGlobalEntry global_gate;
   ActionReadyRatioEntry condition_ratio;
-  ActionReadyRandomEntry random_less_than_47fb32;
+  ActionReadyRandomEntry random_less_than;
 };
 
 ActionReadyCheckDependencies& action_ready_check_dependencies() noexcept;

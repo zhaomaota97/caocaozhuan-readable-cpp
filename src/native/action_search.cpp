@@ -91,7 +91,7 @@ const std::uint8_t* __fastcall default_unit_position(
 
 std::uint8_t __fastcall default_unit_record_variant(
     const std::uint32_t* unit_record, void*) noexcept {
-  return action_record_variant_43f8be(unit_record, nullptr);
+  return action_record_variant(unit_record, nullptr);
 }
 
 std::uint32_t __fastcall default_unit_action_class(
@@ -274,7 +274,7 @@ std::uint8_t map_tile_matches_action_target(
   if (selector == 0x402U) {
     return hooks.unit_class_below_23(record, nullptr) == 0U ? 1U : 0U;
   }
-  return hooks.unit_identity_45f670(record, nullptr) == selector ? 1U : 0U;
+  return hooks.unit_identity(record, nullptr) == selector ? 1U : 0U;
 }
 
 std::uint32_t __fastcall rectangle_contains_action_target(
@@ -305,7 +305,7 @@ std::uint32_t __fastcall rectangle_contains_action_target(
         return 1U;
       }
       if (selector != 0x401U && selector != 0x402U &&
-          hooks.unit_identity_45f670(record, nullptr) == selector) {
+          hooks.unit_identity(record, nullptr) == selector) {
         return 1U;
       }
     }

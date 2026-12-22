@@ -190,7 +190,7 @@ inline std::string run(const Vector& vector) {
       result = format_text_40e56b(format.data(), arguments.data());
       break;
     case 0x0040FAA0U:
-      draw_formatted_text_40faa0(
+      draw_formatted_text(
           nullptr, format.data(), arguments[0], arguments[1], arguments[2],
           arguments[3], arguments[4], arguments[5]);
       arguments = arguments_before;

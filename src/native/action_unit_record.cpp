@@ -95,7 +95,7 @@ std::uint8_t __fastcall default_action_record_state(
 }
 
 constexpr ActionUnitRecordDependencies kDefaultDependencies = {
-    &pointer_self_45f710,
+    &pointer_self,
     &default_unit_record,
     &default_suppressed,
     &default_unit_state,

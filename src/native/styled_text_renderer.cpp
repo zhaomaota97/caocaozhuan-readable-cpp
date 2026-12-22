@@ -181,10 +181,10 @@ StyledTextDependencies current_dependencies = {
     &system_set_text_color,
     &system_draw_text,
     &format_into_buffer,
-    &string_length_47fc5a,
+    &string_length,
     &default_resolve_image,
     &initialize_raw_surface,
-    &render_surface_40a154,
+    &render_surface,
     &initialize_seven_dwords,
     &default_destroy_surface,
 };
@@ -292,16 +292,16 @@ void reset_styled_text_dependencies() noexcept {
       &system_set_text_color,
       &system_draw_text,
       &format_into_buffer,
-      &string_length_47fc5a,
+      &string_length,
       &default_resolve_image,
       &initialize_raw_surface,
-      &render_surface_40a154,
+      &render_surface,
       &initialize_seven_dwords,
       &default_destroy_surface,
   };
 }
 
-void __fastcall render_styled_text_46146f(
+void __fastcall render_styled_text(
     void* render_block, void* unused_edx, void* device_context,
     StyledTextRectangle* rectangle, const char* text,
     std::uint32_t mode) noexcept {

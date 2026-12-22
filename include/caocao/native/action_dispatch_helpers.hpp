@@ -25,19 +25,19 @@ using ActionDirectionStateEntry = void (__fastcall*)(
     std::int32_t enabled) noexcept;
 
 struct ActionDispatchHelperDependencies {
-  ActionUnitCoordinatesEntry unit_coordinates_403360;
-  ActionTileCodeEntry tile_action_code_435991;
-  ActionPredicateEntry first_range_420ab6;
+  ActionUnitCoordinatesEntry unit_coordinates;
+  ActionTileCodeEntry tile_action_code;
+  ActionPredicateEntry first_range;
   ActionPredicateEntry editable_key;
-  ActionPredicateEntry second_range_420b42;
+  ActionPredicateEntry second_range;
   ActionPredicateEntry selection_key;
   ActionRecordUpdateEntry set_record_bits;
   ActionRecordUpdateEntry clear_record_bits;
   ActionRecordValueEntry record_action_index;
   ActionListRefreshEntry refresh_action_selection;
-  ActionTargetRangeEntry target_range_420bbd;
-  ActionRangeBranchEntry range_branch_43ffed;
-  ActionDirectionStateEntry direction_state_43f98e;
+  ActionTargetRangeEntry target_range;
+  ActionRangeBranchEntry range_branch;
+  ActionDirectionStateEntry direction_state;
 };
 
 ActionDispatchHelperDependencies& action_dispatch_helper_dependencies() noexcept;

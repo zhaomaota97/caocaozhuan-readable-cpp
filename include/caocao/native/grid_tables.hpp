@@ -71,7 +71,7 @@ void or_map_grid_rectangle(
 // until the final tile lookup, which scales the computed tile index by two.
 std::uint16_t read_map_container_word(
     std::uint32_t byte_offset) noexcept;
-std::uint16_t map_tile_value_4270d3(
+std::uint16_t map_tile_value(
     std::uint32_t x, std::uint32_t y, std::uint32_t layer) noexcept;
 
 // Native function 0x004271C7. Exhaustively probe a three-dimensional tile

@@ -36,23 +36,23 @@ using StartupWindowTextRefreshEntry = void (__fastcall*)(
     void* object, void*, std::int32_t selector) noexcept;
 
 struct StartupWindowTextDependencies {
-  StartupWindowTextPredicateEntry editor_mode_40b922;
+  StartupWindowTextPredicateEntry editor_mode;
   StartupWindowTextMetricEntry read_metric;
-  StartupWindowTextLengthEntry string_length_47fc5a;
-  StartupWindowTextSurfaceEntry select_surface_47cae3;
-  StartupWindowTextVoidEntry retain_frame_41e5db;
-  StartupWindowTextModeEntry set_surface_mode_47d1ca;
-  StartupWindowTextPaletteLookupEntry lookup_palette_47fa40;
-  StartupWindowTextPaletteEntry expand_palette_47d38d;
-  StartupWindowTextRectangleEntry draw_rectangle_47dbc3;
+  StartupWindowTextLengthEntry string_length;
+  StartupWindowTextSurfaceEntry select_surface;
+  StartupWindowTextVoidEntry retain_frame;
+  StartupWindowTextModeEntry set_surface_mode;
+  StartupWindowTextPaletteLookupEntry lookup_palette;
+  StartupWindowTextPaletteEntry expand_palette;
+  StartupWindowTextRectangleEntry draw_rectangle;
   StartupWindowTextConfigureEntry configure_surface_47d1f1;
-  StartupWindowTextByteEntry set_surface_state_40ed36;
-  StartupWindowTextMoveEntry move_text_40ebd7;
-  StartupWindowTextByteEntry set_color_40ec84;
-  StartupWindowTextByteEntry set_tail_color_40ecbc;
+  StartupWindowTextByteEntry set_surface_state;
+  StartupWindowTextMoveEntry move_text;
+  StartupWindowTextByteEntry set_color;
+  StartupWindowTextByteEntry set_tail_color;
   StartupWindowTextDrawEntry draw_text_40faa0;
-  StartupWindowTextVoidEntry release_frame_41e5f6;
-  StartupWindowTextRefreshEntry refresh_window_475fc7;
+  StartupWindowTextVoidEntry release_frame;
+  StartupWindowTextRefreshEntry refresh_window;
 };
 
 StartupWindowTextDependencies& startup_window_text_dependencies() noexcept;

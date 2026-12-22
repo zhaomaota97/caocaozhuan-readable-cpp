@@ -105,12 +105,12 @@ std::uint32_t window_paint_selector_state() noexcept {
   return selector_state;
 }
 
-std::uint32_t __cdecl draw_tiled_background_40ad27(
+std::uint32_t __cdecl draw_tiled_background(
     void* resource, void* device_context, std::uint32_t color,
     const std::int32_t* rectangle, const std::int32_t* point,
     std::int32_t mode) noexcept {
   if (static_cast<std::int32_t>(
-          selector_value_40b0e8(&selector_state)) < 0) {
+          selector_value(&selector_state)) < 0) {
     return 0;
   }
 

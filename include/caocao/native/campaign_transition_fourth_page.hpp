@@ -11,25 +11,25 @@ using CampaignFourthPageHoverEntry = void (__fastcall*)(
     std::int32_t scroll_interaction) noexcept;
 
 struct CampaignTransitionFourthPageDependencies {
-  CampaignSecondPagePairEntry initialize_pair_45f710;
-  CampaignSecondPageTileEntry mark_tile_433726;
-  CampaignSecondPageTileEntry clear_tile_43378d;
-  CampaignSecondPageEventEntry event_45778f;
-  CampaignSecondPageRestoreEntry restore_45965d;
+  CampaignSecondPagePairEntry initialize_pair;
+  CampaignSecondPageTileEntry mark_tile;
+  CampaignSecondPageTileEntry clear_tile;
+  CampaignSecondPageEventEntry event;
+  CampaignSecondPageRestoreEntry restore;
   CampaignSecondPageSelectionEntry select_457428;
-  CampaignSecondPageDeadlineEntry set_deadline_403340;
+  CampaignSecondPageDeadlineEntry set_deadline;
   void (__cdecl* wait_42c4e0)() noexcept;
   CampaignSecondPageSoundEntry sound_47467a;
-  CampaignFourthPageHoverEntry hover_45576d;
-  CampaignSecondPageMethodEntry refresh_state_453e32;
-  CampaignSecondPageMethodEntry refresh_region_453b13;
+  CampaignFourthPageHoverEntry hover;
+  CampaignSecondPageMethodEntry refresh_state;
+  CampaignSecondPageMethodEntry refresh_region;
   CampaignSecondPageCoordinatesEntry coordinates_403360;
-  CampaignSecondPageCopyEntry copy_coordinates_4065a0;
-  CampaignSecondPageActionRestoreEntry action_restore_459487;
+  CampaignSecondPageCopyEntry copy_coordinates;
+  CampaignSecondPageActionRestoreEntry action_restore;
   CampaignSecondPageMethodEntry reset_44049e;
   std::uint16_t* coordinate_4b2c18;
   std::uint32_t* object_4b2c04;
-  std::uint32_t* record_4b2c14;
+  std::uint32_t* record;
 };
 
 CampaignTransitionFourthPageDependencies&

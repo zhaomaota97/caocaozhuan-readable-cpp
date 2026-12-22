@@ -30,15 +30,15 @@ using MapRegionUnitEntry = void(__cdecl*)(
 struct MapRegionRenderDependencies {
   MapRegionLookupEntry lookup_container_47fa40;
   MapRegionWidthEntry map_width;
-  MapRegionPumpEntry retain_frame_41e5db;
-  MapRegionPumpEntry pump_message_47eac4;
-  MapRegionOccupyEntry occupied_453b6d;
+  MapRegionPumpEntry retain_frame;
+  MapRegionPumpEntry pump_message;
+  MapRegionOccupyEntry occupied;
   MapRegionBitmapEntry draw_bitmap_451913;
   MapRegionMarkerEntry draw_marker;
   MapRegionSelectionEntry selection_451ecd;
   MapRegionOverlayEntry draw_overlay;
   MapRegionUnitEntry draw_unit;
-  MapRegionPumpEntry release_frame_41e5f6;
+  MapRegionPumpEntry release_frame;
 };
 
 MapRegionRenderDependencies& map_region_render_dependencies() noexcept;

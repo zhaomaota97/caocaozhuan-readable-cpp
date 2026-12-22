@@ -104,16 +104,16 @@ inline std::string run(const Vector& vector) {
   const auto state = surface_initialization_snapshot();
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << hex8(result)
-         << " count=" << hex8(state.surface_count_4bc028)
-         << " selected=" << hex8(state.selected_index_4bd044) << " widths=";
-  for (std::size_t index = 0; index < state.widths_4b9220.size(); ++index) {
+         << " count=" << hex8(state.surface_count)
+         << " selected=" << hex8(state.selected_index) << " widths=";
+  for (std::size_t index = 0; index < state.widths.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(state.widths_4b9220[index]);
+    output << hex8(state.widths[index]);
   }
   output << " windows=";
-  for (std::size_t index = 0; index < state.windows_4bbe80.size(); ++index) {
+  for (std::size_t index = 0; index < state.windows.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(state.windows_4bbe80[index]);
+    output << hex8(state.windows[index]);
   }
   output << " events=" << detail::events;
   return output.str();

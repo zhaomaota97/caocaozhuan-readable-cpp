@@ -54,7 +54,7 @@ std::uint32_t __fastcall read_window_height(void* object, void*) noexcept {
 
 void __fastcall configure_text_state(
     void*, void*, std::uint32_t value) noexcept {
-  set_text_surface_state_40ed36(
+  set_text_surface_state(
       fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
@@ -96,7 +96,7 @@ std::uint8_t __fastcall read_title_action_byte(void* object, void*) noexcept {
 }
 
 constexpr TitleSceneDrawDependencies kDefaultDrawDependencies = {
-    &string_length_47fc5a,
+    &string_length,
     &global_byte_4ac63c_equals_3,
     &read_window_width,
     &read_window_height,
@@ -201,11 +201,11 @@ std::uint32_t __cdecl execute_title_menu_action(
   auto result = 1U;
 
   access.format_text_42f190(format_arguments);
-  access.pump_mouse_42c600();
+  access.pump_mouse();
   access.drain_renderer_input();
 
   if (mode == 0U) {
-    access.load_menu_474b59(title_text_buffer(), 0U, 1U);
+    access.load_menu(title_text_buffer(), 0U, 1U);
     access.post_left_click();
   } else if (mode == 1U) {
     result = access.replace_menu(
@@ -226,7 +226,7 @@ void __cdecl draw_title_menu(std::uint8_t* text) noexcept {
   std::uint32_t center_x = 0x140U;
   std::uint32_t center_y = 0xa0U;
 
-  if (access.editor_mode_40b922()) {
+  if (access.editor_mode()) {
     center_x = static_cast<std::uint32_t>(
         static_cast<std::int32_t>(access.window_width_455e44(
             native_pointer(0x004B4250U), nullptr)) / 2);
@@ -257,41 +257,41 @@ void __cdecl draw_title_menu(std::uint8_t* text) noexcept {
   const std::uint32_t text_y = center_y + 0x10U;
 
   access.update_cursor_42b81b(0);
-  access.drain_input_42c557();
-  access.show_cursor_426066(native_pointer(0x00497FB0U), nullptr);
+  access.drain_input();
+  access.show_cursor(native_pointer(0x00497FB0U), nullptr);
   access.post_left_click();
-  access.retain_frame_41e5db();
-  access.draw_window_4735bb(
+  access.retain_frame();
+  access.draw_window(
       native_pointer(0x004B6930U), nullptr, x, center_y, width, 0x30U, 0U);
-  access.configure_state_40ed36(
+  access.configure_state(
       native_pointer(0x00492F38U), nullptr, 4U);
-  access.configure_shadow_40ed0a(
+  access.configure_shadow(
       native_pointer(0x00492F38U), nullptr, 0U);
-  access.configure_color_40ec84(
+  access.configure_color(
       native_pointer(0x00492F38U), nullptr, 0xACU);
   access.configure_tail_color(
       native_pointer(0x00492F38U), nullptr, 0U);
-  access.move_text_40ebd7(
+  access.move_text(
       native_pointer(0x00492F38U), nullptr, text_x >> 3U, text_y);
   (void)access.process_text(
       native_pointer(0x00492F38U), text);
-  access.release_frame_41e5f6();
+  access.release_frame();
   const auto action = access.action_byte_41c330(
       native_pointer(0x004B0770U), nullptr);
-  access.delay_42c646(
+  access.delay(
       static_cast<std::int32_t>((action + 1U) * 10U));
-  access.pop_window_473623(native_pointer(0x004B6930U), nullptr);
-  access.wait_cursor_42c600();
+  access.pop_window(native_pointer(0x004B6930U), nullptr);
+  access.wait_cursor();
 }
 
 void __cdecl exit_title_scene(std::uint32_t mode) noexcept {
   if (scene_available == 0U) return;
 
   auto& access = title_scene_exit_dependencies();
-  access.pump_mouse_42c600();
+  access.pump_mouse();
   access.control_audio_4759bc_zero();
   access.close_fixed_menu(native_pointer(0x004B69B8U), nullptr);
-  access.stop_sound_474652(native_pointer(0x004B69B0U), nullptr);
+  access.stop_sound(native_pointer(0x004B69B0U), nullptr);
   access.drain_renderer_input();
   access.configure_text_40ed36(native_pointer(0x00492F38U), nullptr, 4U);
   access.configure_text_40ec84(native_pointer(0x00492F38U), nullptr, 0x12U);

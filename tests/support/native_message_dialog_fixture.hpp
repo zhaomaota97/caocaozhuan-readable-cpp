@@ -146,11 +146,11 @@ inline std::uint32_t invoke(const Vector& vector) {
   const auto* format = vector.format.c_str();
   if (vector.operation == 0x00474BD7U) {
     switch (args.size()) {
-      case 0: show_native_error_message_474bd7(format); break;
-      case 1: show_native_error_message_474bd7(format, a0); break;
-      case 2: show_native_error_message_474bd7(format, a0, a1); break;
-      case 3: show_native_error_message_474bd7(format, a0, a1, a2); break;
-      case 4: show_native_error_message_474bd7(format, a0, a1, a2, a3); break;
+      case 0: show_native_error_message(format); break;
+      case 1: show_native_error_message(format, a0); break;
+      case 2: show_native_error_message(format, a0, a1); break;
+      case 3: show_native_error_message(format, a0, a1, a2); break;
+      case 4: show_native_error_message(format, a0, a1, a2, a3); break;
       default: throw std::runtime_error("unsupported argument count");
     }
     return 0U;

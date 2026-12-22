@@ -44,20 +44,20 @@ using MapPhaseFormatEntry = void(__cdecl*)(
     std::uint8_t maximum_stage) noexcept;
 
 struct MapPhaseTransitionDependencies {
-  MapPhaseMethodValueEntry initialize_checkerboard_451cea;
+  MapPhaseMethodValueEntry initialize_checkerboard;
   MapPhaseNoArgEntry pump_messages_47eac4;
   MapPhaseScrollEntry refresh_map_column;
   MapPhaseClientRectEntry get_client_rectangle;
-  MapPhaseNoArgEntry retain_frame_41e5db;
+  MapPhaseNoArgEntry retain_frame;
   MapPhaseOffsetTextEntry render_offset_text;
   MapPhaseConfigureSurfaceEntry configure_surface_47d239;
   MapPhaseDrawTextEntry draw_text_41e9b4;
-  MapPhaseNoArgEntry release_frame_41e5f6;
-  MapPhaseDeadlineEntry set_deadline_403340;
-  MapPhaseNoArgEntry wait_for_deadline_42c4e0;
-  MapPhaseClearUnitEntry clear_unit_action_406690;
-  MapPhaseRenderEntry render_map_44a88a;
-  MapPhaseCameraEntry restore_camera_451dab;
+  MapPhaseNoArgEntry release_frame;
+  MapPhaseDeadlineEntry set_deadline;
+  MapPhaseNoArgEntry wait_for_deadline;
+  MapPhaseClearUnitEntry clear_unit_action;
+  MapPhaseRenderEntry render_map;
+  MapPhaseCameraEntry restore_camera;
   MapPhaseFormatEntry format_stage_title;
 };
 

@@ -224,18 +224,18 @@ std::string run_vector(const Vector& vector_value) {
 
   const auto state = surface_update_snapshot();
   const std::string draw_text = active.function == 0x0041e68fU
-      ? "bits" : hex8(state.draw_base_4ba21c);
+      ? "bits" : hex8(state.draw_base);
   std::ostringstream output;
   output << "name=" << active.name
          << " index=" << hex8(state.current_surface_index)
-         << " update=" << hex8(state.update_mode_4bc018)
-         << " disable=" << hex8(state.copy_disabled_4bc02c)
+         << " update=" << hex8(state.update_mode)
+         << " disable=" << hex8(state.copy_disabled)
          << " legacy=" << hex8(state.legacy_palette_mode)
          << " rect="
-         << hex8(std::bit_cast<std::uint32_t>(state.rectangle_x_4b7dc8))
-         << "," << hex8(std::bit_cast<std::uint32_t>(state.rectangle_y_4b7f58))
-         << "," << hex8(std::bit_cast<std::uint32_t>(state.rectangle_width_4b7a90))
-         << "," << hex8(std::bit_cast<std::uint32_t>(state.rectangle_height_4b7c20))
+         << hex8(std::bit_cast<std::uint32_t>(state.rectangle_x))
+         << "," << hex8(std::bit_cast<std::uint32_t>(state.rectangle_y))
+         << "," << hex8(std::bit_cast<std::uint32_t>(state.rectangle_width))
+         << "," << hex8(std::bit_cast<std::uint32_t>(state.rectangle_height))
          << " draw=" << draw_text << " events=";
   if (events.empty()) {
     output << "none";

@@ -49,7 +49,7 @@ int __stdcall system_message_box(
 
 constexpr ProgramExitDependencies kDefaultProgramExitDependencies = {
     &show_exit_confirmation,
-    &hide_auxiliary_windows_47c0e9,
+    &hide_auxiliary_windows,
     &invoke_fixed_one,
 };
 
@@ -114,7 +114,7 @@ void reset_program_exit_dependencies() noexcept {
 }
 
 void __cdecl request_program_exit() noexcept {
-  if (program_exit_state_4b6a6c() != 0U) return;
+  if (program_exit_state() != 0U) return;
   auto& hooks = program_exit_dependencies();
   if (!hooks.confirm(kExitPromptAddress, kExitConfirmationAddress, 1U)) return;
   hooks.hide_auxiliary_windows();

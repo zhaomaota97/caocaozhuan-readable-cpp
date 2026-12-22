@@ -15,10 +15,10 @@ using FixedSceneAreaModeEntry = std::uint8_t(__fastcall*)(
 
 struct FixedSceneUnitModeDependencies {
   FixedSceneUnitQueryEntry query_unit_identity;
-  FixedSceneUnitSetEntry set_mode_five_44f840;
-  FixedSceneUnitQueryEntry query_secondary_identity_44f860;
-  FixedSceneUnitSetEntry set_mode_six_44f880;
-  FixedSceneAreaModeEntry evaluate_area_mode_44c8e6;
+  FixedSceneUnitSetEntry set_mode_five;
+  FixedSceneUnitQueryEntry query_secondary_identity;
+  FixedSceneUnitSetEntry set_mode_six;
+  FixedSceneAreaModeEntry evaluate_area_mode;
 };
 
 FixedSceneUnitModeDependencies&

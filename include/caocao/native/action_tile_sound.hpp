@@ -35,6 +35,6 @@ void __cdecl play_action_tile_sound(
 
 // Native function 0x0043F4D3. Build the cursor tile pair 0xFFFF/0xFFFF and
 // dispatch the supplied selector through the action-tile sound selector.
-void __cdecl play_action_sound_43f4d3(std::uint32_t selector) noexcept;
+void __cdecl play_action_sound(std::uint32_t selector) noexcept;
 
 }  // namespace caocao::native

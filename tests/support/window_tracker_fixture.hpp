@@ -195,7 +195,7 @@ inline std::string run(const Vector& vector) {
         detail::map.data(), nullptr, vector.window,
         detail::pointer(vector.holder));
   } else if (vector.operation == 0x0046280AU) {
-    install_window_tracker_46280a(detail::head.data(), nullptr,
+    install_window_tracker(detail::head.data(), nullptr,
                                   vector.window);
   } else {
     throw std::runtime_error("unknown window tracker operation");

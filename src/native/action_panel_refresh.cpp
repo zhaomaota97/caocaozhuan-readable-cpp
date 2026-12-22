@@ -149,7 +149,7 @@ std::uint32_t __cdecl default_decode(
 }
 
 void __cdecl default_complete_layout() noexcept {
-  complete_action_layout_460863();
+  complete_action_layout();
 }
 void __fastcall default_refresh_summary(
     void* action_record, void*, void* dialog) noexcept {
@@ -190,7 +190,7 @@ constexpr ActionPanelRefreshDependencies kDefaultDependencies = {
     &default_set_dlg_item_text,
     &default_set_dlg_item_int,
     &default_find_unit,
-    &copy_nondigits_407757,
+    &copy_nondigits,
     &default_constant_text,
     &default_class_name,
     &default_window_handle,
@@ -314,7 +314,7 @@ void __fastcall refresh_action_panel_478688(
     show_control(hooks, dialog, 0x432, 5);
     (void)hooks.set_dlg_item_int(
         dialog, 0x432,
-        hooks.global_level(global_state_4b0770(), nullptr), 0);
+        hooks.global_level(global_state(), nullptr), 0);
   } else {
     show_control(hooks, dialog, 0x52B, 0);
     show_control(hooks, dialog, 0x432, 0);

@@ -25,7 +25,7 @@ std::uint8_t __fastcall default_class_byte(
 
 std::uint32_t __fastcall default_marker_present(
     void* record, void*, std::int32_t marker) noexcept {
-  return record_has_marker_407a09(record, nullptr, marker);
+  return record_has_marker(record, nullptr, marker);
 }
 
 constexpr ActionCostDependencies kDefaultDependencies = {

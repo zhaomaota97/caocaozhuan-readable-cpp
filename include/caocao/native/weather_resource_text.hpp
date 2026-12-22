@@ -20,13 +20,13 @@ using WeatherResourceCloseEntry =
     std::uint32_t (__fastcall*)(void* resource, void* unused_edx) noexcept;
 
 struct WeatherResourceTextDependencies {
-  WeatherResourceInitializeEntry initialize_resource_4032b0;
-  WeatherResourceOpenEntry open_resource_41fb35;
-  WeatherResourcePaletteEntry lookup_palette_47fa40;
-  WeatherResourceIndexEntry weather_index_44a1d4;
+  WeatherResourceInitializeEntry initialize_resource;
+  WeatherResourceOpenEntry open_resource;
+  WeatherResourcePaletteEntry lookup_palette;
+  WeatherResourceIndexEntry weather_index;
   WeatherResourceDecodeEntry decode_resource_41fc89;
-  WeatherResourceCloseEntry close_resource_4192c5;
-  WeatherResourceCloseEntry destroy_resource_4032d0;
+  WeatherResourceCloseEntry close_resource;
+  WeatherResourceCloseEntry destroy_resource;
 };
 
 WeatherResourceTextDependencies&

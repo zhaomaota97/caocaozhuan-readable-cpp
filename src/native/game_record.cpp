@@ -244,7 +244,7 @@ std::uint8_t* __fastcall parse_record_header(
   return const_cast<std::uint8_t*>(source + 0x19);
 }
 
-std::uint8_t __fastcall scaled_state_value_40c674(
+std::uint8_t __fastcall scaled_state_value(
     void* record, void*, std::uint32_t count) noexcept {
   std::uint8_t value = field_u8_41dd70(record);
   const std::uint8_t increment = field_u8_41ddf0(record);
@@ -268,7 +268,7 @@ std::int32_t __fastcall state_value_minus_18(
   return static_cast<std::int32_t>(value) - 0x12;
 }
 
-void __fastcall initialize_action_record_40cb81(
+void __fastcall initialize_action_record(
     void* record_pointer) noexcept {
   auto* record = static_cast<std::uint8_t*>(record_pointer);
   write_u32(record, 0x0C, 0U);
@@ -571,7 +571,7 @@ std::uint32_t evaluate_action_condition_value(
     const auto tag = condition[0x17];
     if (tag != 0xFFU &&
         tag != static_cast<std::uint8_t>(
-                   class_from_state_4077d0(owner))) {
+                   class_from_state(owner))) {
       return 0U;
     }
     return 1U;

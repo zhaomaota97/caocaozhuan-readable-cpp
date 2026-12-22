@@ -13,10 +13,10 @@ using ActionDisplayLimitEntry = std::uint32_t (__fastcall*)(
 
 struct ActionDisplayDeltaDependencies {
   ActionDisplayRecordEntry select_action_record;
-  ActionDisplayByteEntry item_condition_409540;
+  ActionDisplayByteEntry item_condition;
   ActionDisplayByteEntry item_value_41dd70;
-  ActionDisplayLimitEntry limit_500_40721b;
-  ActionDisplayLimitEntry limit_250_40724a;
+  ActionDisplayLimitEntry limit_500;
+  ActionDisplayLimitEntry limit_250;
 };
 
 ActionDisplayDeltaDependencies& action_display_delta_dependencies() noexcept;
@@ -28,7 +28,7 @@ void reset_action_display_delta_dependencies() noexcept;
 // and 0x40 use the 500 and 250 action limits respectively; all other item
 // conditions return the unclamped value. Every subtraction and comparison is
 // 32-bit unsigned.
-std::uint32_t __fastcall action_display_delta_43c42e(
+std::uint32_t __fastcall action_display_delta(
     const void* object, void* unused_edx, std::uint32_t item_index) noexcept;
 
 }  // namespace caocao::native

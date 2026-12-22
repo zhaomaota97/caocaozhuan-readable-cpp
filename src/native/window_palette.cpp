@@ -76,7 +76,7 @@ constexpr WindowPaletteDependencies kDefaultDependencies{
 WindowPaletteDependencies dependencies = kDefaultDependencies;
 
 std::uint32_t __cdecl default_prepare_palette(void* holder) noexcept {
-  return prepare_palette_40b3ac(holder);
+  return prepare_palette(holder);
 }
 
 }  // namespace
@@ -90,7 +90,7 @@ void reset_window_palette_state() noexcept {
   reset_palette_blend_state();
 }
 
-std::uint32_t __cdecl prepare_palette_40b3ac(void* holder) noexcept {
+std::uint32_t __cdecl prepare_palette(void* holder) noexcept {
   auto* const palette_holder = static_cast<std::uint32_t*>(holder);
   if (*palette_holder != 0U) {
     dependencies.delete_palette(holder);
@@ -139,7 +139,7 @@ std::uint32_t __cdecl prepare_palette_40b3ac(void* holder) noexcept {
   return *palette_holder;
 }
 
-void __cdecl select_palette_40b540(
+void __cdecl select_holder_palette(
     void* holder, void* device_context,
     std::int32_t foreground) noexcept {
   auto* const palette_holder = static_cast<std::uint32_t*>(holder);

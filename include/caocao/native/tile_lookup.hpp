@@ -17,7 +17,7 @@ struct TileLookupDependencies {
 TileLookupDependencies& tile_lookup_dependencies() noexcept;
 void reset_tile_lookup_dependencies() noexcept;
 
-std::uint8_t __cdecl action_code_at_tile_435991(
+std::uint8_t __cdecl action_code_at_tile(
     const std::uint8_t* coordinates) noexcept;
 
 std::uint8_t __cdecl action_occupant_at_tile(

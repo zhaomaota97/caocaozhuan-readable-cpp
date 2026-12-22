@@ -36,13 +36,13 @@ void __fastcall initialize_list_463cfb(
       receiver, nullptr, count, values);
 }
 
-void __fastcall reset_menu_4676ef(void* receiver, void*) noexcept {
+void __fastcall reset_menu(void* receiver, void*) noexcept {
   using Entry = void(__fastcall*)(void*, void*);
   reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004676EFU))(
       receiver, nullptr);
 }
 
-std::int32_t __fastcall fill_records_46677d(
+std::int32_t __fastcall fill_records(
     void* receiver, void*, void* records, std::uint32_t filter,
     const void* predicate, std::int32_t fill_values) noexcept {
   using Entry = std::int32_t(__fastcall*)(
@@ -51,7 +51,7 @@ std::int32_t __fastcall fill_records_46677d(
       receiver, nullptr, records, filter, predicate, fill_values);
 }
 
-void __fastcall set_current_464d2b(
+void __fastcall set_current(
     void* receiver, void*, std::int32_t value,
     std::int32_t condition) noexcept {
   using Entry = void(__fastcall*)(void*, void*, std::int32_t, std::int32_t);
@@ -59,13 +59,13 @@ void __fastcall set_current_464d2b(
       receiver, nullptr, value, condition);
 }
 
-void __fastcall layout_4640cd(void* receiver, void*) noexcept {
+void __fastcall layout(void* receiver, void*) noexcept {
   using Entry = void(__fastcall*)(void*, void*);
   reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004640CDU))(
       receiver, nullptr);
 }
 
-void __fastcall fill_commands_466a73(
+void __fastcall fill_commands(
     void* receiver, void*, void* records) noexcept {
   using Entry = void(__fastcall*)(void*, void*, void*);
   reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00466A73U))(
@@ -85,11 +85,11 @@ constexpr ActionDialogSetupDependencies kDefaultDependencies = {
     &system_send_message,
     &system_set_focus,
     &initialize_list_463cfb,
-    &reset_menu_4676ef,
-    &fill_records_46677d,
-    &set_current_464d2b,
-    &fill_commands_466a73,
-    &layout_4640cd,
+    &reset_menu,
+    &fill_records,
+    &set_current,
+    &fill_commands,
+    &layout,
     &populate_action_records,
 };
 
@@ -131,15 +131,15 @@ void __fastcall reset_action_dialog_records(
     constexpr std::array<std::uint32_t, 6> kActionOrder = {0, 3, 1, 2, 5, 9};
     hooks.initialize_list_463cfb(
         receiver, nullptr, 6, kActionOrder.data());
-    hooks.reset_menu_4676ef(receiver, nullptr);
+    hooks.reset_menu(receiver, nullptr);
   } else {
     hooks.send_message(
         load_value<void*>(receiver, kWindowOffset), kRebuildMessage, 0, 0);
   }
-  (void)hooks.fill_records_46677d(
+  (void)hooks.fill_records(
       receiver, nullptr, bytes + kCurrentOffset, 0xffU, nullptr, 1);
-  hooks.set_current_464d2b(receiver, nullptr, 0, 0);
-  hooks.layout_4640cd(receiver, nullptr);
+  hooks.set_current(receiver, nullptr, 0, 0);
+  hooks.layout(receiver, nullptr);
   (void)hooks.set_focus(load_value<void*>(receiver, kWindowOffset));
 }
 
@@ -151,14 +151,14 @@ void __fastcall reset_action_dialog_commands(
     constexpr std::array<std::uint32_t, 5> kActionOrder = {0, 4, 5, 11, 9};
     hooks.initialize_list_463cfb(
         receiver, nullptr, 5, kActionOrder.data());
-    hooks.reset_menu_4676ef(receiver, nullptr);
+    hooks.reset_menu(receiver, nullptr);
   } else {
     hooks.send_message(
         load_value<void*>(receiver, kWindowOffset), kRebuildMessage, 0, 0);
   }
-  hooks.fill_commands_466a73(receiver, nullptr, bytes + 0x50U);
+  hooks.fill_commands(receiver, nullptr, bytes + 0x50U);
   store_value<std::int32_t>(receiver, 0x1cU, 0);
-  hooks.layout_4640cd(receiver, nullptr);
+  hooks.layout(receiver, nullptr);
 }
 
 void __fastcall finish_action_dialog_setup(
@@ -172,16 +172,16 @@ void __fastcall finish_action_dialog_setup(
     };
     hooks.initialize_list_463cfb(
         receiver, nullptr, 6, kActionOrder.data());
-    hooks.reset_menu_4676ef(receiver, nullptr);
+    hooks.reset_menu(receiver, nullptr);
   } else {
     hooks.send_message(
         load_value<void*>(receiver, kWindowOffset), kRebuildMessage, 0, 0);
   }
-  (void)hooks.fill_records_46677d(
+  (void)hooks.fill_records(
       receiver, nullptr, bytes + kRecordOffset, 0xffU, nullptr, 1);
-  hooks.set_current_464d2b(receiver, nullptr, 0, 0);
+  hooks.set_current(receiver, nullptr, 0, 0);
   store_value<std::int32_t>(receiver, kCurrentOffset, -1);
-  hooks.layout_4640cd(receiver, nullptr);
+  hooks.layout(receiver, nullptr);
 }
 
 void __fastcall initialize_action_dialog_record_order(
@@ -194,15 +194,15 @@ void __fastcall initialize_action_dialog_record_order(
     };
     hooks.initialize_list_463cfb(
         receiver, nullptr, 7, kActionOrder.data());
-    hooks.reset_menu_4676ef(receiver, nullptr);
+    hooks.reset_menu(receiver, nullptr);
   } else {
     hooks.send_message(
         load_value<void*>(receiver, kWindowOffset), kRebuildMessage, 0, 0);
   }
   (void)hooks.populate_action_records(
       receiver, nullptr, bytes + kCurrentOffset, 0xffU, nullptr, 1);
-  hooks.set_current_464d2b(receiver, nullptr, 0, 0);
-  hooks.layout_4640cd(receiver, nullptr);
+  hooks.set_current(receiver, nullptr, 0, 0);
+  hooks.layout(receiver, nullptr);
 }
 
 }  // namespace caocao::native

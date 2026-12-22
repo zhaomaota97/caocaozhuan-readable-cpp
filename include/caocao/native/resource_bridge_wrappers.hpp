@@ -25,7 +25,7 @@ using ResourceBridgeFreeEntry = std::int32_t(__stdcall*)(
 
 struct ResourceBridgeDependencies {
   ResourceBridgeQueryEntry query_41a284;
-  ResourceBridgeApplyEntry apply_40af77;
+  ResourceBridgeApplyEntry apply;
   ResourceBridgeConstructorEntry construct_40b19e;
   ResourceBridgeIconConstructorEntry construct_40b338;
   ResourceBridgeConstructorEntry construct_40b153;

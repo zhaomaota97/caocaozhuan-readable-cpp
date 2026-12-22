@@ -158,25 +158,25 @@ inline std::string run(const Vector& vector) {
       auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
       auto& draw = caocao::native::draw_state_wrapper_dependencies();
       const auto previous_windows = lifecycle.destroy_windows_object;
-      const auto previous_cleanup = draw.cleanup_46e377;
+      const auto previous_cleanup = draw.cleanup;
       lifecycle.destroy_windows_object = &trace_windows;
-      draw.cleanup_46e377 = &trace_cleanup;
+      draw.cleanup = &trace_cleanup;
       caocao::native::destroy_layout_windows(object.data(), nullptr);
       lifecycle.destroy_windows_object = previous_windows;
-      draw.cleanup_46e377 = previous_cleanup;
+      draw.cleanup = previous_cleanup;
       break;
     }
     case 0x0043E3A0U: {
       auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
       auto& draw = caocao::native::draw_state_wrapper_dependencies();
       const auto previous_windows = lifecycle.destroy_windows_object;
-      const auto previous_cleanup = draw.cleanup_46e377;
+      const auto previous_cleanup = draw.cleanup;
       lifecycle.destroy_windows_object = &trace_windows;
-      draw.cleanup_46e377 = &trace_cleanup;
+      draw.cleanup = &trace_cleanup;
       caocao::native::destroy_composite_subobjects(
           object.data(), nullptr);
       lifecycle.destroy_windows_object = previous_windows;
-      draw.cleanup_46e377 = previous_cleanup;
+      draw.cleanup = previous_cleanup;
       break;
     }
     case 0x0045F6B0U:
@@ -184,10 +184,10 @@ inline std::string run(const Vector& vector) {
       break;
     case 0x0045F720U: {
       auto& draw = caocao::native::draw_state_wrapper_dependencies();
-      const auto previous_cleanup = draw.cleanup_46e377;
-      draw.cleanup_46e377 = &trace_cleanup;
+      const auto previous_cleanup = draw.cleanup;
+      draw.cleanup = &trace_cleanup;
       caocao::native::destroy_text_composite(object.data());
-      draw.cleanup_46e377 = previous_cleanup;
+      draw.cleanup = previous_cleanup;
       break;
     }
     case 0x00472DE0U: {
@@ -234,13 +234,13 @@ inline std::string run(const Vector& vector) {
     case 0x00473110U: {
       auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
       auto& draw = caocao::native::draw_state_wrapper_dependencies();
-      const auto previous_cleanup = draw.cleanup_46e377;
+      const auto previous_cleanup = draw.cleanup;
       const auto previous_free = lifecycle.free_heap_block_481020;
-      draw.cleanup_46e377 = &trace_cleanup;
+      draw.cleanup = &trace_cleanup;
       lifecycle.free_heap_block_481020 = &trace_free;
       returned = caocao::native::destroy_draw_state(
           object.data(), nullptr, vector.flags);
-      draw.cleanup_46e377 = previous_cleanup;
+      draw.cleanup = previous_cleanup;
       lifecycle.free_heap_block_481020 = previous_free;
       break;
     }
