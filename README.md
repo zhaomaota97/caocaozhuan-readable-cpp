@@ -68,9 +68,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand three hundred sixty of 2,968 behaviour-bearing native
+Two thousand three hundred sixty-one of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 608 untranslated functions; no function is marked draft or
+The remaining inventory is 607 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -3366,6 +3366,14 @@ the receiver pointer's high 24 bits because the machine code writes only `CL`,
 and the conversion branch independently reacquires the target then source
 identity addresses. Output SHA-256 is
 `71fbe390989640278c7bd75861fc6f2524fdb74e2a7edc8887fb738862e1da5b`.
+
+The action-facing updater `update_action_unit_facing` is differential-verified
+with seventeen native snapshots. It replaces the remaining campaign-transition
+raw selection call with readable C++ and preserves sentinel and relative
+target modes, sound ordering, camera waits, mask-bit-six bracketing and both
+post-action waits. Native execution corrected a Ghidra simplification: the
+rotation switch re-reads facing after action-image selection. Output SHA-256
+is `c123e1d44aa4f392de29558f49a8683e57b46277e95569bc8a1ab9133a60deff`.
 
 The renderer-finalization entry `finalize_renderer_state` is
 differential-verified with six native snapshots. It replaces the remaining raw

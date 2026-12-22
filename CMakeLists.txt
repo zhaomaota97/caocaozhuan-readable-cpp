@@ -90,6 +90,7 @@ add_library(caocao_core
   src/native/action_unit_identity_update.cpp
   src/native/action_status_dispatch.cpp
   src/native/action_status_text_display.cpp
+  src/native/action_unit_facing_update.cpp
   src/native/action_status_selection.cpp
   src/native/action_status_placement.cpp
   src/native/sequence_effect_command.cpp
@@ -2594,6 +2595,21 @@ if(BUILD_TESTING)
     tests/support/action_status_text_display_probe.cpp)
   target_link_libraries(action_status_text_display_probe PRIVATE caocao_core)
   target_include_directories(action_status_text_display_probe
+    PRIVATE tests/support)
+
+  add_executable(action_unit_facing_update_test
+    tests/action_unit_facing_update_test.cpp)
+  target_link_libraries(action_unit_facing_update_test PRIVATE caocao_core)
+  target_include_directories(action_unit_facing_update_test
+    PRIVATE tests/support)
+  add_test(NAME action_unit_facing_update
+    COMMAND action_unit_facing_update_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_unit_facing_update.tsv)
+
+  add_executable(action_unit_facing_update_probe
+    tests/support/action_unit_facing_update_probe.cpp)
+  target_link_libraries(action_unit_facing_update_probe PRIVATE caocao_core)
+  target_include_directories(action_unit_facing_update_probe
     PRIVATE tests/support)
 
   add_executable(action_status_selection_test

@@ -9071,3 +9071,24 @@ python tools\run_action_status_text_display_differential.py `
 
 All twelve snapshots match with output SHA-256
 `b630ce5997468a4a4ff95a819aa64bc9e9f0d266a0034ffd6780bbfc693aac0f`.
+
+The action-facing update `0x00457428` is differential-verified with seventeen
+native snapshots. The suite preserves two complete record scans, sentinel and
+second-record modes, relative direction inputs, action-image reselection,
+the second facing read before rotation, sound six, optional map centering and
+eight-tick waits, packed coordinate byte order, mask gates and bit-six
+restoration. Coverage includes out-of-range and missing records, inactive
+first and second records, unchanged facing, all four rotation cases and the
+default case, sentinel and relative branches, partial flag masks and both wait
+positions.
+
+```powershell
+python tools\run_action_unit_facing_update_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_unit_facing_update_probe.exe `
+  --output verification\action-unit-facing-update.json
+```
+
+All seventeen snapshots match with output SHA-256
+`c123e1d44aa4f392de29558f49a8683e57b46277e95569bc8a1ab9133a60deff`.

@@ -1,0 +1,18 @@
+case	action	target	direction	rotate	center_map	wait_after	first_index	first_identity	first_state	first_x	first_y	first_direction	first_flags	first_unit	second_index	second_identity	second_state	second_x	second_y	second_direction	second_flags	second_unit	relative	expected
+out-of-range	00000200	0000ffff	02	00	00	00	FFFF	00000000	00	00	00	00	00	00	FFFF	00000000	00	00	00	00	00	00	00	
+first-miss	00000101	0000ffff	02	00	00	00	FFFF	00000000	00	00	00	00	00	00	FFFF	00000000	00	00	00	00	00	00	00	
+first-state-one	00000101	0000ffff	02	00	00	00	0000	00000101	01	12	34	00	00	04	FFFF	00000000	00	00	00	00	00	00	00	state=0:1;
+sentinel-same	00000102	0000ffff	01	00	00	00	0000	00000102	02	12	34	01	00	04	FFFF	00000000	00	00	00	00	00	00	00	state=0:2;direction=0:1;
+sentinel-change-basic	00000103	0000ffff	02	00	00	00	0000	00000103	02	12	34	00	00	05	FFFF	00000000	00	00	00	00	00	00	00	state=0:2;direction=0:0;sound=fixed:6:1;set=0:2;select=5:255;mask=0:2:0;refresh=0;
+sentinel-flagged-wait	00000104	0000ffff	02	00	01	01	0000	00000104	02	12	34	03	06	05	FFFF	00000000	00	00	00	00	00	00	00	state=0:2;direction=0:3;origin=fixed:12:34;deadline=fixed:8;wait;sound=fixed:6:1;set=0:2;select=5:255;mask=0:2:1;mask=0:4:1;clear=0:6;refresh=0;setbits=0:6;deadline=fixed:8;wait;
+sentinel-flag-two	00000105	0000ffff	02	00	00	00	0000	00000105	02	12	34	00	02	05	FFFF	00000000	00	00	00	00	00	00	00	state=0:2;direction=0:0;sound=fixed:6:1;set=0:2;select=5:255;mask=0:2:1;mask=0:4:0;refresh=0;
+target-miss	00000106	00000206	00	00	00	00	0000	00000106	02	12	34	00	00	04	FFFF	00000000	00	00	00	00	00	00	00	state=0:2;direction=0:0;
+target-state-one	00000107	00000207	00	00	00	00	0000	00000107	02	12	34	00	00	04	0001	00000207	01	56	78	00	00	07	00	state=0:2;direction=0:0;state=1:1;
+relative-same	00000108	00000208	01	00	00	00	0000	00000108	02	12	34	01	00	04	0001	00000208	02	56	78	00	00	07	01	state=0:2;direction=0:1;state=1:2;relative=4:7:0:0:0;
+relative-basic	00000109	00000209	00	00	00	00	0000	00000109	02	12	34	00	00	04	0001	00000209	02	56	78	00	00	07	01	state=0:2;direction=0:0;state=1:2;relative=4:7:0:0:0;sound=fixed:6:1;select=4:7;mask=0:2:0;refresh=0;
+relative-rotate-zero	0000010a	0000020a	00	01	00	00	0000	0000010a	02	12	34	00	00	04	0001	0000020a	02	56	78	00	00	07	01	state=0:2;direction=0:0;state=1:2;relative=4:7:0:0:0;sound=fixed:6:1;select=4:7;direction=0:0;set=0:2;mask=0:2:0;refresh=0;
+relative-rotate-one	0000010b	0000020b	01	01	00	00	0000	0000010b	02	12	34	01	00	04	0001	0000020b	02	56	78	00	00	07	06	state=0:2;direction=0:1;state=1:2;relative=4:7:0:0:0;sound=fixed:6:1;select=4:7;direction=0:1;set=0:3;image=0:0;mask=0:2:0;refresh=0;
+relative-rotate-two	0000010c	0000020c	02	01	00	00	0000	0000010c	02	12	34	02	00	04	0001	0000020c	02	56	78	00	00	07	01	state=0:2;direction=0:2;state=1:2;relative=4:7:0:0:0;sound=fixed:6:1;select=4:7;direction=0:2;set=0:0;mask=0:2:0;refresh=0;
+relative-rotate-three	0000010d	0000020d	03	01	00	00	0000	0000010d	02	12	34	03	00	04	0001	0000020d	02	56	78	00	00	07	01	state=0:2;direction=0:3;state=1:2;relative=4:7:0:0:0;sound=fixed:6:1;select=4:7;direction=0:3;set=0:1;image=0:1;mask=0:2:0;refresh=0;
+relative-rotate-default	0000010e	0000020e	04	01	00	00	0000	0000010e	02	12	34	04	00	04	0001	0000020e	02	56	78	00	00	07	01	state=0:2;direction=0:4;state=1:2;relative=4:7:0:0:0;sound=fixed:6:1;select=4:7;direction=0:4;mask=0:2:0;refresh=0;
+relative-flagged-wait	0000010f	0000020f	00	00	01	01	0000	0000010f	02	12	34	00	06	04	0001	0000020f	02	56	78	00	00	07	02	state=0:2;direction=0:0;state=1:2;relative=4:7:0:0:0;origin=fixed:12:34;deadline=fixed:8;wait;sound=fixed:6:1;select=4:7;mask=0:2:1;mask=0:4:1;clear=0:6;refresh=0;setbits=0:6;deadline=fixed:8;wait;

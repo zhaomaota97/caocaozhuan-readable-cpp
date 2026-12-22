@@ -1,6 +1,7 @@
 #include <caocao/native/campaign_transition_messages.hpp>
 
 #include <caocao/native/action_restore_sequence.hpp>
+#include <caocao/native/action_unit_facing_update.hpp>
 #include <caocao/native/campaign_transition_state.hpp>
 
 #include <cstdint>
@@ -39,16 +40,11 @@ std::uint32_t __cdecl default_query(
 }
 
 void __fastcall default_selection(
-    void*, void*, std::uint32_t action, std::int32_t target,
+    void* receiver, void*, std::uint32_t action, std::int32_t target,
     std::uint8_t state, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
-  using RawEntry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::int32_t, std::uint8_t,
-      std::uint32_t, std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00457428U))(
-      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
-      action, target, state, first, second, third);
+  update_action_unit_facing(
+      receiver, nullptr, action, target, state, first, second, third);
 }
 
 const CampaignTransitionMessageDependencies kDefaultDependencies = {
