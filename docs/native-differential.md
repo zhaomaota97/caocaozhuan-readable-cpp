@@ -8667,6 +8667,25 @@ python tools\run_sequence_candidate_tables_differential.py `
 All four snapshots match with output SHA-256
 `d5defecbfb9ae20f65d1c2cef28832fdbb405412a034d8a6a68d13130cdf91ef`.
 
+The sequence candidate preference loader `0x00415B45` is
+differential-verified with eight native snapshots. The worker keeps the
+shipped selector reads, table stores, limit normalization and status-window
+dispatch, replacing only those external boundaries with traced hooks. Coverage
+includes both distinct sentinels, zero-limit promotion, low-word-only gate
+dispatch, byte truncation, high gate bits, and sentinel-looking table words
+that must be stored unchanged.
+
+```powershell
+python tools\run_sequence_candidate_preferences_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\sequence_candidate_preferences_probe.exe `
+  --output verification\sequence_candidate_preferences.json
+```
+
+All eight snapshots match with output SHA-256
+`19374659208c2965d4cd4de3fa065b340601ccc2cc987f2ab272fa460193edfc`.
+
 The sequence text panel commands `0x004175FC` and `0x00417701` are
 differential-verified with ten native snapshots. The worker keeps both shipped
 orchestration functions and replaces only the verified selector, text-copy,

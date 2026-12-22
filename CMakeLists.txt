@@ -2460,6 +2460,21 @@ if(BUILD_TESTING)
   target_include_directories(sequence_candidate_tables_probe
     PRIVATE tests/support)
 
+  add_executable(sequence_candidate_preferences_test
+    tests/sequence_candidate_preferences_test.cpp)
+  target_link_libraries(sequence_candidate_preferences_test PRIVATE caocao_core)
+  target_include_directories(sequence_candidate_preferences_test
+    PRIVATE tests/support)
+  add_test(NAME sequence_candidate_preferences
+    COMMAND sequence_candidate_preferences_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/sequence_candidate_preferences.tsv)
+
+  add_executable(sequence_candidate_preferences_probe
+    tests/support/sequence_candidate_preferences_probe.cpp)
+  target_link_libraries(sequence_candidate_preferences_probe PRIVATE caocao_core)
+  target_include_directories(sequence_candidate_preferences_probe
+    PRIVATE tests/support)
+
   add_executable(sequence_text_panel_dispatch_test
     tests/sequence_text_panel_dispatch_test.cpp)
   target_link_libraries(sequence_text_panel_dispatch_test PRIVATE caocao_core)
