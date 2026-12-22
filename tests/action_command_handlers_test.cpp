@@ -242,7 +242,7 @@ void install_trace() {
   hooks.call_fixed_action_command_handler_dependencies_slot_1 = &call_44c658_entry;
   hooks.call_fixed_action_command_handler_dependencies_slot_2 = &call_44c74d_entry;
   hooks.clear_fixed_action_command_handler_dependencies = &call_44c74d_entry;
-  hooks.apply_fixed_4b3d08_text = &fixed_text_entry;
+  hooks.apply_status_text = &fixed_text_entry;
   hooks.set_scenario_mode_action_command_handler_dependencies = &scenario_mode_entry;
   hooks.release_fixed_action_command_handler_dependencies_slot_1 = &indexed_release_entry;
   hooks.release_fixed_action_command_handler_dependencies_slot_2 = &fixed_release_entry;
@@ -256,7 +256,7 @@ void install_trace() {
   hooks.apply_fixed_window_value = &window_41a1b0_entry;
   hooks.select_runtime_mode = &runtime_mode_42b7c6_entry;
   hooks.select_fixed_direct_sound_action_command_handler_dependencies = &sound_474a07_entry;
-  hooks.apply_fixed_4b3c80_pair = &fixed_448524_entry;
+  hooks.apply_status_pair = &fixed_448524_entry;
   hooks.build_pause_pair = &pause_pair_entry;
   hooks.apply_action_record_byte_action_command_handler_dependencies = &action_418c50_entry;
 }

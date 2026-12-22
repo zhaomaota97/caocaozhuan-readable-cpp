@@ -18,7 +18,7 @@ T* native_pointer(std::uint32_t address) noexcept {
 }
 
 bool __cdecl default_editor_mode() noexcept {
-  return global_byte_4ac63c_equals_3();
+  return configuration_byte_is_three();
 }
 
 constexpr StartupProgressBarDependencies kDefaultDependencies = {

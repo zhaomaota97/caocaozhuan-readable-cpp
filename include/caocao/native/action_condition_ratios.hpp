@@ -13,8 +13,8 @@ using ActionRatioMarkerEntry = std::uint32_t(__fastcall*)(
 
 struct ActionConditionRatioDependencies {
   ActionRatioUnitRecordEntry unit_record;
-  ActionRatioValueEntry value_action_condition_ratio_405ce6_with_dependencies;
-  ActionRatioValueEntry value_fastcallaction_condition_marker_ratio_405d69_with_dependencies;
+  ActionRatioValueEntry read_action_condition_ratio;
+  ActionRatioValueEntry read_action_condition_marker;
   ActionRatioMarkerEntry marker_action_condition_ratio_dependencies;
 };
 
@@ -35,11 +35,11 @@ std::uint32_t __fastcall action_condition_ratio(
 std::uint32_t __fastcall action_condition_marker_ratio(
     const void* receiver, void* unused_edx) noexcept;
 
-std::uint32_t __fastcall action_condition_ratio_405ce6_with_dependencies(
+std::uint32_t __fastcall compute_action_condition_ratio(
     const void* receiver, void* unused_edx,
     ActionConditionRatioDependencies& dependencies) noexcept;
 std::uint32_t __fastcall
-action_condition_marker_ratio_405d69_with_dependencies(
+compute_action_condition_marker_ratio(
     const void* receiver, void* unused_edx,
     ActionConditionRatioDependencies& dependencies) noexcept;
 

@@ -100,7 +100,7 @@ std::uint32_t __fastcall default_unit_below_identity_limit(
 }
 
 std::uint8_t __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3() ? 1U : 0U;
+  return configuration_byte_is_three() ? 1U : 0U;
 }
 
 std::uint8_t __cdecl default_initialization_mode() noexcept {

@@ -352,7 +352,7 @@ void __cdecl update_game_window_cursor(
   }
 
   const auto reserved_height =
-      global_byte_4ac63c_equals_3() ? 0x38 : 0x28;
+      configuration_byte_is_three() ? 0x38 : 0x28;
   if (y < reserved_height && x < rectangle.right) {
     set_cursor(0x0c);
   } else if (y >= reserved_height && x < rectangle.right &&
@@ -407,7 +407,7 @@ void set_global_cursor(std::int32_t index) noexcept {
 }
 
 std::int32_t reserved_cursor_height() noexcept {
-  return global_byte_4ac63c_equals_3() ? 0x38 : 0x28;
+  return configuration_byte_is_three() ? 0x38 : 0x28;
 }
 
 bool read_client_cursor(NativeWindowPoint& point,

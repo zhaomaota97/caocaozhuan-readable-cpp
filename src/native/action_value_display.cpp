@@ -122,7 +122,7 @@ constexpr ActionValueDisplayDependencies kDefaultDependencies = {
     &fast_tier,
     &increment_action_value,
     &add_action_progress,
-    &global_byte_4ac63c_equals_3,
+    &configuration_byte_is_three,
     &unavailable_progress_event,
     &default_sound,
     &default_title_four,
@@ -174,11 +174,11 @@ void reset_action_value_display_dependencies() noexcept {
 void __fastcall increment_action_value(
     void* record, void* unused_edx, std::uint8_t field,
     std::int32_t amount) noexcept {
-  increment_action_value_406e17_with_dependencies(
+  store_incremented_action_value(
       record, unused_edx, field, amount, dependencies);
 }
 
-void __fastcall increment_action_value_406e17_with_dependencies(
+void __fastcall store_incremented_action_value(
     void* record, void*, std::uint8_t field, std::int32_t amount,
     const ActionValueDisplayDependencies& hooks) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(record);
@@ -199,11 +199,11 @@ void __fastcall increment_action_value_406e17_with_dependencies(
 std::uint8_t __fastcall add_action_progress(
     void* record, void* unused_edx, std::uint8_t amount,
     std::int32_t rebuild) noexcept {
-  return add_action_progress_4073b8_with_dependencies(
+  return store_action_progress(
       record, unused_edx, amount, rebuild, dependencies);
 }
 
-std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
+std::uint8_t __fastcall store_action_progress(
     void* record, void*, std::uint8_t amount, std::int32_t rebuild,
     const ActionValueDisplayDependencies& hooks) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(record);
@@ -264,11 +264,11 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
 void __fastcall set_action_digit(
     void* record, void* unused_edx, std::uint32_t value,
     std::int32_t refresh) noexcept {
-  set_action_digit_408950_with_dependencies(
+  store_action_digit(
       record, unused_edx, value, refresh, dependencies);
 }
 
-void __fastcall set_action_digit_408950_with_dependencies(
+void __fastcall store_action_digit(
     void* record, void*, std::uint32_t value, std::int32_t refresh,
     const ActionValueDisplayDependencies& hooks) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(record);
@@ -289,11 +289,11 @@ void __fastcall set_action_digit_408950_with_dependencies(
 void __fastcall set_action_secondary_digit(
     void* record, void* unused_edx, std::uint32_t mode,
     std::int32_t value) noexcept {
-  set_action_secondary_digit_4082d6_with_dependencies(
+  store_action_secondary_digit(
       record, unused_edx, mode, value, dependencies);
 }
 
-void __fastcall set_action_secondary_digit_4082d6_with_dependencies(
+void __fastcall store_action_secondary_digit(
     void* record, void*, std::uint32_t mode, std::int32_t value,
     const ActionValueDisplayDependencies& hooks) noexcept {
   const std::uint8_t mode_byte = static_cast<std::uint8_t>(mode);
@@ -322,21 +322,21 @@ void __fastcall set_action_secondary_digit_4082d6_with_dependencies(
     total -= 100U;
   }
   if (lane < limit) {
-    hooks.store_triple_set_action_secondary_digit_4082d6_with_dependencies(
+    hooks.store_action_secondary_digit_triple(
         record, nullptr, mode_byte,
         static_cast<std::uint8_t>(total));
   } else {
-    hooks.store_triple_set_action_secondary_digit_4082d6_with_dependencies(record, nullptr, mode_byte, 0xFFU);
+    hooks.store_action_secondary_digit_triple(record, nullptr, mode_byte, 0xFFU);
   }
 }
 
 void __fastcall refresh_action_value_display(
     void* receiver, void* unused_edx) noexcept {
-  refresh_action_value_display_405c6c_with_dependencies(
+  redraw_action_value_display(
       receiver, unused_edx, dependencies);
 }
 
-void __fastcall refresh_action_value_display_405c6c_with_dependencies(
+void __fastcall redraw_action_value_display(
     void* receiver, void*,
     const ActionValueDisplayDependencies& hooks) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
@@ -346,9 +346,9 @@ void __fastcall refresh_action_value_display_405c6c_with_dependencies(
       read_u32(receiver, 0x428), read_u32(receiver, 0x42C), 0U, 1U);
   const auto digit = static_cast<std::uint32_t>(
       hooks.record_byte_2d(child, nullptr));
-  set_action_digit_408950_with_dependencies(
+  store_action_digit(
       child, nullptr, digit + read_u32(receiver, 0x428), 1, hooks);
-  set_action_secondary_digit_4082d6_with_dependencies(
+  store_action_secondary_digit(
       child, nullptr, 0U,
       static_cast<std::int32_t>(read_u32(receiver, 0x42C)), hooks);
 }

@@ -195,7 +195,7 @@ int main() {
   expect_equal(consume_global(), 1);
   expect_equal(consume_global(), 0);
   set_differential_global_value(0x00497ae0U, 0xffffU);
-  expect_equal(global_497ae0_is_not_ffff(), 0);
+  expect_equal(sound_state_is_initialized(), 0);
   std::array<std::uint8_t, 32> match_object{};
   match_object.fill(0xcc);
   expect_equal(match_one_and_global_word(
@@ -212,7 +212,7 @@ int main() {
   expect_equal(match_object[0x16], 0);
   expect_equal(match_object[0x17], 0);
   set_differential_global_value(0x00497ae0U, 0);
-  expect_equal(global_497ae0_is_not_ffff(), 1);
+  expect_equal(sound_state_is_initialized(), 1);
   clear_initialization_globals();
   expect_equal(global_state_snapshot().value_global_state_snapshot_slot_5, 0);
   expect_equal(global_state_snapshot().value_global_state_snapshot_slot_7, 0);

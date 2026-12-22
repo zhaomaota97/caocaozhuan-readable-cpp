@@ -200,7 +200,7 @@ void run_availability(
     std::uint32_t cell_x, std::uint32_t cell_y,
     std::uint32_t pixel_x, std::uint32_t pixel_y,
     std::uint32_t slot84) noexcept {
-  const auto available = hooks.saturating_subtract_calculate_action_growth_4089cb_with_dependencies(
+  const auto available = hooks.saturating_subtract_action_growth(
       hooks.action_value_animate_action_unit_frames(unit_record(selector), nullptr), slot84);
   const auto class_id = hooks.unit_class_action_panel_initialize_dependencies(
       unit_record(selector), nullptr);

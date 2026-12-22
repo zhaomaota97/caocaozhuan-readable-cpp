@@ -104,7 +104,7 @@ std::uint32_t __cdecl release_renderer_surfaces_adapter() noexcept {
       static_cast<std::uintptr_t>(0x0047D107U))();
 }
 
-std::uint32_t __fastcall finalize_fixed_4bcbc4_adapter(
+std::uint32_t __fastcall finalize_dialog_state(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
   return finalize_renderer_state(receiver, nullptr, first, second);
@@ -116,14 +116,14 @@ std::uint32_t __cdecl exit_process_adapter(std::uint32_t value) noexcept {
       static_cast<std::uintptr_t>(0x0047F304U))(value);
 }
 
-std::uint32_t __fastcall update_fixed_4b6a98_adapter(
+std::uint32_t __fastcall update_primary_settings(
     void* receiver, void*, std::uint32_t value) noexcept {
   using RawEntry = std::uint32_t(__thiscall*)(void*, std::uint32_t);
   return reinterpret_cast<RawEntry>(
       static_cast<std::uintptr_t>(0x00475E67U))(receiver, value);
 }
 
-std::uint32_t __fastcall update_fixed_4b6bc0_adapter(
+std::uint32_t __fastcall dispatch_title_window_content_update(
     void* receiver, void*, std::uint32_t value) noexcept {
   update_title_window_content(
       receiver, nullptr, static_cast<std::int32_t>(value));
@@ -136,7 +136,7 @@ std::uint32_t __cdecl update_menu_adapter(std::uint32_t value) noexcept {
       static_cast<std::uintptr_t>(0x004759BCU))(value);
 }
 
-std::uint32_t __fastcall clear_fixed_496f38_adapter(
+std::uint32_t __fastcall clear_status_window(
     void* receiver, void*) noexcept {
   using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
   return reinterpret_cast<RawEntry>(
@@ -215,25 +215,25 @@ std::uint32_t __cdecl exit_game_adapter(std::uint32_t value) noexcept {
       static_cast<std::uintptr_t>(0x00481630U))(value);
 }
 
-std::uint32_t __cdecl compact_fixed_476870_adapter() noexcept {
+std::uint32_t __cdecl compact_primary_audio() noexcept {
   using RawEntry = std::uint32_t(__cdecl*)();
   return reinterpret_cast<RawEntry>(
       static_cast<std::uintptr_t>(0x00476870U))();
 }
 
-std::uint32_t __cdecl compact_fixed_476882_adapter() noexcept {
+std::uint32_t __cdecl compact_secondary_audio() noexcept {
   using RawEntry = std::uint32_t(__cdecl*)();
   return reinterpret_cast<RawEntry>(
       static_cast<std::uintptr_t>(0x00476882U))();
 }
 
-std::uint32_t __cdecl pump_mouse_42c600_adapter() noexcept {
+std::uint32_t __cdecl pump_mouse_messages() noexcept {
   using RawEntry = std::uint32_t(__cdecl*)();
   return reinterpret_cast<RawEntry>(
       static_cast<std::uintptr_t>(0x0042C600U))();
 }
 
-std::uint32_t __cdecl configure_fixed_mci_41f862_adapter(
+std::uint32_t __cdecl configure_mci_audio(
     std::uint32_t first, std::uint32_t second, std::uint32_t third,
     std::uint32_t fourth, std::uint32_t fifth) noexcept {
   using RawEntry = std::uint32_t(__cdecl*)(
@@ -244,7 +244,7 @@ std::uint32_t __cdecl configure_fixed_mci_41f862_adapter(
           first, second, third, fourth, fifth);
 }
 
-std::uint32_t __cdecl initialize_scene_431290_adapter(
+std::uint32_t __cdecl initialize_scene_layout(
     std::uint32_t value) noexcept {
   using RawEntry = std::uint32_t(__cdecl*)(std::uint32_t);
   return reinterpret_cast<RawEntry>(
@@ -275,12 +275,12 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &show_native_message_adapter,
     &finish_palette_and_input_adapter,
     &release_renderer_surfaces_adapter,
-    &finalize_fixed_4bcbc4_adapter,
+    &finalize_dialog_state,
     &exit_process_adapter,
-    &update_fixed_4b6a98_adapter,
-    &update_fixed_4b6bc0_adapter,
+    &update_primary_settings,
+    &dispatch_title_window_content_update,
     &update_menu_adapter,
-    &clear_fixed_496f38_adapter,
+    &clear_status_window,
     &finish_window_palette_adapter,
     &query_mode_three_adapter,
     &restore_normal_window_adapter,
@@ -295,11 +295,11 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &kill_timer_adapter,
     &destroy_window_adapter,
     &exit_game_adapter,
-    &compact_fixed_476870_adapter,
-    &compact_fixed_476882_adapter,
-    &pump_mouse_42c600_adapter,
-    &configure_fixed_mci_41f862_adapter,
-    &initialize_scene_431290_adapter,
+    &compact_primary_audio,
+    &compact_secondary_audio,
+    &pump_mouse_messages,
+    &configure_mci_audio,
+    &initialize_scene_layout,
     &destroy_game_runtime,
 };
 

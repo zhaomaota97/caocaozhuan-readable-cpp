@@ -27,7 +27,7 @@ std::uint32_t __fastcall default_parse(
 }
 
 std::uint8_t __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3() ? 1U : 0U;
+  return configuration_byte_is_three() ? 1U : 0U;
 }
 
 void __fastcall default_store_condition_byte_04(
@@ -142,7 +142,7 @@ void __cdecl default_clear_fixed() noexcept {
       nullptr);
 }
 
-void __cdecl default_apply_fixed_4b3d08_text(
+void __cdecl default_apply_status_text(
     const char* text) noexcept {
   using RawEntry = void(__fastcall*)(void*, void*, const char*);
   reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044BD27U))(
@@ -247,7 +247,7 @@ void __cdecl default_select_fixed_direct_sound(
       nullptr, first, second);
 }
 
-void __cdecl default_apply_fixed_4b3c80_pair(
+void __cdecl default_apply_status_pair(
     std::uint32_t first, std::uint32_t second) noexcept {
   using RawEntry = void(__fastcall*)(
       void*, void*, std::uint32_t, std::uint32_t);
@@ -294,7 +294,7 @@ constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_call_fixed_action_command_handlers_slot_1,
     &default_call_fixed_action_command_handlers_slot_2,
     &default_clear_fixed,
-    &default_apply_fixed_4b3d08_text,
+    &default_apply_status_text,
     &default_set_scenario_mode,
     &default_release_fixed_action_command_handlers_slot_1,
     &default_release_fixed_action_command_handlers_slot_2,
@@ -308,7 +308,7 @@ constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_apply_fixed_window_value,
     &default_select_runtime_mode,
     &default_select_fixed_direct_sound,
-    &default_apply_fixed_4b3c80_pair,
+    &default_apply_status_pair,
     &default_build_pause_pair,
     &default_apply_action_record_byte,
 };
@@ -441,7 +441,7 @@ std::uint32_t __cdecl sequence_action_search(
   const auto first_unit = static_cast<std::uint16_t>(first);
   const auto second_unit = static_cast<std::uint16_t>(second);
   if (first_unit == 0xffffU || second_unit == 0xffffU) return 0U;
-  if (global_byte_4ac63c_equals_3() == 0U) return 0U;
+  if (configuration_byte_is_three() == 0U) return 0U;
 
   const auto direct_match = static_cast<std::int32_t>(
       static_cast<std::uint16_t>(direct) == 0xffffU
@@ -461,7 +461,7 @@ std::uint32_t __cdecl sequence_action_target_match(
   if (x == 0x80000000U) return 5U;
   const auto y = hooks.parse(packed_command, nullptr, 4U);
   if (y == 0x80000000U) return 5U;
-  if (global_byte_4ac63c_equals_3() == 0U) return 0U;
+  if (configuration_byte_is_three() == 0U) return 0U;
 
   const auto value = static_cast<std::uint16_t>(selector);
   if (value > 0x200U && (value < 0x400U || value > 0x402U)) return 0U;
@@ -692,7 +692,7 @@ std::uint32_t __cdecl apply_fixed_state_text_in_mode_three(
   const auto source = hooks.parse(packed_command, nullptr, 5U);
   if (source == 0x80000000U) return 5U;
   if (hooks.mode_is_three() != 0U) {
-    hooks.apply_fixed_4b3d08_text(
+    hooks.apply_status_text(
         reinterpret_cast<const char*>(
             static_cast<std::uintptr_t>(source)));
   }
@@ -808,7 +808,7 @@ std::uint32_t __cdecl apply_fixed_command_pair(
   if (static_cast<std::uint16_t>(first) == 0x8000U) return 5U;
   const auto second = hooks.parse(packed_command, nullptr, 0x4cU);
   if (static_cast<std::uint16_t>(second) == 0x8000U) return 5U;
-  hooks.apply_fixed_4b3c80_pair(
+  hooks.apply_status_pair(
       static_cast<std::uint16_t>(first),
       static_cast<std::uint8_t>(second));
   return 1U;

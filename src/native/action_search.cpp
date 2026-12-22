@@ -43,12 +43,12 @@ const void* unit_record(std::uint8_t index) noexcept {
 }
 
 std::uint8_t __cdecl default_global_enabled() noexcept {
-  return global_byte_4ac63c_equals_3() ? 1U : 0U;
+  return configuration_byte_is_three() ? 1U : 0U;
 }
 
 std::uint8_t __cdecl default_find_unit_by_action(
     std::uint32_t action_index) noexcept {
-  if (!global_byte_4ac63c_equals_3()) return 0xFFU;
+  if (!configuration_byte_is_three()) return 0xFFU;
   const auto wanted = static_cast<std::uint16_t>(
       load_u32(address_pointer(
           kActionRecordBase + action_index * kActionRecordStride)) & 0x0FFFU);
@@ -172,7 +172,7 @@ void reset_action_search_dependencies() noexcept {
 
 std::uint8_t __fastcall find_unit_index_by_action_identity(
     const std::uint16_t* identifier, void*) noexcept {
-  if (!global_byte_4ac63c_equals_3()) return 0xFFU;
+  if (!configuration_byte_is_three()) return 0xFFU;
   const auto wanted = record_word_mask_0fff(
       reinterpret_cast<const std::uint8_t*>(identifier));
   for (std::uint8_t unit = 0; unit < 0x73U; ++unit) {

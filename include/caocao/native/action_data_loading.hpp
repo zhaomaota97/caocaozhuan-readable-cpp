@@ -67,22 +67,22 @@ void __cdecl load_body_records() noexcept;
 // resource-initialization steps in their native order.
 void __cdecl load_action_tables() noexcept;
 
-void __cdecl load_action_record_41b606_with_dependencies(
+void __cdecl load_action_record_with_data(
     void* source_rows, std::int32_t index, std::int32_t variant,
     const ActionDataLoadingDependencies& dependencies) noexcept;
-void __cdecl load_condition_records_41b6cf_with_dependencies(
+void __cdecl load_condition_records_with_data(
     const ActionDataLoadingDependencies& dependencies) noexcept;
-void __cdecl load_class_records_41b72f_with_dependencies(
+void __cdecl load_class_records_with_data(
     const ActionDataLoadingDependencies& dependencies) noexcept;
-void __cdecl load_unit_records_41b666_with_dependencies(
+void __cdecl load_unit_records_with_data(
     const ActionDataLoadingDependencies& dependencies) noexcept;
-void __cdecl load_block_records_41b78f_with_dependencies(
+void __cdecl load_block_records_with_data(
     const ActionDataLoadingDependencies& dependencies) noexcept;
-void __cdecl load_header_records_41b7ef_with_dependencies(
+void __cdecl load_header_records_with_data(
     const ActionDataLoadingDependencies& dependencies) noexcept;
-void __cdecl load_body_records_41b84f_with_dependencies(
+void __cdecl load_body_records_with_data(
     const ActionDataLoadingDependencies& dependencies) noexcept;
-void __cdecl load_action_tables_41b639_with_dependencies(
+void __cdecl load_action_tables_with_data(
     const ActionDataLoadingDependencies& dependencies) noexcept;
 
 }  // namespace caocao::native

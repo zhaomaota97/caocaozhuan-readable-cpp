@@ -30,7 +30,7 @@ small_passthrough_wrapper_dependencies() noexcept;
 void reset_small_passthrough_wrapper_dependencies() noexcept;
 
 // Invoke render_campaign_transition_flow and return one.
-std::uint32_t __cdecl call_33359_and_return_one() noexcept;
+std::uint32_t __cdecl render_campaign_transition_flow_and_return_one() noexcept;
 
 // Forward 0x004B7514 to render_action_window_text.
 std::uint32_t __cdecl invoke_fixed_default_compact_text() noexcept;

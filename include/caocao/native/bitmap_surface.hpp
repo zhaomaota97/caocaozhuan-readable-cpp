@@ -105,7 +105,7 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceAllocateEntry allocate_heap_block_default_allocate;
   BitmapSurfaceFreeEntry free_heap_block_default_free_heap_block;
   BitmapSurfaceAllocationErrorEntry allocation_error;
-  BitmapSurfaceRebuildEntry refresh_surface_bitmap_40a51c_method;
+  BitmapSurfaceRebuildEntry refresh_bitmap_surface;
   BitmapSurfaceMaskEntry initialize_surface_mask;
   BitmapSurfaceImageListCreateEntry create_image_list;
   BitmapSurfaceImageListAddEntry add_image_list;

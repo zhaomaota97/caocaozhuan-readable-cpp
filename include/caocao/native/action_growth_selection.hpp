@@ -45,7 +45,7 @@ void __fastcall select_action_growth(
     void* action_record, void* unused_edx, std::uint32_t selector,
     std::int32_t index, std::uint8_t requested) noexcept;
 
-void __fastcall select_action_growth_407dec_with_dependencies(
+void __fastcall select_action_growth_with_hooks(
     void* action_record, void* unused_edx, std::uint32_t selector,
     std::int32_t index, std::uint8_t requested,
     const ActionGrowthSelectionDependencies& dependencies) noexcept;

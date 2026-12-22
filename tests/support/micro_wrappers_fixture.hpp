@@ -182,7 +182,7 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x00425C48U:
-      result = call_25fe0_and_return_one(receiver, nullptr);
+      result = initialize_cursor_and_return_one(receiver, nullptr);
       break;
     case 0x00417966U:
       result = forward_run_slot_1(receiver, nullptr);

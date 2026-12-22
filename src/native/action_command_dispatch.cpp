@@ -19,7 +19,7 @@ std::uint32_t __fastcall default_select_packed_value(
 }
 
 std::uint8_t __cdecl default_global_status() noexcept {
-  return global_byte_4ac63c_equals_3() ? 1U : 0U;
+  return configuration_byte_is_three() ? 1U : 0U;
 }
 
 std::uint32_t __fastcall default_validate_configured_identity(

@@ -398,7 +398,7 @@ std::uint32_t __cdecl compare_sequence_unit_attribute(
       select_packed_value(packed_command, nullptr, 0x24U));
   if (comparison == 0x8000U) return 5U;
 
-  if (global_byte_4ac63c_equals_3() && index >= 0x400U &&
+  if (configuration_byte_is_three() && index >= 0x400U &&
       index <= 0x402U) {
     std::size_t global_size = 0;
     auto* const identity_holder = differential_global_object_dispatch_action_command(

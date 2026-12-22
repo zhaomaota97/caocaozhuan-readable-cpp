@@ -191,24 +191,24 @@ void reset_configuration_window_dependencies() noexcept {
 std::intptr_t __stdcall configuration_window_procedure(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
-  return configuration_window_procedure_41badd_with_dependencies(
+  return dispatch_configuration_window_message(
       parent, message, wparam, lparam, dependencies);
 }
 
 void __cdecl initialize_configuration_window_controls(
     void* parent) noexcept {
-  initialize_configuration_window_controls_41bdb1_with_dependencies(
+  synchronize_configuration_controls(
       parent, dependencies);
 }
 
 std::intptr_t __stdcall selection_window_procedure(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
-  return selection_window_procedure_41c069_with_dependencies(
+  return dispatch_selection_window_message(
       parent, message, wparam, lparam, dependencies);
 }
 
-std::intptr_t __stdcall configuration_window_procedure_41badd_with_dependencies(
+std::intptr_t __stdcall dispatch_configuration_window_message(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam,
     const ConfigurationWindowDependencies& hooks) noexcept {
@@ -275,7 +275,7 @@ std::intptr_t __stdcall configuration_window_procedure_41badd_with_dependencies(
   }
 }
 
-void __cdecl initialize_configuration_window_controls_41bdb1_with_dependencies(
+void __cdecl synchronize_configuration_controls(
     void* parent,
     const ConfigurationWindowDependencies& hooks) noexcept {
   auto* const state = state_pointer(kConfigurationStateAddress);
@@ -310,7 +310,7 @@ void __cdecl initialize_configuration_window_controls_41bdb1_with_dependencies(
   (void)hooks.send_message(mode_item, 0x014EU, mode, 0);
 }
 
-std::intptr_t __stdcall selection_window_procedure_41c069_with_dependencies(
+std::intptr_t __stdcall dispatch_selection_window_message(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam,
     const ConfigurationWindowDependencies& hooks) noexcept {

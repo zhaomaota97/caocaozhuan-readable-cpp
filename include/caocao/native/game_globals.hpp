@@ -352,7 +352,7 @@ void set_main_window_start_state(std::uint32_t value) noexcept;
 std::uint32_t match_one_and_global_word(
     void* object, std::uint32_t expected_one,
     std::uint32_t expected_word) noexcept;
-std::uint32_t global_497ae0_is_not_ffff() noexcept;
+std::uint32_t sound_state_is_initialized() noexcept;
 std::uint32_t mci_playback_state() noexcept;
 void pause_mci_playback() noexcept;
 std::uint32_t play_mci_with_notification(
@@ -378,7 +378,7 @@ void write_global_byte_set_startup_mode_slot_1(std::uint8_t value) noexcept;
 std::uint8_t read_global_byte_render_status_in_mode_two() noexcept;
 void write_global_byte_set_startup_mode_slot_2(std::uint8_t value) noexcept;
 std::uint8_t read_global_byte_default_read_selector() noexcept;
-bool global_byte_4ac63c_equals_3() noexcept;
+bool configuration_byte_is_three() noexcept;
 std::uint8_t global_palette_stretch_enabled() noexcept;
 std::int32_t resolve_code_page(std::int32_t requested) noexcept;
 std::uint32_t initialize_code_page(

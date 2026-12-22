@@ -80,10 +80,10 @@ std::int32_t __stdcall system_message_box(
 std::uintptr_t global_set_window_callback = 0;
 std::uintptr_t global_window_proc_slot_1 = 0;
 std::uint32_t global_clear_global_slot_1 = 0;
-std::uint32_t avi_completion_flag_497a90_value = 0;
-std::uint32_t avi_continue_flag_497a94_value = 0;
-std::uintptr_t avi_hook_handle_497a98_value = 0;
-std::uintptr_t avi_overlay_window_497a9c_value = 0;
+std::uint32_t avi_completion_flag_storage = 0;
+std::uint32_t avi_continue_flag_storage = 0;
+std::uintptr_t avi_hook_handle_storage = 0;
+std::uintptr_t avi_overlay_window_storage = 0;
 std::uint32_t global_next_random = 0;
 std::uint32_t global_exchange_global = 0;
 std::uint32_t renderer_handoff_state = 0;
@@ -99,7 +99,7 @@ std::uint32_t global_clear_global_slot_3 = 0x00492e08U;
 std::uint32_t global_clear_global_slot_4 = 0x004ae4bcU;
 alignas(8) std::array<std::uint32_t, 2> fixed_sound_state{
     0x004b69b0U, 0x000069b4U};
-alignas(4) std::array<std::uint8_t, 0x30> global_state_4b0770_bytes{
+alignas(4) std::array<std::uint8_t, 0x30> configuration_state_bytes{
     0, 0, 0x72, 0x07, 0};
 std::uint8_t global_global_state_snapshot_slot_1 = 0x5aU;
 std::uint8_t global_global_state_snapshot_slot_2 = 0x5aU;
@@ -682,35 +682,35 @@ std::uint16_t avi_mci_device() noexcept {
 }
 
 void set_avi_completion_flag(std::uint32_t value) noexcept {
-  avi_completion_flag_497a90_value = value;
+  avi_completion_flag_storage = value;
 }
 
 std::uint32_t avi_completion_flag() noexcept {
-  return avi_completion_flag_497a90_value;
+  return avi_completion_flag_storage;
 }
 
 void set_avi_continue_flag(std::uint32_t value) noexcept {
-  avi_continue_flag_497a94_value = value;
+  avi_continue_flag_storage = value;
 }
 
 std::uint32_t avi_continue_flag() noexcept {
-  return avi_continue_flag_497a94_value;
+  return avi_continue_flag_storage;
 }
 
 void set_avi_hook_handle(std::uintptr_t hook) noexcept {
-  avi_hook_handle_497a98_value = hook;
+  avi_hook_handle_storage = hook;
 }
 
 std::uintptr_t avi_hook_handle() noexcept {
-  return avi_hook_handle_497a98_value;
+  return avi_hook_handle_storage;
 }
 
 void set_avi_overlay_window(std::uintptr_t window) noexcept {
-  avi_overlay_window_497a9c_value = window;
+  avi_overlay_window_storage = window;
 }
 
 std::uintptr_t avi_overlay_window() noexcept {
-  return avi_overlay_window_497a9c_value;
+  return avi_overlay_window_storage;
 }
 
 void set_set_window_position_entry(
@@ -906,27 +906,27 @@ std::uint32_t* fixed_owned_handle() noexcept {
 
 std::uint16_t read_global_pulse_status_mask() noexcept {
   std::uint16_t value = 0;
-  std::memcpy(&value, global_state_4b0770_bytes.data(), sizeof(value));
+  std::memcpy(&value, configuration_state_bytes.data(), sizeof(value));
   return value;
 }
 
 void write_global_set_status_flag_write_and_restore(std::uint16_t value) noexcept {
-  std::memcpy(global_state_4b0770_bytes.data(), &value, sizeof(value));
+  std::memcpy(configuration_state_bytes.data(), &value, sizeof(value));
 }
 
 std::uint8_t* global_state() noexcept {
-  return global_state_4b0770_bytes.data();
+  return configuration_state_bytes.data();
 }
 
 std::uint16_t read_global_word() noexcept {
   std::uint16_t value = 0;
-  std::memcpy(&value, global_state_4b0770_bytes.data() + 2,
+  std::memcpy(&value, configuration_state_bytes.data() + 2,
               sizeof(value));
   return value;
 }
 
 void write_global_word(std::uint16_t value) noexcept {
-  std::memcpy(global_state_4b0770_bytes.data() + 2, &value,
+  std::memcpy(configuration_state_bytes.data() + 2, &value,
               sizeof(value));
 }
 
@@ -972,7 +972,7 @@ std::uint32_t match_one_and_global_word(
   return 1U;
 }
 
-std::uint32_t global_497ae0_is_not_ffff() noexcept {
+std::uint32_t sound_state_is_initialized() noexcept {
   return global_set_avi_mci_device != 0xffffU ? 1U : 0U;
 }
 
@@ -1233,7 +1233,7 @@ void rebuild_text_conversion_tables() noexcept {
   }
 }
 
-bool global_byte_4ac63c_equals_3() noexcept {
+bool configuration_byte_is_three() noexcept {
   return global_write_global_byte_slot_1 == 3;
 }
 
@@ -3618,15 +3618,15 @@ void set_differential_global_value(std::uint32_t address,
   }
   if (address >= 0x004b0770U &&
       address - 0x004b0770U <=
-          global_state_4b0770_bytes.size() - sizeof(value)) {
+          configuration_state_bytes.size() - sizeof(value)) {
     if (address == 0x004b0770U || address == 0x004b0772U) {
       const auto word = static_cast<std::uint16_t>(value);
-      std::memcpy(global_state_4b0770_bytes.data() +
+      std::memcpy(configuration_state_bytes.data() +
                       (address - 0x004b0770U),
                   &word, sizeof(word));
       return;
     }
-    std::memcpy(global_state_4b0770_bytes.data() +
+    std::memcpy(configuration_state_bytes.data() +
                     (address - 0x004b0770U),
                 &value, sizeof(value));
     return;

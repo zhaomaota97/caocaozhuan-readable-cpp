@@ -202,7 +202,7 @@ std::uint32_t select_zero_action_and_return_seven() noexcept {
   return 7;
 }
 std::uint32_t clear_flag_in_mode_three_and_return_one() noexcept {
-  if (global_byte_4ac63c_equals_3()) {
+  if (configuration_byte_is_three()) {
     set_flag_word(0U);
   }
   return 1U;

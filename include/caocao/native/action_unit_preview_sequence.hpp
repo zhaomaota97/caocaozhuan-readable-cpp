@@ -59,7 +59,7 @@ struct ActionUnitPreviewSequenceDependencies {
   ActionUnitPreviewLabelEntry draw_label;
   ActionUnitPreviewSoundEntry play_sound;
   ActionUnitPreviewFieldEntry unit_class_action_panel_initialize_dependencies;
-  ActionUnitPreviewSubtractEntry saturating_subtract_calculate_action_growth_4089cb_with_dependencies;
+  ActionUnitPreviewSubtractEntry saturating_subtract_action_growth;
   ActionUnitPreviewScoreEntry action_score_action_unit_frame_animation_dependencies;
   ActionUnitPreviewBitsEntry set_bits_action_restore_unit_dependencies;
 };

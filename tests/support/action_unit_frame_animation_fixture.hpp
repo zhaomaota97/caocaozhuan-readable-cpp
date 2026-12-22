@@ -288,7 +288,7 @@ inline std::string run(const Vector& vector) {
   dependencies.camera_x_animate_action_unit_frames = camera_x;
   dependencies.camera_y_animate_action_unit_frames = camera_y;
   dependencies.action_value_animate_action_unit_frames = action_value;
-  dependencies.saturating_subtract_calculate_action_growth_4089cb_with_dependencies = saturating_subtract;
+  dependencies.saturating_subtract_action_growth = saturating_subtract;
   dependencies.unit_class_action_panel_initialize_dependencies = unit_class;
   dependencies.action_score_action_unit_frame_animation_dependencies = action_score;
   dependencies.unit_class_code = actor_class;

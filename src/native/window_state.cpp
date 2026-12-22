@@ -21,7 +21,7 @@ std::uintptr_t repaint_window_set_repaint_window_handle_slot_1 = 0;
 std::uintptr_t repaint_window_set_repaint_window_handle_slot_2 = 0;
 std::uintptr_t game_window = 0;
 std::uintptr_t active_window = 0;
-std::uint32_t program_exit_state_4b6a6c_storage = 0;
+std::uint32_t application_exit_state = 0;
 std::uintptr_t program_instance = 0;
 std::uintptr_t child_window = 0;
 std::array<std::uint8_t, 0x28> cursor_tracker{};
@@ -362,11 +362,11 @@ std::uintptr_t active_window_handle() noexcept {
 }
 
 void set_program_exit_state(std::uint32_t value) noexcept {
-  program_exit_state_4b6a6c_storage = value;
+  application_exit_state = value;
 }
 
 std::uint32_t program_exit_state() noexcept {
-  return program_exit_state_4b6a6c_storage;
+  return application_exit_state;
 }
 
 void set_program_instance_handle(std::uintptr_t handle) noexcept {

@@ -38,7 +38,7 @@ MicroWrapperDependencies& micro_wrapper_dependencies() noexcept;
 void reset_micro_wrapper_dependencies() noexcept;
 
 // Run initialize_cursor_position and return one.
-std::uint32_t __fastcall call_25fe0_and_return_one(
+std::uint32_t __fastcall initialize_cursor_and_return_one(
     void* receiver, void* unused_edx) noexcept;
 
 // Forward receiver, 8 and string 0x004865F0.

@@ -98,17 +98,17 @@ void reset_configuration_block_access_dependencies() noexcept {
 
 void __cdecl write_configuration_block(
     std::uint32_t selector, std::uint8_t value) noexcept {
-  write_configuration_block_41a1b0_with_dependencies(
+  write_configuration_block_with_hooks(
       selector, value, dependencies);
 }
 
 std::uint8_t __cdecl read_configuration_block(
     std::uint32_t selector) noexcept {
-  return read_configuration_block_41a284_with_dependencies(
+  return read_configuration_block_with_hooks(
       selector, dependencies);
 }
 
-void __cdecl write_configuration_block_41a1b0_with_dependencies(
+void __cdecl write_configuration_block_with_hooks(
     std::uint32_t selector, std::uint8_t value,
     const ConfigurationBlockAccessDependencies& hooks) noexcept {
   std::array<std::uint32_t, 1> holder{};
@@ -139,7 +139,7 @@ void __cdecl write_configuration_block_41a1b0_with_dependencies(
   (void)hooks.release_handle(holder.data(), nullptr);
 }
 
-std::uint8_t __cdecl read_configuration_block_41a284_with_dependencies(
+std::uint8_t __cdecl read_configuration_block_with_hooks(
     std::uint32_t selector,
     const ConfigurationBlockAccessDependencies& hooks) noexcept {
   std::array<std::uint32_t, 1> holder{};

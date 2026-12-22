@@ -871,7 +871,7 @@ void match_fixed_string_state(
 }
 
 void conditionally_store_seven() noexcept {
-  if (global_byte_4ac63c_equals_3()) {
+  if (configuration_byte_is_three()) {
     store_u8_default_store_condition_byte_01(state_seed_differential_wrapper_global_state.data(), 7U);
   }
 }

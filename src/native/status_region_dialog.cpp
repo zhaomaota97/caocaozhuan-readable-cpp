@@ -27,7 +27,7 @@ constexpr std::array<char, 13> kFallbackTitle = {
     static_cast<char>(0xBE)};
 
 std::uint8_t __cdecl default_editor_mode() noexcept {
-  return global_byte_4ac63c_equals_3() ? 1U : 0U;
+  return configuration_byte_is_three() ? 1U : 0U;
 }
 
 void __cdecl default_set_status_ui(std::uint32_t enabled) noexcept {

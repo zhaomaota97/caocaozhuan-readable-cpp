@@ -97,7 +97,7 @@ inline std::string run(const Vector& vector) {
   detail::record[0x2C] = static_cast<std::uint8_t>(vector.progress);
   const auto hooks = detail::dependencies();
   const auto result =
-      caocao::native::calculate_action_growth_4089cb_with_dependencies(
+      caocao::native::calculate_action_growth_from_records(
           detail::record.data(), nullptr, vector.index, hooks);
   detail::current = nullptr;
   return "name=" + vector.name + " result=" +

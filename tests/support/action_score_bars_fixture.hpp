@@ -203,13 +203,13 @@ inline std::string run(const Vector& vector) {
   auto hooks = detail::dependencies();
   std::uint32_t result = 0U;
   if (vector.function == "379b") {
-    result = caocao::native::action_panel_score_bar_40379b_with_dependencies(
+    result = caocao::native::compute_first_action_panel_score_bar(
         detail::receiver.data(), nullptr, vector.unit_index, hooks);
   } else if (vector.function == "397d") {
-    result = caocao::native::action_panel_score_bar_40397d_with_dependencies(
+    result = caocao::native::compute_second_action_panel_score_bar(
         detail::receiver.data(), nullptr, vector.unit_index, hooks);
   } else {
-    result = caocao::native::action_panel_score_bar_403a85_with_dependencies(
+    result = caocao::native::compute_third_action_panel_score_bar(
         detail::receiver.data(), nullptr, vector.unit_index, hooks);
   }
 

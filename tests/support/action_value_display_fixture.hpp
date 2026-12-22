@@ -306,22 +306,22 @@ inline std::string run(const Vector& vector) {
   auto hooks = detail::dependencies();
   std::uint32_t result = 0U;
   if (vector.function == "5c6c") {
-    caocao::native::refresh_action_value_display_405c6c_with_dependencies(
+    caocao::native::redraw_action_value_display(
         detail::receiver.data(), nullptr, hooks);
   } else if (vector.function == "8950") {
-    caocao::native::set_action_digit_408950_with_dependencies(
+    caocao::native::store_action_digit(
         detail::record.data(), nullptr, vector.param1,
         static_cast<std::int32_t>(vector.param2), hooks);
   } else if (vector.function == "82d6") {
-    caocao::native::set_action_secondary_digit_4082d6_with_dependencies(
+    caocao::native::store_action_secondary_digit(
         detail::record.data(), nullptr, vector.param1,
         static_cast<std::int32_t>(vector.param2), hooks);
   } else if (vector.function == "73b8") {
-    result = caocao::native::add_action_progress_4073b8_with_dependencies(
+    result = caocao::native::store_action_progress(
         detail::record.data(), nullptr, static_cast<std::uint8_t>(vector.param1),
         static_cast<std::int32_t>(vector.param2), hooks);
   } else if (vector.function == "6e17") {
-    caocao::native::increment_action_value_406e17_with_dependencies(
+    caocao::native::store_incremented_action_value(
         detail::record.data(), nullptr, static_cast<std::uint8_t>(vector.param1),
         static_cast<std::int32_t>(vector.param2), hooks);
   }

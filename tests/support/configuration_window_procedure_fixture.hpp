@@ -255,7 +255,7 @@ inline std::intptr_t __cdecl item_descriptor(
 inline void __cdecl run_initialize(
     void* parent,
     const caocao::native::ConfigurationWindowDependencies& hooks) {
-  caocao::native::initialize_configuration_window_controls_41bdb1_with_dependencies(
+  caocao::native::synchronize_configuration_controls(
       parent, hooks);
 }
 

@@ -100,7 +100,7 @@ inline std::string run(const Vector& vector) {
   detail::record[0x2C] = static_cast<std::uint8_t>(vector.progress);
   detail::trace.clear();
   const auto hooks = detail::dependencies();
-  caocao::native::prepare_action_growth_row_407fe7_with_dependencies(
+  caocao::native::prepare_action_growth_row_using(
       detail::record.data(), nullptr, vector.selector,
       static_cast<std::int32_t>(vector.decrement), hooks);
   detail::current = nullptr;

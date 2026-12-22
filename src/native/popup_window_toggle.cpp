@@ -36,7 +36,7 @@ std::int32_t __stdcall default_bring_to_top(void* window) noexcept {
 }
 
 std::uint32_t __cdecl default_query_mode() noexcept {
-  return global_byte_4ac63c_equals_3() ? 1U : 0U;
+  return configuration_byte_is_three() ? 1U : 0U;
 }
 
 constexpr PopupWindowToggleDependencies kDefaultDependencies = {

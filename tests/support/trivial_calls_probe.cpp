@@ -1667,7 +1667,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           static_cast<std::uint8_t>(vector.argument0));
       return {address, kVoid, 0};
     case 0x0040B922: return {address, kU8,
-        global_byte_4ac63c_equals_3() ? 1U : 0U};
+        configuration_byte_is_three() ? 1U : 0U};
     case 0x0040FD82: return {address, kU8,
         byte_from_object_pointer(self, vector.argument0)};
     case 0x0040FD9B: return {address, kU16,
@@ -2297,7 +2297,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       return {address, kVoid, 0};
     case 0x00455719: copy_u32_pair(self); return {address, kVoid, 0};
     case 0x00415C46: return {address, kU32, consume_global()};
-    case 0x0041F690: return {address, kU32, global_497ae0_is_not_ffff()};
+    case 0x0041F690: return {address, kU32, sound_state_is_initialized()};
     case 0x0047F210:
       enqueue_input_byte(static_cast<std::uint8_t>(vector.argument0));
       return {address, kVoid, 0};
@@ -2872,7 +2872,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
           static_cast<std::int32_t>(vector.argument2), &callback_main_slot_2);
       return {address, kVoid, 0};
     case 0x00481720: {
-      static constexpr std::array<StartupCallback481720, 4> callbacks = {
+      static constexpr std::array<StartupCallback, 4> callbacks = {
           &callback_invoke_slot_2, &callback_invoke_slot_2,
           &callback_invoke_slot_2, &callback_invoke_slot_2};
       std::memcpy(argument_buffers[0], callbacks.data(), sizeof(callbacks));
@@ -2882,15 +2882,15 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
                                  : 0;
       callback_count_main_slot_3 = 0;
       invoke_startup_callback_range(
-          reinterpret_cast<const StartupCallback481720*>(
+          reinterpret_cast<const StartupCallback*>(
               argument_buffers[0]),
-          reinterpret_cast<const StartupCallback481720*>(
+          reinterpret_cast<const StartupCallback*>(
               static_cast<std::uint8_t*>(argument_buffers[0]) + range_end));
       std::memset(argument_buffers[0], 0, 16);
       return {address, kVoid, 0};
     }
     case 0x00481600: {
-      StartupCallbackTable481600 state;
+      StartupCallbackTable state;
       if (vector.argument0 == 0) state.optional = &callback_main_slot_3;
       for (const std::size_t offset : {0U, 2U, 5U, 10U}) {
         state.initializers_invoke_startup_initializers_slot_1[offset] = &callback_main_slot_3;

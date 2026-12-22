@@ -678,7 +678,7 @@ int main() {
                          &callback_main_slot_2);
   expect_equal(callback_count_main_slot_2, 3);
 
-  const std::array<StartupCallback481720, 4> startup_callbacks = {
+  const std::array<StartupCallback, 4> startup_callbacks = {
       &callback_invoke_slot_2, nullptr, &callback_invoke_slot_2, &callback_invoke_slot_2};
   callback_count_main_slot_3 = 0;
   invoke_startup_callback_range(
@@ -693,7 +693,7 @@ int main() {
       startup_callbacks.data(), startup_callbacks.data() + 4);
   expect_equal(callback_count_main_slot_3, 3);
 
-  StartupCallbackTable481600 startup_state;
+  StartupCallbackTable startup_state;
   startup_state.optional = &callback_main_slot_3;
   startup_state.initializers_invoke_startup_initializers_slot_1[0] = &callback_main_slot_3;
   startup_state.initializers_invoke_startup_initializers_slot_1[2] = &callback_main_slot_3;

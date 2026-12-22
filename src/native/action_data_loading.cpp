@@ -115,39 +115,39 @@ void reset_action_data_loading_dependencies() noexcept {
 
 void __cdecl load_action_record(
     void* source_rows, std::int32_t index, std::int32_t variant) noexcept {
-  load_action_record_41b606_with_dependencies(
+  load_action_record_with_data(
       source_rows, index, variant, dependencies);
 }
 
 void __cdecl load_condition_records() noexcept {
-  load_condition_records_41b6cf_with_dependencies(dependencies);
+  load_condition_records_with_data(dependencies);
 }
 
 void __cdecl load_class_records() noexcept {
-  load_class_records_41b72f_with_dependencies(dependencies);
+  load_class_records_with_data(dependencies);
 }
 
 void __cdecl load_unit_records() noexcept {
-  load_unit_records_41b666_with_dependencies(dependencies);
+  load_unit_records_with_data(dependencies);
 }
 
 void __cdecl load_block_records() noexcept {
-  load_block_records_41b78f_with_dependencies(dependencies);
+  load_block_records_with_data(dependencies);
 }
 
 void __cdecl load_header_records() noexcept {
-  load_header_records_41b7ef_with_dependencies(dependencies);
+  load_header_records_with_data(dependencies);
 }
 
 void __cdecl load_body_records() noexcept {
-  load_body_records_41b84f_with_dependencies(dependencies);
+  load_body_records_with_data(dependencies);
 }
 
 void __cdecl load_action_tables() noexcept {
-  load_action_tables_41b639_with_dependencies(dependencies);
+  load_action_tables_with_data(dependencies);
 }
 
-void __cdecl load_action_record_41b606_with_dependencies(
+void __cdecl load_action_record_with_data(
     void* source_rows, std::int32_t index, std::int32_t variant,
     const ActionDataLoadingDependencies& hooks) noexcept {
   const auto index_bits = static_cast<std::uint32_t>(index);
@@ -160,7 +160,7 @@ void __cdecl load_action_record_41b606_with_dependencies(
       static_cast<const std::uint8_t*>(source_rows) + source_offset, variant);
 }
 
-void __cdecl load_condition_records_41b6cf_with_dependencies(
+void __cdecl load_condition_records_with_data(
     const ActionDataLoadingDependencies& hooks) noexcept {
   const auto* source = static_cast<const std::uint8_t*>(
       hooks.load_resource(
@@ -173,7 +173,7 @@ void __cdecl load_condition_records_41b6cf_with_dependencies(
   }
 }
 
-void __cdecl load_class_records_41b72f_with_dependencies(
+void __cdecl load_class_records_with_data(
     const ActionDataLoadingDependencies& hooks) noexcept {
   const auto* source = static_cast<const std::uint8_t*>(
       hooks.load_resource(
@@ -186,7 +186,7 @@ void __cdecl load_class_records_41b72f_with_dependencies(
   }
 }
 
-void __cdecl load_unit_records_41b666_with_dependencies(
+void __cdecl load_unit_records_with_data(
     const ActionDataLoadingDependencies& hooks) noexcept {
   const auto* source = static_cast<const std::uint8_t*>(
       hooks.load_resource(const_address_pointer(kResourceNameAddress), 0));
@@ -199,7 +199,7 @@ void __cdecl load_unit_records_41b666_with_dependencies(
   }
 }
 
-void __cdecl load_block_records_41b78f_with_dependencies(
+void __cdecl load_block_records_with_data(
     const ActionDataLoadingDependencies& hooks) noexcept {
   const auto* source = static_cast<const std::uint8_t*>(
       hooks.load_resource(const_address_pointer(kResourceNameAddress), 4));
@@ -211,7 +211,7 @@ void __cdecl load_block_records_41b78f_with_dependencies(
   }
 }
 
-void __cdecl load_header_records_41b7ef_with_dependencies(
+void __cdecl load_header_records_with_data(
     const ActionDataLoadingDependencies& hooks) noexcept {
   const auto* source = static_cast<const std::uint8_t*>(
       hooks.load_resource(const_address_pointer(kResourceNameAddress), 2));
@@ -223,7 +223,7 @@ void __cdecl load_header_records_41b7ef_with_dependencies(
   }
 }
 
-void __cdecl load_body_records_41b84f_with_dependencies(
+void __cdecl load_body_records_with_data(
     const ActionDataLoadingDependencies& hooks) noexcept {
   const auto* source = static_cast<const std::uint8_t*>(
       hooks.load_resource(const_address_pointer(kResourceNameAddress), 5));
@@ -234,16 +234,16 @@ void __cdecl load_body_records_41b84f_with_dependencies(
   }
 }
 
-void __cdecl load_action_tables_41b639_with_dependencies(
+void __cdecl load_action_tables_with_data(
     const ActionDataLoadingDependencies& hooks) noexcept {
-  load_unit_records_41b666_with_dependencies(hooks);
-  load_condition_records_41b6cf_with_dependencies(hooks);
-  load_class_records_41b72f_with_dependencies(hooks);
-  load_block_records_41b78f_with_dependencies(hooks);
-  load_header_records_41b7ef_with_dependencies(hooks);
+  load_unit_records_with_data(hooks);
+  load_condition_records_with_data(hooks);
+  load_class_records_with_data(hooks);
+  load_block_records_with_data(hooks);
+  load_header_records_with_data(hooks);
   (void)hooks.initialize_resource(
       address_pointer(kResourceStateAddress), nullptr);
-  load_body_records_41b84f_with_dependencies(hooks);
+  load_body_records_with_data(hooks);
 }
 
 }  // namespace caocao::native

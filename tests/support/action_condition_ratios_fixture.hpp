@@ -127,9 +127,9 @@ inline std::string run(const Vector& vector) {
 
   auto hooks = detail::dependencies();
   const auto result = vector.function == "5ce6"
-      ? caocao::native::action_condition_ratio_405ce6_with_dependencies(
+      ? caocao::native::compute_action_condition_ratio(
             detail::receiver.data(), nullptr, hooks)
-      : caocao::native::action_condition_marker_ratio_405d69_with_dependencies(
+      : caocao::native::compute_action_condition_marker_ratio(
             detail::receiver.data(), nullptr, hooks);
 
   detail::current = nullptr;

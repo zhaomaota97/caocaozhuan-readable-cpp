@@ -97,7 +97,7 @@ std::uint8_t __fastcall read_title_action_byte(void* object, void*) noexcept {
 
 constexpr TitleSceneDrawDependencies kDefaultDrawDependencies = {
     &string_length,
-    &global_byte_4ac63c_equals_3,
+    &configuration_byte_is_three,
     &read_window_width,
     &read_window_height,
     &update_game_window_cursor,
@@ -289,7 +289,7 @@ void __cdecl exit_title_scene(std::uint32_t mode) noexcept {
 
   auto& access = title_scene_exit_dependencies();
   access.pump_mouse();
-  access.control_audio_4759bc_zero();
+  access.control_audio_with_zero();
   access.close_fixed_menu(native_pointer(0x004B69B8U), nullptr);
   access.stop_sound(native_pointer(0x004B69B0U), nullptr);
   access.drain_renderer_input();

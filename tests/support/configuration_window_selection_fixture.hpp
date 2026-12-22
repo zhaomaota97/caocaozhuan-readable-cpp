@@ -247,12 +247,12 @@ inline std::string run(const Vector& vector) {
   detail::trace.clear();
   const auto hooks = detail::dependencies();
   if (vector.operation == 0x0041B8EFU) {
-    caocao::native::toggle_configuration_state_from_item_41b8ef_with_dependencies(
+    caocao::native::toggle_configuration_state_item(
         reinterpret_cast<void*>(detail::kParent),
         static_cast<std::int32_t>(vector.choice_index),
         static_cast<std::uint16_t>(vector.mask), hooks);
   } else if (vector.operation == 0x0041B92DU) {
-    caocao::native::apply_configuration_window_selection_41b92d_with_dependencies(
+    caocao::native::apply_configuration_selection(
         reinterpret_cast<void*>(detail::kParent), hooks);
   }
   detail::current = nullptr;

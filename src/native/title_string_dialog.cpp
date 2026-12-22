@@ -111,7 +111,7 @@ std::uint32_t __cdecl cursor_y(const void* tracker) noexcept {
 constexpr TitleStringDialogDependencies kDefaultDependencies = {
     &drain_renderer_messages_before_delay,
     &string_length,
-    &global_byte_4ac63c_equals_3,
+    &configuration_byte_is_three,
     &update_game_window_cursor,
     &draw_dialog_window,
     &draw_dialog_window_background,

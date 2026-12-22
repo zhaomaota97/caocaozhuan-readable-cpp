@@ -51,10 +51,10 @@ void __cdecl write_configuration_block(
 std::uint8_t __cdecl read_configuration_block(
     std::uint32_t selector) noexcept;
 
-void __cdecl write_configuration_block_41a1b0_with_dependencies(
+void __cdecl write_configuration_block_with_hooks(
     std::uint32_t selector, std::uint8_t value,
     const ConfigurationBlockAccessDependencies& dependencies) noexcept;
-std::uint8_t __cdecl read_configuration_block_41a284_with_dependencies(
+std::uint8_t __cdecl read_configuration_block_with_hooks(
     std::uint32_t selector,
     const ConfigurationBlockAccessDependencies& dependencies) noexcept;
 

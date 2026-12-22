@@ -14,7 +14,7 @@ using ActionGrowthSubtractEntry = std::uint32_t(__cdecl*)(
 struct ActionGrowthAccumulatorDependencies {
   ActionGrowthIndexedByteEntry indexed_byte_action_growth_accumulator_dependencies;
   ActionGrowthTierEntry tier;
-  ActionGrowthSubtractEntry saturating_subtract_calculate_action_growth_4089cb_with_dependencies;
+  ActionGrowthSubtractEntry saturating_subtract_action_growth;
 };
 
 ActionGrowthAccumulatorDependencies&
@@ -26,7 +26,7 @@ void reset_action_growth_accumulator_dependencies() noexcept;
 std::int32_t __fastcall calculate_action_growth(
     const void* record, void* unused_edx, std::uint32_t index) noexcept;
 
-std::int32_t __fastcall calculate_action_growth_4089cb_with_dependencies(
+std::int32_t __fastcall calculate_action_growth_from_records(
     const void* record, void* unused_edx, std::uint32_t index,
     const ActionGrowthAccumulatorDependencies& dependencies) noexcept;
 

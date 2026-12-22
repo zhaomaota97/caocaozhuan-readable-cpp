@@ -103,7 +103,7 @@ std::uint32_t __cdecl default_status_class(
 }
 
 bool __cdecl default_global_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3();
+  return configuration_byte_is_three();
 }
 
 bool __fastcall default_fixed_state_is_zero(
@@ -372,7 +372,7 @@ void copy_or_transform_dialog_icon(
   }
 }
 
-std::uint32_t display_dialog_text_42d5f1_normal(
+std::uint32_t display_standard_dialog_text(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t flags) noexcept {
   auto& hooks = dependencies;
@@ -584,7 +584,7 @@ std::uint32_t display_dialog_text_42d5f1_normal(
   return 1U;
 }
 
-std::uint32_t display_map_dialog_42cb6d_impl(
+std::uint32_t display_positioned_dialog_text(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t flags) noexcept {
   auto& hooks = dependencies;
@@ -847,7 +847,7 @@ void reset_dialog_display_global_state() noexcept {
 std::uint32_t __cdecl display_map_dialog(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t flags) noexcept {
-  return display_map_dialog_42cb6d_impl(text, action_index, flags);
+  return display_positioned_dialog_text(text, action_index, flags);
 }
 
 std::uint32_t __cdecl display_dialog_text(
@@ -855,9 +855,9 @@ std::uint32_t __cdecl display_dialog_text(
     std::uint32_t flags) noexcept {
   if (dependencies.global_mode_is_three() &&
       action_index < 0x200U) {
-    return display_map_dialog_42cb6d_impl(text, action_index, flags);
+    return display_positioned_dialog_text(text, action_index, flags);
   }
-  return display_dialog_text_42d5f1_normal(text, action_index, flags);
+  return display_standard_dialog_text(text, action_index, flags);
 }
 
 }  // namespace caocao::native

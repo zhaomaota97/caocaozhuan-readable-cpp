@@ -37,7 +37,7 @@ struct ConfigurationWindowSelectionDependencies {
   ConfigurationSetStateBitsEntry clear_state_bits;
   ConfigurationStoreByteEntry store_choice;
   ConfigurationStoreByteEntry store_type;
-  ConfigurationReadWordEntry read_word_apply_configuration_window_selection_41b92d_with_dependencies;
+  ConfigurationReadWordEntry read_configuration_selection_word;
   ConfigurationMethodEntry stop_sound;
   ConfigurationMethodEntry close_audio;
   ConfigurationReadByteEntry read_byte;
@@ -66,10 +66,10 @@ void __cdecl toggle_configuration_state_from_item(
 void __cdecl apply_configuration_window_selection(
     void* parent) noexcept;
 
-void __cdecl toggle_configuration_state_from_item_41b8ef_with_dependencies(
+void __cdecl toggle_configuration_state_item(
     void* parent, std::int32_t identifier, std::uint16_t mask,
     const ConfigurationWindowSelectionDependencies& dependencies) noexcept;
-void __cdecl apply_configuration_window_selection_41b92d_with_dependencies(
+void __cdecl apply_configuration_selection(
     void* parent,
     const ConfigurationWindowSelectionDependencies& dependencies) noexcept;
 

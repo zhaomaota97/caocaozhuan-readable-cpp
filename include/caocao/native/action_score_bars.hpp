@@ -63,13 +63,13 @@ std::uint32_t __fastcall action_panel_score_bar_action_score_bars_slot_3(
     const void* receiver, void* unused_edx,
     std::uint32_t unit_index) noexcept;
 
-std::uint32_t __fastcall action_panel_score_bar_40379b_with_dependencies(
+std::uint32_t __fastcall compute_first_action_panel_score_bar(
     const void* receiver, void* unused_edx, std::uint32_t unit_index,
     ActionScoreBarDependencies& dependencies) noexcept;
-std::uint32_t __fastcall action_panel_score_bar_40397d_with_dependencies(
+std::uint32_t __fastcall compute_second_action_panel_score_bar(
     const void* receiver, void* unused_edx, std::uint32_t unit_index,
     ActionScoreBarDependencies& dependencies) noexcept;
-std::uint32_t __fastcall action_panel_score_bar_403a85_with_dependencies(
+std::uint32_t __fastcall compute_third_action_panel_score_bar(
     const void* receiver, void* unused_edx, std::uint32_t unit_index,
     ActionScoreBarDependencies& dependencies) noexcept;
 

@@ -62,11 +62,11 @@ void reset_action_growth_accumulator_dependencies() noexcept {
 
 std::int32_t __fastcall calculate_action_growth(
     const void* record, void* unused_edx, std::uint32_t index) noexcept {
-  return calculate_action_growth_4089cb_with_dependencies(
+  return calculate_action_growth_from_records(
       record, unused_edx, index, dependencies);
 }
 
-std::int32_t __fastcall calculate_action_growth_4089cb_with_dependencies(
+std::int32_t __fastcall calculate_action_growth_from_records(
     const void* record, void*, std::uint32_t index,
     const ActionGrowthAccumulatorDependencies& hooks) noexcept {
   const auto* const bytes = static_cast<const std::uint8_t*>(record);
@@ -80,13 +80,13 @@ std::int32_t __fastcall calculate_action_growth_4089cb_with_dependencies(
       const auto value = read_row_value(
           record, static_cast<std::uint32_t>(original_row - 1U), index, hooks);
       result += value * 15U;
-      remaining = hooks.saturating_subtract_calculate_action_growth_4089cb_with_dependencies(remaining, 15U);
+      remaining = hooks.saturating_subtract_action_growth(remaining, 15U);
     }
     if (remainder != 0U && remaining + 1U >= 15U) {
       const auto value = read_row_value(
           record, static_cast<std::uint32_t>(original_row - 1U), index, hooks);
       result += value * 15U;
-      remaining = hooks.saturating_subtract_calculate_action_growth_4089cb_with_dependencies(remaining, 15U);
+      remaining = hooks.saturating_subtract_action_growth(remaining, 15U);
     }
   }
 

@@ -92,14 +92,14 @@ std::intptr_t __stdcall selection_window_procedure(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
 
-std::intptr_t __stdcall configuration_window_procedure_41badd_with_dependencies(
+std::intptr_t __stdcall dispatch_configuration_window_message(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam,
     const ConfigurationWindowDependencies& dependencies) noexcept;
-void __cdecl initialize_configuration_window_controls_41bdb1_with_dependencies(
+void __cdecl synchronize_configuration_controls(
     void* parent,
     const ConfigurationWindowDependencies& dependencies) noexcept;
-std::intptr_t __stdcall selection_window_procedure_41c069_with_dependencies(
+std::intptr_t __stdcall dispatch_selection_window_message(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam,
     const ConfigurationWindowDependencies& dependencies) noexcept;

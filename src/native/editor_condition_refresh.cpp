@@ -13,7 +13,7 @@ constexpr std::uintptr_t kStateReceiver = 0x004B3D08U;
 constexpr std::uintptr_t kMapReceiver = 0x004B4250U;
 
 std::uint32_t __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3() ? 1U : 0U;
+  return configuration_byte_is_three() ? 1U : 0U;
 }
 
 void __fastcall default_store_state(

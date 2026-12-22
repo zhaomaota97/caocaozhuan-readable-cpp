@@ -61,11 +61,11 @@ void reset_action_growth_row_dependencies() noexcept {
 void __fastcall prepare_action_growth_row(
     void* action_record, void* unused_edx, std::uint32_t selector,
     std::int32_t decrement) noexcept {
-  prepare_action_growth_row_407fe7_with_dependencies(
+  prepare_action_growth_row_using(
       action_record, unused_edx, selector, decrement, dependencies);
 }
 
-void __fastcall prepare_action_growth_row_407fe7_with_dependencies(
+void __fastcall prepare_action_growth_row_using(
     void* action_record, void*, std::uint32_t selector, std::int32_t decrement,
     const ActionGrowthRowDependencies& hooks) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(action_record);

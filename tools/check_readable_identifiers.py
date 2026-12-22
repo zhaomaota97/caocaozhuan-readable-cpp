@@ -12,11 +12,8 @@ BASELINE = ROOT / "tools" / "readable_identifier_baseline.txt"
 FUNCTION_LEDGER = ROOT / "docs" / "function-ledger.md"
 SOURCE_ROOTS = (ROOT / "include", ROOT / "src")
 SOURCE_SUFFIXES = {".h", ".hpp", ".c", ".cc", ".cpp", ".cxx"}
-ADDRESSED_IDENTIFIER = re.compile(
-    r"\b(?:[A-Za-z_][A-Za-z0-9_]*)"
-    r"(?:_[0-9A-Fa-f]{5,8})+\b"
-)
 IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
+HEX_ADDRESS_SEGMENT = re.compile(r"(?:^|_)([0-9A-Fa-f]{5,8})(?=_|$)")
 EMBEDDED_ADDRESS_SUFFIX = re.compile(r"^(.+?)([0-9A-Fa-f]{6})$")
 NATIVE_ADDRESS_LABEL = re.compile(
     r"\bNative functions?\s+0x[0-9A-Fa-f]{5,8}\b", re.IGNORECASE
@@ -40,8 +37,12 @@ def current_identifiers() -> set[str]:
         for path in root.rglob("*"):
             if not path.is_file() or path.suffix not in SOURCE_SUFFIXES:
                 continue
-            result.update(ADDRESSED_IDENTIFIER.findall(
-                path.read_text(encoding="utf-8")))
+            text = path.read_text(encoding="utf-8")
+            for identifier in IDENTIFIER.findall(text):
+                matches = HEX_ADDRESS_SEGMENT.finditer(identifier)
+                if any(any(character.isdigit() for character in match.group(1))
+                       for match in matches):
+                    result.add(identifier)
     return result
 
 

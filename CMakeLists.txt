@@ -580,6 +580,9 @@ if(BUILD_TESTING)
     add_test(NAME readable_identifiers
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_readable_identifiers.py)
+    add_test(NAME readable_documentation
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_readable_documentation.py)
   endif()
 
   add_executable(window_placement_test tests/window_placement_test.cpp)

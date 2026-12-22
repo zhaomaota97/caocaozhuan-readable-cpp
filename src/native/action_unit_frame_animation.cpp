@@ -622,7 +622,7 @@ void __fastcall animate_action_unit_frames(
         break;
       }
       case 0x19: {
-        const auto available = hooks.saturating_subtract_calculate_action_growth_4089cb_with_dependencies(
+        const auto available = hooks.saturating_subtract_action_growth(
             hooks.action_value_animate_action_unit_frames(selected_record, nullptr),
             load_u32(bytes, 0x84U));
         const auto class_id = hooks.unit_class_action_panel_initialize_dependencies(

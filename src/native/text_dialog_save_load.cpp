@@ -179,7 +179,7 @@ std::uint32_t __fastcall default_load_scene(
 }
 
 std::uint32_t __cdecl default_editor_mode() noexcept {
-  return global_byte_4ac63c_equals_3() ? 1U : 0U;
+  return configuration_byte_is_three() ? 1U : 0U;
 }
 
 std::uint32_t __fastcall default_destroy_window_state(

@@ -139,30 +139,30 @@ inline std::string run(const Vector& vector) {
   const auto hooks = detail::dependencies();
   switch (vector.operation) {
     case 0x0041B606U:
-      caocao::native::load_action_record_41b606_with_dependencies(
+      caocao::native::load_action_record_with_data(
           detail::source.data(), static_cast<std::int32_t>(vector.index),
           static_cast<std::int32_t>(vector.variant), hooks);
       break;
     case 0x0041B6CFU:
-      caocao::native::load_condition_records_41b6cf_with_dependencies(hooks);
+      caocao::native::load_condition_records_with_data(hooks);
       break;
     case 0x0041B72FU:
-      caocao::native::load_class_records_41b72f_with_dependencies(hooks);
+      caocao::native::load_class_records_with_data(hooks);
       break;
     case 0x0041B666U:
-      caocao::native::load_unit_records_41b666_with_dependencies(hooks);
+      caocao::native::load_unit_records_with_data(hooks);
       break;
     case 0x0041B78FU:
-      caocao::native::load_block_records_41b78f_with_dependencies(hooks);
+      caocao::native::load_block_records_with_data(hooks);
       break;
     case 0x0041B7EFU:
-      caocao::native::load_header_records_41b7ef_with_dependencies(hooks);
+      caocao::native::load_header_records_with_data(hooks);
       break;
     case 0x0041B84FU:
-      caocao::native::load_body_records_41b84f_with_dependencies(hooks);
+      caocao::native::load_body_records_with_data(hooks);
       break;
     case 0x0041B639U:
-      caocao::native::load_action_tables_41b639_with_dependencies(hooks);
+      caocao::native::load_action_tables_with_data(hooks);
       break;
     default:
       break;

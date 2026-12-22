@@ -25,7 +25,7 @@ constexpr std::uint32_t kAlternateTextMode2 = 0x00486E80U;
 constexpr std::uint32_t kQuantityDialogResource = 0x015AU;
 
 std::uint32_t __cdecl default_editor_mode() noexcept {
-  return global_byte_4ac63c_equals_3() ? 1U : 0U;
+  return configuration_byte_is_three() ? 1U : 0U;
 }
 
 std::uint32_t __fastcall default_fixed_state_is_zero(

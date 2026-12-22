@@ -80,7 +80,7 @@ void reset_small_passthrough_wrapper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl call_33359_and_return_one() noexcept {
+std::uint32_t __cdecl render_campaign_transition_flow_and_return_one() noexcept {
   (void)small_passthrough_wrapper_dependencies().call_small_passthrough_wrapper_dependencies_slot_1();
   return 1U;
 }

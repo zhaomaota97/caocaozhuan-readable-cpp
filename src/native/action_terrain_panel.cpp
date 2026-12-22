@@ -148,7 +148,7 @@ std::uint8_t __fastcall default_find_unit(
 }
 
 bool __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3();
+  return configuration_byte_is_three();
 }
 
 std::uint8_t __fastcall default_unit_state(

@@ -67,12 +67,12 @@ void __fastcall initialize_map_camera(
     void* object, void* unused_edx, std::uint32_t field_3c,
     std::uint32_t field_40, std::uint32_t extent_14,
     std::uint32_t extent_18) noexcept {
-  initialize_map_camera_451ab5_with_dependencies(
+  initialize_map_camera_from_globals(
       object, unused_edx, field_3c, field_40, extent_14, extent_18,
       dependencies);
 }
 
-void __fastcall initialize_map_camera_451ab5_with_dependencies(
+void __fastcall initialize_map_camera_from_globals(
     void* object, void*, std::uint32_t field_3c,
     std::uint32_t field_40, std::uint32_t extent_14,
     std::uint32_t extent_18,

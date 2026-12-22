@@ -150,7 +150,7 @@ inline std::string run(const Vector& vector) {
   detail::record[0x2C] = static_cast<std::uint8_t>(vector.progress);
   detail::trace.clear();
   const auto hooks = detail::dependencies();
-  caocao::native::select_action_growth_407dec_with_dependencies(
+  caocao::native::select_action_growth_with_hooks(
       detail::record.data(), nullptr, vector.selector,
       static_cast<std::int32_t>(vector.index),
       static_cast<std::uint8_t>(vector.requested), hooks);

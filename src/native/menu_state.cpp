@@ -148,7 +148,7 @@ void send_game_window_commands(std::uint32_t parameter) noexcept {
     send_command(command, parameter);
   }
 
-  if (parameter != 0U && !global_byte_4ac63c_equals_3()) {
+  if (parameter != 0U && !configuration_byte_is_three()) {
     send_command(0x6cU, 0U);
     send_command(0x6dU, 0U);
     send_command(0x6eU, 0U);
@@ -169,7 +169,7 @@ void enable_game_menu(std::uint32_t parameter) noexcept {
   auto* sub_menu = dependencies.get_sub_menu(menu, 1);
   dependencies.enable_menu_item(sub_menu, 0x6bU, enable);
   if (parameter != 0U &&
-      !global_byte_4ac63c_equals_3()) {
+      !configuration_byte_is_three()) {
     dependencies.enable_menu_item(sub_menu, 0x6eU, 1U);
     dependencies.enable_menu_item(sub_menu, 0x6dU, 1U);
   } else {
@@ -181,7 +181,7 @@ void enable_game_menu(std::uint32_t parameter) noexcept {
   for (std::uint32_t index = 0U; index < 6U; ++index) {
     dependencies.enable_menu_item(sub_menu, index, enable | 0x400U);
   }
-  if (!global_byte_4ac63c_equals_3() && parameter != 0U) {
+  if (!configuration_byte_is_three() && parameter != 0U) {
     dependencies.enable_menu_item(sub_menu, 0x6aU, 1U);
     dependencies.enable_menu_item(sub_menu, 0x6cU, 1U);
   }

@@ -105,7 +105,7 @@ inline std::string run(const Vector& vector) {
   detail::store_u32(detail::object.data(), 0x30, vector.origin30);
   caocao::native::MapCameraStateInitializationDependencies hooks{
       &detail::map_width, &detail::map_height};
-  caocao::native::initialize_map_camera_451ab5_with_dependencies(
+  caocao::native::initialize_map_camera_from_globals(
       detail::object.data(), nullptr, vector.field3c, vector.field40,
       vector.extent14, vector.extent18, hooks);
   detail::current = nullptr;

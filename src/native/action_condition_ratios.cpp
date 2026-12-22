@@ -76,36 +76,36 @@ void reset_action_condition_ratio_dependencies() noexcept {
 
 std::uint32_t __fastcall action_condition_ratio(
     const void* receiver, void* unused_edx) noexcept {
-  return action_condition_ratio_405ce6_with_dependencies(
+  return compute_action_condition_ratio(
       receiver, unused_edx, dependencies);
 }
 
 std::uint32_t __fastcall action_condition_marker_ratio(
     const void* receiver, void* unused_edx) noexcept {
-  return action_condition_marker_ratio_405d69_with_dependencies(
+  return compute_action_condition_marker_ratio(
       receiver, unused_edx, dependencies);
 }
 
-std::uint32_t __fastcall action_condition_ratio_405ce6_with_dependencies(
+std::uint32_t __fastcall compute_action_condition_ratio(
     const void* receiver, void*,
     ActionConditionRatioDependencies& hooks) noexcept {
-  const auto value = hooks.value_action_condition_ratio_405ce6_with_dependencies(
+  const auto value = hooks.read_action_condition_ratio(
       pointer_at_receiver_0c(receiver), nullptr);
   const auto unit_record = hooks.unit_record(
       unit_index_from_receiver(receiver));
-  const auto unit_value = hooks.value_action_condition_ratio_405ce6_with_dependencies(unit_record, nullptr);
+  const auto unit_value = hooks.read_action_condition_ratio(unit_record, nullptr);
   return ratio_bands(value, unit_value, value, unit_value * 3U);
 }
 
 std::uint32_t __fastcall
-action_condition_marker_ratio_405d69_with_dependencies(
+compute_action_condition_marker_ratio(
     const void* receiver, void*,
     ActionConditionRatioDependencies& hooks) noexcept {
-  const auto value = hooks.value_fastcallaction_condition_marker_ratio_405d69_with_dependencies(
+  const auto value = hooks.read_action_condition_marker(
       pointer_at_receiver_0c(receiver), nullptr);
   const auto unit_record = hooks.unit_record(
       unit_index_from_receiver(receiver));
-  const auto unit_value = hooks.value_fastcallaction_condition_marker_ratio_405d69_with_dependencies(unit_record, nullptr);
+  const auto unit_value = hooks.read_action_condition_marker(unit_record, nullptr);
   const auto marker = hooks.marker_action_condition_ratio_dependencies(
       const_cast<void*>(pointer_at_receiver_08(receiver)), nullptr, 0x29);
   if (marker != 0U) return (marker & 0xFFFFFF00U) | 100U;

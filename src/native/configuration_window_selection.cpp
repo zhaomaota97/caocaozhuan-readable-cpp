@@ -183,17 +183,17 @@ void reset_configuration_window_selection_dependencies() noexcept {
 
 void __cdecl toggle_configuration_state_from_item(
     void* parent, std::int32_t identifier, std::uint16_t mask) noexcept {
-  toggle_configuration_state_from_item_41b8ef_with_dependencies(
+  toggle_configuration_state_item(
       parent, identifier, mask, dependencies);
 }
 
 void __cdecl apply_configuration_window_selection(
     void* parent) noexcept {
-  apply_configuration_window_selection_41b92d_with_dependencies(
+  apply_configuration_selection(
       parent, dependencies);
 }
 
-void __cdecl toggle_configuration_state_from_item_41b8ef_with_dependencies(
+void __cdecl toggle_configuration_state_item(
     void* parent, std::int32_t identifier, std::uint16_t mask,
     const ConfigurationWindowSelectionDependencies& hooks) noexcept {
   auto* const state = address_pointer(kConfigurationStateAddress);
@@ -205,11 +205,11 @@ void __cdecl toggle_configuration_state_from_item_41b8ef_with_dependencies(
   }
 }
 
-void __cdecl apply_configuration_window_selection_41b92d_with_dependencies(
+void __cdecl apply_configuration_selection(
     void* parent,
     const ConfigurationWindowSelectionDependencies& hooks) noexcept {
   for (const auto& item : kStateMaskItems) {
-    toggle_configuration_state_from_item_41b8ef_with_dependencies(
+    toggle_configuration_state_item(
         parent, item.identifier, item.mask, hooks);
   }
 
@@ -230,12 +230,12 @@ void __cdecl apply_configuration_window_selection_41b92d_with_dependencies(
     }
   }
 
-  const auto initial_state = hooks.read_word_apply_configuration_window_selection_41b92d_with_dependencies(state, nullptr);
+  const auto initial_state = hooks.read_configuration_selection_word(state, nullptr);
   if ((initial_state & 0x1000U) == 0U) {
     (void)hooks.stop_sound(
         address_pointer(kDirectSoundStateAddress), nullptr);
   }
-  const auto audio_state = hooks.read_word_apply_configuration_window_selection_41b92d_with_dependencies(state, nullptr);
+  const auto audio_state = hooks.read_configuration_selection_word(state, nullptr);
   if ((audio_state & 0x2000U) == 0U) {
     (void)hooks.close_audio(
         address_pointer(kAudioBridgeStateAddress), nullptr);

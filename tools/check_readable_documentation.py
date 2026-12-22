@@ -14,7 +14,13 @@ LEDGER_ROW = re.compile(
     r'^\| `(0x[0-9A-Fa-f]{8})` \|.*\| `([^`]+)` \| `([^`]+)` \|$',
     re.MULTILINE,
 )
-ADDRESS = re.compile(r'\b0x[0-9A-Fa-f]{8}\b')
+ADDRESS = re.compile(r'\b0x[0-9A-Fa-f]{6,8}\b')
+IDENTIFIER = re.compile(r'\b[A-Za-z_][A-Za-z0-9_]*\b')
+HEX_ADDRESS_SEGMENT = re.compile(r'(?:^|_)([0-9A-Fa-f]{5,8})(?=_|$)')
+
+
+def normalise_address(address: str) -> str:
+    return f'0x{address[2:].upper().zfill(8)}'.upper()
 
 
 def behaviour_names() -> dict[str, str]:
@@ -26,6 +32,42 @@ def behaviour_names() -> dict[str, str]:
     }
 
 
+def addressed_identifier(path: Path) -> list[str]:
+    failures: list[str] = []
+    for line_number, line in enumerate(
+            path.read_text(encoding='utf-8').splitlines(), 1):
+        for match in IDENTIFIER.finditer(line):
+            identifier = match.group(0)
+            if any(
+                any(character.isdigit() for character in segment.group(1))
+                for segment in HEX_ADDRESS_SEGMENT.finditer(identifier)
+            ):
+                failures.append(
+                    f'{path.relative_to(ROOT).as_posix()}:{line_number}: '
+                    f'{identifier}'
+                )
+    return failures
+
+
+def ledger_identifier_failures() -> list[str]:
+    failures: list[str] = []
+    for line_number, line in enumerate(
+            LEDGER.read_text(encoding='utf-8').splitlines(), 1):
+        match = LEDGER_ROW.fullmatch(line)
+        if match is None:
+            continue
+        address, name, _ = match.groups()
+        if any(
+            any(character.isdigit() for character in segment.group(1))
+            for segment in HEX_ADDRESS_SEGMENT.finditer(name)
+        ):
+            failures.append(
+                f'{LEDGER.relative_to(ROOT).as_posix()}:{line_number}: '
+                f'{address} uses address-suffixed implementation name {name}'
+            )
+    return failures
+
+
 def update(path: Path, names: dict[str, str], write: bool) -> list[str]:
     original = path.read_text(encoding='utf-8')
     replacements = 0
@@ -33,7 +75,7 @@ def update(path: Path, names: dict[str, str], write: bool) -> list[str]:
     def replace(match: re.Match[str]) -> str:
         nonlocal replacements
         address = match.group(0)
-        name = names.get(address.upper())
+        name = names.get(normalise_address(address))
         if name is None:
             return address
         replacements += 1
@@ -44,6 +86,8 @@ def update(path: Path, names: dict[str, str], write: bool) -> list[str]:
         return f'`{name}`'
 
     updated = ADDRESS.sub(replace, original)
+    if write and updated != original:
+        path.write_text(updated, encoding='utf-8', newline='\n')
     remaining = [
         match.group(0)
         for match in ADDRESS.finditer(updated)
@@ -53,9 +97,12 @@ def update(path: Path, names: dict[str, str], write: bool) -> list[str]:
     if remaining:
         return [f'{relative}: {address}' for address in remaining]
     if write:
-        if updated != original:
-            path.write_text(updated, encoding='utf-8', newline='\n')
         print(f'{relative}: replaced {replacements} translated function addresses')
+    elif updated != original:
+        return [
+            f'{relative}: {replacements} translated function '
+            'addresses are still used as prose names'
+        ]
     else:
         print(f'PASS: {relative} uses recovered behaviour names')
     return []
@@ -67,9 +114,10 @@ def main() -> int:
     args = parser.parse_args()
 
     names = behaviour_names()
-    failures: list[str] = []
+    failures = ledger_identifier_failures()
     for path in DOCUMENTS:
         failures.extend(update(path, names, args.write))
+        failures.extend(addressed_identifier(path))
     if failures:
         for failure in failures[:100]:
             print(f'translated function address used as prose name: {failure}')

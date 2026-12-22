@@ -97,7 +97,7 @@ void reset_micro_wrapper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall call_25fe0_and_return_one(
+std::uint32_t __fastcall initialize_cursor_and_return_one(
     void* receiver, void*) noexcept {
   (void)micro_wrapper_dependencies().call_micro_wrapper_dependencies_slot_1(receiver, nullptr);
   return 1U;

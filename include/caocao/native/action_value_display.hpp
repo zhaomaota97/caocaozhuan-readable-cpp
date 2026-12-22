@@ -69,7 +69,7 @@ struct ActionValueDisplayDependencies {
   ActionValueTripleEntry triple_action_value_display_dependencies_slot_1;
   ActionValueTripleEntry triple_action_value_display_dependencies_slot_2;
   ActionValueTripleStoreEntry store_triple_action_value_display_dependencies;
-  ActionValueTripleStoreEntry store_triple_set_action_secondary_digit_4082d6_with_dependencies;
+  ActionValueTripleStoreEntry store_action_secondary_digit_triple;
   ActionValueTripleEntry indexed_byte_2e;
   ActionValueRecordByteEntry record_byte_2d;
   ActionValueActiveEntry active;
@@ -113,23 +113,23 @@ void __fastcall set_action_secondary_digit(
 void __fastcall refresh_action_value_display(
     void* receiver, void* unused_edx) noexcept;
 
-void __fastcall increment_action_value_406e17_with_dependencies(
+void __fastcall store_incremented_action_value(
     void* record, void* unused_edx, std::uint8_t field,
     std::int32_t amount,
     const ActionValueDisplayDependencies& dependencies) noexcept;
-std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
+std::uint8_t __fastcall store_action_progress(
     void* record, void* unused_edx, std::uint8_t amount,
     std::int32_t rebuild,
     const ActionValueDisplayDependencies& dependencies) noexcept;
-void __fastcall set_action_digit_408950_with_dependencies(
+void __fastcall store_action_digit(
     void* record, void* unused_edx, std::uint32_t value,
     std::int32_t refresh,
     const ActionValueDisplayDependencies& dependencies) noexcept;
-void __fastcall set_action_secondary_digit_4082d6_with_dependencies(
+void __fastcall store_action_secondary_digit(
     void* record, void* unused_edx, std::uint32_t mode,
     std::int32_t value,
     const ActionValueDisplayDependencies& dependencies) noexcept;
-void __fastcall refresh_action_value_display_405c6c_with_dependencies(
+void __fastcall redraw_action_value_display(
     void* receiver, void* unused_edx,
     const ActionValueDisplayDependencies& dependencies) noexcept;
 

@@ -1111,7 +1111,7 @@ std::int32_t render_surface_image_list(
   }
 
   if (load_u32(byte_offset(surface, 0x10U)) == 0U) {
-    (void)dependencies.refresh_surface_bitmap_40a51c_method(surface);
+    (void)dependencies.refresh_bitmap_surface(surface);
   }
   if (load_u32(byte_offset(surface, 0x14U)) == 0U) {
     (void)dependencies.initialize_surface_mask(
@@ -1147,7 +1147,7 @@ std::int32_t render_surface_image_list_ex(
   }
 
   if (load_u32(byte_offset(surface, 0x10U)) == 0U) {
-    (void)dependencies.refresh_surface_bitmap_40a51c_method(surface);
+    (void)dependencies.refresh_bitmap_surface(surface);
   }
   if (load_u32(byte_offset(surface, 0x14U)) == 0U) {
     (void)dependencies.initialize_surface_mask(surface, mask_flag);

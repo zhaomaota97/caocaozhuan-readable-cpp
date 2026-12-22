@@ -256,7 +256,7 @@ void install_handler_probe_dependencies() {
   hooks.call_fixed_action_command_handler_dependencies_slot_1 = &call_main_slot_1;
   hooks.call_fixed_action_command_handler_dependencies_slot_2 = &call_main_slot_2;
   hooks.clear_fixed_action_command_handler_dependencies = &clear_fake_runtime;
-  hooks.apply_fixed_4b3d08_text = &fixed_apply_text;
+  hooks.apply_status_text = &fixed_apply_text;
   hooks.set_scenario_mode_action_command_handler_dependencies = &scenario_mode;
   hooks.release_fixed_action_command_handler_dependencies_slot_1 = &indexed_release;
   hooks.release_fixed_action_command_handler_dependencies_slot_2 = &fixed_release;
@@ -270,7 +270,7 @@ void install_handler_probe_dependencies() {
   hooks.apply_fixed_window_value = &window_snapshot;
   hooks.select_runtime_mode = &runtime_mode_install_handler_probe_dependencies;
   hooks.select_fixed_direct_sound_action_command_handler_dependencies = &sound_snapshot;
-  hooks.apply_fixed_4b3c80_pair = &fixed_snapshot_slot_2;
+  hooks.apply_status_pair = &fixed_snapshot_slot_2;
   hooks.build_pause_pair = &pause_pair;
   hooks.apply_action_record_byte_action_command_handler_dependencies = &action_install_handler_probe_dependencies;
 }

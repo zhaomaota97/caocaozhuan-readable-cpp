@@ -165,7 +165,7 @@ AviMotionQueryEntry get_avi_motion_query_entry() noexcept {
 }
 
 std::uint32_t mci_playback_state() noexcept {
-  if (global_497ae0_is_not_ffff() == 0U) return 1U;
+  if (sound_state_is_initialized() == 0U) return 1U;
 
   const auto device = global_state_snapshot().value_global_state_snapshot_slot_9;
   MciStatusParameters parameters;
@@ -180,7 +180,7 @@ std::uint32_t mci_playback_state() noexcept {
 }
 
 void pause_mci_playback() noexcept {
-  if (global_497ae0_is_not_ffff() == 0U) return;
+  if (sound_state_is_initialized() == 0U) return;
   const auto device = global_state_snapshot().value_global_state_snapshot_slot_9;
   std::uint32_t parameters;
   get_mci_send_command_entry()(
@@ -193,7 +193,7 @@ std::uint32_t play_mci_with_notification(
   const auto device = global_state_snapshot().value_global_state_snapshot_slot_9;
   get_mci_send_command_entry()(
       device, kMciPlay, 1U, &notification);
-  if (global_497ae0_is_not_ffff() != 0U) return 1U;
+  if (sound_state_is_initialized() != 0U) return 1U;
   return mci_playback_state() != 0U ? 1U : 0U;
 }
 
@@ -378,7 +378,7 @@ std::uint32_t initialize_avi_device_run_slot_2() noexcept {
 }
 
 std::uint32_t mci_playback_is_paused() noexcept {
-  if (global_497ae0_is_not_ffff() == 0U) return 0U;
+  if (sound_state_is_initialized() == 0U) return 0U;
 
   MciStatusParameters parameters;
   parameters.item = 4U;

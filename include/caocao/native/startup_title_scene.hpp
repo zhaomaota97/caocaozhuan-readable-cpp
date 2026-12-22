@@ -47,7 +47,7 @@ struct StartupTitleSceneDependencies {
 
 struct TitleSceneExitDependencies {
   TitleSceneNoArgEntry pump_mouse;
-  TitleSceneNoArgEntry control_audio_4759bc_zero;
+  TitleSceneNoArgEntry control_audio_with_zero;
   TitleSceneMethodEntry close_fixed_menu;
   TitleSceneMethodEntry stop_sound;
   TitleSceneNoArgEntry drain_renderer_input;
