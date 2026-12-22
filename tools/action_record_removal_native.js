@@ -12,6 +12,9 @@ function u32(value) {
 }
 function hex8(value) { return (u32(value) & 0xff).toString(16).padStart(2, "0"); }
 function hex32(value) { return u32(value).toString(16).padStart(8, "0"); }
+function pointerValue(pointer) {
+  return pointer.isNull() ? 0 : parseInt(pointer.toString(), 16) >>> 0;
+}
 function event(text) { events += text + ";"; }
 
 function muteNativeAudioImports() {
@@ -100,31 +103,58 @@ const store = new NativeCallback((object, action, one, two, three) => {
         ":" + hex8(two) + ":" + hex8(three));
 }, "void", ["pointer", "uint", "uint", "uint", "uint"], "mscdecl");
 
-keepAlive.push(first, second, third, scan, store);
+const resolve = new NativeCallback((_receiver, index) => {
+  event("resolve:receiver=1:index=" + hex32(index));
+  return ptr(current.selected >>> 0);
+}, "pointer", ["pointer", "int"], "mscdecl");
+
+const validate = new NativeCallback((_receiver, record) => {
+  event("validate:receiver=1:record=" + hex32(pointerValue(record)));
+  return current.validateResult >>> 0;
+}, "uint", ["pointer", "pointer"], "mscdecl");
+
+const commit = new NativeCallback((controller, record) => {
+  event("commit:controller=" + hex32(pointerValue(controller)) +
+        ":record=" + hex32(pointerValue(record)));
+  return 1;
+}, "uint", ["pointer", "pointer"], "mscdecl");
+
+keepAlive.push(first, second, third, scan, store, resolve, validate, commit);
 install(0x4065f0, first, 1);
 install(0x4095e0, second, 1);
 install(0x409680, third, 1);
 install(0x407d78, store, 4);
+install(0x463f9c, resolve, 1);
+install(0x4684cc, validate, 1);
+install(0x468d7e, commit, 1);
 scanStub = makeThiscallCallbackWrapper(scan, 1);
 Interceptor.flush();
 
 const removeAction = new NativeFunction(
     address(0x468cdc), "uint", ["pointer", "uint"], "thiscall");
-keepAlive.push(removeAction);
+const submitAction = new NativeFunction(
+    address(0x468834), "void", ["pointer", "int"], "thiscall");
+keepAlive.push(removeAction, submitAction);
 
 function snapshot(vector) {
   current = vector;
   events = "";
   firstCalls = 0;
-  const receiver = Memory.alloc(0x28);
-  receiver.writeByteArray(Array(0x28).fill(0));
+  const receiver = Memory.alloc(0x58);
+  receiver.writeByteArray(Array(0x58).fill(0));
   receiver.add(0x20).writeU32(0x33333333);
   const controller = Memory.alloc(0x60);
   controller.writeByteArray(Array(0x60).fill(0));
   controller.writePointer(controller);
   controller.add(0x58).writePointer(scanStub);
   receiver.add(0x24).writePointer(controller);
-  const result = removeAction(receiver, vector.action >>> 0);
+  receiver.add(0x50).writeU32(0x55555555);
+  let result = 0;
+  if (vector.function === 0x468834) {
+    submitAction(receiver, vector.action | 0);
+  } else {
+    result = removeAction(receiver, vector.action >>> 0);
+  }
   return "name=" + vector.name + " result=" + hex32(result) +
       " events=" + events;
 }

@@ -27,6 +27,9 @@ def load_vectors(path):
                 "second": int(row["second"], 16),
                 "third": int(row["third"], 16),
                 "scanResult": int(row["scan_result"], 16),
+                "function": int(row["function"], 16),
+                "selected": int(row["selected"], 16),
+                "validateResult": int(row["validate_result"], 16),
             })
     if not result:
         raise ValueError("action record removal vector file is empty")
@@ -135,7 +138,7 @@ def main():
             "cxxProbeSha256": hashlib.sha256(probe.read_bytes()).hexdigest(),
             "vectorCount": len(vectors),
             "outputSha256": output_digest,
-            "functions": ["0x00468CDC"],
+            "functions": ["0x00468CDC", "0x00468834"],
         }, indent=2) + chr(10), encoding="utf-8")
     print(f"PASS: {len(vectors)} action record removal snapshots match")
     print(f"output sha256: {output_digest}")

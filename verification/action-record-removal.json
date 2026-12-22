@@ -3,10 +3,11 @@
   "suite": "action-record-removal",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "527b645f80f2ca1e684c610ea87d6492113b522dd03260ba891f96762a3ed493",
-  "vectorCount": 12,
-  "outputSha256": "be478b8f053e7c8ee95a28c392770eeac14c00d41f8729346f521a53e2070af9",
+  "cxxProbeSha256": "8313207ac35a8babe5e8561787ba936b2ff83fe9d525e1a46b48cd40d59d1a02",
+  "vectorCount": 20,
+  "outputSha256": "37867409cd96607fd9c82298aeadefc3042786a992262ece793c4edfe2ed31bb",
   "functions": [
-    "0x00468CDC"
+    "0x00468CDC",
+    "0x00468834"
   ]
 }

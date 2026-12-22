@@ -1,5 +1,7 @@
 #include <caocao/native/action_record_removal.hpp>
 
+#include <caocao/native/action_list.hpp>
+#include <caocao/native/action_record_commit.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -37,12 +39,34 @@ void default_store(
   store_indexed_triplet_407d78(object, action, first, second, third);
 }
 
+const std::uint8_t* __fastcall default_resolve(
+    void* receiver, void*, std::int32_t index) noexcept {
+  return reinterpret_cast<const std::uint8_t*>(
+      static_cast<std::uintptr_t>(
+          query_action_identity_463f9c(receiver, nullptr, index)));
+}
+
+std::uint32_t __fastcall default_validate(
+    void*, void*, const std::uint8_t*) noexcept {
+  // 0x004684CC is not yet reconstructed. Its caller is still independently
+  // differential-tested through this dependency seam.
+  return 0U;
+}
+
+std::uint32_t __fastcall default_commit(
+    void* receiver, void*, const std::uint8_t* record) noexcept {
+  return commit_action_record_468d7e(receiver, nullptr, record);
+}
+
 constexpr ActionRecordRemovalDependencies kDefaultDependencies = {
     &default_first,
     &default_second,
     &default_third,
     &default_scan,
     &default_store,
+    &default_resolve,
+    &default_validate,
+    &default_commit,
 };
 
 ActionRecordRemovalDependencies dependencies = kDefaultDependencies;
@@ -89,6 +113,17 @@ std::uint32_t __fastcall remove_action_record_468cdc(
     hooks.store_407d78(source, action, 0xFFU, 0U, 0U);
   }
   return 1U;
+}
+
+void __fastcall submit_action_record_468834(
+    void* receiver, void*, std::int32_t index) noexcept {
+  if (index < 0) return;
+  auto& hooks = action_record_removal_dependencies();
+  const auto* const record = hooks.resolve_463f9c(receiver, nullptr, index);
+  if (hooks.validate_4684cc(receiver, nullptr, record) == 0U) return;
+  auto* const controller = reinterpret_cast<void*>(read_pointer(
+      static_cast<const std::uint8_t*>(receiver), 0x50));
+  (void)hooks.commit_468d7e(controller, nullptr, record);
 }
 
 }  // namespace caocao::native

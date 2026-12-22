@@ -7946,3 +7946,13 @@ unknown message. Every command is matched only through the low 16 bits of
 `0x423` returns one. The updated suite has twenty-four snapshots and output
 SHA-256
 `db777717893ce5d9428dc1a07f22f3385df7a25fdf0a8046445e44815fc8dc9a`.
+
+The action-record submission entry `0x00468834` is differential-verified with
+twenty native snapshots. The suite replaces record resolution `0x00463F9C`,
+validation `0x004684CC`, and commit `0x00468D7E`, then compares the ordered call
+stream and exact controller and record pointers. Vectors cover negative and
+minimum negative indices, zero and `0x7FFFFFFF`, failed and successful
+validation, arbitrary nonzero validation, a null resolved record, and exact
+receiver `+0x50` loading. Negative indices produce no calls. The updated suite
+also retains all `0x00468CDC` vectors and matches with output SHA-256
+`37867409cd96607fd9c82298aeadefc3042786a992262ece793c4edfe2ed31bb`.

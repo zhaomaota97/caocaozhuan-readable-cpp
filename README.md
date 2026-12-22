@@ -127,6 +127,14 @@ before the global selection store, and the distinctive return value of command
 `0x423`. The combined twenty-four-snapshot output SHA-256 is
 `db777717893ce5d9428dc1a07f22f3385df7a25fdf0a8046445e44815fc8dc9a`.
 
+The action-record submission entry `0x00468834` is differential-verified with
+twenty native snapshots. It rejects negative signed indices without invoking
+dependencies, resolves nonnegative records through `0x00463F9C`, validates them
+through `0x004684CC`, and only after a nonzero validation result loads receiver
+`+0x50` and submits the exact controller and record through `0x00468D7E`.
+Output SHA-256 is
+`37867409cd96607fd9c82298aeadefc3042786a992262ece793c4edfe2ed31bb`.
+
 The weather-selection updater `0x00449F91` is differential-verified with twelve
 native snapshots. It preserves the byte-wide request gate, one-step random
 advance and zero/seven wrap, unchanged-weather early exit, timer 999
