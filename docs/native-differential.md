@@ -7405,6 +7405,15 @@ The mouse paths pass the full `wParam`, the low 16 bits of `lParam`, and a third
 high-word argument; the low word is the only input consumed by `0x0046A7E8`
 and `0x0046A852`.
 
+The default action-dialog window path now executes the differential-verified
+readable implementations for field storage `0x0044F960`, mouse gate and handlers
+`0x0046A77F/0x0046A7E8/0x0046A852`, hit testing `0x00469B7E`, navigation
+`0x00469ADC`, selection notification `0x00469ECB`, capture-count transitions
+`0x0046A72E/0x0046A75C`, and Win32 `GetCapture`, `SendMessageA` and `EndDialog`
+operations. It no longer jumps back to those native addresses. The only native
+entries remaining in this window procedure are the still-untranslated paint
+helper `0x0046A1A3` and finalization helper `0x00469C60`.
+
 ```powershell
 python tools/run_action_dialog_window_procedure_differential.py `
   --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `

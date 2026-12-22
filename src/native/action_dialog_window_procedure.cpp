@@ -1,9 +1,20 @@
 #include <caocao/native/action_dialog_window_procedure.hpp>
 
 #include <caocao/native/action_dialog_initialization.hpp>
+#include <caocao/native/action_dialog_hit_test.hpp>
+#include <caocao/native/action_dialog_mouse.hpp>
+#include <caocao/native/action_dialog_navigation.hpp>
 #include <caocao/native/action_dialog_reset.hpp>
+#include <caocao/native/action_dialog_selection_notification.hpp>
 #include <caocao/native/action_dialog_sizing.hpp>
 #include <caocao/native/action_dialog_visibility_mode.hpp>
+#include <caocao/native/dialog_value_sync.hpp>
+#include <caocao/native/scalar_fields.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -84,13 +95,13 @@ void __fastcall default_close_46af6e(void* receiver, void*, std::uint8_t mode) n
 }
 
 void __fastcall default_prepare_44f960(void* subobject, void*, void* value) noexcept {
-  native_entry<void(__fastcall*)(void*, void*, void*)>(0x0044F960U)(
-      subobject, nullptr, value);
+  store_u32_44f960(
+      subobject,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(value)));
 }
 
 void __fastcall default_store_44f960(void* subobject, void*, std::uint32_t value) noexcept {
-  native_entry<void(__fastcall*)(void*, void*, std::uint32_t)>(0x0044F960U)(
-      subobject, nullptr, value);
+  store_u32_44f960(subobject, value);
 }
 
 void __fastcall default_finish_469c60(void* subobject, void*) noexcept {
@@ -99,10 +110,9 @@ void __fastcall default_finish_469c60(void* subobject, void*) noexcept {
 
 std::uint32_t __fastcall default_begin_mouse_46a7e8(
     void* subobject, void*, std::uint32_t argument,
-    std::uint32_t low_parameter, std::uint32_t high_parameter) noexcept {
-  return native_entry<std::uint32_t(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t, std::uint32_t)>(0x0046A7E8U)(
-      subobject, nullptr, argument, low_parameter, high_parameter);
+    std::uint32_t low_parameter, std::uint32_t) noexcept {
+  return begin_action_dialog_mouse_46a7e8(
+      subobject, nullptr, argument, low_parameter);
 }
 
 void __cdecl default_reset_469e77() noexcept {
@@ -124,55 +134,50 @@ std::uint32_t __fastcall default_sizing_46a118(
 
 void __fastcall default_step_469adc(
     void* subobject, void*, std::int32_t delta) noexcept {
-  native_entry<void(__fastcall*)(void*, void*, std::int32_t)>(0x00469ADCU)(
-      subobject, nullptr, delta);
+  scroll_action_dialog_selection_469adc(subobject, nullptr, delta);
 }
 
 void __fastcall default_notify_469ecb(
     void* subobject, void*, std::uint32_t code, void* window) noexcept {
-  native_entry<void(__fastcall*)(void*, void*, std::uint32_t, void*)>(
-      0x00469ECBU)(subobject, nullptr, code, window);
+  notify_action_dialog_selection_469ecb(
+      subobject, nullptr, static_cast<std::int32_t>(code), window);
 }
 
 std::uint32_t __fastcall default_update_mouse_46a852(
     void* subobject, void*, std::uint32_t argument,
-    std::uint32_t low_parameter, std::uint32_t high_parameter) noexcept {
-  return native_entry<std::uint32_t(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t, std::uint32_t)>(0x0046A852U)(
-      subobject, nullptr, argument, low_parameter, high_parameter);
+    std::uint32_t low_parameter, std::uint32_t) noexcept {
+  return update_action_dialog_mouse_46a852(
+      subobject, nullptr, argument, low_parameter);
 }
 
 void* __stdcall default_get_capture() noexcept {
-  return native_entry<void*(__stdcall*)()>(0x00486384U)();
+  return static_cast<void*>(::GetCapture());
 }
 
 void __fastcall default_increment_release_46a72e(
     void* subobject, void*) noexcept {
-  native_entry<void(__fastcall*)(void*, void*)>(0x0046A72EU)(
-      subobject, nullptr);
+  increment_and_release_capture_46a72e(subobject);
 }
 
 std::uint8_t __fastcall default_hit_test_469b7e(void* subobject, void*) noexcept {
-  return native_entry<std::uint8_t(__fastcall*)(void*, void*)>(0x00469B7EU)(
-      subobject, nullptr);
+  return hit_test_action_dialog_controls_469b7e(subobject, nullptr);
 }
 
 void __fastcall default_decrement_46a75c(void* subobject, void*) noexcept {
-  native_entry<void(__fastcall*)(void*, void*)>(0x0046A75CU)(
-      subobject, nullptr);
+  decrement_positive_u32_46a75c(subobject);
 }
 
 std::uintptr_t __stdcall system_send_message(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
-  return native_entry<std::uintptr_t(__stdcall*)(
-      void*, std::uint32_t, std::uintptr_t, std::intptr_t)>(0x004862F4U)(
-      window, message, wparam, lparam);
+  return static_cast<std::uintptr_t>(::SendMessageA(
+      static_cast<HWND>(window), message, static_cast<WPARAM>(wparam),
+      static_cast<LPARAM>(lparam)));
 }
 
 std::intptr_t __stdcall system_end_dialog(void* window, std::intptr_t result) noexcept {
-  return native_entry<std::intptr_t(__stdcall*)(void*, std::intptr_t)>(0x004862D4U)(
-      window, result);
+  return static_cast<std::intptr_t>(
+      ::EndDialog(static_cast<HWND>(window), result));
 }
 
 constexpr ActionDialogWindowProcedureDependencies kDefaultDependencies = {
