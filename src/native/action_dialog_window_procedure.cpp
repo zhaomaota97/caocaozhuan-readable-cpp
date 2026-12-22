@@ -1,6 +1,7 @@
 #include <caocao/native/action_dialog_window_procedure.hpp>
 
 #include <caocao/native/action_dialog_initialization.hpp>
+#include <caocao/native/action_dialog_sizing.hpp>
 #include <caocao/native/action_dialog_visibility_mode.hpp>
 
 #include <cstddef>
@@ -116,8 +117,7 @@ std::uint32_t __fastcall default_paint_46a1a3(
 std::uint32_t __fastcall default_sizing_46a118(
     void* subobject, void*, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
-  return native_entry<std::uint32_t(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t)>(0x0046A118U)(
+  return size_action_dialog_list_46a118(
       subobject, nullptr, wparam, lparam);
 }
 

@@ -7452,3 +7452,20 @@ python tools/run_action_dialog_initialization_differential.py `
 
 All four snapshots match with output SHA-256
 `f615d2f737c60d0c51bd05b6f7a24ca1b13a3b66fb20c43de81593326e6419f5`.
+
+The action-dialog list sizing function `0x0046A118` is differential-verified
+with seven native snapshots. The suite replaces item lookup, client rectangle,
+DC acquisition, device-capability query, `MulDiv` and DC release. It covers the
+accepted and rejected selectors, zero dimensions, negative extents, 32-bit width
+wraparound, an overflowing scaled-height result and negative device input.
+
+```powershell
+python tools/run_action_dialog_sizing_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_sizing_probe.exe `
+  --output verification/action-dialog-sizing.json
+```
+
+All seven snapshots match with output SHA-256
+`c57dd41b22487c5435bd8ed05d58dfabd857fef8265e92ee5e8fa6a440dcf4b8`.

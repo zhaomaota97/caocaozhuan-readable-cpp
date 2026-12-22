@@ -40,6 +40,7 @@ add_library(caocao_core
   src/native/action_dialog_window_procedure.cpp
   src/native/action_dialog_visibility_mode.cpp
   src/native/action_dialog_initialization.cpp
+  src/native/action_dialog_sizing.cpp
   src/native/action_commands.cpp
   src/native/action_list.cpp
   src/native/action_panel_message.cpp
@@ -2380,6 +2381,24 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_dialog_initialization
     COMMAND action_dialog_initialization_test)
+
+  add_executable(action_dialog_sizing_probe
+    tests/support/action_dialog_sizing_probe.cpp)
+  target_link_libraries(action_dialog_sizing_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_sizing_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_sizing_test
+    tests/action_dialog_sizing_test.cpp)
+  target_link_libraries(action_dialog_sizing_test
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_sizing_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_sizing_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_sizing
+    COMMAND action_dialog_sizing_test)
 
   add_executable(action_dialog_value_initialization_probe
     tests/support/action_dialog_value_initialization_probe.cpp)
