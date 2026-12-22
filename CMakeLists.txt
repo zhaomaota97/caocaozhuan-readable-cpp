@@ -72,6 +72,7 @@ add_library(caocao_core
   src/native/action_commit_sequence.cpp
   src/native/action_form_animation.cpp
   src/native/action_form_tile.cpp
+  src/native/action_unit_image_effect.cpp
   src/native/dialog_icon_render.cpp
   src/native/dialog_surface_blits.cpp
   src/native/dialog_pause_layout.cpp
@@ -2624,6 +2625,23 @@ if(BUILD_TESTING)
     tests/support/unit_map_position_probe.cpp)
   target_link_libraries(unit_map_position_probe PRIVATE caocao_core)
   target_include_directories(unit_map_position_probe PRIVATE tests/support)
+
+  add_executable(action_unit_image_effect_test
+    tests/action_unit_image_effect_test.cpp)
+  target_link_libraries(action_unit_image_effect_test PRIVATE caocao_core)
+  target_include_directories(action_unit_image_effect_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_unit_image_effect_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_unit_image_effect
+    COMMAND action_unit_image_effect_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_unit_image_effect.tsv)
+
+  add_executable(action_unit_image_effect_probe
+    tests/support/action_unit_image_effect_probe.cpp)
+  target_link_libraries(action_unit_image_effect_probe PRIVATE caocao_core)
+  target_include_directories(action_unit_image_effect_probe
+    PRIVATE tests/support)
 
   add_executable(action_status_selection_test
     tests/action_status_selection_test.cpp)

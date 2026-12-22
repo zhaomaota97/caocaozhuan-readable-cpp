@@ -68,9 +68,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand three hundred sixty-one of 2,968 behaviour-bearing native
+Two thousand three hundred sixty-three of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 607 untranslated functions; no function is marked draft or
+The remaining inventory is 605 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -3383,6 +3383,18 @@ writes, both refreshes and the zero-work early return. Native execution
 corrected the skip path: its nonzero final flag bypasses every helper and leaves
 the record unchanged. Output SHA-256 is
 `635231f17a5f5b10bf4743d4e780f89840a72446db05ba5bb44fc07bd40c2dd9`.
+
+The action unit-image effect `show_action_unit_image_effect` is
+differential-verified with four native snapshots. It replaces both remaining
+bare callers through the action-slot and property paths. The restored sequence
+covers the `UNIT_SPC.E5` action icon, `ITEM.E5` mask, two independent coordinate
+reads per record, the first record's five/ten-tick sprite and overlay blink,
+sound `0x29`, sixteen capture and blend frames over the second record, the
+optional `MEFF.E5` scene, the `+3` append byte, the final `+0x1C` marker and
+resource cleanup. Native execution corrected the second and third render source
+to container offset zero and exposed the receiver-plus-stack call convention of
+the record-prefix copy. Output SHA-256 is
+`712d388427740068a109fc0e32a31bc56c21ed9e3c946468b8b70f565b699568`.
 
 The renderer-finalization entry `finalize_renderer_state` is
 differential-verified with six native snapshots. It replaces the remaining raw

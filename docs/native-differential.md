@@ -9112,3 +9112,26 @@ python tools\run_unit_map_position_differential.py `
 
 All eight snapshots match with output SHA-256
 `635231f17a5f5b10bf4743d4e780f89840a72446db05ba5bb44fc07bd40c2dd9`.
+
+The action unit-image effect `0x0041C762` is differential-verified with four
+native snapshots. The suite preserves both resource decodes, the item workspace
+and mask copies, independent coordinate reads before each origin and
+relative-tile conversion, the first record's sprite and item-overlay blink,
+sound `0x29`, five/ten-tick waits, sixteen second-record capture/blend frames,
+optional `MEFF.E5` loading and append/present gates, scene destruction, the
+`+0x1C` marker and temporary-resource reset. Coverage includes the sentinel
+effect, effect zero, effect `0x1D`, different unit/item/action bytes, high
+signed coordinates and high render values. Native execution corrected the
+second and third render source to container offset zero and the
+record-prefix-copy ABI to a receiver plus one stack argument.
+
+```powershell
+python tools\run_action_unit_image_effect_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_unit_image_effect_probe.exe `
+  --output verification\action-unit-image-effect.json
+```
+
+All four snapshots match with output SHA-256
+`712d388427740068a109fc0e32a31bc56c21ed9e3c946468b8b70f565b699568`.

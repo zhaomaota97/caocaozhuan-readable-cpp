@@ -1,0 +1,5 @@
+name	effect	unit_image	item_image	action_class	appended_unit	coordinate_a	coordinate_b	origin_a	origin_b	relative_a	relative_b	action_icon
+normal-ff	ff	05	01	03	07	1203	3409	00000060000000f0	0000007000000800	4731	211a	11
+with-effect	1d	06	02	04	09	4510	6712	0000004200000031	0000005500000066	2341	4321	22
+zero-effect	00	07	03	05	0b	0809	0a0b	0000001200000034	0000005600000078	1203	3412	33
+high-coordinate	42	fe	ef	aa	bc	3412	5656	a1b2c3d412345678	0123456789abcdef	deef	beef	44

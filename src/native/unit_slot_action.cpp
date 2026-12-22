@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_records.hpp>
+#include <caocao/native/action_unit_image_effect.hpp>
 #include <caocao/native/action_upgrade_requirement.hpp>
 #include <caocao/native/action_value_display.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -37,9 +38,7 @@ std::uint32_t __fastcall default_action_record_index(
 
 void __fastcall default_render_effect(
     void* object, void* unused_edx, char effect) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, char);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041C762U))(
-      object, unused_edx, effect);
+  show_action_unit_image_effect(object, unused_edx, effect);
 }
 
 std::uint8_t __fastcall default_action_record_state(
