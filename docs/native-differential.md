@@ -6693,3 +6693,23 @@ python tools/run_action_panel_tail_differential.py `
 
 All eight snapshots match with output SHA-256
 `2686eb1856580fa3e996934fb96548d08d77fedaa45507bf034b490794fe35ce`.
+
+The action-panel secondary updater `0x00405889` is differential-verified with
+twelve native snapshots. The suite replaces the marker/state predicates,
+candidate bit writes, random predicate, eight-argument row draw, attack and
+movement readers and caps, class lookup, action-score publication, record-byte-5
+and fixed-binding sound branches, sound dispatch and mask clear. It covers an
+empty list, zero-valued rows, all literal and random action masks, random misses,
+state-one and state-star random hits, direct and configuration-gated sounds,
+zero and negative attack gates, and two candidates in one list.
+
+```powershell
+python tools/run_action_panel_secondary_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_panel_secondary_probe.exe `
+  --output verification/action-panel-secondary.json
+```
+
+All twelve snapshots match with output SHA-256
+`2f9728f217a577d970b308409dd1b1488506ec0bd1c3235afdda4368aa7adc4a`.
