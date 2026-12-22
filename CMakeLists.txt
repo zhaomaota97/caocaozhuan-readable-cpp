@@ -37,6 +37,7 @@ add_library(caocao_core
   src/native/action_dialog_selection_visuals.cpp
   src/native/action_dialog_mode_toggle.cpp
   src/native/action_dialog_value_initialization.cpp
+  src/native/action_dialog_header_initialization.cpp
   src/native/action_dialog_record_refresh.cpp
   src/native/action_dialog_setup.cpp
   src/native/action_dialog_width_query.cpp
@@ -3055,6 +3056,24 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_dialog_value_initialization
     COMMAND action_dialog_value_initialization_test)
+
+  add_executable(action_dialog_header_initialization_probe
+    tests/support/action_dialog_header_initialization_probe.cpp)
+  target_link_libraries(action_dialog_header_initialization_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_header_initialization_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_header_initialization_test
+    tests/action_dialog_header_initialization_test.cpp)
+  target_link_libraries(action_dialog_header_initialization_test
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_header_initialization_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_header_initialization_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_header_initialization
+    COMMAND action_dialog_header_initialization_test)
 
   add_executable(action_dialog_record_refresh_probe
     tests/support/action_dialog_record_refresh_probe.cpp)
