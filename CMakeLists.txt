@@ -83,6 +83,7 @@ add_library(caocao_core
   src/native/sequence_candidate_tables.cpp
   src/native/action_candidate_state.cpp
   src/native/action_candidate_update.cpp
+  src/native/dialog_configuration_value.cpp
   src/native/sequence_text_panel_dispatch.cpp
   src/native/unit_frame_command_dispatch.cpp
   src/native/startup_action_text.cpp
@@ -2502,6 +2503,21 @@ if(BUILD_TESTING)
     tests/support/action_candidate_update_probe.cpp)
   target_link_libraries(action_candidate_update_probe PRIVATE caocao_core)
   target_include_directories(action_candidate_update_probe PRIVATE tests/support)
+
+  add_executable(dialog_configuration_value_test
+    tests/dialog_configuration_value_test.cpp)
+  target_link_libraries(dialog_configuration_value_test PRIVATE caocao_core)
+  target_include_directories(dialog_configuration_value_test
+    PRIVATE tests/support)
+  add_test(NAME dialog_configuration_value
+    COMMAND dialog_configuration_value_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/dialog_configuration_value.tsv)
+
+  add_executable(dialog_configuration_value_probe
+    tests/support/dialog_configuration_value_probe.cpp)
+  target_link_libraries(dialog_configuration_value_probe PRIVATE caocao_core)
+  target_include_directories(dialog_configuration_value_probe
+    PRIVATE tests/support)
 
   add_executable(sequence_text_panel_dispatch_test
     tests/sequence_text_panel_dispatch_test.cpp)

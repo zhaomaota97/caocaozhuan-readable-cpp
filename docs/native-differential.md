@@ -8725,6 +8725,26 @@ python tools\run_action_candidate_update_differential.py `
 All fourteen snapshots match with output SHA-256
 `3412015e80a4619bc445723835db21ca0ea36a6379ce6f2a4347a7ef00d746c7`.
 
+The dialog configuration value command `0x00417068` is differential-verified
+with twelve native snapshots. Native execution keeps the shipped selector
+order, mode gates, byte comparisons, byte addition and fixed-state dispatch,
+replacing only the selector, mode and dispatch boundaries. Coverage includes
+the mode gate, both selector sentinels, selector words `0xFFFF` and `2`, the
+exact set boundary, a rejected set, high selector bits, byte truncation,
+wrapping addition, the no-op selector-three dispatch path, and high-word-zero
+selector handling.
+
+```powershell
+python tools\run_dialog_configuration_value_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\dialog_configuration_value_probe.exe `
+  --output verification\dialog_configuration_value.json
+```
+
+All twelve snapshots match with output SHA-256
+`2882e881b4faa0e699d4953c1fa1f64a39f958eaf39fb7101ef454b3b0d8453d`.
+
 The sequence text panel commands `0x004175FC` and `0x00417701` are
 differential-verified with ten native snapshots. The worker keeps both shipped
 orchestration functions and replaces only the verified selector, text-copy,
