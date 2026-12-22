@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_panel_initialize.hpp>
 #include <caocao/native/action_panel_render.hpp>
+#include <caocao/native/action_panel_tail.hpp>
 #include <caocao/native/action_ready_check.hpp>
 #include <caocao/native/action_value_display.hpp>
 
@@ -31,6 +32,10 @@ void __fastcall default_render(void* receiver, void* unused_edx) noexcept {
   render_action_panel_405744(receiver, unused_edx);
 }
 
+void __fastcall default_tail(void* receiver, void* unused_edx) noexcept {
+  finish_action_panel_40639a(receiver, unused_edx);
+}
+
 const ActionPanelRunDependencies kDefaultDependencies = {
     &default_initialize,
     nullptr,
@@ -38,7 +43,7 @@ const ActionPanelRunDependencies kDefaultDependencies = {
     nullptr,
     &default_ready,
     &default_finish,
-    nullptr,
+    &default_tail,
 };
 
 ActionPanelRunDependencies dependencies = kDefaultDependencies;

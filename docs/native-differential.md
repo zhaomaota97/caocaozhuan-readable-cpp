@@ -6675,3 +6675,21 @@ python tools/run_action_panel_render_differential.py `
 
 All five snapshots match with output SHA-256
 `4f7d5eb5632c3ef28168e9860c81c359d82952fec3d58c663755ad15d94e1360`.
+
+The action-panel completion gate `0x0040639A` is differential-verified with
+eight native snapshots. The suite uses the real fixed globals for
+`0x00492E04` and `0x004B2C28`, replaces every dependency and records the final
+recursive arguments. It covers high-gate reset, state-one action-marker
+rejection, zero field, mask 8, target marker, range mismatch, and successful
+recursive re-entry from gates zero and one.
+
+```powershell
+python tools/run_action_panel_tail_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_panel_tail_probe.exe `
+  --output verification/action-panel-tail.json
+```
+
+All eight snapshots match with output SHA-256
+`2686eb1856580fa3e996934fb96548d08d77fedaa45507bf034b490794fe35ce`.

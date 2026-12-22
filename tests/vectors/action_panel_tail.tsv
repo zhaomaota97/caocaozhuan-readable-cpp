@@ -1,0 +1,9 @@
+name	mode	selector	gate	class	action_marker	field10	bit8	target_marker	range_result	coordinates
+gate-two-reset	03	05	00000002	07	01	00000001	00	00	05	1234
+gate-one-action-reject	04	06	00000001	08	00	00000001	00	00	06	2345
+gate-one-field-reject	05	07	00000001	09	01	00000000	00	00	07	3456
+gate-one-bit-reject	06	08	00000001	0a	01	00000001	01	00	08	4567
+gate-one-target-reject	07	09	00000001	0b	01	00000001	00	01	09	5678
+gate-one-range-reject	08	0a	00000001	0c	01	00000001	00	00	0b	6789
+gate-one-success	09	0b	00000001	0d	01	00000001	00	00	09	789a
+gate-zero-success	0a	0c	00000000	0e	00	00000001	00	00	0a	89ab
