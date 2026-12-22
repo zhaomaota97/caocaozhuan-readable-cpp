@@ -1,5 +1,6 @@
 #include <caocao/native/item_label.hpp>
 
+#include <caocao/native/action_records.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -26,6 +27,15 @@ constexpr std::uint32_t kZeroQuantityText = 0x0048E6ACU;
 constexpr std::uint32_t kQuantityNumberFormat = 0x0048E6A8U;
 constexpr std::uint32_t kNumberSuffixFormat = 0x0048E694U;
 constexpr std::uint32_t kNumberFormat = 0x0048E69CU;
+constexpr std::uint32_t kMissingDetailLabel = 0x004B6900U;
+constexpr std::uint32_t kMissingEffectLabel = 0x0048E688U;
+constexpr std::uint32_t kEffectCountFormat = 0x0048E68CU;
+constexpr std::uint32_t kDetailPrefixZero = 0x00486AE0U;
+constexpr std::uint32_t kDetailPrefixOne = 0x00486B00U;
+constexpr std::uint32_t kDetailPrefixTwo = 0x00486AF0U;
+constexpr std::uint32_t kDetailFormatZero = 0x0048E670U;
+constexpr std::uint32_t kDetailFormatOne = 0x0048E678U;
+constexpr std::uint32_t kDetailFormatTwo = 0x0048E680U;
 
 void* native_address(std::uint32_t address) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address));
@@ -105,8 +115,49 @@ const ItemQuantityDependencies kDefaultQuantityDependencies{
     &system_format_quantity_number,
 };
 
+std::uint32_t __cdecl system_classify_category(
+    std::uint32_t item_index) noexcept {
+  return action_condition_class_40681a(item_index);
+}
+
+std::uint32_t __fastcall system_band_below_two(
+    const void* record, void*) noexcept {
+  return nested_state_band_is_below_two_40c74c(record) ? 1U : 0U;
+}
+
+std::uint8_t __fastcall system_scaled_count(
+    void* record, void*, std::uint32_t state) noexcept {
+  return scaled_state_value_40c674(record, nullptr, state);
+}
+
+std::int32_t __cdecl system_format_prefixed_count(
+    char* output, const char* format, const char* prefix,
+    std::uint32_t value) noexcept {
+  return ::wsprintfA(output, format, prefix, value);
+}
+
+std::int32_t __cdecl system_format_empty(
+    char* output, const char* format) noexcept {
+  return ::wsprintfA(output, format);
+}
+
+const ItemDetailLabelDependencies kDefaultDetailDependencies{
+    &system_copy_text,
+    &system_classify_category,
+    &system_band_below_two,
+    &system_scaled_count,
+    &format_item_quantity_4621bb,
+    &format_item_label_461ef3,
+    &system_format_quantity_number,
+    &system_format_prefixed_count,
+    &system_format_empty,
+};
+
 ItemQuantityDependencies quantity_dependencies =
     kDefaultQuantityDependencies;
+
+ItemDetailLabelDependencies detail_dependencies =
+    kDefaultDetailDependencies;
 
 }  // namespace
 
@@ -124,6 +175,14 @@ ItemQuantityDependencies& item_quantity_dependencies() noexcept {
 
 void reset_item_quantity_dependencies() noexcept {
   quantity_dependencies = kDefaultQuantityDependencies;
+}
+
+ItemDetailLabelDependencies& item_detail_label_dependencies() noexcept {
+  return detail_dependencies;
+}
+
+void reset_item_detail_label_dependencies() noexcept {
+  detail_dependencies = kDefaultDetailDependencies;
 }
 
 void __cdecl format_item_label_461ef3(
@@ -283,6 +342,63 @@ std::uint32_t __cdecl format_item_quantity_4621bb(
       break;
   }
   return quantity;
+}
+
+void __cdecl format_item_detail_label(
+    char* output, std::int32_t item_index, std::uint8_t state) noexcept {
+  auto& hooks = detail_dependencies;
+  if (item_index == 0xff) {
+    (void)hooks.format_empty(
+        output, static_cast<const char*>(native_address(
+                    kMissingDetailLabel)));
+    return;
+  }
+
+  auto* const record = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      kItemRecordBase + static_cast<std::uint32_t>(item_index) *
+                            kItemRecordStride));
+  const auto category = static_cast<std::uint8_t>(
+      hooks.classify_category(static_cast<std::uint32_t>(item_index)));
+  if (category == 0U) {
+    (void)hooks.format_prefixed_count(
+        output, static_cast<const char*>(native_address(kDetailFormatZero)),
+        static_cast<const char*>(native_address(kDetailPrefixZero)),
+        hooks.scaled_count(record, nullptr, state));
+  } else if (category == 1U) {
+    (void)hooks.format_prefixed_count(
+        output, static_cast<const char*>(native_address(kDetailFormatOne)),
+        static_cast<const char*>(native_address(kDetailPrefixOne)),
+        hooks.scaled_count(record, nullptr, state));
+  } else if (category == 2U) {
+    (void)hooks.format_prefixed_count(
+        output, static_cast<const char*>(native_address(kDetailFormatTwo)),
+        static_cast<const char*>(native_address(kDetailPrefixTwo)),
+        hooks.scaled_count(record, nullptr, state));
+  } else {
+    hooks.format_item_label(output, item_index);
+  }
+}
+
+void __cdecl format_item_effect_label(
+    char* output, std::int32_t item_index, std::uint8_t state) noexcept {
+  auto& hooks = detail_dependencies;
+  if (item_index == 0xff) {
+    (void)hooks.copy_text(
+        output, static_cast<const char*>(native_address(
+                    kMissingEffectLabel)));
+    return;
+  }
+
+  auto* const record = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      kItemRecordBase + static_cast<std::uint32_t>(item_index) *
+                            kItemRecordStride));
+  if (hooks.band_below_two(record, nullptr) == 0U) {
+    (void)hooks.format_quantity(item_index, output);
+    return;
+  }
+  (void)hooks.format_count(
+      output, static_cast<const char*>(native_address(kEffectCountFormat)),
+      hooks.scaled_count(record, nullptr, state));
 }
 
 }  // namespace caocao::native

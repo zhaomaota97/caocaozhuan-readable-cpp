@@ -8353,6 +8353,27 @@ python tools\run_tracked_window_routing_differential.py `
 All seven snapshots match with output SHA-256
 `87ce2d410a0b6aa10b9eb460b6159b618c53c289776b4841e80fc0e74eba899a`.
 
+The item-detail formatter pair `0x00462005` and `0x004620FF` is
+differential-verified with fourteen native snapshots. The native worker leaves
+both formatter bodies at their shipped addresses and replaces the category,
+band, scaled-count, quantity-label, item-label and formatting boundaries. It
+covers missing details and effects, all three category-prefixed detail paths,
+the generic label fallback, both effect branches, low-byte category and count
+truncation, wide and negative item indices, and exact dependency ordering.
+WinMM and Koeicda imports are muted before native execution.
+
+```powershell
+python tools\run_item_detail_format_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\item_detail_format_probe.exe `
+  --vectors tests\vectors\item_detail_format.tsv `
+  --output verification\item-detail-format.json
+```
+
+All fourteen snapshots match with output SHA-256
+`4f5583a9d9e29ee730f11f3fe9b3f4031564aead1238993d0324bd579c5104e3`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

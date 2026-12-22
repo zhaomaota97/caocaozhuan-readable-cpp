@@ -23,6 +23,19 @@ using ItemLabelFormatTwoEntry = std::int32_t (__cdecl*)(
     const char* quantity) noexcept;
 using ItemQuantityFormatEntry = std::int32_t (__cdecl*)(
     char* output, const char* format, std::uint32_t value) noexcept;
+using ItemCategoryClassEntry = std::uint32_t (__cdecl*)(
+    std::uint32_t item_index) noexcept;
+using ItemBandEntry = std::uint32_t (__fastcall*)(
+    const void* record, void* unused_edx) noexcept;
+using ItemScaledCountEntry = std::uint8_t (__fastcall*)(
+    void* record, void* unused_edx, std::uint32_t state) noexcept;
+using ItemDetailFormatEntry = std::int32_t (__cdecl*)(
+    char* output, const char* format, const char* prefix,
+    std::uint32_t value) noexcept;
+using ItemEmptyFormatEntry = std::int32_t (__cdecl*)(
+    char* output, const char* format) noexcept;
+using ItemLabelEntry = void (__cdecl*)(
+    char* output, std::int32_t item_index) noexcept;
 
 struct ItemLabelDependencies {
   ItemLabelCopyEntry copy_text;
@@ -44,6 +57,18 @@ struct ItemQuantityDependencies {
   ItemQuantityFormatEntry format_number;
 };
 
+struct ItemDetailLabelDependencies {
+  ItemLabelCopyEntry copy_text;
+  ItemCategoryClassEntry classify_category;
+  ItemBandEntry band_below_two;
+  ItemScaledCountEntry scaled_count;
+  ItemLabelQuantityEntry format_quantity;
+  ItemLabelEntry format_item_label;
+  ItemQuantityFormatEntry format_count;
+  ItemDetailFormatEntry format_prefixed_count;
+  ItemEmptyFormatEntry format_empty;
+};
+
 ItemLabelDependencies& item_label_dependencies() noexcept;
 void reset_item_label_dependencies() noexcept;
 
@@ -58,7 +83,21 @@ void __cdecl format_item_label_461ef3(
 std::uint32_t __cdecl format_item_quantity_4621bb(
     std::int32_t item_index, char* output) noexcept;
 
+// Native function 0x00462005. Format an item detail using the condition
+// category prefixes and state-scaled byte count, with the missing-item and
+// generic item-label fallbacks.
+void __cdecl format_item_detail_label(
+    char* output, std::int32_t item_index, std::uint8_t state) noexcept;
+
+// Native function 0x004620FF. Format the item effect label, selecting either
+// the category-specific quantity formatter or a state-scaled byte count.
+void __cdecl format_item_effect_label(
+    char* output, std::int32_t item_index, std::uint8_t state) noexcept;
+
 ItemQuantityDependencies& item_quantity_dependencies() noexcept;
 void reset_item_quantity_dependencies() noexcept;
+
+ItemDetailLabelDependencies& item_detail_label_dependencies() noexcept;
+void reset_item_detail_label_dependencies() noexcept;
 
 }  // namespace caocao::native

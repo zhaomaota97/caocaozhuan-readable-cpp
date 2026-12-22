@@ -1942,6 +1942,18 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME tracked_window_routing COMMAND tracked_window_routing_test)
 
+  add_executable(item_detail_format_probe
+    tests/support/item_detail_format_probe.cpp)
+  target_link_libraries(item_detail_format_probe PRIVATE caocao_core)
+  target_include_directories(item_detail_format_probe PRIVATE tests/support)
+
+  add_executable(item_detail_format_test tests/item_detail_format_test.cpp)
+  target_link_libraries(item_detail_format_test PRIVATE caocao_core)
+  target_include_directories(item_detail_format_test PRIVATE tests)
+  target_compile_definitions(item_detail_format_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME item_detail_format COMMAND item_detail_format_test)
+
   add_executable(action_sound_state_probe
     tests/support/action_sound_state_probe.cpp)
   target_link_libraries(action_sound_state_probe PRIVATE caocao_core)

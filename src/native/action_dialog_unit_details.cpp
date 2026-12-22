@@ -3,6 +3,7 @@
 #include <caocao/native/action_unit_label.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/item_label.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_client_rectangle.hpp>
 #include <caocao/native/window_dialog_resize.hpp>
@@ -128,9 +129,8 @@ std::uintptr_t __fastcall default_identity(
 
 void __cdecl default_format_detail(
     char* output, std::uint32_t unit, std::uint8_t field) noexcept {
-  using Entry = void(__cdecl*)(char*, std::uint32_t, std::uint8_t);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00462005U))(
-      output, unit, field);
+  format_item_detail_label(
+      output, static_cast<std::int32_t>(unit), field);
 }
 
 constexpr ActionDialogUnitDetailsDependencies kDefaultDependencies = {
