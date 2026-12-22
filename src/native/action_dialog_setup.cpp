@@ -65,6 +65,13 @@ void __fastcall layout_4640cd(void* receiver, void*) noexcept {
       receiver, nullptr);
 }
 
+void __fastcall fill_commands_466a73(
+    void* receiver, void*, void* records) noexcept {
+  using Entry = void(__fastcall*)(void*, void*, void*);
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00466A73U))(
+      receiver, nullptr, records);
+}
+
 constexpr ActionDialogSetupDependencies kDefaultDependencies = {
     &system_send_message,
     &system_set_focus,
@@ -72,6 +79,7 @@ constexpr ActionDialogSetupDependencies kDefaultDependencies = {
     &reset_menu_4676ef,
     &fill_records_46677d,
     &set_current_464d2b,
+    &fill_commands_466a73,
     &layout_4640cd,
 };
 
@@ -123,6 +131,24 @@ void __fastcall reset_action_dialog_records_46b32a(
   hooks.set_current_464d2b(receiver, nullptr, 0, 0);
   hooks.layout_4640cd(receiver, nullptr);
   (void)hooks.set_focus(load_value<void*>(receiver, kWindowOffset));
+}
+
+void __fastcall reset_action_dialog_commands_46b5e0(
+    void* receiver, void*) noexcept {
+  auto& hooks = dependencies;
+  auto* const bytes = static_cast<std::uint8_t*>(receiver);
+  if (bytes[kModeOffset] == 0U) {
+    constexpr std::array<std::uint32_t, 5> kActionOrder = {0, 4, 5, 11, 9};
+    hooks.initialize_list_463cfb(
+        receiver, nullptr, 5, kActionOrder.data());
+    hooks.reset_menu_4676ef(receiver, nullptr);
+  } else {
+    hooks.send_message(
+        load_value<void*>(receiver, kWindowOffset), kRebuildMessage, 0, 0);
+  }
+  hooks.fill_commands_466a73(receiver, nullptr, bytes + 0x50U);
+  store_value<std::int32_t>(receiver, 0x1cU, 0);
+  hooks.layout_4640cd(receiver, nullptr);
 }
 
 void __fastcall finish_action_dialog_setup_46bbe0(

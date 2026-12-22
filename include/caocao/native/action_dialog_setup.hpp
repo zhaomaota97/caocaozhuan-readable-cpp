@@ -19,6 +19,8 @@ using ActionDialogSetupRecordsEntry = std::int32_t(__fastcall*)(
 using ActionDialogSetupCurrentEntry = void(__fastcall*)(
     void* receiver, void* unused_edx, std::int32_t value,
     std::int32_t condition) noexcept;
+using ActionDialogSetupCommandListEntry = void(__fastcall*)(
+    void* receiver, void* unused_edx, void* records) noexcept;
 using ActionDialogSetupLayoutEntry = void(__fastcall*)(
     void* receiver, void* unused_edx) noexcept;
 
@@ -29,6 +31,7 @@ struct ActionDialogSetupDependencies {
   ActionDialogSetupMenuEntry reset_menu_4676ef;
   ActionDialogSetupRecordsEntry fill_records_46677d;
   ActionDialogSetupCurrentEntry set_current_464d2b;
+  ActionDialogSetupCommandListEntry fill_commands_466a73;
   ActionDialogSetupLayoutEntry layout_4640cd;
 };
 
@@ -40,6 +43,12 @@ void reset_action_dialog_setup_dependencies() noexcept;
 // window to rebuild role 0x1009. Fill all records at +0x54, clear the current
 // role, lay out the list and focus the action window.
 void __fastcall reset_action_dialog_records_46b32a(
+    void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x0046B5E0. For mode byte zero initialize the five-entry
+// action order 0/4/5/11/9 and reset the action menu; otherwise request the
+// 0x1009 rebuild. Fill command records at +0x50, clear +0x1C, then lay out.
+void __fastcall reset_action_dialog_commands_46b5e0(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0046BBE0. For mode byte zero initialize the six-entry

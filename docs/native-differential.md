@@ -7598,3 +7598,22 @@ python tools/run_action_dialog_role_reset_differential.py `
 
 All four snapshots match with output SHA-256
 `3540412079427ab2a3911f74cac2015d4bc7f05f2287005739669f24ac9997e3`.
+
+The action-dialog command reset `0x0046B5E0` is differential-verified with four
+native snapshots. The suite replaces both initialization boundaries, the menu
+refresh, command-record fill, send-message import and layout. It covers zero,
+nonzero and wrapped mode bytes plus high-byte preservation. The trace confirms
+the five-entry order `0/4/5/11/9`, command storage at `+0x50`, the `+0x1C` zero
+write, and layout after command filling.
+
+```powershell
+python tools/run_action_dialog_command_reset_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_command_reset_probe.exe `
+  --vectors tests\vectors\action_dialog_command_reset.tsv `
+  --output verification\action-dialog-command-reset.json
+```
+
+All four snapshots match with output SHA-256
+`f3488929cb454cc93ea3cace76243d428757558632ceddeca28de95563647b6e`.

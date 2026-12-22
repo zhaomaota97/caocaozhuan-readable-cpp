@@ -125,9 +125,19 @@ inline void __fastcall layout(void*, void*) noexcept {
   context().events += "layout=1;";
 }
 
+inline void __fastcall fill_commands(void* receiver, void*, void* records) noexcept {
+  const auto offset = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(records) -
+      reinterpret_cast<std::uintptr_t>(context().receiver));
+  context().events += "commands=" + hex32(offset) + ";commands-receiver=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(receiver) -
+          reinterpret_cast<std::uintptr_t>(context().receiver))) + ';';
+}
+
 inline caocao::native::ActionDialogSetupDependencies dependencies() {
   return {&send_message, &set_focus, &initialize_list, &reset_menu,
-          &fill_records, &set_current, &layout};
+          &fill_records, &set_current, &fill_commands, &layout};
 }
 
 inline std::uint32_t fnv1a(const std::uint8_t* bytes, std::size_t count) {
@@ -168,6 +178,23 @@ inline Output run_role_reset(const Vector& vector) {
   using namespace caocao::native;
   action_dialog_setup_dependencies() = dependencies();
   reset_action_dialog_records_46b32a(object.data(), nullptr);
+  reset_action_dialog_setup_dependencies();
+  return {current.events, fnv1a(object.data() + 0x10U, 0x100U)};
+}
+
+inline Output run_command_reset(const Vector& vector) {
+  alignas(8) std::array<std::uint8_t, 0x700> object;
+  object.fill(0xa5U);
+  *reinterpret_cast<std::uint32_t*>(object.data() + 0x10U) = vector.window;
+  *reinterpret_cast<std::uint32_t*>(object.data() + 0x14U) = vector.high;
+  object[0x14U] = static_cast<std::uint8_t>(vector.mode);
+  auto& current = context();
+  current.vector = &vector;
+  current.receiver = object.data();
+  current.events.clear();
+  using namespace caocao::native;
+  action_dialog_setup_dependencies() = dependencies();
+  reset_action_dialog_commands_46b5e0(object.data(), nullptr);
   reset_action_dialog_setup_dependencies();
   return {current.events, fnv1a(object.data() + 0x10U, 0x100U)};
 }

@@ -1,0 +1,5 @@
+name	window	mode	high
+ordered	51000040	00	00000000
+rebuild	51000050	01	00000000
+wrapped	ffffffff	ff	deadbeef
+high-ignored	80000060	00	12345678
