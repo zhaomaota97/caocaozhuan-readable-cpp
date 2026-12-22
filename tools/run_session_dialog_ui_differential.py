@@ -165,6 +165,13 @@ function shadePalette(width, height, bitmap, source, mask,
          (pointer32(optional) === 0 ? '1' : '0'));
 }
 
+function shadeBitmap(pixels, width, height, blue, green, red, transparent,
+                     mode) {
+  capturedLocalBitmap = pointer32(pixels);
+  append('B' + width + ':' + height + ':' + blue + ':' + green + ':' + red +
+         ':' + transparent + ':' + mode);
+}
+
 function moveText(x, y) {
   append('X' + hex32(x) + ':' + hex32(y));
 }
@@ -264,6 +271,10 @@ const shadePaletteReplacement = new NativeCallback(
     shadePalette, 'void',
     ['uint', 'int32', 'pointer', 'pointer', 'pointer', 'uint', 'int32',
      'pointer', 'uint'], 'mscdecl');
+const shadeBitmapReplacement = new NativeCallback(
+    shadeBitmap, 'void',
+    ['pointer', 'int32', 'int32', 'uint8', 'uint8', 'uint8', 'uint8',
+     'int32'], 'mscdecl');
 const moveTextReplacement = new NativeCallback(
     moveText, 'void', ['uint', 'uint'], 'mscdecl');
 const setTextSurfaceStateReplacement = new NativeCallback(
@@ -284,7 +295,8 @@ keepAlive.push(refreshHoverReplacement, notifyHoverOwnerReplacement,
                renderSessionItemReplacement,
                refreshSessionUnitReplacement, configureSurfaceReplacement,
                drawBitmapReplacement, captureBitmapReplacement,
-               shadePaletteReplacement, moveTextReplacement,
+               shadePaletteReplacement, shadeBitmapReplacement,
+               moveTextReplacement,
                setTextSurfaceStateReplacement, setTextShadowEnabledReplacement,
                setTextShadowIndexReplacement, setTextColorReplacement,
                setTextTailColorReplacement, drawFormattedTextReplacement);
@@ -302,6 +314,7 @@ Interceptor.replace(moduleBase.add(0x7D1F1), configureSurfaceReplacement);
 Interceptor.replace(moduleBase.add(0x7E09B), drawBitmapReplacement);
 Interceptor.replace(moduleBase.add(0x7E251), captureBitmapReplacement);
 Interceptor.replace(moduleBase.add(0x2FD5A), shadePaletteReplacement);
+Interceptor.replace(moduleBase.add(0x306AA), shadeBitmapReplacement);
 Interceptor.replace(moduleBase.add(0xEBD7), moveTextReplacement);
 Interceptor.replace(moduleBase.add(0xED36), setTextSurfaceStateReplacement);
 Interceptor.replace(moduleBase.add(0xED0A), setTextShadowEnabledReplacement);
@@ -344,6 +357,7 @@ const updateStatusText = makeThiscallWrapper(0x45DAA5, 0, 0);
 const enterHover = makeThiscallWrapper(0x45DFA6, 1, 4);
 const trackHover = makeThiscallWrapper(0x45E002, 1, 4);
 const finalizeSelection = makeThiscallWrapper(0x45D7AF, 0, 0);
+const initializeGraphics = makeThiscallWrapper(0x45DAF5, 0, 0);
 const renderItems = makeThiscallWrapper(0x45D217, 0, 0);
 const refreshUnits = makeThiscallWrapper(0x45CE20, 0, 0);
 const drawUnit = makeThiscallWrapper(0x45CCA0, 1, 4);
@@ -395,6 +409,21 @@ function runVector(vector) {
       object.add(vector.argument * 4 + 0x8c).writeU32(vector.field_108);
     }
   }
+  if (vector.operation === 'initialize-graphics') {
+    object.add(4).writeU32(vector.argument);
+    for (let index = 0; index < vector.argument; index += 1) {
+      object.add(0x0a + index).writeU8((vector.field_108 + index) & 0xff);
+    }
+    object.add(0x50).writeU32(0x100000);
+    object.add(0x58).writeU32(0x20000000);
+    object.add(0x5c).writeU8(1);
+    object.add(0x64).writeU32(0x100000);
+    object.add(0x6c).writeU32(0x30000000);
+    object.add(0x70).writeU8(1);
+    object.add(0x78).writeU32(0x100000);
+    object.add(0x80).writeU32(0x40000000);
+    object.add(0x84).writeU8(1);
+  }
   if (vector.operation.startsWith('draw-unit')) {
     object.add(0x6C).writeU32(0x20000000);
     object.add(0x70).writeU32(1);
@@ -434,6 +463,8 @@ function runVector(vector) {
     result = trackHover(object, pointer32(point));
   } else if (vector.operation === 'finalize-selection') {
     finalizeSelection(object);
+  } else if (vector.operation === 'initialize-graphics') {
+    initializeGraphics(object);
   } else if (vector.operation === 'render-items') {
     renderItems(object);
   } else if (vector.operation === 'refresh-units') {
@@ -641,7 +672,7 @@ def main():
             '0x0045D299', '0x0045DAA5', '0x0045DF3C',
             '0x0045DFA6', '0x0045E002', '0x0045D7AF',
             '0x0045D217', '0x0045CE20', '0x0045CCA0',
-            '0x0045CD34', '0x0045CE6D', '0x0043030E',
+            '0x0045CD34', '0x0045CE6D', '0x0045DAF5', '0x0043030E',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} session dialog UI snapshots match')

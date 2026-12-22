@@ -31,6 +31,9 @@ struct Vector {
 std::array<std::uint8_t, 0x20> rectangles{};
 std::string events;
 constexpr std::uintptr_t kDialogItem = 0x11110000U;
+const std::string kInitializeGraphics = std::string(
+    {'i', 'n', 'i', 't', 'i', 'a', 'l', 'i', 'z', 'e', '-',
+     'g', 'r', 'a', 'p', 'h', 'i', 'c', 's'});
 void* captured_window = nullptr;
 const std::uint8_t* captured_local_bitmap = nullptr;
 
@@ -250,6 +253,20 @@ void __cdecl shade_palette(
       (optional == nullptr ? "1" : "0"));
 }
 
+void __cdecl shade_bitmap(
+    std::uint8_t* pixels, std::int32_t width, std::int32_t height,
+    std::uint8_t blue, std::uint8_t green, std::uint8_t red,
+    std::uint8_t transparent, std::int32_t mode) noexcept {
+  captured_local_bitmap = pixels;
+  append_event(std::string{'B'} + std::to_string(width) + std::string{':'} +
+               std::to_string(height) + std::string{':'} +
+               std::to_string(blue) + std::string{':'} +
+               std::to_string(green) + std::string{':'} +
+               std::to_string(red) + std::string{':'} +
+               std::to_string(transparent) + std::string{':'} +
+               std::to_string(mode));
+}
+
 void __cdecl move_text(std::uint32_t x, std::uint32_t y) noexcept {
   append_event("X" + hex32(x) + ":" + hex32(y));
 }
@@ -373,6 +390,22 @@ std::string run_vector(const Vector& vector) {
           static_cast<std::uint8_t>(vector.field_108);
     }
   }
+  if (vector.operation == kInitializeGraphics) {
+    put_u32(object, 0x04, vector.argument);
+    for (std::uint32_t index = 0; index < vector.argument; ++index) {
+      object[0x0aU + index] = static_cast<std::uint8_t>(
+          vector.field_108 + index);
+    }
+    put_u32(object, 0x50, 0x100000U);
+    put_u32(object, 0x58, 0x20000000U);
+    object[0x5c] = 1U;
+    put_u32(object, 0x64, 0x100000U);
+    put_u32(object, 0x6c, 0x30000000U);
+    object[0x70] = 1U;
+    put_u32(object, 0x78, 0x100000U);
+    put_u32(object, 0x80, 0x40000000U);
+    object[0x84] = 1U;
+  }
   captured_window = reinterpret_cast<void*>(vector.field_10c);
   session_dialog_ui_dependencies().hover_window =
       reinterpret_cast<void*>(vector.window);
@@ -400,6 +433,8 @@ std::string run_vector(const Vector& vector) {
     result = track_session_hover(object.data(), point.data());
   } else if (vector.operation == "finalize-selection") {
     finalize_session_selection(object.data());
+  } else if (vector.operation == kInitializeGraphics) {
+    initialize_session_dialog_graphics(object.data());
   } else if (vector.operation == "render-items") {
     render_session_items(object.data());
   } else if (vector.operation == "refresh-units") {
@@ -451,6 +486,7 @@ int main(int argc, char** argv) {
   dependencies.draw_bitmap = &draw_bitmap;
   dependencies.capture_bitmap = &capture_bitmap;
   dependencies.shade_palette = &shade_palette;
+  dependencies.shade_bitmap = &shade_bitmap;
   dependencies.move_text = &move_text;
   dependencies.set_text_surface_state = &set_text_surface_state;
   dependencies.set_text_shadow_enabled = &set_text_shadow_enabled;

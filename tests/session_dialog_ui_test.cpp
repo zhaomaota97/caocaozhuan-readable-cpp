@@ -1,5 +1,6 @@
 #include <caocao/native/session_dialog_ui.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdlib>
@@ -14,6 +15,11 @@ std::string events;
 std::uintptr_t next_item = 0;
 void* captured_window = nullptr;
 const std::uint8_t* captured_local_bitmap = nullptr;
+
+bool contains_chars(const std::string& text,
+                    std::initializer_list<char> chars) {
+  return text.find(std::string(chars)) != std::string::npos;
+}
 
 void* __stdcall get_dialog_item(void* window, std::int32_t item) noexcept {
   events += "g" + std::to_string(reinterpret_cast<std::uintptr_t>(window)) +
@@ -147,6 +153,17 @@ void __cdecl shade_palette(
             (optional == nullptr ? "1" : "0") + ';';
 }
 
+void __cdecl shade_bitmap(
+    std::uint8_t* pixels, std::int32_t width, std::int32_t height,
+    std::uint8_t blue, std::uint8_t green, std::uint8_t red,
+    std::uint8_t transparent, std::int32_t mode) noexcept {
+  captured_local_bitmap = pixels;
+  events += 'B' + std::to_string(width) + ':' + std::to_string(height) +
+            ':' + std::to_string(blue) + ':' + std::to_string(green) +
+            ':' + std::to_string(red) + ':' +
+            std::to_string(transparent) + ':' + std::to_string(mode) + ';';
+}
+
 void __cdecl move_text(std::uint32_t x, std::uint32_t y) noexcept {
   events += "X" + std::to_string(x) + ":" + std::to_string(y) + ';';
 }
@@ -224,6 +241,7 @@ int main() {
   deps.draw_bitmap = &draw_bitmap;
   deps.capture_bitmap = &capture_bitmap;
   deps.shade_palette = &shade_palette;
+  deps.shade_bitmap = &shade_bitmap;
   deps.move_text = &move_text;
   deps.set_text_surface_state = &set_text_surface_state;
   deps.set_text_shadow_enabled = &set_text_shadow_enabled;
@@ -243,6 +261,22 @@ int main() {
   put_pointer(object, 0x88, reinterpret_cast<void*>(0x22220000U));
   put_u32(object, 0x108, 4U);
   put_u32(object, 0x10c, 3U);
+
+  std::array<std::uint8_t, 0xE00 * 2> item_graphics{};
+  std::array<std::uint8_t, 0x58 * 0x10> panel_pixels{};
+  std::array<std::uint8_t, 0x900 * 0x0F> unit_icons{};
+  put_u32(object, 0x50, 0x100000U);
+  put_u32(object, 0x58, static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(item_graphics.data())));
+  put_u32(object, 0x5c, 1U);
+  put_u32(object, 0x64, 0x100000U);
+  put_u32(object, 0x6c, static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(unit_icons.data())));
+  put_u32(object, 0x70, 1U);
+  put_u32(object, 0x78, 0x100000U);
+  put_u32(object, 0x80, static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(panel_pixels.data())));
+  put_u32(object, 0x84, 1U);
 
   events.clear();
   set_session_selection(object.data(), 0x03U);
@@ -345,6 +379,37 @@ int main() {
   put_u32(object, 0x04, 2U);
   put_u32(object, 0x108, 4U);
   put_u32(object, 0x10c, 3U);
+  object[0x0a] = 0U;
+  object[0x0b] = 1U;
+  const std::array<std::int32_t, 8> panel_rectangles{{
+      300, 244, 388, 260, 300, 266, 388, 282}};
+  std::memcpy(rectangles.data(), panel_rectangles.data(),
+              sizeof(panel_rectangles));
+  events.clear();
+  initialize_session_dialog_graphics(object.data());
+  EXPECT(events[0] == 't' && events[1] == '7' && events[2] == ';');
+  EXPECT(contains_chars(events, {'K', '8', ':', '8', ':', '5', '6',
+                                 ':', '6', '4', ';'}));
+  EXPECT(contains_chars(events, {'K', '6', '4', ':', '8', ':', '5', '6',
+                                 ':', '6', '4', ';'}));
+  EXPECT(contains_chars(events, {'K', '3', '0', '2', ':', '2', '4', '8',
+                                 ':', '8', '8', ':', '1', '6', ';'}));
+  EXPECT(contains_chars(events, {'d', '3', '0', '2', ':', '2', '4', '8',
+                                 ':', '8', '8', ':', '1', '6', ':', 'L'}));
+  EXPECT(contains_chars(events, {'K', '3', '0', '2', ':', '2', '7', '0',
+                                 ':', '8', '8', ':', '1', '6', ';'}));
+  EXPECT(contains_chars(events, {'K', '3', '0', '0', ':', '2', '4', '4',
+                                 ':', '9', '0', ':', '4', '2', ';'}));
+  EXPECT(contains_chars(events, {'t', '8', ';', 'K', '1', ':', '1', ':'}));
+  EXPECT(contains_chars(events, {'K', '3', '0', '1', ':', '6', '5', ':'}));
+  EXPECT(std::count(events.begin(), events.end(), 'd') == 2);
+  EXPECT(std::count(events.begin(), events.end(), 'K') == 20);
+  EXPECT(std::count(events.begin(), events.end(), 'B') == 2);
+  EXPECT(contains_chars(events, {'B', '8', '8', ':', '1', '6', ':', '0',
+                                 ':', '1', '1', '2', ':', '2', '4', '0',
+                                 ':', '6', '1', ':', '0', ';'}));
+  EXPECT(events.ends_with(std::string{'t', '0', ';'}));
+
   events.clear();
   render_session_items(object.data());
   EXPECT(events == "b;i0;i1;t7;z;t0;w:4:3;m1145307136:1388:12:0:status;");

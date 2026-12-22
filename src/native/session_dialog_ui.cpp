@@ -19,6 +19,13 @@ std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
   return value;
 }
 
+std::int32_t load_i32(const void* object, std::size_t offset) noexcept {
+  std::int32_t value = 0;
+  std::memcpy(&value, static_cast<const std::uint8_t*>(object) + offset,
+              sizeof(value));
+  return value;
+}
+
 void store_u8(void* object, std::size_t offset, std::uint8_t value) noexcept {
   static_cast<std::uint8_t*>(object)[offset] = value;
 }
@@ -156,6 +163,49 @@ void finalize_session_selection(void* object) noexcept {
   dependencies.activate_unit(record_word_mask_0fff(
       static_cast<const std::uint8_t*>(record)));
   (void)dependencies.set_active_window(dependencies.active_window);
+}
+
+void initialize_session_dialog_graphics(void* object) noexcept {
+  dependencies.select_surface(7U);
+  const auto unit_count = load_u32(object, 0x04U);
+  for (std::uint32_t index = 0; index < unit_count; ++index) {
+    const auto record_index = static_cast<const std::uint8_t*>(object)[
+        static_cast<std::size_t>(index) + 0x0AU];
+    const auto x = session_drawable_column(object, record_index);
+    const auto y = session_drawable_row(object, record_index);
+    const auto bitmap = container_extent_pointer(
+        static_cast<std::uint8_t*>(object) + 0x4CU, index * 0x0E00U, 0U, 4U);
+    dependencies.capture_bitmap(
+        static_cast<std::int32_t>(x), static_cast<std::int32_t>(y),
+        0x38U, 0x40, reinterpret_cast<std::uint8_t*>(
+                           static_cast<std::uintptr_t>(bitmap)));
+  }
+  auto* const panel_pixels = reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(container_extent_pointer(
+          static_cast<std::uint8_t*>(object) + 0x74U, 0U, 0U, 4U)));
+  const auto* const panel_rectangles =
+      static_cast<const std::uint8_t*>(dependencies.point_rectangles);
+  for (std::uint32_t index = 0; index < 2U; ++index) {
+    const auto x = load_i32(panel_rectangles, index * 0x10U);
+    const auto y = load_i32(panel_rectangles, index * 0x10U + 4U);
+    dependencies.capture_bitmap(x + 2, y + 4, 0x58U, 0x10, panel_pixels);
+    dependencies.shade_bitmap(panel_pixels, 0x58, 0x10, 0U, 0x70U, 0xF0U,
+                              0x3DU, 0);
+    dependencies.draw_bitmap(x + 2, y + 4, 0x58U, 0x10, panel_pixels);
+  }
+  dependencies.capture_bitmap(300, 244, 0x5AU, 0x2A, panel_pixels);
+  dependencies.select_surface(8U);
+  for (std::uint32_t index = 0; index < 0x0FU; ++index) {
+    const auto x = (index % 8U) * 0x32U + 1U;
+    const auto y = (index >> 3U) * 0x40U + 1U;
+    const auto bitmap = container_extent_pointer(
+        static_cast<std::uint8_t*>(object) + 0x60U, index * 0x0900U, 0U, 4U);
+    dependencies.capture_bitmap(
+        static_cast<std::int32_t>(x), static_cast<std::int32_t>(y),
+        0x30U, 0x30, reinterpret_cast<std::uint8_t*>(
+                           static_cast<std::uintptr_t>(bitmap)));
+  }
+  dependencies.select_surface(0U);
 }
 
 void render_session_items(void* object) noexcept {

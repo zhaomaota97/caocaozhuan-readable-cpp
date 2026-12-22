@@ -36,6 +36,7 @@ finalize-selection-zero	finalize-selection	0	0x66778899	0x0000abcd	0	0	0	0	0	10	
 finalize-selection-three	finalize-selection	3	0x66778899	0x0000ffff	0	0	0	0	0	10	10	20	20	30	30
 finalize-selection-seven	finalize-selection	7	0x66778899	0x00001234	0	0	0	0	0	10	10	20	20	30	30
 finalize-selection-sentinel	finalize-selection	255	0x66778899	0x0000ffff	0	0	0	0	0	10	10	20	20	30	30
+initialize-graphics-two	initialize-graphics	0x00000002	0x55667788	0x00000000	0x00000004	0	0	0	0	10	10	20	20	30	30
 render-items-empty	render-items	0	0x11223344	0x00000004	0x00000003	0	0	0	0	10	10	20	20	30	30
 render-items-three	render-items	3	0x11223344	0x00000004	0x00000003	0	0	0	0	10	10	20	20	30	30
 refresh-units-empty	refresh-units	0	0x22334455	0x00000000	0x00000003	0	0	0	0	10	10	20	20	30	30

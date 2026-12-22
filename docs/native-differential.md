@@ -1605,7 +1605,8 @@ remains compared. Empty and multi-entry render loops verify the complete ordered
 begin/item/surface/end/status sequence. Direct unit-drawing vectors additionally
 verify native surface selection, state configuration, grid coordinates,
 indexed bitmap addresses, the `0x30` square dimensions and overlay ordering.
-Session-entry vectors cover the invalid-item early return, normal and captured
+Session-entry vectors cover the invalid-item early return, graphics-buffer
+capture initialization, normal and captured
 shaded unit paths, all three selection palettes, drawable and item grid
 coordinates, the native `Lv. %2d` format, non-digit unit-name extraction and
 centering, the exact palette-blend arguments, the zeroed surface state and
@@ -1620,7 +1621,7 @@ python tools\run_session_dialog_ui_differential.py `
 ```
 
 This suite passes with output SHA-256
-`8aa98edc3231e0b9059aefc5e98259293b43b6c703c4b0ff7456d5ecc2b05466`.
+`ab292f2c6473e195c3d7c57d15f3d0801ace5df1f9f82008f3b721cd4c784f61`.
 
 The indexed-palette-blend suite isolates `0x0042FD5A` with fourteen native
 snapshots. Each row supplies deterministic `0x300`-byte palette and

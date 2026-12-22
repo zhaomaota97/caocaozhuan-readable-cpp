@@ -47,6 +47,10 @@ using SessionShadePaletteEntry = void (__cdecl*)(
     std::uint8_t* destination, std::uint8_t blend_amount,
     std::int32_t mode, const std::uint8_t* optional_palette,
     std::uint8_t factor) noexcept;
+using SessionShadeBitmapEntry = void (__cdecl*)(
+    std::uint8_t* pixels, std::int32_t width, std::int32_t height,
+    std::uint8_t blue, std::uint8_t green, std::uint8_t red,
+    std::uint8_t transparent, std::int32_t mode) noexcept;
 using SessionMoveTextEntry = void (__cdecl*)(
     std::uint32_t x, std::uint32_t y) noexcept;
 using SessionSetTextValueEntry = void (__cdecl*)(
@@ -78,6 +82,7 @@ struct SessionDialogUiDependencies {
   SessionDrawBitmapEntry draw_bitmap;
   SessionCaptureBitmapEntry capture_bitmap;
   SessionShadePaletteEntry shade_palette;
+  SessionShadeBitmapEntry shade_bitmap;
   SessionMoveTextEntry move_text;
   SessionSetTextValueEntry set_text_surface_state;
   SessionSetTextValueEntry set_text_shadow_enabled;
@@ -107,6 +112,7 @@ std::uint8_t enter_session_hover(
 std::uint8_t track_session_hover(
     void* object, const void* point) noexcept;
 void finalize_session_selection(void* object) noexcept;
+void initialize_session_dialog_graphics(void* object) noexcept;
 void render_session_items(void* object) noexcept;
 void refresh_session_units(void* object) noexcept;
 void draw_session_unit(void* object, std::uint32_t index) noexcept;
