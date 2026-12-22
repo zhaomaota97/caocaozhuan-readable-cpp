@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand one hundred fifty-four of 2,968 behaviour-bearing native functions
+Two thousand one hundred fifty-five of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 814 untranslated functions; no function is marked draft or
+inventory is 813 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -117,6 +117,13 @@ gate and condition-class gate, class-zero/one acting-versus-selected comparison,
 the direct class-two weight, unsupported-class zero weight, full 32-bit selected
 unit identity times `0x48` with wraparound, low-byte score extraction, unsigned
 multiplication and division by ten, and the fastcall ABI with no stack cleanup.
+
+The action-selection weight `0x004213A3` is differential-verified with
+twenty-two native snapshots. It preserves the acting and selected record reads,
+full 32-bit identity multiplication with wraparound, class-zero and nonzero-slot
+gate, strict greater-than weight three versus four, predicate rejection before
+scoring, the second identity lookup, low-byte score narrowing, and unsigned
+division by ten.
 
 The action-value display chain at `0x00405C6C`, `0x00406E17`, `0x004073B8`,
 `0x004082D6` and `0x00408950` is differential-verified with fifteen complete

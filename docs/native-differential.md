@@ -6349,3 +6349,24 @@ python tools/run_action_condition_weight_differential.py `
 
 All twenty-six snapshots match with output SHA-256
 `d23e990738bf210e93dc3aefa85d5c6d76dd759f1adaf8e88d4f52bd6d9f07a1`.
+
+The action-selection weight `0x004213A3` is differential-verified with
+twenty-two native snapshots. The runner replaces all five dependencies in the
+spawned original process and compares the complete ordered call trace, including
+the acting record pointer, selected unit and action records, class record,
+predicate result, second identity lookup and score record. The suite covers
+predicate rejection, class and slot gates, selected values below, equal to and
+above the acting value, scores zero through `0xFF`, high score bytes, high
+predicate words, byte truncation of the action and slot selector, identity
+`0xFFFFFFFF` plus `0xFFFFFFFF * 0x48` wraparound, and a changed second identity.
+
+```powershell
+python tools/run_action_selection_weight_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_selection_weight_probe.exe `
+  --output verification/action-selection-weight.json
+```
+
+All twenty-two snapshots match with output SHA-256
+`a8e6a3108767435abaa7748d919eb1805907646c1abc93b6af0a51f545796ba9`.
