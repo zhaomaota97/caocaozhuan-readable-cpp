@@ -13,6 +13,8 @@ import pefile
 ROOT = Path(__file__).resolve().parents[1]
 UPDATE_VECTORS = ROOT / 'tests' / 'vectors' / 'quantity_dialog_value_update.tsv'
 ROUTE_VECTORS = ROOT / 'tests' / 'vectors' / 'quantity_dialog_window_route.tsv'
+SETUP_VECTORS = ROOT / 'tests' / 'vectors' / 'quantity_dialog_control_setup.tsv'
+SETUP_SOURCE = ROOT / 'tools' / 'quantity_dialog_control_setup_native.js'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
 
 COMMON_FRIDA = r'''
@@ -270,6 +272,27 @@ def load_route_vectors(path):
     return rows
 
 
+def load_setup_vectors(path):
+    rows = []
+    with Path(path).open(newline='', encoding='utf-8') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            rows.append({
+                'name': row['case'], 'dialog': parse_hex(row['dialog']),
+                'mode': parse_hex(row['mode']),
+                'quantity': parse_hex(row['quantity']),
+                'factor': parse_hex(row['factor']),
+                'action': parse_hex(row['action']),
+                'itemWindow': parse_hex(row['item_window']),
+                'setTextResult': parse_s32(row['set_text_result']),
+                'sendResult': parse_s32(row['send_result']),
+                'focusResult': parse_hex(row['focus_result']),
+                'condition': parse_hex(row['condition']),
+                'identity': parse_hex(row['identity']),
+                'dispatchResult': parse_hex(row['dispatch_result']),
+            })
+    return rows
+
+
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -345,17 +368,22 @@ def main():
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--working-directory', type=Path)
     parser.add_argument('--cxx-probe', type=Path, required=True)
+    parser.add_argument('--setup-cxx-probe', type=Path, required=True)
     parser.add_argument('--update-vectors', type=Path, default=UPDATE_VECTORS)
     parser.add_argument('--route-vectors', type=Path, default=ROUTE_VECTORS)
+    parser.add_argument('--setup-vectors', type=Path, default=SETUP_VECTORS)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     executable = args.exe.resolve()
     working_directory = (args.working_directory or executable.parent).resolve()
     probe = args.cxx_probe.resolve()
+    setup_probe = args.setup_cxx_probe.resolve()
     update_path = args.update_vectors.resolve()
     route_path = args.route_vectors.resolve()
+    setup_path = args.setup_vectors.resolve()
     update_vectors = load_update_vectors(update_path)
     route_vectors = load_route_vectors(route_path)
+    setup_vectors = load_setup_vectors(setup_path)
     digest = sha256(executable)
     if digest != reference_digest():
         raise ValueError('Ekd5.exe digest does not match the reference manifest')
@@ -364,10 +392,16 @@ def main():
         'SetDlgItemTextA', 'SetDlgItemInt', 'GetDlgItem', 'EnableWindow',
         'SendDlgItemMessageA'))
     route_iat = import_iat(executable, ('GetDlgItemInt', 'HideCaret'))
+    setup_iat = import_iat(executable, (
+        'SendDlgItemMessageA', 'GetDlgItem', 'SetFocus',
+        'SetDlgItemTextA', 'EnableWindow'))
     native_rows = run_worker(UPDATE_FRIDA, update_vectors, executable,
                              working_directory, update_iat)
     native_rows += run_worker(ROUTE_FRIDA, route_vectors, executable,
                               working_directory, route_iat)
+    setup_native_rows = run_worker(
+        SETUP_SOURCE.read_text(encoding='utf-8'), setup_vectors, executable,
+        working_directory, setup_iat)
     completed = subprocess.run(
         [str(probe), str(update_path), str(route_path)], check=True,
         capture_output=True, text=True, encoding='utf-8')
@@ -383,8 +417,27 @@ def main():
             print(f'row count mismatch: C++={len(cxx_rows)} native={len(native_rows)}')
         return 1
 
+    setup_completed = subprocess.run(
+        [str(setup_probe), str(setup_path)], check=True,
+        capture_output=True, text=True, encoding='utf-8')
+    setup_cxx_rows = setup_completed.stdout.splitlines()
+    if setup_cxx_rows != setup_native_rows:
+        for index, (actual, expected) in enumerate(
+                zip(setup_cxx_rows, setup_native_rows)):
+            if actual != expected:
+                print(f'setup mismatch at row {index}')
+                print('C++:    ' + actual)
+                print('native: ' + expected)
+                break
+        if len(setup_cxx_rows) != len(setup_native_rows):
+            print('setup row count mismatch: C++=%d native=%d' %
+                  (len(setup_cxx_rows), len(setup_native_rows)))
+        return 1
+
+    all_cxx_rows = cxx_rows + setup_cxx_rows
+
     output_digest = hashlib.sha256(
-        ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
+        ('\n'.join(all_cxx_rows) + '\n').encode('utf-8')).hexdigest()
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps({
@@ -393,11 +446,15 @@ def main():
             'nativeImage': 'Ekd5.exe',
             'nativeImageSha256': digest,
             'cxxProbeSha256': sha256(probe),
-            'vectorCount': len(update_vectors) + len(route_vectors),
+            'setupCxxProbeSha256': sha256(setup_probe),
+            'vectorCount': (len(update_vectors) + len(route_vectors) +
+                            len(setup_vectors)),
             'outputSha256': output_digest,
-            'functions': ['0x0046E1AC', '0x0046DE9C'],
+            'functions': ['0x0046E1AC', '0x0046DE9C', '0x0046DFA0'],
         }, indent=2) + '\n', encoding='utf-8')
-    print(f'PASS: {len(update_vectors) + len(route_vectors)} quantity-dialog input snapshots match')
+    snapshot_count = (len(update_vectors) + len(route_vectors) +
+                      len(setup_vectors))
+    print(f'PASS: {snapshot_count} quantity-dialog snapshots match')
     print('output sha256: ' + output_digest)
     return 0
 

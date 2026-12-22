@@ -378,7 +378,7 @@ void dispatch_vtable_04_args3_40e2c0(
 #endif
 }
 
-void dispatch_vtable_10_46dbfc(void* object) noexcept {
+std::uint32_t dispatch_vtable_10_46dbfc(void* object) noexcept {
   static_cast<std::uint32_t*>(object)[0x0eU] = 1U;
   const auto table_address = *static_cast<const std::uintptr_t*>(object);
   std::uintptr_t method_address = 0;
@@ -386,10 +386,12 @@ void dispatch_vtable_10_46dbfc(void* object) noexcept {
               reinterpret_cast<const void*>(table_address + 0x10U),
               sizeof(method_address));
 #if defined(_M_IX86)
-  call_thiscall_noargs_raw(reinterpret_cast<void*>(method_address), object);
+  return call_thiscall_noargs_return_raw(
+      reinterpret_cast<void*>(method_address), object);
 #else
-  const auto method = reinterpret_cast<void (*)(void*)>(method_address);
-  method(object);
+  const auto method = reinterpret_cast<std::uint32_t (*)(void*)>(
+      method_address);
+  return method(object);
 #endif
 }
 
