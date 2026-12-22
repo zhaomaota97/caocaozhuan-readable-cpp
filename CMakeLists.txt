@@ -69,6 +69,7 @@ add_library(caocao_core
   src/native/action_commit_sequence.cpp
   src/native/action_form_animation.cpp
   src/native/action_form_tile.cpp
+  src/native/dialog_icon_render.cpp
   src/native/dialog_surface_blits.cpp
   src/native/action_condition_ratios.cpp
   src/native/action_growth_accumulator.cpp
@@ -1967,6 +1968,18 @@ if(BUILD_TESTING)
   target_compile_definitions(dialog_surface_blit_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
   add_test(NAME dialog_surface_blit COMMAND dialog_surface_blit_test)
+
+  add_executable(dialog_icon_render_probe
+    tests/support/dialog_icon_render_probe.cpp)
+  target_link_libraries(dialog_icon_render_probe PRIVATE caocao_core)
+  target_include_directories(dialog_icon_render_probe PRIVATE tests/support)
+
+  add_executable(dialog_icon_render_test
+    tests/dialog_icon_render_test.cpp)
+  target_link_libraries(dialog_icon_render_test PRIVATE caocao_core)
+  target_include_directories(dialog_icon_render_test PRIVATE tests)
+  add_test(NAME dialog_icon_render COMMAND dialog_icon_render_test
+    ${CMAKE_SOURCE_DIR}/tests/vectors/dialog_icon_render.tsv)
 
   add_executable(action_sound_state_probe
     tests/support/action_sound_state_probe.cpp)

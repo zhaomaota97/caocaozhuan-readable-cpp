@@ -1,0 +1,10 @@
+case	function	receiver_y	bitmap_x	unit
+empty-unit-zero	43D8D	00000120	00000020	00
+empty-negative-y	43D8D	80000120	00000030	07
+empty-wrapped-x	43D8D	00000080	FFFFFFF0	FF
+variant-zero-unit-zero	43CE6	00000120	00000020	00
+variant-zero-unit-one	43CE6	00000130	00000024	01
+variant-zero-unit-127	43CE6	00000140	00000028	7F
+variant-eleven-unit-zero	44243	00000120	00000020	00
+variant-eleven-unit-17	44243	00000130	00000024	11
+variant-eleven-unit-255	44243	00000140	00000028	FF

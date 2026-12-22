@@ -8418,6 +8418,29 @@ python tools\run_dialog_surface_blit_differential.py `
 All sixteen snapshots match with output SHA-256
 `124f2ed5e16b0979fac5676ee4381a848be80bb3f66f8a90ff97cc366bc6a481`.
 
+The first three dialog-icon renderers `0x00443CE6`, `0x00443D8D` and
+`0x00444243` are differential-verified with nine native snapshots. The worker
+leaves all three routines at their shipped addresses and replaces the image
+lookup, buffer clear, palette magnification, sound, frame-counter, surface
+configuration, surface draw and byte-copy boundaries. Coverage includes the
+empty icon, unit bytes `0/1/17/127/255`, resource bases `0x4800` and `0x5100`,
+the `0x6300` unit stride, exact 48-to-96 pixel magnification, sound `8` with
+restart `1`, ordered frame retention and release, and the final 96-by-96
+caller-buffer blit. WinMM and Koeicda imports are muted before native
+execution.
+
+```powershell
+python tools\run_dialog_icon_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\dialog_icon_render_probe.exe `
+  --vectors tests\vectors\dialog_icon_render.tsv `
+  --output verification\dialog-icon-render.json
+```
+
+All nine snapshots match with output SHA-256
+`c9b0867d9c000c0eee89749a34d0a5475d82beedbb9faad0ed935718ed4a0e2a`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
