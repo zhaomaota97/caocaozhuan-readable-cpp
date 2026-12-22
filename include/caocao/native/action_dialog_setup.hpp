@@ -1,0 +1,43 @@
+#pragma once
+
+#include <cstdint>
+
+namespace caocao::native {
+
+using ActionDialogSetupSendMessageEntry = std::intptr_t(__stdcall*)(
+    void* window, std::uint32_t message, std::uint32_t wparam,
+    std::intptr_t lparam) noexcept;
+using ActionDialogSetupListEntry = void(__fastcall*)(
+    void* receiver, void* unused_edx, std::uint32_t count,
+    const void* values) noexcept;
+using ActionDialogSetupMenuEntry = void(__fastcall*)(
+    void* receiver, void* unused_edx) noexcept;
+using ActionDialogSetupRecordsEntry = std::int32_t(__fastcall*)(
+    void* receiver, void* unused_edx, void* records, std::uint32_t filter,
+    const void* predicate, std::int32_t fill_values) noexcept;
+using ActionDialogSetupCurrentEntry = void(__fastcall*)(
+    void* receiver, void* unused_edx, std::int32_t value,
+    std::int32_t condition) noexcept;
+using ActionDialogSetupLayoutEntry = void(__fastcall*)(
+    void* receiver, void* unused_edx) noexcept;
+
+struct ActionDialogSetupDependencies {
+  ActionDialogSetupSendMessageEntry send_message;
+  ActionDialogSetupListEntry initialize_list_463cfb;
+  ActionDialogSetupMenuEntry reset_menu_4676ef;
+  ActionDialogSetupRecordsEntry fill_records_46677d;
+  ActionDialogSetupCurrentEntry set_current_464d2b;
+  ActionDialogSetupLayoutEntry layout_4640cd;
+};
+
+ActionDialogSetupDependencies& action_dialog_setup_dependencies() noexcept;
+void reset_action_dialog_setup_dependencies() noexcept;
+
+// Native function 0x0046BBE0. For mode byte zero initialize the six-entry
+// action order 0/3/1/2/5/8 with terminal value 6 and reset the action menu;
+// otherwise ask the action window to rebuild role 0x1009. Fill all action
+// records with filter 0xFF, clear the current role, and lay out the list.
+void __fastcall finish_action_dialog_setup_46bbe0(
+    void* receiver, void* unused_edx) noexcept;
+
+}  // namespace caocao::native

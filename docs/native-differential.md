@@ -7088,3 +7088,24 @@ python tools/run_action_dialog_record_refresh_differential.py `
 
 All four snapshots match with output SHA-256
 `a82e1a371dca2f4c16d1cb69982d047432a91a2e542db4788cb2212932086fdc`.
+
+The action-dialog setup completion `0x0046BBE0` is differential-verified with
+four native snapshots. The suite replaces action-list initialization
+`0x00463CFB`, menu reset `0x004676EF`, record fill `0x0046677D`, current-role
+selection `0x00464D2B`, layout `0x004640CD` and the `SendMessageA` import. It
+compares the strict mode-zero and rebuild branch order, the six 32-bit action
+order words, record pointer and filter arguments, both branch-only calls, the
+final current-role write and an FNV-1a state digest. The native trace corrected
+the order representation from seven bytes to six dwords and verified that only
+the low byte of the dirty register argument is consumed.
+
+```powershell
+python tools/run_action_dialog_setup_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_setup_probe.exe `
+  --output verification/action-dialog-setup.json
+```
+
+All four snapshots match with output SHA-256
+`61d4f06d9802d700b9341bea9c71dfdb9f09d0390b895f18363d92b6ea7b2330`.
