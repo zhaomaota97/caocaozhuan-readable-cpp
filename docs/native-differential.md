@@ -6406,3 +6406,24 @@ python tools/run_action_record_refresh_differential.py `
 
 All eight snapshots match with output SHA-256
 `b1f09cc9d7fec68f0ba53be95e2642f551aa1c1dc6ef6b3cf9c8f39226e2207d`.
+
+The action-record application `0x004688EB` is differential-verified with twenty
+native snapshots. The suite replaces every measured dependency in the spawned
+original and compares the complete ordered trace, including the exact cost-table
+pointer, repeated measurements, affordability-factor division, object lifetime,
+capture boundaries, signed quantity failure path, second binding read, wrapped
+binding sum, wrapped consumed product, clamped display value, candidate-count
+calls and old/new selection boundaries. It also proves the original performs a
+second `0x0040E070` call for every candidate whose first measurement passed the
+old threshold.
+
+```powershell
+python tools/run_action_record_apply_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_record_apply_probe.exe `
+  --output verification/action-record-apply.json
+```
+
+All twenty snapshots match with output SHA-256
+`1112151fdc986543ad6e4b3e1a5c12e52be723611716e8020992321bcc20d9e9`.
